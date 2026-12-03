@@ -15,6 +15,12 @@ import {
 import { rovingFocusIndex } from '../../utils/roving-focus';
 import { extendTypeahead, typeaheadIndex } from '../../utils/typeahead';
 import { menuItemLabel } from '../ki-menu/ki-menu.keyboard';
+import {
+  accountAvatar,
+  accountSelection,
+  accountThemes,
+  plainAccountItem,
+} from './ki-user-menu.selection';
 
 export type KiUserMenuTheme = 'light' | 'dark' | 'system';
 
@@ -24,12 +30,6 @@ export interface KiUserMenuSelectDetail {
 }
 
 const menuItemTag = ['ki', 'menu', 'item'].join('-');
-const themes = [
-  { value: 'light', icon: 'sun' },
-  { value: 'dark', icon: 'moon' },
-  { value: 'system', icon: 'monitor' },
-] as const;
-
 /**
  * An avatar-triggered menu for account actions and appearance preferences.
  *
@@ -175,7 +175,7 @@ export class KiUserMenu {
       (child): child is HTMLKiMenuItemElement =>
         child.localName === menuItemTag &&
         !child.hasAttribute('hidden') &&
-        (!child.hasAttribute('type') || child.getAttribute('type') === 'item'),
+        plainAccountItem(child.getAttribute('type')),
     );
     return last ? [...builtIn, ...slotted, last] : [];
   }
@@ -273,19 +273,14 @@ export class KiUserMenu {
     const item = this.items().find((candidate) => path.includes(candidate));
     if (!item || event.defaultPrevented) return;
     const theme = item.dataset.theme as KiUserMenuTheme | undefined;
-    if (theme) {
-      if (theme !== this.theme) {
-        this.theme = theme;
-        this.report(theme);
-      }
-      return;
-    }
     const value =
       item.localName === menuItemTag
         ? (item as HTMLKiMenuItemElement).value
         : item.dataset.accountItem;
-    this.closeWithFocus();
-    if (value) this.report(value);
+    const selection = accountSelection(this.theme, value ?? '', theme);
+    if (!theme) this.closeWithFocus();
+    else if (selection) this.theme = theme;
+    if (selection) this.report(selection);
   };
 
   private report(value: string): void {
@@ -294,21 +289,12 @@ export class KiUserMenu {
   }
 
   render() {
-    const avatar = this.avatar.trim();
-    const isImage = /^(?:https?:\/\/|[./])|\/|\.(?:png|jpe?g|gif|webp|svg)(?:[?#]|$)/iu.test(
-      avatar,
+    const [src, initials] = accountAvatar(
+      this.name,
+      this.avatar,
+      this.avatarSrc,
+      this.avatarInitials,
     );
-    const src = this.avatarSrc ?? (isImage ? avatar : undefined);
-    const initials =
-      this.avatarInitials ??
-      (avatar && !isImage
-        ? avatar
-        : this.name
-            .trim()
-            .split(/\s+/u)
-            .slice(0, 2)
-            .map((part) => part.charAt(0))
-            .join(''));
     const labels = { light: this.lightLabel, dark: this.darkLabel, system: this.systemLabel };
     const triggerLabel = this.name
       ? this.triggerLabel.replace('{name}', () => this.name)
@@ -383,7 +369,7 @@ export class KiUserMenu {
             {this.theme && (
               <div part="theme" role="group" aria-label={this.themeLabel}>
                 <span aria-hidden="true">{this.themeLabel}</span>
-                {themes.map(({ value, icon }) => (
+                {accountThemes.map(({ value, icon }) => (
                   <button
                     key={value}
                     type="button"
