@@ -134,4 +134,8 @@ it('S1 S9 checks every stock and consumer single and pair removal in both prompt
   console.log(
     `Prompt allowlist: ${String(removals)} removal sets, ${String(checked)} artifacts, ${String(survivors)} reviewed sentences retained`,
   );
-}, 30_000);
+  // The sweep is exhaustive: every stock and consumer component, every single
+  // and pair removal, both tree modes, verbosities and guidance modes. It runs
+  // in about 9 s alone but exceeded 30 s on a merge-queue runner under the
+  // parallel core suite, so give it room rather than sample it.
+}, 120_000);
