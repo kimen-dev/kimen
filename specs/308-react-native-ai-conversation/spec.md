@@ -104,7 +104,7 @@ Feature: Native conversation and composition
 | S7 | Not applicable | The transcript owns scrollback. |
 | S8 | Not applicable | The transcript owns the jump action and its focus. |
 | S9 | Adapted | Each message exposes a passive author name and separates body and controls for traversal. |
-| S10 | Adapted | The caret disappears when streaming completes and the complete native text is announced without moving focus. |
+| S10 | Adapted | The caret disappears when streaming completes and the complete native text is announced without moving focus. Opaque native content can supply explicit announcement text. |
 | S11 | Adapted | Native theme overrides paint the bubble. Browser backdrop filters are unavailable. |
 | S12 | Applies | The layout follows the logical reading direction. |
 | S13 | Adapted | The caret is static in native. |

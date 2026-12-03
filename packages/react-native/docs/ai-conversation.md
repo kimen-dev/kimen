@@ -39,7 +39,9 @@ Use `messageActions` with `actionsLabel` to bind localized regenerate, good
 and bad actions. Use the `actions` slot for custom controls. Earlier replies
 with a toolbar show a named disclosure. The host chooses the displayed branch
 by updating `branchIndex` after a branch request. Message arrivals and
-completed streams announce the author and text inside a transcript.
+completed streams announce the author and text inside a transcript. Native
+text inside views is included. Supply `announcementText` when a custom
+component renders content the transcript cannot read from its children.
 
 ## Composer
 

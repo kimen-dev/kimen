@@ -4462,7 +4462,8 @@
     ],
     "hostMembers": {
       "messageActions": "Native controls replace data-message-action bindings. Supply localized labels for regenerate and rating actions.",
-      "showActionsLabel": "Native touch and accessibility activation can disclose an earlier reply toolbar."
+      "showActionsLabel": "Native touch and accessibility activation can disclose an earlier reply toolbar.",
+      "announcementText": "Supply the spoken body for opaque authored native content. The transcript still announces its author."
     }
   },
   "ki-meter": {

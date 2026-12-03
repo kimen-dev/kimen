@@ -417,6 +417,7 @@ function generateComponent(tag, definition, stencil, entry) {
       'Open the host picker and return portable file descriptors. Return an empty array when the person cancels.',
     ],
     defaultValue: ['string', 'Initial and reset text for an uncontrolled native composer.'],
+    announcementText: ['string', 'Explicit spoken text for an authored message body.'],
     showActionsLabel: [
       'string',
       'Accessible name of the earlier reply action disclosure.',

@@ -106,6 +106,12 @@ export interface KiMessageProps {
    * @defaultValue "Show reply actions"
    */
   showActionsLabel?: string;
+  /**
+   * Explicit spoken text for an authored message body.
+   *
+   * Supply the spoken body for opaque authored native content. The transcript still announces its author.
+   */
+  announcementText?: string;
 }
 
 const KiMessageDefaults = {
