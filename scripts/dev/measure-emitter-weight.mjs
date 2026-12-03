@@ -9,18 +9,20 @@ const animation = fileURLToPath(new URL('packages/animation', workspace));
 
 // Spec 301. Each limit reserves 64 B over the measured artifact using Node
 // with bundled zlib. The root only recognizes the host marker. The subpaths
-// carry the restricted derivation and are measured separately.
+// carry the restricted derivation and are measured separately. The bundled
+// limits include Catalog's provenance check, which trusts catalogs built by
+// createCatalog and checks any other object once.
 const entries = [
-  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_463, 9_567] },
+  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_788, 9_567] },
   {
     entry: './prompt',
     file: 'prop-aware-prompt',
-    limits: [71_811, 8_758],
+    limits: [72_069, 8_758],
   },
   {
     entry: './compact',
     file: 'compact',
-    limits: [58_682, 5_749],
+    limits: [58_900, 5_749],
   },
 ];
 const catalogModes = [
