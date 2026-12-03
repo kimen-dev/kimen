@@ -134,7 +134,7 @@ it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry, block activ
       }),
     ).toHaveLength(1);
     expect(button().props.focusable).toBe(true);
-    expect(getOutline().length).toBeGreaterThan(0);
+    expect(getOutline()).toHaveLength(1);
     expect(first(hosts('RNSVGCircle')).props.r).toBeGreaterThan(0);
     await fireEvent.press(button());
     await fireEvent(button(), 'accessibilityTap');

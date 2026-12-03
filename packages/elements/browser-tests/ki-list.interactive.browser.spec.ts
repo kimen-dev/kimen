@@ -431,3 +431,68 @@ it('S16 applies selection with no transitions under reduced motion', async () =>
     await browserCommands.emulateReducedMotion(null);
   }
 });
+
+it('S2 clears the normalized choice when two rows were authored selected', async () => {
+  const main = await mount(
+    list(
+      'single',
+      '<ki-list-item value="a" selected>Alpha</ki-list-item><ki-list-item value="b" selected>Beta</ki-list-item>',
+    ),
+  );
+  const events = details(main);
+  const alpha = await namedOption('Alpha');
+  const beta = await namedOption('Beta');
+  await expect.poll(() => beta.getAttribute('aria-selected')).toBe('false');
+  await userEvent.click(alpha);
+  await expect.poll(() => alpha.getAttribute('aria-selected')).toBe('false');
+  expect(beta.getAttribute('aria-selected')).toBe('false');
+  expect(events).toEqual([{ value: null }]);
+});
+
+it('S2 keeps the resolved host choice by row instance across duplicate insertion and removal', async () => {
+  const main = await mount(list('single', '<ki-list-item value="a">Alpha</ki-list-item>'));
+  const host = main.querySelector('ki-list');
+  if (!host) throw new Error('Missing list');
+  const events = details(main);
+  host.value = 'a';
+  const alpha = await namedOption('Alpha');
+  await expect.poll(() => alpha.getAttribute('aria-selected')).toBe('true');
+  host.insertAdjacentHTML('afterbegin', '<ki-list-item value="a">Duplicate</ki-list-item>');
+  const duplicate = await namedOption('Duplicate');
+  expect(alpha.getAttribute('aria-selected')).toBe('true');
+  expect(duplicate.getAttribute('aria-selected')).toBe('false');
+  alpha.remove();
+  await expect.poll(() => host.value).toBeNull();
+  expect(duplicate.getAttribute('aria-selected')).toBe('false');
+  host.value = 'a';
+  await expect.poll(() => duplicate.getAttribute('aria-selected')).toBe('true');
+  expect(events).toEqual([]);
+});
+
+it('S2 consumes only unresolved values when later matching rows mount', async () => {
+  const main = await mount(list('multiple', '<ki-list-item value="a">Alpha</ki-list-item>'));
+  const host = main.querySelector('ki-list');
+  if (!host) throw new Error('Missing list');
+  host.value = ['a', 'b'];
+  const alpha = await namedOption('Alpha');
+  await expect.poll(() => alpha.getAttribute('aria-selected')).toBe('true');
+  host.insertAdjacentHTML('afterbegin', '<ki-list-item value="a">Duplicate</ki-list-item>');
+  host.insertAdjacentHTML('beforeend', '<ki-list-item value="b">Beta</ki-list-item>');
+  const copy = await namedOption('Duplicate');
+  const beta = await namedOption('Beta');
+  await expect.poll(() => beta.getAttribute('aria-selected')).toBe('true');
+  expect(alpha.getAttribute('aria-selected')).toBe('true');
+  expect(copy.getAttribute('aria-selected')).toBe('false');
+});
+
+it('S2 applies a host write to the replacement row in the same update', async () => {
+  const main = await mount(list('single', '<ki-list-item value="a">Outgoing</ki-list-item>'));
+  const host = main.querySelector('ki-list');
+  if (!host) throw new Error('Missing list');
+  const events = details(main);
+  host.innerHTML = '<ki-list-item value="a">Incoming</ki-list-item>';
+  host.value = 'a';
+  const incoming = await namedOption('Incoming');
+  await expect.poll(() => incoming.getAttribute('aria-selected')).toBe('true');
+  expect(events).toEqual([]);
+});

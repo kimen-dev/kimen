@@ -20,6 +20,8 @@ import { resolveKiNumberInputProps } from './generated/ki-number-input.js';
 import type { KiNumberInputProps } from './generated/ki-number-input.js';
 import { useComponentTheme } from './theme-context.js';
 
+import { markInteractive } from './interactive-mark.js';
+
 export type { KiNumberInputProps } from './generated/ki-number-input.js';
 
 export function KiNumberInput(props: KiNumberInputProps): ReactElement {
@@ -287,3 +289,5 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
     </View>
   );
 }
+
+markInteractive(KiNumberInput);

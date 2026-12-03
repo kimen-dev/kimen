@@ -191,16 +191,16 @@ export function Control({
       accessibilityRespondsToUserInteraction={!disabled}
       {...(!blocked && disclosure)}
       onAccessibilityTap={activate}
+      // Keep Pressability's responder so blocked touches stay inside this control.
       focusable={!disabled}
       {...group?.focus}
-      disabled={disabled ? true : undefined}
       onFocus={() => {
         setFocused(true);
       }}
       onBlur={() => {
         setFocused(false);
       }}
-      onPress={activate}
+      onPress={blocked ? undefined : activate}
       onPressIn={() => {
         setPressed(!blocked);
       }}
@@ -320,6 +320,8 @@ export function Control({
           </View>
         )}
       </View>
+      {/* Android hit-tests descendants of disabled views. Cover the entire touch surface. */}
+      {blocked && <View collapsable={false} style={{ position: 'absolute', inset: 0 }} />}
     </Pressable>
   );
 }

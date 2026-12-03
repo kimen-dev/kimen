@@ -11,6 +11,22 @@ export function getCardHref(href: string | undefined): string | undefined {
   return destination === '' ? undefined : destination;
 }
 
+type CardAction = { role: 'link'; href: string } | { role: 'button' };
+
+export function getCardAction(
+  href: string | undefined,
+  interactive: boolean | undefined,
+  named: boolean,
+): CardAction | undefined {
+  if (!named) return undefined;
+  const destination = getCardHref(href);
+  return destination
+    ? { role: 'link', href: destination }
+    : interactive
+      ? { role: 'button' }
+      : undefined;
+}
+
 export function getCardTitle(
   tag: string | undefined,
   text: string | null | undefined,

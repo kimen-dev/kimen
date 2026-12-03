@@ -9,6 +9,8 @@ import {
 import type { KiListSelection } from '../ki-list/ki-list';
 import { type ListRow, listContexts, listRows } from '../ki-list/list-context';
 import { hasControlName, rowControls, slotText } from './list-item-content';
+import { generatedListItemHref, listItemHasConflict } from './list-item-policy';
+import { listItemLabel, listItemOptionValue } from './list-item-text';
 
 const slotNames = ['start', 'primary', 'secondary', 'end'] as const;
 type Region = (typeof slotNames)[number];
@@ -136,11 +138,11 @@ export class KiListItem implements ListRow {
   }
 
   get label(): string {
-    return this.primaryText || this.secondaryText;
+    return listItemLabel(this.primaryText, this.secondaryText);
   }
 
   get optionValue(): string {
-    return this.value ?? this.primaryText;
+    return listItemOptionValue(this.value, this.primaryText);
   }
 
   get interactive(): boolean {
@@ -309,14 +311,13 @@ export class KiListItem implements ListRow {
     }
 
     if (process.env.NODE_ENV === 'development') {
-      const conflict =
-        count > 1 ||
-        (count === 1 &&
-          (this.nativeLink ||
-            Boolean(this.href?.trim()) ||
-            this.mode !== 'none' ||
-            !blocked.has('end'))) ||
-        (this.mode !== 'none' && Boolean(this.href?.trim()));
+      const conflict = listItemHasConflict(
+        this.mode !== 'none',
+        this.nativeLink,
+        this.href,
+        count,
+        blocked.has('end'),
+      );
       if (conflict && !this.warnedConflict) {
         console.warn(
           '[Kimen] ki-list-item supports one interactive element: a link, an option, or one control in the end slot.',
@@ -367,7 +368,7 @@ export class KiListItem implements ListRow {
     const mode = this.mode;
     const option = mode !== 'none';
     const nativeLink = !option && this.nativeLink;
-    const href = !option && !nativeLink && !this.hasControls ? this.href?.trim() : undefined;
+    const href = generatedListItemHref(option, nativeLink, this.hasControls, this.href);
     const inert = (region: Region): boolean => option && this.blocked.has(region);
     const regions = [
       <div key="start" part="start" hidden={!this.hasStart} inert={inert('start')}>
