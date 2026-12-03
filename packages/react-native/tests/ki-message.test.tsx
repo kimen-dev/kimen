@@ -1,0 +1,64 @@
+// @native:ki-message
+// @native:ki-conversation
+// @spec:115-ki-conversation
+import { KiConversation } from '@kimen/react-native/ki-conversation';
+import { KiMessage } from '@kimen/react-native/ki-message';
+import { expect, it, jest } from '@jest/globals';
+import { screen } from '@testing-library/react-native';
+import { AccessibilityInfo, I18nManager, Text, View } from 'react-native';
+import { messageGroups } from './message-support.js';
+import { navigationThemed, renderNavigation } from './navigation-support.js';
+import { announce, state } from './support.js';
+
+it('S1 S2 S9 S11 S12 S14 renders role-specific content, author and custom actions in RTL', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  await renderNavigation(
+    <KiConversation label="Project chat">
+      <KiMessage messageRole="user">Build status?</KiMessage>
+      <KiMessage messageRole="event" iconName="search">
+        Searched
+      </KiMessage>
+      <KiMessage author="Ava said" avatar={<Text>Avatar</Text>} actions={<Text>Copy</Text>}>
+        <Text>Ready</Text>
+      </KiMessage>
+    </KiConversation>,
+    messageGroups,
+    { tokens: { 'ki-message-user-bg': '#143642' } },
+  );
+  expect(screen.getByLabelText('Project chat')).toBeOnTheScreen();
+  expect(screen.getByLabelText('You said')).toBeOnTheScreen();
+  expect(screen.getByLabelText('System event')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Ava said')).toBeOnTheScreen();
+  expect(screen.getByTestId('kimen-message-user')).toHaveStyle({
+    direction: 'rtl',
+    alignSelf: 'flex-end',
+    backgroundColor: '#143642',
+  });
+  expect(screen.getByTestId('kimen-message-event')).toHaveStyle({ alignSelf: 'center' });
+  expect(screen.getByText('Avatar')).toBeOnTheScreen();
+  expect(screen.getByText('Ready')).toBeOnTheScreen();
+  expect(screen.getByText('Copy')).toBeOnTheScreen();
+});
+
+it('S10 S13 streams a static caret and queues one full reply on completion', async () => {
+  const spoken = announce();
+  const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
+  const transcript = (streaming: boolean, text: string) => (
+    <View>
+      <KiConversation>
+        <KiMessage streaming={streaming}>{text}</KiMessage>
+      </KiConversation>
+    </View>
+  );
+  const view = await renderNavigation(transcript(true, 'Build'), messageGroups);
+  expect(state(screen.getByLabelText('Assistant said')).busy).toBe(true);
+  expect(
+    screen.getByTestId('kimen-message-caret', { includeHiddenElements: true }),
+  ).toBeOnTheScreen();
+  expect(spoken).not.toHaveBeenCalled();
+  await view.rerender(navigationThemed(transcript(false, 'Build ready'), messageGroups));
+  expect(screen.queryByTestId('kimen-message-caret', { includeHiddenElements: true })).toBeNull();
+  expect(spoken).toHaveBeenCalledTimes(1);
+  expect(spoken).toHaveBeenCalledWith('Assistant said. Build ready', { queue: true });
+  expect(focus).not.toHaveBeenCalled();
+});

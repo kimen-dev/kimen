@@ -4374,6 +4374,97 @@
       "checked": "Keep local selection unless the host supplies a new checked value."
     }
   },
+  "ki-message": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:actions",
+          "part:avatar",
+          "part:branches",
+          "part:caret",
+          "part:content",
+          "part:message"
+        ],
+        "reason": "React Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-ghost-neutral-disabled-bg",
+          "css:--ki-button-ghost-neutral-disabled-border",
+          "css:--ki-button-ghost-neutral-disabled-fg",
+          "css:--ki-button-ghost-neutral-hover-bg",
+          "css:--ki-button-ghost-neutral-hover-border",
+          "css:--ki-button-ghost-neutral-hover-fg",
+          "css:--ki-button-ghost-neutral-rest-bg",
+          "css:--ki-button-ghost-neutral-rest-border",
+          "css:--ki-button-ghost-neutral-rest-fg",
+          "css:--ki-button-xs-radius",
+          "css:--ki-control-border-width",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-icon-button-xs-icon-size",
+          "css:--ki-icon-button-xs-size",
+          "css:--ki-layout-conversation-avatar-radius",
+          "css:--ki-layout-conversation-bubble-end-radius",
+          "css:--ki-layout-conversation-caret-block-size",
+          "css:--ki-layout-conversation-caret-inline-size",
+          "css:--ki-layout-conversation-user-max-width",
+          "css:--ki-layout-spacing-2xl",
+          "css:--ki-layout-spacing-3xl",
+          "css:--ki-layout-spacing-9xl",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xl",
+          "css:--ki-layout-spacing-xxs",
+          "css:--ki-message-assistant-fg",
+          "css:--ki-message-avatar-backdrop-filter",
+          "css:--ki-message-avatar-bg",
+          "css:--ki-message-avatar-bg-image",
+          "css:--ki-message-avatar-fg",
+          "css:--ki-message-event-fg",
+          "css:--ki-message-padding",
+          "css:--ki-message-radius",
+          "css:--ki-message-user-backdrop-filter",
+          "css:--ki-message-user-bg",
+          "css:--ki-message-user-bg-image",
+          "css:--ki-message-user-fg",
+          "css:--ki-motion-duration-activity-pulse",
+          "css:--ki-motion-easing-activity-pulse",
+          "css:--ki-outline-low-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-2",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-body-2",
+          "css:--ki-typography-size-caption-2"
+        ],
+        "reason": "The native theme resolves these tokens."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Provide text or native content in a transcript. Supply native messageActions for regenerate and rating controls.",
+        "reason": "Describe native composition and host responsibilities."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "115-ki-conversation",
+        "matrix": "308-react-native-ai-conversation",
+        "heading": "ki-message"
+      },
+      {
+        "spec": "131-message-actions",
+        "matrix": "308-react-native-ai-conversation",
+        "heading": "ki-message actions"
+      }
+    ],
+    "hostMembers": {
+      "messageActions": "Native controls replace data-message-action bindings. Supply localized labels for regenerate and rating actions.",
+      "showActionsLabel": "Native touch and accessibility activation can disclose an earlier reply toolbar."
+    }
+  },
   "ki-meter": {
     "status": "landed",
     "exclusions": [

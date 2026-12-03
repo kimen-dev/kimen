@@ -28,3 +28,15 @@ words through the localized `currentLabel` template.
 The history asks the host to open, create, rename, pin or delete a conversation.
 Update the items after accepting a request. The row menu and delete confirmation
 use platform focus and dismissal. Set `readOnly` to hide management controls.
+
+## Messages
+
+`KiMessage` reads the conversation theme group. Supply plain text or authored
+native content. For example, an application can pass a React Native `Text`
+tree with inline formatting. The native Markdown renderer is a separate lot.
+
+Use `messageActions` with `actionsLabel` to bind localized regenerate, good
+and bad actions. Use the `actions` slot for custom controls. Earlier replies
+with a toolbar show a named disclosure. The host chooses the displayed branch
+by updating `branchIndex` after a branch request. Message arrivals and
+completed streams announce the author and text inside a transcript.

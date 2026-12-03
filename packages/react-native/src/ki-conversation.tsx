@@ -5,15 +5,17 @@ import {
   isAtConversationEnd,
   shouldFollowConversation,
 } from '#kimen-shared/ki-conversation-scroll';
+import { isAssistantReplyRole } from '#kimen-shared/ki-message-reply-order';
 import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 import { passiveAccessibility } from './ai-passive-focus.js';
 import { CompositeAction } from './composite-action.js';
-import { ConversationTranscript } from './conversation-context.js';
+import { ConversationTranscript, conversationMessage } from './conversation-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiConversationProps } from './generated/ki-conversation.js';
+import type { KiMessageProps } from './generated/ki-message.js';
 import type { KiConversationProps } from './generated/ki-conversation.js';
 import { nativeContent } from './native-content.js';
 import { focusOverlayTarget } from './overlay-focus.js';
@@ -38,6 +40,16 @@ export function KiConversation(props: KiConversationProps) {
   });
   const [away, setAway] = useState(false);
   const items = Children.toArray(children);
+  let latest = -1;
+  items.forEach((item, index) => {
+    if (
+      isValidElement<KiMessageProps>(item) &&
+      typeof item.type === 'function' &&
+      Object.hasOwn(item.type, conversationMessage) &&
+      isAssistantReplyRole(item.props.messageRole)
+    )
+      latest = index;
+  });
 
   function updateAway(value: boolean) {
     position.current.away = value;
@@ -118,31 +130,33 @@ export function KiConversation(props: KiConversationProps) {
         pointerEvents="none"
         style={{ position: 'absolute', top: zero, start: zero, end: zero }}
       />
-      <ConversationTranscript.Provider value>
-        <FlatList
-          ref={list}
-          testID="kimen-conversation-viewport"
-          data={items}
-          keyExtractor={(item, index) =>
-            isValidElement(item) && item.key !== null ? item.key : String(index)
-          }
-          renderItem={({ item }) => <>{nativeContent(item)}</>}
-          ItemSeparatorComponent={() => <View style={{ height: tokens['ki-conversation-gap'] }} />}
-          onLayout={({ nativeEvent }) => {
-            position.current.viewport = nativeEvent.layout.height;
-            followGrowth();
-          }}
-          onContentSizeChange={(_width, height) => {
-            position.current.content = height;
-            followGrowth();
-          }}
-          onScrollBeginDrag={() => {
-            position.current.jump = undefined;
-            position.current.followed = undefined;
-          }}
-          onScroll={onScroll}
-        />
-      </ConversationTranscript.Provider>
+      <FlatList
+        ref={list}
+        testID="kimen-conversation-viewport"
+        data={items}
+        keyExtractor={(item, index) =>
+          isValidElement(item) && item.key !== null ? item.key : String(index)
+        }
+        renderItem={({ item, index }) => (
+          <ConversationTranscript.Provider value={index < latest}>
+            {nativeContent(item)}
+          </ConversationTranscript.Provider>
+        )}
+        ItemSeparatorComponent={() => <View style={{ height: tokens['ki-conversation-gap'] }} />}
+        onLayout={({ nativeEvent }) => {
+          position.current.viewport = nativeEvent.layout.height;
+          followGrowth();
+        }}
+        onContentSizeChange={(_width, height) => {
+          position.current.content = height;
+          followGrowth();
+        }}
+        onScrollBeginDrag={() => {
+          position.current.jump = undefined;
+          position.current.followed = undefined;
+        }}
+        onScroll={onScroll}
+      />
       {stickToBottom && away && (
         <View
           testID="kimen-conversation-jump"

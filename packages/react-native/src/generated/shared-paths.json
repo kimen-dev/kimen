@@ -142,6 +142,15 @@
       "#kimen-shared/ki-menu-selection": [
         "../../../elements/src/components/ki-menu/ki-menu.selection.ts"
       ],
+      "#kimen-shared/ki-message-behavior": [
+        "../../../elements/src/components/ki-message/ki-message.behavior.ts"
+      ],
+      "#kimen-shared/ki-message-branches": [
+        "../../../elements/src/components/ki-message/ki-message.branches.ts"
+      ],
+      "#kimen-shared/ki-message-reply-order": [
+        "../../../elements/src/components/ki-message/ki-message.reply-order.ts"
+      ],
       "#kimen-shared/ki-notification-center-read": [
         "../../../elements/src/components/ki-notification-center/ki-notification-center.read.ts"
       ],
@@ -478,6 +487,9 @@
       "@kimen/react-native/theme/onmars/ki-menu-item": [
         "./tokens/onmars/ki-menu-item.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-message": [
+        "./tokens/onmars/ki-message.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-meter": [
         "./tokens/onmars/ki-meter.ts"
       ],
@@ -807,6 +819,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-menu-item": [
         "./tokens/material3/ki-menu-item.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-message": [
+        "./tokens/material3/ki-message.ts"
       ],
       "@kimen/react-native/theme/material3/ki-meter": [
         "./tokens/material3/ki-meter.ts"

@@ -235,6 +235,10 @@
       "types": "./dist/types/react-native/src/ki-menu-item.d.ts",
       "import": "./dist/ki-menu-item.js"
     },
+    "./ki-message": {
+      "types": "./dist/types/react-native/src/ki-message.d.ts",
+      "import": "./dist/ki-message.js"
+    },
     "./ki-meter": {
       "types": "./dist/types/react-native/src/ki-meter.d.ts",
       "import": "./dist/ki-meter.js"
@@ -679,6 +683,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-menu-item.d.ts",
       "import": "./dist/theme/onmars/ki-menu-item.js"
     },
+    "./theme/onmars/ki-message": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-message.d.ts",
+      "import": "./dist/theme/onmars/ki-message.js"
+    },
     "./theme/onmars/ki-meter": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-meter.d.ts",
       "import": "./dist/theme/onmars/ki-meter.js"
@@ -1118,6 +1126,10 @@
     "./theme/material3/ki-menu-item": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-menu-item.d.ts",
       "import": "./dist/theme/material3/ki-menu-item.js"
+    },
+    "./theme/material3/ki-message": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-message.d.ts",
+      "import": "./dist/theme/material3/ki-message.js"
     },
     "./theme/material3/ki-meter": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-meter.d.ts",

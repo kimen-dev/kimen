@@ -408,6 +408,15 @@ function generateComponent(tag, definition, stencil, entry) {
     lang: ['string', 'Explicit locale for formatting and editing.'],
     scrollOffset: ['number', 'Vertical scroll position in dp.'],
     bottomInset: ['number', 'Bottom safe-area inset in dp.'],
+    messageActions: [
+      'readonly { kind: "regenerate" | "good" | "bad"; label: string; disabled?: boolean; onClick?: () => void }[]',
+      'Ordered actions for the assistant toolbar, replacing DOM action attributes.',
+    ],
+    showActionsLabel: [
+      'string',
+      'Accessible name of the earlier reply action disclosure.',
+      '"Show reply actions"',
+    ],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
   for (const field of hostMembersUsed) {
