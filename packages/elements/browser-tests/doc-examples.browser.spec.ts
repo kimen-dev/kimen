@@ -32,6 +32,31 @@ it('S1: discovers published HTML blocks', () => {
   expect(examples.length).toBeGreaterThan(0);
 });
 
+it('S1: reports an error after an inline module awaits setup', async () => {
+  const issues = await commands.auditDocExample(`
+    <p>Example content</p>
+    <script type="module">
+      await new Promise(resolve => setTimeout(resolve, 750));
+      throw new Error('module setup failed');
+    </script>
+  `);
+  expect(issues).toContain('Page error: module setup failed');
+});
+
+it('S1: awaits setup registered by an example before closing its page', async () => {
+  const issues = await commands.auditDocExample(`
+    <p>Example content</p>
+    <script>
+      window.kimenDocExampleSetup = {
+        then(_, reject) {
+          queueMicrotask(() => reject(new Error('registered setup failed')));
+        }
+      };
+    </script>
+  `);
+  expect(issues).toContain('Page error: registered setup failed');
+});
+
 it.each(examples)(
   'S1 S2 S3: $name',
   async ({ name, html }) => {

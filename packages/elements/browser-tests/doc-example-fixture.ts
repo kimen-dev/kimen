@@ -9,7 +9,13 @@ const sceneModules = import.meta.glob<{ defineCustomElement: () => void }>(
   '../../animation/dist/components/ki-*.js',
 );
 
-export async function auditExample(html: string): Promise<string[]> {
+export async function auditExample({
+  html,
+  modules,
+}: {
+  html: string;
+  modules: readonly string[];
+}): Promise<string[]> {
   const root = document.getElementById('kimen-doc-example');
   if (!root) throw new Error('Missing example surface');
   const authored = document.createElement('template');
@@ -50,6 +56,20 @@ export async function auditExample(html: string): Promise<string[]> {
       | undefined;
     return definition?.formAssociated === true;
   });
+  // Import the same URLs as the parser. The module registry shares their evaluation,
+  // so this waits for top-level await and reports rejections without rerunning setup.
+  const setup = await Promise.allSettled(
+    modules.map((path) => import(/* @vite-ignore */ new URL(path, document.baseURI).href)),
+  );
+  for (const result of setup) {
+    if (result.status === 'rejected') issues.push(pageError(result.reason));
+  }
+  // Classic scripts and modules can expose startup work they launched separately.
+  try {
+    await (window as Window & { kimenDocExampleSetup?: PromiseLike<unknown> }).kimenDocExampleSetup;
+  } catch (error) {
+    issues.push(pageError(error));
+  }
   const { violations, untriaged } = await auditAccessibility(root);
   return [
     ...new Set([
@@ -63,4 +83,8 @@ export async function auditExample(html: string): Promise<string[]> {
       ...untriaged.map(({ key, target }) => `Unverified axe finding ${key} on ${target}`),
     ]),
   ];
+}
+
+function pageError(error: unknown): string {
+  return `Page error: ${error instanceof Error ? error.message : String(error)}`;
 }
