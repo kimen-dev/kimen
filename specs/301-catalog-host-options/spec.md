@@ -1,5 +1,10 @@
 # Spec 301 · Catalog options for an MCP host
 
+To narrow props, enums or plots, use `restrictCatalog()` with `/prompt` or
+`/compact`. The root does not inspect hand-narrowed catalogs for restrictions.
+The marker is a usability diagnostic for trusted host code. Catalog mutations
+after derivation and proxies whose reads change are outside the contract.
+
 ## Derived from
 
 Desktop integration feedback on Kimen 0.9.0, points 2, 8 and 10. The host selects its own component vocabulary and sends UI specs through the guarded renderer. Spec 032 defines catalog registration and spec 033 defines emitter artifacts.
@@ -98,6 +103,6 @@ Feature: Catalog options for an MCP host
     Given a host has narrowed a catalog or requested a closed tree
     When it requests a prompt, schema or tool from the main entry
     Then the diagnostic names the matching entry point for that artifact
-    And a structural copy or extension of a narrowed catalog receives the same diagnostic
-    And the emitter rejects accessor properties without reading them
+    And a spread, structured clone, JSON copy or public-field reconstruction retains the diagnostic
+    And original and reconstructed host registrations are accepted
 ```

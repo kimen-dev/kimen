@@ -144,7 +144,15 @@ export function formatHostPrompt(
       ),
     ),
     hostBlocks(entries, options),
-    exampleSpec(catalog, entries, closedTree),
+    exampleSpec(
+      catalog,
+      entries.filter(([, entry]) =>
+        Object.values(entry.props).every(
+          ({ scene }) => !scene || typeof scene.issues === 'function',
+        ),
+      ),
+      closedTree,
+    ),
     fields,
     instructions,
   );

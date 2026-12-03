@@ -1,4 +1,3 @@
-import { catalogStructure } from './generated/catalog-structure.js';
 import {
   type Catalog,
   type CatalogEntry,
@@ -6,16 +5,7 @@ import {
   deepFreeze,
 } from './validate.js';
 
-const trusted = /* @__PURE__ */ new WeakSet();
-const restrictions = /* @__PURE__ */ new WeakMap<object, boolean | null>();
 const narrowed = /* @__PURE__ */ new WeakMap<Catalog, ReadonlyMap<string, readonly string[]>>();
-
-/** Record provenance only at catalog construction, after its contents are known. */
-export function rememberCatalog(catalog: Catalog, restricted = false): Catalog {
-  trusted.add(catalog);
-  if (restricted) restrictions.set(catalog, true);
-  return catalog;
-}
 
 function propNarrowed(
   name: string,
@@ -31,42 +21,16 @@ function propNarrowed(
   );
 }
 
-function narrowsProps(original: CatalogEntry['props'], props: CatalogEntry['props']): boolean {
-  return Object.entries(original).some(([name, prop]) => propNarrowed(name, prop, props));
-}
-
-interface CatalogSnapshot {
-  readonly restricted?: unknown;
-  readonly components?: Readonly<Record<string, Partial<CatalogEntry> | null>>;
-}
-
-/** Compare a catalog snapshot against the built-in contracts it still offers. */
-export function inheritedRestriction(catalog: object, snapshot: CatalogSnapshot): boolean {
-  if (trusted.has(catalog)) return restrictions.get(catalog) === true;
-  return (
-    snapshot.restricted === true ||
-    Object.entries(snapshot.components ?? {}).some(([tag, entry]) => {
-      const original = Object.hasOwn(catalogStructure.components, tag)
-        ? catalogStructure.components[tag]
-        : undefined;
-      return original !== undefined && narrowsProps(original.props, entry?.props ?? {});
-    })
-  );
-}
-
-/** Recognize a restricted catalog, or return null when it carries non-data members. */
+/** Reads the copyable restriction marker without evaluating an accessor. */
 export function catalogRestriction(catalog: object): boolean | null {
-  const cached = restrictions.get(catalog);
-  if (cached !== undefined) return cached;
-  if (trusted.has(catalog)) return false;
-  let status: boolean | null = null;
   try {
-    if (hasDataProperties(catalog)) status = inheritedRestriction(catalog, catalog);
+    const marker = Object.getOwnPropertyDescriptor(catalog, 'restricted');
+    if (marker && !('value' in marker)) return null;
+    if (marker?.value === true) return true;
+    return hasDataProperties(catalog) ? false : null;
   } catch {
-    // A foreign object can throw during descriptor inspection.
+    return null;
   }
-  restrictions.set(catalog, status);
-  return status;
 }
 
 /** Catalog entries may share arrays or records. Inspect each object once without reading getters. */
@@ -103,9 +67,24 @@ export function catalogNarrowedProps(catalog: Catalog, tag: string): readonly st
   return narrowed.get(catalog)?.get(tag);
 }
 
+// Scene contracts carry an executable validator for local rendering. Keep it
+// callable in the original restriction and out of serialized artifact data.
+function copyCatalogData<T>(data: T): T {
+  if (data === null || typeof data !== 'object') return data;
+  if (Array.isArray(data)) return data.map(copyCatalogData) as T;
+  const copy = {};
+  for (const [key, value] of Object.entries(data)) {
+    Object.defineProperty(copy, key, {
+      enumerable: typeof value !== 'function',
+      value: copyCatalogData(value),
+    });
+  }
+  return copy as T;
+}
+
 /** Creates an explicitly restricted catalog from the host's filtered component map. */
 export function restrictCatalog(catalog: Catalog, components: Catalog['components']): Catalog {
-  const result = rememberCatalog({ ...catalog, components, restricted: true }, true);
+  const result = deepFreeze(copyCatalogData<Catalog>({ ...catalog, components, restricted: true }));
   const changes = new Map<string, readonly string[]>();
   for (const [tag, { props }] of Object.entries(components)) {
     const changed = new Set(catalogNarrowedProps(catalog, tag));
@@ -119,9 +98,4 @@ export function restrictCatalog(catalog: Catalog, components: Catalog['component
   }
   narrowed.set(result, changes);
   return result;
-}
-
-/** Seal the generated default catalog before recording it. */
-export function rememberDefaultCatalog(catalog: Catalog): Catalog {
-  return rememberCatalog(deepFreeze(catalog));
 }

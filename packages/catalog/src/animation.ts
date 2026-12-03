@@ -12,7 +12,6 @@ import {
   validateSceneData,
 } from './generated/scenes/scene-validation.js';
 import { catalogData } from './generated/catalog.js';
-import { rememberCatalog } from './provenance.js';
 import { type Catalog, type CatalogEntry, deepFreeze } from './validate.js';
 
 export type {
@@ -73,33 +72,31 @@ function withSceneContract(
 
 /** Base catalog plus the opt-in Animation components. Register the scene elements first. */
 export const animationCatalog: Catalog = /* @__PURE__ */ (() =>
-  rememberCatalog(
-    deepFreeze({
-      ...catalogData,
-      components: {
-        ...catalogData.components,
-        ...(explainer
-          ? {
-              [explainer.tag]: withSceneContract(
-                explainer,
-                { schema: explainerSchema, issues: (value) => validateExplainerSpec(value).issues },
-                'Serialized explainer spec.',
-              ),
-            }
-          : {}),
-        ...Object.fromEntries(
-          scenes.map(({ descriptor, schema, entry }) => [
-            entry.tag,
-            withSceneContract(
-              entry,
-              { schema, issues: (value) => validateScene(descriptor, value).issues },
-              'Serialized scene spec.',
+  deepFreeze({
+    ...catalogData,
+    components: {
+      ...catalogData.components,
+      ...(explainer
+        ? {
+            [explainer.tag]: withSceneContract(
+              explainer,
+              { schema: explainerSchema, issues: (value) => validateExplainerSpec(value).issues },
+              'Serialized explainer spec.',
             ),
-          ]),
-        ),
-      },
-    }),
-  ))();
+          }
+        : {}),
+      ...Object.fromEntries(
+        scenes.map(({ descriptor, schema, entry }) => [
+          entry.tag,
+          withSceneContract(
+            entry,
+            { schema, issues: (value) => validateScene(descriptor, value).issues },
+            'Serialized scene spec.',
+          ),
+        ]),
+      ),
+    },
+  }))();
 
 /** Validate a standalone scene and report human-readable paths. */
 export function validateSceneSpec(input: unknown): {

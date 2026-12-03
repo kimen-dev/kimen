@@ -79,11 +79,16 @@ the standard text. [See the cart surface recipe](https://kimen.dev/docs/guides/e
 
 For prop, enum or plot restrictions, pass the filtered component map to
 `restrictCatalog(catalog, components)` from either emitter subpath. Use the
-returned catalog with the emitter and the Catalog validator or renderer. Keep its
-`restricted: true` metadata when copying it between processes. The root
-recognizes catalogs created by Kimen and checks other catalogs against
-the built-in vocabulary once per object. A restricted catalog receives a
-`restricted-catalog` diagnostic naming the subpath.
+returned frozen catalog with the emitter and the Catalog validator or renderer.
+Keep its public `restricted: true` field when rebuilding it from public fields.
+Spread, structured clone and JSON copies preserve it. The root checks this
+field and returns a `restricted-catalog` diagnostic naming the subpath.
+
+To narrow props, enums or plots, use `restrictCatalog()` with `/prompt` or
+`/compact`. The root does not inspect hand-narrowed catalogs for restrictions.
+Host code owns the catalog it passes in. Mutations after derivation and proxies
+that change between reads are outside this contract. Standalone registrations
+and their public-field copies remain ordinary catalogs at the root.
 
 - `@kimen/emitter/prompt` exports `catalogPrompt`.
 - `@kimen/emitter/compact` exports `uiSpecJsonSchema` and `uiSpecTool` for full

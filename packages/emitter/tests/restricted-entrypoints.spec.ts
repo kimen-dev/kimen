@@ -1,5 +1,6 @@
 // @spec:301-catalog-host-options
 import { catalogData, createCatalog } from '@kimen/catalog';
+import { animationCatalog } from '@kimen/catalog/animation';
 import { expect, it } from 'vitest';
 import { catalogPrompt, uiSpecJsonSchema, uiSpecTool } from '../src/index.js';
 import {
@@ -100,74 +101,91 @@ it('S11 keeps the restriction when registration extends the marked catalog', () 
   });
 });
 
-it.each(['prop', 'enum', 'plot'] as const)(
-  'S11 rejects an unmarked catalog structurally narrowed by %s',
-  (restriction) => {
-    const { 'ki-card': card, 'ki-chip': chip, 'ki-chart': chart } = catalogData.components;
-    const withoutHref = Object.fromEntries(
-      Object.entries(card.props).filter(([name]) => name !== 'href'),
-    );
-    const components = {
-      prop: { 'ki-card': { ...card, props: withoutHref } },
-      enum: {
-        'ki-chip': {
-          ...chip,
-          props: { ...chip.props, type: { ...chip.props.type, values: ['assist'] } },
-        },
-      },
-      plot: {
-        'ki-chart': {
-          ...chart,
-          props: { ...chart.props, type: { ...chart.props.type, values: ['histogram'] } },
-        },
-      },
-    }[restriction];
-    const catalog = { ...catalogData, components };
-    for (const derive of [catalogPrompt, uiSpecJsonSchema, uiSpecTool]) {
-      expect(derive(catalog)).toMatchObject({
-        ok: false,
-        issues: [{ code: 'restricted-catalog' }],
-      });
-    }
-  },
-);
-
 function rebuildCatalog(catalog: ReturnType<typeof restrictCatalog>) {
-  const { catalogSchemaVersion, components, elementsVersion } = catalog;
-  return { catalogSchemaVersion, components, elementsVersion };
+  const { catalogSchemaVersion, components, elementsVersion, restricted } = catalog;
+  return { catalogSchemaVersion, components, elementsVersion, ...(restricted && { restricted }) };
 }
 
-it('S11 classifies a catalog rebuilt from public fields', () => {
-  const catalog = rebuildCatalog(narrowChip());
-  expect(catalogPrompt(catalog)).toMatchObject({
-    ok: false,
-    issues: [{ code: 'restricted-catalog' }],
+const copies = [
+  ['spread', (catalog: ReturnType<typeof restrictCatalog>) => ({ ...catalog })],
+  ['structured clone', structuredClone<ReturnType<typeof restrictCatalog>>],
+  [
+    'JSON',
+    (catalog: ReturnType<typeof restrictCatalog>) =>
+      JSON.parse(JSON.stringify(catalog)) as ReturnType<typeof restrictCatalog>,
+  ],
+  ['public fields', rebuildCatalog],
+] as const;
+
+it.each(copies)('S11 redirects a restricted catalog copied using %s', (_form, copy) => {
+  const catalog = copy(narrowChip());
+  for (const [derive, subpath] of [
+    [catalogPrompt, 'prompt'],
+    [uiSpecJsonSchema, 'compact'],
+    [uiSpecTool, 'compact'],
+  ] as const) {
+    const result = derive(catalog);
+    expect(result).toMatchObject({
+      ok: false,
+      issues: [{ code: 'restricted-catalog' }],
+    });
+    expect(result.issues[0]?.message).toContain(`@kimen/emitter/${subpath}`);
+  }
+  expect(hostPrompt(catalog)).toEqual(hostPrompt(narrowChip()));
+  expect(hostSchema(catalog)).toEqual(hostSchema(narrowChip()));
+});
+
+it('S11 copies an Animation restriction for derivation and retains its local validator', () => {
+  const tag = 'ki-scene-agent-loop';
+  const entry = animationCatalog.components[tag];
+  if (!entry) throw new Error('Missing Animation catalog entry');
+  const catalog = restrictCatalog(animationCatalog, { [tag]: entry });
+  const copy = structuredClone(catalog);
+  expect(catalog.components[tag]?.props.spec?.scene?.issues).toBe(entry.props.spec?.scene?.issues);
+  expect(catalogPrompt(copy).ok).toBe(false);
+  expect(hostPrompt(copy)).toEqual(hostPrompt(catalog));
+  expect(hostSchema(copy)).toEqual(hostSchema(catalog));
+});
+
+it('S11 restrictCatalog owns and freezes the copied data', () => {
+  const entry = catalogData.components['ki-chip'];
+  const values = ['assist'];
+  const components = {
+    'ki-chip': { ...entry, props: { ...entry.props, type: { ...entry.props.type, values } } },
+  };
+  const catalog = restrictCatalog(catalogData, components);
+  values.push('input');
+  expect(catalog.components['ki-chip']?.props.type?.values).toEqual(['assist']);
+  expect(Object.isFrozen(catalog)).toBe(true);
+  expect(Object.isFrozen(catalog.components)).toBe(true);
+  expect(Object.isFrozen(catalog.components['ki-chip']?.props.type?.values)).toBe(true);
+  expect(Object.getOwnPropertyDescriptor(catalog, 'restricted')).toMatchObject({
+    value: true,
+    enumerable: true,
   });
 });
 
-it('S11 extending an unmarked restriction preserves it', () => {
-  const result = createCatalog(
-    {
-      components: {
-        'host-status': {
-          tag: 'host-status',
-          description: 'Shows a status.',
-          whenToUse: 'Show a status.',
-          whenNotToUse: 'Use a different component for metrics.',
-          props: { mode: { type: 'enum', values: ['legacy', 'current'], description: 'Mode.' } },
-          slots: {},
-          events: {},
-        },
+it.each([
+  ['original', (catalog: ReturnType<typeof restrictCatalog>) => catalog],
+  ['public fields', rebuildCatalog],
+] as const)('S11 accepts a host registration using %s', (_form, copy) => {
+  const result = createCatalog({
+    components: {
+      'ki-card': {
+        tag: 'ki-card',
+        description: 'Shows a status.',
+        whenToUse: 'Show a status.',
+        whenNotToUse: 'Use a different component for metrics.',
+        props: { mode: { type: 'enum', values: ['legacy', 'current'], description: 'Mode.' } },
+        slots: {},
+        events: {},
       },
     },
-    { extend: rebuildCatalog(narrowChip()) },
-  );
-  expect(result.ok).toBe(true);
-  if (!result.ok) throw new Error(JSON.stringify(result.issues));
-  expect(uiSpecTool(result.catalog)).toMatchObject({
-    ok: false,
-    issues: [{ code: 'restricted-catalog' }],
   });
+  if (!result.ok) throw new Error(JSON.stringify(result.issues));
+  for (const derive of [catalogPrompt, uiSpecJsonSchema, uiSpecTool]) {
+    expect(derive(copy(result.catalog)).ok).toBe(true);
+  }
 });
 
 it('S11 rejects a throwing accessor without evaluating it', () => {

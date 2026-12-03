@@ -79,5 +79,5 @@ Feature: Catalog options for an MCP host
     Given a host has narrowed a catalog or requested a closed tree
     When it requests a prompt, schema or tool from the main entry
     Then the diagnostic names the matching entry point for that artifact
-    And a structural copy or extension of a narrowed catalog receives the same diagnostic
-    And the emitter rejects accessor properties without reading them
+    And a spread, structured clone, JSON copy or public-field reconstruction retains the diagnostic
+    And original and reconstructed host registrations are accepted
