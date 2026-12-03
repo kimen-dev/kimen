@@ -1,7 +1,7 @@
 import { isValidElement, useLayoutEffect, useRef } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { ViewProps, ViewStyle } from 'react-native';
 import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
 
 import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
@@ -26,7 +26,7 @@ interface CompositeSheetProps {
   stack?: {
     viewport: {
       attach: (child: OverlayFocusTarget | null, root: OverlayOpenerRef) => void;
-      measure: () => void;
+      onLayout: NonNullable<ViewProps['onLayout']>;
     };
     panel: ViewStyle & { width: number; maxHeight: number };
     padding: ViewStyle;
@@ -232,7 +232,7 @@ export function CompositeSheet({
                       }
                     : viewport.ref
                 }
-                onLayout={stackViewport?.measure ?? viewport.measure}
+                onLayout={stackViewport?.onLayout ?? viewport.measure}
                 collapsable={false}
                 pointerEvents="box-none"
                 style={{

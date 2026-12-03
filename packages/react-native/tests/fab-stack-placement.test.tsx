@@ -714,3 +714,76 @@ it.each(['ltr', 'rtl'] as const)(
     expect(panelTop + Number(panel.height)).toBe(closeTop - triggerGap);
   },
 );
+
+it.each(['ltr', 'rtl'] as const)(
+  'S1 S13 clamps the %s stack when the modal layout shrinks before window dimensions',
+  async (direction) => {
+    jest.useFakeTimers();
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const { width, height } = Dimensions.get('window');
+    await act(() => {
+      resizeFabWindow(320, 480);
+    });
+    const safeTop = 24;
+    let modalHeight = 480;
+    let safeHeight = 422;
+    const measureChild = jest.fn<Parameters<typeof measureFabFrames>[0]>((callback) => {
+      callback(0, safeTop, 320, safeHeight);
+    });
+    measureFabFrames(
+      (callback) => {
+        callback(0, 0, 0, 0);
+      },
+      measureChild,
+      'Actions',
+      (callback) => {
+        callback(0, 0, 320, modalHeight);
+      },
+    );
+    try {
+      await renderOverlay(
+        <KiFabMenu open label="Actions">
+          {asyncLayoutActions}
+        </KiFabMenu>,
+        { direction },
+      );
+      await commitFabFrame();
+      const close = first(expandedFab());
+      const closeBottom = () => {
+        const { top, height } = styles(close.parent ?? close);
+        return safeTop + Number(top) + Number(height);
+      };
+      expect(closeBottom()).toBe(446);
+      const panel = screen.getByTestId('kimen-composite-sheet');
+      const safeArea = panel.parent ?? panel;
+
+      modalHeight = 420;
+      safeHeight = 362;
+      measureChild.mockClear();
+      await fireEvent(safeArea, 'layout', {
+        nativeEvent: { layout: { x: 0, y: safeTop, width: 320, height: safeHeight } },
+      });
+
+      expect(Dimensions.get('window').height).toBe(480);
+      expect(first(expandedFab())).toBe(close);
+      expect(close).toBeVisible();
+      expect(closeBottom()).toBeLessThanOrEqual(386);
+      const { top, height: panelHeight } = styles(panel);
+      expect(Number(top)).toBeGreaterThanOrEqual(0);
+      expect(safeTop + Number(top) + Number(panelHeight)).toBeLessThan(
+        closeBottom() - Number(styles(close.parent ?? close).height),
+      );
+      expect(measureChild).not.toHaveBeenCalled();
+
+      await act(() => {
+        resizeFabWindow(320, 420);
+        jest.runOnlyPendingTimers();
+      });
+      expect(closeBottom()).toBeLessThanOrEqual(386);
+    } finally {
+      await act(() => {
+        resizeFabWindow(width, height);
+      });
+    }
+  },
+);

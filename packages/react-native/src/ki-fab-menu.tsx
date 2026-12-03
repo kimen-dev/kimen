@@ -13,6 +13,7 @@ import {
 } from 'react';
 import type { ReactElement } from 'react';
 import { Animated, PixelRatio, View, useWindowDimensions } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
 
 import { CompositeSheet } from './composite-sheet.js';
 import { FabControl, FabPosition } from './fab-control.js';
@@ -48,8 +49,13 @@ function contains(bounds: Frame, frame: Frame) {
   );
 }
 
+function matchesSize(frame: Frame, width: number, height: number) {
+  return Math.abs(frame.width - width) <= 1 && Math.abs(frame.height - height) <= 1;
+}
+
 function useFabViewport(open: boolean, opening: number, width: number, height: number) {
   const key = JSON.stringify([opening, width, height]);
+  const [layout, setLayout] = useState<Frame>();
   const [sample, setSample] = useState<{ key: string; frame?: Frame }>({ key });
   if (sample.key !== key) setSample({ key });
   const targets = useRef<{ child: OverlayFocusTarget; root: OverlayOpenerRef } | null>(null);
@@ -60,51 +66,50 @@ function useFabViewport(open: boolean, opening: number, width: number, height: n
     if (!open || !child || !root) return;
 
     const request = ++sequence.current;
-    let outer: Frame | undefined;
-    let safeArea: Frame | undefined;
-    function publish() {
-      if (request !== sequence.current || !outer || !safeArea || !contains(outer, safeArea)) return;
-      const frame = safeArea;
-      setSample((previous) =>
-        previous.key !== key ||
-        (previous.frame?.x === frame.x &&
-          previous.frame.y === frame.y &&
-          previous.frame.width === frame.width &&
-          previous.frame.height === frame.height)
-          ? previous
-          : { key, frame },
-      );
-    }
-    // Ask both native views in the same request. The safe area can be smaller than the window.
     root.measureInWindow((x, y, measuredWidth, measuredHeight) => {
-      const frame = { x, y, width: measuredWidth, height: measuredHeight };
+      const outer = { x, y, width: measuredWidth, height: measuredHeight };
       if (
-        Math.abs(width - measuredWidth) <= 1 &&
-        Math.abs(height - measuredHeight) <= 1 &&
-        contains({ x: 0, y: 0, width, height }, frame)
-      ) {
-        outer = frame;
-        publish();
-      }
-    });
-    child.measureInWindow((x, y, width, height) => {
-      if (width <= 0 || height <= 0) return;
-      safeArea = { x, y, width, height };
-      publish();
+        request !== sequence.current ||
+        !matchesSize(outer, width, height) ||
+        !contains({ x: 0, y: 0, width, height }, outer)
+      )
+        return;
+      child.measureInWindow((x, y, width, height) => {
+        const frame = { x, y, width, height };
+        if (request !== sequence.current || width <= 0 || height <= 0 || !contains(outer, frame))
+          return;
+        setSample((previous) =>
+          previous.key !== key ||
+          (previous.frame?.x === frame.x &&
+            previous.frame.y === frame.y &&
+            previous.frame.width === frame.width &&
+            previous.frame.height === frame.height)
+            ? previous
+            : { key, frame },
+        );
+      });
     });
   }, [open, key, width, height]);
   useLayoutEffect(() => {
+    if (!open) setLayout(undefined);
     measure();
     return () => {
       sequence.current += 1;
     };
-  }, [measure]);
+  }, [measure, open]);
 
   return {
     attach: (child: OverlayFocusTarget | null, root: OverlayOpenerRef) => {
       targets.current = child && { child, root };
     },
-    measure,
+    onLayout: (event: LayoutChangeEvent) => {
+      if (!open) return;
+      // Child layout already uses modal coordinates and can lead a window resize.
+      setLayout(event.nativeEvent.layout);
+      setSample({ key });
+      measure();
+    },
+    layout,
     frame: sample.key === key ? sample.frame : undefined,
   };
 }
@@ -281,11 +286,21 @@ export function KiFabMenu(props: KiFabMenuProps) {
   );
   const { width, height, fontScale } = useWindowDimensions();
   const viewport = useFabViewport(open || presented, opening, width, height);
-  const modalBounds = viewport.frame ?? { x: 0, y: 0, width, height };
+  const measuredArea = viewport.frame;
+  const modalBounds = viewport.layout ?? measuredArea ?? { x: 0, y: 0, width, height };
   const inset = Math.max(0, bottomInset ?? 0);
+  // Window measurements supply an origin for the opener. The child layout determines the size.
+  const measuredOrigin =
+    measuredArea && matchesSize(measuredArea, modalBounds.width, modalBounds.height)
+      ? measuredArea
+      : undefined;
   const usable = {
-    ...modalBounds,
-    height: Math.max(0, Math.min(modalBounds.height, height - inset - modalBounds.y)),
+    x: measuredOrigin?.x ?? modalBounds.x,
+    y: measuredOrigin?.y ?? modalBounds.y,
+    width: modalBounds.width,
+    height: inset
+      ? Math.max(0, Math.min(modalBounds.height, height - inset - modalBounds.y))
+      : modalBounds.height,
   };
   const [layoutVersion, onOpenerLayout] = useReducer((version: number) => version + 1, 0);
   const trigger = useFabFrame(
@@ -353,7 +368,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
       cancelAnimationFrame(frame);
     };
   }, [decision, open, opening, presented, reducedMotion, revealedOpening]);
-  const stack = resolveFabStack(trigger.frame, usable, {
+  const stack = resolveFabStack(measuredOrigin && trigger.frame, usable, {
     direction,
     offset: tokens['ki-fab-offset'],
     fallbackSize,
