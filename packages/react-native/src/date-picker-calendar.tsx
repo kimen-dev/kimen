@@ -162,8 +162,6 @@ export function DatePickerCalendar({
   const focusDay = start.startsWith(month)
     ? start
     : rows.flat().find((day) => day && inBounds(day, min, max));
-  const actionFill = tokens['ki-date-picker-selected-bg'];
-  const actionInk = tokens['ki-date-picker-selected-fg'];
   useAnnouncement(title);
 
   return (
@@ -186,9 +184,6 @@ export function DatePickerCalendar({
             <PickerChoice
               key={step}
               label={label}
-              selected={false}
-              selectedFill={actionFill}
-              selectedInk={actionInk}
               disabledInk={tokens['ki-date-picker-nav-disabled-fg']}
               disabled={candidate.startsWith(month)}
               onSelect={() => {

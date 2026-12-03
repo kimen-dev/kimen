@@ -44,7 +44,7 @@ const {
 /** Collects a date or range with localized entry and a native calendar. */
 export function KiDatePicker(props: KiDatePickerProps): ReactElement {
   const options = resolveKiDatePickerProps(props);
-  const { tokens } = useComponentTheme('ki-date-picker', 'ki-input');
+  useComponentTheme('ki-date-picker', 'ki-input');
   const opener = useRef<OverlayFocusTarget>(null);
   const initial = useRef<OverlayFocusTarget>(null);
   const [session, setSession] = useState<CalendarSession>();
@@ -136,8 +136,6 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
             label={options.cancelLabel}
             fallbackName={defaultCancelLabel}
             target={target}
-            selectedFill={tokens['ki-surface-raised']}
-            selectedInk={tokens['ki-text-high-em']}
             onSelect={dismiss}
           />
         )}
@@ -164,10 +162,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
               <PickerChoice
                 label={options.applyLabel}
                 fallbackName={defaultApplyLabel}
-                selected={false}
                 disabled={complete === undefined}
-                selectedFill={tokens['ki-date-picker-selected-bg']}
-                selectedInk={tokens['ki-date-picker-selected-fg']}
                 onSelect={() => {
                   if (complete !== undefined) apply(complete);
                 }}

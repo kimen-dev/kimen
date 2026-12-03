@@ -146,8 +146,6 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
             label={options.closeLabel}
             fallbackName={defaultCloseLabel}
             target={target}
-            selectedFill={tokens['ki-surface-raised']}
-            selectedInk={tokens['ki-text-high-em']}
             onSelect={dismiss}
           />
         )}

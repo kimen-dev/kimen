@@ -78,7 +78,14 @@ export function PickerField({
       >
         {label}
       </Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', ...paint.shell }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          ...paint.shell,
+          ...(state === 'invalid' && { borderColor: tokens['ki-text-danger-high-em'] }),
+        }}
+      >
         <FieldAffix>{start}</FieldAffix>
         <TextInput
           ref={editor}

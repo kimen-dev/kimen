@@ -7,7 +7,7 @@ import { KiTimeInput } from '@kimen/react-native/ki-time-input';
 import { tokens as form } from '@kimen/react-native/theme/onmars/ki-form';
 import { tokens as input } from '@kimen/react-native/theme/onmars/ki-input';
 import { tokens as time } from '@kimen/react-native/theme/onmars/ki-time-input';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { createRef, forwardRef, useImperativeHandle, useLayoutEffect } from 'react';
 import { AccessibilityInfo, Platform, View } from 'react-native';
 import type { ScrollViewProps } from 'react-native';
@@ -162,7 +162,10 @@ it('S5 S8 tracks a new host value silently and paints the selected slot', async 
         onKiChange={change}
       />,
       groups,
-      { scheme: 'dark', tokens: { 'ki-time-input-selected-bg': '#523456' } },
+      {
+        scheme: 'dark',
+        tokens: { 'ki-time-input-selected-bg': '#523456', 'ki-time-input-selected-fg': '#eeeefa' },
+      },
     );
   const mounted = await render(view('09:00'));
   await fireEvent.press(picker());
@@ -171,6 +174,7 @@ it('S5 S8 tracks a new host value silently and paints the selected slot', async 
   await mounted.rerender(view('09:30'));
   expect(state(suggestion('09:30')).selected).toBe(true);
   expect(styles(suggestion('09:30')).backgroundColor).toBe('#523456');
+  expect(styles(within(suggestion('09:30')).getByText(/^0?9:30$/u)).color).toBe('#eeeefa');
   expect(change).not.toHaveBeenCalled();
 });
 

@@ -9,12 +9,12 @@ import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar
 import { tokens as date } from '@kimen/react-native/theme/onmars/ki-date-picker';
 import { tokens as form } from '@kimen/react-native/theme/onmars/ki-form';
 import { tokens as input } from '@kimen/react-native/theme/onmars/ki-input';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { createRef } from 'react';
 import { AccessibilityInfo, Dimensions, I18nManager, Platform } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { modal, modalContainer } from './overlay-support.js';
-import { first, hosts, state, styles } from './support.js';
+import { announce, first, hosts, state, styles } from './support.js';
 
 const groups = [calendar, date, form, input];
 const november = { locale: 'en-GB', min: '2026-11-01', max: '2026-11-30' };
@@ -211,24 +211,91 @@ it('S12 S13 S14 submits one range, prevents invalid submission, and resets an un
   expect(editor()).toHaveDisplayValue('');
 });
 
-it('S15 S17 S18 S22 S23 S24 S25 S26 S27 uses native modal, scrolling and increased-contrast tokens', async () => {
+it('S10 S17 S18 announces the month and paints today in an unanimated modal', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const spoken = announce();
   jest.useFakeTimers({ now: new Date(2026, 10, 12, 12) });
+  try {
+    await renderData(<KiDatePicker label="Departure" {...november} />, groups, {
+      scheme: 'dark',
+      theme: (settings) =>
+        selectNativeTheme({ ...settings, increasedContrast: true, reducedMotion: true }),
+    });
+    await fireEvent.press(trigger());
+    expect(spoken.mock.calls).toEqual([['November 2026', { queue: true }]]);
+    expect(day(12).props.accessibilityLabel).toBe('12 November 2026, Today');
+    expect(styles(day(12)).borderColor).toBe(
+      date.select({ scheme: 'dark', increasedContrast: true })['ki-date-picker-today-border'],
+    );
+    expect(modal().props.animationType).toBe('none');
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it('S15 S22 S23 S24 places a shrinkable scroll panel with side margins inside the centered modal', async () => {
   const window = Dimensions.get('window');
-  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...window, height: 200, fontScale: 2 });
-  await renderData(<KiDatePicker label="Departure" {...november} />, groups, {
-    scheme: 'dark',
-    theme: (settings) => selectNativeTheme({ ...settings, increasedContrast: true }),
-    tokens: { 'ki-surface-raised': '#221144', 'ki-date-picker-nav-disabled-fg': '#778899' },
-  });
+  const viewport = jest.spyOn(Dimensions, 'get');
+  const themed = selectNativeTheme();
+  for (const height of [200, 600, 800]) {
+    viewport.mockReturnValue({ ...window, height });
+    const mounted = await renderData(
+      <KiDatePicker label="Departure" {...november} confirm />,
+      groups,
+      {
+        tokens: { 'ki-surface-raised': '#221144' },
+      },
+    );
+    await fireEvent.press(trigger());
+    expect(modal().props.presentationStyle).toBe('overFullScreen');
+    const panel = first(hosts('View').filter((view) => styles(view).backgroundColor === '#221144'));
+    expect(styles(panel)).toMatchObject({
+      flexShrink: 1,
+      marginStart: themed.tokens['ki-layout-spacing-md'],
+      marginEnd: themed.tokens['ki-layout-spacing-md'],
+    });
+    expect(
+      hosts('View').some((view) => {
+        const layout = styles(view);
+        return layout.flex === 1 && layout.justifyContent === 'center';
+      }),
+    ).toBe(true);
+    const scroll = first(
+      screen.container.queryAll(
+        ({ type, props }) => type.includes('ScrollView') && props.role === 'list',
+      ),
+    );
+    expect(scroll.props.keyboardShouldPersistTaps).toBe('handled');
+    expect(within(scroll).getByRole('button', { name: /^30 November 2026/ })).toBeOnTheScreen();
+    expect(within(scroll).getByRole('button', { name: 'Apply' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeOnTheScreen();
+    await mounted.unmount();
+  }
+});
+
+it('S25 S26 S27 paints disabled month actions with increased-contrast ink and accepts a token override', async () => {
+  const view = (custom?: string) =>
+    dataView(<KiDatePicker label="Departure" {...november} />, groups, {
+      scheme: 'dark',
+      theme: (settings) => selectNativeTheme({ ...settings, increasedContrast: true }),
+      ...(custom ? { tokens: { 'ki-date-picker-nav-disabled-fg': custom } } : {}),
+    });
+  const mounted = await render(view());
   await fireEvent.press(trigger());
-  expect(day(12).props.accessibilityLabel).toMatch(/Today/);
-  expect(modalContainer()).toBeOnTheScreen();
-  expect(
-    screen.container.queryAll(({ type }) => type.includes('ScrollView')).length,
-  ).toBeGreaterThan(0);
-  expect(hosts('View').some((view) => styles(view).backgroundColor === '#221144')).toBe(true);
-  expect(hosts('Text').some((view) => styles(view).color === '#778899')).toBe(true);
-  jest.useRealTimers();
+  const renderedInk = (label: string) => {
+    const arrow = screen.getByRole('button', { name: label, disabled: true });
+    return styles(within(arrow).getByText(label)).color;
+  };
+  const expected = date.select({ scheme: 'dark', increasedContrast: true })[
+    'ki-date-picker-nav-disabled-fg'
+  ];
+  expect(renderedInk('Previous month')).toBe(expected);
+  expect(renderedInk('Next month')).toBe(expected);
+  await mounted.rerender(view('#778899'));
+  expect(renderedInk('Previous month')).toBe('#778899');
+  const next = screen.getByRole('button', { name: 'Next month', disabled: true });
+  await fireEvent.press(next);
+  expect(screen.getByRole('header', { name: 'November 2026' })).toBeOnTheScreen();
 });
 
 it('S10 S11 uses the device week for an unsupported locale and honors an explicit override', async () => {

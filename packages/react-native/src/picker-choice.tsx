@@ -13,8 +13,8 @@ interface PickerChoiceProps {
   readonly selected?: boolean;
   readonly filled?: boolean;
   readonly disabled?: boolean;
-  readonly selectedFill: string;
-  readonly selectedInk: string;
+  readonly selectedFill?: string;
+  readonly selectedInk?: string;
   readonly disabledInk?: string;
   readonly onSelect: () => void;
   readonly target?: Ref<OverlayFocusTarget>;
@@ -43,7 +43,7 @@ export function PickerChoice({
   const ink = disabled
     ? (disabledInk ?? tokens['ki-text-base-em'])
     : filled
-      ? selectedInk
+      ? (selectedInk ?? tokens['ki-text-primary-on-primary'])
       : tokens['ki-text-high-em'];
   function activate() {
     if (!disabled) onSelect();
@@ -81,7 +81,9 @@ export function PickerChoice({
         paddingStart: tokens['ki-layout-spacing-sm'],
         paddingEnd: tokens['ki-layout-spacing-sm'],
         borderRadius: radius,
-        backgroundColor: filled ? selectedFill : tokens['ki-surface-transparent'],
+        backgroundColor: filled
+          ? (selectedFill ?? tokens['ki-surface-primary-med-em'])
+          : tokens['ki-surface-transparent'],
         borderWidth: tokens['ki-control-border-width'],
         borderColor: pressed && !disabled ? ink : tokens['ki-surface-transparent'],
       })}
