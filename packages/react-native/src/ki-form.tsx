@@ -5,6 +5,7 @@ import {
   Suspense,
   useCallback,
   useImperativeHandle,
+  useInsertionEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -16,8 +17,13 @@ import { useAnnouncement } from './activity.js';
 import { formInk } from './form-contrast.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import { NativeForm, formEntries, submittedValues } from './form-controller.js';
-import type { KiNativeFormController, KiNativeFormField } from './form-controller.js';
-import { schemaDraft, schemaFields } from './form-schema-model.js';
+import type { KiNativeFormField } from './form-controller.js';
+import {
+  sameSchemaValidation,
+  schemaDefinition,
+  schemaDraft,
+  schemaFields,
+} from './form-schema-model.js';
 import { resolveKiFormProps } from './generated/ki-form.js';
 import type { KiFormContent, KiFormProps } from './generated/ki-form.js';
 import { focusOverlayTarget } from './overlay-focus.js';
@@ -46,6 +52,11 @@ export type {
 const SchemaField = lazy(async () => ({
   default: (await import('./form-schema-field.js')).FormSchemaField,
 }));
+interface FieldPosition {
+  readonly x: number;
+  readonly y: number;
+  readonly request: number;
+}
 
 interface FieldError {
   readonly id: string;
@@ -57,57 +68,107 @@ export function KiForm(props: KiFormProps): ReactElement {
   const options = resolveKiFormProps(props);
   const { tokens, direction, typography } = useComponentTheme('ki-form');
   const root = useRef<ComponentRef<typeof View>>(null);
-  const positions = useRef(new Map<string, { x: number; y: number }>());
-  const measurements = useRef(new Map<string, object>());
+  const positions = useRef(new Map<string, FieldPosition>());
+  const measurementSequence = useRef(0);
+  const frame = useRef<number | null>(null);
   const fields = useRef(new Map<string, () => KiNativeFormField>());
-  const [errors, setErrors] = useState<FieldError[]>([]);
+  const [validation, setValidation] = useState<{ version: number; errors: FieldError[] }>();
+  const errors = validation?.errors ?? [];
   const [status, setStatus] = useState<string>();
   const [focused, setFocused] = useState<string>();
-  const pendingFocus = useRef<KiNativeFormField>(null);
+  const pendingFocus = useRef<{ version: number; field: KiNativeFormField }>(null);
+  const previousSchema = useRef(options.schema);
   const [draft, setDraft] = useState<{ source: KiFormProps['value']; values: KiFormContent }>({
     source: options.value,
     values: options.value ?? {},
   });
   const current = draft.source === options.value ? draft.values : (options.value ?? {});
+  const committed = useRef({ options, values: current, direction, version: 0 });
+  // Descendant actions can call the controller during layout effects.
+  useInsertionEffect(() => {
+    committed.current = {
+      options,
+      values: current,
+      direction,
+      version: committed.current.version + 1,
+    };
+  });
   const register = useCallback((id: string, read: () => KiNativeFormField) => {
     fields.current.set(id, read);
     return () => {
       fields.current.delete(id);
       positions.current.delete(id);
-      measurements.current.delete(id);
     };
   }, []);
-  const measure = useCallback((id: string) => {
-    const field = fields.current.get(id)?.();
-    const target = (field?.layoutTarget ?? field?.target)?.current;
-    const container = root.current;
-    if (!target || !container) return;
-    const request = {};
-    measurements.current.set(id, request);
-    target.measureLayout(container, (x, y) => {
-      if (measurements.current.get(id) === request) positions.current.set(id, { x, y });
+  const refreshLayout = useCallback(() => {
+    if (frame.current !== null) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null;
+      const container = root.current;
+      if (!container) return;
+      const request = ++measurementSequence.current;
+      for (const [id, read] of fields.current) {
+        const { layoutTarget, target } = read();
+        (layoutTarget ?? target)?.current?.measureLayout(container, (x, y) => {
+          // A newer request supersedes this position only after it succeeds.
+          if (
+            fields.current.get(id) === read &&
+            request > (positions.current.get(id)?.request ?? 0)
+          ) {
+            positions.current.set(id, { x, y, request });
+          }
+        });
+      }
     });
   }, []);
   const heading = options.heading;
   const errorMap = new Map(errors.map(({ id, message }) => [id, message]));
   useAnnouncement(errors.length > 0 ? options.errorsLabel : status);
 
+  useLayoutEffect(
+    () => () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      frame.current = null;
+    },
+    [],
+  );
   useLayoutEffect(() => {
-    if (pendingFocus.current) focusOverlayTarget(pendingFocus.current.target?.current);
+    const previous = previousSchema.current;
+    const next = options.schema;
+    previousSchema.current = next;
+    if (!previous && !next) return;
+    const { version } = committed.current;
+    const unchanged = (name: string) => sameSchemaValidation(previous, next, name);
+    const focus = pendingFocus.current;
+    if (focus && focus.version < version && !unchanged(focus.field.name)) {
+      pendingFocus.current = null;
+    }
+    setValidation((result) => {
+      if (!result || result.version >= version) return result;
+      const errors = result.errors.filter(({ id }) => unchanged(id));
+      return errors.length === result.errors.length ? result : { ...result, errors };
+    });
+  }, [options.schema]);
+  useLayoutEffect(() => {
+    if (pendingFocus.current) focusOverlayTarget(pendingFocus.current.field.target?.current);
     pendingFocus.current = null;
   });
 
-  function modeledFields(): [string, KiNativeFormField][] {
+  function modeledFields({
+    options,
+    values,
+    direction,
+  }: typeof committed.current): [string, KiNativeFormField][] {
+    // An ancestor can move fields without a layout event inside the form.
+    refreshLayout();
     const entries: [string, KiNativeFormField][] = options.schema
       ? schemaFields(
           options.schema,
-          current,
+          values,
           options,
           (name) => fields.current.get(name)?.().target,
         ).map((field) => [field.name, field])
       : [...fields.current].map(([id, read]) => [id, read()]);
-    // A wrapper can move while the local layout frames stay unchanged.
-    for (const [id] of entries) measure(id);
     // Keep an unmeasured field's registration slot until its layout arrives.
     const measured = entries.flatMap((entry) => {
       const position = positions.current.get(entry[0]);
@@ -121,24 +182,31 @@ export function KiForm(props: KiFormProps): ReactElement {
     );
   }
 
-  function validateFields(focus: boolean, rows = modeledFields()): boolean {
+  function validateFields(
+    form: typeof committed.current,
+    focus: boolean,
+    rows = modeledFields(form),
+  ) {
     const evaluated = rows.map(([id, field]) => {
       return { id, field, message: field.disabled ? '' : (field.validate?.() ?? '') };
     });
     const result = aggregateFormValidity(evaluated, ({ message }) => message.trim() !== '');
-    if (focus && result.first) pendingFocus.current = result.first.field;
-    setErrors(result.errors);
+    const { version } = form;
+    pendingFocus.current = focus && result.first ? { version, field: result.first.field } : null;
+    setValidation({ version, errors: result.errors });
     return result.valid;
   }
 
-  function snapshot(rows = modeledFields()) {
+  function snapshot(rows: [string, KiNativeFormField][]) {
     return formEntries(rows.map(([, field]) => field));
   }
 
   function submit() {
+    const form = committed.current;
+    const { options } = form;
     setStatus(undefined);
-    const rows = modeledFields();
-    if (!validateFields(true, rows)) return;
+    const rows = modeledFields(form);
+    if (!validateFields(form, true, rows)) return;
     const entries = snapshot(rows);
     const values = submittedValues(entries);
     options.onKiSubmit?.({ values });
@@ -153,25 +221,30 @@ export function KiForm(props: KiFormProps): ReactElement {
   }
 
   function reset() {
+    const { options } = committed.current;
+    pendingFocus.current = null;
     setDraft({ source: options.value, values: options.value ?? {} });
     for (const read of fields.current.values()) read().reset?.();
-    setErrors([]);
+    setValidation(undefined);
     setStatus(undefined);
   }
 
   function respond(action: 'decline' | 'cancel') {
-    setErrors([]);
+    pendingFocus.current = null;
+    setValidation(undefined);
     options.onKiRespond?.({ action });
     setStatus(action === 'decline' ? options.declinedLabel : options.cancelledLabel);
   }
 
-  const controller: KiNativeFormController = {
+  const [controller] = useState(() => ({
     submit,
     reset,
-    validate: (focus = true) => Promise.resolve(validateFields(focus)),
-    getFormData: () => Promise.resolve(snapshot()),
-  };
-  useImperativeHandle(options.formRef, () => controller);
+    // eslint-disable-next-line @typescript-eslint/require-await -- Compute immediately and reject on error.
+    validate: async (focus = true) => validateFields(committed.current, focus),
+    // eslint-disable-next-line @typescript-eslint/require-await -- Compute immediately and reject on error.
+    getFormData: async () => snapshot(modeledFields(committed.current)),
+  }));
+  useImperativeHandle(options.formRef, () => controller, [controller]);
 
   function button(key: string, label: string, action: () => void, primary = false) {
     const target = tokens['ki-control-size-touch'];
@@ -233,13 +306,11 @@ export function KiForm(props: KiFormProps): ReactElement {
   }
 
   return (
-    <NativeForm.Provider value={{ controller, register, measure, errors: errorMap }}>
+    <NativeForm.Provider value={{ controller, register, refreshLayout, errors: errorMap }}>
       <View
         ref={root}
         collapsable={false}
-        onLayout={() => {
-          for (const id of fields.current.keys()) measure(id);
-        }}
+        onLayout={refreshLayout}
         role={heading ? 'form' : undefined}
         accessibilityLabel={heading}
         style={{ direction, gap: tokens['ki-form-gap'] }}
@@ -262,14 +333,18 @@ export function KiForm(props: KiFormProps): ReactElement {
             <Text style={{ ...typography['body-1'], color: tokens['ki-text-danger-high-em'] }}>
               {options.errorsLabel}
             </Text>
-            {errors.map(({ id, field, message }) =>
-              button(id, `${field.label ?? field.name}: ${message}`, () => {
+            {errors.map(({ id, field, message }) => {
+              const label = options.schema
+                ? schemaDefinition(options.schema, id)?.title
+                : field.label;
+              return button(id, `${label ?? field.name}: ${message}`, () => {
                 focusOverlayTarget(fields.current.get(id)?.().target?.current);
-              }),
-            )}
+              });
+            })}
           </View>
         )}
         <View
+          onLayout={refreshLayout}
           style={{
             gap: tokens['ki-form-gap'],
             flexDirection: options.fieldGrid ? 'row' : 'column',
@@ -281,9 +356,7 @@ export function KiForm(props: KiFormProps): ReactElement {
               {Object.entries(options.schema.properties).map(([name, field]) => (
                 <View
                   key={name}
-                  onLayout={() => {
-                    measure(name);
-                  }}
+                  onLayout={refreshLayout}
                   style={{
                     flexGrow: options.fieldGrid ? 1 : undefined,
                     flexShrink: 1,
@@ -300,7 +373,13 @@ export function KiForm(props: KiFormProps): ReactElement {
                     submitOnEnter={options.showActions && options.actions == null}
                     onEdit={(value) => {
                       setDraft({ source: options.value, values: { ...current, [name]: value } });
-                      setErrors((previous) => previous.filter(({ field }) => field.name !== name));
+                      setValidation(
+                        (result) =>
+                          result && {
+                            ...result,
+                            errors: result.errors.filter(({ field }) => field.name !== name),
+                          },
+                      );
                     }}
                   />
                 </View>
@@ -332,7 +411,7 @@ export function KiForm(props: KiFormProps): ReactElement {
               )
             ) : (
               <>
-                {button('submit', options.submitLabel, submit, true)}
+                {button('submit', options.submitLabel, controller.submit, true)}
                 {options.schema ? (
                   <>
                     {button('decline', options.declineLabel, () => {
@@ -343,7 +422,7 @@ export function KiForm(props: KiFormProps): ReactElement {
                     })}
                   </>
                 ) : (
-                  button('reset', options.resetLabel, reset)
+                  button('reset', options.resetLabel, controller.reset)
                 )}
               </>
             )}
