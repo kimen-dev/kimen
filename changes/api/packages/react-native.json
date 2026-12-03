@@ -395,6 +395,24 @@
       },
       "target": "./dist/ki-chip-group.js"
     },
+    "./ki-citation": {
+      "declaration": "./dist/types/react-native/src/ki-citation.d.ts",
+      "symbols": {
+        "KiCitation": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function KiCitation(props: KiCitationProps): import(\"react\").JSX.Element | null;"
+        },
+        "KiCitationProps": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KiCitationProps {\n    citationRef: string;\n    labelTemplate?: string;\n    closeLabel?: string;\n    citationSources?: readonly {\n        id: string;\n        sourceTitle: string;\n        href?: string;\n        snippet?: string;\n    }[];\n    citationOrder?: readonly string[];\n}"
+        }
+      },
+      "target": "./dist/ki-citation.js"
+    },
     "./ki-code-block": {
       "declaration": "./dist/types/react-native/src/ki-code-block.d.ts",
       "symbols": {
@@ -2268,7 +2286,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type NativeComponentTag = \"ki-accordion\" | \"ki-ai-label\" | \"ki-alert\" | \"ki-avatar\" | \"ki-avatar-group\" | \"ki-badge\" | \"ki-breadcrumb\" | \"ki-breadcrumb-item\" | \"ki-button\" | \"ki-button-group\" | \"ki-calendar\" | \"ki-calendar-event\" | \"ki-card\" | \"ki-carousel\" | \"ki-carousel-item\" | \"ki-checkbox\" | \"ki-checkbox-group\" | \"ki-checkpoint\" | \"ki-chip\" | \"ki-chip-group\" | \"ki-code-block\" | \"ki-combobox\" | \"ki-confirmation\" | \"ki-context-meter\" | \"ki-copy-button\" | \"ki-counter\" | \"ki-date-picker\" | \"ki-description\" | \"ki-description-list\" | \"ki-details\" | \"ki-dialog\" | \"ki-divider\" | \"ki-drawer\" | \"ki-empty-state\" | \"ki-fab\" | \"ki-fab-menu\" | \"ki-fab-menu-item\" | \"ki-feature-icon\" | \"ki-filter-bar\" | \"ki-form\" | \"ki-format-date\" | \"ki-format-number\" | \"ki-grid\" | \"ki-icon\" | \"ki-icon-button\" | \"ki-image\" | \"ki-indicator\" | \"ki-input\" | \"ki-link\" | \"ki-list\" | \"ki-list-item\" | \"ki-menu\" | \"ki-menu-group\" | \"ki-menu-item\" | \"ki-meter\" | \"ki-mobile-nav\" | \"ki-mobile-nav-item\" | \"ki-note\" | \"ki-notification\" | \"ki-notification-center\" | \"ki-number-input\" | \"ki-option\" | \"ki-page-header\" | \"ki-pagination\" | \"ki-plan\" | \"ki-plan-step\" | \"ki-popover\" | \"ki-progress\" | \"ki-qr\" | \"ki-radio\" | \"ki-radio-group\" | \"ki-rating\" | \"ki-reasoning\" | \"ki-relative-time\" | \"ki-search\" | \"ki-search-suggestion\" | \"ki-segment\" | \"ki-segmented-control\" | \"ki-select\" | \"ki-show-more\" | \"ki-skeleton\" | \"ki-slider\" | \"ki-source\" | \"ki-sources\" | \"ki-sparkline\" | \"ki-spinner\" | \"ki-stack\" | \"ki-stat\" | \"ki-status\" | \"ki-step\" | \"ki-stepper\" | \"ki-suggestion\" | \"ki-suggestions\" | \"ki-switch\" | \"ki-tab\" | \"ki-tab-panel\" | \"ki-tabs\" | \"ki-textarea\" | \"ki-time-input\" | \"ki-time-slot-picker\" | \"ki-timeline\" | \"ki-timeline-item\" | \"ki-toast\" | \"ki-toaster\" | \"ki-tool-call\" | \"ki-tooltip\" | \"ki-tree\" | \"ki-tree-item\";"
+          "signature": "export type NativeComponentTag = \"ki-accordion\" | \"ki-ai-label\" | \"ki-alert\" | \"ki-avatar\" | \"ki-avatar-group\" | \"ki-badge\" | \"ki-breadcrumb\" | \"ki-breadcrumb-item\" | \"ki-button\" | \"ki-button-group\" | \"ki-calendar\" | \"ki-calendar-event\" | \"ki-card\" | \"ki-carousel\" | \"ki-carousel-item\" | \"ki-checkbox\" | \"ki-checkbox-group\" | \"ki-checkpoint\" | \"ki-chip\" | \"ki-chip-group\" | \"ki-citation\" | \"ki-code-block\" | \"ki-combobox\" | \"ki-confirmation\" | \"ki-context-meter\" | \"ki-copy-button\" | \"ki-counter\" | \"ki-date-picker\" | \"ki-description\" | \"ki-description-list\" | \"ki-details\" | \"ki-dialog\" | \"ki-divider\" | \"ki-drawer\" | \"ki-empty-state\" | \"ki-fab\" | \"ki-fab-menu\" | \"ki-fab-menu-item\" | \"ki-feature-icon\" | \"ki-filter-bar\" | \"ki-form\" | \"ki-format-date\" | \"ki-format-number\" | \"ki-grid\" | \"ki-icon\" | \"ki-icon-button\" | \"ki-image\" | \"ki-indicator\" | \"ki-input\" | \"ki-link\" | \"ki-list\" | \"ki-list-item\" | \"ki-menu\" | \"ki-menu-group\" | \"ki-menu-item\" | \"ki-meter\" | \"ki-mobile-nav\" | \"ki-mobile-nav-item\" | \"ki-note\" | \"ki-notification\" | \"ki-notification-center\" | \"ki-number-input\" | \"ki-option\" | \"ki-page-header\" | \"ki-pagination\" | \"ki-plan\" | \"ki-plan-step\" | \"ki-popover\" | \"ki-progress\" | \"ki-qr\" | \"ki-radio\" | \"ki-radio-group\" | \"ki-rating\" | \"ki-reasoning\" | \"ki-relative-time\" | \"ki-search\" | \"ki-search-suggestion\" | \"ki-segment\" | \"ki-segmented-control\" | \"ki-select\" | \"ki-show-more\" | \"ki-skeleton\" | \"ki-slider\" | \"ki-source\" | \"ki-sources\" | \"ki-sparkline\" | \"ki-spinner\" | \"ki-stack\" | \"ki-stat\" | \"ki-status\" | \"ki-step\" | \"ki-stepper\" | \"ki-suggestion\" | \"ki-suggestions\" | \"ki-switch\" | \"ki-tab\" | \"ki-tab-panel\" | \"ki-tabs\" | \"ki-textarea\" | \"ki-time-input\" | \"ki-time-slot-picker\" | \"ki-timeline\" | \"ki-timeline-item\" | \"ki-toast\" | \"ki-toaster\" | \"ki-tool-call\" | \"ki-tooltip\" | \"ki-tree\" | \"ki-tree-item\";"
         },
         "NativeComponentTokens": {
           "kinds": [
@@ -2614,6 +2632,18 @@
         }
       },
       "target": "./dist/theme/material3/ki-chip-group.js"
+    },
+    "./theme/material3/ki-citation": {
+      "declaration": "./dist/types/react-native/src/generated/tokens/material3/ki-citation.d.ts",
+      "symbols": {
+        "tokens": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const tokens: NativeTokenGroup;"
+        }
+      },
+      "target": "./dist/theme/material3/ki-citation.js"
     },
     "./theme/material3/ki-code-block": {
       "declaration": "./dist/types/react-native/src/generated/tokens/material3/ki-code-block.d.ts",
@@ -3922,6 +3952,18 @@
         }
       },
       "target": "./dist/theme/onmars/ki-chip-group.js"
+    },
+    "./theme/onmars/ki-citation": {
+      "declaration": "./dist/types/react-native/src/generated/tokens/onmars/ki-citation.d.ts",
+      "symbols": {
+        "tokens": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const tokens: NativeTokenGroup;"
+        }
+      },
+      "target": "./dist/theme/onmars/ki-citation.js"
     },
     "./theme/onmars/ki-code-block": {
       "declaration": "./dist/types/react-native/src/generated/tokens/onmars/ki-code-block.d.ts",

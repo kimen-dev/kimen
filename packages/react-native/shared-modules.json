@@ -22,6 +22,7 @@
   "ki-checkpoint-behavior": "packages/elements/src/components/ki-checkpoint/ki-checkpoint.behavior.ts",
   "ki-chip-activation": "packages/elements/src/components/ki-chip/ki-chip.activation.ts",
   "ki-chip-group-keyboard": "packages/elements/src/components/ki-chip-group/ki-chip-group.keyboard.ts",
+  "ki-citation-disclosure": "packages/elements/src/components/ki-citation/ki-citation.disclosure.ts",
   "ki-code-block-behavior": "packages/elements/src/components/ki-code-block/ki-code-block.behavior.ts",
   "ki-confirmation-decision": "packages/elements/src/components/ki-confirmation/ki-confirmation.decision.ts",
   "ki-combobox-options": "packages/elements/src/components/ki-combobox/ki-combobox.options.ts",

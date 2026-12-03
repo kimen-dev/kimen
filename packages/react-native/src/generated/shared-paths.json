@@ -70,6 +70,9 @@
       "#kimen-shared/ki-chip-group-keyboard": [
         "../../../elements/src/components/ki-chip-group/ki-chip-group.keyboard.ts"
       ],
+      "#kimen-shared/ki-citation-disclosure": [
+        "../../../elements/src/components/ki-citation/ki-citation.disclosure.ts"
+      ],
       "#kimen-shared/ki-code-block-behavior": [
         "../../../elements/src/components/ki-code-block/ki-code-block.behavior.ts"
       ],
@@ -372,6 +375,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-chip-group": [
         "./tokens/onmars/ki-chip-group.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-citation": [
+        "./tokens/onmars/ki-citation.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-code-block": [
         "./tokens/onmars/ki-code-block.ts"
@@ -699,6 +705,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-chip-group": [
         "./tokens/material3/ki-chip-group.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-citation": [
+        "./tokens/material3/ki-citation.ts"
       ],
       "@kimen/react-native/theme/material3/ki-code-block": [
         "./tokens/material3/ki-code-block.ts"

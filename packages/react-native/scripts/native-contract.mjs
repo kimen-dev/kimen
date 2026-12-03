@@ -408,6 +408,11 @@ function generateComponent(tag, definition, stencil, entry) {
     lang: ['string', 'Explicit locale for formatting and editing.'],
     scrollOffset: ['number', 'Vertical scroll position in dp.'],
     bottomInset: ['number', 'Bottom safe-area inset in dp.'],
+    citationSources: [
+      'readonly { id: string; sourceTitle: string; href?: string; snippet?: string }[]',
+      'References declared within this answer.',
+    ],
+    citationOrder: ['readonly string[]', 'Cited reference IDs in reading order.'],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
   for (const field of hostMembersUsed) {

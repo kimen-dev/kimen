@@ -95,6 +95,10 @@
       "types": "./dist/types/react-native/src/ki-chip-group.d.ts",
       "import": "./dist/ki-chip-group.js"
     },
+    "./ki-citation": {
+      "types": "./dist/types/react-native/src/ki-citation.d.ts",
+      "import": "./dist/ki-citation.js"
+    },
     "./ki-code-block": {
       "types": "./dist/types/react-native/src/ki-code-block.d.ts",
       "import": "./dist/ki-code-block.js"
@@ -539,6 +543,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-chip-group.d.ts",
       "import": "./dist/theme/onmars/ki-chip-group.js"
     },
+    "./theme/onmars/ki-citation": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-citation.d.ts",
+      "import": "./dist/theme/onmars/ki-citation.js"
+    },
     "./theme/onmars/ki-code-block": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-code-block.d.ts",
       "import": "./dist/theme/onmars/ki-code-block.js"
@@ -974,6 +982,10 @@
     "./theme/material3/ki-chip-group": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-chip-group.d.ts",
       "import": "./dist/theme/material3/ki-chip-group.js"
+    },
+    "./theme/material3/ki-citation": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-citation.d.ts",
+      "import": "./dist/theme/material3/ki-citation.js"
     },
     "./theme/material3/ki-code-block": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-code-block.d.ts",

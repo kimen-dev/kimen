@@ -1680,6 +1680,71 @@
       }
     }
   },
+  "ki-citation": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:link",
+          "part:marker",
+          "part:preview",
+          "part:preview-domain",
+          "part:preview-title"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-citation-backdrop-filter",
+          "css:--ki-citation-bg",
+          "css:--ki-citation-bg-image",
+          "css:--ki-citation-fg",
+          "css:--ki-citation-hover-bg",
+          "css:--ki-citation-hover-fg",
+          "css:--ki-citation-padding",
+          "css:--ki-citation-preview-backdrop-filter",
+          "css:--ki-citation-preview-bg",
+          "css:--ki-citation-preview-bg-image",
+          "css:--ki-citation-preview-border",
+          "css:--ki-citation-preview-border-width",
+          "css:--ki-citation-preview-fg",
+          "css:--ki-citation-preview-max-inline-size",
+          "css:--ki-citation-preview-padding",
+          "css:--ki-citation-preview-radius",
+          "css:--ki-citation-preview-shadow",
+          "css:--ki-citation-radius",
+          "css:--ki-citation-size",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Pass the answer’s own sources and citation order to each reference marker. Activate the marker to open its named native reference panel.",
+        "reason": "Describe native host composition and platform behavior."
+      }
+    },
+    "hostMembers": {
+      "closeLabel": "The native reference panel provides a named close action.",
+      "citationSources": "Source lookup uses explicit answer-scoped data because native views have no document or shadow-root IDs.",
+      "citationOrder": "Supply reference IDs in reading order, including repeated mentions, so native markers use the same numbering as the sources model."
+    },
+    "traceability": [
+      {
+        "spec": "110-ki-sources",
+        "matrix": "307-react-native-ai-composites",
+        "heading": "ki-citation"
+      }
+    ]
+  },
   "ki-code-block": {
     "status": "landed",
     "exclusions": [
