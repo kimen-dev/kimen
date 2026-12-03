@@ -176,6 +176,8 @@ it('S5 shows the pilot loading affordance and rejects repeat decision activation
 
 it('S6 keeps the measured FAB target inside the viewport above a 32 dp host inset', async () => {
   const size = { width: 256, height: 220 };
+  const get = Dimensions.get.bind(Dimensions);
+  jest.spyOn(Dimensions, 'get').mockImplementation((target) => ({ ...get(target), ...size }));
   let opener = [0, 0, 0, 0];
   const measure = measureFabFrames(
     (callback) => {

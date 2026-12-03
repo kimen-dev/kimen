@@ -219,8 +219,14 @@ export function KiFabMenu(props: KiFabMenuProps) {
   const { width, height, fontScale } = useWindowDimensions();
   const windowFrame = { x: 0, y: 0, width, height };
   const viewport = useFabFrame(open || presented, JSON.stringify([opening, width, height]));
+  const frame = viewport.frame;
   const modalBounds =
-    viewport.frame && contains(windowFrame, viewport.frame) ? viewport.frame : windowFrame;
+    frame &&
+    Math.abs(width - frame.width) <= 1 &&
+    Math.abs(height - frame.height) <= 1 &&
+    contains(windowFrame, frame)
+      ? frame
+      : windowFrame;
   const inset = Math.max(0, bottomInset ?? 0);
   const usable = {
     ...modalBounds,

@@ -275,7 +275,8 @@ it.each(dismissals)(
   async ({ platform, direction, scrim: shade }) => {
     jest.replaceProperty(Platform, 'OS', platform);
     const { start, timing } = holdExitAnimation();
-    const viewport = { x: 4, y: 12, width: 248, height: 200 };
+    mockWindowBounds(256, 220);
+    const viewport = { x: 1, y: 1, width: 255, height: 219 };
     const x = direction === 'ltr' ? 184 : 16;
     measureFabFrames(
       (callback) => {
@@ -324,7 +325,7 @@ it.each(dismissals)(
     const startOffset = direction === 'ltr' ? x - viewport.x : viewport.x + viewport.width - x - 56;
     expect(styles(close.parent ?? close)).toMatchObject({
       position: 'absolute',
-      top: 104,
+      top: 115,
       start: startOffset,
       width: 56,
       height: 56,
@@ -372,7 +373,7 @@ it.each(placements)(
     const { timing } = holdExitAnimation();
     const windowHeight = 586;
     mockWindowBounds(328, windowHeight);
-    const viewport = { x: 4, y: 24, width: 320, height: 550 };
+    const viewport = { x: 1, y: 1, width: 327, height: 585 };
     const x = 132;
     const inset = 32;
     const size = 56;
@@ -450,7 +451,8 @@ it('S1 repositions a programmatically opened closer after host layout and inset 
   mockWindowBounds(328, 586);
   const x = 132;
   let triggerY = 300;
-  let viewportHeight = 550;
+  let viewportHeight = 585;
+  let viewportTop = 1;
   const measure = measureFrames([x, triggerY, 56, 56]);
   const menu = (open: boolean, bottomInset: number) => (
     <KiFabMenu
@@ -466,7 +468,7 @@ it('S1 repositions a programmatically opened closer after host layout and inset 
   );
   const view = await renderOverlay(menu(false, 32));
   const measureViewport = (callback: (...bounds: number[]) => void) => {
-    callback(4, 24, 320, viewportHeight);
+    callback(1, 1, 327, viewportHeight);
   };
   const measureOpener = (callback: (...bounds: number[]) => void) => {
     callback(x, triggerY, 56, 56);
@@ -475,8 +477,10 @@ it('S1 repositions a programmatically opened closer after host layout and inset 
   const expectPositions = (physicalTop: number, panelBottom: number) => {
     const close = first(expandedFab());
     const panel = screen.getByTestId('kimen-composite-sheet');
-    expect(styles(close.parent ?? close).top).toBe(physicalTop - 24);
-    expect(24 + Number(styles(panel).top) + Number(styles(panel).height)).toBe(panelBottom);
+    expect(styles(close.parent ?? close).top).toBe(physicalTop - viewportTop);
+    expect(viewportTop + Number(styles(panel).top) + Number(styles(panel).height)).toBe(
+      panelBottom,
+    );
   };
   triggerY = 510;
   measure.mockImplementationOnce(measureViewport).mockImplementationOnce(measureOpener);
@@ -491,7 +495,8 @@ it('S1 repositions a programmatically opened closer after host layout and inset 
 
   const panel = screen.getByTestId('kimen-composite-sheet');
   viewportHeight = 480;
-  await fireEvent(panel.parent ?? panel, 'layout', layout(320, viewportHeight));
+  viewportTop = 0;
+  await fireEvent(panel.parent ?? panel, 'layout', layout(327, viewportHeight));
 
   triggerY = 300;
   measure.mockImplementationOnce(measureOpener);
@@ -519,7 +524,7 @@ it.each(unmeasuredOpeners)(
     jest.replaceProperty(Platform, 'OS', 'ios');
     const { timing } = holdExitAnimation();
     mockWindowBounds(328, 586);
-    const viewport = { x: 4, y: 24, width: 320, height: 550 };
+    const viewport = { x: 1, y: 1, width: 327, height: 585 };
     const size = 64;
     const inset = 32;
     const margin = 16;
@@ -577,7 +582,7 @@ it.each(unmeasuredOpeners)(
 
 it('S1 S13 keeps the opener probe hidden until a fitting measurement arrives before the first frame', async () => {
   mockWindowBounds(328, 586);
-  const measure = measureFrames([4, 24, 320, 550]);
+  const measure = measureFrames([1, 1, 327, 585]);
   let finishMeasure: ((...bounds: number[]) => void) | undefined;
   measure.mockImplementationOnce((callback) => {
     finishMeasure = callback;
@@ -592,8 +597,8 @@ it('S1 S13 keeps the opener probe hidden until a fitting measurement arrives bef
   const close = () => first(expandedFab());
   const panel = screen.getByTestId('kimen-composite-sheet');
   expect(close()).not.toBeVisible();
-  expect(styles(close().parent ?? close()).top).toBe(458);
-  expect(styles(panel).maxHeight).toBe(450);
+  expect(styles(close().parent ?? close()).top).toBe(481);
+  expect(styles(panel).maxHeight).toBe(473);
 
   await act(() => {
     expect(finishMeasure).toBeDefined();
@@ -602,15 +607,15 @@ it('S1 S13 keeps the opener probe hidden until a fitting measurement arrives bef
   await layoutFabCloser();
   expect(close()).toBeVisible();
 
-  expect(styles(close().parent ?? close())).toMatchObject({ top: 276, start: 128 });
-  expect(styles(panel).maxHeight).toBe(268);
+  expect(styles(close().parent ?? close())).toMatchObject({ top: 299, start: 131 });
+  expect(styles(panel).maxHeight).toBe(291);
   await fireEvent.press(close());
   expect(screen.queryByTestId('kimen-composite-sheet')).toBeNull();
 });
 
 it('S13 flips the stack below a late top-edge opener without hiding the actions', async () => {
   mockWindowBounds(328, 586);
-  const measure = measureFrames([4, 24, 320, 550]);
+  const measure = measureFrames([1, 1, 327, 585]);
   let finishMeasure: ((...bounds: number[]) => void) | undefined;
   measure.mockImplementationOnce((callback) => {
     finishMeasure = callback;
@@ -624,13 +629,13 @@ it('S13 flips the stack below a late top-edge opener without hiding the actions'
 
   await act(() => {
     expect(finishMeasure).toBeDefined();
-    finishMeasure?.(132, 24, 56, 56);
+    finishMeasure?.(132, 1, 56, 56);
   });
   await layoutFabCloser();
   const panel = screen.getByTestId('kimen-composite-sheet');
   const close = first(expandedFab());
   expect(styles(close.parent ?? close).top).toBe(0);
-  expect(styles(panel)).toMatchObject({ top: 64, maxHeight: 466 });
+  expect(styles(panel)).toMatchObject({ top: 64, maxHeight: 489 });
 });
 
 it('S1 S13 lays out the fallback first when the opener is measured before the viewport', async () => {
@@ -655,16 +660,16 @@ it('S1 S13 lays out the fallback first when the opener is measured before the vi
 
   await act(() => {
     expect(finishViewport).toBeDefined();
-    finishViewport?.(4, 24, 320, 376);
+    finishViewport?.(1, 1, 327, 423);
   });
   expect(first(expandedFab())).toBe(close);
   const wrapper = close.parent ?? close;
   expect(close).not.toBeVisible();
-  expect(styles(wrapper)).toMatchObject({ start: 248, top: 304 });
+  expect(styles(wrapper)).toMatchObject({ start: 255, top: 351 });
 
   await layoutFabCloser();
   expect(close).toBeVisible();
-  expect(styles(wrapper)).toMatchObject({ start: 128, top: 117 });
+  expect(styles(wrapper)).toMatchObject({ start: 131, top: 140 });
 });
 
 it.each([false, true])(
@@ -689,7 +694,7 @@ it.each([false, true])(
         callback(132, 90, 56, 56);
       },
       (callback) => {
-        callback(4, 24, 320, 376);
+        callback(1, 1, 327, 423);
       },
     );
     await renderOverlay(
@@ -701,14 +706,14 @@ it.each([false, true])(
     );
     const close = first(expandedFab());
     const wrapper = close.parent ?? close;
-    expect(styles(wrapper).top).toBe(304);
+    expect(styles(wrapper).top).toBe(351);
     if (!delayedShow) await fireEvent(modal(), 'show');
     await layoutFabFirstAction();
     await act(() => {
       expect(openingOpacity).toBeDefined();
       openingOpacity?.setValue(0.25);
     });
-    expect(styles(wrapper).top).toBe(304);
+    expect(styles(wrapper).top).toBe(351);
 
     const advanceFrame = async () => {
       await act(() => {
@@ -718,13 +723,13 @@ it.each([false, true])(
     if (delayedShow) {
       await advanceFrame();
       await advanceFrame();
-      expect(styles(wrapper).top).toBe(304);
+      expect(styles(wrapper).top).toBe(351);
       await fireEvent(modal(), 'show');
     }
     expect(close).not.toBeVisible();
     await advanceFrame();
     expect(close).toBeVisible();
-    expect(styles(wrapper).top).toBe(66);
+    expect(styles(wrapper).top).toBe(89);
   },
 );
 
@@ -787,7 +792,7 @@ it.each([
 it('S1 S13 starts a programmatic reopening at the fallback and discards the previous request', async () => {
   mockWindowBounds(328, 586);
   const requests: ((...bounds: number[]) => void)[] = [];
-  const measure = measureFrames([4, 24, 320, 550]);
+  const measure = measureFrames([1, 1, 327, 585]);
   measure.mockImplementationOnce((callback) => {
     callback(132, 231, 56, 56);
   });
@@ -801,11 +806,11 @@ it('S1 S13 starts a programmatic reopening at the fallback and discards the prev
   await layoutFabCloser();
   measure.mockImplementation(function (this: { props: { accessibilityLabel?: string } }, callback) {
     if (this.props.accessibilityLabel === 'Actions') requests.push(callback);
-    else callback(4, 24, 320, 550);
+    else callback(1, 1, 327, 585);
   });
   const close = () => first(expandedFab());
   const top = () => styles(close().parent ?? close()).top;
-  expect(top()).toBe(207);
+  expect(top()).toBe(230);
 
   const opener = first(
     hosts('View').filter(({ props }) => props.accessibilityLabel === 'Actions' && props.onLayout),
@@ -816,15 +821,15 @@ it('S1 S13 starts a programmatic reopening at the fallback and discards the prev
   });
   await view.rerender(overlayTheme(menu(false)));
   await view.rerender(overlayTheme(menu(true)));
-  expect(top()).toBe(458);
+  expect(top()).toBe(481);
 
   await act(() => {
     first(requests)(132, 231, 56, 56);
   });
-  expect(top()).toBe(458);
+  expect(top()).toBe(481);
   await act(() => requests.at(-1)?.(132, 310, 56, 56));
   await layoutFabCloser();
-  expect(top()).toBe(286);
+  expect(top()).toBe(309);
 });
 
 const shortFallbacks = (['ltr', 'rtl'] as const).flatMap((direction) =>
@@ -1061,10 +1066,11 @@ it.each(openingProfiles)(
         placementInputs,
         async ({ width, height, insets, gap, itemHeight, opener }) => {
           window = { ...originalWindow, width, height };
-          const x = insets[0] % width;
-          const y = insets[1] % height;
-          const usableWidth = width - x - (insets[2] % (width - x));
-          const viewportHeight = height - y - (insets[3] % (height - y));
+          // Native measurements can refine the window by at most 1 dp on each axis.
+          const x = insets[0] % 2;
+          const y = insets[1] % 2;
+          const usableWidth = width - Math.max(x, insets[2] % 2);
+          const viewportHeight = height - Math.max(y, insets[3] % 2);
           const hostInset = insets[4] % (height - y);
           const usableBottom = Math.min(y + viewportHeight, height - hostInset);
           const usableHeight = usableBottom - y;
@@ -1259,7 +1265,7 @@ it.each(shortFallbacks)(
   'S13 confines the $direction fallback hit surface to $height dp of inset-adjusted height',
   async ({ direction, height }) => {
     mockWindowBounds(328, 170);
-    const viewport = { x: 4, y: 24, width: 320, height: 128 };
+    const viewport = { x: 1, y: 1, width: 327, height: 169 };
     measureFrames([viewport.x, viewport.y, viewport.width, viewport.height], [132, 190, 56, 56]);
 
     await renderOverlay(
@@ -1284,7 +1290,7 @@ it.each(shortFallbacks)(
     expect(
       2 * (Number(control.paddingVertical) + Number(control.borderWidth ?? 0)),
     ).toBeLessThanOrEqual(height);
-    expect(position.start).toBe(248);
+    expect(position.start).toBe(viewport.width - 16 - 56);
     expect(styles(screen.getByTestId('kimen-composite-sheet')).maxHeight).toBe(
       Math.max(0, height - 56),
     );

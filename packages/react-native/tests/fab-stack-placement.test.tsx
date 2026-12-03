@@ -253,6 +253,10 @@ it.each(['ltr', 'rtl'] as const)(
 
 it('S13 uses a 24 dp trigger clearance independently of the action spacing', async () => {
   jest.useFakeTimers();
+  const get = Dimensions.get.bind(Dimensions);
+  jest
+    .spyOn(Dimensions, 'get')
+    .mockImplementation((target) => ({ ...get(target), width: 320, height: 480 }));
   measureFabFrames(
     (callback) => {
       callback(248, 400, 56, 56);
@@ -607,6 +611,59 @@ it.each(['ltr', 'rtl'] as const)(
       expect(left).toBeGreaterThanOrEqual(0);
       expect(left + renderedWidth).toBeLessThanOrEqual(320);
       expect(styles(panel)).toMatchObject({ width: 160, start: 144 });
+    } finally {
+      await act(() => {
+        resizeFabWindow(width, height);
+      });
+    }
+  },
+);
+
+it.each(['ltr', 'rtl'] as const)(
+  'S13 keeps the enlarged %s scrollport when its current request returns the old size',
+  async (direction) => {
+    jest.useFakeTimers();
+    const { width, height } = Dimensions.get('window');
+    await act(() => {
+      resizeFabWindow(320, 100);
+    });
+    const measure = measureFabFrames(
+      (callback) => {
+        callback(0, 0, 0, 0);
+      },
+      (callback) => {
+        callback(0, 0, 320, 100);
+      },
+    );
+    try {
+      await renderOverlay(
+        <KiFabMenu open label="Actions">
+          {asyncLayoutActions}
+        </KiFabMenu>,
+        { direction, tokens: { 'ki-fab-menu-item-height': 62 } },
+      );
+      await presentAndLayoutFabCloser(62);
+      await act(() => {
+        jest.runOnlyPendingTimers();
+      });
+
+      measure.mockClear();
+      await act(() => {
+        resizeFabWindow(320, 480);
+      });
+      expect(measure).toHaveBeenCalled();
+      await act(() => {
+        jest.runOnlyPendingTimers();
+      });
+
+      const port = first(hosts('RCTScrollView'));
+      const { maxHeight } = styles(port);
+      const { paddingVertical } = styles({ props: { style: port.props.contentContainerStyle } });
+      const row = screen.getByRole('menuitem', { name: 'Report' });
+      expect(Number(paddingVertical) + Number(styles(row).minHeight)).toBeLessThanOrEqual(
+        Number(maxHeight),
+      );
+      expect(maxHeight).toBe(416);
     } finally {
       await act(() => {
         resizeFabWindow(width, height);
