@@ -476,9 +476,11 @@ const NATIVE_NAVIGATION_B_SHARED_DELTAS = {
 // MCP startup measured 4,426,573 B raw and 755,901 B Brotli. The existing
 // Brotli caps cover the compressed bundles with at least 64 B to spare.
 // The full-sheet table page still measures 60,884 B Brotli.
+// After integrating F3 (#762), MCP Apps measures 1,987,021 B raw and MCP
+// startup 4,429,797 B raw with bundled zlib. Keep 64 B above each.
 const NATIVE_DATA_COMPOSITES_SHARED_DELTAS = {
-  mcpApps: { raw: 132 },
-  mcpServer: { raw: 92 },
+  mcpApps: { raw: 201 },
+  mcpServer: { raw: 202 },
   fullSheetPages: { tenComponents: 103 },
 };
 
