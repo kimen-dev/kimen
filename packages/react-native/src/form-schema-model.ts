@@ -52,7 +52,7 @@ export function schemaFields(
   });
   return Object.entries(schema.properties).map(([name, field]) => {
     const draft = schemaDraft(values, name, field);
-    const value = submitted[name];
+    const value = Object.hasOwn(submitted, name) ? submitted[name] : undefined;
     const choices = schemaChoices(field);
     const missing = draft === undefined || draft === '';
     const invalid =

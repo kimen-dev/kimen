@@ -11,7 +11,7 @@ import { KiForm, useKiFormField } from '@kimen/react-native/ki-form';
 import type { KiNativeFormController, KiNativeFormFile } from '@kimen/react-native/ki-form';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-form';
 import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
-import { announce, hosts, renderThemed, styles } from './support.js';
+import { announce, hosts, renderThemed, styles, themed } from './support.js';
 
 const groups = [tokens, select];
 const firstFile: KiNativeFormFile = {
@@ -277,3 +277,66 @@ it('S1 S3 S6 reorders repeated text and file fields by their live form positions
   });
   expect(focus).toHaveBeenCalledWith(152);
 });
+
+it.each(['constructor', '__proto__', 'toString', 'hasOwnProperty'])(
+  'S1 S3 S6 treats %s as a field name in validation and both submission payloads',
+  async (name) => {
+    const controller = { current: null as KiNativeFormController | null };
+    const submit = jest.fn();
+    const respond = jest.fn();
+    const form = (required: boolean, value?: string) => (
+      <KiForm
+        formRef={controller}
+        onKiSubmit={submit}
+        onKiRespond={respond}
+        schema={{
+          type: 'object',
+          properties: { [name]: { type: 'string' } },
+          required: required ? [name] : [],
+        }}
+        {...(value === undefined ? {} : { value: { [name]: value } })}
+      />
+    );
+    const view = await renderThemed(form(true), { groups });
+    await act(async () => {
+      expect(await controller.current?.validate(false)).toBe(false);
+      controller.current?.submit();
+    });
+    expect(await controller.current?.getFormData()).toEqual([]);
+    expect(submit).not.toHaveBeenCalled();
+    expect(respond).not.toHaveBeenCalled();
+
+    await view.rerender(themed(form(false), { groups }));
+    await act(async () => {
+      expect(await controller.current?.validate(false)).toBe(true);
+      controller.current?.submit();
+    });
+    expect(await controller.current?.getFormData()).toEqual([]);
+    expect(submit).toHaveBeenLastCalledWith({ values: {} });
+    expect(respond).toHaveBeenLastCalledWith({ action: 'accept', content: {} });
+
+    await view.rerender(themed(form(false, 'Optional value'), { groups }));
+    await act(async () => {
+      expect(await controller.current?.validate(false)).toBe(true);
+      controller.current?.submit();
+    });
+    expect(await controller.current?.getFormData()).toEqual([[name, 'Optional value']]);
+    expect(submit).toHaveBeenLastCalledWith({ values: { [name]: 'Optional value' } });
+    expect(respond).toHaveBeenLastCalledWith({
+      action: 'accept',
+      content: { [name]: 'Optional value' },
+    });
+
+    await view.rerender(themed(form(true, 'Required value'), { groups }));
+    await act(async () => {
+      expect(await controller.current?.validate(false)).toBe(true);
+      controller.current?.submit();
+    });
+    expect(await controller.current?.getFormData()).toEqual([[name, 'Required value']]);
+    expect(submit).toHaveBeenLastCalledWith({ values: { [name]: 'Required value' } });
+    expect(respond).toHaveBeenLastCalledWith({
+      action: 'accept',
+      content: { [name]: 'Required value' },
+    });
+  },
+);
