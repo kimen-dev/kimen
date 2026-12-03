@@ -62,7 +62,7 @@ it('S5 S10 S12 reveals details immediately through the accessible action with a 
   const windowSize = Dimensions.get('window');
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...windowSize, fontScale: 2 });
   await renderData(
-    <KiTimelineItem details={<>Attempt {2}</>}>Deployment</KiTimelineItem>,
+    <KiTimelineItem details={<Text>Attempt {2}</Text>}>Deployment</KiTimelineItem>,
     [timeline],
     { theme, density: 'touch' },
   );
@@ -70,8 +70,7 @@ it('S5 S10 S12 reveals details immediately through the accessible action with a 
   expect(styles(details)).toMatchObject({ minWidth: 44, minHeight: 44 });
   expect(state(details).expanded).toBe(false);
   await fireEvent(details, 'accessibilityTap');
-  expect(screen.getByText('Attempt ')).toBeOnTheScreen();
-  expect(screen.getByText('2')).toBeOnTheScreen();
+  expect(screen.getByText('Attempt 2')).toBeOnTheScreen();
   expect(state(screen.getByRole('button', { name: 'Details' })).expanded).toBe(true);
 });
 

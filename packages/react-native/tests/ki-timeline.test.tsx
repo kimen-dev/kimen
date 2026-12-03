@@ -85,6 +85,45 @@ it('S6 S7 keeps a named list and announces incoming rows together', async () => 
   expect(spoken).toHaveBeenCalledWith('Retry requested\nPreview deployed', { queue: true });
 });
 
+function timelineRow(title: string) {
+  return first(
+    hosts('View').filter(
+      (node) => node.props.role === 'listitem' && within(node).queryByText(title),
+    ),
+  );
+}
+
+function hasConnector(title: string) {
+  return (
+    timelineRow(title).queryAll((node) => styles(node).borderStartWidth !== undefined).length > 0
+  );
+}
+
+async function measureRows(titles: string[]) {
+  for (const [index, title] of titles.entries()) {
+    await fireEvent(timelineRow(title), 'layout', { nativeEvent: { layout: { y: index * 64 } } });
+  }
+}
+
+it('S9 moves the last connector after keyed reorder and connects an inserted middle row', async () => {
+  const feed = (titles: string[]) => (
+    <KiTimeline>
+      {titles.map((title) => (
+        <KiTimelineItem key={title}>{title}</KiTimelineItem>
+      ))}
+    </KiTimeline>
+  );
+  const view = await renderData(feed(['First', 'Second']), [timeline]);
+  await measureRows(['First', 'Second']);
+  expect(['First', 'Second'].map(hasConnector)).toEqual([true, false]);
+  await view.rerender(dataView(feed(['Second', 'First']), [timeline]));
+  await measureRows(['Second', 'First']);
+  expect(['Second', 'First'].map(hasConnector)).toEqual([true, false]);
+  await view.rerender(dataView(feed(['Second', 'Middle', 'First']), [timeline]));
+  await measureRows(['Second', 'Middle', 'First']);
+  expect(['Second', 'Middle', 'First'].map(hasConnector)).toEqual([true, true, false]);
+});
+
 it('S9 connects the rows in measured order when a higher row mounts later', async () => {
   const spoken = announce();
   let resolve!: (row: ReactElement) => void;
@@ -105,18 +144,10 @@ it('S9 connects the rows in measured order when a higher row mounts later', asyn
   });
   expect(spoken).toHaveBeenCalledTimes(1);
   expect(spoken).toHaveBeenCalledWith('First', { queue: true });
-  const row = (title: string) =>
-    first(
-      hosts('View').filter(
-        (node) => node.props.role === 'listitem' && within(node).queryByText(title),
-      ),
-    );
-  const hasConnector = (title: string) =>
-    row(title).queryAll((node) => styles(node).borderStartWidth !== undefined).length > 0;
   expect(hasConnector('First')).toBe(false);
   expect(hasConnector('Second')).toBe(true);
-  await fireEvent(row('Second'), 'layout', { nativeEvent: { layout: { y: 64 } } });
-  await fireEvent(row('First'), 'layout', { nativeEvent: { layout: { y: 0 } } });
+  await fireEvent(timelineRow('Second'), 'layout', { nativeEvent: { layout: { y: 64 } } });
+  await fireEvent(timelineRow('First'), 'layout', { nativeEvent: { layout: { y: 0 } } });
   expect(hasConnector('First')).toBe(true);
   expect(hasConnector('Second')).toBe(false);
   expect(spoken).toHaveBeenCalledTimes(1);
@@ -401,6 +432,7 @@ it.each(shapes)('S7 follows plain React across %s in both directions', async (_n
     );
     const view = await renderData(feed(from), [timeline]);
     expect(row.nativeMounts).toHaveBeenCalledTimes(1);
+    await measureSummary(listHost(), 'A');
     expect(spoken).not.toHaveBeenCalled();
     for (const shape of [to, from]) {
       await row.openAndIncrement();
@@ -408,6 +440,7 @@ it.each(shapes)('S7 follows plain React across %s in both directions', async (_n
       spoken.mockClear();
       await view.rerender(dataView(feed(shape), [timeline]));
       row.expectSameState();
+      await measureSummary(listHost(), 'A');
       const arrivals = row.referenceMounts.mock.calls.length - mounted;
       expect(spoken).toHaveBeenCalledTimes(arrivals);
       if (arrivals) expect(spoken).toHaveBeenCalledWith('A', { queue: true });
@@ -486,6 +519,7 @@ it.each(['row', undefined])(
     const view = await renderData(feed('visible', false), [timeline]);
     expect(spoken).not.toHaveBeenCalled();
     await view.rerender(dataView(feed('visible', true), [timeline]));
+    await measureSummary(listHost(), 'Added row');
     expect(spoken).toHaveBeenCalledTimes(1);
     expect(spoken).toHaveBeenCalledWith('Added row', { queue: true });
     await added.openAndIncrement();
@@ -498,6 +532,7 @@ it.each(['row', undefined])(
     await view.rerender(dataView(feed('visible', false), [timeline]));
     await view.rerender(dataView(feed('visible', true), [timeline]));
     added.expectSameState();
+    await measureSummary(listHost(), 'Added row');
     expect(added.nativeMounts).toHaveBeenCalledTimes(2);
     expect(spoken).toHaveBeenCalledTimes(2);
     expect(spoken).toHaveBeenLastCalledWith('Added row', { queue: true });
@@ -505,6 +540,67 @@ it.each(['row', undefined])(
 );
 
 it('S7 renders the authored children without React child-traversal helpers', () => {
-  const source = readFileSync(join(__dirname, '../src/ki-timeline.tsx'), 'utf8');
-  expect(source).not.toMatch(/\b(?:Children|cloneElement|isValidElement)\b/u);
+  for (const name of ['ki-timeline', 'ki-timeline-item']) {
+    const source = readFileSync(join(__dirname, `../src/${name}.tsx`), 'utf8');
+    expect(source).not.toMatch(/\b(?:Children|cloneElement|isValidElement|nativeContent)\b/u);
+  }
+});
+
+function listHost(label?: string) {
+  return first(
+    hosts('View').filter(
+      (node) => node.props.accessibilityRole === 'list' && node.props.accessibilityLabel === label,
+    ),
+  );
+}
+
+async function measureSummary(container: ReturnType<typeof screen.getByRole>, text: string) {
+  const target = first(
+    container.queryAll(
+      (node) =>
+        typeof node.props.onTextLayout === 'function' &&
+        within(node).queryAllByText(text).length > 0,
+    ),
+  );
+  await fireEvent(target, 'textLayout', { nativeEvent: { lines: [{ text }] } });
+}
+
+it('S7 leaves a pending summary to Suspense and announces its resolved text once', async () => {
+  const spoken = announce();
+  let resolve!: (text: string) => void;
+  const pending = new Promise<string>((complete) => {
+    resolve = complete;
+  });
+  const summary = (
+    <Suspense fallback={<Text>Loading review</Text>}>
+      <Text>{pending}</Text>
+    </Suspense>
+  );
+  await renderData(
+    <>
+      <KiTimeline label="Timeline summary">
+        <KiTimelineItem>{summary}</KiTimelineItem>
+      </KiTimeline>
+      <View accessibilityRole="list" accessibilityLabel="Reference summary">
+        {summary}
+      </View>
+    </>,
+    [timeline],
+  );
+  const timelineList = () => listHost('Timeline summary');
+  const referenceList = () => within(listHost('Reference summary'));
+  expect(referenceList().getByText('Loading review')).toBeOnTheScreen();
+  expect(within(timelineList()).getByText('Loading review')).toBeOnTheScreen();
+  await measureSummary(timelineList(), 'Loading review');
+  expect(spoken).not.toHaveBeenCalled();
+  await act(async () => {
+    resolve('Review published');
+    await pending;
+  });
+  expect(referenceList().getByText('Review published')).toBeOnTheScreen();
+  expect(within(timelineList()).getByText('Review published')).toBeOnTheScreen();
+  expect(within(timelineList()).queryByText('Loading review')).toBeNull();
+  await measureSummary(timelineList(), 'Review published');
+  await measureSummary(timelineList(), 'Review published');
+  expect(spoken.mock.calls).toEqual([['Review published', { queue: true }]]);
 });

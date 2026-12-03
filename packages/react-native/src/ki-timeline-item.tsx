@@ -3,18 +3,10 @@ import {
   nextTimelineRefresh,
   parseTimelineDate,
 } from '#kimen-shared/ki-timeline-time';
-import {
-  Children,
-  isValidElement,
-  use,
-  useCallback,
-  useEffectEvent,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import { use, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Text, View } from 'react-native';
+import type { TextStyle } from 'react-native';
 
 import { Control } from './control.js';
 import { disclosureActions } from './disclosure-actions.js';
@@ -23,7 +15,6 @@ import { resolveKiTimelineItemProps } from './generated/ki-timeline-item.js';
 import type { KiTimelineItemProps } from './generated/ki-timeline-item.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
-import { nativeContent } from './native-content.js';
 import { useComponentTheme } from './theme-context.js';
 import { TimelineContext } from './timeline-context.js';
 import type { TimelineItemInstance } from './timeline-context.js';
@@ -43,13 +34,16 @@ function readableTime(
   }
 }
 
-function summaryOf(content: ReactNode): string {
-  return Children.toArray(content)
-    .map((child) => {
-      if (typeof child === 'string' || typeof child === 'number') return String(child);
-      return isValidElement<{ children?: ReactNode }>(child) ? summaryOf(child.props.children) : '';
-    })
-    .join('');
+function hasSlot(value: ReactNode): boolean {
+  return value != null && typeof value !== 'boolean' && (!Array.isArray(value) || value.length > 0);
+}
+
+function inlineText(value: ReactNode, style: TextStyle): ReactNode {
+  return typeof value === 'string' || typeof value === 'number' ? (
+    <Text style={style}>{value}</Text>
+  ) : (
+    value
+  );
 }
 
 /** Presents a dated timeline entry with an optional details disclosure. */
@@ -60,17 +54,29 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
     useComponentTheme('ki-timeline');
   const timeline = use(TimelineContext);
   const register = timeline?.register;
+  const announce = timeline?.announce;
   const row: TimelineItemInstance = useRef({ y: undefined, announced: false });
-  const registerRow = useEffectEvent(() => {
-    if (!register) return;
-    // Visibility changes replay the layout effect while preserving this row.
-    const summary = row.current.announced
-      ? undefined
-      : summaryOf(children).replace(/\s+/gu, ' ').trim();
-    row.current.announced = true;
-    return register(row, summary);
-  });
-  useLayoutEffect(() => registerRow(), [register]);
+  useLayoutEffect(() => register?.(row), [register]);
+
+  const baseline = useRef<string | undefined>(undefined);
+  const text =
+    typeof children === 'string' || typeof children === 'number' ? String(children) : undefined;
+  const reportSummary = useCallback(
+    (value: string) => {
+      const summary = value.replace(/\s+/gu, ' ').trim();
+      const previous = baseline.current;
+      baseline.current = summary;
+      if (!row.current.initial || (previous !== undefined && previous !== summary)) {
+        announce?.(row, summary);
+      }
+    },
+    [announce],
+  );
+  useLayoutEffect(() => {
+    // A replacement prop can belong to a row React kept by position.
+    baseline.current = undefined;
+    if (text !== undefined) reportSummary(text);
+  }, [children, text, reportSummary]);
   const connect = timeline && timeline.last !== row;
   const [expanded, setExpanded] = useState(false);
   const timestamp = parseTimelineDate(datetime);
@@ -101,8 +107,8 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
     fontWeight:
       tokens[boldText ? 'ki-typography-weight-body-bold' : 'ki-typography-weight-body-normal'],
   };
-  const hasDetails = Children.toArray(details).length > 0;
-  const hasStart = Children.toArray(start).length > 0;
+  const hasDetails = hasSlot(details);
+  const hasStart = hasSlot(start);
   // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Blank labels use the contract default.
   const detailName = detailsLabel?.trim() || resolveKiTimelineItemProps({}).detailsLabel;
   return (
@@ -148,7 +154,7 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
           }}
         >
           {hasStart ? (
-            nativeContent(start, contentStyle)
+            inlineText(start, contentStyle)
           ) : iconName ? (
             <GlyphPresentationContext.Provider
               value={{ size: tokens['ki-timeline-dot-icon-size'], color: ink }}
@@ -171,7 +177,20 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
           paddingBottom: connect ? gap : undefined,
         }}
       >
-        {nativeContent(children, contentStyle)}
+        {hasSlot(children) && (
+          <Text
+            style={contentStyle}
+            onTextLayout={
+              announce && text === undefined
+                ? ({ nativeEvent }) => {
+                    reportSummary(nativeEvent.lines.map(({ text }) => text).join(''));
+                  }
+                : undefined
+            }
+          >
+            {children}
+          </Text>
+        )}
         {timeLabel && (
           <Text
             style={{
@@ -199,7 +218,7 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
             {(color) => <Text style={{ ...contentStyle, color, flexShrink: 1 }}>{detailName}</Text>}
           </Control>
         )}
-        {hasDetails && expanded && nativeContent(details, contentStyle)}
+        {hasDetails && expanded && inlineText(details, contentStyle)}
       </View>
     </View>
   );

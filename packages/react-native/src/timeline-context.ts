@@ -1,11 +1,16 @@
 import { createContext } from 'react';
 import type { RefObject } from 'react';
 
-export type TimelineItemInstance = RefObject<{ y: number | undefined; announced: boolean }>;
+export type TimelineItemInstance = RefObject<{
+  y: number | undefined;
+  announced: boolean;
+  initial?: boolean;
+}>;
 
 interface TimelineRegistry {
   last: TimelineItemInstance | undefined;
-  register: (row: TimelineItemInstance, summary?: string) => () => void;
+  register: (row: TimelineItemInstance) => () => void;
+  announce: (row: TimelineItemInstance, summary: string) => void;
   place: (row: TimelineItemInstance, y: number) => void;
 }
 

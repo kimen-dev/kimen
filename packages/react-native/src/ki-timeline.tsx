@@ -29,21 +29,10 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
   }, []);
 
   const register = useCallback(
-    (row: TimelineItemInstance, summary?: string) => {
+    (row: TimelineItemInstance) => {
+      row.current.initial ??= !committed.current;
       rows.current.add(row);
       updateLast();
-      if (committed.current && summary) {
-        if (pending.current.length === 0) {
-          void Promise.resolve().then(() => {
-            const message = pending.current.join('\n');
-            pending.current = [];
-            if (Platform.OS === 'ios')
-              AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: true });
-            else AccessibilityInfo.announceForAccessibility(message);
-          });
-        }
-        pending.current.push(summary);
-      }
       return () => {
         rows.current.delete(row);
         updateLast();
@@ -51,6 +40,21 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
     },
     [updateLast],
   );
+
+  const announce = useCallback((row: TimelineItemInstance, summary: string) => {
+    if (!summary || row.current.announced) return;
+    row.current.announced = true;
+    if (pending.current.length === 0) {
+      void Promise.resolve().then(() => {
+        const message = pending.current.join('\n');
+        pending.current = [];
+        if (Platform.OS === 'ios')
+          AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: true });
+        else AccessibilityInfo.announceForAccessibility(message);
+      });
+    }
+    pending.current.push(summary);
+  }, []);
 
   const place = useCallback(
     (row: TimelineItemInstance, y: number) => {
@@ -67,7 +71,7 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
 
   return (
     <View accessibilityRole="list" accessibilityLabel={label?.trim()} style={{ direction }}>
-      <TimelineContext.Provider value={{ last, register, place }}>
+      <TimelineContext.Provider value={{ last, register, announce, place }}>
         {children}
       </TimelineContext.Provider>
     </View>
