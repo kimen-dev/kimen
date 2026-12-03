@@ -213,6 +213,8 @@ larger text.
 
 ## Data and time views
 
+See [date and time composites](docs/date-time-composites.md) for localized entry, appointments and form integration.
+
 Import each view from its own entry. Add the following groups from your selected theme.
 
 | Views | Groups |

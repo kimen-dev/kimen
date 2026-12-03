@@ -6612,5 +6612,98 @@
       "lang": "React Native has no inherited HTML language. This prop selects the locale for editing and suggestions.",
       "closeLabel": "Provides the localizable dismissal action in the native suggestions modal."
     }
+  },
+  "ki-time-slot-picker": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:slot", "part:slots", "part:summary"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-border-width",
+          "css:--ki-button-font-family",
+          "css:--ki-button-font-weight",
+          "css:--ki-button-outline-hover-bg",
+          "css:--ki-button-outline-hover-border",
+          "css:--ki-button-outline-hover-fg",
+          "css:--ki-button-outline-rest-bg",
+          "css:--ki-button-outline-rest-border",
+          "css:--ki-button-outline-rest-fg",
+          "css:--ki-button-outline-selected-bg",
+          "css:--ki-button-outline-selected-border",
+          "css:--ki-button-outline-selected-fg",
+          "css:--ki-button-secondary-neutral-disabled-bg",
+          "css:--ki-button-secondary-neutral-disabled-border",
+          "css:--ki-button-secondary-neutral-disabled-fg",
+          "css:--ki-button-sm-font-size",
+          "css:--ki-button-sm-height",
+          "css:--ki-button-sm-line-height",
+          "css:--ki-button-sm-padding-inline",
+          "css:--ki-button-sm-radius",
+          "css:--ki-button-toggle-selected-radius",
+          "css:--ki-card-bg",
+          "css:--ki-card-body-padding",
+          "css:--ki-card-border-color",
+          "css:--ki-card-border-width",
+          "css:--ki-card-fg",
+          "css:--ki-card-radius",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-3xl",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
+          "css:--ki-surface-hover-overlay",
+          "css:--ki-surface-pressed-overlay-inverse",
+          "css:--ki-text-med-em",
+          "css:--ki-time-slot-picker-gap",
+          "css:--ki-time-slot-picker-slot-width",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-title-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-title-2",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "289-react-native-date-time-composites",
+        "heading": "ki-time-slot-picker",
+        "spec": "220-ki-time-slot-picker"
+      }
+    ],
+    "trackOmissions": {
+      "value": "An omitted value is updated by native edits and KiForm reset. An explicit value remains host-owned."
+    },
+    "guidance": {
+      "description": {
+        "text": "Available appointments grouped by day in a named time zone.",
+        "reason": "Each appointment is a separate native accessibility element."
+      }
+    },
+    "memberGuidance": {
+      "prop:name": {
+        "text": "Name used for canonical data in the surrounding KiForm.",
+        "reason": "Native form participation uses KiForm."
+      },
+      "prop:value": {
+        "text": "Current canonical value. Omit to keep the value in the field. A supplied value remains app-owned.",
+        "reason": "React distinguishes host-owned value from local state."
+      },
+      "prop:timeZones": {
+        "text": "Comma-separated zones offered as individual actions when there is more than one choice.",
+        "reason": "Native choices belong to platform traversal."
+      }
+    }
   }
 }
