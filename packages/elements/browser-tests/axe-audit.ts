@@ -14,6 +14,7 @@ import axe from 'axe-core';
 import { activeElementThroughShadow } from '../src/utils/shadow-focus';
 import {
   hasEmptySceneTextClip,
+  hasUnobscuredTextContrast,
   isSceneSvgText,
   sceneCaptionMeasurement,
   sceneSvgTextMeasurements,
@@ -166,15 +167,12 @@ function hasVerifiedTooltipOverlap(
   if (host?.localName !== 'ki-tooltip' || trigger?.assignedSlot?.name !== '') return false;
   const bubble = host.shadowRoot?.querySelector('[part="tooltip"]');
   if (!bubble || getComputedStyle(bubble).visibility !== 'hidden') return false;
-  if (related.length > 0 && related.every((node) => node.element === bubble)) return true;
   // Axe can return bgOverlap before collecting its related background nodes.
-  // Measure the actual trigger's paint and keep findings with a visible obscurer.
-  return (
-    (textPaintContrast(element) ?? 0) >= 4.5 &&
-    related.every(
-      ({ element: obscurer }) =>
-        !obscurer?.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
-    )
+  // Verify the actual text stack even when the reported obscurer is missing.
+  return hasUnobscuredTextContrast(
+    element,
+    bubble,
+    related.map((node) => node.element),
   );
 }
 

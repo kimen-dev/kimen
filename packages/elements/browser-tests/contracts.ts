@@ -287,6 +287,121 @@ export function textPaintContrast(element: HTMLElement, wash?: Element): number 
   return Math.min(...grounds.map((ground) => contrast(over(foreground, ground), ground)));
 }
 
+function* renderedText(node: Node): Generator<Text> {
+  if (node instanceof Text) {
+    if (node.data.trim()) yield node;
+    return;
+  }
+  const children =
+    node instanceof HTMLSlotElement
+      ? node.assignedNodes({ flatten: true })
+      : ((node instanceof Element ? node.shadowRoot : null)?.childNodes ?? node.childNodes);
+  for (const child of children) yield* renderedText(child);
+}
+
+function isTransparentBox(element: Element): boolean {
+  const style = getComputedStyle(element);
+  if (style.visibility !== 'visible' || Number(style.opacity) === 0) return true;
+  // An empty, unpainted box can still show up in the hit-test stack.
+  if (
+    !element.matches('div, span') ||
+    element.childElementCount > 0 ||
+    element.textContent.trim() ||
+    style.display === 'list-item' ||
+    measuredColor(style.backgroundColor, element.ownerDocument)?.a !== 0 ||
+    style.backgroundImage !== 'none' ||
+    style.borderImageSource !== 'none' ||
+    style.boxShadow !== 'none' ||
+    style.outlineStyle !== 'none' ||
+    style.filter !== 'none' ||
+    style.backdropFilter !== 'none'
+  )
+    return false;
+  return (
+    [
+      style.borderTopWidth,
+      style.borderRightWidth,
+      style.borderBottomWidth,
+      style.borderLeftWidth,
+    ].every((width) => Number.parseFloat(width) === 0) &&
+    ['::before', '::after'].every((pseudo) =>
+      ['none', 'normal'].includes(getComputedStyle(element, pseudo).content),
+    )
+  );
+}
+
+function clearPaintAtPoint(
+  element: Element,
+  x: number,
+  y: number,
+  isClear: (node: Element) => boolean,
+): boolean {
+  // Outside a shadow tree the hit is retargeted to its host. Check that
+  // stack as well, so a sibling outside the shadow tree cannot be missed.
+  let paint = element;
+  for (;;) {
+    const root = paint.getRootNode();
+    if (!(root instanceof ShadowRoot || root instanceof Document)) return false;
+    const stack = root.elementsFromPoint(x, y);
+    const index = stack.indexOf(paint);
+    if (index < 0 || !stack.slice(0, index).every(isClear)) return false;
+    if (root instanceof Document) return true;
+    paint = root.host;
+  }
+}
+
+/** Verify the text's paint and hit stacks when axe cannot name the tooltip obscurer. */
+export function hasUnobscuredTextContrast(
+  element: HTMLElement,
+  hiddenBubble: Element,
+  reportedObscurers: readonly (Element | undefined)[],
+): boolean {
+  const doc = element.ownerDocument;
+  const view = doc.defaultView;
+  if (!view) return false;
+  const checked = new Map<Element, boolean>([[hiddenBubble, true]]);
+  const isClear = (node: Element): boolean => {
+    const clear = checked.get(node) ?? isTransparentBox(node);
+    checked.set(node, clear);
+    return clear;
+  };
+  if (!reportedObscurers.every((node) => node && isClear(node))) return false;
+
+  const range = doc.createRange();
+  let samples = 0;
+  for (const text of renderedText(element)) {
+    const owner = text.assignedSlot?.parentElement ?? text.parentElement;
+    if (!(owner instanceof HTMLElement)) return false;
+    if (!isPainted(owner)) continue;
+    range.selectNodeContents(text);
+    for (const rect of range.getClientRects()) {
+      if (!rect.width || !rect.height) continue;
+      if ((textPaintContrast(owner) ?? 0) < 4.5) return false;
+      if (
+        rect.left < 0 ||
+        rect.top < 0 ||
+        rect.right > view.innerWidth ||
+        rect.bottom > view.innerHeight
+      )
+        return false;
+      // Sample each device-pixel-sized cell in the text rectangles. Oversize
+      // or clipped text stays unresolved rather than passing on partial data.
+      const columns = Math.ceil(rect.width * view.devicePixelRatio);
+      const rows = Math.ceil(rect.height * view.devicePixelRatio);
+      samples += columns * rows;
+      if (samples > 16384) return false;
+      for (let row = 0; row < rows; row += 1) {
+        const y = rect.top + ((row + 0.5) * rect.height) / rows;
+        for (let column = 0; column < columns; column += 1) {
+          const x = rect.left + ((column + 0.5) * rect.width) / columns;
+          if (!clearPaintAtPoint(owner, x, y, isClear)) return false;
+        }
+      }
+    }
+  }
+  return samples > 0;
+}
+
 /** Scene text is painted inside the shadow stage, including the Explainer's stages. */
 export function isSceneSvgText(element: Element): boolean {
   if (!(element instanceof SVGTextContentElement) || !element.closest('svg[part="stage"]'))

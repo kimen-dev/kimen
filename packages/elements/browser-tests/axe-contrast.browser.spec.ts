@@ -154,3 +154,41 @@ it('S3: measures the tooltip trigger when axe reports another element', async ()
   reportContrast(button, 'bgOverlap');
   expect((await auditAccessibility(fixture)).untriaged).toEqual([]);
 });
+
+it('S3: reports a real axe overlap when a sibling paints over tooltip trigger text', async () => {
+  await parkPointer();
+  fixture.innerHTML = `<div style="position: relative; display: inline-block">
+    <ki-tooltip label="Saves a draft">
+      <button type="button" style="background: white; color: black">Save draft</button>
+    </ki-tooltip>
+    <div data-cover style="position: absolute; inset: 0; z-index: 1; background: black; opacity: .95"></div>
+  </div>`;
+  const tooltip = fixture.querySelector('ki-tooltip');
+  const trigger = tooltip?.querySelector('button');
+  const cover = fixture.querySelector<HTMLElement>('[data-cover]');
+  await expect
+    .poll(() => {
+      const bubble = tooltip?.shadowRoot?.querySelector('[part="tooltip"]');
+      return bubble && getComputedStyle(bubble).visibility;
+    })
+    .toBe('hidden');
+  if (!trigger || !cover) throw new Error('Missing tooltip overlap fixture');
+
+  const { incomplete } = await axe.run(fixture, { runOnly: ['color-contrast'], elementRef: true });
+  const overlap = incomplete
+    .find(({ id }) => id === 'color-contrast')
+    ?.nodes.find(({ element }) => element === trigger)
+    ?.any.find(
+      ({ data }) => (data as { messageKey?: string } | undefined)?.messageKey === 'bgOverlap',
+    );
+  expect(overlap).toBeDefined();
+  expect(overlap?.relatedNodes).toEqual([]);
+  expect((await auditAccessibility(fixture)).untriaged).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ key: 'color-contrast/bgOverlap', allowed: false }),
+    ]),
+  );
+
+  cover.style.backgroundColor = 'transparent';
+  expect((await auditAccessibility(fixture)).untriaged).toEqual([]);
+});
