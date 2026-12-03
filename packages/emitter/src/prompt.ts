@@ -4,11 +4,17 @@
  * against the same catalog (S8) — while the JSON Schema carries shape
  * (research D3). Deterministic text (S11), version-stamped (S10).
  */
-import type { Catalog, CatalogEntry, CatalogPropConstraint, UiSpecNode } from '@kimen/catalog';
+import type {
+  BlockDescription,
+  Catalog,
+  CatalogEntry,
+  CatalogPropConstraint,
+  UiSpecNode,
+} from '@kimen/catalog';
 import { COLLECT_MAX_ENTRIES, NATIVE_PRIMITIVE_TAGS, validateUiSpec } from '@kimen/catalog';
 import { emissionBlocks, promptBlockExample } from './blocks.js';
 import type { Derivation, ResolvedEntry } from './issues.js';
-import { invalidOption, resolveEntries, success, versionStamp } from './issues.js';
+import { invalidOption, resolveEntries, success, deriveRoot, versionStamp } from './issues.js';
 import type { DerivationOptions } from './schema.js';
 
 /** The declared range of a bounded number as the prompt states it (S17). */
@@ -38,7 +44,7 @@ function compactPropDescription(description: string): string {
   );
 }
 
-function propLine(
+export function propLine(
   name: string,
   constraint: CatalogPropConstraint,
   compact: boolean,
@@ -112,24 +118,35 @@ function exampleValue(constraint: CatalogPropConstraint): boolean | number | str
   }
 }
 
-function componentBlock(
+interface ComponentPresentation {
+  readonly omitEmpty?: boolean;
+  readonly profiles?: readonly string[] | undefined;
+  readonly props?: readonly string[] | undefined;
+  readonly action?: string | null | undefined;
+  readonly activation?: string | undefined;
+}
+
+export function componentBlock(
   tag: string,
   entry: CatalogEntry,
   compact: boolean,
   quoteValues: boolean,
+  view?: ComponentPresentation,
 ): readonly string[] {
-  const lines: string[] = [`### <${tag}>`, entry.description];
-  lines.push(`- Use when: ${entry.whenToUse}`, `- Avoid when: ${entry.whenNotToUse}`);
+  const lines: string[] = [`### <${tag}>`];
+  if (!view?.omitEmpty || entry.description) lines.push(entry.description);
+  if (!view?.omitEmpty || entry.whenToUse) lines.push(`- Use when: ${entry.whenToUse}`);
+  if (!view?.omitEmpty || entry.whenNotToUse) lines.push(`- Avoid when: ${entry.whenNotToUse}`);
   if (NATIVE_PRIMITIVE_TAGS.includes(tag)) {
     lines.push('- Native HTML element: it never binds an action.');
   }
-  const propEntries = Object.entries(entry.props);
-  if (propEntries.length > 0) {
-    lines.push('- Props:');
-    for (const [name, constraint] of propEntries) {
-      lines.push(propLine(name, constraint, compact && tag.startsWith('ki-'), quoteValues));
-    }
-  }
+  if (view?.profiles) lines.push(...view.profiles);
+  const props =
+    view?.props ??
+    Object.entries(entry.props).map(([name, constraint]) =>
+      propLine(name, constraint, compact && tag.startsWith('ki-'), quoteValues),
+    );
+  if (props.length > 0) lines.push('- Props:', ...props);
   const slotNames = Object.keys(entry.slots);
   if (slotNames.length > 0) {
     lines.push('- Slots:');
@@ -150,9 +167,12 @@ function componentBlock(
   };
   if (eventNames.length > 0) {
     const activation =
-      entry.activationEvent ?? (eventNames.length === 1 ? eventNames[0] : undefined);
+      view?.activation ??
+      entry.activationEvent ??
+      (eventNames.length === 1 ? eventNames[0] : undefined);
+    const mode = view?.action === undefined ? modeEvents[tag] : view.action;
     const named =
-      modeEvents[tag] ??
+      mode ??
       (activation === undefined
         ? 'an action name alone is rejected, so map each event that should act'
         : `an action name fires on \`${activation}\``);
@@ -202,13 +222,14 @@ function exampleNode([tag, entry]: ResolvedEntry): UiSpecNode {
  * require another selected component. Such a subset only gets an example
  * if one of its nodes validates on its own.
  */
-function exampleSpec(
+export function exampleSpec(
   catalog: Catalog,
   entries: readonly ResolvedEntry[],
+  closedTree?: boolean,
 ): { readonly root: UiSpecNode; readonly version: 1 } | undefined {
   for (const resolved of entries) {
     const spec = { root: exampleNode(resolved), version: 1 } as const;
-    if (validateUiSpec(spec, { catalog }).ok) {
+    if (validateUiSpec(spec, { catalog, closedTree }).ok) {
       return spec;
     }
   }
@@ -224,12 +245,43 @@ export function catalogPrompt(
   catalog: Catalog,
   options: DerivationOptions = {},
 ): Derivation<string> {
+  return deriveRoot(catalog, options, rootPrompt, 'prompt');
+}
+
+function rootPrompt(catalog: Catalog, options: DerivationOptions): Derivation<string> {
   const compact = options.verbosity === 'compact';
   if (options.verbosity !== undefined && !compact) {
     return invalidOption('options.verbosity', 'verbosity must be compact when provided');
   }
   const resolved = resolveEntries(catalog, options.components, options.icons);
   if (!resolved.ok) return resolved;
+  const entries = resolved.artifact;
+  return success(
+    formatPrompt(
+      catalog,
+      entries.map(([tag, entry]) =>
+        componentBlock(tag, entry, compact, options.icons !== undefined),
+      ),
+      emissionBlocks(entries, options.icons),
+      exampleSpec(catalog, entries),
+      '"checked", "selected" or "value"',
+      compact ? [LEGACY_ACTIONS] : [],
+    ),
+  );
+}
+
+export const LEGACY_ACTIONS =
+  '- For bound actions, use type "button" on ki-button, omit "href-template" on ki-pagination, and set "removable" to true on input chips.';
+
+/** Format a prompt from already selected, formatted content. */
+export function formatPrompt(
+  catalog: Catalog,
+  components: readonly (readonly string[])[],
+  blocks: readonly BlockDescription[],
+  example: ReturnType<typeof exampleSpec>,
+  fields: string,
+  rules: readonly string[],
+): string {
   const lines: string[] = [
     '# Kimen UI-spec emission guide',
     `Catalog: ${versionStamp(catalog)}.`,
@@ -244,17 +296,15 @@ export function catalogPrompt(
     '- Props marked "node id" name another node of the same spec: give that node an "id" and use the same value; any other value is rejected.',
     '- Every "action" you bind MUST appear in the top-level "actions" list; actions are named intents delivered to the host as data.',
     '- "action" is one action name, which fires on the event its component\'s "Events" line names (on click when the component lists no events), or an object mapping events listed under that component to action names, so each event reports its own action: {"ki-approve": "tool.approved", "ki-deny": "tool.denied"} on a confirmation. Only listed events may be keys, and the object names at least one.',
-    `- "collect" lets a node with an "action" carry the values of other fields, so a form needs one action on its button and none on its fields: each key names an entry of the action data, each value is the "id" of a node of the same spec whose component has a "checked", "selected" or "value" prop. Each bound event fires only when every collected field is valid. At most ${String(COLLECT_MAX_ENTRIES)} entries, and a key may not be one of the node's own props.`,
+    ...(fields === ''
+      ? []
+      : [
+          `- "collect" lets a node with an "action" carry the values of other fields, so a form needs one action on its button and none on its fields: each key names an entry of the action data, each value is the "id" of a node of the same spec whose component has a ${fields} prop. Each bound event fires only when every collected field is valid. At most ${String(COLLECT_MAX_ENTRIES)} entries, and a key may not be one of the node's own props.`,
+        ]),
     '- Slot children are nodes or plain text strings — never HTML, never code, never URLs with schemes other than http(s).',
     '- Styling is not expressible in a spec; appearance belongs to the host theme.',
   ];
-  if (compact) {
-    // Dialog pairing is already in the retained command/commandfor guidance.
-    lines.push(
-      '- For bound actions, use type "button" on ki-button, omit "href-template" on ki-pagination, and set "removable" to true on input chips.',
-    );
-  }
-  const blocks = emissionBlocks(resolved.artifact, options.icons);
+  lines.push(...rules);
   if (blocks.length > 0) {
     lines.push(
       '',
@@ -273,10 +323,7 @@ export function catalogPrompt(
     }
   }
   lines.push('', '## Components');
-  for (const [tag, entry] of resolved.artifact) {
-    lines.push(...componentBlock(tag, entry, compact, options.icons !== undefined), '');
-  }
-  const example = exampleSpec(catalog, resolved.artifact);
+  for (const component of components) lines.push(...component, '');
   if (example !== undefined) {
     lines.push('## Example (valid)');
     lines.push('```json');
@@ -284,5 +331,5 @@ export function catalogPrompt(
     lines.push('```');
     lines.push('The example validates against this catalog; imitate its structure.');
   }
-  return success(lines.join('\n'));
+  return lines.join('\n');
 }

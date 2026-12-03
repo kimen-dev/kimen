@@ -189,6 +189,8 @@ export interface RenderOptions {
    * this catalog in use; it is never half-applied (032 FR-011).
    */
   readonly catalog?: Catalog;
+  /** Reject blocks and native primitives before rendering (spec 301). */
+  readonly closedTree?: boolean;
   /**
    * The allowed origins of URL props (FR-004, S23) and Markdown destinations.
    * Absent, URLs are held to the scheme allowlist alone. Present — even empty —
@@ -284,19 +286,20 @@ function chipActivation(
 
 const DIALOG_ACTIVATIONS = ['ki-close', 'ki-confirm'] as const;
 
-function dialogActivations(tag: string, events: readonly string[]): boolean {
-  return (
-    tag === DIALOG_TAG &&
+/** The close event used by the dialog's named action without a confirm label. */
+export function dialogActionEvent(tag: string, events: readonly string[]): 'ki-close' | undefined {
+  return tag === DIALOG_TAG &&
     events.length === DIALOG_ACTIVATIONS.length &&
     DIALOG_ACTIVATIONS.every((event) => events.includes(event))
-  );
+    ? DIALOG_ACTIVATIONS[0]
+    : undefined;
 }
 
 function dialogActivation(
   props: Readonly<Record<string, Scalar>>,
 ): (typeof DIALOG_ACTIVATIONS)[number] {
   const label = props['confirm-label'];
-  return typeof label === 'string' && label.trim() !== '' ? 'ki-confirm' : 'ki-close';
+  return DIALOG_ACTIVATIONS[typeof label === 'string' && label.trim() !== '' ? 1 : 0];
 }
 
 /**
@@ -339,7 +342,7 @@ function guardNamedActivation(
   } else if (
     events.length > 1 &&
     !promptInputActivations(node.component, events) &&
-    !dialogActivations(node.component, events)
+    !dialogActionEvent(node.component, events)
   ) {
     state.diagnostics.push({
       message: `${node.component} declares more than one event (${events.join(', ')}); a binding by name needs exactly one activation event, so bind an action per event instead, such as {"${events[0] ?? ''}": "<action>"}`,
@@ -934,7 +937,7 @@ function wireActivation(
   const composerActivation =
     declaredActivation === undefined && promptInputActivations(element.localName, events);
   const hasDialogActivation =
-    declaredActivation === undefined && dialogActivations(element.localName, events);
+    declaredActivation === undefined && dialogActionEvent(element.localName, events);
   const activation = declaredActivation ?? events[0] ?? DEFAULT_ACTIVATION_EVENT;
   const clickActivated =
     !variantActivation &&
@@ -1312,6 +1315,7 @@ export function prepareUiSpec(
     {
       allowedUrlOrigins: options.allowedUrlOrigins,
       catalog: options.catalog ?? builtInCatalog,
+      closedTree: options.closedTree,
       inlineTranscriptsOnly: options.inlineTranscriptsOnly,
       resolveSource: options.resolveSource,
     },
@@ -1343,6 +1347,7 @@ export function renderUiSpec(input: unknown, options: RenderOptions): RenderResu
   const prepared = prepare(input, budgets, options.catalogSchemaVersion, {
     allowedUrlOrigins: options.allowedUrlOrigins,
     catalog,
+    closedTree: options.closedTree,
     inlineTranscriptsOnly: options.inlineTranscriptsOnly,
     resolveSource: options.resolveSource,
   });
@@ -1405,6 +1410,7 @@ export function createStreamingRenderer(
   const context: ValidationContext = {
     allowedUrlOrigins: options.allowedUrlOrigins,
     catalog,
+    closedTree: options.closedTree,
     inlineTranscriptsOnly: options.inlineTranscriptsOnly,
     resolveSource: options.resolveSource,
   };

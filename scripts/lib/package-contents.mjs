@@ -102,7 +102,9 @@ export const packageContentRules = Object.freeze({
     // Whole-train versioned pack measures 1_358_865 B packed and 5_535_590 B unpacked.
     // The 0.9.0 focus and landmark fixes add 4_750 B unpacked to the server bundle,
     // measured against main from the same sources, rebased onto main's limit.
-    budget: Object.freeze({ packed: 1_367_000, unpacked: 5_554_000 }),
+    // Spec 301's catalog host options bring the staged tarball to 5_554_409 B
+    // unpacked. Keep 4,096 B of unpacked headroom.
+    budget: Object.freeze({ packed: 1_367_000, unpacked: 5_558_505 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -110,6 +112,9 @@ export const packageContentRules = Object.freeze({
       'dist/generated/catalog-guidance.js',
       'dist/generated/catalog-structure.js',
       'dist/generated/catalog.js',
+      // These generated data tables are already readable in the emitted JavaScript.
+      'dist/generated/chart-contract.js',
+      'dist/generated/scenes/prop-guidance.js',
     ]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +91 B packed and +612 B unpacked.
@@ -119,14 +124,25 @@ export const packageContentRules = Object.freeze({
     // The combined scene candidate unpacks to 3,648,023 B, including the shared
     // validators. With 1,063,331 B of scene allowances, this leaves 5,308 B.
     // Whole-train versioned pack measures 737_290 B packed and 4_868_988 B unpacked.
-    budget: Object.freeze({ packed: 548_000, unpacked: 2_843_554 }),
+    // The staged 0.10.0 catalog unpacks to 4,875,139 B. Spec 301's
+    // restriction support, merged with the native form composites, brings it
+    // to 4,888,072 B. The base limit plus scene allowances leaves 4,096 B of
+    // unpacked headroom.
+    budget: Object.freeze({ packed: 548_000, unpacked: 2_861_722 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
-    unmappedModules: Object.freeze([]),
+    // These generated sentence bindings are readable in the emitted JavaScript.
+    unmappedModules: Object.freeze(['dist/generated/prop-guidance.js']),
     assets: Object.freeze([]),
     // Raised for specs 168–170, approved by the founder on 2026-11-27.
-    budget: Object.freeze({ packed: 58_220, unpacked: 198_773 }),
+    // Spec 301 adds the optional prompt and compact-schema entry points, which
+    // ship their own restricted derivation so the root stays small. The staged
+    // 0.10.0 tarball with its Catalog dependency pinned to 0.10.0 measures
+    // 79,908 B packed and 289,476 B unpacked. With the root restriction guard
+    // the tarball measures 80,073 B packed and 290,389 B unpacked. Reserve
+    // 1,024 B packed and 4,096 B unpacked for release variance.
+    budget: Object.freeze({ packed: 81_097, unpacked: 294_485 }),
   }),
   '@kimen/adapter-a2ui': Object.freeze({
     mapsEveryModule: true,

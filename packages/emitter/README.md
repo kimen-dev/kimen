@@ -75,6 +75,72 @@ list with `selectSpecIcons(icons)` after importing the host's glyphs. Add
 `verbosity: 'compact'` to the prompt for shorter guidance. Omission preserves
 the standard text. [See the cart surface recipe](https://kimen.dev/docs/guides/emitting-specs/#configure-the-cart-surface).
 
+## Restricted catalogs
+
+For prop, enum or plot restrictions, pass the filtered component map to
+`restrictCatalog(catalog, components)` from either emitter subpath. Use the
+returned frozen catalog with the emitter and the Catalog validator or renderer.
+Keep its public `restricted: true` field when rebuilding it from public fields.
+Spread, structured clone and JSON copies preserve it. The root checks this
+field and returns a `restricted-catalog` diagnostic naming the subpath.
+
+To narrow props, enums or plots, use `restrictCatalog()` with `/prompt` or
+`/compact`. The root does not inspect hand-narrowed catalogs for restrictions.
+Host code owns the catalog it passes in. Mutations after derivation and proxies
+that change between reads are outside this contract. Standalone registrations
+and their public-field copies remain ordinary catalogs at the root. The root
+skips the descriptor walk for immutable catalogs it constructs and checks
+foreign objects for accessors on each call.
+
+- `@kimen/emitter/prompt` exports `catalogPrompt`.
+- `@kimen/emitter/compact` exports `uiSpecJsonSchema` and `uiSpecTool` for full
+  artifacts in either target. It also exports `uiSpecCompactJsonSchema` for a
+  draft 2020-12 announcement and `uiSpecComponentJsonSchema` for per-node
+  contract lookup.
+
+Restricted prompts keep reviewed sentences whose bound props remain. Derive
+the prompt from the catalog returned by `restrictCatalog` so it can also omit
+prose tied to narrowed enum values and their old defaults.
+An empty binding affirms that a sentence needs no props. Register consumer
+entries with `createCatalog` before narrowing, and approve exact sentences
+through `propGuidance`, for example
+`{ field: 'whenToUse', text: 'Put plain text in the default slot.', props: [], closedSafe: true }`.
+Use `plots: ['histogram']` for plot-specific advice. At least one listed plot
+must accept the bound fields. The prompt describes each eligible plot's
+required and optional fields, profile types and limits. Pass
+`guidance: 'available-props'` for collection and action rules based on the
+offered props. Dialog confirmation requires a non-blank `confirm-label`.
+Citation and dialog invoker guidance requires the matching endpoints.
+
+The compact announcement includes its available page patterns, including in
+slots. Patterns with narrowed stock dependencies are withheld. Validate the
+document against the announcement, then recurse through the slots and validate
+each literal node as `{ version: 1, root: node, actions }` with its fetched
+contract. Use the original document's actions. Page patterns use the
+announcement's recursive contracts.
+
+Use `closedTree: true` on both subpaths and the Catalog boundary for literal
+custom elements and slot text. Closed prompt prose also requires
+`closedSafe: true`. The root directs requests for closed authoring artifacts
+to the matching subpath.
+
+```ts
+import { catalogData, renderUiSpec } from '@kimen/catalog';
+import { restrictCatalog, uiSpecComponentJsonSchema, uiSpecTool } from '@kimen/emitter/compact';
+import { catalogPrompt } from '@kimen/emitter/prompt';
+
+const catalog = restrictCatalog(catalogData, filteredComponents);
+const options = { closedTree: true, guidance: 'available-props' } as const;
+const prompt = catalogPrompt(catalog, options);
+const tool = uiSpecTool(catalog, options);
+const describe = (tag: string) => uiSpecComponentJsonSchema(catalog, tag, options);
+const render = (spec: unknown) => renderUiSpec(spec, { catalog, closedTree: true, surface });
+```
+
+Check the derivation's `ok` field before advertising its `artifact`.
+Use the full runtime validation report with `repairPrompt` if an emission
+fails validation.
+
 The prompt and schema close icon props over `icons` when provided. Other
 props get their closed set from the catalog's `enum` constraint. In the built-in catalog that includes
 `ki-alert` and `ki-toast` `tone` and `ki-toaster` `placement`, whose elements

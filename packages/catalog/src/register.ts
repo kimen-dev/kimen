@@ -22,6 +22,7 @@ import {
 } from './action-detail.js';
 import { chartPropKinds, chartProperty, type ChartPropKind } from './chart-props.js';
 import type { Catalog, CatalogEntry, CatalogPropConstraint, ValidationIssue } from './validate.js';
+import { freezeCatalog } from './provenance.js';
 import { toPlainData, VALIDATION_MAX_BYTES } from './validate.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
 
@@ -114,6 +115,18 @@ const scalarDetailFieldSchema = z.strictObject({
 });
 
 const entrySchema = z.strictObject({
+  guidanceProps: z.optional(z.array(z.string())),
+  propGuidance: z.optional(
+    z.array(
+      z.strictObject({
+        closedSafe: z.optional(z.boolean()),
+        field: z.string(),
+        plots: z.optional(z.array(z.string())),
+        props: z.array(z.string()),
+        text: z.string(),
+      }),
+    ),
+  ),
   actionDetails: z.optional(
     z.record(
       z.string(),
@@ -380,6 +393,7 @@ function checkEntry(
   entry: ParsedEntry,
   issues: RegistrationIssue[],
   pathRoot = 'definition.components',
+  restricted = false,
 ): void {
   const fromBase = pathRoot !== 'definition.components';
   const path = `${pathRoot}.${key}`;
@@ -417,7 +431,7 @@ function checkEntry(
     });
   }
   for (const field of GUIDANCE_FIELDS) {
-    if (entry[field].trim() === '') {
+    if (!restricted && entry[field].trim() === '') {
       issues.push({
         code: 'missing-guidance',
         message: `"${entry.tag}" ${field} guidance is required and must not be blank`,
@@ -541,6 +555,7 @@ function normalizeEntry(input: ParsedEntry): CatalogEntry {
     ...(input.activationEvent === undefined ? {} : { activationEvent: input.activationEvent }),
     description: input.description,
     events: sortedRecord(Object.entries(input.events)),
+    ...(input.guidanceProps === undefined ? {} : { guidanceProps: input.guidanceProps }),
     props: sortedRecord(
       Object.entries(input.props).map(
         ([name, constraint]) => [name, normalizeConstraint(constraint)] as const,
@@ -550,18 +565,8 @@ function normalizeEntry(input: ParsedEntry): CatalogEntry {
     tag: input.tag,
     whenNotToUse: input.whenNotToUse,
     whenToUse: input.whenToUse,
+    ...(input.propGuidance === undefined ? {} : { propGuidance: input.propGuidance }),
   };
-}
-
-/** Freezes a catalog entry or definition before exposing it to callers. */
-export function deepFreeze<T>(value: T): T {
-  if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
-    for (const child of Object.values(value)) {
-      deepFreeze(child);
-    }
-    Object.freeze(value);
-  }
-  return value;
 }
 
 /**
@@ -605,6 +610,7 @@ export function createCatalog(
   const base = options.extend;
   let baseComponents: Record<string, CatalogEntry> | undefined;
   let baseElementsVersion: string | undefined;
+  let restricted = false;
   if (base !== undefined) {
     // The extend base is as untrusted as the definition. Snapshot the WHOLE
     // base through the purity wall FIRST (review finding: reading
@@ -649,9 +655,10 @@ export function createCatalog(
         if (!parsedBase.success) {
           issues.push(...baseSchemaIssues(parsedBase.error));
         } else {
+          restricted = baseRecord['restricted'] === true;
           baseComponents = {};
           for (const [key, entry] of Object.entries(parsedBase.data)) {
-            checkEntry(key, entry, issues, 'options.extend.components');
+            checkEntry(key, entry, issues, 'options.extend.components', restricted);
             baseComponents[key] = normalizeEntry(entry);
           }
           for (const [key] of entries) {
@@ -678,19 +685,17 @@ export function createCatalog(
 
   const components: Record<string, CatalogEntry> = baseComponents ?? {};
   for (const [key, entry] of Object.entries(parsed.data.components)) {
-    components[key] = normalizeEntry(entry);
+    components[key] = normalizeEntry({
+      ...entry,
+      guidanceProps: [...new Set([...(entry.guidanceProps ?? []), ...Object.keys(entry.props)])],
+    });
   }
 
-  const catalog: Catalog =
-    baseElementsVersion === undefined
-      ? {
-          catalogSchemaVersion: catalogStructure.catalogSchemaVersion,
-          components: sortedRecord(Object.entries(components)),
-        }
-      : {
-          catalogSchemaVersion: catalogStructure.catalogSchemaVersion,
-          components: sortedRecord(Object.entries(components)),
-          elementsVersion: baseElementsVersion,
-        };
-  return { catalog: deepFreeze(catalog), issues: [], ok: true };
+  const catalog: Catalog = {
+    catalogSchemaVersion: catalogStructure.catalogSchemaVersion,
+    components: sortedRecord(Object.entries(components)),
+    ...(baseElementsVersion === undefined ? {} : { elementsVersion: baseElementsVersion }),
+    ...(restricted ? { restricted: true } : {}),
+  };
+  return { catalog: freezeCatalog(catalog), issues: [], ok: true };
 }

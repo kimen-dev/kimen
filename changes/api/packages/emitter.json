@@ -25,7 +25,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type EmitterIssueCode = 'empty-subset' | 'invalid-option' | 'malformed-catalog' | 'provider-limit' | 'unknown-component' | 'unsupported-version';"
+          "signature": "export type EmitterIssueCode = 'empty-subset' | 'invalid-option' | 'malformed-catalog' | 'provider-limit' | 'restricted-catalog' | 'unknown-component' | 'unsupported-version';"
         },
         "EmitterTarget": {
           "kinds": [
@@ -71,6 +71,84 @@
         }
       },
       "target": "./dist/index.js"
+    },
+    "./compact": {
+      "declaration": "./dist/compact.d.ts",
+      "symbols": {
+        "HostOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface HostOptions extends DerivationOptions {\n    readonly closedTree?: boolean;\n}"
+        },
+        "UiSpecTool": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface UiSpecTool {\n    readonly name: string;\n    readonly description: string;\n    readonly inputSchema: Record<string, unknown>;\n}"
+        },
+        "restrictCatalog": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function restrictCatalog(catalog: Catalog, components: Catalog['components']): Catalog;"
+        },
+        "uiSpecCompactJsonSchema": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function uiSpecCompactJsonSchema(catalog: Catalog, options?: HostOptions): Derivation<Record<string, unknown>>;"
+        },
+        "uiSpecComponentJsonSchema": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function uiSpecComponentJsonSchema(catalog: Catalog, component: string, options?: HostOptions): Derivation<Record<string, unknown>>;"
+        },
+        "uiSpecJsonSchema": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function uiSpecJsonSchema(catalog: Catalog, options?: HostOptions): Derivation<Record<string, unknown>>;"
+        },
+        "uiSpecTool": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function uiSpecTool(catalog: Catalog, options?: HostOptions): Derivation<UiSpecTool>;"
+        }
+      },
+      "target": "./dist/compact.js"
+    },
+    "./prompt": {
+      "declaration": "./dist/prop-aware-prompt.d.ts",
+      "symbols": {
+        "HostOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface HostOptions extends DerivationOptions {\n    readonly closedTree?: boolean;\n}"
+        },
+        "PromptOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface PromptOptions extends HostOptions {\n    readonly guidance?: 'available-props';\n}"
+        },
+        "catalogPrompt": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function catalogPrompt(catalog: Catalog, options?: PromptOptions): Derivation<string>;"
+        },
+        "restrictCatalog": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function restrictCatalog(catalog: Catalog, components: Catalog['components']): Catalog;"
+        }
+      },
+      "target": "./dist/prop-aware-prompt.js"
     }
   },
   "package": "@kimen/emitter"

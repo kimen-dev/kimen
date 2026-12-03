@@ -5,6 +5,7 @@ import {
 } from './generated/scenes/explainer-validation.js';
 import { descriptors, scenes } from './generated/scenes/index.js';
 import type { SceneDescriptor } from './generated/scenes/scene-definition.js';
+import { scenePropGuidance } from './generated/scenes/prop-guidance.js';
 import {
   readSceneInput,
   sceneIssueText,
@@ -12,8 +13,8 @@ import {
   validateSceneData,
 } from './generated/scenes/scene-validation.js';
 import { catalogData } from './generated/catalog.js';
-import { deepFreeze } from './register.js';
-import type { Catalog, CatalogEntry } from './validate.js';
+import { freezeCatalog } from './provenance.js';
+import { type Catalog, type CatalogEntry, deepFreeze } from './validate.js';
 
 export type {
   ExplainerScene,
@@ -51,52 +52,56 @@ export const sceneCatalog: Readonly<Record<string, SceneCatalogEntry>> = /* @__P
     ),
   ))();
 
-function sceneEntry(scene: {
-  descriptor: SceneDescriptor;
-  schema: Readonly<Record<string, unknown>>;
-  entry: CatalogEntry;
-}): CatalogEntry {
-  const { descriptor, schema, entry } = scene;
-  return {
+function withSceneContract(
+  entry: CatalogEntry,
+  scene: NonNullable<CatalogEntry['props'][string]['scene']>,
+  fallback: string,
+): CatalogEntry {
+  const result: CatalogEntry = {
     ...entry,
+    guidanceProps: Object.keys(entry.props),
     props: {
       ...entry.props,
       spec: {
         type: 'string',
         required: true,
-        description: entry.props['spec']?.description ?? 'Serialized scene spec.',
-        scene: { schema, issues: (value) => validateScene(descriptor, value).issues },
+        description: entry.props['spec']?.description ?? fallback,
+        scene,
       },
     },
   };
+  const approvals = scenePropGuidance[entry.tag];
+  // Keep the default serialized catalog unchanged. A restriction carries the
+  // applicable approvals as data for subsequent copies and prompt derivation.
+  if (approvals) Object.defineProperty(result, 'propGuidance', { value: deepFreeze(approvals) });
+  return result;
 }
 
 /** Base catalog plus the opt-in Animation components. Register the scene elements first. */
 export const animationCatalog: Catalog = /* @__PURE__ */ (() =>
-  deepFreeze({
+  freezeCatalog({
     ...catalogData,
     components: {
       ...catalogData.components,
       ...(explainer
         ? {
-            [explainer.tag]: {
-              ...explainer,
-              props: {
-                ...explainer.props,
-                spec: {
-                  type: 'string',
-                  required: true,
-                  description: explainer.props['spec']?.description ?? 'Serialized explainer spec.',
-                  scene: {
-                    schema: explainerSchema,
-                    issues: (value: string) => validateExplainerSpec(value).issues,
-                  },
-                },
-              },
-            },
+            [explainer.tag]: withSceneContract(
+              explainer,
+              { schema: explainerSchema, issues: (value) => validateExplainerSpec(value).issues },
+              'Serialized explainer spec.',
+            ),
           }
         : {}),
-      ...Object.fromEntries(scenes.map((scene) => [scene.entry.tag, sceneEntry(scene)])),
+      ...Object.fromEntries(
+        scenes.map(({ descriptor, schema, entry }) => [
+          entry.tag,
+          withSceneContract(
+            entry,
+            { schema, issues: (value) => validateScene(descriptor, value).issues },
+            'Serialized scene spec.',
+          ),
+        ]),
+      ),
     },
   }))();
 

@@ -1,3 +1,4 @@
+import type { CatalogEntry } from './validate.js';
 import {
   chartContracts,
   chartLimits,
@@ -318,12 +319,32 @@ export interface ChartPlotContract {
 
 const contracts: Readonly<Record<string, ChartPlotContract>> = chartContracts;
 
-export function chartPlotContracts(): [string, ChartPlotContract][] {
-  return structuredClone(Object.entries(contracts));
+function eligiblePlot(
+  type: string,
+  plot: ChartPlotContract,
+  props: CatalogEntry['props'],
+): boolean {
+  return (
+    props['type']?.values?.includes(type) === true &&
+    Object.keys(plot.required).every((name) => Object.hasOwn(props, name))
+  );
 }
 
-export function chartPlotContract(type: unknown): ChartPlotContract | undefined {
-  return typeof type === 'string' && Object.hasOwn(contracts, type) ? contracts[type] : undefined;
+export function chartPlotContracts(props?: CatalogEntry['props']): [string, ChartPlotContract][] {
+  return structuredClone(
+    Object.entries(contracts).filter(
+      ([type, plot]) => props === undefined || eligiblePlot(type, plot, props),
+    ),
+  );
+}
+
+export function chartPlotContract(
+  type: unknown,
+  props: CatalogEntry['props'],
+): ChartPlotContract | undefined {
+  if (typeof type !== 'string' || !Object.hasOwn(contracts, type)) return undefined;
+  const plot = contracts[type];
+  return plot && eligiblePlot(type, plot, props) ? plot : undefined;
 }
 
 const plotFields = new Set(

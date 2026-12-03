@@ -1,3 +1,4 @@
+import { bindPropGuidance } from '../../packages/catalog/scripts/prop-guidance.mjs';
 // @spec:068-component-discovery
 // @spec:027-runtime-catalog
 // The catalog generator derives every declared prop limit from the manifest
@@ -36,6 +37,80 @@ const catalogOptions = { elementsVersion: '0.0.0', catalogTags: new Set(['ki-pro
 
 const propsOf = (attributes) =>
   deriveCatalog(manifestWith(attributes), catalogOptions).components['ki-probe'].props;
+
+// @spec:301-catalog-host-options
+test('S2 catalog guidance naming a prop must bind the reference', () => {
+  const manifest = manifestWith([{ name: 'href', type: { text: 'string' } }]);
+  manifest.modules[0].declarations[0].whenToUse = 'Set `href` to navigate.';
+  assert.throws(() => deriveCatalog(manifest, catalogOptions), /ki-probe.*whenToUse.*href/u);
+});
+
+// @spec:301-catalog-host-options
+test('S2 rejects bare instructions to set, use, pass, supply, provide, add, bind, give or fill a prop', () => {
+  const manifest = manifestWith([{ name: 'href', type: { text: 'string' } }]);
+  for (const verb of ['Set', 'Use', 'Pass', 'Supply', 'Provide', 'Add', 'Bind', 'Give', 'Fill']) {
+    manifest.modules[0].declarations[0].whenToUse = `${verb} href to open the destination.`;
+    assert.throws(
+      () => deriveCatalog(manifest, catalogOptions),
+      /ki-probe.*whenToUse.*href.*backticks/u,
+    );
+  }
+});
+
+// @spec:301-catalog-host-options
+test('S2 rejects unbound identifiers across spelling and sentence forms', () => {
+  const cases = [
+    ['href', 'href controls navigation.'],
+    ['href', 'href props control navigation.'],
+    ['href', 'Set hrefs to open the destination.'],
+    ['href', 'Set Href to open the destination.'],
+    ['href', 'SET HREF to open the destination.'],
+    ['href', 'Use the HREF prop.'],
+    ['href', 'Use your href to open the destination.'],
+    ['href', 'Provide optional href to open the destination.'],
+    ['transcript-href', 'Pass transcriptHref as a destination.'],
+    ['transcript-href', 'Supply your transcriptHrefs.'],
+  ];
+  for (const [name, sentence] of cases) {
+    const manifest = manifestWith([{ name, type: { text: 'string' } }]);
+    manifest.modules[0].declarations[0].whenToUse = sentence;
+    assert.throws(
+      () => deriveCatalog(manifest, catalogOptions),
+      /ki-probe.*whenToUse.*bind/u,
+      sentence,
+    );
+    assert.doesNotThrow(() =>
+      deriveCatalog(manifest, {
+        ...catalogOptions,
+        propGuidance: { 'ki-probe': { whenToUse: [[sentence, [name]]] } },
+      }),
+    );
+  }
+});
+
+// @spec:301-catalog-host-options
+test('S9 generation requires a closed-tree mark for HTML authoring prose', () => {
+  for (const sentence of [
+    'Use a plain IMG for a logo.',
+    'Supply non-interactive markup.',
+    'Insert a strong child.',
+    'Include a `span`.',
+    'Place one direct a[href] in the slot.',
+  ]) {
+    const manifest = manifestWith([]);
+    manifest.modules[0].declarations[0].whenToUse = sentence;
+    assert.throws(
+      () => deriveCatalog(manifest, catalogOptions),
+      /ki-probe.*whenToUse.*native markup/u,
+    );
+    assert.doesNotThrow(() =>
+      deriveCatalog(manifest, {
+        ...catalogOptions,
+        propGuidance: { $html: { 'ki-probe': { whenToUse: [0] } } },
+      }),
+    );
+  }
+});
 
 test('S2 a deprecated enum value is separate from the values offered to agents', () => {
   const props = propsOf([
@@ -225,7 +300,7 @@ const guidedManifest = () => {
       name: 'tone',
       type: { text: '"neutral" | "danger"' },
     },
-    { description: 'The label.', name: 'label', required: true, type: { text: 'string' } },
+    { description: 'The visible name.', name: 'label', required: true, type: { text: 'string' } },
   ]);
   Object.assign(manifest.modules[0].declarations[0], {
     events: [{ description: 'Fires on change.', name: 'ki-change' }],
@@ -258,7 +333,7 @@ test('the structure blanks a custom element guidance prose in place and keeps na
     'ki-probe': {
       description: 'A probe.',
       events: { 'ki-change': 'Fires on change.' },
-      props: { label: 'The label.', tone: 'The tone.' },
+      props: { label: 'The visible name.', tone: 'The tone.' },
       slots: { '': 'The content.', start: 'Leading.' },
       whenNotToUse: 'Never.',
       whenToUse: 'Only in this test.',
@@ -325,4 +400,67 @@ test('the elements version reaches catalog.ts alone, so a release regenerates on
     () => catalogModules(deriveCatalog(manifest, { catalogTags: catalogOptions.catalogTags })),
     /elements version is required/u,
   );
+});
+
+// @spec:301-catalog-host-options
+test('S2 only explicit approvals enter the sentence allowlist', () => {
+  const manifest = manifestWith([{ name: 'href', type: { text: 'string' } }]);
+  const approved = 'Send visitors to that destination.';
+  manifest.modules[0].declarations[0].whenToUse = `${approved} Choose the dimensions that fit the page.`;
+  const bindings = new Map();
+  const options = {
+    ...catalogOptions,
+    bindings,
+    propGuidance: {
+      $allow: {
+        'ki-probe': { whenToUse: [{ text: approved, binds: ['href'], closedSafe: true }] },
+      },
+    },
+  };
+  deriveCatalog(manifest, options);
+  assert.deepEqual(bindings.get('ki-probe'), [['whenToUse', approved, true, ['href']]]);
+  const review = options.propGuidance.$allow['ki-probe'].whenToUse[0];
+  review.binds = ['missing'];
+  assert.throws(() => deriveCatalog(manifest, options), /stale reviewed guidance/u);
+});
+
+// @spec:301-catalog-host-options
+test('S2 does not look up inherited keys when compiling prop guidance', () => {
+  const names = ['constructor-mode', 'constructor', 'toString', '__proto__'];
+  const manifest = manifestWith(names.map((name) => ({ name, type: { text: 'string' } })));
+  const text = 'An independent instruction.';
+  manifest.modules[0].declarations[0].whenToUse = text;
+  assert.doesNotThrow(() =>
+    deriveCatalog(manifest, {
+      ...catalogOptions,
+      propGuidance: {
+        $props: { 'ki-probe': { whenToUse: { 0: 'constructor-mode' } } },
+        $allow: { 'ki-probe': { whenToUse: [{ text, binds: ['constructor-mode'] }] } },
+      },
+    }),
+  );
+});
+
+// @spec:301-catalog-host-options
+test('S2 rejects plot approvals for fields that an approved plot does not accept', () => {
+  const text = 'Use a custom bucket count.';
+  const entry = {
+    tag: 'ki-chart',
+    whenToUse: text,
+    slots: {},
+    events: {},
+    props: { type: { values: ['histogram', 'sankey'] }, bins: {} },
+  };
+  for (const [plots, expected] of [
+    [['histogram'], 0],
+    [['sankey'], 1],
+    [['histogram', 'sankey'], 1],
+    [['missing'], 1],
+  ]) {
+    const violations = [];
+    bindPropGuidance(entry, {}, {}, {}, violations, {
+      whenToUse: [{ text, binds: ['bins'], plots }],
+    });
+    assert.equal(violations.length, expected, JSON.stringify(plots));
+  }
 });
