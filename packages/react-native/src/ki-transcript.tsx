@@ -82,11 +82,11 @@ export function KiTranscript(props: KiTranscriptProps) {
   const copy = useMemo(() => transcriptCopyText(cues), [cues]);
   const selected = currentCue(cues, resolved.currentTime ?? -1);
   // Keep the cue identity stable across search and playback updates.
+  const message = selected ? transcriptCopyText([selected]) : undefined;
   const selectedKey = selected
-    ? [cues.indexOf(selected), selected.start, selected.end].join(':')
+    ? [cues.indexOf(selected), selected.start, selected.end, message].join(':')
     : undefined;
   const spoken = useRef<string>(undefined);
-  const message = selected ? transcriptCopyText([selected]) : '';
   useEffect(() => {
     if (spoken.current === selectedKey) return;
     spoken.current = selectedKey;

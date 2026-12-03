@@ -9,7 +9,7 @@ import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as iconButton } from '@kimen/react-native/theme/onmars/ki-icon-button';
 import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import { AccessibilityInfo, Platform } from 'react-native';
 import { announce, first, hosts, renderThemed, styles, themed } from './support.js';
 
@@ -41,9 +41,12 @@ it('S1 S2 S3 S6 follows the host clock and requests a seek without moving focus'
   expect(focus).not.toHaveBeenCalled();
   const active = first(hosts('View').filter((row) => styles(row).backgroundColor === '#112233'));
   expect(active.props.accessibilityState).toMatchObject({ selected: true });
-  expect(
-    active.queryAll((node) => node.props.accessibilityLabel === 'Play from 0:04'),
-  ).not.toHaveLength(0);
+  const list = first(hosts('View').filter(({ props }) => props.role === 'list'));
+  expect(list.props.accessibilityLabel).toBe('Transcript');
+  const items = list.queryAll(({ props }) => props.role === 'listitem');
+  expect(items).toHaveLength(2);
+  expect(items[1]).toBe(active);
+  expect(within(active).getByRole('button', { name: 'Play from 0:04' })).toBeOnTheScreen();
   await view.rerender(themed(transcriptAt(5), theme));
   expect(speech.mock.calls.filter(([text]) => text === '0:04 Leo Continue.')).toHaveLength(1);
 });
