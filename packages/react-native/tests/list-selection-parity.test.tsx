@@ -22,16 +22,21 @@ const row = (key: string, value: string, label: string, selected = false) => (
 const choice = (name: string) => screen.getByLabelText(name);
 const checked = (name: string) => state(choice(name)).checked ?? state(choice(name)).selected;
 
-it('S2 documents React instance identity in the applicability matrix and list guide', () => {
+it('S2 documents React instance identity in the matrix, list guide, and README', () => {
   const spec = readFileSync(
     resolve(__dirname, '../../../specs/279-react-native-display-content/spec.md'),
     'utf8',
   );
   const guide = readFileSync(resolve(__dirname, '../docs/display-composites.md'), 'utf8');
+  const readme = readFileSync(resolve(__dirname, '../README.md'), 'utf8');
   expect(spec).toMatch(
     /\| S2 \| Adapted \| [^\n]*Unkeyed arrays follow React's positional reconciliation/u,
   );
   expect(guide).toContain('Give rows stable keys when inserting, removing, or reordering them.');
+  expect(readme).toMatch(
+    /\[display composites guide\][^\n]*\n[^\n]*Give list rows a stable `key`\./u,
+  );
+  expect(readme).toContain('prepending a duplicate moves the visible selection');
 });
 
 it.each([

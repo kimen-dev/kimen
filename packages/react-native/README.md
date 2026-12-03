@@ -24,6 +24,7 @@ For Material 3, import the selector and groups from `theme/material3`. Install t
 
 The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
 The [display composites guide](docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.
+Give list rows a stable `key`. In an unkeyed array, identity follows React's reconciliation, so prepending a duplicate moves the visible selection to the row at the original position.
 
 The package is private during device review. [Foundation spec](../../specs/277-react-native-foundation/spec.md) · [Component recipe](../../specs/277-react-native-foundation/plan.md#recipe-for-native-components)
 
