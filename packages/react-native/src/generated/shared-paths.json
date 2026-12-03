@@ -220,6 +220,12 @@
       "#kimen-shared/ki-tooltip-rich-text": [
         "../../../elements/src/components/ki-tooltip/ki-tooltip.rich-text.ts"
       ],
+      "#kimen-shared/ki-tree-item-loading": [
+        "../../../elements/src/components/ki-tree-item/ki-tree-item.loading.ts"
+      ],
+      "#kimen-shared/ki-tree-selection": [
+        "../../../elements/src/components/ki-tree/ki-tree.selection.ts"
+      ],
       "#kimen-shared/layout-gap": [
         "../../../elements/src/utils/layout-gap.ts"
       ],
@@ -550,6 +556,12 @@
       "@kimen/react-native/theme/onmars/ki-tooltip": [
         "./tokens/onmars/ki-tooltip.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-tree": [
+        "./tokens/onmars/ki-tree.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-tree-item": [
+        "./tokens/onmars/ki-tree-item.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -828,6 +840,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-tooltip": [
         "./tokens/material3/ki-tooltip.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-tree": [
+        "./tokens/material3/ki-tree.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-tree-item": [
+        "./tokens/material3/ki-tree-item.ts"
       ]
     }
   }

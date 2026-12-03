@@ -6732,5 +6732,131 @@
         "reason": "The measured trigger is authored as React content."
       }
     }
+  },
+  "ki-tree": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:base"],
+        "reason": "React Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-space-scale",
+          "css:--ki-tree-backdrop-filter",
+          "css:--ki-tree-bg",
+          "css:--ki-tree-bg-image",
+          "css:--ki-tree-edge",
+          "css:--ki-tree-edge-width",
+          "css:--ki-tree-fg",
+          "css:--ki-tree-padding",
+          "css:--ki-tree-radius",
+          "css:--ki-tree-row-gap",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-size-body-1"
+        ],
+        "reason": "The native theme resolves these tokens."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Nest KiTreeItem children in branch order. Give every row a persistent itemKey unique across the full tree. All selection, expansion and loading details identify the row by that itemKey.",
+        "reason": "Describe native composition and host responsibilities."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "122-ki-tree",
+        "matrix": "285-react-native-navigation-composites",
+        "heading": "ki-tree"
+      }
+    ]
+  },
+  "ki-tree-item": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:checkbox", "part:disclosure", "part:group", "part:label", "part:row"],
+        "reason": "React Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-tree-disclosure-duration",
+          "css:--ki-tree-disclosure-easing",
+          "css:--ki-tree-edge-width",
+          "css:--ki-tree-focus-ring-color",
+          "css:--ki-tree-focus-ring-width",
+          "css:--ki-tree-hover-bg",
+          "css:--ki-tree-hover-fg",
+          "css:--ki-tree-icon-fg",
+          "css:--ki-tree-indent",
+          "css:--ki-tree-item-box-radius",
+          "css:--ki-tree-item-box-size",
+          "css:--ki-tree-item-checkbox-gap",
+          "css:--ki-tree-item-gap",
+          "css:--ki-tree-item-padding",
+          "css:--ki-tree-item-radius",
+          "css:--ki-tree-item-target",
+          "css:--ki-tree-row-gap",
+          "css:--ki-tree-row-height",
+          "css:--ki-tree-selected-bg",
+          "css:--ki-tree-selected-fg",
+          "css:--ki-tree-touch-row-min",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "The native theme resolves these tokens."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Nest KiTreeItem children after the row’s visible label. Give the row an itemKey unique in the full tree. The same key is used by selection, expansion and load events.",
+        "reason": "Describe native composition and host responsibilities."
+      },
+      "description": {
+        "text": "A visible native tree row, or a branch with independent disclosure and selection.",
+        "reason": "Replace script-free HTML instructions with the native contract."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "122-ki-tree",
+        "matrix": "285-react-native-navigation-composites",
+        "heading": "ki-tree-item"
+      }
+    ],
+    "hostMembers": {
+      "itemKey": "Required persistent tree-wide id. Use a host id or complete path. React sibling keys are not used in event details.",
+      "accessibilityLabel": "An explicit name can replace a label supplied by custom native content.",
+      "levelLabel": "Use {level} to describe this row’s depth.",
+      "expandLabel": "Localized name of the expand action.",
+      "collapseLabel": "Localized name of the collapse action.",
+      "selectLabel": "Localized name of the selection action."
+    },
+    "trackOmissions": {
+      "expanded": "Distinguish explicit collapsed state from an omitted default.",
+      "selected": "Track authored selection separately from native group reconciliation."
+    },
+    "memberGuidance": {
+      "prop:disabled": {
+        "text": "Exposes a disabled row to assistive technology and prevents it from activating.",
+        "reason": "Describe the native rendering and callback contract."
+      },
+      "event:ki-expand": {
+        "text": "Called with the tree-wide itemKey after an activation expands the branch.",
+        "reason": "Describe the native rendering and callback contract."
+      },
+      "event:ki-collapse": {
+        "text": "Called with the tree-wide itemKey after an activation collapses the branch.",
+        "reason": "Describe the native rendering and callback contract."
+      },
+      "slot:(default)": {
+        "text": "Visible row label followed by directly nested KiTreeItem children.",
+        "reason": "Describe the native rendering and callback contract."
+      }
+    }
   }
 }

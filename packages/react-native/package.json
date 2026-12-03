@@ -383,6 +383,14 @@
       "types": "./dist/types/react-native/src/ki-tooltip.d.ts",
       "import": "./dist/ki-tooltip.js"
     },
+    "./ki-tree": {
+      "types": "./dist/types/react-native/src/ki-tree.d.ts",
+      "import": "./dist/ki-tree.js"
+    },
+    "./ki-tree-item": {
+      "types": "./dist/types/react-native/src/ki-tree-item.d.ts",
+      "import": "./dist/ki-tree-item.js"
+    },
     "./theme": {
       "types": "./dist/types/react-native/src/theme.d.ts",
       "import": "./dist/theme.js"
@@ -763,6 +771,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tooltip.d.ts",
       "import": "./dist/theme/onmars/ki-tooltip.js"
     },
+    "./theme/onmars/ki-tree": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tree.d.ts",
+      "import": "./dist/theme/onmars/ki-tree.js"
+    },
+    "./theme/onmars/ki-tree-item": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tree-item.d.ts",
+      "import": "./dist/theme/onmars/ki-tree-item.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -1134,6 +1150,14 @@
     "./theme/material3/ki-tooltip": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tooltip.d.ts",
       "import": "./dist/theme/material3/ki-tooltip.js"
+    },
+    "./theme/material3/ki-tree": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tree.d.ts",
+      "import": "./dist/theme/material3/ki-tree.js"
+    },
+    "./theme/material3/ki-tree-item": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tree-item.d.ts",
+      "import": "./dist/theme/material3/ki-tree-item.js"
     }
   },
   "sideEffects": [
