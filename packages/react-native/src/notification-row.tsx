@@ -92,7 +92,12 @@ export function NotificationRow({
           const action = actions?.find(({ name }) => name === actionName);
           if (action) onAction?.(action.id);
         }}
-        paint={{ fill: tokens['ki-notification-center-panel-bg'], ink: text.color }}
+        paint={{
+          fill: tokens['ki-notification-center-panel-bg'],
+          ink: text.color,
+          pressedFill: tokens['ki-surface-s3'],
+          pressedOverlay: null,
+        }}
         style={{ justifyContent: 'flex-start' }}
       >
         {() => body}

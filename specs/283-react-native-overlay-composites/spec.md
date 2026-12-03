@@ -241,11 +241,11 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S15 | Applies | Reduced motion allows the stack to open immediately. |
 | S16 | Adapted | Every action maintains the native touch minimum. |
 | S17 | Applies | Removing a boolean override restores its default on state. |
-| S18 | Adapted | Native pressed paint applies to the trigger. |
-| S19 | Adapted | Native pressed paint applies to actions. |
+| S18 | Adapted | A held touch shows the trigger variant’s active fill and layer. Web hover and scale are outside the native control states. |
+| S19 | Adapted | A held touch shows the active fill and layer for each command and link variant. Web hover and scale are outside the native control states. |
 | S20 | Applies | Each theme uses its own menu geometry. |
-| S21 | Adapted | The themed active fill and ink paint on press. |
-| S22 | Adapted | The themed active fill and ink paint on press. |
+| S21 | Adapted | Closed secondary uses the menu trigger tokens. Closed primary and surface use their FAB variant tokens. All open triggers use primary. |
+| S22 | Adapted | Commands and links use the active fill and layer tokens for their own variant. |
 | S23 | Applies | Onmars default actions use the neutral secondary button palette. |
 | S24 | Adapted | RN 0.88 hardware Space and Enter activate through the native non-pointer click without held paint. The focus ring and action result provide feedback. Device verification is pending. |
 | S25 | Adapted | Use href on a native item for its link role and destination. |
@@ -276,7 +276,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S16 | Adapted | The action itself maintains the native touch minimum. |
 | S17 | Not applicable | The containing composite owns this behavior. |
 | S18 | Not applicable | The containing composite owns this behavior. |
-| S19 | Adapted | Native pressed paint applies to actions. |
+| S19 | Adapted | A held touch shows the active fill and layer for each command and link variant. Web hover and scale are outside the native control states. |
 | S20 | Not applicable | The containing composite owns this behavior. |
 | S21 | Not applicable | The containing composite owns this behavior. |
 | S22 | Adapted | Native pressed paint follows the action variant. |

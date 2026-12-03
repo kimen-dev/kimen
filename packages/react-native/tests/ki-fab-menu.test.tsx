@@ -35,7 +35,7 @@ const items = Array.from({ length: 7 }, (_, index) => (
   </KiFabMenuItem>
 ));
 
-it('S1 S2 S4 S5 S6 S7 S11 S16 S24 exposes a bounded, ordered action list and delivers selection once', async () => {
+it('S1 S2 S4 S5 S6 S7 S11 S16 exposes a bounded, ordered action list and delivers selection once', async () => {
   const select = jest.fn();
   const open = jest.fn();
   const close = jest.fn();
@@ -101,9 +101,11 @@ it('S3 S8 S15 S17 dismissal follows the scrim and accessibility policy on the sa
   expect(screen.queryByTestId('kimen-composite-sheet')).toBeNull();
 });
 
-it('S12 S13 S14 S18 S19 S20 S21 S22 S23 changes trigger and action treatments with state and theme', async () => {
-  const view = await renderOverlay(<KiFabMenu label="Actions">{items}</KiFabMenu>);
-  const fill = styles(action('Actions')).backgroundColor;
+it('S12 S14 S20 S23 changes trigger and action treatments with state and theme', async () => {
+  const view = await renderOverlay(<KiFabMenu label="Actions">{items}</KiFabMenu>, {
+    tokens: { 'ki-fab-menu-trigger-bg': '#243568', 'ki-fab-primary-bg': '#981267' },
+  });
+  expect(styles(action('Actions')).backgroundColor).toBe('#243568');
   await fireEvent.press(action('Actions'));
   const close = screen.getAllByRole('button', { name: 'Close menu' })[0];
   expect(close).toBeDefined();
@@ -112,7 +114,7 @@ it('S12 S13 S14 S18 S19 S20 S21 S22 S23 changes trigger and action treatments wi
   const trigger = screen
     .getAllByRole('button', { name: 'Close menu' })
     .find((node) => state(node).expanded);
-  expect(trigger && styles(trigger).backgroundColor).not.toBe(fill);
+  expect(trigger && styles(trigger).backgroundColor).toBe('#981267');
   await view.rerender(
     overlayTheme(<KiFabMenu label="Actions">{items}</KiFabMenu>, {
       theme: material,

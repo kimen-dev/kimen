@@ -12,7 +12,7 @@ interface CompositePaint {
   fill: string;
   ink: string;
   pressedFill?: string;
-  pressedOverlay?: string;
+  pressedOverlay?: string | null;
 }
 
 interface CompositeActionProps
@@ -123,13 +123,15 @@ export function CompositeAction({
         <>
           {pressed && (
             <>
-              <View
-                pointerEvents="none"
-                style={{
-                  ...overlayStyle,
-                  backgroundColor: paint.pressedOverlay ?? tokens['ki-state-layer-pressed'],
-                }}
-              />
+              {paint.pressedOverlay !== null && (
+                <View
+                  pointerEvents="none"
+                  style={{
+                    ...overlayStyle,
+                    backgroundColor: paint.pressedOverlay ?? tokens['ki-state-layer-pressed'],
+                  }}
+                />
+              )}
               <View
                 pointerEvents="none"
                 style={{

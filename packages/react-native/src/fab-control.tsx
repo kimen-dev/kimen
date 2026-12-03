@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react';
+import type { ComponentProps, ReactNode, Ref } from 'react';
 import { Platform, View } from 'react-native';
 import type { PressableProps, ViewStyle } from 'react-native';
 
@@ -20,7 +20,7 @@ interface FabControlProps {
   onActivate: () => void;
   role?: PressableProps['accessibilityRole'];
   expanded?: boolean;
-  openPaint?: { fill: string; ink: string; pressedFill: string; pressedOverlay: string };
+  paintOverride?: ComponentProps<typeof CompositeAction>['paint'] | undefined;
   controlRef?: Ref<OverlayFocusTarget> | undefined;
   onLayout?: PressableProps['onLayout'];
 }
@@ -35,7 +35,7 @@ export function FabControl({
   onActivate,
   role,
   expanded,
-  openPaint,
+  paintOverride,
   controlRef,
   onLayout,
 }: FabControlProps) {
@@ -70,7 +70,7 @@ export function FabControl({
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       radius={tokens[`${geometry}-radius`]}
       paint={
-        openPaint ?? {
+        paintOverride ?? {
           fill: tokens[`${prefix}-bg`],
           ink: tokens[`${prefix}-fg`],
           pressedFill: tokens[`${prefix}-active-bg`],

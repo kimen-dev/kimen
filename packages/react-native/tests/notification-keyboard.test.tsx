@@ -77,3 +77,38 @@ it('S7 restores screen-reader focus to the external bell after the native modal 
   await act(() => jest.advanceTimersByTimeAsync(17));
   expect(focus).toHaveBeenLastCalledWith(tag);
 });
+
+it('S4 paints a focused notification row with the custom surface-s3 pressed fill', async () => {
+  jest.useFakeTimers();
+  const surface = '#594322';
+  const genericLayer = '#22344b';
+  await renderOverlay(
+    <KiNotificationCenter open items={[{ id: 'release', title: 'Release', read: false }]} />,
+    {
+      tokens: { 'ki-surface-s3': surface, 'ki-state-layer-pressed': genericLayer },
+    },
+  );
+  const row = action('Release, unread');
+  const restingFill = styles(row).backgroundColor;
+  await fireEvent(row, 'focus');
+  const strokes = () =>
+    row.queryAll(
+      (node) =>
+        node.type === 'View' &&
+        node.props.pointerEvents === 'none' &&
+        Number(styles(node).borderWidth) > 0,
+    );
+  expect(strokes()).toHaveLength(2);
+  await fireEvent(row, 'responderGrant', {
+    persist: jest.fn(),
+    currentTarget: { measure: jest.fn() },
+    nativeEvent: {},
+  });
+
+  expect(styles(row).backgroundColor).toBe(surface);
+  expect(strokes()).toHaveLength(3);
+  expect(row.queryAll((node) => styles(node).backgroundColor === genericLayer)).toHaveLength(0);
+  await fireEvent(row, 'responderTerminate', { persist: jest.fn(), nativeEvent: {} });
+  await act(() => jest.runOnlyPendingTimersAsync());
+  expect(styles(row).backgroundColor).toBe(restingFill);
+});

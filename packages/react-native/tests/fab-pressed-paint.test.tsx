@@ -1,4 +1,5 @@
 // @native:ki-fab-menu
+// @native:ki-fab-menu-item
 // @spec:128-ki-fab-menu
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
@@ -12,7 +13,8 @@ import { tokens as fabMenuMd } from '@kimen/react-native/theme/material3/ki-fab-
 import { tokens as fabMenuItemBase } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
 import { tokens as fabMenuItemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
 import { compositeTests } from './composite-support.js';
-import { action, material, styles } from './overlay-support.js';
+import { action, first, hosts, material, styles } from './overlay-support.js';
+import { state } from './support.js';
 
 const { renderOverlay } = compositeTests(
   [fabBase, fabMd],
@@ -20,47 +22,122 @@ const { renderOverlay } = compositeTests(
   [fabMenuItemBase, fabMenuItemMd],
 );
 
-it.each(['onmars', 'material3'] as const)(
-  'S18 S19 S21 S22 S24 keeps a separate held indicator while the %s trigger and item are focused',
-  async (brand) => {
+const variants = ['secondary', 'primary', 'surface'] as const;
+const profiles = (['onmars', 'material3'] as const).flatMap((theme) =>
+  (['light', 'dark'] as const).flatMap((scheme) =>
+    ([false, true] as const).flatMap((increasedContrast) =>
+      variants.map((variant) => ({ theme, scheme, increasedContrast, variant })),
+    ),
+  ),
+);
+
+const palette = {
+  menu: { rest: '#223355', active: '#334477', layer: '#4455aa' },
+  primary: { rest: '#662233', active: '#772244', layer: '#bb3366' },
+  surface: { rest: '#334411', active: '#446622', layer: '#557733' },
+};
+const itemPalette = {
+  secondary: { rest: '#184444', active: '#286666', layer: '#399999' },
+  primary: { rest: '#523344', active: '#693355', layer: '#8f4466' },
+  surface: { rest: '#3e431c', active: '#494f2b', layer: '#5d642d' },
+};
+const paintTokens = Object.fromEntries(
+  [
+    ['ki-fab-menu-trigger', palette.menu] as const,
+    ['ki-fab-primary', palette.primary] as const,
+    ['ki-fab-surface', palette.surface] as const,
+    ...variants.map(
+      (variant) =>
+        [
+          variant === 'secondary' ? 'ki-fab-menu-item' : `ki-fab-menu-item-${variant}`,
+          itemPalette[variant],
+        ] as const,
+    ),
+  ].flatMap(([prefix, face]) => [
+    [`${prefix}-bg`, face.rest],
+    [`${prefix}-active-bg`, face.active],
+    [`${prefix}-active-overlay`, face.layer],
+  ]),
+);
+
+const strokes = (control: ReturnType<typeof action>) =>
+  control
+    .queryAll(
+      (node) =>
+        node.type === 'View' &&
+        node.props.pointerEvents === 'none' &&
+        Number(styles(node).borderWidth) > 0,
+    )
+    .map((node) => styles(node).borderColor);
+
+async function expectHeldPaint(
+  control: ReturnType<typeof action>,
+  face: (typeof palette)[keyof typeof palette],
+) {
+  expect(styles(control).backgroundColor).toBe(face.rest);
+  await fireEvent(control, 'focus');
+  const rings = strokes(control);
+  expect(rings).toHaveLength(2);
+  await fireEvent(control, 'responderGrant', {
+    persist: jest.fn(),
+    currentTarget: { measure: jest.fn() },
+    nativeEvent: {},
+  });
+  const held = strokes(control);
+  expect(styles(control).backgroundColor).toBe(face.active);
+  expect(
+    control.queryAll((node) => node.type === 'View' && styles(node).backgroundColor === face.layer),
+  ).toHaveLength(1);
+  expect(held).toHaveLength(3);
+  expect(held.slice(1)).toEqual(rings);
+  await fireEvent(control, 'responderTerminate', { persist: jest.fn(), nativeEvent: {} });
+  await act(() => jest.runOnlyPendingTimersAsync());
+  expect(styles(control).backgroundColor).toBe(face.rest);
+  expect(strokes(control)).toEqual(rings);
+}
+
+it.each(profiles)(
+  'S18 S21 paints the closed $variant and open primary trigger in $theme $scheme increased=$increasedContrast',
+  async ({ theme, scheme, increasedContrast, variant }) => {
     jest.useFakeTimers();
-    const customization = {
-      'ki-fab-primary-active-overlay': '#144f46',
-      'ki-fab-menu-item-primary-active-overlay': '#144f46',
-    };
-    const options =
-      brand === 'material3'
-        ? { theme: material, tokens: customization }
-        : { tokens: customization };
     await renderOverlay(
-      <KiFabMenu label="Actions" variant="primary">
-        <KiFabMenuItem variant="primary">Report</KiFabMenuItem>
+      <KiFabMenu label="Actions" variant={variant}>
+        <KiFabMenuItem>Report</KiFabMenuItem>
         <KiFabMenuItem>Folder</KiFabMenuItem>
       </KiFabMenu>,
-      options,
+      {
+        ...(theme === 'material3' && { theme: material }),
+        scheme,
+        increasedContrast,
+        tokens: paintTokens,
+      },
     );
-
-    const press = async (control: ReturnType<typeof action>) => {
-      await fireEvent(control, 'focus');
-      const before = control.queryAll(
-        (node) => node.type === 'View' && Number(styles(node).borderWidth) > 0,
-      ).length;
-      await fireEvent(control, 'responderGrant', {
-        persist: jest.fn(),
-        currentTarget: { measure: jest.fn() },
-        nativeEvent: {},
-      });
-      const layers = control.queryAll((node) => node.type === 'View');
-      expect(layers.some((node) => styles(node).backgroundColor === '#144f46')).toBe(true);
-      expect(layers.filter((node) => Number(styles(node).borderWidth) > 0).length).toBeGreaterThan(
-        before,
-      );
-      await fireEvent(control, 'responderTerminate', { persist: jest.fn(), nativeEvent: {} });
-      await act(() => jest.runOnlyPendingTimersAsync());
-    };
-
-    await press(action('Actions'));
+    await expectHeldPaint(action('Actions'), palette[variant === 'secondary' ? 'menu' : variant]);
     await fireEvent.press(action('Actions'));
-    await press(screen.getByRole('menuitem', { name: 'Report' }));
+    const trigger = first(hosts('View').filter((node) => state(node).expanded === true));
+    await expectHeldPaint(trigger, palette.primary);
+  },
+);
+
+it.each(profiles)(
+  'S19 S22 paints $variant commands and links in $theme $scheme increased=$increasedContrast',
+  async ({ theme, scheme, increasedContrast, variant }) => {
+    jest.useFakeTimers();
+    await renderOverlay(
+      <KiFabMenu open label="Actions">
+        <KiFabMenuItem variant={variant}>Report</KiFabMenuItem>
+        <KiFabMenuItem variant={variant} href="https://example.com/folder">
+          Folder
+        </KiFabMenuItem>
+      </KiFabMenu>,
+      {
+        ...(theme === 'material3' && { theme: material }),
+        scheme,
+        increasedContrast,
+        tokens: paintTokens,
+      },
+    );
+    await expectHeldPaint(screen.getByRole('menuitem', { name: 'Report' }), itemPalette[variant]);
+    await expectHeldPaint(screen.getByRole('link', { name: 'Folder' }), itemPalette[variant]);
   },
 );

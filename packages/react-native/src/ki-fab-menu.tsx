@@ -68,15 +68,17 @@ export function KiFabMenu(props: KiFabMenuProps) {
             label={open ? closeLabel : label}
             iconName={open ? 'x' : iconName}
             size="md"
-            variant={variant}
-            {...(open && {
-              openPaint: {
-                fill: tokens['ki-fab-menu-trigger-bg'],
-                ink: tokens['ki-fab-menu-trigger-fg'],
-                pressedFill: tokens['ki-fab-menu-trigger-active-bg'],
-                pressedOverlay: tokens['ki-fab-menu-trigger-active-overlay'],
-              },
-            })}
+            variant={open ? 'primary' : variant}
+            paintOverride={
+              !open && variant === 'secondary'
+                ? {
+                    fill: tokens['ki-fab-menu-trigger-bg'],
+                    ink: tokens['ki-fab-menu-trigger-fg'],
+                    pressedFill: tokens['ki-fab-menu-trigger-active-bg'],
+                    pressedOverlay: tokens['ki-fab-menu-trigger-active-overlay'],
+                  }
+                : undefined
+            }
             expanded={open}
             onActivate={() => {
               if (!open) trigger.measure();
