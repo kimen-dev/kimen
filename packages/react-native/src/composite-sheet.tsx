@@ -1,10 +1,11 @@
-import { isValidElement, useLayoutEffect, useRef } from 'react';
+import { isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
 
 import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
+import type { Frame } from './overlay-anchor.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import { CompositeAction } from './composite-action.js';
@@ -74,8 +75,30 @@ export function CompositeSheet({
   }, [measureTrigger, trigger]);
   const zero = tokens['ki-layout-spacing-zero'];
   const viewport = useMeasuredFrame(present);
+  const [safeLayout, setSafeLayout] = useState<Frame>();
+  useLayoutEffect(() => {
+    if (!present) setSafeLayout(undefined);
+  }, [present]);
+  function layoutViewport({ nativeEvent: { layout } }: LayoutChangeEvent) {
+    const { x, y, width, height } = layout;
+    if (![x, y, width, height].every(Number.isFinite) || width < 0 || height < 0) return;
+    setSafeLayout((previous) =>
+      previous?.x === x &&
+      previous.y === y &&
+      previous.width === width &&
+      previous.height === height
+        ? previous
+        : layout,
+    );
+    viewport.measure();
+  }
   const { panel, onLayout } = usePanelLayout(external && present);
-  const usable = viewport.frame ?? { x: zero, y: zero, width, height };
+  const bounds = safeLayout ?? { x: zero, y: zero, width, height };
+  const refinement = viewport.frame;
+  const usable =
+    refinement?.width === bounds.width && refinement.height === bounds.height
+      ? { ...bounds, x: refinement.x, y: refinement.y }
+      : bounds;
   const maxWidth = Math.min(surface.maxWidth, usable.width);
   const maxHeight = Math.min(surface.maxHeight ?? usable.height, usable.height);
   const effective =
@@ -165,7 +188,7 @@ export function CompositeSheet({
                 maxWidth,
                 minWidth: Math.min(
                   typeof surface.minWidth === 'number' ? surface.minWidth : zero,
-                  usable.width,
+                  maxWidth,
                 ),
                 maxHeight,
               }}
@@ -180,7 +203,7 @@ export function CompositeSheet({
             <OverlayClosing.Provider value={closing}>
               <View
                 ref={viewport.ref}
-                onLayout={viewport.measure}
+                onLayout={layoutViewport}
                 collapsable={false}
                 pointerEvents="box-none"
                 style={{

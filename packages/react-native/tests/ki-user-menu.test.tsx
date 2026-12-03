@@ -6,7 +6,15 @@ import { Platform, Text, View } from 'react-native';
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
 import { KiUserMenu } from '@kimen/react-native/ki-user-menu';
 import { accounts } from './navigation-workflows-support.js';
-import { action, material, mockScreenReaderTarget, modal, styles } from './overlay-support.js';
+import {
+  action,
+  layout,
+  material,
+  measureFrames,
+  mockScreenReaderTarget,
+  modal,
+  styles,
+} from './overlay-support.js';
 import { first, hosts, state } from './support.js';
 
 const { renderOverlay, overlayTheme } = accounts;
@@ -146,4 +154,36 @@ it('distinguishes an omitted open prop from an explicit reset on the same instan
   await fireEvent.press(profile());
   await view.rerender(overlayTheme(<KiUserMenu name="Mars Gotta" open={false} />));
   expect(state(profile()).expanded).toBe(false);
+});
+
+it('S10 anchors to the moved profile and clamps to the current safe area', async () => {
+  const measure = measureFrames([10, 10, 44, 44], [10, 10, 44, 44], [0, 0, 320, 300]);
+  const account = (open: boolean, top: number) => (
+    <View style={{ paddingTop: top }}>
+      <KiUserMenu name="Mars Gotta" open={open} workspace="Studio" />
+    </View>
+  );
+  const view = await renderOverlay(account(false, 0));
+  expect(state(profile()).expanded).toBe(false);
+  measure.mockImplementation((callback) => {
+    callback(0, 0, 320, 300);
+  });
+  await view.rerender(overlayTheme(account(true, 90)));
+  const panel = screen.getByTestId('kimen-composite-sheet');
+  const viewport = panel.parent;
+  const anchor = profile().parent;
+  if (!viewport || !anchor) throw new Error('Expected profile and safe-area frames');
+  measure.mockImplementationOnce((callback) => {
+    callback(170, 95, 44, 44);
+  });
+  await fireEvent(anchor, 'layout', layout(44, 44));
+  await fireEvent(panel, 'layout', layout(110, 75));
+  await fireEvent(viewport, 'layout', layout(205, 165));
+  expect(styles(panel)).toMatchObject({ maxWidth: 205, maxHeight: 165, start: 95 });
+  expect(Number(styles(panel).top)).toBeLessThan(95);
+  measure.mockImplementationOnce((callback) => {
+    callback(15, 20, 205, 165);
+  });
+  await fireEvent(viewport, 'layout', layout(205, 165));
+  expect(styles(panel)).toMatchObject({ maxWidth: 205, maxHeight: 165, start: 89 });
 });
