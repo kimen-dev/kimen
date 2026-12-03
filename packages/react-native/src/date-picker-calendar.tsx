@@ -108,9 +108,9 @@ function DateChoice({
         borderRadius: radius,
         borderWidth: tokens['ki-control-border-width'],
         borderColor:
-          pressed && !disabled
+          (pressed && !disabled) || (today && (selected || interior))
             ? ink
-            : today && !selected && !interior
+            : today
               ? tokens['ki-date-picker-today-border']
               : tokens['ki-surface-transparent'],
         justifyContent: 'center',

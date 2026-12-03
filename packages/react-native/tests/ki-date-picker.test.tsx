@@ -4,6 +4,10 @@ import { expect, it, jest } from '@jest/globals';
 import { KiDatePicker } from '@kimen/react-native/ki-date-picker';
 import { KiForm } from '@kimen/react-native/ki-form';
 import type { KiNativeFormController } from '@kimen/react-native/ki-form';
+import { KimenThemeProvider } from '@kimen/react-native/theme';
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { tokens as materialDate } from '@kimen/react-native/theme/material3/ki-date-picker';
+import { tokens as materialInput } from '@kimen/react-native/theme/material3/ki-input';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar';
 import { tokens as date } from '@kimen/react-native/theme/onmars/ki-date-picker';
@@ -13,6 +17,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { createRef, forwardRef, useImperativeHandle } from 'react';
 import { AccessibilityInfo, Dimensions, I18nManager, Platform, View } from 'react-native';
 import type { ScrollViewProps } from 'react-native';
+import { formContrast } from '../src/form-contrast.js';
 import { dataView, renderData } from './data-support.js';
 import { measureFrames, modal, modalContainer } from './overlay-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
@@ -23,6 +28,19 @@ const editor = () => screen.getByLabelText('Departure');
 const trigger = () => screen.getByRole('button', { name: /^(Choose date|Change date,)/ });
 const day = (number: number) =>
   screen.getByRole('button', { name: new RegExp(`^${String(number)} November 2026`) });
+const todayProfiles = [
+  { name: 'onmars', theme: selectNativeTheme, groups },
+  { name: 'material3', theme: material, groups: [materialDate, materialInput] },
+].flatMap(({ name, theme, groups: themeGroups }) =>
+  (['light', 'dark'] as const).flatMap((scheme) =>
+    [false, true].flatMap((increasedContrast) =>
+      [
+        { position: 'endpoint', start: 12, other: 16 },
+        { position: 'interior', start: 10, other: 13 },
+      ].map((range) => ({ name, theme, themeGroups, scheme, increasedContrast, ...range })),
+    ),
+  ),
+);
 
 it('S1 S8 activates a date once and closes after an accessibility tap', async () => {
   const change = jest.fn();
@@ -294,6 +312,44 @@ it('S10 S17 S18 announces the month and paints today in an unanimated modal', as
     jest.useRealTimers();
   }
 });
+
+it.each(todayProfiles)(
+  'S17 preserves the today border at the range $position in $name $scheme (increased=$increasedContrast)',
+  async ({ theme, themeGroups, scheme, increasedContrast, start, other }) => {
+    jest.useFakeTimers({ now: new Date(2026, 10, 12, 12) });
+    const palette = theme({ scheme, increasedContrast });
+    try {
+      await render(
+        <KimenThemeProvider scheme={scheme} theme={() => palette} groups={themeGroups}>
+          <KiDatePicker
+            label="Departure"
+            {...november}
+            mode="range"
+            value={`2026-11-${String(start)}/2026-11-16`}
+          />
+        </KimenThemeProvider>,
+      );
+      await fireEvent.press(trigger());
+      const current = day(12);
+      const ordinary = day(other);
+      const mark = styles(current);
+      expect(current.props.accessibilityLabel).toBe('12 November 2026, Today');
+      expect(state(current).selected).toBe(true);
+      expect(state(ordinary).selected).toBe(true);
+      expect(mark.backgroundColor).toBe(styles(ordinary).backgroundColor);
+      expect(mark.borderColor).not.toBe(styles(ordinary).borderColor);
+      expect(
+        formContrast(
+          String(mark.borderColor),
+          String(mark.backgroundColor),
+          palette.tokens['ki-surface-raised'],
+        ),
+      ).toBeGreaterThanOrEqual(3);
+    } finally {
+      jest.useRealTimers();
+    }
+  },
+);
 
 it('S15 S22 S23 S24 places a shrinkable scroll panel with side margins inside the centered modal', async () => {
   const window = Dimensions.get('window');
