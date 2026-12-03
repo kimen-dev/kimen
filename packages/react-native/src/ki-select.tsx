@@ -26,6 +26,14 @@ import { plainSlotText } from './overlay-text.js';
 
 export type { KiSelectProps } from './generated/ki-select.js';
 
+interface OptionRow {
+  child: ReactElement<KiOptionProps>;
+  identity: string | ReactElement<KiOptionProps>;
+  label: string;
+  value: string;
+  disabled: boolean;
+}
+
 export function KiSelect(props: KiSelectProps): ReactElement {
   const options = resolveKiSelectProps(props);
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-select');
@@ -33,24 +41,31 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   const opener = options.openerRef ?? ownOpener;
   const initialRow = useRef<ComponentRef<typeof View>>(null);
   const targets = useRef(new Map<number, ComponentRef<typeof View>>());
-  const [picked, setPicked] = useState<{ value: string; key: string | null }>();
+  const [picked, setPicked] = useState<{ value: string; identity: OptionRow['identity'] }>();
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
   const [typed, setTyped] = useState('');
   const pending = useRef<{ value: string }>(null);
   const custom = useFieldError(options.customError);
-  const roster = Children.toArray(options.children).flatMap((child) => {
-    if (!isValidElement<KiOptionProps>(child) || child.type !== KiOption) return [];
+  const roster: OptionRow[] = [];
+  Children.forEach(options.children, (child) => {
+    if (!isValidElement<KiOptionProps>(child) || child.type !== KiOption) return;
     const option = resolveKiOptionProps(child.props);
     const label = plainSlotText(option.children).trim();
-    return [{ child, label, value: optionValue(option.value, label), disabled: option.disabled }];
+    roster.push({
+      child,
+      identity: child.key ?? child,
+      label,
+      value: optionValue(option.value, label),
+      disabled: option.disabled,
+    });
   });
+  const retained = picked && roster.find(({ identity }) => identity === picked.identity);
   const selected = options.provided.value
-    ? resolveSelection(roster, options.value)
-    : picked
-      ? (roster.find(({ child }) => child.key === picked.key) ??
-        resolveSelection(roster, picked.value))
-      : null;
+    ? retained && picked.value === options.value
+      ? retained
+      : resolveSelection(roster, options.value)
+    : (retained ?? (picked ? resolveSelection(roster, picked.value) : null));
   const selectedIndex = selected ? roster.indexOf(selected) : -1;
   const first = openHighlight(roster, selectedIndex);
   const highlight = typed === '' ? -1 : typeaheadIndex(roster, typed, selectedIndex);
@@ -77,6 +92,15 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   }, [open, options.disabled]);
 
   useLayoutEffect(() => {
+    if (!picked) return;
+    if (options.provided.value) {
+      if (!retained || picked.value !== options.value) setPicked(undefined);
+    } else if (selected?.identity !== picked.identity || selected.value !== picked.value) {
+      setPicked(selected ? { identity: selected.identity, value: selected.value } : undefined);
+    }
+  });
+
+  useLayoutEffect(() => {
     if (!pending.current) return;
     const detail = pending.current;
     pending.current = null;
@@ -96,7 +120,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
     dismiss();
     if (choice === selected) return;
     custom.withdraw();
-    setPicked({ value: choice.value, key: choice.child.key });
+    setPicked({ value: choice.value, identity: choice.identity });
     const detail = { value: choice.value };
     pending.current = detail;
     options.onInput?.(detail);
@@ -261,7 +285,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
       >
         {roster.map(({ child }, index) => (
           <NativeOption.Provider
-            key={child.key}
+            key={child.key ?? index}
             value={{
               selected: index === selectedIndex,
               highlighted: index === highlight,

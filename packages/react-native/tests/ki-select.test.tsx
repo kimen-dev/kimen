@@ -129,3 +129,69 @@ it('S6 S17 S18 S19 S29 S30 S31 applies dark theme, RTL and distinct focus and mo
   expect(hosts('View').some((view) => styles(view).backgroundColor === '#123456')).toBe(true);
   expect(hosts('View').some((view) => styles(view).direction === 'rtl')).toBe(true);
 });
+
+it.each([false, true])(
+  'S25 settles a removed selection and leaves it cleared on reinsertion (keyed=%s)',
+  async (keyed) => {
+    const change = jest.fn();
+    const europe = keyed ? (
+      <KiOption key="eu" value="eu">
+        Europe
+      </KiOption>
+    ) : (
+      <KiOption value="eu">Europe</KiOption>
+    );
+    const asia = keyed ? (
+      <KiOption key="ap" value="ap">
+        Asia
+      </KiOption>
+    ) : (
+      <KiOption value="ap">Asia</KiOption>
+    );
+    const sample = (show: boolean) => (
+      <KiSelect label="Region" placeholder="Choose" onChange={change}>
+        {show ? [europe, asia] : [asia]}
+      </KiSelect>
+    );
+    const view = await renderThemed(sample(true), { groups });
+    await fireEvent.press(screen.getByRole('combobox'));
+    await fireEvent.press(screen.getByRole('option', { name: 'Europe' }));
+    expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Europe' });
+    await view.rerender(themed(sample(false), { groups }));
+    expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Choose' });
+    await view.rerender(themed(sample(true), { groups }));
+    expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Choose' });
+    expect(change.mock.calls).toEqual([[{ value: 'eu' }]]);
+  },
+);
+
+it('S25 keeps the committed controlled duplicate until that row leaves', async () => {
+  const change = jest.fn();
+  const sample = (alternate: boolean) => (
+    <KiSelect label="Region" value="eu" onChange={change}>
+      <KiOption key="e" value="eu">
+        Europe
+      </KiOption>
+      {alternate && (
+        <KiOption key="e2" value="eu">
+          Europe by train
+        </KiOption>
+      )}
+    </KiSelect>
+  );
+  const view = await renderThemed(sample(true), { groups });
+  await fireEvent.press(screen.getByRole('combobox'));
+  await fireEvent.press(screen.getByRole('option', { name: 'Europe by train' }));
+  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({
+    text: 'Europe by train',
+  });
+  await view.rerender(themed(sample(true), { groups }));
+  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({
+    text: 'Europe by train',
+  });
+  await view.rerender(themed(sample(false), { groups }));
+  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Europe' });
+  await view.rerender(themed(sample(true), { groups }));
+  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Europe' });
+  expect(change.mock.calls).toEqual([[{ value: 'eu' }]]);
+});
