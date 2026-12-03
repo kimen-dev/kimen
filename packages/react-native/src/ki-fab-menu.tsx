@@ -68,6 +68,8 @@ export function KiFabMenu(props: KiFabMenuProps) {
   const closing = useOverlayClosing(open);
   const zero = tokens['ki-layout-spacing-zero'];
   const offset = tokens['ki-fab-offset'];
+  // Decorations grow into spare space. Only the scrollport shrinks when actions need room.
+  const spacing = { flexBasis: zero, flexGrow: 1 };
 
   function close() {
     if (closing.current) return;
@@ -169,8 +171,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
                   direction,
                   // The inner view carries host padding within the OS safe area.
                   paddingHorizontal: offset,
-                  paddingBottom: offset + Math.max(zero, bottomInset ?? zero),
-                  gap: tokens['ki-fab-menu-trigger-gap'],
+                  paddingBottom: Math.max(zero, bottomInset ?? zero),
                   opacity,
                 }}
               >
@@ -199,6 +200,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
                     {actions}
                   </FabMenuSelection.Provider>
                 </ScrollView>
+                <View style={{ ...spacing, maxHeight: tokens['ki-fab-menu-trigger-gap'] }} />
                 <FabControl
                   controlRef={closeRef}
                   label={closeLabel}
@@ -208,6 +210,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
                   expanded
                   onActivate={close}
                 />
+                <View style={{ ...spacing, maxHeight: offset }} />
               </Animated.View>
             </OverlayClosing.Provider>
           )

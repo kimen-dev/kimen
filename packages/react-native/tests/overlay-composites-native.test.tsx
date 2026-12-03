@@ -179,5 +179,5 @@ it('S6 keeps a 56 dp FAB target above the host inset', async () => {
   const close = action('Close menu');
   expect(Number(styles(close).minWidth)).toBeGreaterThanOrEqual(56);
   expect(Number(styles(close).minHeight)).toBeGreaterThanOrEqual(56);
-  expect(styles(close.parent ?? close).paddingBottom).toBe(48);
+  expect(styles(close.parent ?? close).paddingBottom).toBe(32);
 });

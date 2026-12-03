@@ -68,6 +68,11 @@ void applyStyle(YGNodeRef node, const std::string& property, const std::string& 
     {"center", YGAlignCenter}, {"stretch", YGAlignStretch}, {"baseline", YGAlignBaseline},
     {"start", YGAlignStart}, {"end", YGAlignEnd},
   };
+  static const std::unordered_map<std::string, YGJustify> justification{
+    {"flex-start", YGJustifyFlexStart}, {"flex-end", YGJustifyFlexEnd},
+    {"center", YGJustifyCenter}, {"space-between", YGJustifySpaceBetween},
+    {"space-around", YGJustifySpaceAround}, {"space-evenly", YGJustifySpaceEvenly},
+  };
   static const std::unordered_map<std::string, LengthStyle> lengths{
     {"width", {YGNodeStyleSetWidth, YGNodeStyleSetWidthPercent, YGNodeStyleSetWidthAuto}},
     {"height", {YGNodeStyleSetHeight, YGNodeStyleSetHeightPercent, YGNodeStyleSetHeightAuto}},
@@ -100,6 +105,10 @@ void applyStyle(YGNodeRef node, const std::string& property, const std::string& 
     YGNodeStyleSetAlignItems(node, alignment.at(value));
   } else if (property == "alignSelf") {
     YGNodeStyleSetAlignSelf(node, alignment.at(value));
+  } else if (property == "justifyContent") {
+    YGNodeStyleSetJustifyContent(node, justification.at(value));
+  } else if (property == "overflow" && value == "scroll") {
+    YGNodeStyleSetOverflow(node, YGOverflowScroll);
   } else if (auto sized = lengths.find(property); sized != lengths.end()) {
     const auto& style = sized->second;
     if (value == "auto" && style.automatic) style.automatic(node);
@@ -133,11 +142,13 @@ float offset(const std::vector<LayoutNode>& nodes, int index, float (*coordinate
 }
 
 int main(int argc, char** argv) {
-  if (argc != 5) return 2;
+  const bool measureBounds = argc == 3;
+  if (!measureBounds && argc != 5) return 2;
 
   // Yoga receives the rendered layout. Only text shaping uses deterministic
   // metrics, with a 0.55 em advance and the rendered scaled line height.
-  TextMetrics metrics{argv[1], length(argv[3]) * 0.55f, length(argv[4])};
+  TextMetrics metrics;
+  if (!measureBounds) metrics = {argv[1], length(argv[3]) * 0.55f, length(argv[4])};
   std::vector<LayoutNode> nodes;
   int note = -1;
   int body = -1;
@@ -168,16 +179,23 @@ int main(int argc, char** argv) {
       YGNodeSetMeasureFunc(node, measureText);
     }
   }
-  if (note < 0 || body < 0 || glyph < 0 || text < 0) return 2;
+  if (!measureBounds && (note < 0 || body < 0 || glyph < 0 || text < 0)) return 2;
 
   const auto root = nodes.front().node;
-  YGNodeCalculateLayout(root, length(argv[2]), YGUndefined, YGDirectionInherit);
-  for (const int index : {note, body, glyph, text}) {
+  YGNodeCalculateLayout(
+    root, length(argv[measureBounds ? 1 : 2]), measureBounds ? length(argv[2]) : YGUndefined,
+    YGDirectionInherit);
+  const auto printBounds = [&](int index) {
     const auto node = nodes.at(index).node;
     const auto left = offset(nodes, index, YGNodeLayoutGetLeft);
     const auto top = offset(nodes, index, YGNodeLayoutGetTop);
     std::cout << left << ' ' << top << ' ' << left + YGNodeLayoutGetWidth(node) << ' '
               << top + YGNodeLayoutGetHeight(node) << '\n';
+  };
+  if (measureBounds) {
+    for (int index = 0; index < static_cast<int>(nodes.size()); ++index) printBounds(index);
+  } else {
+    for (const int index : {note, body, glyph, text}) printBounds(index);
   }
   YGNodeFreeRecursive(root);
 }
