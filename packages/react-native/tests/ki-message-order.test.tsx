@@ -4,6 +4,7 @@ import { KiConversation } from '@kimen/react-native/ki-conversation';
 import { KiMessage } from '@kimen/react-native/ki-message';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
+import { memo } from 'react';
 import { Pressable, Text } from 'react-native';
 import { messageGroups } from './message-support.js';
 import { renderNavigation } from './navigation-support.js';
@@ -78,4 +79,29 @@ it('S6 preserves an earlier authored action when only branches use a disclosure'
   await fireEvent.press(action('Copy older'));
   expect(copy).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole('button', { name: 'Next response' })).toBeNull();
+});
+
+it('S1 hides the earlier toolbar when the latest reply is memoized', async () => {
+  const MemoMessage = memo(KiMessage);
+  await renderNavigation(
+    <KiConversation>
+      <KiMessage
+        key="older"
+        actionsLabel="Earlier"
+        messageActions={[{ kind: 'regenerate', label: 'Retry older' }]}
+      >
+        Older
+      </KiMessage>
+      <MemoMessage
+        key="latest"
+        actionsLabel="Latest"
+        messageActions={[{ kind: 'regenerate', label: 'Retry latest' }]}
+      >
+        Latest
+      </MemoMessage>
+    </KiConversation>,
+    messageGroups,
+  );
+  expect(action('Retry latest')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Retry older' })).toBeNull();
 });

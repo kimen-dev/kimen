@@ -6,11 +6,14 @@ import { tokens as history } from '@kimen/react-native/theme/onmars/ki-conversat
 import { tokens as menu } from '@kimen/react-native/theme/onmars/ki-menu';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
+import { memo } from 'react';
 import { AccessibilityInfo, TextInput, View } from 'react-native';
 import { messageGroups } from './message-support.js';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { action } from './overlay-support.js';
 import { announce } from './support.js';
+
+const MemoMessage = memo(KiMessage);
 
 it('S1 announces an arriving reply without moving focus out of the draft', async () => {
   const spoken = announce();
@@ -74,7 +77,7 @@ it('S3 exposes an earlier toolbar through its independent disclosure action', as
   expect(action('Retry first')).toBeOnTheScreen();
 });
 
-it('S1 announces an arriving and completing reply outside the render window', async () => {
+it('S1 announces an arriving and completing memoized reply outside the render window', async () => {
   const spoken = announce();
   const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
   const chat = (streaming?: boolean, arrived = false) => (
@@ -83,11 +86,11 @@ it('S1 announces an arriving and completing reply outside the render window', as
         <KiMessage key={i}>{`Existing ${String(i)}`}</KiMessage>
       ))}
       {streaming !== undefined && (
-        <KiMessage key="new" streaming={streaming}>
+        <MemoMessage key="new" streaming={streaming}>
           Reply beyond the window
-        </KiMessage>
+        </MemoMessage>
       )}
-      {arrived && <KiMessage key="complete">Completed reply arriving offscreen</KiMessage>}
+      {arrived && <MemoMessage key="complete">Completed reply arriving offscreen</MemoMessage>}
     </KiConversation>
   );
   const view = await renderNavigation(chat(), messageGroups);
@@ -119,4 +122,19 @@ it('S1 opens existing history silently and announces a keyed insertion once', as
   await view.rerender(navigationThemed(chat(['Previous', 'New', 'Original']), messageGroups));
   await view.rerender(navigationThemed(chat(['New', 'Original', 'Previous']), messageGroups));
   expect(spoken.mock.calls).toEqual([['Assistant said. New', { queue: true }]]);
+});
+
+it('S1 announces a keyed reply rendered through memo', async () => {
+  const spoken = announce();
+  const chat = (arrived: boolean) => (
+    <KiConversation>
+      <KiMessage key="old">History</KiMessage>
+      {arrived && <MemoMessage key="new">Memoized arrival</MemoMessage>}
+    </KiConversation>
+  );
+  const view = await renderNavigation(chat(false), messageGroups);
+  expect(spoken).not.toHaveBeenCalled();
+  await view.rerender(navigationThemed(chat(true), messageGroups));
+  expect(screen.getByText('Memoized arrival')).toBeOnTheScreen();
+  expect(spoken.mock.calls).toEqual([['Assistant said. Memoized arrival', { queue: true }]]);
 });

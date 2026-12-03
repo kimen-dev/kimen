@@ -24,7 +24,7 @@ import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 import { passiveAccessibility } from './ai-passive-focus.js';
 import { CompositeAction } from './composite-action.js';
-import { ConversationTranscript, conversationMessage } from './conversation-context.js';
+import { ConversationTranscript, isConversationMessage } from './conversation-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { announceFeedback } from './feedback-announcement.js';
 import { resolveKiConversationProps } from './generated/ki-conversation.js';
@@ -73,12 +73,7 @@ function transcriptItems(children: ReactNode, scope = ''): TranscriptItem[] {
 }
 
 function messageProps(item: TranscriptItem): KiMessageProps | undefined {
-  if (
-    isValidElement<KiMessageProps>(item) &&
-    typeof item.type === 'function' &&
-    Object.hasOwn(item.type, conversationMessage)
-  )
-    return item.props;
+  if (isValidElement<KiMessageProps>(item) && isConversationMessage(item.type)) return item.props;
   return undefined;
 }
 
