@@ -30,7 +30,16 @@ import { tokens as showMoreBase } from '@kimen/react-native/theme/onmars/ki-show
 import { tokens as showMoreMd } from '@kimen/react-native/theme/material3/ki-show-more';
 import { state } from './support.js';
 import { compositeTests } from './composite-support.js';
-import { action, first, hosts, layout, measureFrames, modal, styles } from './overlay-support.js';
+import {
+  action,
+  first,
+  hosts,
+  layout,
+  measureFabFrames,
+  measureFrames,
+  modal,
+  styles,
+} from './overlay-support.js';
 
 const { renderOverlay } = compositeTests(
   [menuBase, menuMd],
@@ -167,10 +176,16 @@ it('S5 shows the pilot loading affordance and rejects repeat decision activation
 
 it('S6 keeps the measured FAB target inside the viewport above a 32 dp host inset', async () => {
   const size = { width: 256, height: 220 };
-  const measure = measureFrames();
-  measure.mockImplementation((callback) => {
-    callback(0, 0, size.width, size.height);
-  });
+  let opener = [0, 0, 0, 0];
+  const measure = measureFabFrames(
+    (callback) => {
+      callback(...opener);
+    },
+    (callback) => {
+      callback(0, 0, size.width, size.height);
+    },
+    'Compose',
+  );
   await renderOverlay(
     <KiFabMenu label="Compose" position="fixed" bottomInset={32}>
       <KiFabMenuItem>Report</KiFabMenuItem>
@@ -184,11 +199,8 @@ it('S6 keeps the measured FAB target inside the viewport above a 32 dp host inse
   const right = size.width - Number(styles(wrapper).end);
   const bottom = size.height - Number(styles(wrapper).bottom);
   const frame = [right - width, bottom - height, width, height] as const;
-  const measureTrigger = (callback: (...bounds: number[]) => void) => {
-    callback(...frame);
-  };
+  opener = [...frame];
   measure.mockClear();
-  measure.mockImplementationOnce(measureTrigger);
   await fireEvent(wrapper, 'layout', layout(width, height));
   expect(measure).toHaveBeenCalledTimes(1);
   expect(width).toBeGreaterThanOrEqual(56);
@@ -198,7 +210,6 @@ it('S6 keeps the measured FAB target inside the viewport above a 32 dp host inse
   expect(bottom - height).toBeGreaterThanOrEqual(0);
   expect(bottom).toBeLessThan(size.height - 32);
 
-  measure.mockImplementationOnce(measureTrigger);
   await fireEvent.press(button);
   const panel = screen.getByTestId('kimen-composite-sheet');
   await fireEvent(panel, 'layout', layout(160, frame[1] - 8));

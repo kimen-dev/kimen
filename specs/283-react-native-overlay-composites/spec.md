@@ -224,7 +224,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | The floating button opens and closes the stack. The close button moves to the usable bottom-end corner when the opener is clipped, off-screen or awaiting measurement. |
+| S1 | Applies | Each opening starts with the guarded close button at the usable bottom-end corner. Only the latest complete opener measurement can move it to the opener. |
 | S2 | Applies | Choosing an action closes the stack. |
 | S3 | Applies | The scrim dismisses the menu. |
 | S4 | Applies | The stack shows at most six actions. |
@@ -236,7 +236,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S10 | Adapted | Native link actions use the host router or Linking. |
 | S11 | Adapted | The native menu and individual actions expose their roles and names. |
 | S12 | Applies | The open trigger uses the primary color pair. |
-| S13 | Applies | The stack follows the close control's logical edge and themed clearance. A short viewport limits the fallback to the usable height. |
+| S13 | Applies | The stack opens on the side with more usable room, choosing below on a tie. The opener position needs space for one action and the themed gap. Otherwise the bottom-end fallback bounds the close control and stack to the available space. |
 | S14 | Adapted | Native increased contrast supplies boundaries and focus. |
 | S15 | Applies | Reduced motion allows the stack to open immediately. |
 | S16 | Adapted | The fallback maintains the native touch minimum when it fits. A shorter usable viewport bounds the target. |

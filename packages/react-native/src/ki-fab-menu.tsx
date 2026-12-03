@@ -17,7 +17,7 @@ import { useComponentTheme } from './theme-context.js';
 
 export type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
 
-function visibleTriggerFrame(
+function resolveFabStack(
   trigger: Frame | undefined,
   viewport: Frame,
   {
@@ -25,19 +25,22 @@ function visibleTriggerFrame(
     offset,
     bottomLimit,
     fallbackSize,
-    stackClearance,
+    gap,
+    itemHeight,
   }: {
     direction: 'ltr' | 'rtl';
     offset: number;
     bottomLimit: number;
     fallbackSize: number;
-    stackClearance: number;
+    gap: number;
+    itemHeight: number;
   },
-): Frame | undefined {
+) {
   const right = viewport.x + viewport.width;
   const bottom = Math.min(viewport.y + viewport.height, bottomLimit);
   const usableHeight = bottom - viewport.y;
   if (usableHeight <= 0) return undefined;
+  const required = itemHeight + gap;
   if (
     trigger &&
     trigger.x >= viewport.x &&
@@ -45,19 +48,26 @@ function visibleTriggerFrame(
     trigger.x + trigger.width <= right &&
     trigger.y + trigger.height <= bottom
   ) {
-    return trigger;
+    const above = trigger.y - viewport.y;
+    const below = bottom - trigger.y - trigger.height;
+    const room = Math.max(above, below);
+    if (room >= required) return { trigger, above: above > below, room: room - gap };
   }
 
-  const width = Math.min(Math.max(trigger?.width ?? fallbackSize, fallbackSize), viewport.width);
-  const height = Math.min(Math.max(trigger?.height ?? fallbackSize, fallbackSize), usableHeight);
+  const width = Math.min(fallbackSize, viewport.width);
+  const height = Math.min(fallbackSize, usableHeight);
   const inlineMargin = Math.min(offset, viewport.width - width);
   // Give the stack priority over the bottom margin when vertical space is short.
-  const bottomMargin = Math.min(offset, Math.max(0, usableHeight - height - stackClearance));
+  const bottomMargin = Math.min(offset, Math.max(0, usableHeight - height - required));
   return {
-    x: direction === 'rtl' ? viewport.x + inlineMargin : right - width - inlineMargin,
-    y: bottom - height - bottomMargin,
-    width,
-    height,
+    trigger: {
+      x: direction === 'rtl' ? viewport.x + inlineMargin : right - width - inlineMargin,
+      y: bottom - height - bottomMargin,
+      width,
+      height,
+    },
+    above: true,
+    room: Math.max(0, usableHeight - height - bottomMargin - gap),
   };
 }
 
@@ -85,8 +95,12 @@ export function KiFabMenu(props: KiFabMenuProps) {
     .slice(0, FAB_MENU_MAX_ACTIONS);
   const available = actions.length >= FAB_MENU_MIN_ACTIONS;
   const open = visible && available;
+  const [presentation, setPresentation] = useState({ open, opening: 1 });
+  if (presentation.open !== open) {
+    setPresentation({ open, opening: presentation.opening + Number(open) });
+  }
   const inset = bottomInset ?? tokens['ki-layout-spacing-zero'];
-  const trigger = useMeasuredFrame(available, inset);
+  const trigger = useMeasuredFrame(available, inset, presentation.opening);
   const measureTrigger = trigger.measure;
   const triggerGap = tokens['ki-fab-menu-trigger-gap'];
   const fallbackSize = Math.max(
@@ -99,11 +113,6 @@ export function KiFabMenu(props: KiFabMenuProps) {
   useLayoutEffect(() => {
     if (!available && visible) setOpen(false);
   }, [available, setOpen, visible]);
-
-  useLayoutEffect(() => {
-    // Programmatic opening can follow a scroll that moved the opener without laying it out again.
-    if (requested && !wasOpen.current) measureTrigger();
-  }, [measureTrigger, requested]);
 
   useLayoutEffect(() => {
     const previous = wasOpen.current;
@@ -125,13 +134,17 @@ export function KiFabMenu(props: KiFabMenuProps) {
       ink={tokens['ki-text-high-em']}
       openerRef={trigger.ref}
       stackAnchor={{
-        resolveFrame: (viewport, windowHeight) =>
-          visibleTriggerFrame(trigger.frame, viewport, {
+        resolvePlacement: (viewport, windowHeight) =>
+          resolveFabStack(trigger.frame, viewport, {
             direction,
             offset: tokens['ki-fab-offset'],
             bottomLimit: windowHeight - inset,
             fallbackSize,
-            stackClearance: triggerGap + tokens['ki-layout-touch-target'],
+            gap: triggerGap,
+            itemHeight: Math.max(
+              tokens['ki-fab-menu-item-height'],
+              tokens['ki-layout-touch-target'],
+            ),
           }),
         gap: triggerGap,
         renderOpener: (present) =>
@@ -166,7 +179,6 @@ export function KiFabMenu(props: KiFabMenuProps) {
                   expanded={false}
                   disabled={present}
                   onActivate={() => {
-                    measureTrigger();
                     setOpen(true);
                   }}
                 />

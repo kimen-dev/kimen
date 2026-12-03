@@ -2,6 +2,7 @@
 // @spec:128-ki-fab-menu
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import fc from 'fast-check';
 import { Animated, Dimensions, Platform } from 'react-native';
 
 import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
@@ -20,6 +21,7 @@ import {
   hosts,
   layout,
   material,
+  measureFabFrames,
   measureFrames,
   measurePanel,
   modal,
@@ -204,10 +206,14 @@ it.each(dismissals)(
     const { start, timing } = holdExitAnimation();
     const viewport = { x: 4, y: 12, width: 248, height: 200 };
     const x = direction === 'ltr' ? 184 : 16;
-    const measure = measureFrames();
-    measure.mockImplementation((callback) => {
-      callback(viewport.x, viewport.y, viewport.width, viewport.height);
-    });
+    measureFabFrames(
+      (callback) => {
+        callback(x, 116, 56, 56);
+      },
+      (callback) => {
+        callback(viewport.x, viewport.y, viewport.width, viewport.height);
+      },
+    );
     const select = jest.fn();
     const itemSelect = jest.fn();
     await renderOverlay(
@@ -223,9 +229,6 @@ it.each(dismissals)(
       </KiFabMenu>,
       { direction, motion: true },
     );
-    measure.mockImplementationOnce((callback) => {
-      callback(x, 116, 56, 56);
-    });
     await fireEvent.press(action('Actions'));
     const controls = expandedFab();
     expect(controls).toHaveLength(1);
@@ -527,8 +530,288 @@ it('S1 S13 uses the fallback until a fitting opener measurement arrives', async 
   expect(screen.queryByTestId('kimen-composite-sheet')).toBeNull();
 });
 
+it('S13 flips the stack below a late top-edge opener without hiding the actions', async () => {
+  mockWindowBounds(328, 586);
+  const measure = measureFrames([4, 24, 320, 550]);
+  let finishMeasure: ((...bounds: number[]) => void) | undefined;
+  measure.mockImplementationOnce((callback) => {
+    finishMeasure = callback;
+  });
+  await renderOverlay(
+    <KiFabMenu open label="Actions" bottomInset={32}>
+      <KiFabMenuItem>Report</KiFabMenuItem>
+      <KiFabMenuItem>Folder</KiFabMenuItem>
+    </KiFabMenu>,
+  );
+
+  await act(() => {
+    expect(finishMeasure).toBeDefined();
+    finishMeasure?.(132, 24, 56, 56);
+  });
+  const panel = screen.getByTestId('kimen-composite-sheet');
+  const close = first(expandedFab());
+  expect(styles(close.parent ?? close).top).toBe(0);
+  expect(styles(panel)).toMatchObject({ top: 64, maxHeight: 466 });
+});
+
+it('S1 S13 starts a programmatic reopening at the fallback and discards the previous request', async () => {
+  mockWindowBounds(328, 586);
+  const requests: ((...bounds: number[]) => void)[] = [];
+  const measure = measureFrames([4, 24, 320, 550]);
+  measure.mockImplementationOnce((callback) => {
+    callback(132, 231, 56, 56);
+  });
+  const menu = (open: boolean) => (
+    <KiFabMenu open={open} label="Actions" bottomInset={32}>
+      <KiFabMenuItem>Report</KiFabMenuItem>
+      <KiFabMenuItem>Folder</KiFabMenuItem>
+    </KiFabMenu>
+  );
+  const view = await renderOverlay(menu(true));
+  measure.mockImplementation(function (this: { props: { accessibilityLabel?: string } }, callback) {
+    if (this.props.accessibilityLabel === 'Actions') requests.push(callback);
+    else callback(4, 24, 320, 550);
+  });
+  const close = () => first(expandedFab());
+  const top = () => styles(close().parent ?? close()).top;
+  expect(top()).toBe(207);
+
+  const opener = first(
+    hosts('View').filter(({ props }) => props.accessibilityLabel === 'Actions' && props.onLayout),
+  );
+  await act(() => {
+    const relayout = opener.props.onLayout as (event: ReturnType<typeof layout>) => void;
+    relayout(layout(56, 56));
+  });
+  await view.rerender(overlayTheme(menu(false)));
+  await view.rerender(overlayTheme(menu(true)));
+  expect(top()).toBe(458);
+
+  await act(() => {
+    first(requests)(132, 231, 56, 56);
+  });
+  expect(top()).toBe(458);
+  await act(() => requests.at(-1)?.(132, 310, 56, 56));
+  expect(top()).toBe(286);
+});
+
 const shortFallbacks = (['ltr', 'rtl'] as const).flatMap((direction) =>
   [80, 50, 32, 12].map((height) => ({ direction, height })),
+);
+
+const placementInputs = fc.record({
+  width: fc.integer({ min: 30, max: 900 }),
+  height: fc.integer({ min: 30, max: 900 }),
+  insets: fc.tuple(fc.nat(899), fc.nat(899), fc.nat(899), fc.nat(899), fc.nat(899)),
+  gap: fc.nat(24),
+  itemHeight: fc.integer({ min: 44, max: 72 }),
+  opener: fc.constantFrom(
+    'zero',
+    'absent',
+    'late',
+    'top',
+    'bottom',
+    'center',
+    'partial',
+    'off-screen',
+    'stale',
+  ),
+});
+
+const openingProfiles = unmeasuredOpeners.flatMap((profile) =>
+  (['touch', 'programmatic'] as const).map((opening) => ({ ...profile, opening })),
+);
+
+it.each(openingProfiles)(
+  'S1 S13 property checks $opening placement in $direction with scrim=$scrim',
+  async ({ direction, scrim: shade, opening }) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const { start } = holdExitAnimation();
+    const originalWindow = Dimensions.get('window');
+    let window = originalWindow;
+    jest.spyOn(Dimensions, 'get').mockImplementation(() => window);
+    const side = 56;
+
+    await fc.assert(
+      fc.asyncProperty(
+        placementInputs,
+        async ({ width, height, insets, gap, itemHeight, opener }) => {
+          window = { ...originalWindow, width, height };
+          const x = insets[0] % width;
+          const y = insets[1] % height;
+          const usableWidth = width - x - (insets[2] % (width - x));
+          const viewportHeight = height - y - (insets[3] % (height - y));
+          const hostInset = insets[4] % (height - y);
+          const usableBottom = Math.min(y + viewportHeight, height - hostInset);
+          const usableHeight = usableBottom - y;
+          const select = jest.fn();
+          const itemSelect = jest.fn();
+          const requests: ((...bounds: number[]) => void)[] = [];
+          measureFabFrames(
+            (callback) => {
+              requests.push(callback);
+            },
+            (callback) => {
+              callback(x, y, usableWidth, viewportHeight);
+            },
+          ).mockClear();
+          start.mockClear();
+
+          const settings = {
+            direction,
+            motion: true,
+            tokens: {
+              'ki-fab-menu-trigger-gap': gap,
+              'ki-fab-menu-item-height': itemHeight,
+            },
+          };
+          const menu = (open: boolean) => (
+            <KiFabMenu
+              open={open}
+              label="Actions"
+              bottomInset={hostInset}
+              scrim={shade}
+              onKiSelect={select}
+            >
+              <KiFabMenuItem onKiSelect={itemSelect}>Report</KiFabMenuItem>
+              <KiFabMenuItem>Folder</KiFabMenuItem>
+            </KiFabMenu>
+          );
+          const view = await renderOverlay(menu(opener === 'stale'), settings);
+          const close = () => first(expandedFab());
+          const bounds = () => {
+            const button = close();
+            const position = styles(button.parent ?? button);
+            const buttonWidth = Number(position.width);
+            return {
+              left:
+                direction === 'ltr'
+                  ? x + Number(position.start)
+                  : x + usableWidth - Number(position.start) - buttonWidth,
+              top: y + Number(position.top),
+              width: buttonWidth,
+              height: Number(position.height),
+            };
+          };
+          try {
+            const stale = opener === 'stale' ? first(requests) : undefined;
+            if (stale) {
+              await view.rerender(overlayTheme(menu(false), settings));
+              if (opening === 'touch') {
+                const finishExit = start.mock.calls.at(-1)?.[0];
+                await act(() => {
+                  finishExit?.({ finished: true });
+                });
+              }
+            }
+            const earlierRequests = requests.length;
+            if (opening === 'touch') await fireEvent.press(action('Actions'));
+            else await view.rerender(overlayTheme(menu(true), settings));
+            expect(requests.length).toBeGreaterThan(earlierRequests);
+
+            const initial = bounds();
+            expect(initial.width).toBe(Math.min(side, usableWidth));
+            expect(initial.height).toBe(Math.min(side, usableHeight));
+            const endMargin = Math.min(16, usableWidth - initial.width);
+            expect(initial.left).toBe(
+              direction === 'ltr' ? x + usableWidth - initial.width - endMargin : x + endMargin,
+            );
+
+            const latest = requests.at(-1);
+            if (stale) {
+              await act(() => {
+                stale(x, usableBottom - side, side, side);
+              });
+              expect(bounds()).toEqual(initial);
+            }
+            if (opener === 'late') {
+              const underlying = first(
+                hosts('View').filter(
+                  ({ props }) => props.accessibilityLabel === 'Actions' && props.onLayout,
+                ),
+              );
+              await act(() => {
+                const relayout = underlying.props.onLayout as (
+                  event: ReturnType<typeof layout>,
+                ) => void;
+                relayout(layout(side, side));
+              });
+              expect(requests.at(-1)).not.toBe(latest);
+              await act(() => latest?.(x, usableBottom - side, side, side));
+              expect(bounds()).toEqual(initial);
+            }
+
+            const candidateTop =
+              opener === 'bottom'
+                ? usableBottom - side
+                : opener === 'partial'
+                  ? y - 1
+                  : opener === 'off-screen'
+                    ? usableBottom + 1
+                    : opener === 'center'
+                      ? y + Math.floor((usableHeight - side) / 2)
+                      : y;
+            const candidateSize = opener === 'zero' ? 0 : side;
+            if (opener !== 'absent') {
+              await act(() => requests.at(-1)?.(x, candidateTop, candidateSize, candidateSize));
+            }
+            const above = candidateTop - y;
+            const below = usableBottom - candidateTop - side;
+            const fits =
+              opener !== 'absent' &&
+              candidateSize > 0 &&
+              usableWidth >= side &&
+              above >= 0 &&
+              below >= 0 &&
+              Math.max(above, below) >= itemHeight + gap;
+            const placed = bounds();
+            expect(placed).toEqual(
+              fits ? { left: x, top: candidateTop, width: side, height: side } : initial,
+            );
+            expect(close()).toBeVisible();
+            expect(placed.left).toBeGreaterThanOrEqual(x);
+            expect(placed.left + placed.width).toBeLessThanOrEqual(x + usableWidth);
+            expect(placed.top).toBeGreaterThanOrEqual(y);
+            expect(placed.top + placed.height).toBeLessThanOrEqual(usableBottom);
+            expect(styles(close())).toMatchObject({ width: placed.width, height: placed.height });
+
+            const panel = screen.getByTestId('kimen-composite-sheet');
+            const maxHeight = Number(styles(panel).maxHeight);
+            if (usableHeight >= placed.height + itemHeight) expect(maxHeight).toBeGreaterThan(0);
+            if (maxHeight > 0) {
+              const panelHeight = Math.min(maxHeight, 96);
+              await fireEvent(panel, 'layout', layout(Math.min(usableWidth, 120), panelHeight));
+              const geometry = styles(panel);
+              const opensAbove = !fits || above > below;
+              const panelTop = opensAbove
+                ? y + viewportHeight - Number(geometry.bottom) - panelHeight
+                : y + Number(geometry.top);
+              expect(panelTop).toBeGreaterThanOrEqual(y);
+              expect(panelTop + panelHeight).toBeLessThanOrEqual(usableBottom);
+              expect(
+                opensAbove
+                  ? placed.top - panelTop - panelHeight
+                  : panelTop - placed.top - placed.height,
+              ).toBe(gap);
+            }
+
+            await dismissWithQueuedItemPress(
+              close(),
+              placed.left + placed.width / 2,
+              placed.top + placed.height / 2,
+            );
+            expect(select).not.toHaveBeenCalled();
+            expect(itemSelect).not.toHaveBeenCalled();
+            expect(modalContainer().props.pointerEvents).toBe('none');
+          } finally {
+            await view.unmount();
+          }
+        },
+      ),
+      { seed: 283128, numRuns: 256 },
+    );
+  },
+  180_000,
 );
 
 it.each(shortFallbacks)(

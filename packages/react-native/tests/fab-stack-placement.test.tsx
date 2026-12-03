@@ -15,7 +15,7 @@ import { compositeTests } from './composite-support.js';
 import { action, styles } from './overlay-support.js';
 
 import { DeviceEventEmitter, Dimensions, Platform } from 'react-native';
-import { expandedFab, first, hosts, layout, measureFrames } from './overlay-support.js';
+import { expandedFab, first, hosts, layout, measureFabFrames } from './overlay-support.js';
 
 const triggerGap = 8;
 
@@ -35,10 +35,14 @@ it.each(['ltr', 'rtl'] as const)(
       .mockImplementation((target) => ({ ...get(target), width: 360, height: 640 }));
     const x = direction === 'rtl' ? 16 : 288;
     const frame: [number, number, number, number] = [x, 536, 56, 56];
-    const measure = measureFrames();
-    measure.mockImplementation((callback) => {
-      callback(0, 0, 360, 640);
-    });
+    measureFabFrames(
+      (callback) => {
+        callback(...frame);
+      },
+      (callback) => {
+        callback(0, 0, 360, 640);
+      },
+    );
     await renderOverlay(
       <KiFabMenu label="Actions" position="fixed" bottomInset={32}>
         <KiFabMenuItem>New report</KiFabMenuItem>
@@ -51,10 +55,6 @@ it.each(['ltr', 'rtl'] as const)(
     expect(Number(styles(trigger).minHeight)).toBeGreaterThanOrEqual(56);
     const fixed = first(hosts('View').filter((node) => styles(node).bottom === 48));
     expect(styles(fixed).end).toBe(16);
-    measure.mockImplementationOnce((callback) => {
-      callback(...frame);
-    });
-
     await fireEvent.press(trigger);
     const panel = screen.getByTestId('kimen-composite-sheet');
     await fireEvent(panel, 'layout', layout(160, 150));
@@ -85,10 +85,17 @@ it.each(['ltr', 'rtl'] as const)(
     }));
     const x = direction === 'ltr' ? 184 : 16;
     const frame = (inset: number) => [x, 220 - inset - 16 - 56, 56, 56] as const;
-    const measure = measureFrames([...frame(60)]);
-    measure.mockImplementation((callback) => {
-      callback(0, 0, 256, 220);
-    });
+    let provideFrame = (callback: (...bounds: number[]) => void) => {
+      callback(...frame(60));
+    };
+    measureFabFrames(
+      (callback) => {
+        provideFrame(callback);
+      },
+      (callback) => {
+        callback(0, 0, 256, 220);
+      },
+    );
     const menu = (inset: number) => (
       <KiFabMenu label="Actions" position="fixed" bottomInset={inset}>
         <KiFabMenuItem>New report</KiFabMenuItem>
@@ -116,22 +123,19 @@ it.each(['ltr', 'rtl'] as const)(
         direction === 'ltr' ? x + triggerWidth : x,
       );
     };
-    measure.mockImplementationOnce((callback) => {
-      callback(...frame(60));
-    });
     await fireEvent.press(action('Actions'));
     await fireEvent(panel(), 'layout', layout(160, 145));
     await assertBounds(60);
 
-    measure.mockImplementationOnce((callback) => {
+    provideFrame = (callback) => {
       callback(...frame(24));
-    });
+    };
     await view.rerender(overlayTheme(menu(24), { direction }));
     await assertBounds(24);
     let finishMeasure: ((...bounds: number[]) => void) | undefined;
-    measure.mockImplementationOnce((callback) => {
+    provideFrame = (callback) => {
       finishMeasure = callback;
-    });
+    };
     await view.rerender(overlayTheme(menu(72), { direction }));
     const fallback = first(expandedFab());
     expect(styles(fallback.parent ?? fallback).top).toBe(frame(72)[1]);
@@ -142,9 +146,9 @@ it.each(['ltr', 'rtl'] as const)(
     });
     await assertBounds(72);
 
-    measure.mockImplementationOnce((callback) => {
+    provideFrame = (callback) => {
       callback(x, frame(72)[1] - 8, 56, 56);
-    });
+    };
     await fireEvent(fixed(72), 'layout', layout(56, 56));
     expect(styles(panel()).maxHeight).toBe(frame(72)[1] - 8 - triggerGap);
     const scroll = first(hosts('RCTScrollView'));
@@ -164,13 +168,18 @@ it.each(['ltr', 'rtl'] as const)(
       });
     };
     changeWindow(256, 220);
-    const bounds = [0, 0, 256, 220] as const;
+    let windowWidth = 256;
+    let windowHeight = 220;
     const triggerAt = (width: number, height: number) =>
       [direction === 'ltr' ? width - 72 : 16, height - 144, 56, 56] as const;
-    const measure = measureFrames();
-    measure.mockImplementation((callback) => {
-      callback(...bounds);
-    });
+    const measure = measureFabFrames(
+      (callback) => {
+        callback(...triggerAt(windowWidth, windowHeight));
+      },
+      (callback) => {
+        callback(0, 0, windowWidth, windowHeight);
+      },
+    );
     try {
       await renderOverlay(
         <KiFabMenu label="Actions" position="fixed" bottomInset={72}>
@@ -179,28 +188,19 @@ it.each(['ltr', 'rtl'] as const)(
         </KiFabMenu>,
         { direction },
       );
-      measure.mockClear();
-      measure.mockImplementationOnce((callback) => {
-        callback(...triggerAt(256, 220));
-      });
       await fireEvent.press(action('Actions'));
-      const measuredOpener = measure.mock.contexts[0];
-
-      const next = [0, 0, 310, 260] as const;
-      const frame = triggerAt(next[2], next[3]);
       measure.mockClear();
-      measure.mockImplementation(function (this: unknown, callback) {
-        callback(...(this === measuredOpener ? frame : next));
-      });
+      windowWidth = 310;
+      windowHeight = 260;
+      const frame = triggerAt(windowWidth, windowHeight);
       await act(() => {
-        changeWindow(next[2], next[3]);
+        changeWindow(windowWidth, windowHeight);
       });
-      expect(measure.mock.contexts).toContain(measuredOpener);
-      expect(measure.mock.contexts.some((view) => view !== measuredOpener)).toBe(true);
+      expect(measure.mock.contexts).toHaveLength(2);
       const panel = screen.getByTestId('kimen-composite-sheet');
       const panelHeight = Number(styles(panel).maxHeight);
       await fireEvent(panel, 'layout', layout(160, panelHeight));
-      const panelBottom = next[3] - Number(styles(panel).bottom);
+      const panelBottom = windowHeight - Number(styles(panel).bottom);
       expect(panelBottom).toBeGreaterThanOrEqual(panelHeight);
       expect(frame[1] - panelBottom).toBe(triggerGap);
       const close = first(expandedFab());
@@ -208,7 +208,7 @@ it.each(['ltr', 'rtl'] as const)(
       const physicalX =
         direction === 'ltr'
           ? Number(closeBounds.start)
-          : next[2] - Number(closeBounds.start) - frame[2];
+          : windowWidth - Number(closeBounds.start) - frame[2];
       expect(closeBounds).toMatchObject({ top: frame[1], width: frame[2], height: frame[3] });
       expect(physicalX).toBe(frame[0]);
     } finally {
@@ -223,10 +223,14 @@ it.each(['ltr', 'rtl'] as const)(
 );
 
 it('S13 uses a 24 dp trigger clearance independently of the action spacing', async () => {
-  const measure = measureFrames();
-  measure.mockImplementation((callback) => {
-    callback(0, 0, 320, 480);
-  });
+  measureFabFrames(
+    (callback) => {
+      callback(248, 400, 56, 56);
+    },
+    (callback) => {
+      callback(0, 0, 320, 480);
+    },
+  );
   await renderOverlay(
     <KiFabMenu label="Actions">
       <KiFabMenuItem>Report</KiFabMenuItem>
@@ -234,9 +238,6 @@ it('S13 uses a 24 dp trigger clearance independently of the action spacing', asy
     </KiFabMenu>,
     { tokens: { 'ki-fab-menu-trigger-gap': 24, 'ki-fab-menu-gap': 6 } },
   );
-  measure.mockImplementationOnce((callback) => {
-    callback(248, 400, 56, 56);
-  });
   await fireEvent.press(action('Actions'));
   const panel = screen.getByTestId('kimen-composite-sheet');
   await fireEvent(panel, 'layout', layout(160, 150));

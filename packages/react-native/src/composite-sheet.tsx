@@ -25,7 +25,10 @@ interface CompositeSheetProps {
   trigger?: ReactNode;
   placement?: OverlayPlacement;
   stackAnchor?: {
-    resolveFrame: (viewport: Frame, windowHeight: number) => Frame | undefined;
+    resolvePlacement: (
+      viewport: Frame,
+      windowHeight: number,
+    ) => { trigger: Frame; above: boolean; room: number } | undefined;
     gap: number;
     renderOpener: (present: boolean) => ReactNode;
     renderDismiss: (
@@ -91,18 +94,15 @@ export function CompositeSheet({
   const viewport = useMeasuredFrame(present, stackAnchor ? zero : undefined);
   const { panel, onLayout } = usePanelLayout(present && anchored);
   const usable = viewport.frame ?? { x: zero, y: zero, width, height };
-  const dismissFrame =
-    stackAnchor && viewport.frame && stackAnchor.resolveFrame(viewport.frame, height);
+  const stack =
+    stackAnchor && viewport.frame && stackAnchor.resolvePlacement(viewport.frame, height);
+  const dismissFrame = stack?.trigger;
   const frame = dismissFrame ?? anchor.frame;
   const gap = stackAnchor?.gap ?? tokens['ki-anchored-surface-gap'];
   const maxWidth = Math.min(surface.maxWidth, usable.width);
-  // The stack's bottom follows the close control. It has no usable height until
-  // the modal viewport is measured.
-  const roomAbove = frame && viewport.frame ? frame.y - usable.y - gap : zero;
-  const stackHeight = Math.min(usable.height, Math.max(zero, roomAbove));
   const maxHeight = Math.min(
     surface.maxHeight ?? usable.height,
-    stackAnchor ? stackHeight : usable.height,
+    stackAnchor ? (stack?.room ?? zero) : usable.height,
   );
   const effective =
     frame &&
@@ -111,7 +111,7 @@ export function CompositeSheet({
       frame,
       { width: Math.min(panel.width, maxWidth), height: Math.min(panel.height, maxHeight) },
       usable,
-      stackAnchor ? 'top-end' : placement,
+      stack ? (stack.above ? 'top-end' : 'bottom-end') : placement,
       direction,
       gap,
     );
@@ -194,12 +194,16 @@ export function CompositeSheet({
                       direction,
                       alignSelf: sheet ? 'center' : (surface.alignSelf ?? 'stretch'),
                       position: effective || sheet || stackAnchor ? 'absolute' : undefined,
-                      bottom: stackAnchor ? usable.height - stackHeight : sheet ? zero : undefined,
+                      bottom: stack?.above ? usable.height - stack.room : sheet ? zero : undefined,
                       padding: stackAnchor ? undefined : surface.padding,
                       overflow: stackAnchor ? 'hidden' : surface.overflow,
                       width: sheet ? maxWidth : undefined,
                       start: effective?.start,
-                      top: stackAnchor ? undefined : effective?.y,
+                      top: stackAnchor
+                        ? stack && !stack.above
+                          ? stack.trigger.y + stack.trigger.height + gap - usable.y
+                          : undefined
+                        : effective?.y,
                       maxWidth,
                       minWidth: Math.min(
                         typeof surface.minWidth === 'number' ? surface.minWidth : zero,
@@ -220,7 +224,7 @@ export function CompositeSheet({
                 )}
                 {present &&
                   dismissFrame &&
-                  stackAnchor.renderDismiss(entry, close, dismissFrame, usable, opacity)}
+                  stackAnchor?.renderDismiss(entry, close, dismissFrame, usable, opacity)}
               </View>
             </OverlayClosing.Provider>
           );

@@ -109,6 +109,20 @@ export function measureFrames(...frames: readonly [number, number, number, numbe
   return measure;
 }
 
+export function measureFabFrames(
+  opener: ViewMeasurement['measureInWindow'],
+  viewport: ViewMeasurement['measureInWindow'],
+  label = 'Actions',
+) {
+  return measureFrames().mockImplementation(function (
+    this: { props: { accessibilityLabel?: string } },
+    callback,
+  ) {
+    if (this.props.accessibilityLabel === label) opener(callback);
+    else viewport(callback);
+  });
+}
+
 export function measurePanel(x: number, y: number, width: number, height: number) {
   jest.spyOn(viewMethods, 'measureLayout').mockImplementation((_root, callback) => {
     callback(x, y, width, height);
