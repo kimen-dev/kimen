@@ -1,0 +1,143 @@
+// @native:ki-time-input
+// @spec:108-ki-time-input
+import { expect, it, jest } from '@jest/globals';
+import { KiForm } from '@kimen/react-native/ki-form';
+import type { KiNativeFormController } from '@kimen/react-native/ki-form';
+import { KiTimeInput } from '@kimen/react-native/ki-time-input';
+import { tokens as form } from '@kimen/react-native/theme/onmars/ki-form';
+import { tokens as input } from '@kimen/react-native/theme/onmars/ki-input';
+import { tokens as time } from '@kimen/react-native/theme/onmars/ki-time-input';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { createRef } from 'react';
+import { dataView, renderData } from './data-support.js';
+import { modalContainer } from './overlay-support.js';
+import { state, styles } from './support.js';
+
+const groups = [input, time, form];
+const editor = () => screen.getByLabelText('Start time');
+const picker = () => screen.getByRole('button', { name: 'Choose time' });
+const suggestion = (name: string) =>
+  screen.getByRole('option', { name: new RegExp(`^0?${name.replace(/^0/u, '')}$`) });
+
+it('S1 commits precise localized minutes and keeps the modal closed', async () => {
+  const change = jest.fn();
+  await renderData(<KiTimeInput label="Start time" lang="en-US" onKiChange={change} />, groups);
+  await fireEvent.changeText(editor(), '9:17 AM');
+  await fireEvent(editor(), 'blur');
+  expect(change.mock.calls).toEqual([[{ value: '09:17' }]]);
+  expect(state(picker()).expanded).toBe(false);
+});
+
+it('S1 masks a compact 24-hour entry and commits the same precise minutes', async () => {
+  const change = jest.fn();
+  await renderData(
+    <KiTimeInput label="Start time" lang="en-GB" onKiChange={change} start={<>UTC {2}</>} />,
+    groups,
+  );
+  expect(screen.getByText('UTC')).toBeOnTheScreen();
+  expect(screen.getByText('2')).toBeOnTheScreen();
+  await fireEvent.changeText(editor(), '2117');
+  expect(editor()).toHaveDisplayValue('21:17');
+  await fireEvent(editor(), 'blur');
+  expect(change.mock.calls).toEqual([[{ value: '21:17' }]]);
+});
+
+it('S2 shows the configured error instead of help after blur', async () => {
+  await renderData(
+    <KiTimeInput
+      label="Start time"
+      min="08:00"
+      max="18:00"
+      timeZone="Europe/Madrid"
+      errorText="Choose office hours"
+    />,
+    groups,
+  );
+  expect(screen.getByText('Europe/Madrid')).toBeOnTheScreen();
+  await fireEvent.changeText(editor(), '20:00');
+  await fireEvent(editor(), 'blur');
+  expect(screen.getByText('Choose office hours')).toBeOnTheScreen();
+  expect(screen.queryByText('Europe/Madrid')).toBeNull();
+});
+
+it('S3 S13 sends input then both completion callbacks exactly once on activation', async () => {
+  const events: unknown[] = [];
+  await renderData(
+    <KiTimeInput
+      label="Start time"
+      lang="en-GB"
+      min="09:00"
+      max="10:00"
+      onInput={(detail) => events.push(['input', detail])}
+      onChange={(detail) => {
+        expect(screen.queryByRole('option')).toBeNull();
+        events.push(['change', detail]);
+      }}
+      onKiChange={(detail) => events.push(['ki-change', detail])}
+    />,
+    groups,
+  );
+  await fireEvent.press(picker());
+  const slot = suggestion('09:30');
+  await fireEvent(slot, 'focus');
+  expect(events).toHaveLength(0);
+  await fireEvent(slot, 'accessibilityTap');
+  expect(events).toEqual([
+    ['input', { value: '09:30' }],
+    ['change', { value: '09:30' }],
+    ['ki-change', { value: '09:30' }],
+  ]);
+});
+
+it('S4 preserves the edit when the modal is dismissed', async () => {
+  const change = jest.fn();
+  await renderData(<KiTimeInput label="Start time" onKiChange={change} />, groups);
+  await fireEvent.changeText(editor(), '09:');
+  await fireEvent.press(picker());
+  await fireEvent(modalContainer(), 'accessibilityEscape');
+  expect(editor()).toHaveDisplayValue('09:');
+  expect(change).not.toHaveBeenCalled();
+});
+
+it('S5 S8 tracks a new host value silently and paints the selected slot', async () => {
+  const change = jest.fn();
+  const view = (value: string) =>
+    dataView(
+      <KiTimeInput
+        label="Start time"
+        lang="en-GB"
+        value={value}
+        min="09:00"
+        max="10:00"
+        onKiChange={change}
+      />,
+      groups,
+      { scheme: 'dark', tokens: { 'ki-time-input-selected-bg': '#523456' } },
+    );
+  const mounted = await render(view('09:00'));
+  await fireEvent.press(picker());
+  expect(modalContainer().props.accessibilityLabel).toBe('Suggested times');
+  expect(state(suggestion('09:00')).selected).toBe(true);
+  await mounted.rerender(view('09:30'));
+  expect(state(suggestion('09:30')).selected).toBe(true);
+  expect(styles(suggestion('09:30')).backgroundColor).toBe('#523456');
+  expect(change).not.toHaveBeenCalled();
+});
+
+it('S6 S7 registers canonical time and resets the same mounted field', async () => {
+  const controller = createRef<KiNativeFormController>();
+  const onKiSubmit = jest.fn();
+  await renderData(
+    <KiForm formRef={controller} onKiSubmit={onKiSubmit}>
+      <KiTimeInput name="start" label="Start time" lang="en-US" />
+    </KiForm>,
+    groups,
+  );
+  await fireEvent.changeText(editor(), '9:30 AM');
+  await fireEvent(editor(), 'blur');
+  await act(() => controller.current?.submit());
+  expect(onKiSubmit).toHaveBeenLastCalledWith({ values: { start: '09:30' } });
+  await act(() => controller.current?.reset());
+  expect(editor()).toHaveDisplayValue('');
+  await expect(controller.current?.getFormData()).resolves.toEqual([['start', '']]);
+});

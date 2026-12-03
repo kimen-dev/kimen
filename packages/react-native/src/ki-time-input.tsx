@@ -1,0 +1,163 @@
+import '#kimen-glyph/check';
+import '#kimen-glyph/clock';
+import {
+  committedTime,
+  createTimeLocale,
+  parseCanonicalTime,
+  timeBounds,
+  timeConstraint,
+  timeHighlight,
+  timeSlots,
+} from '#kimen-shared/ki-time-input-time';
+import { useMemo, useRef, useState } from 'react';
+import type { ReactElement } from 'react';
+import { DecorativeGlyph } from './decorative-glyph.js';
+import { fieldHint } from './field-ui.js';
+import { resolveKiTimeInputProps } from './generated/ki-time-input.js';
+import type { KiTimeInputProps } from './generated/ki-time-input.js';
+import { markInteractive } from './interactive-mark.js';
+import { nativeContent } from './native-content.js';
+import type { OverlayFocusTarget } from './overlay-focus.js';
+import { PickerChoice } from './picker-choice.js';
+import { PickerField } from './picker-field.js';
+import { usePickerField } from './picker-field-state.js';
+import { PickerModal } from './picker-modal.js';
+import { usePickerPresentation } from './picker-presentation.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type { KiTimeInputProps, KiTimeInputChangeDetail } from './generated/ki-time-input.js';
+
+const { invalidTimeText: defaultInvalidTimeText } = resolveKiTimeInputProps({ label: '' });
+
+/** Collects a local time with text entry and a scrollable list of suggestions. */
+export function KiTimeInput(props: KiTimeInputProps): ReactElement {
+  const options = resolveKiTimeInputProps(props);
+  const { tokens, typography } = useComponentTheme('ki-time-input', 'ki-input');
+  const locale = useMemo(() => createTimeLocale(options.lang), [options.lang]);
+  const bounds = timeBounds(options.min, options.max);
+  const opener = useRef<OverlayFocusTarget>(null);
+  const initial = useRef<OverlayFocusTarget>(null);
+  const [open, setOpen] = useState(false);
+  const [enabled, setEnabled] = useState(!options.disabled);
+  if (enabled === options.disabled) {
+    setEnabled(!options.disabled);
+    if (options.disabled) setOpen(false);
+  }
+
+  function canonical(text: string, minutes: number | undefined) {
+    const issue = timeConstraint(text, minutes, false, options.min, options.max);
+    return issue ? undefined : committedTime(minutes);
+  }
+  const field = usePickerField(
+    options,
+    {
+      invalid: fieldHint(options.invalidTimeText) ?? defaultInvalidTimeText,
+      parse: (text) => canonical(text, locale.parse(text)),
+      normalize: (value) => canonical(value, parseCanonicalTime(value)),
+      format(value) {
+        const minutes = parseCanonicalTime(value);
+        return minutes === undefined ? value : locale.format(minutes);
+      },
+    },
+    () => {
+      setOpen(false);
+    },
+  );
+
+  const slots = timeSlots(bounds, options.step);
+  const visible = open && !options.disabled && slots.length > 0;
+  const presentation = usePickerPresentation(visible);
+  const initialIndex = timeHighlight(slots, locale.parse(field.text), false);
+  const selected = parseCanonicalTime(field.value);
+  const selectedFill = tokens['ki-time-input-selected-bg'];
+  const selectedInk = tokens['ki-time-input-selected-fg'];
+
+  function dismiss() {
+    if (!presentation.active()) return;
+    presentation.retire();
+    setOpen(false);
+  }
+  function select(minutes: number) {
+    if (!presentation.active() || options.disabled) return;
+    dismiss();
+    field.commit(committedTime(minutes));
+  }
+  function edit(value: string) {
+    // A compact four-digit entry shares the same canonical parser as pasted HH:mm.
+    field.edit(/^\d{4}$/u.test(value) ? `${value.slice(0, 2)}:${value.slice(2)}` : value);
+  }
+
+  return (
+    <>
+      <PickerField
+        label={options.label}
+        triggerLabel={options.pickerLabel}
+        help={fieldHint(options.helpText, options.timeZone)}
+        error={field.error}
+        disabled={options.disabled}
+        expanded={visible}
+        text={field.text}
+        glyph="clock"
+        opener={opener}
+        target={field.target}
+        editor={field.editor}
+        onLayout={field.onLayout}
+        start={nativeContent(options.start, {
+          ...typography['body-1'],
+          color: tokens['ki-text-med-em'],
+        })}
+        onEdit={edit}
+        onOpen={() => {
+          if (slots.length > 0) setOpen(true);
+        }}
+        onBlur={() => {
+          if (!visible) field.commitText();
+        }}
+      />
+      <PickerModal
+        open={visible}
+        label={options.listLabel}
+        closeLabel={options.closeLabel}
+        opener={opener}
+        initialFocus={initial}
+        onClose={dismiss}
+        closeAction={(target) => (
+          <PickerChoice
+            label={options.closeLabel}
+            target={target}
+            selectedFill={tokens['ki-surface-raised']}
+            selectedInk={tokens['ki-text-high-em']}
+            onSelect={dismiss}
+          />
+        )}
+      >
+        {visible &&
+          slots.map((minutes, index) => (
+            <PickerChoice
+              key={minutes}
+              role="option"
+              label={locale.format(minutes)}
+              selected={selected === minutes}
+              selectedFill={selectedFill}
+              selectedInk={selectedInk}
+              target={index === initialIndex ? initial : null}
+              onSelect={() => {
+                select(minutes);
+              }}
+              mark={
+                selected === minutes ? (
+                  <DecorativeGlyph
+                    name="check"
+                    size={tokens['ki-glyph-size-sm']}
+                    ink={selectedInk}
+                    strokeWidth={tokens['ki-glyph-stroke-width']}
+                  />
+                ) : undefined
+              }
+            />
+          ))}
+      </PickerModal>
+    </>
+  );
+}
+markInteractive(KiTimeInput);

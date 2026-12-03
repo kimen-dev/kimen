@@ -184,6 +184,9 @@
       "#kimen-shared/ki-suggestions-behavior": [
         "../../../elements/src/components/ki-suggestions/ki-suggestions.behavior.ts"
       ],
+      "#kimen-shared/ki-time-input-time": [
+        "../../../elements/src/components/ki-time-input/ki-time-input.time.ts"
+      ],
       "#kimen-shared/ki-timeline-time": [
         "../../../elements/src/components/ki-timeline/ki-timeline.time.ts"
       ],
@@ -526,6 +529,9 @@
       "@kimen/react-native/theme/onmars/ki-date-picker": [
         "./tokens/onmars/ki-date-picker.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-time-input": [
+        "./tokens/onmars/ki-time-input.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -789,6 +795,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-date-picker": [
         "./tokens/material3/ki-date-picker.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-time-input": [
+        "./tokens/material3/ki-time-input.ts"
       ]
     }
   }

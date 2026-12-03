@@ -60,6 +60,7 @@
   "ki-stat-presentation": "packages/elements/src/components/ki-stat/ki-stat.presentation.ts",
   "ki-suggestion-title": "packages/elements/src/components/ki-suggestion/ki-suggestion.title.ts",
   "ki-suggestions-behavior": "packages/elements/src/components/ki-suggestions/ki-suggestions.behavior.ts",
+  "ki-time-input-time": "packages/elements/src/components/ki-time-input/ki-time-input.time.ts",
   "ki-timeline-time": "packages/elements/src/components/ki-timeline/ki-timeline.time.ts",
   "ki-toast-glyphs": "packages/elements/src/components/ki-toast/ki-toast.glyphs.ts",
   "ki-toast-timing": "packages/elements/src/components/ki-toast/ki-toast.timing.ts",

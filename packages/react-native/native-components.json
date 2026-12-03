@@ -6475,5 +6475,142 @@
         "reason": "The native modal follows the foundation input-before-change convention and reports canonical values only."
       }
     }
+  },
+  "ki-time-input": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:error",
+          "part:field",
+          "part:help",
+          "part:input",
+          "part:label",
+          "part:listbox",
+          "part:option",
+          "part:trigger"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-input-border-block-end-width",
+          "css:--ki-input-border-block-start-width",
+          "css:--ki-input-border-inline-end-width",
+          "css:--ki-input-border-inline-start-width",
+          "css:--ki-input-disabled-bg",
+          "css:--ki-input-disabled-border",
+          "css:--ki-input-disabled-fg",
+          "css:--ki-input-disabled-label-fg",
+          "css:--ki-input-focus-bg",
+          "css:--ki-input-focus-fg",
+          "css:--ki-input-focus-label-fg",
+          "css:--ki-input-focus-ring-color",
+          "css:--ki-input-focus-ring-offset",
+          "css:--ki-input-focus-ring-shadow",
+          "css:--ki-input-focus-ring-width",
+          "css:--ki-input-font-size",
+          "css:--ki-input-font-size-touch",
+          "css:--ki-input-font-weight",
+          "css:--ki-input-gap",
+          "css:--ki-input-height",
+          "css:--ki-input-hover-bg",
+          "css:--ki-input-hover-border",
+          "css:--ki-input-hover-fg",
+          "css:--ki-input-hover-label-fg",
+          "css:--ki-input-icon-size",
+          "css:--ki-input-invalid-bg",
+          "css:--ki-input-invalid-border",
+          "css:--ki-input-invalid-fg",
+          "css:--ki-input-invalid-label-fg",
+          "css:--ki-input-invalid-ring",
+          "css:--ki-input-label-font-size",
+          "css:--ki-input-label-font-weight",
+          "css:--ki-input-label-gap",
+          "css:--ki-input-label-line-height",
+          "css:--ki-input-label-padding-inline",
+          "css:--ki-input-line-height",
+          "css:--ki-input-padding-inline",
+          "css:--ki-input-radius",
+          "css:--ki-input-rest-bg",
+          "css:--ki-input-rest-border",
+          "css:--ki-input-rest-fg",
+          "css:--ki-input-rest-label-fg",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-supporting",
+          "css:--ki-time-input-field-backdrop-filter",
+          "css:--ki-time-input-field-bg-image",
+          "css:--ki-time-input-list-backdrop-filter",
+          "css:--ki-time-input-list-bg",
+          "css:--ki-time-input-list-bg-image",
+          "css:--ki-time-input-list-border-color",
+          "css:--ki-time-input-list-border-width",
+          "css:--ki-time-input-list-fg",
+          "css:--ki-time-input-list-max-height",
+          "css:--ki-time-input-list-padding",
+          "css:--ki-time-input-list-radius",
+          "css:--ki-time-input-list-shadow",
+          "css:--ki-time-input-option-height",
+          "css:--ki-time-input-option-hover-bg",
+          "css:--ki-time-input-option-hover-fg",
+          "css:--ki-time-input-option-padding-inline",
+          "css:--ki-time-input-option-radius",
+          "css:--ki-time-input-selected-bg",
+          "css:--ki-time-input-selected-fg",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "289-react-native-date-time-composites",
+        "heading": "ki-time-input",
+        "spec": "108-ki-time-input"
+      }
+    ],
+    "trackOmissions": {
+      "value": "An omitted value is updated by native edits and KiForm reset. An explicit value remains host-owned."
+    },
+    "guidance": {
+      "description": {
+        "text": "A localized time editor with a modal list of suggested times.",
+        "reason": "The native editor and modal are separately reachable."
+      }
+    },
+    "memberGuidance": {
+      "prop:name": {
+        "text": "Name used for canonical data in the surrounding KiForm.",
+        "reason": "Native form participation uses KiForm."
+      },
+      "prop:value": {
+        "text": "Current canonical value. Omit to keep the value in the field. A supplied value remains app-owned.",
+        "reason": "React distinguishes host-owned value from local state."
+      }
+    },
+    "standardEvents": {
+      "input": {
+        "type": "{ value: string }",
+        "firesWhen": "Before reporting a different committed canonical value through the completion callbacks.",
+        "reason": "The native modal follows the foundation input-before-change convention and reports canonical values only."
+      }
+    },
+    "hostMembers": {
+      "lang": "React Native has no inherited HTML language. This prop selects the locale for editing and suggestions.",
+      "closeLabel": "Provides the localizable dismissal action in the native suggestions modal."
+    }
   }
 }
