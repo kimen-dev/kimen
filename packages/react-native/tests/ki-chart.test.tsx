@@ -316,3 +316,17 @@ it('S27 S28 exposes source and destination nodes and names each flow and value',
   expect(screen.getByRole('button', { name: /Intake.*Escalated.*20/ })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: /^Resolved.*100/ })).toBeOnTheScreen();
 });
+
+it('S4 paints the selected trend guide with the contrasting chart outline', async () => {
+  await renderData(
+    <KiChart {...props} type="line" data={{ rows: [april, { month: 'May', revenue: 80 }] }} />,
+    [nativeTokenGroup],
+    { tokens: { 'ki-outline-strong': '#112244' } },
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'View data' }));
+  await fireEvent.press(screen.getByRole('button', { name: /April.*52/ }));
+  const guide = first(
+    hosts('RNSVGLine').filter(({ props }) => Array.isArray(props.strokeDasharray)),
+  );
+  expect(paint(guide.props.stroke)).toBe(paint('#112244'));
+});

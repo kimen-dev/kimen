@@ -101,7 +101,11 @@ export function paintChartSvg(
     ...(has('flow-hit') ? { fill: 'none' } : {}),
     stroke: has('flow-hit')
       ? tokens['ki-surface-transparent']
-      : has('point-active') || has('flow-active') || filled || has('cell-pattern')
+      : has('point-active') ||
+          has('flow-active') ||
+          has('crosshair') ||
+          filled ||
+          has('cell-pattern')
         ? outline
         : grid
           ? tokens['ki-chart-grid']
