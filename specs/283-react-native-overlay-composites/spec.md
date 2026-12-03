@@ -247,7 +247,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S21 | Adapted | The themed active fill and ink paint on press. |
 | S22 | Adapted | The themed active fill and ink paint on press. |
 | S23 | Applies | Onmars default actions use the neutral secondary button palette. |
-| S24 | Adapted | Platform press and accessibility activation run the same guarded action. |
+| S24 | Adapted | RN 0.88 hardware Space and Enter activate through the native non-pointer click without held paint. The focus ring and action result provide feedback. Device verification is pending. |
 | S25 | Adapted | Use href on a native item for its link role and destination. |
 | S26 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S27 | Adapted | The native item exposes link semantics. |
@@ -281,7 +281,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S21 | Not applicable | The containing composite owns this behavior. |
 | S22 | Adapted | Native pressed paint follows the action variant. |
 | S23 | Applies | Onmars default actions use the neutral secondary button palette. |
-| S24 | Not applicable | The containing composite owns this behavior. |
+| S24 | Adapted | RN 0.88 hardware Space and Enter activate through the native non-pointer click without held paint. The focus ring and action result provide feedback. Device verification is pending. |
 | S25 | Adapted | Use href on a native item for link semantics. |
 | S26 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S27 | Adapted | A destination uses the native link role. |
