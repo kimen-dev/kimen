@@ -1,6 +1,15 @@
 // @spec:301-catalog-host-options
-import { catalogData, createCatalog, type Catalog, type CatalogEntry } from '@kimen/catalog';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import {
+  catalogData,
+  createCatalog,
+  renderUiSpec,
+  type Catalog,
+  type CatalogEntry,
+} from '@kimen/catalog';
 import { expect, it } from 'vitest';
+import { catalogPrompt as rootPrompt } from '../src/index.js';
 import { catalogPrompt } from '../src/prop-aware-prompt.js';
 
 function narrow(
@@ -141,4 +150,49 @@ it('S1 recommends removable chips only when the chip or its group offers input',
   expect(
     promptText(catalogPrompt(offer(narrow('ki-chip', ['removable']), group), options)),
   ).not.toContain(rule);
+});
+
+async function fixtureDocument() {
+  const resolveCatalogDependency = createRequire(
+    new URL('../../catalog/package.json', import.meta.url),
+  );
+  const { Window } = (await import(
+    pathToFileURL(resolveCatalogDependency.resolve('happy-dom')).href
+  )) as {
+    Window: new () => { document: Document; happyDOM: { close: () => Promise<void> } };
+  };
+  return new Window();
+}
+
+it('S1 a restricted dialog accepts shorthand on ki-close and offers the event map', async () => {
+  const catalog = offer(narrow('ki-dialog', ['confirm-label']));
+  const realm = await fixtureDocument();
+  try {
+    const surface = realm.document.createElement('main');
+    const actions: string[] = [];
+    const result = renderUiSpec(
+      {
+        version: 1,
+        actions: ['dismiss'],
+        root: { component: 'ki-dialog', action: 'dismiss', props: { heading: 'Details' } },
+      },
+      { catalog, surface, closedTree: true, onAction: (action) => actions.push(action.action) },
+    );
+    expect(result.ok).toBe(true);
+    const dialog = surface.querySelector('ki-dialog');
+    const EventType = realm.document.defaultView?.Event;
+    if (!dialog || !EventType) throw new Error('dialog event fixture did not mount');
+    dialog.dispatchEvent(new EventType('ki-confirm', { bubbles: true }));
+    expect(actions).toEqual([]);
+    dialog.dispatchEvent(new EventType('ki-close', { bubbles: true }));
+    expect(actions).toEqual(['dismiss']);
+    for (const emit of [rootPrompt, catalogPrompt]) {
+      const text = promptText(emit(catalog, { closedTree: true, verbosity: 'compact' }));
+      expect(text).toContain('an action name fires on `ki-close`');
+      expect(text).toContain('{"<event>": "<action>"}');
+      expect(text).not.toContain('an action name alone is rejected');
+    }
+  } finally {
+    await realm.happyDOM.close();
+  }
 });

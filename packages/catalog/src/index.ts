@@ -87,6 +87,7 @@ export {
   type RenderDiagnostic,
   type RenderOptions,
   type RenderResult,
+  dialogActionEvent,
   renderUiSpec,
   selectSpecIcons,
   type StreamingRenderer,

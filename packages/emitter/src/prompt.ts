@@ -8,6 +8,7 @@ import type { Catalog, CatalogEntry, CatalogPropConstraint, UiSpecNode } from '@
 import {
   chartPlotContracts,
   COLLECT_MAX_ENTRIES,
+  dialogActionEvent,
   getCatalogEntry,
   isChartPlotField,
   NATIVE_PRIMITIVE_TAGS,
@@ -204,10 +205,13 @@ function componentBlock(
   }
   const eventNames = Object.keys(entry.events);
   if (eventNames.length > 0) {
-    const activation =
-      entry.activationEvent ?? (eventNames.length === 1 ? eventNames[0] : undefined);
+    const declared = entry.activationEvent;
+    const dialog =
+      filtered && declared === undefined ? dialogActionEvent(tag, eventNames) : undefined;
+    const activation = declared ?? dialog ?? (eventNames.length === 1 ? eventNames[0] : undefined);
+    const mode = !filtered || (dialog && Object.hasOwn(entry.props, 'confirm-label'));
     const named =
-      (filtered ? undefined : modeEvents.get(tag)) ??
+      (mode ? modeEvents.get(tag) : undefined) ??
       (activation === undefined
         ? 'an action name alone is rejected, so map each event that should act'
         : `an action name fires on \`${activation}\``);

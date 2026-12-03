@@ -393,6 +393,12 @@
           ],
           "signature": "export declare function createStreamingRenderer(options: RenderOptions & {\n    readonly actions?: readonly string[];\n}): StreamingRenderer;"
         },
+        "dialogActionEvent": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function dialogActionEvent(tag: string, events: readonly string[]): 'ki-close' | undefined;"
+        },
         "getBlock": {
           "kinds": [
             "value"

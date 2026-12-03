@@ -8,12 +8,12 @@ const { build } = requireFromCatalog('esbuild');
 const emitter = fileURLToPath(new URL('packages/emitter/dist/index.js', workspace));
 const animation = fileURLToPath(new URL('packages/animation', workspace));
 
-// Spec 301. Restricted prompts must not suggest removed props or native
-// markup in closed mode. Keep the approved 24 B margin over the measured
-// 671 B bundled growth. The external entry still fits the original cap.
+// Spec 301. The synchronous root must honor the desktop host's filtered
+// plots and action options, and describe the renderer's closed mode. Keep
+// the approved 24 B margin over the measured bundled and external growth.
 const cases = {
-  bundled: { external: [], baseline: 72_011, growth: 695 },
-  external: { external: ['@kimen/catalog'], baseline: 9_225, growth: 600 },
+  bundled: { external: [], baseline: 72_011, growth: 833 },
+  external: { external: ['@kimen/catalog'], baseline: 9_225, growth: 674 },
 };
 for (const [name, { external, baseline, growth }] of Object.entries(cases)) {
   const { outputFiles, metafile } = await build({
@@ -29,7 +29,10 @@ for (const [name, { external, baseline, growth }] of Object.entries(cases)) {
   for (const [path, { bytesInOutput }] of Object.entries(
     Object.values(metafile.outputs)[0].inputs,
   )) {
-    if (bytesInOutput > 0 && /(?:prop-aware-prompt|prop-guidance|compact)\.js$/u.test(path)) {
+    if (
+      bytesInOutput > 0 &&
+      /(?:prop-aware-prompt|restricted-prompt|prop-guidance|compact)\.js$/u.test(path)
+    ) {
       throw new Error(`The default Emitter includes opt-in code from ${path}`);
     }
   }
