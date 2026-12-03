@@ -54,17 +54,28 @@ function hasSlot(value: ReactNode): boolean {
 
 const clippingViews = new WeakSet();
 
-function visibleText(node: HostInstance['childNodes'][number]): string {
-  if (node.nodeType === 3) return node.textContent;
-  // Virtual text is laid out as part of its enclosing visible paragraph.
-  if (node.nodeName !== 'RN:Text') {
-    const host = node as typeof node & Pick<HostInstance, 'getBoundingClientRect' | 'offsetParent'>;
-    const { width, height } = host.getBoundingClientRect();
-    // A displayed boxless host still has an offset parent in Fabric.
-    if (!width && !height && !host.offsetParent) return '';
-    if ((!width || !height) && clippingViews.has(host)) return '';
+function visibleText(summary: HostInstance): string {
+  function read(node: HostInstance['childNodes'][number]): string {
+    if (node.nodeType === 3) return node.textContent;
+    // Virtual text is laid out as part of its enclosing visible paragraph.
+    if (node.nodeName !== 'RN:Text') {
+      const host = node as typeof node &
+        Pick<HostInstance, 'getBoundingClientRect' | 'measureLayout' | 'offsetParent'>;
+      const { width, height } = host.getBoundingClientRect();
+      // A displayed boxless host still has an offset parent in Fabric.
+      if (!width && !height && !host.offsetParent) return '';
+      if (clippingViews.has(host)) {
+        const layout = { clipped: false };
+        // Fabric synchronously measures the committed layout without transforms.
+        host.measureLayout(summary, (_x, _y, layoutWidth, layoutHeight) => {
+          layout.clipped = layoutWidth === 0 || layoutHeight === 0;
+        });
+        if (layout.clipped) return '';
+      }
+    }
+    return Array.from(node.childNodes, read).join('');
   }
-  return Array.from(node.childNodes, visibleText).join('');
+  return read(summary);
 }
 
 function SummaryView({ ref, ...props }: ComponentProps<typeof View>): ReactElement {
@@ -75,7 +86,6 @@ function SummaryView({ ref, ...props }: ComponentProps<typeof View>): ReactEleme
   useLayoutEffect(() => {
     const view = host.current;
     if (!clips || !view) return;
-    // Fabric's bounding rect gives the size but does not account for overflow clipping.
     clippingViews.add(view);
     return () => {
       clippingViews.delete(view);

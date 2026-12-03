@@ -1,7 +1,7 @@
 import { createElement, useImperativeHandle, useRef } from 'react';
 import type { ReactElement, Ref } from 'react';
 import { StyleSheet } from 'react-native';
-import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
+import type { MeasureLayoutOnSuccessCallback, StyleProp, ViewProps, ViewStyle } from 'react-native';
 
 interface RendererHost {
   readonly children: readonly (RendererHost | string)[];
@@ -16,6 +16,7 @@ interface FabricNode {
   readonly textContent: string;
   readonly offsetParent: object | null;
   getBoundingClientRect(): { height: number; width: number };
+  measureLayout(parent: FabricNode, callback: MeasureLayoutOnSuccessCallback): void;
 }
 
 const publicViews = new WeakMap<RendererHost, FabricNode>();
@@ -32,6 +33,14 @@ function publicNode(
   if (cached) return cached;
   const style = () => (raw ? undefined : StyleSheet.flatten(node.props.style));
   const hidden = () => hiddenAncestor || style()?.display === 'none';
+  const layoutSize = () => {
+    const { display, height, width } = style() ?? {};
+    if (hidden() || display === 'contents' || (text && inline)) return { height: 0, width: 0 };
+    return {
+      height: typeof height === 'number' ? height : 1,
+      width: typeof width === 'number' ? width : 1,
+    };
+  };
   const host: FabricNode = {
     nodeType: raw ? 3 : 1,
     nodeName: text && inline ? 'RN:Text' : 'RN:View',
@@ -39,12 +48,20 @@ function publicNode(
       return hidden() ? null : {};
     },
     getBoundingClientRect() {
-      const { display, height, width } = style() ?? {};
-      if (hidden() || display === 'contents' || (text && inline)) return { height: 0, width: 0 };
-      return {
-        height: typeof height === 'number' ? height : 1,
-        width: typeof width === 'number' ? width : 1,
-      };
+      const { height, width } = layoutSize();
+      const transform = style()?.transform;
+      if (
+        typeof transform !== 'string' &&
+        transform?.some((part) => part && 'rotate' in part && part.rotate === '45deg')
+      ) {
+        const extent = (height + width) * Math.SQRT1_2;
+        return { height: extent, width: extent };
+      }
+      return { height, width };
+    },
+    measureLayout(_parent, callback) {
+      const { width, height } = layoutSize();
+      callback(0, 0, width, height);
     },
     get childNodes() {
       return raw ? [] : node.children.map((child) => publicNode(child, text, hidden()));
