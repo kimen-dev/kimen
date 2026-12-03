@@ -25,6 +25,8 @@ interface CompositeSheetProps {
   trigger?: ReactNode;
   placement?: OverlayPlacement;
   stackAnchor?: {
+    itemHeight: number;
+    padding: number;
     resolvePlacement: (
       viewport: Frame,
       windowHeight: number,
@@ -103,6 +105,13 @@ export function CompositeSheet({
     surface.maxHeight ?? usable.height,
     stackAnchor ? (stack?.room ?? zero) : usable.height,
   );
+  const stackPadding = stackAnchor && {
+    paddingHorizontal: stackAnchor.padding,
+    paddingVertical: Math.min(
+      stackAnchor.padding,
+      Math.max(zero, (maxHeight - stackAnchor.itemHeight) / 2),
+    ),
+  };
   const effective =
     frame &&
     panel &&
@@ -214,7 +223,7 @@ export function CompositeSheet({
                     <ScrollView
                       keyboardShouldPersistTaps="handled"
                       style={{ flexShrink: 1 }}
-                      contentContainerStyle={stackAnchor && { padding: surface.padding }}
+                      contentContainerStyle={stackPadding}
                     >
                       {children(entry, close, closing)}
                     </ScrollView>

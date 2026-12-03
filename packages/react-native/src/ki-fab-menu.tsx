@@ -114,6 +114,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
     tokens['ki-fab-coarse-min-size'],
     tokens['ki-layout-touch-target'],
   );
+  const itemHeight = Math.max(tokens['ki-fab-menu-item-height'], tokens['ki-layout-touch-target']);
   const wasOpen = useRef(open);
 
   useLayoutEffect(() => {
@@ -140,6 +141,8 @@ export function KiFabMenu(props: KiFabMenuProps) {
       ink={tokens['ki-text-high-em']}
       openerRef={trigger.ref}
       stackAnchor={{
+        itemHeight,
+        padding: tokens['ki-layout-spacing-md'],
         resolvePlacement: (viewport, windowHeight) =>
           resolveFabStack(fallbackLaidOut ? trigger.frame : undefined, viewport, {
             direction,
@@ -147,10 +150,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
             bottomLimit: windowHeight - inset,
             fallbackSize,
             gap: triggerGap,
-            itemHeight: Math.max(
-              tokens['ki-fab-menu-item-height'],
-              tokens['ki-layout-touch-target'],
-            ),
+            itemHeight,
           }),
         renderOpener: (present) =>
           available && (
@@ -231,7 +231,6 @@ export function KiFabMenu(props: KiFabMenuProps) {
       onClosed={onKiClose}
       surface={{
         alignSelf: 'flex-end',
-        padding: tokens['ki-layout-spacing-md'],
         maxWidth: tokens['ki-anchored-surface-max-width'],
         backgroundColor: tokens['ki-surface-s0'],
         borderRadius: tokens['ki-corner-anchored-panel'],

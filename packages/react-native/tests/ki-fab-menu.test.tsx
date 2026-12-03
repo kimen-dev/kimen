@@ -723,6 +723,16 @@ it('S13 reduces an oversized trigger gap only at the fallback so one action fits
   await fireEvent(panel, 'layout', layout(160, 44));
   expect(styles(close.parent ?? close)).toMatchObject({ top: 44, start: 248, height: 56 });
   expect(styles(panel)).toMatchObject({ maxHeight: 44, bottom: 56, start: 144 });
+
+  const scrollport = first(hosts('RCTScrollView'));
+  const { paddingTop, paddingVertical, padding } = styles({
+    props: { style: scrollport.props.contentContainerStyle },
+  });
+  const actionHeight = Number(styles(screen.getByRole('menuitem', { name: 'Report' })).minHeight);
+  expect(actionHeight).toBe(44);
+  expect(Number(paddingTop ?? paddingVertical ?? padding ?? 0) + actionHeight).toBeLessThanOrEqual(
+    Number(styles(panel).maxHeight),
+  );
 });
 
 const placementInputs = fc.record({
