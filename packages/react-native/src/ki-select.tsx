@@ -6,7 +6,7 @@ import {
   resolveSelection,
 } from '#kimen-shared/ki-select-selection';
 import { typeaheadIndex } from '#kimen-shared/typeahead';
-import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
+import { Children, isValidElement, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement } from 'react';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 
@@ -38,8 +38,15 @@ interface OptionRow {
 export function KiSelect(props: KiSelectProps): ReactElement {
   const options = resolveKiSelectProps(props);
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-select');
-  const ownOpener = useRef<ComponentRef<typeof View>>(null);
-  const opener = options.openerRef ?? ownOpener;
+  const opener = useRef<ComponentRef<typeof View>>(null);
+  const externalOpener = options.openerRef;
+  const bindOpener = useCallback(
+    (node: ComponentRef<typeof View> | null) => {
+      opener.current = node;
+      if (externalOpener) externalOpener.current = node;
+    },
+    [externalOpener],
+  );
   const initialRow = useRef<ComponentRef<typeof View>>(null);
   const targets = useRef(new Map<number, ComponentRef<typeof View>>());
   const [picked, setPicked] = useState<string>();
@@ -161,7 +168,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
         ) : null}
       </Text>
       <Pressable
-        ref={opener}
+        ref={bindOpener}
         accessible={Platform.OS !== 'android' || !options.disabled}
         screenReaderFocusable={options.disabled && Platform.OS === 'android'}
         importantForAccessibility="yes"

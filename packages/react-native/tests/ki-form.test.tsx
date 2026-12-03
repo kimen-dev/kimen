@@ -8,12 +8,18 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, TextInput, View } from 'react-native';
 import type { ComponentRef } from 'react';
 import { KiForm, useKiFormField } from '@kimen/react-native/ki-form';
-import type { KiNativeFormController, KiNativeFormFile } from '@kimen/react-native/ki-form';
+import type {
+  KiFormContent,
+  KiFormSchema,
+  KiNativeFormController,
+  KiNativeFormFile,
+} from '@kimen/react-native/ki-form';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-form';
 import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
 import { announce, hosts, renderThemed, styles, themed } from './support.js';
 
 const groups = [tokens, select];
+const prototypeNames = ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf'];
 const firstFile: KiNativeFormFile = {
   name: 'routes.csv',
   type: 'text/csv',
@@ -73,37 +79,70 @@ function TextField({
   );
 }
 
-it('S3 S6 validates the schema model before the lazy editors mount', async () => {
-  const respond = jest.fn();
-  const controller = { current: null as KiNativeFormController | null };
-  let beforeEditors: Promise<readonly [boolean, unknown]> | undefined;
-  function Wizard() {
+it('S1 S3 S6 validates and submits prototype-named answers while editors suspend', async () => {
+  const editor = jest.spyOn(
+    (TextInput as unknown as { prototype: { render: () => unknown } }).prototype,
+    'render',
+  );
+  const properties: KiFormSchema['properties'] = Object.fromEntries(
+    prototypeNames.map((name) => [name, { type: 'string' as const }]),
+  );
+  const answers: KiFormContent = Object.fromEntries(
+    prototypeNames.map((name) => [name, `Answer for ${name}`]),
+  );
+  const cases = [
+    ...prototypeNames.map((name) => ({
+      label: `Missing ${name}`,
+      required: [name],
+      value: {},
+      valid: false,
+    })),
+    { label: 'Empty optional', required: [], value: {}, valid: true },
+    { label: 'Answered optional', required: [], value: answers, valid: true },
+    { label: 'Answered required', required: prototypeNames, value: answers, valid: true },
+  ].map((scenario) => ({
+    ...scenario,
+    controller: { current: null as KiNativeFormController | null },
+    submit: jest.fn(),
+    respond: jest.fn(),
+    beforeEditors: undefined as Promise<readonly [boolean, unknown]> | undefined,
+  }));
+  function Wizard({ scenario }: { scenario: (typeof cases)[number] }) {
     useLayoutEffect(() => {
-      const current = controller.current;
+      const current = scenario.controller.current;
       if (!current) throw new Error('Missing controller');
-      beforeEditors = Promise.all([current.validate(false), current.getFormData()]);
+      expect(editor).not.toHaveBeenCalled();
+      scenario.beforeEditors = Promise.all([current.validate(false), current.getFormData()]);
       current.submit();
     }, []);
     return (
       <KiForm
-        formRef={controller}
-        onKiRespond={respond}
+        formRef={scenario.controller}
+        onKiSubmit={scenario.submit}
+        onKiRespond={scenario.respond}
+        value={scenario.value}
         schema={{
           type: 'object',
-          required: ['name'],
-          properties: { name: { type: 'string', title: 'Name' } },
+          required: scenario.required,
+          properties,
         }}
       />
     );
   }
-  await renderThemed(<Wizard />, { groups });
-  expect(await beforeEditors).toEqual([false, []]);
-  expect(respond).not.toHaveBeenCalled();
-  await screen.findByLabelText('Name Required');
-  await act(async () => {
-    expect(await controller.current?.validate(false)).toBe(false);
-  });
-  expect(await controller.current?.getFormData()).toEqual([]);
+  await renderThemed(
+    <>
+      {cases.map((scenario) => (
+        <Wizard key={scenario.label} scenario={scenario} />
+      ))}
+    </>,
+    { groups },
+  );
+  for (const { beforeEditors, valid, value, submit, respond } of cases) {
+    expect(await beforeEditors).toEqual([valid, Object.entries(value)]);
+    expect(submit.mock.calls).toEqual(valid ? [[{ values: value }]] : []);
+    expect(respond.mock.calls).toEqual(valid ? [[{ action: 'accept', content: value }]] : []);
+  }
+  expect(await screen.findAllByDisplayValue('Answer for valueOf')).toHaveLength(2);
 });
 
 it('S1 S2 submits ordered files, scalar values and repeated names through the keyboard', async () => {
@@ -281,7 +320,7 @@ it('S1 S3 S6 reorders repeated text and file fields by their live form positions
   expect(focus).toHaveBeenCalledWith(152);
 });
 
-it.each(['constructor', '__proto__', 'toString', 'hasOwnProperty'])(
+it.each(prototypeNames)(
   'S1 S3 S6 treats %s as a field name in validation and both submission payloads',
   async (name) => {
     const controller = { current: null as KiNativeFormController | null };
