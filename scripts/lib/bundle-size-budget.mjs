@@ -472,11 +472,11 @@ const NATIVE_NAVIGATION_B_SHARED_DELTAS = {
 };
 
 // Spec 306 reuses Elements wizard and account rules in React Native.
-// The resulting raw Apps resource and startup bundle measure 1,984,650 B
-// and 4,426,680 B respectively. Keep 64 B above each measurement.
+// Combined with F3, Apps and startup measure 1,987,128 B and 4,429,904 B
+// raw. Keep 64 B above each measurement.
 const NATIVE_NAVIGATION_C_SHARED_DELTAS = {
-  mcpApps: { raw: 239 },
-  mcpServer: { raw: 199 },
+  mcpApps: { raw: 308 },
+  mcpServer: { raw: 309 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
