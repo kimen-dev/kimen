@@ -13,7 +13,7 @@ import {
   itemLink,
   rowReady,
 } from './ki-tree.dom';
-import { branchCheck, type TreeCheck } from './ki-tree.selection';
+import { canExpandTreeRow, reconcileTreeChecks, type TreeCheck } from './ki-tree.selection';
 
 export type KiTreeSelection = 'none' | 'single' | 'multiple';
 
@@ -242,26 +242,9 @@ export class KiTree {
     // Distinguish author writes from our last reflected branch summary.
     const requested = rows.filter(
       ({ item, checked, disabled }) =>
-        !disabled && (this.resolvedSelections.get(item) ?? false) !== (checked === 'true'),
+        !disabled && (this.resolvedSelections.get(item) === true) !== (checked === 'true'),
     );
-    if (mode === 'single') {
-      const selected =
-        requested.find((row) => row.checked === 'true') ??
-        rows.find((row) => row.checked === 'true');
-      for (const row of rows) row.checked = row === selected ? 'true' : 'false';
-    } else {
-      for (const row of requested) {
-        const authored = itemFlag(row.item, 'selected') ? 'true' : 'false';
-        this.cascade(row, authored);
-      }
-      // Descendants precede their parent in the evaluation of check states.
-      for (const row of rows.slice().reverse()) {
-        const children = row.children.filter((child) => !child.disabled);
-        if (!row.disabled && children.length > 0) {
-          row.checked = branchCheck(children.map((child) => child.checked));
-        }
-      }
-    }
+    reconcileTreeChecks(rows, mode, requested);
 
     for (const row of rows) {
       const selected = row.checked === 'true';
@@ -270,19 +253,9 @@ export class KiTree {
     }
   }
 
-  private cascade(row: Row, checked: 'true' | 'false'): void {
-    if (row.disabled) return;
-    row.checked = checked;
-    for (const child of row.children) this.cascade(child, checked);
-  }
-
   private select(row: Row): void {
     const before = this.rows.filter(({ checked }) => checked === 'true');
-    if (this.mode === 'single') {
-      this.setSelected(row.item, true);
-    } else {
-      this.setSelected(row.item, row.checked !== 'true');
-    }
+    this.setSelected(row.item, this.mode === 'single' || row.checked !== 'true');
     this.reconcile();
     const selected = this.rows.filter(({ checked }) => checked === 'true');
     if (
@@ -294,7 +267,7 @@ export class KiTree {
   }
 
   private setExpanded(row: Row, expanded: boolean): void {
-    if (!row.disabled && row.branch && row.expanded !== expanded) {
+    if (canExpandTreeRow(row, expanded)) {
       row.item.expanded = expanded;
       this.reconcile();
     }
