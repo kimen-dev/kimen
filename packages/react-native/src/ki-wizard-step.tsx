@@ -10,6 +10,7 @@ import {
 import type { ComponentRef } from 'react';
 import { Platform, Text, View } from 'react-native';
 
+import { FormSubmitRequest } from './form-controller.js';
 import type { KiNativeFormController } from './form-controller.js';
 import { resolveKiWizardStepProps } from './generated/ki-wizard-step.js';
 import type { KiWizardStepProps } from './generated/ki-wizard-step.js';
@@ -101,18 +102,30 @@ export function KiWizardStep(props: KiWizardStepProps) {
           {description}
         </Text>
       )}
-      <KiForm
-        chooseLabel={chooseLabel}
-        integerLabel={integerLabel}
-        minLengthLabel={minLengthLabel}
-        maxLengthLabel={maxLengthLabel}
-        schema={schema}
-        showActions={false}
-        formRef={form}
-        onKiSubmit={() => owner?.submit(identity)}
+      <FormSubmitRequest.Provider
+        value={
+          owner
+            ? {
+                target: form,
+                submit: () => {
+                  owner.submit(identity);
+                },
+              }
+            : null
+        }
       >
-        {children}
-      </KiForm>
+        <KiForm
+          chooseLabel={chooseLabel}
+          integerLabel={integerLabel}
+          minLengthLabel={minLengthLabel}
+          maxLengthLabel={maxLengthLabel}
+          schema={schema}
+          showActions={false}
+          formRef={form}
+        >
+          {children}
+        </KiForm>
+      </FormSubmitRequest.Provider>
     </View>
   );
 }

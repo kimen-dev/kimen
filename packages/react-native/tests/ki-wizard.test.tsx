@@ -171,3 +171,41 @@ it('keeps stable step methods that read newly committed values on the same insta
   expect(ref.current).toBe(controller);
   await expect(controller?.getFormData()).resolves.toEqual([['workspace', 'New Studio']]);
 });
+
+it('S1 advances when Return submits an answered schema field', async () => {
+  await renderOverlay(
+    <KiWizard>
+      <KiWizardStep
+        stepId="workspace"
+        label="Workspace"
+        schema={{
+          type: 'object',
+          properties: { workspace: { type: 'string', title: 'Workspace name', default: 'Studio' } },
+          required: ['workspace'],
+        }}
+      />
+      <KiWizardStep stepId="review" label="Review" />
+    </KiWizard>,
+  );
+  await fireEvent(await screen.findByLabelText('Workspace name Required'), 'submitEditing');
+  expect(screen.getByRole('header', { name: 'Review' })).toBeOnTheScreen();
+});
+
+it('S1 advances from an authored submit without validating a non-linear step', async () => {
+  const validate = jest.fn(() => 'Required');
+  function FieldSubmit() {
+    const { submit } = useKiFormField({ name: 'workspace', validate });
+    return <Text onPress={submit}>Submit from field</Text>;
+  }
+  await renderOverlay(
+    <KiWizard linear={false}>
+      <KiWizardStep stepId="workspace" label="Workspace">
+        <FieldSubmit />
+      </KiWizardStep>
+      <KiWizardStep stepId="review" label="Review" />
+    </KiWizard>,
+  );
+  await fireEvent.press(screen.getByText('Submit from field'));
+  expect(validate).not.toHaveBeenCalled();
+  expect(screen.getByRole('header', { name: 'Review' })).toBeOnTheScreen();
+});
