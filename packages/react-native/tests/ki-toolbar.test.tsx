@@ -2,7 +2,7 @@
 // @spec:111-ki-toolbar
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager, Platform, Pressable, Text } from 'react-native';
+import { Animated, I18nManager, Platform, Pressable, Text } from 'react-native';
 import { KiToolbar } from '@kimen/react-native/ki-toolbar';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
@@ -231,6 +231,42 @@ it('S4 can hide on scroll after a focused control is replaced under the same key
   await fireEvent(screen.getByRole('button', { name: 'Undo' }), 'focus');
   await view.rerender(overlayTheme(toolbar(false, 60)));
   expect(bar().props.pointerEvents).toBeUndefined();
+});
+
+it('S10 reveals immediately on focus while keeping scroll animations with normal motion', async () => {
+  const timing = jest.spyOn(Animated, 'timing').mockImplementation((value, { toValue }) => ({
+    start: () => {
+      if (value instanceof Animated.Value && toValue === 0) value.setValue(0);
+    },
+    stop: jest.fn(),
+    reset: jest.fn(),
+  }));
+  const toolbar = (scrollOffset: number) => (
+    <KiToolbar label="Formatting" hideOnScroll scrollOffset={scrollOffset} scrollExtent={100}>
+      <KiButton>Bold</KiButton>
+    </KiToolbar>
+  );
+  const view = await renderOverlay(toolbar(0), { motion: true });
+  await fireEvent(bar(), 'layout', layout(360, 56));
+  await view.rerender(overlayTheme(toolbar(40), { motion: true }));
+  expect(timing).toHaveBeenLastCalledWith(
+    expect.anything(),
+    expect.objectContaining({ toValue: 0 }),
+  );
+  expect(styles(bar()).opacity).toBe(0);
+  timing.mockClear();
+  await fireEvent(screen.getByRole('button', { name: 'Bold' }), 'focus');
+  expect(bar().props.pointerEvents).toBeUndefined();
+  expect(styles(bar()).opacity ?? 1).toBe(1);
+  expect(styles(bar()).transform ?? [{ translateY: 0 }]).toEqual([{ translateY: 0 }]);
+  expect(timing).not.toHaveBeenCalled();
+  await fireEvent(screen.getByRole('button', { name: 'Bold' }), 'blur');
+  await view.rerender(overlayTheme(toolbar(60), { motion: true }));
+  await view.rerender(overlayTheme(toolbar(20), { motion: true }));
+  expect(timing).toHaveBeenLastCalledWith(
+    expect.anything(),
+    expect.objectContaining({ toValue: 1 }),
+  );
 });
 
 it.each(['Italics', 'More actions'])(

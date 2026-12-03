@@ -204,7 +204,10 @@ export function KiToolbar(props: KiToolbarProps) {
   const overflowId = useId();
   const [height, setHeight] = useState(zero);
   const scroll = useRef({ hidden: false, position: scrollOffset ?? zero });
-  const [hidden, setHidden] = useState(false);
+  const [visibility, setVisibility] = useState<'visible' | 'hidden' | 'revealed-by-focus'>(
+    'visible',
+  );
+  const hidden = visibility === 'hidden';
   const report = useMemo(
     () => (order: number, item: MeasuredItem) => {
       setItems((previous) => new Map(previous).set(order, item));
@@ -229,7 +232,7 @@ export function KiToolbar(props: KiToolbarProps) {
   );
   const { opacity } = useOverlayMotion(
     !hidden,
-    reducedMotion,
+    reducedMotion || visibility === 'revealed-by-focus',
     tokens['ki-toolbar-scroll-duration'],
     tokens['ki-toolbar-scroll-easing'],
   );
@@ -260,10 +263,17 @@ export function KiToolbar(props: KiToolbarProps) {
     if (!hasOverflow) focus(overflowId, false);
     const offset = scrollOffset ?? zero;
     // Child layout cleanups may release focus in the same commit as the scroll update.
+    const hasFocus = currentFocus.current !== undefined;
     scroll.current = hideOnScroll
-      ? toolbarScrollState(scroll.current, offset, scrollExtent ?? Infinity, !!currentFocus.current)
+      ? toolbarScrollState(scroll.current, offset, scrollExtent ?? Infinity, hasFocus)
       : { position: offset, hidden: false };
-    setHidden(scroll.current.hidden);
+    const scrolledOut = scroll.current.hidden;
+    setVisibility((previous) => {
+      if (scrolledOut) return 'hidden';
+      if (hasFocus) return 'revealed-by-focus';
+      // Blurring leaves the bar where focus revealed it until scroll hides it again.
+      return previous === 'hidden' ? 'visible' : previous;
+    });
   }, [hideOnScroll, scrollOffset, scrollExtent, focused, hasOverflow, overflowId, focus, zero]);
   const needsWrap = !hasOverflow || tail.some((entry) => !entry?.action);
   const fill = tokens[tone === 'vibrant' ? 'ki-toolbar-vibrant-bg' : 'ki-toolbar-bg'];
