@@ -1,10 +1,11 @@
 import '#kimen-glyph/chevron-down';
-import { matchSelectPrefix, openHighlight } from '#kimen-shared/ki-select-keyboard';
+import { openHighlight } from '#kimen-shared/ki-select-keyboard';
 import {
   committableOption,
   optionValue,
   resolveSelection,
 } from '#kimen-shared/ki-select-selection';
+import { typeaheadIndex } from '#kimen-shared/typeahead';
 import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement } from 'react';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
@@ -276,9 +277,9 @@ export function KiSelect(props: KiSelectProps): ReactElement {
                   setActiveRow(undefined);
                   return;
                 }
-                const result = matchSelectPrefix(roster, text, highlight);
-                setTyped(result.typed);
-                if (result.index >= 0) setActiveRow(roster[result.index]?.identity);
+                const index = typeaheadIndex(roster, text, highlight);
+                setTyped(index < 0 ? '' : text);
+                if (index >= 0) setActiveRow(roster[index]?.identity);
               }}
               onSubmitEditing={() => {
                 if (presentation.active() && highlight >= 0)

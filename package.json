@@ -5,13 +5,13 @@
   "license": "Apache-2.0",
   "packageManager": "pnpm@12.23.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "format": "biome format --write .",
     "format:check": "biome format .",
-    "lint": "pnpm run lint:eslint .",
-    "lint:eslint": "node --max-old-space-size=6144 ./node_modules/eslint/bin/eslint.js",
+    "lint": "bash scripts/lint.sh",
+    "lint:eslint": "node --max-old-space-size=8192 ./node_modules/eslint/bin/eslint.js",
     "lint:styles": "stylelint \"packages/**/*.css\" \"site/**/*.css\" --allow-empty-input",
     "component:new": "nx g @kimen/nx-plugin:component --no-interactive",
     "regen": "bash scripts/dev/regen.sh",

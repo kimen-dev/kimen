@@ -82,9 +82,11 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   const value = query.source === valueSource ? query.value : options.value;
   useLayoutEffect(() => {
     if (query.source === valueSource) return;
-    requests.cancel();
-    lastEdit.current = null;
-    setRequestId(undefined);
+    if (lastEdit.current?.value !== options.value) {
+      requests.cancel();
+      lastEdit.current = null;
+      setRequestId(undefined);
+    }
     setQuery({ source: valueSource, value: options.value });
   }, [query.source, valueSource, options.value, requests]);
 

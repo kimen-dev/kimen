@@ -33,6 +33,11 @@
             "deprecatedSince": null,
             "replacement": null,
             "target": "./loader/index.js"
+          },
+          "./register": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./loader/with-dependencies.js"
           }
         },
         "modules": {
@@ -3746,6 +3751,18 @@
               }
             },
             "target": "./loader/index.js"
+          },
+          "./register": {
+            "declaration": "./loader/with-dependencies.d.ts",
+            "symbols": {
+              "defineWithDependencies": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export declare function defineWithDependencies(tags: readonly string[]): Promise<void>;"
+              }
+            },
+            "target": "./loader/with-dependencies.js"
           }
         },
         "rootSymbols": {
@@ -117982,7 +117999,7 @@
                 "--ki-chart-2": "#2b7cd0",
                 "--ki-chart-3": "#13936b",
                 "--ki-chart-4": "#b07a12",
-                "--ki-chart-5": "#b98717",
+                "--ki-chart-5": "#b78515",
                 "--ki-chart-6": "#1b7bb0",
                 "--ki-chart-7": "#2f8f4e",
                 "--ki-chart-8": "#7b4fa6",
@@ -125264,7 +125281,7 @@
                 "--ki-chart-2": "#2b7cd0",
                 "--ki-chart-3": "#13936b",
                 "--ki-chart-4": "#b07a12",
-                "--ki-chart-5": "#b98717",
+                "--ki-chart-5": "#b78515",
                 "--ki-chart-6": "#1b7bb0",
                 "--ki-chart-7": "#2f8f4e",
                 "--ki-chart-8": "#7b4fa6",
@@ -132546,7 +132563,7 @@
                 "--ki-chart-2": "#2b7cd0",
                 "--ki-chart-3": "#13936b",
                 "--ki-chart-4": "#b07a12",
-                "--ki-chart-5": "#b98717",
+                "--ki-chart-5": "#b78515",
                 "--ki-chart-6": "#1b7bb0",
                 "--ki-chart-7": "#2f8f4e",
                 "--ki-chart-8": "#7b4fa6",
@@ -139828,7 +139845,7 @@
                 "--ki-chart-2": "#2b7cd0",
                 "--ki-chart-3": "#13936b",
                 "--ki-chart-4": "#b07a12",
-                "--ki-chart-5": "#b98717",
+                "--ki-chart-5": "#b78515",
                 "--ki-chart-6": "#1b7bb0",
                 "--ki-chart-7": "#2f8f4e",
                 "--ki-chart-8": "#7b4fa6",
@@ -147110,7 +147127,7 @@
                 "--ki-chart-2": "#2b7cd0",
                 "--ki-chart-3": "#13936b",
                 "--ki-chart-4": "#b07a12",
-                "--ki-chart-5": "#b98717",
+                "--ki-chart-5": "#b78515",
                 "--ki-chart-6": "#1b7bb0",
                 "--ki-chart-7": "#2f8f4e",
                 "--ki-chart-8": "#7b4fa6",
@@ -180207,5 +180224,5 @@
       }
     }
   },
-  "surfaceSha256": "0ec48fa848bbc1a4e12f1c28b6f6f02cd3a6bd4e01ea2447c4aaf1299fbac1cb"
+  "surfaceSha256": "c6fb9301cc358b0d92aac12786e0030129e7711e5c34a53c035aa13547d560a0"
 }

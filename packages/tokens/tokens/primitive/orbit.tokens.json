@@ -107,6 +107,10 @@
           "sidebar-width": {
             "$type": "dimension",
             "$value": "14rem"
+          },
+          "chart-5": {
+            "$type": "color",
+            "$value": "light-dark(#b78515, var(--ki-color-chart-5))"
           }
         },
         "light": {

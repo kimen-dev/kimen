@@ -3,6 +3,7 @@
 
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { useState } from 'react';
 import { AccessibilityInfo, I18nManager, Text } from 'react-native';
 import { KiSearch } from '@kimen/react-native/ki-search';
 import { KiSearchSuggestion } from '@kimen/react-native/ki-search-suggestion';
@@ -185,7 +186,7 @@ it('S1 keeps the current suggestion batch when an earlier request resolves later
     const sample = (suggestionsRequestId?: number, label?: string) => (
       <KiSearch
         mode="docked"
-        suggestionsRequestId={suggestionsRequestId}
+        {...(suggestionsRequestId === undefined ? {} : { suggestionsRequestId })}
         onKiInput={(request) => requests.push(request)}
       >
         {label && <KiSearchSuggestion value={label}>{label}</KiSearchSuggestion>}
@@ -221,4 +222,30 @@ it('S1 retires the local search draft after a host update and never revives it',
   expect(screen.getByDisplayValue('b')).toBeTruthy();
   await view.rerender(themed(<KiSearch mode="docked" value="a" />, { groups }));
   expect(screen.getByDisplayValue('a')).toBeTruthy();
+});
+
+it('S1 accepts the active batch when a controlled host echoes the query', async () => {
+  jest.useFakeTimers();
+  try {
+    function Controlled() {
+      const [batch, setBatch] = useState<{ value: string; requestId: number }>();
+      return (
+        <KiSearch
+          mode="docked"
+          value={batch?.value ?? ''}
+          {...(batch ? { suggestionsRequestId: batch.requestId } : {})}
+          onKiInput={setBatch}
+        >
+          {batch && <KiSearchSuggestion value={batch.value}>Personal result</KiSearchSuggestion>}
+        </KiSearch>
+      );
+    }
+    await renderThemed(<Controlled />, { groups });
+    await fireEvent.changeText(screen.getByRole('searchbox'), 'personal');
+    await act(() => jest.advanceTimersByTimeAsync(200));
+    expect(screen.getByDisplayValue('personal')).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Personal result' })).toBeTruthy();
+  } finally {
+    jest.useRealTimers();
+  }
 });

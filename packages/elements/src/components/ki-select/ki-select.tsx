@@ -19,7 +19,7 @@ import {
   fieldValidationMessage,
 } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
-import { extendTypeahead } from '../../utils/typeahead';
+import { extendTypeahead, typeaheadIndex } from '../../utils/typeahead';
 import {
   optionLabelText,
   optionValue,
@@ -28,7 +28,7 @@ import {
   selectFormValue,
   selectValueMissing,
 } from './ki-select.form';
-import { keyIntent, matchSelectPrefix, moveHighlight, openHighlight } from './ki-select.keyboard';
+import { keyIntent, moveHighlight, openHighlight } from './ki-select.keyboard';
 import { committableOption } from './ki-select.selection.js';
 
 export type KiSelectSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -592,8 +592,11 @@ export class KiSelect {
 
     // Closed, the search starts from the selection the popup would open on.
     const from = this.open ? this.highlightedIndex : this.selectedIndex;
-    const { typed, index: match } = matchSelectPrefix(this.roster, this.typed, from);
-    this.typed = typed;
+    const match = typeaheadIndex(this.roster, this.typed, from);
+    if (match < 0) {
+      // Nothing starts with the string: drop it so the next key starts afresh.
+      this.typed = '';
+    }
 
     if (!this.open) {
       this.openWithHighlight(match < 0 ? openHighlight(this.roster, this.selectedIndex) : match);

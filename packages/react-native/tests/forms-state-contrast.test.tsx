@@ -1,5 +1,13 @@
 // @native:ki-select
 // @spec:005-ki-select
+// @native:ki-combobox
+// @spec:095-ki-combobox
+// @native:ki-search
+// @spec:099-ki-search
+// @native:ki-segmented-control
+// @spec:082-ki-segmented-control
+// @native:ki-slider
+// @spec:102-ki-slider
 
 import { expect, it } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
@@ -43,7 +51,7 @@ const touch = {
   nativeEvent: { pageX: 1, pageY: 1 },
 };
 
-it.each(profiles)('S29 state boundaries and pressed fills in %o', async (profile) => {
+it.each(profiles)('S29 S14 S19 S8 S7 state boundaries and pressed fills in %o', async (profile) => {
   const groups = profile.theme === material ? materialGroups : baseGroups;
   const theme = () => profile.theme(profile);
   const tokens = Object.assign(

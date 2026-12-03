@@ -18,9 +18,16 @@
 extensions:
   kimen-gates:
     version: "2.0.0"
-    description: "Kimen constitutional pre-gates: validate a selected behavior contract and constitution sync without approval markers"
+    description: "Kimen Spec Kit hooks for spec numbering, contract validation and constitution sync"
 
 hooks:
+  before_specify:
+    - extension: kimen-gates
+      command: kimen.gates.pre-specify
+      description: "Select an available spec directory before Spec Kit creates the spec."
+      optional: false
+      enabled: true
+
   before_plan:
     - extension: kimen-gates
       command: kimen.gates.pre-plan

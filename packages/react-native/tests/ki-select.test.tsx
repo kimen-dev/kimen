@@ -210,7 +210,9 @@ it('S7 S23 S27 paints the initial row, advances repeated prefixes and refines fr
   const editor = screen.getByDisplayValue('');
   const row = (name: string) => screen.getByRole('option', { name });
   const rest = styles(row('Alberta')).backgroundColor;
-  const marked = (name: string) => { expect(styles(row(name)).backgroundColor).not.toBe(rest); };
+  const marked = (name: string) => {
+    expect(styles(row(name)).backgroundColor).not.toBe(rest);
+  };
   marked('Albania');
   await fireEvent.changeText(editor, 'a');
   marked('Alberta');

@@ -21,6 +21,10 @@ const LOADER_TARGET = Object.freeze({
   types: './loader/index.d.ts',
   import: './loader/index.js',
 });
+const REGISTER_TARGET = Object.freeze({
+  types: './loader/with-dependencies.d.ts',
+  import: './loader/with-dependencies.js',
+});
 // Every glyph module shares one empty declaration.
 const ICON_TARGET = Object.freeze({
   types: './icons/_glyph.d.ts',
@@ -577,6 +581,7 @@ export function validatePackageExportContract(packageExports) {
     './icons/*',
     './ki-*',
     './loader',
+    './register',
   ];
   const unexpected = keys.filter((key) => !expectedKeys.includes(key));
   const missing = expectedKeys.filter((key) => !keys.includes(key));
@@ -588,6 +593,7 @@ export function validatePackageExportContract(packageExports) {
   }
   assertExportTarget(packageExports['.'], ROOT_TARGET, 'Root package export');
   assertExportTarget(packageExports['./loader'], LOADER_TARGET, 'Loader package export');
+  assertExportTarget(packageExports['./register'], REGISTER_TARGET, 'Registration package export');
   assertExportTarget(packageExports['./icons/*'], ICON_TARGET, 'Icon package export');
   try {
     assertExportTarget(packageExports[COMPONENT_WILDCARD], WILDCARD_TARGET, 'Component wildcard');

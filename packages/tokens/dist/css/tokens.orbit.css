@@ -139,6 +139,7 @@
   --ki-chart-2:light-dark(#2b7cd0,#6cb4ff);
   --ki-chart-3:light-dark(#13936b,#4cc9a0);
   --ki-chart-4:light-dark(#b07a12,#e8b04a);
+  --ki-chart-5:light-dark(#b78515,var(--ki-color-chart-5));
   --ki-app-shell-header-height:var(--ki-space-15xl);
   --ki-button-xs-height:var(--ki-space-8xl);
   --ki-button-xs-font-size:0.8125rem;
