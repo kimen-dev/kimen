@@ -77,10 +77,20 @@ export const auditDocExample = defineBrowserCommand(
         : `<div id="kimen-doc-example">${markup}</div>`;
     const example = await page.context().newPage();
     const url = new URL('/__kimen_doc_example__.html', page.url());
+    const viteClientUrl = new URL('/@vite/client', url);
     const issues: string[] = [];
     example.on('pageerror', (error) => issues.push(`Page error: ${error.message}`));
     example.on('console', (message) => {
-      if (message.type() === 'error') issues.push(`Console error: ${message.text()}`);
+      if (message.type() !== 'error') return;
+      const source = message.location().url.split('?')[0];
+      const error = message.text();
+      if (
+        source === viteClientUrl.href &&
+        (error.startsWith('[vite] failed to connect to websocket') ||
+          error.startsWith('WebSocket connection to '))
+      )
+        return;
+      issues.push(`Console error: ${error}`);
     });
     try {
       // Pass the authored source as data for the second, inert markup parse.
@@ -108,6 +118,20 @@ export const auditDocExample = defineBrowserCommand(
             issues.push(`Unexpected external request: ${request.href}`);
             await route.abort();
           }
+        },
+      );
+      await example.route(
+        (request) => request.origin === url.origin && request.pathname === viteClientUrl.pathname,
+        async (route) => {
+          // Keep the Vite client exports used by transformed modules and CSS. The isolated
+          // document is disposable, and Chromium blocks its live-reload socket.
+          const response = await route.fetch();
+          const client = await response.text();
+          await route.fulfill({
+            status: response.status(),
+            contentType: 'text/javascript',
+            body: client.replaceAll('transport.connect(createHMRHandler(handleMessage));', ''),
+          });
         },
       );
       await example.route(url.href, (route) =>

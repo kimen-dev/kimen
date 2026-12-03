@@ -39,6 +39,19 @@ it('S1: discovers published HTML blocks', () => {
   expect(examples.length).toBeGreaterThan(0);
 });
 
+it('S1: loads the Vite client without HMR errors and reports the example error', async () => {
+  const issues = await commands.auditDocExample(`
+    <p>Example content</p>
+    <script type="module">
+      import '/@vite/client';
+      console.error('[vite] failed to connect to websocket. Example diagnostic');
+    </script>
+  `);
+  expect(issues).toEqual([
+    'Console error: [vite] failed to connect to websocket. Example diagnostic',
+  ]);
+});
+
 it('S1: reports an error after an inline module awaits setup', async () => {
   const issues = await commands.auditDocExample(`
     <p>Example content</p>
