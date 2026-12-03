@@ -1,0 +1,216 @@
+// @spec:291-html-doc-examples
+import tokensCss from '@kimen/tokens/css?raw';
+import axe from 'axe-core';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { defineCustomElement as defineButton } from '../dist/components/ki-button.js';
+import { defineCustomElement as defineTooltip } from '../dist/components/ki-tooltip.js';
+import { expectAccessible, parkPointer } from './axe';
+import { exampleSvgTextMeasurements, sceneSvgTextMeasurements } from './contracts';
+import { auditExampleAccessibility } from './doc-example-axe';
+
+const fixture = document.createElement('main');
+const style = document.createElement('style');
+
+beforeAll(() => {
+  defineButton();
+  defineTooltip();
+  style.textContent = tokensCss;
+  document.head.append(style);
+  document.body.append(fixture);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  fixture.replaceChildren();
+});
+
+afterAll(() => {
+  fixture.remove();
+  style.remove();
+});
+
+// Reproduce the incomplete axe check for a reported hover wash.
+function reportGradient(element: HTMLElement) {
+  const runner: { run: () => Promise<Pick<axe.AxeResults, 'violations' | 'incomplete'>> } = axe;
+  vi.spyOn(runner, 'run').mockResolvedValue({
+    violations: [],
+    incomplete: [
+      {
+        id: 'color-contrast',
+        description: '',
+        help: '',
+        helpUrl: '',
+        tags: [],
+        nodes: [
+          {
+            element,
+            html: element.outerHTML,
+            target: ['button'],
+            any: [
+              {
+                id: 'color-contrast',
+                impact: 'serious',
+                message: 'Gradient background',
+                data: { messageKey: 'bgGradient' },
+                relatedNodes: [],
+              },
+            ],
+            all: [],
+            none: [],
+          },
+        ],
+      },
+    ],
+  });
+}
+
+it('S3: reports a zero-size button wash without a reviewed entry', async () => {
+  fixture.innerHTML = '<ki-button variant="secondary">Save draft</ki-button>';
+  await userEvent.hover(page.getByRole('button', { name: 'Save draft' }));
+  const button = fixture.querySelector('ki-button')?.shadowRoot?.querySelector('button');
+  if (!button) throw new Error('Missing button control');
+  button.style.color = 'black';
+  button.style.backgroundColor = 'black';
+  button.style.backgroundImage = 'linear-gradient(white, white)';
+  button.style.backgroundSize = '0px 0px';
+  reportGradient(button);
+
+  expect(await auditExampleAccessibility(fixture)).toEqual([
+    'Unverified axe finding color-contrast/bgGradient on ["button"]',
+  ]);
+});
+
+it('S3: reports the same overlap in examples that the component audit excuses', async () => {
+  await parkPointer();
+  fixture.innerHTML = `<div style="position: relative; display: inline-block">
+    <ki-tooltip label="Saves a draft">
+      <button type="button" style="background: white; color: black">Save draft</button>
+    </ki-tooltip>
+    <div data-cover style="position: absolute; inset: 0; z-index: 1; background: black; opacity: .95; pointer-events: none"></div>
+  </div>`;
+  const tooltip = fixture.querySelector('ki-tooltip');
+  const trigger = tooltip?.querySelector('button');
+  await expect
+    .poll(() => {
+      const bubble = tooltip?.shadowRoot?.querySelector('[part="tooltip"]');
+      return bubble && getComputedStyle(bubble).visibility;
+    })
+    .toBe('hidden');
+  if (!trigger) throw new Error('Missing tooltip overlap fixture');
+
+  const { incomplete } = await axe.run(fixture, { runOnly: ['color-contrast'], elementRef: true });
+  const node = incomplete
+    .find(({ id }) => id === 'color-contrast')
+    ?.nodes.find(({ element }) => element === trigger);
+  const overlap = node?.any.find(
+    ({ data }) => (data as { messageKey?: string } | undefined)?.messageKey === 'bgOverlap',
+  );
+  expect(overlap).toBeDefined();
+  expect(overlap?.relatedNodes).toEqual([]);
+  await expectAccessible(fixture, { keepPointer: true });
+  expect(await auditExampleAccessibility(fixture)).toContain(
+    `Unverified axe finding color-contrast/bgOverlap on ${JSON.stringify(node?.target)}`,
+  );
+});
+
+it('S3: measures large example text and leaves unsupported SVG paint unresolved', () => {
+  fixture.innerHTML = `<svg width="160" height="60" style="background: white">
+    <defs>
+      <linearGradient id="black-fill">
+        <stop stop-color="black"/><stop offset="1" stop-color="black"/>
+      </linearGradient>
+    </defs>
+    <rect width="160" height="60" fill="black"/>
+    <text x="20" y="34" fill="#666">Name</text>
+  </svg>`;
+  const stage = fixture.querySelector('svg');
+  const label = stage?.querySelector('text');
+  const fill = stage?.querySelector('rect');
+  if (!stage || !label || !fill) throw new Error('Missing SVG contrast fixture');
+
+  const measure = () => exampleSvgTextMeasurements(stage)(label);
+  expect(measure().required).toBe(4.5);
+  label.style.fontSize = '24px';
+  const large = measure();
+  expect(large.required).toBe(3);
+  expect(large.ratio).toBeGreaterThan(3);
+  expect(large.ratio).toBeLessThan(4.5);
+  expect(sceneSvgTextMeasurements(stage)(label).required).toBe(4.5);
+
+  label.style.fill = 'black';
+  fill.setAttribute('fill', 'url(#black-fill)');
+  expect(measure().ratio).toBe(1);
+});
+
+function mountExampleSvg(markup: string) {
+  const container = document.createElement('div');
+  const host = document.createElement('div');
+  const shadow = host.attachShadow({ mode: 'open' });
+  shadow.innerHTML = markup;
+  container.append(host);
+  fixture.append(container);
+  const stage = shadow.querySelector('svg');
+  const label = stage?.querySelector('text');
+  if (!stage || !label) throw new Error('Missing SVG contrast fixture');
+  return { container, host, stage, label };
+}
+
+it('S3: leaves a label under later SVG paint unresolved', () => {
+  const { stage, label } = mountExampleSvg(`<svg width="160" height="60" style="background:white">
+    <text x="20" y="34" fill="black">Name</text>
+    <rect width="100" height="60" fill="white" opacity=".9"/>
+  </svg>`);
+  expect(exampleSvgTextMeasurements(stage)(label).ratio).toBe(1);
+});
+
+it.each(['visibility:hidden', 'display:none', 'opacity:0'])(
+  'S3: measures a label when the later SVG element is hidden by %s',
+  (style) => {
+    const { stage, label } = mountExampleSvg(`<svg width="160" height="60" style="background:white">
+      <text x="20" y="34" fill="black">Name</text>
+      <rect width="100" height="60" fill="white" style="${style}"/>
+    </svg>`);
+    expect(exampleSvgTextMeasurements(stage)(label).ratio).toBe(21);
+  },
+);
+
+it.each(['host', 'container'] as const)(
+  'S3: leaves a label with opacity on its %s unresolved',
+  (ancestor) => {
+    const svg = mountExampleSvg(`<svg width="160" height="60" style="background:white">
+      <text x="20" y="34" fill="black">Name</text>
+    </svg>`);
+    svg[ancestor].style.opacity = '.1';
+    expect(exampleSvgTextMeasurements(svg.stage)(svg.label).ratio).toBe(1);
+  },
+);
+
+it.each([
+  ['before', 'Pale <tspan fill="black">Dark</tspan>'],
+  ['after', '<tspan fill="black">Dark</tspan> Pale'],
+])('S3: measures the direct text %s a passing tspan', (_position, mixedLabel) => {
+  const { stage, label } = mountExampleSvg(`<svg width="160" height="60" style="background:white">
+    <text x="20" y="34" fill="white">${mixedLabel}</text>
+  </svg>`);
+  expect(exampleSvgTextMeasurements(stage)(label).ratio).toBe(1);
+});
+
+it('S3: accepts a mixed SVG label whose visible runs all pass', () => {
+  const { stage, label } = mountExampleSvg(`<svg width="160" height="60" style="background:white">
+    <text x="20" y="34" fill="black">A <tspan>B</tspan> C<tspan display="none" fill="white">D</tspan></text>
+  </svg>`);
+  expect(exampleSvgTextMeasurements(stage)(label).ratio).toBe(21);
+});
+
+it('S3: leaves a mixed label with unmeasurable direct text unresolved', () => {
+  const { stage, label } = mountExampleSvg(`<svg width="160" height="60" style="background:white">
+    <defs>
+      <linearGradient id="mixed-fill">
+        <stop stop-color="black"/><stop offset="1" stop-color="white"/>
+      </linearGradient>
+    </defs>
+    <text x="20" y="34" fill="url(#mixed-fill)">A <tspan fill="black">B</tspan></text>
+  </svg>`);
+  expect(exampleSvgTextMeasurements(stage)(label).ratio).toBe(1);
+});

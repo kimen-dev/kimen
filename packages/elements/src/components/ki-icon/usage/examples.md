@@ -2,7 +2,7 @@
 
 Import the exact Lucide names used by your markup before you mount it.
 
-```js
+```js setup
 import '@kimen/elements/icons/circle-check';
 import '@kimen/elements/icons/triangle-alert';
 import { defineCustomElement } from '@kimen/elements/ki-icon';
