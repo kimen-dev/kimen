@@ -1223,6 +1223,52 @@ it('S7 skips an authored paragraph clipped to zero layout height before rotation
   expect(spoken.mock.calls).toEqual([['Visible authored paragraph', { queue: true }]]);
 }, 2500);
 
+it('S7 skips a clipped paragraph after adding onPress replaces its native host', async () => {
+  const spoken = announce();
+  const pending = pendingSummary();
+  const press = jest.fn();
+  const detach = jest.fn<() => void>();
+  const paragraphRef = jest.fn<(paragraph: TextInstance | null) => typeof detach>(() => detach);
+  const text = 'Clipped pressable paragraph';
+  const feed = (inserted: boolean, pressable = false) => (
+    <KiTimeline>
+      {inserted && (
+        <KiTimelineItem>
+          <Suspense
+            fallback={
+              <>
+                <Text
+                  ref={paragraphRef}
+                  onPress={pressable ? press : undefined}
+                  style={{ height: 0, overflow: 'hidden', transform: [{ rotate: '45deg' }] }}
+                >
+                  {text}
+                </Text>
+                <Text>Visible loading text</Text>
+              </>
+            }
+          >
+            <Text>{pending}</Text>
+          </Suspense>
+        </KiTimelineItem>
+      )}
+    </KiTimeline>
+  );
+  const view = await renderData(feed(false), [timeline]);
+  await view.rerender(dataView(feed(true), [timeline]));
+  const original = screen.getByText(text);
+  await advanceWindow(100);
+  await view.rerender(dataView(feed(true, true), [timeline]));
+  expect(screen.getByText(text)).not.toBe(original);
+  await advanceWindow(100);
+  expect(spoken.mock.calls).toEqual([['Visible loading text', { queue: true }]]);
+  expect(paragraphRef).toHaveBeenCalledTimes(2);
+  expect(paragraphRef.mock.calls[1]?.[0]).not.toBe(paragraphRef.mock.calls[0]?.[0]);
+  expect(detach).toHaveBeenCalledTimes(1);
+  await view.unmount();
+  expect(detach).toHaveBeenCalledTimes(2);
+}, 2500);
+
 it('S7 gives authored fallback paragraphs the summary defaults and honors explicit styles', async () => {
   const pending = new Promise<string>(() => {
     // Keep the two fallbacks committed.

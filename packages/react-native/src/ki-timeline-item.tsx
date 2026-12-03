@@ -12,7 +12,6 @@ import {
   isValidElement,
   use,
   useCallback,
-  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
@@ -83,19 +82,24 @@ function useClippingHost(
   ref: Ref<HostInstance> | undefined,
   authoredStyle: StyleProp<ViewStyle | TextStyle>,
 ) {
-  const host = useRef<HostInstance>(null);
-  useImperativeHandle<HostInstance | null, HostInstance | null>(ref, () => host.current, []);
   const style = StyleSheet.flatten(authoredStyle);
   const clips = style?.overflow === 'hidden' && style.display !== 'contents';
-  useLayoutEffect(() => {
-    const view = host.current;
-    if (!clips || !view) return;
-    clippingViews.add(view);
-    return () => {
-      clippingViews.delete(view);
-    };
-  }, [clips]);
-  return host;
+  const attach = useCallback(
+    (host: HostInstance | null) => {
+      if (host === null) return;
+      if (clips) clippingViews.add(host);
+      const release = typeof ref === 'function' ? ref(host) : undefined;
+      if (ref && typeof ref !== 'function') ref.current = host;
+      return () => {
+        clippingViews.delete(host);
+        if (typeof release === 'function') release();
+        else if (typeof ref === 'function') ref(null);
+        else if (ref) ref.current = null;
+      };
+    },
+    [clips, ref],
+  );
+  return clips || ref ? attach : undefined;
 }
 
 function SummaryView({ ref, ...props }: ComponentProps<typeof View>): ReactElement {

@@ -1,7 +1,13 @@
 import { createElement, useImperativeHandle, useRef } from 'react';
 import type { ReactElement, Ref } from 'react';
 import { StyleSheet } from 'react-native';
-import type { MeasureLayoutOnSuccessCallback, StyleProp, ViewProps, ViewStyle } from 'react-native';
+import type {
+  MeasureLayoutOnSuccessCallback,
+  StyleProp,
+  TextProps,
+  ViewProps,
+  ViewStyle,
+} from 'react-native';
 
 interface RendererHost {
   readonly children: readonly (RendererHost | string)[];
@@ -75,16 +81,18 @@ function publicNode(
   return host;
 }
 
-type HostProps = ViewProps & { ref?: Ref<FabricNode> };
+type HostProps = ViewProps & Pick<TextProps, 'onPress'> & { ref?: Ref<FabricNode> };
 
 export function mockFabricHost(type: 'Text' | 'View'): (props: HostProps) => ReactElement {
   return function MockHost({ ref, ...props }: HostProps) {
     const host = useRef<RendererHost>(null);
+    // Text switches to a separate native host when it becomes pressable.
+    const pressable = type === 'Text' && props.onPress != null;
     useImperativeHandle(ref, () => {
       const current = host.current;
       if (!current) throw new Error('Expected a committed Fabric host');
       return publicNode(current);
-    });
-    return createElement(type, { ...props, ref: host });
+    }, [pressable]);
+    return createElement(type, { ...props, key: pressable ? 1 : 0, ref: host });
   };
 }
