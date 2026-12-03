@@ -1,5 +1,6 @@
 import { anchorChild } from '../../utils/anchor-child';
-import { orderSources, readSourceUrl } from './sources-model';
+import { orderSources } from './sources-model';
+import { readSourceUrl } from './sources-url';
 
 const SOURCE = 'ki-source';
 const SOURCES = 'ki-sources';
