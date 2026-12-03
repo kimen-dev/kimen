@@ -13,6 +13,12 @@ import type { TimelineItemInstance } from './timeline-context.js';
 
 export type { KiTimelineProps } from './generated/ki-timeline.js';
 
+interface AnnouncementBatch {
+  readonly rows: Set<TimelineItemInstance>;
+  readonly deadline: number;
+  timer?: ReturnType<typeof setTimeout>;
+}
+
 function layoutOrder(rows: ReadonlySet<TimelineItemInstance>): TimelineItemInstance[] {
   const visible = Array.from(rows);
   // A boundary can reveal a row above siblings that registered earlier.
@@ -27,7 +33,7 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
   const { children, label } = resolveKiTimelineProps(props);
   const { direction } = useComponentTheme('ki-timeline');
   const rows = useRef(new Set<TimelineItemInstance>());
-  const pending = useRef(new Set<TimelineItemInstance>());
+  const pending = useRef<AnnouncementBatch | undefined>(undefined);
   const committed = useRef(false);
   const [last, setLast] = useState<TimelineItemInstance>();
 
@@ -36,12 +42,13 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
   }, []);
 
   const flush = useCallback(() => {
+    const batch = pending.current;
+    pending.current = undefined;
     const ready = layoutOrder(rows.current).flatMap((item) => {
-      if (!pending.current.has(item) || item.current.announced) return [];
+      if (!batch?.rows.has(item) || item.current.announced) return [];
       const text = item.current.summary.current?.textContent.replace(/\s+/gu, ' ').trim();
       return text ? [{ item, text }] : [];
     });
-    pending.current.clear();
     if (ready.length === 0) return;
     announceFeedback(ready.map(({ text }) => text).join('\n'), false);
     for (const { item } of ready) item.current.announced = true;
@@ -52,8 +59,12 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
       if (!row.current.registered) {
         row.current.registered = true;
         if (committed.current) {
-          if (pending.current.size === 0) setTimeout(flush, ANNOUNCEMENT_WINDOW);
-          pending.current.add(row);
+          const batch = (pending.current ??= {
+            rows: new Set(),
+            deadline: Date.now() + ANNOUNCEMENT_WINDOW,
+            timer: setTimeout(flush, ANNOUNCEMENT_WINDOW),
+          });
+          batch.rows.add(row);
         }
       }
       rows.current.add(row);
@@ -78,7 +89,19 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
 
   useLayoutEffect(() => {
     committed.current = true;
-  }, []);
+    const batch = pending.current;
+    // A retained Activity resumes its batch at the original deadline.
+    if (batch && batch.timer === undefined) {
+      batch.timer = setTimeout(flush, Math.max(0, batch.deadline - Date.now()));
+    }
+    return () => {
+      const batch = pending.current;
+      if (batch) {
+        clearTimeout(batch.timer);
+        delete batch.timer;
+      }
+    };
+  }, [flush]);
 
   return (
     <View accessibilityRole="list" accessibilityLabel={label?.trim()} style={{ direction }}>

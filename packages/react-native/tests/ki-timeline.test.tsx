@@ -804,3 +804,51 @@ it.each([true, false])(
     expect(spoken).toHaveBeenCalledTimes(1);
   },
 );
+
+it('S7 cancels a pending batch when the timeline unmounts', async () => {
+  const spoken = announce();
+  const feed = (inserted: boolean) => (
+    <KiTimeline>{inserted && <KiTimelineItem>Pending row</KiTimelineItem>}</KiTimeline>
+  );
+  const schedule = jest.spyOn(globalThis, 'setTimeout');
+  const cancel = jest.spyOn(globalThis, 'clearTimeout');
+  const view = await renderData(feed(false), [timeline]);
+  await view.rerender(dataView(feed(true), [timeline]));
+  const index = schedule.mock.calls.findIndex(([, delay]) => delay === 200);
+  expect(index).toBeGreaterThanOrEqual(0);
+  const batch = schedule.mock.results[index]?.value;
+  await advanceWindow(100);
+  await view.unmount();
+  expect(cancel.mock.calls.flat()).toContain(batch);
+  await advanceWindow(100);
+  expect(spoken).not.toHaveBeenCalled();
+});
+
+it('S7 resumes a pending batch at its original deadline after Activity replay', async () => {
+  const spoken = announce();
+  const schedule = jest.spyOn(globalThis, 'setTimeout');
+  const cancel = jest.spyOn(globalThis, 'clearTimeout');
+  const feed = (mode: 'visible' | 'hidden', inserted: boolean) => (
+    <StrictMode>
+      <Activity mode={mode}>
+        <KiTimeline>{inserted && <KiTimelineItem>Retained row</KiTimelineItem>}</KiTimeline>
+      </Activity>
+    </StrictMode>
+  );
+  const view = await renderData(feed('visible', false), [timeline]);
+  await view.rerender(dataView(feed('visible', true), [timeline]));
+  const index = schedule.mock.calls.findIndex(([, delay]) => delay === 200);
+  expect(index).toBeGreaterThanOrEqual(0);
+  const batch = schedule.mock.results[index]?.value;
+  await advanceWindow(100);
+  await view.rerender(dataView(feed('hidden', true), [timeline]));
+  expect(cancel.mock.calls.flat()).toContain(batch);
+  await advanceWindow(50);
+  await view.rerender(dataView(feed('visible', true), [timeline]));
+  await advanceWindow(49);
+  expect(spoken).not.toHaveBeenCalled();
+  await advanceWindow(1);
+  expect(spoken.mock.calls).toEqual([['Retained row', { queue: true }]]);
+  await advanceWindow();
+  expect(spoken).toHaveBeenCalledTimes(1);
+});
