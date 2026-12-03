@@ -4,7 +4,15 @@ import { hasToolbarCompanion } from '#kimen-shared/ki-toolbar-layout';
 import { toolbarScrollState } from '#kimen-shared/ki-toolbar-scroll';
 import { rovingFocusIndex } from '#kimen-shared/roving-focus';
 import type { NavigationIntent } from '#kimen-shared/keyboard-intent';
-import { isValidElement, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  isValidElement,
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
@@ -70,18 +78,18 @@ function ToolbarItem({
   const identity = useId();
   const activation = useRef<(() => void) | null>(null);
   const [width, setWidth] = useState<number>();
-  const [control, publishControl] = useState<ToolbarControlSnapshot>();
-  const [layoutText, setLayoutText] = useState<{ source: ReactNode; label: string }>();
+  const [control, setControl] = useState<ToolbarControlSnapshot>();
+  const [layoutText, setLayoutText] = useState<string>();
+  const publishControl = useCallback((snapshot: ToolbarControlSnapshot | undefined) => {
+    setControl(snapshot);
+    if (snapshot === undefined) setLayoutText(undefined);
+  }, []);
   const props = isToolbarAction(node) ? node.props : undefined;
   const disabled = props?.disabled === true || props?.loading === true;
   const content = props?.children;
   // A scalar is rendered directly by KiButton. Composed labels are confirmed by the native Text.
   const text =
-    typeof content === 'string' || typeof content === 'number'
-      ? String(content)
-      : layoutText && layoutText.source === content
-        ? layoutText.label
-        : undefined;
+    typeof content === 'string' || typeof content === 'number' ? String(content) : layoutText;
   const explicit = control?.label?.trim();
   const label = (explicit === '' ? undefined : explicit) ?? text?.trim();
   const ready = control !== undefined;
@@ -135,12 +143,7 @@ function ToolbarItem({
           props
             ? {
                 onTextLayout: ({ nativeEvent: { lines } }) => {
-                  const label = lines.map(({ text }) => text.trim()).join(' ');
-                  setLayoutText((previous) =>
-                    previous?.source === content && previous?.label === label
-                      ? previous
-                      : { source: content, label },
-                  );
+                  setLayoutText(lines.map(({ text }) => text.trim()).join(' '));
                 },
                 decorate: (control, state) => (
                   <ToolbarControl

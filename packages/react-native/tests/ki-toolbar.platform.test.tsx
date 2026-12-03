@@ -42,3 +42,36 @@ it('S1 sends the trailing toolbar actions to More actions in authored order', as
   expect(italicize).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole('menuitem', { name: 'Insert link' })).toBeNull();
 });
+
+it('S1 keeps the composed action in the open menu across parent renders and updates its name', async () => {
+  function ActionLabel({ text }: { text: string }) {
+    return <Text>{text}</Text>;
+  }
+  const italicize = jest.fn();
+  const toolbar = (label: string, text = 'Italicize') => (
+    <KiToolbar label={label}>
+      <KiButton>Bold</KiButton>
+      <KiButton onClick={italicize}>
+        <ActionLabel text={text} />
+      </KiButton>
+      <KiButton>Insert link</KiButton>
+    </KiToolbar>
+  );
+  const view = await toolbars.renderOverlay(toolbar('Formatting'));
+  await toolbarWidths(118, [44, 44, 44]);
+  const label = screen.getByText('Italicize').parent;
+  if (!label) throw new Error('Expected the control label');
+  await fireEvent(label, 'textLayout', { nativeEvent: { lines: [{ text: 'Italicize' }] } });
+  await fireEvent.press(action('More actions'));
+  const labels = () => screen.getAllByRole('menuitem').map((item) => item.props.accessibilityLabel);
+  expect(labels()).toEqual(['Italicize', 'Insert link']);
+  await view.rerender(toolbars.overlayTheme(toolbar('Text formatting')));
+  expect(labels()).toEqual(['Italicize', 'Insert link']);
+  await view.rerender(toolbars.overlayTheme(toolbar('Text formatting', 'Apply italics')));
+  const updated = screen.getByText('Apply italics', { includeHiddenElements: true }).parent;
+  if (!updated) throw new Error('Expected the updated control label');
+  await fireEvent(updated, 'textLayout', { nativeEvent: { lines: [{ text: 'Apply italics' }] } });
+  expect(labels()).toEqual(['Apply italics', 'Insert link']);
+  await fireEvent(screen.getByRole('menuitem', { name: 'Apply italics' }), 'accessibilityTap');
+  expect(italicize).toHaveBeenCalledTimes(1);
+});
