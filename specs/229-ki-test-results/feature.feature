@@ -36,3 +36,4 @@ Feature: Read and filter grouped test results
     When the report reads the test results
     Then the summary omits duration if no suite or test is timed
     And a measured zero duration is shown as "0 ms"
+    And the run total adds each suite duration or its subtotal when only its tests are timed

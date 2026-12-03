@@ -105,15 +105,14 @@ export function readSummary(value: unknown): KiTestSummary | undefined {
 export function summarize(suites: readonly KiTestSuite[]): KiTestSummary {
   const summary: KiTestSummary = { passed: 0, failed: 0, skipped: 0 };
   for (const suite of suites) {
-    if (suite.duration !== undefined) {
-      summary.duration = (summary.duration ?? 0) + suite.duration;
-    }
+    let subtotal = suite.duration;
     for (const test of suite.tests) {
       summary[test.status] += 1;
       if (suite.duration === undefined && test.duration !== undefined) {
-        summary.duration = (summary.duration ?? 0) + test.duration;
+        subtotal = (subtotal ?? 0) + test.duration;
       }
     }
+    if (subtotal !== undefined) summary.duration = (summary.duration ?? 0) + subtotal;
   }
   return summary;
 }

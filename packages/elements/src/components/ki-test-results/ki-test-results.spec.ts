@@ -61,6 +61,20 @@ it.each([
     ],
     duration: 10,
   },
+  {
+    name: 'fractional suite subtotals',
+    suites: [
+      { name: 'Chart', duration: 0.1, tests: [{ name: 'Pass', status: 'passed', duration: 0.07 }] },
+      {
+        name: 'Table',
+        tests: [
+          { name: 'Pass', status: 'passed', duration: 0.2 },
+          { name: 'Pass again', status: 'passed', duration: 0.3 },
+        ],
+      },
+    ],
+    duration: 0.6,
+  },
 ])('S6: computes duration from $name', ({ suites, duration }) => {
   const summary = summarize(readSuites(suites));
   if (duration === undefined) {
