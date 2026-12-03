@@ -281,7 +281,9 @@ export function CompositeSheet({
                   >
                     <ScrollView
                       keyboardShouldPersistTaps="handled"
-                      style={{ flexShrink: 1 }}
+                      style={
+                        stackAnchor ? { flexShrink: 1, maxWidth, maxHeight } : { flexShrink: 1 }
+                      }
                       contentContainerStyle={stackPadding}
                     >
                       {children(entry, close, closing)}

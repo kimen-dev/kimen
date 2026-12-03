@@ -69,28 +69,52 @@ it.each(['ltr', 'rtl'] as const)(
               },
             );
             try {
+              const actionLayout = layout(rowWidth, actionHeight);
               await fireEvent(
                 screen.getByRole('menuitem', { name: 'Report' }),
                 'layout',
-                layout(rowWidth, actionHeight),
+                actionLayout,
               );
               const closer = first(expandedFab());
               const closeTop = Number(styles(closer.parent ?? closer).top);
               const panel = styles(screen.getByTestId('kimen-composite-sheet'));
               const panelWidth = Number(panel.maxWidth);
               const panelHeight = Number(panel.maxHeight);
-              const actualGap = closeTop - (height - Number(panel.bottom));
               const scrollport = first(hosts('RCTScrollView'));
+              const port = styles(scrollport);
+              expect(port.maxHeight).toEqual(expect.any(Number));
+              expect(port.maxWidth).toEqual(expect.any(Number));
+              const panelBottom = height - Number(panel.bottom);
+              const portTop = panelBottom - panelHeight;
+              const portHeight = Math.min(
+                panelHeight,
+                Number(port.maxHeight),
+                Number(port.height ?? panelHeight),
+              );
+              const portWidth = Math.min(
+                panelWidth,
+                Number(port.maxWidth),
+                Number(port.width ?? panelWidth),
+              );
+              const actualGap = closeTop - panelBottom;
               const inset = styles({ props: { style: scrollport.props.contentContainerStyle } });
               const vertical = Number(inset.paddingVertical ?? 0);
               const inline = Number(inset.paddingHorizontal ?? 0);
+              const action = actionLayout.nativeEvent.layout;
+              const actionTop = portTop + vertical + action.y;
+              const actionLeft =
+                direction === 'ltr'
+                  ? inline + action.x
+                  : portWidth - inline - action.width - action.x;
 
               expect(panelWidth).toBeLessThanOrEqual(width);
               expect(actualGap).toBeGreaterThanOrEqual(0);
               expect(actualGap).toBeLessThanOrEqual(gap);
               if (height >= 56 + actionHeight) {
-                expect(actionHeight + 2 * vertical).toBeLessThanOrEqual(panelHeight);
-                expect(rowWidth + 2 * inline).toBeLessThanOrEqual(panelWidth);
+                expect(actionTop).toBeGreaterThanOrEqual(portTop);
+                expect(actionTop + action.height).toBeLessThanOrEqual(portTop + portHeight);
+                expect(actionLeft).toBeGreaterThanOrEqual(0);
+                expect(actionLeft + action.width).toBeLessThanOrEqual(portWidth);
                 if (actualGap < gap) expect(vertical).toBe(0);
                 expect(vertical).toBe(Math.min(padding, (panelHeight - actionHeight) / 2));
                 expect(inline).toBe(Math.min(padding, (panelWidth - rowWidth) / 2));
@@ -100,7 +124,7 @@ it.each(['ltr', 'rtl'] as const)(
                   vertical: 0,
                   inline: 0,
                 });
-                expect(panelHeight).toBeLessThan(actionHeight);
+                expect(portHeight).toBeLessThan(actionHeight);
                 expect(scrollport.props.scrollEnabled).not.toBe(false);
               }
               cases += 1;
@@ -110,7 +134,23 @@ it.each(['ltr', 'rtl'] as const)(
           }
         },
       ),
-      { seed: 12810, numRuns: 256 },
+      {
+        seed: 12810,
+        numRuns: 256,
+        examples: [
+          [
+            {
+              width: 160,
+              height: 120,
+              gap: 44,
+              actionHeight: 62,
+              actionWidth: 140,
+              verticalPadding: 8,
+              inlinePadding: 0,
+            },
+          ],
+        ],
+      },
     );
     expect(cases).toBe(512);
   },
