@@ -297,6 +297,62 @@ it('S1 S7 ignores queued recent removal after a newer edit, even when the row su
   expect(remove.mock.calls).toEqual([[{ value: 'Rome' }]]);
 });
 
+it.each([true, false])(
+  'S11 accepts recent removal only before a same-batch edit (remove first: %s)',
+  async (removeFirst) => {
+    const remove = jest.fn();
+    await renderThemed(
+      <KiSearch mode="docked" open onKiRemoveRecent={remove}>
+        <KiSearchSuggestion value="Rome" recent>
+          Rome
+        </KiSearchSuggestion>
+      </KiSearch>,
+      { groups },
+    );
+    const removeButton = () => screen.queryByRole('button', { name: /remove.*Rome/iu });
+    const activate = removeButton()?.props.onAccessibilityTap as () => void;
+    const edit = screen.getByRole('searchbox').props.onChangeText as (value: string) => void;
+    await act(() => {
+      if (removeFirst) activate();
+      edit('Berlin');
+      if (!removeFirst) activate();
+    });
+    expect(screen.getByDisplayValue('Berlin')).toBeTruthy();
+    expect(remove.mock.calls).toEqual(removeFirst ? [[{ value: 'Rome' }]] : []);
+    expect(removeButton() === null).toBe(removeFirst);
+  },
+);
+
+it('S11 notifies the host when a same-batch edit unmounts an accepted removal', async () => {
+  const remove = jest.fn();
+  const sample = (id?: number) => (
+    <KiSearch
+      mode="docked"
+      onKiRemoveRecent={remove}
+      {...(id === undefined ? {} : { suggestionsRequestId: id })}
+    >
+      {id === 1 && (
+        <KiSearchSuggestion value="Rome" recent>
+          Rome
+        </KiSearchSuggestion>
+      )}
+    </KiSearch>
+  );
+  const view = await renderThemed(sample(), { groups });
+  await fireEvent.changeText(screen.getByRole('searchbox'), 'Rom');
+  await view.rerender(themed(sample(1), { groups }));
+  const activate = screen.getByRole('button', { name: /remove.*Rome/iu }).props
+    .onAccessibilityTap as () => void;
+  const edit = screen.getByRole('searchbox').props.onChangeText as (value: string) => void;
+  await act(() => {
+    activate();
+    edit('Berlin');
+  });
+  expect(screen.queryByRole('option', { name: 'Rome' })).toBeNull();
+  expect(screen.getByDisplayValue('Berlin')).toBeTruthy();
+  expect(remove.mock.calls).toEqual([[{ value: 'Rome' }]]);
+});
+
 it('S10 S14 honors a host close after the host echoed a local search opening', async () => {
   const sample = (open: boolean) => (
     <KiSearch mode="docked" open={open}>

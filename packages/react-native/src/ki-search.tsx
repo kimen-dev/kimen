@@ -143,11 +143,20 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   useAnnouncement(open ? (options.loading ? options.loadingLabel : count) : undefined);
 
   const pending = useRef<{ value: string } | 'clear'>(null);
+  const [removals, setRemovals] = useState<string[]>([]);
   useLayoutEffect(() => {
     const detail = pending.current;
     pending.current = null;
     if (detail === 'clear') options.onKiClear?.();
     else if (detail) options.onKiSearch?.(detail);
+  });
+  useLayoutEffect(() => {
+    if (!removals.length) return;
+    setRemovals([]);
+    if (presentation.active()) {
+      focusOverlayTarget(fullscreen ? inputRef.current : opener.current);
+    }
+    for (const removed of removals) options.onKiRemoveRecent?.({ value: removed });
   });
 
   function edit(next: string) {
@@ -348,17 +357,17 @@ export function KiSearch(props: KiSearchProps): ReactElement {
       <SearchSuggestionOwner.Provider
         value={{
           query: value,
-          active: acceptsAction,
           fullscreen,
           highlight: options.highlight,
           removeLabel: options.removeRecentLabel,
           run: (selected) => {
             if (acceptsAction()) run(selected);
           },
-          remove: (removed) => {
-            if (!acceptsAction()) return;
-            focusOverlayTarget(fullscreen ? inputRef.current : opener.current);
-            options.onKiRemoveRecent?.({ value: removed });
+          acceptRemoval: (removed) => {
+            if (!acceptsAction()) return false;
+            // The owner delivers accepted removals even when the row unmounts on a query edit.
+            setRemovals((items) => [...items, removed]);
+            return true;
           },
         }}
       >

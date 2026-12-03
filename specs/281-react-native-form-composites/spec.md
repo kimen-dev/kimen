@@ -331,7 +331,7 @@ Feature: Native form composites expose mobile actions
 | S8 | Applies | Submitting the editor runs its current query. |
 | S9 | Adapted | The first platform escape clears a nonempty query. |
 | S10 | Adapted | Accessibility escape from an empty view dismisses and restores screen-reader focus. |
-| S11 | Not applicable | The companion `ki-search-suggestion` covers this scenario. |
+| S11 | Adapted | Search accepts recent removal from the active batch, returns screen-reader focus to its field and reports the accepted action after commit. |
 | S12 | Adapted | The native search box and region carry the authored name. |
 | S13 | Adapted | The native input describes and announces suggestion counts. |
 | S14 | Adapted | A native Back action dismisses the modal and returns screen-reader focus. Android Back and Escape and iOS accessibility escape reach the native dismissal path. |
