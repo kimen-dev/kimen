@@ -1,0 +1,171 @@
+import '#kimen-glyph/calendar';
+import {
+  calendarLocale,
+  formatValue,
+  isoDate,
+  normalizeValue,
+  parseEntry,
+  todayDate,
+} from '#kimen-shared/ki-date-picker-dates';
+import {
+  calendarDraft,
+  completedDateDraft,
+  pickDate,
+} from '#kimen-shared/ki-date-picker-selection';
+import { useRef, useState } from 'react';
+import type { ReactElement } from 'react';
+import { DatePickerCalendar } from './date-picker-calendar.js';
+import { fieldHint } from './field-ui.js';
+import { resolveKiDatePickerProps } from './generated/ki-date-picker.js';
+import type { KiDatePickerProps } from './generated/ki-date-picker.js';
+import { markInteractive } from './interactive-mark.js';
+import type { OverlayFocusTarget } from './overlay-focus.js';
+import { PickerChoice } from './picker-choice.js';
+import { PickerField } from './picker-field.js';
+import { usePickerField } from './picker-field-state.js';
+import { PickerModal } from './picker-modal.js';
+import { usePickerPresentation } from './picker-presentation.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type { DatePickerChangeDetail, KiDatePickerProps } from './generated/ki-date-picker.js';
+
+interface CalendarSession {
+  active: string;
+  draft: string;
+}
+
+const { invalidDateLabel: defaultInvalidDateLabel } = resolveKiDatePickerProps({ label: '' });
+
+/** Collects a date or range with localized entry and a native calendar. */
+export function KiDatePicker(props: KiDatePickerProps): ReactElement {
+  const options = resolveKiDatePickerProps(props);
+  const { tokens } = useComponentTheme('ki-date-picker', 'ki-input');
+  const opener = useRef<OverlayFocusTarget>(null);
+  const [session, setSession] = useState<CalendarSession>();
+  const locale = calendarLocale(options.locale);
+  const bounds = [isoDate(options.min), isoDate(options.max)] as const;
+  const normalize = (value: string) => normalizeValue(value, options.mode, ...bounds);
+  const field = usePickerField(
+    options,
+    {
+      invalid: fieldHint(options.invalidDateLabel) ?? defaultInvalidDateLabel,
+      normalize,
+      parse: (text) => parseEntry(text, options.mode, locale, ...bounds),
+      format: (value) => {
+        const normalized = normalize(value);
+        return normalized === undefined ? value : formatValue(normalized, locale);
+      },
+    },
+    () => {
+      setSession(undefined);
+    },
+  );
+  const origin = JSON.stringify([field.value, options.mode, ...bounds, options.locale]);
+  const [previous, setPrevious] = useState(origin);
+  if (previous !== origin) {
+    setPrevious(origin);
+    if (session) setSession(calendarDraft(field.normalized, todayDate(), ...bounds));
+  }
+  if (options.disabled && session) setSession(undefined);
+
+  const present = session !== undefined && !options.disabled;
+  const presentation = usePickerPresentation(present);
+  const complete = completedDateDraft(session?.draft, options.mode);
+  const triggerLabel = field.normalized
+    ? options.changeLabel.replaceAll('{date}', () => formatValue(field.normalized ?? '', locale))
+    : options.chooseLabel;
+
+  function dismiss() {
+    if (!presentation.active()) return;
+    presentation.retire();
+    setSession(undefined);
+  }
+  function apply(value: string) {
+    if (!presentation.active()) return;
+    dismiss();
+    field.commit(value);
+  }
+  function select(date: string) {
+    if (!session || !presentation.active()) return;
+    const draft = pickDate(date, session.draft, options.mode, ...bounds);
+    if (draft === undefined) return;
+    const committed = options.confirm ? undefined : completedDateDraft(draft, options.mode);
+    if (committed === undefined) setSession({ active: date, draft });
+    else apply(committed);
+  }
+
+  return (
+    <>
+      <PickerField
+        label={options.label}
+        triggerLabel={triggerLabel}
+        help={options.helpText}
+        error={field.error}
+        disabled={options.disabled}
+        expanded={present}
+        text={field.text}
+        glyph="calendar"
+        opener={opener}
+        target={field.target}
+        editor={field.editor}
+        onLayout={field.onLayout}
+        onEdit={field.edit}
+        onOpen={() => {
+          setSession(calendarDraft(field.normalized, todayDate(), ...bounds));
+        }}
+        onBlur={() => {
+          if (!present) field.commitText();
+        }}
+      />
+      <PickerModal
+        open={present}
+        label={options.chooseLabel}
+        closeLabel={options.cancelLabel}
+        opener={opener}
+        onClose={dismiss}
+        closeAction={(target) => (
+          <PickerChoice
+            label={options.cancelLabel}
+            target={target}
+            selectedFill={tokens['ki-surface-raised']}
+            selectedInk={tokens['ki-text-high-em']}
+            onSelect={dismiss}
+          />
+        )}
+      >
+        {present && (
+          <>
+            <DatePickerCalendar
+              locale={locale}
+              localeSource={options.locale ?? locale}
+              firstDayOfWeek={options.firstDayOfWeek}
+              active={session.active}
+              draft={session.draft}
+              min={bounds[0]}
+              max={bounds[1]}
+              previousLabel={options.previousMonthLabel}
+              nextLabel={options.nextMonthLabel}
+              onNavigate={(active) => {
+                setSession({ ...session, active });
+              }}
+              onSelect={select}
+            />
+            {options.confirm && (
+              <PickerChoice
+                label={options.applyLabel}
+                selected={false}
+                disabled={complete === undefined}
+                selectedFill={tokens['ki-date-picker-selected-bg']}
+                selectedInk={tokens['ki-date-picker-selected-fg']}
+                onSelect={() => {
+                  if (complete !== undefined) apply(complete);
+                }}
+              />
+            )}
+          </>
+        )}
+      </PickerModal>
+    </>
+  );
+}
+markInteractive(KiDatePicker);

@@ -6366,5 +6366,114 @@
         "spec": "114-ki-timeline"
       }
     ]
+  },
+  "ki-date-picker": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:day",
+          "part:error",
+          "part:field",
+          "part:grid",
+          "part:help",
+          "part:input",
+          "part:label",
+          "part:month",
+          "part:popup",
+          "part:trigger"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-control-border-width",
+          "css:--ki-control-radius-track",
+          "css:--ki-control-size-sm",
+          "css:--ki-control-size-touch",
+          "css:--ki-date-picker-backdrop-filter",
+          "css:--ki-date-picker-bg",
+          "css:--ki-date-picker-bg-image",
+          "css:--ki-date-picker-border",
+          "css:--ki-date-picker-day-hover-bg",
+          "css:--ki-date-picker-day-hover-fg",
+          "css:--ki-date-picker-day-radius",
+          "css:--ki-date-picker-day-size",
+          "css:--ki-date-picker-fg",
+          "css:--ki-date-picker-field-bg",
+          "css:--ki-date-picker-field-fg",
+          "css:--ki-date-picker-heading-family",
+          "css:--ki-date-picker-nav-disabled-fg",
+          "css:--ki-date-picker-outside-bg",
+          "css:--ki-date-picker-outside-fg",
+          "css:--ki-date-picker-radius",
+          "css:--ki-date-picker-range-bg",
+          "css:--ki-date-picker-range-fg",
+          "css:--ki-date-picker-selected-bg",
+          "css:--ki-date-picker-selected-fg",
+          "css:--ki-date-picker-shadow",
+          "css:--ki-date-picker-today-border",
+          "css:--ki-date-picker-weekday-bg",
+          "css:--ki-date-picker-weekday-fg",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-glyph-size-md",
+          "css:--ki-layout-spacing-3xl",
+          "css:--ki-layout-spacing-lg",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xl",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-outline-control",
+          "css:--ki-outline-danger-high-em",
+          "css:--ki-surface-transparent",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "289-react-native-date-time-composites",
+        "heading": "ki-date-picker",
+        "spec": "124-ki-date-picker"
+      }
+    ],
+    "trackOmissions": {
+      "value": "An omitted value is updated by native edits and KiForm reset. An explicit value remains host-owned."
+    },
+    "guidance": {
+      "description": {
+        "text": "A localized date or range field with a native calendar modal.",
+        "reason": "A calendar dialog replaces the anchored web popover."
+      }
+    },
+    "memberGuidance": {
+      "prop:name": {
+        "text": "Name used for canonical data in the surrounding KiForm.",
+        "reason": "Native form participation uses KiForm."
+      },
+      "prop:value": {
+        "text": "Current canonical value. Omit to keep the value in the field. A supplied value remains app-owned.",
+        "reason": "React distinguishes host-owned value from local state."
+      }
+    },
+    "standardEvents": {
+      "input": {
+        "type": "{ value: string }",
+        "firesWhen": "Before reporting a different committed canonical value through the completion callbacks.",
+        "reason": "The native modal follows the foundation input-before-change convention and reports canonical values only."
+      }
+    }
   }
 }

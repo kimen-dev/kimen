@@ -26,6 +26,7 @@
   "ki-copy-button-behavior": "packages/elements/src/components/ki-copy-button/ki-copy-button.behavior.ts",
   "ki-counter-count": "packages/elements/src/components/ki-counter/ki-counter.count.ts",
   "ki-date-picker-dates": "packages/elements/src/components/ki-date-picker/ki-date-picker.dates.ts",
+  "ki-date-picker-selection": "packages/elements/src/components/ki-date-picker/ki-date-picker.selection.ts",
   "ki-date-picker-week-data": "packages/elements/src/components/ki-date-picker/ki-date-picker.week-data.ts",
   "ki-dialog-backdrop": "packages/elements/src/components/ki-dialog/ki-dialog.backdrop.ts",
   "ki-dialog-fullscreen": "packages/elements/src/components/ki-dialog/ki-dialog.fullscreen.ts",

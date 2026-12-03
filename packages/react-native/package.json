@@ -95,6 +95,10 @@
       "types": "./dist/types/react-native/src/ki-counter.d.ts",
       "import": "./dist/ki-counter.js"
     },
+    "./ki-date-picker": {
+      "types": "./dist/types/react-native/src/ki-date-picker.d.ts",
+      "import": "./dist/ki-date-picker.js"
+    },
     "./ki-description": {
       "types": "./dist/types/react-native/src/ki-description.d.ts",
       "import": "./dist/ki-description.js"
@@ -715,6 +719,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-timeline-item.d.ts",
       "import": "./dist/theme/onmars/ki-timeline-item.js"
     },
+    "./theme/onmars/ki-date-picker": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-date-picker.d.ts",
+      "import": "./dist/theme/onmars/ki-date-picker.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -1062,6 +1070,10 @@
     "./theme/material3/ki-timeline-item": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-timeline-item.d.ts",
       "import": "./dist/theme/material3/ki-timeline-item.js"
+    },
+    "./theme/material3/ki-date-picker": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-date-picker.d.ts",
+      "import": "./dist/theme/material3/ki-date-picker.js"
     }
   },
   "sideEffects": [

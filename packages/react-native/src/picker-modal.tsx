@@ -16,6 +16,7 @@ interface PickerModalProps {
   readonly restoreFocus?: (() => void) | undefined;
   readonly initialFocus?: OverlayOpenerRef | undefined;
   readonly onClose: () => void;
+  readonly closeAction?: ((target: OverlayOpenerRef) => ReactElement) | undefined;
   readonly header?: ReactNode;
   readonly children: ReactNode;
   readonly panelStyle?: ViewStyle;
@@ -30,6 +31,7 @@ export function PickerModal({
   restoreFocus,
   initialFocus,
   onClose,
+  closeAction,
   header,
   children,
   panelStyle,
@@ -80,37 +82,39 @@ export function PickerModal({
             >
               {children}
             </ScrollView>
-            <Pressable
-              ref={closeRef}
-              accessibilityRole="button"
-              accessibilityLabel={closeLabel}
-              onPress={onClose}
-              onAccessibilityTap={onClose}
-              onFocus={() => {
-                setFocused(true);
-              }}
-              onBlur={() => {
-                setFocused(false);
-              }}
-              style={({ pressed }) => ({
-                alignSelf: 'flex-end',
-                justifyContent: 'center',
-                alignItems: 'center',
-                minWidth: tokens['ki-control-size-touch'],
-                minHeight: tokens['ki-control-size-touch'],
-                borderRadius: tokens['ki-control-radius-item'],
-                backgroundColor: tokens[pressed ? 'ki-surface-s2' : 'ki-surface-transparent'],
-                paddingStart: tokens['ki-layout-spacing-sm'],
-                paddingEnd: tokens['ki-layout-spacing-sm'],
-                outlineColor: focused ? tokens['ki-focus-ring-color'] : undefined,
-                outlineWidth: focused ? tokens['ki-focus-ring-width'] : undefined,
-                outlineOffset: focused ? tokens['ki-focus-ring-offset'] : undefined,
-              })}
-            >
-              <Text style={{ ...typography['body-1'], color: tokens['ki-text-high-em'] }}>
-                {closeLabel}
-              </Text>
-            </Pressable>
+            {closeAction?.(closeRef) ?? (
+              <Pressable
+                ref={closeRef}
+                accessibilityRole="button"
+                accessibilityLabel={closeLabel}
+                onPress={onClose}
+                onAccessibilityTap={onClose}
+                onFocus={() => {
+                  setFocused(true);
+                }}
+                onBlur={() => {
+                  setFocused(false);
+                }}
+                style={({ pressed }) => ({
+                  alignSelf: 'flex-end',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  minWidth: tokens['ki-control-size-touch'],
+                  minHeight: tokens['ki-control-size-touch'],
+                  borderRadius: tokens['ki-control-radius-item'],
+                  backgroundColor: tokens[pressed ? 'ki-surface-s2' : 'ki-surface-transparent'],
+                  paddingStart: tokens['ki-layout-spacing-sm'],
+                  paddingEnd: tokens['ki-layout-spacing-sm'],
+                  outlineColor: focused ? tokens['ki-focus-ring-color'] : undefined,
+                  outlineWidth: focused ? tokens['ki-focus-ring-width'] : undefined,
+                  outlineOffset: focused ? tokens['ki-focus-ring-offset'] : undefined,
+                })}
+              >
+                <Text style={{ ...typography['body-1'], color: tokens['ki-text-high-em'] }}>
+                  {closeLabel}
+                </Text>
+              </Pressable>
+            )}
           </View>
         </KeyboardAvoidingView>
       )}

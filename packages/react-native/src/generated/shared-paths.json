@@ -82,6 +82,9 @@
       "#kimen-shared/ki-date-picker-dates": [
         "../../../elements/src/components/ki-date-picker/ki-date-picker.dates.ts"
       ],
+      "#kimen-shared/ki-date-picker-selection": [
+        "../../../elements/src/components/ki-date-picker/ki-date-picker.selection.ts"
+      ],
       "#kimen-shared/ki-date-picker-week-data": [
         "../../../elements/src/components/ki-date-picker/ki-date-picker.week-data.ts"
       ],
@@ -520,6 +523,9 @@
       "@kimen/react-native/theme/onmars/ki-timeline-item": [
         "./tokens/onmars/ki-timeline-item.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-date-picker": [
+        "./tokens/onmars/ki-date-picker.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -780,6 +786,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-timeline-item": [
         "./tokens/material3/ki-timeline-item.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-date-picker": [
+        "./tokens/material3/ki-date-picker.ts"
       ]
     }
   }
