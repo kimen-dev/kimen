@@ -157,12 +157,37 @@ export function createSizeLimitConfig({
   });
 }
 
+/** Give the excluded runtime one import spelling regardless of the bundle entry location. */
+export function stabilizeCompositeRuntime(checks) {
+  return checks.map((check) => {
+    if (!check.ignore || typeof check.path !== 'string' || !check.path.endsWith('-composite.ts')) {
+      return check;
+    }
+    return {
+      ...check,
+      modifyRolldownConfig: (config) => ({
+        ...config,
+        output: {
+          ...config.output,
+          paths: (id) => (id.endsWith(`/${RUNTIME_CHUNK}`) ? RUNTIME[0] : id),
+        },
+      }),
+    };
+  });
+}
+
+export function renderSizeLimitConfig(config) {
+  return `import { stabilizeCompositeRuntime } from ${JSON.stringify(import.meta.url)};
+export default stabilizeCompositeRuntime(${JSON.stringify(config, null, 2)});
+`;
+}
+
 export async function runSizeLimit({ workspaceRoot, onlyTag }) {
   const root = resolve(workspaceRoot);
   const projectRoot = resolve(root, 'packages/elements');
   const { inventory: components, groups } = loadInventoryContract(root);
   const temporary = await mkdtemp(join(tmpdir(), 'kimen-size-limit-'));
-  const configPath = join(temporary, 'size-limit.json');
+  const configPath = join(temporary, 'size-limit.mjs');
   try {
     const compositeEntries = {};
     for (const group of groups) {
@@ -178,7 +203,7 @@ export async function runSizeLimit({ workspaceRoot, onlyTag }) {
       compositeEntries,
       metadataByTag: readComponentMetadataByTag(join(projectRoot, 'src/components')),
     });
-    await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
+    await writeFile(configPath, renderSizeLimitConfig(config), 'utf8');
     // Keep overruns visible in CI even when Nx truncates a long task log.
     const reporterArgs = process.env.CI ? ['--hide-passed'] : [];
     const result = spawnSync(

@@ -84,7 +84,7 @@ export class KiTerminal {
     const focusability = { tabindex: '0' };
     return (
       <section part="frame" aria-label={this.label}>
-        <header part="header">
+        <div part="header">
           <ki-icon name="terminal" />
           <bdi>{this.command}</bdi>
           <span role="status" aria-atomic="true">
@@ -101,7 +101,7 @@ export class KiTerminal {
               copyErrorLabel={this.copyErrorLabel}
             />
           )}
-        </header>
+        </div>
         <pre part="output" role="region" aria-label={this.outputLabel} {...focusability} dir="ltr">
           {lines.map((line, index) => (
             <span>

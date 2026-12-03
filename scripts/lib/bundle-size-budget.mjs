@@ -392,6 +392,27 @@ const ANIMATION_STORYBOARD_SHARED_DELTAS = {
   mcpServer: { raw: 0, gzip: 91_294, brotli: 32_155 },
 };
 
+// 0.9.0 corrections. Combined with the Animation corrections (#735), the
+// opt-in registration (#747) and the native navigation lot (#742), the focus
+// and landmark fixes bring kimen-mcp startup to 4_422_345 raw bytes, 2_428 B
+// over the limit without this delta. With the native AI views (#746) also on
+// main, the MCP Apps document measures 1_981_207 raw bytes, 291 B over its
+// limit. Keep 64 B above each overrun.
+const RELEASE_090_FOCUS_SHARED_DELTAS = {
+  mcpApps: { raw: 355 },
+  mcpServer: { raw: 2_492 },
+};
+
+// Native overlay composites. Their shared Elements behaviour modules (menu
+// selection, notification read state, FAB scroll, show-more expansion and
+// confirmation decision) combined with the 0.9.0 focus fixes bring the MCP Apps
+// document to 1_981_440 raw bytes and kimen-mcp startup to 4_422_618, 169 B
+// and 209 B over their limits. Keep 64 B above each overrun.
+const NATIVE_OVERLAY_COMPOSITES_SHARED_DELTAS = {
+  mcpApps: { raw: 233 },
+  mcpServer: { raw: 273 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -425,6 +446,8 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     ANIMATION_FULL_SHEET_DELTAS,
     ANIMATION_EXPLAINER_DELTAS,
     ANIMATION_STORYBOARD_SHARED_DELTAS,
+    RELEASE_090_FOCUS_SHARED_DELTAS,
+    NATIVE_OVERLAY_COMPOSITES_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

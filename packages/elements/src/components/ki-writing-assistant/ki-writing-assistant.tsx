@@ -589,7 +589,7 @@ export class KiWritingAssistant {
                 </ki-icon-button>,
                 <ki-menu
                   anchor="actions"
-                  aria-label={group?.label ?? this.menuLabel}
+                  label={group?.label ?? this.menuLabel}
                   onKi-select={this.choose}
                   ref={(menu) => {
                     this.menu = menu;

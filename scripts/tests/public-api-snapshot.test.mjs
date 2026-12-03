@@ -13,6 +13,7 @@ import {
 
 import { canonicalJsonSha256 } from '../lib/canonical-json.mjs';
 import { evaluatePublicApiChange } from '../lib/public-api.mjs';
+import { readPublishedElementsNamespaces } from '../lib/published-elements-namespaces.mjs';
 import {
   buildRepositoryPublicApiSnapshot,
   completeCemMethodSignatures,
@@ -548,7 +549,13 @@ test('[S10] repository inventories agree with the protected baseline and active 
     readPublicApiDeclarations(directory, { baseline }),
     readPublishedTokenDeprecations(directory),
   ]);
-  const result = evaluatePublicApiChange({ baseline, candidate, declarations, publishedTokens });
+  const result = evaluatePublicApiChange({
+    baseline,
+    candidate,
+    declarations,
+    publishedTokens,
+    releasedNamespaces: readPublishedElementsNamespaces(),
+  });
 
   assert.equal(result.decision, 'passed', result.reasons.join('\n'));
   assert.deepEqual(result.newRootSymbols, []);

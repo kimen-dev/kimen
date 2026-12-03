@@ -871,18 +871,20 @@ export class KiDataTable {
                     class="ki-table-selection"
                     {...this.cellProps(0, 0, 'selection', current)}
                   >
+                    <span class="sr">{this.selectAllLabel}</span>
                     {/* Write the attribute on each control host to exclude its shadow tree from Tab. */}
                     <ki-checkbox
                       size="sm"
                       tabindex="-1"
-                      aria-label={this.selectAllLabel}
                       disabled={!view.rows.length}
                       checked={checkedPage}
                       indeterminate={selectedOnPage > 0 && !checkedPage}
                       onChange={() => {
                         this.selectPage(true);
                       }}
-                    />
+                    >
+                      {this.selectAllLabel}
+                    </ki-checkbox>
                   </th>
                 )}
                 {columns.map((column, index) => {
@@ -956,12 +958,13 @@ export class KiDataTable {
                         <ki-checkbox
                           size="sm"
                           tabindex="-1"
-                          aria-label={fill(this.rowSelectionLabel, { row: name })}
                           checked={selected.has(row.id)}
                           onChange={() => {
                             this.changeSelection([row.id], !this.selected.has(row.id));
                           }}
-                        />
+                        >
+                          {fill(this.rowSelectionLabel, { row: name })}
+                        </ki-checkbox>
                       </td>
                     )}
                     {columns.map((column, columnIndex) => {

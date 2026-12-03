@@ -44,6 +44,7 @@ let nextId = 0;
 
 /**
  * A popup of actions opened by a button in the same document or shadow root.
+ * Set label to name the action list independently of the trigger.
  *
  * @whenToUse row actions, account commands, split buttons, and overflow actions.
  * @whenNotToUse form values, navigation destinations, or long action lists.
@@ -64,6 +65,9 @@ export class KiMenu {
    * @format idref
    */
   @Prop() anchor = '';
+
+  /** Accessible name of the action list. Omit to use the trigger's name. */
+  @Prop() label?: string;
 
   /** Whether the popup is open. Reflected when the user opens or dismisses it. */
   @Prop({ mutable: true, reflect: true }) open = false;
@@ -235,7 +239,7 @@ export class KiMenu {
         control.ariaControlsElements = [this.host];
       }
     }
-    if (this.shown) this.labelMenu(trigger);
+    if (this.shown) this.labelMenu();
   }
 
   private onTriggerFocus = (): void => {
@@ -321,14 +325,18 @@ export class KiMenu {
     this.resize.observe(this.trigger);
   }
 
-  private labelMenu(trigger: TriggerElement): void {
+  @Watch('label')
+  @Watch('aria-label')
+  private labelMenu(): void {
+    const trigger = this.trigger;
     const label = [
+      this.label,
       this.host.getAttribute('aria-label'),
-      trigger.ariaLabelledByElements?.map((node) => node.textContent).join(' '),
+      trigger?.ariaLabelledByElements?.map((node) => node.textContent).join(' '),
       this.triggerControl?.getAttribute('aria-label'),
-      trigger.getAttribute('aria-label'),
-      trigger.getAttribute('label'),
-      menuItemLabel(trigger),
+      trigger?.getAttribute('aria-label'),
+      trigger?.getAttribute('label'),
+      trigger && menuItemLabel(trigger),
     ].find((text) => text?.trim());
     if (label) this.list?.setAttribute('aria-label', label);
     else this.list?.removeAttribute('aria-label');

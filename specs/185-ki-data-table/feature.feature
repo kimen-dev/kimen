@@ -139,3 +139,11 @@ Feature: Data table
     Then the host receives the approved values that are present
     And a malformed approved value suppresses the report
     And other events keep their own action data
+
+  # S21
+  Scenario: Table selection controls have accessible names
+    Given a selectable Deployments table containing Billing API
+    When the table renders
+    Then the page checkbox is named "Select all rows on this page"
+    And the Billing API checkbox is named "Select Billing API"
+    And the table has no prohibited naming attributes

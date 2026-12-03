@@ -167,3 +167,9 @@ Feature: Menu runs actions from an anchored popup
     When the user opens the menu
     Then the title and first action have at least the text spacing of adjacent actions
     And the title uses the configured group insets
+
+  # S23
+  Scenario: The supplied label names the action list
+    Given an Actions button with a menu labeled "Row actions"
+    When the menu opens
+    Then assistive technology announces the menu as "Row actions"

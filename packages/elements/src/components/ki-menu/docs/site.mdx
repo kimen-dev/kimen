@@ -8,9 +8,11 @@ import Demo from '../../../../../../site/docs/src/components/Demo.astro';
 
 Pair `ki-menu` with a named button in the same document or shadow root. The
 button ID goes in `anchor`. Use `type="button"` when the trigger is in a form.
+Set `label` to give the action list its own accessible name. When omitted,
+the name comes from the trigger.
 
 <Demo code={`<ki-button id="row-actions" type="button">Actions</ki-button>
-<ki-menu anchor="row-actions" filter-label="Filter actions">
+<ki-menu anchor="row-actions" label="Row actions" filter-label="Filter actions">
   <ki-menu-group label="Edit">
     <ki-menu-item value="rename" shortcut="F2">Rename</ki-menu-item>
     <ki-menu-item value="move" disabled>Move to…</ki-menu-item>

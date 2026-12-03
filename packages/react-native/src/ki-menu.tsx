@@ -143,6 +143,7 @@ export function KiMenu(props: KiMenuProps) {
     filterLabel,
     filterResultsLabel,
     header,
+    label,
     onKiSelect,
     open: requested,
     placement,
@@ -213,7 +214,7 @@ export function KiMenu(props: KiMenuProps) {
     <>
       {actions.owners}
       <CompositeSheet
-        label={accessibilityLabel}
+        label={label?.trim() ? label : accessibilityLabel}
         open={open}
         setOpen={updateOpen}
         trigger={anchor}

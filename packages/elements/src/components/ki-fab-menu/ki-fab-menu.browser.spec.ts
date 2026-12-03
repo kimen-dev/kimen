@@ -100,13 +100,28 @@ it('S1: stacks actions above the FAB and uses a close control while open', async
   expect(control(1).getBoundingClientRect().bottom).toBeLessThan(
     part(host, 'trigger').getBoundingClientRect().top,
   );
-  expect(control(0).matches(':focus')).toBe(true);
+  await expect.poll(() => control(0).matches(':focus')).toBe(true);
   expect(opened).toHaveBeenCalledTimes(1);
 
   await close.click();
   await expect.element(create).toHaveAttribute('aria-expanded', 'false');
   await expectClosedMenu(host, 0);
   expect(closed).toHaveBeenCalledTimes(1);
+});
+
+it('S1 S33: entry focus precedes ki-open and a listener can move it elsewhere', async () => {
+  const host = mount();
+  const outside = fixture.querySelector('button');
+  const opened = vi.fn(() => {
+    expect(control(0).matches(':focus')).toBe(true);
+    outside?.focus();
+  });
+  host.addEventListener('ki-open', opened);
+
+  await create.click();
+  await expect.poll(() => opened.mock.calls.length).toBe(1);
+  await expectClosedMenu(host, 0);
+  expect(document.activeElement).toBe(outside);
 });
 
 it('S2: selecting a command emits its value, closes and restores focus', async () => {
@@ -173,7 +188,7 @@ it('S4: limits the stack and keyboard range to six visible direct items', async 
   await expect.element(page.getByRole('menuitem', { name: 'Action 7' })).not.toBeInTheDocument();
   expect(page.getByRole('menuitem').all()).toHaveLength(6);
   await userEvent.keyboard('{End}');
-  expect(control(6).matches(':focus')).toBe(true);
+  await expect.poll(() => control(6).matches(':focus')).toBe(true);
 });
 
 it('S5: enables the trigger when a second action becomes available', async () => {
@@ -221,7 +236,7 @@ it.each([
 
   await userEvent.keyboard(`{${key}}`);
 
-  expect(control(next).matches(':focus')).toBe(true);
+  await expect.poll(() => control(next).matches(':focus')).toBe(true);
 });
 
 it('S8: Escape closes the menu and restores focus', async () => {
@@ -471,3 +486,61 @@ it.each(['reduce', 'no-preference'] as const)(
     expect(selects).toHaveBeenCalledTimes(1);
   },
 );
+
+it('S30: a menu expanded in markup preserves the current focus', async () => {
+  fixture.innerHTML = '<input aria-label="Page search">';
+  const search = fixture.querySelector('input');
+  search?.focus();
+  fixture.insertAdjacentHTML(
+    'beforeend',
+    `<ki-fab-menu label="Create" open scrim="false">${actions}</ki-fab-menu>`,
+  );
+
+  await expect.element(message).toBeVisible();
+  await new Promise<number>((resolve) => requestAnimationFrame(resolve));
+  expect(document.activeElement).toBe(search);
+});
+
+it('S31: opening a loaded FAB menu from application code focuses its first action', async () => {
+  const host = mount();
+  await expect.element(create).toBeVisible();
+  (create.element() as HTMLElement).focus();
+  (host as HTMLKiFabMenuElement).open = true;
+  await expect.poll(() => message.query()?.matches(':focus')).toBe(true);
+});
+
+it('S31: an application open delivers entry focus when the menu is revealed', async () => {
+  const host = mount() as HTMLKiFabMenuElement;
+  await expect.element(create).toHaveAttribute('aria-expanded', 'false');
+  await expectClosedMenu(host, 0);
+  const container = document.createElement('div');
+  host.before(container);
+  container.append(host);
+  const panel = part(host, 'menu');
+  const action = control(0);
+  const outside = fixture.querySelector('button');
+  const visited = vi.fn();
+  const opened = vi.fn(() => {
+    expect(action.matches(':focus')).toBe(true);
+  });
+  action.addEventListener('focus', visited);
+  host.addEventListener('ki-open', opened);
+  outside?.focus();
+  container.hidden = true;
+  host.open = true;
+
+  // Reveal the container a frame after the menu has rendered its open state.
+  await expect.element(panel).not.toHaveAttribute('hidden');
+  expect(document.activeElement).toBe(outside);
+  expect(visited).not.toHaveBeenCalled();
+  expect(opened).not.toHaveBeenCalled();
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      container.hidden = false;
+      resolve();
+    });
+  });
+  await expect.poll(() => action.matches(':focus')).toBe(true);
+  expect(visited).toHaveBeenCalledOnce();
+  expect(opened).toHaveBeenCalledOnce();
+});

@@ -139,7 +139,7 @@ export class KiPlan {
     ] as const;
     return (
       <section part="card" aria-label={this.heading}>
-        <header>
+        <div class="plan-heading">
           <ki-icon name="list-ordered" aria-hidden="true" />
           <strong dir="auto">{this.heading}</strong>
           {proposed ? (
@@ -149,7 +149,7 @@ export class KiPlan {
           ) : (
             displayed.length > 0 && <span class="count">{count}</span>
           )}
-        </header>
+        </div>
         {!proposed && displayed.length > 0 && (
           <ki-progress label={this.progressLabel} value={completed} max={displayed.length} />
         )}

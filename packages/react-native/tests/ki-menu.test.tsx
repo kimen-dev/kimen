@@ -46,6 +46,26 @@ const choices = (
   </>
 );
 
+it('S23 names the menu independently of the invoker and updates the label while open', async () => {
+  const anchor = <Pressable accessibilityRole="button" accessibilityLabel="Actions" />;
+  const menu = (label: string) => (
+    <KiMenu anchor={anchor} label={label} accessibilityLabel="Native actions">
+      <KiMenuItem>Open file</KiMenuItem>
+    </KiMenu>
+  );
+  const view = await renderOverlay(menu('Row actions'));
+  await fireEvent.press(action('Actions'));
+  expect(screen.getByTestId('kimen-composite-sheet').props.accessibilityLabel).toBe('Row actions');
+
+  await view.rerender(overlayTheme(menu('More actions')));
+  expect(screen.getByTestId('kimen-composite-sheet').props.accessibilityLabel).toBe('More actions');
+
+  await view.rerender(overlayTheme(menu(' ')));
+  expect(screen.getByTestId('kimen-composite-sheet').props.accessibilityLabel).toBe(
+    'Native actions',
+  );
+});
+
 it('S1 S5 S6 S7 S13 S14 exposes authored order and guards the item and invoker activation paths', async () => {
   const select = jest.fn();
   const authored = jest.fn();

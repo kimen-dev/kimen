@@ -39,6 +39,10 @@ export interface KiMenuProps {
    */
   filterResultsLabel?: string;
   /**
+   * Accessible name of the action list. Omit to use the trigger's name.
+   */
+  label?: string | undefined;
+  /**
    * Whether the popup is open. Reflected when the user opens or dismisses it.
    *
    * @defaultValue false
@@ -73,7 +77,7 @@ export interface KiMenuProps {
   /**
    * Accessible name for the control.
    *
-   * Name the menu surface. An authored invoker can provide the name instead.
+   * Supply a native name for the menu surface when label is omitted. An authored invoker can provide the name instead.
    */
   accessibilityLabel?: string;
 }

@@ -100,6 +100,26 @@ interface ViewMeasurement {
 }
 const viewMethods = (View as unknown as { prototype: ViewMeasurement }).prototype;
 
+export function mockScreenReaderTarget(label: string) {
+  const nativeTag = 481;
+  const previous = Object.getOwnPropertyDescriptor(viewMethods, 'canonical');
+  Object.defineProperty(viewMethods, 'canonical', {
+    configurable: true,
+    get(this: { props: { accessibilityLabel?: string } }) {
+      return this.props.accessibilityLabel === label ? { nativeTag } : undefined;
+    },
+  });
+  const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
+  return {
+    focus,
+    nativeTag,
+    restore: () => {
+      if (previous) Object.defineProperty(viewMethods, 'canonical', previous);
+      else Reflect.deleteProperty(viewMethods, 'canonical');
+    },
+  };
+}
+
 export function measureFrames(...frames: readonly [number, number, number, number][]) {
   const measure = jest.spyOn(viewMethods, 'measureInWindow');
   for (const frame of frames)

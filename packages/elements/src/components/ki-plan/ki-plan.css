@@ -19,7 +19,7 @@
   overflow-wrap: anywhere;
 }
 
-header,
+.plan-heading,
 [part="actions"] {
   display: flex;
   flex-wrap: wrap;
@@ -27,7 +27,7 @@ header,
   gap: var(--ki-spacing-action-gap);
 }
 
-header strong {
+.plan-heading strong {
   flex: auto;
 }
 

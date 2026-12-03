@@ -13,6 +13,8 @@ import {
   first,
   action,
   material,
+  mockScreenReaderTarget,
+  modal,
   modalContainer,
   queuedSpeech,
   styles,
@@ -34,7 +36,30 @@ const feed = [
   { id: 'build', title: 'Build status', group: 'Yesterday', read: true, mention: true },
 ];
 
-it('S1 S2 S3 S5 groups data, filters it and announces the bulk read result after committing the change', async () => {
+it.each([true, false])(
+  'S10 S11 requests screen-reader entry to the native close action with initial open=%s',
+  async (initiallyOpen) => {
+    const { focus, nativeTag, restore } = mockScreenReaderTarget('Close feed');
+    const center = (open: boolean) => (
+      <KiNotificationCenter open={open} closeLabel="Close feed" items={feed} />
+    );
+    try {
+      const view = await renderOverlay(center(initiallyOpen));
+      if (!initiallyOpen) await view.rerender(overlayTheme(center(true)));
+      expect(screen.getByTestId('kimen-composite-sheet').props).toMatchObject({
+        role: 'dialog',
+        accessibilityLabel: 'Notifications',
+      });
+      expect(focus).not.toHaveBeenCalled();
+      await fireEvent(modal(), 'show');
+      expect(focus).toHaveBeenCalledWith(nativeTag);
+    } finally {
+      restore();
+    }
+  },
+);
+
+it('S1 S2 S3 S5 S13 groups data, filters it and announces the bulk read result after committing the change', async () => {
   const spoken = queuedSpeech();
   const select = jest.fn<(detail: unknown) => void>(() => {
     expect(screen.queryByRole('button', { name: 'Release notes, unread' })).toBeNull();
@@ -48,6 +73,7 @@ it('S1 S2 S3 S5 groups data, filters it and announces the bulk read result after
   expect(action('Build status')).toBeEnabled();
   expect(screen.queryByText('Release notes')).toBeNull();
   await fireEvent.press(action('Unread · 1'));
+  expect(screen.getByRole('button', { name: 'Unread · 1', selected: true })).toBeVisible();
   expect(action('Release notes, unread')).toBeEnabled();
   expect(screen.queryByText('Build status')).toBeNull();
   await fireEvent(action('Mark all as read'), 'accessibilityTap');

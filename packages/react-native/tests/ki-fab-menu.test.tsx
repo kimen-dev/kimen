@@ -24,6 +24,7 @@ import {
   measureFabFrames,
   measureFrames,
   measurePanel,
+  mockScreenReaderTarget,
   modal,
   modalContainer,
   scrim,
@@ -41,6 +42,65 @@ const items = Array.from({ length: 7 }, (_, index) => (
     Action {index}
   </KiFabMenuItem>
 ));
+
+it('S30 an initially open native menu enters through its in-modal close control', async () => {
+  measureFabFrames(
+    (callback) => {
+      callback(100, 380, 56, 56);
+    },
+    (callback) => {
+      callback(0, 0, 320, 480);
+    },
+  );
+  const { focus, nativeTag, restore } = mockScreenReaderTarget('Close actions');
+  try {
+    await renderOverlay(
+      <KiFabMenu open label="Actions" closeLabel="Close actions">
+        {items}
+      </KiFabMenu>,
+    );
+    expect(screen.getByRole('menuitem', { name: 'Action 0' })).toBeVisible();
+    expect(focus).not.toHaveBeenCalled();
+    await fireEvent(modal(), 'show');
+    expect(focus).toHaveBeenCalledWith(nativeTag);
+  } finally {
+    restore();
+  }
+});
+
+it.each(['programmatic', 'touch'] as const)(
+  'S31 S33 requests modal entry on show after a %s open reports its state',
+  async (opening) => {
+    measureFabFrames(
+      (callback) => {
+        callback(100, 380, 56, 56);
+      },
+      (callback) => {
+        callback(0, 0, 320, 480);
+      },
+    );
+    const { focus, nativeTag, restore } = mockScreenReaderTarget('Close actions');
+    const onOpen = jest.fn();
+    const menu = (open: boolean) => (
+      <KiFabMenu open={open} label="Actions" closeLabel="Close actions" onKiOpen={onOpen}>
+        {items}
+      </KiFabMenu>
+    );
+    try {
+      const view = await renderOverlay(menu(false));
+      if (opening === 'touch') await fireEvent.press(action('Actions'));
+      else await view.rerender(overlayTheme(menu(true)));
+      expect(onOpen).toHaveBeenCalledTimes(1);
+      expect(focus).not.toHaveBeenCalled();
+      await fireEvent(modal(), 'show');
+      expect(focus).toHaveBeenCalledWith(nativeTag);
+      await fireEvent(modal(), 'show');
+      expect(focus).toHaveBeenCalledTimes(1);
+    } finally {
+      restore();
+    }
+  },
+);
 
 it('S1 S2 S4 S5 S6 S7 S11 S16 exposes a bounded, ordered action list and delivers selection once', async () => {
   const select = jest.fn();

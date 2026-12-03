@@ -103,6 +103,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S20 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S21 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S22 | Not applicable | Covered by the native menu group. |
+| S23 | Applies | An authored label names the native menu independently of the invoker. |
 
 ### ki-menu-group
 
@@ -130,6 +131,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S20 | Not applicable | The containing composite owns this behavior. |
 | S21 | Not applicable | The containing composite owns this behavior. |
 | S22 | Adapted | The visual group heading is static text outside the action traversal. |
+| S23 | Not applicable | The containing menu owns its accessible name. |
 
 ### ki-menu-item
 
@@ -157,6 +159,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S20 | Not applicable | The containing composite owns this behavior. |
 | S21 | Not applicable | The containing composite owns this behavior. |
 | S22 | Not applicable | The containing composite owns this behavior. |
+| S23 | Not applicable | The containing menu owns its accessible name. |
 
 ### ki-confirmation
 
@@ -253,6 +256,10 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S27 | Adapted | The native item exposes link semantics. |
 | S28 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S29 | Not applicable | There is no pre-registration HTML. |
+| S30 | Adapted | A native modal contains platform traversal from its first presentation and requests screen-reader focus on the in-modal close control. |
+| S31 | Adapted | Programmatic opening uses the same modal entry. The close control receives the screen-reader focus request and native traversal reaches the actions. |
+| S32 | Not applicable | Native React children mount with the action list. Opening requires at least two authored actions. |
+| S33 | Adapted | The open event reports the state change. The operating system's modal show event controls accessibility entry, and the platform owns hardware focus. |
 
 ### ki-fab-menu-item
 
@@ -287,6 +294,10 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S27 | Adapted | A destination uses the native link role. |
 | S28 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S29 | Not applicable | There is no pre-registration HTML. |
+| S30 | Not applicable | The containing modal owns initial entry focus. |
+| S31 | Not applicable | The containing modal owns programmatic entry focus. |
+| S32 | Not applicable | Native items are React children and require no upgrade after mount. |
+| S33 | Not applicable | The containing modal owns entry focus and the open event. |
 
 ### ki-notification
 
@@ -301,6 +312,10 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S7 | Not applicable | The containing composite owns this behavior. |
 | S8 | Applies | An authored notification supplies its title. |
 | S9 | Not applicable | The containing composite owns this behavior. |
+| S10 | Not applicable | The notification center owns initial modal entry. |
+| S11 | Not applicable | The notification center owns programmatic entry. |
+| S12 | Not applicable | The notification center owns the bell and the modal. |
+| S13 | Not applicable | The notification center owns the feed filters. |
 
 ### ki-notification-center
 
@@ -315,6 +330,10 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S7 | Adapted | Android Back and Escape, iOS accessibility escape or the named close action dismiss. The overlay restores screen-reader focus to its mounted opener. |
 | S8 | Applies | An authored notification supplies its title. |
 | S9 | Adapted | Use a native invoker element for an external bell. The sheet stays open when that element changes. |
+| S10 | Adapted | A native modal contains platform traversal from its first presentation and requests screen-reader entry on the close action. |
+| S11 | Adapted | A programmatic opening exposes the named dialog and requests screen-reader entry on its close action. |
+| S12 | Not applicable | Moving to another React parent remounts the center. Replacing the bell on the same instance is covered by S9. |
+| S13 | Adapted | Native filter buttons keep their selected state and the platform owns hardware focus. The modal requests screen-reader entry once, on show. |
 
 ### ki-show-more
 

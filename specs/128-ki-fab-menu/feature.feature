@@ -208,3 +208,30 @@ Feature: Floating action menu
     Given a floating menu with a direct link named "New event" in an item
     When the page loads without JavaScript
     Then the link is readable and available to follow
+
+  # S30
+  Scenario: An initially expanded action menu preserves page focus
+    Given the user is focused on the page search field
+    When the Create menu renders already expanded
+    Then the Create actions are visible
+    And focus stays on the page search field
+
+  # S31
+  Scenario: An application can open a loaded action menu with entry focus
+    Given the Create action menu is loaded and closed
+    When the application opens the menu
+    Then focus reaches its first action
+
+  # S32
+  Scenario: Opening focus follows the first action when it becomes available
+    Given the Create action menu is ready before its actions
+    When the user opens the Create menu
+    Then the menu receives focus while its first action is unavailable
+    And that action receives focus when it becomes available while the menu still has focus
+
+  # S33
+  Scenario: An application can take focus after the menu opens
+    Given the Create menu and its actions are ready
+    When the user opens the Create menu
+    Then its first action receives focus before the application hears that it is open
+    And focus stays where the application moves it after opening

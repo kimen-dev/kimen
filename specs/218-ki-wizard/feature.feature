@@ -35,3 +35,10 @@ Feature: Complete a task in ordered steps
     Given a wizard on Review with Workspace set to Studio on the previous step
     When the user activates Finish
     Then the finish event includes Workspace with value Studio
+
+  # S7
+  Scenario: A first step arriving after the wizard renders preserves page focus
+    Given the wizard is on the page with no steps and the user is focused on search
+    When the Workspace step becomes available
+    Then the Workspace step is visible and current
+    And focus stays on search

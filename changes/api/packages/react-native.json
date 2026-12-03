@@ -594,7 +594,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiMenuProps {\n    anchor?: ReactNode;\n    clearLabel?: string;\n    filterLabel?: string;\n    filterResultsLabel?: string;\n    open?: boolean;\n    placement?: \"bottom-end\" | \"bottom-start\" | \"top-end\" | \"top-start\";\n    onKiSelect?: (detail: KiMenuSelectDetail) => void;\n    children?: ReactNode;\n    header?: ReactNode;\n    closeLabel?: string;\n    accessibilityLabel?: string;\n}"
+          "signature": "interface KiMenuProps {\n    anchor?: ReactNode;\n    clearLabel?: string;\n    filterLabel?: string;\n    filterResultsLabel?: string;\n    label?: string | undefined;\n    open?: boolean;\n    placement?: \"bottom-end\" | \"bottom-start\" | \"top-end\" | \"top-start\";\n    onKiSelect?: (detail: KiMenuSelectDetail) => void;\n    children?: ReactNode;\n    header?: ReactNode;\n    closeLabel?: string;\n    accessibilityLabel?: string;\n}"
         },
         "KiMenuSelectDetail": {
           "kinds": [

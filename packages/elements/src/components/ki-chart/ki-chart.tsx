@@ -762,14 +762,14 @@ export class KiChart {
     const scrollFocus = { tabindex: scrollable ? '0' : '-1' };
     return (
       <div part="card">
-        <header>
+        <div class="chart-heading">
           <Heading id="heading" part="heading">
             {this.heading}
           </Heading>
           <p id="description" part="description">
             {this.description}
           </p>
-        </header>
+        </div>
         <div class={{ body: true, donut: type === 'donut' }}>
           {matrixLegend.length > 0 && (
             <ul

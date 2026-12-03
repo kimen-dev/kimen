@@ -4955,7 +4955,7 @@
     },
     "hostMembers": {
       "closeLabel": "Localize the action that closes the native menu.",
-      "accessibilityLabel": "Name the menu surface. An authored invoker can provide the name instead."
+      "accessibilityLabel": "Supply a native name for the menu surface when label is omitted. An authored invoker can provide the name instead."
     },
     "memberGuidance": {
       "prop:anchor": {
