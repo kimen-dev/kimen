@@ -9,25 +9,34 @@ import { tokens as tab } from '@kimen/react-native/theme/onmars/ki-mobile-nav-it
 import { expect, it } from '@jest/globals';
 import { screen } from '@testing-library/react-native';
 
-import { renderNavigation } from './navigation-support.js';
+import { navigationThemed, renderNavigation } from './navigation-support.js';
 
 import { first, styles } from './support.js';
 
-it('S2 applies the bottom and logical inline safe-area insets outside the bar', async () => {
-  await renderNavigation(
-    <KiMobileNav safeAreaInsets={{ start: 17, end: 29, bottom: 34 }}>
+it('S2 updates the bottom and logical inline padding when the host changes insets', async () => {
+  const content = (safeAreaInsets: { start: number; end: number; bottom: number }) => (
+    <KiMobileNav safeAreaInsets={safeAreaInsets}>
       <KiMobileNavItem iconName="circle" href="/home">
         Home
       </KiMobileNavItem>
-    </KiMobileNav>,
-    [bar, tab],
+    </KiMobileNav>
   );
-  const row = first(screen.container.queryAll(({ props }) => props.role === 'tablist'));
-  if (!row.parent) throw new Error('Expected the bar inside the safe area');
-  expect(styles(row.parent)).toMatchObject({
+  const view = await renderNavigation(content({ start: 17, end: 29, bottom: 34 }), [bar, tab]);
+  const container = () => {
+    const row = first(screen.container.queryAll(({ props }) => props.role === 'tablist'));
+    if (!row.parent) throw new Error('Expected the bar inside the safe area');
+    return row.parent;
+  };
+  expect(styles(container())).toMatchObject({
     paddingInlineStart: 17,
     paddingInlineEnd: 29,
     paddingBottom: 34,
+  });
+  await view.rerender(navigationThemed(content({ start: 44, end: 21, bottom: 12 }), [bar, tab]));
+  expect(styles(container())).toMatchObject({
+    paddingInlineStart: 44,
+    paddingInlineEnd: 21,
+    paddingBottom: 12,
   });
   expect(styles(screen.getByRole('tab')).minHeight).toBeGreaterThanOrEqual(48);
 });

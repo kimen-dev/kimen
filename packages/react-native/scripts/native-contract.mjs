@@ -387,6 +387,11 @@ function generateComponent(tag, definition, stencil, entry) {
       '{ bottom?: number; start?: number; end?: number }',
       'Logical host safe-area insets in dp.',
     ],
+    fallbackLabel: [
+      'string',
+      'Localized accessible name for an unlabeled tab. Use {destination} to include its route.',
+      '"Destination {destination}"',
+    ],
     onDestinationSelect: [
       '(href: string) => void',
       'Called once with the activated destination for host routing.',

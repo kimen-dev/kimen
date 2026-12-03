@@ -1050,7 +1050,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiMobileNavItemProps {\n    count?: number | undefined;\n    countLabel?: string;\n    current?: boolean;\n    href?: string | undefined;\n    iconName: string;\n    children?: ReactNode;\n    accessibilityLabel?: string;\n    onDestinationSelect?: (href: string) => void;\n}"
+          "signature": "interface KiMobileNavItemProps {\n    count?: number | undefined;\n    countLabel?: string;\n    current?: boolean;\n    href?: string | undefined;\n    iconName: string;\n    children?: ReactNode;\n    accessibilityLabel?: string;\n    onDestinationSelect?: (href: string) => void;\n    fallbackLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-mobile-nav-item.js"

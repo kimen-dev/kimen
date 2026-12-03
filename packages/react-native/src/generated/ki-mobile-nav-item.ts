@@ -54,11 +54,20 @@ export interface KiMobileNavItemProps {
    * Use a host callback when the item is rendered without a navigation bar.
    */
   onDestinationSelect?: (href: string) => void;
+  /**
+   * Localized accessible name for an unlabeled tab. Use {destination} to include its route.
+   *
+   * Provides an accessible name when the tab has neither an explicit name nor exposed children.
+   *
+   * @defaultValue "Destination {destination}"
+   */
+  fallbackLabel?: string;
 }
 
 const KiMobileNavItemDefaults = {
   countLabel: "{count} new",
   current: false,
+  fallbackLabel: "Destination {destination}",
 } as const satisfies Partial<KiMobileNavItemProps>;
 
 export function resolveKiMobileNavItemProps(props: KiMobileNavItemProps): KiMobileNavItemProps & Required<Pick<KiMobileNavItemProps, keyof typeof KiMobileNavItemDefaults>> {
@@ -66,5 +75,6 @@ export function resolveKiMobileNavItemProps(props: KiMobileNavItemProps): KiMobi
     ...props,
     countLabel: props.countLabel === undefined ? KiMobileNavItemDefaults.countLabel : props.countLabel,
     current: props.current === undefined ? KiMobileNavItemDefaults.current : props.current,
+    fallbackLabel: props.fallbackLabel === undefined ? KiMobileNavItemDefaults.fallbackLabel : props.fallbackLabel,
   };
 }

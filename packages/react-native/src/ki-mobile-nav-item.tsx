@@ -8,6 +8,7 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiMobileNavItemProps } from './generated/ki-mobile-nav-item.js';
 import type { KiMobileNavItemProps } from './generated/ki-mobile-nav-item.js';
 import { MobileNavRoute } from './mobile-nav-context.js';
+import { hasTabContent } from './mobile-nav-name.js';
 import { navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
@@ -21,6 +22,7 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
     count,
     countLabel,
     current,
+    fallbackLabel,
     href,
     iconName,
     onDestinationSelect,
@@ -37,6 +39,11 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
     tokens['ki-mobile-nav-item-target-min'],
   );
   const ink = tokens[active ? 'ki-mobile-nav-item-current-fg' : 'ki-mobile-nav-item-fg'];
+  const name =
+    accessibilityLabel ??
+    (hasTabContent(children)
+      ? undefined
+      : fallbackLabel.replaceAll('{destination}', href?.split(/[?#]/u, 1)[0] ?? '').trim());
   const badge = formatCount(count);
   const full = formatCount(count, Number.MAX_VALUE);
   const caption: TextStyle = {
@@ -62,7 +69,7 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
     >
       <Pressable
         accessibilityRole="tab"
-        accessibilityLabel={accessibilityLabel}
+        accessibilityLabel={name}
         accessibilityState={{ selected: active }}
         accessibilityValue={
           full === undefined ? undefined : { text: countLabel.replaceAll('{count}', full) }

@@ -17,10 +17,10 @@ Feature: Native navigation composites
     Then the list closes and screen-reader focus returns to the overflow button
 
   # S2
-  Scenario: The bottom bar respects the host safe area
+  Scenario: The bottom bar applies host safe-area changes
     Given a native mobile navigation bar with bottom and inline safe-area insets
-    When the bar is displayed
-    Then its destination targets stay inside the safe area
+    When the host changes the insets
+    Then the bar updates its bottom and logical inline padding
 
   # S3
   Scenario: A screen reader suspends slide rotation
