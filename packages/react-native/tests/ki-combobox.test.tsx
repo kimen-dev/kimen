@@ -138,3 +138,20 @@ it('S5 lets the platform activate a result without committing on typing, Return 
   await fireEvent(paris, 'accessibilityTap');
   expect(change.mock.calls).toEqual([[{ value: 'pa' }]]);
 });
+
+it('S6 stays closed after an open combobox is disabled then re-enabled', async () => {
+  const component = (disabled: boolean) => (
+    <KiCombobox disabled={disabled} label="City">
+      {options}
+    </KiCombobox>
+  );
+  const view = await renderThemed(component(false), { groups });
+  await fireEvent.changeText(screen.getByRole('combobox'), 'Par');
+  expect(screen.getByRole('option', { name: 'Paris' })).toBeTruthy();
+  await view.rerender(themed(component(true), { groups }));
+  expect(screen.queryByRole('option')).toBeNull();
+  await view.rerender(themed(component(false), { groups }));
+  expect(screen.queryByRole('option')).toBeNull();
+  await fireEvent(screen.getByRole('combobox'), 'focus');
+  expect(screen.getByRole('option', { name: 'Rome' })).toBeTruthy();
+});

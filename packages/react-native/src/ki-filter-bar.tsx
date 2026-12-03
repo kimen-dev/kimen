@@ -68,7 +68,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
   const [menuKey, setMenuKey] = useState<string>();
   const [focused, setFocused] = useState<string>();
   const search = useRef<ComponentRef<typeof TextInput>>(null);
-  const opener = useRef<ComponentRef<typeof View>>(null);
+  const returnKey = useRef<string>(null);
   const buttons = useRef(new Map<string, ComponentRef<typeof View>>());
   const pending = useRef<KiFilterState>(null);
   const menus = readFilters(options.filters ?? options.filtersJson);
@@ -99,6 +99,10 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
     pending.current = null;
     options.onKiFilterChange?.({ value });
   });
+
+  useLayoutEffect(() => {
+    if (menuKey !== undefined && menu === undefined) setMenuKey(undefined);
+  }, [menu, menuKey]);
 
   function write(next: KiFilterValue) {
     const changed = normalizeFilterState(next, menus, ranges);
@@ -142,7 +146,8 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
   }
 
   function activate(key: string) {
-    opener.current = buttons.current.get(key) ?? null;
+    if (!buttons.current.has(key)) return;
+    returnKey.current = key;
     setMenuKey(key);
   }
 
@@ -339,7 +344,10 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
         open={menu !== undefined}
         label={menu?.label ?? options.label}
         closeLabel={options.closeLabel}
-        opener={opener}
+        restoreFocus={() => {
+          if (returnKey.current !== null)
+            focusOverlayTarget(buttons.current.get(returnKey.current));
+        }}
         onClose={dismiss}
       >
         {menu?.options.map(({ value, label }) => {

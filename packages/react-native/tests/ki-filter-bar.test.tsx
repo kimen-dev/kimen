@@ -3,6 +3,7 @@
 
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { AccessibilityInfo, Platform, View } from 'react-native';
 import { KiFilterBar } from '@kimen/react-native/ki-filter-bar';
 import { tokens as chip } from '@kimen/react-native/theme/onmars/ki-chip';
 import { tokens as chipGroup } from '@kimen/react-native/theme/onmars/ki-chip-group';
@@ -120,4 +121,32 @@ it('S1 ignores a queued filter row and remove action once close begins', async (
     remove();
   });
   expect(change).not.toHaveBeenCalled();
+});
+
+it('S10 retires a removed menu and ignores its detached opener at dismissal', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.useFakeTimers();
+  const focus = jest
+    .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+    .mockImplementation(() => undefined);
+  const prototype = (View as unknown as { prototype: object }).prototype;
+  const previous = Object.getOwnPropertyDescriptor(prototype, 'canonical');
+  Object.defineProperty(prototype, 'canonical', { configurable: true, value: { nativeTag: 781 } });
+  try {
+    const sample = (show: boolean) => <KiFilterBar filters={show ? filters : []} />;
+    const view = await renderThemed(sample(true), { groups });
+    await fireEvent.press(screen.getByRole('button', { name: 'City' }));
+    expect(screen.getByRole('option', { name: 'Paris' })).toBeTruthy();
+    await view.rerender(themed(sample(false), { groups }));
+    await act(() => jest.advanceTimersByTimeAsync(17));
+    expect(focus).not.toHaveBeenCalled();
+    await view.rerender(themed(sample(true), { groups }));
+    expect(screen.queryByRole('option')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'City' }));
+    expect(screen.getByRole('option', { name: 'Paris' })).toBeTruthy();
+  } finally {
+    if (previous) Object.defineProperty(prototype, 'canonical', previous);
+    else Reflect.deleteProperty(prototype, 'canonical');
+    jest.useRealTimers();
+  }
 });

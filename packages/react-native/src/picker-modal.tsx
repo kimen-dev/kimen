@@ -12,7 +12,8 @@ interface PickerModalProps {
   readonly open: boolean;
   readonly label: string;
   readonly closeLabel: string;
-  readonly opener: OverlayOpenerRef;
+  readonly opener?: OverlayOpenerRef | undefined;
+  readonly restoreFocus?: (() => void) | undefined;
   readonly initialFocus?: OverlayOpenerRef | undefined;
   readonly onClose: () => void;
   readonly header?: ReactNode;
@@ -26,6 +27,7 @@ export function PickerModal({
   label,
   closeLabel,
   opener,
+  restoreFocus,
   initialFocus,
   onClose,
   header,
@@ -42,6 +44,7 @@ export function PickerModal({
       interactive={open}
       label={label}
       openerRef={opener}
+      restoreFocus={restoreFocus}
       initialFocus={() => {
         focusOverlayTarget(initialFocus?.current ?? closeRef.current);
       }}

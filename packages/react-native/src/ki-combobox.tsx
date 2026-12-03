@@ -89,6 +89,14 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     roster.find((item) => item.value === value)?.label ?? labels.current.get(value) ?? value;
 
   useLayoutEffect(() => {
+    if (options.disabled && open) {
+      setOpen(false);
+      setQuery(undefined);
+      setFocused(false);
+    }
+  }, [open, options.disabled]);
+
+  useLayoutEffect(() => {
     labels.current = new Map(selected.map((value) => [value, labelFor(value)]));
     if (!pendingNotification.current) return;
     const detail = pendingNotification.current;
