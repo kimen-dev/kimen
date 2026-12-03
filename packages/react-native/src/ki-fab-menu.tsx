@@ -103,39 +103,37 @@ export function KiFabMenu(props: KiFabMenuProps) {
 
   return (
     <Theme.Provider value={modalTheme}>
-      {available && (
-        <FabPosition position={position} bottomInset={bottomInset}>
-          <View
-            pointerEvents={present ? 'none' : undefined}
-            importantForAccessibility={present ? 'no-hide-descendants' : undefined}
-            accessibilityElementsHidden={present}
-            style={{ alignSelf: 'flex-start', opacity: present ? zero : undefined }}
-          >
-            <FabControl
-              controlRef={openerRef}
-              label={label}
-              iconName={iconName}
-              size="md"
-              variant={variant}
-              paintOverride={
-                variant === 'secondary'
-                  ? {
-                      fill: tokens['ki-fab-menu-trigger-bg'],
-                      ink: tokens['ki-fab-menu-trigger-fg'],
-                      pressedFill: tokens['ki-fab-menu-trigger-active-bg'],
-                      pressedOverlay: tokens['ki-fab-menu-trigger-active-overlay'],
-                    }
-                  : undefined
-              }
-              expanded={false}
-              disabled={present}
-              onActivate={() => {
-                setOpen(true);
-              }}
-            />
-          </View>
-        </FabPosition>
-      )}
+      <FabPosition position={position} bottomInset={bottomInset}>
+        <View
+          pointerEvents={present ? 'none' : undefined}
+          importantForAccessibility={present ? 'no-hide-descendants' : undefined}
+          accessibilityElementsHidden={present}
+          style={{ alignSelf: 'flex-start', opacity: present ? zero : undefined }}
+        >
+          <FabControl
+            controlRef={openerRef}
+            label={label}
+            iconName={iconName}
+            size="md"
+            variant={variant}
+            paintOverride={
+              variant === 'secondary'
+                ? {
+                    fill: tokens['ki-fab-menu-trigger-bg'],
+                    ink: tokens['ki-fab-menu-trigger-fg'],
+                    pressedFill: tokens['ki-fab-menu-trigger-active-bg'],
+                    pressedOverlay: tokens['ki-fab-menu-trigger-active-overlay'],
+                  }
+                : undefined
+            }
+            expanded={false}
+            disabled={present || !available}
+            onActivate={() => {
+              setOpen(true);
+            }}
+          />
+        </View>
+      </FabPosition>
       <OverlayModal
         present={present}
         interactive={open}

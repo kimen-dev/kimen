@@ -81,18 +81,47 @@ it.each(['programmatic', 'touch'] as const)(
   },
 );
 
-it('S1 S2 S4 S5 S6 S7 S11 S16 exposes a bounded, ordered action list and delivers selection once', async () => {
+it.each(['android', 'ios'] as const)(
+  'S5 keeps Create visible and disabled with one action on %s',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    const open = jest.fn();
+    const view = await renderOverlay(
+      <KiFabMenu label="Create" onKiOpen={open}>
+        {items[0]}
+      </KiFabMenu>,
+    );
+    const trigger = screen.getByLabelText('Create');
+    expect(trigger).toBeVisible();
+    expect(trigger).toBeDisabled();
+    await fireEvent.press(trigger);
+    await fireEvent(trigger, 'accessibilityTap');
+    expect(open).not.toHaveBeenCalled();
+    expect(screen.queryAllByRole('menuitem')).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: 'Close menu' })).toBeNull();
+
+    await view.rerender(
+      overlayTheme(
+        <KiFabMenu label="Create" onKiOpen={open}>
+          {items}
+        </KiFabMenu>,
+      ),
+    );
+    const enabled = screen.getByRole('button', { name: 'Create', disabled: false });
+    await fireEvent.press(enabled);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('menuitem', { name: 'Action 0' })).toBeVisible();
+  },
+);
+
+it('S1 S2 S4 S6 S7 S16 exposes a bounded, ordered action list and delivers selection once', async () => {
   const select = jest.fn();
   const open = jest.fn();
   const close = jest.fn();
-  const view = await renderOverlay(<KiFabMenu label="Actions">{items[0]}</KiFabMenu>);
-  expect(screen.queryByRole('button', { name: 'Actions' })).toBeNull();
-  await view.rerender(
-    overlayTheme(
-      <KiFabMenu label="Actions" onKiSelect={select} onKiOpen={open} onKiClose={close}>
-        {items}
-      </KiFabMenu>,
-    ),
+  await renderOverlay(
+    <KiFabMenu label="Actions" onKiSelect={select} onKiOpen={open} onKiClose={close}>
+      {items}
+    </KiFabMenu>,
   );
   await fireEvent(action('Actions'), 'accessibilityTap');
   expect(open).toHaveBeenCalledTimes(1);
