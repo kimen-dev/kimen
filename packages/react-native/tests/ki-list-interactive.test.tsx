@@ -258,3 +258,30 @@ it.each(selectionModes)(
     expect(choice).toHaveProp('accessibilityLabel', 'North');
   },
 );
+
+it.each(selectionModes)(
+  'S2 S6 S8 uses the resolved display style for the $role name and value',
+  async ({ selection, role }) => {
+    const change = jest.fn();
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <View>
+            <View style={[{ display: 'flex' }, [null, { display: 'none' }]]}>
+              <Text>South</Text>
+            </View>
+            <Text style={{ display: 'none' }}>West</Text>
+            <View style={[{ display: 'none' }, [{ display: 'flex' }]]}>
+              <Text>North</Text>
+            </View>
+          </View>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    const choice = screen.getByRole(role);
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value: selection === 'single' ? 'North' : ['North'] }]]);
+    expect(choice).toHaveProp('accessibilityLabel', 'North');
+  },
+);

@@ -19,7 +19,7 @@ import {
   useState,
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ViewProps, ViewStyle } from 'react-native';
 
 import { countAuthoredControls, isAuthoredControl } from './authored-interaction.js';
@@ -56,6 +56,7 @@ function rowText(content: ReactNode): string {
         props['aria-labelledby'] !== undefined ||
         props.accessibilityRole !== undefined ||
         props.role !== undefined ||
+        StyleSheet.flatten(props.style)?.display === 'none' ||
         isAuthoredControl(node)
       )
         return '';
