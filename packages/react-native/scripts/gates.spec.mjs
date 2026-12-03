@@ -33,3 +33,10 @@ it('bundles public theme entries through the packed export targets', async () =>
   expect(inputs.some((path) => path.startsWith('src/'))).toBe(false);
   expect(() => bundleNativeEntry('./theme/missing')).toThrow('Could not resolve');
 });
+
+it('keeps the Timeline entry budgets within the pair limit', async () => {
+  const { default: budgets } = await import('../size-budgets.json', {
+    with: { type: 'json' },
+  });
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBeLessThanOrEqual(5939);
+});
