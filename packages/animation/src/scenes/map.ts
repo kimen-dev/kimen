@@ -1,3 +1,4 @@
+import { captureTextLayout } from '../engine/text-layout.js';
 import type { Schedule } from '../contracts/scene-definition.js';
 import type { SceneDefinition } from '../engine/stage.js';
 
@@ -34,7 +35,7 @@ export const definition: SceneDefinition<MapData> = {
   descriptor: {
     id: 'map',
     name: 'Map',
-    family: 'things',
+    family: 'things-and-quantities',
     question: 'Where are the places, and which route connects them?',
     use: 'To situate named places on a schematic and follow the route between the final two.',
     avoid: 'For positions that carry no meaning (Network), measured amounts or exact geography.',
@@ -122,6 +123,7 @@ export const definition: SceneDefinition<MapData> = {
       stage.dot({ id, x, y, radius: 7, hidden: true });
       stage.text({
         id: labelId,
+        ...(captureTextLayout ? { sourcePath: `data.places[${String(index)}]` } : {}),
         x: labelX,
         y: y + 5,
         text: label,

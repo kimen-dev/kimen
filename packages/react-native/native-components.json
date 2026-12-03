@@ -1,202 +1,125 @@
 {
-  "ki-avatar": {
+  "ki-alert": {
     "status": "landed",
     "exclusions": [
       {
-        "members": ["part:avatar", "part:icon", "part:image", "part:initials"],
-        "reason": "Native views have no shadow parts."
-      },
-      {
         "members": [
-          "css:--ki-avatar-bg",
-          "css:--ki-avatar-border-color",
-          "css:--ki-avatar-border-width",
-          "css:--ki-avatar-fg",
-          "css:--ki-avatar-font-family",
-          "css:--ki-avatar-font-weight",
-          "css:--ki-avatar-lg-font-size",
-          "css:--ki-avatar-lg-icon-size",
-          "css:--ki-avatar-lg-size",
-          "css:--ki-avatar-md-font-size",
-          "css:--ki-avatar-md-icon-size",
-          "css:--ki-avatar-md-size",
-          "css:--ki-avatar-radius",
-          "css:--ki-avatar-sm-font-size",
-          "css:--ki-avatar-sm-icon-size",
-          "css:--ki-avatar-sm-size",
-          "css:--ki-avatar-xl-font-size",
-          "css:--ki-avatar-xl-icon-size",
-          "css:--ki-avatar-xl-size",
-          "css:--ki-avatar-xs-font-size",
-          "css:--ki-avatar-xs-icon-size",
-          "css:--ki-avatar-xs-size",
-          "css:--ki-avatar-xxs-font-size",
-          "css:--ki-avatar-xxs-icon-size",
-          "css:--ki-avatar-xxs-size",
-          "css:--ki-counter-dot-size",
-          "css:--ki-motion-duration-fast",
-          "css:--ki-motion-easing-out",
-          "css:--ki-status-size"
+          "part:actions",
+          "part:alert",
+          "part:card",
+          "part:dismiss",
+          "part:heading",
+          "part:icon",
+          "part:message"
         ],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
-      }
-    ],
-    "traceability": [
-      {
-        "matrix": "278-react-native-display-primitives",
-        "heading": "ki-avatar",
-        "spec": "019-ki-avatar"
-      }
-    ],
-    "memberGuidance": {
-      "slot:counter": {
-        "text": "Decorative KiCounter at block-start and inline-end. A dot follows the lower trailing edge. Include its meaning in label.",
-        "reason": "Describe placement for native slot content."
-      },
-      "slot:status": {
-        "text": "KiStatus at the lower trailing edge with an independent accessible name.",
-        "reason": "Describe native accessibility scope."
-      }
-    }
-  },
-  "ki-avatar-group": {
-    "status": "landed",
-    "exclusions": [
-      {
-        "members": ["part:counter", "part:group"],
         "reason": "Native views have no shadow parts."
       },
       {
         "members": [
-          "css:--ki-avatar-font-family",
-          "css:--ki-avatar-font-weight",
-          "css:--ki-avatar-group-counter-bg",
-          "css:--ki-avatar-group-counter-border-color",
-          "css:--ki-avatar-group-counter-border-width",
-          "css:--ki-avatar-group-counter-fg",
-          "css:--ki-avatar-group-counter-radius",
-          "css:--ki-avatar-group-counter-shadow",
-          "css:--ki-avatar-group-lg-counter-font-size",
-          "css:--ki-avatar-group-lg-counter-padding-inline",
-          "css:--ki-avatar-group-lg-overlap",
-          "css:--ki-avatar-group-md-counter-font-size",
-          "css:--ki-avatar-group-md-counter-padding-inline",
-          "css:--ki-avatar-group-md-overlap",
-          "css:--ki-avatar-group-ring-color",
-          "css:--ki-avatar-group-ring-width",
-          "css:--ki-avatar-group-sm-counter-font-size",
-          "css:--ki-avatar-group-sm-counter-padding-inline",
-          "css:--ki-avatar-group-sm-overlap",
-          "css:--ki-avatar-group-xl-counter-font-size",
-          "css:--ki-avatar-group-xl-counter-padding-inline",
-          "css:--ki-avatar-group-xl-overlap",
-          "css:--ki-avatar-group-xs-counter-font-size",
-          "css:--ki-avatar-group-xs-counter-padding-inline",
-          "css:--ki-avatar-group-xs-overlap",
-          "css:--ki-avatar-group-xxs-counter-font-size",
-          "css:--ki-avatar-group-xxs-counter-padding-inline",
-          "css:--ki-avatar-group-xxs-overlap",
-          "css:--ki-avatar-lg-font-size",
-          "css:--ki-avatar-lg-icon-size",
-          "css:--ki-avatar-lg-size",
-          "css:--ki-avatar-md-font-size",
-          "css:--ki-avatar-md-icon-size",
-          "css:--ki-avatar-md-size",
-          "css:--ki-avatar-radius",
-          "css:--ki-avatar-sm-font-size",
-          "css:--ki-avatar-sm-icon-size",
-          "css:--ki-avatar-sm-size",
-          "css:--ki-avatar-xl-font-size",
-          "css:--ki-avatar-xl-icon-size",
-          "css:--ki-avatar-xl-size",
-          "css:--ki-avatar-xs-font-size",
-          "css:--ki-avatar-xs-icon-size",
-          "css:--ki-avatar-xs-size",
-          "css:--ki-avatar-xxs-font-size",
-          "css:--ki-avatar-xxs-icon-size",
-          "css:--ki-avatar-xxs-size",
-          "css:--ki-effect-component-secondary-hover-shadow",
+          "css:--ki-alert-actions-gap",
+          "css:--ki-alert-border-width",
+          "css:--ki-alert-card-shadow",
+          "css:--ki-alert-danger-bg",
+          "css:--ki-alert-danger-border",
+          "css:--ki-alert-danger-fg",
+          "css:--ki-alert-danger-icon-bg",
+          "css:--ki-alert-danger-icon-fg",
+          "css:--ki-alert-dismiss-active-fg",
+          "css:--ki-alert-dismiss-backdrop-filter",
+          "css:--ki-alert-dismiss-border-width",
+          "css:--ki-alert-dismiss-hover-bg",
+          "css:--ki-alert-dismiss-hover-fg",
+          "css:--ki-alert-dismiss-icon-size",
+          "css:--ki-alert-dismiss-radius",
+          "css:--ki-alert-dismiss-rest-fg",
+          "css:--ki-alert-dismiss-size",
+          "css:--ki-alert-focus-ring-color",
+          "css:--ki-alert-focus-ring-offset",
+          "css:--ki-alert-focus-ring-shadow",
+          "css:--ki-alert-focus-ring-width",
+          "css:--ki-alert-font-size",
+          "css:--ki-alert-gap",
+          "css:--ki-alert-heading-font-family",
+          "css:--ki-alert-heading-font-size",
+          "css:--ki-alert-heading-font-weight",
+          "css:--ki-alert-icon-gap",
+          "css:--ki-alert-icon-glyph-size",
+          "css:--ki-alert-icon-radius",
+          "css:--ki-alert-icon-size",
+          "css:--ki-alert-info-bg",
+          "css:--ki-alert-info-border",
+          "css:--ki-alert-info-fg",
+          "css:--ki-alert-info-icon-bg",
+          "css:--ki-alert-info-icon-fg",
+          "css:--ki-alert-inline-icon-glyph-size",
+          "css:--ki-alert-inline-icon-size",
+          "css:--ki-alert-line-height",
+          "css:--ki-alert-message-line-height",
+          "css:--ki-alert-neutral-bg",
+          "css:--ki-alert-neutral-border",
+          "css:--ki-alert-neutral-fg",
+          "css:--ki-alert-neutral-icon-bg",
+          "css:--ki-alert-neutral-icon-fg",
+          "css:--ki-alert-padding-block",
+          "css:--ki-alert-padding-inline",
+          "css:--ki-alert-radius",
+          "css:--ki-alert-shell-backdrop-filter",
+          "css:--ki-alert-shell-bg",
+          "css:--ki-alert-shell-padding",
+          "css:--ki-alert-shell-radius",
+          "css:--ki-alert-success-bg",
+          "css:--ki-alert-success-border",
+          "css:--ki-alert-success-fg",
+          "css:--ki-alert-success-icon-bg",
+          "css:--ki-alert-success-icon-fg",
+          "css:--ki-alert-text-gap",
+          "css:--ki-alert-warning-bg",
+          "css:--ki-alert-warning-border",
+          "css:--ki-alert-warning-fg",
+          "css:--ki-alert-warning-icon-bg",
+          "css:--ki-alert-warning-icon-fg",
+          "css:--ki-density-space-scale",
+          "css:--ki-density-target-min",
+          "css:--ki-effect-component-secondary-default-shadow",
+          "css:--ki-motion-distance-sm",
           "css:--ki-motion-duration-fast",
           "css:--ki-motion-duration-medium-1",
           "css:--ki-motion-easing-out",
-          "css:--ki-motion-easing-standard"
+          "css:--ki-motion-easing-standard",
+          "css:--ki-outline-secondary-button-top",
+          "css:--ki-surface-special-light-s0-dark-s2",
+          "css:--ki-typography-family-body"
         ],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }
     ],
     "traceability": [
       {
-        "matrix": "278-react-native-display-primitives",
-        "heading": "ki-avatar-group",
-        "spec": "019-ki-avatar"
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-alert",
+        "spec": "011-ki-alert"
       }
     ],
+    "guidance": {
+      "description": {
+        "text": "Display inline urgency with an optional heading, icon, actions, and dismiss control.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenToUse": {
+        "text": "Use alerts for messages associated with the current screen.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Use a toast for a transient message out of the content flow.",
+        "reason": "Describe native views, slots and platform interaction."
+      }
+    },
     "memberGuidance": {
-      "slot:(default)": {
-        "text": "Direct KiAvatar children in source order. The group supplies size and excludes members past the cap.",
-        "reason": "Describe native child composition."
+      "event:ki-dismiss": {
+        "text": "Called with null after the user dismisses the rendered alert. A dismissed prop change emits no callback.",
+        "reason": "Retain the CEM null detail and notify after committing the removal."
       }
     }
-  },
-  "ki-badge": {
-    "status": "landed",
-    "exclusions": [
-      {
-        "members": ["part:badge"],
-        "reason": "Native views have no shadow parts."
-      },
-      {
-        "members": [
-          "css:--ki-badge-backdrop-filter",
-          "css:--ki-badge-border-width",
-          "css:--ki-badge-danger-bg",
-          "css:--ki-badge-danger-border",
-          "css:--ki-badge-danger-fg",
-          "css:--ki-badge-font-family",
-          "css:--ki-badge-font-weight",
-          "css:--ki-badge-info-bg",
-          "css:--ki-badge-info-border",
-          "css:--ki-badge-info-fg",
-          "css:--ki-badge-md-font-size",
-          "css:--ki-badge-md-height",
-          "css:--ki-badge-md-line-height",
-          "css:--ki-badge-md-padding-inline",
-          "css:--ki-badge-md-radius",
-          "css:--ki-badge-neutral-bg",
-          "css:--ki-badge-neutral-border",
-          "css:--ki-badge-neutral-border-width",
-          "css:--ki-badge-neutral-fg",
-          "css:--ki-badge-sm-font-size",
-          "css:--ki-badge-sm-height",
-          "css:--ki-badge-sm-line-height",
-          "css:--ki-badge-sm-padding-inline",
-          "css:--ki-badge-sm-radius",
-          "css:--ki-badge-success-bg",
-          "css:--ki-badge-success-border",
-          "css:--ki-badge-success-fg",
-          "css:--ki-badge-warning-bg",
-          "css:--ki-badge-warning-border",
-          "css:--ki-badge-warning-fg",
-          "css:--ki-badge-xs-font-size",
-          "css:--ki-badge-xs-height",
-          "css:--ki-badge-xs-line-height",
-          "css:--ki-badge-xs-padding-inline",
-          "css:--ki-badge-xs-radius",
-          "css:--ki-effect-component-secondary-default-shadow",
-          "css:--ki-motion-duration-fast",
-          "css:--ki-motion-easing-out",
-          "css:--ki-outline-secondary-button-bottom"
-        ],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
-      }
-    ],
-    "traceability": [
-      {
-        "matrix": "278-react-native-display-primitives",
-        "heading": "ki-badge",
-        "spec": "010-ki-badge"
-      }
-    ]
   },
   "ki-button": {
     "status": "landed",
@@ -600,449 +523,223 @@
       }
     }
   },
-  "ki-calendar": {
+  "ki-dialog": {
     "status": "landed",
     "exclusions": [
       {
-        "members": ["part:day", "part:event", "part:grid"],
+        "members": ["part:body", "part:dialog", "part:footer", "part:header", "part:heading"],
         "reason": "Native views have no shadow parts."
       },
       {
         "members": [
-          "css:--ki-button-font-weight",
-          "css:--ki-button-quaternary-neutral-active-bg",
-          "css:--ki-button-quaternary-neutral-hover-bg",
-          "css:--ki-button-sm-font-size",
-          "css:--ki-button-sm-height",
-          "css:--ki-button-sm-radius",
-          "css:--ki-button-xs-height",
-          "css:--ki-button-xs-radius",
-          "css:--ki-calendar-bg",
-          "css:--ki-calendar-cell-min-block",
-          "css:--ki-calendar-event-mark-size",
-          "css:--ki-calendar-fg",
-          "css:--ki-calendar-line-color",
-          "css:--ki-calendar-padding",
-          "css:--ki-calendar-radius",
-          "css:--ki-calendar-series-1",
-          "css:--ki-calendar-series-2",
-          "css:--ki-calendar-series-3",
-          "css:--ki-calendar-series-4",
-          "css:--ki-calendar-today-bg",
-          "css:--ki-calendar-today-fg",
-          "css:--ki-control-border-width",
+          "css:--ki-button-primary-neutral-rest-bg",
+          "css:--ki-button-primary-neutral-rest-fg",
+          "css:--ki-control-radius-item",
+          "css:--ki-control-size-md",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
+          "css:--ki-dialog-backdrop-bg",
+          "css:--ki-dialog-backdrop-filter",
+          "css:--ki-dialog-bg",
+          "css:--ki-dialog-bg-image",
+          "css:--ki-dialog-body-padding-block-end",
+          "css:--ki-dialog-body-padding-block-start",
+          "css:--ki-dialog-body-padding-inline",
+          "css:--ki-dialog-border",
+          "css:--ki-dialog-divider-color",
+          "css:--ki-dialog-divider-width",
+          "css:--ki-dialog-fg",
+          "css:--ki-dialog-focus-ring-color",
+          "css:--ki-dialog-focus-ring-offset",
+          "css:--ki-dialog-focus-ring-width",
+          "css:--ki-dialog-footer-padding-block-end",
+          "css:--ki-dialog-footer-padding-block-start",
+          "css:--ki-dialog-footer-padding-inline",
+          "css:--ki-dialog-fullscreen-backdrop-filter",
+          "css:--ki-dialog-fullscreen-bg",
+          "css:--ki-dialog-fullscreen-bg-image",
+          "css:--ki-dialog-fullscreen-fg",
+          "css:--ki-dialog-fullscreen-header-border",
+          "css:--ki-dialog-fullscreen-header-height",
+          "css:--ki-dialog-gap",
+          "css:--ki-dialog-heading-font-family",
+          "css:--ki-dialog-heading-font-size",
+          "css:--ki-dialog-heading-font-weight",
+          "css:--ki-dialog-heading-letter-spacing",
+          "css:--ki-dialog-heading-line-height",
+          "css:--ki-dialog-heading-padding-block-end",
+          "css:--ki-dialog-heading-padding-block-start",
+          "css:--ki-dialog-heading-padding-inline",
+          "css:--ki-dialog-max-width",
+          "css:--ki-dialog-min-width",
+          "css:--ki-dialog-motion-duration",
+          "css:--ki-dialog-motion-easing",
+          "css:--ki-dialog-padding",
+          "css:--ki-dialog-radius",
+          "css:--ki-dialog-shadow",
+          "css:--ki-elevation-none",
           "css:--ki-focus-primary",
-          "css:--ki-focus-ring-color",
-          "css:--ki-focus-ring-width",
           "css:--ki-layout-spacing-md",
-          "css:--ki-layout-spacing-xl",
           "css:--ki-layout-spacing-xs",
+          "css:--ki-motion-distance-md",
           "css:--ki-motion-duration-fast",
-          "css:--ki-motion-easing-standard",
-          "css:--ki-motion-scale-pressed",
-          "css:--ki-status-radius",
-          "css:--ki-surface-s1",
-          "css:--ki-text-supporting",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard-accelerate",
+          "css:--ki-spacing-action-hairline",
+          "css:--ki-state-layer-hover",
+          "css:--ki-state-layer-pressed",
+          "css:--ki-surface-transparent",
           "css:--ki-typography-family-body",
-          "css:--ki-typography-family-display",
-          "css:--ki-typography-size-caption-1",
-          "css:--ki-typography-size-title-2",
-          "css:--ki-typography-visually-hidden-size",
-          "css:--ki-typography-weight-body-semibold",
-          "css:--ki-typography-weight-display-normal"
+          "css:--ki-typography-family-heading",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-weight-body-normal",
+          "css:--ki-typography-weight-body-semibold"
         ],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
-      }
-    ],
-    "traceability": [
-      {
-        "matrix": "288-react-native-data-leaf",
-        "heading": "ki-calendar",
-        "spec": "234-ki-calendar"
-      }
-    ],
-    "memberGuidance": {
-      "prop:moreLabel": {
-        "text": "Localized template for a day’s inline overflow toggle. Supply {count}.",
-        "reason": "The native grid expands overflow in place."
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       },
-      "slot:(default)": {
-        "text": "Direct KiCalendarEvent children when events is omitted.",
-        "reason": "Native declarations are read from React children."
+      {
+        "members": ["method:close", "method:show"],
+        "reason": "React callers update the open prop or the keyed child list to control presentation."
       }
-    }
-  },
-  "ki-calendar-event": {
-    "status": "landed",
+    ],
     "traceability": [
       {
-        "matrix": "288-react-native-data-leaf",
-        "heading": "ki-calendar-event",
-        "spec": "234-ki-calendar"
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-dialog",
+        "spec": "012-ki-dialog"
       }
     ],
     "guidance": {
       "description": {
-        "text": "Declares a scheduled event for the native calendar.",
-        "reason": "Native events are exposed by the containing calendar."
+        "text": "Present focused content in a native modal.",
+        "reason": "Describe native views, slots and platform interaction."
       },
       "whenToUse": {
-        "text": "Compose with KiCalendar when passing event declarations as children.",
-        "reason": "Refer to the native calendar entry."
+        "text": "Drive visibility through open and handle ki-close. Use restoreFocus to return to a custom opener.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Use an inline drawer when the surrounding screen must remain interactive.",
+        "reason": "Describe native views, slots and platform interaction."
       }
     },
-    "memberGuidance": {
-      "prop:eventId": {
-        "text": "Stable app ID. Supply it when declaring this event inside KiCalendar.",
-        "reason": "React declarations do not have a DOM host ID."
-      }
-    }
-  },
-  "ki-checkbox": {
-    "status": "landed",
-    "exclusions": [
-      {
-        "members": ["part:control", "part:error", "part:help", "part:label", "part:label-hint"],
-        "reason": "Native views have no shadow parts."
-      },
-      {
-        "members": [
-          "css:--ki-checkbox-border-width",
-          "css:--ki-checkbox-checked-active-bg",
-          "css:--ki-checkbox-checked-active-border",
-          "css:--ki-checkbox-checked-active-fg",
-          "css:--ki-checkbox-checked-disabled-bg",
-          "css:--ki-checkbox-checked-disabled-border",
-          "css:--ki-checkbox-checked-disabled-fg",
-          "css:--ki-checkbox-checked-hover-bg",
-          "css:--ki-checkbox-checked-hover-border",
-          "css:--ki-checkbox-checked-hover-fg",
-          "css:--ki-checkbox-checked-rest-bg",
-          "css:--ki-checkbox-checked-rest-border",
-          "css:--ki-checkbox-checked-rest-fg",
-          "css:--ki-checkbox-control-size",
-          "css:--ki-checkbox-focus-ring-color",
-          "css:--ki-checkbox-focus-ring-offset",
-          "css:--ki-checkbox-focus-ring-shadow",
-          "css:--ki-checkbox-focus-ring-width",
-          "css:--ki-checkbox-gap",
-          "css:--ki-checkbox-indeterminate-active-bg",
-          "css:--ki-checkbox-indeterminate-active-border",
-          "css:--ki-checkbox-indeterminate-active-fg",
-          "css:--ki-checkbox-indeterminate-disabled-bg",
-          "css:--ki-checkbox-indeterminate-disabled-border",
-          "css:--ki-checkbox-indeterminate-disabled-fg",
-          "css:--ki-checkbox-indeterminate-hover-bg",
-          "css:--ki-checkbox-indeterminate-hover-border",
-          "css:--ki-checkbox-indeterminate-hover-fg",
-          "css:--ki-checkbox-indeterminate-rest-bg",
-          "css:--ki-checkbox-indeterminate-rest-border",
-          "css:--ki-checkbox-indeterminate-rest-fg",
-          "css:--ki-checkbox-invalid-bg",
-          "css:--ki-checkbox-invalid-border",
-          "css:--ki-checkbox-invalid-fg",
-          "css:--ki-checkbox-label-font-size",
-          "css:--ki-checkbox-label-font-weight",
-          "css:--ki-checkbox-label-hint-fg",
-          "css:--ki-checkbox-label-hint-gap",
-          "css:--ki-checkbox-label-line-height",
-          "css:--ki-checkbox-lg-control-size",
-          "css:--ki-checkbox-lg-min-target",
-          "css:--ki-checkbox-min-target",
-          "css:--ki-checkbox-radius",
-          "css:--ki-checkbox-sm-control-size",
-          "css:--ki-checkbox-sm-gap",
-          "css:--ki-checkbox-sm-label-font-size",
-          "css:--ki-checkbox-sm-label-line-height",
-          "css:--ki-checkbox-sm-min-target",
-          "css:--ki-checkbox-unchecked-active-bg",
-          "css:--ki-checkbox-unchecked-active-border",
-          "css:--ki-checkbox-unchecked-active-fg",
-          "css:--ki-checkbox-unchecked-disabled-bg",
-          "css:--ki-checkbox-unchecked-disabled-border",
-          "css:--ki-checkbox-unchecked-disabled-fg",
-          "css:--ki-checkbox-unchecked-hover-bg",
-          "css:--ki-checkbox-unchecked-hover-border",
-          "css:--ki-checkbox-unchecked-hover-fg",
-          "css:--ki-checkbox-unchecked-rest-bg",
-          "css:--ki-checkbox-unchecked-rest-border",
-          "css:--ki-checkbox-unchecked-rest-fg",
-          "css:--ki-density-target-min",
-          "css:--ki-effect-component-primary-default-shadow",
-          "css:--ki-motion-duration-fast",
-          "css:--ki-motion-easing-emphasized-out",
-          "css:--ki-motion-easing-out",
-          "css:--ki-motion-easing-standard",
-          "css:--ki-surface-special-dark-s0-light-s2",
-          "css:--ki-surface-special-light-s0-dark-s4",
-          "css:--ki-text-danger-high-em",
-          "css:--ki-text-high-em",
-          "css:--ki-text-supporting",
-          "css:--ki-typography-family-body",
-          "css:--ki-typography-line-height-caption-2",
-          "css:--ki-typography-size-caption-2",
-          "css:--ki-typography-weight-body-normal"
-        ],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
-      },
-      {
-        "members": ["prop:name"],
-        "reason": "Browser form serialization is outside this native field."
-      }
-    ],
     "hostMembers": {
-      "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
+      "restoreFocus": "The host can restore focus to the opener after native dismissal.",
+      "initialFocus": "The host can focus the first appropriate control when native presentation completes.",
+      "openerRef": "The modal restores screen-reader focus to this mounted opener after dismissal."
     },
-    "guidance": {
-      "whenToUse": {
-        "text": "Choose an independent option, including a mixed selection.",
-        "reason": "Describe when to render the native field."
-      },
-      "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
-      }
-    },
-    "traceability": [
-      {
-        "matrix": "280-react-native-forms",
-        "heading": "ki-checkbox",
-        "spec": "006-ki-checkbox"
-      }
-    ],
     "memberGuidance": {
-      "prop:checked": {
-        "text": "Current state. Store the value reported by onChange and pass it back.",
-        "reason": "Committed choices are owned by the app."
+      "prop:open": {
+        "text": "Set the open prop to present the native surface. Update it again to reopen after a dismissal.",
+        "reason": "React controls visibility without DOM attributes."
+      },
+      "event:ki-close": {
+        "text": "Reports the dismissal reason after the native modal closes and focus restoration runs.",
+        "reason": "The completion callback follows dismissal. The fullscreen request callback carries the veto."
+      }
+    },
+    "cancellableEvents": {
+      "ki-close": {
+        "requestCallback": "onKiRequestClose",
+        "reason": "Native fullscreen dismissals expose a synchronous veto separately from the completion callback.",
+        "firesWhen": "Before a fullscreen close action or platform escape. Return false to keep the dialog open."
       }
     }
   },
-  "ki-checkbox-group": {
+  "ki-drawer": {
     "status": "landed",
     "exclusions": [
       {
-        "members": ["part:error", "part:help", "part:label"],
-        "reason": "Native views have no shadow parts."
-      },
-      {
         "members": [
-          "css:--ki-checkbox-group-gap",
-          "css:--ki-radio-group-label-font-size",
-          "css:--ki-radio-group-label-font-weight",
-          "css:--ki-radio-group-label-line-height",
-          "css:--ki-text-danger-high-em",
-          "css:--ki-text-high-em",
-          "css:--ki-text-med-em",
-          "css:--ki-text-supporting",
-          "css:--ki-typography-family-body",
-          "css:--ki-typography-line-height-caption-2",
-          "css:--ki-typography-size-caption-2",
-          "css:--ki-typography-weight-body-normal"
+          "part:body",
+          "part:close",
+          "part:dialog",
+          "part:footer",
+          "part:handle",
+          "part:header",
+          "part:heading"
         ],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
-      },
-      {
-        "members": ["prop:name"],
-        "reason": "Browser form serialization is outside this native field."
-      }
-    ],
-    "dependentDefaults": {
-      "value": {
-        "source": "this.defaultValue",
-        "value": [],
-        "trackOmission": true,
-        "reason": "Native rendering distinguishes omitted value (checked children) from an explicitly empty selection. The generated default remains a per-resolution empty array."
-      }
-    },
-    "guidance": {
-      "whenToUse": {
-        "text": "Collect independent choices under a shared label and validation message.",
-        "reason": "Describe when to render the native field."
-      },
-      "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
-      }
-    },
-    "traceability": [
-      {
-        "matrix": "280-react-native-forms",
-        "heading": "ki-checkbox-group",
-        "spec": "077-ki-checkbox-group"
-      }
-    ],
-    "memberGuidance": {
-      "prop:value": {
-        "text": "Selected option values. Omit to use the children’s initial checked states. Pass an empty array to clear the selection.",
-        "reason": "Distinguish omitted and explicitly empty values on native."
-      }
-    }
-  },
-  "ki-counter": {
-    "status": "landed",
-    "exclusions": [
-      {
-        "members": ["part:indicator"],
         "reason": "Native views have no shadow parts."
       },
       {
         "members": [
-          "css:--ki-counter-backdrop-filter",
-          "css:--ki-counter-bg",
-          "css:--ki-counter-bg-image",
-          "css:--ki-counter-dot-size",
-          "css:--ki-counter-fg",
-          "css:--ki-counter-font-family",
-          "css:--ki-counter-font-size",
-          "css:--ki-counter-font-weight",
-          "css:--ki-counter-neutral-bg",
-          "css:--ki-counter-neutral-fg",
-          "css:--ki-counter-padding-inline",
-          "css:--ki-counter-primary-bg",
-          "css:--ki-counter-primary-fg",
-          "css:--ki-counter-radius",
-          "css:--ki-counter-ring",
-          "css:--ki-counter-ring-width",
-          "css:--ki-counter-size",
-          "css:--ki-counter-success-bg",
-          "css:--ki-counter-success-fg"
-        ],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
-      },
-      {
-        "members": ["prop:for"],
-        "reason": "Native layout has no document IDs or scrollport anchoring. Place the counter in the trigger slot."
-      }
-    ],
-    "traceability": [
-      {
-        "matrix": "278-react-native-display-primitives",
-        "heading": "ki-counter",
-        "spec": "072-ki-counter"
-      }
-    ]
-  },
-  "ki-divider": {
-    "status": "landed",
-    "exclusions": [
-      {
-        "members": ["part:divider"],
-        "reason": "Native views have no shadow parts."
-      },
-      {
-        "members": [
-          "css:--ki-divider-color",
-          "css:--ki-divider-radius",
-          "css:--ki-divider-spacing",
-          "css:--ki-divider-thickness",
+          "css:--ki-corner-control",
+          "css:--ki-density-space-scale",
+          "css:--ki-density-target-min",
+          "css:--ki-dialog-backdrop-bg",
+          "css:--ki-dialog-divider-width",
+          "css:--ki-drawer-backdrop-filter",
+          "css:--ki-drawer-bg",
+          "css:--ki-drawer-bg-image",
+          "css:--ki-drawer-close-size",
+          "css:--ki-drawer-fg",
+          "css:--ki-drawer-handle-color",
+          "css:--ki-drawer-handle-size",
+          "css:--ki-drawer-handle-thickness",
+          "css:--ki-drawer-heading-font-family",
+          "css:--ki-drawer-radius",
+          "css:--ki-drawer-shadow",
+          "css:--ki-drawer-size",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-2xl",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xl",
           "css:--ki-motion-duration-fast",
-          "css:--ki-motion-easing-standard-decelerate",
-          "css:--ki-typography-family-body"
+          "css:--ki-motion-duration-medium-1",
+          "css:--ki-motion-easing-out",
+          "css:--ki-outline-low-em",
+          "css:--ki-surface-hover-overlay-inverse",
+          "css:--ki-surface-transparent",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-title-2",
+          "css:--ki-typography-size-title-2",
+          "css:--ki-typography-weight-body-semibold"
         ],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
-      }
-    ],
-    "traceability": [
-      {
-        "matrix": "278-react-native-display-primitives",
-        "heading": "ki-divider",
-        "spec": "020-ki-divider"
-      }
-    ]
-  },
-  "ki-feature-icon": {
-    "status": "landed",
-    "exclusions": [
-      {
-        "members": ["part:tile"],
-        "reason": "Native views have no shadow parts."
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       },
       {
-        "members": [
-          "css:--ki-feature-icon-backdrop-filter",
-          "css:--ki-feature-icon-bg",
-          "css:--ki-feature-icon-bg-image",
-          "css:--ki-feature-icon-circle-radius",
-          "css:--ki-feature-icon-danger-bg",
-          "css:--ki-feature-icon-danger-fg",
-          "css:--ki-feature-icon-fg",
-          "css:--ki-feature-icon-info-bg",
-          "css:--ki-feature-icon-info-fg",
-          "css:--ki-feature-icon-lg-radius",
-          "css:--ki-feature-icon-lg-size",
-          "css:--ki-feature-icon-primary-bg",
-          "css:--ki-feature-icon-primary-fg",
-          "css:--ki-feature-icon-primary-light-bg",
-          "css:--ki-feature-icon-primary-light-fg",
-          "css:--ki-feature-icon-radius",
-          "css:--ki-feature-icon-size",
-          "css:--ki-feature-icon-sm-radius",
-          "css:--ki-feature-icon-sm-size",
-          "css:--ki-feature-icon-success-bg",
-          "css:--ki-feature-icon-success-fg",
-          "css:--ki-feature-icon-warning-bg",
-          "css:--ki-feature-icon-warning-fg",
-          "css:--ki-feature-icon-xl-radius",
-          "css:--ki-feature-icon-xl-size",
-          "css:--ki-feature-icon-xs-radius",
-          "css:--ki-feature-icon-xs-size",
-          "css:--ki-typography-family-body"
-        ],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
+        "members": ["method:close", "method:show"],
+        "reason": "React callers update the open prop or the keyed child list to control presentation."
       }
     ],
     "traceability": [
       {
-        "matrix": "278-react-native-display-primitives",
-        "heading": "ki-feature-icon",
-        "spec": "090-ki-feature-icon"
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-drawer",
+        "spec": "103-ki-drawer"
       }
     ],
+    "guidance": {
+      "description": {
+        "text": "Present a native sheet at a logical edge.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenToUse": {
+        "text": "Use a modal sheet or an inline panel. Return false from onKiClose to veto any close request.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Use a dialog for centered blocking content.",
+        "reason": "Describe native views, slots and platform interaction."
+      }
+    },
+    "hostMembers": {
+      "restoreFocus": "The host can restore focus to the opener after native dismissal.",
+      "initialFocus": "The host can focus the first appropriate control when native presentation completes.",
+      "openerRef": "The modal restores screen-reader focus to this mounted opener after dismissal."
+    },
     "memberGuidance": {
-      "slot:(default)": {
-        "text": "Decorative KiIcon using a registered glyph. The tile supplies the size and ink.",
-        "reason": "Describe the supported native glyph slot."
+      "prop:open": {
+        "text": "Set the open prop to present the native surface. Update it again to reopen after a dismissal.",
+        "reason": "React controls visibility without DOM attributes."
+      },
+      "prop:size": {
+        "text": "Optional positive length in dp (default or dp), px, rem (16 dp), or percent of the relevant window axis. Overrides the themed width or bottom height cap.",
+        "reason": "Native interprets these documented lengths without a browser CSS parser."
       }
     }
-  },
-  "ki-format-date": {
-    "status": "landed",
-    "exclusions": [
-      {
-        "members": ["css:--ki-format-date-font-family"],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
-      }
-    ],
-    "traceability": [
-      {
-        "matrix": "288-react-native-data-leaf",
-        "heading": "ki-format-date",
-        "spec": "093-ki-format"
-      }
-    ],
-    "memberGuidance": {
-      "prop:locale": {
-        "text": "Language tag for the formatted date. Omit to use the device locale.",
-        "reason": "Native has no HTML language inheritance."
-      }
-    }
-  },
-  "ki-format-number": {
-    "status": "landed",
-    "exclusions": [
-      {
-        "members": ["css:--ki-format-number-font-family"],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
-      }
-    ],
-    "traceability": [
-      {
-        "matrix": "288-react-native-data-leaf",
-        "heading": "ki-format-number",
-        "spec": "093-ki-format"
-      }
-    ]
   },
   "ki-icon": {
     "status": "landed",
@@ -1447,6 +1144,941 @@
       }
     }
   },
+  "ki-popover": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:arrow", "part:surface"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-space-scale",
+          "css:--ki-popover-arrow-size",
+          "css:--ki-popover-backdrop-filter",
+          "css:--ki-popover-bg",
+          "css:--ki-popover-bg-image",
+          "css:--ki-popover-border",
+          "css:--ki-popover-border-width",
+          "css:--ki-popover-fg",
+          "css:--ki-popover-gap",
+          "css:--ki-popover-max-width",
+          "css:--ki-popover-padding",
+          "css:--ki-popover-radius",
+          "css:--ki-popover-shadow",
+          "css:--ki-tooltip-rich-backdrop-filter",
+          "css:--ki-tooltip-rich-bg",
+          "css:--ki-tooltip-rich-bg-image",
+          "css:--ki-tooltip-rich-border-color",
+          "css:--ki-tooltip-rich-border-width",
+          "css:--ki-tooltip-rich-fg",
+          "css:--ki-tooltip-rich-font-size",
+          "css:--ki-tooltip-rich-font-weight",
+          "css:--ki-tooltip-rich-heading-family",
+          "css:--ki-tooltip-rich-heading-fg",
+          "css:--ki-tooltip-rich-heading-gap",
+          "css:--ki-tooltip-rich-heading-size",
+          "css:--ki-tooltip-rich-heading-weight",
+          "css:--ki-tooltip-rich-line-height",
+          "css:--ki-tooltip-rich-max-width",
+          "css:--ki-tooltip-rich-padding-block",
+          "css:--ki-tooltip-rich-padding-inline",
+          "css:--ki-tooltip-rich-radius",
+          "css:--ki-tooltip-rich-shadow",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-1"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-popover",
+        "spec": "080-ki-popover"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Display a native panel beside a React Native trigger.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenToUse": {
+        "text": "Pass a Pressable as the for prop and supply the panel content as children.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Use a tooltip for information that needs no interaction.",
+        "reason": "Describe native views, slots and platform interaction."
+      }
+    },
+    "nativeTypes": {
+      "prop:for": {
+        "source": "string | undefined",
+        "type": "ReactNode",
+        "reason": "A React trigger replaces document ID lookup."
+      }
+    },
+    "memberGuidance": {
+      "prop:for": {
+        "text": "Pass the native Pressable trigger. Its own activation remains available.",
+        "reason": "The measured trigger is authored as React content."
+      },
+      "prop:appearance": {
+        "text": "Use rich for a modal panel with the rich tooltip surface and typography tokens. Supply the ki-tooltip theme group as well as ki-popover for this appearance.",
+        "reason": "Both generated groups keep rich styling on the same tokens as the web contract."
+      },
+      "prop:kind": {
+        "text": "A plain toggletip stays inline and leaves focus on its trigger. A dialog or rich toggletip uses the native modal backplane.",
+        "reason": "The inline form preserves access to the trigger while it is expanded."
+      },
+      "event:ki-close": {
+        "text": "Called after the inline panel leaves or the native modal closes and focus returns to its trigger.",
+        "reason": "Notify once when dismissal completes."
+      }
+    },
+    "hostMembers": {
+      "initialFocus": "The host can focus the first appropriate control when native presentation completes.",
+      "closeLabel": "A native modal backplane needs a named close control because iOS has no general hardware Escape event."
+    }
+  },
+  "ki-progress": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:indicator", "part:track"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-duration-medium-2",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-progress-circular-size",
+          "css:--ki-progress-circular-track-width",
+          "css:--ki-progress-indeterminate-duration",
+          "css:--ki-progress-indicator-color",
+          "css:--ki-progress-linear-radius",
+          "css:--ki-progress-linear-thickness",
+          "css:--ki-progress-track-color",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-progress",
+        "spec": "015-ki-progress"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Display the completed fraction or activity for a task.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenToUse": {
+        "text": "Supply a label and either a value with its maximum or indeterminate.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Use a button or an input when the person sets the value.",
+        "reason": "Describe native views, slots and platform interaction."
+      }
+    }
+  },
+  "ki-spinner": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:dots", "part:label", "part:ring"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-spinner-dot-delay",
+          "css:--ki-spinner-dot-duration",
+          "css:--ki-spinner-dot-easing",
+          "css:--ki-spinner-dot-gap",
+          "css:--ki-spinner-dot-scale-min",
+          "css:--ki-spinner-dot-size",
+          "css:--ki-spinner-indicator",
+          "css:--ki-spinner-label-bg",
+          "css:--ki-spinner-label-fg",
+          "css:--ki-spinner-label-font-family",
+          "css:--ki-spinner-label-font-size",
+          "css:--ki-spinner-label-gap",
+          "css:--ki-spinner-label-line-height",
+          "css:--ki-spinner-radius",
+          "css:--ki-spinner-ring-duration",
+          "css:--ki-spinner-ring-duration-reduced",
+          "css:--ki-spinner-ring-easing",
+          "css:--ki-spinner-size",
+          "css:--ki-spinner-size-lg",
+          "css:--ki-spinner-size-sm",
+          "css:--ki-spinner-stroke",
+          "css:--ki-spinner-stroke-lg",
+          "css:--ki-spinner-track",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "277-react-native-foundation",
+        "heading": "ki-spinner",
+        "spec": "071-ki-spinner"
+      }
+    ],
+    "guidance": {
+      "whenNotToUse": {
+        "text": "Use the app's progress or message view for a known fraction of work or a persistent notice.",
+        "reason": "Refer to progress and feedback available to a native app."
+      }
+    }
+  },
+  "ki-toast": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:action",
+          "part:dismiss",
+          "part:heading",
+          "part:icon",
+          "part:message",
+          "part:toast"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-space-scale",
+          "css:--ki-motion-distance-sm",
+          "css:--ki-motion-duration-medium-1",
+          "css:--ki-motion-easing-out",
+          "css:--ki-toast-backdrop-filter",
+          "css:--ki-toast-bg",
+          "css:--ki-toast-bg-image",
+          "css:--ki-toast-border",
+          "css:--ki-toast-border-width",
+          "css:--ki-toast-danger-icon",
+          "css:--ki-toast-dismiss-fg",
+          "css:--ki-toast-fg",
+          "css:--ki-toast-gap",
+          "css:--ki-toast-heading-font-family",
+          "css:--ki-toast-icon-size",
+          "css:--ki-toast-info-icon",
+          "css:--ki-toast-message-fg",
+          "css:--ki-toast-neutral-icon",
+          "css:--ki-toast-padding",
+          "css:--ki-toast-radius",
+          "css:--ki-toast-shadow",
+          "css:--ki-toast-success-icon",
+          "css:--ki-toast-warning-icon",
+          "css:--ki-toast-width",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-2",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-body-2",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-toast",
+        "spec": "049-ki-toast"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Announce transient feedback without taking focus.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenToUse": {
+        "text": "Pass a title, message and optional action. Place keyed toasts in KiToaster to limit the visible stack.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Use an alert for feedback that belongs next to the affected content.",
+        "reason": "Describe native views, slots and platform interaction."
+      }
+    },
+    "preserveOmitted": {
+      "dismissed": {
+        "source": "false",
+        "reason": "The toast treats omission as initially visible and distinguishes it from an explicit reset to false."
+      }
+    },
+    "memberGuidance": {
+      "prop:duration": {
+        "text": "Requested visible time in milliseconds. Use zero to wait for dismissal. Android may extend it using the system recommendation. iOS waits for its screen-reader announcement with a bounded fallback before starting the timer.",
+        "reason": "Native accessibility APIs determine when the visible countdown can run."
+      },
+      "prop:dismissed": {
+        "text": "Hide the toast by setting true. To show a dismissed instance again, change the prop to false. An omitted value can change directly to explicit false.",
+        "reason": "React preserves the distinction between an omitted value and an explicit reset."
+      },
+      "event:ki-dismiss": {
+        "text": "Reports the reason after the toast leaves. Changing the dismissed prop emits no callback.",
+        "reason": "The completion follows committed dismissal."
+      }
+    }
+  },
+  "ki-toaster": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:stack"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-toast-width",
+          "css:--ki-toaster-gap",
+          "css:--ki-toaster-inset-block",
+          "css:--ki-toaster-inset-inline",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      },
+      {
+        "members": ["method:show"],
+        "reason": "React callers update the open prop or the keyed child list to control presentation."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-toaster",
+        "spec": "049-ki-toast"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Place and queue React Native toasts.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenToUse": {
+        "text": "Render keyed KiToast children to raise a message.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Use a standalone KiToast if placement and stacking are handled by the app.",
+        "reason": "Describe native views, slots and platform interaction."
+      }
+    }
+  },
+  "ki-tooltip": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:tooltip"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-space-scale",
+          "css:--ki-effect-component-secondary-default-shadow",
+          "css:--ki-motion-distance-sm",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-duration-instant",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard-accelerate",
+          "css:--ki-surface-image-tooltip-arrow-end",
+          "css:--ki-surface-image-tooltip-arrow-start",
+          "css:--ki-tooltip-arrow-radius",
+          "css:--ki-tooltip-arrow-size",
+          "css:--ki-tooltip-backdrop-filter",
+          "css:--ki-tooltip-bg",
+          "css:--ki-tooltip-bg-image",
+          "css:--ki-tooltip-border-color",
+          "css:--ki-tooltip-border-width",
+          "css:--ki-tooltip-fg",
+          "css:--ki-tooltip-font-size",
+          "css:--ki-tooltip-font-weight",
+          "css:--ki-tooltip-hide-delay",
+          "css:--ki-tooltip-line-height",
+          "css:--ki-tooltip-max-inline-size",
+          "css:--ki-tooltip-offset",
+          "css:--ki-tooltip-padding-block",
+          "css:--ki-tooltip-padding-inline",
+          "css:--ki-tooltip-radius",
+          "css:--ki-tooltip-rich-backdrop-filter",
+          "css:--ki-tooltip-rich-bg",
+          "css:--ki-tooltip-rich-bg-image",
+          "css:--ki-tooltip-rich-border-color",
+          "css:--ki-tooltip-rich-border-width",
+          "css:--ki-tooltip-rich-fg",
+          "css:--ki-tooltip-rich-font-size",
+          "css:--ki-tooltip-rich-font-weight",
+          "css:--ki-tooltip-rich-heading-family",
+          "css:--ki-tooltip-rich-heading-fg",
+          "css:--ki-tooltip-rich-heading-gap",
+          "css:--ki-tooltip-rich-heading-size",
+          "css:--ki-tooltip-rich-heading-weight",
+          "css:--ki-tooltip-rich-line-height",
+          "css:--ki-tooltip-rich-max-width",
+          "css:--ki-tooltip-rich-padding-block",
+          "css:--ki-tooltip-rich-padding-inline",
+          "css:--ki-tooltip-rich-radius",
+          "css:--ki-tooltip-rich-shadow",
+          "css:--ki-tooltip-shadow",
+          "css:--ki-tooltip-show-delay",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-tooltip",
+        "spec": "013-ki-tooltip"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Reveal supplementary information beside a trigger on long press.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenToUse": {
+        "text": "Pass a Pressable as children for a plain hint. Pass it as for to display a heading and rich children.",
+        "reason": "Describe native views, slots and platform interaction."
+      },
+      "whenNotToUse": {
+        "text": "Put essential information directly in the screen or in the accessible name.",
+        "reason": "Describe native views, slots and platform interaction."
+      }
+    },
+    "nativeTypes": {
+      "prop:for": {
+        "source": "string | undefined",
+        "type": "ReactNode",
+        "reason": "A React trigger replaces document ID lookup."
+      }
+    },
+    "memberGuidance": {
+      "prop:for": {
+        "text": "Pass the native Pressable trigger. Its own activation remains available.",
+        "reason": "The measured trigger is authored as React content."
+      }
+    }
+  },
+  "ki-avatar": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:avatar", "part:icon", "part:image", "part:initials"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-avatar-bg",
+          "css:--ki-avatar-border-color",
+          "css:--ki-avatar-border-width",
+          "css:--ki-avatar-fg",
+          "css:--ki-avatar-font-family",
+          "css:--ki-avatar-font-weight",
+          "css:--ki-avatar-lg-font-size",
+          "css:--ki-avatar-lg-icon-size",
+          "css:--ki-avatar-lg-size",
+          "css:--ki-avatar-md-font-size",
+          "css:--ki-avatar-md-icon-size",
+          "css:--ki-avatar-md-size",
+          "css:--ki-avatar-radius",
+          "css:--ki-avatar-sm-font-size",
+          "css:--ki-avatar-sm-icon-size",
+          "css:--ki-avatar-sm-size",
+          "css:--ki-avatar-xl-font-size",
+          "css:--ki-avatar-xl-icon-size",
+          "css:--ki-avatar-xl-size",
+          "css:--ki-avatar-xs-font-size",
+          "css:--ki-avatar-xs-icon-size",
+          "css:--ki-avatar-xs-size",
+          "css:--ki-avatar-xxs-font-size",
+          "css:--ki-avatar-xxs-icon-size",
+          "css:--ki-avatar-xxs-size",
+          "css:--ki-counter-dot-size",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out",
+          "css:--ki-status-size"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-avatar",
+        "spec": "019-ki-avatar"
+      }
+    ],
+    "memberGuidance": {
+      "slot:counter": {
+        "text": "Decorative KiCounter at block-start and inline-end. A dot follows the lower trailing edge. Include its meaning in label.",
+        "reason": "Describe placement for native slot content."
+      },
+      "slot:status": {
+        "text": "KiStatus at the lower trailing edge with an independent accessible name.",
+        "reason": "Describe native accessibility scope."
+      }
+    }
+  },
+  "ki-avatar-group": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:counter", "part:group"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-avatar-font-family",
+          "css:--ki-avatar-font-weight",
+          "css:--ki-avatar-group-counter-bg",
+          "css:--ki-avatar-group-counter-border-color",
+          "css:--ki-avatar-group-counter-border-width",
+          "css:--ki-avatar-group-counter-fg",
+          "css:--ki-avatar-group-counter-radius",
+          "css:--ki-avatar-group-counter-shadow",
+          "css:--ki-avatar-group-lg-counter-font-size",
+          "css:--ki-avatar-group-lg-counter-padding-inline",
+          "css:--ki-avatar-group-lg-overlap",
+          "css:--ki-avatar-group-md-counter-font-size",
+          "css:--ki-avatar-group-md-counter-padding-inline",
+          "css:--ki-avatar-group-md-overlap",
+          "css:--ki-avatar-group-ring-color",
+          "css:--ki-avatar-group-ring-width",
+          "css:--ki-avatar-group-sm-counter-font-size",
+          "css:--ki-avatar-group-sm-counter-padding-inline",
+          "css:--ki-avatar-group-sm-overlap",
+          "css:--ki-avatar-group-xl-counter-font-size",
+          "css:--ki-avatar-group-xl-counter-padding-inline",
+          "css:--ki-avatar-group-xl-overlap",
+          "css:--ki-avatar-group-xs-counter-font-size",
+          "css:--ki-avatar-group-xs-counter-padding-inline",
+          "css:--ki-avatar-group-xs-overlap",
+          "css:--ki-avatar-group-xxs-counter-font-size",
+          "css:--ki-avatar-group-xxs-counter-padding-inline",
+          "css:--ki-avatar-group-xxs-overlap",
+          "css:--ki-avatar-lg-font-size",
+          "css:--ki-avatar-lg-icon-size",
+          "css:--ki-avatar-lg-size",
+          "css:--ki-avatar-md-font-size",
+          "css:--ki-avatar-md-icon-size",
+          "css:--ki-avatar-md-size",
+          "css:--ki-avatar-radius",
+          "css:--ki-avatar-sm-font-size",
+          "css:--ki-avatar-sm-icon-size",
+          "css:--ki-avatar-sm-size",
+          "css:--ki-avatar-xl-font-size",
+          "css:--ki-avatar-xl-icon-size",
+          "css:--ki-avatar-xl-size",
+          "css:--ki-avatar-xs-font-size",
+          "css:--ki-avatar-xs-icon-size",
+          "css:--ki-avatar-xs-size",
+          "css:--ki-avatar-xxs-font-size",
+          "css:--ki-avatar-xxs-icon-size",
+          "css:--ki-avatar-xxs-size",
+          "css:--ki-effect-component-secondary-hover-shadow",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-duration-medium-1",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-avatar-group",
+        "spec": "019-ki-avatar"
+      }
+    ],
+    "memberGuidance": {
+      "slot:(default)": {
+        "text": "Direct KiAvatar children in source order. The group supplies size and excludes members past the cap.",
+        "reason": "Describe native child composition."
+      }
+    }
+  },
+  "ki-badge": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:badge"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-badge-backdrop-filter",
+          "css:--ki-badge-border-width",
+          "css:--ki-badge-danger-bg",
+          "css:--ki-badge-danger-border",
+          "css:--ki-badge-danger-fg",
+          "css:--ki-badge-font-family",
+          "css:--ki-badge-font-weight",
+          "css:--ki-badge-info-bg",
+          "css:--ki-badge-info-border",
+          "css:--ki-badge-info-fg",
+          "css:--ki-badge-md-font-size",
+          "css:--ki-badge-md-height",
+          "css:--ki-badge-md-line-height",
+          "css:--ki-badge-md-padding-inline",
+          "css:--ki-badge-md-radius",
+          "css:--ki-badge-neutral-bg",
+          "css:--ki-badge-neutral-border",
+          "css:--ki-badge-neutral-border-width",
+          "css:--ki-badge-neutral-fg",
+          "css:--ki-badge-sm-font-size",
+          "css:--ki-badge-sm-height",
+          "css:--ki-badge-sm-line-height",
+          "css:--ki-badge-sm-padding-inline",
+          "css:--ki-badge-sm-radius",
+          "css:--ki-badge-success-bg",
+          "css:--ki-badge-success-border",
+          "css:--ki-badge-success-fg",
+          "css:--ki-badge-warning-bg",
+          "css:--ki-badge-warning-border",
+          "css:--ki-badge-warning-fg",
+          "css:--ki-badge-xs-font-size",
+          "css:--ki-badge-xs-height",
+          "css:--ki-badge-xs-line-height",
+          "css:--ki-badge-xs-padding-inline",
+          "css:--ki-badge-xs-radius",
+          "css:--ki-effect-component-secondary-default-shadow",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out",
+          "css:--ki-outline-secondary-button-bottom"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-badge",
+        "spec": "010-ki-badge"
+      }
+    ]
+  },
+  "ki-checkbox": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:control", "part:error", "part:help", "part:label", "part:label-hint"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-checkbox-border-width",
+          "css:--ki-checkbox-checked-active-bg",
+          "css:--ki-checkbox-checked-active-border",
+          "css:--ki-checkbox-checked-active-fg",
+          "css:--ki-checkbox-checked-disabled-bg",
+          "css:--ki-checkbox-checked-disabled-border",
+          "css:--ki-checkbox-checked-disabled-fg",
+          "css:--ki-checkbox-checked-hover-bg",
+          "css:--ki-checkbox-checked-hover-border",
+          "css:--ki-checkbox-checked-hover-fg",
+          "css:--ki-checkbox-checked-rest-bg",
+          "css:--ki-checkbox-checked-rest-border",
+          "css:--ki-checkbox-checked-rest-fg",
+          "css:--ki-checkbox-control-size",
+          "css:--ki-checkbox-focus-ring-color",
+          "css:--ki-checkbox-focus-ring-offset",
+          "css:--ki-checkbox-focus-ring-shadow",
+          "css:--ki-checkbox-focus-ring-width",
+          "css:--ki-checkbox-gap",
+          "css:--ki-checkbox-indeterminate-active-bg",
+          "css:--ki-checkbox-indeterminate-active-border",
+          "css:--ki-checkbox-indeterminate-active-fg",
+          "css:--ki-checkbox-indeterminate-disabled-bg",
+          "css:--ki-checkbox-indeterminate-disabled-border",
+          "css:--ki-checkbox-indeterminate-disabled-fg",
+          "css:--ki-checkbox-indeterminate-hover-bg",
+          "css:--ki-checkbox-indeterminate-hover-border",
+          "css:--ki-checkbox-indeterminate-hover-fg",
+          "css:--ki-checkbox-indeterminate-rest-bg",
+          "css:--ki-checkbox-indeterminate-rest-border",
+          "css:--ki-checkbox-indeterminate-rest-fg",
+          "css:--ki-checkbox-invalid-bg",
+          "css:--ki-checkbox-invalid-border",
+          "css:--ki-checkbox-invalid-fg",
+          "css:--ki-checkbox-label-font-size",
+          "css:--ki-checkbox-label-font-weight",
+          "css:--ki-checkbox-label-hint-fg",
+          "css:--ki-checkbox-label-hint-gap",
+          "css:--ki-checkbox-label-line-height",
+          "css:--ki-checkbox-lg-control-size",
+          "css:--ki-checkbox-lg-min-target",
+          "css:--ki-checkbox-min-target",
+          "css:--ki-checkbox-radius",
+          "css:--ki-checkbox-sm-control-size",
+          "css:--ki-checkbox-sm-gap",
+          "css:--ki-checkbox-sm-label-font-size",
+          "css:--ki-checkbox-sm-label-line-height",
+          "css:--ki-checkbox-sm-min-target",
+          "css:--ki-checkbox-unchecked-active-bg",
+          "css:--ki-checkbox-unchecked-active-border",
+          "css:--ki-checkbox-unchecked-active-fg",
+          "css:--ki-checkbox-unchecked-disabled-bg",
+          "css:--ki-checkbox-unchecked-disabled-border",
+          "css:--ki-checkbox-unchecked-disabled-fg",
+          "css:--ki-checkbox-unchecked-hover-bg",
+          "css:--ki-checkbox-unchecked-hover-border",
+          "css:--ki-checkbox-unchecked-hover-fg",
+          "css:--ki-checkbox-unchecked-rest-bg",
+          "css:--ki-checkbox-unchecked-rest-border",
+          "css:--ki-checkbox-unchecked-rest-fg",
+          "css:--ki-density-target-min",
+          "css:--ki-effect-component-primary-default-shadow",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-emphasized-out",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-surface-special-dark-s0-light-s2",
+          "css:--ki-surface-special-light-s0-dark-s4",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:name"],
+        "reason": "Browser form serialization is outside this native field."
+      }
+    ],
+    "hostMembers": {
+      "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
+    },
+    "guidance": {
+      "whenToUse": {
+        "text": "Choose an independent option, including a mixed selection.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-checkbox",
+        "spec": "006-ki-checkbox"
+      }
+    ],
+    "memberGuidance": {
+      "prop:checked": {
+        "text": "Current state. Store the value reported by onChange and pass it back.",
+        "reason": "Committed choices are owned by the app."
+      }
+    }
+  },
+  "ki-checkbox-group": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:error", "part:help", "part:label"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-checkbox-group-gap",
+          "css:--ki-radio-group-label-font-size",
+          "css:--ki-radio-group-label-font-weight",
+          "css:--ki-radio-group-label-line-height",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-med-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:name"],
+        "reason": "Browser form serialization is outside this native field."
+      }
+    ],
+    "dependentDefaults": {
+      "value": {
+        "source": "this.defaultValue",
+        "value": [],
+        "trackOmission": true,
+        "reason": "Native rendering distinguishes omitted value (checked children) from an explicitly empty selection. The generated default remains a per-resolution empty array."
+      }
+    },
+    "guidance": {
+      "whenToUse": {
+        "text": "Collect independent choices under a shared label and validation message.",
+        "reason": "Describe when to render the native field."
+      },
+      "whenNotToUse": {
+        "text": "Use an application-owned form to collect and submit values.",
+        "reason": "Native field controls do not submit an HTML form."
+      }
+    },
+    "traceability": [
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-checkbox-group",
+        "spec": "077-ki-checkbox-group"
+      }
+    ],
+    "memberGuidance": {
+      "prop:value": {
+        "text": "Selected option values. Omit to use the children’s initial checked states. Pass an empty array to clear the selection.",
+        "reason": "Distinguish omitted and explicitly empty values on native."
+      }
+    }
+  },
+  "ki-counter": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:indicator"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-counter-backdrop-filter",
+          "css:--ki-counter-bg",
+          "css:--ki-counter-bg-image",
+          "css:--ki-counter-dot-size",
+          "css:--ki-counter-fg",
+          "css:--ki-counter-font-family",
+          "css:--ki-counter-font-size",
+          "css:--ki-counter-font-weight",
+          "css:--ki-counter-neutral-bg",
+          "css:--ki-counter-neutral-fg",
+          "css:--ki-counter-padding-inline",
+          "css:--ki-counter-primary-bg",
+          "css:--ki-counter-primary-fg",
+          "css:--ki-counter-radius",
+          "css:--ki-counter-ring",
+          "css:--ki-counter-ring-width",
+          "css:--ki-counter-size",
+          "css:--ki-counter-success-bg",
+          "css:--ki-counter-success-fg"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:for"],
+        "reason": "Native layout has no document IDs or scrollport anchoring. Place the counter in the trigger slot."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-counter",
+        "spec": "072-ki-counter"
+      }
+    ]
+  },
+  "ki-divider": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:divider"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-divider-color",
+          "css:--ki-divider-radius",
+          "css:--ki-divider-spacing",
+          "css:--ki-divider-thickness",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard-decelerate",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-divider",
+        "spec": "020-ki-divider"
+      }
+    ]
+  },
+  "ki-feature-icon": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:tile"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-feature-icon-backdrop-filter",
+          "css:--ki-feature-icon-bg",
+          "css:--ki-feature-icon-bg-image",
+          "css:--ki-feature-icon-circle-radius",
+          "css:--ki-feature-icon-danger-bg",
+          "css:--ki-feature-icon-danger-fg",
+          "css:--ki-feature-icon-fg",
+          "css:--ki-feature-icon-info-bg",
+          "css:--ki-feature-icon-info-fg",
+          "css:--ki-feature-icon-lg-radius",
+          "css:--ki-feature-icon-lg-size",
+          "css:--ki-feature-icon-primary-bg",
+          "css:--ki-feature-icon-primary-fg",
+          "css:--ki-feature-icon-primary-light-bg",
+          "css:--ki-feature-icon-primary-light-fg",
+          "css:--ki-feature-icon-radius",
+          "css:--ki-feature-icon-size",
+          "css:--ki-feature-icon-sm-radius",
+          "css:--ki-feature-icon-sm-size",
+          "css:--ki-feature-icon-success-bg",
+          "css:--ki-feature-icon-success-fg",
+          "css:--ki-feature-icon-warning-bg",
+          "css:--ki-feature-icon-warning-fg",
+          "css:--ki-feature-icon-xl-radius",
+          "css:--ki-feature-icon-xl-size",
+          "css:--ki-feature-icon-xs-radius",
+          "css:--ki-feature-icon-xs-size",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "278-react-native-display-primitives",
+        "heading": "ki-feature-icon",
+        "spec": "090-ki-feature-icon"
+      }
+    ],
+    "memberGuidance": {
+      "slot:(default)": {
+        "text": "Decorative KiIcon using a registered glyph. The tile supplies the size and ink.",
+        "reason": "Describe the supported native glyph slot."
+      }
+    }
+  },
   "ki-indicator": {
     "status": "landed",
     "exclusions": [
@@ -1794,74 +2426,6 @@
       }
     }
   },
-  "ki-meter": {
-    "status": "landed",
-    "exclusions": [
-      {
-        "members": [
-          "part:band",
-          "part:indicator",
-          "part:label",
-          "part:status",
-          "part:target",
-          "part:track",
-          "part:value"
-        ],
-        "reason": "Native views have no shadow parts."
-      },
-      {
-        "members": [
-          "css:--ki-data-graphic-hairline",
-          "css:--ki-meter-bullet-radius",
-          "css:--ki-meter-bullet-size",
-          "css:--ki-meter-danger-color",
-          "css:--ki-meter-gauge-size",
-          "css:--ki-meter-indicator-color",
-          "css:--ki-meter-label-gap",
-          "css:--ki-meter-marker-inset",
-          "css:--ki-meter-reading-gap",
-          "css:--ki-meter-status-gap",
-          "css:--ki-meter-success-color",
-          "css:--ki-meter-target-color",
-          "css:--ki-meter-target-width",
-          "css:--ki-meter-track-color",
-          "css:--ki-meter-track-size",
-          "css:--ki-meter-warning-color",
-          "css:--ki-progress-linear-radius",
-          "css:--ki-surface-s0",
-          "css:--ki-surface-s2",
-          "css:--ki-surface-s3",
-          "css:--ki-surface-s4",
-          "css:--ki-text-danger-high-em",
-          "css:--ki-text-high-em",
-          "css:--ki-text-med-em",
-          "css:--ki-text-success-high-em",
-          "css:--ki-text-warning-high-em",
-          "css:--ki-typography-family-body",
-          "css:--ki-typography-line-height-heading-1",
-          "css:--ki-typography-size-body-1",
-          "css:--ki-typography-size-caption-2",
-          "css:--ki-typography-size-heading-1",
-          "css:--ki-typography-weight-body-medium"
-        ],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
-      }
-    ],
-    "traceability": [
-      {
-        "matrix": "288-react-native-data-leaf",
-        "heading": "ki-meter",
-        "spec": "244-ki-meter"
-      }
-    ],
-    "nativeTypes": {
-      "prop:thresholds": {
-        "source": "readonly MeterThreshold[] | undefined",
-        "type": "readonly { at: number; tone: 'success' | 'warning' | 'danger'; status: string }[] | undefined",
-        "reason": "Preserve the exact threshold shape without exporting the web chart measurement tuple as native API."
-      }
-    }
-  },
   "ki-number-input": {
     "status": "landed",
     "exclusions": [
@@ -1957,79 +2521,6 @@
       "prop:required": {
         "text": "Checks an empty edit on blur. Provide errorText for the validation message and helpText for any localized entry instructions.",
         "reason": "Native fields expose authored messages without HTML form validation."
-      }
-    }
-  },
-  "ki-pagination": {
-    "status": "landed",
-    "exclusions": [
-      {
-        "members": [
-          "part:compact",
-          "part:gap",
-          "part:list",
-          "part:load-more",
-          "part:navigation",
-          "part:next",
-          "part:page",
-          "part:previous",
-          "part:status"
-        ],
-        "reason": "Native views have no shadow parts."
-      },
-      {
-        "members": [
-          "css:--ki-density-target-min",
-          "css:--ki-focus-ring-color",
-          "css:--ki-focus-ring-offset",
-          "css:--ki-focus-ring-width",
-          "css:--ki-pagination-arrow-fg",
-          "css:--ki-pagination-arrow-hover-bg",
-          "css:--ki-pagination-arrow-hover-fg",
-          "css:--ki-pagination-compact-gap",
-          "css:--ki-pagination-current-bg",
-          "css:--ki-pagination-current-fg",
-          "css:--ki-pagination-gap",
-          "css:--ki-pagination-item-backdrop-filter",
-          "css:--ki-pagination-item-bg",
-          "css:--ki-pagination-item-bg-image",
-          "css:--ki-pagination-item-fg",
-          "css:--ki-pagination-item-hover-bg",
-          "css:--ki-pagination-item-hover-fg",
-          "css:--ki-pagination-item-radius",
-          "css:--ki-pagination-item-size",
-          "css:--ki-pagination-link-arrow-icon-size",
-          "css:--ki-pagination-more-gap",
-          "css:--ki-typography-family-body",
-          "css:--ki-typography-line-height-caption-2",
-          "css:--ki-typography-size-body-1",
-          "css:--ki-typography-size-caption-2",
-          "css:--ki-typography-weight-body-medium"
-        ],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
-      }
-    ],
-    "traceability": [
-      {
-        "matrix": "288-react-native-data-leaf",
-        "heading": "ki-pagination",
-        "spec": "100-ki-pagination"
-      }
-    ],
-    "cancellableEvents": {
-      "ki-page-change": {
-        "reason": "A synchronous false replaces cancellation of the web page-change event.",
-        "firesWhen": "Requests a different page before routing. Return false to prevent native navigation."
-      }
-    },
-    "memberGuidance": {
-      "prop:hrefTemplate": {
-        "text": "HTTP(S) or app-relative destination containing {page}. App-relative links use the theme provider router.",
-        "reason": "Native routing has no document base URI."
-      },
-      "slot:(default)": {
-        "text": "Authored actions replacing generated page numbers and directions. Compose with previous and next in reading order.",
-        "reason": "Native slots carry React content."
       }
     }
   },
@@ -2185,22 +2676,6 @@
       "reason": "React Native has no portable required trait. Announce the same localized labelHint as the web contract. Use its English example if the host omits the hint."
     }
   },
-  "ki-relative-time": {
-    "status": "landed",
-    "exclusions": [
-      {
-        "members": ["css:--ki-relative-time-font-family"],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
-      }
-    ],
-    "traceability": [
-      {
-        "matrix": "288-react-native-data-leaf",
-        "heading": "ki-relative-time",
-        "spec": "093-ki-format"
-      }
-    ]
-  },
   "ki-skeleton": {
     "status": "landed",
     "exclusions": [
@@ -2252,83 +2727,6 @@
       "prop:animated": {
         "text": "Sweep the highlight while the device permits motion. Disable for a static placeholder. Reduced motion and increased contrast select the static treatment.",
         "reason": "Use native accessibility preferences."
-      }
-    }
-  },
-  "ki-sparkline": {
-    "status": "landed",
-    "exclusions": [
-      {
-        "members": ["part:image"],
-        "reason": "Native views have no shadow parts."
-      },
-      {
-        "members": [
-          "css:--ki-sparkline-area-opacity",
-          "css:--ki-sparkline-line-width",
-          "css:--ki-sparkline-neutral-ink",
-          "css:--ki-sparkline-primary-ink",
-          "css:--ki-typography-family-body"
-        ],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
-      }
-    ],
-    "traceability": [
-      {
-        "matrix": "288-react-native-data-leaf",
-        "heading": "ki-sparkline",
-        "spec": "181-ki-sparkline"
-      }
-    ]
-  },
-  "ki-spinner": {
-    "status": "landed",
-    "exclusions": [
-      {
-        "members": ["part:dots", "part:label", "part:ring"],
-        "reason": "Native views have no shadow parts."
-      },
-      {
-        "members": [
-          "css:--ki-spinner-dot-delay",
-          "css:--ki-spinner-dot-duration",
-          "css:--ki-spinner-dot-easing",
-          "css:--ki-spinner-dot-gap",
-          "css:--ki-spinner-dot-scale-min",
-          "css:--ki-spinner-dot-size",
-          "css:--ki-spinner-indicator",
-          "css:--ki-spinner-label-bg",
-          "css:--ki-spinner-label-fg",
-          "css:--ki-spinner-label-font-family",
-          "css:--ki-spinner-label-font-size",
-          "css:--ki-spinner-label-gap",
-          "css:--ki-spinner-label-line-height",
-          "css:--ki-spinner-radius",
-          "css:--ki-spinner-ring-duration",
-          "css:--ki-spinner-ring-duration-reduced",
-          "css:--ki-spinner-ring-easing",
-          "css:--ki-spinner-size",
-          "css:--ki-spinner-size-lg",
-          "css:--ki-spinner-size-sm",
-          "css:--ki-spinner-stroke",
-          "css:--ki-spinner-stroke-lg",
-          "css:--ki-spinner-track",
-          "css:--ki-typography-family-body"
-        ],
-        "reason": "Native views consume the generated theme instead of CSS custom properties."
-      }
-    ],
-    "traceability": [
-      {
-        "matrix": "277-react-native-foundation",
-        "heading": "ki-spinner",
-        "spec": "071-ki-spinner"
-      }
-    ],
-    "guidance": {
-      "whenNotToUse": {
-        "text": "Use the app's progress or message view for a known fraction of work or a persistent notice.",
-        "reason": "Refer to progress and feedback available to a native app."
       }
     }
   },
@@ -2701,6 +3099,326 @@
       "fallback": "(required)",
       "reason": "React Native has no portable required trait. Announce the same localized labelHint as the web contract. Use its English example if the host omits the hint."
     }
+  },
+  "ki-calendar": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:day", "part:event", "part:grid"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-font-weight",
+          "css:--ki-button-quaternary-neutral-active-bg",
+          "css:--ki-button-quaternary-neutral-hover-bg",
+          "css:--ki-button-sm-font-size",
+          "css:--ki-button-sm-height",
+          "css:--ki-button-sm-radius",
+          "css:--ki-button-xs-height",
+          "css:--ki-button-xs-radius",
+          "css:--ki-calendar-bg",
+          "css:--ki-calendar-cell-min-block",
+          "css:--ki-calendar-event-mark-size",
+          "css:--ki-calendar-fg",
+          "css:--ki-calendar-line-color",
+          "css:--ki-calendar-padding",
+          "css:--ki-calendar-radius",
+          "css:--ki-calendar-series-1",
+          "css:--ki-calendar-series-2",
+          "css:--ki-calendar-series-3",
+          "css:--ki-calendar-series-4",
+          "css:--ki-calendar-today-bg",
+          "css:--ki-calendar-today-fg",
+          "css:--ki-control-border-width",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xl",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
+          "css:--ki-status-radius",
+          "css:--ki-surface-s1",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-family-display",
+          "css:--ki-typography-size-caption-1",
+          "css:--ki-typography-size-title-2",
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-semibold",
+          "css:--ki-typography-weight-display-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-calendar",
+        "spec": "234-ki-calendar"
+      }
+    ],
+    "memberGuidance": {
+      "prop:moreLabel": {
+        "text": "Localized template for a day’s inline overflow toggle. Supply {count}.",
+        "reason": "The native grid expands overflow in place."
+      },
+      "slot:(default)": {
+        "text": "Direct KiCalendarEvent children when events is omitted.",
+        "reason": "Native declarations are read from React children."
+      }
+    }
+  },
+  "ki-calendar-event": {
+    "status": "landed",
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-calendar-event",
+        "spec": "234-ki-calendar"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Declares a scheduled event for the native calendar.",
+        "reason": "Native events are exposed by the containing calendar."
+      },
+      "whenToUse": {
+        "text": "Compose with KiCalendar when passing event declarations as children.",
+        "reason": "Refer to the native calendar entry."
+      }
+    },
+    "memberGuidance": {
+      "prop:eventId": {
+        "text": "Stable app ID. Supply it when declaring this event inside KiCalendar.",
+        "reason": "React declarations do not have a DOM host ID."
+      }
+    }
+  },
+  "ki-format-date": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["css:--ki-format-date-font-family"],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-format-date",
+        "spec": "093-ki-format"
+      }
+    ],
+    "memberGuidance": {
+      "prop:locale": {
+        "text": "Language tag for the formatted date. Omit to use the device locale.",
+        "reason": "Native has no HTML language inheritance."
+      }
+    }
+  },
+  "ki-format-number": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["css:--ki-format-number-font-family"],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-format-number",
+        "spec": "093-ki-format"
+      }
+    ]
+  },
+  "ki-meter": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:band",
+          "part:indicator",
+          "part:label",
+          "part:status",
+          "part:target",
+          "part:track",
+          "part:value"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-data-graphic-hairline",
+          "css:--ki-meter-bullet-radius",
+          "css:--ki-meter-bullet-size",
+          "css:--ki-meter-danger-color",
+          "css:--ki-meter-gauge-size",
+          "css:--ki-meter-indicator-color",
+          "css:--ki-meter-label-gap",
+          "css:--ki-meter-marker-inset",
+          "css:--ki-meter-reading-gap",
+          "css:--ki-meter-status-gap",
+          "css:--ki-meter-success-color",
+          "css:--ki-meter-target-color",
+          "css:--ki-meter-target-width",
+          "css:--ki-meter-track-color",
+          "css:--ki-meter-track-size",
+          "css:--ki-meter-warning-color",
+          "css:--ki-progress-linear-radius",
+          "css:--ki-surface-s0",
+          "css:--ki-surface-s2",
+          "css:--ki-surface-s3",
+          "css:--ki-surface-s4",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-med-em",
+          "css:--ki-text-success-high-em",
+          "css:--ki-text-warning-high-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-heading-1",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-size-heading-1",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-meter",
+        "spec": "244-ki-meter"
+      }
+    ],
+    "nativeTypes": {
+      "prop:thresholds": {
+        "source": "readonly MeterThreshold[] | undefined",
+        "type": "readonly { at: number; tone: 'success' | 'warning' | 'danger'; status: string }[] | undefined",
+        "reason": "Preserve the exact threshold shape without exporting the web chart measurement tuple as native API."
+      }
+    }
+  },
+  "ki-pagination": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:compact",
+          "part:gap",
+          "part:list",
+          "part:load-more",
+          "part:navigation",
+          "part:next",
+          "part:page",
+          "part:previous",
+          "part:status"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-pagination-arrow-fg",
+          "css:--ki-pagination-arrow-hover-bg",
+          "css:--ki-pagination-arrow-hover-fg",
+          "css:--ki-pagination-compact-gap",
+          "css:--ki-pagination-current-bg",
+          "css:--ki-pagination-current-fg",
+          "css:--ki-pagination-gap",
+          "css:--ki-pagination-item-backdrop-filter",
+          "css:--ki-pagination-item-bg",
+          "css:--ki-pagination-item-bg-image",
+          "css:--ki-pagination-item-fg",
+          "css:--ki-pagination-item-hover-bg",
+          "css:--ki-pagination-item-hover-fg",
+          "css:--ki-pagination-item-radius",
+          "css:--ki-pagination-item-size",
+          "css:--ki-pagination-link-arrow-icon-size",
+          "css:--ki-pagination-more-gap",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-pagination",
+        "spec": "100-ki-pagination"
+      }
+    ],
+    "cancellableEvents": {
+      "ki-page-change": {
+        "reason": "A synchronous false replaces cancellation of the web page-change event.",
+        "firesWhen": "Requests a different page before routing. Return false to prevent native navigation."
+      }
+    },
+    "memberGuidance": {
+      "prop:hrefTemplate": {
+        "text": "HTTP(S) or app-relative destination containing {page}. App-relative links use the theme provider router.",
+        "reason": "Native routing has no document base URI."
+      },
+      "slot:(default)": {
+        "text": "Authored actions replacing generated page numbers and directions. Compose with previous and next in reading order.",
+        "reason": "Native slots carry React content."
+      }
+    }
+  },
+  "ki-relative-time": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["css:--ki-relative-time-font-family"],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-relative-time",
+        "spec": "093-ki-format"
+      }
+    ]
+  },
+  "ki-sparkline": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:image"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-sparkline-area-opacity",
+          "css:--ki-sparkline-line-width",
+          "css:--ki-sparkline-neutral-ink",
+          "css:--ki-sparkline-primary-ink",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-sparkline",
+        "spec": "181-ki-sparkline"
+      }
+    ]
   },
   "ki-timeline": {
     "status": "landed",

@@ -1,4 +1,6 @@
+const { dirname, join } = require('node:path');
 const preset = require('@react-native/jest-preset');
+const babelRuntime = dirname(require.resolve('@babel/runtime/package.json'));
 const { pattern } = require('./native-test-discovery.json');
 const { paths } = require('./src/generated/shared-paths.json').compilerOptions;
 
@@ -17,6 +19,7 @@ module.exports = {
   testMatch: [`<rootDir>/${pattern}`],
   moduleNameMapper: {
     ...preset.moduleNameMapper,
+    '^@babel/runtime/(.+)$': join(babelRuntime, '$1'),
     '^@kimen/react-native/(.*)$': '<rootDir>/dist/$1.js',
     ...aliases,
     '^(\\.{1,2}/.*)\\.js$': '$1',

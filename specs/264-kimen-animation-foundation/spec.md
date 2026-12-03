@@ -23,6 +23,8 @@
 - **FR-008.** The catalog publishes the process JSON Schema and its validator. The guarded UI renderer and Kimen A2UI extension reject invalid nested scene specs before mutating the surface. Validation identifies every independent error whose context can still be established.
 - **FR-009.** Frame rendering is deterministic for fixed data, time, locale, metrics and build tokens. In the four-item reference configuration the SVG at each step end matches the reference scene's geometry and paint.
 
+A process with autoplay disabled displays its completed first step as a poster. Playback begins at authored time zero.
+
 ## Public API adjustments
 
 - Use one `spec` for the element and both agent boundaries. Require narration and stage labels from the caller. Sample data lives in examples. Omitted notes leave the note area empty and omitted indices use localized numbering.
@@ -49,7 +51,7 @@
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S23 | |
+| Core behavior | S1, S2, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S23, S24 | |
 | Keyboard path | S3, S22 | |
 | Assistive-tech outcome | S4, S5 | |
 | Form participation | N/A | The scene presents an explanation and contributes no form value. |
@@ -233,4 +235,11 @@ Feature: Kimen Animation explains a process in steps
     When the viewer sees the playback controls
     Then the icon buttons, seven step dots and timeline fit on one row
     And every control has a target of at least 24 by 24 CSS pixels
+
+  # S24
+  Scenario: A process displays a poster before playback
+    Given a process with autoplay disabled
+    When the process is first displayed
+    Then the stage shows the completed first step and its caption
+    And the playback position is at the beginning
 ```

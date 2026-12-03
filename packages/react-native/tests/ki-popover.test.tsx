@@ -1,0 +1,137 @@
+// @native:ki-popover
+// @spec:080-ki-popover
+import { tokens as basePopover } from '@kimen/react-native/theme/onmars/ki-popover';
+import { tokens as popoverMaterial } from '@kimen/react-native/theme/material3/ki-popover';
+import { expect, it, jest } from '@jest/globals';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { I18nManager, Pressable, Text, TextInput } from 'react-native';
+
+import { KiPopover } from '@kimen/react-native/ki-popover';
+import type { KiPopoverProps } from '@kimen/react-native/ki-popover';
+import {
+  action,
+  first,
+  hosts,
+  layout,
+  measureFrames,
+  measurePanel,
+  modal,
+  modalContainer,
+  overlayTests,
+  scrim,
+  spoken,
+  styles,
+} from './overlay-support.js';
+
+const { overlayTheme, renderOverlay } = overlayTests([basePopover, popoverMaterial]);
+
+const label = 'Incident filters';
+const trigger = (onPress?: () => void) => (
+  <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Filters">
+    <Text>Filters</Text>
+  </Pressable>
+);
+const box = () => first(hosts('View').filter((node) => styles(node).boxShadow !== undefined));
+const popover = (props: KiPopoverProps = {}) => (
+  <KiPopover for={trigger()} label={label} {...props}>
+    <TextInput accessibilityLabel="Search" />
+  </KiPopover>
+);
+
+it('S1 S2 S6 composes trigger activation and closes once from the outside', async () => {
+  const activate = jest.fn();
+  const open = jest.fn();
+  const close = jest.fn();
+  measureFrames([40, 100, 40, 20], [0, 0, 320, 600]);
+  await renderOverlay(popover({ for: trigger(activate), onKiOpen: open, onKiClose: close }));
+  await fireEvent.press(action('Filters'));
+  expect(activate).toHaveBeenCalledTimes(1);
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: true });
+  expect(modalContainer().props.accessibilityLabel).toBe(label);
+  await fireEvent(box(), 'layout', layout(110, 80));
+  expect(screen.getByLabelText('Search')).toBeOnTheScreen();
+  measurePanel(50, 50, 200, 300);
+  const complete = modal().props.onDismiss as () => void;
+  await fireEvent.press(scrim(), { nativeEvent: { locationX: 25, locationY: 110 } });
+  expect(close).not.toHaveBeenCalled();
+  await act(complete);
+  expect(close).toHaveBeenCalledTimes(1);
+  expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: false });
+});
+
+it('S3 S4 S11 exposes focus entry on presentation and closes from native escape', async () => {
+  const close = jest.fn();
+  const open = jest.fn();
+  measureFrames([40, 100, 40, 20], [0, 0, 320, 600]);
+  const view = await renderOverlay(popover({ onKiOpen: open, onKiClose: close }));
+  await view.rerender(overlayTheme(popover({ open: true, onKiOpen: open, onKiClose: close })));
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: true });
+  await fireEvent(box(), 'layout', layout(110, 80));
+  expect(action('Close')).toBeEnabled();
+  await fireEvent(modal(), 'show');
+  const complete = modal().props.onDismiss as () => void;
+  await fireEvent(modal(), 'requestClose');
+  await act(complete);
+  expect(close).toHaveBeenCalledTimes(1);
+  expect(screen.queryByLabelText('Search')).toBeNull();
+});
+
+it('S7 S13 announces a textual toggletip and leaves its content out of focus traversal', async () => {
+  const announce = spoken();
+  measureFrames([40, 100, 40, 20], [0, 0, 320, 600]);
+  await renderOverlay(
+    <KiPopover for={trigger()} kind="toggletip">
+      Logs are kept for 30 days.
+    </KiPopover>,
+  );
+  await fireEvent.press(action('Filters'));
+  await fireEvent(
+    screen.getByTestId('kimen-inline-overlay-viewport', { includeHiddenElements: true }),
+    'layout',
+    layout(320, 600),
+  );
+  await fireEvent(box(), 'layout', layout(110, 30));
+  expect(announce).toHaveBeenCalledWith('Logs are kept for 30 days.');
+  expect(screen.getByLabelText('Logs are kept for 30 days.').props.focusable).toBe(false);
+  expect(hosts('Modal')).toHaveLength(0);
+  await fireEvent.press(action('Filters'));
+  expect(screen.queryByText('Logs are kept for 30 days.')).toBeNull();
+});
+
+it('S8 S9 S10 measures an inset window, flips placement and applies the direction and theme', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  measureFrames([180, 376, 40, 20], [10, 20, 220, 380]);
+  await renderOverlay(popover({ open: true, arrow: false }), {
+    tokens: { 'ki-popover-bg': '#112233' },
+    density: 'touch',
+  });
+  await fireEvent(box(), 'layout', layout(100, 54));
+  expect(styles(box())).toMatchObject({
+    direction: 'rtl',
+    backgroundColor: '#112233',
+    opacity: 1,
+    start: 10,
+  });
+  expect(Number(styles(box()).top)).toBeLessThan(356);
+  expect(Number(styles(box()).borderWidth)).toBeGreaterThan(0);
+});
+
+it('S4 provides a named iOS action and routes it through the same close path', async () => {
+  const close = jest.fn();
+  const focus = jest.fn();
+  measureFrames([40, 100, 40, 20], [0, 0, 320, 600]);
+  await renderOverlay(
+    popover({ open: true, closeLabel: 'Close filters', initialFocus: focus, onKiClose: close }),
+  );
+  await fireEvent(modal(), 'show');
+  expect(focus).not.toHaveBeenCalled();
+  await fireEvent(box(), 'layout', layout(110, 80));
+  expect(focus).toHaveBeenCalledTimes(1);
+  const complete = modal().props.onDismiss as () => void;
+  await fireEvent.press(action('Close filters'));
+  await act(complete);
+  expect(close).toHaveBeenCalledTimes(1);
+  expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: false });
+});

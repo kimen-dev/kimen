@@ -81,3 +81,10 @@ Feature: Kimen Animation plays and presents a sequence of scenes
     When the host selects step index 3
     Then the explainer plays only the first step of the second scene
     And it pauses at that step's end
+
+  # S13
+  Scenario: An explainer displays a poster before playback
+    Given an explainer with autoplay disabled and a process as its first scene
+    When the explainer is first displayed
+    Then the stage shows the completed first step of the process and its caption
+    And the playback position is at the beginning
