@@ -7,9 +7,9 @@
 import type { Catalog } from '@kimen/catalog';
 
 import type { Derivation } from './issues.js';
-import { success, versionStamp } from './issues.js';
+import { deriveRoot, success, versionStamp } from './issues.js';
 import type { DerivationOptions } from './schema.js';
-import { uiSpecJsonSchema } from './schema.js';
+import { rootSchema } from './schema.js';
 
 /** A provider-neutral tool definition wrapping the lowered schema (S9). */
 export interface UiSpecTool {
@@ -28,7 +28,9 @@ export function uiSpecTool(
   catalog: Catalog,
   options: DerivationOptions = {},
 ): Derivation<UiSpecTool> {
-  return toolDefinition(catalog, uiSpecJsonSchema(catalog, options));
+  return deriveRoot(catalog, options, (input, config) =>
+    toolDefinition(input, rootSchema(input, config)),
+  );
 }
 
 export function toolDefinition(

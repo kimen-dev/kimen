@@ -14,13 +14,7 @@ import type {
 import { COLLECT_MAX_ENTRIES, NATIVE_PRIMITIVE_TAGS, validateUiSpec } from '@kimen/catalog';
 import { emissionBlocks, promptBlockExample } from './blocks.js';
 import type { Derivation, ResolvedEntry } from './issues.js';
-import {
-  invalidOption,
-  resolveEntries,
-  success,
-  unsupportedHostOptions,
-  versionStamp,
-} from './issues.js';
+import { invalidOption, resolveEntries, success, deriveRoot, versionStamp } from './issues.js';
 import type { DerivationOptions } from './schema.js';
 
 /** The declared range of a bounded number as the prompt states it (S17). */
@@ -251,8 +245,10 @@ export function catalogPrompt(
   catalog: Catalog,
   options: DerivationOptions = {},
 ): Derivation<string> {
-  const unsupported = unsupportedHostOptions(catalog, options, 'prompt');
-  if (unsupported !== undefined) return unsupported;
+  return deriveRoot(catalog, options, rootPrompt, 'prompt');
+}
+
+function rootPrompt(catalog: Catalog, options: DerivationOptions): Derivation<string> {
   const compact = options.verbosity === 'compact';
   if (options.verbosity !== undefined && !compact) {
     return invalidOption('options.verbosity', 'verbosity must be compact when provided');

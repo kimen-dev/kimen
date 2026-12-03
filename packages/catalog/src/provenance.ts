@@ -1,15 +1,19 @@
 import { type Catalog, type CatalogEntry, deepFreeze } from './validate.js';
 
-/** Reads the copyable restriction marker without evaluating an accessor. */
-export function catalogRestriction(catalog: object): boolean | null {
+/** Runs a catalog derivation inside the same boundary that inspects its input. */
+export function inspectCatalog<T>(
+  catalog: object,
+  derive: (restricted: boolean) => T,
+): T | undefined {
   try {
     const marker = Object.getOwnPropertyDescriptor(catalog, 'restricted');
-    if (marker && !('value' in marker)) return null;
-    if (marker?.value === true) return true;
-    return hasDataProperties(catalog) ? false : null;
+    if (marker && !('value' in marker)) return undefined;
+    if (marker?.value === true) return derive(true);
+    if (hasDataProperties(catalog)) return derive(false);
   } catch {
-    return null;
+    // Foreign input can throw during inspection or during derivation.
   }
+  return undefined;
 }
 
 /** Catalog entries may share arrays or records. Inspect each object once without reading getters. */

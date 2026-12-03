@@ -351,12 +351,6 @@
           ],
           "signature": "generated data: the catalog generated from the elements manifest, sealed by catalog-sync"
         },
-        "catalogRestriction": {
-          "kinds": [
-            "value"
-          ],
-          "signature": "export declare function catalogRestriction(catalog: object): boolean | null;"
-        },
         "chartPlotContracts": {
           "kinds": [
             "value"
@@ -416,6 +410,12 @@
             "value"
           ],
           "signature": "export declare function getCatalogEntry(tag: string): CatalogEntry | undefined;"
+        },
+        "inspectCatalog": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function inspectCatalog<T>(catalog: object, derive: (restricted: boolean) => T): T | undefined;"
         },
         "isChartPlotField": {
           "kinds": [

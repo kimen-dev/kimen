@@ -25,7 +25,7 @@ import {
   isRecord,
   resolveEntries,
   success,
-  unsupportedHostOptions,
+  deriveRoot,
   versionStamp,
 } from './issues.js';
 
@@ -575,8 +575,13 @@ export function uiSpecJsonSchema(
   catalog: Catalog,
   options: DerivationOptions = {},
 ): Derivation<Record<string, unknown>> {
-  const unsupported = unsupportedHostOptions(catalog, options, 'compact');
-  if (unsupported !== undefined) return unsupported;
+  return deriveRoot(catalog, options, rootSchema);
+}
+
+export function rootSchema(
+  catalog: Catalog,
+  options: DerivationOptions,
+): Derivation<Record<string, unknown>> {
   return formatSchema(catalog, options, resolveEntries(catalog, options.components, options.icons));
 }
 

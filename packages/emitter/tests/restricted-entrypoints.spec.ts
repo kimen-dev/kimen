@@ -188,18 +188,61 @@ it.each([
   }
 });
 
-it('S11 rejects a throwing accessor without evaluating it', () => {
-  let reads = 0;
-  const catalog = {
-    catalogSchemaVersion: catalogData.catalogSchemaVersion,
-    get components(): never {
+it.each(['revoked', 'throwing version'] as const)('S12 reports a %s proxy as malformed', (kind) => {
+  const revoked = Proxy.revocable(catalogData, {});
+  revoked.revoke();
+  const catalog =
+    kind === 'revoked'
+      ? revoked.proxy
+      : new Proxy(catalogData, {
+          get(target, key, receiver) {
+            if (key === 'catalogSchemaVersion') throw new Error('inaccessible catalog version');
+            const value: unknown = Reflect.get(target, key, receiver);
+            return value;
+          },
+        });
+  for (const derive of [catalogPrompt, uiSpecJsonSchema, uiSpecTool]) {
+    expect(derive(catalog)).toMatchObject({
+      ok: false,
+      issues: [{ code: 'malformed-catalog', path: 'catalog' }],
+    });
+  }
+});
+
+it.each(['top-level', 'nested'] as const)(
+  'S12 rejects a %s throwing accessor without evaluating it',
+  (location) => {
+    let reads = 0;
+    const failRead = (): never => {
       reads += 1;
       throw new Error('not plain catalog data');
-    },
-  };
-  expect(catalogPrompt(catalog)).toMatchObject({
-    ok: false,
-    issues: [{ code: 'malformed-catalog' }],
-  });
-  expect(reads).toBe(0);
-});
+    };
+    const entry = catalogData.components['ki-chip'];
+    const catalog =
+      location === 'top-level'
+        ? {
+            ...catalogData,
+            get components(): never {
+              return failRead();
+            },
+          }
+        : {
+            ...catalogData,
+            components: {
+              'ki-chip': {
+                ...entry,
+                get props(): never {
+                  return failRead();
+                },
+              },
+            },
+          };
+    for (const derive of [catalogPrompt, uiSpecJsonSchema, uiSpecTool]) {
+      expect(derive(catalog)).toMatchObject({
+        ok: false,
+        issues: [{ code: 'malformed-catalog', path: 'catalog' }],
+      });
+    }
+    expect(reads).toBe(0);
+  },
+);

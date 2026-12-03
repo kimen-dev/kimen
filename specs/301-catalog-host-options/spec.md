@@ -13,7 +13,7 @@ Desktop integration feedback on Kimen 0.9.0, points 2, 8 and 10. The host select
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11 | Covers prompt and catalog contracts at the host boundary. |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12 | Covers prompt and catalog contracts at the host boundary. |
 | Keyboard path | | N/A. These options add no keyboard interaction. |
 | Assistive-tech outcome | | N/A. These options add no accessible control or state. |
 | Form participation | | N/A. These options add no form control. |
@@ -105,4 +105,10 @@ Feature: Catalog options for an MCP host
     Then the diagnostic names the matching entry point for that artifact
     And a spread, structured clone, JSON copy or public-field reconstruction retains the diagnostic
     And original and reconstructed host registrations are accepted
+
+  # S12
+  Scenario: The main entry reports an unreadable catalog
+    Given a catalog has a throwing accessor or its properties cannot be inspected
+    When the host requests a prompt, schema or tool from the main entry
+    Then it receives a malformed catalog diagnostic without the emitter evaluating any accessor
 ```

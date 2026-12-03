@@ -5,7 +5,8 @@
  * offenders (FR-009) — and reports failures in the 032 diagnostic idiom.
  */
 import type { Catalog, CatalogEntry } from '@kimen/catalog';
-import { catalogRestriction, CATALOG_SCHEMA_VERSION, NODE_ID_GRAMMAR } from '@kimen/catalog';
+import { inspectCatalog, CATALOG_SCHEMA_VERSION, NODE_ID_GRAMMAR } from '@kimen/catalog';
+import type { DerivationOptions } from './schema.js';
 
 /** Machine-readable derivation rejection classes (spec 033 FR-007/FR-009). */
 export type EmitterIssueCode =
@@ -52,30 +53,30 @@ export function invalidOption(path: string, message: string, value?: string): De
   return failure([{ code: 'invalid-option', path, message, value }]);
 }
 
-export function unsupportedHostOptions(
-  catalog: unknown,
-  options: object,
-  subpath: 'prompt' | 'compact',
-): Derivation<never> | undefined {
-  const message = `Use @kimen/emitter/${subpath} to derive from a restricted catalog.`;
-  if (isRecord(catalog)) {
-    const status = catalogRestriction(catalog);
-    if (status === null) {
-      return failure([
-        {
-          code: 'malformed-catalog',
-          path: 'catalog',
-          message: 'the catalog must contain plain data',
-        },
-      ]);
-    }
-    if (status)
-      return failure([{ code: 'restricted-catalog', path: 'catalog.restricted', message }]);
-  }
-  if (isRecord(options) && options['closedTree'] === true) {
-    return invalidOption('options.closedTree', message);
-  }
-  return undefined;
+export function deriveRoot<T>(
+  catalog: Catalog,
+  options: DerivationOptions,
+  derive: (catalog: Catalog, options: DerivationOptions) => Derivation<T>,
+  subpath = 'compact',
+): Derivation<T> {
+  return (
+    inspectCatalog(catalog, (restricted) => {
+      if (restricted || (isRecord(options) && options['closedTree'] === true)) {
+        const message = `Use @kimen/emitter/${subpath} to derive from a restricted catalog.`;
+        return restricted
+          ? failure([{ code: 'restricted-catalog', path: 'catalog.restricted', message }])
+          : invalidOption('options.closedTree', message);
+      }
+      return derive(catalog, options);
+    }) ??
+    failure([
+      {
+        code: 'malformed-catalog',
+        path: 'catalog',
+        message: 'the catalog must contain plain data',
+      },
+    ])
+  );
 }
 
 export function isNonblank(value: unknown): value is string {
