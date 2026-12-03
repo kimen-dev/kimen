@@ -59,6 +59,8 @@
   "ki-plan-behavior": "packages/elements/src/components/ki-plan/ki-plan.behavior.ts",
   "ki-popover-placement": "packages/elements/src/components/ki-popover/ki-popover.placement.ts",
   "ki-progress-math": "packages/elements/src/components/ki-progress/ki-progress.math.ts",
+  "ki-prompt-input-files": "packages/elements/src/components/ki-prompt-input/ki-prompt-input.files.ts",
+  "ki-prompt-input-mentions": "packages/elements/src/components/ki-prompt-input/ki-prompt-input.mentions.ts",
   "ki-rating-glyph": "packages/elements/src/components/ki-rating/ki-rating.glyph.ts",
   "ki-rating-scale": "packages/elements/src/components/ki-rating/ki-rating.scale.ts",
   "ki-rating-selection": "packages/elements/src/components/ki-rating/ki-rating.selection.ts",

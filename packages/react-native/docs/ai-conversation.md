@@ -40,3 +40,24 @@ and bad actions. Use the `actions` slot for custom controls. Earlier replies
 with a toolbar show a named disclosure. The host chooses the displayed branch
 by updating `branchIndex` after a branch request. Message arrivals and
 completed streams announce the author and text inside a transcript.
+
+## Composer
+
+Provide the prompt-input token group. Give the editor a visible or accessible
+name and use `onKiSubmit` to send its text, portable files and mention tokens.
+Use `defaultValue` for resettable uncontrolled text, or pass `value` with
+`onInput` for a controlled draft. Inside `KiForm`, the named field contributes
+the draft text. File metadata and structured mentions are sent by the composer.
+
+Supply `pickAttachments` to open the application's document picker. Resolve
+with descriptors carrying a URI, name, optional MIME type and the size in
+bytes. Return an empty list on cancellation. The composer checks the declared
+type, file count and byte limit, and reports rejected files beside the draft.
+A bounded size requires the picker to provide the byte count.
+
+Use `onKiSuggest` to return mention or command suggestions and the `tools`
+slot for application actions such as model choice or voice input. The host
+owns the surrounding screen's software keyboard avoidance and audio capture.
+The editor grows with its content up to the themed maximum. The native
+keyboard submit action follows `submitOn`; modifier mode uses the visible
+Send action and lets the editor insert newlines.

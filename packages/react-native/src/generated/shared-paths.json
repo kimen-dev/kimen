@@ -181,6 +181,12 @@
       "#kimen-shared/ki-progress-math": [
         "../../../elements/src/components/ki-progress/ki-progress.math.ts"
       ],
+      "#kimen-shared/ki-prompt-input-files": [
+        "../../../elements/src/components/ki-prompt-input/ki-prompt-input.files.ts"
+      ],
+      "#kimen-shared/ki-prompt-input-mentions": [
+        "../../../elements/src/components/ki-prompt-input/ki-prompt-input.mentions.ts"
+      ],
       "#kimen-shared/ki-rating-glyph": [
         "../../../elements/src/components/ki-rating/ki-rating.glyph.ts"
       ],
@@ -532,6 +538,9 @@
       "@kimen/react-native/theme/onmars/ki-progress": [
         "./tokens/onmars/ki-progress.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-prompt-input": [
+        "./tokens/onmars/ki-prompt-input.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-qr": [
         "./tokens/onmars/ki-qr.ts"
       ],
@@ -864,6 +873,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-progress": [
         "./tokens/material3/ki-progress.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-prompt-input": [
+        "./tokens/material3/ki-prompt-input.ts"
       ],
       "@kimen/react-native/theme/material3/ki-qr": [
         "./tokens/material3/ki-qr.ts"

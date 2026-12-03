@@ -295,6 +295,10 @@
       "types": "./dist/types/react-native/src/ki-progress.d.ts",
       "import": "./dist/ki-progress.js"
     },
+    "./ki-prompt-input": {
+      "types": "./dist/types/react-native/src/ki-prompt-input.d.ts",
+      "import": "./dist/ki-prompt-input.js"
+    },
     "./ki-qr": {
       "types": "./dist/types/react-native/src/ki-qr.d.ts",
       "import": "./dist/ki-qr.js"
@@ -743,6 +747,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-progress.d.ts",
       "import": "./dist/theme/onmars/ki-progress.js"
     },
+    "./theme/onmars/ki-prompt-input": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-prompt-input.d.ts",
+      "import": "./dist/theme/onmars/ki-prompt-input.js"
+    },
     "./theme/onmars/ki-qr": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-qr.d.ts",
       "import": "./dist/theme/onmars/ki-qr.js"
@@ -1186,6 +1194,10 @@
     "./theme/material3/ki-progress": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-progress.d.ts",
       "import": "./dist/theme/material3/ki-progress.js"
+    },
+    "./theme/material3/ki-prompt-input": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-prompt-input.d.ts",
+      "import": "./dist/theme/material3/ki-prompt-input.js"
     },
     "./theme/material3/ki-qr": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-qr.d.ts",
