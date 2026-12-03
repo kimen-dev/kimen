@@ -46,8 +46,6 @@ export type {
 const SchemaField = lazy(async () => ({
   default: (await import('./form-schema-field.js')).FormSchemaField,
 }));
-const measurementWaitMs = 50;
-
 interface FieldPosition {
   readonly x: number;
   readonly y: number;
@@ -66,20 +64,12 @@ export function KiForm(props: KiFormProps): ReactElement {
   const root = useRef<ComponentRef<typeof View>>(null);
   const positions = useRef(new Map<string, FieldPosition>());
   const measurementSequence = useRef(0);
+  const frame = useRef<number | null>(null);
   const fields = useRef(new Map<string, () => KiNativeFormField>());
-  const operation = useRef(0);
-  const cancelledThrough = useRef(0);
   const [errors, setErrors] = useState<FieldError[]>([]);
   const [status, setStatus] = useState<string>();
   const [focused, setFocused] = useState<string>();
   const pendingFocus = useRef<KiNativeFormField>(null);
-  const startOperation = useCallback(() => {
-    pendingFocus.current = null;
-    return ++operation.current;
-  }, []);
-  const invalidate = useCallback(() => {
-    cancelledThrough.current = startOperation();
-  }, [startOperation]);
   const [draft, setDraft] = useState<{ source: KiFormProps['value']; values: KiFormContent }>({
     source: options.value,
     values: options.value ?? {},
@@ -92,65 +82,50 @@ export function KiForm(props: KiFormProps): ReactElement {
       positions.current.delete(id);
     };
   }, []);
-  const measure = useCallback((id: string, complete?: () => void) => {
-    const read = fields.current.get(id);
-    const field = read?.();
-    const target = (field?.layoutTarget ?? field?.target)?.current;
-    const container = root.current;
-    if (!target || !container) {
-      complete?.();
-      return;
-    }
-    const request = ++measurementSequence.current;
-    target.measureLayout(
-      container,
-      (x, y) => {
-        // A newer request supersedes this position only after it succeeds.
-        if (
-          fields.current.get(id) === read &&
-          request > (positions.current.get(id)?.request ?? 0)
-        ) {
-          positions.current.set(id, { x, y, request });
-        }
-        complete?.();
-      },
-      () => complete?.(),
-    );
+  const refreshLayout = useCallback(() => {
+    if (frame.current !== null) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null;
+      const container = root.current;
+      if (!container) return;
+      const request = ++measurementSequence.current;
+      for (const [id, read] of fields.current) {
+        const { layoutTarget, target } = read();
+        (layoutTarget ?? target)?.current?.measureLayout(container, (x, y) => {
+          // A newer request supersedes this position only after it succeeds.
+          if (
+            fields.current.get(id) === read &&
+            request > (positions.current.get(id)?.request ?? 0)
+          ) {
+            positions.current.set(id, { x, y, request });
+          }
+        });
+      }
+    });
   }, []);
   const heading = options.heading;
   const errorMap = new Map(errors.map(({ id, message }) => [id, message]));
   useAnnouncement(errors.length > 0 ? options.errorsLabel : status);
 
+  useLayoutEffect(
+    () => () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      frame.current = null;
+    },
+    [],
+  );
+  useLayoutEffect(() => {
+    pendingFocus.current = null;
+    setErrors((previous) => (previous.length > 0 ? [] : previous));
+  }, [options.schema]);
   useLayoutEffect(() => {
     if (pendingFocus.current) focusOverlayTarget(pendingFocus.current.target?.current);
     pendingFocus.current = null;
   });
-  useLayoutEffect(() => invalidate, [invalidate, options.value]);
 
-  async function modeledFields(): Promise<[string, KiNativeFormField][]> {
-    const ids = options.schema
-      ? Object.keys(options.schema.properties)
-      : [...fields.current.keys()];
-    if (ids.length === 0) return [];
-
-    // A wrapper can move while the local layout frames stay unchanged.
-    await new Promise<void>((resolve) => {
-      let pending = ids.length;
-      const deadline = setTimeout(() => {
-        pending = 0;
-        resolve();
-      }, measurementWaitMs);
-      for (const id of ids) {
-        measure(id, () => {
-          if (pending === 0) return;
-          pending -= 1;
-          if (pending === 0) {
-            clearTimeout(deadline);
-            resolve();
-          }
-        });
-      }
-    });
+  function modeledFields(): [string, KiNativeFormField][] {
+    // An ancestor can move fields without a layout event inside the form.
+    refreshLayout();
     const entries: [string, KiNativeFormField][] = options.schema
       ? schemaFields(
           options.schema,
@@ -172,15 +147,13 @@ export function KiForm(props: KiFormProps): ReactElement {
     );
   }
 
-  function validateFields(rows: [string, KiNativeFormField][], focus: boolean, sequence: number) {
+  function validateFields(rows: [string, KiNativeFormField][], focus: boolean) {
     const evaluated = rows.map(([id, field]) => {
       return { id, field, message: field.disabled ? '' : (field.validate?.() ?? '') };
     });
     const result = aggregateFormValidity(evaluated, ({ message }) => message.trim() !== '');
-    if (sequence === operation.current) {
-      if (focus && result.first) pendingFocus.current = result.first.field;
-      setErrors(result.errors);
-    }
+    pendingFocus.current = focus ? (result.first?.field ?? null) : null;
+    setErrors(result.errors);
     return result.valid;
   }
 
@@ -189,26 +162,24 @@ export function KiForm(props: KiFormProps): ReactElement {
   }
 
   function submit() {
-    const sequence = startOperation();
     setStatus(undefined);
-    void modeledFields().then((rows) => {
-      if (sequence <= cancelledThrough.current || !validateFields(rows, true, sequence)) return;
-      const entries = snapshot(rows);
-      const values = submittedValues(entries);
-      options.onKiSubmit?.({ values });
-      if (options.schema) {
-        const byName = new Map(entries);
-        options.onKiRespond?.({
-          action: 'accept',
-          content: readSchemaContent(options.schema, (name) => byName.get(name)),
-        });
-      }
-      setStatus(options.submittedLabel);
-    });
+    const rows = modeledFields();
+    if (!validateFields(rows, true)) return;
+    const entries = snapshot(rows);
+    const values = submittedValues(entries);
+    options.onKiSubmit?.({ values });
+    if (options.schema) {
+      const byName = new Map(entries);
+      options.onKiRespond?.({
+        action: 'accept',
+        content: readSchemaContent(options.schema, (name) => byName.get(name)),
+      });
+    }
+    setStatus(options.submittedLabel);
   }
 
   function reset() {
-    invalidate();
+    pendingFocus.current = null;
     setDraft({ source: options.value, values: options.value ?? {} });
     for (const read of fields.current.values()) read().reset?.();
     setErrors([]);
@@ -216,7 +187,7 @@ export function KiForm(props: KiFormProps): ReactElement {
   }
 
   function respond(action: 'decline' | 'cancel') {
-    invalidate();
+    pendingFocus.current = null;
     setErrors([]);
     options.onKiRespond?.({ action });
     setStatus(action === 'decline' ? options.declinedLabel : options.cancelledLabel);
@@ -225,14 +196,8 @@ export function KiForm(props: KiFormProps): ReactElement {
   const controller: KiNativeFormController = {
     submit,
     reset,
-    validate: async (focus = true) => {
-      const sequence = startOperation();
-      return validateFields(await modeledFields(), focus, sequence);
-    },
-    getFormData: async () => {
-      startOperation();
-      return snapshot(await modeledFields());
-    },
+    validate: (focus = true) => Promise.resolve(validateFields(modeledFields(), focus)),
+    getFormData: () => Promise.resolve(snapshot(modeledFields())),
   };
   useImperativeHandle(options.formRef, () => controller);
 
@@ -296,13 +261,11 @@ export function KiForm(props: KiFormProps): ReactElement {
   }
 
   return (
-    <NativeForm.Provider value={{ controller, register, measure, invalidate, errors: errorMap }}>
+    <NativeForm.Provider value={{ controller, register, refreshLayout, errors: errorMap }}>
       <View
         ref={root}
         collapsable={false}
-        onLayout={() => {
-          for (const id of fields.current.keys()) measure(id);
-        }}
+        onLayout={refreshLayout}
         role={heading ? 'form' : undefined}
         accessibilityLabel={heading}
         style={{ direction, gap: tokens['ki-form-gap'] }}
@@ -333,6 +296,7 @@ export function KiForm(props: KiFormProps): ReactElement {
           </View>
         )}
         <View
+          onLayout={refreshLayout}
           style={{
             gap: tokens['ki-form-gap'],
             flexDirection: options.fieldGrid ? 'row' : 'column',
@@ -344,9 +308,7 @@ export function KiForm(props: KiFormProps): ReactElement {
               {Object.entries(options.schema.properties).map(([name, field]) => (
                 <View
                   key={name}
-                  onLayout={() => {
-                    measure(name);
-                  }}
+                  onLayout={refreshLayout}
                   style={{
                     flexGrow: options.fieldGrid ? 1 : undefined,
                     flexShrink: 1,
@@ -362,7 +324,6 @@ export function KiForm(props: KiFormProps): ReactElement {
                     chooseLabel={options.chooseLabel}
                     submitOnEnter={options.showActions && options.actions == null}
                     onEdit={(value) => {
-                      invalidate();
                       setDraft({ source: options.value, values: { ...current, [name]: value } });
                       setErrors((previous) => previous.filter(({ field }) => field.name !== name));
                     }}

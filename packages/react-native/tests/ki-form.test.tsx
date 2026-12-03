@@ -224,6 +224,125 @@ it('S6 responds with typed schema values', async () => {
   });
 });
 
+it('S6 submits before a parent rerenders with equivalent schema values', async () => {
+  const controller = { current: null as KiNativeFormController | null };
+  const submit = jest.fn();
+  const schema = { type: 'object', properties: { amount: { type: 'number' } } } as const;
+  const form = (heading: string) => (
+    <KiForm
+      formRef={controller}
+      heading={heading}
+      onKiSubmit={submit}
+      schema={schema}
+      value={{ amount: 12 }}
+    />
+  );
+  const view = await renderThemed(form('Before'), { groups });
+  await screen.findByDisplayValue('12');
+  jest.useFakeTimers();
+  try {
+    await act(async () => {
+      controller.current?.submit();
+      await view.rerender(themed(form('After'), { groups }));
+    });
+    expect(submit.mock.calls).toEqual([[{ values: { amount: 12 } }]]);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it('S3 S6 validates and submits the current schema before native measurements arrive', async () => {
+  const controller = { current: null as KiNativeFormController | null };
+  const submit = jest.fn();
+  const validate = jest.fn();
+  const amount = {
+    type: 'object',
+    required: ['Amount'],
+    properties: { Amount: { type: 'number' } },
+  } as const;
+  const note = {
+    type: 'object',
+    properties: { Note: { type: 'string', default: 'North' } },
+  } as const;
+  const form = (schema: KiFormSchema) => (
+    <KiForm
+      formRef={controller}
+      onKiSubmit={submit}
+      schema={schema}
+      requiredFieldLabel="Enter an amount"
+    />
+  );
+  const view = await renderThemed(form(amount), { groups });
+  await screen.findByLabelText(/^Amount/u);
+  jest.useFakeTimers();
+  try {
+    await act(() => {
+      void controller.current?.validate(false).then(validate);
+    });
+    expect(validate.mock.calls).toEqual([[false]]);
+    expect(screen.getByRole('button', { name: 'Amount: Enter an amount' })).toBeTruthy();
+
+    await view.rerender(themed(form(note), { groups }));
+    expect(screen.queryByRole('button', { name: 'Amount: Enter an amount' })).toBeNull();
+    await act(() => {
+      void controller.current?.validate(false).then(validate);
+      controller.current?.submit();
+    });
+    expect(validate.mock.calls).toEqual([[false], [true]]);
+    expect(submit.mock.calls).toEqual([[{ values: { Note: 'North' } }]]);
+    expect(screen.queryByRole('button', { name: 'Amount: Enter an amount' })).toBeNull();
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it('S3 validates an authored number draft even when its registered value stays empty', async () => {
+  const controller = { current: null as KiNativeFormController | null };
+  const results = jest.fn();
+  function AuthoredNumber() {
+    const [draft, setDraft] = useState('');
+    const target = useRef<ComponentRef<typeof TextInput>>(null);
+    const number = draft === '' ? undefined : Number(draft);
+    useKiFormField({
+      name: 'Amount',
+      target,
+      value: Number.isFinite(number) ? number : undefined,
+      validate: () => (draft === '' ? 'Amount required' : ''),
+    });
+    return (
+      <TextInput
+        ref={target}
+        accessibilityLabel="Amount draft"
+        value={draft}
+        onChangeText={setDraft}
+      />
+    );
+  }
+  await renderThemed(
+    <KiForm formRef={controller}>
+      <AuthoredNumber />
+    </KiForm>,
+    { groups },
+  );
+  jest.useFakeTimers();
+  try {
+    await act(() => {
+      void controller.current?.validate().then(results);
+    });
+    expect(results.mock.calls).toEqual([[false]]);
+    expect(screen.getByRole('button', { name: 'Amount: Amount required' })).toBeTruthy();
+
+    await fireEvent.changeText(screen.getByLabelText('Amount draft'), '-');
+    await act(() => {
+      void controller.current?.validate().then(results);
+    });
+    expect(results.mock.calls).toEqual([[false], [true]]);
+    expect(screen.queryByRole('button', { name: 'Amount: Amount required' })).toBeNull();
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
 it.each([
   ['de-DE', '1,234'],
   ['en-US', '1.234'],
@@ -343,171 +462,101 @@ it.each([
   },
 );
 
-it('S4 reset supersedes a submission while measurements are pending', async () => {
-  jest.useFakeTimers();
-  try {
-    const controller = { current: null as KiNativeFormController | null };
-    const submit = jest.fn();
-    await renderThemed(
-      <KiForm formRef={controller} onKiSubmit={submit}>
-        <TextField name="Route" initial="North" />
-      </KiForm>,
-      { groups },
-    );
-    await fireEvent.changeText(screen.getByLabelText('Route'), 'South');
-    await act(async () => {
-      controller.current?.submit();
-      controller.current?.reset();
-      await jest.advanceTimersByTimeAsync(50);
-    });
-    expect(submit).not.toHaveBeenCalled();
-    expect(screen.getByLabelText('Route').props.value).toBe('North');
-  } finally {
-    jest.useRealTimers();
-  }
-});
-
-it.each(['edit', 'submit', 'getFormData'] as const)(
-  'S3 a validation superseded by %s cannot restore errors or move focus',
-  async (action) => {
+it.each(['container', 'field', 'read'] as const)(
+  'S1 S3 S6 reorders moved fields after one refresh frame triggered by %s',
+  async (trigger) => {
     const controller = { current: null as KiNativeFormController | null };
     const submit = jest.fn();
     const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
-    const prototype = (
-      TextInput as unknown as {
-        prototype: Pick<ComponentRef<typeof TextInput>, 'measureLayout'>;
-      }
-    ).prototype;
-    const previous = Object.getOwnPropertyDescriptor(prototype, 'canonical');
-    Object.defineProperty(prototype, 'canonical', {
-      configurable: true,
-      value: { nativeTag: 281 },
-    });
-    const callbacks: (() => void)[] = [];
-    jest.spyOn(prototype, 'measureLayout').mockImplementation((_root, success) => {
-      callbacks.push(() => {
-        success(0, 0, 44, 44);
+    const measured = jest.fn();
+    const y = { text: 0, file: 44 };
+    let invalid = false;
+    function Field({ file }: { file: boolean }) {
+      const target = useRef<ComponentRef<typeof TextInput>>(null);
+      const kind = file ? 'file' : 'text';
+      const { onLayout } = useKiFormField({
+        name: 'route',
+        label: kind,
+        target,
+        value: file ? firstFile : 'North',
+        validate: () => (invalid ? 'Enter a route' : ''),
       });
-    });
-    const nextMeasurement = () => {
-      const callback = callbacks.shift();
-      if (!callback) throw new Error('Expected a pending native measurement');
-      return callback;
-    };
-
+      return (
+        <View>
+          <TextInput
+            ref={(node) => {
+              target.current = node;
+              if (!node) return;
+              Object.defineProperty(node, 'canonical', {
+                configurable: true,
+                value: { nativeTag: file ? 252 : 251 },
+              });
+              node.measureLayout = (_form, success) => {
+                measured(kind);
+                const position = y[kind];
+                queueMicrotask(() => {
+                  success(0, position, 44, 44);
+                });
+              };
+            }}
+            accessibilityLabel={kind}
+            onLayout={onLayout}
+          />
+        </View>
+      );
+    }
+    jest.useFakeTimers({ doNotFake: ['queueMicrotask'] });
     try {
       await renderThemed(
-        <KiForm
-          formRef={controller}
-          onKiSubmit={submit}
-          requiredFieldLabel="Amount required"
-          schema={{
-            type: 'object',
-            required: ['amount'],
-            properties: { amount: { type: 'number', title: 'Amount' } },
-          }}
-        />,
+        <KiForm formRef={controller} onKiSubmit={submit}>
+          <Field file={false} />
+          <Field file />
+        </KiForm>,
         { groups },
       );
-      const field = await screen.findByLabelText(/^Amount/u);
-      jest.useFakeTimers();
-      const pending = controller.current?.validate();
-      const finishValidation = nextMeasurement();
-      if (action !== 'getFormData') {
-        await fireEvent.changeText(field, '12');
-      }
-      if (action === 'submit') {
-        await act(async () => {
-          await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
-          nextMeasurement()();
-        });
-        expect(submit).toHaveBeenCalledWith({ values: { amount: 12 } });
-      } else if (action === 'getFormData') {
-        const data = controller.current?.getFormData();
-        nextMeasurement()();
-        expect(await data).toEqual([]);
-      }
+      const current = controller.current;
+      if (!current) throw new Error('Missing controller');
+      const firstOrder = [
+        ['route', 'North'],
+        ['route', firstFile],
+      ];
+      expect(await current.getFormData()).toEqual(firstOrder);
+      await act(() => jest.advanceTimersByTimeAsync(17));
+      measured.mockClear();
 
+      y.text = 44;
+      y.file = 0;
+      if (trigger === 'read') {
+        expect(await current.getFormData()).toEqual(firstOrder);
+      } else {
+        const view =
+          trigger === 'container'
+            ? hosts('View').find((node) => styles(node).flexDirection === 'column')
+            : screen.getByLabelText('file');
+        if (!view) throw new Error('Missing layout target');
+        const event = { nativeEvent: { layout: { x: 0, y: 0, width: 44, height: 44 } } };
+        await fireEvent(view, 'layout', event);
+        await fireEvent(view, 'layout', event);
+      }
+      expect(measured).not.toHaveBeenCalled();
+      await act(() => jest.advanceTimersByTimeAsync(17));
+      expect(measured.mock.calls).toEqual([['text'], ['file']]);
+      expect(await current.getFormData()).toEqual([
+        ['route', firstFile],
+        ['route', 'North'],
+      ]);
+      await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+      expect(submit).toHaveBeenCalledWith({ values: { route: [firstFile, 'North'] } });
+      invalid = true;
       await act(async () => {
-        finishValidation();
-        expect(await pending).toBe(false);
+        expect(await current.validate()).toBe(false);
       });
-      expect(screen.queryByRole('alert')).toBeNull();
-      expect(focus).not.toHaveBeenCalled();
+      expect(focus).toHaveBeenLastCalledWith(252);
     } finally {
-      if (previous) Object.defineProperty(prototype, 'canonical', previous);
-      else Reflect.deleteProperty(prototype, 'canonical');
       jest.useRealTimers();
     }
   },
 );
-
-it('S1 S3 S6 reorders repeated text and file fields by their live form positions', async () => {
-  const controller = { current: null as KiNativeFormController | null };
-  const submit = jest.fn();
-  const focus = jest
-    .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
-    .mockImplementation(() => undefined);
-  const position = { text: [0, 0], file: [80, 0] };
-  function Input({ file }: { file: boolean }) {
-    const target = useRef<ComponentRef<typeof TextInput>>(null);
-    const kind = file ? 'file' : 'text';
-    const field = useKiFormField({
-      name: 'mixed',
-      label: kind,
-      target,
-      value: file ? firstFile : 'North',
-      validate: () => (invalid ? 'Enter a value' : ''),
-    }) as { onLayout?: () => void };
-    return (
-      <TextInput
-        ref={(node) => {
-          target.current = node;
-          if (!node) return;
-          Object.defineProperty(node, 'canonical', {
-            configurable: true,
-            value: { nativeTag: file ? 152 : 151 },
-          });
-          node.measureLayout = (_form, success) => {
-            const [x = 0, y = 0] = position[kind];
-            success(x, y, 44, 44);
-          };
-        }}
-        accessibilityLabel={kind}
-        onLayout={field.onLayout}
-      />
-    );
-  }
-  let invalid = false;
-  await renderThemed(
-    <KiForm formRef={controller} onKiSubmit={submit}>
-      <Input file={false} />
-      <Input file />
-    </KiForm>,
-    { groups },
-  );
-  expect(await controller.current?.getFormData()).toEqual([
-    ['mixed', 'North'],
-    ['mixed', firstFile],
-  ]);
-  position.text = [0, 55];
-  for (const kind of ['text', 'file']) {
-    await fireEvent(screen.getByLabelText(kind), 'layout', {
-      nativeEvent: { layout: { x: 0, y: 0, width: 44, height: 44 } },
-    });
-  }
-  expect(await controller.current?.getFormData()).toEqual([
-    ['mixed', firstFile],
-    ['mixed', 'North'],
-  ]);
-  await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
-  expect(submit).toHaveBeenCalledWith({ values: { mixed: [firstFile, 'North'] } });
-  invalid = true;
-  await act(async () => {
-    expect(await controller.current?.validate()).toBe(false);
-  });
-  expect(focus).toHaveBeenCalledWith(152);
-});
 
 it.each(prototypeNames)(
   'S1 S3 S6 treats %s as a field name in validation and both submission payloads',
@@ -569,136 +618,5 @@ it.each(prototypeNames)(
       action: 'accept',
       content: { [name]: 'Required value' },
     });
-  },
-);
-
-it.each([
-  ['getFormData', false],
-  ['submit', false],
-  ['validate', false],
-  ['timeout', false],
-  ['getFormData', true],
-  ['submit', true],
-  ['validate', true],
-] as const)(
-  'S1 S3 S6 orders moved fields for %s with a separate layout callback: %s',
-  async (action, layoutFallback) => {
-    const controller = { current: null as KiNativeFormController | null };
-    const submit = jest.fn();
-    const focus = jest
-      .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
-      .mockClear()
-      .mockImplementation(() => undefined);
-    let respondToMeasurements = true;
-    let skipFileMeasurement = false;
-    const invalid = action === 'validate';
-    function Field({ file, y }: { file: boolean; y: number }) {
-      const target = useRef<ComponentRef<typeof TextInput>>(null);
-      const { onLayout } = useKiFormField({
-        name: 'route',
-        label: file ? 'File' : 'Text',
-        target,
-        value: file ? firstFile : 'North',
-        validate: () => (invalid ? 'Enter a route' : ''),
-      });
-      return (
-        <TextInput
-          ref={(node) => {
-            target.current = node;
-            if (!node) return;
-            Object.defineProperty(node, 'canonical', {
-              configurable: true,
-              value: { nativeTag: file ? 252 : 251 },
-            });
-            node.measureLayout = (_form, success) => {
-              if (respondToMeasurements && !(file && skipFileMeasurement)) {
-                queueMicrotask(() => {
-                  success(0, y, 44, 44);
-                });
-              }
-            };
-          }}
-          accessibilityLabel={file ? 'File field' : 'Text field'}
-          onLayout={onLayout}
-        />
-      );
-    }
-    const sample = (order: boolean[]) => (
-      <KiForm onKiSubmit={submit} formRef={controller}>
-        {order.map((file, index) => (
-          <View key={String(file)} style={{ width: 44, height: 44 }}>
-            <View>
-              <Field file={file} y={index * 44} />
-            </View>
-          </View>
-        ))}
-      </KiForm>
-    );
-    const view = await renderThemed(sample([false, true]), { groups });
-    const current = controller.current;
-    if (!current) throw new Error('Missing controller');
-    const registrationOrder = [
-      ['route', 'North'],
-      ['route', firstFile],
-    ];
-    const reversedOrder = [
-      ['route', firstFile],
-      ['route', 'North'],
-    ];
-    if (action === 'timeout') {
-      jest.useFakeTimers({ doNotFake: ['queueMicrotask'] });
-      try {
-        respondToMeasurements = false;
-        const readWithTimeout = async () => {
-          const settled = jest.fn();
-          const result = current.getFormData().then(settled);
-          await Promise.resolve();
-          expect(settled).not.toHaveBeenCalled();
-          await jest.advanceTimersByTimeAsync(50);
-          await result;
-          return settled.mock.calls[0]?.[0];
-        };
-        expect(await readWithTimeout()).toEqual(registrationOrder);
-        respondToMeasurements = true;
-        await view.rerender(themed(sample([true, false]), { groups }));
-        expect(await current.getFormData()).toEqual(reversedOrder);
-        respondToMeasurements = false;
-        await view.rerender(themed(sample([false, true]), { groups }));
-        expect(await readWithTimeout()).toEqual(reversedOrder);
-      } finally {
-        jest.useRealTimers();
-      }
-      return;
-    }
-
-    expect(await current.getFormData()).toEqual(registrationOrder);
-    await view.rerender(themed(sample([true, false]), { groups }));
-    skipFileMeasurement = layoutFallback;
-    const deliverFileLayout = async () => {
-      if (layoutFallback) {
-        skipFileMeasurement = false;
-        await fireEvent(screen.getByLabelText('File field'), 'layout', {
-          nativeEvent: { layout: { x: 0, y: 0, width: 44, height: 44 } },
-        });
-      }
-    };
-    if (action === 'getFormData') {
-      const pending = current.getFormData();
-      await deliverFileLayout();
-      expect(await pending).toEqual(reversedOrder);
-    } else if (action === 'submit') {
-      await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
-      await deliverFileLayout();
-      await waitFor(() => {
-        expect(submit).toHaveBeenCalledWith({ values: { route: [firstFile, 'North'] } });
-      });
-    } else {
-      await act(async () => {
-        const pending = current.validate();
-        await deliverFileLayout();
-        expect(await pending).toBe(false);
-      });
-      expect(focus).toHaveBeenCalledWith(252);
-    }
   },
 );
