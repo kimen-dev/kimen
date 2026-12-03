@@ -323,5 +323,20 @@
   "./theme/onmars/ki-time-slot-picker": 519,
   "./theme/material3/ki-date-picker": 889,
   "./theme/material3/ki-time-input": 735,
-  "./theme/material3/ki-time-slot-picker": 522
+  "./theme/material3/ki-time-slot-picker": 522,
+  "./ki-ai-label": 6938,
+  "./ki-citation": 9588,
+  "./ki-file-card": 5997,
+  "./ki-markdown": 13602,
+  "./ki-transcript": 10059,
+  "./theme/onmars/ki-ai-label": 869,
+  "./theme/onmars/ki-citation": 492,
+  "./theme/onmars/ki-file-card": 674,
+  "./theme/onmars/ki-markdown": 705,
+  "./theme/onmars/ki-transcript": 626,
+  "./theme/material3/ki-ai-label": 788,
+  "./theme/material3/ki-citation": 495,
+  "./theme/material3/ki-file-card": 655,
+  "./theme/material3/ki-markdown": 677,
+  "./theme/material3/ki-transcript": 610
 }
