@@ -20,6 +20,7 @@ interface OverlayModalProps {
   label?: string | undefined;
   openerRef?: OverlayOpenerRef | undefined;
   onClosed?: (() => void) | undefined;
+  onDismissed?: (() => void) | undefined;
   initialFocus?: (() => void) | undefined;
   restoreFocus?: (() => void) | undefined;
   children: (
@@ -38,21 +39,15 @@ export function OverlayModal({
   moveFocus = true,
   focusReady = true,
   label,
-  openerRef,
-  onClosed,
-  initialFocus,
-  restoreFocus,
   children,
+  ...focusOptions
 }: OverlayModalProps) {
   const { direction, tokens } = useThemeContext().value;
   const focus = useOverlayFocus({
     present,
     moveFocus,
     ready: focusReady,
-    openerRef,
-    initialFocus,
-    restoreFocus,
-    onClosed,
+    ...focusOptions,
   });
   const root = useRef<OverlayFocusTarget>(null);
   const panel = useRef<OverlayFocusTarget>(null);

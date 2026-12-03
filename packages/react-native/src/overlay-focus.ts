@@ -22,19 +22,21 @@ interface OverlayFocusOptions {
   initialFocus?: (() => void) | undefined;
   restoreFocus?: (() => void) | undefined;
   onClosed?: (() => void) | undefined;
+  onDismissed?: (() => void) | undefined;
 }
 
 interface Presentation {
   openerRef: OverlayOpenerRef | undefined;
   opener: OverlayFocusTarget | null | undefined;
-  shown: boolean;
-  entered: boolean;
+  shown?: boolean;
+  entered?: boolean;
 }
 
 interface Dismissal {
   presentation: Presentation;
   restoreFocus: OverlayFocusOptions['restoreFocus'];
   onClosed: OverlayFocusOptions['onClosed'];
+  onDismissed: OverlayFocusOptions['onDismissed'];
 }
 
 export function useOverlayFocus({
@@ -45,6 +47,7 @@ export function useOverlayFocus({
   initialFocus,
   restoreFocus,
   onClosed,
+  onDismissed,
 }: OverlayFocusOptions): {
   target: OverlayOpenerRef;
   onShow: () => void;
@@ -56,30 +59,27 @@ export function useOverlayFocus({
   const pending = useRef<Dismissal[]>([]);
   const frames = useRef(new Set<number>());
 
-  const finish = useCallback(({ presentation, restoreFocus, onClosed }: Dismissal) => {
+  const finish = useCallback(({ presentation, restoreFocus, onClosed, onDismissed }: Dismissal) => {
     if (latest.current === presentation) {
       if (presentation.openerRef?.current === presentation.opener)
         focusOverlayTarget(presentation.opener);
       restoreFocus?.();
+      if (latest.current === presentation) onClosed?.();
     }
-    onClosed?.();
+    // Completion belongs to this dismissal even when there is a newer presentation.
+    onDismissed?.();
   }, []);
 
   useLayoutEffect(() => {
     if (present) {
       if (!active.current) {
-        active.current = {
-          openerRef: moveFocus ? openerRef : undefined,
-          opener: moveFocus ? openerRef?.current : undefined,
-          shown: false,
-          entered: false,
-        };
-        latest.current = active.current;
+        const opener = moveFocus ? openerRef : undefined;
+        latest.current = active.current = { openerRef: opener, opener: opener?.current };
       }
       return;
     }
     if (!active.current) return;
-    const dismissal = { presentation: active.current, restoreFocus, onClosed };
+    const dismissal = { presentation: active.current, restoreFocus, onClosed, onDismissed };
     active.current = null;
     if (Platform.OS === 'ios') {
       // The native Modal reports dismissals in order even if it is visible again.
@@ -92,7 +92,7 @@ export function useOverlayFocus({
       finish(dismissal);
     });
     scheduled.add(frame);
-  }, [present, moveFocus, openerRef, restoreFocus, onClosed, finish]);
+  }, [present, moveFocus, openerRef, restoreFocus, onClosed, onDismissed, finish]);
 
   useLayoutEffect(() => {
     const queued = pending.current;

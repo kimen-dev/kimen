@@ -74,13 +74,21 @@ it('S3 S7 S8 S9 S10 S11 S12 S13 S14 opens the named touch panel and follows the 
   );
   const trigger = action('Source 1: Methods');
   expect(styles(trigger)).toMatchObject({ minWidth: 44, minHeight: 44, direction: 'rtl' });
+  await fireEvent(trigger, 'focus');
+  expect(Number(styles(trigger).outlineWidth)).toBeGreaterThan(0);
   expect(screen.queryByText('example.org')).toBeNull();
   expect(styles(screen.getByText('1')).backgroundColor).toBe('#112233');
   await fireEvent.press(trigger);
   expect(action('Source 1: Methods').props.accessibilityState).toMatchObject({ expanded: true });
   const panel = first(hosts('View').filter((node) => styles(node).boxShadow !== undefined));
   await fireEvent(panel, 'layout', layout(210, 156));
+  expect(styles(panel).opacity).toBe(1);
+  expect(Number(styles(panel).borderWidth)).toBeGreaterThan(0);
   expect(screen.getByText('example.org')).toBeOnTheScreen();
+  expect(styles(screen.getByRole('link', { name: 'Methods' }))).toMatchObject({
+    minWidth: 44,
+    minHeight: 44,
+  });
   await fireEvent.press(screen.getByRole('link', { name: 'Methods' }));
   expect(open).toHaveBeenCalledTimes(1);
   expect(open).toHaveBeenCalledWith('https://example.org/study');
