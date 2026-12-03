@@ -244,6 +244,44 @@ it('S3 consecutive validations replace the error summary and pending focus', asy
   expect(focus).not.toHaveBeenCalled();
 });
 
+it.each(['validate', 'getFormData'] as const)(
+  'S3 %s rejects errors from an immediate field read',
+  async (method) => {
+    const formRef = { current: null as KiNativeFormController | null };
+    const error = new Error('Authored field failed');
+    const fail = jest.fn(() => {
+      throw error;
+    });
+    const caught = jest.fn();
+    function AuthoredField() {
+      useKiFormField(
+        method === 'validate'
+          ? { name: 'Amount', validate: fail }
+          : {
+              name: 'Amount',
+              get value() {
+                return fail();
+              },
+            },
+      );
+      return null;
+    }
+    await renderThemed(
+      <KiForm formRef={formRef}>
+        <AuthoredField />
+      </KiForm>,
+      { groups },
+    );
+    const controller = formRef.current;
+    if (!controller) throw new Error('Missing controller');
+
+    const result = controller[method]().catch(caught);
+    expect(fail).toHaveBeenCalledTimes(1);
+    await result;
+    expect(caught.mock.calls).toEqual([[error]]);
+  },
+);
+
 it('S3 retains errors across equivalent renders and clears only changed or removed fields', async () => {
   const form = (heading: string, update = false) => (
     <KiForm

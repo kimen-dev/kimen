@@ -221,9 +221,9 @@ export function KiForm(props: KiFormProps): ReactElement {
   const [controller] = useState(() => ({
     submit,
     reset,
-    validate: (focus = true) =>
+    validate: async (focus = true) =>
       Promise.resolve(validateFields(modeledFields(committed.current), focus)),
-    getFormData: () => Promise.resolve(snapshot(modeledFields(committed.current))),
+    getFormData: async () => Promise.resolve(snapshot(modeledFields(committed.current))),
   }));
   useImperativeHandle(options.formRef, () => controller, [controller]);
 
