@@ -1,0 +1,252 @@
+# Native data and time views
+
+## Derived from
+
+The component contracts reuse the existing web features listed in the applicability matrices.
+Formatting follows native text inheritance. Meter tracks derive from `ki-progress`.
+Sparkline strokes and endpoints use chart series and data graphic tokens.
+Timeline markers derive from `ki-icon`, with disclosure actions derived from `ki-button`.
+Pagination and calendar actions derive from `ki-button` and use their component tokens.
+The calendar frame derives from `ki-card` and the selected cell uses the selection surface.
+
+## Scenario Family Coverage
+
+| Family | Scenario IDs | Justification |
+| --- | --- | --- |
+| Core behavior | S1, S3 | S1 uses relative formatting where available. On Hermes the absolute date is visible throughout and needs no foreground refresh. |
+| Keyboard path | S3 | Platform traversal is verified on device. |
+| Assistive-tech outcome | S2 | |
+| Form participation | | Data displays and navigation actions have no submitted values. |
+| Theming | | The applicability matrices trace the reused web token scenarios. |
+
+## Gherkin
+
+```gherkin
+Feature: Native data and time views
+  Native data views preserve readable values and actionable events in the app.
+
+  # S1
+  Scenario: Synchronized relative time catches up when the app returns
+    Given a synchronized relative time at 59 seconds with a 60-second threshold
+    And the app has entered the background
+    When the app returns after crossing the threshold
+    Then the timestamp displays its absolute date
+
+  # S2
+  Scenario: An accessibility action activates a calendar event exactly once
+    Given a calendar showing an event named Release review
+    When the person activates Release review with assistive technology
+    Then the app receives one activation with the event ID
+
+  # S3
+  Scenario: Platform traversal does not select a calendar day
+    Given November 18 is the selected calendar day
+    When the person moves platform focus to November 19
+    Then November 18 remains selected
+    And November 19 is separately available for activation
+```
+
+## Hermes formatting limits
+
+React Native 0.88.1 pins Hermes `260318099.0.5`. On iOS, the number formatter accepts compact notation but displays the full grouped value, for example `59,320` in English (US). Both platform backends reject minimum or maximum fraction digits above 20. Android API 24–27 can ignore precision options in compact mode. Android API 24–28 can reject the percent measurement unit in unit style. The native number view keeps the OS-formatted value when the option is ignored and renders empty when the formatter rejects an option. [Apple number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm#L2477-L2539) · [Android number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/java/com/facebook/hermes/intl/NumberFormat.java#L316-L335) · [SDK limitations](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md)
+
+Hermes has no `Intl.RelativeTimeFormat`. Both numeric modes display and speak the formatted absolute date. There is no relative threshold transition and sync does not start a timer in this fallback. Timeline timestamps also display the absolute date when the relative formatter is unavailable. [Registered Hermes Intl constructors](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/VM/JSLib/Intl.cpp#L1613-L1643)
+
+The pinned Hermes release documents `Intl.getCanonicalLocales` for iOS and Android and uses platform-specific locale handling. The native calendar uses canonical tags when available and handles the reported deprecated alpha regions when canonicalization preserves or rejects them. [Hermes Intl support](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md) · [Apple canonicalization path](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm)
+
+## Weekday lookup and web parity
+
+The existing Elements CLDR country lists are byte-identical to `c91c5521`. They retain main’s web behavior for engines that expose `Intl.Locale` without week info. The new Hermes tag parser and deprecated region alias map are native-only. The web output was byte-identical across 209,952 comparisons with `c91c5521`, covering weekday order, month grids and Home/End destinations across 5,832 locale tags, 12 overrides and three `Intl.Locale` implementations.
+
+## Native applicability
+
+### ki-format-date
+
+[Web contract](../093-ki-format/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | The locale comes from the explicit prop or the device locale. |
+| S2 | Applies | An explicit locale and time zone format the timestamp. |
+| S3 | Not applicable | This scenario covers another view in the web feature. |
+| S4 | Not applicable | This scenario covers another view in the web feature. |
+| S5 | Not applicable | This scenario covers another view in the web feature. |
+| S6 | Not applicable | This scenario covers another view in the web feature. |
+| S7 | Applies | An impossible day renders no text. |
+| S8 | Adapted | Native text stays out of hardware traversal. |
+| S9 | Adapted | The original value remains in the date prop. Native text has no machine-readable time element. |
+| S10 | Not applicable | This scenario covers another view in the web feature. |
+| S11 | Adapted | Nested native text inherits host typography and uses the theme direction. |
+
+### ki-format-number
+
+[Web contract](../093-ki-format/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | This scenario covers another view in the web feature. |
+| S2 | Not applicable | This scenario covers another view in the web feature. |
+| S3 | Adapted | The device locale formats the number. Hermes iOS can show a full grouped value for compact notation. Android API 24–27 can ignore compact precision. Fraction digits above 20 render empty when rejected, as does a percent unit rejected on Android API 24–28. See Hermes formatting limits. |
+| S4 | Not applicable | This scenario covers another view in the web feature. |
+| S5 | Not applicable | This scenario covers another view in the web feature. |
+| S6 | Not applicable | This scenario covers another view in the web feature. |
+| S7 | Applies | A non-finite value renders no text. |
+| S8 | Adapted | Native text stays out of hardware traversal. |
+| S9 | Not applicable | This scenario covers another view in the web feature. |
+| S10 | Not applicable | This scenario covers another view in the web feature. |
+| S11 | Adapted | Nested native text inherits host typography and uses tabular figures. |
+
+### ki-relative-time
+
+[Web contract](../093-ki-format/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | This scenario covers another view in the web feature. |
+| S2 | Not applicable | This scenario covers another view in the web feature. |
+| S3 | Not applicable | This scenario covers another view in the web feature. |
+| S4 | Adapted | Engines with relative formatting supply the requested wording. Hermes shows the absolute date for both numeric modes. |
+| S5 | Adapted | Foreground sync switches at the threshold when relative formatting is available. The Hermes fallback remains absolute. |
+| S6 | Adapted | With sync off, the displayed wording stays fixed. On Hermes this wording is the absolute date. |
+| S7 | Applies | An impossible timestamp renders no text. |
+| S8 | Adapted | Native text stays out of hardware traversal. |
+| S9 | Not applicable | This scenario covers another view in the web feature. |
+| S10 | Adapted | The spoken name exposes the absolute date with no live announcement. |
+| S11 | Adapted | Nested native text inherits host typography and uses the theme direction. |
+
+### ki-meter
+
+[Web contract](../244-ki-meter/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | A bar and value show the measured level. |
+| S2 | Applies | A bullet track shows three bands and a target. |
+| S3 | Applies | A gauge shows the level, target and reading. |
+| S4 | Adapted | Native exposes the named reading and status. Android reports exact localized bounds in the value text when its signed integer or float32 range loses precision. |
+| S5 | Applies | The native track uses the same component token. |
+| S6 | Adapted | The reading is available to screen readers without a hardware navigation stop. |
+| S7 | Not applicable | The guarded catalog renderer is a later lot. |
+
+### ki-sparkline
+
+[Web contract](../181-ki-sparkline/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | The line and endpoint render as native SVG. |
+| S2 | Applies | A new series recomputes the path. |
+| S3 | Adapted | The labeled image exposes its summary in screen-reader order without a hardware navigation stop. |
+| S4 | Applies | Fewer than two finite values render no graphic. |
+| S5 | Applies | An omitted width follows the measured chart slot. |
+| S6 | Applies | The neutral ink follows the scheme. |
+
+### ki-timeline
+
+[Web contract](../114-ki-timeline/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | The native list displays rows in the host’s order. The host sorts its data to show the newest dated entries first with stable ties and undated entries last. This keeps React responsible for the original children, including asynchronous rows. |
+| S2 | Adapted | The generated `order` prop remains accepted. The host supplies the reordered rows to change displayed chronology. |
+| S3 | Not applicable | The event row owns timestamp presentation. |
+| S4 | Not applicable | This scenario covers another view in the web feature. |
+| S5 | Not applicable | This scenario covers another view in the web feature. |
+| S6 | Adapted | The named list keeps row text independently readable in native screen-reader order. |
+| S7 | Adapted | Rows registered before the first timeline commit stay silent, including pending summaries and subsequent rerenders. New instances enter the shared 200 ms web window. The batch reads each surviving row's visible committed text, collapses whitespace and discards empty summaries. Native checks descendants of displayed boxless views and skips hidden Activity content and authored views and paragraphs fully clipped at their pre-transform layout size. Rich summaries render native blocks. Place Suspense around a paragraph so Fabric can distinguish the branches. Direct thenables, thenables in arrays and fragments, and nested boundaries contribute the fallback when it is visible at flush or the resolved summary if it arrived within the window. Put Suspense around the row to announce the resolved content when it mounts. The batch marks delivered instances once. Later edits and reveals stay silent. React owns disclosure and slot state. Give each row and its enclosing groups stable keys. |
+| S8 | Not applicable | This scenario covers another view in the web feature. |
+| S9 | Not applicable | This scenario covers another view in the web feature. |
+| S10 | Not applicable | This scenario covers another view in the web feature. |
+| S11 | Not applicable | This scenario covers another view in the web feature. |
+| S12 | Not applicable | This scenario covers another view in the web feature. |
+| S13 | Not applicable | This scenario covers another view in the web feature. |
+| S14 | Not applicable | This scenario covers another view in the web feature. |
+
+### ki-timeline-item
+
+[Web contract](../114-ki-timeline/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | This scenario covers another view in the web feature. |
+| S2 | Not applicable | This scenario covers another view in the web feature. |
+| S3 | Adapted | The device formats timestamps through Intl. Missing or rejected relative formatting uses an absolute timestamp. If absolute formatting also rejects, the row shows no timestamp. Native text has no machine-readable time element. |
+| S4 | Applies | A populated start slot replaces the decorative icon. Native wraps text fragments in Text. |
+| S5 | Adapted | The platform activates the focused details action. Android also registers explicit Expand and Collapse actions. Hardware traversal is verified on device. An empty conditional details array has no action. |
+| S6 | Applies | The failure stays readable and the marker is decorative. |
+| S7 | Not applicable | This scenario covers another view in the web feature. |
+| S8 | Applies | Theme tokens style marker, connector and timestamp. |
+| S9 | Adapted | Native uses increased contrast and a physical border for the marker and connector. Registration gives the initial order. Measured row positions in the shared vertical stack determine the visual last row once layout is available. |
+| S10 | Applies | Details appear immediately. Text fragments are normalized into native Text. |
+| S11 | Applies | Markers are at logical start. |
+| S12 | Applies | The details action itself meets the 44 dp target. |
+| S13 | Applies | Toned events use a visible token-backed dot. |
+| S14 | Not applicable | Native disclosure has no browser mouse double-click or selection behavior. |
+
+### ki-pagination
+
+[Web contract](../100-ki-pagination/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | The ordered window comes from the shared model. |
+| S2 | Applies | The app receives a request and controls the current page. |
+| S3 | Applies | The measured view switches to the compact controls below the breakpoint. |
+| S4 | Applies | Boundary controls stay visible and disabled. |
+| S5 | Adapted | Allowed relative destinations go to the app router and absolute HTTP(S) links go to Linking. |
+| S6 | Adapted | The app owns result focus. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe follow platform order. |
+| S7 | Adapted | The platform exposes the navigation label and its current page. Gaps are decorative. |
+| S8 | Adapted | The updated count is announced and the completed action becomes unavailable. Focus retention follows the platform. |
+| S9 | Applies | The current-page action takes its background from the pagination token. |
+| S10 | Applies | Every page action target is at least 44 dp. |
+| S11 | Not applicable | Native guarded rendering is a later lot. S2 proves the public callback. |
+| S12 | Not applicable | Native guarded rendering is a later lot. Direct destinations use the shared URL policy. |
+| S13 | Applies | Directional glyphs mirror without reversing page semantics. |
+| S14 | Adapted | Arrows and page actions share resting and pressed treatment. |
+| S15 | Applies | The directional control centers the medium chevron in either layout. |
+| S16 | Applies | Authored React elements replace generated controls even when a slot component returns `null`. Omit the element at the slot boundary with `{show && <Authored />}` to keep generated controls when the slot is empty. |
+| S17 | Adapted | Authored actions follow platform traversal in reading order. |
+| S18 | Applies | Authored controls own their names and selection state. |
+| S19 | Adapted | Authored native Kimen controls inherit the pagination theme treatment. A current link uses the current-page fill and ink. |
+| S20 | Not applicable | Native rendering requires JavaScript. |
+
+### ki-calendar
+
+[Web contract](../234-ki-calendar/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Applies | Period navigation reports the new exclusive interval after rendering. |
+| S2 | Adapted | One accepted locale supplies both date formatting and the week start. Rejected tags use the device default for both. An explicit override takes precedence. When `Intl.Locale` is absent or supplies no week info, CLDR 48 uses the canonical alpha region with aliases carried by the native resolver. The first-day keyword comes from the accepted canonical tag. Regionless tags, numeric M49 regions and canonical `rg` region overrides use the world default Monday unless an accepted `fw` value overrides them. The original tag is used only to detect numeric M49 regions. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual cells. Activation selects the date. |
+| S3 | Applies | The event button name includes localized timing. |
+| S4 | Adapted | Overflow opens inline and its events remain actionable. Android registers explicit Expand and Collapse actions. |
+| S5 | Applies | Today is identified as the current date and underlined in the calendar’s today ink or, when selected, the selected ink. The underline remains separate from the focus strokes and keeps at least 3:1 contrast through focus and press. The calendar tint and date picker’s filled selection tokens distinguish today and selection. The selected ink and fill stay paired under the pressed state layer. Event and overflow controls use their own ink. A surface gap separates the date picker’s offset focus ring from the selected fill. The focus indicator keeps at least 3:1 contrast against the surface and against resting or pressed selection. Where one stroke cannot serve both surfaces, the offset outer stroke meets the gap and a contrasting inner stroke meets the fill. Pressed category marks also keep at least 3:1. |
+| S6 | Applies | Selecting Day narrows the visible interval. A newly supplied host view takes precedence over local navigation. |
+| S7 | Applies | The shared date model honors exclusive ends across a midnight offset change. |
+| S8 | Applies | Continuations include their timing and calendar name. |
+| S9 | Adapted | Event actions and inline overflow are traversed in reading order. An explicit disclosure action closes the overflow. |
+
+### ki-calendar-event
+
+[Web contract](../234-ki-calendar/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | The calendar owns interval navigation. |
+| S2 | Not applicable | The calendar owns day traversal. |
+| S3 | Applies | Declared events produce named actions through the calendar. |
+| S4 | Adapted | Declared events are also available through inline overflow. |
+| S5 | Not applicable | The calendar owns today styling. |
+| S6 | Not applicable | The calendar owns the view selector. |
+| S7 | Applies | Declared events use the shared exclusive-end calculation. |
+| S8 | Applies | Declared events expose local continuation timing and calendar names. |
+| S9 | Adapted | Declared events follow platform traversal in the calendar's inline overflow. |
+
+### ki-pagination landmarks
+
+[Web contract added by F1](../290-component-landmarks/feature.feature)
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | Native data views have no document banner, main region or content information landmarks. |
+| S2 | Adapted | Each native Pagination navigation group exposes its supplied label or the contract default. |

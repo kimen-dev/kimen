@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { pageHref, pageItems, paginationState } from './ki-pagination.model';
+import { pageItems, paginationState } from './ki-pagination.model';
+import { pageHref } from './ki-pagination.url';
 
 describe('numbered page ranges', () => {
   it.each([

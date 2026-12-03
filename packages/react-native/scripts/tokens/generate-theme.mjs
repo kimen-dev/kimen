@@ -163,7 +163,13 @@ for (const [theme, schemes] of Object.entries(themes)) {
       const profile = density === 'default' ? config : withDensity(config, density);
       const values = await dictionary(profile);
       for (const mode of modes) {
-        const composition = resolveNativeComposition(values, mode, resolvedColorMix, included);
+        const composition = resolveNativeComposition(
+          values,
+          mode,
+          resolvedColorMix,
+          included,
+          scheme,
+        );
         for (const [name, source] of textareaAppearance) {
           composition.tokens[name] = composition.tokens[source];
         }

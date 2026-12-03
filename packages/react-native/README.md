@@ -210,3 +210,42 @@ The theme provider selects light, dark, density and accessibility settings.
 Reduced motion keeps overlays at their final positions. Modal surfaces
 use the platform's safe area and scroll bodies that can accommodate
 larger text.
+
+## Data and time views
+
+Import each view from its own entry. Add the following groups from your selected theme.
+
+| Views | Groups |
+| --- | --- |
+| `KiFormatDate`, `KiFormatNumber`, `KiRelativeTime` | Semantic theme only |
+| `KiMeter` | `ki-meter`, `ki-icon` |
+| `KiSparkline` | `ki-sparkline` |
+| `KiTimeline`, `KiTimelineItem` | `ki-timeline`. Details use `ki-button` and `ki-spinner`. Icon markers also use `ki-icon` and a registered glyph. |
+| `KiPagination` | `ki-pagination`, `ki-button`, `ki-spinner`, `ki-icon` |
+| `KiCalendar`, `KiCalendarEvent` | `ki-calendar`, `ki-button`, `ki-spinner` |
+
+Formatting text can sit inside the app's `Text` and inherit its typography. Pass an explicit date locale when the app language differs from the device. Relative time with `sync` refreshes at wording boundaries while the app is active. Its accessible name gives the absolute date.
+
+Use `KiMeter` with `variant="bullet"` and a `target` to show a measurement against a benchmark. Pass `label` to name the reading and `unit` for the displayed unit. For a supporting trend, use a short sequence in `KiSparkline` and describe the period and finding. Its neutral ink follows the selected theme scheme.
+
+```tsx
+<KiPagination page={page} pages={12} onKiPageChange={({ page }) => setPage(page)} />
+
+<KiCalendar date="2026-11-18" view="week" locale="es-ES" onKiEventActivate={({ id }) => openEvent(id)}>
+  <KiCalendarEvent eventId="release" heading="Release review" start="2026-11-18T14:30" />
+</KiCalendar>
+```
+
+Give each `KiTimelineItem` a stable React key. Keep the keys of its enclosing groups stable so React can preserve each row when groups move. Disclosure belongs to the mounted row. React reconciles the supplied tree as it would in a plain `View`. Sort your data before rendering rows to control chronology. The native `order` prop is accepted for contract parity. Connectors use registration order, then measured positions for rows in the shared vertical stack. Without stable keys, React reuses rows by position. Replacing the content at a reused position can retain its expanded details. Suspense and Activity can hide or reveal retained rows without resetting their details.
+
+Timeline keeps initial history silent, including when a pending summary resolves. New rows enter a 200 ms batch at registration. At delivery, each surviving row contributes the visible text of its committed summary. The batch reads the visible Suspense branch, including direct thenables, thenables in child arrays and fragments, and nested boundaries. Put Suspense around the row to announce the resolved content when the row mounts. Put Suspense around a summary paragraph to give its branches independent visibility. The reader skips hidden Activity content and uses pre-transform layout size to identify fully clipped views and authored Text paragraphs. It follows descendants of `display: 'contents'` views and supports plain text and rich summaries. Write inline spans inside a Text paragraph. Paragraphs receive the Timeline summary tokens as defaults, and explicit Text styles take precedence. Portals, custom native hosts and other unusual compositions are outside this support and remain follow-up work. Later edits stay silent.
+
+The marker and details slots accept strings, numbers, and fragments containing text. Native wraps inline text for you. Collections of null, undefined, and boolean entries leave the slot empty.
+
+Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation.
+
+An authored pagination slot counts as present when it contains a React element, even if that element’s component returns `null`. Put the condition at the slot boundary (`{show && <Authored />}`) so generated actions can appear while the authored action is absent.
+
+Calendar emits the visible interval with an exclusive end. In month view, additional events expand in the day cell. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual actions. Selecting a day or page requires activation.
+
+[Native data and time contract](../../specs/288-react-native-data-leaf/spec.md)
