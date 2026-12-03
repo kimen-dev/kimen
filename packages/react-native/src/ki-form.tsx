@@ -17,6 +17,7 @@ import { formInk } from './form-contrast.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import { NativeForm, formEntries, submittedValues } from './form-controller.js';
 import type { KiNativeFormController, KiNativeFormField } from './form-controller.js';
+import { schemaDraft, schemaFields } from './form-schema-model.js';
 import { resolveKiFormProps } from './generated/ki-form.js';
 import type { KiFormContent, KiFormProps } from './generated/ki-form.js';
 import { focusOverlayTarget } from './overlay-focus.js';
@@ -80,9 +81,18 @@ export function KiForm(props: KiFormProps): ReactElement {
     pendingFocus.current = null;
   });
 
+  function modeledFields(): [string, KiNativeFormField][] {
+    if (!options.schema) return [...fields.current].map(([id, read]) => [id, read()]);
+    return schemaFields(
+      options.schema,
+      current,
+      options,
+      (name) => fields.current.get(name)?.().target,
+    ).map((field) => [field.name, field]);
+  }
+
   function validateFields(focus: boolean): boolean {
-    const evaluated = [...fields.current].map(([id, read]) => {
-      const field = read();
+    const evaluated = modeledFields().map(([id, field]) => {
       return { id, field, message: field.disabled ? '' : (field.validate?.() ?? '') };
     });
     const result = aggregateFormValidity(evaluated, ({ message }) => message.trim() !== '');
@@ -92,7 +102,7 @@ export function KiForm(props: KiFormProps): ReactElement {
   }
 
   function snapshot() {
-    return formEntries([...fields.current.values()].map((read) => read()));
+    return formEntries(modeledFields().map(([, field]) => field));
   }
 
   function submit() {
@@ -218,7 +228,7 @@ export function KiForm(props: KiFormProps): ReactElement {
             </Text>
             {errors.map(({ id, field, message }) =>
               button(id, `${field.label ?? field.name}: ${message}`, () => {
-                focusOverlayTarget(field.target?.current);
+                focusOverlayTarget(fields.current.get(id)?.().target?.current);
               }),
             )}
           </View>
@@ -246,9 +256,8 @@ export function KiForm(props: KiFormProps): ReactElement {
                     field={field}
                     required={options.schema?.required?.includes(name) ?? false}
                     requiredLabel={options.requiredFieldLabel}
-                    draft={Object.hasOwn(current, name) ? current[name] : field.default}
+                    draft={schemaDraft(current, name, field)}
                     chooseLabel={options.chooseLabel}
-                    errorLabels={options}
                     submitOnEnter={options.showActions && options.actions == null}
                     onEdit={(value) => {
                       setDraft({ source: options.value, values: { ...current, [name]: value } });

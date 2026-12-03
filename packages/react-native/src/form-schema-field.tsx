@@ -1,11 +1,11 @@
-import { schemaChoices, schemaFieldError } from '#kimen-shared/ki-form-schema';
-import type { KiFormField, Scalar, SchemaErrorLabels } from '#kimen-shared/ki-form-schema';
+import { schemaChoices } from '#kimen-shared/ki-form-schema';
+import type { KiFormField, Scalar } from '#kimen-shared/ki-form-schema';
 import { useRef, useState } from 'react';
 import type { ComponentRef, ReactElement } from 'react';
 import { Switch, Text, TextInput, View } from 'react-native';
 
 import { FieldMessage, fieldName } from './field-ui.js';
-import { useKiFormField } from './form-controller.js';
+import { useRegisteredField } from './form-controller.js';
 import { KiOption } from './ki-option.js';
 import { KiSelect } from './ki-select.js';
 import { useComponentTheme } from './theme-context.js';
@@ -17,7 +17,6 @@ interface SchemaFieldProps {
   readonly draft: Scalar | undefined;
   readonly requiredLabel: string;
   readonly chooseLabel: string;
-  readonly errorLabels: SchemaErrorLabels;
   readonly submitOnEnter: boolean;
   readonly onEdit: (value: Scalar) => void;
 }
@@ -29,7 +28,6 @@ export function FormSchemaField({
   draft,
   requiredLabel,
   chooseLabel,
-  errorLabels,
   submitOnEnter,
   onEdit,
 }: SchemaFieldProps): ReactElement {
@@ -39,31 +37,7 @@ export function FormSchemaField({
   const label = field.title ?? name;
   const choices = schemaChoices(field);
   const numeric = field.type === 'number' || field.type === 'integer';
-  const empty = draft === undefined || draft === '';
-  const count = empty ? undefined : numeric ? Number(draft) : undefined;
-  const value =
-    field.type === 'boolean'
-      ? draft === true
-      : count !== undefined && Number.isFinite(count)
-        ? count
-        : draft;
-  const { error, submit } = useKiFormField({
-    name,
-    label,
-    value,
-    target,
-    validate() {
-      if (
-        (required && empty) ||
-        (count !== undefined &&
-          (!Number.isFinite(count) ||
-            (field.minimum !== undefined && count < field.minimum) ||
-            (field.maximum !== undefined && count > field.maximum)))
-      )
-        return requiredLabel;
-      return schemaFieldError(field, draft, errorLabels);
-    },
-  });
+  const { error, submit } = useRegisteredField(name, { name, target });
   const ink = tokens['ki-text-high-em'];
 
   if (choices) {

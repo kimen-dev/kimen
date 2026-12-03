@@ -40,6 +40,9 @@
       "#kimen-shared/ki-counter-count": [
         "../../../elements/src/components/ki-counter/ki-counter.count.ts"
       ],
+      "#kimen-shared/ki-date-picker-dates": [
+        "../../../elements/src/components/ki-date-picker/ki-date-picker.dates.ts"
+      ],
       "#kimen-shared/ki-dialog-backdrop": [
         "../../../elements/src/components/ki-dialog/ki-dialog.backdrop.ts"
       ],

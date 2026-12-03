@@ -40,7 +40,16 @@ export function useKiFormField(field: KiNativeFormField): {
   error: string | undefined;
   submit: (() => void) | undefined;
 } {
-  const id = useId();
+  return useRegisteredField(useId(), field);
+}
+
+export function useRegisteredField(
+  id: string,
+  field: KiNativeFormField,
+): {
+  error: string | undefined;
+  submit: (() => void) | undefined;
+} {
   const context = use(NativeForm);
   const register = context?.register;
   const current = useRef(field);

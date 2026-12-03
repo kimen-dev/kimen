@@ -12,6 +12,7 @@
   "ki-combobox-options": "packages/elements/src/components/ki-combobox/ki-combobox.options.ts",
   "ki-combobox-selection": "packages/elements/src/components/ki-combobox/ki-combobox.selection.ts",
   "ki-counter-count": "packages/elements/src/components/ki-counter/ki-counter.count.ts",
+  "ki-date-picker-dates": "packages/elements/src/components/ki-date-picker/ki-date-picker.dates.ts",
   "ki-dialog-backdrop": "packages/elements/src/components/ki-dialog/ki-dialog.backdrop.ts",
   "ki-dialog-fullscreen": "packages/elements/src/components/ki-dialog/ki-dialog.fullscreen.ts",
   "ki-drawer-gesture": "packages/elements/src/components/ki-drawer/ki-drawer.gesture.ts",

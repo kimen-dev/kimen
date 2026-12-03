@@ -2,16 +2,17 @@
 // @spec:217-ki-form
 
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
-import { useRef, useState } from 'react';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, TextInput } from 'react-native';
 import type { ComponentRef } from 'react';
 import { KiForm, useKiFormField } from '@kimen/react-native/ki-form';
 import type { KiNativeFormController, KiNativeFormFile } from '@kimen/react-native/ki-form';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-form';
+import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
 import { announce, hosts, renderThemed, styles } from './support.js';
 
-const groups = [tokens];
+const groups = [tokens, select];
 const firstFile: KiNativeFormFile = {
   name: 'routes.csv',
   type: 'text/csv',
@@ -70,6 +71,39 @@ function TextField({
     />
   );
 }
+
+it('S3 S6 validates the schema model before the lazy editors mount', async () => {
+  const respond = jest.fn();
+  const controller = { current: null as KiNativeFormController | null };
+  let beforeEditors: Promise<readonly [boolean, unknown]> | undefined;
+  function Wizard() {
+    useLayoutEffect(() => {
+      const current = controller.current;
+      if (!current) throw new Error('Missing controller');
+      beforeEditors = Promise.all([current.validate(false), current.getFormData()]);
+      current.submit();
+    }, []);
+    return (
+      <KiForm
+        formRef={controller}
+        onKiRespond={respond}
+        schema={{
+          type: 'object',
+          required: ['name'],
+          properties: { name: { type: 'string', title: 'Name' } },
+        }}
+      />
+    );
+  }
+  await renderThemed(<Wizard />, { groups });
+  expect(await beforeEditors).toEqual([false, []]);
+  expect(respond).not.toHaveBeenCalled();
+  await screen.findByLabelText('Name Required');
+  await act(async () => {
+    expect(await controller.current?.validate(false)).toBe(false);
+  });
+  expect(await controller.current?.getFormData()).toEqual([]);
+});
 
 it('S1 S2 submits ordered files, scalar values and repeated names through the keyboard', async () => {
   const submit = jest.fn();
@@ -145,3 +179,33 @@ it('S6 responds with typed schema values', async () => {
     content: { copies: 4, approved: false, date: '2026-12-03' },
   });
 });
+
+it.each([
+  [{ type: 'string', enum: ['Train', 'Bus'] }, 'Other'],
+  [{ type: 'string', format: 'email' }, 'not-an-email'],
+  [{ type: 'string', format: 'date' }, '2026-02-30'],
+] as const)(
+  'S3 S6 omits invalid schema prefills from form data and blocks submit: %s',
+  async (field, value) => {
+    const submit = jest.fn();
+    const respond = jest.fn();
+    const controller = { current: null as KiNativeFormController | null };
+    await renderThemed(
+      <KiForm
+        formRef={controller}
+        schema={{ type: 'object', properties: { route: field } }}
+        value={{ route: value }}
+        onKiRespond={respond}
+        onKiSubmit={submit}
+      />,
+      { groups },
+    );
+    expect(await controller.current?.getFormData()).toEqual([]);
+    await act(async () => {
+      expect(await controller.current?.validate(false)).toBe(false);
+      controller.current?.submit();
+    });
+    expect(submit).not.toHaveBeenCalled();
+    expect(respond).not.toHaveBeenCalled();
+  },
+);
