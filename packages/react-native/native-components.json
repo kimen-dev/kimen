@@ -5126,5 +5126,839 @@
         "reason": "The measured trigger is authored as React content."
       }
     }
+  },
+  "ki-chip": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:chip",
+          "part:drag-handle",
+          "part:label",
+          "part:remove",
+          "part:selection-icon",
+          "part:start"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-chip-assist-icon-fg",
+          "css:--ki-chip-backdrop-filter",
+          "css:--ki-chip-bg",
+          "css:--ki-chip-bg-image",
+          "css:--ki-chip-border",
+          "css:--ki-chip-border-width",
+          "css:--ki-chip-disabled-border",
+          "css:--ki-chip-disabled-ink",
+          "css:--ki-chip-fg",
+          "css:--ki-chip-font-family",
+          "css:--ki-chip-font-size",
+          "css:--ki-chip-font-size-sm",
+          "css:--ki-chip-font-weight",
+          "css:--ki-chip-gap",
+          "css:--ki-chip-grip-inset",
+          "css:--ki-chip-height",
+          "css:--ki-chip-height-sm",
+          "css:--ki-chip-hover-bg",
+          "css:--ki-chip-hover-fg",
+          "css:--ki-chip-icon-size",
+          "css:--ki-chip-input-bg",
+          "css:--ki-chip-input-fg",
+          "css:--ki-chip-inset",
+          "css:--ki-chip-inset-action",
+          "css:--ki-chip-inset-sm",
+          "css:--ki-chip-line-height",
+          "css:--ki-chip-line-height-sm",
+          "css:--ki-chip-pressed-bg",
+          "css:--ki-chip-pressed-fg",
+          "css:--ki-chip-radius",
+          "css:--ki-chip-remove-bg",
+          "css:--ki-chip-remove-fg",
+          "css:--ki-chip-remove-hover-bg",
+          "css:--ki-chip-remove-hover-fg",
+          "css:--ki-chip-selected-bg",
+          "css:--ki-chip-selected-border",
+          "css:--ki-chip-selected-fg",
+          "css:--ki-chip-selected-radius",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-chip",
+        "spec": "075-ki-chip"
+      }
+    ],
+    "trackOmissions": {
+      "selected": "An omitted selection follows user activation. A host-supplied selection stays authoritative."
+    },
+    "cancellableEvents": {
+      "ki-remove": {
+        "reason": "Removal is vetoable on both platforms.",
+        "firesWhen": "Before removing the value. Return false to keep it."
+      }
+    },
+    "preserveOmitted": {
+      "reorderHelp": {
+        "source": "'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'",
+        "reason": "Platform action names replace the default web keyboard instructions."
+      }
+    },
+    "guidance": {
+      "whenToUse": {
+        "text": "Apply filters, represent picked values or offer a contextual action. A reorderable group exposes native accessibility actions.",
+        "reason": "Native reorder actions replace web tooltips."
+      }
+    },
+    "memberGuidance": {
+      "prop:reorderHelp": {
+        "text": "Optional localized hint for the native reorder actions.",
+        "reason": "The web default describes shortcuts specific to the browser."
+      }
+    }
+  },
+  "ki-chip-group": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:group"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-chip-group-font-family",
+          "css:--ki-chip-group-gap",
+          "css:--ki-chip-group-insertion-color",
+          "css:--ki-chip-group-insertion-thickness",
+          "css:--ki-chip-height-sm",
+          "css:--ki-density-target-min"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      },
+      {
+        "members": ["prop:focusTarget"],
+        "reason": "Native focus restoration uses a host ref in place of a DOM ID reference."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-chip-group",
+        "spec": "075-ki-chip"
+      }
+    ],
+    "hostMembers": {
+      "openerRef": "Native field to focus after removing the last chip.",
+      "moveEarlierLabel": "Names the native reorder action.",
+      "moveLaterLabel": "Names the native reorder action."
+    },
+    "memberGuidance": {
+      "prop:reorderable": {
+        "text": "Expose accessibility actions that move a chip earlier or later in reading order.",
+        "reason": "Native reorder actions replace HTML drag and drop."
+      }
+    }
+  },
+  "ki-segment": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:button"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-segment-font-size",
+          "css:--ki-segment-font-weight",
+          "css:--ki-segment-gap",
+          "css:--ki-segment-icon-size",
+          "css:--ki-segment-line-height",
+          "css:--ki-segment-padding-inline",
+          "css:--ki-segmented-control-track-size-md",
+          "css:--ki-segmented-item-backdrop-filter",
+          "css:--ki-segmented-item-bg",
+          "css:--ki-segmented-item-bg-image",
+          "css:--ki-segmented-item-disabled-fg",
+          "css:--ki-segmented-item-fg",
+          "css:--ki-segmented-item-hover-fg",
+          "css:--ki-segmented-item-radius",
+          "css:--ki-segmented-selected-backdrop-filter",
+          "css:--ki-segmented-selected-bg",
+          "css:--ki-segmented-selected-bg-image",
+          "css:--ki-segmented-selected-border-color",
+          "css:--ki-segmented-selected-border-width",
+          "css:--ki-segmented-selected-fg",
+          "css:--ki-segmented-selected-shadow",
+          "css:--ki-segmented-track-padding",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-segment",
+        "spec": "082-ki-segmented-control"
+      }
+    ]
+  },
+  "ki-segmented-control": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:track"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-space-scale",
+          "css:--ki-segment-font-size-xs",
+          "css:--ki-segment-line-height-xs",
+          "css:--ki-segment-padding-inline-xs",
+          "css:--ki-segmented-control-track-size-md",
+          "css:--ki-segmented-control-track-size-sm",
+          "css:--ki-segmented-control-track-size-xs",
+          "css:--ki-segmented-radius",
+          "css:--ki-segmented-track-backdrop-filter",
+          "css:--ki-segmented-track-bg",
+          "css:--ki-segmented-track-bg-image",
+          "css:--ki-segmented-track-gap",
+          "css:--ki-segmented-track-padding",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-segmented-control",
+        "spec": "082-ki-segmented-control"
+      }
+    ],
+    "trackOmissions": {
+      "value": "Omission lets activation update local selection while an explicit value is host-owned."
+    }
+  },
+  "ki-rating": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:choice", "part:glyph", "part:label", "part:scale", "part:score"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-rating-disabled-fg",
+          "css:--ki-rating-gap",
+          "css:--ki-rating-hover-backdrop-filter",
+          "css:--ki-rating-hover-bg",
+          "css:--ki-rating-hover-bg-image",
+          "css:--ki-rating-label-bg",
+          "css:--ki-rating-label-fg",
+          "css:--ki-rating-label-gap",
+          "css:--ki-rating-off-bg",
+          "css:--ki-rating-off-fg",
+          "css:--ki-rating-on-bg",
+          "css:--ki-rating-on-fg",
+          "css:--ki-rating-primary-on-fg",
+          "css:--ki-rating-score-bg",
+          "css:--ki-rating-score-fg",
+          "css:--ki-rating-score-gap",
+          "css:--ki-rating-size",
+          "css:--ki-rating-target-radius",
+          "css:--ki-rating-target-size",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-rating",
+        "spec": "120-ki-rating"
+      }
+    ],
+    "trackOmissions": {
+      "value": "Omission allows local rating selection; a supplied score remains host-owned."
+    }
+  },
+  "ki-slider": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:center-tick",
+          "part:field",
+          "part:fill",
+          "part:help",
+          "part:label",
+          "part:mark",
+          "part:thumb",
+          "part:track",
+          "part:value"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-slider-coarse-target",
+          "css:--ki-slider-fill-backdrop-filter",
+          "css:--ki-slider-fill-bg",
+          "css:--ki-slider-fill-bg-image",
+          "css:--ki-slider-gap",
+          "css:--ki-slider-label-bg",
+          "css:--ki-slider-label-fg",
+          "css:--ki-slider-mark-bg",
+          "css:--ki-slider-mark-width",
+          "css:--ki-slider-radius",
+          "css:--ki-slider-text-bg",
+          "css:--ki-slider-text-fg",
+          "css:--ki-slider-thumb-backdrop-filter",
+          "css:--ki-slider-thumb-bg",
+          "css:--ki-slider-thumb-bg-image",
+          "css:--ki-slider-thumb-border",
+          "css:--ki-slider-thumb-border-width",
+          "css:--ki-slider-thumb-disabled-bg",
+          "css:--ki-slider-thumb-disabled-border",
+          "css:--ki-slider-thumb-radius",
+          "css:--ki-slider-thumb-shadow",
+          "css:--ki-slider-thumb-size",
+          "css:--ki-slider-track-backdrop-filter",
+          "css:--ki-slider-track-bg",
+          "css:--ki-slider-track-bg-image",
+          "css:--ki-slider-track-height",
+          "css:--ki-slider-vertical-length",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-slider",
+        "spec": "102-ki-slider"
+      }
+    ],
+    "hostMembers": {
+      "lang": "Native locale for its value announcement."
+    }
+  },
+  "ki-select": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:error",
+          "part:help",
+          "part:indicator",
+          "part:label",
+          "part:label-hint",
+          "part:listbox",
+          "part:option",
+          "part:trigger",
+          "part:value"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
+          "css:--ki-density-target-min",
+          "css:--ki-effect-component-backdrop-filter",
+          "css:--ki-effect-component-secondary-default-shadow",
+          "css:--ki-elevation-e1",
+          "css:--ki-focus-danger",
+          "css:--ki-motion-distance-sm",
+          "css:--ki-motion-distance-xs",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-option-disabled-bg",
+          "css:--ki-option-disabled-fg",
+          "css:--ki-option-font-size",
+          "css:--ki-option-highlight-bg",
+          "css:--ki-option-highlight-fg",
+          "css:--ki-option-hover-bg",
+          "css:--ki-option-hover-fg",
+          "css:--ki-option-min-target",
+          "css:--ki-option-padding-inline",
+          "css:--ki-option-radius",
+          "css:--ki-option-rest-bg",
+          "css:--ki-option-rest-fg",
+          "css:--ki-option-selected-bg",
+          "css:--ki-option-selected-fg",
+          "css:--ki-select-border-block-end-width",
+          "css:--ki-select-border-block-start-width",
+          "css:--ki-select-border-inline-end-width",
+          "css:--ki-select-border-inline-start-width",
+          "css:--ki-select-border-width",
+          "css:--ki-select-disabled-bg",
+          "css:--ki-select-disabled-border",
+          "css:--ki-select-disabled-fg",
+          "css:--ki-select-disabled-label-fg",
+          "css:--ki-select-focus-bg",
+          "css:--ki-select-focus-border",
+          "css:--ki-select-focus-fg",
+          "css:--ki-select-focus-label-fg",
+          "css:--ki-select-focus-ring-color",
+          "css:--ki-select-focus-ring-offset",
+          "css:--ki-select-focus-ring-shadow",
+          "css:--ki-select-focus-ring-width",
+          "css:--ki-select-font-size",
+          "css:--ki-select-font-weight",
+          "css:--ki-select-gap",
+          "css:--ki-select-height",
+          "css:--ki-select-hover-bg",
+          "css:--ki-select-hover-border",
+          "css:--ki-select-hover-fg",
+          "css:--ki-select-hover-label-fg",
+          "css:--ki-select-indicator-glyph-size",
+          "css:--ki-select-indicator-size",
+          "css:--ki-select-label-font-size",
+          "css:--ki-select-label-font-weight",
+          "css:--ki-select-label-gap",
+          "css:--ki-select-label-hint-fg",
+          "css:--ki-select-label-hint-gap",
+          "css:--ki-select-label-line-height",
+          "css:--ki-select-label-padding-inline",
+          "css:--ki-select-lg-font-size",
+          "css:--ki-select-lg-height",
+          "css:--ki-select-lg-indicator-size",
+          "css:--ki-select-lg-label-font-size",
+          "css:--ki-select-lg-label-line-height",
+          "css:--ki-select-lg-line-height",
+          "css:--ki-select-lg-padding-inline",
+          "css:--ki-select-lg-radius",
+          "css:--ki-select-line-height",
+          "css:--ki-select-listbox-backdrop-filter",
+          "css:--ki-select-listbox-bg",
+          "css:--ki-select-listbox-bg-image",
+          "css:--ki-select-listbox-max-block-size",
+          "css:--ki-select-listbox-offset",
+          "css:--ki-select-listbox-padding",
+          "css:--ki-select-listbox-radius",
+          "css:--ki-select-listbox-shadow",
+          "css:--ki-select-min-inline-size",
+          "css:--ki-select-min-target",
+          "css:--ki-select-padding-inline",
+          "css:--ki-select-placeholder-fg",
+          "css:--ki-select-radius",
+          "css:--ki-select-rest-bg",
+          "css:--ki-select-rest-border",
+          "css:--ki-select-rest-fg",
+          "css:--ki-select-rest-label-fg",
+          "css:--ki-select-sm-font-size",
+          "css:--ki-select-sm-height",
+          "css:--ki-select-sm-indicator-size",
+          "css:--ki-select-sm-label-font-size",
+          "css:--ki-select-sm-label-line-height",
+          "css:--ki-select-sm-line-height",
+          "css:--ki-select-sm-padding-inline",
+          "css:--ki-select-sm-radius",
+          "css:--ki-select-xl-font-size",
+          "css:--ki-select-xl-height",
+          "css:--ki-select-xl-indicator-size",
+          "css:--ki-select-xl-label-font-size",
+          "css:--ki-select-xl-label-line-height",
+          "css:--ki-select-xl-line-height",
+          "css:--ki-select-xl-padding-inline",
+          "css:--ki-select-xl-radius",
+          "css:--ki-select-xs-font-size",
+          "css:--ki-select-xs-height",
+          "css:--ki-select-xs-indicator-size",
+          "css:--ki-select-xs-label-font-size",
+          "css:--ki-select-xs-label-line-height",
+          "css:--ki-select-xs-line-height",
+          "css:--ki-select-xs-padding-inline",
+          "css:--ki-select-xs-radius",
+          "css:--ki-surface-hover-overlay-inverse",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-2",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-normal"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-select",
+        "spec": "005-ki-select"
+      }
+    ],
+    "trackOmissions": {
+      "value": "An explicit empty value can identify an authored empty option. An omitted value opens with no selection."
+    },
+    "hostMembers": {
+      "closeLabel": "Labels the explicit iOS and Android modal dismissal action.",
+      "openerRef": "References the actual select trigger for a native form error summary."
+    },
+    "requiredInstruction": {
+      "fallback": "Required",
+      "reason": "Name a required picker using the shared native field announcement pattern."
+    }
+  },
+  "ki-option": {
+    "status": "landed",
+    "exclusions": [],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-option",
+        "spec": "005-ki-select"
+      }
+    ]
+  },
+  "ki-combobox": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:description",
+          "part:error",
+          "part:field",
+          "part:help",
+          "part:input",
+          "part:label",
+          "part:listbox",
+          "part:option",
+          "part:remove",
+          "part:tag"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-combobox-field-bg",
+          "css:--ki-combobox-field-border",
+          "css:--ki-combobox-field-fg",
+          "css:--ki-combobox-field-height",
+          "css:--ki-combobox-icon-size",
+          "css:--ki-combobox-input-basis",
+          "css:--ki-combobox-input-touch-font-size",
+          "css:--ki-combobox-listbox-backdrop-filter",
+          "css:--ki-combobox-listbox-bg",
+          "css:--ki-combobox-listbox-bg-image",
+          "css:--ki-combobox-listbox-border",
+          "css:--ki-combobox-listbox-fg",
+          "css:--ki-combobox-listbox-max-block-size",
+          "css:--ki-combobox-listbox-shadow",
+          "css:--ki-combobox-match-fg",
+          "css:--ki-combobox-option-active-bg",
+          "css:--ki-combobox-option-active-fg",
+          "css:--ki-combobox-tag-bg",
+          "css:--ki-combobox-tag-fg",
+          "css:--ki-corner-field-item",
+          "css:--ki-corner-field-surface",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-layout-spacing-xxs",
+          "css:--ki-outline-danger-high-em",
+          "css:--ki-outline-hairline-width",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-bold",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-combobox",
+        "spec": "095-ki-combobox"
+      }
+    ],
+    "hostMembers": {
+      "closeLabel": "Names the native suggestions dismissal action."
+    },
+    "trackOmissions": {
+      "value": "Omission allows local committed choice state."
+    }
+  },
+  "ki-search": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:bar",
+          "part:dialog-bar",
+          "part:input",
+          "part:option",
+          "part:recent",
+          "part:results",
+          "part:view"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-glyph-size-md",
+          "css:--ki-layout-spacing-3xl",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-sm",
+          "css:--ki-layout-spacing-xl",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-search-bar-backdrop-filter",
+          "css:--ki-search-bar-bg",
+          "css:--ki-search-bar-bg-image",
+          "css:--ki-search-bar-border",
+          "css:--ki-search-bar-border-width",
+          "css:--ki-search-bar-fg",
+          "css:--ki-search-bar-focus-bg",
+          "css:--ki-search-bar-focus-ring-inset",
+          "css:--ki-search-bar-focus-ring-offset",
+          "css:--ki-search-bar-focus-shadow",
+          "css:--ki-search-bar-height",
+          "css:--ki-search-bar-hover-bg",
+          "css:--ki-search-bar-hover-border",
+          "css:--ki-search-bar-padding-inline-end",
+          "css:--ki-search-bar-padding-inline-start",
+          "css:--ki-search-bar-placeholder",
+          "css:--ki-search-bar-placeholder-fg",
+          "css:--ki-search-bar-radius",
+          "css:--ki-search-control-radius",
+          "css:--ki-search-control-size",
+          "css:--ki-search-density-scale",
+          "css:--ki-search-group-heading-family",
+          "css:--ki-search-input-line-height",
+          "css:--ki-search-input-padding-inline",
+          "css:--ki-search-input-size",
+          "css:--ki-search-input-touch-size",
+          "css:--ki-search-input-weight",
+          "css:--ki-search-modal-bar-height",
+          "css:--ki-search-modal-bg",
+          "css:--ki-search-modal-option-active-bg",
+          "css:--ki-search-modal-row-height",
+          "css:--ki-search-option-active-bg",
+          "css:--ki-search-option-active-fg",
+          "css:--ki-search-option-active-supporting-fg",
+          "css:--ki-search-option-gap",
+          "css:--ki-search-option-height",
+          "css:--ki-search-option-line-height",
+          "css:--ki-search-option-padding-block",
+          "css:--ki-search-option-padding-inline",
+          "css:--ki-search-option-radius",
+          "css:--ki-search-option-size",
+          "css:--ki-search-option-touch-height",
+          "css:--ki-search-view-backdrop-filter",
+          "css:--ki-search-view-bg",
+          "css:--ki-search-view-bg-image",
+          "css:--ki-search-view-border",
+          "css:--ki-search-view-border-width",
+          "css:--ki-search-view-control-icon-size",
+          "css:--ki-search-view-control-radius",
+          "css:--ki-search-view-control-size",
+          "css:--ki-search-view-divider",
+          "css:--ki-search-view-fg",
+          "css:--ki-search-view-gap",
+          "css:--ki-search-view-padding-inline",
+          "css:--ki-search-view-radius",
+          "css:--ki-search-view-shadow",
+          "css:--ki-search-view-supporting-fg",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-body-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-bold",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-search",
+        "spec": "099-ki-search"
+      }
+    ],
+    "hostMembers": {
+      "suggestionsRequestId": "Associates async suggestion children with their native request so late batches can be discarded."
+    },
+    "nativeTypes": {
+      "event:ki-input": {
+        "source": "CustomEvent<KiSearchValueDetail>",
+        "type": "KiSearchValueDetail & { requestId: number }",
+        "reason": "The host echoes the native request ID with each async suggestion batch."
+      }
+    },
+    "trackOmissions": {
+      "value": "Omission allows a locally edited query.",
+      "open": "Omission allows the native view to manage its own presentation."
+    }
+  },
+  "ki-search-suggestion": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["css:--ki-search-suggestion-font-family"],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-search-suggestion",
+        "spec": "099-ki-search"
+      }
+    ]
+  },
+  "ki-filter-bar": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:applied", "part:bar", "part:controls", "part:results"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-md-height",
+          "css:--ki-filter-bar-bg",
+          "css:--ki-filter-bar-divider-color",
+          "css:--ki-filter-bar-fg",
+          "css:--ki-filter-bar-gap",
+          "css:--ki-filter-bar-padding-block",
+          "css:--ki-filter-bar-padding-inline",
+          "css:--ki-filter-bar-radius",
+          "css:--ki-outline-hairline-width",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-size-body-1"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-filter-bar",
+        "spec": "224-ki-filter-bar"
+      }
+    ],
+    "hostMembers": {
+      "closeLabel": "Names the native filter picker dismissal action."
+    },
+    "nativeTypes": {
+      "prop:value": {
+        "source": "readonly string[] | string | undefined",
+        "type": "KiFilterValue | undefined",
+        "reason": "The CEM flattened the index signature to its element values. Restore the authored object of named filters and built-in fields."
+      }
+    }
+  },
+  "ki-form": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "css:--ki-card-bg",
+          "css:--ki-card-body-padding",
+          "css:--ki-card-border-color",
+          "css:--ki-card-border-width",
+          "css:--ki-card-fg",
+          "css:--ki-card-radius",
+          "css:--ki-density-space-scale",
+          "css:--ki-form-field-min",
+          "css:--ki-form-gap",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-text-high-em",
+          "css:--ki-text-med-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-line-height-title-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-title-2",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      },
+      {
+        "members": ["method:getFormData", "method:validate"],
+        "reason": "Native form actions are exposed by the form controller and use portable values."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-form",
+        "spec": "217-ki-form"
+      },
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-form landmarks",
+        "spec": "290-component-landmarks"
+      }
+    ],
+    "hostMembers": {
+      "formRef": "Native instances expose validate and getFormData for composite hosts, including the wizard.",
+      "requiredFieldLabel": "Provides the native required-field feedback in schema mode."
+    },
+    "nativeTypes": {
+      "event:ki-submit": {
+        "reason": "Preserve authored files and files among repeated names for the form and wizard handoff. Descriptor type and size carry MIME type and byte count.",
+        "source": "CustomEvent<KiFormSubmission>",
+        "type": "{ values: Readonly<Record<string, string | number | boolean | { name: string; type: string; size: number; uri: string } | readonly (string | number | boolean | { name: string; type: string; size: number; uri: string })[]>> }"
+      }
+    }
   }
 }

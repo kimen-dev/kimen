@@ -412,6 +412,16 @@ const NATIVE_DISPLAY_CONTENT_SHARED_DELTAS = {
   mcpServer: { raw: 417 },
 };
 
+// Native form composites. Their shared Elements behaviour modules (search
+// requests, select and rating selection, slider transitions and form state)
+// combined with the 0.9.0 focus fixes bring the MCP Apps document to
+// 1_982_118 raw bytes and kimen-mcp startup to 4_423_296, 847 B and 887 B over
+// their limits. Keep 64 B above each overrun.
+const NATIVE_FORM_COMPOSITES_SHARED_DELTAS = {
+  mcpApps: { raw: 911 },
+  mcpServer: { raw: 951 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -447,6 +457,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     ANIMATION_STORYBOARD_SHARED_DELTAS,
     RELEASE_090_FOCUS_SHARED_DELTAS,
     NATIVE_DISPLAY_CONTENT_SHARED_DELTAS,
+    NATIVE_FORM_COMPOSITES_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

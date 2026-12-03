@@ -356,6 +356,17 @@ function generateComponent(tag, definition, stencil, entry) {
     initialFocus: ['() => void', 'Called when the native modal is ready to receive focus.'],
     closeLabel: ['string', 'Accessible name of the native close action.', '"Close"'],
     restoreFocus: ['() => void', 'Called after the native modal is dismissed.'],
+    formRef: [
+      'Ref<{ validate: (focus?: boolean) => Promise<boolean>; getFormData: () => Promise<readonly (readonly [string, string | number | boolean | { name: string; type: string; size: number; uri: string }])[]>; submit: () => void; reset: () => void }>',
+      'Ref to the native form controller and its ordered portable submission entries.',
+    ],
+    suggestionsRequestId: [
+      'number',
+      'The requestId received from onKiInput for the supplied suggestions.',
+    ],
+    requiredFieldLabel: ['string', 'Message for a required native field.', '"Required"'],
+    moveEarlierLabel: ['string', 'Accessible label for moving a chip earlier.', '"Move earlier"'],
+    moveLaterLabel: ['string', 'Accessible label for moving a chip later.', '"Move later"'],
     inline: [
       'boolean',
       'Set this when the link is part of a React Native Text paragraph.',
@@ -387,6 +398,7 @@ function generateComponent(tag, definition, stencil, entry) {
   const reactTypes = [
     ...(result.includes(': ReactNode;') ? ['ReactNode'] : []),
     ...(opener ? ['ComponentRef', 'RefObject'] : []),
+    ...(hostMembersUsed.includes('formRef') ? ['Ref'] : []),
   ];
   const nativeImports = opener ? ['View'] : [];
   const imports = [

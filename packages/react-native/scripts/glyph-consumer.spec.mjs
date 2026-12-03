@@ -43,6 +43,12 @@ const formsConsumers = [
   ['ki-checkbox', 'KiCheckbox', ['check', 'minus']],
   ['ki-switch', 'KiSwitch', ['check', 'minus']],
   ['ki-number-input', 'KiNumberInput', ['minus', 'plus']],
+  ['ki-chip', 'KiChip', ['check', 'x', 'grip-vertical']],
+  ['ki-rating', 'KiRating', ['star', 'heart']],
+  ['ki-select', 'KiSelect', ['chevron-down', 'check']],
+  ['ki-combobox', 'KiCombobox', ['check', 'x']],
+  ['ki-search', 'KiSearch', ['search', 'x', 'history']],
+  ['ki-filter-bar', 'KiFilterBar', ['search', 'chevron-down', 'check']],
 ];
 
 // Direct imports are also tested on wave branches that lack the Forms entries.
@@ -53,7 +59,12 @@ for (const [tag, component, glyphs] of formsConsumers) {
       ...glyphs,
       'calendar',
     ]);
-    expect(registered).toEqual([...glyphs.map(() => expect.stringContaining('<path')), undefined]);
+    expect(registered).toEqual([
+      ...glyphs.map((glyph) =>
+        expect.stringContaining(glyph === 'grip-vertical' ? '<circle' : '<path'),
+      ),
+      undefined,
+    ]);
   });
 }
 
