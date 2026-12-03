@@ -460,7 +460,7 @@ Examples:
 Set `collapsed` on the shell to start in the icon rail. Listen for `ki-app-shell-change` when you need to save the preference.
 
 ```html
-<ki-app-shell label="Workspace" collapsed>
+<ki-app-shell collapsed>
   <ki-top-nav slot="header" variant="app-bar" title="Overview"></ki-top-nav>
   <ki-sidebar slot="nav" collapsible label="Workspace routes">
     <ki-sidebar-item icon-name="house"><a href="#overview">Overview</a></ki-sidebar-item>
@@ -7390,7 +7390,7 @@ Examples:
 
 Import the exact Lucide names used by your markup before you mount it.
 
-```js
+```js setup
 import '@kimen/elements/icons/circle-check';
 import '@kimen/elements/icons/triangle-alert';
 import { defineCustomElement } from '@kimen/elements/ki-icon';
@@ -8390,10 +8390,10 @@ Examples:
 
 # Using ki-kbd
 
-Use plus signs to separate keys and a trailing double plus for the plus key. `Mod` follows the platform. Localize the spoken names with the modifier and key label props.
+Use plus signs to separate keys and a trailing double plus for the plus key. Use `Mod+K` for a shortcut that follows the platform. Localize the spoken names with the modifier and key label props.
 
 ```html
-<p>Press <ki-kbd keys="Mod+K"></ki-kbd> to search.</p>
+<p>On macOS, press <ki-kbd keys="Command+K"></ki-kbd> to search.</p>
 ```
 
 Attributes:
@@ -9128,7 +9128,7 @@ radio sets in distinct groups.
 ## Account menu
 
 ```html
-<button id="account" type="button" aria-label="Account for Ana García">AG</button>
+<button id="account" type="button" aria-label="AG, account for Ana García">AG</button>
 <ki-menu anchor="account" label="Account actions" placement="bottom-end">
   <p slot="header">Ana García<br />ana@example.com</p>
   <ki-divider></ki-divider>
@@ -9137,9 +9137,10 @@ radio sets in distinct groups.
 </ki-menu>
 ```
 
-Give a glyph-only trigger an accessible name. Keep header content informational
-and put actions in `ki-menu-item`. A `start` slot can hold a decorative SVG or
-avatar. The application owns the shortcuts displayed by `shortcut`.
+Include the trigger's visible initials in its accessible name. Keep header
+content informational and put actions in `ki-menu-item`. A `start` slot can
+hold a decorative SVG or avatar. The application owns the shortcuts displayed
+by `shortcut`.
 
 With a filter, supply `filter-label` and optionally localize `clear-label` and
 `filter-results-label`, retaining `{count}` where the number should appear.
@@ -12497,7 +12498,7 @@ defineItem();
   <ki-sidebar-group label="Workspace">
     <ki-sidebar-item href="/members" icon-name="users">Members</ki-sidebar-item>
   </ki-sidebar-group>
-  <button slot="footer" type="button" aria-label="Account: Ana Garcia">AG</button>
+  <button slot="footer" type="button" aria-label="AG, account for Ana García">AG</button>
 </ki-sidebar>
 ```
 
@@ -15723,12 +15724,19 @@ Examples:
 Place one toaster per page (or one inside a modal `ki-dialog`). It paints its stack in the top layer, stacks toasts from the top down in arrival order and shows the newest three; older ones wait their turn:
 
 ```html
+<p id="workspace-setting" role="status">Email summaries are on.</p>
 <ki-toaster></ki-toaster>
-<script>
-  document.querySelector('ki-toaster').show({
+<script type="module">
+  const setting = document.getElementById('workspace-setting');
+  function undo() {
+    setting.textContent = 'Email summaries are off.';
+  }
+
+  await customElements.whenDefined('ki-toaster');
+  await document.querySelector('ki-toaster').show({
     tone: 'success',
     title: 'Changes saved',
-    message: 'Workspace settings are up to date.',
+    message: 'Email summaries are on.',
     action: { label: 'Undo', onClick: undo },
   });
 </script>
@@ -15800,7 +15808,7 @@ Point `for` at a region in the same document or shadow root. The default `levels
     <a href="#verify-release">Verify</a>
   </nav>
 </ki-toc>
-<article id="deploy-guide" tabindex="0" style="block-size:10rem;overflow:auto" aria-label="Release guide">
+<article id="deploy-guide" aria-label="Release guide">
   <h2 id="prepare-release">Prepare</h2>
   <p>Review the checks and select the release.</p>
   <h3 id="verify-environment">Check the environment</h3>
@@ -16226,20 +16234,28 @@ Examples:
 
 ## Application header
 
-Use direct anchors for primary sections and keep the page's skip link before
-the header. Import `@kimen/elements/icons/bell` for the notification glyph.
+Put the top nav inside the page's `header` so the brand and global actions
+belong to the banner. Use direct anchors for primary sections and keep the
+skip link before the header. Position the header itself to keep the bar
+sticky as the page scrolls.
+
+```js setup
+import '@kimen/elements/icons/bell';
+```
 
 ```html
 <a href="#content" class="skip-link">Skip to content</a>
-<ki-top-nav label="Primary" collapse-at="48rem" sticky>
-  <a slot="brand" href="/">Kimen</a>
-  <a href="/overview" aria-current="page">Overview</a>
-  <a href="/projects">Projects</a>
-  <ki-icon-button slot="actions" variant="quaternary" label="Notifications, 3 unread">
-    <ki-icon name="bell"></ki-icon>
-    <ki-counter slot="counter" value="3"></ki-counter>
-  </ki-icon-button>
-</ki-top-nav>
+<header style="position: sticky; inset-block-start: 0">
+  <ki-top-nav label="Primary" collapse-at="48rem" sticky>
+    <a slot="brand" href="/">Kimen</a>
+    <a href="/overview" aria-current="page">Overview</a>
+    <a href="/projects">Projects</a>
+    <ki-icon-button slot="actions" variant="quaternary" label="Notifications, 3 unread">
+      <ki-icon name="bell"></ki-icon>
+      <ki-counter slot="counter" value="3"></ki-counter>
+    </ki-icon-button>
+  </ki-top-nav>
+</header>
 <main id="content" tabindex="-1">Workspace</main>
 ```
 
@@ -16405,17 +16421,26 @@ Examples:
 
 Give each target an ID in the same document or shadow root. Supply direct `ki-tour-step` children or set the `steps` property in JavaScript. Set `open` from a button when the user is ready. Set `current` to a zero-based index to start at a particular step.
 
+When `open` is present in the initial markup, the tour briefly waits for the first available target and keeps focus where it is. If the wait expires, the tour ends with reason `unavailable`.
+
 A named non-modal dialog highlights its target, and Back and Next move to available steps. Skip, Finish and Escape end the tour and return focus to the active target when possible. A tour can run inside an open modal when the tour and its target are both inside it. A tour mounted outside the active modal waits until it closes. Listen to `ki-step-change` for navigation and `ki-tour-end` to record the outcome.
 
 ```html
 <ki-button id="new-run" type="button" size="sm">New run</ki-button>
 <ki-button id="import-data" type="button" size="sm" variant="outline">Import data</ki-button>
 <ki-button id="share-data" type="button" size="sm" variant="outline">Share</ki-button>
-<ki-tour open current="1">
+<ki-button id="start-tour" type="button" size="sm">Start tour</ki-button>
+<ki-tour id="run-tour" current="1">
   <ki-tour-step for="new-run" heading="Start a run">Create a new run.</ki-tour-step>
   <ki-tour-step for="import-data" heading="Bring your own data">Import a CSV or connect a database.</ki-tour-step>
   <ki-tour-step for="share-data" heading="Share what you learned">Invite your workspace to view the run.</ki-tour-step>
 </ki-tour>
+<script type="module">
+  const tour = document.getElementById('run-tour');
+  document.getElementById('start-tour').addEventListener('click', () => {
+    tour.open = true;
+  });
+</script>
 ```
 
 Attributes:
@@ -17028,7 +17053,7 @@ Dictate into a prompt that the person can edit before sending.
 
 ```html
 <ki-prompt-input id="report" label="Report">
-  <ki-voice-input slot="actions" for="report" capture="host" max-duration="30"></ki-voice-input>
+  <ki-voice-input slot="tools" for="report" capture="host" max-duration="30"></ki-voice-input>
 </ki-prompt-input>
 ```
 
@@ -17253,11 +17278,12 @@ Examples:
 
 # Using ki-workflow
 
-Supply stable step IDs. The `x` and `y` properties locate steps in canvas coordinates. Their array order determines reading order and the endpoints for Home and End.
+Supply stable step IDs. The `x` and `y` properties locate steps in canvas coordinates. Their array order determines reading order and the endpoints for Home and End. Wait for the element to be registered before setting its JavaScript properties.
 
 ```html
 <ki-workflow label="Ticket triage" editable></ki-workflow>
 <script type="module">
+  await customElements.whenDefined('ki-workflow')
   const workflow = document.querySelector('ki-workflow')
   workflow.nodes = [
     { id: 'ticket', type: 'Trigger', title: 'New ticket', x: 0, y: 0 },

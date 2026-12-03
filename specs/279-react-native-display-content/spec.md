@@ -271,7 +271,7 @@ behind the default-off imperative-focus flag.
 | S6 | Adapted | Platform activation toggles the focused option. |
 | S7 | Not applicable | JavaScript typeahead has no platform key stream. |
 | S8 | Adapted | Each enabled option exposes its name and checked state through a native radio or checkbox role. Disabled options remain readable outside interactive traversal. |
-| S9 | Adapted | A supported unnamed settings control inherits the row text. |
+| S9 | Adapted | Nested actions inside the trailing control are not supported. The platform computes the name. An unnamed trailing control with no exposed content inherits the row text. |
 | S10 | Not applicable | A native item does not submit form data. |
 | S11 | Not applicable | A native item does not provide validity. |
 | S12 | Not applicable | A native item does not reset a form. |

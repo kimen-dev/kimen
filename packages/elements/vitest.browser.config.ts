@@ -8,6 +8,7 @@ import type { Page } from 'playwright';
 import { defineConfig } from 'vitest/config';
 
 import { componentRegistrationPlugin } from './scripts/component-registration-plugin.mjs';
+import { auditDocExample } from './scripts/doc-example-browser-command.ts';
 import { loaderBrowserPlugin } from './scripts/loader-browser-plugin.mjs';
 import { measureThemeFonts } from './scripts/measure-theme-fonts.ts';
 import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
@@ -252,6 +253,7 @@ export default defineConfig({
         },
       },
       commands: {
+        auditDocExample,
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {
           const button = iframe.getByRole('button', { name, exact: true });
           const [download] = await Promise.all([

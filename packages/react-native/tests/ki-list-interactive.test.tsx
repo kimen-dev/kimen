@@ -3,14 +3,22 @@
 // @native:ki-list-item
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { I18nManager, Platform, Pressable } from 'react-native';
+import { I18nManager, Image, Platform, Pressable, Text, View } from 'react-native';
 
+import '@kimen/react-native/icons/x';
+import { KiBadge } from '@kimen/react-native/ki-badge';
+import { KiButton } from '@kimen/react-native/ki-button';
+import { KiIcon } from '@kimen/react-native/ki-icon';
 import { KiLink } from '@kimen/react-native/ki-link';
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
+import { tokens as badgeTokens } from '@kimen/react-native/theme/onmars/ki-badge';
+import { tokens as buttonTokens } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as iconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-list';
 import { tokens as itemTokens } from '@kimen/react-native/theme/onmars/ki-list-item';
 import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
+import { tokens as spinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialList } from '@kimen/react-native/theme/material3/ki-list';
 import { tokens as materialItem } from '@kimen/react-native/theme/material3/ki-list-item';
@@ -66,6 +74,79 @@ it('S6 toggles a multiple choice once per native activation in source order', as
   expect(change.mock.calls).toEqual([[{ value: ['North', 'South'] }]]);
   await fireEvent(option('South'), 'accessibilityTap');
   expect(change.mock.calls).toEqual([[{ value: ['North', 'South'] }], [{ value: ['North'] }]]);
+});
+
+it.each([
+  { selection: 'single', role: 'radio', value: 'North' },
+  { selection: 'multiple', role: 'checkbox', value: ['North'] },
+] as const)(
+  'S2 S6 S8 uses text in a layout View as the $role name and default value',
+  async ({ selection, role, value }) => {
+    const change = jest.fn();
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <View>
+            <Text>North</Text>
+          </View>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    expect(screen.getByText('North', { includeHiddenElements: true })).toBeOnTheScreen();
+    const choice = screen.getByRole(role, { name: 'North' });
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value }]]);
+    expect(choice).toHaveProp('accessibilityLabel', 'North');
+  },
+);
+
+it('S6 S8 reads nested layout text and skips independently named, semantic and interactive children', async () => {
+  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const change = jest.fn();
+  await renderThemed(
+    <KiList selection="multiple" onKiChange={change}>
+      <KiListItem>
+        <View>
+          <>
+            <View>
+              <Text>North</Text>
+            </View>
+            <View accessibilityLabel="Region badge">
+              <Text>Popular</Text>
+            </View>
+            <View accessibilityRole="header">
+              <Text>Region</Text>
+            </View>
+            <Text onPress={jest.fn()}>Preview</Text>
+          </>
+        </View>
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'North' }));
+  expect(change.mock.calls).toEqual([[{ value: ['North'] }]]);
+});
+
+it('S2 S8 keeps an explicit value while naming the radio from nested layout text', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiList selection="single" onKiChange={change}>
+      <KiListItem value="north-region">
+        <View>
+          <View>
+            <Text>North</Text>
+          </View>
+        </View>
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  const radio = screen.getByRole('radio', { name: 'North' });
+  expect(radio).toHaveProp('accessibilityLabel', 'North');
+  await fireEvent.press(radio);
+  expect(change.mock.calls).toEqual([[{ value: 'north-region' }]]);
 });
 
 it('S1 S15 S19 S20 S21 S22 preserves authored navigation, route rules and theme treatment', async () => {
@@ -128,4 +209,517 @@ it('S13 S14 S16 S17 S18 paints selected and focused rows and provides spacing an
   expect(styles(screen.getByLabelText('Regions')).gap).toBeGreaterThan(0);
   await fireEvent(option('North'), 'focus');
   expect(state(option('North')).checked).toBe(true);
+});
+
+it('S9 preserves a trailing button name from semantic Text', async () => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={remove}>
+            <Text accessibilityRole="text">Remove</Text>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
+  expect(remove).toHaveBeenCalledTimes(1);
+});
+
+const selectionModes = [
+  { selection: 'single', role: 'radio' },
+  { selection: 'multiple', role: 'checkbox' },
+] as const;
+
+it.each(selectionModes)(
+  'S2 S6 S8 excludes authored responder actions from the $role name and value',
+  async ({ selection, role }) => {
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const change = jest.fn();
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <View>
+            <Text>North</Text>
+            <View onResponderRelease={jest.fn()}>
+              <Text>Remove</Text>
+            </View>
+            <View onResponderGrant={jest.fn<() => void>()}>
+              <Text>Zoom</Text>
+            </View>
+          </View>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    const choice = screen.getByRole(role);
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value: selection === 'single' ? 'North' : ['North'] }]]);
+    expect(choice).toHaveProp('accessibilityLabel', 'North');
+  },
+);
+
+it.each(selectionModes)(
+  'S2 S6 S8 uses the resolved display style for the $role name and value',
+  async ({ selection, role }) => {
+    const change = jest.fn();
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <View>
+            <View style={[{ display: 'flex' }, [null, { display: 'none' }]]}>
+              <Text>South</Text>
+            </View>
+            <Text style={{ display: 'none' }}>West</Text>
+            <View style={[{ display: 'none' }, [{ display: 'flex' }]]}>
+              <Text>North</Text>
+            </View>
+          </View>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    const choice = screen.getByRole(role);
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value: selection === 'single' ? 'North' : ['North'] }]]);
+    expect(choice).toHaveProp('accessibilityLabel', 'North');
+  },
+);
+
+it.each(selectionModes)(
+  'S2 S6 S8 preserves inline Text joins and block boundaries in the $role name and value',
+  async ({ selection, role }) => {
+    const change = jest.fn();
+    const name = 'Northeast Pacific Coast';
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <View>
+            <Text>
+              North<Text>east</Text>
+            </Text>
+          </View>
+          <View>
+            <Text>
+              Pacific <Text>Coast</Text>
+            </Text>
+          </View>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    const choice = screen.getByRole(role);
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value: selection === 'single' ? name : [name] }]]);
+    expect(choice).toHaveProp('accessibilityLabel', name);
+  },
+);
+
+it.each(selectionModes)(
+  'S2 S6 S8 keeps capture-only View text in the $role name and value',
+  async ({ selection, role }) => {
+    const capture = jest.fn(() => false);
+    const change = jest.fn();
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <View onStartShouldSetResponderCapture={capture}>
+            <Text>North</Text>
+          </View>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    const choice = screen.getByRole(role);
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value: selection === 'single' ? 'North' : ['North'] }]]);
+    expect(choice).toHaveProp('accessibilityLabel', 'North');
+    expect(capture).not.toHaveBeenCalled();
+  },
+);
+
+it.each(selectionModes)(
+  'S2 S6 S8 keeps passive responder Text in the $role name and value',
+  async ({ selection, role }) => {
+    const start = jest.fn(() => true);
+    const termination = jest.fn(() => false);
+    const change = jest.fn();
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <Text onStartShouldSetResponder={start} onResponderTerminationRequest={termination}>
+            North
+          </Text>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    const choice = screen.getByRole(role);
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value: selection === 'single' ? 'North' : ['North'] }]]);
+    expect(choice).toHaveProp('accessibilityLabel', 'North');
+    expect(start).not.toHaveBeenCalled();
+    expect(termination).not.toHaveBeenCalled();
+  },
+);
+
+it.each([
+  { title: 'plain', role: undefined },
+  { title: 'semantic', role: 'text' },
+] as const)('S9 preserves a trailing button name from wrapped $title Text', async ({ role }) => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={remove}>
+            <View>
+              <Text accessibilityRole={role}>Remove</Text>
+            </View>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
+  expect(remove).toHaveBeenCalledTimes(1);
+});
+
+it('S9 preserves the trailing button’s explicit accessibility name', async () => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem end={<Pressable role="button" aria-label="Remove" onPress={remove} />}>
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
+  expect(remove).toHaveBeenCalledTimes(1);
+});
+
+it.each(selectionModes)(
+  'S2 S6 S8 excludes responder drags from the $role name and value',
+  async ({ selection, role }) => {
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const start = jest.fn(() => true);
+    const move = jest.fn(() => true);
+    const scrub = jest.fn();
+    const change = jest.fn();
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <Text onResponderMove={jest.fn()}>North</Text>
+          <View onStartShouldSetResponder={start} onResponderMove={scrub}>
+            <Text>Scrub</Text>
+          </View>
+          <Text onMoveShouldSetResponder={move} onResponderMove={scrub}>
+            Scrub
+          </Text>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    const choice = screen.getByRole(role);
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value: selection === 'single' ? 'North' : ['North'] }]]);
+    expect(choice).toHaveProp('accessibilityLabel', 'North');
+    expect(start).not.toHaveBeenCalled();
+    expect(move).not.toHaveBeenCalled();
+  },
+);
+
+it.each(selectionModes)(
+  'S2 S6 S8 reads through passive presentational wrappers in the $role name and value',
+  async ({ selection, role }) => {
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const change = jest.fn();
+    const name = 'North Pacific Coast';
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <View role="none">
+            <Text>North</Text>
+          </View>
+          <View role="presentation">
+            <Text>Pacific</Text>
+          </View>
+          <View accessibilityRole="none">
+            <Text>Coast</Text>
+          </View>
+          <View role="none" accessibilityLabel="Region badge">
+            <Text>Popular</Text>
+          </View>
+          <Text role="presentation" onPress={jest.fn()}>
+            Preview
+          </Text>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    const choice = screen.getByRole(role);
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value: selection === 'single' ? name : [name] }]]);
+    expect(choice).toHaveProp('accessibilityLabel', name);
+  },
+);
+
+it.each([
+  { title: 'role none', props: { role: 'none' } },
+  { title: 'role presentation', props: { role: 'presentation' } },
+  { title: 'accessibilityRole none', props: { accessibilityRole: 'none' } },
+] as const)('S9 reads a trailing name through a wrapper with $title', async ({ props }) => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={remove}>
+            <View {...props}>
+              <Text>Remove</Text>
+            </View>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
+  expect(remove).toHaveBeenCalledTimes(1);
+});
+
+it('S9 preserves a trailing button name supplied by its Text accessibility label', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <Text accessibilityLabel="Remove permanently">×</Text>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  const button = screen.getByRole('button', { name: 'Remove permanently' });
+  expect(button.props.accessibilityLabel).toBeUndefined();
+});
+
+it('S9 leaves the native name intact across passive layout children', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <Text>Remove</Text>
+            <View accessibilityRole="text">
+              <Text>permanently</Text>
+            </View>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  const button = screen.getByRole('button', { name: 'Remove permanently' });
+  expect(button.props.accessibilityLabel).toBeUndefined();
+});
+
+it('S9 preserves a trailing button name supplied by an Image', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <Image accessible accessibilityLabel="Remove permanently" source={{ uri: 'remove' }} />
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  const button = screen.getByRole('button', { name: 'Remove permanently' });
+  expect(button.props.accessibilityLabel).toBeUndefined();
+});
+
+it('S9 lets a KiBadge supply a trailing button name', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <KiBadge>Remove</KiBadge>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    { groups: [...theme.groups, badgeTokens] },
+  );
+  const button = screen.getByRole('button', { name: 'Remove' });
+  expect(button.props.accessibilityLabel).toBeUndefined();
+});
+
+it.each([
+  { title: 'accessibilityElementsHidden', props: { accessibilityElementsHidden: true } },
+  {
+    title: 'importantForAccessibility no-hide-descendants',
+    props: { importantForAccessibility: 'no-hide-descendants' },
+  },
+  { title: 'importantForAccessibility no', props: { importantForAccessibility: 'no' } },
+  { title: 'aria-hidden', props: { 'aria-hidden': true } },
+] as const)('S9 uses the row name when trailing content is hidden by $title', async ({ props }) => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <View>
+              <View {...props} accessibilityLabel="Decorative label">
+                <Text>Decoration</Text>
+              </View>
+            </View>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  const button = screen.getByRole('button', { name: 'North' });
+  expect(button).toHaveProp('accessibilityLabel', 'North');
+});
+
+it('S9 uses the row name when the resolved trailing content style is display none', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <View style={[{ display: 'flex' }, [null, { display: 'none' }]]}>
+              <Text>Decoration</Text>
+            </View>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  expect(screen.getByRole('button', { name: 'North' })).toHaveProp('accessibilityLabel', 'North');
+});
+
+it('S9 uses the row name for an icon-only trailing button with no exposed content', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <View accessibilityElementsHidden>
+              <Image source={{ uri: 'remove' }} />
+            </View>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  expect(screen.getByRole('button', { name: 'North' })).toHaveProp('accessibilityLabel', 'North');
+});
+
+it('S9 treats nested actions inside a trailing control as unsupported composition', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <Text>Remove</Text>
+            <Text accessibilityRole="link" onPress={jest.fn()}>
+              Preview
+            </Text>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  expect(screen.getByText('Preview')).toBeOnTheScreen();
+});
+
+it.each([
+  { content: 'empty', button: <KiButton /> },
+  { content: 'accessory-only', button: <KiButton start={<Text>Decoration</Text>} /> },
+])('S9 names an $content trailing KiButton from its row', async ({ button }) => {
+  await renderThemed(
+    <KiList>
+      <KiListItem end={button}>North</KiListItem>
+    </KiList>,
+    { groups: [...theme.groups, buttonTokens, spinnerTokens] },
+  );
+  expect(screen.getByRole('button', { name: 'North' })).toHaveProp('accessibilityLabel', 'North');
+});
+
+it.each([
+  { variant: 'decorative', label: undefined, name: 'North', fallback: 'North' },
+  { variant: 'labelled', label: 'Remove', name: 'Remove', fallback: undefined },
+])('S9 names a trailing button containing a $variant KiIcon', async ({ label, name, fallback }) => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <KiIcon name="x" label={label} />
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    { groups: [...theme.groups, iconTokens] },
+  );
+  expect(screen.getByRole('button', { name }).props.accessibilityLabel).toBe(fallback);
+});
+
+it('S9 names and activates a trailing button whose labelled KiIcon has no registered glyph', async () => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={remove}>
+            <KiIcon name="unregistered" label="Remove" />
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    { groups: [...theme.groups, iconTokens] },
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'North' }));
+  expect(remove).toHaveBeenCalledTimes(1);
 });

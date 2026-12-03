@@ -1,0 +1,298 @@
+// @spec:291-html-doc-examples
+import { expect, it } from 'vitest';
+import { commands } from 'vitest/browser';
+import { axeKnownFindings } from './axe-known-findings';
+import { exampleCodeBlocks } from './doc-example-markdown';
+
+const files = {
+  ...import.meta.glob<string>('../src/components/*/usage/examples.md', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+  ...import.meta.glob<string>('../../animation/src/components/*/usage/examples.md', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+};
+const examples = Object.entries(files)
+  .sort(([first], [second]) => first.localeCompare(second))
+  .flatMap(([path, markdown]) => {
+    // No relative literal here: select-affected reads quoted ../ paths as inputs.
+    const file = path.includes('/animation/src/components/')
+      ? path.replace(/^\.\.\/\.\.\//u, 'packages/')
+      : path.replace(/^\.\.\//u, 'packages/elements/');
+    const blocks = exampleCodeBlocks(markdown);
+    const setup = blocks
+      .filter(({ lang, meta }) => lang === 'js' && meta === 'setup')
+      .map(({ value }) => value)
+      .join('\n');
+    return blocks
+      .filter(({ lang }) => lang === 'html')
+      .map(({ value }, index) => ({
+        name: `${file} (HTML block ${String(index + 1)})`,
+        file,
+        block: index + 1,
+        html: value,
+        setup,
+      }));
+  });
+
+it('S1: discovers published HTML blocks', () => {
+  expect(examples.length).toBeGreaterThan(0);
+});
+
+it('S3: every reviewed axe entry refers to a published HTML block', () => {
+  expect(
+    axeKnownFindings.filter(
+      ({ file, block }) =>
+        !examples.some((example) => example.file === file && example.block === block),
+    ),
+  ).toEqual([]);
+});
+
+it('S1: loads the Vite client without HMR errors and reports the example error', async () => {
+  const issues = await commands.auditDocExample(`
+    <p>Example content</p>
+    <script type="module">
+      import '/@vite/client';
+      console.error('[vite] failed to connect to websocket. Example diagnostic');
+    </script>
+  `);
+  expect(issues).toEqual([
+    'Console error: [vite] failed to connect to websocket. Example diagnostic',
+  ]);
+});
+
+it('S1: reports an error after an inline module awaits setup', async () => {
+  const issues = await commands.auditDocExample(`
+    <p>Example content</p>
+    <script type="module">
+      await new Promise(resolve => setTimeout(resolve, 750));
+      throw new Error('module setup failed');
+    </script>
+  `);
+  expect(issues).toContain('Page error: module setup failed');
+});
+
+it('S1: awaits setup registered by an example before closing its page', async () => {
+  const issues = await commands.auditDocExample(`
+    <p>Example content</p>
+    <script>
+      window.kimenDocExampleSetup = {
+        then(_, reject) {
+          queueMicrotask(() => reject(new Error('registered setup failed')));
+        }
+      };
+    </script>
+  `);
+  expect(issues).toContain('Page error: registered setup failed');
+});
+
+function expectSingleTimerError(issues: readonly string[], message: string): void {
+  // Playwright's clock stays installed after earlier specs and logs timer exceptions to the console.
+  expect(issues).toHaveLength(1);
+  const [issue] = issues;
+  expect(issue).toMatch(/^(?:Page error: |Console error: Error: )/u);
+  expect(issue).toContain(message);
+}
+
+it('S1 S4: reports an error in a detached 2000 ms startup timeout', async () => {
+  const issues = await commands.auditDocExample(`
+    <p>Example content</p>
+    <script>setTimeout(() => { throw new Error('delayed setup failed'); }, 2000);</script>
+  `);
+  expectSingleTimerError(issues, 'delayed setup failed');
+});
+
+it('S1 S4: reports a detached error from an imported example helper under an icons folder', async () => {
+  const issues = await commands.auditDocExample(
+    '<p>Example content</p>',
+    "import '/scripts/fixtures/examples/icons/doc-example-delayed-error.js';",
+  );
+  expectSingleTimerError(issues, 'imported helper startup failed');
+});
+
+it('S4: awaits successful example timers before inspecting the rendered content', async () => {
+  const issues = await commands.auditDocExample(`
+    <button id="action" type="button"></button>
+    <script type="module">
+      const interval = setInterval(() => {
+        clearInterval(interval);
+        requestAnimationFrame(() => {
+          setTimeout(() => { document.querySelector('#action').textContent = 'Save'; }, 20);
+        });
+      }, 200);
+    </script>
+  `);
+  expect(issues).toEqual([]);
+});
+
+it('S4: reports the delay of startup work pending at the five-second cap', async () => {
+  const issues = await commands.auditDocExample(`
+    <p>Example content</p>
+    <script>setTimeout(() => {}, 6000);</script>
+  `);
+  expect(issues).toEqual(['Detached startup work: setTimeout (6000 ms)']);
+});
+
+it('S3: audits example content appended outside the snippet', async () => {
+  const issues = await commands.auditDocExample(`
+    <span>Example content</span>
+    <script>document.body.append(document.createElement('button'));</script>
+  `);
+  expect(issues).toEqual(expect.arrayContaining([expect.stringContaining('axe button-name')]));
+});
+
+it('S3: reports the app shell skip link when activation leaves focus on the link', async () => {
+  const shell = examples.find(({ name }) =>
+    name.endsWith('/ki-app-shell/usage/examples.md (HTML block 1)'),
+  );
+  if (!shell) throw new Error('Missing app shell example');
+
+  const preventSkip = `
+    document.addEventListener('click', event => {
+      const link = event.composedPath()[0];
+      if (link instanceof HTMLAnchorElement && link.matches('a[part="skip"][href="#main"]')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+  `;
+  expect(await commands.auditDocExample(shell.html, preventSkip)).toEqual([
+    expect.stringContaining('axe region on ki-app-shell,a[part="skip"]'),
+  ]);
+});
+
+it('S3: reports other content outside landmarks beside a working app shell skip link', async () => {
+  const shell = examples.find(({ name }) =>
+    name.endsWith('/ki-app-shell/usage/examples.md (HTML block 1)'),
+  );
+  if (!shell) throw new Error('Missing app shell example');
+
+  const addOutsideContent = `
+    const outside = document.createElement('p');
+    outside.id = 'outside-landmarks';
+    outside.textContent = 'Content outside the application';
+    document.body.append(outside);
+  `;
+  expect(await commands.auditDocExample(shell.html, addOutsideContent)).toEqual([
+    expect.stringContaining('axe region on #outside-landmarks'),
+  ]);
+});
+
+it('S3: reports an unlisted non-SVG contrast finding', async () => {
+  const issues = await commands.auditDocExample(`
+    <p style="background-image:linear-gradient(white,black);color:#666">Example text</p>
+  `);
+  expect(issues).toEqual(
+    expect.arrayContaining([expect.stringContaining('color-contrast/bgGradient')]),
+  );
+});
+
+it('S3: reports the Command glyph outside its reviewed example block', async () => {
+  const keycap = examples.find(({ name }) =>
+    name.endsWith('/ki-kbd/usage/examples.md (HTML block 1)'),
+  );
+  if (!keycap) throw new Error('Missing keycap example');
+
+  const selector = JSON.stringify([['ki-kbd', 'span[aria-hidden="true"]']]);
+  expect(await commands.auditDocExample(keycap.html)).toContain(
+    `Unverified axe finding color-contrast/nonBmp on ${selector}`,
+  );
+});
+
+function processDiagramExample() {
+  const diagram = examples.find(({ name }) =>
+    name.endsWith('/ki-diagram/usage/examples.md (HTML block 1)'),
+  );
+  if (!diagram) throw new Error('Missing process diagram example');
+  return diagram.html;
+}
+
+it('S3: accepts measured diagram contrast without a reviewed entry', async () => {
+  expect(await commands.auditDocExample(processDiagramExample())).toEqual([]);
+});
+
+it('S3: reports diagram text whose ink has low contrast against the box fill', async () => {
+  const diagram = processDiagramExample().replaceAll(
+    '<ki-diagram ',
+    '<ki-diagram style="--ki-diagram-node-fg: var(--ki-diagram-node-bg)" ',
+  );
+  const issues = await commands.auditDocExample(diagram);
+  expect(issues).toContainEqual(expect.stringMatching(/color-contrast.*ki-diagram.*text\[x=/u));
+});
+
+it('S3: renders the labelled warning glyph with its documented setup', async () => {
+  const warning = examples.find(({ name }) =>
+    name.endsWith('/ki-icon/usage/examples.md (HTML block 2)'),
+  );
+  if (!warning) throw new Error('Missing warning icon example');
+
+  const expectedGlyph = { label: 'Warning' };
+  const withoutSetup = await commands.auditDocExample(warning.html, undefined, expectedGlyph);
+  expect(withoutSetup).toContain('Missing visible glyph labelled "Warning"');
+  expect(await commands.auditDocExample(warning.html, warning.setup, expectedGlyph)).toEqual([]);
+});
+
+it('S1: loads the bell glyph inside the example notification button', async () => {
+  const header = examples.find(({ name }) =>
+    name.endsWith('/ki-top-nav/usage/examples.md (HTML block 1)'),
+  );
+  if (!header) throw new Error('Missing top nav header example');
+
+  const expectedGlyph = { label: 'Notifications, 3 unread', name: 'bell' };
+  expect(await commands.auditDocExample(header.html, undefined, expectedGlyph)).toContain(
+    'Missing visible glyph labelled "Notifications, 3 unread"',
+  );
+  expect(await commands.auditDocExample(header.html, header.setup, expectedGlyph)).toEqual([]);
+});
+
+it('S3: renders the steps configured by the workflow example on load', async () => {
+  const workflow = examples.find(({ name }) =>
+    name.endsWith('/ki-workflow/usage/examples.md (HTML block 1)'),
+  );
+  if (!workflow) throw new Error('Missing workflow example');
+
+  const verifySteps = `
+    window.kimenDocExampleSetup = (async () => {
+      await customElements.whenDefined('ki-workflow');
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const graph = document.querySelector('ki-workflow').shadowRoot;
+      if (!graph.querySelector('[data-step="ticket"]') || !graph.querySelector('[data-step="route"]')) {
+        throw new Error('The workflow example did not render its configured steps');
+      }
+    })();
+  `;
+  expect(await commands.auditDocExample(workflow.html, verifySteps)).toEqual([]);
+});
+
+it.each(examples)(
+  'S1 S2 S3: $name',
+  async ({ name, html, setup, file, block }) => {
+    const issues = await commands.auditDocExample(html, setup, undefined, { file, block });
+    expect(issues, name).toEqual([]);
+  },
+  20_000,
+);
+
+it('S1 S2 S3: reports each kind of defect in a single HTML block', async () => {
+  const issues = await commands.auditDocExample(`
+    <ki-prompt-input label="Prompt" typo="unknown">
+      <ki-button slot="actions" type="button">Action</ki-button>
+    </ki-prompt-input>
+    <button type="button"></button>
+    <script>console.error('example console');</script>
+    <script type="module">throw new Error('example module');</script>
+  `);
+  expect(issues).toEqual(
+    expect.arrayContaining([
+      expect.stringContaining('Console error: example console'),
+      expect.stringContaining('Page error: example module'),
+      expect.stringContaining('undeclared attribute "typo"'),
+      expect.stringContaining('undeclared slot "actions"'),
+      expect.stringContaining('axe button-name'),
+    ]),
+  );
+}, 20_000);

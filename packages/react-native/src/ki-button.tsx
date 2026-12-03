@@ -13,6 +13,7 @@ export type { KiButtonProps } from './generated/ki-button.js';
 
 /** A text action, toggle or link styled by the native Kimen theme. */
 export function KiButton(props: KiButtonProps): ReactElement {
+  const resolved = resolveKiButtonProps(props);
   const {
     children,
     start,
@@ -30,7 +31,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
     variant,
     size,
     tone,
-  } = resolveKiButtonProps(props);
+  } = resolved;
   const theme = useComponentTheme('ki-button', 'ki-spinner');
   const { route } = useThemeContext();
   const destination = href?.trim();
@@ -46,6 +47,9 @@ export function KiButton(props: KiButtonProps): ReactElement {
       size={resolvedSize}
       role={destination ? 'link' : interactiveToggle ? 'togglebutton' : 'button'}
       hint={accessibilityHint}
+      {...{
+        label: (resolved as typeof resolved & { accessibilityLabel?: string }).accessibilityLabel,
+      }}
       state={
         destination
           ? { selected: current }

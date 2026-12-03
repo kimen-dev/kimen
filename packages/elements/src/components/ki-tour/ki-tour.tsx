@@ -37,6 +37,8 @@ interface ResolvedStep extends KiTourEntry {
   anchor: Element;
 }
 
+const STARTUP_WAIT_MS = 1000;
+
 /**
  * A non-modal tour of features anchored to controls on the page.
  *
@@ -130,6 +132,8 @@ export class KiTour {
 
   private initiallyOpen: boolean | undefined;
   private focusOnStep = false;
+  private startupDeadline = 0;
+  private startupTimer = 0;
 
   connectedCallback(): void {
     this.initiallyOpen ??= this.open;
@@ -138,6 +142,7 @@ export class KiTour {
 
   componentWillLoad(): void {
     this.focusOnStep = this.open && this.initiallyOpen === false;
+    if (this.open && this.initiallyOpen) this.startupDeadline = performance.now() + STARTUP_WAIT_MS;
     this.syncSurfaces();
   }
 
@@ -218,7 +223,7 @@ export class KiTour {
   private readonly trackStep = (): void => {
     this.frame = undefined;
     if (!this.canTrack()) return;
-    if (this.active && !this.available(this.active.anchor)) this.reconcile();
+    if (this.startupTimer || (this.active && !this.available(this.active.anchor))) this.reconcile();
     this.showStep();
     if (!this.canTrack()) return;
     const rect = this.active?.anchor.getBoundingClientRect();
@@ -235,6 +240,7 @@ export class KiTour {
   };
 
   private stopTracking(): void {
+    this.pauseStartup();
     if (this.frame !== undefined)
       this.host.ownerDocument.defaultView?.cancelAnimationFrame(this.frame);
     this.frame = undefined;
@@ -257,12 +263,23 @@ export class KiTour {
   private syncSurfaces(): void {
     this.observer?.disconnect();
     if (!this.open) {
+      this.startupDeadline = 0;
       this.stopTracking();
       this.closeSurfaces();
       return;
     }
     const root = this.host.getRootNode();
     if (!(root instanceof Document || root instanceof ShadowRoot)) return;
+    if (this.startupDeadline && !this.startupTimer) {
+      const remaining = this.startupDeadline - performance.now();
+      if (remaining <= 0) {
+        this.end('unavailable');
+        return;
+      }
+      this.startupTimer = window.setTimeout(() => {
+        this.end('unavailable');
+      }, remaining);
+    }
     const activeElement = activeElementThroughShadow(this.host.ownerDocument);
     if (activeElement instanceof HTMLElement) this.invoker = activeElement;
     this.observer = new MutationObserver(this.reconcile);
@@ -327,12 +344,23 @@ export class KiTour {
       });
     if (missing) this.resolved = resolved;
     const next = resolved.find((step) => step.index >= this.current) ?? resolved.at(-1);
-    if (!next) this.end('unavailable');
-    else if (this.current !== next.index) {
+    if (!next) {
+      if (!this.startupTimer) this.end('unavailable');
+      return;
+    }
+    this.startupDeadline = 0;
+    this.pauseStartup();
+    if (this.current !== next.index) {
       this.focusOnStep ||= this.panel?.matches(':focus-within') === true;
       this.current = next.index;
     }
   };
+
+  private pauseStartup(): void {
+    if (!this.startupTimer) return;
+    window.clearTimeout(this.startupTimer);
+    this.startupTimer = 0;
+  }
 
   private hideSurfaces(): void {
     this.intersection?.disconnect();
