@@ -3,6 +3,7 @@
 
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
+import { useState } from 'react';
 import { I18nManager } from 'react-native';
 import { KiSlider } from '@kimen/react-native/ki-slider';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-slider';
@@ -109,4 +110,33 @@ it('S7 S14 S15 tracks themed fill and keeps disabled adjustment unavailable', as
     nativeEvent: { actionName: 'increment' },
   });
   expect(change).not.toHaveBeenCalled();
+});
+
+it('S1 commits once after a controlled host echoes every preview', async () => {
+  const change = jest.fn();
+  const input = jest.fn();
+  function Controlled() {
+    const [value, setValue] = useState<number | string>(20);
+    return (
+      <KiSlider
+        value={value}
+        onChange={change}
+        onInput={(detail) => {
+          input(detail);
+          setValue(detail.value);
+        }}
+      />
+    );
+  }
+  await renderThemed(<Controlled />, { groups });
+  await layout();
+  const thumb = screen.getByRole('adjustable');
+  await fireEvent(thumb, 'responderGrant', event(20));
+  await fireEvent(thumb, 'responderMove', event(40));
+  await fireEvent(thumb, 'responderMove', event(65));
+  expect(input.mock.calls).toEqual([[{ value: 40 }], [{ value: 65 }]]);
+  expect(change).not.toHaveBeenCalled();
+  await fireEvent(thumb, 'responderRelease', event(65));
+  await fireEvent(thumb, 'responderRelease', event(65));
+  expect(change.mock.calls).toEqual([[{ value: 65 }]]);
 });

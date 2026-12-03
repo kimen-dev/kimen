@@ -15,7 +15,7 @@ import {
   updateSliderThumb,
 } from '#kimen-shared/ki-slider-transition';
 import type { SliderThumb } from '#kimen-shared/ki-slider-transition';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Platform, Text, View } from 'react-native';
 import type { GestureResponderEvent, LayoutChangeEvent, ViewStyle } from 'react-native';
@@ -51,10 +51,17 @@ export function KiSlider(props: KiSliderProps): ReactElement {
   const vertical = options.orientation === 'vertical';
   const backwards = vertical || direction === 'rtl';
   const source = options.value ?? picked;
-  const selection =
-    draft?.hostValue === options.value && draft
-      ? draft.current
-      : readSelection(source, options.range, scale);
+  const authored = readSelection(source, options.range, scale);
+  const followsGesture = (active: Drag) =>
+    active.hostValue === options.value ||
+    (options.value !== undefined && !sliderChanged(authored, active.current));
+  const selection = draft && followsGesture(draft) ? draft.current : authored;
+  useLayoutEffect(() => {
+    if (drag.current && (options.disabled || !followsGesture(drag.current))) {
+      drag.current = null;
+      setDraft(undefined);
+    }
+  });
   const formatter = formatSlider(options.lang, options.format, options.currency);
   const zero = tokens['ki-layout-spacing-zero'];
   const target = Math.max(tokens['ki-slider-coarse-target'], tokens['ki-control-size-touch']);
@@ -137,8 +144,7 @@ export function KiSlider(props: KiSliderProps): ReactElement {
 
   function move(event: GestureResponderEvent) {
     const active = drag.current;
-    if (!active || active.hostValue !== options.value || options.disabled || length.current <= 0)
-      return;
+    if (!active || !followsGesture(active) || options.disabled || length.current <= 0) return;
     const distance = (page(event) - active.origin) / length.current;
     preview(active, active.position + (backwards ? -distance : distance));
   }
@@ -147,11 +153,7 @@ export function KiSlider(props: KiSliderProps): ReactElement {
     const active = drag.current;
     drag.current = null;
     setDraft(undefined);
-    if (
-      active === null ||
-      active.hostValue !== options.value ||
-      !sliderChanged(active.start, active.current)
-    )
+    if (active === null || !followsGesture(active) || !sliderChanged(active.start, active.current))
       return;
     if (cancelled || options.disabled) emitInput(active.start);
     else commit(active.current);
