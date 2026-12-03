@@ -19,19 +19,7 @@ export interface AxeFinding {
   target: axe.UnlabelledFrameSelector;
 }
 
-export const axeKnownFindings: readonly AxeKnownFinding[] = [
-  {
-    file: 'packages/elements/src/components/ki-kbd/usage/examples.md',
-    block: 1,
-    rule: 'color-contrast',
-    check: 'nonBmp',
-    selector: [['ki-kbd', 'span[aria-hidden="true"]']],
-    justification:
-      'Axe skips the stand-alone Command glyph. The glyph inherits the keycap ink, which the token sweep measures at 4.5:1 against the keycap fill.',
-    coveredBy:
-      'packages/tokens/scripts/check-contrast.mjs — componentPairs and evaluateContext sweep --ki-kbd-cap-fg against --ki-kbd-cap-bg',
-  },
-];
+export const axeKnownFindings: readonly AxeKnownFinding[] = [];
 
 export function axeFindingKey(rule: string, check?: string): string {
   return check === undefined ? rule : `${rule}/${check}`;

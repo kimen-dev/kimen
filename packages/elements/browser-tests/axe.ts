@@ -17,10 +17,10 @@ import { settleEntryMotion } from './axe-motion';
 import {
   hasEmptySceneTextClip,
   isSceneSvgText,
+  measureKeycapContrast,
   sceneCaptionMeasurement,
   sceneSvgTextMeasurements,
   svgTextMeasurement,
-  textMeasurements,
 } from './contracts';
 
 export { settleEntryMotion } from './axe-motion';
@@ -96,20 +96,6 @@ function hasVerifiedSvgTextContrast(element: Element | undefined): boolean {
   return ratio >= required;
 }
 
-function hasVerifiedKeycapContrast(glyph: HTMLElement | undefined): boolean {
-  const root = glyph?.getRootNode();
-  if (!glyph || !(root instanceof ShadowRoot) || root.host.localName !== 'ki-kbd') return false;
-  const modifier =
-    glyph.matches('kbd[part="key"] > span[aria-hidden="true"]') &&
-    /^[⌘⌃⌥⇧↵]$/u.test(glyph.textContent);
-  const arrow = glyph.matches('kbd[part="key"]') && /^[↑↓]$/u.test(glyph.textContent);
-  if (!modifier && !arrow) return false;
-  // Axe stops before measuring a symbol-only text run. Measure the painted
-  // glyph against the keycap and the surfaces behind it.
-  const [ink] = textMeasurements(glyph);
-  return ink !== undefined && ink.ratio >= ink.required;
-}
-
 function isNamedArtifactPreview(frame: HTMLElement | undefined): boolean {
   if (!(frame instanceof HTMLIFrameElement)) return false;
   const root = frame.getRootNode();
@@ -164,7 +150,7 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
             hasVerifiedMenuPopup(node.element)) ||
           ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
             hasVerifiedSvgTextContrast(node.element)) ||
-          (key === 'color-contrast/nonBmp' && hasVerifiedKeycapContrast(node.element)) ||
+          (key === 'color-contrast/nonBmp' && measureKeycapContrast(node.element) === true) ||
           (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
         return { key, target: String(node.target), allowed: verified || key in UNDECIDABLE };
       }),
