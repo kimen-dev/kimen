@@ -3,6 +3,9 @@ import {
   chartPlotContracts,
   isChartPlotField,
   validateCatalogProp,
+  validateUiSpec,
+  getCatalogEntry,
+  CATALOG_SCHEMA_VERSION,
 } from '@kimen/catalog';
 import { propBindings } from './generated/prop-guidance.js';
 import { isRecord, type ResolvedEntry } from './issues.js';
@@ -126,20 +129,67 @@ export const PROP_GUIDANCE = {
 
 export function compositionGuidance(entries: readonly ResolvedEntry[]): string[] {
   const available = new Map(entries);
+  const lines: string[] = [];
   const accepts = (tag: string, name: string, value: string) => {
     const props = available.get(tag)?.props;
     const constraint = props && Object.hasOwn(props, name) ? props[name] : undefined;
     return constraint !== undefined && !validateCatalogProp(tag, name, value, constraint);
   };
   if (
-    available.has('ki-sources') &&
+    Object.hasOwn(available.get('ki-sources')?.slots ?? {}, '') &&
     accepts('ki-citation', 'ref', 'reference') &&
     accepts('ki-source', 'source-id', 'reference') &&
     accepts('ki-source', 'title', 'Reference title') &&
     (accepts('ki-source', 'href', 'https://example.com/reference') ||
       accepts('ki-source', 'snippet', 'Reference excerpt'))
   ) {
-    return ['- Use the same value in `ki-source.props["source-id"]` and `ki-citation.props.ref`.'];
+    lines.push(
+      '- Use the same value in `ki-source.props["source-id"]` and `ki-citation.props.ref`.',
+    );
   }
-  return [];
+  const card = getCatalogEntry('ki-card');
+  if (card && available.has('ki-dialog')) {
+    // The card is just a fixture for validating the two sibling nodes. A
+    // host can use any offered parent whose slot accepts both children.
+    const catalog = {
+      catalogSchemaVersion: CATALOG_SCHEMA_VERSION,
+      components: { 'ki-card': card, ...Object.fromEntries(entries) },
+    };
+    for (const tag of ['ki-button', 'ki-icon-button']) {
+      const commands = available.get(tag)?.props['command']?.values ?? [];
+      if (
+        commands.some(
+          (command) =>
+            validateUiSpec(
+              {
+                version: 1,
+                root: {
+                  component: 'ki-card',
+                  slots: {
+                    '': [
+                      {
+                        component: tag,
+                        props: {
+                          command,
+                          commandfor: 'details',
+                          ...(tag === 'ki-icon-button' ? { label: 'Details' } : {}),
+                        },
+                        ...(tag === 'ki-button' ? { slots: { '': ['Details'] } } : {}),
+                      },
+                      { component: 'ki-dialog', id: 'details', props: { heading: 'Details' } },
+                    ],
+                  },
+                },
+              },
+              { catalog },
+            ).ok,
+        )
+      ) {
+        lines.push(
+          `- Pair \`command\` and \`commandfor\` on \`${tag}\`. Set \`commandfor\` to the \`ki-dialog\` node ID in the same spec.`,
+        );
+      }
+    }
+  }
+  return lines;
 }

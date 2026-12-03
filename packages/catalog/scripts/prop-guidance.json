@@ -68,15 +68,7 @@
         }
       ]
     },
-    "ki-button": {
-      "props.commandfor": [
-        {
-          "text": "Set it together with `command` to connect a dialog declaratively.",
-          "binds": ["command", "commandfor"],
-          "closedSafe": true
-        }
-      ]
-    },
+    "ki-button": {},
     "ki-button-group": {
       "props.attached": [
         {
@@ -143,15 +135,6 @@
         {
           "text": "A static Lucide glyph selected by name from the application's per-icon imports.",
           "binds": ["name"],
-          "closedSafe": true
-        }
-      ]
-    },
-    "ki-icon-button": {
-      "props.commandfor": [
-        {
-          "text": "Set it together with `command` to connect a dialog declaratively.",
-          "binds": ["command", "commandfor"],
           "closedSafe": true
         }
       ]

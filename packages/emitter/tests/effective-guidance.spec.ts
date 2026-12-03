@@ -212,16 +212,6 @@ it('S1 a restricted dialog accepts shorthand on ki-close and offers the event ma
 
 it('S1 S9 restores reviewed dialog invokers, accessible names and source references', async () => {
   const cases = [
-    [
-      'ki-button',
-      'Set it together with `command` to connect a dialog declaratively.',
-      ['command', 'commandfor'],
-    ],
-    [
-      'ki-icon-button',
-      'Set it together with `command` to connect a dialog declaratively.',
-      ['command', 'commandfor'],
-    ],
     ['ki-dialog', 'Visible dialog title and accessible-name source.', ['heading']],
     ['ki-drawer', 'Provide a heading whenever the drawer opens.', ['heading']],
     ['ki-switch', 'Visible label and accessible name.', []],
@@ -304,5 +294,59 @@ it('S9 pairs the source-id on the offered source with ref on the citation', () =
       );
       expect(withheld).not.toContain(pairing);
     }
+  }
+});
+
+it('S9 recommends command and commandfor only for an offered dialog and names its node ID', async () => {
+  const advice = 'Set `commandfor` to the `ki-dialog` node ID in the same spec.';
+  const realm = await fixtureDocument();
+  try {
+    for (const tag of ['ki-button', 'ki-icon-button'] as const) {
+      const dialog = narrow('ki-dialog', []);
+      const card = narrow('ki-card', []);
+      const invoker = narrow(tag, []);
+      const surface = realm.document.createElement('main');
+      const trigger = {
+        component: tag,
+        props: {
+          command: 'show-modal',
+          commandfor: 'details',
+          ...(tag === 'ki-icon-button' ? { label: 'Open details' } : {}),
+        },
+        ...(tag === 'ki-button' ? { slots: { '': ['Open'] } } : {}),
+      };
+      const spec = {
+        version: 1,
+        root: {
+          component: 'ki-card',
+          slots: {
+            '': [trigger, { component: 'ki-dialog', id: 'details', props: { heading: 'Details' } }],
+          },
+        },
+      };
+      expect(
+        renderUiSpec(spec, { surface, closedTree: true, catalog: offer(invoker, card, dialog) }).ok,
+      ).toBe(true);
+      expect(surface.querySelector(tag)?.getAttribute('commandfor')).toBe(
+        surface.querySelector('ki-dialog')?.id,
+      );
+      for (const verbosity of [undefined, 'compact'] as const) {
+        const options = { closedTree: true, verbosity };
+        for (const other of [offer(invoker, card), offer(invoker, card, dialog)]) {
+          const omitted = promptText(
+            catalogPrompt(other, { ...options, components: [tag, 'ki-card'] }),
+          );
+          expect(omitted).not.toContain('connect a dialog declaratively');
+          expect(omitted).not.toContain(advice);
+        }
+        expect(promptText(catalogPrompt(offer(invoker, card, dialog), options))).toContain(advice);
+        for (const name of ['command', 'commandfor']) {
+          const missing = offer(narrow(tag, [name]), card, dialog);
+          expect(promptText(catalogPrompt(missing, options))).not.toContain(advice);
+        }
+      }
+    }
+  } finally {
+    await realm.happyDOM.close();
   }
 });

@@ -27,5 +27,5 @@ export function catalogPrompt(catalog: Catalog, options: PromptOptions = {}): De
   const lines = compositionGuidance(entries.artifact);
   return lines.length === 0
     ? prompt
-    : success(`${prompt.artifact}\n\n## References\n${lines.join('\n')}`);
+    : success(`${prompt.artifact}\n\n## Composition\n${lines.join('\n')}`);
 }

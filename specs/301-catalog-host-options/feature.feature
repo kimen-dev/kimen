@@ -64,7 +64,7 @@ Feature: Catalog options for an MCP host
     Given a catalog containing both custom components and native primitives
     When the host derives prompt and schema artifacts for a closed tree
     Then the artifacts offer only literal catalog components and slot text
-    And the schema rejects blocks and native primitives at any depth
+    And patterns and native primitives are rejected at any depth and invokers are suggested only with a dialog target
     And matching a citation ref to the source-id on a visible source resolves the citation
 
   # S10
