@@ -208,14 +208,10 @@ export function KiFabMenu(props: KiFabMenuProps) {
   const inset = bottomInset ?? tokens['ki-layout-spacing-zero'];
   const trigger = useMeasuredFrame(available, JSON.stringify([opening, inset]));
   const actionSet = JSON.stringify(
-    actions.map(({ key, props }) => [
-      key,
-      props.value,
-      props.href,
-      props.iconName,
-      props.variant,
-      feedbackText(props.children),
-    ]),
+    actions.map((action) => {
+      const { value, href, iconName, variant, children } = action.props;
+      return [action.key, value, href, iconName, variant, feedbackText(children)];
+    }),
   );
   const actionScope = JSON.stringify([opening, actionSet]);
   const [actionLayout, setActionLayout] = useState<{

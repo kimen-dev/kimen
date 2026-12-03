@@ -16,7 +16,6 @@ import { AccessibilityInfo, Text, TextInput, View, findNodeHandle } from 'react-
 
 import { CompositeAction } from './composite-action.js';
 import { CompositeSheet } from './composite-sheet.js';
-import { fieldFocusStyle } from './field-ui.js';
 import { feedbackText } from './feedback-announcement.js';
 import type { KiMenuProps, KiMenuSelectDetail } from './generated/ki-menu.js';
 import { resolveKiMenuProps } from './generated/ki-menu.js';
@@ -248,12 +247,9 @@ export function KiMenu(props: KiMenuProps) {
                   style={{
                     flex: 1,
                     borderRadius: tokens['ki-menu-item-radius'],
-                    ...fieldFocusStyle(
-                      filterFocused,
-                      tokens['ki-menu-focus-color'],
-                      tokens['ki-menu-focus-width'],
-                      tokens['ki-focus-ring-offset'],
-                    ),
+                    outlineColor: filterFocused ? tokens['ki-menu-focus-color'] : undefined,
+                    outlineWidth: filterFocused ? tokens['ki-menu-focus-width'] : undefined,
+                    outlineOffset: filterFocused ? tokens['ki-focus-ring-offset'] : undefined,
                   }}
                 >
                   <TextInput
