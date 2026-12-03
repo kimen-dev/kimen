@@ -22,6 +22,7 @@ interface CompositeActionProps
     | 'accessibilityState'
     | 'accessibilityActions'
     | 'onAccessibilityAction'
+    | 'screenReaderFocusable'
     | 'nativeID'
     | 'onFocus'
   > {
@@ -55,6 +56,7 @@ export function CompositeAction({
   accessibilityState,
   accessibilityActions,
   onAccessibilityAction,
+  screenReaderFocusable,
   nativeID,
   onFocus,
 }: CompositeActionProps) {
@@ -84,6 +86,7 @@ export function CompositeAction({
       nativeID={nativeID}
       accessible={!screenReaderHidden && (Platform.OS !== 'android' || !disabled)}
       focusable={!disabled}
+      screenReaderFocusable={screenReaderFocusable}
       importantForAccessibility={screenReaderHidden ? 'no' : 'yes'}
       disabled={disabled}
       accessibilityLabel={label}

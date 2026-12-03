@@ -231,7 +231,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S2 | Applies | Choosing an action closes the stack. |
 | S3 | Applies | The scrim dismisses the menu. |
 | S4 | Applies | The stack shows at most six actions. |
-| S5 | Applies | With fewer than two actions, the named trigger remains visible and disabled, and the menu stays closed. |
+| S5 | Applies | With fewer than two actions, the named trigger stays visible, disabled and available to screen readers. Hardware traversal skips it, and the menu stays closed. |
 | S6 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
 | S7 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
 | S8 | Adapted | Android Back and Escape, iOS accessibility escape or the named close action dismiss. The overlay restores screen-reader focus to its mounted opener. |

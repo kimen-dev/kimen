@@ -1,7 +1,13 @@
 // @native:ki-fab-menu
 // @spec:128-ki-fab-menu
 import { expect, it, jest } from '@jest/globals';
-import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import {
+  act,
+  fireEvent,
+  isHiddenFromAccessibility,
+  screen,
+  within,
+} from '@testing-library/react-native';
 import { Animated, Platform } from 'react-native';
 
 import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
@@ -25,6 +31,7 @@ import {
   scrim,
   styles,
 } from './overlay-support.js';
+import { state } from './support.js';
 
 const { overlayTheme, renderOverlay } = compositeTests(
   [fabBase, fabMd],
@@ -91,7 +98,24 @@ it.each(['android', 'ios'] as const)(
         {items[0]}
       </KiFabMenu>,
     );
-    const trigger = screen.getByLabelText('Create');
+    // RNTL's role query does not include Android's screenReaderFocusable hosts.
+    const disabledCreate = { name: 'Create', disabled: true };
+    const trigger =
+      platform === 'android'
+        ? first(
+            screen.container.queryAll(
+              (node) =>
+                !isHiddenFromAccessibility(node) &&
+                node.props.accessibilityRole === 'button' &&
+                node.props.accessibilityLabel === disabledCreate.name &&
+                state(node).disabled === disabledCreate.disabled &&
+                node.props.screenReaderFocusable === true &&
+                node.props.importantForAccessibility === 'yes',
+            ),
+          )
+        : screen.getByRole('button', disabledCreate);
+    expect(trigger.props.focusable).toBe(false);
+    expect(trigger.props.accessible).toBe(platform === 'ios');
     expect(trigger).toBeVisible();
     expect(trigger).toBeDisabled();
     await fireEvent.press(trigger);

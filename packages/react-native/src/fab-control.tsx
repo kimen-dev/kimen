@@ -5,6 +5,7 @@ import type { PressableProps, ViewStyle } from 'react-native';
 import { CompositeAction } from './composite-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import type { KiFabProps } from './generated/ki-fab.js';
+import { disabledAndroidFocus } from './navigation-accessibility.js';
 import { OverlayContent } from './overlay-content.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
@@ -68,6 +69,7 @@ export function FabControl({
       label={label}
       onActivate={onActivate}
       disabled={disabled ?? false}
+      screenReaderFocusable={disabledAndroidFocus(disabled === true).screenReaderFocusable}
       accessibilityRole={role ?? 'button'}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       radius={tokens[`${geometry}-radius`]}
