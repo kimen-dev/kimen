@@ -167,8 +167,8 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S27 | Adapted | Each leading page keeps its measured size, with a trailing or preceding preview. |
 | S28 | Adapted | Native measurement controls viewport sizing and takes its content height from mounted pages. |
 | S29 | Adapted | Native navigation and slides use the onmars control and card tokens. |
-| S30 | Adapted | Native Pressable hover uses the themed navigation paint. |
-| S31 | Adapted | The pressed state uses native theme paint and honors reduced motion. |
+| S30 | Adapted | Native pointer hover uses the theme’s navigation surface, ink and boundary. |
+| S31 | Adapted | The pressed state uses native theme paint. Only the glyph transforms, keeping the touch target fixed, and reduced motion removes that transform. |
 
 ### ki-carousel-item
 

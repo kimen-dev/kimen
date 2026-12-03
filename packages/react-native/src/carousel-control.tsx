@@ -14,17 +14,16 @@ export function CarouselControl({
   label: string;
   glyph?: string;
   disabled: boolean;
-  onActivate: (shownLabel: string) => void;
+  onActivate: () => void;
   pause: () => void;
 }) {
-  const { reducedMotion, tokens } = useComponentTheme('ki-carousel');
+  const { reducedMotion, theme, tokens } = useComponentTheme('ki-carousel');
   const [focused, setFocused] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const pressedLabel = useRef<string | null>(null);
+  const pressedAction = useRef<(() => void) | null>(null);
   const target = Math.max(tokens['ki-carousel-control-size'], tokens['ki-layout-touch-target']);
-  const ink = tokens['ki-carousel-control-fg'];
-  function activate(shownLabel: string) {
-    if (!disabled) onActivate(shownLabel);
+  function activate(action: () => void) {
+    if (!disabled) action();
   }
   return (
     <Pressable
@@ -34,15 +33,15 @@ export function CarouselControl({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onAccessibilityTap={() => {
-        activate(label);
+        activate(onActivate);
       }}
       onPress={() => {
-        const shownLabel = pressedLabel.current ?? label;
-        pressedLabel.current = null;
-        activate(shownLabel);
+        const action = pressedAction.current ?? onActivate;
+        pressedAction.current = null;
+        activate(action);
       }}
       onPressIn={() => {
-        pressedLabel.current = label;
+        pressedAction.current = onActivate;
       }}
       onFocus={() => {
         setFocused(true);
@@ -59,16 +58,29 @@ export function CarouselControl({
       }}
       style={({ pressed }) => {
         const border =
-          tokens[pressed ? 'ki-carousel-control-active-border' : 'ki-carousel-control-border'];
+          tokens[
+            pressed
+              ? 'ki-carousel-control-active-border'
+              : hovered
+                ? theme === 'material3'
+                  ? 'ki-carousel-control-fg'
+                  : 'ki-outline-control'
+                : 'ki-carousel-control-border'
+          ];
         return {
           minHeight: target,
           minWidth: target,
           alignItems: 'center',
           justifyContent: 'center',
           paddingInline: tokens['ki-layout-spacing-xs'],
-          backgroundColor: tokens['ki-carousel-control-bg'],
+          backgroundColor:
+            tokens[
+              !pressed && hovered && theme !== 'material3'
+                ? 'ki-surface-s1'
+                : 'ki-carousel-control-bg'
+            ],
           borderRadius: tokens['ki-carousel-control-radius'],
-          borderColor: hovered ? tokens['ki-outline-control'] : border,
+          borderColor: border,
           borderWidth: tokens['ki-layout-border-width'],
           boxShadow: [...tokens['ki-carousel-control-shadow']],
           outlineColor: focused || pressed ? tokens['ki-focus-ring-color'] : undefined,
@@ -90,12 +102,25 @@ export function CarouselControl({
             <DecorativeGlyph
               name={glyph}
               size={tokens['ki-carousel-control-icon-size']}
-              ink={ink}
+              ink={
+                tokens[
+                  !pressed && hovered && theme !== 'material3'
+                    ? 'ki-text-high-em'
+                    : 'ki-carousel-control-fg'
+                ]
+              }
               strokeWidth={tokens['ki-glyph-stroke-width']}
             />
           </View>
         ) : (
-          <Text style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>{label}</Text>
+          <Text
+            style={{
+              color: tokens['ki-carousel-control-fg'],
+              fontSize: tokens['ki-typography-size-body'],
+            }}
+          >
+            {label}
+          </Text>
         )
       }
     </Pressable>

@@ -327,10 +327,10 @@ export function KiCarousel(props: KiCarouselProps) {
           label={wantsRotation && allowed ? pauseLabel : playLabel}
           disabled={!allowed}
           pause={pause}
-          onActivate={(shown) => {
-            const stop = shown === pauseLabel;
-            setStopped(stop);
-            if (!stop && !loop && index === limit) nextRequest.current?.select(1, 'control');
+          onActivate={() => {
+            setStopped(wantsRotation);
+            if (!wantsRotation && !loop && index === limit)
+              nextRequest.current?.select(1, 'control');
           }}
         />
       )}
