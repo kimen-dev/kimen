@@ -472,12 +472,12 @@ const NATIVE_NAVIGATION_B_SHARED_DELTAS = {
 };
 
 // Native AI composites share the Elements citation, Markdown and transcript rules.
-// MCP Apps measures 1_984_624 raw bytes and startup measures 4_426_654,
-// respectively 149 B and 109 B over the previous limits. Each keeps 64 B
-// of headroom. The measured gzip, Brotli and tarball sizes fit their limits.
+// With F3 merged, MCP Apps measures 1_987_102 raw bytes and startup 4_429_878.
+// Keep 64 B above the measured raw sizes. Compressed and tarball sizes fit
+// their existing limits.
 const NATIVE_AI_COMPOSITES_SHARED_DELTAS = {
-  mcpApps: { raw: 213 },
-  mcpServer: { raw: 173 },
+  mcpApps: { raw: 282 },
+  mcpServer: { raw: 283 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
