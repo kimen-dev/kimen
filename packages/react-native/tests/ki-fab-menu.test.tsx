@@ -707,6 +707,16 @@ const openingProfiles = unmeasuredOpeners.flatMap((profile) =>
   (['touch', 'programmatic'] as const).map((opening) => ({ ...profile, opening })),
 );
 
+async function relayFabLayout(size: number) {
+  const opener = first(
+    hosts('View').filter(({ props }) => props.accessibilityLabel === 'Actions' && props.onLayout),
+  );
+  await act(() => {
+    const relayout = opener.props.onLayout as (event: ReturnType<typeof layout>) => void;
+    relayout(layout(size, size));
+  });
+}
+
 it.each(openingProfiles)(
   'S1 S13 property checks $opening placement in $direction with scrim=$scrim',
   async ({ direction, scrim: shade, opening }) => {
@@ -729,6 +739,9 @@ it.each(openingProfiles)(
           const hostInset = insets[4] % (height - y);
           const usableBottom = Math.min(y + viewportHeight, height - hostInset);
           const usableHeight = usableBottom - y;
+          fc.pre(
+            opener !== 'stale' || (usableWidth >= side && usableHeight >= side + itemHeight + gap),
+          );
           const select = jest.fn();
           const itemSelect = jest.fn();
           const requests: ((...bounds: number[]) => void)[] = [];
@@ -781,6 +794,9 @@ it.each(openingProfiles)(
           try {
             const stale = opener === 'stale' ? first(requests) : undefined;
             if (stale) {
+              await relayFabLayout(side);
+              await act(() => requests.at(-1)?.(x, y, side, side));
+              expect(bounds()).toEqual({ left: x, top: y, width: side, height: side });
               await view.rerender(overlayTheme(menu(false), settings));
               if (opening === 'touch') {
                 const finishExit = start.mock.calls.at(-1)?.[0];
@@ -801,6 +817,11 @@ it.each(openingProfiles)(
             expect(initial.left).toBe(
               direction === 'ltr' ? x + usableWidth - initial.width - endMargin : x + endMargin,
             );
+            const bottomMargin = Math.min(
+              16,
+              Math.max(0, usableHeight - initial.height - itemHeight - gap),
+            );
+            expect(initial.top).toBe(usableBottom - initial.height - bottomMargin);
 
             const latest = requests.at(-1);
             if (stale) {
@@ -810,17 +831,7 @@ it.each(openingProfiles)(
               expect(bounds()).toEqual(initial);
             }
             if (opener === 'late') {
-              const underlying = first(
-                hosts('View').filter(
-                  ({ props }) => props.accessibilityLabel === 'Actions' && props.onLayout,
-                ),
-              );
-              await act(() => {
-                const relayout = underlying.props.onLayout as (
-                  event: ReturnType<typeof layout>,
-                ) => void;
-                relayout(layout(side, side));
-              });
+              await relayFabLayout(side);
               expect(requests.at(-1)).not.toBe(latest);
               await act(() => latest?.(x, usableBottom - side, side, side));
               expect(bounds()).toEqual(initial);
