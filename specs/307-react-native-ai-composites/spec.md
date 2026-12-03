@@ -139,7 +139,7 @@ Feature: Native AI and content composites
 | S5 | Not applicable | A2UI Markdown mapping belongs to the native GenUI lot. |
 | S6 | Applies | Enabled allowed images expose alt text. Rejected images expose plain alt text. |
 | S7 | Adapted | Platform focus and accessibility traversal follow the exposed link and code controls. Inline links flow beside native text runs and paint a visible focus ring on their own pressable surface. |
-| S8 | Adapted | Native heading, list, checkbox and header semantics expose structure. Heading level is visual and links open through the host or system instead of announcing a browser tab. |
+| S8 | Adapted | Native heading, list, checkbox, table, row and cell semantics expose structure. Android uses a heading for each column header and announces the column name with its cell. iOS exposes column-header roles. Heading level is visual and links use host or system routing. |
 | S9 | Adapted | Generated inline-code fill paints the native text run. |
 | S10 | Adapted | Inline links and code use native focus tokens with visible rings in standard and increased contrast. Markdown has no animation. |
 | S11 | Applies | The quote uses a logical start rule and indentation. |

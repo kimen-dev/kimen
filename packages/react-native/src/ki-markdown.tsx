@@ -12,7 +12,7 @@ import { markdownCodeContent, markdownSource } from '#kimen-shared/ki-markdown-r
 import { absoluteHttpOrigin, offendingScheme } from '#kimen-shared/url-scheme';
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Image, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import type { TextProps, TextStyle } from 'react-native';
 
 import { plainText } from './ai-content.js';
@@ -185,7 +185,12 @@ export function KiMarkdown(props: KiMarkdownProps) {
     });
   }
 
-  function prose(runs: readonly MarkdownInline[], style: TextStyle, semantics?: TextSemantics) {
+  function prose(
+    runs: readonly MarkdownInline[],
+    style: TextStyle,
+    semantics?: TextSemantics,
+    column?: string,
+  ) {
     const parts = inline(runs);
     if (!parts.some(({ link }) => link))
       return (
@@ -219,6 +224,7 @@ export function KiMarkdown(props: KiMarkdownProps) {
           key={children.length}
           role="link"
           label={label}
+          hint={column}
           onActivate={() => {
             navigateNative(href, route);
           }}
@@ -384,10 +390,12 @@ export function KiMarkdown(props: KiMarkdownProps) {
             })}
           </View>
         );
-      case 'table':
+      case 'table': {
+        const android = Platform.OS === 'android';
+        const columns = block.header.map(inlinePlainText);
         return (
           <ScrollView horizontal>
-            <View role="grid">
+            <View role="table">
               {[block.header, ...block.rows].map((row, rowIndex) => (
                 <View key={rowIndex}>
                   <View
@@ -398,6 +406,14 @@ export function KiMarkdown(props: KiMarkdownProps) {
                     }}
                   >
                     {Array.from({ length: block.header.length }, (_, column) => {
+                      const header = rowIndex === 0;
+                      const runs = row[column] ?? [];
+                      const name = inlinePlainText(runs);
+                      const columnName = android && !header ? columns[column] : undefined;
+                      const label = android
+                        ? [columnName, name].filter(Boolean).join(': ') || undefined
+                        : undefined;
+                      const role = header ? (android ? 'heading' : 'columnheader') : 'cell';
                       const alignment = block.align[column];
                       const textAlign =
                         alignment === 'center'
@@ -415,14 +431,15 @@ export function KiMarkdown(props: KiMarkdownProps) {
                           }}
                         >
                           {prose(
-                            row[column] ?? [],
+                            runs,
                             {
                               ...body,
                               color: rowIndex === 0 ? mutedInk : ink,
                               fontWeight: rowIndex === 0 ? semibold : undefined,
                               textAlign,
                             },
-                            rowIndex === 0 ? { role: 'heading' } : undefined,
+                            { role, accessibilityLabel: label },
+                            columnName,
                           )}
                         </View>
                       );
@@ -434,6 +451,7 @@ export function KiMarkdown(props: KiMarkdownProps) {
             </View>
           </ScrollView>
         );
+      }
     }
   }
 
