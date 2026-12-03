@@ -2,7 +2,7 @@
 // @spec:114-ki-timeline
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
 import { KiTimeline } from '@kimen/react-native/ki-timeline';
 import { KiTimelineItem } from '@kimen/react-native/ki-timeline-item';
 import { tokens as timeline } from '@kimen/react-native/theme/onmars/ki-timeline';
@@ -22,6 +22,14 @@ import type { ReactElement, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
+
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
 
 function feed(order?: 'oldest-first', reverse = false) {
   const events = [
@@ -55,6 +63,7 @@ it('S1 S2 keeps the order of the authored rows and lets the host reorder them', 
   expect(rows()).toEqual(['Review', 'Undated', 'Deploy', 'Ship']);
   await view.rerender(dataView(feed('oldest-first', true), [timeline]));
   expect(rows()).toEqual(['Ship', 'Deploy', 'Undated', 'Review']);
+  await advanceWindow();
   expect(spoken).not.toHaveBeenCalled();
 });
 
@@ -71,6 +80,7 @@ it('S6 S7 keeps a named list and announces incoming rows together', async () => 
       .accessibilityLabel,
   ).toBe('Activity');
   expect(screen.getByText('Deploy to preview failed')).toBeOnTheScreen();
+  await advanceWindow();
   expect(spoken).not.toHaveBeenCalled();
   await view.rerender(
     dataView(
@@ -82,6 +92,7 @@ it('S6 S7 keeps a named list and announces incoming rows together', async () => 
       [timeline],
     ),
   );
+  await advanceWindow();
   expect(spoken).toHaveBeenCalledTimes(1);
   expect(spoken).toHaveBeenCalledWith('Retry requested\nPreview deployed', { queue: true });
 });
@@ -138,11 +149,13 @@ it('S9 connects the rows in measured order when a higher row mounts later', asyn
     </KiTimeline>,
     [timeline],
   );
+  await advanceWindow();
   expect(spoken).not.toHaveBeenCalled();
   await act(async () => {
     resolve(<KiTimelineItem>First</KiTimelineItem>);
     await delayed;
   });
+  await advanceWindow();
   expect(spoken).toHaveBeenCalledTimes(1);
   expect(spoken).toHaveBeenCalledWith('First', { queue: true });
   expect(hasConnector('First')).toBe(false);
@@ -151,6 +164,7 @@ it('S9 connects the rows in measured order when a higher row mounts later', asyn
   await fireEvent(timelineRow('First'), 'layout', { nativeEvent: { layout: { y: 0 } } });
   expect(hasConnector('First')).toBe(true);
   expect(hasConnector('Second')).toBe(false);
+  await advanceWindow();
   expect(spoken).toHaveBeenCalledTimes(1);
 });
 
@@ -197,9 +211,11 @@ it.each(compositions)('S7 follows mounted instances through %s', async (_name, c
       </StrictMode>
     );
     const view = await renderData(feed(['A', 'B']), [timeline]);
+    await advanceWindow();
     expect(spoken).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'A' }));
     await view.rerender(dataView(feed(['New', 'B', 'A']), [timeline]));
+    await advanceWindow();
     expect(spoken).toHaveBeenCalledTimes(1);
     expect(spoken).toHaveBeenCalledWith(keyed ? 'New' : 'A', { queue: true });
     expect(screen.getByText(keyed ? 'A details' : 'New details')).toBeOnTheScreen();
@@ -234,6 +250,7 @@ it.each([true, false])(
       const view = await renderData(feed('A', false), [timeline]);
       await fireEvent.press(screen.getByRole('button', { name: 'A' }));
       await view.rerender(dataView(feed('B', true), [timeline]));
+      await advanceWindow();
       expect(spoken).toHaveBeenCalledTimes(1);
       expect(spoken).toHaveBeenCalledWith(keyed ? 'B\nAdded' : 'Added', { queue: true });
       expect(screen.queryByText('B details') !== null).toBe(!keyed);
@@ -265,6 +282,7 @@ it.each([true, false])(
       const view = await renderData(feed(['A', 'B']), [timeline]);
       await fireEvent.press(screen.getByRole('button', { name: 'A' }));
       await view.rerender(dataView(feed(['B', 'A', 'New']), [timeline]));
+      await advanceWindow();
       expect(spoken).toHaveBeenCalledTimes(1);
       expect(spoken).toHaveBeenCalledWith('New', { queue: true });
       expect(screen.getByText(keyed ? 'A details' : 'B details')).toBeOnTheScreen();
@@ -293,6 +311,7 @@ it('S7 scopes identical authored keys to their own child arrays', async () => {
   const view = await renderData(feed(false), [timeline]);
   await fireEvent.press(screen.getByRole('button', { name: 'First' }));
   await view.rerender(dataView(feed(true), [timeline]));
+  await advanceWindow();
   expect(spoken).toHaveBeenCalledWith('Second event', { queue: true });
   expect(screen.getByText('First details')).toBeOnTheScreen();
   expect(screen.queryByText('Second details')).toBeNull();
@@ -434,6 +453,7 @@ it.each(shapes)('S7 follows plain React across %s in both directions', async (_n
     const view = await renderData(feed(from), [timeline]);
     expect(row.nativeMounts).toHaveBeenCalledTimes(1);
     await measureSummary(listHost(), 'A');
+    await advanceWindow();
     expect(spoken).not.toHaveBeenCalled();
     for (const shape of [to, from]) {
       await row.openAndIncrement();
@@ -443,6 +463,7 @@ it.each(shapes)('S7 follows plain React across %s in both directions', async (_n
       row.expectSameState();
       await measureSummary(listHost(), 'A');
       const arrivals = row.referenceMounts.mock.calls.length - mounted;
+      await advanceWindow();
       expect(spoken).toHaveBeenCalledTimes(arrivals);
       if (arrivals) expect(spoken).toHaveBeenCalledWith('A', { queue: true });
     }
@@ -481,6 +502,7 @@ it.each(['row', undefined])(
     const view = await renderData(feed(false), [timeline]);
     await row.openAndIncrement();
     expect(row.nativeMounts).toHaveBeenCalledTimes(1);
+    await advanceWindow();
     expect(spoken).not.toHaveBeenCalled();
     await view.rerender(dataView(feed(true), [timeline]));
     await act(async () => {
@@ -490,11 +512,13 @@ it.each(['row', undefined])(
     });
     row.expectSameState();
     expect(row.nativeMounts).toHaveBeenCalledTimes(1);
+    await advanceWindow();
     expect(spoken).not.toHaveBeenCalled();
     await row.openAndIncrement();
     await view.rerender(dataView(feed(false), [timeline]));
     row.expectSameState();
     expect(row.nativeMounts).toHaveBeenCalledTimes(1);
+    await advanceWindow();
     expect(spoken).not.toHaveBeenCalled();
   },
 );
@@ -518,9 +542,11 @@ it.each(['row', undefined])(
       </Activity>
     );
     const view = await renderData(feed('visible', false), [timeline]);
+    await advanceWindow();
     expect(spoken).not.toHaveBeenCalled();
     await view.rerender(dataView(feed('visible', true), [timeline]));
     await measureSummary(listHost(), 'Added row');
+    await advanceWindow();
     expect(spoken).toHaveBeenCalledTimes(1);
     expect(spoken).toHaveBeenCalledWith('Added row', { queue: true });
     await added.openAndIncrement();
@@ -528,6 +554,7 @@ it.each(['row', undefined])(
     await view.rerender(dataView(feed('visible', true), [timeline]));
     added.expectSameState();
     expect(added.nativeMounts).toHaveBeenCalledTimes(1);
+    await advanceWindow();
     expect(spoken).toHaveBeenCalledTimes(1);
     expect(spoken).toHaveBeenLastCalledWith('Added row', { queue: true });
     await view.rerender(dataView(feed('visible', false), [timeline]));
@@ -535,6 +562,7 @@ it.each(['row', undefined])(
     added.expectSameState();
     await measureSummary(listHost(), 'Added row');
     expect(added.nativeMounts).toHaveBeenCalledTimes(2);
+    await advanceWindow();
     expect(spoken).toHaveBeenCalledTimes(2);
     expect(spoken).toHaveBeenLastCalledWith('Added row', { queue: true });
   },
@@ -597,6 +625,7 @@ it.each([false, true])(
     expect(within(listHost('Reference summary')).getByText('Loading review')).toBeOnTheScreen();
     expect(within(listHost(label)).getByText('Loading review')).toBeOnTheScreen();
     await measureSummary(listHost(label), 'Loading review');
+    await advanceWindow();
     expect(spoken).not.toHaveBeenCalled();
     await act(async () => {
       resolve('Review published');
@@ -608,6 +637,7 @@ it.each([false, true])(
     await measureSummary(listHost(label), 'Review published');
     await view.rerender(dataView(feed('Final feed'), [timeline]));
     await measureSummary(listHost('Final feed'), 'Review published');
+    await advanceWindow();
     expect(spoken).not.toHaveBeenCalled();
   },
 );
@@ -647,6 +677,7 @@ it.each([false, true])(
     await view.rerender(feed(true));
     expect(screen.queryByText('Transient row')).toBeNull();
     if (keep) expect(screen.getByText('Kept row')).toBeOnTheScreen();
+    await advanceWindow();
     expect(spoken.mock.calls).toEqual(keep ? [['Kept row', { queue: true }]] : []);
   },
 );
@@ -674,5 +705,47 @@ it('S7 skips an arrival whose committed summary is cleared before delivery', asy
   const view = await renderData(<UpdatedSummary incoming={false} />, [timeline]);
   await view.rerender(dataView(<UpdatedSummary incoming />, [timeline]));
   expect(screen.queryByText('Draft')).toBeNull();
+  await advanceWindow();
+  expect(spoken).not.toHaveBeenCalled();
+});
+
+async function advanceWindow(ms = 200) {
+  await act(() => {
+    jest.advanceTimersByTime(ms);
+  });
+}
+
+it('S7 batches separate arrivals exactly 200 ms after the first registration', async () => {
+  const spoken = announce();
+  const feed = (size: number) => (
+    <KiTimeline>
+      <KiTimelineItem key="initial">Initial history</KiTimelineItem>
+      {size >= 1 && <KiTimelineItem key="first">{'  Deploy   started  '}</KiTimelineItem>}
+      {size >= 2 && <KiTimelineItem key="second">{'Review\npublished'}</KiTimelineItem>}
+      {size >= 2 && <KiTimelineItem key="empty">{'   '}</KiTimelineItem>}
+    </KiTimeline>
+  );
+  const view = await renderData(feed(0), [timeline]);
+  await view.rerender(dataView(feed(1), [timeline]));
+  await advanceWindow(199);
+  expect(spoken).not.toHaveBeenCalled();
+  await view.rerender(dataView(feed(2), [timeline]));
+  expect(spoken).not.toHaveBeenCalled();
+  await advanceWindow(1);
+  expect(spoken.mock.calls).toEqual([['Deploy started\nReview published', { queue: true }]]);
+  await advanceWindow();
+  expect(spoken).toHaveBeenCalledTimes(1);
+});
+
+it('S7 drops an arrival removed before the 200 ms window closes', async () => {
+  const spoken = announce();
+  const feed = (inserted: boolean) => (
+    <KiTimeline>{inserted && <KiTimelineItem>Removed before flush</KiTimelineItem>}</KiTimeline>
+  );
+  const view = await renderData(feed(false), [timeline]);
+  await view.rerender(dataView(feed(true), [timeline]));
+  await advanceWindow(100);
+  await view.rerender(dataView(feed(false), [timeline]));
+  await advanceWindow(100);
   expect(spoken).not.toHaveBeenCalled();
 });

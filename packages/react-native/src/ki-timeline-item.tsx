@@ -54,21 +54,15 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
     useComponentTheme('ki-timeline');
   const timeline = use(TimelineContext);
   const register = timeline?.register;
-  const announce = timeline?.announce;
   const row: TimelineItemInstance = useRef({ y: undefined, announced: false });
   useLayoutEffect(() => register?.(row), [register]);
 
   const text =
     typeof children === 'string' || typeof children === 'number' ? String(children) : undefined;
-  const reportSummary = useCallback(
-    (value: string) => {
-      announce?.(row, value);
-    },
-    [announce],
-  );
+  const hasSummary = hasSlot(children);
   useLayoutEffect(() => {
-    if (text !== undefined) reportSummary(text);
-  }, [text, reportSummary]);
+    if (text !== undefined || !hasSummary) row.current.summary = text ?? '';
+  }, [hasSummary, text]);
   const connect = timeline && timeline.last !== row;
   const [expanded, setExpanded] = useState(false);
   const timestamp = parseTimelineDate(datetime);
@@ -169,13 +163,13 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
           paddingBottom: connect ? gap : undefined,
         }}
       >
-        {hasSlot(children) && (
+        {hasSummary && (
           <Text
             style={contentStyle}
             onTextLayout={
-              announce && text === undefined
+              timeline && text === undefined
                 ? ({ nativeEvent }) => {
-                    reportSummary(nativeEvent.lines.map(({ text }) => text).join(''));
+                    row.current.summary = nativeEvent.lines.map(({ text }) => text).join('');
                   }
                 : undefined
             }

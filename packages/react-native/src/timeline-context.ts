@@ -11,7 +11,6 @@ export type TimelineItemInstance = RefObject<{
 interface TimelineRegistry {
   last: TimelineItemInstance | undefined;
   register: (row: TimelineItemInstance) => () => void;
-  announce: (row: TimelineItemInstance, summary: string) => void;
   place: (row: TimelineItemInstance, y: number) => void;
 }
 

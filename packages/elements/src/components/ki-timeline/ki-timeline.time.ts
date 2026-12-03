@@ -1,3 +1,5 @@
+export const ANNOUNCEMENT_WINDOW = 200;
+
 export type TimelineOrder = 'newest-first' | 'oldest-first';
 
 const ISO_DATE =
