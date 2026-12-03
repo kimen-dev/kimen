@@ -13,8 +13,18 @@ import { tokens as fabMenuBase } from '@kimen/react-native/theme/onmars/ki-fab-m
 import { tokens as fabMenuMd } from '@kimen/react-native/theme/material3/ki-fab-menu';
 import { tokens as fabMenuItemBase } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
 import { tokens as fabMenuItemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
+import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
 import { compositeTests } from './composite-support.js';
-import { action, expandedFab, first, hosts, material, paint, styles } from './overlay-support.js';
+import {
+  action,
+  expandedFab,
+  first,
+  hosts,
+  material,
+  modalContainer,
+  paint,
+  styles,
+} from './overlay-support.js';
 
 const { renderOverlay } = compositeTests(
   [fabBase, fabMd],
@@ -93,6 +103,15 @@ function contrast(first: readonly number[], second: readonly number[]) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
+function restingBoundary(control: ReturnType<typeof styles>, surface: readonly number[]) {
+  const fill = rgbOver(control.backgroundColor, surface);
+  const border = Number(control.borderWidth) > 0 ? control.borderColor : control.backgroundColor;
+  return Math.min(
+    contrast(rgbOver(border, fill), surface),
+    contrast(rgbOver(border, surface), surface),
+  );
+}
+
 const contrastProfiles = profiles
   .filter(({ variant }) => variant === 'surface')
   .flatMap((profile) =>
@@ -100,27 +119,30 @@ const contrastProfiles = profiles
   );
 
 it.each(contrastProfiles)(
-  'S14 paints a resting boundary and visible focus ring on Android $api in $theme $scheme increased=$increasedContrast',
+  'S14 paints the close control and first action on Android $api in $theme $scheme increased=$increasedContrast',
   async ({ theme, scheme, increasedContrast, api }) => {
     jest.replaceProperty(Platform, 'OS', 'android');
     jest.spyOn(Platform, 'Version', 'get').mockReturnValue(api);
     jest.spyOn(AccessibilityInfo, 'isHighTextContrastEnabled').mockResolvedValue(increasedContrast);
     await renderOverlay(
-      <KiFabMenu open label="Actions">
+      <KiFabMenu label="Actions">
         <KiFabMenuItem variant="surface">Report</KiFabMenuItem>
         <KiFabMenuItem variant="surface">Folder</KiFabMenuItem>
       </KiFabMenu>,
       { ...(theme === 'material3' && { theme: material }), scheme, increasedContrast },
     );
+    await fireEvent(action('Actions'), 'click', { nativeEvent: {} });
+    const close = styles(action('Close menu'));
+    const page = (theme === 'material3' ? material : onmars)({ scheme, increasedContrast }).tokens[
+      'ki-surface-s0'
+    ];
+    const scrim = rgbOver(styles(modalContainer()).backgroundColor, rgbOver(page));
+    const closeBoundary = restingBoundary(close, scrim);
     const item = screen.getByRole('menuitem', { name: 'Report' });
     const rest = styles(item);
     const panel = rgbOver(styles(first(hosts('RCTScrollView'))).backgroundColor);
     const fill = rgbOver(rest.backgroundColor, panel);
-    const border = Number(rest.borderWidth) > 0 ? rest.borderColor : rest.backgroundColor;
-    const boundary = Math.min(
-      contrast(rgbOver(border, fill), panel),
-      contrast(rgbOver(border, panel), panel),
-    );
+    const boundary = restingBoundary(rest, panel);
     expect(strokes(item)).toEqual([]);
     await fireEvent(item, 'focus');
     const ring = strokes(item);
@@ -131,10 +153,12 @@ it.each(contrastProfiles)(
     );
     const againstFill = Math.max(...ring.map(({ color }) => contrast(rgbOver(color, fill), fill)));
     process.stdout.write(
-      `FAB S14 API ${String(api)} ${theme} ${scheme} increased=${String(increasedContrast)}: ${boundary.toFixed(2)} resting, ${againstPanel.toFixed(2)} focus/panel, ${againstFill.toFixed(2)} focus/fill\n`,
+      `FAB S14 API ${String(api)} ${theme} ${scheme} increased=${String(increasedContrast)}: ${closeBoundary.toFixed(2)} close, ${boundary.toFixed(2)} action, ${againstPanel.toFixed(2)} focus/panel, ${againstFill.toFixed(2)} focus/fill\n`,
     );
     expect(againstPanel).toBeGreaterThanOrEqual(3);
     expect(againstFill).toBeGreaterThanOrEqual(3);
+    expect(closeBoundary).toBeGreaterThanOrEqual(3);
+    expect(Number(close.borderWidth)).toBeGreaterThan(0);
     expect(boundary).toBeGreaterThanOrEqual(3);
     expect(Number(rest.borderWidth)).toBeGreaterThan(0);
   },

@@ -21,6 +21,7 @@ interface FabControlProps {
   role?: PressableProps['accessibilityRole'];
   expanded?: boolean;
   disabled?: boolean;
+  outline?: string;
   paintOverride?: ComponentProps<typeof CompositeAction>['paint'] | undefined;
   controlRef?: Ref<OverlayFocusTarget> | undefined;
 }
@@ -36,6 +37,7 @@ export function FabControl({
   role,
   expanded,
   disabled,
+  outline,
   paintOverride,
   controlRef,
 }: FabControlProps) {
@@ -55,8 +57,8 @@ export function FabControl({
     paddingEnd: extended ? tokens['ki-fab-padding-inline-end'] : tokens['ki-layout-spacing-zero'],
     paddingVertical: tokens['ki-fab-padding-block'],
     gap: tokens['ki-fab-gap'],
-    borderWidth: legacyAndroid ? tokens['ki-control-border-width'] : undefined,
-    borderColor: legacyAndroid ? tokens['ki-outline-control'] : undefined,
+    borderWidth: outline || legacyAndroid ? tokens['ki-control-border-width'] : undefined,
+    borderColor: outline ?? (legacyAndroid ? tokens['ki-outline-control'] : undefined),
     boxShadow: legacyAndroid ? undefined : [...tokens['ki-fab-shadow']],
   } satisfies ViewStyle;
 

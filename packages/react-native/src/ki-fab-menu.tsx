@@ -6,6 +6,7 @@ import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { FabControl, FabPosition } from './fab-control.js';
 import { FabMenuSelection } from './fab-menu-selection.js';
+import { formInk } from './form-contrast.js';
 import type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
 import { resolveKiFabMenuProps } from './generated/ki-fab-menu.js';
 import { KiFabMenuItem } from './ki-fab-menu-item.js';
@@ -208,6 +209,11 @@ export function KiFabMenu(props: KiFabMenuProps) {
                   size="md"
                   variant="primary"
                   expanded
+                  outline={formInk(
+                    tokens,
+                    tokens['ki-surface-black'],
+                    scrim ? scrimColor : tokens['ki-surface-s0'],
+                  )}
                   onActivate={close}
                 />
                 <View style={{ ...spacing, maxHeight: offset }} />
