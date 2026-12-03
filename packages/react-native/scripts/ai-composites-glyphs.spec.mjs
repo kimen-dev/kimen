@@ -11,3 +11,9 @@ it.each([
   const registered = Array.from(text.matchAll(/"([\w-]+)",["']</gu), ([, name]) => name);
   expect(registered).toEqual(expect.arrayContaining(glyphs));
 });
+
+it('bundles plain Markdown samples without the standalone link, advanced code paint or spinner', () => {
+  const { text } = bundleNativeEntry('./ki-markdown').outputFiles[0];
+  const unused = ['external-link', 'ki-code-line-number', 'ki-code-highlight-bg', 'ki-spinner'];
+  expect(unused.filter((feature) => text.includes(feature))).toEqual([]);
+});

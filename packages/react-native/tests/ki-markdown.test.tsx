@@ -8,10 +8,7 @@ import { tokens as copy } from '@kimen/react-native/theme/onmars/ki-copy-button'
 import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
 import { tokens as note } from '@kimen/react-native/theme/onmars/ki-note';
 import { tokens as divider } from '@kimen/react-native/theme/onmars/ki-divider';
-import { tokens as icon } from '@kimen/react-native/theme/onmars/ki-icon';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
-import { tokens as iconButton } from '@kimen/react-native/theme/onmars/ki-icon-button';
-import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
@@ -22,7 +19,7 @@ const moreContrast: typeof selectNativeTheme = (settings) =>
   selectNativeTheme({ ...settings, increasedContrast: true });
 
 const options = {
-  groups: [markdown, checkbox, code, copy, link, note, divider, icon, button, iconButton, spinner],
+  groups: [markdown, checkbox, code, copy, link, note, divider, button],
 };
 
 it('S1 uses a defined source before slot text, including an explicit empty update', async () => {

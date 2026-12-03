@@ -21,9 +21,9 @@ import { passiveAccessibility } from './ai-passive-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiMarkdownProps } from './generated/ki-markdown.js';
 import type { KiMarkdownProps } from './generated/ki-markdown.js';
-import { KiCodeBlock } from './ki-code-block.js';
 import { KiDivider } from './ki-divider.js';
 import { KiNote } from './ki-note.js';
+import { MarkdownCode } from './markdown-code.js';
 import { navigateNative } from './navigation.js';
 import { separatorBoundary } from './separator-paint.js';
 import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
@@ -289,15 +289,7 @@ export function KiMarkdown(props: KiMarkdownProps) {
     switch (block.type) {
       case 'code': {
         const { language, text } = markdownCodeContent(block);
-        return (
-          <KiCodeBlock
-            language={language}
-            copyable={Boolean(writeClipboard)}
-            {...(writeClipboard ? { writeClipboard } : {})}
-          >
-            {text}
-          </KiCodeBlock>
-        );
+        return <MarkdownCode language={language} source={text} writeClipboard={writeClipboard} />;
       }
       case 'heading': {
         const role = headings[headingLevel(block.depth, headingOffset) - 1] ?? headings[0];

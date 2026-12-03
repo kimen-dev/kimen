@@ -7,7 +7,7 @@ Import each view from its package subpath. Supply the matching token groups for 
 | `KiAiLabel` | `ki-ai-label`, `ki-popover` |
 | `KiCitation` | `ki-sources`, `ki-popover` |
 | `KiFileCard` | `ki-file-card`, `ki-button`, `ki-progress`. File actions use the button group for their glyph and pressed paint. |
-| `KiMarkdown` | `ki-markdown`, `ki-checkbox`. Include `ki-link`, `ki-code-block`, `ki-note` and `ki-divider` when their content appears. Copy actions also use `ki-copy-button`, `ki-button`, `ki-icon-button`, `ki-icon` and `ki-spinner`. |
+| `KiMarkdown` | `ki-markdown`, `ki-checkbox`. Include `ki-link`, `ki-code-block`, `ki-note` and `ki-divider` when their content appears. Copy actions use `ki-copy-button` and `ki-button`. |
 | `KiTranscript` | `ki-transcript`, `ki-button`. Search adds `ki-input`. Copy adds `ki-copy-button`, `ki-icon-button`, `ki-icon` and `ki-spinner`. |
 
 For provenance and citations, place the trigger in a `View` beside the text it describes. A label with a blank explanation is a static mark. The stock disclosure keeps its generated name. An explicit trigger name takes precedence, and a localized mark supplies its visible text when the trigger name is omitted. A mark with no readable text uses the generated fallback. Add the field's provenance to its accessible hint when the label describes a suggested form value.
@@ -65,6 +65,6 @@ The card announces upload progress and failures. Omitting progress leaves the up
 />
 ```
 
-Markdown accepts inert text and uses native views for blocks, code, images and links. Allowed origins use canonical HTTP(S) origins. An empty origin list blocks all destinations. With the origin list omitted, relative links go to the theme provider's router. Inline link traversal follows the platform's text accessibility. Copy controls appear when the app supplies a clipboard callback.
+Markdown accepts inert text and uses native views for blocks, code, images and links. Allowed origins use canonical HTTP(S) origins. An empty origin list blocks all destinations. With the origin list omitted, relative links go to the theme provider's router. Inline links are individually focusable native controls in reading order, with a visible theme focus ring. Copy controls appear when the app supplies a clipboard callback.
 
 Give the transcript a bounded parent when its cues should scroll independently. Pass `src` and `loadCaptions(url, signal)` to read WebVTT through the app. Inline segments take precedence. Update `currentTime` from playback and handle seek requests in the app. The current cue uses the selected-row theme and is announced while focus stays where the reader left it.
