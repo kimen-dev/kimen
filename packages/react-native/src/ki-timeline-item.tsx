@@ -3,10 +3,21 @@ import {
   nextTimelineRefresh,
   parseTimelineDate,
 } from '#kimen-shared/ki-timeline-time';
-import { use, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import {
+  Children,
+  Fragment,
+  Suspense,
+  cloneElement,
+  isValidElement,
+  use,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import type { HostInstance } from 'react-native';
+import type { HostInstance, TextStyle } from 'react-native';
 
 import { Control } from './control.js';
 import { disclosureActions } from './disclosure-actions.js';
@@ -49,6 +60,27 @@ function visibleText(node: HostInstance['childNodes'][number]): string {
     if (!width && !height) return '';
   }
   return Array.from(node.childNodes, visibleText).join('');
+}
+
+function SummaryContent({ children, style }: { children: ReactNode; style: TextStyle }): ReactNode {
+  return Children.map(children, (child) => {
+    if (!isValidElement<{ children?: ReactNode; fallback?: ReactNode }>(child)) {
+      return nativeContent(child, style);
+    }
+    if (child.type === Suspense) {
+      // Normalize both slots inside the boundary, where React can suspend or reveal them.
+      return cloneElement(child, {
+        children: <SummaryContent style={style}>{child.props.children}</SummaryContent>,
+        fallback: <SummaryContent style={style}>{child.props.fallback}</SummaryContent>,
+      });
+    }
+    if (child.type === Fragment || child.type === View) {
+      return cloneElement(child, {
+        children: <SummaryContent style={style}>{child.props.children}</SummaryContent>,
+      });
+    }
+    return child;
+  });
 }
 
 /** Presents a dated timeline entry with an optional details disclosure. */
@@ -167,7 +199,11 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
           paddingBottom: connect ? gap : undefined,
         }}
       >
-        {hasSlot(children) && <View ref={summary}>{nativeContent(children, contentStyle)}</View>}
+        {hasSlot(children) && (
+          <View ref={summary}>
+            <SummaryContent style={contentStyle}>{children}</SummaryContent>
+          </View>
+        )}
         {timeLabel && (
           <Text
             style={{

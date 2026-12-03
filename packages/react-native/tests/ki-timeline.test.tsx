@@ -869,3 +869,32 @@ it('S7 reads only the visible fallback when a committed summary suspends again',
   await advanceWindow(100);
   expect(spoken.mock.calls).toEqual([['Visible new fallback', { queue: true }]]);
 });
+
+it('S7 keeps plain Suspense fallback and resolved text in native Text hosts', async () => {
+  const spoken = announce();
+  let resolve!: (value: string) => void;
+  const pending = new Promise<string>((complete) => {
+    resolve = complete;
+  });
+  const feed = (inserted: boolean) => (
+    <KiTimeline>
+      {inserted && (
+        <KiTimelineItem>
+          <Suspense fallback="Loading audit">{pending}</Suspense>
+        </KiTimelineItem>
+      )}
+    </KiTimeline>
+  );
+  const view = await renderData(feed(false), [timeline]);
+  await view.rerender(dataView(feed(true), [timeline]));
+  expect(screen.getByText('Loading audit')).toBeOnTheScreen();
+  await advanceWindow();
+  expect(spoken.mock.calls).toEqual([['Loading audit', { queue: true }]]);
+  await act(async () => {
+    resolve('Audit ready');
+    await pending;
+  });
+  expect(screen.getByText('Audit ready')).toBeOnTheScreen();
+  await advanceWindow();
+  expect(spoken).toHaveBeenCalledTimes(1);
+});
