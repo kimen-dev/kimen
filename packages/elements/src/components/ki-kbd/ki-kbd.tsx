@@ -1,6 +1,6 @@
 import { Component, Prop, h } from '@stencil/core';
 
-import { parseShortcut } from './shortcut';
+import { parseShortcut, shortcutKeycap } from './shortcut';
 
 /**
  * Displays the keys in a keyboard shortcut using native keyboard-input markup.
@@ -46,46 +46,13 @@ export class KiKbd {
   /** Spoken name for the Escape key. */
   @Prop() escapeLabel = 'Escape';
 
-  private keycap(key: string, apple: boolean): [string, string?] {
-    switch (key.toLowerCase()) {
-      case 'mod':
-        return apple ? ['⌘', this.commandLabel] : ['Ctrl', this.controlLabel];
-      case 'meta':
-        return apple ? ['⌘', this.commandLabel] : ['Meta', this.metaLabel];
-      case 'cmd':
-      case 'command':
-      case '⌘':
-        return ['⌘', this.commandLabel];
-      case 'ctrl':
-      case 'control':
-      case '⌃':
-        return apple ? ['⌃', this.controlLabel] : ['Ctrl', this.controlLabel];
-      case 'alt':
-        return apple ? ['⌥', this.optionLabel] : ['Alt', this.altLabel];
-      case 'option':
-      case '⌥':
-        return ['⌥', this.optionLabel];
-      case 'shift':
-      case '⇧':
-        return apple ? ['⇧', this.shiftLabel] : ['Shift', this.shiftLabel];
-      case 'enter':
-      case 'return':
-      case '↵':
-        return ['↵', this.enterLabel];
-      case 'esc':
-      case 'escape':
-        return ['Esc', this.escapeLabel];
-      default:
-        return [key];
-    }
-  }
-
   render() {
     const apple = /Mac|iPhone|iPad|iPod/u.test(navigator.platform);
     return (
       <kbd part="shortcut" dir="ltr">
         {parseShortcut(this.keys).map((key, index) => {
-          const [text, name] = this.keycap(key, apple);
+          const [text, label] = shortcutKeycap(key, apple);
+          const name = label && this[label];
           return (
             <kbd part="key" key={index}>
               {name && name !== text ? <span aria-hidden="true">{text}</span> : text}

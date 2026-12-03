@@ -57,6 +57,30 @@
         "required": false,
         "type": "string"
       },
+      "singular-count-label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text for one card without a limit. Use {count}. Falls back to the existing wording when omitted.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "singular-limit-label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text for one card at or below the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "singular-over-limit-label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "wip-limit": {
         "default": null,
         "deprecatedSince": null,
@@ -298,6 +322,30 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "singularCountLabel": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text for one card without a limit. Use {count}. Falls back to the existing wording when omitted.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "singularLimitLabel": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text for one card at or below the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "singularOverLimitLabel": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "wipLimit": {
         "default": null,

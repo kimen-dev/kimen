@@ -191,16 +191,19 @@ it('S3: reports an unlisted non-SVG contrast finding', async () => {
   );
 });
 
-it('S3: reports the Command glyph outside its reviewed example block', async () => {
-  const keycap = examples.find(({ name }) =>
-    name.endsWith('/ki-kbd/usage/examples.md (HTML block 1)'),
-  );
-  if (!keycap) throw new Error('Missing keycap example');
+const nestedKeycaps = '<ki-card><ki-kbd keys="Cmd+↑+↓"></ki-kbd></ki-card>';
 
-  const selector = JSON.stringify([['ki-kbd', 'span[aria-hidden="true"]']]);
-  expect(await commands.auditDocExample(keycap.html)).toContain(
-    `Unverified axe finding color-contrast/nonBmp on ${selector}`,
+it('S3: accepts measured keycap contrast inside another component', async () => {
+  expect(await commands.auditDocExample(nestedKeycaps)).toEqual([]);
+});
+
+it('S3: reports modifiers and arrows whose keycap ink has low contrast', async () => {
+  const lowInk = nestedKeycaps.replaceAll(
+    '<ki-kbd ',
+    '<ki-kbd style="--ki-kbd-cap-fg: var(--ki-kbd-cap-bg)" ',
   );
+  const issues = await commands.auditDocExample(lowInk);
+  expect(issues.filter((issue) => issue.includes('color-contrast/nonBmp'))).toHaveLength(3);
 });
 
 function processDiagramExample() {

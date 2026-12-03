@@ -637,7 +637,7 @@ const emitters: readonly EventCase[] = [
     flags: notice,
     trigger: async () => {
       await mount(fixtureFor('ki-calendar-event').gallery.html);
-      await button('Design review, 14:30, Design').click();
+      await button('Design review, 14:30, Design, 18 November 2026').click();
     },
   },
   {

@@ -56,6 +56,9 @@ export class KiCopyButton {
   /** Accessible name for the icon-only control. Visible slot text supplies the name when present. */
   @Prop() label = 'Copy';
 
+  /** Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use. */
+  @Prop() iconName?: string;
+
   /** Button emphasis. Quaternary is the default for tool actions. Choose ghost for a link-like appearance. */
   @Prop({ reflect: true }) variant: KiCopyButtonVariant = 'quaternary';
 
@@ -188,7 +191,10 @@ export class KiCopyButton {
           type="button"
         >
           <span key="glyph" aria-hidden="true" data-feedback={feedback?.result} part="icon">
-            <ki-icon key="icon" name={glyphs[feedback?.result ?? 'idle']} />
+            <ki-icon
+              key="icon"
+              name={feedback ? glyphs[feedback.result] : (this.iconName ?? glyphs.idle)}
+            />
           </span>
           <span key="label" hidden={!this.hasLabel} part="label">
             <slot key="label-text" />

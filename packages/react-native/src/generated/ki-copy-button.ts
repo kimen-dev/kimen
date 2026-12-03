@@ -30,6 +30,10 @@ export interface KiCopyButtonProps {
    */
   feedbackDuration?: number;
   /**
+   * Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use.
+   */
+  iconName?: string | undefined;
+  /**
    * Accessible name for the icon-only control. Visible slot text supplies the name when present.
    *
    * @defaultValue 'Copy'

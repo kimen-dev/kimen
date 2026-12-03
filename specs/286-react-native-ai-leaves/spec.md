@@ -96,6 +96,7 @@ host-owned trigger controls the overlay.
 | S9 | Adapted | Native theme success ink colors the check glyph. |
 | S10 | Not applicable | Native guarded catalog dispatch is future work. |
 | S11 | Adapted | Quaternary rest and press paint carry over. Pointer hover is a web interaction. Material 3 outset shadows supplied by the action tokens are unavailable on Android API 24–27. Verify the control and focus indicator on a device running one of those versions. |
+| S12 | Applies | A registered resting glyph is replaced by the success check after a copy. |
 
 ### ki-code-block
 

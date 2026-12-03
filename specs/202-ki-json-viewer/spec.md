@@ -12,7 +12,7 @@ The property accepts JSON values. The guarded catalog requires `json` to contain
 
 | Family | Scenario IDs | Coverage |
 | --- | --- | --- |
-| Core behavior | S1, S5, S6, S7, S8 | Inspection and component actions. |
+| Core behavior | S1, S5, S6, S7, S8, S9 | Inspection and component actions. |
 | Keyboard path | S2 | Native or inherited keyboard interaction. |
 | Assistive-tech outcome | S3 | Named structure and axe. |
 | Form participation | N/A | A viewer has no form value to submit, validate or reset. |
@@ -68,4 +68,10 @@ Feature: ki-json-viewer inspect JSON values
     Given a catalog spec with malformed JSON for the viewer
     When the host validates the spec
     Then the JSON prop is rejected
+
+  # S9
+  Scenario: Copy controls for a member have visually distinct icons
+    Given a JSON object with a member named "status"
+    When the member's copy controls are displayed
+    Then "Copy path /status" has a different icon from "Copy value /status"
 ```

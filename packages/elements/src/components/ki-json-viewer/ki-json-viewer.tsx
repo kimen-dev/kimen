@@ -1,5 +1,6 @@
 /* eslint-disable jsx-a11y/no-redundant-roles -- WebKit drops list semantics when list-style is none. */
 import '../../../icons/chevron-right.js';
+import '../../../icons/route.js';
 import { Component, Element, Prop, State, Watch, h } from '@stencil/core';
 import { childPointer, parseJson } from './json-value';
 
@@ -117,12 +118,13 @@ export class KiJsonViewer {
     return source;
   }
 
-  private copy(source: string | undefined, label: string) {
+  private copy(source: string | undefined, label: string, iconName?: string) {
     return source === undefined ? null : (
       <ki-copy-button
         size="xs"
         value={source}
         label={label}
+        {...(iconName === undefined ? {} : { iconName })}
         copiedLabel={this.copiedLabel}
         copyErrorLabel={this.copyErrorLabel}
       />
@@ -188,7 +190,7 @@ export class KiJsonViewer {
           {clipped && this.more(path, page)}
           {this.copyable && path !== '' && (
             <span class="clipboard">
-              {this.copy(path, `${this.copyPathLabel} ${path}`)}
+              {this.copy(path, `${this.copyPathLabel} ${path}`, 'route')}
               {this.copy(this.copyValue(value), `${this.copyLabel} ${path}`)}
             </span>
           )}

@@ -196,3 +196,46 @@ it.each(['light', 'dark'])(
     }
   },
 );
+
+it.each(['unified', 'split'] as const)(
+  'S11: %s gutters stay compact as the code table grows',
+  async (layout) => {
+    const diff = mount({ ...change, layout });
+    diff.style.inlineSize = '480px';
+
+    const table = page.getByRole('table');
+    await expect.element(table).toBeVisible();
+    const cells = table.element().querySelectorAll('tbody tr:first-child > td.number');
+    const gutters = () => Array.from(cells, (cell) => cell.getBoundingClientRect().width);
+    const digitWidths = Array.from(cells, (cell) => {
+      const digits = document.createRange();
+      digits.selectNodeContents(cell);
+      const style = getComputedStyle(cell);
+      return (
+        digits.getBoundingClientRect().width +
+        Number.parseFloat(style.paddingInlineStart) +
+        Number.parseFloat(style.paddingInlineEnd)
+      );
+    });
+    const narrowWidth = table.element().getBoundingClientRect().width;
+    const narrow = gutters();
+    expect(narrow).toHaveLength(2);
+
+    diff.style.inlineSize = '900px';
+    const wideWidth = table.element().getBoundingClientRect().width;
+    const wide = gutters();
+    expect(wideWidth - narrowWidth).toBeGreaterThan(100);
+    const measurements = JSON.stringify({
+      layout,
+      narrowWidth,
+      wideWidth,
+      narrow,
+      wide,
+      digitWidths,
+    });
+    expect(wide, measurements).toEqual(narrow);
+    wide.forEach((gutter, index) => {
+      expect(gutter - (digitWidths[index] ?? 0), measurements).toBeLessThanOrEqual(1);
+    });
+  },
+);

@@ -740,6 +740,20 @@ export function textMeasurements(
   return measurements;
 }
 
+/** Measure symbol-only keycaps that axe flags for manual contrast review. */
+export function measureKeycapContrast(glyph: HTMLElement | undefined): boolean | undefined {
+  const root = glyph?.getRootNode();
+  if (!glyph || !(root instanceof ShadowRoot) || root.host.localName !== 'ki-kbd') return undefined;
+  const modifier =
+    glyph.matches('kbd[part="key"] > span[aria-hidden="true"]') &&
+    /^[⌘⌃⌥⇧↵]$/u.test(glyph.textContent);
+  const arrow = glyph.matches('kbd[part="key"]') && /^[↑↓]$/u.test(glyph.textContent);
+  if (!modifier && !arrow) return undefined;
+
+  const [ink] = textMeasurements(glyph);
+  return ink !== undefined && ink.ratio >= ink.required;
+}
+
 /**
  * What a theme or scheme change can alter: every node's box and paint.
  *

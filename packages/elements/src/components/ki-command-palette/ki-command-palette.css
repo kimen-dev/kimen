@@ -184,7 +184,11 @@ ki-dialog::part(body) {
   line-height: 1;
 }
 
-.keys,
+ki-kbd {
+  --ki-kbd-cap-bg: var(--ki-command-palette-key-bg);
+  --ki-kbd-cap-fg: var(--ki-command-palette-key-fg);
+}
+
 [part="footer"] span {
   display: inline-flex;
   gap: var(--ki-layout-spacing-xs);
