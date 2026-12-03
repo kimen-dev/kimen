@@ -6,13 +6,16 @@ import { fireEvent, screen, userEvent } from '@testing-library/react-native';
 import { I18nManager, Image, Platform, Pressable, Text, View } from 'react-native';
 
 import { KiBadge } from '@kimen/react-native/ki-badge';
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiLink } from '@kimen/react-native/ki-link';
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
 import { tokens as badgeTokens } from '@kimen/react-native/theme/onmars/ki-badge';
+import { tokens as buttonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-list';
 import { tokens as itemTokens } from '@kimen/react-native/theme/onmars/ki-list-item';
 import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
+import { tokens as spinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialList } from '@kimen/react-native/theme/material3/ki-list';
 import { tokens as materialItem } from '@kimen/react-native/theme/material3/ki-list-item';
@@ -662,4 +665,17 @@ it('S9 treats nested actions inside a trailing control as unsupported compositio
     theme,
   );
   expect(screen.getByText('Preview')).toBeOnTheScreen();
+});
+
+it.each([
+  { content: 'empty', button: <KiButton /> },
+  { content: 'accessory-only', button: <KiButton start={<Text>Decoration</Text>} /> },
+])('S9 names an $content trailing KiButton from its row', async ({ button }) => {
+  await renderThemed(
+    <KiList>
+      <KiListItem end={button}>North</KiListItem>
+    </KiList>,
+    { groups: [...theme.groups, buttonTokens, spinnerTokens] },
+  );
+  expect(screen.getByRole('button', { name: 'North' })).toHaveProp('accessibilityLabel', 'North');
 });
