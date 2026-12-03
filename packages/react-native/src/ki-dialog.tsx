@@ -4,7 +4,7 @@ import { Animated, Platform, ScrollView, Text, View, useWindowDimensions } from 
 
 import type { KiDialogCloseReason, KiDialogProps } from './generated/ki-dialog.js';
 import { resolveKiDialogProps } from './generated/ki-dialog.js';
-import { OverlayClosing, overlayInteractionProps } from './overlay-closing.js';
+import { OverlayClosing } from './overlay-closing.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
 import { useOverlayDismissal } from './overlay-dismissal.js';
 import { OverlayModal } from './overlay-modal.js';
@@ -68,7 +68,7 @@ export function KiDialog(props: KiDialogProps) {
   return (
     <OverlayModal
       present={present}
-      interaction={overlayInteractionProps(open)}
+      interactive={open}
       focusReady={open}
       label={heading}
       onEscape={() => {

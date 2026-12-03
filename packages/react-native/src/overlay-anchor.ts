@@ -80,23 +80,22 @@ export function inlineAnchorPosition(
 
 export function useMeasuredFrame(
   active: boolean,
-  positionInset?: number,
-  opening?: number,
+  measurementKey?: string,
 ): {
   ref: RefObject<OverlayFocusTarget | null>;
   measure: () => void;
   frame: Frame | undefined;
 } {
   const ref = useRef<OverlayFocusTarget>(null);
-  const [frame, setFrame] = useState<Frame & { opening: number | undefined }>();
+  const [frame, setFrame] = useState<Frame>();
   const sequence = useRef(0);
   const { width, height, fontScale } = useWindowDimensions();
 
   const measure = useCallback(() => {
     if (!active) return;
     const request = ++sequence.current;
-    // A caller tracking its openings uses its fallback while a measure is pending.
-    if (opening) setFrame(undefined);
+    // A keyed measurement uses the fallback while the latest request is pending.
+    if (measurementKey !== undefined) setFrame(undefined);
     ref.current?.measureInWindow((x, y, width, height) => {
       if (
         request !== sequence.current ||
@@ -111,20 +110,20 @@ export function useMeasuredFrame(
         previous.width === width &&
         previous.height === height
           ? previous
-          : { x, y, width, height, opening },
+          : { x, y, width, height },
       );
     });
-  }, [active, opening]);
+  }, [active, measurementKey]);
 
   useLayoutEffect(() => {
-    setFrame(undefined);
+    if (!active) setFrame(undefined);
     measure();
     return () => {
       sequence.current += 1;
     };
-  }, [active, measure, width, height, fontScale, positionInset]);
+  }, [active, measure, width, height, fontScale]);
 
-  return { ref, measure, frame: active && frame?.opening === opening ? frame : undefined };
+  return { ref, measure, frame: active ? frame : undefined };
 }
 
 export function usePanelLayout(active: boolean): {

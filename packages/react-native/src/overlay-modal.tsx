@@ -1,11 +1,9 @@
 import { isOutsideRect } from '#kimen-shared/ki-dialog-backdrop';
-import { useLayoutEffect, useRef } from 'react';
+import { useRef } from 'react';
 import type { ReactNode, Ref, RefObject } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import type { GestureResponderEvent } from 'react-native';
 
-import type { OverlayInteractionProps } from './overlay-closing.js';
-import { overlayInteractionProps } from './overlay-closing.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { useOverlayFocus } from './overlay-focus.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
@@ -13,18 +11,15 @@ import { useThemeContext } from './theme-context.js';
 
 interface OverlayModalProps {
   present: boolean;
-  interaction?: OverlayInteractionProps | undefined;
   interactive?: boolean;
   onEscape: () => void;
   onScrim?: (() => void) | undefined;
   scrim?: boolean;
-  scrimColor?: string | undefined;
   moveFocus?: boolean;
   focusReady?: boolean;
   label?: string | undefined;
   openerRef?: OverlayOpenerRef | undefined;
   onClosed?: (() => void) | undefined;
-  onPresentationChange?: ((presented: boolean) => void) | undefined;
   initialFocus?: (() => void) | undefined;
   restoreFocus?: (() => void) | undefined;
   children: (
@@ -36,18 +31,15 @@ interface OverlayModalProps {
 /** Present on an OS modal window, with the scrim and safe content as siblings. */
 export function OverlayModal({
   present,
-  interaction,
   interactive = true,
   onEscape,
   onScrim,
   scrim = true,
-  scrimColor,
   moveFocus = true,
   focusReady = true,
   label,
   openerRef,
   onClosed,
-  onPresentationChange,
   initialFocus,
   restoreFocus,
   children,
@@ -65,9 +57,6 @@ export function OverlayModal({
   const root = useRef<OverlayFocusTarget>(null);
   const panel = useRef<OverlayFocusTarget>(null);
   const zero = tokens['ki-layout-spacing-zero'];
-  useLayoutEffect(() => {
-    if (!present) onPresentationChange?.(false);
-  }, [onPresentationChange, present]);
 
   function dismissFromScrim(event: GestureResponderEvent) {
     if (!onScrim) return;
@@ -97,10 +86,7 @@ export function OverlayModal({
       animationType="none"
       presentationStyle="overFullScreen"
       allowSwipeDismissal={false}
-      onShow={() => {
-        focus.onShow();
-        if (present) onPresentationChange?.(true);
-      }}
+      onShow={focus.onShow}
       onDismiss={focus.onDismiss}
       onRequestClose={onEscape}
     >
@@ -109,13 +95,14 @@ export function OverlayModal({
         collapsable={false}
         accessibilityViewIsModal
         accessibilityLabel={label}
-        importantForAccessibility="yes"
+        pointerEvents={interactive ? undefined : 'none'}
+        accessibilityElementsHidden={!interactive}
+        importantForAccessibility={interactive ? 'yes' : 'no-hide-descendants'}
         onAccessibilityEscape={onEscape}
-        {...(interactive ? interaction : overlayInteractionProps(false))}
         style={{
           flex: 1,
           direction,
-          backgroundColor: scrim ? (scrimColor ?? tokens['ki-overlay-med-em']) : undefined,
+          backgroundColor: scrim ? tokens['ki-overlay-med-em'] : undefined,
         }}
       >
         {onScrim && (

@@ -7,11 +7,11 @@ import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
 import type { Frame } from './overlay-anchor.js';
 import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
-import { OverlayClosing, overlayInteractionProps, useOverlayClosing } from './overlay-closing.js';
+import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import { CompositeAction } from './composite-action.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
+import { focusOverlayTarget } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
-import type { ObserveOverlayEntry } from './overlay-motion.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { OverlayTrigger } from './overlay-trigger.js';
 import { useThemeContext } from './theme-context.js';
@@ -30,7 +30,7 @@ interface CompositeSheetProps {
     itemHeight: number;
     itemWidth: number;
     padding: number;
-    observeEntry: ObserveOverlayEntry;
+    observeEntry: (opacity: Animated.Value) => () => void;
     onPresentationChange: (presented: boolean) => void;
     resolvePlacement: (
       viewport: Frame,
@@ -59,7 +59,6 @@ interface CompositeSheetProps {
   };
   openerRef?: OverlayOpenerRef | undefined;
   scrim?: boolean;
-  scrimColor?: string | undefined;
   lightDismiss?: boolean;
   onClosed?: (() => void) | undefined;
   initialFocus?: (() => void) | undefined;
@@ -70,6 +69,18 @@ interface CompositeSheetProps {
     closing: OverlayClosingRef,
   ) => ReactNode;
   surface: ViewStyle & { backgroundColor: string; maxWidth: number; maxHeight?: number };
+}
+
+function StackEntryObserver({
+  opacity,
+  observe,
+}: {
+  opacity: Animated.Value;
+  observe: (opacity: Animated.Value) => () => void;
+}) {
+  // Child layout effects run before the sheet starts its native-driver animation.
+  useLayoutEffect(() => observe(opacity), [observe, opacity]);
+  return null;
 }
 
 export function CompositeSheet({
@@ -84,7 +95,6 @@ export function CompositeSheet({
   stackAnchor,
   openerRef,
   scrim = true,
-  scrimColor,
   lightDismiss = true,
   onClosed,
   initialFocus,
@@ -99,10 +109,14 @@ export function CompositeSheet({
     reducedMotion,
     tokens['ki-motion-duration-fast'],
     tokens['ki-motion-easing-standard'],
-    stackAnchor?.observeEntry,
   );
   const external = isValidElement<{ accessibilityLabel?: string }>(trigger);
   const ownRef = useRef<OverlayFocusTarget>(null);
+  const stackEntry = useRef<OverlayFocusTarget>(null);
+  const onStackPresentation = stackAnchor?.onPresentationChange;
+  useLayoutEffect(() => {
+    if (!present) onStackPresentation?.(false);
+  }, [onStackPresentation, present]);
   const anchor = useMeasuredFrame(external && present);
   const measureTrigger = anchor.measure;
   useLayoutEffect(() => {
@@ -110,7 +124,7 @@ export function CompositeSheet({
   }, [measureTrigger, trigger]);
   const anchored = external || stackAnchor !== undefined;
   const zero = tokens['ki-layout-spacing-zero'];
-  const viewport = useMeasuredFrame(present, stackAnchor ? zero : undefined);
+  const viewport = useMeasuredFrame(present);
   const { panel, onLayout } = usePanelLayout(present && anchored);
   const usable = viewport.frame ?? { x: zero, y: zero, width, height };
   const [placementDecision, setPlacementDecision] = useState<{
@@ -192,6 +206,9 @@ export function CompositeSheet({
 
   return (
     <>
+      {open && !reducedMotion && stackAnchor && (
+        <StackEntryObserver opacity={opacity} observe={stackAnchor.observeEntry} />
+      )}
       {stackAnchor?.renderOpener(present)}
       {external && (
         <OverlayTrigger
@@ -209,17 +226,22 @@ export function CompositeSheet({
       )}
       <OverlayModal
         present={present}
-        interaction={overlayInteractionProps(open)}
+        interactive={open}
         focusReady={open && (!stackAnchor || !!dismissFrame)}
         openerRef={openerRef ?? ownRef}
         label={name}
-        initialFocus={initialFocus}
+        initialFocus={
+          onStackPresentation
+            ? () => {
+                focusOverlayTarget(stackEntry.current);
+                onStackPresentation(true);
+              }
+            : initialFocus
+        }
         scrim={scrim}
-        scrimColor={scrimColor}
         onScrim={lightDismiss ? close : undefined}
         onEscape={close}
         onClosed={onClosed}
-        onPresentationChange={stackAnchor?.onPresentationChange}
       >
         {(entry, panelRef) => {
           const closeAction = !stackAnchor && (
@@ -293,7 +315,7 @@ export function CompositeSheet({
                 )}
                 {present &&
                   dismissFrame &&
-                  stackAnchor?.renderDismiss(entry, close, dismissFrame, usable, opacity)}
+                  stackAnchor?.renderDismiss(stackEntry, close, dismissFrame, usable, opacity)}
               </View>
             </OverlayClosing.Provider>
           );

@@ -1,7 +1,15 @@
 import '#kimen-glyph/plus';
 import '#kimen-glyph/x';
 import { FAB_MENU_MAX_ACTIONS, FAB_MENU_MIN_ACTIONS } from '#kimen-shared/ki-fab-menu-actions';
-import { Children, isValidElement, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import {
+  Children,
+  isValidElement,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactElement } from 'react';
 import { Animated, PixelRatio, View } from 'react-native';
 
@@ -16,7 +24,7 @@ import type { KiFabMenuItemProps } from './ki-fab-menu-item.js';
 import type { Frame } from './overlay-anchor.js';
 import { useMeasuredFrame } from './overlay-anchor.js';
 import { useOverlayValue } from './overlay-value.js';
-import { useComponentTheme } from './theme-context.js';
+import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
 
@@ -138,6 +146,18 @@ export function KiFabMenu(props: KiFabMenuProps) {
     variant,
   } = resolveKiFabMenuProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-fab-menu', 'ki-fab');
+  const theme = useThemeContext();
+  const scrimColor = tokens['ki-fab-menu-scrim-bg'];
+  const modalTheme = useMemo(
+    () => ({
+      ...theme,
+      value: {
+        ...theme.value,
+        tokens: { ...theme.value.tokens, 'ki-overlay-med-em': scrimColor },
+      },
+    }),
+    [theme, scrimColor],
+  );
   const [visible, setOpen] = useOverlayValue(requested, provided.open);
   const [selection, setSelection] = useState<KiFabMenuSelectDetail>();
   const actions = Children.toArray(children)
@@ -161,21 +181,14 @@ export function KiFabMenu(props: KiFabMenuProps) {
   const canAnchor = anchoredOpening === opening;
   const observeEntry = useCallback(
     (opacity: Animated.Value) => {
-      let listener: string | undefined;
-      const cancel = () => {
-        if (listener === undefined) return;
+      const listener = opacity.addListener(({ value }) => {
+        if (value <= 0) return;
         opacity.removeListener(listener);
-        listener = undefined;
-      };
-      const finish = () => {
-        if (listener === undefined) return;
-        cancel();
         setRevealedOpening((previous) => Math.max(previous, opening));
-      };
-      listener = opacity.addListener(({ value }) => {
-        if (value > 0) finish();
       });
-      return { finish, cancel };
+      return () => {
+        opacity.removeListener(listener);
+      };
     },
     [opening],
   );
@@ -193,7 +206,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
     };
   }, [canAnchor, fallbackLaidOut, open, opening, presented, reducedMotion, revealedOpening]);
   const inset = bottomInset ?? tokens['ki-layout-spacing-zero'];
-  const trigger = useMeasuredFrame(available, inset, opening);
+  const trigger = useMeasuredFrame(available, JSON.stringify([opening, inset]));
   const actionSet = JSON.stringify(
     actions.map(({ key, props }) => [
       key,
@@ -238,7 +251,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
     }
   }, [open, onKiOpen, onKiSelect, selection]);
 
-  return (
+  const sheet = (
     <CompositeSheet
       open={open}
       setOpen={setOpen}
@@ -343,7 +356,6 @@ export function KiFabMenu(props: KiFabMenuProps) {
         ),
       }}
       scrim={scrim}
-      scrimColor={tokens['ki-fab-menu-scrim-bg']}
       lightDismiss={scrim}
       onClosed={onKiClose}
       surface={{
@@ -393,4 +405,5 @@ export function KiFabMenu(props: KiFabMenuProps) {
       )}
     </CompositeSheet>
   );
+  return <Theme.Provider value={modalTheme}>{sheet}</Theme.Provider>;
 }

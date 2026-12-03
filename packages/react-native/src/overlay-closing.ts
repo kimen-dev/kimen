@@ -1,6 +1,5 @@
 import { createContext, useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
-import type { ViewProps } from 'react-native';
 
 export type OverlayClosingRef = RefObject<boolean>;
 
@@ -16,19 +15,4 @@ export function useOverlayClosing(open: boolean): OverlayClosingRef {
     };
   }, [open, closing]);
   return closing;
-}
-
-export type OverlayInteractionProps = Pick<
-  ViewProps,
-  'pointerEvents' | 'accessibilityElementsHidden' | 'importantForAccessibility'
->;
-
-export function overlayInteractionProps(active: boolean): OverlayInteractionProps | undefined {
-  return active
-    ? undefined
-    : {
-        pointerEvents: 'none',
-        accessibilityElementsHidden: true,
-        importantForAccessibility: 'no-hide-descendants',
-      };
 }
