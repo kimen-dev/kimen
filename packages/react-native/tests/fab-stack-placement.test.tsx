@@ -20,11 +20,18 @@ import {
   first,
   hosts,
   layout,
-  layoutFabCloser,
   measureFabFrames,
+  presentAndLayoutFabCloser,
 } from './overlay-support.js';
 
 const triggerGap = 8;
+
+async function commitFabFrame() {
+  await presentAndLayoutFabCloser(44);
+  await act(() => {
+    jest.runOnlyPendingTimers();
+  });
+}
 
 const { overlayTheme, renderOverlay } = compositeTests(
   [fabBase, fabMd],
@@ -35,6 +42,7 @@ const { overlayTheme, renderOverlay } = compositeTests(
 it.each(['ltr', 'rtl'] as const)(
   'S13 places the entire stack above the inset FAB inside the measured %s viewport',
   async (direction) => {
+    jest.useFakeTimers();
     jest.replaceProperty(Platform, 'OS', 'android');
     const get = Dimensions.get.bind(Dimensions);
     jest
@@ -63,7 +71,7 @@ it.each(['ltr', 'rtl'] as const)(
     const fixed = first(hosts('View').filter((node) => styles(node).bottom === 48));
     expect(styles(fixed).end).toBe(16);
     await fireEvent.press(trigger);
-    await layoutFabCloser();
+    await commitFabFrame();
     const panel = screen.getByTestId('kimen-composite-sheet');
     await fireEvent(panel, 'layout', layout(160, 150));
     const geometry = styles(panel);
@@ -84,6 +92,7 @@ it.each(['ltr', 'rtl'] as const)(
 it.each(['ltr', 'rtl'] as const)(
   'S13 clips the measured %s stack above the trigger on a short screen and remeasures changed insets',
   async (direction) => {
+    jest.useFakeTimers();
     jest.replaceProperty(Platform, 'OS', 'android');
     const get = Dimensions.get.bind(Dimensions);
     jest.spyOn(Dimensions, 'get').mockImplementation((target) => ({
@@ -132,7 +141,7 @@ it.each(['ltr', 'rtl'] as const)(
       );
     };
     await fireEvent.press(action('Actions'));
-    await layoutFabCloser();
+    await commitFabFrame();
     await fireEvent(panel(), 'layout', layout(160, 145));
     await assertBounds(60);
 
@@ -140,6 +149,7 @@ it.each(['ltr', 'rtl'] as const)(
       callback(...frame(24));
     };
     await view.rerender(overlayTheme(menu(24), { direction }));
+    await commitFabFrame();
     await assertBounds(24);
     let finishMeasure: ((...bounds: number[]) => void) | undefined;
     provideFrame = (callback) => {
@@ -153,13 +163,19 @@ it.each(['ltr', 'rtl'] as const)(
       expect(finishMeasure).toBeDefined();
       finishMeasure?.(...frame(72));
     });
+    await commitFabFrame();
     await assertBounds(72);
 
     provideFrame = (callback) => {
       callback(x, frame(72)[1] - 8, 56, 56);
     };
     await fireEvent(fixed(72), 'layout', layout(56, 56));
-    expect(styles(panel()).maxHeight).toBe(frame(72)[1] - 8 - triggerGap);
+    const close = first(expandedFab());
+    const fallbackTop = 220 - 72 - 56;
+    expect(styles(close.parent ?? close).top).toBe(fallbackTop);
+    expect(styles(panel()).maxHeight).toBe(fallbackTop - triggerGap);
+    await fireEvent(fixed(72), 'layout', layout(56, 56));
+    expect(styles(close.parent ?? close).top).toBe(fallbackTop);
     const scroll = first(hosts('RCTScrollView'));
     expect(scroll).toBeOnTheScreen();
   },
@@ -168,6 +184,7 @@ it.each(['ltr', 'rtl'] as const)(
 it.each(['ltr', 'rtl'] as const)(
   'S13 keeps the measured %s trigger and stack aligned after a native window resize',
   async (direction) => {
+    jest.useFakeTimers();
     const originalWindow = Dimensions.get('window');
     const originalScreen = Dimensions.get('screen');
     const changeWindow = (width: number, height: number) => {
@@ -198,7 +215,7 @@ it.each(['ltr', 'rtl'] as const)(
         { direction },
       );
       await fireEvent.press(action('Actions'));
-      await layoutFabCloser();
+      await commitFabFrame();
       measure.mockClear();
       windowWidth = 310;
       windowHeight = 260;
@@ -207,6 +224,7 @@ it.each(['ltr', 'rtl'] as const)(
         changeWindow(windowWidth, windowHeight);
       });
       expect(measure.mock.contexts).toHaveLength(2);
+      await commitFabFrame();
       const panel = screen.getByTestId('kimen-composite-sheet');
       const panelHeight = Number(styles(panel).maxHeight);
       await fireEvent(panel, 'layout', layout(160, panelHeight));
@@ -233,6 +251,7 @@ it.each(['ltr', 'rtl'] as const)(
 );
 
 it('S13 uses a 24 dp trigger clearance independently of the action spacing', async () => {
+  jest.useFakeTimers();
   measureFabFrames(
     (callback) => {
       callback(248, 400, 56, 56);
@@ -249,7 +268,7 @@ it('S13 uses a 24 dp trigger clearance independently of the action spacing', asy
     { tokens: { 'ki-fab-menu-trigger-gap': 24, 'ki-fab-menu-gap': 6 } },
   );
   await fireEvent.press(action('Actions'));
-  await layoutFabCloser();
+  await commitFabFrame();
   const panel = screen.getByTestId('kimen-composite-sheet');
   await fireEvent(panel, 'layout', layout(160, 150));
   const panelBottom = 480 - Number(styles(panel).bottom);

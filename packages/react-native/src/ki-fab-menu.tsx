@@ -7,11 +7,12 @@ import {
   useCallback,
   useLayoutEffect,
   useMemo,
+  useReducer,
   useRef,
   useState,
 } from 'react';
 import type { ReactElement } from 'react';
-import { Animated, PixelRatio, View } from 'react-native';
+import { Animated, PixelRatio, View, useWindowDimensions } from 'react-native';
 
 import { CompositeSheet } from './composite-sheet.js';
 import { FabControl, FabPosition } from './fab-control.js';
@@ -25,6 +26,19 @@ import { useOverlayValue } from './overlay-value.js';
 import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
+
+function useFabOpener(available: boolean, opening: number, inset: number) {
+  const { width, height, fontScale } = useWindowDimensions();
+  const [layoutVersion, onLayout] = useReducer((version: number) => version + 1, 0);
+  const request = JSON.stringify([opening, inset, width, height, fontScale, layoutVersion]);
+  const [activeRequest, setActiveRequest] = useState(request);
+  const { ref, frame } = useMeasuredFrame(available && activeRequest === request);
+  // Deactivate the generic measurement for a commit to clear its frame and pending callback.
+  useLayoutEffect(() => {
+    setActiveRequest(request);
+  }, [request]);
+  return { ref, frame, onLayout };
+}
 
 function resolveFabStack(
   trigger: Frame | undefined,
@@ -206,7 +220,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
     [opening],
   );
   const inset = bottomInset ?? tokens['ki-layout-spacing-zero'];
-  const trigger = useMeasuredFrame(available, JSON.stringify([opening, inset]));
+  const trigger = useFabOpener(available, opening, inset);
   const actionScope = JSON.stringify([opening, actionSet.version]);
   const [actionLayout, setActionLayout] = useState<{
     scope: string;
@@ -214,7 +228,6 @@ export function KiFabMenu(props: KiFabMenuProps) {
   }>({ scope: actionScope });
   if (actionLayout.scope !== actionScope) setActionLayout({ scope: actionScope });
   const firstAction = actionLayout.scope === actionScope ? actionLayout.size : undefined;
-  const measureTrigger = trigger.measure;
   const triggerGap = tokens['ki-fab-menu-trigger-gap'];
   const fallbackSize = Math.max(
     tokens['ki-fab-size'],
@@ -275,7 +288,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
           }),
         renderOpener: (present) =>
           available && (
-            <FabPosition position={position} bottomInset={bottomInset} onLayout={measureTrigger}>
+            <FabPosition position={position} bottomInset={bottomInset} onLayout={trigger.onLayout}>
               <View
                 pointerEvents={present ? 'none' : undefined}
                 importantForAccessibility={present ? 'no-hide-descendants' : undefined}
@@ -287,7 +300,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
               >
                 <FabControl
                   controlRef={trigger.ref}
-                  onLayout={measureTrigger}
+                  onLayout={trigger.onLayout}
                   label={label}
                   iconName={iconName}
                   size="md"

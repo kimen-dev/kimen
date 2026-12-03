@@ -78,10 +78,7 @@ export function inlineAnchorPosition(
   };
 }
 
-export function useMeasuredFrame(
-  active: boolean,
-  measurementKey?: string,
-): {
+export function useMeasuredFrame(active: boolean): {
   ref: RefObject<OverlayFocusTarget | null>;
   measure: () => void;
   frame: Frame | undefined;
@@ -94,8 +91,6 @@ export function useMeasuredFrame(
   const measure = useCallback(() => {
     if (!active) return;
     const request = ++sequence.current;
-    // A keyed measurement uses the fallback while the latest request is pending.
-    if (measurementKey) setFrame(undefined);
     ref.current?.measureInWindow((x, y, width, height) => {
       if (
         request !== sequence.current ||
@@ -104,20 +99,17 @@ export function useMeasuredFrame(
         ![x, y, width, height].every(Number.isFinite)
       )
         return;
-      setFrame((previous) =>
-        previous?.x === x &&
-        previous.y === y &&
-        previous.width === width &&
-        previous.height === height
-          ? previous
+      setFrame((value) =>
+        value?.x === x && value.y === y && value.width === width && value.height === height
+          ? value
           : { x, y, width, height },
       );
     });
-  }, [active, measurementKey]);
+  }, [active]);
 
   useLayoutEffect(() => {
-    if (active) measure();
-    else setFrame(undefined);
+    if (!active) setFrame(undefined);
+    measure();
     return () => {
       sequence.current += 1;
     };

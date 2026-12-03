@@ -4,7 +4,7 @@ import { Animated, Platform, ScrollView, Text, View, useWindowDimensions } from 
 
 import type { KiDialogCloseReason, KiDialogProps } from './generated/ki-dialog.js';
 import { resolveKiDialogProps } from './generated/ki-dialog.js';
-import { OverlayClosing } from './overlay-closing.js';
+import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
 import { useOverlayDismissal } from './overlay-dismissal.js';
 import { OverlayModal } from './overlay-modal.js';
@@ -41,7 +41,7 @@ export function KiDialog(props: KiDialogProps) {
   const { width } = useWindowDimensions();
   const full = usesFullscreen(fullscreen, width < compactWidth);
   const [reason, setReason] = useState<KiDialogCloseReason | null>(null);
-  const { close, closing, open } = useOverlayDismissal<KiDialogCloseReason>(
+  const { close, open } = useOverlayDismissal<KiDialogCloseReason>(
     requested,
     (reason, fromProp) => {
       if (
@@ -51,10 +51,12 @@ export function KiDialog(props: KiDialogProps) {
         onKiRequestClose?.({ reason }) === false
       )
         return false;
+      closing.current = true;
       setReason(reason);
     },
     'method',
   );
+  const closing = useOverlayClosing(open);
   const { present, opacity } = useOverlayMotion(
     open,
     reducedMotion,

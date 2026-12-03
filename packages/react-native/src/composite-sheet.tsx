@@ -55,7 +55,7 @@ interface CompositeSheetProps {
       close: () => void,
       trigger: Frame,
       viewport: Frame,
-      opacity: Animated.Value | number,
+      opacity: Animated.Value,
     ) => ReactNode;
   };
   openerRef?: OverlayOpenerRef | undefined;
@@ -185,7 +185,6 @@ export function CompositeSheet({
       });
     }
   }
-  const contentOpacity = stackAnchor && !placementReady ? zero : opacity;
   const dismissFrame = stack?.trigger;
   const frame = dismissFrame ?? anchor.frame;
   const gap = stack?.gap ?? tokens['ki-anchored-surface-gap'];
@@ -298,7 +297,13 @@ export function CompositeSheet({
                 onLayout={viewport.measure}
                 collapsable={false}
                 pointerEvents="box-none"
-                style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center' }}
+                style={{
+                  flex: 1,
+                  justifyContent: 'flex-end',
+                  alignItems: 'center',
+                  // Keep both animated layers attached while the initial placement is measured.
+                  opacity: stackAnchor && !placementReady ? zero : undefined,
+                }}
               >
                 {present && (
                   <Animated.View
@@ -310,7 +315,7 @@ export function CompositeSheet({
                     testID="kimen-composite-sheet"
                     style={{
                       ...surface,
-                      opacity: contentOpacity,
+                      opacity,
                       direction,
                       alignSelf: sheet ? 'center' : (surface.alignSelf ?? 'stretch'),
                       position: effective || sheet || stackAnchor ? 'absolute' : undefined,
@@ -346,13 +351,7 @@ export function CompositeSheet({
                 )}
                 {present &&
                   dismissFrame &&
-                  stackAnchor?.renderDismiss(
-                    stackEntry,
-                    close,
-                    dismissFrame,
-                    usable,
-                    contentOpacity,
-                  )}
+                  stackAnchor?.renderDismiss(stackEntry, close, dismissFrame, usable, opacity)}
               </View>
             </OverlayClosing.Provider>
           );
