@@ -27,6 +27,7 @@ import {
 import type { ComponentRef, ReactElement } from 'react';
 import {
   AccessibilityInfo,
+  PixelRatio,
   Platform,
   ScrollView,
   Text,
@@ -49,6 +50,9 @@ import { useComponentTheme } from './theme-context.js';
 export type { CarouselSlideChangeDetail, KiCarouselProps } from './generated/ki-carousel.js';
 
 type Source = 'host' | 'control' | 'scroll' | 'automatic';
+type MoveSource = 'control' | 'automatic';
+type ScrollRequest = { type: 'drag' } | { type: 'move'; index: number; source: MoveSource };
+type ScrollEnd = 'drag' | 'momentum' | 'offset';
 
 export function KiCarousel(props: KiCarouselProps) {
   const {
@@ -83,7 +87,7 @@ export function KiCarousel(props: KiCarouselProps) {
   const [stopped, setStopped] = useState(false);
   const [hovered, setHovered] = useState(false);
   const viewport = useRef<ComponentRef<typeof ScrollView>>(null);
-  const dragging = useRef(false);
+  const scrolling = useRef<ScrollRequest | null>(null);
   const items = Children.toArray(children).filter(
     (child): child is ReactElement<KiCarouselItemProps> =>
       isValidElement(child) &&
@@ -121,31 +125,52 @@ export function KiCarousel(props: KiCarouselProps) {
     block += pageHeights.get(String(item.key)) ?? height;
     return start;
   });
-  const offset = offsets[index - 1] ?? zero;
   const androidRTL = !vertical && direction === 'rtl' && Platform.OS === 'android';
-  const inlineOffset = androidRTL ? (offsets.at(-1) ?? zero) - offset : offset;
-  const viewportGeometry = useRef({ width, vertical, offset: inlineOffset });
+  const logicalOffset = offsets[index - 1] ?? zero;
+  const extent = offsets.at(-1) ?? zero;
+  const viewportGeometry = useRef({ width, vertical, androidRTL, index, logicalOffset, extent });
   const last = useRef(index);
   const nextRequest = useRef<{
-    select: (target: number, source: Source) => void;
-    move: (step: number, source: Source) => void;
+    select: (target: number, source: MoveSource) => void;
+    move: (step: number, source: MoveSource) => void;
+    publish: (index: number, source: Source) => void;
+    align: (index: number, animated: boolean) => void;
   } | null>(null);
+
   useInsertionEffect(() => {
-    function select(target: number, source: Source) {
-      if (!count) return;
-      setState((prior) => {
-        const selected = normalizeIndex(target, limit);
-        return selected === prior.index ? prior : { authored, index: selected, source };
+    function publish(settled: number, source: Source) {
+      setState((prior) => (prior.index === settled ? prior : { authored, index: settled, source }));
+    }
+
+    function align(target: number, animated: boolean) {
+      const offset = offsets[target - 1] ?? zero;
+      viewport.current?.scrollTo({
+        x: vertical ? zero : androidRTL ? extent - offset : offset,
+        y: vertical ? offset : zero,
+        animated,
       });
     }
-    function move(step: number, source: Source) {
+
+    function select(target: number, source: MoveSource) {
       if (!count) return;
-      setState((prior) => {
-        const selected = movementTarget(prior.index, step * wholeStep(slidesPerMove), limit, loop);
-        return selected === prior.index ? prior : { authored, index: selected, source };
-      });
+      const selected = normalizeIndex(target, limit);
+      const pending = scrolling.current;
+      if (pending?.type === 'move' && selected === pending.index) return;
+      if (selected === index && !pending) return;
+      const animate =
+        width > zero && viewport.current !== null && !reducedMotion && selected !== index;
+      scrolling.current = animate ? { type: 'move', index: selected, source } : null;
+      if (width > zero) align(selected, animate);
+      if (!animate) publish(selected, source);
     }
-    nextRequest.current = { select, move };
+
+    function move(step: number, source: MoveSource) {
+      const pending = scrolling.current;
+      const from = pending?.type === 'move' ? pending.index : index;
+      select(movementTarget(from, step * wholeStep(slidesPerMove), limit, loop), source);
+    }
+
+    nextRequest.current = { select, move, publish, align };
     return () => {
       nextRequest.current = null;
     };
@@ -171,16 +196,27 @@ export function KiCarousel(props: KiCarouselProps) {
 
   useLayoutEffect(() => {
     const old = viewportGeometry.current;
-    viewportGeometry.current = { width, vertical, offset: inlineOffset };
-    const geometryChanged = old.width !== width || old.vertical !== vertical;
-    if (!width || (state.source === 'scroll' && !geometryChanged && index !== last.current)) return;
-    if (!geometryChanged && old.offset === inlineOffset && index === last.current) return;
-    viewport.current?.scrollTo({
-      x: vertical ? zero : inlineOffset,
-      y: vertical ? offset : zero,
-      animated: !reducedMotion && state.source !== 'host' && last.current !== index,
-    });
-  }, [width, offset, inlineOffset, vertical, index, reducedMotion, state.source, zero]);
+    viewportGeometry.current = { width, vertical, androidRTL, index, logicalOffset, extent };
+    const geometryChanged =
+      old.width !== width ||
+      old.vertical !== vertical ||
+      old.androidRTL !== androidRTL ||
+      old.extent !== extent ||
+      (old.index === index && old.logicalOffset !== logicalOffset);
+    if (!width || (!geometryChanged && (state.source !== 'host' || old.index === index))) return;
+    // Host and geometry changes align immediately and supersede an in-flight move.
+    scrolling.current = null;
+    nextRequest.current?.align(index, false);
+  }, [width, vertical, androidRTL, logicalOffset, extent, index, state.source]);
+
+  useLayoutEffect(() => {
+    const request = scrolling.current;
+    if (reducedMotion && request?.type === 'move') {
+      scrolling.current = null;
+      nextRequest.current?.align(request.index, false);
+      nextRequest.current?.publish(request.index, request.source);
+    }
+  }, [reducedMotion]);
 
   useLayoutEffect(() => {
     const changed = index !== last.current;
@@ -219,15 +255,43 @@ export function KiCarousel(props: KiCarouselProps) {
     };
   }, [index, interval, rotating]);
 
-  function settle(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    if (!dragging.current) return;
-    dragging.current = false;
-    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+  function settle(event: NativeSyntheticEvent<NativeScrollEvent>, end: ScrollEnd) {
+    const request = scrolling.current;
+    if (!request || (end === 'offset' && (request.type !== 'move' || Platform.OS !== 'android')))
+      return;
+    const { contentOffset, contentSize, layoutMeasurement, targetContentOffset, velocity } =
+      event.nativeEvent;
     const scrolled = vertical
       ? contentOffset.y
       : androidRTL
         ? contentSize.width - layoutMeasurement.width - contentOffset.x
         : contentOffset.x;
+    const pixel = 1 / PixelRatio.get();
+    if (request.type === 'move') {
+      if (end === 'drag' || Math.abs((offsets[request.index - 1] ?? zero) - scrolled) > pixel)
+        return;
+      scrolling.current = null;
+      nextRequest.current?.publish(request.index, request.source);
+      return;
+    }
+    if (end === 'drag') {
+      if (Platform.OS !== 'ios') return;
+      // Fabric reports RTL contentOffset in logical coordinates and the drag target in physical coordinates.
+      const travel = contentSize.width - layoutMeasurement.width;
+      const target =
+        targetContentOffset &&
+        (vertical
+          ? targetContentOffset.y
+          : direction === 'rtl'
+            ? travel - targetContentOffset.x
+            : targetContentOffset.x);
+      if (
+        (vertical ? velocity?.y : velocity?.x) ||
+        (target !== undefined && Math.abs(scrolled - target) > pixel)
+      )
+        return;
+    }
+    scrolling.current = null;
     const nearest = offsets.reduce(
       (candidate, start, order) =>
         Math.abs(start - scrolled) < Math.abs((offsets[candidate] ?? zero) - scrolled)
@@ -235,7 +299,7 @@ export function KiCarousel(props: KiCarouselProps) {
           : candidate,
       0,
     );
-    nextRequest.current?.select(nearest + 1, 'scroll');
+    nextRequest.current?.publish(nearest + 1, 'scroll');
   }
 
   const pause = () => {
@@ -283,10 +347,19 @@ export function KiCarousel(props: KiCarouselProps) {
           setWidth(nativeEvent.layout.width);
         }}
         onScrollBeginDrag={() => {
-          dragging.current = true;
+          scrolling.current = { type: 'drag' };
           pause();
         }}
-        onMomentumScrollEnd={settle}
+        scrollEventThrottle={16}
+        onScroll={(event) => {
+          settle(event, 'offset');
+        }}
+        onScrollEndDrag={(event) => {
+          settle(event, 'drag');
+        }}
+        onMomentumScrollEnd={(event) => {
+          settle(event, 'momentum');
+        }}
         style={{
           direction,
           height: vertical ? height : undefined,

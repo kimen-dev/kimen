@@ -223,6 +223,7 @@ it('S13 S14 S15 S17 S29 S30 S31 keeps contrast outlines and token paint on large
     groups,
     { theme: motion, scheme: 'dark', tokens: { 'ki-carousel-control-bg': 'yellow' } },
   );
+  await fireEvent(viewport(), 'layout', layout(320, 240));
   expect(screen.getByRole('button', { name: 'Play' })).toBeDisabled();
   const next = action('Next slide');
   expect(styles(next).backgroundColor).toBe('yellow');
