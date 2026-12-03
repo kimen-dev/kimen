@@ -13,7 +13,7 @@ The report groups suites, prioritizes failures and exposes counts, durations, as
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S4 | |
+| Core behavior | S1, S4, S6 | |
 | Keyboard path | S2 | |
 | Assistive-tech outcome | S3 | |
 | Form participation | N/A | Test reporting does not submit form data. |
@@ -53,4 +53,11 @@ Feature: Read and filter grouped test results
     Given a visible test failure
     When the page changes the failure surface token
     Then the failure displays the new surface colour
+
+  # S6
+  Scenario: The computed summary includes a duration only when timing is available
+    Given a test report whose summary is computed from its suites
+    When the report reads the test results
+    Then the summary omits duration if no suite or test is timed
+    And a measured zero duration is shown as "0 ms"
 ```
