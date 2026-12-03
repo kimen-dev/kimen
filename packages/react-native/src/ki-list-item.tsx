@@ -19,13 +19,12 @@ import {
   useState,
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Platform, Pressable, View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
+import type { ViewProps, ViewStyle } from 'react-native';
 
 import { countAuthoredControls, isAuthoredControl } from './authored-interaction.js';
 import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
-import { feedbackText } from './feedback-announcement.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
 import { KiLink } from './ki-link.js';
@@ -40,6 +39,29 @@ export type { KiListItemProps } from './generated/ki-list-item.js';
 
 function hasTextOrContent(content: ReactNode): boolean {
   return overlayTextRuns(content).some((entry) => typeof entry !== 'string' || entry.trim() !== '');
+}
+
+function rowText(content: ReactNode): string {
+  const text = overlayTextRuns(content)
+    .map((entry) => {
+      if (typeof entry === 'string') return entry;
+      const { node } = entry;
+      if (!isValidElement<ViewProps>(node) || (node.type !== Text && node.type !== View)) return '';
+      const props = node.props;
+      if (
+        props.accessibilityLabel !== undefined ||
+        props.accessibilityLabelledBy !== undefined ||
+        props['aria-label'] !== undefined ||
+        props['aria-labelledby'] !== undefined ||
+        props.accessibilityRole !== undefined ||
+        props.role !== undefined ||
+        isAuthoredControl(node)
+      )
+        return '';
+      return rowText(props.children);
+    })
+    .join(' ');
+  return normalizeListItemText(text);
 }
 
 /** Composes a passive, navigational or selectable native list row. */
@@ -63,10 +85,8 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     isValidElement<KiLinkProps>(children) &&
     children.type === KiLink &&
     children.props.href !== undefined;
-  const primary = normalizeListItemText(
-    feedbackText(authored ? children.props.children : children),
-  );
-  const detail = normalizeListItemText(feedbackText(secondary));
+  const primary = rowText(authored ? children.props.children : children);
+  const detail = rowText(secondary);
   const label = listItemLabel(primary, detail);
   const rowValue = listItemOptionValue(value, primary);
   const endControls = countAuthoredControls(end);
@@ -116,7 +136,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     isAuthoredControl(end) &&
     end.type !== KiLink &&
     !end.props.accessibilityLabel &&
-    !feedbackText(end.props.children)
+    !rowText(end.props.children)
       ? cloneElement(end, { accessibilityLabel: label })
       : end;
   const step = size === 'sm' || size === 'lg' || size === 'xl' ? (`${size}-` as const) : '';

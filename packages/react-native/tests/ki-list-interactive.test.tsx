@@ -3,7 +3,7 @@
 // @native:ki-list-item
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { I18nManager, Platform, Pressable } from 'react-native';
+import { I18nManager, Platform, Pressable, Text, View } from 'react-native';
 
 import { KiLink } from '@kimen/react-native/ki-link';
 import { KiList } from '@kimen/react-native/ki-list';
@@ -66,6 +66,79 @@ it('S6 toggles a multiple choice once per native activation in source order', as
   expect(change.mock.calls).toEqual([[{ value: ['North', 'South'] }]]);
   await fireEvent(option('South'), 'accessibilityTap');
   expect(change.mock.calls).toEqual([[{ value: ['North', 'South'] }], [{ value: ['North'] }]]);
+});
+
+it.each([
+  { selection: 'single', role: 'radio', value: 'North' },
+  { selection: 'multiple', role: 'checkbox', value: ['North'] },
+] as const)(
+  'S2 S6 S8 uses text in a layout View as the $role name and default value',
+  async ({ selection, role, value }) => {
+    const change = jest.fn();
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <View>
+            <Text>North</Text>
+          </View>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    expect(screen.getByText('North', { includeHiddenElements: true })).toBeOnTheScreen();
+    const choice = screen.getByRole(role, { name: 'North' });
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value }]]);
+    expect(choice).toHaveProp('accessibilityLabel', 'North');
+  },
+);
+
+it('S6 S8 reads nested layout text and skips independently named, semantic and interactive children', async () => {
+  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const change = jest.fn();
+  await renderThemed(
+    <KiList selection="multiple" onKiChange={change}>
+      <KiListItem>
+        <View>
+          <>
+            <View>
+              <Text>North</Text>
+            </View>
+            <View accessibilityLabel="Region badge">
+              <Text>Popular</Text>
+            </View>
+            <View accessibilityRole="header">
+              <Text>Region</Text>
+            </View>
+            <Text onPress={jest.fn()}>Preview</Text>
+          </>
+        </View>
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'North' }));
+  expect(change.mock.calls).toEqual([[{ value: ['North'] }]]);
+});
+
+it('S2 S8 keeps an explicit value while naming the radio from nested layout text', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiList selection="single" onKiChange={change}>
+      <KiListItem value="north-region">
+        <View>
+          <View>
+            <Text>North</Text>
+          </View>
+        </View>
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  const radio = screen.getByRole('radio', { name: 'North' });
+  expect(radio).toHaveProp('accessibilityLabel', 'North');
+  await fireEvent.press(radio);
+  expect(change.mock.calls).toEqual([[{ value: 'north-region' }]]);
 });
 
 it('S1 S15 S19 S20 S21 S22 preserves authored navigation, route rules and theme treatment', async () => {
