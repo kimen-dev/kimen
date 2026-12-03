@@ -198,7 +198,7 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
           padding: gap,
         }}
       >
-        {() => (
+        {(entryFocus) => (
           <View style={{ gap }}>
             <Text
               accessibilityRole="header"
@@ -221,6 +221,8 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
                   label={label}
                   accessibilityState={{ selected: filter === value }}
                   onActivate={() => {
+                    // A filter can be activated before the native Modal reports onShow.
+                    entryFocus.current = null;
                     setFilter(value);
                   }}
                   paint={

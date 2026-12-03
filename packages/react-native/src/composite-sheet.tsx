@@ -1,5 +1,5 @@
 import { isValidElement, useLayoutEffect, useRef } from 'react';
-import type { ReactNode, Ref } from 'react';
+import type { ReactNode, Ref, RefObject } from 'react';
 import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
@@ -46,7 +46,7 @@ interface CompositeSheetProps {
   initialFocus?: (() => void) | undefined;
   childEntry?: boolean;
   children: (
-    entry: Ref<OverlayFocusTarget>,
+    entry: RefObject<OverlayFocusTarget | null>,
     close: () => void,
     closing: OverlayClosingRef,
   ) => ReactNode;

@@ -1,6 +1,6 @@
 import { isOutsideRect } from '#kimen-shared/ki-dialog-backdrop';
 import { useRef } from 'react';
-import type { ReactNode, Ref } from 'react';
+import type { ReactNode, Ref, RefObject } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import type { GestureResponderEvent } from 'react-native';
 
@@ -24,7 +24,10 @@ interface OverlayModalProps {
   onClosed?: (() => void) | undefined;
   initialFocus?: (() => void) | undefined;
   restoreFocus?: (() => void) | undefined;
-  children: (entry: Ref<OverlayFocusTarget>, panel: Ref<OverlayFocusTarget>) => ReactNode;
+  children: (
+    entry: RefObject<OverlayFocusTarget | null>,
+    panel: Ref<OverlayFocusTarget>,
+  ) => ReactNode;
 }
 
 /** Present on an OS modal window, with the scrim and safe content as siblings. */

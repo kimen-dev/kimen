@@ -59,7 +59,42 @@ it.each([true, false])(
   },
 );
 
-it('S1 S2 S3 S5 S13 groups data, filters it and announces the bulk read result after committing the change', async () => {
+it.each([true, false])(
+  'S13 preserves the keyboard selection and focus feedback when Unread is activated before modal show=%s',
+  async (early) => {
+    const { focus, nativeTag, restore } = mockScreenReaderTarget('Close feed');
+    const center = (open: boolean) => (
+      <KiNotificationCenter open={open} closeLabel="Close feed" items={feed} />
+    );
+    try {
+      const view = await renderOverlay(center(true));
+      if (!early) {
+        await fireEvent(modal(), 'show');
+        expect(focus).toHaveBeenCalledWith(nativeTag);
+        focus.mockClear();
+      }
+
+      const unread = action('Unread · 1');
+      expect(unread.props.focusable).toBe(true);
+      await fireEvent(unread, 'focus');
+      await fireEvent(unread, 'click', { currentTarget: unread, target: unread, nativeEvent: {} });
+      if (early) await fireEvent(modal(), 'show');
+      expect(screen.getByRole('button', { name: 'Unread · 1', selected: true })).toBeVisible();
+      expect(unread.queryAll((node) => Number(styles(node).borderWidth) > 0)).toHaveLength(2);
+      expect(screen.queryByText('Build status')).toBeNull();
+      expect(focus).not.toHaveBeenCalled();
+
+      await view.rerender(overlayTheme(center(false)));
+      await view.rerender(overlayTheme(center(true)));
+      await fireEvent(modal(), 'show');
+      expect(focus).toHaveBeenCalledWith(nativeTag);
+    } finally {
+      restore();
+    }
+  },
+);
+
+it('S1 S2 S3 S5 groups data, filters it and announces the bulk read result after committing the change', async () => {
   const spoken = queuedSpeech();
   const select = jest.fn<(detail: unknown) => void>(() => {
     expect(screen.queryByRole('button', { name: 'Release notes, unread' })).toBeNull();
