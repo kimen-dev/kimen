@@ -28,7 +28,8 @@ import { useComponentTheme } from './theme-context.js';
 
 export type { KiTimeInputProps, KiTimeInputChangeDetail } from './generated/ki-time-input.js';
 
-const { invalidTimeText: defaultInvalidTimeText } = resolveKiTimeInputProps({ label: '' });
+const { closeLabel: defaultCloseLabel, invalidTimeText: defaultInvalidTimeText } =
+  resolveKiTimeInputProps({ label: '' });
 
 /** Collects a local time with text entry and a scrollable list of suggestions. */
 export function KiTimeInput(props: KiTimeInputProps): ReactElement {
@@ -143,6 +144,7 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
         closeAction={(target) => (
           <PickerChoice
             label={options.closeLabel}
+            fallbackName={defaultCloseLabel}
             target={target}
             selectedFill={tokens['ki-surface-raised']}
             selectedInk={tokens['ki-text-high-em']}

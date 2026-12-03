@@ -27,7 +27,8 @@ import { useComponentTheme } from './theme-context.js';
 
 export type { KiTimeSlot, KiTimeSlotPickerProps } from './generated/ki-time-slot-picker.js';
 
-const { invalidLabel: defaultInvalidLabel } = resolveKiTimeSlotPickerProps({});
+const { confirmLabel: defaultConfirmLabel, invalidLabel: defaultInvalidLabel } =
+  resolveKiTimeSlotPickerProps({});
 
 function supportedLocale(locale: string | undefined): string | undefined {
   try {
@@ -223,6 +224,7 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
       <FieldMessage error={invalid && error !== undefined ? invalid : undefined} />
       <PickerChoice
         label={options.confirmLabel}
+        fallbackName={defaultConfirmLabel}
         filled={!options.disabled && selected !== undefined}
         disabled={options.disabled || selected === undefined}
         selectedFill={tokens['ki-button-primary-neutral-rest-bg']}

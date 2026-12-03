@@ -51,7 +51,7 @@ it('S2 iOS Accessibility Escape preserves an unfinished but parseable edit throu
   expect(change.mock.calls).toEqual([[{ value: '09:17' }]]);
 });
 
-it('S3 announces an Android slot as its own target and reports one authored change through the native click path', async () => {
+it('S3 exposes an Android slot as its own target and reports one change for a simulated press', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const change = jest.fn();
   const start = '2026-12-01T10:00:00+01:00';
@@ -68,6 +68,7 @@ it('S3 announces an Android slot as its own target and reports one authored chan
     [slots],
   );
   const choice = screen.getByRole('button', { name: '10:00, Tuesday, 1 December 2026' });
+  expect(choice.props.accessibilityLabel).toBe('10:00, Tuesday, 1 December 2026');
   const booked = screen.getByLabelText('11:00, Tuesday, 1 December 2026');
   expect(booked.props).toMatchObject({
     focusable: false,

@@ -35,7 +35,11 @@ interface CalendarSession {
   draft: string;
 }
 
-const { invalidDateLabel: defaultInvalidDateLabel } = resolveKiDatePickerProps({ label: '' });
+const {
+  cancelLabel: defaultCancelLabel,
+  applyLabel: defaultApplyLabel,
+  invalidDateLabel: defaultInvalidDateLabel,
+} = resolveKiDatePickerProps({ label: '' });
 
 /** Collects a date or range with localized entry and a native calendar. */
 export function KiDatePicker(props: KiDatePickerProps): ReactElement {
@@ -130,6 +134,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
         closeAction={(target) => (
           <PickerChoice
             label={options.cancelLabel}
+            fallbackName={defaultCancelLabel}
             target={target}
             selectedFill={tokens['ki-surface-raised']}
             selectedInk={tokens['ki-text-high-em']}
@@ -158,6 +163,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
             {options.confirm && (
               <PickerChoice
                 label={options.applyLabel}
+                fallbackName={defaultApplyLabel}
                 selected={false}
                 disabled={complete === undefined}
                 selectedFill={tokens['ki-date-picker-selected-bg']}

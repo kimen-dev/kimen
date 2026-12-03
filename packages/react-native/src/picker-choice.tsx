@@ -8,6 +8,7 @@ import { useComponentTheme } from './theme-context.js';
 interface PickerChoiceProps {
   readonly label: string;
   readonly name?: string;
+  readonly fallbackName?: string;
   readonly role?: 'button' | 'option';
   readonly selected?: boolean;
   readonly filled?: boolean;
@@ -23,6 +24,7 @@ interface PickerChoiceProps {
 export function PickerChoice({
   label,
   name,
+  fallbackName,
   role = 'button',
   selected = false,
   filled = selected,
@@ -54,7 +56,7 @@ export function PickerChoice({
       screenReaderFocusable={androidDisabled}
       importantForAccessibility="yes"
       accessibilityRole={role}
-      accessibilityLabel={name ?? label}
+      accessibilityLabel={name ?? (label.trim() ? undefined : fallbackName)}
       accessibilityState={{ disabled, selected }}
       focusable={!disabled}
       disabled={disabled}

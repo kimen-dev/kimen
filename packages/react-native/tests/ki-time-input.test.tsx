@@ -303,3 +303,13 @@ it('S2 reveals validation again only after a new invalid blur', async () => {
   await fireEvent.changeText(editor(), '09:');
   expect(screen.queryByText('Check the time')).toBeNull();
 });
+
+it('S5 lets exposed option text supply the name and falls back for an empty close action', async () => {
+  await renderData(
+    <KiTimeInput label="Start time" lang="en-GB" min="09:30" max="09:30" closeLabel="" />,
+    groups,
+  );
+  await fireEvent.press(picker());
+  expect(suggestion('09:30').props.accessibilityLabel).toBeUndefined();
+  expect(screen.getByRole('button', { name: 'Close' }).props.accessibilityLabel).toBe('Close');
+});
