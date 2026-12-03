@@ -377,23 +377,26 @@ export function KiChart(props: KiChartProps): ReactElement {
         <View role="list" accessibilityLabel={options.heading}>
           {targets.map((target, index) => {
             const href = ranked?.[index]?.href;
-            const label = targetLabel(target);
-            return target.values.length ? (
+            const values = target.values.filter((datum) => datum.category !== null);
+            if (!values.length) {
+              return (
+                <Text key={index} style={text}>
+                  {targetLabel(target)}
+                </Text>
+              );
+            }
+            return values.map((datum, position) => (
               <DataAction
-                key={index}
+                key={`${String(index)}:${String(position)}`}
                 role={href ? 'link' : 'button'}
                 onActivate={() => {
                   if (href) navigateNative(href, route);
-                  else inspect(index);
+                  else inspect(index, datum);
                 }}
               >
-                <Text style={actionText}>{label}</Text>
+                <Text style={actionText}>{targetLabel({ ...target, values: [datum] })}</Text>
               </DataAction>
-            ) : (
-              <Text key={index} style={text}>
-                {label}
-              </Text>
-            );
+            ));
           })}
           {reading.tableRows?.map((row, index) => (
             <Text key={index} style={text}>

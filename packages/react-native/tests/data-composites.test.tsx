@@ -9,7 +9,8 @@ import * as Native from 'react-native';
 import { renderData } from './data-support.js';
 import { styles } from './support.js';
 
-const revenue = { month: 'April', revenue: 52, kind: 'revenue' };
+const revenue = { month: 'April', revenue: 52, kind: 'Actual' };
+const forecast = { month: 'April', revenue: 71, kind: 'Forecast' };
 
 it('S1 sends one datum when the reader activates chart data using Accessibility Tap', async () => {
   jest.replaceProperty(Native.Platform, 'OS', 'ios');
@@ -22,19 +23,19 @@ it('S1 sends one datum when the reader activates chart data using Accessibility 
       x={{ field: 'month', type: 'nominal' }}
       y={{ field: 'revenue', type: 'quantitative' }}
       color={{ field: 'kind' }}
-      data={{ rows: [revenue] }}
+      data={{ rows: [revenue, forecast] }}
       onKiSelect={onKiSelect}
     />,
     [chart],
   );
   await fireEvent.press(screen.getByRole('button', { name: 'View data' }));
-  await fireEvent(screen.getByRole('button', { name: /April.*revenue.*52/ }), 'accessibilityTap');
+  await fireEvent(screen.getByRole('button', { name: 'April, Forecast 71' }), 'accessibilityTap');
   expect(onKiSelect).toHaveBeenCalledTimes(1);
   expect(onKiSelect).toHaveBeenCalledWith({
-    datum: revenue,
+    datum: forecast,
     category: 'April',
-    series: 'revenue',
-    value: 52,
+    series: 'Forecast',
+    value: 71,
   });
 });
 

@@ -268,7 +268,8 @@ it('S25 gives the bar and overlay value for one category', async () => {
     [nativeTokenGroup],
   );
   await fireEvent.press(screen.getByRole('button', { name: /View data/ }));
-  expect(screen.getByRole('button', { name: /April.*52.*Average 60/ })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: /April.*Average 60/ }));
+  expect(screen.getByText(/April.*52.*Average 60/)).toBeOnTheScreen();
 });
 
 it('S26 S31 exposes declared radar axes and explains incomplete scores', async () => {
@@ -287,7 +288,9 @@ it('S26 S31 exposes declared radar axes and explains incomplete scores', async (
   };
   const view = await renderData(<KiChart {...radar} />, [nativeTokenGroup]);
   await fireEvent.press(screen.getByRole('button', { name: 'View data' }));
-  expect(screen.getAllByRole('button')[1]).toHaveTextContent(/Quality.*A 52.*B 71/);
+  const actions = screen.getAllByRole('button');
+  expect(actions[1]).toHaveTextContent('Quality, A 52');
+  expect(actions[2]).toHaveTextContent('Quality, B 71');
   await view.rerender(
     dataView(<KiChart {...radar} data={{ rows: [april] }} />, [nativeTokenGroup]),
   );
@@ -329,4 +332,28 @@ it('S4 paints the selected trend guide with the contrasting chart outline', asyn
     hosts('RNSVGLine').filter(({ props }) => Array.isArray(props.strokeDasharray)),
   );
   expect(paint(guide.props.stroke)).toBe(paint('#112244'));
+});
+
+it('S5 S6 S12 discloses a separate named action for each series in a category', async () => {
+  const actual = { ...april, series: 'Actual' };
+  const forecast = { ...april, series: 'Forecast', revenue: 71 };
+  const onKiSelect = jest.fn();
+  await renderData(
+    <KiChart
+      {...props}
+      color={{ field: 'series' }}
+      data={{ rows: [actual, forecast] }}
+      onKiSelect={onKiSelect}
+    />,
+    [nativeTokenGroup],
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'View data' }));
+  const actualAction = screen.getByRole('button', { name: 'April, Actual 52' });
+  const forecastAction = screen.getByRole('button', { name: 'April, Forecast 71' });
+  await fireEvent.press(forecastAction);
+  await fireEvent.press(actualAction);
+  expect(onKiSelect.mock.calls).toEqual([
+    [{ datum: forecast, category: 'April', series: 'Forecast', value: 71 }],
+    [{ datum: actual, category: 'April', series: 'Actual', value: 52 }],
+  ]);
 });
