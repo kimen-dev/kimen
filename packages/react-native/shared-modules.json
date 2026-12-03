@@ -79,6 +79,8 @@
   "ki-toaster-queue": "packages/elements/src/components/ki-toaster/ki-toaster.queue.ts",
   "ki-tool-call-behavior": "packages/elements/src/components/ki-tool-call/ki-tool-call.behavior.ts",
   "ki-tool-call-duration": "packages/elements/src/components/ki-tool-call/ki-tool-call.duration.ts",
+  "ki-toolbar-layout": "packages/elements/src/components/ki-toolbar/ki-toolbar.layout.ts",
+  "ki-toolbar-scroll": "packages/elements/src/components/ki-toolbar/ki-toolbar.scroll.ts",
   "ki-tooltip-delay": "packages/elements/src/components/ki-tooltip/ki-tooltip.delay.ts",
   "ki-tooltip-position": "packages/elements/src/components/ki-tooltip/ki-tooltip.position.ts",
   "ki-tooltip-rich-text": "packages/elements/src/components/ki-tooltip/ki-tooltip.rich-text.ts",

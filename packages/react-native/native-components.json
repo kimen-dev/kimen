@@ -857,7 +857,7 @@
         "reason": "Describe native busy state, focus and announcement behavior."
       },
       "prop:loadingLabel": {
-        "text": "Localized status announced when loading begins. Name the work in progress, such as “Saving changes”.",
+        "text": "Localized status announced when loading begins. Name the work in progress, such as \u201cSaving changes\u201d.",
         "reason": "Describe the native announcement string."
       },
       "prop:toggle": {
@@ -865,7 +865,7 @@
         "reason": "Use native toggle semantics and public props."
       },
       "prop:href": {
-        "text": "Nonblank destinations expose link semantics. `href` takes precedence over `toggle`. Activating the link leaves `selected` unchanged and does not emit `onKiChange`. Absolute HTTP(S) opens through React Native Linking. The theme provider’s `onNavigate` receives relative paths, queries and fragments.",
+        "text": "Nonblank destinations expose link semantics. `href` takes precedence over `toggle`. Activating the link leaves `selected` unchanged and does not emit `onKiChange`. Absolute HTTP(S) opens through React Native Linking. The theme provider\u2019s `onNavigate` receives relative paths, queries and fragments.",
         "reason": "Describe both valid navigation paths for native links."
       },
       "prop:current": {
@@ -991,7 +991,7 @@
     ],
     "memberGuidance": {
       "prop:moreLabel": {
-        "text": "Localized template for a day’s inline overflow toggle. Supply {count}.",
+        "text": "Localized template for a day\u2019s inline overflow toggle. Supply {count}.",
         "reason": "The native grid expands overflow in place."
       },
       "slot:(default)": {
@@ -1411,7 +1411,7 @@
     ],
     "memberGuidance": {
       "prop:value": {
-        "text": "Selected option values. Omit to use the children’s initial checked states. Pass an empty array to clear the selection.",
+        "text": "Selected option values. Omit to use the children\u2019s initial checked states. Pass an empty array to clear the selection.",
         "reason": "Distinguish omitted and explicitly empty values on native."
       }
     }
@@ -1644,7 +1644,7 @@
       }
     ],
     "hostMembers": {
-      "writeClipboard": "Supply the application’s clipboard writer for the copy action."
+      "writeClipboard": "Supply the application\u2019s clipboard writer for the copy action."
     },
     "guidance": {
       "description": {
@@ -2170,7 +2170,7 @@
       }
     ],
     "hostMembers": {
-      "writeClipboard": "Supply the application’s clipboard writer. Omitting it reports a copy failure."
+      "writeClipboard": "Supply the application\u2019s clipboard writer. Omitting it reports a copy failure."
     },
     "guidance": {
       "whenToUse": {
@@ -3512,7 +3512,7 @@
         "reason": "Describe native busy state, focus and announcement behavior."
       },
       "prop:loadingLabel": {
-        "text": "Localized status announced when loading begins. Name the work in progress, such as “Saving changes”.",
+        "text": "Localized status announced when loading begins. Name the work in progress, such as \u201cSaving changes\u201d.",
         "reason": "Describe the native announcement string."
       },
       "prop:toggle": {
@@ -3524,7 +3524,7 @@
         "reason": "Document the supported native accessibility state."
       },
       "prop:label": {
-        "text": "Required accessible name of the action, such as “Close” or “Play”. Use `KiButton` when a visible label fits.",
+        "text": "Required accessible name of the action, such as \u201cClose\u201d or \u201cPlay\u201d. Use `KiButton` when a visible label fits.",
         "reason": "Use the native accessible name contract."
       },
       "prop:pressed": {
@@ -3842,7 +3842,7 @@
     ],
     "memberGuidance": {
       "prop:required": {
-        "text": "Adds the localized labelHint to the accessible name. The English fallback is “(required)”.",
+        "text": "Adds the localized labelHint to the accessible name. The English fallback is \u201c(required)\u201d.",
         "reason": "Describe the native required instruction without a platform-specific trait."
       },
       "slot:action": {
@@ -3940,7 +3940,7 @@
     },
     "memberGuidance": {
       "prop:href": {
-        "text": "Destination. The shared URL scheme policy gates system Linking. Relative destinations go to the theme provider’s onNavigate.",
+        "text": "Destination. The shared URL scheme policy gates system Linking. Relative destinations go to the theme provider\u2019s onNavigate.",
         "reason": "Document native navigation ownership."
       },
       "prop:external": {
@@ -5289,7 +5289,7 @@
         "reason": "Describe native traversal and host-owned selection."
       },
       "prop:required": {
-        "text": "Adds the localized labelHint to the accessible name. The English fallback is “(required)”.",
+        "text": "Adds the localized labelHint to the accessible name. The English fallback is \u201c(required)\u201d.",
         "reason": "Describe the native required instruction without a platform-specific trait."
       }
     },
@@ -6016,7 +6016,7 @@
       },
       "whenNotToUse": {
         "text": "Do not use as an unrelated navigation control.",
-        "reason": "A source belongs to an answer’s evidence list."
+        "reason": "A source belongs to an answer\u2019s evidence list."
       }
     },
     "memberGuidance": {
@@ -7042,7 +7042,7 @@
     ],
     "memberGuidance": {
       "prop:required": {
-        "text": "Adds the localized labelHint to the accessible name. The English fallback is “(required)”.",
+        "text": "Adds the localized labelHint to the accessible name. The English fallback is \u201c(required)\u201d.",
         "reason": "Describe the native required instruction without a platform-specific trait."
       },
       "prop:value": {
@@ -7343,6 +7343,56 @@
       }
     ]
   },
+  "ki-toolbar": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:toolbar"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-width",
+          "css:--ki-outline-hairline-width",
+          "css:--ki-toolbar-backdrop-filter",
+          "css:--ki-toolbar-bg",
+          "css:--ki-toolbar-bg-image",
+          "css:--ki-toolbar-border",
+          "css:--ki-toolbar-docked-padding-inline",
+          "css:--ki-toolbar-docked-radius",
+          "css:--ki-toolbar-fab-gap",
+          "css:--ki-toolbar-fg",
+          "css:--ki-toolbar-gap",
+          "css:--ki-toolbar-height",
+          "css:--ki-toolbar-padding",
+          "css:--ki-toolbar-radius",
+          "css:--ki-toolbar-scroll-duration",
+          "css:--ki-toolbar-scroll-easing",
+          "css:--ki-toolbar-shadow",
+          "css:--ki-toolbar-undocked-min-height",
+          "css:--ki-toolbar-vibrant-bg",
+          "css:--ki-toolbar-vibrant-fg",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "React Native uses generated theme values and exposes no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "306-react-native-navigation-workflows",
+        "heading": "ki-toolbar",
+        "spec": "111-ki-toolbar"
+      }
+    ],
+    "hostMembers": {
+      "closeLabel": "Localizes the overflow menu dismissal action.",
+      "overflowLabel": "Localizes the control that opens the native menu for actions that do not fit.",
+      "safeAreaInsets": "The host supplies bottom and inline insets for a docked toolbar.",
+      "scrollOffset": "Forward the host scroll position when hideOnScroll is enabled.",
+      "scrollExtent": "Supply the last scrollable offset to ignore elastic overscroll."
+    }
+  },
   "ki-tooltip": {
     "status": "landed",
     "exclusions": [
@@ -7519,7 +7569,7 @@
     ],
     "guidance": {
       "whenToUse": {
-        "text": "Nest KiTreeItem children after the row’s visible label. Give the row an itemKey unique in the full tree. The same key is used by selection, expansion and load events.",
+        "text": "Nest KiTreeItem children after the row\u2019s visible label. Give the row an itemKey unique in the full tree. The same key is used by selection, expansion and load events.",
         "reason": "Describe native composition and host responsibilities."
       },
       "description": {
@@ -7537,7 +7587,7 @@
     "hostMembers": {
       "itemKey": "Required persistent tree-wide id. Use a host id or complete path. React sibling keys are not used in event details.",
       "accessibilityLabel": "An explicit name can replace a label supplied by custom native content.",
-      "levelLabel": "Use {level} to describe this row’s depth.",
+      "levelLabel": "Use {level} to describe this row\u2019s depth.",
       "expandLabel": "Localized name of the expand action.",
       "collapseLabel": "Localized name of the collapse action.",
       "selectLabel": "Localized name of the selection action."

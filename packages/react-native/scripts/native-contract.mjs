@@ -408,6 +408,12 @@ function generateComponent(tag, definition, stencil, entry) {
     lang: ['string', 'Explicit locale for formatting and editing.'],
     scrollOffset: ['number', 'Vertical scroll position in dp.'],
     bottomInset: ['number', 'Bottom safe-area inset in dp.'],
+    scrollExtent: ['number', 'Maximum vertical scroll offset in dp.'],
+    overflowLabel: ['string', 'Accessible label for the overflow action.', '"More actions"'],
+    wizardStepRef: [
+      'Ref<{ validate: () => Promise<boolean>; focusStep: (invalid?: boolean) => Promise<void>; getFormData: () => Promise<readonly (readonly [string, string | number | boolean | { name: string; type: string; size: number; uri: string }])[]> }>',
+      'Ref to the native step controller.',
+    ],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
   for (const field of hostMembersUsed) {
@@ -428,7 +434,9 @@ function generateComponent(tag, definition, stencil, entry) {
   const reactTypes = [
     ...(result.includes(': ReactNode;') ? ['ReactNode'] : []),
     ...(opener ? ['ComponentRef', 'RefObject'] : []),
-    ...(hostMembersUsed.some((field) => field === 'formRef' || field === 'carouselRef')
+    ...(hostMembersUsed.some(
+      (field) => field === 'formRef' || field === 'carouselRef' || field === 'wizardStepRef',
+    )
       ? ['Ref']
       : []),
   ];

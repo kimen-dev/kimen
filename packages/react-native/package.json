@@ -431,6 +431,10 @@
       "types": "./dist/types/react-native/src/ki-tool-call.d.ts",
       "import": "./dist/ki-tool-call.js"
     },
+    "./ki-toolbar": {
+      "types": "./dist/types/react-native/src/ki-toolbar.d.ts",
+      "import": "./dist/ki-toolbar.js"
+    },
     "./ki-tooltip": {
       "types": "./dist/types/react-native/src/ki-tooltip.d.ts",
       "import": "./dist/ki-tooltip.js"
@@ -858,6 +862,10 @@
     "./theme/onmars/ki-tool-call": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tool-call.d.ts",
       "import": "./dist/theme/onmars/ki-tool-call.js"
+    },
+    "./theme/onmars/ki-toolbar": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-toolbar.d.ts",
+      "import": "./dist/theme/onmars/ki-toolbar.js"
     },
     "./theme/onmars/ki-tooltip": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tooltip.d.ts",
@@ -1291,6 +1299,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tool-call.d.ts",
       "import": "./dist/theme/material3/ki-tool-call.js"
     },
+    "./theme/material3/ki-toolbar": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-toolbar.d.ts",
+      "import": "./dist/theme/material3/ki-toolbar.js"
+    },
     "./theme/material3/ki-tooltip": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tooltip.d.ts",
       "import": "./dist/theme/material3/ki-tooltip.js"
@@ -1380,7 +1392,8 @@
           "{workspaceRoot}/specs/279-react-native-display-content/**/*",
           "{workspaceRoot}/specs/284-react-native-navigation/**/*",
           "{workspaceRoot}/specs/285-react-native-navigation-composites/**/*",
-          "{workspaceRoot}/specs/283-react-native-overlay-composites/**/*"
+          "{workspaceRoot}/specs/283-react-native-overlay-composites/**/*",
+          "{workspaceRoot}/specs/306-react-native-navigation-workflows/**/*"
         ]
       },
       "test-native": {

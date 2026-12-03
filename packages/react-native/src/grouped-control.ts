@@ -1,5 +1,12 @@
 import { createContext } from 'react';
-import type { AccessibilityRole, AccessibilityState, ViewProps, ViewStyle } from 'react-native';
+import type { ReactElement } from 'react';
+import type {
+  AccessibilityRole,
+  AccessibilityState,
+  PressableProps,
+  ViewProps,
+  ViewStyle,
+} from 'react-native';
 
 import type { NativeTokens } from './generated/theme-types.js';
 
@@ -11,7 +18,15 @@ type TokenPrefix<Key, Suffix extends 'fg' | 'bg'> = Key extends `${infer Prefix}
   : never;
 export type ControlPaint = TokenPrefix<StringToken, 'fg'> & TokenPrefix<StringToken, 'bg'>;
 
+interface ControlState {
+  readonly activate: () => void;
+  readonly checked: AccessibilityState['checked'];
+  readonly pressed: boolean;
+  readonly radius: number;
+}
+
 interface GroupedPresentation {
+  readonly decorate?: (control: ReactElement<PressableProps>, state: ControlState) => ReactElement;
   readonly host?: Pick<
     ViewProps,
     | 'accessible'

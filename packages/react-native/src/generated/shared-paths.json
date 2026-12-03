@@ -241,6 +241,12 @@
       "#kimen-shared/ki-tool-call-duration": [
         "../../../elements/src/components/ki-tool-call/ki-tool-call.duration.ts"
       ],
+      "#kimen-shared/ki-toolbar-layout": [
+        "../../../elements/src/components/ki-toolbar/ki-toolbar.layout.ts"
+      ],
+      "#kimen-shared/ki-toolbar-scroll": [
+        "../../../elements/src/components/ki-toolbar/ki-toolbar.scroll.ts"
+      ],
       "#kimen-shared/ki-tooltip-delay": [
         "../../../elements/src/components/ki-tooltip/ki-tooltip.delay.ts"
       ],
@@ -613,6 +619,9 @@
       "@kimen/react-native/theme/onmars/ki-tool-call": [
         "./tokens/onmars/ki-tool-call.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-toolbar": [
+        "./tokens/onmars/ki-toolbar.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-tooltip": [
         "./tokens/onmars/ki-tooltip.ts"
       ],
@@ -936,6 +945,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-tool-call": [
         "./tokens/material3/ki-tool-call.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-toolbar": [
+        "./tokens/material3/ki-toolbar.ts"
       ],
       "@kimen/react-native/theme/material3/ki-tooltip": [
         "./tokens/material3/ki-tooltip.ts"
