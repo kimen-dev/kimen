@@ -38,7 +38,7 @@ it('S1 S8 S12 S13 opens a named docked editor and requests only the final query'
     await fireEvent.changeText(field, 'pari');
     await act(() => jest.advanceTimersByTimeAsync(200));
     expect(input).toHaveBeenCalledTimes(1);
-    expect(input).toHaveBeenCalledWith({ value: 'pari' });
+    expect(input).toHaveBeenCalledWith({ value: 'pari', requestId: 2 });
     expect(speak).toHaveBeenCalledWith('2 suggestions', { queue: true });
     await fireEvent(field, 'submitEditing');
     expect(search).toHaveBeenCalledWith({ value: 'pari' });
@@ -176,4 +176,49 @@ it('S10 S14 leaves fullscreen closed when a suggestion and editor event are queu
   });
   expect(search).not.toHaveBeenCalled();
   expect(screen.queryByRole('option')).toBeNull();
+});
+
+it('S1 keeps the current suggestion batch when an earlier request resolves later', async () => {
+  jest.useFakeTimers();
+  try {
+    const requests: { value: string; requestId: number }[] = [];
+    const sample = (suggestionsRequestId?: number, label?: string) => (
+      <KiSearch
+        mode="docked"
+        suggestionsRequestId={suggestionsRequestId}
+        onKiInput={(request) => requests.push(request)}
+      >
+        {label && <KiSearchSuggestion value={label}>{label}</KiSearchSuggestion>}
+      </KiSearch>
+    );
+    const view = await renderThemed(sample(), { groups });
+    const field = screen.getByRole('searchbox');
+    await fireEvent.changeText(field, 'old');
+    await act(() => jest.advanceTimersByTimeAsync(199));
+    expect(requests).toEqual([]);
+    await act(() => jest.advanceTimersByTimeAsync(1));
+    await fireEvent.changeText(field, 'new');
+    await act(() => jest.advanceTimersByTimeAsync(200));
+    await view.rerender(themed(sample(2, 'new result'), { groups }));
+    expect(screen.getByRole('option', { name: 'new result' })).toBeTruthy();
+    await view.rerender(themed(sample(1, 'old result'), { groups }));
+    expect(screen.getByRole('option', { name: 'new result' })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: 'old result' })).toBeNull();
+    expect(requests).toEqual([
+      { value: 'old', requestId: 1 },
+      { value: 'new', requestId: 2 },
+    ]);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it('S1 retires the local search draft after a host update and never revives it', async () => {
+  const view = await renderThemed(<KiSearch mode="docked" value="a" />, { groups });
+  await fireEvent.changeText(screen.getByRole('searchbox'), 'draft');
+  expect(screen.getByDisplayValue('draft')).toBeTruthy();
+  await view.rerender(themed(<KiSearch mode="docked" value="b" />, { groups }));
+  expect(screen.getByDisplayValue('b')).toBeTruthy();
+  await view.rerender(themed(<KiSearch mode="docked" value="a" />, { groups }));
+  expect(screen.getByDisplayValue('a')).toBeTruthy();
 });

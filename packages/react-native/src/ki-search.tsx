@@ -50,7 +50,10 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   const [focusedAction, setFocusedAction] = useState<'clear' | 'back'>();
   const opener = useRef<ComponentRef<typeof TextInput>>(null);
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const lastEdit = useRef(options.value);
+  const lastEdit = useRef<{ value: string; requestId: number }>(null);
+  const sequence = useRef(0);
+  const [requestId, setRequestId] = useState<number>();
+  const accepted = useRef<{ requestId: number; children: ReactNode }>(null);
   const handler = useRef(options.onKiInput);
   const didClose = useRef(false);
   const [requests] = useState(() =>
@@ -61,22 +64,40 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           clearTimeout(timer);
         };
       },
-      () => handler.current?.({ value: lastEdit.current }),
+      () => {
+        if (lastEdit.current) handler.current?.(lastEdit.current);
+      },
     ),
   );
   useEffect(() => requests.cancel, [requests]);
   useLayoutEffect(() => {
     handler.current = options.onKiInput;
   }, [options.onKiInput]);
-  useLayoutEffect(() => {
-    if (options.provided.value) requests.cancel();
-  }, [options.provided.value, options.value, requests]);
 
   const valueSource = options.provided.value ? options.value : undefined;
   const openSource = options.provided.open ? options.open : undefined;
   const open = expanded.source === openSource ? expanded.open : options.open;
   const presentation = usePickerPresentation(open && (fullscreen ? 'fullscreen' : 'docked'));
   const value = query.source === valueSource ? query.value : options.value;
+  useLayoutEffect(() => {
+    if (query.source === valueSource) return;
+    requests.cancel();
+    lastEdit.current = null;
+    setRequestId(undefined);
+    setQuery({ source: valueSource, value: options.value });
+  }, [query.source, valueSource, options.value, requests]);
+
+  const incoming = options.suggestionsRequestId;
+  const currentBatch = incoming !== undefined && incoming === requestId;
+  useLayoutEffect(() => {
+    if (currentBatch) accepted.current = { requestId: incoming, children: options.children };
+  }, [currentBatch, incoming, options.children]);
+  const children =
+    incoming === undefined || currentBatch
+      ? options.children
+      : accepted.current?.requestId === requestId
+        ? accepted.current?.children
+        : undefined;
   const setValue = (value: string) => {
     setQuery({ source: valueSource, value });
   };
@@ -85,7 +106,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   };
   const suggestions: ReactNode[] = [];
   const recent: ReactNode[] = [];
-  for (const child of Children.toArray(options.children)) {
+  for (const child of Children.toArray(children)) {
     if (!isValidElement<KiSearchSuggestionProps>(child) || child.type !== KiSearchSuggestion)
       continue;
     const item = resolveKiSearchSuggestionProps(child.props);
@@ -99,7 +120,9 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   useAnnouncement(open ? (options.loading ? options.loadingLabel : count) : undefined);
 
   function edit(next: string) {
-    lastEdit.current = next;
+    const id = ++sequence.current;
+    lastEdit.current = { value: next, requestId: id };
+    setRequestId(id);
     setValue(next);
     setOpen(true);
     requests.queue();
@@ -116,12 +139,14 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     if (!presentation.active()) return;
     presentation.retire();
     requests.cancel();
+    setRequestId(undefined);
     didClose.current = true;
     setOpen(false);
   }
 
   function clear() {
     requests.cancel();
+    setRequestId(undefined);
     setValue('');
     options.onKiClear?.();
   }

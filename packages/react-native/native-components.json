@@ -3805,6 +3805,16 @@
         "spec": "099-ki-search"
       }
     ],
+    "hostMembers": {
+      "suggestionsRequestId": "Associates async suggestion children with their native request so late batches can be discarded."
+    },
+    "nativeTypes": {
+      "event:ki-input": {
+        "source": "CustomEvent<KiSearchValueDetail>",
+        "type": "KiSearchValueDetail & { requestId: number }",
+        "reason": "The host echoes the native request ID with each async suggestion batch."
+      }
+    },
     "trackOmissions": {
       "value": "Omission allows a locally edited query.",
       "open": "Omission allows the native view to manage its own presentation."

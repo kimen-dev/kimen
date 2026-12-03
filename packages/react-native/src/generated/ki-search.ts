@@ -116,7 +116,7 @@ export interface KiSearchProps {
   /**
    * The current query after 200 ms of inactivity following an edit.
    */
-  onKiInput?: (detail: KiSearchValueDetail) => void;
+  onKiInput?: (detail: KiSearchValueDetail & { requestId: number }) => void;
   /**
    * The removed recent query. Hosts can use this to persist the updated history.
    */
@@ -142,6 +142,12 @@ export interface KiSearchProps {
    * a labelled button here to surface voice search.
    */
   trailing?: ReactNode;
+  /**
+   * The requestId received from onKiInput for the supplied suggestions.
+   *
+   * Associates async suggestion children with their native request so late batches can be discarded.
+   */
+  suggestionsRequestId?: number;
 }
 
 const KiSearchDefaults = {
