@@ -86,6 +86,49 @@ it('S3: rejects a secondary danger hover wash that matches the text paint', asyn
   ]);
 });
 
+it.each([
+  ['Display-P3', 'color(display-p3 0 0 0)', 'color(display-p3 .9 .9 .9)'],
+  ['Oklab', 'oklab(0 0 0)', 'oklab(.9 0 0)'],
+  ['Oklch', 'oklch(0 0 0)', 'oklch(.9 0 0)'],
+  ['sRGB', 'color(srgb 0 0 0)', 'color(srgb 1 1 1)'],
+] as const)(
+  'S3: measures %s hover stops before excusing the finding',
+  async (_space, black, white) => {
+    fixture.innerHTML = '<ki-button>Save draft</ki-button>';
+    await userEvent.hover(page.getByRole('button', { name: 'Save draft' }));
+    const button = fixture.querySelector('ki-button')?.shadowRoot?.querySelector('button');
+    if (!button) throw new Error('Missing button control');
+    button.style.color = 'black';
+    button.style.backgroundColor = 'white';
+    reportContrast(button, 'bgGradient');
+
+    button.style.backgroundImage = `linear-gradient(${white}, ${white})`;
+    expect(getComputedStyle(button).backgroundImage).toContain('linear-gradient');
+    expect((await auditAccessibility(fixture)).untriaged).toEqual([]);
+
+    button.style.backgroundImage = `linear-gradient(${black}, ${black})`;
+    expect((await auditAccessibility(fixture)).untriaged).toEqual([
+      { key: 'color-contrast/bgGradient', target: 'button', allowed: false },
+    ]);
+  },
+);
+
+it('S3: leaves an unsupported gradient colour unresolved', async () => {
+  fixture.innerHTML = '<ki-button>Save draft</ki-button>';
+  await userEvent.hover(page.getByRole('button', { name: 'Save draft' }));
+  const button = fixture.querySelector('ki-button')?.shadowRoot?.querySelector('button');
+  if (!button) throw new Error('Missing button control');
+  button.style.color = 'black';
+  button.style.backgroundColor = 'white';
+  button.style.backgroundImage = 'linear-gradient(color(rec2020 0 0 0), color(rec2020 0 0 0))';
+  expect(getComputedStyle(button).backgroundImage).toContain('color(rec2020');
+  reportContrast(button, 'bgGradient');
+
+  expect((await auditAccessibility(fixture)).untriaged).toEqual([
+    { key: 'color-contrast/bgGradient', target: 'button', allowed: false },
+  ]);
+});
+
 it('S3: measures the tooltip trigger when axe reports another element', async () => {
   await parkPointer();
   fixture.innerHTML = `<ki-tooltip label="Saves a draft">

@@ -72,6 +72,51 @@ function parseColor(value: string): Rgba {
   };
 }
 
+function parseMeasuredSrgb(value: string): Rgba | undefined {
+  if (value === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
+  const rgb = /^rgba?\(([^()]*)\)$/u.exec(value)?.[1];
+  const channels = rgb ?? /^color\(srgb ([^()]*)\)$/u.exec(value)?.[1];
+  if (!channels) return undefined;
+  const values = channels
+    .trim()
+    .split(/[\s,/]+/u)
+    .map(Number);
+  const [r, g, b, a = 1] = values;
+  if (r === undefined || g === undefined || b === undefined || values.length > 4) return undefined;
+  const scale = rgb ? 255 : 1;
+  const [red, green, blue] = [r / scale, g / scale, b / scale];
+  // Allow CSSOM rounding at the gamut boundary. Wide-gamut paint outside
+  // sRGB remains unresolved because clamping it would change the measured paint.
+  if (![red, green, blue].every((v) => v >= -0.000001 && v <= 1.000001) || !(a >= 0 && a <= 1)) {
+    return undefined;
+  }
+  const channel = (v: number) => Math.min(1, Math.max(0, v)) * 255;
+  return { r: channel(red), g: channel(green), b: channel(blue), a };
+}
+
+function measuredColor(value: string, doc: Document): Rgba | undefined {
+  if (!/^(?:color\(display-p3 |oklch\(|oklab\()/u.test(value)) return parseMeasuredSrgb(value);
+  // Let the browser normalise CSS Color 4 and preserve its alpha channel.
+  const probe = doc.createElement('span');
+  probe.hidden = true;
+  probe.style.setProperty('color', `color(from ${value} srgb r g b / alpha)`, 'important');
+  if (!probe.style.color) return undefined;
+  doc.documentElement.append(probe);
+  try {
+    return parseMeasuredSrgb(getComputedStyle(probe).color);
+  } finally {
+    probe.remove();
+  }
+}
+
+function measuredFlatWash(image: string, doc: Document): Rgba | undefined {
+  const stop =
+    /^linear-gradient\((?:in (?:srgb|display-p3|oklab|oklch),\s*)?([a-z]+\([^()]+\)|transparent),\s*\1\)$/u.exec(
+      image,
+    )?.[1];
+  return stop ? measuredColor(stop, doc) : undefined;
+}
+
 function over(top: Rgba, base: Rgba, opacity = 1): Rgba {
   const alpha = top.a * opacity;
   const mix = (t: number, b: number): number => t * alpha + b * (1 - alpha);
@@ -116,16 +161,25 @@ export function paintContrast(foreground: string, background: string): number {
  * its worst stop instead of being skipped (the case axe reports as
  * `bgGradient` and cannot decide).
  */
-function backdrops(element: Element, canvas = WHITE): Rgba[] {
+function backdrops(element: Element, canvas = WHITE, requireFlatPaint = false): Rgba[] {
   const layers: { color: Rgba; stops: Rgba[] }[] = [];
   let node: Element | null = element;
   while (node !== null) {
     const style = getComputedStyle(node);
-    const stops =
-      style.backgroundImage === 'none'
-        ? []
-        : (style.backgroundImage.match(COLOR_PATTERN) ?? []).map(parseColor);
-    const color = parseColor(style.backgroundColor);
+    let stops: Rgba[] = [];
+    if (style.backgroundImage !== 'none') {
+      if (requireFlatPaint) {
+        const wash = measuredFlatWash(style.backgroundImage, element.ownerDocument);
+        if (!wash || style.backgroundBlendMode !== 'normal') return [];
+        stops = [wash];
+      } else {
+        stops = (style.backgroundImage.match(COLOR_PATTERN) ?? []).map(parseColor);
+      }
+    }
+    const color = requireFlatPaint
+      ? measuredColor(style.backgroundColor, element.ownerDocument)
+      : parseColor(style.backgroundColor);
+    if (!color) return [];
     layers.push({ color, stops });
     if (color.a > OPAQUE || (stops.length > 0 && stops.every((stop) => stop.a > OPAQUE))) {
       break;
@@ -223,9 +277,14 @@ function measure(
   };
 }
 
-/** Contrast using the element's computed text paint and composited CSS backgrounds. */
-export function textPaintContrast(element: HTMLElement): number {
-  return measure(element, getComputedStyle(element).color, '', 'text').ratio;
+/** Contrast only when the text and all relevant background paint can be measured. */
+export function textPaintContrast(element: HTMLElement, wash?: Element): number | undefined {
+  const doc = element.ownerDocument;
+  if (wash && !measuredFlatWash(getComputedStyle(wash).backgroundImage, doc)) return undefined;
+  const foreground = measuredColor(getComputedStyle(element).color, doc);
+  const grounds = backdrops(element, WHITE, true);
+  if (!foreground || grounds.length === 0 || opacityOf(element) !== 1) return undefined;
+  return Math.min(...grounds.map((ground) => contrast(over(foreground, ground), ground)));
 }
 
 /** Scene text is painted inside the shadow stage, including the Explainer's stages. */

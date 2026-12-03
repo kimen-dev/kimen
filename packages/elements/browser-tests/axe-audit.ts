@@ -146,11 +146,7 @@ function hasVerifiedButtonHoverWash(element: HTMLElement | undefined): boolean {
   )
     return false;
   // Measure the flat wash composited over the actual background and ancestor paints.
-  return (
-    /^linear-gradient\(([a-z]+\([^)]+\)),\s*\1\)$/u.test(
-      getComputedStyle(button).backgroundImage,
-    ) && textPaintContrast(element) >= 4.5
-  );
+  return (textPaintContrast(element, button) ?? 0) >= 4.5;
 }
 
 function hasVerifiedTooltipOverlap(
@@ -174,7 +170,7 @@ function hasVerifiedTooltipOverlap(
   // Axe can return bgOverlap before collecting its related background nodes.
   // Measure the actual trigger's paint and keep findings with a visible obscurer.
   return (
-    textPaintContrast(element) >= 4.5 &&
+    (textPaintContrast(element) ?? 0) >= 4.5 &&
     related.every(
       ({ element: obscurer }) =>
         !obscurer?.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
