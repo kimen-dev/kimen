@@ -4,6 +4,8 @@ const globals = new Set(
     ' ',
   ),
 );
+// HTML's form attributes for autonomous custom elements with formAssociated.
+const nativeFormAttributes = new Set(['form', 'disabled', 'readonly', 'name']);
 
 interface ComponentContract {
   attributes: readonly string[];
@@ -22,6 +24,7 @@ export function* exampleElements(root: ParentNode): Generator<Element> {
 export function contractIssues(
   elements: Iterable<Element>,
   contracts: ReadonlyMap<string, ComponentContract>,
+  isFormAssociated?: (tag: string) => boolean,
 ): string[] {
   return Array.from(elements).flatMap((node) => {
     const tag = node.localName;
@@ -35,7 +38,8 @@ export function contractIssues(
             !globals.has(attr) &&
             !/^(aria|data)-/u.test(attr) &&
             !(attr.startsWith('on') && attr in node) &&
-            !component.attributes.includes(attr)
+            !component.attributes.includes(attr) &&
+            !(nativeFormAttributes.has(attr) && isFormAssociated?.(tag))
           ) {
             issues.push(`<${tag}> has undeclared attribute "${attr}"`);
           }

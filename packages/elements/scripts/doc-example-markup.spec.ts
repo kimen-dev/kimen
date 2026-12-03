@@ -38,3 +38,22 @@ it('S2: validates authored templates and ignores markup in comments and scripts'
     '<ki-copy-button> has undeclared attribute "tone"',
   ]);
 });
+
+it('S2: recognises native form attributes only on form-associated components', () => {
+  const authored = createFragment(`
+    <template><ki-input form="profile" name="name" disabled readonly required></ki-input></template>
+    <ki-copy-button form="profile" name="name" disabled readonly></ki-copy-button>
+    <ki-input formmethod="post"></ki-input>`);
+  const published = new Map(contracts).set('ki-input', { attributes: [], slots: [] });
+
+  expect(contractIssues(exampleElements(authored), published, (tag) => tag === 'ki-input')).toEqual(
+    [
+      '<ki-input> has undeclared attribute "required"',
+      '<ki-copy-button> has undeclared attribute "form"',
+      '<ki-copy-button> has undeclared attribute "name"',
+      '<ki-copy-button> has undeclared attribute "disabled"',
+      '<ki-copy-button> has undeclared attribute "readonly"',
+      '<ki-input> has undeclared attribute "formmethod"',
+    ],
+  );
+});

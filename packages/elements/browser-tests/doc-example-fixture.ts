@@ -19,8 +19,10 @@ export async function auditExample(html: string): Promise<string[]> {
   if (!authored.content.querySelector('main, [role="main"], ki-app-shell')) {
     root.setAttribute('role', 'main');
   }
-  const issues = contractIssues(exampleElements(authored.content), contracts);
-  const tags = new Set(Array.from(root.querySelectorAll('*'), ({ localName }) => localName));
+  const authoredElements = [...exampleElements(authored.content)];
+  const tags = new Set(
+    [...authoredElements, ...root.querySelectorAll('*')].map(({ localName }) => localName),
+  );
   const style = document.createElement('style');
   style.textContent = `${tokensCss}\n${baseCss}\n
     body { background: var(--ki-surface-s0); color: var(--ki-text-high-em);
@@ -46,6 +48,13 @@ export async function auditExample(html: string): Promise<string[]> {
       }),
   ]);
 
+  // The parsed template stays inert. The registry supplies only the built constructor metadata.
+  const issues = contractIssues(authoredElements, contracts, (tag) => {
+    const definition = customElements.get(tag) as
+      | (CustomElementConstructor & { formAssociated?: boolean })
+      | undefined;
+    return definition?.formAssociated === true;
+  });
   const { violations, untriaged } = await auditAccessibility(root);
   return [
     ...new Set([
