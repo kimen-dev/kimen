@@ -1,5 +1,6 @@
 // @native:ki-date-picker
 // @spec:124-ki-date-picker
+import { execFileSync } from 'node:child_process';
 import { expect, it, jest } from '@jest/globals';
 import { KiDatePicker } from '@kimen/react-native/ki-date-picker';
 import { KiForm } from '@kimen/react-native/ki-form';
@@ -28,6 +29,65 @@ const editor = () => screen.getByLabelText('Departure');
 const trigger = () => screen.getByRole('button', { name: /^(Choose date|Change date,)/ });
 const day = (number: number) =>
   screen.getByRole('button', { name: new RegExp(`^${String(number)} November 2026`) });
+
+type Host = ReturnType<typeof screen.getByText>;
+
+function measurePanelBounds(
+  probe: string,
+  viewport: { width: number; height: number },
+  center: Host,
+  panel: Host,
+  scroll: Host,
+  cancel: Host,
+  apply: Host,
+) {
+  // The fixture uses four output handles. Measure Apply as text and the
+  // remaining text hosts as boxes using their rendered line heights.
+  const handles = new Map([
+    [panel, 'note'],
+    [scroll, 'body'],
+    [cancel, 'glyph'],
+    [apply, 'text'],
+  ]);
+  const rows = [`-1 view 1 height "${String(viewport.height)}"`];
+  function add(host: Host, parent: number) {
+    const style = styles(host);
+    const layout =
+      host === scroll
+        ? { flexGrow: 1, flexShrink: 1, overflow: 'scroll', ...style }
+        : host.type === 'Text' && host !== apply
+          ? { height: style.lineHeight, ...style }
+          : style;
+    const fields = Object.entries(layout).flatMap(([name, value]) =>
+      typeof value === 'string' || typeof value === 'number'
+        ? [`${name} ${JSON.stringify(String(value))}`]
+        : [],
+    );
+    const index = rows.length;
+    rows.push([parent, handles.get(host) ?? 'view', fields.length, ...fields].join(' '));
+    if (host === apply) return;
+    for (const child of host.children) {
+      if (typeof child !== 'string') add(child, index);
+    }
+  }
+  add(center, 0);
+
+  const { fontSize, lineHeight } = styles(apply);
+  const [dialog, list, close, action] = execFileSync(
+    probe,
+    ['Apply', viewport.width, Number(fontSize), Number(lineHeight)].map(String),
+    { encoding: 'utf8', input: rows.join('\n') },
+  )
+    .trim()
+    .split('\n')
+    .map((row) => {
+      const [left = NaN, top = NaN, right = NaN, bottom = NaN] = row.split(' ').map(Number);
+      return { left, top, right, bottom };
+    });
+  if (!dialog || !list || !close || !action) throw new Error('Yoga must return all picker bounds');
+  return { dialog, list, close, action };
+}
+
 const todayProfiles = [
   { name: 'onmars', theme: selectNativeTheme, groups },
   { name: 'material3', theme: material, groups: [materialDate, materialInput] },
@@ -372,12 +432,12 @@ it('S15 S22 S23 S24 places a shrinkable scroll panel with side margins inside th
       marginStart: themed.tokens['ki-layout-spacing-md'],
       marginEnd: themed.tokens['ki-layout-spacing-md'],
     });
-    expect(
-      hosts('View').some((view) => {
+    const center = first(
+      hosts('View').filter((view) => {
         const layout = styles(view);
         return layout.flex === 1 && layout.justifyContent === 'center';
       }),
-    ).toBe(true);
+    );
     const scroll = first(
       screen.container.queryAll(
         ({ type, props }) => type.includes('ScrollView') && props.role === 'list',
@@ -386,7 +446,36 @@ it('S15 S22 S23 S24 places a shrinkable scroll panel with side margins inside th
     expect(scroll.props.keyboardShouldPersistTaps).toBe('handled');
     expect(within(scroll).getByRole('button', { name: /^30 November 2026/ })).toBeOnTheScreen();
     expect(within(scroll).getByRole('button', { name: 'Apply' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeOnTheScreen();
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    expect(cancel).toBeOnTheScreen();
+    const probe = process.env.KIMEN_NOTE_YOGA;
+    if (probe) {
+      const apply = within(scroll).getByText('Apply');
+      const { dialog, list, close, action } = measurePanelBounds(
+        probe,
+        { width: window.width, height },
+        center,
+        panel,
+        scroll,
+        cancel,
+        apply,
+      );
+      const margin = themed.tokens['ki-layout-spacing-md'];
+      expect(dialog.left).toBe(margin);
+      expect(dialog.right).toBe(window.width - margin);
+      expect(dialog.top).toBeGreaterThanOrEqual(0);
+      expect(dialog.bottom).toBeLessThanOrEqual(height);
+      expect(dialog.top + dialog.bottom).toBeCloseTo(height, 0);
+      expect(list.bottom).toBeGreaterThan(list.top);
+      expect(close.top).toBeGreaterThanOrEqual(list.bottom);
+      expect(close.bottom).toBeLessThanOrEqual(dialog.bottom);
+      if (height === 200) {
+        expect(dialog.bottom - dialog.top).toBeCloseTo(height, 0);
+        expect(action.bottom).toBeGreaterThan(list.bottom);
+      } else {
+        expect(action.bottom).toBeLessThanOrEqual(list.bottom);
+      }
+    }
     await mounted.unmount();
   }
 });
