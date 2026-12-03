@@ -35,7 +35,7 @@ function readableTime(
 }
 
 function hasSlot(value: ReactNode): boolean {
-  return value != null && typeof value !== 'boolean' && (!Array.isArray(value) || value.length > 0);
+  return Array.isArray(value) ? value.some(hasSlot) : value != null && typeof value !== 'boolean';
 }
 
 /** Presents a dated timeline entry with an optional details disclosure. */
@@ -51,7 +51,10 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
 
   const text =
     typeof children === 'string' || typeof children === 'number' ? String(children) : undefined;
-  const hasSummary = hasSlot(children);
+  const hasSummary =
+    children != null &&
+    typeof children !== 'boolean' &&
+    (!Array.isArray(children) || children.length > 0);
   useLayoutEffect(() => {
     if (text !== undefined || !hasSummary) row.current.summary = text ?? '';
   }, [hasSummary, text]);

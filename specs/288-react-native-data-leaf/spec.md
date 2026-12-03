@@ -172,7 +172,7 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | S2 | Not applicable | This scenario covers another view in the web feature. |
 | S3 | Adapted | The device formats timestamps through Intl. Missing or rejected relative formatting uses an absolute timestamp. If absolute formatting also rejects, the row shows no timestamp. Native text has no machine-readable time element. |
 | S4 | Applies | A populated start slot replaces the decorative icon. Native wraps text fragments in Text. |
-| S5 | Adapted | The platform activates the focused details action. Android also registers explicit Expand and Collapse actions. Hardware traversal is verified on device. |
+| S5 | Adapted | The platform activates the focused details action. Android also registers explicit Expand and Collapse actions. Hardware traversal is verified on device. An empty conditional details array has no action. |
 | S6 | Applies | The failure stays readable and the marker is decorative. |
 | S7 | Not applicable | This scenario covers another view in the web feature. |
 | S8 | Applies | Theme tokens style marker, connector and timestamp. |

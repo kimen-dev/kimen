@@ -180,3 +180,18 @@ it('S3 keeps the event readable when the absolute timestamp also rejects', async
   ]);
   expect(screen.getAllByText(/./u)).toEqual([screen.getByText('Recent event')]);
 });
+
+it('S4 S5 S10 treats a collection of empty marker and details children as absent', async () => {
+  await renderData(
+    <KiTimelineItem
+      iconName="circle-x"
+      start={[false, null, undefined]}
+      details={[false, null, undefined]}
+    >
+      Deployment
+    </KiTimelineItem>,
+    [timeline],
+  );
+  expect(screen.queryByRole('button', { name: 'Details' })).toBeNull();
+  expect(hosts('RNSVGSvgView')).toHaveLength(1);
+});
