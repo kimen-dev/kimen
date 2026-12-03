@@ -89,12 +89,20 @@ it('S1: awaits setup registered by an example before closing its page', async ()
   expect(issues).toContain('Page error: registered setup failed');
 });
 
+function expectSingleTimerError(issues: readonly string[], message: string): void {
+  // Playwright's clock stays installed after earlier specs and logs timer exceptions to the console.
+  expect(issues).toHaveLength(1);
+  const [issue] = issues;
+  expect(issue).toMatch(/^(?:Page error: |Console error: Error: )/u);
+  expect(issue).toContain(message);
+}
+
 it('S1 S4: reports an error in a detached 2000 ms startup timeout', async () => {
   const issues = await commands.auditDocExample(`
     <p>Example content</p>
     <script>setTimeout(() => { throw new Error('delayed setup failed'); }, 2000);</script>
   `);
-  expect(issues).toEqual(['Page error: delayed setup failed']);
+  expectSingleTimerError(issues, 'delayed setup failed');
 });
 
 it('S1 S4: reports a detached error from an imported example helper under an icons folder', async () => {
@@ -102,7 +110,7 @@ it('S1 S4: reports a detached error from an imported example helper under an ico
     '<p>Example content</p>',
     "import '/scripts/fixtures/examples/icons/doc-example-delayed-error.js';",
   );
-  expect(issues).toEqual(['Page error: imported helper startup failed']);
+  expectSingleTimerError(issues, 'imported helper startup failed');
 });
 
 it('S4: awaits successful example timers before inspecting the rendered content', async () => {
