@@ -202,7 +202,7 @@ export function KiMessage(props: KiMessageProps) {
           accessibilityLabel={name}
           accessibilityState={{ busy: streaming }}
           pointerEvents="none"
-          style={{ position: 'absolute', top: zero, start: zero, end: zero }}
+          style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
         />
         <View
           style={{
@@ -263,7 +263,9 @@ export function KiMessage(props: KiMessageProps) {
                             }
                           : {}
                       }
-                      onActivate={() => { activate(action); }}
+                      onActivate={() => {
+                        activate(action);
+                      }}
                     >
                       {(color) => (
                         <Text style={{ ...text, color, flexShrink: 1 }}>{action.label}</Text>
@@ -303,7 +305,9 @@ export function KiMessage(props: KiMessageProps) {
             label={showActionsLabel}
             paint={{ fill: surface, ink: pressedInk }}
             style={{ alignSelf: 'flex-start' }}
-            onActivate={() => { setDisclosed(true); }}
+            onActivate={() => {
+              setDisclosed(true);
+            }}
           >
             {(color) => <Text style={{ ...text, color, flexShrink: 1 }}>{showActionsLabel}</Text>}
           </CompositeAction>

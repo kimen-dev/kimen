@@ -51,6 +51,7 @@ it('S6 S9 keeps a passive transcript name and no jump action when following is d
   await fireEvent.scroll(viewport(), scroll(40, 200));
   await fireEvent(viewport(), 'contentSizeChange', 300, 300);
   expect(screen.getByLabelText('Project chat')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Project chat')).toHaveStyle({ bottom: 0 });
   expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
   expect(follow).not.toHaveBeenCalled();
 });

@@ -128,7 +128,7 @@ export function KiConversation(props: KiConversationProps) {
         {...passiveAccessibility()}
         accessibilityLabel={label}
         pointerEvents="none"
-        style={{ position: 'absolute', top: zero, start: zero, end: zero }}
+        style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
       />
       <FlatList
         ref={list}

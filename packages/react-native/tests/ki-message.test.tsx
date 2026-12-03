@@ -29,6 +29,7 @@ it('S1 S2 S9 S11 S12 S14 renders role-specific content, author and custom action
   expect(screen.getByLabelText('You said')).toBeOnTheScreen();
   expect(screen.getByLabelText('System event')).toBeOnTheScreen();
   expect(screen.getByLabelText('Ava said')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Ava said')).toHaveStyle({ bottom: 0 });
   expect(screen.getByTestId('kimen-message-user')).toHaveStyle({
     direction: 'rtl',
     alignSelf: 'flex-end',
