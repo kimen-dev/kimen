@@ -19,6 +19,10 @@
       "types": "./dist/types/react-native/src/ki-accordion.d.ts",
       "import": "./dist/ki-accordion.js"
     },
+    "./ki-ai-label": {
+      "types": "./dist/types/react-native/src/ki-ai-label.d.ts",
+      "import": "./dist/ki-ai-label.js"
+    },
     "./ki-alert": {
       "types": "./dist/types/react-native/src/ki-alert.d.ts",
       "import": "./dist/ki-alert.js"
@@ -459,6 +463,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-accordion.d.ts",
       "import": "./dist/theme/onmars/ki-accordion.js"
     },
+    "./theme/onmars/ki-ai-label": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-ai-label.d.ts",
+      "import": "./dist/theme/onmars/ki-ai-label.js"
+    },
     "./theme/onmars/ki-alert": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-alert.d.ts",
       "import": "./dist/theme/onmars/ki-alert.js"
@@ -890,6 +898,10 @@
     "./theme/material3/ki-accordion": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-accordion.d.ts",
       "import": "./dist/theme/material3/ki-accordion.js"
+    },
+    "./theme/material3/ki-ai-label": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-ai-label.d.ts",
+      "import": "./dist/theme/material3/ki-ai-label.js"
     },
     "./theme/material3/ki-alert": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-alert.d.ts",

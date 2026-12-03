@@ -40,6 +40,9 @@
       "#kimen-shared/keyboard-intent": [
         "../../../elements/src/utils/keyboard-intent.ts"
       ],
+      "#kimen-shared/ki-ai-label-provenance": [
+        "../../../elements/src/components/ki-ai-label/ki-ai-label.provenance.ts"
+      ],
       "#kimen-shared/ki-alert-tone": [
         "../../../elements/src/components/ki-alert/ki-alert.tone.ts"
       ],
@@ -312,6 +315,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-accordion": [
         "./tokens/onmars/ki-accordion.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-ai-label": [
+        "./tokens/onmars/ki-ai-label.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-alert": [
         "./tokens/onmars/ki-alert.ts"
@@ -636,6 +642,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-accordion": [
         "./tokens/material3/ki-accordion.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-ai-label": [
+        "./tokens/material3/ki-ai-label.ts"
       ],
       "@kimen/react-native/theme/material3/ki-alert": [
         "./tokens/material3/ki-alert.ts"

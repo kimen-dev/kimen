@@ -31,6 +31,83 @@
       }
     ]
   },
+  "ki-ai-label": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:explanation",
+          "part:icon",
+          "part:label",
+          "part:metadata",
+          "part:popover",
+          "part:revert",
+          "part:trigger"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-ai-label-active-overlay",
+          "css:--ki-ai-label-active-transform",
+          "css:--ki-ai-label-backdrop-filter",
+          "css:--ki-ai-label-bg",
+          "css:--ki-ai-label-bg-image",
+          "css:--ki-ai-label-border-width",
+          "css:--ki-ai-label-fg",
+          "css:--ki-ai-label-gap",
+          "css:--ki-ai-label-hover-overlay",
+          "css:--ki-ai-label-md-height",
+          "css:--ki-ai-label-md-icon-size",
+          "css:--ki-ai-label-md-padding-inline",
+          "css:--ki-ai-label-popover-backdrop-filter",
+          "css:--ki-ai-label-popover-bg",
+          "css:--ki-ai-label-popover-bg-image",
+          "css:--ki-ai-label-popover-border",
+          "css:--ki-ai-label-popover-fg",
+          "css:--ki-ai-label-popover-gap",
+          "css:--ki-ai-label-popover-padding",
+          "css:--ki-ai-label-popover-radius",
+          "css:--ki-ai-label-popover-shadow",
+          "css:--ki-ai-label-popover-width",
+          "css:--ki-ai-label-radius",
+          "css:--ki-ai-label-sm-height",
+          "css:--ki-ai-label-sm-icon-size",
+          "css:--ki-ai-label-sm-padding-inline",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-body-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Mark generated content or a suggested field value. Supply an explanation for a native disclosure and use onKiRevert to restore host-owned content.",
+        "reason": "Describe native host composition and platform behavior."
+      }
+    },
+    "hostMembers": {
+      "closeLabel": "The native explanation modal provides a named close action."
+    },
+    "traceability": [
+      {
+        "spec": "089-ki-ai-label",
+        "matrix": "307-react-native-ai-composites",
+        "heading": "ki-ai-label"
+      }
+    ]
+  },
   "ki-alert": {
     "status": "landed",
     "exclusions": [
