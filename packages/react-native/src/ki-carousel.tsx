@@ -1,7 +1,5 @@
-import '#kimen-glyph/chevron-down';
 import '#kimen-glyph/chevron-left';
 import '#kimen-glyph/chevron-right';
-import '#kimen-glyph/chevron-up';
 
 import {
   carouselPositionText,
@@ -25,15 +23,7 @@ import {
   useState,
 } from 'react';
 import type { ComponentRef, ReactElement } from 'react';
-import {
-  AccessibilityInfo,
-  PixelRatio,
-  Platform,
-  ScrollView,
-  Text,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { AccessibilityInfo, PixelRatio, Platform, ScrollView, Text, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 import { passiveAccessibility } from './ai-passive-focus.js';
@@ -79,10 +69,8 @@ export function KiCarousel(props: KiCarouselProps) {
     slidesPerView,
   } = resolveKiCarouselProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-carousel', 'ki-carousel-item');
-  const { height: windowHeight } = useWindowDimensions();
   const zero = tokens['ki-layout-spacing-zero'];
   const [width, setWidth] = useState(zero);
-  const [contentHeight, setContentHeight] = useState(zero);
   const [pageHeights, setPageHeights] = useState<ReadonlyMap<string, number>>(() => new Map());
   const [screenReader, setScreenReader] = useState<boolean | null>(null);
   const [stopped, setStopped] = useState(false);
@@ -114,22 +102,16 @@ export function KiCarousel(props: KiCarouselProps) {
   const wantsRotation = carouselWantsRotation(canRotate, stopped, loop, index, limit);
   const allowed = !reducedMotion && screenReader === false;
   const rotating = wantsRotation && allowed && !hovered;
-  const vertical = layout === 'full-screen';
-  const height = Math.min(windowHeight, tokens['ki-carousel-full-screen-block-size']);
+  const fullScreen = layout === 'full-screen';
+  const height = pageHeights.get(String(items[index - 1]?.key));
   const gap = tokens['ki-carousel-gap'];
   const itemWidth = Math.max(zero, (width - (view - 1) * gap) / view);
   const pitch = itemWidth + gap;
-  let block = zero;
-  const offsets = items.slice(0, limit).map((item, offset) => {
-    if (!vertical) return offset * pitch;
-    const start = block;
-    block += pageHeights.get(String(item.key)) ?? height;
-    return start;
-  });
-  const androidRTL = !vertical && direction === 'rtl' && Platform.OS === 'android';
+  const offsets = items.slice(0, limit).map((_, offset) => offset * pitch);
+  const androidRTL = direction === 'rtl' && Platform.OS === 'android';
   const logicalOffset = offsets[index - 1] ?? zero;
   const extent = offsets.at(-1) ?? zero;
-  const viewportGeometry = useRef({ width, vertical, androidRTL, index, logicalOffset, extent });
+  const viewportGeometry = useRef({ width, androidRTL, index, logicalOffset, extent });
   const last = useRef(index);
   const nextRequest = useRef<{
     select: (target: number, source: MoveSource) => void;
@@ -146,8 +128,8 @@ export function KiCarousel(props: KiCarouselProps) {
     function align(target: number, animated: boolean) {
       const offset = offsets[target - 1] ?? zero;
       viewport.current?.scrollTo({
-        x: vertical ? zero : androidRTL ? extent - offset : offset,
-        y: vertical ? offset : zero,
+        x: androidRTL ? extent - offset : offset,
+        y: zero,
         animated,
       });
     }
@@ -197,10 +179,9 @@ export function KiCarousel(props: KiCarouselProps) {
 
   useLayoutEffect(() => {
     const old = viewportGeometry.current;
-    viewportGeometry.current = { width, vertical, androidRTL, index, logicalOffset, extent };
+    viewportGeometry.current = { width, androidRTL, index, logicalOffset, extent };
     const geometryChanged =
       old.width !== width ||
-      old.vertical !== vertical ||
       old.androidRTL !== androidRTL ||
       old.extent !== extent ||
       (old.index === index && old.logicalOffset !== logicalOffset);
@@ -208,7 +189,7 @@ export function KiCarousel(props: KiCarouselProps) {
     // Host and geometry changes align immediately and supersede an in-flight move.
     scrolling.current = null;
     nextRequest.current?.align(index, false);
-  }, [width, vertical, androidRTL, logicalOffset, extent, index, state.source]);
+  }, [width, androidRTL, logicalOffset, extent, index, state.source]);
 
   useLayoutEffect(() => {
     const request = scrolling.current;
@@ -262,11 +243,9 @@ export function KiCarousel(props: KiCarouselProps) {
       return;
     const { contentOffset, contentSize, layoutMeasurement, targetContentOffset, velocity } =
       event.nativeEvent;
-    const scrolled = vertical
-      ? contentOffset.y
-      : androidRTL
-        ? contentSize.width - layoutMeasurement.width - contentOffset.x
-        : contentOffset.x;
+    const scrolled = androidRTL
+      ? contentSize.width - layoutMeasurement.width - contentOffset.x
+      : contentOffset.x;
     const pixel = 1 / PixelRatio.get();
     if (request.type === 'move') {
       if (end === 'drag' || Math.abs((offsets[request.index - 1] ?? zero) - scrolled) > pixel)
@@ -281,16 +260,8 @@ export function KiCarousel(props: KiCarouselProps) {
       const travel = contentSize.width - layoutMeasurement.width;
       const target =
         targetContentOffset &&
-        (vertical
-          ? targetContentOffset.y
-          : direction === 'rtl'
-            ? travel - targetContentOffset.x
-            : targetContentOffset.x);
-      if (
-        (vertical ? velocity?.y : velocity?.x) ||
-        (target !== undefined && Math.abs(scrolled - target) > pixel)
-      )
-        return;
+        (direction === 'rtl' ? travel - targetContentOffset.x : targetContentOffset.x);
+      if (velocity?.x || (target !== undefined && Math.abs(scrolled - target) > pixel)) return;
     }
     scrolling.current = null;
     const nearest = offsets.reduce(
@@ -306,10 +277,10 @@ export function KiCarousel(props: KiCarouselProps) {
   const pause = () => {
     if (canRotate) setStopped(true);
   };
-  const previewLayout = layout !== 'single' && !vertical;
+  const previewLayout = layout !== 'single' && !fullScreen;
   const controls = {
-    previous: vertical ? 'chevron-up' : direction === 'rtl' ? 'chevron-right' : 'chevron-left',
-    next: vertical ? 'chevron-down' : direction === 'rtl' ? 'chevron-left' : 'chevron-right',
+    previous: direction === 'rtl' ? 'chevron-right' : 'chevron-left',
+    next: direction === 'rtl' ? 'chevron-left' : 'chevron-right',
   };
   return (
     <View
@@ -337,20 +308,12 @@ export function KiCarousel(props: KiCarouselProps) {
       <ScrollView
         ref={viewport}
         testID="kimen-carousel-viewport"
-        horizontal={!vertical}
+        horizontal
         pagingEnabled={limit > 1}
         snapToOffsets={width > 0 && offsets.length > 1 ? offsets : undefined}
         decelerationRate="fast"
         showsHorizontalScrollIndicator={false}
-        showsVerticalScrollIndicator={false}
-        scrollEnabled={limit > 1 || (vertical && contentHeight > height)}
-        onContentSizeChange={
-          vertical
-            ? (_width, height) => {
-                setContentHeight(height);
-              }
-            : undefined
-        }
+        scrollEnabled={limit > 1}
         onLayout={({ nativeEvent }) => {
           setWidth(nativeEvent.layout.width);
         }}
@@ -370,10 +333,13 @@ export function KiCarousel(props: KiCarouselProps) {
         }}
         style={{
           direction,
-          height: vertical ? height : undefined,
-          borderRadius: tokens[vertical ? 'ki-carousel-full-screen-radius' : 'ki-carousel-radius'],
+          height,
+          flexGrow: 0,
+          flexShrink: 0,
+          borderRadius:
+            tokens[fullScreen ? 'ki-carousel-full-screen-radius' : 'ki-carousel-radius'],
         }}
-        contentContainerStyle={{ direction, gap: vertical ? zero : gap }}
+        contentContainerStyle={{ direction, gap, alignItems: 'flex-start' }}
       >
         {items.map((item, order) => {
           const position = order + 1;
@@ -412,19 +378,14 @@ export function KiCarousel(props: KiCarouselProps) {
           return (
             <View
               key={key}
-              onLayout={
-                vertical
-                  ? ({ nativeEvent }) => {
-                      const next = nativeEvent.layout.height;
-                      setPageHeights((previous) =>
-                        previous.get(key) === next ? previous : new Map(previous).set(key, next),
-                      );
-                    }
-                  : undefined
-              }
+              onLayout={({ nativeEvent }) => {
+                const next = nativeEvent.layout.height;
+                setPageHeights((previous) =>
+                  previous.get(key) === next ? previous : new Map(previous).set(key, next),
+                );
+              }}
               style={{
                 width: width ? itemWidth : undefined,
-                minHeight: vertical ? height : undefined,
                 flexDirection: previewLayout ? 'row' : 'column',
                 gap: previewLayout ? gap : undefined,
               }}
@@ -435,7 +396,7 @@ export function KiCarousel(props: KiCarouselProps) {
                   value={{
                     name: carouselPositionText(slideLabel, position, count),
                     description: slideRoleDescription,
-                    fullScreen: vertical,
+                    fullScreen,
                     visible,
                   }}
                 >

@@ -148,7 +148,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S8 | Adapted | Focus on a native navigation control pauses rotation. |
 | S9 | Applies | Pause preserves the current slide and offers Play. |
 | S10 | Adapted | Trackpad hover temporarily pauses automatic rotation. |
-| S11 | Adapted | ScrollView presents the active slides with reachable controls across all layouts. |
+| S11 | Adapted | The horizontal pager presents the active slides and controls. The host screen scrolls tall content. |
 | S12 | Adapted | A preview is silent until its full slide is active. |
 | S13 | Adapted | A native token group supplies the navigation surface. |
 | S14 | Adapted | Increased contrast uses native outline and glyph tokens. |
@@ -163,9 +163,9 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S23 | Applies | Rotation preserves a larger interval. |
 | S24 | Not applicable | Agent-spec rendering belongs to the native GenUI lot. |
 | S25 | Adapted | Removing the React prop restores the generated default. |
-| S26 | Adapted | The ScrollView measures its own width and keeps all slides mounted for a stable height. |
+| S26 | Adapted | The pager keeps the measured width and sizes its height to the current slide. |
 | S27 | Adapted | Each leading page keeps its measured size, with a trailing or preceding preview. |
-| S28 | Adapted | Native measurement controls viewport sizing and takes its content height from mounted pages. |
+| S28 | Adapted | The viewport takes the current slide’s measured height. The host screen scrolls to the end of tall slides. |
 | S29 | Adapted | Native navigation and slides use the onmars control and card tokens. |
 | S30 | Adapted | Native pointer hover uses the theme’s navigation surface, ink and boundary. |
 | S31 | Adapted | The pressed state uses native theme paint. Only the glyph transforms, keeping the touch target fixed, and reduced motion removes that transform. |
@@ -184,7 +184,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S8 | Not applicable | The parent composition owns this behavior. |
 | S9 | Not applicable | The parent composition owns this behavior. |
 | S10 | Not applicable | The parent composition owns this behavior. |
-| S11 | Adapted | ScrollView presents the active slides with reachable controls across all layouts. |
+| S11 | Adapted | The horizontal pager presents the active slides and controls. The host screen scrolls tall content. |
 | S12 | Adapted | A preview is silent until its full slide is active. |
 | S13 | Not applicable | The parent composition owns this behavior. |
 | S14 | Not applicable | The parent composition owns this behavior. |
@@ -199,9 +199,9 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S23 | Not applicable | The parent composition owns this behavior. |
 | S24 | Not applicable | The parent composition owns this behavior. |
 | S25 | Not applicable | The parent composition owns this behavior. |
-| S26 | Adapted | The ScrollView measures its own width and keeps all slides mounted for a stable height. |
+| S26 | Adapted | The pager keeps the measured width and sizes its height to the current slide. |
 | S27 | Adapted | Each leading page keeps its measured size, with a trailing or preceding preview. |
-| S28 | Adapted | Native measurement controls viewport sizing and takes its content height from mounted pages. |
+| S28 | Adapted | The viewport takes the current slide’s measured height. The host screen scrolls to the end of tall slides. |
 | S29 | Adapted | Native navigation and slides use the onmars control and card tokens. |
 | S30 | Not applicable | The parent composition owns this behavior. |
 | S31 | Not applicable | The parent composition owns this behavior. |

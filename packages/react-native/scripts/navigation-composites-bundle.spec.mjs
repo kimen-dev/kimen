@@ -63,12 +63,7 @@ it('keeps an app-registered destination glyph in a production tab consumer', () 
 });
 
 it('keeps the carousel arrows in a production consumer', () => {
-  expect(registrations('ki-carousel')).toEqual([
-    'chevron-down',
-    'chevron-left',
-    'chevron-right',
-    'chevron-up',
-  ]);
+  expect(registrations('ki-carousel')).toEqual(['chevron-left', 'chevron-right']);
 });
 
 it('keeps tree disclosure, checked and mixed glyphs in a production consumer', () => {
