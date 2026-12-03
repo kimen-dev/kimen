@@ -5,7 +5,7 @@ import { KiMessage } from '@kimen/react-native/ki-message';
 import type { KiMessageProps } from '@kimen/react-native/ki-message';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager, Text } from 'react-native';
+import { AccessibilityInfo, I18nManager, Text } from 'react-native';
 import { messageGroups } from './message-support.js';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { action } from './overlay-support.js';
@@ -71,9 +71,10 @@ it('S3 S9 dispatches regenerate and rating once through accessibility activation
   expect(feedback.mock.calls).toEqual([[{ value: 'good' }], [{ value: 'bad' }]]);
 });
 
-it('S4 S5 S10 S11 requests a branch before display changes and announces the host update', async () => {
+it('S4 S5 S10 S11 requests a branch before display changes and announces the host update without moving focus', async () => {
   const branch = jest.fn();
   const spoken = announce();
+  const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const message = (index: number) => (
     <KiMessage branchIndex={index} branchCount={3} onKiBranchChange={branch}>
@@ -81,12 +82,17 @@ it('S4 S5 S10 S11 requests a branch before display changes and announces the hos
     </KiMessage>
   );
   const view = await renderNavigation(message(2), messageGroups);
-  await fireEvent.press(action('Next response'));
+  const next = action('Next response');
+  await fireEvent(next, 'focus');
+  await fireEvent.press(next);
   expect(branch).toHaveBeenCalledWith({ index: 3 });
   expect(screen.getByLabelText('Response 2 of 3')).toBeOnTheScreen();
   await view.rerender(navigationThemed(message(3), messageGroups));
   expect(spoken).toHaveBeenCalledWith('Response 3 of 3', { queue: true });
-  expect(state(action('Next response')).disabled).toBe(true);
+  expect(action('Next response')).toBe(next);
+  expect(next).toHaveProp('screenReaderFocusable', true);
+  expect(state(next).disabled).toBe(true);
+  expect(focus).not.toHaveBeenCalled();
   await fireEvent(action('Next response'), 'accessibilityTap');
   expect(branch).toHaveBeenCalledTimes(1);
   expect(screen.getByTestId('kimen-message-branches')).toHaveStyle({ direction: 'rtl' });

@@ -219,86 +219,85 @@ export function KiMessage(props: KiMessageProps) {
             />
           )}
         </View>
-        {shown ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap }}>
-            {toolbar && (
-              <View
-                role="toolbar"
-                accessibilityLabel={toolbar}
-                style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap }}>
+          {shown && toolbar && (
+            <View
+              role="toolbar"
+              accessibilityLabel={toolbar}
+              style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}
+            >
+              {messageActions?.map((action) => {
+                const rating = action.kind !== 'regenerate';
+                const checked = rating && selected === action.kind;
+                const paint = {
+                  fill: checked ? tokens['ki-surface-s1'] : surface,
+                  ink: pressedInk,
+                };
+                return (
+                  <CompositeAction
+                    key={action.kind}
+                    label={action.label}
+                    disabled={action.disabled ?? false}
+                    accessibilityRole={rating ? 'togglebutton' : 'button'}
+                    accessibilityState={rating ? { checked } : {}}
+                    paint={paint}
+                    style={
+                      checked
+                        ? {
+                            borderWidth: tokens['ki-control-border-width'],
+                            borderColor: pressedInk,
+                          }
+                        : {}
+                    }
+                    onActivate={() => {
+                      activate(action);
+                    }}
+                  >
+                    {(color) => (
+                      <Text style={{ ...text, color, flexShrink: 1 }}>{action.label}</Text>
+                    )}
+                  </CompositeAction>
+                );
+              })}
+            </View>
+          )}
+          {(shown || !toolbar) && nativeContent(actions, text)}
+          {shown && branches && (
+            <View
+              testID="kimen-message-branches"
+              style={{
+                direction,
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap,
+              }}
+            >
+              {branchControl('previous', previousBranchLabel ?? '')}
+              <Text
+                {...passiveAccessibility()}
+                accessibilityLabel={status}
+                role="status"
+                style={text}
               >
-                {messageActions?.map((action) => {
-                  const rating = action.kind !== 'regenerate';
-                  const checked = rating && selected === action.kind;
-                  const paint = {
-                    fill: checked ? tokens['ki-surface-s1'] : surface,
-                    ink: pressedInk,
-                  };
-                  return (
-                    <CompositeAction
-                      key={action.kind}
-                      label={action.label}
-                      disabled={action.disabled ?? false}
-                      accessibilityRole={rating ? 'togglebutton' : 'button'}
-                      accessibilityState={rating ? { checked } : {}}
-                      paint={paint}
-                      style={
-                        checked
-                          ? {
-                              borderWidth: tokens['ki-control-border-width'],
-                              borderColor: pressedInk,
-                            }
-                          : {}
-                      }
-                      onActivate={() => {
-                        activate(action);
-                      }}
-                    >
-                      {(color) => (
-                        <Text style={{ ...text, color, flexShrink: 1 }}>{action.label}</Text>
-                      )}
-                    </CompositeAction>
-                  );
-                })}
-              </View>
-            )}
-            {nativeContent(actions, text)}
-            {branches && (
-              <View
-                testID="kimen-message-branches"
-                style={{
-                  direction,
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  gap,
-                }}
-              >
-                {branchControl('previous', previousBranchLabel ?? '')}
-                <Text
-                  {...passiveAccessibility()}
-                  accessibilityLabel={status}
-                  role="status"
-                  style={text}
-                >
-                  {status}
-                </Text>
-                {branchControl('next', nextBranchLabel ?? '')}
-              </View>
-            )}
-          </View>
-        ) : (
-          <CompositeAction
-            label={showActionsLabel}
-            paint={{ fill: surface, ink: pressedInk }}
-            style={{ alignSelf: 'flex-start' }}
-            onActivate={() => {
-              setDisclosed(true);
-            }}
-          >
-            {(color) => <Text style={{ ...text, color, flexShrink: 1 }}>{showActionsLabel}</Text>}
-          </CompositeAction>
-        )}
+                {status}
+              </Text>
+              {branchControl('next', nextBranchLabel ?? '')}
+            </View>
+          )}
+          {!shown && (
+            <CompositeAction
+              label={showActionsLabel}
+              paint={{ fill: surface, ink: pressedInk }}
+              style={{ alignSelf: 'flex-start' }}
+              onActivate={() => {
+                setDisclosed(true);
+              }}
+            >
+              {(color) => <Text style={{ ...text, color, flexShrink: 1 }}>{showActionsLabel}</Text>}
+            </CompositeAction>
+          )}
+        </View>
       </View>
       {event && <View style={{ ...rule, flex: 1 }} />}
     </View>

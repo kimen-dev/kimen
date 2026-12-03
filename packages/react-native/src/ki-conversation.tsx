@@ -9,6 +9,8 @@ import { messageAuthor } from '#kimen-shared/ki-message-behavior';
 import { isAssistantReplyRole } from '#kimen-shared/ki-message-reply-order';
 import {
   Children,
+  cloneElement,
+  Fragment,
   isValidElement,
   useEffect,
   useLayoutEffect,
@@ -16,6 +18,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import type { ReactNode } from 'react';
 import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
@@ -57,6 +60,16 @@ function transcriptText(children: ReactNode): string {
     .filter(Boolean)
     .join(' ')
     .trim();
+}
+
+function transcriptItems(children: ReactNode, scope = ''): TranscriptItem[] {
+  return Children.toArray(children).flatMap((node) => {
+    if (!isValidElement<{ children?: ReactNode }>(node)) return [node];
+    if (node.type === Fragment) {
+      return transcriptItems(node.props.children, scope + JSON.stringify(node.key));
+    }
+    return [scope ? cloneElement(node, { key: scope + JSON.stringify(node.key) }) : node];
+  });
 }
 
 function messageProps(item: TranscriptItem): KiMessageProps | undefined {
@@ -111,7 +124,7 @@ export function KiConversation(props: KiConversationProps) {
     dragging: false,
   });
   const [away, setAway] = useState(false);
-  const items = useMemo(() => Children.toArray(children), [children]);
+  const items = useMemo(() => transcriptItems(children), [children]);
   useTranscriptAnnouncements(items);
   let latest = -1;
   items.forEach((item, index) => {
