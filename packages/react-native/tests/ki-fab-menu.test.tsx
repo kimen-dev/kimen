@@ -24,7 +24,6 @@ import {
   layoutFabFirstAction,
   material,
   measureFabFrames,
-  measureFrames,
   measurePanel,
   mockScreenReaderTarget,
   modal,
@@ -172,17 +171,18 @@ it('S3 S8 S15 S17 dismissal follows the scrim and accessibility policy on the sa
 });
 
 it('S12 S14 S20 S23 changes trigger and action treatments with state and theme', async () => {
-  const measure = measureFrames();
-  measure.mockImplementation((callback) => {
-    callback(0, 0, 320, 480);
-  });
+  measureFabFrames(
+    (callback) => {
+      callback(248, 400, 56, 56);
+    },
+    (callback) => {
+      callback(0, 0, 320, 480);
+    },
+  );
   const view = await renderOverlay(<KiFabMenu label="Actions">{items}</KiFabMenu>, {
     tokens: { 'ki-fab-menu-trigger-bg': '#243568', 'ki-fab-primary-bg': '#981267' },
   });
   expect(styles(action('Actions')).backgroundColor).toBe('#243568');
-  measure.mockImplementationOnce((callback) => {
-    callback(248, 400, 56, 56);
-  });
   await fireEvent.press(action('Actions'));
   const close = screen.getAllByRole('button', { name: 'Close menu' })[0];
   expect(close).toBeDefined();
@@ -378,13 +378,14 @@ it.each(placements)(
     const inset = 32;
     const size = 56;
     const offset = 16;
-    const measure = measureFrames(
-      [viewport.x, viewport.y, viewport.width, viewport.height],
-      [x, y, size, size],
+    measureFabFrames(
+      (callback) => {
+        callback(x, y, size, size);
+      },
+      (callback) => {
+        callback(viewport.x, viewport.y, viewport.width, viewport.height);
+      },
     );
-    measure.mockImplementation((callback) => {
-      callback(viewport.x, viewport.y, viewport.width, viewport.height);
-    });
     const select = jest.fn();
     const itemSelect = jest.fn();
     await renderOverlay(
@@ -452,8 +453,15 @@ it('S1 repositions a programmatically opened closer after host layout and inset 
   const x = 132;
   let triggerY = 300;
   let viewportHeight = 585;
-  let viewportTop = 1;
-  const measure = measureFrames([x, triggerY, 56, 56]);
+  const viewportTop = 1;
+  measureFabFrames(
+    (callback) => {
+      callback(x, triggerY, 56, 56);
+    },
+    (callback) => {
+      callback(1, viewportTop, 327, viewportHeight);
+    },
+  );
   const menu = (open: boolean, bottomInset: number) => (
     <KiFabMenu
       open={open}
@@ -467,13 +475,6 @@ it('S1 repositions a programmatically opened closer after host layout and inset 
     </KiFabMenu>
   );
   const view = await renderOverlay(menu(false, 32));
-  const measureViewport = (callback: (...bounds: number[]) => void) => {
-    callback(1, 1, 327, viewportHeight);
-  };
-  const measureOpener = (callback: (...bounds: number[]) => void) => {
-    callback(x, triggerY, 56, 56);
-  };
-  measure.mockImplementation(measureViewport);
   const expectPositions = (physicalTop: number, panelBottom: number) => {
     const close = first(expandedFab());
     const panel = screen.getByTestId('kimen-composite-sheet');
@@ -483,23 +484,19 @@ it('S1 repositions a programmatically opened closer after host layout and inset 
     );
   };
   triggerY = 510;
-  measure.mockImplementationOnce(measureViewport).mockImplementationOnce(measureOpener);
   await view.rerender(overlayTheme(menu(true, 32)));
   await layoutAnimatedFabCloser();
   expectPositions(498, 490);
 
-  measure.mockImplementationOnce(measureOpener);
   await view.rerender(overlayTheme(menu(true, 64)));
   await layoutAnimatedFabCloser();
   expectPositions(466, 458);
 
   const panel = screen.getByTestId('kimen-composite-sheet');
   viewportHeight = 480;
-  viewportTop = 0;
   await fireEvent(panel.parent ?? panel, 'layout', layout(327, viewportHeight));
 
   triggerY = 300;
-  measure.mockImplementationOnce(measureOpener);
   const opener = first(
     hosts('View').filter(
       ({ props }) => props.accessibilityLabel === 'Actions' && typeof props.onLayout === 'function',
@@ -528,13 +525,14 @@ it.each(unmeasuredOpeners)(
     const size = 64;
     const inset = 32;
     const margin = 16;
-    const measure = measureFrames(
-      [viewport.x, viewport.y, viewport.width, viewport.height],
-      [0, 0, 0, 0],
+    measureFabFrames(
+      (callback) => {
+        callback(0, 0, 0, 0);
+      },
+      (callback) => {
+        callback(viewport.x, viewport.y, viewport.width, viewport.height);
+      },
     );
-    measure.mockImplementation((callback) => {
-      callback(0, 0, 0, 0);
-    });
 
     const select = jest.fn();
     const itemSelect = jest.fn();
@@ -582,11 +580,15 @@ it.each(unmeasuredOpeners)(
 
 it('S1 S13 keeps the opener probe hidden until a fitting measurement arrives before the first frame', async () => {
   mockWindowBounds(328, 586);
-  const measure = measureFrames([1, 1, 327, 585]);
   let finishMeasure: ((...bounds: number[]) => void) | undefined;
-  measure.mockImplementationOnce((callback) => {
-    finishMeasure = callback;
-  });
+  measureFabFrames(
+    (callback) => {
+      finishMeasure = callback;
+    },
+    (callback) => {
+      callback(1, 1, 327, 585);
+    },
+  );
 
   await renderOverlay(
     <KiFabMenu open label="Actions" bottomInset={32} scrim={false}>
@@ -615,11 +617,15 @@ it('S1 S13 keeps the opener probe hidden until a fitting measurement arrives bef
 
 it('S13 flips the stack below a late top-edge opener without hiding the actions', async () => {
   mockWindowBounds(328, 586);
-  const measure = measureFrames([1, 1, 327, 585]);
   let finishMeasure: ((...bounds: number[]) => void) | undefined;
-  measure.mockImplementationOnce((callback) => {
-    finishMeasure = callback;
-  });
+  measureFabFrames(
+    (callback) => {
+      finishMeasure = callback;
+    },
+    (callback) => {
+      callback(1, 1, 327, 585);
+    },
+  );
   await renderOverlay(
     <KiFabMenu open label="Actions" bottomInset={32}>
       <KiFabMenuItem>Report</KiFabMenuItem>
@@ -792,10 +798,16 @@ it.each([
 it('S1 S13 starts a programmatic reopening at the fallback and discards the previous request', async () => {
   mockWindowBounds(328, 586);
   const requests: ((...bounds: number[]) => void)[] = [];
-  const measure = measureFrames([1, 1, 327, 585]);
-  measure.mockImplementationOnce((callback) => {
-    callback(132, 231, 56, 56);
-  });
+  let delayOpener = false;
+  measureFabFrames(
+    (callback) => {
+      if (delayOpener) requests.push(callback);
+      else callback(132, 231, 56, 56);
+    },
+    (callback) => {
+      callback(1, 1, 327, 585);
+    },
+  );
   const menu = (open: boolean) => (
     <KiFabMenu open={open} label="Actions" bottomInset={32}>
       <KiFabMenuItem>Report</KiFabMenuItem>
@@ -804,10 +816,7 @@ it('S1 S13 starts a programmatic reopening at the fallback and discards the prev
   );
   const view = await renderOverlay(menu(true));
   await layoutFabCloser();
-  measure.mockImplementation(function (this: { props: { accessibilityLabel?: string } }, callback) {
-    if (this.props.accessibilityLabel === 'Actions') requests.push(callback);
-    else callback(1, 1, 327, 585);
-  });
+  delayOpener = true;
   const close = () => first(expandedFab());
   const top = () => styles(close().parent ?? close()).top;
   expect(top()).toBe(230);
@@ -1066,11 +1075,10 @@ it.each(openingProfiles)(
         placementInputs,
         async ({ width, height, insets, gap, itemHeight, opener }) => {
           window = { ...originalWindow, width, height };
-          // Native measurements can refine the window by at most 1 dp on each axis.
-          const x = insets[0] % 2;
-          const y = insets[1] % 2;
-          const usableWidth = width - Math.max(x, insets[2] % 2);
-          const viewportHeight = height - Math.max(y, insets[3] % 2);
+          const x = insets[0] % width;
+          const y = insets[1] % height;
+          const usableWidth = width - x - (insets[2] % (width - x));
+          const viewportHeight = height - y - (insets[3] % (height - y));
           const hostInset = insets[4] % (height - y);
           const usableBottom = Math.min(y + viewportHeight, height - hostInset);
           const usableHeight = usableBottom - y;
@@ -1266,7 +1274,14 @@ it.each(shortFallbacks)(
   async ({ direction, height }) => {
     mockWindowBounds(328, 170);
     const viewport = { x: 1, y: 1, width: 327, height: 169 };
-    measureFrames([viewport.x, viewport.y, viewport.width, viewport.height], [132, 190, 56, 56]);
+    measureFabFrames(
+      (callback) => {
+        callback(132, 190, 56, 56);
+      },
+      (callback) => {
+        callback(viewport.x, viewport.y, viewport.width, viewport.height);
+      },
+    );
 
     await renderOverlay(
       <KiFabMenu open label="Actions" scrim={false} bottomInset={170 - viewport.y - height}>

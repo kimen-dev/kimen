@@ -22,7 +22,7 @@ import { resolveKiFabMenuProps } from './generated/ki-fab-menu.js';
 import { KiFabMenuItem } from './ki-fab-menu-item.js';
 import type { Frame } from './overlay-anchor.js';
 import { anchorPosition, useMeasuredFrame } from './overlay-anchor.js';
-import type { OverlayFocusTarget } from './overlay-focus.js';
+import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { useOverlayValue } from './overlay-value.js';
 import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
@@ -46,6 +46,67 @@ function contains(bounds: Frame, frame: Frame) {
     frame.x + frame.width <= bounds.x + bounds.width &&
     frame.y + frame.height <= bounds.y + bounds.height
   );
+}
+
+function useFabViewport(open: boolean, opening: number, width: number, height: number) {
+  const key = JSON.stringify([opening, width, height]);
+  const [sample, setSample] = useState<{ key: string; frame?: Frame }>({ key });
+  if (sample.key !== key) setSample({ key });
+  const targets = useRef<{ child: OverlayFocusTarget; root: OverlayOpenerRef } | null>(null);
+  const sequence = useRef(0);
+  const measure = useCallback(() => {
+    const child = targets.current?.child;
+    const root = targets.current?.root.current;
+    if (!open || !child || !root) return;
+
+    const request = ++sequence.current;
+    let outer: Frame | undefined;
+    let safeArea: Frame | undefined;
+    function publish() {
+      if (request !== sequence.current || !outer || !safeArea || !contains(outer, safeArea)) return;
+      const frame = safeArea;
+      setSample((previous) =>
+        previous.key !== key ||
+        (previous.frame?.x === frame.x &&
+          previous.frame.y === frame.y &&
+          previous.frame.width === frame.width &&
+          previous.frame.height === frame.height)
+          ? previous
+          : { key, frame },
+      );
+    }
+    // Ask both native views in the same request. The safe area can be smaller than the window.
+    root.measureInWindow((x, y, measuredWidth, measuredHeight) => {
+      const frame = { x, y, width: measuredWidth, height: measuredHeight };
+      if (
+        Math.abs(width - measuredWidth) <= 1 &&
+        Math.abs(height - measuredHeight) <= 1 &&
+        contains({ x: 0, y: 0, width, height }, frame)
+      ) {
+        outer = frame;
+        publish();
+      }
+    });
+    child.measureInWindow((x, y, width, height) => {
+      if (width <= 0 || height <= 0) return;
+      safeArea = { x, y, width, height };
+      publish();
+    });
+  }, [open, key, width, height]);
+  useLayoutEffect(() => {
+    measure();
+    return () => {
+      sequence.current += 1;
+    };
+  }, [measure]);
+
+  return {
+    attach: (child: OverlayFocusTarget | null, root: OverlayOpenerRef) => {
+      targets.current = child && { child, root };
+    },
+    measure,
+    frame: sample.key === key ? sample.frame : undefined,
+  };
 }
 
 function clampStart(start: number, size: number, extent: number) {
@@ -219,16 +280,8 @@ export function KiFabMenu(props: KiFabMenuProps) {
     [opening],
   );
   const { width, height, fontScale } = useWindowDimensions();
-  const windowFrame = { x: 0, y: 0, width, height };
-  const viewport = useFabFrame(open || presented, JSON.stringify([opening, width, height]));
-  const frame = viewport.frame;
-  const modalBounds =
-    frame &&
-    Math.abs(width - frame.width) <= 1 &&
-    Math.abs(height - frame.height) <= 1 &&
-    contains(windowFrame, frame)
-      ? frame
-      : windowFrame;
+  const viewport = useFabViewport(open || presented, opening, width, height);
+  const modalBounds = viewport.frame ?? { x: 0, y: 0, width, height };
   const inset = Math.max(0, bottomInset ?? 0);
   const usable = {
     ...modalBounds,

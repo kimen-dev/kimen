@@ -24,7 +24,10 @@ interface CompositeSheetProps {
   trigger?: ReactNode;
   placement?: OverlayPlacement;
   stack?: {
-    viewport: Pick<ReturnType<typeof useMeasuredFrame>, 'ref' | 'measure'>;
+    viewport: {
+      attach: (child: OverlayFocusTarget | null, root: OverlayOpenerRef) => void;
+      measure: () => void;
+    };
     panel: ViewStyle & { width: number; maxHeight: number };
     padding: ViewStyle;
     hidden: boolean;
@@ -162,7 +165,8 @@ export function CompositeSheet({
         onEscape={close}
         onClosed={onClosed}
       >
-        {(entry, panelRef) => {
+        {(entry, panelRef, root) => {
+          const stackViewport = stack?.viewport;
           const closeAction = !stack && (
             <View style={{ alignSelf: 'flex-end' }}>
               <CompositeAction
@@ -221,8 +225,14 @@ export function CompositeSheet({
           return (
             <OverlayClosing.Provider value={closing}>
               <View
-                ref={(stack?.viewport ?? viewport).ref}
-                onLayout={(stack?.viewport ?? viewport).measure}
+                ref={
+                  stackViewport
+                    ? (child) => {
+                        stackViewport.attach(child, root);
+                      }
+                    : viewport.ref
+                }
+                onLayout={stackViewport?.measure ?? viewport.measure}
                 collapsable={false}
                 pointerEvents="box-none"
                 style={{

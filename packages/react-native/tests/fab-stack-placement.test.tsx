@@ -225,7 +225,7 @@ it.each(['ltr', 'rtl'] as const)(
       await act(() => {
         changeWindow(windowWidth, windowHeight);
       });
-      expect(measure.mock.contexts).toHaveLength(2);
+      expect(measure.mock.contexts).toHaveLength(3);
       await commitFabFrame();
       const panel = screen.getByTestId('kimen-composite-sheet');
       const panelHeight = Number(styles(panel).maxHeight);
@@ -627,13 +627,16 @@ it.each(['ltr', 'rtl'] as const)(
     await act(() => {
       resizeFabWindow(320, 100);
     });
+    const staleLayout: Parameters<typeof measureFabFrames>[0] = (callback) => {
+      callback(0, 0, 320, 100);
+    };
     const measure = measureFabFrames(
       (callback) => {
         callback(0, 0, 0, 0);
       },
-      (callback) => {
-        callback(0, 0, 320, 100);
-      },
+      staleLayout,
+      'Actions',
+      staleLayout,
     );
     try {
       await renderOverlay(
@@ -669,5 +672,45 @@ it.each(['ltr', 'rtl'] as const)(
         resizeFabWindow(width, height);
       });
     }
+  },
+);
+
+it.each(['ltr', 'rtl'] as const)(
+  'S1 S13 clamps the %s close control and panel inside the inset safe area',
+  async (direction) => {
+    jest.useFakeTimers();
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const get = Dimensions.get.bind(Dimensions);
+    jest
+      .spyOn(Dimensions, 'get')
+      .mockImplementation((target) => ({ ...get(target), width: 320, height: 480 }));
+    const safeTop = 24;
+    const safeHeight = 422;
+    measureFabFrames(
+      (callback) => {
+        callback(0, 0, 0, 0);
+      },
+      (callback) => {
+        callback(0, safeTop, 320, safeHeight);
+      },
+    );
+    await renderOverlay(
+      <KiFabMenu open label="Actions">
+        {asyncLayoutActions}
+      </KiFabMenu>,
+      { direction },
+    );
+    await commitFabFrame();
+
+    const close = first(expandedFab());
+    expect(close).toBeVisible();
+    const closeBounds = styles(close.parent ?? close);
+    const closeTop = safeTop + Number(closeBounds.top);
+    expect(closeTop + Number(closeBounds.height)).toBe(safeTop + safeHeight);
+
+    const panel = styles(screen.getByTestId('kimen-composite-sheet'));
+    const panelTop = safeTop + Number(panel.top);
+    expect(panelTop).toBeGreaterThanOrEqual(safeTop);
+    expect(panelTop + Number(panel.height)).toBe(closeTop - triggerGap);
   },
 );

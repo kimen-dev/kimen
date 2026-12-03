@@ -7,7 +7,7 @@ import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
 import { afterEach, beforeEach, jest } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
-import { AccessibilityInfo, AppState, View } from 'react-native';
+import { AccessibilityInfo, AppState, Dimensions, View } from 'react-native';
 
 import { KimenThemeProvider } from '@kimen/react-native/theme';
 import type { KimenThemeProviderProps, NativeTokenGroup } from '@kimen/react-native/theme';
@@ -167,12 +167,17 @@ export function measureFabFrames(
   opener: ViewMeasurement['measureInWindow'],
   viewport: ViewMeasurement['measureInWindow'],
   label = 'Actions',
+  outer: ViewMeasurement['measureInWindow'] = (callback) => {
+    const { width, height } = Dimensions.get('window');
+    callback(0, 0, width, height);
+  },
 ) {
   return measureFrames().mockImplementation(function (
-    this: { props: { accessibilityLabel?: string } },
+    this: { props: { accessibilityLabel?: string; accessibilityViewIsModal?: boolean } },
     callback,
   ) {
-    if (this.props.accessibilityLabel === label) opener(callback);
+    if (this.props.accessibilityViewIsModal) outer(callback);
+    else if (this.props.accessibilityLabel === label) opener(callback);
     else viewport(callback);
   });
 }
