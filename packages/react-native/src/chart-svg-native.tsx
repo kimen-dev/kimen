@@ -37,6 +37,7 @@ interface ChartPaint {
   readonly typography: NativeTypography;
   readonly activate: (index: number) => void;
   readonly direction: 'ltr' | 'rtl';
+  readonly fontScale: number;
 }
 
 /** The shared SVG model uses logical anchors. Native SVG uses physical anchors. */
@@ -52,7 +53,7 @@ export function paintChartSvg(
   dim = false,
   cellInk?: string,
 ): ReactNode {
-  const { tokens, typography, activate, direction } = paint;
+  const { tokens, typography, activate, direction, fontScale } = paint;
   if (!isSvgNode(child)) {
     if (Array.isArray(child))
       return (child as readonly SvgChild[]).map((node, index) =>
@@ -90,6 +91,8 @@ export function paintChartSvg(
   const total = has('total');
   const label = child.tag === 'text';
   const face = total ? typography['heading-1'] : typography['caption-1'];
+  const scaleLength = (value: string | number | undefined) =>
+    value === undefined ? undefined : Number(value) * fontScale;
   const props = {
     ...Object.fromEntries(Object.entries(geometry).filter(([name]) => name !== 'data-series')),
     key: `${String(key)}:${String(markKey ?? '')}`,
@@ -102,7 +105,17 @@ export function paintChartSvg(
         }),
     ...(label
       ? {
-          fontSize: face.fontSize,
+          // Text uses physical dp. Cancel the viewport scale for this node
+          // after expressing its origin and font size in the same units.
+          ...(fontScale === 1
+            ? {}
+            : {
+                x: scaleLength(geometry['x']),
+                y: scaleLength(geometry['y']),
+                textLength: scaleLength(geometry['textLength']),
+                transform: `scale(${String(1 / fontScale)})`,
+              }),
+          fontSize: face.fontSize * fontScale,
           fontFamily: face.fontFamily,
           textAnchor: nativeAnchor(textAnchor, labelDirection === 'rtl'),
           alignmentBaseline,

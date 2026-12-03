@@ -63,7 +63,7 @@ it('S9 S27 mirrors inward Sankey endpoint label bounds', async () => {
   const view = await renderData(<KiChart {...sankey} />, [chart]);
   const intake = bounds('Intake 100');
   const resolved = bounds('Resolved 100');
-  const width = Number(svgHost().props.vbWidth);
+  const width = Number(svgHost().props.bbWidth);
 
   direction.replaceValue(true);
   await view.rerender(dataView(<KiChart {...sankey} />, [chart]));
@@ -80,7 +80,7 @@ it('S9 mirrors the radar axis label bounds with its spoke', async () => {
   const view = await renderData(<KiChart {...radar} />, [chart]);
   const coverage = bounds('Coverage');
   const speed = bounds('Speed');
-  const width = Number(svgHost().props.vbWidth);
+  const width = Number(svgHost().props.bbWidth);
   direction.replaceValue(true);
   await view.rerender(dataView(<KiChart {...radar} />, [chart]));
   expect(bounds('Coverage').left).toBeCloseTo(width - coverage.right);
@@ -105,6 +105,6 @@ it('S9 keeps the tracker’s explicitly left-to-right anchors physical in RTL', 
     [chart],
   );
   const label = bounds('API');
-  expect(label.right).toBe(Number(svgHost().props.vbWidth));
+  expect(label.right).toBe(Number(svgHost().props.bbWidth));
   expect(label.left).toBeLessThan(label.right);
 });

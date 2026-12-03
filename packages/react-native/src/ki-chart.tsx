@@ -198,6 +198,10 @@ export function KiChart(props: KiChartProps): ReactElement {
   const text = { ...typography['body-1'], color: tokens['ki-chart-fg'] };
   const actionText = { ...text, flexShrink: 1 };
   const plotWidth = plot?.width ?? width;
+  // Scale the shared layout as a unit so gutters, tick spacing and marks
+  // retain their proportions as labels grow. The native frame can scroll it.
+  const fontScale = Math.max(1, window.fontScale);
+  const displayWidth = plotWidth * fontScale;
   const activeTarget = targets[active];
   function inspect(index: number, datum = targets[index]?.values[0]) {
     if (!targets[index]) return;
@@ -349,10 +353,10 @@ export function KiChart(props: KiChartProps): ReactElement {
           })
         ) : plot ? (
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <ScrollView horizontal scrollEnabled={plotWidth > width} directionalLockEnabled>
+            <ScrollView horizontal scrollEnabled={displayWidth > width} directionalLockEnabled>
               <Svg
-                width={plotWidth}
-                height={height}
+                width={displayWidth}
+                height={height * fontScale}
                 viewBox={`0 0 ${String(plotWidth)} ${String(height)}`}
               >
                 <Rect
@@ -362,12 +366,21 @@ export function KiChart(props: KiChartProps): ReactElement {
                   onPress={(event) => {
                     const { locationX, locationY } = event.nativeEvent;
                     inspect(
-                      hitTest(targets, locationX, locationY, type === 'line' || type === 'area'),
+                      hitTest(
+                        targets,
+                        locationX / fontScale,
+                        locationY / fontScale,
+                        type === 'line' || type === 'area',
+                      ),
                     );
                   }}
                 />
                 {[plot.grid, plot.marks, plot.crosshair].map((layer, index) =>
-                  paintChartSvg(layer, { tokens, typography, activate: inspect, direction }, index),
+                  paintChartSvg(
+                    layer,
+                    { tokens, typography, activate: inspect, direction, fontScale },
+                    index,
+                  ),
                 )}
               </Svg>
             </ScrollView>
