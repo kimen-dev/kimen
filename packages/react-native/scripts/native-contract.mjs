@@ -415,6 +415,11 @@ function generateComponent(tag, definition, stencil, entry) {
     citationOrder: ['readonly string[]', 'Cited reference IDs in reading order.'],
     onOpen: ['(detail: { name: string }) => void', 'Request that the host open this file.'],
     openLabel: ['string', 'Accessible open action, followed by the file name.', '"Open"'],
+    currentTime: ['number', 'Playback position in seconds, supplied by the host.'],
+    loadCaptions: [
+      '(source: string, signal: AbortSignal) => string | Promise<string>',
+      'Read an authorized WebVTT source. Cancel pending work when the signal is aborted.',
+    ],
     allowedOrigins: [
       'readonly string[]',
       'Allowed canonical HTTP(S) origins for Markdown links and images. An empty list blocks all destinations.',
