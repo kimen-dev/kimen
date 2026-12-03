@@ -31,7 +31,7 @@ const compareGeometry = (node: ReturnType<typeof button>) => {
   return { minWidth, minHeight, width, direction };
 };
 
-it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry, block activation, announce once and retain focus affordances', async () => {
+it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry, block activation and hardware focus, and announce once', async () => {
   const spoken = announce();
   const action = jest.fn();
   const timing = jest.spyOn(Animated, 'timing');
@@ -76,8 +76,8 @@ it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry, block activ
         );
       }),
     ).toHaveLength(1);
-    expect(button().props.focusable).toBe(true);
-    expect(getOutline().length).toBeGreaterThan(0);
+    expect(button().props.focusable).toBe(false);
+    expect(getOutline()).toHaveLength(0);
     expect(first(hosts('RNSVGCircle')).props.r).toBeGreaterThan(0);
     await fireEvent.press(button());
     await fireEvent(button(), 'accessibilityTap');

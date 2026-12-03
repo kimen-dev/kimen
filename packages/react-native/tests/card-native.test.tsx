@@ -6,10 +6,43 @@ import { Pressable, Text, View } from 'react-native';
 
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiCard } from '@kimen/react-native/ki-card';
+import { KiIcon } from '@kimen/react-native/ki-icon';
+import '@kimen/react-native/icons/x';
+import { KiIconButton } from '@kimen/react-native/ki-icon-button';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-card';
+import { tokens as icon } from '@kimen/react-native/theme/onmars/ki-icon';
+import { tokens as iconButton } from '@kimen/react-native/theme/onmars/ki-icon-button';
 import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { renderThemed, styles } from './support.js';
+
+it('S1 isolates a tap in the glyph area of a disabled footer icon button', async () => {
+  const open = jest.fn();
+  const archive = jest.fn();
+  await renderThemed(
+    <KiCard
+      interactive
+      header="Open project"
+      onKiActivate={open}
+      footer={
+        <KiIconButton disabled label="Archive" onClick={archive}>
+          <View testID="archive-glyph">
+            <KiIcon name="x" />
+          </View>
+        </KiIconButton>
+      }
+    />,
+    { groups: [tokens, button, spinner, icon, iconButton] },
+  );
+  const target = screen.getByRole('button', { name: 'Archive' });
+  expect(target).toBeDisabled();
+  expect(target.props.focusable).toBe(false);
+  await userEvent
+    .setup()
+    .press(screen.getByTestId('archive-glyph', { includeHiddenElements: true }));
+  expect(open).not.toHaveBeenCalled();
+  expect(archive).not.toHaveBeenCalled();
+});
 
 it('S1 runs one card action and preserves the independent footer', async () => {
   const activate = jest.fn();

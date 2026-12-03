@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
 
 import { ActivityRing, useAnnouncement } from './activity.js';
@@ -163,16 +163,17 @@ export function Control({
       accessibilityLabel={label}
       accessibilityHint={hint}
       accessibilityState={{ ...state, disabled: blocked, busy: pending }}
+      accessibilityRespondsToUserInteraction={!blocked}
       onAccessibilityTap={activate}
-      focusable={!disabled}
-      disabled={disabled ? true : undefined}
+      // Keep Pressability's responder so blocked touches stay inside this control.
+      focusable={!blocked}
       onFocus={() => {
         setFocused(true);
       }}
       onBlur={() => {
         setFocused(false);
       }}
-      onPress={activate}
+      onPress={blocked ? undefined : activate}
       onPressIn={() => {
         setPressed(!blocked);
       }}
@@ -196,7 +197,7 @@ export function Control({
           borderRadius: radius,
           borderWidth: tokens['ki-button-border-width'],
           boxShadow: shadow,
-          ...(focused && !disabled
+          ...(focused && !blocked
             ? {
                 outlineColor: tokens['ki-button-focus-ring-color'],
                 outlineWidth: tokens['ki-button-focus-ring-width'],
@@ -287,6 +288,8 @@ export function Control({
           </View>
         )}
       </View>
+      {/* Android hit-tests descendants of disabled views, including the space outside the paint. */}
+      {blocked && <View collapsable={false} style={StyleSheet.absoluteFill} />}
     </Pressable>
   );
 }

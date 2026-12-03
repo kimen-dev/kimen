@@ -216,13 +216,13 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S3 | Adapted | Retain geometry in RTL and compact density. |
 | S4 | Adapted | Restore content and activation when loading ends. |
 | S5 | Adapted | Disabled appearance and focus exclusion take precedence. Show no ring and announce no loading. |
-| S6 | Adapted | Block touch and programmatic native activation while loading. |
-| S7 | Adapted | Block hardware or accessibility activation while focus remains. |
-| S8 | Adapted | Remain in native hardware focus order and show focus where supported. |
+| S6 | Adapted | Claim touches while loading and block activation on both the control and its containing action. |
+| S7 | Adapted | Block hardware and accessibility activation during loading. |
+| S8 | Adapted | Leave native hardware focus order during loading and rejoin it when the action becomes available. |
 | S9 | Not applicable | Native does not serialize HTML form submissions. |
 | S10 | Not applicable | Native does not perform HTML form resets. |
-| S11 | Adapted | Keep the name and expose busy and unavailable state while remaining focusable. |
-| S12 | Adapted | Announce the default label once at the loading transition without moving focus. |
+| S11 | Adapted | Keep the accessible name and expose busy and unavailable state without a hardware focus stop. |
+| S12 | Adapted | Announce the default label once at the loading transition. |
 | S13 | Adapted | Announce the supplied localized loading label. |
 | S14 | Adapted | Start continuous ring animation when motion is enabled. |
 | S15 | Adapted | Draw a stationary ring under reduced motion. |
@@ -242,13 +242,13 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S3 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
 | S4 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
 | S5 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
-| S6 | Adapted | Block touch and programmatic native activation while loading. |
-| S7 | Adapted | Block hardware or accessibility activation while focus remains. |
-| S8 | Adapted | Remain in native hardware focus order and show focus where supported. |
+| S6 | Adapted | Claim touches while loading and block activation on both the control and its containing action. |
+| S7 | Adapted | Block hardware and accessibility activation during loading. |
+| S8 | Adapted | Leave native hardware focus order during loading and rejoin it when the action becomes available. |
 | S9 | Not applicable | Native does not serialize HTML form submissions. |
 | S10 | Not applicable | Native does not perform HTML form resets. |
-| S11 | Adapted | Keep the name and expose busy and unavailable state while remaining focusable. |
-| S12 | Adapted | Announce the default label once at the loading transition without moving focus. |
+| S11 | Adapted | Keep the accessible name and expose busy and unavailable state without a hardware focus stop. |
+| S12 | Adapted | Announce the default label once at the loading transition. |
 | S13 | Adapted | Announce the supplied localized loading label. |
 | S14 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
 | S15 | Adapted | Draw a stationary ring under reduced motion. |

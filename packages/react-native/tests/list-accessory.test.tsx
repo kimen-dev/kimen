@@ -4,11 +4,47 @@ import { expect, it, jest } from '@jest/globals';
 import { screen, userEvent } from '@testing-library/react-native';
 import { Pressable, Text } from 'react-native';
 
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
 import { tokens as list } from '@kimen/react-native/theme/onmars/ki-list';
 import { accessories, accessoryTheme, activationPaths } from './list-accessory-cases.js';
 import { renderThemed } from './support.js';
+
+it('S3 isolates a loading row accessory from its href and an ancestor Pressable', async () => {
+  const save = jest.fn();
+  const route = jest.fn();
+  const parent = jest.fn();
+  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  await renderThemed(
+    <Pressable onPress={parent}>
+      <KiList label="Settings">
+        <KiListItem
+          href="/settings"
+          end={
+            <KiButton loading onClick={save}>
+              Save
+            </KiButton>
+          }
+        >
+          Settings
+        </KiListItem>
+      </KiList>
+    </Pressable>,
+    { ...accessoryTheme, onNavigate: route },
+  );
+  const target = screen.getByRole('button', { name: 'Save' });
+  expect(target).toBeDisabled();
+  expect(target.props.focusable).toBe(false);
+  expect(target.props.accessibilityRespondsToUserInteraction).toBe(false);
+  const user = userEvent.setup();
+  await user.press(screen.getByText('Save', { includeHiddenElements: true }));
+  expect(save).not.toHaveBeenCalled();
+  expect(route).not.toHaveBeenCalled();
+  expect(parent).not.toHaveBeenCalled();
+  await user.press(screen.getByRole('link', { name: 'Settings' }));
+  expect(route.mock.calls).toEqual([['/settings']]);
+});
 
 it.each(accessories)(
   'S3 S9 keeps the authored $role and generated destination independent',

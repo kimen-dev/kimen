@@ -4,16 +4,55 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
 import { Pressable, Text } from 'react-native';
 
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiCard } from '@kimen/react-native/ki-card';
 import { KiLink } from '@kimen/react-native/ki-link';
+import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-card';
 import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
+import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialCard } from '@kimen/react-native/theme/material3/ki-card';
 import { first, hosts, renderThemed, styles, themed } from './support.js';
 
 const theme = { groups: [tokens, link] };
 const surface = () => first(hosts('View'));
+
+it('S15 isolates a tap on the text of a disabled footer button', async () => {
+  const open = jest.fn();
+  const archive = jest.fn();
+  await renderThemed(
+    <KiCard
+      interactive
+      header="Open project"
+      onKiActivate={open}
+      footer={
+        <KiButton disabled onClick={archive}>
+          Archive
+        </KiButton>
+      }
+    />,
+    { groups: [tokens, button, spinner] },
+  );
+  const target = screen.getByRole('button', { name: 'Archive' });
+  expect(target).toBeDisabled();
+  expect(target.props.focusable).toBe(false);
+  await userEvent.setup().press(screen.getByText('Archive'));
+  expect(open).not.toHaveBeenCalled();
+  expect(archive).not.toHaveBeenCalled();
+  expect(target.props.accessibilityRespondsToUserInteraction).toBe(false);
+  const hitArea = first(target.queryAll((node) => node.props.collapsable === false));
+  expect(styles(hitArea)).toMatchObject({ position: 'absolute', top: 0, bottom: 0 });
+  await userEvent.setup().press(hitArea);
+  expect(open).not.toHaveBeenCalled();
+  expect(archive).not.toHaveBeenCalled();
+  const paint = () =>
+    target.queryAll((node) => styles(node).backgroundColor !== undefined).map(styles);
+  const resting = paint();
+  await fireEvent(target, 'pressIn');
+  expect(paint()).toEqual(resting);
+  await fireEvent(target, 'pressOut');
+});
 
 it('S1 S2 S3 S4 S5 presents regions in source order without a passive focus stop', async () => {
   const view = await renderThemed(
