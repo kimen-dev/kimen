@@ -10,6 +10,9 @@
   "sizeBudget": {
     "mcpApps": {
       "raw": 25
+    },
+    "fullSheetPages": {
+      "tenComponents": 106
     }
   }
 }

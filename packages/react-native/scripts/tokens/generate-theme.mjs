@@ -16,6 +16,8 @@ import { DENSITIES, MODES } from '../../../tokens/scripts/theme-stylesheet.mjs';
 import { resolveNativeComposition } from './native-values.mjs';
 
 const tokensRoot = new URL('../../../tokens/', import.meta.url);
+// These breakpoints are consumed only by measured native layouts.
+const navigationTokens = fileURLToPath(new URL('tokens/native/navigation.tokens.json', tokensRoot));
 const require = createRequire(new URL('package.json', tokensRoot));
 const StyleDictionary = require('style-dictionary').default;
 const output = new URL('../../src/generated/tokens/', import.meta.url);
@@ -32,6 +34,7 @@ async function dictionary(config) {
   return new StyleDictionary({
     ...config,
     ...relativePaths,
+    source: [...relativePaths.source, navigationTokens],
     platforms: { 'react-native': { transforms: ['name/kebab'] } },
   }).getPlatformTokens('react-native');
 }

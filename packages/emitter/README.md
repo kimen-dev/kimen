@@ -91,12 +91,17 @@ when the sentence depends on markup or props the host might forbid.
 The root Emitter uses structural guidance for restricted entries without
 loading the approval data. Both imports list a narrowed chart's eligible
 types and distinguish required fields from optional fields for each plot.
+Each field names its plot-specific JSON Schema profile, with its types and
+limits.
 Give plot-specific advice a `plots` list, such as `['histogram']`. At least
 one listed plot must remain eligible and accept every bound field. Omit
 plot declarations for general chart guidance that can be dropped when the
 plot set changes. Pass
 `{ guidance: 'available-props' }` to the prompt subpath to derive shared
-collection and action instructions from the selected props.
+collection and action instructions from the selected props. In restricted
+prompts, a dialog's named action fires on confirmation only with a non-blank
+`confirm-label`. The prompt subpath derives citation and dialog invoker
+references when their endpoints are offered.
 
 An MCP host can use `uiSpecCompactJsonSchema(catalog, options)` as its
 tool's advertised input schema. It retains the component branches, named
@@ -107,7 +112,9 @@ catalog and options to both so the lookup covers the announced vocabulary.
 The lookup returns a standalone UI-spec schema rooted at the requested
 component, with compact branches for the other components in its children.
 The announcement includes full constraints for its advertised page patterns,
-even in slots. Validate the complete document against the announcement, then
+even in slots. A page pattern is withheld when a dependency's stock prop
+vocabulary is narrowed, so an untested alternative cannot write a removed
+prop or enum value. Validate the complete document against the announcement, then
 walk every literal component node in the original tree. Validate each node as
 `{ version: 1, root: node, actions }` against its on-demand contract, using
 the original document's actions. Recurse through its slot children and apply

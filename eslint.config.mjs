@@ -12,6 +12,8 @@ const moduleBoundaries = {
   enforceBuildableLibDependency: true,
   // The standalone server bundles the same DOM-free chart geometry.
   allow: [
+    // The native build validates this package-private glyph specifier.
+    '^#kimen-glyph/[a-z0-9]+(?:-[a-z0-9]+)*$',
     '^\\.\\./\\.\\./elements/src/components/ki-chart/chart-(data|donut|format|grid|model|plot|svg|types)\\.js$',
     // The on-demand export bundles the same Scene contracts and player timing.
     '^(?:\\.\\./){3,4}animation/dist/(?:index|contracts/scene-(?:definition|validation))\\.js$',
@@ -147,6 +149,19 @@ export default tseslint.config(
     rules: {
       // Art. IV/VIII mechanical enforcement: no cross-package leakage, adapters isolated
       '@nx/enforce-module-boundaries': ['error', moduleBoundaries],
+    },
+  },
+  {
+    // The native build admits only generated glyph geometry and binds its own registry.
+    files: ['packages/react-native/src/**/*.{ts,tsx}'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [...moduleBoundaries.allow, '^\\.\\./\\.\\./elements/icons/[a-z][a-z0-9-]*\\.js$'],
+        },
+      ],
     },
   },
   {

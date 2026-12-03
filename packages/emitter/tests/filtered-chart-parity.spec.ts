@@ -50,8 +50,13 @@ function filtered(...removed: string[]): Catalog {
 }
 
 function withoutPlots(...removed: string[]): Catalog {
-  const catalog = filtered();
-  const chart = catalogData.components['ki-chart'];
+  return narrowPlots(filtered(), removed);
+}
+
+function narrowPlots(catalog: Catalog, removed: readonly string[]): Catalog {
+  const chart = catalog.components['ki-chart'];
+  const type = chart?.props['type'];
+  if (!chart || !type) return catalog;
   return {
     ...catalog,
     components: {
@@ -61,8 +66,8 @@ function withoutPlots(...removed: string[]): Catalog {
         props: {
           ...chart.props,
           type: {
-            ...chart.props.type,
-            values: chart.props.type.values.filter((name) => !removed.includes(name)),
+            ...type,
+            values: type.values?.filter((name) => !removed.includes(name)),
           },
         },
       },
@@ -331,6 +336,9 @@ it('S4 compares chart contracts and guarded rendering for every single and paire
     for (const [removed, catalog] of [
       ...removals.map((removed) => [removed, filtered(...removed)] as const),
       ...plotRemovals.map((plots) => [[], withoutPlots(...plots)] as const),
+      ...names.flatMap((name) =>
+        plots.map((plot) => [[name], narrowPlots(filtered(name), [plot])] as const),
+      ),
     ]) {
       const full = chartShape(artifact(uiSpecJsonSchema(catalog, options)));
       const detail = uiSpecComponentJsonSchema(catalog, 'ki-chart', options);
@@ -388,7 +396,7 @@ it('S4 compares chart contracts and guarded rendering for every single and paire
         }
       }
     }
-    expect(cases).toBe(131_872);
+    expect(cases).toBe(196_768);
     expect(omissionChecks).toBeGreaterThan(0);
     console.log(
       `Chart render differential: ${String(cases)} general and ${String(omissionChecks)} required/optional checks`,

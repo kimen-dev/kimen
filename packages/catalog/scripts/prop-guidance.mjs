@@ -1,3 +1,4 @@
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Build-time input shared with the chart validator.
 import { chartContracts } from '../../elements/src/components/ki-chart/chart-contract.ts';
 
 const plotFields = new Set(

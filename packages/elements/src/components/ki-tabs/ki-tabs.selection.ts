@@ -60,3 +60,34 @@ export function resolveSelection(tabs: TabRecord[], requestedValue?: string): nu
   const fallbackIndex = tabs.findIndex((tab) => !tab.disabled && !tab.duplicate);
   return fallbackIndex >= 0 ? fallbackIndex : null;
 }
+
+interface SelectionState {
+  value: string;
+  pendingValue: string;
+  previousIndex?: number | undefined;
+}
+
+export function resolveTabSelectionState(
+  tabs: TabRecord[],
+  state: SelectionState,
+  requestedValue?: string,
+): { index: number | null; pendingValue: string } {
+  const owns = (value: string) => tabs.some((tab) => tab.value === value && !tab.duplicate);
+  const pending = requestedValue ?? state.pendingValue;
+  const pendingOwned = pending !== '' && owns(pending);
+  const wanted = requestedValue ?? (pendingOwned ? pending : state.value);
+  const pendingValue = pendingOwned ? '' : pending;
+  const previous = state.previousIndex === undefined ? undefined : tabs[state.previousIndex];
+
+  // A retained tab may change its own value while keeping the selection.
+  if (
+    requestedValue === undefined &&
+    !owns(wanted) &&
+    previous &&
+    !previous.disabled &&
+    !previous.duplicate
+  ) {
+    return { index: state.previousIndex ?? null, pendingValue };
+  }
+  return { index: resolveSelection(tabs, wanted), pendingValue };
+}

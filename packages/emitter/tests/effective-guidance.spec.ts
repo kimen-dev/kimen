@@ -284,7 +284,12 @@ it('S9 pairs the source-id on the offered source with ref on the citation', () =
     'Use the same value in `ki-source.props["source-id"]` and `ki-citation.props.ref`.';
   for (const verbosity of [undefined, 'compact'] as const) {
     const options = { closedTree: true, verbosity };
-    const text = promptText(catalogPrompt(offer(...fixtures, narrow('ki-source', [])), options));
+    const offered = offer(...fixtures, narrow('ki-source', []));
+    const text = promptText(catalogPrompt(offered, options));
+    const open = promptText(catalogPrompt(offered, { verbosity, guidance: 'available-props' }));
+    expect(open).toContain(pairing);
+    expect(open).not.toContain('ID or source-id');
+    expect(open).not.toContain('on both the source and its citations');
     expect(text).toContain(pairing);
     expect(text).not.toContain('ID or source-id');
     expect(text).not.toContain('on both the source and its citations');
@@ -394,5 +399,26 @@ it('S1 explains that only a non-blank confirm-label selects ki-confirm', async (
     }
   } finally {
     await realm.happyDOM.close();
+  }
+});
+
+it('S1 uses a registered entry’s original vocabulary even when its tag matches a stock tag', () => {
+  const title = 'Consumer card.';
+  const registered = createCatalog({
+    components: {
+      'ki-card': {
+        tag: 'ki-card',
+        description: title,
+        whenToUse: 'Show a brief note.',
+        whenNotToUse: 'Skip it for headings.',
+        props: { label: { type: 'string', description: 'Visible title.' } },
+        slots: {},
+        events: {},
+      },
+    },
+  });
+  if (!registered.ok) throw new Error(JSON.stringify(registered.issues));
+  for (const prompt of [rootPrompt, catalogPrompt]) {
+    expect(promptText(prompt(registered.catalog))).toContain(title);
   }
 });

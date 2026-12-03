@@ -17,13 +17,38 @@ export function catalogPrompt(catalog: Catalog, options: PromptOptions = {}): De
   }
   const filter =
     mode === undefined ? { prose: filterProse } : { ...PROP_GUIDANCE, prose: filterProse };
-  const prompt = formatCatalogPrompt(catalog, options, filter);
-  if (!prompt.ok) return prompt;
+  const verbosity: string | undefined = options.verbosity;
+  if (verbosity !== undefined && verbosity !== 'compact') {
+    return formatCatalogPrompt(catalog, options, filter);
+  }
   const entries = resolveEntries(catalog, options);
   if (!entries.ok) return entries;
-  if (mode === undefined && options.closedTree !== true && !entries.artifact.some(isNarrowed)) {
-    return prompt;
-  }
+  const restricted =
+    options.closedTree === true ||
+    mode !== undefined ||
+    entries.artifact.some((entry) => isNarrowed(entry));
+  if (!restricted) return formatCatalogPrompt(catalog, options, filter);
+
+  // Composition instructions are derived from the offered endpoints below.
+  // Omit legacy prose on those entries even when only their counterpart
+  // is narrowed. The closed path already filters every entry.
+  const compositionTags = new Set(['ki-button', 'ki-icon-button', 'ki-source', 'ki-citation']);
+  const effective =
+    options.closedTree === true
+      ? catalog
+      : {
+          ...catalog,
+          components: {
+            ...catalog.components,
+            ...Object.fromEntries(
+              entries.artifact
+                .filter(([tag]) => compositionTags.has(tag))
+                .map(([tag, entry]) => [tag, filterProse(entry, false)]),
+            ),
+          },
+        };
+  const prompt = formatCatalogPrompt(effective, options, filter);
+  if (!prompt.ok) return prompt;
   const lines = compositionGuidance(entries.artifact);
   return lines.length === 0
     ? prompt

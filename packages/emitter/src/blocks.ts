@@ -10,7 +10,9 @@ export function emissionBlocks(
   // A block publishes all of its alternatives, including ones its example
   // does not exercise. Withhold it if a dependency's stock prop contract is
   // narrowed, since an alternative can write a missing field or enum value.
-  const available = new Set(entries.filter((entry) => !isNarrowed(entry)).map(([tag]) => tag));
+  const available = new Set(
+    entries.filter((entry) => !isNarrowed(entry, true)).map(([tag]) => tag),
+  );
   return listBlocks().flatMap((block) => {
     if (
       !block.components.every((tag) => available.has(tag)) ||

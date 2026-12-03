@@ -46,9 +46,10 @@ export type Derivation<T> =
 /** One resolved catalog entry, keyed by its tag, in deterministic order. */
 export type ResolvedEntry = readonly [string, CatalogEntry];
 
-export function isNarrowed([tag, { props, guidanceProps }]: ResolvedEntry): boolean {
+export function isNarrowed([tag, { props, guidanceProps }]: ResolvedEntry, stock = false): boolean {
   const base = getCatalogEntry(tag)?.props ?? {};
-  const names: readonly string[] = Array.isArray(guidanceProps) ? guidanceProps : Object.keys(base);
+  const names: readonly string[] =
+    !stock && Array.isArray(guidanceProps) ? guidanceProps : Object.keys(base);
   return names.some(
     (name) =>
       !Object.hasOwn(props, name) ||

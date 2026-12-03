@@ -135,7 +135,9 @@ describe('host guidance', () => {
     const catalog: Catalog = { ...catalogData, components: { 'ki-chip': { ...entry, props } } };
     const result = propAwarePrompt(catalog, { guidance: 'available-props', verbosity: 'compact' });
     expect(result.ok && result.artifact).not.toMatch(/\bremovable\b/u);
-    expect(result.ok && result.artifact).toContain('map each event that should act');
+    expect(result.ok && result.artifact).toContain(
+      '{"<event>": "<action>"} fires each listed event',
+    );
   });
 
   it('S1 derives collection guidance from the offered field props', () => {

@@ -4,7 +4,12 @@ import '../../../icons/circle-alert.js';
 import { Component, Element, Prop, State, h } from '@stencil/core';
 import { anchorChild } from '../../utils/anchor-child';
 import type { KiStepState } from '../ki-step/ki-step';
-import { formatStepSummary, resolveStepState } from './ki-stepper.state';
+import {
+  completedStepHref,
+  formatStepSummary,
+  resolveStepState,
+  stepTextOrDefault,
+} from './ki-stepper.state';
 
 export type KiStepperOrientation = 'horizontal' | 'vertical';
 
@@ -29,11 +34,6 @@ const STATE_LABELS = {
 const SUMMARY_LABEL = 'Step {current} of {total}';
 const COUNT_LABEL = 'Steps ({total})';
 let nextSlotId = 0;
-
-function textOrDefault(text: string | undefined, fallback: string): string {
-  const trimmed = text?.trim() ?? '';
-  return trimmed.length === 0 ? fallback : trimmed;
-}
 
 /**
  * An ordered, responsive view of progress through named steps.
@@ -176,7 +176,7 @@ export class KiStepper {
         state,
         authored: anchor !== undefined,
         authoredCurrent: anchor?.hasAttribute('aria-current') === true,
-        href: !anchor && state === 'done' ? element.getAttribute('href')?.trim() : undefined,
+        href: completedStepHref(state, element.getAttribute('href'), anchor !== undefined),
         description: element.getAttribute('description'),
       });
     }
@@ -196,7 +196,7 @@ export class KiStepper {
       upcoming: this.upcomingLabel,
       error: this.errorLabel,
     };
-    return textOrDefault(labels[state], STATE_LABELS[state]);
+    return stepTextOrDefault(labels[state], STATE_LABELS[state]);
   }
 
   private renderStep(step: Step, index: number) {
@@ -257,8 +257,8 @@ export class KiStepper {
     const summary = formatStepSummary(
       this.steps.findIndex(({ state }) => state === 'current') + 1,
       this.steps.length,
-      textOrDefault(this.summaryLabel, SUMMARY_LABEL),
-      textOrDefault(this.countLabel, COUNT_LABEL),
+      stepTextOrDefault(this.summaryLabel, SUMMARY_LABEL),
+      stepTextOrDefault(this.countLabel, COUNT_LABEL),
     );
     return [
       horizontal && this.steps.length > 0 && (
