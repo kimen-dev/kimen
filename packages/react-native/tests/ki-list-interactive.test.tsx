@@ -5,12 +5,15 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
 import { I18nManager, Platform, Pressable, Text, View } from 'react-native';
 
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiLink } from '@kimen/react-native/ki-link';
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
+import { tokens as buttonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-list';
 import { tokens as itemTokens } from '@kimen/react-native/theme/onmars/ki-list-item';
 import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
+import { tokens as spinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialList } from '@kimen/react-native/theme/material3/ki-list';
 import { tokens as materialItem } from '@kimen/react-native/theme/material3/ki-list-item';
@@ -621,4 +624,29 @@ it('S9 uses a passive child’s accessibility label in a mixed trailing button n
     theme,
   );
   expect(screen.getByRole('button', { name: 'Remove' })).toHaveProp('accessibilityLabel', 'Remove');
+});
+
+it('S9 forwards the passive trailing name through KiButton to the native button', async () => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <KiButton onClick={remove}>
+            Remove
+            <Text accessibilityRole="link" onPress={jest.fn()}>
+              Preview
+            </Text>
+          </KiButton>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    { groups: [...theme.groups, buttonTokens, spinnerTokens] },
+  );
+  const button = screen.getByRole('button', { name: 'Remove' });
+  expect(button).toHaveProp('accessibilityLabel', 'Remove');
+  await fireEvent.press(button);
+  expect(remove).toHaveBeenCalledTimes(1);
 });
