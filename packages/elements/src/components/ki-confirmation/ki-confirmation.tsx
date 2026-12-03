@@ -10,6 +10,7 @@ import {
   Watch,
 } from '@stencil/core';
 import {
+  canReportDecision,
   hasText,
   isDecisionAvailable,
   warnIfDecisionLabelsMissing,
@@ -162,7 +163,7 @@ export class KiConfirmation {
   #report(event: MouseEvent, revision: number, approved: boolean): void {
     // Only the named decision event may reach an enclosing action listener.
     event.stopPropagation();
-    if (revision !== this.#revision || this.decided || !isDecisionAvailable(this)) return;
+    if (!canReportDecision(this, this.decided, this.#revision, revision)) return;
 
     this.decided = true;
     if (approved) {

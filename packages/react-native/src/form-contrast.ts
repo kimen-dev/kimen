@@ -44,6 +44,14 @@ export function formContrast(ink: string, surface: string, underlay: string): nu
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
+export function surfaceOutlineInk(tokens: NativeTokens, surface: string): string {
+  const page = tokens['ki-surface-s0'];
+  const dark = tokens['ki-surface-black'];
+  const light = tokens['ki-surface-white'];
+  const contrast = formContrast(dark, surface, page);
+  return contrast >= 3 || contrast >= formContrast(light, surface, page) ? dark : light;
+}
+
 export function formInk(
   tokens: NativeTokens,
   preferred: string,

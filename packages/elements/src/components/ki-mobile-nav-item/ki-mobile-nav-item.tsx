@@ -6,6 +6,7 @@ import {
   watchDefaultSlotAnchor,
 } from '../../utils/default-slot-anchor';
 import { formatCount } from '../ki-counter/ki-counter.count';
+import { currentDestination } from './ki-mobile-nav-item.current';
 
 /**
  * An icon and visible label for one mobile navigation destination.
@@ -88,17 +89,21 @@ export class KiMobileNavItem {
     const count = formatCount(value, Number.MAX_VALUE);
 
     const Tag = this.nativeLink ? 'div' : 'a';
+    const current = currentDestination(
+      this.current,
+      this.nativeLink ? this.nativeCurrent : undefined,
+    );
 
     return (
       <Tag
         part="link"
         class={{
           'native-link': this.nativeLink,
-          'native-current': this.nativeCurrent,
+          'native-current': this.nativeLink && current,
           'native-focus-visible': this.nativeFocusVisible,
         }}
         {...(!this.nativeLink && this.href !== undefined ? { href: this.href, tabIndex: 0 } : {})}
-        aria-current={!this.nativeLink && this.current ? 'page' : undefined}
+        aria-current={!this.nativeLink && current ? 'page' : undefined}
       >
         <span part="indicator" aria-hidden="true">
           <ki-icon name={this.iconName} />

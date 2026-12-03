@@ -16,7 +16,7 @@ import { tokens as icon } from '@kimen/react-native/theme/onmars/ki-icon';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as mdIcon } from '@kimen/react-native/theme/material3/ki-icon';
 
-import { first } from './support.js';
+import { first, state } from './support.js';
 
 export { first, hosts, paint, styles } from './support.js';
 export { material };
@@ -69,6 +69,10 @@ export function modalContainer() {
   );
 }
 
+export function expandedFab() {
+  return modalContainer().queryAll((node) => node.type === 'View' && state(node).expanded === true);
+}
+
 export const action = (name: string) => screen.getByRole('button', { name });
 export const scrim = () =>
   screen.getByTestId('kimen-overlay-scrim', { includeHiddenElements: true });
@@ -95,6 +99,26 @@ interface ViewMeasurement {
   ) => void;
 }
 const viewMethods = (View as unknown as { prototype: ViewMeasurement }).prototype;
+
+export function mockScreenReaderTarget(label: string) {
+  const nativeTag = 481;
+  const previous = Object.getOwnPropertyDescriptor(viewMethods, 'canonical');
+  Object.defineProperty(viewMethods, 'canonical', {
+    configurable: true,
+    get(this: { props: { accessibilityLabel?: string } }) {
+      return this.props.accessibilityLabel === label ? { nativeTag } : undefined;
+    },
+  });
+  const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
+  return {
+    focus,
+    nativeTag,
+    restore: () => {
+      if (previous) Object.defineProperty(viewMethods, 'canonical', previous);
+      else Reflect.deleteProperty(viewMethods, 'canonical');
+    },
+  };
+}
 
 export function measureFrames(...frames: readonly [number, number, number, number][]) {
   const measure = jest.spyOn(viewMethods, 'measureInWindow');

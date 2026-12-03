@@ -11,9 +11,14 @@ interface KeyboardViewport {
 const MIN_KEYBOARD_OCCLUSION = 120;
 
 export function keyboardOccludesNavigation(viewport: KeyboardViewport): boolean {
-  if (viewport.keyboardHeight > 0) return true;
+  if (keyboardHasHeight(viewport.keyboardHeight)) return true;
 
   const availableHeight = viewport.visualHeight * viewport.scale;
   const unobstructedHeight = Math.max(viewport.layoutHeight, viewport.baselineHeight);
   return viewport.editing && unobstructedHeight - availableHeight >= MIN_KEYBOARD_OCCLUSION;
+}
+
+/** An explicitly reported software keyboard takes precedence over viewport estimates. */
+export function keyboardHasHeight(height: number): boolean {
+  return height > 0;
 }

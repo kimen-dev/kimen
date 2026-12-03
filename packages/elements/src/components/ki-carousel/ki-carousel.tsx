@@ -3,6 +3,10 @@ import type { EventEmitter } from '@stencil/core';
 
 import '../../../icons/chevron-right.js';
 import {
+  carouselPositionText,
+  carouselSlideSize,
+  carouselView,
+  carouselWantsRotation,
   leadingLimit,
   movementTarget,
   normalizeIndex,
@@ -17,7 +21,7 @@ export interface CarouselSlideChangeDetail {
   index: number;
 }
 
-type SlideSize = 'regular' | 'medium' | 'small' | 'end' | 'last';
+import type { SlideSize } from './ki-carousel.position';
 
 const ITEM_TAG = ['ki', 'carousel', 'item'].join('-');
 const INDICATOR_LIMIT = 20;
@@ -240,9 +244,7 @@ export class KiCarousel {
   }
 
   private get view(): number {
-    return this.arrangement === 'single'
-      ? Math.min(wholeStep(this.slidesPerView), Math.max(1, this.count))
-      : 1;
+    return carouselView(this.arrangement, this.slidesPerView, this.count);
   }
 
   private get limit(): number {
@@ -258,7 +260,13 @@ export class KiCarousel {
   }
 
   private get wantsRotation(): boolean {
-    return this.canRotate && !this.rotationStopped && (this.loop || this.position < this.limit);
+    return carouselWantsRotation(
+      this.canRotate,
+      this.rotationStopped,
+      this.loop,
+      this.position,
+      this.limit,
+    );
   }
 
   private get rotating(): boolean {
@@ -308,32 +316,11 @@ export class KiCarousel {
   };
 
   private positionText(index: number): string {
-    return this.slideLabel
-      .replaceAll('{index}', String(index))
-      .replaceAll('{count}', String(this.count));
+    return carouselPositionText(this.slideLabel, index, this.count);
   }
 
   private sizeAt(index: number): SlideSize {
-    const offset = index - this.position;
-    switch (this.arrangement) {
-      case 'multi-browse': {
-        const last = this.position === this.count && this.count > 1;
-        const preview = last ? -offset : offset;
-        if (preview === 1) return 'medium';
-        if (preview === 2) return 'small';
-        if (last && offset === 0) return 'last';
-        break;
-      }
-      case 'hero':
-        if (offset === 1) return 'small';
-        break;
-      case 'uncontained':
-        if (offset === 1) return 'medium';
-        break;
-      default:
-        return 'regular';
-    }
-    return offset === 0 && index === this.count ? 'end' : 'regular';
+    return carouselSlideSize(this.arrangement, index, this.position, this.count);
   }
 
   private syncSlides(): void {
