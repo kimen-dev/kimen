@@ -4,7 +4,8 @@ import type { RefObject } from 'react';
 export type TimelineItemInstance = RefObject<{
   y: number | undefined;
   announced: boolean;
-  initial?: boolean;
+  registered?: boolean;
+  summary?: string;
 }>;
 
 interface TimelineRegistry {

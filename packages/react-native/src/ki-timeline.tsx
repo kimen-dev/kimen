@@ -1,6 +1,8 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { AccessibilityInfo, Platform, View } from 'react-native';
+import { View } from 'react-native';
+
+import { announceFeedback } from './feedback-announcement.js';
 
 import { resolveKiTimelineProps } from './generated/ki-timeline.js';
 import type { KiTimelineProps } from './generated/ki-timeline.js';
@@ -15,7 +17,8 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
   const { children, label } = resolveKiTimelineProps(props);
   const { direction } = useComponentTheme('ki-timeline');
   const rows = useRef(new Set<TimelineItemInstance>());
-  const pending = useRef(new Map<TimelineItemInstance, string>());
+  const pending = useRef(new Set<TimelineItemInstance>());
+  const scheduled = useRef(false);
   const committed = useRef(false);
   const [last, setLast] = useState<TimelineItemInstance>();
 
@@ -30,7 +33,10 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
 
   const register = useCallback(
     (row: TimelineItemInstance) => {
-      row.current.initial ??= !committed.current;
+      if (!row.current.registered) {
+        row.current.registered = true;
+        if (committed.current) pending.current.add(row);
+      }
       rows.current.add(row);
       updateLast();
       return () => {
@@ -42,20 +48,21 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
   );
 
   const announce = useCallback((row: TimelineItemInstance, summary: string) => {
-    if (!summary || row.current.announced) return;
-    if (pending.current.size === 0) {
-      void Promise.resolve().then(() => {
-        const ready = Array.from(pending.current).filter(([item]) => rows.current.has(item));
-        pending.current.clear();
-        if (ready.length === 0) return;
-        const message = ready.map(([, text]) => text).join('\n');
-        if (Platform.OS === 'ios')
-          AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: true });
-        else AccessibilityInfo.announceForAccessibility(message);
-        for (const [item] of ready) item.current.announced = true;
+    row.current.summary = summary;
+    if (!pending.current.has(row) || scheduled.current) return;
+    scheduled.current = true;
+    void Promise.resolve().then(() => {
+      scheduled.current = false;
+      const ready = Array.from(pending.current).flatMap((item) => {
+        if (rows.current.has(item) && item.current.summary === undefined) return [];
+        pending.current.delete(item);
+        const text = item.current.summary?.replace(/\s+/gu, ' ').trim();
+        return rows.current.has(item) && text ? [{ item, text }] : [];
       });
-    }
-    pending.current.set(row, summary);
+      if (ready.length === 0) return;
+      announceFeedback(ready.map(({ text }) => text).join('\n'), false);
+      for (const { item } of ready) item.current.announced = true;
+    });
   }, []);
 
   const place = useCallback(

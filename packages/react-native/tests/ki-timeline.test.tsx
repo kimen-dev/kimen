@@ -650,3 +650,29 @@ it.each([false, true])(
     expect(spoken.mock.calls).toEqual(keep ? [['Kept row', { queue: true }]] : []);
   },
 );
+
+function UpdatedSummary({ incoming }: { incoming: boolean }) {
+  const [summary, setSummary] = useState('Draft');
+  return (
+    <KiTimeline>
+      {incoming && (
+        <>
+          <KiTimelineItem>{summary}</KiTimelineItem>
+          <RemoveDuringLayout
+            remove={() => {
+              setSummary('');
+            }}
+          />
+        </>
+      )}
+    </KiTimeline>
+  );
+}
+
+it('S7 skips an arrival whose committed summary is cleared before delivery', async () => {
+  const spoken = announce();
+  const view = await renderData(<UpdatedSummary incoming={false} />, [timeline]);
+  await view.rerender(dataView(<UpdatedSummary incoming />, [timeline]));
+  expect(screen.queryByText('Draft')).toBeNull();
+  expect(spoken).not.toHaveBeenCalled();
+});

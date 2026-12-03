@@ -62,7 +62,7 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
     typeof children === 'string' || typeof children === 'number' ? String(children) : undefined;
   const reportSummary = useCallback(
     (value: string) => {
-      if (!row.current.initial) announce?.(row, value.replace(/\s+/gu, ' ').trim());
+      announce?.(row, value);
     },
     [announce],
   );
