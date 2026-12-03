@@ -131,11 +131,12 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze(['dist/generated/prop-guidance.js']),
     assets: Object.freeze([]),
     // Raised for specs 168–170, approved by the founder on 2026-11-27.
-    // Spec 301 adds the optional prompt and compact-schema entry points.
-    // The staged 0.10.0 tarball with its Catalog dependency pinned to 0.10.0
-    // measures 76,025 B packed and 286,770 B unpacked. Reserve 1,024 B and
-    // 4,096 B respectively for release variance.
-    budget: Object.freeze({ packed: 77_049, unpacked: 290_866 }),
+    // Spec 301 adds the optional prompt and compact-schema entry points, which
+    // ship their own restricted derivation so the root stays small. The staged
+    // 0.10.0 tarball with its Catalog dependency pinned to 0.10.0 measures
+    // 79,908 B packed and 289,476 B unpacked. Reserve 1,024 B packed for
+    // release variance; the unpacked limit keeps its earlier reserve.
+    budget: Object.freeze({ packed: 80_932, unpacked: 290_866 }),
   }),
   '@kimen/adapter-a2ui': Object.freeze({
     mapsEveryModule: true,
