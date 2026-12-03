@@ -26,7 +26,7 @@ const oversized = { ...csv, name: 'oversized.csv', size: 11, uri: 'file:///overs
 
 it('S1 S3 S4 keeps the exact byte size and rejects type, count and size violations', async () => {
   const submitted = jest.fn();
-  const pick = jest.fn(() => [
+  const pick = jest.fn<NonNullable<KiPromptInputProps['pickAttachments']>>(() => [
     csv,
     oversized,
     { ...csv, name: 'photo.png', type: 'image/png' },
