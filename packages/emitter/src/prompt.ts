@@ -334,15 +334,12 @@ export function formatCatalogPrompt(
     '- Styling is not expressible in a spec; appearance belongs to the host theme.',
   ];
   if (compact) {
-    // Dialog pairing is already in the retained command/commandfor guidance.
-    lines.push(
-      ...(filter?.boundActions?.(resolved.artifact) ??
-        (restricted
-          ? []
-          : [
-              '- For bound actions, use type "button" on ki-button, omit "href-template" on ki-pagination, and set "removable" to true on input chips.',
-            ])),
-    );
+    if (filter?.boundActions) lines.push(...filter.boundActions(resolved.artifact));
+    else if (!restricted) {
+      lines.push(
+        '- For bound actions, use type "button" on ki-button, omit "href-template" on ki-pagination, and set "removable" to true on input chips.',
+      );
+    }
   }
   if (closedTree) {
     lines.push('- Use literal component nodes and slot text.');

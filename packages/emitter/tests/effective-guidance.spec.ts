@@ -117,3 +117,28 @@ it('S2 preserves plot declarations from a registered chart and guards inherited 
       }),
     );
 });
+
+it('S1 recommends removable chips only when the chip or its group offers input', () => {
+  const chip = catalogData.components['ki-chip'];
+  const group = catalogData.components['ki-chip-group'];
+  const noType = narrow('ki-chip', ['type']);
+  const withoutInput = {
+    ...chip,
+    props: { ...chip.props, type: { ...chip.props.type, values: ['assist'] } },
+  };
+  const withoutGroupInput = {
+    ...group,
+    props: { ...group.props, type: { ...group.props.type, values: ['filter'] } },
+  };
+  const rule = 'set `removable` to true on input chips';
+  const options = { verbosity: 'compact', guidance: 'available-props' } as const;
+  expect(promptText(catalogPrompt(offer(noType), options))).not.toContain(rule);
+  expect(promptText(catalogPrompt(offer(withoutInput, withoutGroupInput), options))).not.toContain(
+    rule,
+  );
+  expect(promptText(catalogPrompt(offer(chip), options))).toContain(rule);
+  expect(promptText(catalogPrompt(offer(noType, group), options))).toContain(rule);
+  expect(
+    promptText(catalogPrompt(offer(narrow('ki-chip', ['removable']), group), options)),
+  ).not.toContain(rule);
+});

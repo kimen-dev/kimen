@@ -110,11 +110,16 @@ export const PROP_GUIDANCE = {
     for (const [tag, prop, instruction] of [
       ['ki-button', 'type', 'use `type` "button" on ki-button'],
       ['ki-pagination', 'href-template', 'omit `href-template` on ki-pagination'],
-      ['ki-chip', 'removable', 'set `removable` to true on input chips'],
     ] as const) {
       if (Object.hasOwn(byTag.get(tag)?.props ?? {}, prop)) {
         lines.push(`${BOUND_ACTION_PREFIX}${instruction}.`);
       }
+    }
+    const chip = byTag.get('ki-chip');
+    const group = byTag.get('ki-chip-group');
+    const hasInput = [chip, group].some((entry) => entry?.props['type']?.values?.includes('input'));
+    if (hasInput && Object.hasOwn(chip?.props ?? {}, 'removable')) {
+      lines.push(BOUND_ACTION_PREFIX + 'set `removable` to true on input chips.');
     }
     return lines;
   },
