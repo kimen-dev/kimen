@@ -8,9 +8,11 @@ import { tokens as form } from '@kimen/react-native/theme/onmars/ki-form';
 import { tokens as input } from '@kimen/react-native/theme/onmars/ki-input';
 import { tokens as time } from '@kimen/react-native/theme/onmars/ki-time-input';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { createRef, useLayoutEffect } from 'react';
+import { createRef, forwardRef, useImperativeHandle, useLayoutEffect } from 'react';
+import { AccessibilityInfo, Platform, View } from 'react-native';
+import type { ScrollViewProps } from 'react-native';
 import { dataView, renderData } from './data-support.js';
-import { modalContainer } from './overlay-support.js';
+import { measurePanel, modal, modalContainer } from './overlay-support.js';
 import { state, styles } from './support.js';
 
 const groups = [input, time, form];
@@ -89,14 +91,62 @@ it('S3 S13 sends input then both completion callbacks exactly once on activation
   ]);
 });
 
-it('S4 preserves the edit when the modal is dismissed', async () => {
+it('S4 preserves the edit and returns screen-reader focus to the opener after iOS dismissal', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const native = jest.requireActual<{ findNodeHandle: unknown }>('react-native');
+  jest
+    .spyOn(native, 'findNodeHandle', 'get')
+    .mockReturnValue(({ props }: { props: { accessibilityLabel?: string } }) =>
+      props.accessibilityLabel === 'Choose time' ? 101 : 102,
+    );
+  const focus = jest
+    .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+    .mockImplementation(() => undefined)
+    .mockClear();
   const change = jest.fn();
   await renderData(<KiTimeInput label="Start time" onKiChange={change} />, groups);
   await fireEvent.changeText(editor(), '09:');
   await fireEvent.press(picker());
+  const finish = modal().props.onDismiss as () => void;
   await fireEvent(modalContainer(), 'accessibilityEscape');
   expect(editor()).toHaveDisplayValue('09:');
   expect(change).not.toHaveBeenCalled();
+  expect(focus).not.toHaveBeenCalled();
+  await act(finish);
+  expect(focus.mock.calls).toEqual([[101]]);
+});
+
+it('S5 scrolls the active late-day slot into view before requesting screen-reader focus', async () => {
+  const scrollTo = jest.fn();
+  const content = {};
+  const ScrollViewDouble = forwardRef<
+    { scrollTo: typeof scrollTo; getInnerViewRef: () => object },
+    ScrollViewProps
+  >(function ScrollViewDouble(props, ref) {
+    useImperativeHandle(ref, () => ({ getInnerViewRef: () => content, scrollTo }));
+    return <View {...props} />;
+  });
+  const native = jest.requireActual<{ ScrollView: unknown; findNodeHandle: unknown }>(
+    'react-native',
+  );
+  jest.spyOn(native, 'ScrollView', 'get').mockReturnValue(ScrollViewDouble);
+  jest
+    .spyOn(native, 'findNodeHandle', 'get')
+    .mockReturnValue(({ props }: { props: { accessibilityState?: { selected?: boolean } } }) =>
+      props.accessibilityState?.selected ? 101 : 102,
+    );
+  measurePanel(0, 1496, 250, 44);
+  const focus = jest
+    .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+    .mockImplementation(() => {
+      expect(scrollTo.mock.calls).toEqual([[{ y: 1496, animated: false }]]);
+    })
+    .mockClear();
+  await renderData(<KiTimeInput label="Start time" lang="en-GB" value="17:00" />, groups);
+  await fireEvent.press(picker());
+  expect(state(suggestion('17:00')).selected).toBe(true);
+  await fireEvent(modal(), 'show');
+  expect(focus.mock.calls).toEqual([[101]]);
 });
 
 it('S5 S8 tracks a new host value silently and paints the selected slot', async () => {

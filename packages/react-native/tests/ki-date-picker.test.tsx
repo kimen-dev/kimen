@@ -11,9 +11,9 @@ import { tokens as form } from '@kimen/react-native/theme/onmars/ki-form';
 import { tokens as input } from '@kimen/react-native/theme/onmars/ki-input';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { createRef } from 'react';
-import { Dimensions, I18nManager, Platform } from 'react-native';
+import { AccessibilityInfo, Dimensions, I18nManager, Platform } from 'react-native';
 import { dataView, renderData } from './data-support.js';
-import { modalContainer } from './overlay-support.js';
+import { modal, modalContainer } from './overlay-support.js';
 import { first, hosts, state, styles } from './support.js';
 
 const groups = [calendar, date, form, input];
@@ -129,19 +129,56 @@ it('S6 S7 S10 S11 S16 S19 S20 S21 exposes only enabled days for platform travers
   expect(screen.getByRole('header', { name: 'November 2026' })).toBeOnTheScreen();
 });
 
-it('S9 dismisses with Accessibility Escape and keeps the committed value', async () => {
+it('S9 S10 puts screen-reader focus on the saved date and returns to the opener after dismissal', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
+  const native = jest.requireActual<{ findNodeHandle: unknown }>('react-native');
+  jest
+    .spyOn(native, 'findNodeHandle', 'get')
+    .mockReturnValue(({ props }: { props: { accessibilityLabel?: string } }) =>
+      props.accessibilityLabel === '12 November 2026'
+        ? 101
+        : props.accessibilityLabel?.startsWith('Change date,')
+          ? 102
+          : 103,
+    );
+  const focus = jest
+    .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+    .mockImplementation(() => undefined)
+    .mockClear();
   const change = jest.fn();
   await renderData(
     <KiDatePicker label="Departure" {...november} confirm value="2026-11-12" onKiChange={change} />,
     groups,
   );
   await fireEvent.press(trigger());
+  const finish = modal().props.onDismiss as () => void;
+  await fireEvent(modal(), 'show');
+  expect(focus.mock.calls).toEqual([[101]]);
   await fireEvent.press(day(20));
   await fireEvent(modalContainer(), 'accessibilityEscape');
+  expect(focus.mock.calls).toEqual([[101]]);
+  await act(finish);
+  expect(focus.mock.calls).toEqual([[101], [102]]);
   expect(state(trigger()).expanded).toBe(false);
   expect(editor()).toHaveDisplayValue('12/11/2026');
   expect(change).not.toHaveBeenCalled();
+});
+
+it('S10 focuses the first enabled day when there is no saved date', async () => {
+  const native = jest.requireActual<{ findNodeHandle: unknown }>('react-native');
+  jest
+    .spyOn(native, 'findNodeHandle', 'get')
+    .mockReturnValue(({ props }: { props: { accessibilityLabel?: string } }) =>
+      props.accessibilityLabel?.startsWith('12 November 2026') ? 101 : 102,
+    );
+  const focus = jest
+    .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+    .mockImplementation(() => undefined)
+    .mockClear();
+  await renderData(<KiDatePicker label="Departure" {...november} min="2026-11-12" />, groups);
+  await fireEvent.press(trigger());
+  await fireEvent(modal(), 'show');
+  expect(focus.mock.calls).toEqual([[101]]);
 });
 
 it('S12 S13 S14 submits one range, prevents invalid submission, and resets an uncontrolled date', async () => {

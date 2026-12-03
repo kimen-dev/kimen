@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
@@ -15,6 +15,10 @@ interface PickerModalProps {
   readonly opener?: OverlayOpenerRef | undefined;
   readonly restoreFocus?: (() => void) | undefined;
   readonly initialFocus?: OverlayOpenerRef | undefined;
+  readonly focusInitial?: (
+    target: OverlayFocusTarget,
+    list: ComponentRef<typeof ScrollView> | null,
+  ) => void;
   readonly onClose: () => void;
   readonly closeAction?: ((target: OverlayOpenerRef) => ReactElement) | undefined;
   readonly header?: ReactNode;
@@ -30,6 +34,7 @@ export function PickerModal({
   opener,
   restoreFocus,
   initialFocus,
+  focusInitial,
   onClose,
   closeAction,
   header,
@@ -38,6 +43,7 @@ export function PickerModal({
   listStyle,
 }: PickerModalProps): ReactElement {
   const closeRef = useRef<OverlayFocusTarget>(null);
+  const listRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [focused, setFocused] = useState(false);
   const { tokens, typography } = useComponentTheme();
   return (
@@ -48,7 +54,9 @@ export function PickerModal({
       openerRef={opener}
       restoreFocus={restoreFocus}
       initialFocus={() => {
-        focusOverlayTarget(initialFocus?.current ?? closeRef.current);
+        const target = initialFocus?.current ?? closeRef.current;
+        if (target && focusInitial) focusInitial(target, listRef.current);
+        else focusOverlayTarget(target);
       }}
       onEscape={onClose}
       onScrim={onClose}
@@ -75,6 +83,7 @@ export function PickerModal({
           >
             {header}
             <ScrollView
+              ref={listRef}
               role="list"
               accessibilityLabel={label}
               keyboardShouldPersistTaps="handled"

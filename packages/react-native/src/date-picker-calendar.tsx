@@ -13,11 +13,13 @@ import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useAnnouncement } from './activity.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import { resolveKiCalendarProps } from './generated/ki-calendar.js';
+import type { OverlayOpenerRef } from './overlay-focus.js';
 import { PickerChoice } from './picker-choice.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface DatePickerCalendarProps {
   readonly active: string;
+  readonly initialFocus: OverlayOpenerRef;
   readonly draft: string;
   readonly locale: string;
   readonly localeSource: string;
@@ -39,6 +41,7 @@ function DateChoice({
   selected,
   interior,
   disabled,
+  target,
   activate,
 }: {
   readonly title: string;
@@ -47,6 +50,7 @@ function DateChoice({
   readonly selected: boolean;
   readonly interior: boolean;
   readonly disabled: boolean;
+  readonly target?: OverlayOpenerRef | undefined;
   readonly activate: () => void;
 }) {
   const { tokens, typography, direction, boldText } = useComponentTheme();
@@ -76,6 +80,7 @@ function DateChoice({
   }
   return (
     <Pressable
+      ref={target}
       accessible={!disabledAndroid}
       screenReaderFocusable={disabledAndroid}
       importantForAccessibility="yes"
@@ -132,6 +137,7 @@ function DateChoice({
 
 export function DatePickerCalendar({
   active,
+  initialFocus,
   draft,
   locale,
   localeSource,
@@ -153,6 +159,9 @@ export function DatePickerCalendar({
   const gap = tokens['ki-layout-spacing-xs'];
   const daySize = Math.max(tokens['ki-control-size-touch'], tokens['ki-date-picker-day-size']);
   const month = active.slice(0, 7);
+  const focusDay = start.startsWith(month)
+    ? start
+    : rows.flat().find((day) => day && inBounds(day, min, max));
   const actionFill = tokens['ki-date-picker-selected-bg'];
   const actionInk = tokens['ki-date-picker-selected-fg'];
   useAnnouncement(title);
@@ -226,6 +235,7 @@ export function DatePickerCalendar({
                 return (
                   <DateChoice
                     key={date}
+                    target={date === focusDay ? initialFocus : undefined}
                     title={formats.full.format(value)}
                     day={formats.day.format(value)}
                     today={today === date}

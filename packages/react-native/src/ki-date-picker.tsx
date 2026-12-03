@@ -41,6 +41,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
   const options = resolveKiDatePickerProps(props);
   const { tokens } = useComponentTheme('ki-date-picker', 'ki-input');
   const opener = useRef<OverlayFocusTarget>(null);
+  const initial = useRef<OverlayFocusTarget>(null);
   const [session, setSession] = useState<CalendarSession>();
   const locale = calendarLocale(options.locale);
   const bounds = [isoDate(options.min), isoDate(options.max)] as const;
@@ -122,6 +123,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
         label={options.chooseLabel}
         closeLabel={options.cancelLabel}
         opener={opener}
+        initialFocus={initial}
         onClose={dismiss}
         closeAction={(target) => (
           <PickerChoice
@@ -136,6 +138,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
         {present && (
           <>
             <DatePickerCalendar
+              initialFocus={initial}
               locale={locale}
               localeSource={options.locale ?? locale}
               firstDayOfWeek={options.firstDayOfWeek}

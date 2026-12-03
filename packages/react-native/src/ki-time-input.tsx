@@ -18,6 +18,7 @@ import type { KiTimeInputProps } from './generated/ki-time-input.js';
 import { markInteractive } from './interactive-mark.js';
 import { nativeContent } from './native-content.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
+import { focusOverlayTarget } from './overlay-focus.js';
 import { PickerChoice } from './picker-choice.js';
 import { PickerField } from './picker-field.js';
 import { usePickerField } from './picker-field-state.js';
@@ -120,6 +121,24 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
         closeLabel={options.closeLabel}
         opener={opener}
         initialFocus={initial}
+        focusInitial={(target, list) => {
+          const content = list?.getInnerViewRef();
+          if (!list || !content || initial.current !== target) {
+            focusOverlayTarget(target);
+            return;
+          }
+          target.measureLayout(
+            content,
+            (_x, y) => {
+              if (initial.current !== target) return;
+              list.scrollTo({ y, animated: false });
+              focusOverlayTarget(target);
+            },
+            () => {
+              if (initial.current === target) focusOverlayTarget(target);
+            },
+          );
+        }}
         onClose={dismiss}
         closeAction={(target) => (
           <PickerChoice
