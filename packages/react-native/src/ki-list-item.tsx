@@ -9,6 +9,8 @@ import {
   normalizeListItemText,
 } from '#kimen-shared/list-item-text';
 import {
+  Children,
+  Fragment,
   cloneElement,
   isValidElement,
   use,
@@ -45,25 +47,48 @@ function hasTextOrContent(content: ReactNode): boolean {
   return overlayTextRuns(content).some((entry) => typeof entry !== 'string' || entry.trim() !== '');
 }
 
-function rowText(content: ReactNode, source: 'row' | 'trailing' = 'row', separator = ' '): string {
+function rowText(content: ReactNode, separator = ' '): string {
   return overlayTextRuns(content)
     .map((entry) => {
       if (typeof entry === 'string') return entry;
       const { node } = entry;
       if (!isValidElement<ViewProps>(node) || (node.type !== Text && node.type !== View)) return '';
       const props = node.props;
-      if (StyleSheet.flatten(props.style)?.display === 'none' || isAuthoredControl(node)) return '';
-      if (source === 'trailing') {
-        const label = props['aria-label'] ?? props.accessibilityLabel;
-        if (label?.trim()) return label;
-      } else {
-        const role = props.role ?? props.accessibilityRole;
-        const semanticRole = role !== undefined && role !== 'none' && props.role !== 'presentation';
-        if (hasAuthoredName(props) || semanticRole) return '';
-      }
-      return rowText(props.children, source, node.type === Text ? '' : ' ');
+      const role = props.role ?? props.accessibilityRole;
+      const semanticRole = role !== undefined && role !== 'none' && props.role !== 'presentation';
+      if (
+        StyleSheet.flatten(props.style)?.display === 'none' ||
+        isAuthoredControl(node) ||
+        hasAuthoredName(props) ||
+        semanticRole
+      )
+        return '';
+      return rowText(props.children, node.type === Text ? '' : ' ');
     })
     .join(separator);
+}
+
+function hasExposedContent(content: ReactNode): boolean {
+  return Children.toArray(content).some((node) => {
+    if (typeof node === 'string') return node.trim() !== '';
+    if (!isValidElement<ViewProps>(node))
+      return typeof node === 'number' || typeof node === 'bigint';
+    const props = node.props;
+    if (
+      StyleSheet.flatten(props.style)?.display === 'none' ||
+      props.accessibilityElementsHidden ||
+      props.importantForAccessibility === 'no-hide-descendants' ||
+      props.importantForAccessibility === 'no' ||
+      props['aria-hidden']
+    )
+      return false;
+    // Opaque components can expose content through their own rendering.
+    return (
+      (node.type !== Fragment && node.type !== Text && node.type !== View) ||
+      hasAuthoredName(props) ||
+      hasExposedContent(props.children)
+    );
+  });
 }
 
 /** Composes a passive, navigational or selectable native list row. */
@@ -132,20 +157,15 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     else if (destination) navigateNative(destination, route);
   }
 
-  let trailing = end;
-  if (
+  const trailing =
     !option &&
     endControls === 1 &&
     isAuthoredControl(end) &&
     end.type !== KiLink &&
-    !hasAuthoredName(end.props)
-  ) {
-    const content = end.props.children;
-    const passiveName = normalizeListItemText(rowText(content, 'trailing'));
-    if (!passiveName || countAuthoredControls(content) > 0) {
-      trailing = cloneElement(end, { accessibilityLabel: passiveName || label });
-    }
-  }
+    !hasAuthoredName(end.props) &&
+    !hasExposedContent(end.props.children)
+      ? cloneElement(end, { accessibilityLabel: label })
+      : end;
   const step = size === 'sm' || size === 'lg' || size === 'xl' ? (`${size}-` as const) : '';
   const multiLine = hasTextOrContent(secondary);
   const primarySize = tokens[`ki-list-item-${step}primary-font-size`];

@@ -3,17 +3,16 @@
 // @native:ki-list-item
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { I18nManager, Platform, Pressable, Text, View } from 'react-native';
+import { I18nManager, Image, Platform, Pressable, Text, View } from 'react-native';
 
-import { KiButton } from '@kimen/react-native/ki-button';
+import { KiBadge } from '@kimen/react-native/ki-badge';
 import { KiLink } from '@kimen/react-native/ki-link';
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
-import { tokens as buttonTokens } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as badgeTokens } from '@kimen/react-native/theme/onmars/ki-badge';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-list';
 import { tokens as itemTokens } from '@kimen/react-native/theme/onmars/ki-list-item';
 import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
-import { tokens as spinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialList } from '@kimen/react-native/theme/material3/ki-list';
 import { tokens as materialItem } from '@kimen/react-native/theme/material3/ki-list-item';
@@ -388,25 +387,6 @@ it.each([
   expect(remove).toHaveBeenCalledTimes(1);
 });
 
-it('S9 uses the row label when the trailing button contains only an independently actionable child', async () => {
-  await renderThemed(
-    <KiList>
-      <KiListItem
-        end={
-          <Pressable role="button" onPress={jest.fn()}>
-            <Text accessibilityRole="togglebutton">Preview</Text>
-          </Pressable>
-        }
-      >
-        North
-      </KiListItem>
-    </KiList>,
-    theme,
-  );
-  expect(screen.getByRole('button', { name: 'North' })).toBeOnTheScreen();
-  expect(screen.getByText('Preview')).toBeOnTheScreen();
-});
-
 it('S9 preserves the trailing button’s explicit accessibility name', async () => {
   const remove = jest.fn();
   await renderThemed(
@@ -513,57 +493,6 @@ it.each([
   expect(remove).toHaveBeenCalledTimes(1);
 });
 
-it('S9 uses a passive presentational child’s name and excludes the nested action', async () => {
-  await renderThemed(
-    <KiList>
-      <KiListItem
-        end={
-          <Pressable role="button" onPress={jest.fn()}>
-            <View role="presentation" accessibilityLabel="Region badge">
-              <Text>Popular</Text>
-            </View>
-            <Text accessibilityRole="none" onPress={jest.fn()}>
-              Preview
-            </Text>
-          </Pressable>
-        }
-      >
-        North
-      </KiListItem>
-    </KiList>,
-    theme,
-  );
-  expect(screen.getByRole('button', { name: 'Region badge' })).toBeOnTheScreen();
-});
-
-it('S9 names a mixed trailing button from its own passive text', async () => {
-  const remove = jest.fn();
-  await renderThemed(
-    <KiList>
-      <KiListItem
-        end={
-          <Pressable role="button" onPress={remove}>
-            <View>
-              <Text>Remove</Text>
-            </View>
-            <Text accessibilityRole="link" onPress={jest.fn()}>
-              Preview
-            </Text>
-          </Pressable>
-        }
-      >
-        North
-      </KiListItem>
-    </KiList>,
-    theme,
-  );
-  const button = screen.getByRole('button', { name: 'Remove' });
-  expect(button).toHaveProp('accessibilityLabel', 'Remove');
-  expect(screen.getByText('Preview')).toBeOnTheScreen();
-  await fireEvent.press(button);
-  expect(remove).toHaveBeenCalledTimes(1);
-});
-
 it('S9 preserves a trailing button name supplied by its Text accessibility label', async () => {
   await renderThemed(
     <KiList>
@@ -605,13 +534,122 @@ it('S9 leaves the native name intact across passive layout children', async () =
   expect(button.props.accessibilityLabel).toBeUndefined();
 });
 
-it('S9 uses a passive child’s accessibility label in a mixed trailing button name', async () => {
+it('S9 preserves a trailing button name supplied by an Image', async () => {
   await renderThemed(
     <KiList>
       <KiListItem
         end={
           <Pressable role="button" onPress={jest.fn()}>
-            <Text accessibilityLabel="Remove">×</Text>
+            <Image accessible accessibilityLabel="Remove permanently" source={{ uri: 'remove' }} />
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  const button = screen.getByRole('button', { name: 'Remove permanently' });
+  expect(button.props.accessibilityLabel).toBeUndefined();
+});
+
+it('S9 lets a KiBadge supply a trailing button name', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <KiBadge>Remove</KiBadge>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    { groups: [...theme.groups, badgeTokens] },
+  );
+  const button = screen.getByRole('button', { name: 'Remove' });
+  expect(button.props.accessibilityLabel).toBeUndefined();
+});
+
+it.each([
+  { title: 'accessibilityElementsHidden', props: { accessibilityElementsHidden: true } },
+  {
+    title: 'importantForAccessibility no-hide-descendants',
+    props: { importantForAccessibility: 'no-hide-descendants' },
+  },
+  { title: 'importantForAccessibility no', props: { importantForAccessibility: 'no' } },
+  { title: 'aria-hidden', props: { 'aria-hidden': true } },
+] as const)('S9 uses the row name when trailing content is hidden by $title', async ({ props }) => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <View>
+              <View {...props} accessibilityLabel="Decorative label">
+                <Text>Decoration</Text>
+              </View>
+            </View>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  const button = screen.getByRole('button', { name: 'North' });
+  expect(button).toHaveProp('accessibilityLabel', 'North');
+});
+
+it('S9 uses the row name when the resolved trailing content style is display none', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <View style={[{ display: 'flex' }, [null, { display: 'none' }]]}>
+              <Text>Decoration</Text>
+            </View>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  expect(screen.getByRole('button', { name: 'North' })).toHaveProp('accessibilityLabel', 'North');
+});
+
+it('S9 uses the row name for an icon-only trailing button with no exposed content', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <View accessibilityElementsHidden>
+              <Image source={{ uri: 'remove' }} />
+            </View>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  expect(screen.getByRole('button', { name: 'North' })).toHaveProp('accessibilityLabel', 'North');
+});
+
+it('S9 treats nested actions inside a trailing control as unsupported composition', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <Text>Remove</Text>
             <Text accessibilityRole="link" onPress={jest.fn()}>
               Preview
             </Text>
@@ -623,30 +661,5 @@ it('S9 uses a passive child’s accessibility label in a mixed trailing button n
     </KiList>,
     theme,
   );
-  expect(screen.getByRole('button', { name: 'Remove' })).toHaveProp('accessibilityLabel', 'Remove');
-});
-
-it('S9 forwards the passive trailing name through KiButton to the native button', async () => {
-  const remove = jest.fn();
-  await renderThemed(
-    <KiList>
-      <KiListItem
-        end={
-          <KiButton onClick={remove}>
-            Remove
-            <Text accessibilityRole="link" onPress={jest.fn()}>
-              Preview
-            </Text>
-          </KiButton>
-        }
-      >
-        North
-      </KiListItem>
-    </KiList>,
-    { groups: [...theme.groups, buttonTokens, spinnerTokens] },
-  );
-  const button = screen.getByRole('button', { name: 'Remove' });
-  expect(button).toHaveProp('accessibilityLabel', 'Remove');
-  await fireEvent.press(button);
-  expect(remove).toHaveBeenCalledTimes(1);
+  expect(screen.getByText('Preview')).toBeOnTheScreen();
 });
