@@ -188,6 +188,22 @@ it('S3 checks the enabled descendants of a branch and leaves a disabled subtree 
   expect(events).toEqual([[item('source'), item('dialog'), item('styles')]]);
 });
 
+it('S3 retains a child clear alongside a parent check in the same update', async () => {
+  mount(
+    `<ki-tree-item id="branch" expanded>Branch
+      <ki-tree-item id="a" selected>A</ki-tree-item>
+      <ki-tree-item id="b">B</ki-tree-item>
+    </ki-tree-item>`,
+    'selection="multiple"',
+  );
+  await expectRowState('branch', 'aria-checked', 'mixed');
+  item('branch').setAttribute('selected', '');
+  item('a').removeAttribute('selected');
+  await expectRowState('b', 'aria-checked', 'true');
+  await expectRowState('a', 'aria-checked', 'false');
+  await expectRowState('branch', 'aria-checked', 'mixed');
+});
+
 it('S3 S14 exposes a mixed parent when a checked child is cleared', async () => {
   const tree = mount(
     `<ki-tree-item id="source" expanded>Source

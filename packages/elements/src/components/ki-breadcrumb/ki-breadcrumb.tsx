@@ -7,7 +7,11 @@ import { defaultSlotAnchor } from '../../utils/default-slot-anchor';
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
 import { typeaheadIndex } from '../../utils/typeahead';
-import { formatMoreLabel, getCollapsedRange } from './ki-breadcrumb.layout';
+import {
+  formatMoreLabel,
+  getCollapsedRange,
+  selectBreadcrumbOverflow,
+} from './ki-breadcrumb.layout';
 
 let nextDestination = 0;
 const ITEM_TAG = 'ki-breadcrumb-item';
@@ -347,21 +351,17 @@ export class KiBreadcrumb {
 
   render() {
     const range = getCollapsedRange(this.levels.length, this.maxItems);
+    const levels = this.levels.map((level, index) => this.renderLevel(level, index));
+    if (range) {
+      levels.splice(
+        range.start,
+        range.end - range.start,
+        this.renderOverflow(selectBreadcrumbOverflow(this.levels, range)),
+      );
+    }
     return [
       <nav key="trail" part="navigation" aria-label={resolveLabel(this.label, DEFAULT_LABEL)}>
-        <ol part="list">
-          {range
-            ? [
-                ...this.levels
-                  .slice(0, range.start)
-                  .map((level, index) => this.renderLevel(level, index)),
-                this.renderOverflow(this.levels.slice(range.start, range.end)),
-                ...this.levels
-                  .slice(range.end)
-                  .map((level, index) => this.renderLevel(level, index + range.end)),
-              ]
-            : this.levels.map((level, index) => this.renderLevel(level, index))}
-        </ol>
+        <ol part="list">{levels}</ol>
       </nav>,
       <div key="levels" hidden>
         <slot />
