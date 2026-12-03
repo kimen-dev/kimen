@@ -10,7 +10,7 @@ import {
 } from '@kimen/catalog';
 import { expect, it } from 'vitest';
 import { catalogPrompt as rootPrompt } from '../src/index.js';
-import { catalogPrompt } from '../src/prop-aware-prompt.js';
+import { catalogPrompt, restrictCatalog } from '../src/prop-aware-prompt.js';
 
 function narrow(
   tag: keyof typeof catalogData.components,
@@ -427,3 +427,49 @@ it('S1 uses a registered entry’s original vocabulary even when its tag matches
     expect(promptText(prompt(registered.catalog))).toContain(title);
   }
 });
+
+it.each([undefined, 'available-props'] as const)(
+  'S1 filters a registered enum narrowed by the host with guidance %s',
+  (guidance) => {
+    const tag = 'host-status';
+    const result = createCatalog({
+      components: {
+        [tag]: {
+          tag,
+          description: 'Shows the workflow status.',
+          whenToUse: 'Set mode to legacy for older records.',
+          whenNotToUse: 'Use a different component for metrics.',
+          propGuidance: [
+            { field: 'description', text: 'Shows the workflow status.', props: [] },
+            { field: 'whenToUse', text: 'Set mode to legacy for older records.', props: ['mode'] },
+          ],
+          props: {
+            mode: {
+              type: 'enum',
+              values: ['legacy', 'current'],
+              default: 'legacy',
+              description: 'Use legacy when showing an older record.',
+            },
+          },
+          slots: {},
+          events: {},
+        },
+      },
+    });
+    if (!result.ok) throw new Error(JSON.stringify(result.issues));
+    expect(rootPrompt(result.catalog).ok).toBe(true);
+    const entry = result.catalog.components[tag];
+    const narrowed = restrictCatalog(result.catalog, {
+      [tag]: {
+        ...entry,
+        props: { mode: { ...entry.props.mode, values: ['current'] } },
+      },
+    });
+    for (const verbosity of [undefined, 'compact'] as const) {
+      const text = promptText(catalogPrompt(narrowed, { guidance, verbosity }));
+      expect(text).toContain('`mode` (enum: "current")');
+      expect(text).toContain('Shows the workflow status.');
+      expect(text).not.toContain('legacy');
+    }
+  },
+);

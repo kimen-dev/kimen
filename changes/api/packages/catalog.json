@@ -351,6 +351,12 @@
           ],
           "signature": "generated data: the catalog generated from the elements manifest, sealed by catalog-sync"
         },
+        "catalogNarrowedProps": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function catalogNarrowedProps(catalog: Catalog, tag: string): readonly string[] | undefined;"
+        },
         "catalogRestriction": {
           "kinds": [
             "value"

@@ -1,8 +1,14 @@
 import { catalogStructure } from './generated/catalog-structure.js';
-import { type Catalog, type CatalogEntry, deepFreeze } from './validate.js';
+import {
+  type Catalog,
+  type CatalogEntry,
+  type CatalogPropConstraint,
+  deepFreeze,
+} from './validate.js';
 
 const trusted = /* @__PURE__ */ new WeakSet();
 const restrictions = /* @__PURE__ */ new WeakMap<object, boolean | null>();
+const narrowed = /* @__PURE__ */ new WeakMap<Catalog, ReadonlyMap<string, readonly string[]>>();
 
 /** Record provenance only at catalog construction, after its contents are known. */
 export function rememberCatalog(catalog: Catalog, restricted = false): Catalog {
@@ -11,18 +17,22 @@ export function rememberCatalog(catalog: Catalog, restricted = false): Catalog {
   return catalog;
 }
 
-export function narrowsProps(
-  original: Catalog['components'][string]['props'],
-  props: Catalog['components'][string]['props'],
+function propNarrowed(
+  name: string,
+  original: CatalogPropConstraint,
+  props: CatalogEntry['props'],
 ): boolean {
-  return Object.entries(original).some(
-    ([name, prop]) =>
-      !Object.hasOwn(props, name) ||
-      prop.values?.some((value) => {
-        const values = props[name]?.values;
-        return !Array.isArray(values) || !Array.prototype.includes.call(values, value);
-      }),
+  if (!Object.hasOwn(props, name)) return true;
+  const values = props[name]?.values;
+  return (
+    original.values?.some(
+      (value) => !Array.isArray(values) || !Array.prototype.includes.call(values, value),
+    ) === true
   );
+}
+
+function narrowsProps(original: CatalogEntry['props'], props: CatalogEntry['props']): boolean {
+  return Object.entries(original).some(([name, prop]) => propNarrowed(name, prop, props));
 }
 
 interface CatalogSnapshot {
@@ -83,9 +93,32 @@ function hasDataProperties(catalog: object): boolean {
   return true;
 }
 
+export function inheritCatalogNarrowing(catalog: Catalog, base: Catalog): void {
+  const props = narrowed.get(base);
+  if (props) narrowed.set(catalog, props);
+}
+
+/** Gets the props whose contract was narrowed by restrictCatalog. */
+export function catalogNarrowedProps(catalog: Catalog, tag: string): readonly string[] | undefined {
+  return narrowed.get(catalog)?.get(tag);
+}
+
 /** Creates an explicitly restricted catalog from the host's filtered component map. */
 export function restrictCatalog(catalog: Catalog, components: Catalog['components']): Catalog {
-  return rememberCatalog({ ...catalog, components, restricted: true }, true);
+  const result = rememberCatalog({ ...catalog, components, restricted: true }, true);
+  const changes = new Map<string, readonly string[]>();
+  for (const [tag, { props }] of Object.entries(components)) {
+    const changed = new Set(catalogNarrowedProps(catalog, tag));
+    const before = Object.hasOwn(catalog.components, tag)
+      ? catalog.components[tag]?.props
+      : undefined;
+    for (const [name, prop] of Object.entries(before ?? {})) {
+      if (propNarrowed(name, prop, props)) changed.add(name);
+    }
+    if (changed.size > 0) changes.set(tag, Object.freeze([...changed]));
+  }
+  narrowed.set(result, changes);
+  return result;
 }
 
 /** Seal the generated default catalog before recording it. */

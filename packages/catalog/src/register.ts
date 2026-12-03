@@ -12,7 +12,7 @@ import * as z from 'zod/mini';
 
 import { catalogStructure } from './generated/catalog-structure.js';
 import { isNativePrimitive, nativeEntryViolation } from './primitives.js';
-import { inheritedRestriction, rememberCatalog } from './provenance.js';
+import { inheritCatalogNarrowing, inheritedRestriction, rememberCatalog } from './provenance.js';
 import { propNameViolation } from './prop-names.js';
 import { isCompatibleSchemaVersion } from './schema-version.js';
 import { tagGrammarViolation } from './tag-grammar.js';
@@ -696,5 +696,6 @@ export function createCatalog(
     ...(baseElementsVersion === undefined ? {} : { elementsVersion: baseElementsVersion }),
     ...(restricted ? { restricted: true } : {}),
   };
+  if (base !== undefined) inheritCatalogNarrowing(catalog, base);
   return { catalog: rememberCatalog(deepFreeze(catalog), restricted), issues: [], ok: true };
 }

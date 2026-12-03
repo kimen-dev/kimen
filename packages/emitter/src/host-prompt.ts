@@ -1,6 +1,7 @@
 import {
   type Catalog,
   type CatalogEntry,
+  catalogNarrowedProps,
   chartPlotContracts,
   chartPlotProfile,
   type ChartPlotContract,
@@ -13,7 +14,11 @@ import type { ResolvedEntry } from './issues.js';
 import { componentBlock, exampleSpec, formatPrompt, LEGACY_ACTIONS, propLine } from './prompt.js';
 
 interface PropGuidance {
-  readonly prose: (entry: CatalogEntry, closedTree: boolean) => CatalogEntry;
+  readonly prose: (
+    entry: CatalogEntry,
+    closedTree: boolean,
+    narrowed?: readonly string[],
+  ) => CatalogEntry;
   readonly collectionFields?: (entries: readonly ResolvedEntry[]) => string;
   readonly boundActions?: (entries: readonly ResolvedEntry[]) => readonly string[];
 }
@@ -58,10 +63,11 @@ function hostComponent(
   closedTree: boolean,
   filtered: boolean,
   inputChip: boolean,
+  narrowed?: readonly string[],
 ): readonly string[] {
   const chipAction = tag === 'ki-chip' ? chipEvents(inputChip) : undefined;
   if (!filtered) return componentBlock(tag, entry, compact, quoteValues, { action: chipAction });
-  const prose = filter.prose(entry, closedTree);
+  const prose = filter.prose(entry, closedTree, narrowed);
   const plots = tag === 'ki-chart' ? chartPlotContracts(entry.props) : undefined;
   const props = Object.entries(prose.props).flatMap(([name, constraint]) => {
     if (plots && isChartPlotField(name)) {
@@ -100,7 +106,10 @@ export function formatHostPrompt(
 ): string {
   const compact = options.verbosity === 'compact';
   const closedTree = options.closedTree === true;
-  const filtered = entries.map((entry) => closedTree || isNarrowed(entry));
+  const narrowed = entries.map(([tag]) => catalogNarrowedProps(catalog, tag));
+  const filtered = entries.map(
+    (entry, index) => closedTree || narrowed[index] !== undefined || isNarrowed(entry),
+  );
   const restricted = catalog.restricted === true || filtered.includes(true);
   const chip = entries.find(([tag]) => tag === 'ki-chip')?.[1];
   const inputChip =
@@ -131,6 +140,7 @@ export function formatHostPrompt(
         closedTree,
         filtered[index] === true,
         inputChip,
+        narrowed[index],
       ),
     ),
     hostBlocks(entries, options),

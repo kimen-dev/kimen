@@ -91,7 +91,9 @@ the built-in vocabulary once per object. A restricted catalog receives a
   draft 2020-12 announcement and `uiSpecComponentJsonSchema` for per-node
   contract lookup.
 
-Restricted prompts keep only reviewed sentences whose bound props remain.
+Restricted prompts keep reviewed sentences whose bound props remain. Derive
+the prompt from the catalog returned by `restrictCatalog` so it can also omit
+prose tied to narrowed enum values and their old defaults.
 An empty binding affirms that a sentence needs no props. Register consumer
 entries with `createCatalog` before narrowing, and approve exact sentences
 through `propGuidance`, for example
