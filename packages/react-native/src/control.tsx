@@ -110,11 +110,12 @@ export function Control({
   const pending = !!loading && !disabled;
   const blocked = !!disabled || pending;
   useAnnouncement(pending ? loadingLabel : undefined);
-  const accessibilityState = { ...state, disabled: blocked, busy: pending };
+  // Android maps the disabled state to View.setEnabled, which clears focus.
+  const accessibilityState = { ...state, disabled: !!disabled, busy: pending };
   let disclosureKey: number | undefined;
   if (accessibilityState.expanded !== undefined && Platform.OS === 'android') {
     // Android keeps its native expanded tag when the state prop loses that field.
-    if (blocked) delete accessibilityState.expanded;
+    if (disabled) delete accessibilityState.expanded;
     else disclosureKey = 1;
   }
 
@@ -183,6 +184,7 @@ export function Control({
       accessibilityLabel={label}
       accessibilityHint={hint}
       accessibilityState={accessibilityState}
+      accessibilityRespondsToUserInteraction={!disabled}
       {...(!blocked && disclosure)}
       onAccessibilityTap={activate}
       focusable={!disabled}
