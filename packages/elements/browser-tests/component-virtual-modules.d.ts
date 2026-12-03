@@ -24,3 +24,15 @@ declare module 'virtual:kimen-animation-docs' {
   };
   export default docs;
 }
+
+declare module 'virtual:kimen-doc-example-contracts' {
+  const contracts: ReadonlyMap<
+    string,
+    {
+      packageName: 'elements' | 'animation';
+      attributes: readonly string[];
+      slots: readonly string[];
+    }
+  >;
+  export default contracts;
+}

@@ -1,0 +1,62 @@
+// @spec:291-html-doc-examples
+import { expect, it } from 'vitest';
+import { commands } from 'vitest/browser';
+
+const files = {
+  ...import.meta.glob<string>('../src/components/*/usage/examples.md', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+  ...import.meta.glob<string>('../../animation/src/components/*/usage/examples.md', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+};
+const examples = Object.entries(files)
+  .sort(([first], [second]) => first.localeCompare(second))
+  .flatMap(([path, markdown]) => {
+    const file = path.startsWith('../../animation/')
+      ? path.replace(/^\.\.\/\.\.\//u, 'packages/')
+      : path.replace(/^\.\.\//u, 'packages/elements/');
+    return [
+      ...markdown.matchAll(/^ {0,3}(`{3,}|~{3,})html[^\S\n]*\r?\n([\s\S]*?)^ {0,3}\1[^\S\n]*$/gmu),
+    ].map(([, , html], index) => ({
+      name: `${file} (HTML block ${String(index + 1)})`,
+      html: html ?? '',
+    }));
+  });
+
+it('S1: discovers published HTML blocks', () => {
+  expect(examples.length).toBeGreaterThan(0);
+});
+
+it.each(examples)(
+  'S1 S2 S3: $name',
+  async ({ name, html }) => {
+    const issues = await commands.auditDocExample(html);
+    expect(issues, name).toEqual([]);
+  },
+  20_000,
+);
+
+it('S1 S2 S3: reports each kind of defect in a single HTML block', async () => {
+  const issues = await commands.auditDocExample(`
+    <ki-prompt-input label="Prompt" typo="unknown">
+      <ki-button slot="actions" type="button">Action</ki-button>
+    </ki-prompt-input>
+    <button type="button"></button>
+    <script>console.error('example console');</script>
+    <script type="module">throw new Error('example module');</script>
+  `);
+  expect(issues).toEqual(
+    expect.arrayContaining([
+      expect.stringContaining('Console error: example console'),
+      expect.stringContaining('Page error: example module'),
+      expect.stringContaining('undeclared attribute "typo"'),
+      expect.stringContaining('undeclared slot "actions"'),
+      expect.stringContaining('axe button-name'),
+    ]),
+  );
+}, 20_000);

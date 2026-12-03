@@ -1,9 +1,9 @@
-// Vite's eager `import.meta.glob`, as token-sheets.browser.spec.ts uses it to
-// read every published tag sheet (spec 166). The suite does not load
-// `vite/client` types, so only the one overload it calls is declared here.
+// The suite does not load `vite/client` types. Declare the eager raw-text
+// and lazy module discovery used by the browser specs.
 interface ImportMeta {
   glob<T>(
     pattern: string,
     options: { query: '?raw'; import: 'default'; eager: true },
   ): Record<string, T>;
+  glob<T>(pattern: string): Record<string, () => Promise<T>>;
 }

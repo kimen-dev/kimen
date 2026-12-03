@@ -93,6 +93,7 @@
           "{workspaceRoot}/site/privacy/**/*",
           "{workspaceRoot}/packages/catalog/browser-tests/fixtures/**/*",
           "{workspaceRoot}/packages/animation/generated/docs.json",
+          "{workspaceRoot}/packages/animation/generated/custom-elements.json",
           "{workspaceRoot}/packages/animation/src/components/**/*",
           "{workspaceRoot}/packages/animation/src/player/**/*"
         ],

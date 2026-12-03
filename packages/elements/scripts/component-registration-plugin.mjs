@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -8,6 +9,7 @@ const inventoryModule = new URL('../../../scripts/lib/component-inventory.mjs', 
 const registrations = 'virtual:kimen-component-registrations';
 const fixtures = 'virtual:kimen-component-fixtures';
 const animationDocs = 'virtual:kimen-animation-docs';
+const exampleContracts = 'virtual:kimen-doc-example-contracts';
 
 /** Emit static per-component imports for the browser gate and the docs demos. */
 export function componentRegistrationPlugin({
@@ -19,11 +21,38 @@ export function componentRegistrationPlugin({
     name: 'kimen-component-registration',
     /** @param {string} id */
     resolveId(id) {
-      if (includeAnimation && id === animationDocs) return `\0${id}`;
+      if (includeAnimation && (id === animationDocs || id === exampleContracts)) return `\0${id}`;
       return id === registrations || id === fixtures ? `\0${id}` : null;
     },
     /** @param {string} id */
     async load(id) {
+      if (id === `\0${exampleContracts}`) {
+        const inventory = await Promise.all(
+          ['elements', 'animation'].map(async (packageName) => {
+            const path = resolve(
+              workspaceRoot,
+              'packages',
+              packageName,
+              'generated/custom-elements.json',
+            );
+            this.addWatchFile(path);
+            const { modules } = JSON.parse(await readFile(path, 'utf8'));
+            return modules.flatMap(({ declarations }) =>
+              declarations
+                .filter(({ tagName }) => tagName)
+                .map(({ tagName, attributes, slots }) => [
+                  tagName,
+                  {
+                    packageName,
+                    attributes: (attributes ?? []).map(({ name }) => name),
+                    slots: (slots ?? []).map(({ name }) => name),
+                  },
+                ]),
+            );
+          }),
+        );
+        return `export default new Map(${JSON.stringify(inventory.flat())});`;
+      }
       if (id === `\0${animationDocs}`) {
         // Keep this test-only import out of the Nx package build graph.
         const path = resolve(workspaceRoot, 'packages/animation/generated/docs.json');
