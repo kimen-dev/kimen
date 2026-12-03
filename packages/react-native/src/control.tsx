@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
 
 import { ActivityRing, useAnnouncement } from './activity.js';
 import type { KiButtonProps } from './generated/ki-button.js';
+import { GroupedControl } from './grouped-control.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -95,6 +96,8 @@ export function Control({
   children,
 }: ControlProps): ReactElement {
   const { tokens, direction, reducedMotion } = useComponentTheme('ki-button', 'ki-spinner');
+  const group = use(GroupedControl);
+  const joined = group?.joined;
   const [pressed, setPressed] = useState(false);
   const [focused, setFocused] = useState(false);
   const pending = loading && !disabled;
@@ -141,6 +144,7 @@ export function Control({
     iconOnly ? Math.min(logicalSize, logicalSize + densityOffset) : logicalSize + densityOffset,
   );
   const hitWidth = iconOnly ? Math.max(controlSize, touchTarget) : touchTarget;
+  const paintedHeight = joined ? Math.max(controlSize, touchTarget) : controlSize;
   const inlineSize = tokens['ki-button-inline-size'];
   const stretches = typeof inlineSize === 'string' && inlineSize.endsWith('%');
   const width = stretches ? (inlineSize as `${number}%`) : undefined;
@@ -167,6 +171,7 @@ export function Control({
       onAccessibilityTap={activate}
       // Keep Pressability's responder so blocked touches stay inside this control.
       focusable={!disabled}
+      {...group?.focus}
       onFocus={() => {
         setFocused(true);
       }}
@@ -184,6 +189,7 @@ export function Control({
         direction,
         minWidth: hitWidth,
         minHeight: touchTarget,
+        flexGrow: joined ? 1 : undefined,
         alignSelf: width ? 'stretch' : 'flex-start',
         justifyContent: 'center',
         alignItems: iconOnly ? 'center' : 'stretch',
@@ -195,7 +201,9 @@ export function Control({
           backgroundColor,
           borderColor,
           borderRadius: radius,
+          ...group?.corners,
           borderWidth: tokens['ki-button-border-width'],
+          borderStartWidth: group?.startBorder,
           boxShadow: shadow,
           ...(focused && !disabled
             ? {
@@ -204,13 +212,14 @@ export function Control({
                 outlineOffset: tokens['ki-button-focus-ring-offset'],
               }
             : {}),
-          minHeight: controlSize,
-          width: iconOnly ? controlSize : undefined,
+          minHeight: paintedHeight,
+          width: iconOnly ? (joined ? hitWidth : controlSize) : undefined,
+          flexGrow: joined ? 1 : undefined,
           position: 'relative',
           overflow: 'visible',
           justifyContent: 'center',
           transform:
-            interacting && !reducedMotion
+            interacting && !reducedMotion && !joined
               ? [{ scale: tokens['ki-motion-scale-pressed'] }]
               : undefined,
         }}
@@ -228,6 +237,7 @@ export function Control({
               end: tokens['ki-layout-spacing-zero'],
               backgroundColor: overlay,
               borderRadius: radius,
+              ...group?.corners,
             }}
           />
         )}

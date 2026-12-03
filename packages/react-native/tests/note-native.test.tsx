@@ -249,6 +249,8 @@ if (!probe) {
     expect(layout.body.right - layout.body.left).toBe(280);
     expect(layout.text.right - layout.text.left).toBe(100);
     expect(layout.text.right).toBeLessThanOrEqual(layout.note.right);
-    expect(() => { expectWithinNote(layout); }).toThrow('toBeLessThanOrEqual');
+    expect(() => {
+      expectWithinNote(layout);
+    }).toThrow('toBeLessThanOrEqual');
   });
 }

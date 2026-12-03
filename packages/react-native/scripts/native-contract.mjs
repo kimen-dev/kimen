@@ -345,6 +345,10 @@ function generateComponent(tag, definition, stencil, entry) {
       'Called once when the app or assistive technology activates the control.',
     ],
     accessibilityHint: ['string', 'Additional accessibility information for the control.'],
+    writeClipboard: [
+      '(value: string) => void | Promise<void>',
+      'Application-owned clipboard write. Throw or reject to report a failed copy.',
+    ],
     openerRef: [
       'RefObject<ComponentRef<typeof View> | null>',
       'Ref to the native control that opened the modal.',
@@ -572,7 +576,19 @@ export function assertNativeDefaults({ implementation, name, tag }) {
     if (node === initializer) return;
     if (ts.isIdentifier(node) && node.text === propName) {
       const parent = node.parent;
+      const call = parent.parent;
+      // Mutable disclosures need to distinguish omission from an authored default.
+      const authoredOpen =
+        ['ki-reasoning', 'ki-sources', 'ki-tool-call'].includes(tag) &&
+        ts.isPropertyAccessExpression(parent) &&
+        parent.expression === node &&
+        parent.name.text === 'open' &&
+        ts.isCallExpression(call) &&
+        ts.isIdentifier(call.expression) &&
+        call.expression.text === 'useDisclosure' &&
+        call.arguments[0] === parent;
       if (
+        !authoredOpen &&
         !(
           (ts.isPropertyAccessExpression(parent) || ts.isPropertyAssignment(parent)) &&
           parent.name === node

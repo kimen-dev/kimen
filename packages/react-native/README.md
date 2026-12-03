@@ -26,6 +26,8 @@ The [display primitives guide](docs/display-primitives.md) covers avatar stacks,
 The [display composites guide](docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.
 Give list rows a stable `key`. In an unkeyed array, identity follows React's reconciliation, so prepending a duplicate moves the visible selection to the row at the original position.
 
+[Navigation and structure](navigation.md) covers the layouts, disclosures, tabs and stepper.
+
 The package is private during device review. [Foundation spec](../../specs/277-react-native-foundation/spec.md) · [Component recipe](../../specs/277-react-native-foundation/plan.md#recipe-for-native-components)
 
 ## Form fields
@@ -69,6 +71,53 @@ Tab, Android D-pad, iOS Full Keyboard Access and screen-reader swipe traversal.
 
 [Forms behavior and applicability](../../specs/280-react-native-forms/spec.md)
 
+## AI leaf views
+
+Import each view and its token group by tag. Supply the groups for any views
+composed together. The same groups carry each brand's light, dark and preference
+variants.
+
+| View | Use |
+| --- | --- |
+| `KiCopyButton` | Pass the exact current `value` and an application-owned `writeClipboard` callback. The button keeps its accessible name while it announces the result. Add the button, icon and spinner token groups. |
+| `KiCodeBlock` | Pass source as text children. Long lines scroll horizontally unless `wrap` is set. Use `lineNumbers` and `highlight` to point to a line. On Android, use the Copy action to copy. On iOS, individual lines also support text selection. Enable Copy with `writeClipboard` and the copy button's token groups. |
+| `KiContextMeter` | Pass `used`, `max` and optional `segments`. The breakdown opens inline, and an opt-in compaction action reports `onKiCompact`. Add button and spinner groups if compactable. |
+| `KiReasoning` | Supply progress content as children. The summary announces status changes while collapsed. Add the icon group. |
+| `KiToolCall` | Supply `input`, `output` and `error` as named content props. Set `open` for an explicit expansion choice and use the retry and status callbacks for host actions. Add icon and spinner groups and the button group for Retry. |
+| `KiPlan` and `KiPlanStep` | Pass structured `steps` or author direct step children for custom labels. The plan reports progress and changes to active steps. Steps with `detail` expand on activation. Add the icon group for detail and the button and spinner groups for proposal actions. |
+| `KiSources` and `KiSource` | Pass direct sources in reading order. Give links a `sourceTitle` and `href`, or supply a local `snippet`. Use both source groups for cards and add the icon group for the disclosure. Relative references go to the provider's router. |
+| `KiSuggestions` and `KiSuggestion` | Pass a group `label` and title text children. Handle `onKiSelect` or supply an application-owned `composer`. In fill mode the composer receives the title and focus. Return `false` from `onKiSelect` to keep control of both. |
+| `KiCheckpoint` | Pass the checkpoint label and time. Set `restorable` with `checkpointId` to offer inline confirmation. Handle `onKiRestore` to perform the restore. Add the icon group and button and spinner groups for the action. |
+
+```tsx
+import { KiCopyButton } from '@kimen/react-native/ki-copy-button';
+import type { KiCopyButtonProps } from '@kimen/react-native/ki-copy-button';
+
+export function CopyInvite({
+  invite,
+  writeClipboard,
+}: {
+  invite: string;
+  writeClipboard: NonNullable<KiCopyButtonProps['writeClipboard']>;
+}) {
+  return <KiCopyButton value={invite} label="Copy invite" writeClipboard={writeClipboard} />;
+}
+```
+
+All disclosure actions expose expanded state and keep their summary independently
+focusable. Suggestions and sources follow platform reading order. Clipboard
+controls report `onKiCopyError` when the writer is absent, throws, or rejects.
+
+Collapsed disclosure bodies stay mounted to preserve child state. A React Native
+`Modal` inside a body opens a separate window whose visibility the app owns.
+For host-driven transitions, pass the same host state to the disclosure's
+`open` prop and to `<Modal visible={open}>`. Components that emit
+`onKiToggle` also let the host follow summary activation.
+`KiToolCall` summary activation updates its inline disclosure. Use a
+host-owned trigger and visibility state for a tool call's overlay.
+
+See [spec 286](../../specs/286-react-native-ai-leaves/spec.md) for native behavior
+and the inherited web scenarios.
 ## Overlays and feedback
 
 Import the component and the matching theme group by tag. Supply the alert's

@@ -1,0 +1,294 @@
+# 284 · React Native navigation primitives
+
+## Behavior
+
+Native stacks, grids, page headers, button groups, disclosures, tabs and steppers retain the web contracts below.
+
+## Gherkin
+
+```gherkin
+Feature: Native navigation and structure primitives
+  Authors arrange content and expose navigation and progress through native views.
+
+  # S1
+  Scenario: Focusing a native tab keeps the current panel open
+    Given a native tab list with Email selected and Notifications available
+    When keyboard focus reaches Notifications
+    Then Email remains selected and its panel remains visible
+
+  # S2
+  Scenario: A stepper exposes its current position as a native value
+    Given a native stepper with Invite current in a sequence of three steps
+    When assistive technology queries Setup progress
+    Then it can read step 2 of 3 as the current progress value
+```
+
+## Scenario Family Coverage
+
+| Family | Scenario IDs | Justification |
+| --- | --- | --- |
+| Core behavior | S2 | The native progress value supplements the core behavior in the web matrices. |
+| Keyboard path | S1 | The adapted web scenarios cover activation and platform traversal. |
+| Assistive-tech outcome | S2 | The web matrices cover the reused roles and states. |
+| Form participation | | These primitives have no form value or validation. |
+| Theming | | The web matrices cover theming through native token composition. |
+
+## Derived from
+
+- [074-ki-stack-grid](../074-ki-stack-grid/feature.feature)
+- [191-ki-page-header](../191-ki-page-header/feature.feature)
+- [083-ki-button-group](../083-ki-button-group/feature.feature)
+- [085-ki-details](../085-ki-details/feature.feature)
+- [014-ki-tabs](../014-ki-tabs/feature.feature)
+- [113-tabs-variants](../113-tabs-variants/feature.feature)
+- [092-ki-stepper](../092-ki-stepper/feature.feature)
+
+## Native applicability
+
+### ki-stack
+
+| Web S-ID | Applicability | Native evidence or reason |
+| --- | --- | --- |
+| S1 | Applies | Axis, child semantics and default spacing carry over. |
+| S2 | Adapted | Native flex wraps and distributes space using the child’s flex style. |
+| S3 | Not applicable | These are grid track rules. |
+| S4 | Not applicable | These are grid track rules. |
+| S5 | Adapted | Native traversal follows authored order and platform focus. |
+| S6 | Applies | Axis, child semantics and default spacing carry over. |
+| S7 | Adapted | Native theme overrides resolve the selected spacing step. |
+| S8 | Not applicable | A2UI native rendering belongs to the GenUI lot. |
+| S9 | Applies | Axis, child semantics and default spacing carry over. |
+
+### ki-grid
+
+| Web S-ID | Applicability | Native evidence or reason |
+| --- | --- | --- |
+| S1 | Not applicable | These are stack flex rules. |
+| S2 | Not applicable | These are stack flex rules. |
+| S3 | Adapted | Measured width drives flex tracks. Direct children opt into a span with the native data-span marker. |
+| S4 | Adapted | Measured width drives flex tracks. Direct children opt into a span with the native data-span marker. |
+| S5 | Adapted | Native traversal follows authored order and platform focus. |
+| S6 | Applies | Child semantics and default spacing carry over. |
+| S7 | Adapted | Native theme overrides resolve the selected spacing step. |
+| S8 | Not applicable | A2UI native rendering belongs to the GenUI lot. |
+| S9 | Applies | Child semantics and default spacing carry over. |
+
+### ki-page-header
+
+| Web S-ID | Applicability | Native evidence or reason |
+| --- | --- | --- |
+| S1 | Applies | Actions follow the heading on a narrow surface. |
+| S2 | Adapted | Platform focus visits location and actions in reading order. |
+| S3 | Adapted | Native header semantics expose the title. The authored location retains its own semantics; native has no numbered heading level. |
+| S4 | Adapted | Override the native title ink through the theme. |
+
+### ki-button-group
+
+| Web S-ID | Applicability | Native evidence or reason |
+| --- | --- | --- |
+| S1 | Applies | Spacing and the explicit size apply to pilot buttons. |
+| S2 | Adapted | Inherit the first variant and size. Join the painted edges with square inner corners and retain individual touch targets and rounded outer corners. |
+| S3 | Applies | Spacing and the explicit size apply to pilot buttons. |
+| S4 | Not applicable | Menu triggers belong to the overlay lot. Apps may author independent inline actions. |
+| S5 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
+| S6 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
+| S7 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
+| S8 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
+| S9 | Adapted | Name the group or toolbar on a separate screen-reader element. Android omits its unsupported group role. Children keep their own focus stops. |
+| S10 | Adapted | The toggle retains its name and checked state. Tooltip behavior belongs to the overlay lot. |
+| S11 | Adapted | Use native frame and separator tokens; authored children keep their own semantics. |
+
+### ki-details
+
+| Web S-ID | Applicability | Native evidence or reason |
+| --- | --- | --- |
+| S1 | Applies | Activation reports the resulting state and disabled activation does not toggle. |
+| S2 | Adapted | A change to the host prop reapplies the state without echoing the callback. |
+| S3 | Adapted | Host writes preserve the disclosure state while disabled. Android switches the summary to a passive host with disabled semantics and no expanded tag or actions. |
+| S4 | Not applicable | The accordion composition owns these scenarios. |
+| S5 | Not applicable | The accordion composition owns these scenarios. |
+| S6 | Not applicable | Script-free HTML and browser find-in-page are browser facilities. |
+| S16 | Adapted | Name exclusivity is scoped to the nearest native theme provider for standalone peers. |
+| S7 | Adapted | The platform activates and traverses enabled summary buttons. |
+| S8 | Adapted | The platform activates and traverses enabled summary buttons. |
+| S9 | Adapted | A rich summary stays visible and supplies the button name. The decorative chevron is hidden from assistive technology. |
+| S10 | Not applicable | Script-free HTML and browser find-in-page are browser facilities. |
+| S11 | Adapted | Native surface and active ink replace CSS backdrop and hover effects. |
+| S12 | Adapted | The chevron is at inline end through native direction. |
+| S13 | Adapted | Disclosure updates are immediate, including under reduced motion. |
+| S14 | Not applicable | The platform owns hardware focus and does not expose CSS forced colors. |
+| S15 | Adapted | The summary is at least 44 dp tall. |
+| S17 | Adapted | Two native activations return to the initial disclosure state. |
+| S18 | Not applicable | The accordion composition owns these scenarios. |
+| S19 | Adapted | The native theme controls body inset. |
+| S20 | Adapted | Text and rich headers share the same flexible minimum; larger content can grow. |
+| S21 | Not applicable | The accordion composition owns these scenarios. |
+
+### ki-accordion
+
+| Web S-ID | Applicability | Native evidence or reason |
+| --- | --- | --- |
+| S1 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
+| S2 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
+| S3 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
+| S4 | Applies | Exclusive and independent member behavior carry over. |
+| S5 | Applies | Exclusive and independent member behavior carry over. |
+| S6 | Not applicable | Browser fallback and search are browser facilities. |
+| S16 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
+| S7 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
+| S8 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
+| S9 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
+| S10 | Not applicable | Browser fallback and search are browser facilities. |
+| S11 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
+| S12 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
+| S13 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
+| S14 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
+| S15 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
+| S17 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
+| S18 | Adapted | Two native activations return a member to the initial state. |
+| S19 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
+| S20 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
+| S21 | Adapted | Members share one token-backed frame and body spacing with flexible summary height. |
+
+### ki-tabs
+
+| Web S-ID | Applicability | Native evidence or reason |
+| --- | --- | --- |
+| S1 | Applies | Selection, disabled handling, fallback and callbacks carry over. |
+| S2 | Applies | Selection, disabled handling, fallback and callbacks carry over. |
+| S3 | Applies | Selection, disabled handling, fallback and callbacks carry over. |
+| S12 | Applies | Selection, disabled handling, fallback and callbacks carry over. |
+| S18 | Applies | Selection, disabled handling, fallback and callbacks carry over. |
+| S20 | Not applicable | JSX uses booleans and has no HTML attributes. |
+| S4 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
+| S13 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
+| S5 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
+| S14 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
+| S6 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
+| S15 | Not applicable | Panel semantics and focus are covered at the panel entry. |
+| S16 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
+| S7 | Adapted | The native tab list and tabs expose a name, role and selected state. |
+| S8 | Not applicable | Panel semantics and focus are covered at the panel entry. |
+| S9 | Adapted | The native token provider selects brand and scheme. |
+| S10 | Adapted | The native token provider selects brand and scheme. |
+| S11 | Adapted | Native direction mirrors the strip without reordering authored tabs. |
+| S17 | Adapted | Panel switches are immediate, including under reduced motion. |
+| S21 | Adapted | Two activations still select the tab only once. |
+
+### ki-tab
+
+| Web S-ID | Applicability | Native evidence or reason |
+| --- | --- | --- |
+| S1 | Not applicable | These are tab list, pairing and panel contracts. |
+| S2 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
+| S3 | Not applicable | These are tab list, pairing and panel contracts. |
+| S12 | Not applicable | These are tab list, pairing and panel contracts. |
+| S18 | Not applicable | These are tab list, pairing and panel contracts. |
+| S20 | Not applicable | JSX uses booleans and has no HTML attributes. |
+| S4 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
+| S13 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
+| S5 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
+| S14 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
+| S6 | Not applicable | These are tab list, pairing and panel contracts. |
+| S15 | Not applicable | These are panel contracts. |
+| S16 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
+| S7 | Adapted | Each native tab exposes its name and selected state. |
+| S8 | Not applicable | These are panel contracts. |
+| S9 | Not applicable | These are tab list, pairing and panel contracts. |
+| S10 | Not applicable | These are tab list, pairing and panel contracts. |
+| S11 | Not applicable | These are tab list, pairing and panel contracts. |
+| S17 | Not applicable | These are tab list, pairing and panel contracts. |
+| S21 | Adapted | Two native activations keep the selection and only its first change reports. |
+
+### ki-tab-panel
+
+| Web S-ID | Applicability | Native evidence or reason |
+| --- | --- | --- |
+| S1 | Applies | The selected tab reveals its paired panel. |
+| S2 | Not applicable | These are tab list and tab contracts. |
+| S3 | Not applicable | These are tab list and tab contracts. |
+| S12 | Not applicable | These are tab list and tab contracts. |
+| S18 | Not applicable | These are tab list and tab contracts. |
+| S20 | Not applicable | JSX uses booleans and has no HTML attributes. |
+| S4 | Not applicable | These are tab list and tab contracts. |
+| S13 | Not applicable | These are tab list and tab contracts. |
+| S5 | Not applicable | These are tab list and tab contracts. |
+| S14 | Not applicable | These are tab list and tab contracts. |
+| S6 | Not applicable | These are tab list and tab contracts. |
+| S15 | Adapted | The platform owns input focus. A separate panel label is a heading on iOS and a passive named element on Android. Verify with VoiceOver and TalkBack that the cue is announced and the panel controls remain independently reachable. |
+| S16 | Not applicable | These are tab list and tab contracts. |
+| S7 | Not applicable | These are tab list and tab contracts. |
+| S8 | Adapted | The selected panel has a heading on iOS and a passive named cue on Android. Verify on each platform that the cue names the selected tab, changes with selection and leaves the panel controls independently reachable. |
+| S9 | Not applicable | These are tab list and tab contracts. |
+| S10 | Not applicable | These are tab list and tab contracts. |
+| S11 | Not applicable | These are tab list and tab contracts. |
+| S17 | Not applicable | These are tab list and tab contracts. |
+| S21 | Not applicable | These are tab list and tab contracts. |
+
+### ki-tab variants
+
+| Web S-ID | Applicability | Native evidence or reason |
+| --- | --- | --- |
+| S1 | Applies | Icon arrangement, accessible label and label requirement carry over. |
+| S2 | Adapted | Platform traversal reaches enabled tabs in order. Activation alone selects. |
+| S3 | Applies | Icon arrangement, accessible label and label requirement carry over. |
+| S4 | Adapted | Icon tabs still require visible content. Plain text names the tab and panel, or an authored accessibilityLabel names both when a component renders the visible label. |
+| S5 | Not applicable | CSS forced colors are browser-specific. |
+| S6 | Adapted | Token-backed primary indicator spans content; secondary spans the target. |
+| S7 | Adapted | Native direction mirrors the inline icon placement. |
+
+### ki-tab-panel variants
+
+| Web S-ID | Applicability | Native evidence or reason |
+| --- | --- | --- |
+| S1 | Not applicable | These are tab item presentation and traversal contracts. |
+| S2 | Not applicable | These are tab item presentation and traversal contracts. |
+| S3 | Applies | Decorative icons do not name a panel; an unlabelled icon tab does not reveal one. |
+| S4 | Applies | Decorative icons do not name a panel; an unlabelled icon tab does not reveal one. |
+| S5 | Not applicable | These are tab item presentation and traversal contracts. |
+| S6 | Not applicable | These are tab item presentation and traversal contracts. |
+| S7 | Not applicable | These are tab item presentation and traversal contracts. |
+
+### ki-stepper
+
+| Web S-ID | Applicability | Native evidence or reason |
+| --- | --- | --- |
+| S1 | Applies | Ordered progress, narrow disclosure, position updates and localisation carry over. |
+| S2 | Applies | Ordered progress, narrow disclosure, position updates and localisation carry over. |
+| S3 | Applies | Ordered progress, narrow disclosure, position updates and localisation carry over. |
+| S4 | Adapted | Platform traversal and activation reach enabled links and the compact disclosure. |
+| S5 | Adapted | Platform traversal and activation reach enabled links and the compact disclosure. |
+| S6 | Adapted | Passive steps expose their state to the screen reader without an input focus stop. Android uses a named element for its unsupported list-item role. Progress uses accessibilityValue. |
+| S7 | Adapted | Native component tokens set the marker fill. |
+| S8 | Adapted | Native horizontal direction follows reading order. |
+| S9 | Not applicable | These are step link contracts covered at the step entry. |
+| S10 | Not applicable | CSS forced colors are browser-specific. |
+| S11 | Adapted | Progress updates are immediate, including under reduced motion. |
+| S12 | Applies | Ordered progress, narrow disclosure, position updates and localisation carry over. |
+| S13 | Not applicable | These are step link contracts covered at the step entry. |
+| S14 | Not applicable | These are step link contracts covered at the step entry. |
+| S15 | Not applicable | These are step link contracts covered at the step entry. |
+| S16 | Not applicable | These are step link contracts covered at the step entry. |
+| S17 | Not applicable | HTML before component registration is browser-specific. |
+
+### ki-step
+
+| Web S-ID | Applicability | Native evidence or reason |
+| --- | --- | --- |
+| S1 | Applies | The step label and description remain visible. |
+| S2 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
+| S3 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
+| S4 | Adapted | Only a completed step with href creates a native link with a 44 dp minimum target. |
+| S5 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
+| S6 | Adapted | Passive steps expose their state through a separate screen-reader element. Android uses its name and state for the unsupported list-item role. An authored link keeps its name and inherits the current step state. |
+| S7 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
+| S8 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
+| S9 | Adapted | Only a completed step with href creates a native link with a 44 dp minimum target. |
+| S10 | Not applicable | CSS forced colors are browser-specific. |
+| S11 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
+| S12 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
+| S13 | Adapted | An authored native link owns navigation and stays a single platform focus stop. |
+| S14 | Adapted | An authored native link owns navigation and stays a single platform focus stop. |
+| S15 | Adapted | Passive steps expose their state through a separate screen-reader element. Android uses its name and state for the unsupported list-item role. An authored link keeps its name and inherits the current step state. |
+| S16 | Adapted | Generated links use themed ink; a native authored link owns its styling. |
+| S17 | Not applicable | HTML before component registration is browser-specific. |

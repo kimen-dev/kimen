@@ -114,6 +114,7 @@ export function KimenThemeProvider({
     'highTextContrastChanged',
     android && parent === null,
   );
+  const [scope] = useState(() => ({}));
   const direction = I18nManager.isRTL ? 'rtl' : 'ltr';
   const value = useMemo(() => {
     const selectedScheme = scheme ?? parent?.scheme;
@@ -158,11 +159,13 @@ export function KimenThemeProvider({
     };
     return {
       value,
+      scope,
       groups: selectedGroups,
       route: onNavigate ?? context?.route,
     };
   }, [
     theme,
+    scope,
     scheme,
     density,
     tokens,

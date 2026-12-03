@@ -1,0 +1,107 @@
+// @native:ki-details
+// @spec:085-ki-details
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { AccessibilityInfo, I18nManager, Text } from 'react-native';
+import { KiDetails } from '@kimen/react-native/ki-details';
+import { tokens } from '@kimen/react-native/theme/onmars/ki-details';
+import { navigationThemed, renderNavigation } from './navigation-support.js';
+import { first, hosts, state, styles } from './support.js';
+
+const groups = [tokens];
+const question = 'Workspace settings';
+
+it('S1 S7 S17 expands and collapses once per activation and reports each resulting state', async () => {
+  const toggle = jest.fn();
+  await renderNavigation(
+    <KiDetails summary={question} onKiToggle={toggle}>
+      <Text>Guests can read</Text>
+    </KiDetails>,
+    groups,
+  );
+  const summary = screen.getByRole('button', { name: question });
+  expect(screen.queryByText('Guests can read')).toBeNull();
+  await fireEvent(summary, 'accessibilityTap');
+  expect(screen.getByText('Guests can read')).toBeOnTheScreen();
+  expect(state(summary).expanded).toBe(true);
+  await fireEvent.press(summary);
+  expect(screen.queryByText('Guests can read')).toBeNull();
+  expect(toggle.mock.calls).toEqual([[{ open: true }], [{ open: false }]]);
+});
+
+it('S2 S3 S8 honors host state changes and keeps a disabled summary out of hardware traversal', async () => {
+  const toggle = jest.fn();
+  const detail = (open: boolean) => (
+    <KiDetails summary={question} disabled open={open} onKiToggle={toggle}>
+      <Text>Guests can read</Text>
+    </KiDetails>
+  );
+  const view = await renderNavigation(detail(true), groups);
+  const summary = screen.getByRole('button', { name: question, disabled: true });
+  expect(summary.props.focusable).toBe(false);
+  await fireEvent.press(summary);
+  expect(screen.getByText('Guests can read')).toBeOnTheScreen();
+  await view.rerender(navigationThemed(detail(false), groups));
+  expect(screen.queryByText('Guests can read')).toBeNull();
+  await view.rerender(navigationThemed(detail(true), groups));
+  expect(screen.getByText('Guests can read')).toBeOnTheScreen();
+  expect(toggle).not.toHaveBeenCalled();
+});
+
+it('S9 S11 S12 S13 S15 S19 S20 exposes the rich summary and theme under RTL and reduced motion', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  await renderNavigation(
+    <>
+      <KiDetails
+        summary={question}
+        summarySlot={<Text accessibilityRole="header">{question}</Text>}
+      >
+        <Text>Guests can read</Text>
+      </KiDetails>
+      <KiDetails summary="Permissions">
+        <Text>Access</Text>
+      </KiDetails>
+    </>,
+    groups,
+    {
+      density: 'touch',
+      tokens: { 'ki-details-bg': '#ababab', 'ki-details-body-padding-block-start': 26 },
+    },
+  );
+  const rich = screen.getByRole('button', { name: question });
+  const plain = screen.getByRole('button', { name: 'Permissions' });
+  expect(styles(rich)).toMatchObject({ direction: 'rtl', flexDirection: 'row' });
+  expect(styles(rich).minHeight).toBeGreaterThanOrEqual(44);
+  expect(styles(plain).minHeight).toBe(styles(rich).minHeight);
+  expect(styles(first(hosts('View')))).toMatchObject({ backgroundColor: '#ababab' });
+  await fireEvent.press(rich);
+  expect(screen.getByText('Guests can read')).toBeOnTheScreen();
+  expect(hosts('View').some((node) => styles(node).paddingBlockStart === 26)).toBe(true);
+});
+
+it('S16 named peers share exclusivity within a theme scope', async () => {
+  const close = jest.fn();
+  await renderNavigation(
+    <>
+      <KiDetails name="faq" summary="Permissions" open onKiToggle={close}>
+        <Text>Permission answer</Text>
+      </KiDetails>
+      <KiDetails name="faq" summary="Exports">
+        <Text>Export answer</Text>
+      </KiDetails>
+      {navigationThemed(
+        <KiDetails name="faq" summary="Other" open>
+          <Text>Other answer</Text>
+        </KiDetails>,
+        groups,
+      )}
+    </>,
+    groups,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Exports' }));
+  expect(screen.queryByText('Permission answer')).toBeNull();
+  expect(screen.getByText('Export answer')).toBeOnTheScreen();
+  expect(screen.getByText('Other answer')).toBeOnTheScreen();
+  expect(close.mock.calls).toEqual([[{ open: false }]]);
+});
