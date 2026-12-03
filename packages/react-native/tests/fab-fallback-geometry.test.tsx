@@ -1,0 +1,118 @@
+// @native:ki-fab-menu
+// @spec:128-ki-fab-menu
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import fc from 'fast-check';
+import { Dimensions } from 'react-native';
+
+import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
+import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
+import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
+import { tokens as fabMd } from '@kimen/react-native/theme/material3/ki-fab';
+import { tokens as menuBase } from '@kimen/react-native/theme/onmars/ki-fab-menu';
+import { tokens as menuMd } from '@kimen/react-native/theme/material3/ki-fab-menu';
+import { tokens as itemBase } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
+import { tokens as itemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
+import { compositeTests } from './composite-support.js';
+import { expandedFab, first, hosts, layout, measureFabFrames, styles } from './overlay-support.js';
+
+const { renderOverlay } = compositeTests([fabBase, fabMd], [menuBase, menuMd], [itemBase, itemMd]);
+const geometry = fc.record({
+  width: fc.integer({ min: 100, max: 480 }),
+  height: fc.integer({ min: 100, max: 480 }),
+  gap: fc.integer({ min: 0, max: 80 }),
+  actionHeight: fc.integer({ min: 44, max: 72 }),
+  actionWidth: fc.integer({ min: 44, max: 480 }),
+  verticalPadding: fc.integer({ min: 0, max: 64 }),
+  inlinePadding: fc.integer({ min: 0, max: 64 }),
+});
+
+it.each(['ltr', 'rtl'] as const)(
+  'S13 preserves the first action bounds or removes all fallback clearance before scrolling in %s',
+  async (direction) => {
+    let viewport = Dimensions.get('window');
+    jest.spyOn(Dimensions, 'get').mockImplementation(() => viewport);
+    let cases = 0;
+    await fc.assert(
+      fc.asyncProperty(
+        geometry,
+        async ({
+          width,
+          height,
+          gap,
+          actionHeight,
+          actionWidth,
+          verticalPadding,
+          inlinePadding,
+        }) => {
+          viewport = { ...viewport, width, height };
+          const rowWidth = Math.min(width, actionWidth);
+          // The native theme supplies a shared padding token. Exercise each axis's
+          // generated override with the same laid-out action so width and height stay independent.
+          for (const padding of [verticalPadding, inlinePadding]) {
+            measureFabFrames(
+              (callback) => {
+                callback(0, height + 1, 56, 56);
+              },
+              (callback) => {
+                callback(0, 0, width, height);
+              },
+            ).mockClear();
+            const view = await renderOverlay(
+              <KiFabMenu open label="Actions">
+                <KiFabMenuItem>Report</KiFabMenuItem>
+                <KiFabMenuItem>Folder</KiFabMenuItem>
+              </KiFabMenu>,
+              {
+                direction,
+                tokens: { 'ki-fab-menu-trigger-gap': gap, 'ki-layout-spacing-md': padding },
+              },
+            );
+            try {
+              await fireEvent(
+                screen.getByRole('menuitem', { name: 'Report' }),
+                'layout',
+                layout(rowWidth, actionHeight),
+              );
+              const closer = first(expandedFab());
+              const closeTop = Number(styles(closer.parent ?? closer).top);
+              const panel = styles(screen.getByTestId('kimen-composite-sheet'));
+              const panelWidth = Number(panel.maxWidth);
+              const panelHeight = Number(panel.maxHeight);
+              const actualGap = closeTop - (height - Number(panel.bottom));
+              const scrollport = first(hosts('RCTScrollView'));
+              const inset = styles({ props: { style: scrollport.props.contentContainerStyle } });
+              const vertical = Number(inset.paddingVertical ?? 0);
+              const inline = Number(inset.paddingHorizontal ?? 0);
+
+              expect(panelWidth).toBeLessThanOrEqual(width);
+              expect(actualGap).toBeGreaterThanOrEqual(0);
+              expect(actualGap).toBeLessThanOrEqual(gap);
+              if (height >= 56 + actionHeight) {
+                expect(actionHeight + 2 * vertical).toBeLessThanOrEqual(panelHeight);
+                expect(rowWidth + 2 * inline).toBeLessThanOrEqual(panelWidth);
+                if (actualGap < gap) expect(vertical).toBe(0);
+                expect(vertical).toBe(Math.min(padding, (panelHeight - actionHeight) / 2));
+                expect(inline).toBe(Math.min(padding, (panelWidth - rowWidth) / 2));
+              } else {
+                expect({ actualGap, vertical, inline }).toEqual({
+                  actualGap: 0,
+                  vertical: 0,
+                  inline: 0,
+                });
+                expect(panelHeight).toBeLessThan(actionHeight);
+                expect(scrollport.props.scrollEnabled).not.toBe(false);
+              }
+              cases += 1;
+            } finally {
+              await view.unmount();
+            }
+          }
+        },
+      ),
+      { seed: 12810, numRuns: 256 },
+    );
+    expect(cases).toBe(512);
+  },
+  120_000,
+);
