@@ -64,6 +64,8 @@ Feature: Native form composites expose mobile actions
 
 ### ki-chip
 
+**Adapted iOS focus.** Full Keyboard Access paints focus for chip, reorder and remove controls. Where native view focus events are available, the generated theme supplies the custom rings.
+
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | Activating the filter toggles selection. |
@@ -87,6 +89,8 @@ Feature: Native form composites expose mobile actions
 | S19 | Applies | The full name overrides the remove label. |
 
 ### ki-chip-group
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for its chip, reorder and remove controls. Where native view focus events are available, the generated theme supplies the custom rings.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
@@ -112,6 +116,8 @@ Feature: Native form composites expose mobile actions
 
 ### ki-segment
 
+**Adapted iOS focus.** Full Keyboard Access paints focus for the option. Where native view focus events are available, the generated theme supplies the custom rings.
+
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Not applicable | The companion `ki-segmented-control` covers this scenario. |
@@ -134,6 +140,8 @@ Feature: Native form composites expose mobile actions
 
 ### ki-segmented-control
 
+**Adapted iOS focus.** Full Keyboard Access paints focus for its segments. Where native view focus events are available, the generated theme supplies the custom rings.
+
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | The first available choice is selected by default. |
@@ -155,6 +163,8 @@ Feature: Native form composites expose mobile actions
 | S17 | Not applicable | The companion `ki-segment` covers this scenario. |
 
 ### ki-rating
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for the adjustable rating. Where native view focus events are available, the generated theme supplies the custom rings.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
@@ -185,15 +195,17 @@ Feature: Native form composites expose mobile actions
 
 ### ki-slider
 
+**Adapted iOS focus.** Full Keyboard Access paints focus for each adjustable thumb. Where native view focus events are available, the generated theme supplies the custom rings.
+
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | A responder drag previews changes and release commits. |
 | S2 | Applies | The range endpoints cannot cross. |
 | S3 | Adapted | Native increment and decrement actions replace the web key handler. |
-| S4 | Applies | Each thumb has a separate name and formatted value. |
+| S4 | Adapted | Each thumb has a separate name and formatted value. Android reports fractional values in integer step units. |
 | S5 | Not applicable | HTML form association, reset and fieldsets belong to the browser. The app owns the committed value. |
 | S6 | Not applicable | HTML form association, reset and fieldsets belong to the browser. The app owns the committed value. |
-| S7 | Adapted | The native theme supplies track and fill paint. |
+| S7 | Adapted | A token-backed boundary distinguishes the unfilled track from adjoining surfaces when needed. |
 | S8 | Adapted | An RTL centered track fills toward the logical minimum. |
 | S9 | Applies | An upward drag increases a vertical value. |
 | S10 | Adapted | Each actual thumb responder is at least 44 dp. |
@@ -204,6 +216,8 @@ Feature: Native form composites expose mobile actions
 | S15 | Adapted | The theme supplies disabled thumb paint. |
 
 ### ki-select
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for its trigger, options and close action. Where native view focus events are available, the generated theme supplies the custom rings.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
@@ -234,11 +248,13 @@ Feature: Native form composites expose mobile actions
 | S17 | Adapted | The generated native theme supplies all styling. |
 | S18 | Adapted | The host selects a dark theme profile. |
 | S19 | Adapted | The native direction follows the platform. |
-| S29 | Adapted | A native pressed or focused state uses themed interactive paint. |
+| S29 | Adapted | Native press uses themed interactive paint, and a separate state indicator identifies the active row. |
 | S30 | Adapted | The modal list uses the select surface token. |
 | S31 | Adapted | A native token controls trigger minimum width. |
 
 ### ki-option
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for the option row. Where native view focus events are available, the generated theme supplies the custom rings.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
@@ -275,6 +291,8 @@ Feature: Native form composites expose mobile actions
 
 ### ki-combobox
 
+**Adapted iOS focus.** Full Keyboard Access paints focus for suggestion rows, chip removal and the close action. Where native view focus events are available, the generated theme supplies the custom rings.
+
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | Text input filters matching options. |
@@ -298,6 +316,8 @@ Feature: Native form composites expose mobile actions
 | S19 | Not applicable | React boolean props replace markup attribute coercion. |
 
 ### ki-search
+
+**Adapted iOS focus.** Full Keyboard Access paints focus for Back and Clear actions, suggestion rows and recent removal. Where native view focus events are available, the generated theme supplies the custom rings.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
@@ -337,6 +357,8 @@ Feature: Native form composites expose mobile actions
 
 ### ki-search-suggestion
 
+**Adapted iOS focus.** Full Keyboard Access paints focus for the suggestion row and recent removal. Where native view focus events are available, the generated theme supplies the custom rings.
+
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Not applicable | The companion `ki-search` covers this scenario. |
@@ -375,6 +397,8 @@ Feature: Native form composites expose mobile actions
 
 ### ki-filter-bar
 
+**Adapted iOS focus.** Full Keyboard Access paints focus for its menu triggers, actions, option rows, chips and segments. Where native view focus events are available, the generated theme supplies the custom rings.
+
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Adapted | A native picker edit reports all filters. Android Back and Escape, iOS accessibility escape, and the close action dismiss the picker. |
@@ -391,6 +415,8 @@ Feature: Native form composites expose mobile actions
 
 ### ki-form
 
+**Adapted iOS focus.** Full Keyboard Access paints focus for form actions, error-summary actions and schema choice controls. Where native view focus events are available, the generated theme supplies the custom rings.
+
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Adapted | Native submits in measured visual order from top to bottom and logical start to end. Registration breaks ties and provides the initial order. The controller preserves portable file descriptors and repeated names. |
@@ -398,4 +424,4 @@ Feature: Native form composites expose mobile actions
 | S3 | Adapted | The form announces errors in measured visual order and moves screen-reader focus to the first invalid field in that order. The web uses DOM order. |
 | S4 | Adapted | Reset invokes each authored field reset callback and restores schema defaults. |
 | S5 | Adapted | The generated native form theme supplies the grid gap. |
-| S6 | Adapted | A schema produces the same typed response. Date fields use ISO date text. Choice fields use the native select dismissal paths and platform traversal. |
+| S6 | Adapted | A schema produces the same typed response with mounted or suspended editors. The model validates closed choices and formats before submission. Date fields use ISO date text. |

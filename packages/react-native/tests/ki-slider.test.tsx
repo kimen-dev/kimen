@@ -1,5 +1,6 @@
 // @native:ki-slider
 // @spec:102-ki-slider
+// @spec:281-react-native-form-composites
 
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
@@ -112,7 +113,20 @@ it('S7 S14 S15 tracks themed fill and keeps disabled adjustment unavailable', as
   expect(change).not.toHaveBeenCalled();
 });
 
-it('S1 commits once after a controlled host echoes every preview', async () => {
+it('S4 exposes integer Android step units for a fractional slider range', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const change = jest.fn();
+  await renderThemed(
+    <KiSlider min={0.1} max={0.9} step={0.1} value={0.5} lang="en" onChange={change} />,
+    { groups },
+  );
+  const control = screen.getByRole('adjustable');
+  expect(control.props.accessibilityValue).toEqual({ min: 0, max: 8, now: 4, text: '0.5' });
+  await fireEvent(control, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+  expect(change.mock.calls).toEqual([[{ value: 0.6 }]]);
+});
+
+it('S1 S4 commits once after a controlled host echoes every preview', async () => {
   const change = jest.fn();
   const input = jest.fn();
   function Controlled() {
@@ -139,17 +153,4 @@ it('S1 commits once after a controlled host echoes every preview', async () => {
   await fireEvent(thumb, 'responderRelease', event(65));
   await fireEvent(thumb, 'responderRelease', event(65));
   expect(change.mock.calls).toEqual([[{ value: 65 }]]);
-});
-
-it('S4 exposes integer Android step units for a fractional slider range', async () => {
-  jest.replaceProperty(Platform, 'OS', 'android');
-  const change = jest.fn();
-  await renderThemed(
-    <KiSlider min={0.1} max={0.9} step={0.1} value={0.5} lang="en" onChange={change} />,
-    { groups },
-  );
-  const control = screen.getByRole('adjustable');
-  expect(control.props.accessibilityValue).toEqual({ min: 0, max: 8, now: 4, text: '0.5' });
-  await fireEvent(control, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
-  expect(change.mock.calls).toEqual([[{ value: 0.6 }]]);
 });

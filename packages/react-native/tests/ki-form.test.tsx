@@ -1,5 +1,6 @@
 // @native:ki-form
 // @spec:217-ki-form
+// @spec:281-react-native-form-composites
 
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
@@ -210,7 +211,7 @@ it.each([
   },
 );
 
-it('S1 S3 reorders repeated text and file fields by their live form positions', async () => {
+it('S1 S3 S6 reorders repeated text and file fields by their live form positions', async () => {
   const controller = { current: null as KiNativeFormController | null };
   const submit = jest.fn();
   const focus = jest

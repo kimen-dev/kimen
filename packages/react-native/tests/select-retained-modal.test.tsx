@@ -1,5 +1,6 @@
 // @native:ki-select
 // @spec:005-ki-select
+// @spec:281-react-native-form-composites
 
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
@@ -23,7 +24,7 @@ jest.mock('react-native/Libraries/Modal/Modal', () => ({
 const groups = [tokens];
 const options = <KiOption value="eu">Europe</KiOption>;
 
-it('S9 S20 ignores a queued option after iOS starts closing its retained modal', async () => {
+it('S5 S9 S20 ignores a queued option after iOS starts closing its retained modal', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const change = jest.fn();
   await renderThemed(

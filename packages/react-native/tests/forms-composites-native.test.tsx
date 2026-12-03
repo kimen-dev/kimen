@@ -128,3 +128,38 @@ it('S6 submits portable files alongside repeated scalar values', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
   expect(submit).toHaveBeenCalledWith({ values: { route: csv, notes: ['North', jpg] } });
 });
+
+it('S2 S3 S5 supports iOS activation and adjustable actions without view focus events', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const segmentChange = jest.fn();
+  const chipChange = jest.fn();
+  const ratingChange = jest.fn();
+  const selectChange = jest.fn();
+  await renderThemed(
+    <>
+      <KiSegmentedControl label="View" onKiChange={segmentChange}>
+        <KiSegment value="list">List</KiSegment>
+        <KiSegment value="grid">Grid</KiSegment>
+      </KiSegmentedControl>
+      <KiChip onKiChange={chipChange}>Urgent</KiChip>
+      <KiRating label="Quality" value={2} precision={0.5} onKiChange={ratingChange} />
+      <KiSelect label="Region" onChange={selectChange}>
+        <KiOption value="eu">Europe</KiOption>
+      </KiSelect>
+    </>,
+    { groups: [chip, rating, segmented, select] },
+  );
+  expect(state(screen.getByRole('radio', { name: 'List' })).checked).toBe(true);
+  await fireEvent(screen.getByRole('radio', { name: 'Grid' }), 'accessibilityTap');
+  expect(state(screen.getByRole('radio', { name: 'Grid' })).checked).toBe(true);
+  expect(segmentChange).toHaveBeenCalledWith({ value: 'grid' });
+  await fireEvent(screen.getByRole('togglebutton', { name: 'Urgent' }), 'accessibilityTap');
+  expect(chipChange).toHaveBeenCalledWith({ selected: true });
+  await fireEvent(screen.getByRole('adjustable'), 'accessibilityAction', {
+    nativeEvent: { actionName: 'increment' },
+  });
+  expect(ratingChange).toHaveBeenCalledWith({ value: 2.5 });
+  await fireEvent(screen.getByRole('combobox'), 'accessibilityTap');
+  await fireEvent(screen.getByRole('option', { name: 'Europe' }), 'accessibilityTap');
+  expect(selectChange).toHaveBeenCalledWith({ value: 'eu' });
+});
