@@ -139,6 +139,8 @@ int main(int argc, char** argv) {
   // metrics, with a 0.55 em advance and the rendered scaled line height.
   TextMetrics metrics{argv[1], length(argv[3]) * 0.55f, length(argv[4])};
   std::vector<LayoutNode> nodes;
+  int note = -1;
+  int body = -1;
   int glyph = -1;
   int text = -1;
   int parent;
@@ -157,6 +159,8 @@ int main(int argc, char** argv) {
       if (!(std::cin >> property >> std::quoted(value))) return 2;
       applyStyle(node, property, value);
     }
+    if (kind == "note") note = index;
+    if (kind == "body") body = index;
     if (kind == "glyph") glyph = index;
     if (kind == "text") {
       text = index;
@@ -164,19 +168,16 @@ int main(int argc, char** argv) {
       YGNodeSetMeasureFunc(node, measureText);
     }
   }
-  if (nodes.empty() || glyph < 0 || text < 0) return 2;
+  if (note < 0 || body < 0 || glyph < 0 || text < 0) return 2;
 
-  const auto note = nodes.front().node;
-  YGNodeCalculateLayout(note, length(argv[2]), YGUndefined, YGDirectionInherit);
-  const auto glyphLeft = offset(nodes, glyph, YGNodeLayoutGetLeft);
-  const auto textLeft = offset(nodes, text, YGNodeLayoutGetLeft);
-  const auto textHeight = YGNodeLayoutGetHeight(nodes.at(text).node);
-  const auto bottom = offset(nodes, text, YGNodeLayoutGetTop) + textHeight;
-  const auto noteLeft = YGNodeLayoutGetLeft(note);
-  std::cout << YGNodeLayoutGetHeight(note) << ' '
-            << noteLeft << ' ' << noteLeft + YGNodeLayoutGetWidth(note) << ' '
-            << glyphLeft << ' ' << glyphLeft + YGNodeLayoutGetWidth(nodes.at(glyph).node) << ' '
-            << textLeft << ' ' << textLeft + YGNodeLayoutGetWidth(nodes.at(text).node) << ' '
-            << textHeight << ' ' << bottom << '\n';
-  YGNodeFreeRecursive(note);
+  const auto root = nodes.front().node;
+  YGNodeCalculateLayout(root, length(argv[2]), YGUndefined, YGDirectionInherit);
+  for (const int index : {note, body, glyph, text}) {
+    const auto node = nodes.at(index).node;
+    const auto left = offset(nodes, index, YGNodeLayoutGetLeft);
+    const auto top = offset(nodes, index, YGNodeLayoutGetTop);
+    std::cout << left << ' ' << top << ' ' << left + YGNodeLayoutGetWidth(node) << ' '
+              << top + YGNodeLayoutGetHeight(node) << '\n';
+  }
+  YGNodeFreeRecursive(root);
 }
