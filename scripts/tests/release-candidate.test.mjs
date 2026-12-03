@@ -895,14 +895,15 @@ test('S7 publishes a named generated module without a map, and refuses one that 
   );
 });
 
-test('S7 refuses a tarball over its packed-size budget', async (t) => {
+test('refuses a tarball over its packed-size budget', async (t) => {
   const fixture = await createRepositoryFixture(t);
+  const { packed } = packageContentRules['@kimen/emitter'].budget;
   // Random bytes do not compress: the tarball grows with them.
   await writeInPackage(
     fixture,
     '@kimen/emitter',
     'dist/index.js',
-    mappedModule(`// ${randomBytes(90_000).toString('base64')}\nexport {};`, 'index.js'),
+    mappedModule(`// ${randomBytes(packed + 1024).toString('base64')}\nexport {};`, 'index.js'),
   );
 
   await assert.rejects(
@@ -911,7 +912,7 @@ test('S7 refuses a tarball over its packed-size budget', async (t) => {
   );
 });
 
-test('S7 refuses a tarball that unpacks over its budget', async (t) => {
+test('refuses a tarball that unpacks over its budget', async (t) => {
   const fixture = await createRepositoryFixture(t);
   const { unpacked } = packageContentRules['@kimen/emitter'].budget;
   // Repetition compresses to almost nothing: only the unpacked size grows.

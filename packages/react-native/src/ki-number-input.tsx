@@ -1,0 +1,289 @@
+import '#kimen-glyph/minus';
+import '#kimen-glyph/plus';
+import { getIcon } from '#kimen-shared/icon-registry';
+import {
+  clampNumber,
+  createNumberCodec,
+  finiteNumber,
+  numberBounds,
+  stepNumber,
+} from '#kimen-shared/number-input-numeric';
+import { useMemo, useState } from 'react';
+import type { ReactElement } from 'react';
+import { Platform, Pressable, Text, TextInput, View } from 'react-native';
+import type { AccessibilityActionInfo } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+
+import { useAnnouncement } from './activity.js';
+import { fieldHint, FieldMessage, useFieldError } from './field-ui.js';
+import { resolveKiNumberInputProps } from './generated/ki-number-input.js';
+import type { KiNumberInputProps } from './generated/ki-number-input.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type { KiNumberInputProps } from './generated/ki-number-input.js';
+
+export function KiNumberInput(props: KiNumberInputProps): ReactElement {
+  const options = resolveKiNumberInputProps(props);
+  const theme = useComponentTheme('ki-number-input');
+  const { tokens, direction, boldText } = theme;
+  const codec = useMemo(
+    () => createNumberCodec(options.lang, options.format),
+    [options.lang, options.format],
+  );
+  const value = finiteNumber(options.value);
+  const [external, setExternal] = useState(value);
+  const [draft, setDraft] = useState<string>();
+  const [focused, setFocused] = useState(false);
+  const [editStart, setEditStart] = useState<{ value: number | undefined }>();
+  const [touched, setTouched] = useState(false);
+  const [adjustment, setAdjustment] = useState<string>();
+  const custom = useFieldError(options.customError);
+  const candidate = draft === undefined ? value : codec.parse(draft);
+  if (value !== external) {
+    setExternal(value);
+    if (draft === undefined || candidate !== value) {
+      setDraft(undefined);
+      setEditStart(undefined);
+    }
+  }
+  useAnnouncement(adjustment);
+  const disabled = options.disabled;
+  const [min, max] = numberBounds(options.min, options.max);
+  const invalid = candidate === undefined && Boolean(draft?.trim());
+  const message =
+    touched && invalid
+      ? (fieldHint(options.errorText) ?? options.invalidNumberMessage)
+      : touched && options.required && candidate === undefined
+        ? options.errorText?.trim()
+        : undefined;
+  const error = disabled ? undefined : (custom.error ?? message);
+  const display = candidate === undefined ? undefined : codec.display(candidate);
+  const text =
+    draft ?? (value === undefined ? '' : focused ? codec.edit(value) : codec.display(value));
+  const decrease = stepNumber(candidate, options.step, -1, min, max);
+  const increase = stepNumber(candidate, options.step, 1, min, max);
+  const canDecrease =
+    !disabled &&
+    decrease !== candidate &&
+    (min === undefined || candidate === undefined || candidate > min);
+  const canIncrease =
+    !disabled &&
+    increase !== candidate &&
+    (max === undefined || candidate === undefined || candidate < max);
+  const target = tokens['ki-control-size-touch'];
+  const actions: AccessibilityActionInfo[] = [];
+  if (canDecrease) actions.push({ name: 'decrement' });
+  if (canIncrease) actions.push({ name: 'increment' });
+
+  function edit(next: string): void {
+    if (disabled || next === text) return;
+    custom.withdraw();
+    setDraft(next);
+    setEditStart((start) => start ?? { value });
+    setAdjustment(undefined);
+    options.onInput?.({ value: codec.parse(next) });
+  }
+
+  function commit(): void {
+    setFocused(false);
+    if (disabled) return;
+    setTouched(true);
+    if (!editStart) return;
+    setEditStart(undefined);
+    const clamped = clampNumber(candidate, min, max);
+    setDraft(invalid ? draft : undefined);
+    if (clamped !== undefined && clamped !== candidate) {
+      const template = clamped === min ? options.minimumMessage : options.maximumMessage;
+      const adjusted = codec.display(clamped);
+      setAdjustment(template.replaceAll('{value}', () => adjusted));
+      options.onInput?.({ value: clamped });
+    }
+    if (clamped !== editStart.value) options.onChange?.({ value: clamped });
+  }
+
+  function step(next: number, available: boolean): void {
+    if (!available) return;
+    setEditStart(undefined);
+    custom.withdraw();
+    setDraft(undefined);
+    setAdjustment(undefined);
+    options.onInput?.({ value: next });
+    options.onChange?.({ value: next });
+  }
+
+  function stepper(up: boolean): ReactElement {
+    const [buttonLabel, next, available] = up
+      ? ([options.increaseLabel, increase, canIncrease] as const)
+      : ([options.decreaseLabel, decrease, canDecrease] as const);
+    const label = buttonLabel.replaceAll('{label}', () => options.label.trim()).trim();
+    const glyph = getIcon(up ? 'plus' : 'minus');
+    const ink =
+      tokens[available ? 'ki-number-input-stepper-fg' : 'ki-number-input-stepper-disabled-fg'];
+    const glyphSize = tokens['ki-typography-size-body'];
+    const activate = () => {
+      step(next, available);
+    };
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ disabled: !available }}
+        disabled={!available}
+        focusable={available}
+        onPress={activate}
+        onAccessibilityTap={activate}
+        style={{
+          minWidth: target,
+          minHeight: target,
+          justifyContent: 'center',
+          alignItems: 'center',
+          paddingStart: tokens['ki-number-input-stepper-padding-inline'],
+          paddingEnd: tokens['ki-number-input-stepper-padding-inline'],
+          backgroundColor: tokens['ki-number-input-stepper-bg'],
+        }}
+      >
+        {glyph && (
+          <SvgXml
+            xml={`<svg viewBox="0 0 24 24">${glyph}</svg>`}
+            accessible={false}
+            width={glyphSize}
+            height={glyphSize}
+            color={ink}
+            stroke={ink}
+            fill="none"
+            strokeWidth={tokens['ki-control-border-width']}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
+      </Pressable>
+    );
+  }
+
+  const fieldInk =
+    tokens[
+      disabled
+        ? 'ki-number-input-field-disabled-fg'
+        : focused
+          ? 'ki-number-input-field-focus-fg'
+          : 'ki-number-input-field-fg'
+    ];
+  const fieldBg =
+    tokens[
+      disabled
+        ? 'ki-number-input-field-disabled-bg'
+        : focused
+          ? 'ki-number-input-field-focus-bg'
+          : 'ki-number-input-field-bg'
+    ];
+  const fieldBorder =
+    tokens[
+      disabled
+        ? 'ki-number-input-field-disabled-border'
+        : error
+          ? 'ki-number-input-field-invalid-border'
+          : 'ki-number-input-field-border'
+    ];
+  const unit = options.unit?.trim();
+
+  return (
+    <View style={{ direction, gap: tokens['ki-number-input-label-gap'] }}>
+      <Text
+        style={{
+          ...theme.typography['body-1'],
+          color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-high-em'],
+          fontSize: tokens['ki-number-input-label-font-size'],
+          lineHeight: tokens['ki-number-input-label-line-height'],
+          fontWeight: boldText
+            ? tokens['ki-typography-weight-body-bold']
+            : tokens['ki-number-input-label-font-weight'],
+        }}
+      >
+        {options.label}
+      </Text>
+      <View
+        style={{
+          direction,
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          borderRadius: tokens['ki-number-input-radius'],
+          borderColor: fieldBorder,
+          backgroundColor: fieldBg,
+          borderStartWidth: tokens['ki-number-input-border-inline-width'],
+          borderEndWidth: tokens['ki-number-input-border-inline-width'],
+          borderTopWidth: tokens['ki-number-input-border-block-start-width'],
+          borderBottomWidth: tokens['ki-number-input-border-block-end-width'],
+          minHeight: Math.max(target, tokens['ki-number-input-height']),
+          outlineWidth: focused && !disabled ? tokens['ki-focus-ring-width'] : undefined,
+          outlineColor: focused && !disabled ? tokens['ki-focus-ring-color'] : undefined,
+          outlineOffset: focused && !disabled ? tokens['ki-focus-ring-offset'] : undefined,
+        }}
+      >
+        {options.steppers && stepper(false)}
+        <TextInput
+          accessibilityLabel={options.label}
+          accessibilityRole="adjustable"
+          accessibilityHint={fieldHint(error ?? options.helpText)}
+          accessibilityState={{ disabled }}
+          accessibilityValue={{
+            ...(min === undefined ? {} : { min }),
+            ...(max === undefined ? {} : { max }),
+            ...(candidate === undefined ? {} : { now: candidate }),
+            text: display === undefined ? text : unit ? `${display} ${unit}` : display,
+          }}
+          accessibilityActions={actions}
+          onAccessibilityAction={({ nativeEvent }) => {
+            if (nativeEvent.actionName === 'increment') step(increase, canIncrease);
+            if (nativeEvent.actionName === 'decrement') step(decrease, canDecrease);
+          }}
+          editable={!disabled}
+          focusable={!disabled}
+          keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'numeric'}
+          submitBehavior="blurAndSubmit"
+          onChangeText={edit}
+          onFocus={() => {
+            setFocused(true);
+          }}
+          onBlur={commit}
+          value={text}
+          style={{
+            ...theme.typography['body-1'],
+            direction,
+            writingDirection: direction,
+            fontWeight: boldText
+              ? tokens['ki-typography-weight-body-bold']
+              : theme.typography['body-1'].fontWeight,
+            fontSize:
+              tokens[
+                theme.density === 'touch'
+                  ? 'ki-number-input-font-size-touch'
+                  : 'ki-number-input-font-size'
+              ],
+            lineHeight: tokens['ki-number-input-line-height'],
+            color: fieldInk,
+            paddingStart: tokens['ki-number-input-padding-inline'],
+            paddingEnd: tokens['ki-number-input-padding-inline'],
+            minHeight: target,
+            minWidth: target,
+            flex: 1,
+          }}
+        />
+        {unit && (
+          <Text
+            style={{
+              ...theme.typography['body-1'],
+              flexShrink: 1,
+              backgroundColor: tokens['ki-number-input-unit-bg'],
+              color: tokens['ki-number-input-unit-fg'],
+            }}
+          >
+            {unit}
+          </Text>
+        )}
+        {options.steppers && stepper(true)}
+      </View>
+      <FieldMessage help={options.helpText} error={error} />
+    </View>
+  );
+}

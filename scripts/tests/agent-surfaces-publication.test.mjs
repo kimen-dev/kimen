@@ -1,13 +1,14 @@
 // @spec:017-agent-surfaces
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
+import { workspaceBundlers } from '../consumer-loader-bundles.mjs';
 import { generatedGroups } from '../gates/check-generated-sync.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -31,6 +32,69 @@ const publishedTags = async () => {
 
 const genUiDirectories = async () =>
   (await readRepositoryJson('docs/genui-surfaces.json')).packages.map(({ directory }) => directory);
+
+test('the registration guide explains that a single bundle includes all component paths', async () => {
+  const esbuild = await workspaceBundlers().esbuild();
+  const bundled = await esbuild.build({
+    absWorkingDir: elementsRoot,
+    bundle: true,
+    format: 'esm',
+    metafile: true,
+    minify: true,
+    write: false,
+    stdin: {
+      resolveDir: elementsRoot,
+      contents:
+        "import { defineWithDependencies } from '@kimen/elements/register'; void defineWithDependencies(['ki-number-input']);",
+    },
+  });
+  const shims = (await readdir(join(elementsRoot, 'loader/register')))
+    .map((file) => `loader/register/${file}`)
+    .sort();
+  assert.equal(bundled.outputFiles.length, 1);
+  assert.deepEqual(
+    Object.keys(bundled.metafile.inputs)
+      .filter((file) => file.startsWith('loader/register/'))
+      .sort(),
+    shims,
+  );
+  const readme = await readRepositoryFile('packages/elements/README.md');
+  const registration = readme.split('### Register a catalog subset')[1].split('\n##')[0];
+  assert.match(registration, /code splitting/i);
+  assert.match(registration, /without splitting[^.]*all Elements components/is);
+});
+
+test('default Vite splitting emits component chunks from an installed registration helper', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'kimen-register-vite-'));
+  t.after(() => rm(root, { force: true, recursive: true }));
+  const scope = join(root, 'node_modules', '@kimen');
+  await mkdir(scope, { recursive: true });
+  await symlink(elementsRoot, join(scope, 'elements'), 'dir');
+  await writeFile(join(root, 'index.html'), '<script type="module" src="./main.js"></script>');
+  await writeFile(
+    join(root, 'main.js'),
+    "import { defineWithDependencies } from '@kimen/elements/register'; void defineWithDependencies(['ki-number-input']);",
+  );
+  const vite = await workspaceBundlers().vite();
+  const bundle = await vite.build({
+    root,
+    configFile: false,
+    envDir: false,
+    logLevel: 'silent',
+    build: { write: false },
+    // Keep the symlink's installed module path so the default dependency
+    // transforms are the same as for an unpacked npm package.
+    resolve: { preserveSymlinks: true },
+  });
+  assert.ok(
+    bundle.output.some(
+      (output) =>
+        output.type === 'chunk' &&
+        output.isDynamicEntry &&
+        output.facadeModuleId?.endsWith('/loader/register/ki-number-input.js'),
+    ),
+  );
+});
 
 // The package ships the documents its index links, which agents read one at
 // a time with line-oriented tools, and no complete summary that would repeat

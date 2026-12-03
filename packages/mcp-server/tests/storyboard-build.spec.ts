@@ -95,15 +95,18 @@ it('S1 S2 builds and serves an example for a second opted-in scene with a JSON g
       sceneDefinitions: {},
       storyboardThemes: {},
     }));
+    vi.doMock('../src/animation/scene-fit.js', () => ({
+      fitLayout: () => ({ capacities: {}, warnings: [] }),
+    }));
     const { registerSceneTools } = await import('../src/scene-tools.js');
-    type Handler = (args?: { type: string }) => unknown;
+    type Handler = (args: { type?: string }) => unknown;
     const tools = new Map<string, Handler>();
     registerSceneTools({
       registerTool(name: string, _schema: unknown, handler: Handler) {
         tools.set(name, handler);
       },
     } as unknown as McpServer);
-    expect(tools.get('list_scenes')?.()).toMatchObject({
+    expect(tools.get('list_scenes')?.({})).toMatchObject({
       structuredContent: {
         scenes: [
           {
@@ -121,6 +124,7 @@ it('S1 S2 builds and serves an example for a second opted-in scene with a JSON g
     });
   } finally {
     vi.doUnmock('@kimen/catalog/animation');
+    vi.doUnmock('../src/animation/scene-fit.js');
     vi.doUnmock('../src/generated/scene-tools.js');
     await rm(root, { force: true, recursive: true });
   }

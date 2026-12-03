@@ -252,3 +252,9 @@ Feature: Compose and time scenes explain quantities and change
     Given a States scene with captions and controls
     When the viewer advances a step
     Then the image is named "States" and the new caption is announced politely
+
+  # S43
+  Scenario: The Part and whole example shows the complete Images label
+    Given the published Part and whole example with a ten percent Images share
+    When the chart splits into its shares
+    Then the label above the ten percent segment reads "Images" in full

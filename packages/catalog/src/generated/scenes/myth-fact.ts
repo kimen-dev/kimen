@@ -105,7 +105,7 @@ export const entry: CatalogEntry = {
 };
 export const descriptor: SceneDescriptor = {
   "avoid": "For an open question or two valid alternatives.",
-  "family": "ideas",
+  "family": "ideas-and-language",
   "fields": {
     "fact": {
       "kind": "text",

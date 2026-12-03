@@ -105,7 +105,7 @@ export const entry: CatalogEntry = {
 };
 export const descriptor: SceneDescriptor = {
   "avoid": "For unordered peers (Network) or a sequence in time (Process).",
-  "family": "things",
+  "family": "things-and-quantities",
   "fields": {
     "layers": {
       "item": {

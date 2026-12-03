@@ -49,11 +49,9 @@ export type KiInputType = 'text' | 'email' | 'password' | 'url' | 'tel' | 'searc
  * @part label - Native label that provides the accessible name.
  * @part label-hint - The `label-hint` text after the label text, inside the label and
  * part of the accessible name; rendered only while a hint is set.
- * @event change - Fired when the user commits an edited value (native text-field
- * timing, such as on blur), composed across the shadow boundary; `value` is
- * already current when listeners run. When to use: react to a committed
- * value. When NOT to use: do not use it for per-keystroke updates; the native
- * `input` event carries those.
+ * @event change - Re-dispatched by the host as a composed event when the native
+ * input commits an edit, for example on blur. The value is current when listeners
+ * run. For live edits, listen to the browser's composed `input` event.
  */
 @Component({
   tag: 'ki-input',
@@ -183,8 +181,9 @@ export class KiInput {
    * programmatically also replaces the displayed value, silently — native
    * inputs would keep the user's dirty value. Form reset restores the
    * attribute's current value.
-   * When NOT to use: do not observe user edits by polling; listen for `input`
-   * and `change` (both re-dispatched composed across the shadow boundary).
+   * Listen to the native composed `input` event for live edits and the host's
+   * composed `change` event for commits. To simulate typing on the inner input
+   * in a test, dispatch `input` with `bubbles: true` and `composed: true`.
    *
    * @default ''
    */

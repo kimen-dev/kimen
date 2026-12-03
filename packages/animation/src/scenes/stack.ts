@@ -19,7 +19,7 @@ export const definition: SceneDefinition<StackData> = {
   descriptor: {
     id: 'stack',
     name: 'Stack of layers',
-    family: 'things',
+    family: 'things-and-quantities',
     question: 'How is it organized, from top to bottom?',
     use: 'To show dependent layers and follow a request down and its response back up.',
     avoid: 'For unordered peers (Network) or a sequence in time (Process).',

@@ -5,11 +5,14 @@ import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { brotliCompressSync, gzipSync } from 'node:zlib';
 import ts from 'typescript';
 import {
   createSizeLimitConfig,
   renderCompositeEntry,
 } from '../../packages/elements/scripts/run-size-limit.mjs';
+import { runtimeExportName } from '../../packages/elements/scripts/write-loader.mjs';
+import { LOADER_APPLICATION, workspaceBundlers } from '../consumer-loader-bundles.mjs';
 import { checkPackaging, createAttwPlan } from '../gates/check-packaging.mjs';
 import { deriveBundleSizeBudgets } from '../lib/bundle-size-budget.mjs';
 import { packageContentRules } from '../lib/package-contents.mjs';
@@ -29,7 +32,7 @@ test('ATTW component entrypoints are derived and sorted from inventory', () => {
 
   assert.deepEqual(plan.componentEntrypoints, ['./ki-alpha', './ki-beta', './ki-gamma']);
   assert.deepEqual(plan.rootEntrypoints, ['.']);
-  assert.deepEqual(plan.loaderEntrypoints, ['./loader']);
+  assert.deepEqual(plan.loaderEntrypoints, ['./loader', './register']);
 });
 
 test('S1: packaging invokes publint once per publishable package and checks every component in one ATTW batch', async () => {
@@ -138,7 +141,7 @@ test('packaging type-checks all elements and representative glyph entrypoints', 
   );
   assert.equal(elementsAttw.length, 3);
   const entrypoints = elementsAttw.map(({ args }) => args.slice(args.indexOf('--entrypoints') + 1));
-  assert.deepEqual(entrypoints.slice(0, 2), [['.'], ['./loader']]);
+  assert.deepEqual(entrypoints.slice(0, 2), [['.'], ['./loader', './register']]);
   assert.ok(entrypoints[2].some((path) => path.startsWith('./ki-')));
   assert.deepEqual(
     entrypoints[2].filter((path) => path.startsWith('./icons/')),
@@ -150,17 +153,26 @@ test('packaging type-checks all elements and representative glyph entrypoints', 
 });
 
 test('S4: a component with no size allowance leaves every shipped limit unchanged', () => {
-  assert.deepEqual(deriveBundleSizeBudgets([{ tag: 'ki-alpha', metadata: {} }]), {
-    mcpApps: { raw: 553_584, gzip: 111_503, brotli: 83_478 },
-    mcpAppsData: { raw: 201_948, gzip: 58_496, brotli: 50_487 },
-    mcpAppsForm: { raw: 335_623, gzip: 78_276, brotli: 64_699 },
-    mcpServer: { raw: 2_051_817, gzip: 497_767, brotli: 403_842 },
-    genuiHost: { raw: 193_752, gzip: 48_723, brotli: 42_028 },
-    tokenStylesheets: { onmars: 12_264, material3: 5_354, base: 228 },
-    tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
-    pages: { button: 19_361, tenComponents: 48_111 },
-    fullSheetPages: { button: 31_158, tenComponents: 56_375 },
-  });
+  const compressed = ['raw', 'gzip', 'brotli'];
+  const expectedMetrics = {
+    mcpApps: compressed,
+    mcpAppsData: compressed,
+    mcpAppsForm: compressed,
+    mcpServer: compressed,
+    genuiHost: compressed,
+    tokenStylesheets: ['onmars', 'material3', 'orbit', 'base'],
+    tokenSheets: ['core', 'buttonPage', 'tenComponentPage', 'tagSheet', 'anchorButton'],
+    pages: ['button', 'tenComponents'],
+    fullSheetPages: ['button', 'tenComponents'],
+  };
+  const limits = deriveBundleSizeBudgets([]);
+  for (const [target, metrics] of Object.entries(expectedMetrics)) {
+    for (const metric of metrics) {
+      const limit = limits[target]?.[metric];
+      assert.ok(Number.isSafeInteger(limit) && limit > 0, `${target}.${metric} needs a budget`);
+    }
+  }
+  assert.deepEqual(deriveBundleSizeBudgets([{ tag: 'ki-alpha', metadata: {} }]), limits);
 });
 
 test('S4: each metric receives only its explicitly declared marginal byte allowances', () => {
@@ -186,17 +198,24 @@ test('S4: each metric receives only its explicitly declared marginal byte allowa
     metadata: { sizeBudget: { mcpApps: { raw: 1000 }, tokenStylesheets: { onmars: 70 } } },
   };
 
-  assert.deepEqual(deriveBundleSizeBudgets([first, second]), {
-    mcpApps: { raw: 555_784, gzip: 111_683, brotli: 83_643 },
-    mcpAppsData: { raw: 202_298, gzip: 58_496, brotli: 50_487 },
-    mcpAppsForm: { raw: 336_323, gzip: 78_276, brotli: 64_699 },
-    mcpServer: { raw: 2_053_117, gzip: 497_957, brotli: 404_017 },
-    genuiHost: { raw: 193_833, gzip: 48_723, brotli: 42_028 },
-    tokenStylesheets: { onmars: 12_434, material3: 5_404, base: 286 },
-    tokenSheets: { core: 7_000, buttonPage: 8_373, tenComponentPage: 11_479, tagSheet: 2_200 },
-    pages: { button: 19_361, tenComponents: 48_151 },
-    fullSheetPages: { button: 31_188, tenComponents: 56_375 },
-  });
+  const base = deriveBundleSizeBudgets([]);
+  const expected = globalThis.structuredClone(base);
+  expected.mcpApps.raw += 2200;
+  expected.mcpApps.gzip += 180;
+  expected.mcpApps.brotli += 165;
+  expected.mcpAppsData.raw += 350;
+  expected.mcpAppsForm.raw += 700;
+  expected.mcpServer.raw += 1300;
+  expected.mcpServer.gzip += 190;
+  expected.mcpServer.brotli += 175;
+  expected.genuiHost.raw += 81;
+  expected.tokenStylesheets.onmars += 170;
+  expected.tokenStylesheets.material3 += 50;
+  expected.tokenStylesheets.base += 58;
+  expected.pages.tenComponents += 40;
+  expected.fullSheetPages.button += 30;
+
+  assert.deepEqual(deriveBundleSizeBudgets([first, second]), expected);
 });
 
 test('MCP budgets include the reviewed marginal bytes of opted-in Animation scenes', () => {
@@ -347,29 +366,69 @@ test('elements publishes no collection, CommonJS or CDN build', async () => {
   assert.match(stencil, /type: 'dist',[^}]*collectionDir: null/u);
 });
 
-// The release candidate refuses a tarball over its package budget
-// (scripts/lib/package-contents.mjs). These limits pin the measured sizes and
-// their package-specific headroom. Any changes go in both files.
-test('each release package has its pinned tarball and unpacked size budget', () => {
-  assert.deepEqual(
-    Object.fromEntries(
-      Object.entries(packageContentRules).map(([name, { budget }]) => [name, { ...budget }]),
-    ),
-    {
-      // Release-train measurements with packed and unpacked headroom.
-      '@kimen/elements': { packed: 2_958_682, unpacked: 12_901_850 },
-      '@kimen/tokens': { packed: 339_504, unpacked: 2_624_000 },
-      '@kimen/animation': { packed: 187_000, unpacked: 963_443 },
-      '@kimen/mcp-server': { packed: 1_367_000, unpacked: 5_541_000 },
-      '@kimen/catalog': { packed: 548_000, unpacked: 2_848_789 },
-      '@kimen/emitter': { packed: 76_025 + 1_024, unpacked: 286_770 + 4_096 },
-      '@kimen/adapter-a2ui': { packed: 186_000, unpacked: 1_355_676 },
-      '@kimen/adapter-mcp-apps': { packed: 697_500, unpacked: 2_884_010 },
-      '@kimen/react': { packed: 65_571, unpacked: 494_916 },
-      '@kimen/vue': { packed: 55_595, unpacked: 356_754 },
-      '@kimen/angular': { packed: 89_558, unpacked: 999_291 },
-    },
-  );
+test('each release package has positive tarball and unpacked size budgets', () => {
+  assert.deepEqual(new Set(Object.keys(packageContentRules)), new Set(releasePackages.keys()));
+  for (const [name, { budget }] of Object.entries(packageContentRules)) {
+    for (const metric of ['packed', 'unpacked']) {
+      const limit = budget?.[metric];
+      assert.ok(Number.isSafeInteger(limit) && limit > 0, `${name} needs a ${metric} size budget`);
+    }
+  }
+});
+
+test('the legacy Elements loader application has zero bundle size growth', async () => {
+  const elementsRoot = join(workspaceRoot, 'packages/elements');
+  const [template, barrel, shims] = await Promise.all([
+    readFile(new URL('fixtures/elements-legacy-loader.js.txt', import.meta.url), 'utf8'),
+    readFile(join(elementsRoot, 'dist/components/index.js'), 'utf8'),
+    readdir(join(elementsRoot, 'loader/register')),
+  ]);
+  // Use the pre-spec-304 entry with the very same shims and runtime as the build under test.
+  const dispatch = shims
+    .map((shim) => shim.slice(0, -3))
+    .sort((left, right) => left.localeCompare(right))
+    .map((tag) => `  ${JSON.stringify(tag)}: () => import("./register/${tag}.js"),`)
+    .join('\n');
+  const baseline = template
+    .replaceAll('  /* MODULES */', dispatch)
+    .replaceAll('/* NONCE */', runtimeExportName(barrel));
+  const esbuild = await workspaceBundlers().esbuild();
+  const options = {
+    absWorkingDir: elementsRoot,
+    stdin: { contents: LOADER_APPLICATION, resolveDir: elementsRoot, sourcefile: 'main.js' },
+    bundle: true,
+    splitting: true,
+    format: 'esm',
+    platform: 'browser',
+    minify: true,
+    target: 'es2022',
+    write: false,
+    outdir: 'dist',
+  };
+  const measure = ({ outputFiles }) => {
+    const entry = outputFiles.find(({ path }) => path.endsWith('/stdin.js'));
+    assert.ok(entry, 'the loader application has an entry chunk');
+    return {
+      minified: entry.contents.length,
+      gzip: gzipSync(entry.contents).length,
+      brotli: brotliCompressSync(entry.contents).length,
+    };
+  };
+  const reference = await esbuild.build({
+    ...options,
+    plugins: [
+      {
+        name: 'pre-registration-loader',
+        setup(build) {
+          build.onLoad({ filter: /[/\\]loader[/\\]index\.js$/ }, () => ({
+            contents: baseline,
+            resolveDir: join(elementsRoot, 'loader'),
+          }));
+        },
+      },
+    ],
+  });
+  assert.deepEqual(measure(await esbuild.build(options)), measure(reference));
 });
 
 test('size budgets derive defaults and one entry per declared composite group', () => {

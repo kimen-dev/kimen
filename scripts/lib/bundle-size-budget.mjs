@@ -3,6 +3,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { readAnimationScenes } from '../../packages/animation/scripts/scene-budgets.mjs';
 import { readComponentMetadataByTag } from '../../packages/elements/scripts/component-metadata.mjs';
+import { validateSizeBudget } from './size-budget-values.mjs';
 
 // The pre-discovery ceilings include the headroom already granted to shared
 // code and existing components. Keep that headroom fixed. Merge main and
@@ -142,13 +143,20 @@ const BASE_BUDGETS = {
   // its mode values. Pending founder approval.
   // Dropping private foundations measured 18,868 B for onmars and 5,340 B
   // for material3. Their limits add 1% after component allowances.
-  tokenStylesheets: { onmars: 11_747, material3: 5_180, base: 250 },
+  // Orbit measures 1,781 B minified and brotlied. The limit adds 1% headroom.
+  tokenStylesheets: { onmars: 11_747, material3: 5_180, orbit: 1_800, base: 250 },
   // Spec 166's split sheets, approved by the founder on 2026-11-25: the core,
   // a page with ki-button (core and its sheet), the ten-component page of the
   // weight report (core and its fourteen sheets), and a ceiling for every tag
   // sheet. Fixed: no component marginal adds to them. Measured on macOS at
   // 6,812 / 8,075 / 11,187 B and 1,971 B for the largest sheet (ki-prompt-input).
-  tokenSheets: { core: 7_012, buttonPage: 8_331, tenComponentPage: 11_448, tagSheet: 2_200 },
+  tokenSheets: {
+    core: 7_012,
+    buttonPage: 8_331,
+    tenComponentPage: 11_448,
+    tagSheet: 2_200,
+    anchorButton: 1_691,
+  },
   // Whole pages, script and token stylesheets, in brotli bytes
   // (packages/elements/scripts/page-weight.mjs): one ki-button, and the ten
   // components of a typical form page. `pages` is the primary figure, the
@@ -160,6 +168,14 @@ const BASE_BUDGETS = {
   pages: { button: 18_902, tenComponents: 47_389 },
   fullSheetPages: { button: 29_936, tenComponents: 55_238 },
 };
+
+function validateBudgets(budgets) {
+  for (const [target, limits] of Object.entries(budgets)) {
+    validateSizeBudget(`Bundle budget ${target}`, limits);
+  }
+}
+
+validateBudgets(BASE_BUDGETS);
 
 // Shared byte deltas for the 0.6.0 integration batch against ec60e8a8.
 // Component allowances cover the earlier raw MCP Apps changes. These deltas
@@ -441,6 +457,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
         throw new Error(`Bundle size limit overflow for mcpServer.${metric} after ${tag}`);
     }
   }
+  validateBudgets(limits);
   return limits;
 }
 

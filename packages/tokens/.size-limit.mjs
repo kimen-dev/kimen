@@ -1,5 +1,4 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const budgetScript = fileURLToPath(
@@ -16,9 +15,10 @@ const { readComponentMetadataByTag } = await import(
 const components = readComponentMetadataByTag(
   fileURLToPath(new URL('../elements/src/components/', import.meta.url)),
 );
-const { sceneSheet } = JSON.parse(
-  readFileSync(new URL('../animation/size-budgets.json', import.meta.url), 'utf8'),
+const { readAnimationSizeBudgets } = await import(
+  new URL('../../scripts/lib/size-budget-values.mjs', import.meta.url).href
 );
+const { sceneSheet } = readAnimationSizeBudgets();
 const sheet = (tag) => `dist/css/${tag}.css`;
 
 export default [
@@ -33,6 +33,11 @@ export default [
     limit: `${tokenStylesheets.material3} B`,
   },
   {
+    name: 'orbit tokens stylesheet',
+    path: 'dist/css/tokens.orbit.css',
+    limit: `${tokenStylesheets.orbit} B`,
+  },
+  {
     name: 'page contract stylesheet',
     path: 'dist/css/base.css',
     limit: `${tokenStylesheets.base} B`,
@@ -40,7 +45,7 @@ export default [
   {
     name: 'native anchor button stylesheet',
     path: 'css/anchor-button.css',
-    limit: '1691 B',
+    limit: `${tokenSheets.anchorButton} B`,
   },
   {
     name: 'core tokens stylesheet',

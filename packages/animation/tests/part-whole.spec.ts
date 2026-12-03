@@ -4,6 +4,9 @@ import { expect, it } from 'vitest';
 import { examples } from '../browser-tests/fixtures/compose-time.js';
 import { sceneParts, sceneSchedule } from '../src/contracts/scene-definition.js';
 import { validateScene } from '../src/contracts/scene-validation.js';
+import { Stage, type StageOptions } from '../src/engine/stage.js';
+import { standaloneSvg } from '../src/storyboard/svg-document.js';
+import { storyboardMeasurer, type StoryboardMeasure } from '../src/storyboard/text-measurer.js';
 import { definition } from '../src/scenes/part-whole.js';
 import { paintScene } from './fixtures/stage.js';
 
@@ -89,4 +92,22 @@ it('S2 keeps a positive share visible below the coordinate resolution', () => {
     Number(part('s0').getAttribute('width')) + Number(part('s1').getAttribute('width')),
   ).toBeCloseTo(520);
   expect(part('leader1').style.strokeDashoffset).toBe('0');
+});
+
+it('S43 fits the shipped Images label at the default font metrics', () => {
+  const body = storyboardMeasurer('Instrument Sans');
+  const mono = storyboardMeasurer('JetBrains Mono');
+  const measure: StoryboardMeasure = (value, size, weight, font) =>
+    (font === 'mono' ? mono : body)(value, size, weight);
+  const { element } = standaloneSvg(card.say[1] ?? '', {}, measure);
+  const options: StageOptions = {
+    locale: 'en',
+    fontScale: 1,
+    radiusScale: 1,
+    rise: 8,
+    ease: (progress) => progress,
+    measureText: measure,
+  };
+  new Stage(element, definition, card.data, options).render(4.399);
+  expect(element.textContent).toContain('Render15%Images10%');
 });

@@ -9262,7 +9262,7 @@
       "props.required": [0],
       "props.size": [0, 1, 2, 3],
       "props.type": [0, 1],
-      "props.value": [2, 3, 4],
+      "props.value": [2, 3, 4, 5],
       "slots.action": [0, 1, 2, 4],
       "slots.end": [2],
       "events.change": [0, 2]
@@ -10176,6 +10176,7 @@
       "props.timeline-label": [0]
     },
     "ki-scene-call-stack": {
+      "props.returns-label": [0, 1],
       "whenToUse": [0],
       "props.autoplay": [0],
       "props.error-label": [0],

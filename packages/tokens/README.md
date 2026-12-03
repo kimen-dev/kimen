@@ -27,6 +27,7 @@ The package exports these stylesheets:
 | `@kimen/tokens/css/anchor-button` | Optional button styling for native `<a href data-ki-button>` links. Load it alongside `css/core` and `css/ki-button`, or alongside the full token sheet. |
 | `@kimen/tokens/css` | The full sheet, the simple alternative to the core and the tag sheets: every `--ki-*` token of the onmars default theme in one stylesheet |
 | `@kimen/tokens/css/material3` | The Material 3 reference theme: its overrides of the default theme, opt-in via `data-ki-theme` |
+| `@kimen/tokens/css/orbit` | The Orbit desktop theme, opt-in via `data-ki-theme="orbit"` |
 | `@kimen/tokens/css/onmars-fonts.css` | Optional Instrument Sans and Newsreader for onmars v2 |
 | `@kimen/tokens/css/material3-fonts.css` | Optional local metric-adjusted fallback for self-hosted Roboto |
 
@@ -54,7 +55,7 @@ its own: the core and the tag sheets (or the full sheet) must be loaded too.
   your own, though: a `ki-button` slotted into a `ki-card` needs
   `css/ki-button` too, and a `ki-tabs` needs `css/ki-tab` and
   `css/ki-tab-panel` for the tabs and panels you slot into it. A tag
-  rendered without its sheet paints with undefined tokens.
+  that needs component tokens resolves them only once its sheet is loaded.
 - **Same values.** Every declaration in the core and the tag sheets is the
   full sheet's own. Loading the full sheet as well changes nothing.
 - **Overrides keep working.** The core declares its tokens exactly as the
@@ -71,6 +72,19 @@ its own: the core and the tag sheets (or the full sheet) must be loaded too.
   and tooltip appearance until 1.0.0.
 - Script that reads a component token on the root with `getPropertyValue()`
   gets an empty string while that tag's sheet is not loaded.
+
+These child tags have no component tokens of their own. Their stylesheet
+exports contain only a comment. Load the core and the owning component's
+sheet for the rendered UI.
+
+| Child tag | Owning component |
+| --- | --- |
+| `ki-calendar-event` | `ki-calendar` |
+| `ki-command` | `ki-command-palette` |
+| `ki-lightbox-item` | `ki-lightbox` |
+| `ki-notification` | `ki-notification-center` |
+| `ki-option` | `ki-select` or `ki-combobox` |
+| `ki-tour-step` | `ki-tour` |
 
 ### The simple alternative: the full sheet
 
@@ -376,6 +390,18 @@ The optional `@kimen/tokens/css/material3-fonts.css` defines the local
 the theme root to `'Roboto', 'Roboto Fallback', system-ui, sans-serif`.
 The CSS has no Roboto download URL. Roboto Mono and Roboto Slab use separate
 font sources if your page needs them.
+
+### Orbit
+
+Load `@kimen/tokens/css/orbit` after the full token sheet or the core and
+component sheets. Set `data-ki-theme="orbit"` on the document or a region.
+The palette uses violet accents and a canvas of `#f7f7f8` in light mode
+and `#131316` in dark mode. Leave the color scheme to the host's system
+preference or pin it with `data-ki-color-scheme="light"` or `"dark"`.
+
+Orbit uses Inter for UI and display, and JetBrains Mono for code. Serve the
+Inter variable font and the JetBrains Mono face from your application under
+those family names. The stylesheet declares the family stacks.
 
 ### Preloading
 
