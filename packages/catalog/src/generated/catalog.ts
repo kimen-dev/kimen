@@ -2757,6 +2757,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "ID of a source in this button's document or shadow root. A nonempty ID\ntakes precedence over `value`. The source's current string value or\nits text content is read on activation.";
           readonly format: "idref";
         };
+        readonly "icon-name": {
+          readonly type: "string";
+          readonly description: "Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use.";
+        };
         readonly label: {
           readonly type: "string";
           readonly description: "Accessible name for the icon-only control. Visible slot text supplies the name when present.";

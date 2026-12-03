@@ -1076,6 +1076,7 @@ export const catalogStructure: Catalog = {
         "copy-error-label": {"type":"string","description":"","default":"Couldn't copy"},
         "feedback-duration": {"type":"number","description":"","default":1500,"minimum":0},
         "from": {"type":"string","description":"","format":"idref"},
+        "icon-name": {"type":"string","description":""},
         "label": {"type":"string","description":"","default":"Copy"},
         "size": {"type":"enum","values":["lg","md","sm","xl","xs"],"description":"","default":"md"},
         "value": {"type":"string","description":""},

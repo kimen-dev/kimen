@@ -4607,11 +4607,24 @@ This example uses the default quaternary variant.
 >Copiar comando</ki-copy-button>
 ```
 
+## Copy a path with a route icon
+
+Register the glyph before mounting the control.
+
+```js
+import '@kimen/elements/icons/route';
+```
+
+```html
+<ki-copy-button value="/status" label="Copy path" icon-name="route"></ki-copy-button>
+```
+
 Attributes:
 - `copied-label` (string, default 'Copied'): Polite announcement after a successful write. Override for localized interfaces.
 - `copy-error-label` (string, default "Couldn't copy"): Polite announcement after a failed write or missing source. Override for localized interfaces.
 - `feedback-duration` (number, default 1500, minimum 0): Milliseconds to show feedback after a write settles. Zero keeps the outcome visible until the next result. Invalid values use 1500 ms.
 - `from` (string | undefined, ID of another element of the same spec): ID of a source in this button's document or shadow root. A nonempty ID takes precedence over `value`. The source's current string value or its text content is read on activation.
+- `icon-name` (string | undefined): Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use.
 - `label` (string, default 'Copy'): Accessible name for the icon-only control. Visible slot text supplies the name when present.
 - `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): Token-backed button size. Match the size of adjacent controls.
 - `value` (string | undefined): Exact clipboard text, including whitespace. Supply it when the text is known directly.
@@ -8312,6 +8325,8 @@ Use JSON Viewer for tool results and API responses. Pass a JSON value through th
 ```html
 <ki-json-viewer label="Paged array" copyable="false" json='[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]'></ki-json-viewer>
 ```
+
+Each member uses a route icon for Copy path and the standard copy icon for Copy value.
 
 Attributes:
 - `copied-label` (string, default 'Copied'): Clipboard success announcement.

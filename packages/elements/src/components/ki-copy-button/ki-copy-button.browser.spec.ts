@@ -1,4 +1,5 @@
 // @spec:086-ki-copy-button
+import '../../../icons/route.js';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
@@ -414,4 +415,14 @@ it('S6 keeps the check visible in forced colours without reduced-motion animatio
     await browser.emulateForcedColors(null);
     await browser.emulateReducedMotion(null);
   }
+});
+
+it('S12 uses a custom idle glyph while keeping the success check', async () => {
+  const host = await mount(
+    '<ki-copy-button value="/status" label="Copy path" icon-name="route" feedback-duration="0"></ki-copy-button>',
+  );
+  expect(outcome(host)).toBe('route');
+  await page.getByRole('button', { name: 'Copy path' }).click();
+  await expect.poll(() => outcome(host)).toBe('check');
+  expect(writeText).toHaveBeenCalledWith('/status');
 });

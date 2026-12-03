@@ -19568,6 +19568,14 @@
               "format": "idref"
             },
             {
+              "name": "icon-name",
+              "fieldName": "iconName",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use."
+            },
+            {
               "name": "label",
               "fieldName": "label",
               "type": {
@@ -19652,6 +19660,17 @@
               "attribute": "from",
               "reflects": false,
               "format": "idref"
+            },
+            {
+              "kind": "field",
+              "name": "iconName",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use.",
+              "attribute": "icon-name",
+              "reflects": false
             },
             {
               "kind": "field",

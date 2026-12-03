@@ -2559,6 +2559,10 @@ export namespace Components {
          */
         "from"?: string;
         /**
+          * Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use.
+         */
+        "iconName"?: string;
+        /**
           * Accessible name for the icon-only control. Visible slot text supplies the name when present.
           * @default 'Copy'
          */
@@ -15299,6 +15303,10 @@ declare namespace LocalJSX {
          */
         "from"?: string;
         /**
+          * Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use.
+         */
+        "iconName"?: string;
+        /**
           * Accessible name for the icon-only control. Visible slot text supplies the name when present.
           * @default 'Copy'
          */
@@ -22790,6 +22798,7 @@ declare namespace LocalJSX {
         "value": string;
         "from": string;
         "label": string;
+        "iconName"?: string;
         "variant": KiCopyButtonVariant;
         "size": KiButtonSize;
         "feedbackDuration": number;

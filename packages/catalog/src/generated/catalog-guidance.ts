@@ -874,6 +874,7 @@ export const catalogGuidance: CatalogGuidance = {
       "copy-error-label": "Polite announcement after a failed write or missing source. Override for localized interfaces.",
       "feedback-duration": "Milliseconds to show feedback after a write settles. Zero keeps the\noutcome visible until the next result. Invalid values use 1500 ms.",
       "from": "ID of a source in this button's document or shadow root. A nonempty ID\ntakes precedence over `value`. The source's current string value or\nits text content is read on activation.",
+      "icon-name": "Registered Lucide glyph shown before feedback. Defaults to the copy glyph. Import custom glyphs before use.",
       "label": "Accessible name for the icon-only control. Visible slot text supplies the name when present.",
       "size": "Token-backed button size. Match the size of adjacent controls.",
       "value": "Exact clipboard text, including whitespace. Supply it when the text is known directly.",

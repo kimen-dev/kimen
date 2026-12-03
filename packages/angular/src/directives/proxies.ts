@@ -1092,14 +1092,14 @@ export declare interface KiConversationList extends Components.KiConversationLis
 
 @ProxyCmp({
   defineCustomElementFn: defineKiCopyButton,
-  inputs: ['copiedLabel', 'copyErrorLabel', 'feedbackDuration', 'from', 'label', 'size', 'value', 'variant']
+  inputs: ['copiedLabel', 'copyErrorLabel', 'feedbackDuration', 'from', 'iconName', 'label', 'size', 'value', 'variant']
 })
 @Component({
   selector: 'ki-copy-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['copiedLabel', 'copyErrorLabel', 'feedbackDuration', 'from', 'label', 'size', 'value', 'variant'],
+  inputs: ['copiedLabel', 'copyErrorLabel', 'feedbackDuration', 'from', 'iconName', 'label', 'size', 'value', 'variant'],
 })
 export class KiCopyButton {
   protected el: HTMLKiCopyButtonElement;
