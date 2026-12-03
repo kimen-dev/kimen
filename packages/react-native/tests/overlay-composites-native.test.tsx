@@ -4,7 +4,6 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Animated, Dimensions, LayoutAnimation, Platform } from 'react-native';
 
 import { KiConfirmation } from '@kimen/react-native/ki-confirmation';
-import { KiFab } from '@kimen/react-native/ki-fab';
 import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
 import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
 import { KiMenu } from '@kimen/react-native/ki-menu';
@@ -31,7 +30,7 @@ import { tokens as showMoreBase } from '@kimen/react-native/theme/onmars/ki-show
 import { tokens as showMoreMd } from '@kimen/react-native/theme/material3/ki-show-more';
 import { state } from './support.js';
 import { compositeTests } from './composite-support.js';
-import { action, hosts, modal, styles } from './overlay-support.js';
+import { action, first, hosts, layout, measureFrames, modal, styles } from './overlay-support.js';
 
 const { renderOverlay } = compositeTests(
   [menuBase, menuMd],
@@ -50,6 +49,10 @@ it('S1 places a triggerless menu against the bottom of the safe viewport', async
   jest
     .spyOn(Dimensions, 'get')
     .mockImplementation((target) => ({ ...get(target), width: 320, height: 480 }));
+  const measure = measureFrames();
+  measure.mockImplementation((callback) => {
+    callback(4, 20, 312, 240);
+  });
   await renderOverlay(
     <KiMenu open>
       <KiMenuItem>Open</KiMenuItem>
@@ -57,11 +60,16 @@ it('S1 places a triggerless menu against the bottom of the safe viewport', async
   );
   expect(screen.getByRole('menuitem', { name: 'Open' })).toBeEnabled();
   const sheet = screen.getByTestId('kimen-composite-sheet');
+  const viewport = first(hosts('View').filter((node) => node.children.includes(sheet)));
+  await fireEvent(viewport, 'layout', layout(312, 240));
+  await fireEvent(sheet, 'layout', layout(312, 120));
   const bounds = styles(sheet);
+  const top = 20 + 240 - Number(bounds.bottom) - 120;
   expect(bounds).toMatchObject({ position: 'absolute', bottom: 0 });
-  expect(Number(bounds.width)).toBeGreaterThan(0);
-  expect(Number(bounds.width)).toBeLessThanOrEqual(320);
-  expect(Number(bounds.maxHeight)).toBeLessThanOrEqual(480);
+  expect(4 + Number(bounds.width)).toBeLessThanOrEqual(316);
+  expect(Number(bounds.maxHeight)).toBeLessThanOrEqual(240);
+  expect(top).toBeGreaterThanOrEqual(20);
+  expect(top + 120).toBe(260);
 });
 
 it('S2 completes an Android dismissal once', async () => {
@@ -157,9 +165,42 @@ it('S5 shows the pilot loading affordance and rejects repeat decision activation
   expect(approve).toHaveBeenCalledTimes(1);
 });
 
-it('S6 keeps the FAB hit surface above a host inset of 32 dp', async () => {
-  await renderOverlay(<KiFab label="Compose" position="fixed" bottomInset={32} />);
-  expect(styles(action('Compose')).minWidth).toBeGreaterThanOrEqual(56);
-  expect(styles(action('Compose')).minHeight).toBeGreaterThanOrEqual(56);
-  expect(hosts('View').some((node) => Number(styles(node).bottom) > 32)).toBe(true);
+it('S6 keeps the measured FAB target inside the viewport above a 32 dp host inset', async () => {
+  const size = { width: 256, height: 220 };
+  const measure = measureFrames();
+  measure.mockImplementation((callback) => {
+    callback(0, 0, size.width, size.height);
+  });
+  await renderOverlay(
+    <KiFabMenu label="Compose" position="fixed" bottomInset={32}>
+      <KiFabMenuItem>Report</KiFabMenuItem>
+      <KiFabMenuItem>Folder</KiFabMenuItem>
+    </KiFabMenu>,
+  );
+  const button = action('Compose');
+  const wrapper = first(hosts('View').filter((node) => styles(node).bottom === 48));
+  const width = Number(styles(button).minWidth);
+  const height = Number(styles(button).minHeight);
+  const right = size.width - Number(styles(wrapper).end);
+  const bottom = size.height - Number(styles(wrapper).bottom);
+  const frame = [right - width, bottom - height, width, height] as const;
+  const measureTrigger = (callback: (...bounds: number[]) => void) => {
+    callback(...frame);
+  };
+  measure.mockClear();
+  measure.mockImplementationOnce(measureTrigger);
+  await fireEvent(wrapper, 'layout', layout(width, height));
+  expect(measure).toHaveBeenCalledTimes(1);
+  expect(width).toBeGreaterThanOrEqual(56);
+  expect(height).toBeGreaterThanOrEqual(56);
+  expect(right - width).toBeGreaterThanOrEqual(0);
+  expect(right).toBeLessThanOrEqual(size.width);
+  expect(bottom - height).toBeGreaterThanOrEqual(0);
+  expect(bottom).toBeLessThan(size.height - 32);
+
+  measure.mockImplementationOnce(measureTrigger);
+  await fireEvent.press(button);
+  const panel = screen.getByTestId('kimen-composite-sheet');
+  await fireEvent(panel, 'layout', layout(160, frame[1] - 4));
+  expect(size.height - Number(styles(panel).bottom)).toBe(frame[1] - 4);
 });

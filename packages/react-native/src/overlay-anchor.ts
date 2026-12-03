@@ -78,7 +78,10 @@ export function inlineAnchorPosition(
   };
 }
 
-export function useMeasuredFrame(active: boolean): {
+export function useMeasuredFrame(
+  active: boolean,
+  positionInset?: number,
+): {
   ref: RefObject<OverlayFocusTarget | null>;
   measure: () => void;
   frame: Frame | undefined;
@@ -108,12 +111,12 @@ export function useMeasuredFrame(active: boolean): {
   }, [active]);
 
   useLayoutEffect(() => {
-    if (!active) setFrame(undefined);
+    setFrame(undefined);
     measure();
     return () => {
       sequence.current += 1;
     };
-  }, [active, measure, width, height, fontScale]);
+  }, [active, measure, width, height, fontScale, positionInset]);
 
   return { ref, measure, frame: active ? frame : undefined };
 }

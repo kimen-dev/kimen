@@ -40,15 +40,8 @@ export function KiFabMenu(props: KiFabMenuProps) {
     .slice(0, FAB_MENU_MAX_ACTIONS);
   const available = actions.length >= FAB_MENU_MIN_ACTIONS;
   const open = visible && available;
-  const trigger = useMeasuredFrame(available);
+  const trigger = useMeasuredFrame(available, bottomInset ?? tokens['ki-layout-spacing-zero']);
   const stackGap = tokens['ki-fab-menu-gap'];
-  const bottomClearance =
-    position === 'fixed'
-      ? tokens['ki-fab-offset'] +
-        (bottomInset ?? tokens['ki-layout-spacing-zero']) +
-        Math.max(tokens['ki-fab-size'], tokens['ki-fab-coarse-min-size']) +
-        stackGap
-      : undefined;
   const wasOpen = useRef(open);
 
   useLayoutEffect(() => {
@@ -68,7 +61,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
   return (
     <>
       {available && (
-        <FabPosition position={position} bottomInset={bottomInset}>
+        <FabPosition position={position} bottomInset={bottomInset} onLayout={trigger.measure}>
           <FabControl
             controlRef={trigger.ref}
             onLayout={trigger.measure}
@@ -100,7 +93,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
         closeLabel={closeLabel}
         ink={tokens['ki-text-high-em']}
         openerRef={trigger.ref}
-        stackAnchor={{ frame: trigger.frame, gap: stackGap, bottomClearance }}
+        stackAnchor={{ frame: trigger.frame, gap: stackGap }}
         scrim={scrim}
         scrimColor={tokens['ki-fab-menu-scrim-bg']}
         lightDismiss={scrim}

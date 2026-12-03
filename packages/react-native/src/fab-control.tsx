@@ -121,10 +121,12 @@ export function FabControl({
 export function FabPosition({
   position,
   bottomInset,
+  onLayout,
   children,
 }: {
   position: KiFabProps['position'];
   bottomInset?: number | undefined;
+  onLayout?: PressableProps['onLayout'];
   children: ReactNode;
 }) {
   const { direction, tokens } = useComponentTheme('ki-fab');
@@ -137,11 +139,11 @@ export function FabPosition({
     bottom: offset + (bottomInset ?? tokens['ki-layout-spacing-zero']),
   };
   return bottomInset === undefined ? (
-    <OverlaySafeArea pointerEvents="box-none" style={style}>
+    <OverlaySafeArea pointerEvents="box-none" style={style} onLayout={onLayout}>
       {children}
     </OverlaySafeArea>
   ) : (
-    <View pointerEvents="box-none" style={style}>
+    <View pointerEvents="box-none" style={style} onLayout={onLayout}>
       {children}
     </View>
   );

@@ -1,7 +1,7 @@
 // @native:ki-fab-menu
 // @spec:128-ki-fab-menu
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
 import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
@@ -17,7 +17,7 @@ import { action, styles } from './overlay-support.js';
 import { Dimensions, Platform } from 'react-native';
 import { first, hosts, layout, measureFrames } from './overlay-support.js';
 
-const { renderOverlay } = compositeTests(
+const { overlayTheme, renderOverlay } = compositeTests(
   [fabBase, fabMd],
   [fabMenuBase, fabMenuMd],
   [fabMenuItemBase, fabMenuItemMd],
@@ -60,12 +60,90 @@ it.each(['ltr', 'rtl'] as const)(
     const logicalStart = Number(geometry.start);
     const physicalX = direction === 'rtl' ? 360 - logicalStart - 160 : logicalStart;
 
-    expect(Number(geometry.top)).toBeGreaterThanOrEqual(0);
-    expect(Number(geometry.top) + 150).toBeLessThan(frame[1]);
+    const bottom = 640 - Number(geometry.bottom);
+    expect(bottom - 150).toBeGreaterThanOrEqual(0);
+    expect(bottom).toBeLessThan(frame[1]);
     expect(physicalX).toBeGreaterThanOrEqual(0);
     expect(physicalX + 160).toBeLessThanOrEqual(360);
     expect(direction === 'rtl' ? physicalX : physicalX + 160).toBe(
       direction === 'rtl' ? x : x + 56,
     );
+  },
+);
+
+it.each(['ltr', 'rtl'] as const)(
+  'S13 clips the measured %s stack above the trigger on a short screen and remeasures changed insets',
+  async (direction) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const get = Dimensions.get.bind(Dimensions);
+    jest.spyOn(Dimensions, 'get').mockImplementation((target) => ({
+      ...get(target),
+      width: 256,
+      height: 220,
+    }));
+    const x = direction === 'ltr' ? 184 : 16;
+    const frame = (inset: number) => [x, 220 - inset - 16 - 56, 56, 56] as const;
+    const measure = measureFrames([...frame(60)]);
+    measure.mockImplementation((callback) => {
+      callback(0, 0, 256, 220);
+    });
+    const menu = (inset: number) => (
+      <KiFabMenu label="Actions" position="fixed" bottomInset={inset}>
+        <KiFabMenuItem>New report</KiFabMenuItem>
+        <KiFabMenuItem>New folder</KiFabMenuItem>
+        <KiFabMenuItem>New tab</KiFabMenuItem>
+      </KiFabMenu>
+    );
+    const view = await renderOverlay(menu(60), { direction });
+    const fixed = (inset: number) =>
+      first(hosts('View').filter((node) => styles(node).bottom === inset + 16));
+    const panel = () => screen.getByTestId('kimen-composite-sheet');
+    const assertBounds = async (inset: number) => {
+      const [, triggerTop, triggerWidth] = frame(inset);
+      const above = triggerTop - 4;
+      expect(styles(panel()).maxHeight).toBe(above);
+      await fireEvent(panel(), 'layout', layout(160, above));
+      const { bottom, start, top } = styles(panel());
+      const panelTop = bottom === undefined ? Number(top) : 220 - Number(bottom) - above;
+      const panelX = direction === 'rtl' ? 256 - Number(start) - 160 : Number(start);
+      expect(panelTop).toBeGreaterThanOrEqual(0);
+      expect(panelTop + above).toBeLessThan(triggerTop);
+      expect(panelX).toBeGreaterThanOrEqual(0);
+      expect(panelX + 160).toBeLessThanOrEqual(256);
+      expect(direction === 'ltr' ? panelX + 160 : panelX).toBe(
+        direction === 'ltr' ? x + triggerWidth : x,
+      );
+    };
+    measure.mockImplementationOnce((callback) => {
+      callback(...frame(60));
+    });
+    await fireEvent.press(action('Actions'));
+    await fireEvent(panel(), 'layout', layout(160, 145));
+    await assertBounds(60);
+
+    measure.mockImplementationOnce((callback) => {
+      callback(...frame(24));
+    });
+    await view.rerender(overlayTheme(menu(24), { direction }));
+    await assertBounds(24);
+    let finishMeasure: ((...bounds: number[]) => void) | undefined;
+    measure.mockImplementationOnce((callback) => {
+      finishMeasure = callback;
+    });
+    await view.rerender(overlayTheme(menu(72), { direction }));
+    expect(styles(panel()).maxHeight).toBe(0);
+    await act(() => {
+      expect(finishMeasure).toBeDefined();
+      finishMeasure?.(...frame(72));
+    });
+    await assertBounds(72);
+
+    measure.mockImplementationOnce((callback) => {
+      callback(x, frame(72)[1] - 8, 56, 56);
+    });
+    await fireEvent(fixed(72), 'layout', layout(56, 56));
+    expect(styles(panel()).maxHeight).toBe(frame(72)[1] - 12);
+    const scroll = first(hosts('RCTScrollView'));
+    expect(scroll).toBeOnTheScreen();
   },
 );
