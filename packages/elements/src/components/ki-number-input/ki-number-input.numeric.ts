@@ -86,6 +86,59 @@ function formatter(locale?: string, options?: Intl.NumberFormatOptions) {
   }
 }
 
+function localizedDecimal(symbols: Intl.NumberFormat) {
+  const parts = symbols.formatToParts(-1234567890.1);
+  const part = (type: Intl.NumberFormatPartTypes, fallback: string) =>
+    parts.find((entry) => entry.type === type)?.value ?? fallback;
+  const minus = part('minusSign', '-');
+  const decimal = part('decimal', '.');
+  const group = part('group', '');
+  const [primary = 3, secondary = primary] = parts
+    .filter((entry) => entry.type === 'integer')
+    .map(({ value }) => Array.from(value).length)
+    .reverse();
+  const digits = Array.from({ length: 10 }, (_, digit) => symbols.format(digit));
+
+  function localize(text: string): string {
+    return text.replace(/[0-9.]/gu, (symbol) =>
+      symbol === '.' ? decimal : (digits[Number(symbol)] ?? symbol),
+    );
+  }
+
+  function parse(value: string, scale = 0): number | undefined {
+    if (minus !== '-') value = value.replaceAll(minus, '-');
+    for (const [digit, localized] of digits.entries()) {
+      value = value.replaceAll(localized, String(digit));
+    }
+    if (group) {
+      if (!group.trim()) value = value.replace(/[ \u00a0\u202f]/gu, group);
+      if (value.includes(group)) {
+        const ungrouped = removeGrouping(value, group, decimal, primary, secondary);
+        if (ungrouped === undefined) return undefined;
+        value = ungrouped;
+      }
+    }
+    const parsed = decimalParts(decimal === '.' ? value : value.replaceAll(decimal, '.'));
+    if (!parsed) return undefined;
+    return finiteNumber(Number(`${parsed.sign}${parsed.digits}e${String(parsed.power - scale)}`));
+  }
+
+  return [localize, parse, minus] as const;
+}
+
+function trimNumber(text: string): string {
+  return text.replace(directionMarks, '').trim();
+}
+
+/** Localized decimal drafts and ungrouped, full-precision edits for plain numeric fields. */
+export function createDecimalCodec(): Pick<NumberCodec, 'edit' | 'parse'> {
+  const [localize, parse] = localizedDecimal(new Intl.NumberFormat());
+  return {
+    edit: (value) => localize(String(value)),
+    parse: (text) => parse(trimNumber(text)),
+  };
+}
+
 export function createNumberCodec(
   locale?: string,
   options?: Intl.NumberFormatOptions,
@@ -93,21 +146,9 @@ export function createNumberCodec(
   const plain = formatter(locale) ?? new Intl.NumberFormat();
   const formatted = options ? formatter(plain.resolvedOptions().locale, options) : undefined;
   const settings = (formatted ?? plain).resolvedOptions();
-  const symbols = new Intl.NumberFormat(settings.locale, {
-    numberingSystem: settings.numberingSystem,
-  });
-  const parts = symbols.formatToParts(-1234567890.1);
-  const part = (type: Intl.NumberFormatPartTypes, fallback: string) =>
-    parts.find((entry) => entry.type === type)?.value ?? fallback;
-  const minus = part('minusSign', '-');
-  const decimal = part('decimal', '.');
-  const group = parts.find((entry) => entry.type === 'group')?.value;
-  const lengths = parts
-    .filter((entry) => entry.type === 'integer')
-    .map(({ value }) => Array.from(value).length);
-  const primary = lengths.at(-1) ?? 3;
-  const secondary = lengths.at(-2) ?? primary;
-  const digits = Array.from({ length: 10 }, (_, digit) => symbols.format(digit));
+  const [localize, parseLocalized, minus] = localizedDecimal(
+    new Intl.NumberFormat(settings.locale, { numberingSystem: settings.numberingSystem }),
+  );
   const percent = settings.style === 'percent' ? 2 : 0;
   const affixes = [1, -1, 1234.5, -1234.5].flatMap((sample) =>
     (formatted?.formatToParts(sample) ?? [])
@@ -117,16 +158,14 @@ export function createNumberCodec(
 
   function edit(value: number): string {
     const text = String(value);
-    const parsed = decimalParts(text);
-    const raw =
-      percent && parsed ? decimalString(parsed.sign, parsed.digits, parsed.power + percent) : text;
-    return raw.replace(/[0-9.]/gu, (symbol) =>
-      symbol === '.' ? decimal : (digits[Number(symbol)] ?? symbol),
+    const parsed = percent ? decimalParts(text) : undefined;
+    return localize(
+      parsed ? decimalString(parsed.sign, parsed.digits, parsed.power + percent) : text,
     );
   }
 
   function parse(text: string): number | undefined {
-    let value = text.replace(directionMarks, '').trim();
+    let value = trimNumber(text);
     const accounting =
       settings.currencySign === 'accounting' && value.startsWith('(') && value.endsWith(')');
     if (accounting) value = value.slice(1, -1).trim();
@@ -142,20 +181,7 @@ export function createNumberCodec(
         break;
       }
     }
-    if (minus !== '-') value = value.replaceAll(minus, '-');
-    for (const [digit, localized] of digits.entries()) {
-      value = value.replaceAll(localized, String(digit));
-    }
-    if (group?.trim() === '') value = value.replace(/[\u0020\u00a0\u202f]/gu, group);
-    if (group !== undefined && value.includes(group)) {
-      const ungrouped = removeGrouping(value, group, decimal, primary, secondary);
-      if (ungrouped === undefined) return undefined;
-      value = ungrouped;
-    }
-    if (decimal !== '.') value = value.replaceAll(decimal, '.');
-    const parsed = decimalParts(accounting ? `-${value}` : value);
-    if (!parsed) return undefined;
-    return finiteNumber(Number(`${parsed.sign}${parsed.digits}e${String(parsed.power - percent)}`));
+    return parseLocalized(accounting ? `-${value}` : value, percent);
   }
 
   return { display: (value) => formatted?.format(value) ?? edit(value), edit, parse };

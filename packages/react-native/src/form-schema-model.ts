@@ -2,7 +2,7 @@ import { isoDate } from '#kimen-shared/ki-date-picker-dates';
 import { isSchemaEmail, normalizeSchemaEmail } from '#kimen-shared/ki-form-email';
 import { readSchemaContent, schemaChoices, schemaFieldError } from '#kimen-shared/ki-form-schema';
 import type { KiFormField, SchemaErrorLabels } from '#kimen-shared/ki-form-schema';
-import { createNumberCodec } from '#kimen-shared/number-input-numeric';
+import { createDecimalCodec } from '#kimen-shared/number-input-numeric';
 
 import type { KiFormContent, KiFormSchema } from './generated/ki-form.js';
 import type { KiNativeFormField } from './form-controller.js';
@@ -38,7 +38,7 @@ export function schemaFields(
   labels: ModelLabels,
   target: (name: string) => KiNativeFormField['target'],
 ): KiNativeFormField[] {
-  let codec: ReturnType<typeof createNumberCodec> | undefined;
+  let parse: ReturnType<typeof createDecimalCodec>['parse'] | undefined;
   const submitted = readSchemaContent(schema, (name) => {
     const field = schema.properties[name];
     if (!field) return undefined;
@@ -46,8 +46,7 @@ export function schemaFields(
     if (field.type === 'boolean') return draft === true;
     if (typeof draft !== 'string') return draft;
     if (field.type === 'number' || field.type === 'integer') {
-      codec ??= createNumberCodec();
-      return codec.parse(draft);
+      return (parse ??= createDecimalCodec().parse)(draft);
     }
     if (field.format === 'email') return normalizeSchemaEmail(draft);
     return field.format === 'uri' ? draft.replaceAll(/[\r\n]/gu, '').trim() : draft;
