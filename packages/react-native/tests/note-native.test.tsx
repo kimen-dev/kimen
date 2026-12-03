@@ -42,24 +42,27 @@ function measure(probe: string, fontScale: number) {
   return { height, glyphRight, textLeft, textRight, textHeight, bottom };
 }
 
-it('S7 measures note reflow at 200 percent while keeping the decorative icon silent', async () => {
-  const dimensions = jest.spyOn(Dimensions, 'get').mockReturnValue(viewport);
-  const note = <KiNote tone="warning">{content}</KiNote>;
-  const settings = { groups: [tokens] };
-  const view = await renderThemed(note, settings);
-  const probe = process.env.KIMEN_NOTE_YOGA;
-  const normal = probe ? measure(probe, 1) : undefined;
+const probe = process.env.KIMEN_NOTE_YOGA;
+const unavailable =
+  process.env.KIMEN_NOTE_YOGA_UNAVAILABLE ?? 'run the native package test target to build Yoga';
 
-  dimensions.mockReturnValue({ ...viewport, fontScale: 2 });
-  await view.rerender(themed(note, settings));
-  const message = screen.getByText(content);
-  expect(message.props.allowFontScaling).not.toBe(false);
-  expect(message.props.numberOfLines).toBeUndefined();
-  expect(screen.queryByRole('image')).toBeNull();
+if (!probe) {
+  it.skip(`S7 measures note reflow at 200 percent (${unavailable})`, () => undefined);
+} else {
+  it('S7 measures note reflow at 200 percent while keeping the decorative icon silent', async () => {
+    const dimensions = jest.spyOn(Dimensions, 'get').mockReturnValue(viewport);
+    const note = <KiNote tone="warning">{content}</KiNote>;
+    const settings = { groups: [tokens] };
+    const view = await renderThemed(note, settings);
+    const normal = measure(probe, 1);
 
-  // The opt-in device-independent probe uses the installed RN version's Yoga
-  // implementation. The standard Jest run needs only the RN test preset.
-  if (probe && normal) {
+    dimensions.mockReturnValue({ ...viewport, fontScale: 2 });
+    await view.rerender(themed(note, settings));
+    const message = screen.getByText(content);
+    expect(message.props.allowFontScaling).not.toBe(false);
+    expect(message.props.numberOfLines).toBeUndefined();
+    expect(screen.queryByRole('image')).toBeNull();
+
     const scaled = measure(probe, 2);
     expect(scaled.textHeight).toBeGreaterThan(normal.textHeight);
     expect(scaled.height).toBeGreaterThan(normal.height);
@@ -69,5 +72,5 @@ it('S7 measures note reflow at 200 percent while keeping the decorative icon sil
     process.stdout.write(
       `Yoga note bounds (dp) at 100% and 200%: ${JSON.stringify({ normal, scaled })}\n`,
     );
-  }
-});
+  });
+}

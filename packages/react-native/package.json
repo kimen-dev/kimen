@@ -520,7 +520,7 @@
     "build": "node scripts/tokens/generate-theme.mjs && node scripts/generate.mjs && tsc -p tsconfig.json && node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json",
     "test": "vitest run scripts && pnpm run test-native",
-    "test-native": "jest --runInBand",
+    "test-native": "bash tests/test-note-layout.sh",
     "size": "node scripts/size.mjs"
   },
   "peerDependencies": {
