@@ -1,10 +1,11 @@
 import { Children, isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, TextInput } from 'react-native';
+import type { GestureResponderHandlers } from 'react-native';
 
 import { isMarkedInteractive } from './interactive-mark.js';
 
-interface ActionProps {
+interface ActionProps extends GestureResponderHandlers {
   readonly children?: ReactNode;
   readonly accessibilityLabel?: string;
   readonly accessibilityRole?: string;
@@ -36,6 +37,18 @@ export function isAuthoredControl(node: ReactNode): node is ReactElement<ActionP
       props.onValueChange,
       props.onAccessibilityTap,
       props.onAccessibilityAction,
+      props.onStartShouldSetResponder,
+      props.onStartShouldSetResponderCapture,
+      props.onMoveShouldSetResponder,
+      props.onMoveShouldSetResponderCapture,
+      props.onResponderGrant,
+      props.onResponderMove,
+      props.onResponderReject,
+      props.onResponderRelease,
+      props.onResponderStart,
+      props.onResponderEnd,
+      props.onResponderTerminate,
+      props.onResponderTerminationRequest,
     ].some((handler) => typeof handler === 'function')
   );
 }

@@ -222,3 +222,39 @@ it('S9 preserves a trailing button name from semantic Text', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
   expect(remove).toHaveBeenCalledTimes(1);
 });
+
+const selectionModes = [
+  { selection: 'single', role: 'radio' },
+  { selection: 'multiple', role: 'checkbox' },
+] as const;
+
+it.each(selectionModes)(
+  'S2 S6 S8 excludes responder Views from the $role name and value',
+  async ({ selection, role }) => {
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const change = jest.fn();
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <View>
+            <Text>North</Text>
+            <View onStartShouldSetResponder={() => true}>
+              <Text>Preview</Text>
+            </View>
+            <View onResponderRelease={jest.fn()}>
+              <Text>Remove</Text>
+            </View>
+            <View onResponderGrant={jest.fn<() => void>()}>
+              <Text>Zoom</Text>
+            </View>
+          </View>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    const choice = screen.getByRole(role);
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value: selection === 'single' ? 'North' : ['North'] }]]);
+    expect(choice).toHaveProp('accessibilityLabel', 'North');
+  },
+);
