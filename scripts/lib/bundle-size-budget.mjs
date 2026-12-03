@@ -462,6 +462,14 @@ const NATIVE_NAVIGATION_B_SHARED_DELTAS = {
   mcpServer: { raw: 101, brotli: 322 },
 };
 
+// Spec 306 reuses Elements wizard and account rules in React Native.
+// The resulting raw Apps resource and startup bundle measure 1,984,650 B
+// and 4,426,680 B respectively. Keep 64 B above each measurement.
+const NATIVE_NAVIGATION_C_SHARED_DELTAS = {
+  mcpApps: { raw: 239 },
+  mcpServer: { raw: 199 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -502,6 +510,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_FORM_COMPOSITES_SHARED_DELTAS,
     CATALOG_HOST_OPTIONS_SHARED_DELTAS,
     NATIVE_NAVIGATION_B_SHARED_DELTAS,
+    NATIVE_NAVIGATION_C_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
