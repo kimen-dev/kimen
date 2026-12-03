@@ -440,6 +440,16 @@ const NATIVE_FORM_COMPOSITES_SHARED_DELTAS = {
   mcpServer: { raw: 951 },
 };
 
+// Navigation B shares the Elements navigation rules with React Native.
+// The full MCP Apps resource measures 1_983_629 raw bytes after round 2,
+// 78 B above the previous cap. After F2, startup for kimen-mcp measures
+// 4_426_208 raw bytes and 755_758 Brotli bytes, 37 B and 258 B over its caps.
+// Keep 64 B above each measurement.
+const NATIVE_NAVIGATION_B_SHARED_DELTAS = {
+  mcpApps: { raw: 142 },
+  mcpServer: { raw: 101, brotli: 322 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -478,6 +488,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_DISPLAY_CONTENT_SHARED_DELTAS,
     NATIVE_FORM_COMPOSITES_SHARED_DELTAS,
     CATALOG_HOST_OPTIONS_SHARED_DELTAS,
+    NATIVE_NAVIGATION_B_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

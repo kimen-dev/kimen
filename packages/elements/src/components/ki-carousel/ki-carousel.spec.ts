@@ -1,6 +1,9 @@
 // @spec:123-ki-carousel
 import { expect, it } from 'vitest';
 import {
+  carouselSlideSize,
+  carouselView,
+  carouselWantsRotation,
   leadingLimit,
   movementTarget,
   normalizeIndex,
@@ -59,4 +62,15 @@ it.each([
 
 it('S21 sets the rotation floor at five seconds', () => {
   expect(ROTATION_FLOOR_MS).toBe(5000);
+});
+
+it('S1 S8 S27 shares layout, rotation and final preview transitions', () => {
+  expect(carouselView('single', 8, 3)).toBe(3);
+  expect(carouselView('multi-browse', 8, 3)).toBe(1);
+  expect(carouselWantsRotation(true, false, false, 3, 3)).toBe(false);
+  expect(carouselWantsRotation(true, false, true, 3, 3)).toBe(true);
+  expect(carouselWantsRotation(true, true, true, 3, 3)).toBe(false);
+  expect(carouselSlideSize('multi-browse', 3, 3, 3)).toBe('last');
+  expect(carouselSlideSize('multi-browse', 2, 3, 3)).toBe('medium');
+  expect(carouselSlideSize('multi-browse', 1, 3, 3)).toBe('small');
 });

@@ -1,0 +1,161 @@
+import { formatCount } from '#kimen-shared/ki-counter-count';
+import { currentDestination } from '#kimen-shared/ki-mobile-nav-current';
+import { use, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import type { TextStyle } from 'react-native';
+
+import { DecorativeGlyph } from './decorative-glyph.js';
+import { resolveKiMobileNavItemProps } from './generated/ki-mobile-nav-item.js';
+import type { KiMobileNavItemProps } from './generated/ki-mobile-nav-item.js';
+import { MobileNavRoute } from './mobile-nav-context.js';
+import { hasTabContent } from './mobile-nav-name.js';
+import { navigateNative } from './navigation.js';
+import { OverlayContent } from './overlay-content.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
+
+export type { KiMobileNavItemProps } from './generated/ki-mobile-nav-item.js';
+
+export function KiMobileNavItem(props: KiMobileNavItemProps) {
+  const {
+    accessibilityLabel,
+    children,
+    count,
+    countLabel,
+    current,
+    fallbackLabel,
+    href,
+    iconName,
+    onDestinationSelect,
+  } = resolveKiMobileNavItemProps(props);
+  const { route } = useThemeContext();
+  const onSelect = use(MobileNavRoute) ?? onDestinationSelect ?? route;
+  const { fontScale, theme, tokens } = useComponentTheme('ki-mobile-nav', 'ki-mobile-nav-item');
+  const [focused, setFocused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const active = currentDestination(current);
+  const material = theme === 'material3';
+  const target = Math.max(
+    tokens['ki-layout-touch-target'],
+    tokens['ki-mobile-nav-item-target-min'],
+  );
+  const ink = tokens[active ? 'ki-mobile-nav-item-current-fg' : 'ki-mobile-nav-item-fg'];
+  const name =
+    accessibilityLabel ??
+    (hasTabContent(children)
+      ? undefined
+      : fallbackLabel.replaceAll('{destination}', href?.split(/[?#]/u, 1)[0] ?? '').trim());
+  const badge = formatCount(count);
+  const full = formatCount(count, Number.MAX_VALUE);
+  const caption: TextStyle = {
+    color: ink,
+    textAlign: 'center',
+    fontFamily: tokens['ki-mobile-nav-font-family'],
+    fontSize: tokens['ki-mobile-nav-item-font-size'],
+    fontWeight: tokens['ki-mobile-nav-item-font-weight'],
+    lineHeight: tokens['ki-mobile-nav-item-line-height'],
+    textDecorationLine: active && !material ? 'underline' : undefined,
+  };
+  function activate() {
+    if (href !== undefined) navigateNative(href, onSelect, undefined, true);
+  }
+  return (
+    <View
+      style={{
+        flexGrow: 1,
+        flexBasis: target,
+        marginBlock: tokens['ki-mobile-nav-item-margin-block'],
+        marginInline: tokens['ki-mobile-nav-item-margin-inline'],
+      }}
+    >
+      <Pressable
+        accessibilityRole="tab"
+        accessibilityLabel={name}
+        accessibilityState={{ selected: active }}
+        accessibilityValue={
+          full === undefined ? undefined : { text: countLabel.replaceAll('{count}', full) }
+        }
+        onPress={activate}
+        onAccessibilityTap={activate}
+        onFocus={() => {
+          setFocused(true);
+        }}
+        onBlur={() => {
+          setFocused(false);
+        }}
+        onHoverIn={() => {
+          setHovered(true);
+        }}
+        onHoverOut={() => {
+          setHovered(false);
+        }}
+        style={({ pressed }) => ({
+          flexGrow: 1,
+          minWidth: target,
+          minHeight: target,
+          paddingTop:
+            badge === undefined ? undefined : tokens['ki-mobile-nav-item-line-height'] * fontScale,
+          borderRadius: tokens['ki-mobile-nav-item-radius'],
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: tokens['ki-mobile-nav-item-gap'],
+          backgroundColor:
+            pressed || (hovered && !material && !active)
+              ? tokens['ki-mobile-nav-item-active-bg']
+              : active && !material
+                ? tokens['ki-mobile-nav-item-current-bg']
+                : undefined,
+          outlineColor: focused || pressed ? tokens['ki-focus-ring-color'] : undefined,
+          outlineWidth: focused || pressed ? tokens['ki-focus-ring-width'] : undefined,
+          outlineOffset: focused || pressed ? tokens['ki-focus-ring-offset'] : undefined,
+        })}
+      >
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: tokens['ki-mobile-nav-indicator-block-size'],
+            flexShrink: 1,
+            paddingInline: tokens['ki-layout-spacing-xs'],
+            gap: tokens['ki-mobile-nav-item-gap'],
+            backgroundColor: active && material ? tokens['ki-mobile-nav-indicator-bg'] : undefined,
+            borderRadius: tokens['ki-mobile-nav-indicator-radius'],
+            borderWidth:
+              active && material ? tokens['ki-mobile-nav-indicator-outline-width'] : undefined,
+            borderColor: active && material ? tokens['ki-mobile-nav-indicator-fg'] : undefined,
+          }}
+        >
+          <DecorativeGlyph
+            name={iconName}
+            size={tokens['ki-mobile-nav-item-icon-size']}
+            ink={active ? tokens['ki-mobile-nav-indicator-fg'] : ink}
+            strokeWidth={tokens['ki-glyph-stroke-width']}
+          />
+        </View>
+        <OverlayContent style={caption}>{children}</OverlayContent>
+      </Pressable>
+      {badge !== undefined && (
+        <Text
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          style={{
+            ...caption,
+            position: 'absolute',
+            end: tokens['ki-layout-spacing-xs'],
+            top: tokens['ki-layout-spacing-zero'],
+            textDecorationLine: undefined,
+            color: tokens['ki-text-primary-on-primary'],
+            backgroundColor: tokens['ki-surface-primary-med-em'],
+            borderRadius: tokens['ki-control-radius-item'],
+            paddingInline: tokens['ki-layout-spacing-xs'],
+          }}
+        >
+          {badge}
+        </Text>
+      )}
+    </View>
+  );
+}

@@ -378,6 +378,33 @@ function generateComponent(tag, definition, stencil, entry) {
       '(source: string, restoreFocus: () => void) => void',
       'Called once to enlarge the loaded image. Call restoreFocus after the viewer closes to return screen-reader focus to its invoker.',
     ],
+    currentLabel: [
+      'string',
+      'Accessible current-location template with {label}.',
+      '"{label}, current page"',
+    ],
+    safeAreaInsets: [
+      '{ bottom?: number; start?: number; end?: number }',
+      'Logical host safe-area insets in dp.',
+    ],
+    fallbackLabel: [
+      'string',
+      'Localized accessible name for an unlabeled tab. Use {destination} to include its route.',
+      '"Destination {destination}"',
+    ],
+    onDestinationSelect: [
+      '(href: string) => void',
+      'Called once with the activated destination for host routing.',
+    ],
+    carouselRef: [
+      'Ref<{ goTo: (index: number) => Promise<void>; next: () => Promise<void>; previous: () => Promise<void> }>',
+      'Ref to the carousel’s stable navigation controller.',
+    ],
+    itemKey: ['string', 'Stable, required tree-wide item identity.'],
+    levelLabel: ['string', 'Accessible tree depth template with {level}.', '"Level {level}"'],
+    expandLabel: ['string', 'Label for the native expand action.', '"Expand"'],
+    collapseLabel: ['string', 'Label for the native collapse action.', '"Collapse"'],
+    selectLabel: ['string', 'Label for the native selection action.', '"Select"'],
     lang: ['string', 'Explicit locale for formatting and editing.'],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
@@ -386,7 +413,7 @@ function generateComponent(tag, definition, stencil, entry) {
       throw new Error(`${tag}: unreviewed host prop ${field}`);
     }
     const [type, description, initial] = hostMembers[field];
-    add(field, type, false, [
+    add(field, type, field === 'itemKey', [
       description,
       '',
       entry.hostMembers[field],
@@ -399,7 +426,9 @@ function generateComponent(tag, definition, stencil, entry) {
   const reactTypes = [
     ...(result.includes(': ReactNode;') ? ['ReactNode'] : []),
     ...(opener ? ['ComponentRef', 'RefObject'] : []),
-    ...(hostMembersUsed.includes('formRef') ? ['Ref'] : []),
+    ...(hostMembersUsed.some((field) => field === 'formRef' || field === 'carouselRef')
+      ? ['Ref']
+      : []),
   ];
   const nativeImports = opener ? ['View'] : [];
   const imports = [

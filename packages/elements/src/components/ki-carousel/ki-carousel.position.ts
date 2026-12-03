@@ -36,3 +36,51 @@ export function movementTarget(
   if (loop && current === 1 && step < 0) return limit;
   return normalizeIndex(current + step, limit);
 }
+
+export function carouselView(layout: string, slidesPerView: number, count: number): number {
+  return layout === 'single' ? Math.min(wholeStep(slidesPerView), Math.max(1, count)) : 1;
+}
+
+export function carouselWantsRotation(
+  canRotate: boolean,
+  stopped: boolean,
+  loop: boolean,
+  position: number,
+  limit: number,
+): boolean {
+  return canRotate && !stopped && (loop || position < limit);
+}
+
+export function carouselPositionText(template: string, index: number, count: number): string {
+  return template.replaceAll('{index}', String(index)).replaceAll('{count}', String(count));
+}
+
+export type SlideSize = 'regular' | 'medium' | 'small' | 'end' | 'last';
+
+export function carouselSlideSize(
+  layout: string,
+  index: number,
+  position: number,
+  count: number,
+): SlideSize {
+  const offset = index - position;
+  switch (layout) {
+    case 'multi-browse': {
+      const last = position === count && count > 1;
+      const preview = last ? -offset : offset;
+      if (preview === 1) return 'medium';
+      if (preview === 2) return 'small';
+      if (last && offset === 0) return 'last';
+      break;
+    }
+    case 'hero':
+      if (offset === 1) return 'small';
+      break;
+    case 'uncontained':
+      if (offset === 1) return 'medium';
+      break;
+    default:
+      return 'regular';
+  }
+  return offset === 0 && index === count ? 'end' : 'regular';
+}
