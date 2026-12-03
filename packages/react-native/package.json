@@ -447,6 +447,10 @@
       "types": "./dist/types/react-native/src/ki-tree-item.d.ts",
       "import": "./dist/ki-tree-item.js"
     },
+    "./ki-user-menu": {
+      "types": "./dist/types/react-native/src/ki-user-menu.d.ts",
+      "import": "./dist/ki-user-menu.js"
+    },
     "./theme": {
       "types": "./dist/types/react-native/src/theme.d.ts",
       "import": "./dist/theme.js"
@@ -891,6 +895,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-time-slot-picker.d.ts",
       "import": "./dist/theme/onmars/ki-time-slot-picker.js"
     },
+    "./theme/onmars/ki-user-menu": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-user-menu.d.ts",
+      "import": "./dist/theme/onmars/ki-user-menu.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -1326,6 +1334,10 @@
     "./theme/material3/ki-time-slot-picker": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-time-slot-picker.d.ts",
       "import": "./dist/theme/material3/ki-time-slot-picker.js"
+    },
+    "./theme/material3/ki-user-menu": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-user-menu.d.ts",
+      "import": "./dist/theme/material3/ki-user-menu.js"
     }
   },
   "sideEffects": [

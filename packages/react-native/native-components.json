@@ -7953,5 +7953,81 @@
         "reason": "Native choices belong to platform traversal."
       }
     }
+  },
+  "ki-user-menu": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:identity",
+          "part:menu",
+          "part:panel",
+          "part:sign-out",
+          "part:theme",
+          "part:trigger",
+          "part:workspace"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-quaternary-neutral-active-bg",
+          "css:--ki-button-sm-height",
+          "css:--ki-button-sm-radius",
+          "css:--ki-button-xs-height",
+          "css:--ki-button-xs-radius",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xl",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-menu-border",
+          "css:--ki-menu-border-width",
+          "css:--ki-menu-font-family",
+          "css:--ki-menu-font-size",
+          "css:--ki-menu-item-hover-bg",
+          "css:--ki-menu-radius",
+          "css:--ki-menu-shadow",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
+          "css:--ki-popover-gap",
+          "css:--ki-radio-selected-hover-bg",
+          "css:--ki-radio-selected-rest-bg",
+          "css:--ki-radio-selected-rest-fg",
+          "css:--ki-text-med-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-caption-1",
+          "css:--ki-user-menu-panel-bg",
+          "css:--ki-user-menu-panel-fg",
+          "css:--ki-user-menu-panel-width"
+        ],
+        "reason": "React Native uses generated theme values and exposes no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "306-react-native-navigation-workflows",
+        "heading": "ki-user-menu",
+        "spec": "197-ki-user-menu"
+      }
+    ],
+    "portableDeclaration": "components/ki-user-menu/ki-user-menu.d.ts",
+    "hostMembers": {
+      "closeLabel": "Localizes the native menu dismissal action."
+    },
+    "guidance": {
+      "description": {
+        "text": "Open a native profile menu for account actions and appearance choices.",
+        "reason": "Describes the native avatar and menu composition."
+      }
+    },
+    "trackOmissions": {
+      "open": "Distinguish a host reset to false from an omitted open prop."
+    }
   }
 }

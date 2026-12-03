@@ -1,0 +1,149 @@
+// @native:ki-user-menu
+// @spec:197-ki-user-menu
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { Platform, Text, View } from 'react-native';
+import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
+import { KiUserMenu } from '@kimen/react-native/ki-user-menu';
+import { accounts } from './navigation-workflows-support.js';
+import { action, material, mockScreenReaderTarget, modal, styles } from './overlay-support.js';
+import { first, hosts, state } from './support.js';
+
+const { renderOverlay, overlayTheme } = accounts;
+const profile = () => action('Account: Mars Gotta, MG');
+const row = (name: string) => screen.getByRole('menuitem', { name });
+
+it('S1 S7 opens the account identity and puts plain actions before sign out', async () => {
+  await renderOverlay(
+    <KiUserMenu name="Mars Gotta" email="mars@example.test" workspace="Studio">
+      <View>
+        <Text>Ignored</Text>
+      </View>
+      <KiMenuItem value="settings">Settings</KiMenuItem>
+      <KiMenuItem value="checked" type="checkbox">
+        Ignored
+      </KiMenuItem>
+    </KiUserMenu>,
+  );
+  expect(state(profile()).expanded).toBe(false);
+  await fireEvent(profile(), 'accessibilityTap');
+  expect(screen.getByText('Mars Gotta')).toBeOnTheScreen();
+  expect(screen.getByText('mars@example.test')).toBeOnTheScreen();
+  expect(screen.queryByText('Ignored')).toBeNull();
+  expect(screen.getAllByRole('menuitem').map((item) => item.props.accessibilityLabel)).toEqual([
+    'Studio',
+    'Settings',
+    'Sign out',
+  ]);
+});
+
+it('S1 falls back to initials when the portrait URL uses a refused scheme', async () => {
+  const view = await renderOverlay(
+    <KiUserMenu name="Mars Gotta" avatarSrc="custom://portrait.png" />,
+  );
+  expect(profile()).toBeOnTheScreen();
+  expect(hosts('Image')).toHaveLength(0);
+
+  const uri = 'https://example.test/portrait.png';
+  await view.rerender(overlayTheme(<KiUserMenu name="Mars Gotta" avatarSrc={uri} />));
+  expect(first(hosts('Image')).props.source).toEqual({ uri });
+});
+
+it('S2 S6 reports workspace and sign out once through native activation', async () => {
+  const onKiSelect = jest.fn();
+  await renderOverlay(<KiUserMenu name="Mars Gotta" workspace="Studio" onKiSelect={onKiSelect} />);
+  await fireEvent.press(profile());
+  await fireEvent(row('Studio'), 'accessibilityTap');
+  expect(onKiSelect).toHaveBeenNthCalledWith(1, { value: 'workspace' });
+  expect(state(profile()).expanded).toBe(false);
+  await fireEvent.press(profile());
+  await fireEvent.press(row('Sign out'));
+  expect(onKiSelect).toHaveBeenNthCalledWith(2, { value: 'sign-out' });
+  expect(onKiSelect).toHaveBeenCalledTimes(2);
+});
+
+it('S3 reports the choice and exposes its exclusive checked state on the next opening', async () => {
+  const onKiSelect = jest.fn();
+  const view = await renderOverlay(
+    <KiUserMenu name="Mars Gotta" theme="system" onKiSelect={onKiSelect} />,
+  );
+  await fireEvent.press(profile());
+  const dark = screen.getByRole('radio', { name: 'Dark' });
+  expect(screen.getByText('Theme')).toBeOnTheScreen();
+  await fireEvent(dark, 'accessibilityTap');
+  expect(state(profile()).expanded).toBe(false);
+  await fireEvent.press(profile());
+  expect(state(screen.getByRole('radio', { name: 'Dark' })).checked).toBe(true);
+  expect(state(screen.getByRole('radio', { name: 'System' })).checked).toBe(false);
+  await fireEvent.press(screen.getByRole('radio', { name: 'Dark' }));
+  expect(onKiSelect).toHaveBeenCalledTimes(1);
+  expect(onKiSelect).toHaveBeenCalledWith({ value: 'dark' });
+  await view.rerender(
+    overlayTheme(<KiUserMenu name="Mars Gotta" theme="light" onKiSelect={onKiSelect} />),
+  );
+  await fireEvent.press(profile());
+  expect(state(screen.getByRole('radio', { name: 'Light' })).checked).toBe(true);
+  expect(onKiSelect).toHaveBeenCalledTimes(1);
+});
+
+it('S4 restores the avatar on platform dismissal', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const target = mockScreenReaderTarget('Account: Mars Gotta, MG');
+  try {
+    await renderOverlay(<KiUserMenu name="Mars Gotta" />);
+    await fireEvent.press(profile());
+    await fireEvent(modal(), 'show');
+    const onDismiss = modal().props.onDismiss as () => void;
+    await fireEvent.press(action('Close'));
+    onDismiss();
+    expect(state(profile()).expanded).toBe(false);
+    expect(target.focus).toHaveBeenLastCalledWith(target.nativeTag);
+  } finally {
+    target.restore();
+  }
+});
+
+it('S5 takes its background from the account panel token', async () => {
+  await renderOverlay(<KiUserMenu name="Mars Gotta" open />, {
+    theme: material,
+    scheme: 'dark',
+    tokens: { 'ki-user-menu-panel-bg': '#112233' },
+  });
+  const panel = screen.getByTestId('kimen-composite-sheet');
+  expect(styles(panel).backgroundColor).toBe('#112233');
+  expect(screen.getByText('Mars Gotta').props.allowFontScaling).not.toBe(false);
+});
+
+it('S8 S9 S10 leaves initial focus to the OS and enters the first action after a committed opening', async () => {
+  const target = mockScreenReaderTarget('Settings');
+  const viewFor = (open?: boolean, later = false) => (
+    <View>
+      <Text>{later ? 'Moved' : 'Before'}</Text>
+      <KiUserMenu name="Mars Gotta" {...(open === undefined ? {} : { open })}>
+        <KiMenuItem disabled value="unavailable">
+          Unavailable
+        </KiMenuItem>
+        <KiMenuItem value="settings">Settings</KiMenuItem>
+      </KiUserMenu>
+    </View>
+  );
+  try {
+    const view = await renderOverlay(viewFor(true));
+    await fireEvent(modal(), 'show');
+    expect(target.focus).not.toHaveBeenCalled();
+    await view.rerender(overlayTheme(viewFor(false)));
+    await view.rerender(overlayTheme(viewFor(true, true)));
+    await fireEvent(modal(), 'show');
+    expect(target.focus).toHaveBeenCalledWith(target.nativeTag);
+    expect(screen.getByText('Moved')).toBeOnTheScreen();
+  } finally {
+    target.restore();
+  }
+});
+
+it('distinguishes an omitted open prop from an explicit reset on the same instance', async () => {
+  const view = await renderOverlay(<KiUserMenu name="Mars Gotta" />);
+  await fireEvent.press(profile());
+  await view.rerender(overlayTheme(<KiUserMenu name="Mars Gotta" open={false} />));
+  expect(state(profile()).expanded).toBe(false);
+});

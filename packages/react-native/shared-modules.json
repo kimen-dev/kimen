@@ -86,6 +86,7 @@
   "ki-tooltip-rich-text": "packages/elements/src/components/ki-tooltip/ki-tooltip.rich-text.ts",
   "ki-tree-item-loading": "packages/elements/src/components/ki-tree-item/ki-tree-item.loading.ts",
   "ki-tree-selection": "packages/elements/src/components/ki-tree/ki-tree.selection.ts",
+  "ki-user-menu-selection": "packages/elements/src/components/ki-user-menu/ki-user-menu.selection.ts",
   "layout-gap": "packages/elements/src/utils/layout-gap.ts",
   "list-item-policy": "packages/elements/src/components/ki-list-item/list-item-policy.ts",
   "list-item-text": "packages/elements/src/components/ki-list-item/list-item-text.ts",

@@ -12,6 +12,7 @@ import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { OverlayTrigger } from './overlay-trigger.js';
+import { useSheetEntryFocus } from './sheet-entry-focus.js';
 import { useThemeContext } from './theme-context.js';
 
 interface CompositeSheetProps {
@@ -55,6 +56,7 @@ export function CompositeSheet({
   children,
   surface,
 }: CompositeSheetProps) {
+  const moveFocus = useSheetEntryFocus(open);
   const { direction, reducedMotion, tokens } = useThemeContext().value;
   const { width, height } = useWindowDimensions();
   const { present, opacity } = useOverlayMotion(
@@ -116,6 +118,7 @@ export function CompositeSheet({
         present={present}
         interactive={open}
         focusReady={open}
+        moveFocus={moveFocus}
         openerRef={openerRef ?? ownRef}
         label={name}
         initialFocus={initialFocus}

@@ -262,6 +262,9 @@
       "#kimen-shared/ki-tree-selection": [
         "../../../elements/src/components/ki-tree/ki-tree.selection.ts"
       ],
+      "#kimen-shared/ki-user-menu-selection": [
+        "../../../elements/src/components/ki-user-menu/ki-user-menu.selection.ts"
+      ],
       "#kimen-shared/layout-gap": [
         "../../../elements/src/utils/layout-gap.ts"
       ],
@@ -640,6 +643,9 @@
       "@kimen/react-native/theme/onmars/ki-time-slot-picker": [
         "./tokens/onmars/ki-time-slot-picker.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-user-menu": [
+        "./tokens/onmars/ki-user-menu.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -966,6 +972,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-time-slot-picker": [
         "./tokens/material3/ki-time-slot-picker.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-user-menu": [
+        "./tokens/material3/ki-user-menu.ts"
       ]
     }
   }
