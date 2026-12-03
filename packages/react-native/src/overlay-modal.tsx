@@ -5,6 +5,7 @@ import { Modal, Pressable, View } from 'react-native';
 import type { GestureResponderEvent } from 'react-native';
 
 import type { OverlayInteractionProps } from './overlay-closing.js';
+import { overlayInteractionProps } from './overlay-closing.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { useOverlayFocus } from './overlay-focus.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
@@ -13,6 +14,7 @@ import { useThemeContext } from './theme-context.js';
 interface OverlayModalProps {
   present: boolean;
   interaction?: OverlayInteractionProps | undefined;
+  interactive?: boolean;
   onEscape: () => void;
   onScrim?: (() => void) | undefined;
   scrim?: boolean;
@@ -35,6 +37,7 @@ interface OverlayModalProps {
 export function OverlayModal({
   present,
   interaction,
+  interactive = true,
   onEscape,
   onScrim,
   scrim = true,
@@ -108,7 +111,7 @@ export function OverlayModal({
         accessibilityLabel={label}
         importantForAccessibility="yes"
         onAccessibilityEscape={onEscape}
-        {...interaction}
+        {...(interactive ? interaction : overlayInteractionProps(false))}
         style={{
           flex: 1,
           direction,

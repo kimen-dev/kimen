@@ -29,6 +29,7 @@ import {
   selectValueMissing,
 } from './ki-select.form';
 import { keyIntent, moveHighlight, openHighlight } from './ki-select.keyboard';
+import { committableOption } from './ki-select.selection.js';
 
 export type KiSelectSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -562,11 +563,11 @@ export class KiSelect {
     // falls to the body) or, for a disabled row, stays open with the keyboard
     // handlers out of reach. Keyboard commits are already there: a no-op.
     this.triggerElement?.focus();
-    const option = this.roster[index];
+    const option = committableOption(this.roster, index);
     // Activating a disabled (or missing) option does nothing and leaves the
     // popup open — closing first would change interaction state and force a
     // reopen (S4 / research D5, codex review).
-    if (!option || option.disabled) {
+    if (!option) {
       return;
     }
     this.close();

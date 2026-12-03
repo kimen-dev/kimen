@@ -1,16 +1,18 @@
 import { shadowFocusTarget } from '../../utils/shadow-focus';
 import { formControls } from './ki-form.owner';
+import { aggregateFormValidity } from './ki-form.validity.js';
 
 /** Reveal all errors and return their fields in native form order. */
 export function invalidFormFields(form: HTMLFormElement): HTMLElement[] {
   // Associated light-DOM controls can live outside the form's subtree.
   // Fieldsets reflect their children's invalidity but are never invalid fields.
-  const invalid = Array.from(formControls(form)).filter(
+  const { errors } = aggregateFormValidity(
+    Array.from(formControls(form)),
     (field): field is HTMLElement =>
       field instanceof HTMLElement && field.matches(':invalid:not(fieldset)'),
   );
   HTMLFormElement.prototype.checkValidity.call(form);
-  return invalid;
+  return errors;
 }
 
 /** Focus the field from the form's visible error summary. */

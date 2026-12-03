@@ -28,9 +28,17 @@ function unpack(input: unknown): unknown {
   return typeof input === 'string' ? readJson(input) : input;
 }
 
-function record(input: unknown): Record<string, unknown> | undefined {
+interface FilterRecord extends Record<string, unknown> {
+  value?: unknown;
+  label?: unknown;
+  key?: unknown;
+  options?: unknown;
+  multiple?: unknown;
+}
+
+function record(input: unknown): FilterRecord | undefined {
   return input !== null && typeof input === 'object' && !Array.isArray(input)
-    ? (input as Record<string, unknown>)
+    ? (input as FilterRecord)
     : undefined;
 }
 
@@ -60,7 +68,8 @@ export function readFilters(input: unknown): KiFilterDefinition[] {
   for (const entry of values) {
     const filter = record(entry);
     if (!nonempty(filter?.key) || !nonempty(filter.label)) continue;
-    const { key, label } = filter;
+    const key = filter.key;
+    const label = filter.label;
     if (key === 'search' || key === 'timeRange' || filters.has(key)) continue;
     const options = readOptions(filter.options);
     if (options.length)

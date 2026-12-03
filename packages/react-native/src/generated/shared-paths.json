@@ -40,11 +40,23 @@
       "#kimen-shared/ki-checkpoint-behavior": [
         "../../../elements/src/components/ki-checkpoint/ki-checkpoint.behavior.ts"
       ],
+      "#kimen-shared/ki-chip-activation": [
+        "../../../elements/src/components/ki-chip/ki-chip.activation.ts"
+      ],
+      "#kimen-shared/ki-chip-group-keyboard": [
+        "../../../elements/src/components/ki-chip-group/ki-chip-group.keyboard.ts"
+      ],
       "#kimen-shared/ki-code-block-behavior": [
         "../../../elements/src/components/ki-code-block/ki-code-block.behavior.ts"
       ],
       "#kimen-shared/ki-confirmation-decision": [
         "../../../elements/src/components/ki-confirmation/ki-confirmation.decision.ts"
+      ],
+      "#kimen-shared/ki-combobox-options": [
+        "../../../elements/src/components/ki-combobox/ki-combobox.options.ts"
+      ],
+      "#kimen-shared/ki-combobox-selection": [
+        "../../../elements/src/components/ki-combobox/ki-combobox.selection.ts"
       ],
       "#kimen-shared/ki-context-meter-data": [
         "../../../elements/src/components/ki-context-meter/ki-context-meter.data.ts"
@@ -54,6 +66,9 @@
       ],
       "#kimen-shared/ki-counter-count": [
         "../../../elements/src/components/ki-counter/ki-counter.count.ts"
+      ],
+      "#kimen-shared/ki-date-picker-dates": [
+        "../../../elements/src/components/ki-date-picker/ki-date-picker.dates.ts"
       ],
       "#kimen-shared/ki-dialog-backdrop": [
         "../../../elements/src/components/ki-dialog/ki-dialog.backdrop.ts"
@@ -69,6 +84,18 @@
       ],
       "#kimen-shared/ki-fab-scroll": [
         "../../../elements/src/components/ki-fab/ki-fab.scroll.ts"
+      ],
+      "#kimen-shared/ki-filter-bar-state": [
+        "../../../elements/src/components/ki-filter-bar/ki-filter-bar.state.ts"
+      ],
+      "#kimen-shared/ki-form-email": [
+        "../../../elements/src/components/ki-form/ki-form.email.ts"
+      ],
+      "#kimen-shared/ki-form-schema": [
+        "../../../elements/src/components/ki-form/ki-form.schema-data.ts"
+      ],
+      "#kimen-shared/ki-form-validity": [
+        "../../../elements/src/components/ki-form/ki-form.validity.ts"
       ],
       "#kimen-shared/ki-indicator-position": [
         "../../../elements/src/components/ki-indicator/ki-indicator.position.ts"
@@ -88,11 +115,41 @@
       "#kimen-shared/ki-progress-math": [
         "../../../elements/src/components/ki-progress/ki-progress.math.ts"
       ],
+      "#kimen-shared/ki-rating-glyph": [
+        "../../../elements/src/components/ki-rating/ki-rating.glyph.ts"
+      ],
+      "#kimen-shared/ki-rating-scale": [
+        "../../../elements/src/components/ki-rating/ki-rating.scale.ts"
+      ],
+      "#kimen-shared/ki-rating-selection": [
+        "../../../elements/src/components/ki-rating/ki-rating.selection.ts"
+      ],
       "#kimen-shared/ki-reasoning-duration": [
         "../../../elements/src/components/ki-reasoning/ki-reasoning.duration.ts"
       ],
       "#kimen-shared/ki-show-more-expansion": [
         "../../../elements/src/components/ki-show-more/ki-show-more.expansion.ts"
+      ],
+      "#kimen-shared/ki-search-request": [
+        "../../../elements/src/components/ki-search/ki-search.request.ts"
+      ],
+      "#kimen-shared/ki-search-text": [
+        "../../../elements/src/components/ki-search/ki-search.text.ts"
+      ],
+      "#kimen-shared/ki-segmented-control-selection": [
+        "../../../elements/src/components/ki-segmented-control/ki-segmented-control.selection.ts"
+      ],
+      "#kimen-shared/ki-select-keyboard": [
+        "../../../elements/src/components/ki-select/ki-select.keyboard.ts"
+      ],
+      "#kimen-shared/ki-select-selection": [
+        "../../../elements/src/components/ki-select/ki-select.selection.ts"
+      ],
+      "#kimen-shared/ki-slider-math": [
+        "../../../elements/src/components/ki-slider/ki-slider.math.ts"
+      ],
+      "#kimen-shared/ki-slider-transition": [
+        "../../../elements/src/components/ki-slider/ki-slider.transition.ts"
       ],
       "#kimen-shared/ki-suggestion-title": [
         "../../../elements/src/components/ki-suggestion/ki-suggestion.title.ts"
@@ -355,6 +412,45 @@
       "@kimen/react-native/theme/onmars/ki-show-more": [
         "./tokens/onmars/ki-show-more.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-chip": [
+        "./tokens/onmars/ki-chip.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-chip-group": [
+        "./tokens/onmars/ki-chip-group.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-segment": [
+        "./tokens/onmars/ki-segment.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-segmented-control": [
+        "./tokens/onmars/ki-segmented-control.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-rating": [
+        "./tokens/onmars/ki-rating.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-slider": [
+        "./tokens/onmars/ki-slider.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-select": [
+        "./tokens/onmars/ki-select.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-option": [
+        "./tokens/onmars/ki-option.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-combobox": [
+        "./tokens/onmars/ki-combobox.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-search": [
+        "./tokens/onmars/ki-search.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-search-suggestion": [
+        "./tokens/onmars/ki-search-suggestion.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-filter-bar": [
+        "./tokens/onmars/ki-filter-bar.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-form": [
+        "./tokens/onmars/ki-form.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -546,6 +642,45 @@
       ],
       "@kimen/react-native/theme/material3/ki-show-more": [
         "./tokens/material3/ki-show-more.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-chip": [
+        "./tokens/material3/ki-chip.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-chip-group": [
+        "./tokens/material3/ki-chip-group.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-segment": [
+        "./tokens/material3/ki-segment.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-segmented-control": [
+        "./tokens/material3/ki-segmented-control.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-rating": [
+        "./tokens/material3/ki-rating.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-slider": [
+        "./tokens/material3/ki-slider.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-select": [
+        "./tokens/material3/ki-select.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-option": [
+        "./tokens/material3/ki-option.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-combobox": [
+        "./tokens/material3/ki-combobox.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-search": [
+        "./tokens/material3/ki-search.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-search-suggestion": [
+        "./tokens/material3/ki-search-suggestion.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-filter-bar": [
+        "./tokens/material3/ki-filter-bar.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-form": [
+        "./tokens/material3/ki-form.ts"
       ]
     }
   }

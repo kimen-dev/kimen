@@ -16,6 +16,7 @@ import {
   h,
 } from '@stencil/core';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
+import { scheduleSearchRequest } from './ki-search.request.js';
 import { highlightSegments } from './ki-search.text';
 
 export type KiSearchMode = 'auto' | 'docked' | 'fullscreen';
@@ -33,7 +34,6 @@ interface SearchRow {
 }
 
 const COMPACT_VIEWPORT = '(width < 600px)';
-const INPUT_DEBOUNCE_MS = 200;
 const OPTION_TAG = ['ki', 'search', 'suggestion'].join('-');
 const LIST_ID = 'search-suggestions';
 
@@ -375,10 +375,10 @@ export class KiSearch {
 
   private readonly queueInput = (): void => {
     this.cancelInput();
-    this.pendingInput = setTimeout(() => {
+    this.pendingInput = scheduleSearchRequest(setTimeout, () => {
       this.pendingInput = undefined;
       this.kiInput.emit({ value: this.value });
-    }, INPUT_DEBOUNCE_MS);
+    });
   };
 
   private readonly handleInput = (event: InputEvent): void => {

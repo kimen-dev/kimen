@@ -1,0 +1,89 @@
+// @native:ki-chip
+// @spec:075-ki-chip
+
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { KiChip } from '@kimen/react-native/ki-chip';
+import { tokens } from '@kimen/react-native/theme/onmars/ki-chip';
+import { renderThemed, state, styles, svgHost, themed } from './support.js';
+
+it('S1 S4 S11 S18 toggles once through accessibility activation and paints the check', async () => {
+  const change = jest.fn();
+  const view = await renderThemed(<KiChip onKiChange={change}>Urgent</KiChip>, {
+    groups: [tokens],
+  });
+  const button = screen.getByRole('togglebutton', { name: 'Urgent' });
+  const base = styles(button);
+  await fireEvent(button, 'accessibilityTap');
+  expect(change).toHaveBeenCalledTimes(1);
+  expect(change).toHaveBeenCalledWith({ selected: true });
+  const selected = screen.getByRole('togglebutton', { name: 'Urgent' });
+  expect(state(selected).checked).toBe(true);
+  expect(styles(selected).backgroundColor).not.toBe(base.backgroundColor);
+  expect(svgHost()).toBeTruthy();
+
+  await view.rerender(
+    themed(
+      <KiChip selected={false} onKiChange={change}>
+        Urgent
+      </KiChip>,
+      { groups: [tokens] },
+    ),
+  );
+  expect(state(screen.getByRole('togglebutton', { name: 'Urgent' })).checked).toBe(false);
+  expect(change).toHaveBeenCalledTimes(1);
+});
+
+it('S3 S9 S10 reports a single contextual action and blocks a disabled action', async () => {
+  const action = jest.fn();
+  await renderThemed(
+    <>
+      <KiChip type="assist" value="open" onKiActivate={action}>
+        Details
+      </KiChip>
+      <KiChip type="assist" disabled onKiActivate={action}>
+        Unavailable
+      </KiChip>
+    </>,
+    { groups: [tokens] },
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Details' }));
+  await fireEvent(screen.getByText('Unavailable'), 'accessibilityTap');
+  expect(action).toHaveBeenCalledTimes(1);
+  expect(action).toHaveBeenCalledWith({ value: 'open' });
+});
+
+it('S13 S19 names a separate remove action and honours a synchronous veto', async () => {
+  const remove = jest
+    .fn<NonNullable<Parameters<typeof KiChip>[0]['onKiRemove']>>()
+    .mockReturnValueOnce(false);
+  await renderThemed(
+    <KiChip type="input" value="EU" removable removeAriaLabel="Discard region" onKiRemove={remove}>
+      Europe
+    </KiChip>,
+    { groups: [tokens] },
+  );
+  const action = screen.getByRole('button', { name: 'Discard region' });
+  expect(styles(action)).toMatchObject({ minWidth: 44, minHeight: 44 });
+  await fireEvent(action, 'accessibilityTap');
+  expect(remove).toHaveBeenCalledTimes(1);
+  expect(screen.getByText('Europe')).toBeTruthy();
+  await fireEvent.press(action);
+  expect(remove).toHaveBeenLastCalledWith({ value: 'EU' });
+  expect(screen.queryByText('Europe')).toBeNull();
+});
+
+it('S1 lets a completion callback read the committed uncontrolled selection', async () => {
+  const completion = jest.fn(
+    () => state(screen.getByRole('togglebutton', { name: 'Urgent' })).checked,
+  );
+  await renderThemed(
+    <KiChip type="filter" onKiChange={completion}>
+      Urgent
+    </KiChip>,
+    { groups: [tokens] },
+  );
+  await fireEvent(screen.getByRole('togglebutton', { name: 'Urgent' }), 'accessibilityTap');
+  expect(completion).toHaveBeenCalledTimes(1);
+  expect(completion).toHaveReturnedWith(true);
+});
