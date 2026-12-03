@@ -32,19 +32,31 @@ export function chartCellInk(fill: string, tokens: NativeTokens): string {
   return contrast(dark) >= contrast(light) ? dark : light;
 }
 
+interface ChartPaint {
+  readonly tokens: NativeTokens;
+  readonly typography: NativeTypography;
+  readonly activate: (index: number) => void;
+  readonly direction: 'ltr' | 'rtl';
+}
+
+/** The shared SVG model uses logical anchors. Native SVG uses physical anchors. */
+function nativeAnchor(anchor: string | number | undefined, rtl: boolean) {
+  if (!rtl || anchor === 'middle') return anchor;
+  return anchor === 'end' ? 'start' : 'end';
+}
+
 export function paintChartSvg(
   child: SvgChild,
-  tokens: NativeTokens,
-  typography: NativeTypography,
-  activate: (index: number) => void,
+  paint: ChartPaint,
   key = 0,
   dim = false,
   cellInk?: string,
 ): ReactNode {
+  const { tokens, typography, activate, direction } = paint;
   if (!isSvgNode(child)) {
     if (Array.isArray(child))
       return (child as readonly SvgChild[]).map((node, index) =>
-        paintChartSvg(node, tokens, typography, activate, index, dim, cellInk),
+        paintChartSvg(node, paint, index, dim, cellInk),
       );
     return typeof child === 'number' || typeof child === 'string' ? child : null;
   }
@@ -57,6 +69,7 @@ export function paintChartSvg(
     stroke,
     'data-target': target,
     'text-anchor': textAnchor,
+    direction: labelDirection = direction,
     'dominant-baseline': alignmentBaseline,
     'stroke-width': strokeWidth,
     'stroke-dasharray': strokeDasharray,
@@ -78,9 +91,7 @@ export function paintChartSvg(
   const label = child.tag === 'text';
   const face = total ? typography['heading-1'] : typography['caption-1'];
   const props = {
-    ...Object.fromEntries(
-      Object.entries(geometry).filter(([name]) => name !== 'data-series' && name !== 'direction'),
-    ),
+    ...Object.fromEntries(Object.entries(geometry).filter(([name]) => name !== 'data-series')),
     key: `${String(key)}:${String(markKey ?? '')}`,
     ...(target === undefined
       ? {}
@@ -93,7 +104,7 @@ export function paintChartSvg(
       ? {
           fontSize: face.fontSize,
           fontFamily: face.fontFamily,
-          textAnchor,
+          textAnchor: nativeAnchor(textAnchor, labelDirection === 'rtl'),
           alignmentBaseline,
           fill: cellInk ?? tokens[total ? 'ki-chart-fg' : 'ki-chart-label'],
         }
@@ -146,7 +157,7 @@ export function paintChartSvg(
   const cellFill = isSvgNode(cell) ? chartInk(cell.attributes['fill'], tokens) : undefined;
   const ink = typeof cellFill === 'string' ? chartCellInk(cellFill, tokens) : undefined;
   const children = child.children.map((node, index) =>
-    paintChartSvg(node, tokens, typography, activate, index, dim || has('dim'), ink),
+    paintChartSvg(node, paint, index, dim || has('dim'), ink),
   );
   if (guide) {
     // At least one opaque band contrasts with every possible composited fill.

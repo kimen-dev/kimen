@@ -367,7 +367,7 @@ export function KiChart(props: KiChartProps): ReactElement {
                   }}
                 />
                 {[plot.grid, plot.marks, plot.crosshair].map((layer, index) =>
-                  paintChartSvg(layer, tokens, typography, inspect, index),
+                  paintChartSvg(layer, { tokens, typography, activate: inspect, direction }, index),
                 )}
               </Svg>
             </ScrollView>
