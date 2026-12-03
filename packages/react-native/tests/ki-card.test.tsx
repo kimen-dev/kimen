@@ -2,21 +2,79 @@
 // @native:ki-card
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { Pressable, Text } from 'react-native';
+import { Platform, Pressable, Text } from 'react-native';
 
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiCard } from '@kimen/react-native/ki-card';
+import { KiIconButton } from '@kimen/react-native/ki-icon-button';
 import { KiLink } from '@kimen/react-native/ki-link';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-card';
+import { tokens as iconButton } from '@kimen/react-native/theme/onmars/ki-icon-button';
 import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
 import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialCard } from '@kimen/react-native/theme/material3/ki-card';
-import { first, hosts, renderThemed, styles, themed } from './support.js';
+import { first, hosts, renderThemed, state, styles, themed } from './support.js';
 
 const theme = { groups: [tokens, link] };
 const surface = () => first(hosts('View'));
+
+it.each(['loading', 'disabled'] as const)(
+  'S15 keeps one-dp edge taps inside an Android %s control with an overridden zero token',
+  async (mode) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const parentAction = jest.fn();
+    const controlAction = jest.fn();
+    await renderThemed(
+      <Pressable testID="parent" onPress={parentAction}>
+        <KiIconButton
+          label="Archive"
+          size="xs"
+          loading={mode === 'loading'}
+          disabled={mode === 'disabled'}
+          onClick={controlAction}
+        />
+      </Pressable>,
+      {
+        groups: [button, spinner, iconButton],
+        tokens: { 'ki-layout-spacing-zero': 8 },
+      },
+    );
+    const parent = screen.getByTestId('parent');
+    const control = screen.getByRole('button', { name: 'Archive' });
+    const hitArea = first(
+      control.queryAll((node) => node.parent === control && node.props.collapsable === false),
+    );
+    expect(styles(hitArea).position).toBe('absolute');
+    const { minWidth, minHeight } = styles(control);
+    const width = Number(minWidth);
+    const height = Number(minHeight);
+    expect([width, height]).toEqual([44, 44]);
+    const { inset, top, right, bottom, left } = styles(hitArea);
+    const minX = Number(left ?? inset);
+    const maxX = width - Number(right ?? inset);
+    const minY = Number(top ?? inset);
+    const maxY = height - Number(bottom ?? inset);
+    const edgePoints = [
+      [1, height / 2],
+      [width - 1, height / 2],
+      [width / 2, 1],
+      [width / 2, height - 1],
+    ] as const;
+    const user = userEvent.setup();
+    const misses = [];
+    for (const [x, y] of edgePoints) {
+      // Jest has no native hit test. At these points the centered XS paint does
+      // not cover the edge, so resolve the target using the transparent fill.
+      const covered = x >= minX && x < maxX && y >= minY && y < maxY;
+      if (!covered) misses.push([x, y]);
+      await user.press(covered ? hitArea : state(control).disabled ? parent : control);
+    }
+    expect([parentAction.mock.calls.length, controlAction.mock.calls.length]).toEqual([0, 0]);
+    expect(misses).toEqual([]);
+  },
+);
 
 it('S15 isolates a tap on the text of a disabled footer button', async () => {
   const open = jest.fn();

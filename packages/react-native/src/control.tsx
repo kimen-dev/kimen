@@ -299,13 +299,8 @@ export function Control({
           </View>
         )}
       </View>
-      {/* Android hit-tests descendants of disabled views, including the space outside the paint. */}
-      {blocked && (
-        <View
-          collapsable={false}
-          style={{ position: 'absolute', inset: tokens['ki-layout-spacing-zero'] }}
-        />
-      )}
+      {/* Android hit-tests descendants of disabled views. Cover the entire touch surface. */}
+      {blocked && <View collapsable={false} style={{ position: 'absolute', inset: 0 }} />}
     </Pressable>
   );
 }
