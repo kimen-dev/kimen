@@ -462,6 +462,15 @@ const NATIVE_NAVIGATION_B_SHARED_DELTAS = {
   mcpServer: { raw: 101, brotli: 322 },
 };
 
+// Spec 308 shares transcript following, history actions, reply order and
+// attachment rules with native. With bundled zlib, MCP Apps measures
+// 1,985,147 raw bytes and startup measures 4,427,177 raw and 756,241 Brotli
+// bytes. Preserve 64 bytes above the measurements where a cap needs room.
+const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
+  mcpApps: { raw: 736 },
+  mcpServer: { raw: 696, brotli: 322 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -502,6 +511,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_FORM_COMPOSITES_SHARED_DELTAS,
     CATALOG_HOST_OPTIONS_SHARED_DELTAS,
     NATIVE_NAVIGATION_B_SHARED_DELTAS,
+    NATIVE_AI_CONVERSATION_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
