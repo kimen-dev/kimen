@@ -245,14 +245,13 @@ export class KiNumberInput {
     const badInput = value === undefined && Boolean(this.draft?.trim());
     const rangeUnderflow = value !== undefined && min !== undefined && value < min;
     const rangeOverflow = value !== undefined && max !== undefined && value > max;
+    const outsideRange = rangeUnderflow || rangeOverflow;
     const valueMissing = this.required && value === undefined && !badInput;
     const customError = this.customErrorWithdrawn ? '' : fieldText(this.customError);
-    const invalid =
-      badInput || rangeUnderflow || rangeOverflow || valueMissing || customError !== '';
+    const hasCustomError = customError !== '';
+    const invalid = badInput || outsideRange || valueMissing || hasCustomError;
     const disabled = this.effectiveDisabled;
-    this.internals.setFormValue(
-      disabled || badInput || rangeUnderflow || rangeOverflow ? null : String(value ?? ''),
-    );
+    this.internals.setFormValue(disabled || badInput || outsideRange ? null : String(value ?? ''));
     if (disabled || !invalid) {
       this.internals.setValidity({});
       this.message = '';
@@ -265,22 +264,20 @@ export class KiNumberInput {
         : this.invalidNumberMessage;
     this.message = fieldValidationMessage(customError, this.errorText, fallback) || ' ';
     this.internals.setValidity(
-      { badInput, rangeUnderflow, rangeOverflow, valueMissing, customError: customError !== '' },
+      { badInput, rangeUnderflow, rangeOverflow, valueMissing, customError: hasCustomError },
       this.message,
       input,
     );
     // A custom error shows at once, without a commit or a submission (D2).
-    if (customError !== '') {
+    if (hasCustomError) {
       this.showError = true;
     }
   }
 
   formResetCallback(): void {
     this.customErrorWithdrawn = true;
-    this.committedValue = readNumberAttribute(this.host.getAttribute('value'));
-    this.setValue(this.committedValue);
-    this.draft = undefined;
-    this.adjustment = '';
+    this.setValue(readNumberAttribute(this.host.getAttribute('value')));
+    this.resetEditingValue();
     this.showError = false;
     this.syncEditor();
     this.syncForm();
@@ -313,15 +310,16 @@ export class KiNumberInput {
       const root = scope.getRootNode();
       scope = root instanceof ShadowRoot ? root.host : null;
     }
+    const options = this.format;
     if (
-      this.formatState?.locale !== locale ||
-      this.formatState?.options !== this.format ||
-      !this.formatState
+      !this.formatState ||
+      this.formatState.locale !== locale ||
+      this.formatState.options !== options
     ) {
       this.formatState = {
         locale,
-        options: this.format,
-        codec: createNumberCodec(locale, this.format),
+        options,
+        codec: createNumberCodec(locale, options),
       };
     }
     return this.formatState.codec;

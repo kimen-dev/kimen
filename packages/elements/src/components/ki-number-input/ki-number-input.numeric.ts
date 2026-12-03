@@ -22,7 +22,6 @@ function removeGrouping(
   const firstDigits = leading.replace(/^[+-]/u, '');
 
   if (
-    trailing.length === 0 ||
     firstDigits.length > secondary ||
     !digitsOnly.test(firstDigits) ||
     suffix.includes(group) ||
@@ -69,7 +68,7 @@ export function readNumberFormat(source: string | null): Intl.NumberFormatOption
   if (!source) return undefined;
   try {
     const options: unknown = JSON.parse(source);
-    if (typeof options === 'object' && options !== null && !Array.isArray(options)) {
+    if (options && typeof options === 'object' && !Array.isArray(options)) {
       return options;
     }
   } catch {
@@ -78,7 +77,15 @@ export function readNumberFormat(source: string | null): Intl.NumberFormatOption
   return undefined;
 }
 
-function formatter(locale?: string, options?: Intl.NumberFormatOptions) {
+type NumberFormatter = Omit<Intl.NumberFormat, 'format'> & {
+  // Intl.NumberFormat exposes format as a bound accessor.
+  readonly format: Intl.NumberFormat['format'];
+};
+
+function formatter(
+  locale?: string,
+  options?: Intl.NumberFormatOptions,
+): NumberFormatter | undefined {
   try {
     return new Intl.NumberFormat(locale, options);
   } catch {
@@ -87,16 +94,20 @@ function formatter(locale?: string, options?: Intl.NumberFormatOptions) {
 }
 
 function localizedDecimal(symbols: Intl.NumberFormat) {
-  const parts = symbols.formatToParts(-1234567890.1);
-  const part = (type: Intl.NumberFormatPartTypes, fallback: string) =>
-    parts.find((entry) => entry.type === type)?.value ?? fallback;
-  const minus = part('minusSign', '-');
-  const decimal = part('decimal', '.');
-  const group = part('group', '');
-  const [primary = 3, secondary = primary] = parts
-    .filter((entry) => entry.type === 'integer')
-    .map(({ value }) => Array.from(value).length)
-    .reverse();
+  let minus = '-';
+  let decimal = '.';
+  let group = '';
+  let primary = 3;
+  let secondary = 3;
+  for (const { type, value } of symbols.formatToParts(-1234567890.1)) {
+    if (type === 'minusSign') minus = value;
+    if (type === 'decimal') decimal = value;
+    if (type === 'group') group = value;
+    if (type === 'integer') {
+      secondary = primary;
+      primary = Array.from(value).length;
+    }
+  }
   const digits = Array.from({ length: 10 }, (_, digit) => symbols.format(digit));
 
   function localize(text: string): string {
@@ -184,7 +195,7 @@ export function createNumberCodec(
     return parseLocalized(accounting ? `-${value}` : value, percent);
   }
 
-  return { display: (value) => formatted?.format(value) ?? edit(value), edit, parse };
+  return { display: formatted?.format ?? edit, edit, parse };
 }
 
 export function numberBounds(
