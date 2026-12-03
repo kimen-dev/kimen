@@ -23,6 +23,7 @@ interface CompositeActionProps
     | 'accessibilityActions'
     | 'onAccessibilityAction'
     | 'nativeID'
+    | 'onFocus'
     | 'onLayout'
   > {
   label: string;
@@ -56,6 +57,7 @@ export function CompositeAction({
   accessibilityActions,
   onAccessibilityAction,
   nativeID,
+  onFocus,
   onLayout,
 }: CompositeActionProps) {
   const { direction, tokens } = useThemeContext().value;
@@ -98,8 +100,10 @@ export function CompositeAction({
         })
       }
       {...activation}
-      onFocus={() => {
-        if (!closing?.current) setFocused(true);
+      onFocus={(event) => {
+        if (closing?.current) return;
+        setFocused(true);
+        onFocus?.(event);
       }}
       onBlur={() => {
         if (!closing?.current) setFocused(false);

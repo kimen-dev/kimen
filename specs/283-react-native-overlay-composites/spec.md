@@ -333,7 +333,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S10 | Adapted | A native modal contains platform traversal from its first presentation and requests screen-reader entry on the close action. |
 | S11 | Adapted | A programmatic opening exposes the named dialog and requests screen-reader entry on its close action. |
 | S12 | Not applicable | Moving to another React parent remounts the center. Replacing the bell on the same instance is covered by S9. |
-| S13 | Adapted | Native filter buttons keep their selected state and the platform owns hardware focus. On show, the modal leaves screen-reader focus alone if a filter was already activated in that opening. |
+| S13 | Adapted | Native filter buttons keep their selected state and the platform owns hardware focus. On show, the modal leaves screen-reader focus alone if a filter already received focus or activation in that opening. |
 
 ### ki-show-more
 

@@ -220,8 +220,11 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
                   key={value}
                   label={label}
                   accessibilityState={{ selected: filter === value }}
+                  onFocus={() => {
+                    // Hardware focus can reach a filter before the native Modal reports onShow.
+                    entryFocus.current = null;
+                  }}
                   onActivate={() => {
-                    // A filter can be activated before the native Modal reports onShow.
                     entryFocus.current = null;
                     setFilter(value);
                   }}

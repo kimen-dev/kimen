@@ -76,9 +76,13 @@ it.each([true, false])(
 
       const unread = action('Unread · 1');
       expect(unread.props.focusable).toBe(true);
-      await fireEvent(unread, 'focus');
+      if (!early) await fireEvent(unread, 'focus');
       await fireEvent(unread, 'click', { currentTarget: unread, target: unread, nativeEvent: {} });
-      if (early) await fireEvent(modal(), 'show');
+      if (early) {
+        await fireEvent(modal(), 'show');
+        expect(focus).not.toHaveBeenCalled();
+        await fireEvent(unread, 'focus');
+      }
       expect(screen.getByRole('button', { name: 'Unread · 1', selected: true })).toBeVisible();
       expect(unread.queryAll((node) => Number(styles(node).borderWidth) > 0)).toHaveLength(2);
       expect(screen.queryByText('Build status')).toBeNull();
@@ -93,6 +97,27 @@ it.each([true, false])(
     }
   },
 );
+
+it('S13 preserves early filter focus when the modal shows before Unread is activated', async () => {
+  const { focus, restore } = mockScreenReaderTarget('Close feed');
+  try {
+    await renderOverlay(<KiNotificationCenter open closeLabel="Close feed" items={feed} />);
+
+    await fireEvent(action('All'), 'focus');
+    await fireEvent(modal(), 'show');
+    expect(focus).not.toHaveBeenCalled();
+
+    await fireEvent(action('All'), 'blur');
+    const unread = action('Unread · 1');
+    await fireEvent(unread, 'focus');
+    await fireEvent(unread, 'click', { currentTarget: unread, target: unread, nativeEvent: {} });
+    expect(screen.getByRole('button', { name: 'Unread · 1', selected: true })).toBeVisible();
+    expect(unread.queryAll((node) => Number(styles(node).borderWidth) > 0)).toHaveLength(2);
+    expect(focus).not.toHaveBeenCalled();
+  } finally {
+    restore();
+  }
+});
 
 it('S1 S2 S3 S5 groups data, filters it and announces the bulk read result after committing the change', async () => {
   const spoken = queuedSpeech();
