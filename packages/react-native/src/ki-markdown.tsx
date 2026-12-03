@@ -13,17 +13,18 @@ import { absoluteHttpOrigin, offendingScheme } from '#kimen-shared/url-scheme';
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Image, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import type { TextStyle } from 'react-native';
+import type { TextProps, TextStyle } from 'react-native';
 
 import { plainText } from './ai-content.js';
+import { DisclosureAction } from './ai-disclosure.js';
 import { passiveAccessibility } from './ai-passive-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiMarkdownProps } from './generated/ki-markdown.js';
 import type { KiMarkdownProps } from './generated/ki-markdown.js';
 import { KiCodeBlock } from './ki-code-block.js';
 import { KiDivider } from './ki-divider.js';
-import { KiLink } from './ki-link.js';
 import { KiNote } from './ki-note.js';
+import { navigateNative } from './navigation.js';
 import { separatorBoundary } from './separator-paint.js';
 import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 
@@ -31,6 +32,13 @@ export type { KiMarkdownProps } from './generated/ki-markdown.js';
 
 const unorderedMarker = '•';
 const headings = ['heading-2', 'heading-1', 'title-2', 'title-2', 'title-1', 'title-1'] as const;
+
+interface InlineRun {
+  node: ReactNode;
+  link?: { href: string; label: string };
+}
+
+type TextSemantics = Pick<TextProps, 'role' | 'accessibilityRole' | 'accessibilityLabel'>;
 
 function markdownNativeUrl(
   source: string,
@@ -86,6 +94,7 @@ export function KiMarkdown(props: KiMarkdownProps) {
   } = resolveKiMarkdownProps(props);
   const { direction, tokens, typography } = useComponentTheme('ki-markdown', 'ki-checkbox');
   const context = useThemeContext();
+  const { route } = context;
   const window = useWindowDimensions();
   const blocks = parseMarkdown(markdownSource(srcText, plainText(children)), streaming);
   const ink = tokens['ki-markdown-fg'];
@@ -102,27 +111,31 @@ export function KiMarkdown(props: KiMarkdownProps) {
   const cellWidth = tokens['ki-layout-spacing-21xl'] * Math.max(1, window.fontScale);
   const imageSize = Math.min(window.width, tokens['ki-layout-spacing-19xl']);
 
-  function inline(runs: readonly MarkdownInline[]): ReactNode[] {
-    return runs.map((run, index) => {
+  function inline(runs: readonly MarkdownInline[]): InlineRun[] {
+    return runs.flatMap((run, index): InlineRun[] => {
       switch (run.type) {
         case 'br':
-          return '\n';
+          return [{ node: '\n' }];
         case 'literal':
-          return run.text;
+          return [{ node: run.text }];
         case 'codespan':
-          return (
-            <Text
-              key={index}
-              style={{
-                color: tokens['ki-markdown-inline-code-fg'],
-                backgroundColor: tokens['ki-markdown-inline-code-bg'],
-                fontFamily: tokens['ki-typography-family-mono'],
-                fontSize: tokens['ki-typography-size-caption-2'],
-              }}
-            >
-              {run.text}
-            </Text>
-          );
+          return [
+            {
+              node: (
+                <Text
+                  key={index}
+                  style={{
+                    color: tokens['ki-markdown-inline-code-fg'],
+                    backgroundColor: tokens['ki-markdown-inline-code-bg'],
+                    fontFamily: tokens['ki-typography-family-mono'],
+                    fontSize: tokens['ki-typography-size-caption-2'],
+                  }}
+                >
+                  {run.text}
+                </Text>
+              ),
+            },
+          ];
         case 'strong':
         case 'del':
         case 'em': {
@@ -132,35 +145,100 @@ export function KiMarkdown(props: KiMarkdownProps) {
               : run.type === 'del'
                 ? { textDecorationLine: 'line-through' }
                 : { fontStyle: 'italic' };
-          return (
-            <Text key={index} style={style}>
-              {inline(run.tokens)}
-            </Text>
-          );
+          return inline(run.tokens).map((part, nested) => ({
+            ...part,
+            node: (
+              <Text key={[index, nested].join(':')} style={style}>
+                {part.node}
+              </Text>
+            ),
+          }));
         }
         case 'image': {
           const alt = inlinePlainText(run.tokens);
           const uri = allowImages ? markdownNativeUrl(run.href, allowedOrigins) : undefined;
-          return uri ? (
-            <MarkdownImage key={`${String(index)}:${uri}`} uri={uri} alt={alt} size={imageSize} />
-          ) : (
-            alt
-          );
+          return [
+            {
+              node: uri ? (
+                <MarkdownImage
+                  key={`${String(index)}:${uri}`}
+                  uri={uri}
+                  alt={alt}
+                  size={imageSize}
+                />
+              ) : (
+                alt
+              ),
+            },
+          ];
         }
         case 'link': {
-          const href = markdownNativeUrl(run.href, allowedOrigins);
-          return href ? (
-            <KiLink key={index} href={href} inline>
-              {inline(run.tokens)}
-            </KiLink>
-          ) : (
-            <Fragment key={index}>{inline(run.tokens)}</Fragment>
+          const node = (
+            <Fragment key={index}>{inline(run.tokens).map((part) => part.node)}</Fragment>
           );
+          const href = markdownNativeUrl(run.href, allowedOrigins);
+          return [href ? { node, link: { href, label: inlinePlainText(run.tokens) } } : { node }];
         }
         default:
-          return decodeMarkdownText(run.text);
+          return [{ node: decodeMarkdownText(run.text) }];
       }
     });
+  }
+
+  function prose(runs: readonly MarkdownInline[], style: TextStyle, semantics?: TextSemantics) {
+    const parts = inline(runs);
+    if (!parts.some(({ link }) => link))
+      return (
+        <Text {...semantics} style={style}>
+          {parts.map(({ node }) => node)}
+        </Text>
+      );
+
+    // Native attributed spans do not own a keyboard focus target. Flow the actual
+    // link controls beside text runs so every link has a host that can paint focus.
+    const children: ReactNode[] = [];
+    let buffer: ReactNode[] = [];
+    function flushText() {
+      if (!buffer.length) return;
+      children.push(
+        <Text key={children.length} style={{ ...style, flexShrink: 1 }}>
+          {buffer}
+        </Text>,
+      );
+      buffer = [];
+    }
+    for (const { node, link } of parts) {
+      if (!link) {
+        buffer.push(node);
+        continue;
+      }
+      flushText();
+      const { href, label } = link;
+      children.push(
+        <DisclosureAction
+          key={children.length}
+          role="link"
+          label={label}
+          onActivate={() => {
+            navigateNative(href, route);
+          }}
+          style={{ flexShrink: 1, borderRadius: tokens['ki-link-radius'] }}
+        >
+          <Text style={{ ...style, color: tokens['ki-link-fg'], textDecorationLine: 'underline' }}>
+            {node}
+          </Text>
+        </DisclosureAction>,
+      );
+    }
+    flushText();
+    return (
+      <View
+        {...semantics}
+        style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' }}
+      >
+        {children}
+      </View>
+    );
   }
 
   function taskMark(checked: boolean, label: string) {
@@ -217,22 +295,19 @@ export function KiMarkdown(props: KiMarkdownProps) {
       }
       case 'heading': {
         const role = headings[headingLevel(block.depth, headingOffset) - 1] ?? headings[0];
-        return (
-          <Text
-            accessibilityRole="header"
-            style={{
-              ...typography[role],
-              color: ink,
-              fontWeight: semibold,
-              fontFamily: tokens['ki-markdown-heading-family'],
-            }}
-          >
-            {inline(block.tokens)}
-          </Text>
+        return prose(
+          block.tokens,
+          {
+            ...typography[role],
+            color: ink,
+            fontWeight: semibold,
+            fontFamily: tokens['ki-markdown-heading-family'],
+          },
+          { accessibilityRole: 'header' },
         );
       }
       case 'paragraph':
-        return <Text style={body}>{inline(block.tokens)}</Text>;
+        return prose(block.tokens, body);
       case 'literal':
         return <Text style={body}>{block.raw}</Text>;
       case 'divider':
@@ -331,21 +406,25 @@ export function KiMarkdown(props: KiMarkdownProps) {
                             ? 'right'
                             : 'left';
                       return (
-                        <Text
+                        <View
                           key={column}
-                          role={rowIndex === 0 ? 'heading' : undefined}
                           style={{
-                            ...body,
-                            color: rowIndex === 0 ? mutedInk : ink,
-                            fontWeight: rowIndex === 0 ? semibold : undefined,
                             width: cellWidth,
                             paddingHorizontal: gap,
                             paddingVertical: listGap,
-                            textAlign,
                           }}
                         >
-                          {inline(row[column] ?? [])}
-                        </Text>
+                          {prose(
+                            row[column] ?? [],
+                            {
+                              ...body,
+                              color: rowIndex === 0 ? mutedInk : ink,
+                              fontWeight: rowIndex === 0 ? semibold : undefined,
+                              textAlign,
+                            },
+                            rowIndex === 0 ? { role: 'heading' } : undefined,
+                          )}
+                        </View>
                       );
                     })}
                   </View>

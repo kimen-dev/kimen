@@ -138,10 +138,10 @@ Feature: Native AI and content composites
 | S4 | Applies | Streamed code and table rows update while established block instances stay mounted. |
 | S5 | Not applicable | A2UI Markdown mapping belongs to the native GenUI lot. |
 | S6 | Applies | Enabled allowed images expose alt text. Rejected images expose plain alt text. |
-| S7 | Adapted | Platform focus and accessibility traversal follow the exposed link and code controls. Inline text links use native attributed-text semantics. |
+| S7 | Adapted | Platform focus and accessibility traversal follow the exposed link and code controls. Inline links flow beside native text runs and paint a visible focus ring on their own pressable surface. |
 | S8 | Adapted | Native heading, list, checkbox and header semantics expose structure. Heading level is visual and links open through the host or system instead of announcing a browser tab. |
 | S9 | Adapted | Generated inline-code fill paints the native text run. |
-| S10 | Adapted | Native increased contrast and focus tokens apply without Markdown animation. |
+| S10 | Adapted | Inline links and code use native focus tokens with visible rings in standard and increased contrast. Markdown has no animation. |
 | S11 | Applies | The quote uses a logical start rule and indentation. |
 | S12 | Adapted | The native copy control supplies a 44 dp target when the host provides clipboard access. |
 | S13 | Applies | Emphasis and inline code preserve formatting. A native Note renders an alert. |
