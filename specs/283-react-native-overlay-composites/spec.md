@@ -224,7 +224,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | The floating button opens and closes the stack. |
+| S1 | Applies | The floating button opens and closes the stack. The close button moves to the usable bottom-end corner when the opener is clipped or off-screen. |
 | S2 | Applies | Choosing an action closes the stack. |
 | S3 | Applies | The scrim dismisses the menu. |
 | S4 | Applies | The stack shows at most six actions. |

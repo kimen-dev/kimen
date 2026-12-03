@@ -51,8 +51,8 @@ export function FabControl({
   const legacyAndroid = Platform.OS === 'android' && Platform.Version < 28;
   const style = {
     alignSelf: 'flex-start',
-    minWidth: face,
-    minHeight: face,
+    minWidth: bounds?.width ?? face,
+    minHeight: bounds?.height ?? face,
     width: bounds?.width,
     height: bounds?.height,
     paddingStart: extended

@@ -10,11 +10,41 @@ import { FabMenuSelection } from './fab-menu-selection.js';
 import type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
 import { resolveKiFabMenuProps } from './generated/ki-fab-menu.js';
 import { KiFabMenuItem } from './ki-fab-menu-item.js';
+import type { Frame } from './overlay-anchor.js';
 import { useMeasuredFrame } from './overlay-anchor.js';
 import { useOverlayValue } from './overlay-value.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
+
+function visibleTriggerFrame(
+  trigger: Frame,
+  viewport: Frame,
+  direction: 'ltr' | 'rtl',
+  offset: number,
+  bottomLimit: number,
+): Frame {
+  const right = viewport.x + viewport.width;
+  const bottom = Math.min(viewport.y + viewport.height, bottomLimit);
+  if (
+    trigger.x >= viewport.x &&
+    trigger.y >= viewport.y &&
+    trigger.x + trigger.width <= right &&
+    trigger.y + trigger.height <= bottom
+  ) {
+    return trigger;
+  }
+
+  const width = Math.min(trigger.width, viewport.width);
+  const height = Math.min(trigger.height, viewport.height);
+  const margin = Math.min(offset, viewport.width - width);
+  return {
+    x: direction === 'rtl' ? viewport.x + margin : right - width - margin,
+    y: Math.max(viewport.y, bottom - height - offset),
+    width,
+    height,
+  };
+}
 
 export function KiFabMenu(props: KiFabMenuProps) {
   const {
@@ -40,13 +70,20 @@ export function KiFabMenu(props: KiFabMenuProps) {
     .slice(0, FAB_MENU_MAX_ACTIONS);
   const available = actions.length >= FAB_MENU_MIN_ACTIONS;
   const open = visible && available;
-  const trigger = useMeasuredFrame(available, bottomInset ?? tokens['ki-layout-spacing-zero']);
+  const inset = bottomInset ?? tokens['ki-layout-spacing-zero'];
+  const trigger = useMeasuredFrame(available, inset);
+  const measureTrigger = trigger.measure;
   const triggerGap = tokens['ki-fab-menu-trigger-gap'];
   const wasOpen = useRef(open);
 
   useLayoutEffect(() => {
     if (!available && visible) setOpen(false);
   }, [available, setOpen, visible]);
+
+  useLayoutEffect(() => {
+    // Programmatic opening can follow a scroll that moved the opener without laying it out again.
+    if (requested && !wasOpen.current) measureTrigger();
+  }, [measureTrigger, requested]);
 
   useLayoutEffect(() => {
     const previous = wasOpen.current;
@@ -68,11 +105,19 @@ export function KiFabMenu(props: KiFabMenuProps) {
       ink={tokens['ki-text-high-em']}
       openerRef={trigger.ref}
       stackAnchor={{
-        frame: trigger.frame,
+        resolveFrame: (viewport, windowHeight) =>
+          trigger.frame &&
+          visibleTriggerFrame(
+            trigger.frame,
+            viewport,
+            direction,
+            tokens['ki-fab-offset'],
+            windowHeight - inset,
+          ),
         gap: triggerGap,
         renderOpener: (present) =>
           available && (
-            <FabPosition position={position} bottomInset={bottomInset} onLayout={trigger.measure}>
+            <FabPosition position={position} bottomInset={bottomInset} onLayout={measureTrigger}>
               <View
                 pointerEvents={present ? 'none' : undefined}
                 importantForAccessibility={present ? 'no-hide-descendants' : undefined}
@@ -84,7 +129,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
               >
                 <FabControl
                   controlRef={trigger.ref}
-                  onLayout={trigger.measure}
+                  onLayout={measureTrigger}
                   label={label}
                   iconName={iconName}
                   size="md"
@@ -102,7 +147,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
                   expanded={false}
                   disabled={present}
                   onActivate={() => {
-                    trigger.measure();
+                    measureTrigger();
                     setOpen(true);
                   }}
                 />

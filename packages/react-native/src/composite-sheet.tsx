@@ -25,7 +25,7 @@ interface CompositeSheetProps {
   trigger?: ReactNode;
   placement?: OverlayPlacement;
   stackAnchor?: {
-    frame: Frame | undefined;
+    resolveFrame: (viewport: Frame, windowHeight: number) => Frame | undefined;
     gap: number;
     renderOpener: (present: boolean) => ReactNode;
     renderDismiss: (
@@ -91,9 +91,10 @@ export function CompositeSheet({
   const viewport = useMeasuredFrame(present, stackAnchor ? zero : undefined);
   const { panel, onLayout } = usePanelLayout(present && anchored);
   const usable = viewport.frame ?? { x: zero, y: zero, width, height };
-  const frame = stackAnchor?.frame ?? anchor.frame;
+  const dismissFrame =
+    stackAnchor && viewport.frame && stackAnchor.resolveFrame(viewport.frame, height);
+  const frame = dismissFrame ?? anchor.frame;
   const gap = stackAnchor?.gap ?? tokens['ki-anchored-surface-gap'];
-  const dismissFrame = stackAnchor && viewport.frame && frame;
   const maxWidth = Math.min(surface.maxWidth, usable.width);
   // The stack's bottom is fixed above the trigger, even during relayout. Until both
   // native windows are measured, keep it at zero height.

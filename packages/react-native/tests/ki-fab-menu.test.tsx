@@ -2,7 +2,7 @@
 // @spec:128-ki-fab-menu
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Animated, Platform } from 'react-native';
+import { Animated, Dimensions, Platform } from 'react-native';
 
 import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
 import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
@@ -18,6 +18,7 @@ import {
   expandedFab,
   first,
   hosts,
+  layout,
   material,
   measureFrames,
   measurePanel,
@@ -153,6 +154,23 @@ it('S10 S25 S26 S27 S28 routes a native link and closes the list', async () => {
   expect(screen.queryByTestId('kimen-composite-sheet')).toBeNull();
 });
 
+function holdExitAnimation() {
+  jest.useFakeTimers();
+  const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
+  const timing = jest.spyOn(Animated, 'timing').mockImplementation((value, { toValue }) => ({
+    start: (finish) => {
+      start(finish);
+      if (toValue === 1 && value instanceof Animated.Value) {
+        value.setValue(1);
+        finish?.({ finished: true });
+      }
+    },
+    stop: jest.fn(),
+    reset: jest.fn(),
+  }));
+  return { start, timing };
+}
+
 const dismissals = (['android', 'ios'] as const).flatMap((platform) =>
   (['ltr', 'rtl'] as const).flatMap((direction) =>
     [false, true].map((scrim) => ({ platform, direction, scrim })),
@@ -163,19 +181,7 @@ it.each(dismissals)(
   'S1 closes from the measured $platform $direction modal trigger with scrim=$scrim before a queued item press',
   async ({ platform, direction, scrim: shade }) => {
     jest.replaceProperty(Platform, 'OS', platform);
-    jest.useFakeTimers();
-    const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
-    const timing = jest.spyOn(Animated, 'timing').mockImplementation((value, { toValue }) => ({
-      start: (finish) => {
-        start(finish);
-        if (toValue === 1 && value instanceof Animated.Value) {
-          value.setValue(1);
-          finish?.({ finished: true });
-        }
-      },
-      stop: jest.fn(),
-      reset: jest.fn(),
-    }));
+    const { start, timing } = holdExitAnimation();
     const viewport = { x: 4, y: 12, width: 248, height: 200 };
     const x = direction === 'ltr' ? 184 : 16;
     const measure = measureFrames();
@@ -260,3 +266,170 @@ it.each(dismissals)(
     expect(action('Actions')).toBeEnabled();
   },
 );
+
+function mockWindowBounds(width: number, height: number) {
+  const get = Dimensions.get.bind(Dimensions);
+  jest.spyOn(Dimensions, 'get').mockImplementation((target) => ({ ...get(target), width, height }));
+}
+
+const placements = [
+  { placement: 'below the fold', y: 690, fits: false },
+  { placement: 'partially visible', y: 550, fits: false },
+  { placement: 'visible', y: 494, fits: true },
+].flatMap((placement) =>
+  (['ltr', 'rtl'] as const).flatMap((direction) =>
+    [false, true].map((scrim) => ({ ...placement, direction, scrim })),
+  ),
+);
+
+it.each(placements)(
+  'S1 a programmatic open can close with a $placement trigger in $direction with scrim=$scrim',
+  async ({ direction, scrim: shade, y, fits }) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const { timing } = holdExitAnimation();
+    const windowHeight = 586;
+    mockWindowBounds(328, windowHeight);
+    const viewport = { x: 4, y: 24, width: 320, height: 550 };
+    const x = 132;
+    const inset = 32;
+    const size = 56;
+    const offset = 16;
+    const measure = measureFrames(
+      [viewport.x, viewport.y, viewport.width, viewport.height],
+      [x, y, size, size],
+    );
+    measure.mockImplementation((callback) => {
+      callback(viewport.x, viewport.y, viewport.width, viewport.height);
+    });
+    const select = jest.fn();
+    const itemSelect = jest.fn();
+    await renderOverlay(
+      <KiFabMenu
+        open
+        position="static"
+        label="Actions"
+        closeLabel="Close actions"
+        scrim={shade}
+        bottomInset={inset}
+        onKiSelect={select}
+      >
+        <KiFabMenuItem onKiSelect={itemSelect}>Report</KiFabMenuItem>
+        <KiFabMenuItem>Folder</KiFabMenuItem>
+      </KiFabMenu>,
+      { direction, motion: true },
+    );
+    const controls = expandedFab();
+    expect(controls).toHaveLength(1);
+    const close = first(controls);
+    expect(close).toBeVisible();
+    expect(close.props.accessibilityLabel).toBe('Close actions');
+    const bounds = styles(close.parent ?? close);
+    const top = viewport.y + Number(bounds.top);
+    const left =
+      direction === 'rtl'
+        ? viewport.x + viewport.width - Number(bounds.start) - Number(bounds.width)
+        : viewport.x + Number(bounds.start);
+    const end = viewport.x + viewport.width;
+    const bottom = viewport.y + viewport.height;
+
+    expect(bounds).toMatchObject({ width: size, height: size });
+    expect(top).toBeGreaterThanOrEqual(viewport.y);
+    expect(left).toBeGreaterThanOrEqual(viewport.x);
+    expect(top + size).toBeLessThanOrEqual(bottom);
+    expect(left + size).toBeLessThanOrEqual(end);
+    const usableBottom = Math.min(bottom, windowHeight - inset);
+    expect(top + size).toBeLessThanOrEqual(usableBottom);
+    expect(top).toBe(fits ? y : usableBottom - offset - size);
+    expect(left).toBe(fits ? x : direction === 'rtl' ? viewport.x + offset : end - offset - size);
+
+    const panel = screen.getByTestId('kimen-composite-sheet');
+    const panelHeight = 144;
+    await fireEvent(panel, 'layout', layout(176, panelHeight));
+    const panelBottom = bottom - Number(styles(panel).bottom);
+    expect(panelBottom - panelHeight).toBeGreaterThanOrEqual(viewport.y);
+    expect(top - panelBottom).toBe(8);
+
+    const item = screen.getByRole('menuitem', { name: 'Report' });
+    const release = close.props.onResponderRelease as (event: unknown) => void;
+    const queuedClick = item.props.onClick as (event: unknown) => void;
+    const touch = {
+      persist: jest.fn(),
+      currentTarget: { measure: jest.fn() },
+      nativeEvent: { pageX: left + size / 2, pageY: top + size / 2 },
+    };
+    await fireEvent(close, 'responderGrant', touch);
+    await act(() => {
+      release(touch);
+      queuedClick({ currentTarget: item, target: item, nativeEvent: {} });
+    });
+    expect(select).not.toHaveBeenCalled();
+    expect(itemSelect).not.toHaveBeenCalled();
+    expect(timing).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ toValue: 0 }),
+    );
+    expect(modal().props.visible).toBe(true);
+    expect(modalContainer().props.pointerEvents).toBe('none');
+  },
+);
+
+it('S1 repositions a programmatically opened closer after host layout and inset changes', async () => {
+  mockWindowBounds(328, 586);
+  const x = 132;
+  let triggerY = 300;
+  let viewportHeight = 550;
+  const measure = measureFrames([x, triggerY, 56, 56]);
+  const menu = (open: boolean, bottomInset: number) => (
+    <KiFabMenu
+      open={open}
+      position="static"
+      label="Actions"
+      bottomInset={bottomInset}
+      scrim={false}
+    >
+      <KiFabMenuItem>Report</KiFabMenuItem>
+      <KiFabMenuItem>Folder</KiFabMenuItem>
+    </KiFabMenu>
+  );
+  const view = await renderOverlay(menu(false, 32));
+  const measureViewport = (callback: (...bounds: number[]) => void) => {
+    callback(4, 24, 320, viewportHeight);
+  };
+  const measureOpener = (callback: (...bounds: number[]) => void) => {
+    callback(x, triggerY, 56, 56);
+  };
+  measure.mockImplementation(measureViewport);
+  const expectPositions = (physicalTop: number, panelBottom: number) => {
+    const close = first(expandedFab());
+    const panel = screen.getByTestId('kimen-composite-sheet');
+    expect(styles(close.parent ?? close).top).toBe(physicalTop - 24);
+    expect(24 + viewportHeight - Number(styles(panel).bottom)).toBe(panelBottom);
+  };
+  triggerY = 510;
+  measure.mockImplementationOnce(measureViewport).mockImplementationOnce(measureOpener);
+  await view.rerender(overlayTheme(menu(true, 32)));
+  expectPositions(482, 474);
+
+  measure.mockImplementationOnce(measureOpener);
+  await view.rerender(overlayTheme(menu(true, 64)));
+  expectPositions(450, 442);
+
+  const panel = screen.getByTestId('kimen-composite-sheet');
+  viewportHeight = 480;
+  await fireEvent(panel.parent ?? panel, 'layout', layout(320, viewportHeight));
+  expectPositions(432, 424);
+
+  triggerY = 300;
+  measure.mockImplementationOnce(measureOpener);
+  const opener = first(
+    hosts('View').filter(
+      ({ props }) => props.accessibilityLabel === 'Actions' && typeof props.onLayout === 'function',
+    ),
+  );
+  // Layout still arrives from the measured opener while it is inert under the modal.
+  const relayout = opener.props.onLayout as (event: ReturnType<typeof layout>) => void;
+  await act(() => {
+    relayout(layout(56, 56));
+  });
+  expectPositions(300, 292);
+});
