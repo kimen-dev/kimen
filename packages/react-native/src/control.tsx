@@ -166,7 +166,8 @@ export function Control({
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityHint={hint}
-      accessibilityState={{ ...state, disabled: blocked, busy: pending }}
+      // Android maps the disabled state to View.setEnabled, which clears focus.
+      accessibilityState={{ ...state, disabled, busy: pending }}
       accessibilityRespondsToUserInteraction={!disabled}
       onAccessibilityTap={activate}
       // Keep Pressability's responder so blocked touches stay inside this control.

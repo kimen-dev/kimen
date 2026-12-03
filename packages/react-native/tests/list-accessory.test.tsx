@@ -34,7 +34,7 @@ it('S3 isolates a loading row accessory from its href and an ancestor Pressable'
     { ...accessoryTheme, onNavigate: route },
   );
   const target = screen.getByRole('button', { name: 'Save' });
-  expect(target).toBeDisabled();
+  expect(target).not.toBeDisabled();
   expect(target.props.focusable).toBe(true);
   expect(target.props.accessibilityRespondsToUserInteraction).toBe(true);
   const user = userEvent.setup();

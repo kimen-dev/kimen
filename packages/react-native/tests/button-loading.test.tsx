@@ -3,7 +3,7 @@
 // @spec:046-button-loading
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Animated, I18nManager } from 'react-native';
+import { AccessibilityInfo, Animated, I18nManager, Platform } from 'react-native';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/x';
@@ -31,14 +31,30 @@ const compareGeometry = (node: ReturnType<typeof button>) => {
   return { minWidth, minHeight, width, direction };
 };
 
-it.each(['KiButton', 'KiIconButton'] as const)(
-  'S8 S11 S12 %s keeps its focus affordances and identity when loading starts',
-  async (kind) => {
+it.each([
+  ['android', 'KiButton'],
+  ['android', 'KiIconButton'],
+  ['ios', 'KiButton'],
+  ['ios', 'KiIconButton'],
+] as const)(
+  'S6 S7 S8 S11 S12 on %s, %s keeps its host enabled and focused through loading',
+  async (os, kind) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const spoken =
+      os === 'ios'
+        ? announce()
+        : jest
+            .spyOn(AccessibilityInfo, 'announceForAccessibility')
+            .mockImplementation(() => undefined);
+    spoken.mockClear();
+    const action = jest.fn();
     const make = (loading: boolean) =>
       kind === 'KiButton' ? (
-        <KiButton loading={loading}>{label}</KiButton>
+        <KiButton loading={loading} onClick={action}>
+          {label}
+        </KiButton>
       ) : (
-        <KiIconButton label={label} loading={loading} />
+        <KiIconButton label={label} loading={loading} onClick={action} />
       );
     const view = await renderThemed(make(false));
     const control = button();
@@ -47,18 +63,27 @@ it.each(['KiButton', 'KiIconButton'] as const)(
       button()
         .queryAll((node) => Number(styles(node).outlineWidth) > 0)
         .map(styles);
-    const before = outline();
-    expect(before).toHaveLength(1);
+    const focused = outline();
+    expect(focused).toHaveLength(1);
 
-    await view.rerender(themed(make(true)));
-    expect(button()).toBe(control);
-    expect(button().props).toMatchObject({
-      focusable: true,
-      accessibilityRespondsToUserInteraction: true,
-    });
-    expect(button()).toBeDisabled();
-    expect(state(button()).busy).toBe(true);
-    expect(outline()).toEqual(before);
+    for (const loading of [true, false]) {
+      await view.rerender(themed(make(loading)));
+      expect(button()).toBe(control);
+      expect(control.props).toMatchObject({
+        focusable: true,
+        accessibilityRespondsToUserInteraction: true,
+        accessibilityState: { disabled: false, busy: loading },
+      });
+      expect(outline()).toEqual(focused);
+      await fireEvent.press(control);
+      await fireEvent(control, 'click', { nativeEvent: {} });
+      await fireEvent(control, 'accessibilityTap');
+      expect(action).toHaveBeenCalledTimes(loading ? 0 : 3);
+    }
+    expect(spoken).toHaveBeenCalledTimes(1);
+    expect(spoken).toHaveBeenCalledWith(
+      ...(os === 'ios' ? ['Loading', { queue: true }] : ['Loading']),
+    );
   },
 );
 
@@ -93,7 +118,7 @@ it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry and focus, b
     await view.rerender(themed(make(true)));
     expect(compareGeometry(button())).toEqual(geometry);
     expect(button()).toBe(focusedControl);
-    expect(button()).toBeDisabled();
+    expect(button()).not.toBeDisabled();
     expect(state(button()).busy).toBe(true);
     expect(button().queryAll((node) => styles(node).opacity === 0)).toHaveLength(1);
     expect(
@@ -214,6 +239,7 @@ it('S3 S4 S5 retains RTL compact layout, restores the action and honors disabled
     ),
   );
   expect(button().props.focusable).toBe(false);
+  expect(button()).toBeDisabled();
   expect(state(button()).busy).toBe(false);
   expect(hosts('RNSVGSvgView')).toHaveLength(0);
   expect(spoken).toHaveBeenCalledTimes(announcements);
