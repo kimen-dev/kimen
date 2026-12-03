@@ -192,9 +192,10 @@ export function KiMarkdown(props: KiMarkdownProps) {
     column?: string,
   ) {
     const parts = inline(runs);
+    const heading = semantics?.accessibilityRole === 'header';
     if (!parts.some(({ link }) => link))
       return (
-        <Text {...semantics} style={style}>
+        <Text {...(heading && passiveAccessibility())} {...semantics} style={style}>
           {parts.map(({ node }) => node)}
         </Text>
       );
@@ -206,7 +207,12 @@ export function KiMarkdown(props: KiMarkdownProps) {
     function flushText() {
       if (!buffer.length) return;
       children.push(
-        <Text key={children.length} style={{ ...style, flexShrink: 1 }}>
+        <Text
+          key={children.length}
+          accessibilityElementsHidden={heading}
+          importantForAccessibility={heading ? 'no-hide-descendants' : undefined}
+          style={{ ...style, flexShrink: 1 }}
+        >
           {buffer}
         </Text>,
       );
@@ -238,10 +244,22 @@ export function KiMarkdown(props: KiMarkdownProps) {
     }
     flushText();
     return (
-      <View
-        {...semantics}
-        style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' }}
-      >
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' }}>
+        {heading && (
+          <Text
+            {...passiveAccessibility()}
+            {...semantics}
+            pointerEvents="none"
+            style={{
+              ...style,
+              position: 'absolute',
+              inset: tokens['ki-layout-spacing-zero'],
+              color: tokens['ki-surface-transparent'],
+            }}
+          >
+            {inlinePlainText(runs)}
+          </Text>
+        )}
         {children}
       </View>
     );
