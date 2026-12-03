@@ -120,7 +120,7 @@ export function usePickerField(
     commitText() {
       if (options.disabled) return;
       setTouched(true);
-      if (draft !== undefined && canonical !== undefined) commit(canonical);
+      if (draft !== undefined && !constraint) commit(canonical);
     },
     commit,
   };

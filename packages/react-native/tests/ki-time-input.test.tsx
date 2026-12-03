@@ -141,3 +141,34 @@ it('S6 S7 registers canonical time and resets the same mounted field', async () 
   expect(editor()).toHaveDisplayValue('');
   await expect(controller.current?.getFormData()).resolves.toEqual([['start', '']]);
 });
+
+it('keeps a cleared required time empty and blocks submission after blur', async () => {
+  const controller = createRef<KiNativeFormController>();
+  const onInput = jest.fn();
+  const onChange = jest.fn();
+  const onKiChange = jest.fn();
+  await renderData(
+    <KiForm formRef={controller}>
+      <KiTimeInput
+        name="start"
+        label="Start time"
+        value="09:30"
+        required
+        onInput={onInput}
+        onChange={onChange}
+        onKiChange={onKiChange}
+      />
+    </KiForm>,
+    groups,
+  );
+  await fireEvent.changeText(editor(), '');
+  await fireEvent(editor(), 'blur');
+  await act(async () => {
+    await expect(controller.current?.validate(false)).resolves.toBe(false);
+  });
+  expect(editor()).toHaveDisplayValue('');
+  expect(screen.getByText('Enter a valid time within the allowed range.')).toBeOnTheScreen();
+  expect(onInput).not.toHaveBeenCalled();
+  expect(onChange).not.toHaveBeenCalled();
+  expect(onKiChange).not.toHaveBeenCalled();
+});
