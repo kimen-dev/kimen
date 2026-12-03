@@ -221,7 +221,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S8 | Adapted | Remain in native hardware focus order and show focus where supported. |
 | S9 | Not applicable | Native does not serialize HTML form submissions. |
 | S10 | Not applicable | Native does not perform HTML form resets. |
-| S11 | Adapted | Keep the name and expose busy state. Guard activation while keeping the platform host enabled and focusable. |
+| S11 | Adapted | Keep the accessible name and busy state. iOS exposes the unavailable trait. Android keeps the host enabled to retain hardware focus during loading. Guard activation on both platforms. |
 | S12 | Adapted | Announce the default label once at the loading transition without moving focus. |
 | S13 | Adapted | Announce the supplied localized loading label. |
 | S14 | Adapted | Start continuous ring animation when motion is enabled. |
@@ -247,7 +247,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S8 | Adapted | Remain in native hardware focus order and show focus where supported. |
 | S9 | Not applicable | Native does not serialize HTML form submissions. |
 | S10 | Not applicable | Native does not perform HTML form resets. |
-| S11 | Adapted | Keep the name and expose busy state. Guard activation while keeping the platform host enabled and focusable. |
+| S11 | Adapted | Keep the accessible name and busy state. iOS exposes the unavailable trait. Android keeps the host enabled to retain hardware focus during loading. Guard activation on both platforms. |
 | S12 | Adapted | Announce the default label once at the loading transition without moving focus. |
 | S13 | Adapted | Announce the supplied localized loading label. |
 | S14 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |

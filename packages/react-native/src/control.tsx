@@ -110,8 +110,12 @@ export function Control({
   const pending = !!loading && !disabled;
   const blocked = !!disabled || pending;
   useAnnouncement(pending ? loadingLabel : undefined);
-  // Android maps the disabled state to View.setEnabled, which clears focus.
-  const accessibilityState = { ...state, disabled: !!disabled, busy: pending };
+  // iOS sets an accessibility trait. On Android, disabling the view clears focus.
+  const accessibilityState = {
+    ...state,
+    disabled: Platform.OS === 'ios' ? blocked : !!disabled,
+    busy: pending,
+  };
   let disclosureKey: number | undefined;
   if (accessibilityState.expanded !== undefined && Platform.OS === 'android') {
     // Android keeps its native expanded tag when the state prop loses that field.
