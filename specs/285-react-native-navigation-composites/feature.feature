@@ -15,7 +15,7 @@ Feature: Native navigation composites
 
   # S3
   Scenario: A screen reader suspends slide rotation
-    Given a native carousel is configured to rotate
+    Given a native carousel has started an automatic slide move
     When the screen reader becomes active
     Then the current slide stays in place and the navigation actions remain available
 

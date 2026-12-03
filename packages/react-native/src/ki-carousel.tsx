@@ -41,7 +41,10 @@ export type { CarouselSlideChangeDetail, KiCarouselProps } from './generated/ki-
 
 type Source = 'host' | 'control' | 'scroll' | 'automatic';
 type MoveSource = 'control' | 'automatic';
-type ScrollRequest = { type: 'drag' } | { type: 'move'; index: number; source: MoveSource };
+type ScrollRequest =
+  | { type: 'drag' }
+  | { type: 'move'; index: number; source: MoveSource }
+  | { type: 'cancelled'; index: number };
 type ScrollEnd = 'drag' | 'momentum' | 'offset';
 
 export function KiCarousel(props: KiCarouselProps) {
@@ -77,6 +80,7 @@ export function KiCarousel(props: KiCarouselProps) {
   const [hovered, setHovered] = useState(false);
   const viewport = useRef<ComponentRef<typeof ScrollView>>(null);
   const scrolling = useRef<ScrollRequest | null>(null);
+  const screenReaderActive = useRef(false);
   const items = Children.toArray(children).filter(
     (child): child is ReactElement<KiCarouselItemProps> =>
       isValidElement(child) &&
@@ -119,6 +123,7 @@ export function KiCarousel(props: KiCarouselProps) {
     move: (step: number, source: MoveSource) => void;
     publish: (index: number, source: Source) => void;
     align: (index: number, animated: boolean) => void;
+    cancelRotation: () => void;
   } | null>(null);
 
   useInsertionEffect(() => {
@@ -137,7 +142,7 @@ export function KiCarousel(props: KiCarouselProps) {
     }
 
     function select(target: number, source: MoveSource) {
-      if (!count) return;
+      if (!count || (source === 'automatic' && screenReaderActive.current)) return;
       const selected = normalizeIndex(target, limit);
       if (selected === latestTarget.current && scrolling.current?.type !== 'drag') return;
       latestTarget.current = selected;
@@ -155,7 +160,15 @@ export function KiCarousel(props: KiCarouselProps) {
       );
     }
 
-    nextRequest.current = { select, move, publish, align };
+    function cancelRotation() {
+      const request = scrolling.current;
+      if (request?.type !== 'move' || request.source !== 'automatic') return;
+      scrolling.current = { type: 'cancelled', index: request.index };
+      latestTarget.current = index;
+      align(index, false);
+    }
+
+    nextRequest.current = { select, move, publish, align, cancelRotation };
     return () => {
       nextRequest.current = null;
     };
@@ -219,16 +232,21 @@ export function KiCarousel(props: KiCarouselProps) {
   useEffect(() => {
     let mounted = true;
     let notified = false;
+    function updateReader(enabled: boolean) {
+      screenReaderActive.current = enabled;
+      if (enabled) nextRequest.current?.cancelRotation();
+      setScreenReader(enabled);
+    }
     const listener = AccessibilityInfo.addEventListener('screenReaderChanged', (enabled) => {
       notified = true;
-      setScreenReader(enabled);
+      updateReader(enabled);
     });
     void AccessibilityInfo.isScreenReaderEnabled().then(
       (enabled) => {
-        if (mounted && !notified) setScreenReader(enabled);
+        if (mounted && !notified) updateReader(enabled);
       },
       () => {
-        if (mounted && !notified) setScreenReader(false);
+        if (mounted && !notified) updateReader(false);
       },
     );
     return () => {
@@ -247,7 +265,7 @@ export function KiCarousel(props: KiCarouselProps) {
 
   function settle(event: NativeSyntheticEvent<NativeScrollEvent>, end: ScrollEnd) {
     const request = scrolling.current;
-    if (!request || (end === 'offset' && (request.type !== 'move' || Platform.OS !== 'android')))
+    if (!request || (end === 'offset' && (request.type === 'drag' || Platform.OS !== 'android')))
       return;
     const { contentOffset, contentSize, layoutMeasurement, targetContentOffset, velocity } =
       event.nativeEvent;
@@ -255,11 +273,13 @@ export function KiCarousel(props: KiCarouselProps) {
       ? contentSize.width - layoutMeasurement.width - contentOffset.x
       : contentOffset.x;
     const pixel = 1 / PixelRatio.get();
-    if (request.type === 'move') {
+    if (request.type !== 'drag') {
       if (end === 'drag' || Math.abs((offsets[request.index - 1] ?? zero) - scrolled) > pixel)
         return;
       scrolling.current = null;
-      nextRequest.current?.publish(request.index, request.source);
+      // A native animator may still deliver its final offset after the immediate realignment.
+      if (request.type === 'cancelled') nextRequest.current?.align(index, false);
+      else nextRequest.current?.publish(request.index, request.source);
       return;
     }
     if (end === 'drag') {
