@@ -27,9 +27,16 @@ const options = {
 
 it('S1 uses a defined source before slot text, including an explicit empty update', async () => {
   const view = await renderThemed(<KiMarkdown># Workspace</KiMarkdown>, options);
-  expect(screen.getByRole('header', { name: 'Workspace' })).toBeOnTheScreen();
+  const levelThree = selectNativeTheme({}).typography['title-2'];
+  expect(styles(screen.getByRole('header', { name: 'Workspace' }))).toMatchObject({
+    fontSize: levelThree.fontSize,
+    lineHeight: levelThree.lineHeight,
+  });
   await view.rerender(themed(<KiMarkdown srcText="# Release"># Workspace</KiMarkdown>, options));
-  expect(screen.getByRole('header', { name: 'Release' })).toBeOnTheScreen();
+  expect(styles(screen.getByRole('header', { name: 'Release' }))).toMatchObject({
+    fontSize: levelThree.fontSize,
+    lineHeight: levelThree.lineHeight,
+  });
   expect(screen.queryByText('Workspace')).toBeNull();
   await view.rerender(themed(<KiMarkdown srcText=""># Workspace</KiMarkdown>, options));
   expect(screen.queryByRole('header')).toBeNull();
@@ -89,6 +96,14 @@ it('S7 S8 S12 exposes the code language and a touch-sized host copy action', asy
   const button = screen.getByRole('button', { name: 'Copy code' });
   expect(screen.getByLabelText('ts')).toBeOnTheScreen();
   expect(styles(button)).toMatchObject({ minWidth: 44, minHeight: 44 });
+  const link = screen.getByRole('link', { name: 'Guide' });
+  const controls = screen.getAllByRole(/^(link|button)$/u);
+  expect(controls).toEqual([link, button]);
+  await fireEvent(link, 'focus');
+  expect(Number(styles(link).outlineWidth)).toBeGreaterThan(0);
+  await fireEvent(link, 'blur');
+  await fireEvent(button, 'focus');
+  expect(Number(styles(button).outlineWidth)).toBeGreaterThan(0);
   await fireEvent(button, 'accessibilityTap');
   expect(writeClipboard).toHaveBeenCalledTimes(1);
   expect(writeClipboard).toHaveBeenCalledWith('const answer = 42;');
