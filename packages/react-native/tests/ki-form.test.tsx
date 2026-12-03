@@ -497,19 +497,29 @@ it.each(prototypeNames)(
   },
 );
 
-it.each(['getFormData', 'submit', 'validate', 'timeout'] as const)(
-  'S1 S3 S6 orders asynchronously measured nested fields after wrappers trade places: %s',
-  async (action) => {
+it.each([
+  ['getFormData', false],
+  ['submit', false],
+  ['validate', false],
+  ['timeout', false],
+  ['getFormData', true],
+  ['submit', true],
+  ['validate', true],
+] as const)(
+  'S1 S3 S6 orders moved fields for %s with a separate layout callback: %s',
+  async (action, layoutFallback) => {
     const controller = { current: null as KiNativeFormController | null };
     const submit = jest.fn();
     const focus = jest
       .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+      .mockClear()
       .mockImplementation(() => undefined);
     let respondToMeasurements = true;
+    let skipFileMeasurement = false;
     const invalid = action === 'validate';
     function Field({ file, y }: { file: boolean; y: number }) {
       const target = useRef<ComponentRef<typeof TextInput>>(null);
-      useKiFormField({
+      const { onLayout } = useKiFormField({
         name: 'route',
         label: file ? 'File' : 'Text',
         target,
@@ -526,13 +536,15 @@ it.each(['getFormData', 'submit', 'validate', 'timeout'] as const)(
               value: { nativeTag: file ? 252 : 251 },
             });
             node.measureLayout = (_form, success) => {
-              if (respondToMeasurements) {
+              if (respondToMeasurements && !(file && skipFileMeasurement)) {
                 queueMicrotask(() => {
                   success(0, y, 44, 44);
                 });
               }
             };
           }}
+          accessibilityLabel={file ? 'File field' : 'Text field'}
+          onLayout={onLayout}
         />
       );
     }
@@ -586,16 +598,30 @@ it.each(['getFormData', 'submit', 'validate', 'timeout'] as const)(
 
     expect(await current.getFormData()).toEqual(registrationOrder);
     await view.rerender(themed(sample([true, false]), { groups }));
+    skipFileMeasurement = layoutFallback;
+    const deliverFileLayout = async () => {
+      if (layoutFallback) {
+        skipFileMeasurement = false;
+        await fireEvent(screen.getByLabelText('File field'), 'layout', {
+          nativeEvent: { layout: { x: 0, y: 0, width: 44, height: 44 } },
+        });
+      }
+    };
     if (action === 'getFormData') {
-      expect(await current.getFormData()).toEqual(reversedOrder);
+      const pending = current.getFormData();
+      await deliverFileLayout();
+      expect(await pending).toEqual(reversedOrder);
     } else if (action === 'submit') {
       await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+      await deliverFileLayout();
       await waitFor(() => {
         expect(submit).toHaveBeenCalledWith({ values: { route: [firstFile, 'North'] } });
       });
     } else {
       await act(async () => {
-        expect(await current.validate()).toBe(false);
+        const pending = current.validate();
+        await deliverFileLayout();
+        expect(await pending).toBe(false);
       });
       expect(focus).toHaveBeenCalledWith(252);
     }

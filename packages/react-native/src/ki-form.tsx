@@ -51,6 +51,7 @@ const measurementWaitMs = 50;
 interface FieldPosition {
   readonly x: number;
   readonly y: number;
+  readonly request: number;
 }
 
 interface FieldError {
@@ -64,7 +65,7 @@ export function KiForm(props: KiFormProps): ReactElement {
   const { tokens, direction, typography } = useComponentTheme('ki-form');
   const root = useRef<ComponentRef<typeof View>>(null);
   const positions = useRef(new Map<string, FieldPosition>());
-  const measurements = useRef(new Map<string, object>());
+  const measurementSequence = useRef(0);
   const fields = useRef(new Map<string, () => KiNativeFormField>());
   const formRevision = useRef(0);
   const [errors, setErrors] = useState<FieldError[]>([]);
@@ -81,25 +82,29 @@ export function KiForm(props: KiFormProps): ReactElement {
     return () => {
       fields.current.delete(id);
       positions.current.delete(id);
-      measurements.current.delete(id);
     };
   }, []);
-  const measure = useCallback((id: string, complete?: (position?: FieldPosition) => void) => {
-    const field = fields.current.get(id)?.();
+  const measure = useCallback((id: string, complete?: () => void) => {
+    const read = fields.current.get(id);
+    const field = read?.();
     const target = (field?.layoutTarget ?? field?.target)?.current;
     const container = root.current;
     if (!target || !container) {
       complete?.();
       return;
     }
-    const request = {};
-    measurements.current.set(id, request);
+    const request = ++measurementSequence.current;
     target.measureLayout(
       container,
       (x, y) => {
-        const position = { x, y };
-        if (measurements.current.get(id) === request) positions.current.set(id, position);
-        complete?.(position);
+        // A newer request supersedes this position only after it succeeds.
+        if (
+          fields.current.get(id) === read &&
+          request > (positions.current.get(id)?.request ?? 0)
+        ) {
+          positions.current.set(id, { x, y, request });
+        }
+        complete?.();
       },
       () => complete?.(),
     );
@@ -125,7 +130,6 @@ export function KiForm(props: KiFormProps): ReactElement {
       : [...fields.current.keys()];
     if (ids.length === 0) return [];
 
-    const snapshotPositions = new Map(positions.current);
     // A wrapper can move while the local layout frames stay unchanged.
     await new Promise<void>((resolve) => {
       let pending = ids.length;
@@ -134,9 +138,8 @@ export function KiForm(props: KiFormProps): ReactElement {
         resolve();
       }, measurementWaitMs);
       for (const id of ids) {
-        measure(id, (position) => {
+        measure(id, () => {
           if (pending === 0) return;
-          if (position) snapshotPositions.set(id, position);
           pending -= 1;
           if (pending === 0) {
             clearTimeout(deadline);
@@ -155,14 +158,14 @@ export function KiForm(props: KiFormProps): ReactElement {
       : [...fields.current].map(([id, read]) => [id, read()]);
     // Keep an unmeasured field's registration slot until its layout arrives.
     const measured = entries.flatMap((entry) => {
-      const position = snapshotPositions.get(entry[0]);
+      const position = positions.current.get(entry[0]);
       return position ? [{ entry, ...position }] : [];
     });
     const sign = direction === 'rtl' ? -1 : 1;
     measured.sort((a, b) => a.y - b.y || sign * (a.x - b.x));
     let index = 0;
     return entries.map((entry) =>
-      snapshotPositions.has(entry[0]) ? (measured[index++]?.entry ?? entry) : entry,
+      positions.current.has(entry[0]) ? (measured[index++]?.entry ?? entry) : entry,
     );
   }
 
