@@ -1,7 +1,15 @@
 import '#kimen-glyph/search';
 import '#kimen-glyph/x';
 import { createSearchRequests, dismissSearch } from '#kimen-shared/ki-search-request';
-import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  Children,
+  isValidElement,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
@@ -101,7 +109,15 @@ export function KiSearch(props: KiSearchProps): ReactElement {
       : accepted.current?.requestId === requestId
         ? accepted.current?.children
         : undefined;
+  const batch = usePickerPresentation(
+    useMemo(
+      () => ({ children, requestId, query, valueSource }),
+      [children, requestId, query, valueSource],
+    ),
+  );
+  const acceptsAction = () => presentation.active() && batch.active();
   const setValue = (value: string) => {
+    batch.retire();
     setQuery({ source: valueSource, value });
   };
   const setOpen = (open: boolean) => {
@@ -328,16 +344,16 @@ export function KiSearch(props: KiSearchProps): ReactElement {
       <SearchSuggestionOwner.Provider
         value={{
           query: value,
-          active: presentation.active,
+          active: acceptsAction,
           fullscreen,
           highlight: options.highlight,
           removeLabel: options.removeRecentLabel,
           run: (selected) => {
-            if (presentation.active()) run(selected);
+            if (acceptsAction()) run(selected);
           },
           remove: (removed) => {
-            if (presentation.active())
-              focusOverlayTarget(fullscreen ? inputRef.current : opener.current);
+            if (!acceptsAction()) return;
+            focusOverlayTarget(fullscreen ? inputRef.current : opener.current);
             options.onKiRemoveRecent?.({ value: removed });
           },
         }}

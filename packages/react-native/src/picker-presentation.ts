@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo } from 'react';
 
 /** Retire each presentation before enqueuing the React update that hides it. */
-export function usePickerPresentation(key: boolean | string | undefined): {
+export function usePickerPresentation(key: boolean | string | object | undefined): {
   active: () => boolean;
   retire: () => void;
 } {

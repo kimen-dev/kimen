@@ -22,7 +22,7 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
   const owner = use(SearchSuggestionOwner);
   const { tokens } = useComponentTheme();
   const [removed, setRemoved] = useState<string>();
-  const pending = useRef<string>(null);
+  const pending = useRef<() => void>(null);
   const [focused, setFocused] = useState(false);
   const title = plainSlotText(options.children).trim();
   const value = options.value ?? title;
@@ -30,7 +30,7 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
   useLayoutEffect(() => {
     const item = pending.current;
     pending.current = null;
-    if (item !== null) owner?.remove(item);
+    item?.();
   });
   if (!owner || !label || (options.recent && value === removed)) return null;
 
@@ -39,8 +39,10 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
     tokens[owner.fullscreen ? 'ki-search-modal-option-active-bg' : 'ki-search-option-active-bg'];
 
   function remove() {
-    if (!owner?.active() || pending.current === value) return;
-    pending.current = value;
+    if (!owner?.active() || pending.current) return;
+    pending.current = () => {
+      owner.remove(value);
+    };
     setRemoved(value);
   }
 

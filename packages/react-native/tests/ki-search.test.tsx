@@ -249,3 +249,50 @@ it('S1 accepts the active batch when a controlled host echoes the query', async 
     jest.useRealTimers();
   }
 });
+
+it('S1 S7 ignores queued option activation from a superseded request batch', async () => {
+  const search = jest.fn();
+  const sample = (id?: number) => (
+    <KiSearch
+      mode="docked"
+      onKiSearch={search}
+      {...(id === undefined ? {} : { suggestionsRequestId: id })}
+    >
+      {id === 1 && <KiSearchSuggestion value="Old result">Old result</KiSearchSuggestion>}
+    </KiSearch>
+  );
+  const view = await renderThemed(sample(), { groups });
+  await fireEvent.changeText(screen.getByRole('searchbox'), 'old');
+  await view.rerender(themed(sample(1), { groups }));
+  const activate = screen.getByRole('option', { name: 'Old result' }).props
+    .onAccessibilityTap as () => void;
+  await fireEvent.changeText(screen.getByRole('searchbox'), 'new');
+  expect(screen.queryByRole('option', { name: 'Old result' })).toBeNull();
+  await act(() => {
+    activate();
+  });
+  expect(search).not.toHaveBeenCalled();
+  expect(screen.getByDisplayValue('new')).toBeTruthy();
+});
+
+it('S1 S7 ignores queued recent removal after a newer edit, even when the row survives', async () => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiSearch mode="docked" open onKiRemoveRecent={remove}>
+      <KiSearchSuggestion value="Rome" recent>
+        Rome
+      </KiSearchSuggestion>
+    </KiSearch>,
+    { groups },
+  );
+  const button = () => screen.getByRole('button', { name: /remove.*Rome/iu });
+  const queued = button().props.onAccessibilityTap as () => void;
+  await fireEvent.changeText(screen.getByRole('searchbox'), 'new');
+  await act(() => {
+    queued();
+  });
+  expect(remove).not.toHaveBeenCalled();
+  expect(screen.getByDisplayValue('new')).toBeTruthy();
+  await fireEvent(button(), 'accessibilityTap');
+  expect(remove.mock.calls).toEqual([[{ value: 'Rome' }]]);
+});
