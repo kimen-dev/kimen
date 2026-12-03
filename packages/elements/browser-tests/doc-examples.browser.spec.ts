@@ -21,11 +21,17 @@ const examples = Object.entries(files)
     const file = path.startsWith('../../animation/')
       ? path.replace(/^\.\.\/\.\.\//u, 'packages/')
       : path.replace(/^\.\.\//u, 'packages/elements/');
-    return exampleCodeBlocks(markdown)
+    const blocks = exampleCodeBlocks(markdown);
+    const setup = blocks
+      .filter(({ lang, meta }) => lang === 'js' && meta === 'setup')
+      .map(({ value }) => value)
+      .join('\n');
+    return blocks
       .filter(({ lang }) => lang === 'html')
       .map(({ value }, index) => ({
         name: `${file} (HTML block ${String(index + 1)})`,
         html: value,
+        setup,
       }));
   });
 
@@ -75,10 +81,21 @@ it('S3: reports an unverified gradient on ordinary example content', async () =>
   );
 });
 
+it('S3: renders the labelled warning glyph with its documented setup', async () => {
+  const warning = examples.find(({ name }) =>
+    name.endsWith('/ki-icon/usage/examples.md (HTML block 2)'),
+  );
+  if (!warning) throw new Error('Missing warning icon example');
+
+  const withoutSetup = await commands.auditDocExample(warning.html, undefined, 'Warning');
+  expect(withoutSetup).toContain('Missing visible glyph labelled "Warning"');
+  expect(await commands.auditDocExample(warning.html, warning.setup, 'Warning')).toEqual([]);
+});
+
 it.each(examples)(
   'S1 S2 S3: $name',
-  async ({ name, html }) => {
-    const issues = await commands.auditDocExample(html);
+  async ({ name, html, setup }) => {
+    const issues = await commands.auditDocExample(html, setup);
     expect(issues, name).toEqual([]);
   },
   20_000,

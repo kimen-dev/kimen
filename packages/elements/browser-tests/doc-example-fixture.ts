@@ -12,9 +12,11 @@ const sceneModules = import.meta.glob<{ defineCustomElement: () => void }>(
 export async function auditExample({
   html,
   modules,
+  setupPath,
 }: {
   html: string;
   modules: readonly string[];
+  setupPath?: string;
 }): Promise<string[]> {
   const root = document.getElementById('kimen-doc-example');
   if (!root) throw new Error('Missing example surface');
@@ -30,6 +32,14 @@ export async function auditExample({
       font-family: var(--ki-typography-family-body); }
     #kimen-doc-example { padding: var(--ki-space-10xl); }`;
   document.head.append(style);
+
+  if (setupPath) {
+    try {
+      await import(/* @vite-ignore */ setupPath);
+    } catch (error) {
+      return [pageError(error)];
+    }
+  }
 
   // show() creates these two components. The toaster guide calls out both registrations.
   if (tags.has('ki-toaster')) {

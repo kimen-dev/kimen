@@ -53,68 +53,78 @@ const stubs = new Map<string, NonNullable<Parameters<Route['fulfill']>[0]>>([
   ['/profile', { status: 204 }],
 ]);
 
-export const auditDocExample = defineBrowserCommand(async ({ page }, html: string) => {
-  const fragment = createFragment(html);
-  const inlineModules = new Map<string, string>();
-  const modules = [...fragment.querySelectorAll('script')]
-    .filter((script) => script.getAttribute('type')?.toLowerCase() === 'module')
-    .map((script, index) => {
-      const source = script.getAttribute('src');
-      if (source !== null) return source;
-      const pathname = `/__kimen_doc_example_module_${String(index)}.js`;
-      inlineModules.set(pathname, script.textContent ?? '');
-      script.setAttribute('src', pathname);
-      script.textContent = '';
-      return pathname;
+export const auditDocExample = defineBrowserCommand(
+  async ({ page }, html: string, setup?: string, expectedIcon?: string) => {
+    const fragment = createFragment(html);
+    const inlineModules = new Map<string, string>();
+    const modules = [...fragment.querySelectorAll('script')]
+      .filter((script) => script.getAttribute('type')?.toLowerCase() === 'module')
+      .map((script, index) => {
+        const source = script.getAttribute('src');
+        if (source !== null) return source;
+        const pathname = `/__kimen_doc_example_module_${String(index)}.js`;
+        inlineModules.set(pathname, script.textContent ?? '');
+        script.setAttribute('src', pathname);
+        script.textContent = '';
+        return pathname;
+      });
+    const markup = inlineModules.size ? serializeNodeToHtml(fragment) : html;
+    const setupPath = '/__kimen_doc_example_setup__.js';
+    if (setup) inlineModules.set(setupPath, setup);
+    const body =
+      exampleContainer(fragment) === 'main'
+        ? `<main id="kimen-doc-example">${markup}</main>`
+        : `<div id="kimen-doc-example">${markup}</div>`;
+    const example = await page.context().newPage();
+    const url = new URL('/__kimen_doc_example__.html', page.url());
+    const issues: string[] = [];
+    example.on('pageerror', (error) => issues.push(`Page error: ${error.message}`));
+    example.on('console', (message) => {
+      if (message.type() === 'error') issues.push(`Console error: ${message.text()}`);
     });
-  const markup = inlineModules.size ? serializeNodeToHtml(fragment) : html;
-  const body =
-    exampleContainer(fragment) === 'main'
-      ? `<main id="kimen-doc-example">${markup}</main>`
-      : `<div id="kimen-doc-example">${markup}</div>`;
-  const example = await page.context().newPage();
-  const url = new URL('/__kimen_doc_example__.html', page.url());
-  const issues: string[] = [];
-  example.on('pageerror', (error) => issues.push(`Page error: ${error.message}`));
-  example.on('console', (message) => {
-    if (message.type() === 'error') issues.push(`Console error: ${message.text()}`);
-  });
-  try {
-    // Pass the authored source as data for the second, inert markup parse.
-    await example.addInitScript(
-      (input) => {
-        if (window === window.top) Object.assign(window, { kimenDocExampleInput: input });
-      },
-      { html, modules },
-    );
-    await example.route(
-      (request) =>
-        request.origin !== url.origin ||
-        stubs.has(request.pathname) ||
-        inlineModules.has(request.pathname),
-      async (route) => {
-        const request = new URL(route.request().url());
-        const module = request.origin === url.origin && inlineModules.get(request.pathname);
-        if (typeof module === 'string') {
-          await route.fulfill({ contentType: 'text/javascript', body: module });
-          return;
-        }
-        const stub = request.origin === url.origin && stubs.get(request.pathname);
-        if (stub) await route.fulfill(stub);
-        else {
-          issues.push(`Unexpected external request: ${request.href}`);
-          await route.abort();
-        }
-      },
-    );
-    await example.route(url.href, (route) =>
-      route.fulfill({
-        contentType: 'text/html',
-        body: `<!doctype html><html lang="en" data-ki-color-scheme="light">
+    try {
+      // Pass the authored source as data for the second, inert markup parse.
+      await example.addInitScript(
+        (input) => {
+          if (window === window.top) Object.assign(window, { kimenDocExampleInput: input });
+        },
+        { html, modules, setupPath: setup ? setupPath : undefined },
+      );
+      await example.route(
+        (request) =>
+          request.origin !== url.origin ||
+          stubs.has(request.pathname) ||
+          inlineModules.has(request.pathname),
+        async (route) => {
+          const request = new URL(route.request().url());
+          const module = request.origin === url.origin && inlineModules.get(request.pathname);
+          if (typeof module === 'string') {
+            await route.fulfill({ contentType: 'text/javascript', body: module });
+            return;
+          }
+          const stub = request.origin === url.origin && stubs.get(request.pathname);
+          if (stub) await route.fulfill(stub);
+          else {
+            issues.push(`Unexpected external request: ${request.href}`);
+            await route.abort();
+          }
+        },
+      );
+      await example.route(url.href, (route) =>
+        route.fulfill({
+          contentType: 'text/html',
+          body: `<!doctype html><html lang="en" data-ki-color-scheme="light">
           <head><meta charset="utf-8"><title>Kimen usage example</title><link rel="icon" href="data:,">
             <script>
               // The standalone document needs native imports, without the Vitest runner's mocks.
               globalThis.__vitest_browser_runner__ = { wrapDynamicImport: load => load() };
+            </script>
+            <script type="importmap">
+              {"imports":{
+                "@kimen/elements/icons/circle-check":"/icons/circle-check.js",
+                "@kimen/elements/icons/triangle-alert":"/icons/triangle-alert.js",
+                "@kimen/elements/ki-icon":"/dist/components/ki-icon.js"
+              }}
             </script>
             <script type="module">
               import { auditExample } from '/browser-tests/doc-example-fixture.ts';
@@ -125,22 +135,29 @@ export const auditDocExample = defineBrowserCommand(async ({ page }, html: strin
             </script>
           </head>
           <body>${body}</body></html>`,
-      }),
-    );
-    // The parser executes the original classic and module scripts, as it does in Demo.astro.
-    await example.goto(url.href, { timeout: 10_000 });
-    const result = await example.waitForFunction(
-      () => (window as Window & { kimenDocExampleResult?: string[] }).kimenDocExampleResult,
-      undefined,
-      { polling: 50, timeout: 10_000 },
-    );
-    const findings = await result.jsonValue();
-    if (!findings) throw new Error('The example audit did not return a result');
-    issues.push(...findings);
-  } catch (error) {
-    issues.push(error instanceof Error ? error.message : String(error));
-  } finally {
-    await example.close();
-  }
-  return [...new Set(issues)];
-});
+        }),
+      );
+      // The parser executes the original classic and module scripts, as it does in Demo.astro.
+      await example.goto(url.href, { timeout: 10_000 });
+      const result = await example.waitForFunction(
+        () => (window as Window & { kimenDocExampleResult?: string[] }).kimenDocExampleResult,
+        undefined,
+        { polling: 50, timeout: 10_000 },
+      );
+      const findings = await result.jsonValue();
+      if (!findings) throw new Error('The example audit did not return a result');
+      issues.push(...findings);
+      if (expectedIcon) {
+        const image = example.getByRole('img', { name: expectedIcon, exact: true });
+        if (!(await image.locator('svg:has(path)').isVisible())) {
+          issues.push(`Missing visible glyph labelled "${expectedIcon}"`);
+        }
+      }
+    } catch (error) {
+      issues.push(error instanceof Error ? error.message : String(error));
+    } finally {
+      await example.close();
+    }
+    return [...new Set(issues)];
+  },
+);
