@@ -123,9 +123,10 @@ export const packageContentRules = Object.freeze({
     // validators. With 1,063,331 B of scene allowances, this leaves 5,308 B.
     // Whole-train versioned pack measures 737_290 B packed and 4_868_988 B unpacked.
     // The staged 0.10.0 catalog unpacks to 4,875,139 B. Spec 301's
-    // restriction support brings it to 4,884,603 B. The base limit plus scene
-    // allowances leaves 4,096 B of unpacked headroom.
-    budget: Object.freeze({ packed: 548_000, unpacked: 2_858_253 }),
+    // restriction support, merged with the native form composites, brings it
+    // to 4,888,072 B. The base limit plus scene allowances leaves 4,096 B of
+    // unpacked headroom.
+    budget: Object.freeze({ packed: 548_000, unpacked: 2_861_722 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
@@ -136,10 +137,10 @@ export const packageContentRules = Object.freeze({
     // Spec 301 adds the optional prompt and compact-schema entry points, which
     // ship their own restricted derivation so the root stays small. The staged
     // 0.10.0 tarball with its Catalog dependency pinned to 0.10.0 measures
-    // 79,908 B packed and 289,476 B unpacked. Reserve 1,024 B packed for
-    // release variance. With the root restriction guard the tarball unpacks
-    // to 291,107 B; reserve 4,096 B unpacked.
-    budget: Object.freeze({ packed: 80_932, unpacked: 295_203 }),
+    // 79,908 B packed and 289,476 B unpacked. With the root restriction guard
+    // the tarball measures 80,073 B packed and 290,389 B unpacked. Reserve
+    // 1,024 B packed and 4,096 B unpacked for release variance.
+    budget: Object.freeze({ packed: 81_097, unpacked: 294_485 }),
   }),
   '@kimen/adapter-a2ui': Object.freeze({
     mapsEveryModule: true,
