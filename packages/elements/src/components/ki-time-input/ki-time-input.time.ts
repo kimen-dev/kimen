@@ -91,7 +91,8 @@ export function createTimeLocale(locale: string | undefined, fallback?: string):
     patterns.push(timeLiterals(formatter.formatToParts(12 * 60 * 60 * 1000)));
   }
   const minHour = hourCycle === 'h12' || hourCycle === 'h24' ? 1 : 0;
-  const maxHour = hasDayPeriod ? minHour + 11 : minHour + 23;
+  const cycle = hasDayPeriod ? 12 : 24;
+  const maxHour = minHour + cycle - 1;
 
   return {
     format: (minutes) => formatter.format(minutes * 60 * 1000),
@@ -119,7 +120,38 @@ export function createTimeLocale(locale: string | undefined, fallback?: string):
       if (period === -1 || hour < minHour || hour > maxHour || minute >= 60) {
         return undefined;
       }
-      return ((hour % (hasDayPeriod ? 12 : 24)) + period * 12) * MINUTES_IN_HOUR + minute;
+      return ((hour % cycle) + period * 12) * MINUTES_IN_HOUR + minute;
     },
   };
+}
+
+type TimeIssue = 'badInput' | 'valueMissing' | 'rangeUnderflow' | 'rangeOverflow';
+
+export function timeConstraint(
+  text: string,
+  minutes: number | undefined,
+  required: boolean,
+  minimum?: string,
+  maximum?: string,
+): TimeIssue | undefined {
+  if (minutes === undefined) {
+    if (text.trim()) return 'badInput';
+    return required ? 'valueMissing' : undefined;
+  }
+  const { min, max } = timeBounds(minimum, maximum);
+  if (minutes < min) return 'rangeUnderflow';
+  return minutes > max ? 'rangeOverflow' : undefined;
+}
+
+export function committedTime(minutes: number | undefined): string {
+  return minutes === undefined ? '' : formatCanonicalTime(minutes);
+}
+
+export function timeHighlight(
+  slots: readonly number[],
+  minutes: number | undefined,
+  fromEnd: boolean,
+): number {
+  const index = minutes === undefined ? -1 : slots.indexOf(minutes);
+  return index >= 0 ? index : fromEnd ? slots.length - 1 : 0;
 }

@@ -28,10 +28,10 @@ import {
   moveDate,
   normalizeValue,
   parseEntry,
-  rangeValue,
   todayDate,
   weekdayDates,
 } from './ki-date-picker.dates';
+import { calendarDraft, completedDateDraft, pickDate } from './ki-date-picker.selection';
 
 /** ISO date or date range committed by the user. */
 export interface DatePickerChangeDetail {
@@ -326,8 +326,9 @@ export class KiDatePicker {
       return;
     }
     this.#today = todayDate();
-    this.draft = this.#savedValue ?? '';
-    this.active = clampDate(this.draft ? this.draft.slice(0, 10) : this.#today, ...this.#bounds);
+    const { draft, active } = calendarDraft(this.#savedValue, this.#today, ...this.#bounds);
+    this.draft = draft;
+    this.active = active;
     this.#focusDayAfterRender = true;
   };
 
@@ -377,22 +378,20 @@ export class KiDatePicker {
   }
 
   #pick(date: string): void {
-    if (!inBounds(date, ...this.#bounds)) return;
+    const draft = pickDate(date, this.draft, this.mode, ...this.#bounds);
+    if (draft === undefined) return;
     this.#focusDay(date);
-    this.draft =
-      this.mode === 'range' && this.draft && !this.draft.includes('/')
-        ? rangeValue(this.draft, date)
-        : date;
+    this.draft = draft;
     if (!this.confirm) this.#applyDraft();
   }
 
   get #completeDraft(): boolean {
-    return !!this.draft && (this.mode !== 'range' || this.draft.includes('/'));
+    return completedDateDraft(this.draft, this.mode) !== undefined;
   }
 
   #applyDraft = (): void => {
-    const value = this.draft;
-    if (!value || !this.#completeDraft) return;
+    const value = completedDateDraft(this.draft, this.mode);
+    if (value === undefined) return;
     this.#closeCalendar(this.#trigger);
     this.#commit(value);
   };

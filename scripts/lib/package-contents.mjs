@@ -102,11 +102,12 @@ export const packageContentRules = Object.freeze({
     // Whole-train versioned pack measures 1_358_865 B packed and 5_535_590 B unpacked.
     // The 0.9.0 focus and landmark fixes add 4_750 B unpacked to the server bundle,
     // measured against main from the same sources, rebased onto main's limit.
-    // Spec 301's catalog host options bring the staged tarball to 5_554_409 B
-    // unpacked. Keep 4,096 B of unpacked headroom.
-    // The F3 closing fixes measure up to 1_367_621 B packed with bundled zlib.
-    // Keep 64 B above that measurement.
-    budget: Object.freeze({ packed: 1_367_685, unpacked: 5_558_505 }),
+    // Spec 301's catalog host options brought the staged tarball to 5_554_409 B unpacked.
+    // Spec 289's Elements date and time extractions change the embedded MCP Apps surface.
+    // With bundled zlib the tarball measures 1_367_152 B packed and 5_555_080 B unpacked.
+    // Keep 4,096 B of headroom in each cap. The 0.9.0 F3 visual fixes measured
+    // 1_367_621 B packed on their own and fit inside this headroom.
+    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_559_176 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
