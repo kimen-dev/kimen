@@ -109,7 +109,6 @@ it.each(['ltr', 'rtl'] as const)(
     expect(container.children[0]).toBe(scrollport);
     expect(container.children[2]).toBe(close);
     expect(container.parent?.type).toBe('SafeAreaView');
-    expect(scrollport.props).toMatchObject({ role: 'menu', accessibilityLabel: 'Actions' });
     expect(styles(container)).toMatchObject({
       flexDirection: 'column',
       justifyContent: 'flex-end',

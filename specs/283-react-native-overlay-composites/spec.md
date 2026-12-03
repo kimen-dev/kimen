@@ -237,7 +237,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S8 | Adapted | Android Back and Escape, iOS accessibility escape or the named close action dismiss. The overlay restores screen-reader focus to its mounted opener. |
 | S9 | Not applicable | An OS modal contains platform traversal until dismissed. |
 | S10 | Adapted | Native link actions use the host router or Linking. |
-| S11 | Adapted | The native menu and individual actions expose their roles and names. |
+| S11 | Adapted | The scroll surface has the menu role and name. On iOS a named VoiceOver element sits beside the individually traversable actions. |
 | S12 | Applies | The open trigger uses the primary color pair. |
 | S13 | Adapted | The menu is fixed at the bottom-end of the safe area. The decorative gap and bottom offset yield before the scrollport shrinks. The host inset and close target keep their size. Native placement does not anchor to an opener elsewhere on screen. |
 | S14 | Adapted | The close control draws a themed resting outline against the modal backdrop. Actions draw a resting outline in increased contrast and on Android API 24–27. The two-stroke focus indicator follows the contrast preference. |

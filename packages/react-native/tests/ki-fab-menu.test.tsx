@@ -1,7 +1,7 @@
 // @native:ki-fab-menu
 // @spec:128-ki-fab-menu
 import { expect, it, jest } from '@jest/globals';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { Animated, Platform } from 'react-native';
 
 import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
@@ -111,6 +111,34 @@ it.each(['android', 'ios'] as const)(
     await fireEvent.press(enabled);
     expect(open).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('menuitem', { name: 'Action 0' })).toBeVisible();
+  },
+);
+
+it.each(['android', 'ios'] as const)(
+  'S11 exposes the named menu and independently accessible actions on %s',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    const select = jest.fn();
+    await renderOverlay(
+      <KiFabMenu label="Create" onKiSelect={select}>
+        <KiFabMenuItem>New message</KiFabMenuItem>
+        <KiFabMenuItem href="/event">New event</KiFabMenuItem>
+      </KiFabMenu>,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Create', expanded: false }));
+    const menu = screen.getByRole('menu', { name: 'Create' });
+    expect(menu).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Close menu', expanded: true })).toBeVisible();
+    const command = screen.getByRole('menuitem', { name: 'New message' });
+    const link = screen.getByRole('link', { name: 'New event' });
+    expect(within(menu).queryByRole('menuitem', { name: 'New message' })).toBe(
+      platform === 'android' ? command : null,
+    );
+    await fireEvent(command, 'focus');
+    await fireEvent(link, 'focus');
+    expect(select).not.toHaveBeenCalled();
+    await fireEvent(command, 'accessibilityTap');
+    expect(select).toHaveBeenCalledWith({ value: 'New message' });
   },
 );
 

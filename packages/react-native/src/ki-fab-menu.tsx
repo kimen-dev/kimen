@@ -2,7 +2,7 @@ import '#kimen-glyph/plus';
 import '#kimen-glyph/x';
 import { FAB_MENU_MAX_ACTIONS, FAB_MENU_MIN_ACTIONS } from '#kimen-shared/ki-fab-menu-actions';
 import { Children, isValidElement, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { FabControl, FabPosition } from './fab-control.js';
 import { FabMenuSelection } from './fab-menu-selection.js';
@@ -69,6 +69,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
   const closing = useOverlayClosing(open);
   const zero = tokens['ki-layout-spacing-zero'];
   const offset = tokens['ki-fab-offset'];
+  const ios = Platform.OS === 'ios';
   // Decorations grow into spare space. Only the scrollport shrinks when actions need room.
   const spacing = { flexBasis: zero, flexGrow: 1 };
 
@@ -177,6 +178,8 @@ export function KiFabMenu(props: KiFabMenuProps) {
                 <ScrollView
                   role="menu"
                   accessibilityLabel={label}
+                  accessible={!ios}
+                  importantForAccessibility="yes"
                   keyboardShouldPersistTaps="handled"
                   style={{
                     flexGrow: 0,
@@ -190,6 +193,22 @@ export function KiFabMenu(props: KiFabMenuProps) {
                     padding: tokens['ki-layout-spacing-md'],
                   }}
                 >
+                  {ios && (
+                    // A VoiceOver entry beside the actions leaves each action traversable.
+                    <View
+                      accessible
+                      role="menu"
+                      accessibilityLabel={label}
+                      pointerEvents="none"
+                      style={{
+                        position: 'absolute',
+                        top: zero,
+                        start: zero,
+                        end: zero,
+                        height: tokens['ki-layout-spacing-md'],
+                      }}
+                    />
+                  )}
                   <FabMenuSelection.Provider
                     value={(detail) => {
                       close();
