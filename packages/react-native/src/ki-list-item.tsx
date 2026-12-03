@@ -52,13 +52,13 @@ function rowText(content: ReactNode, source: 'row' | 'trailing' = 'row', separat
       const { node } = entry;
       if (!isValidElement<ViewProps>(node) || (node.type !== Text && node.type !== View)) return '';
       const props = node.props;
+      const role = props.role ?? props.accessibilityRole;
+      const semanticRole = role !== undefined && role !== 'none' && props.role !== 'presentation';
       if (
         StyleSheet.flatten(props.style)?.display === 'none' ||
         isAuthoredControl(node) ||
-        ((source === 'row' || node.type === View) &&
-          (hasAuthoredName(props) ||
-            props.accessibilityRole !== undefined ||
-            props.role !== undefined))
+        hasAuthoredName(props) ||
+        ((source === 'row' || node.type === View) && semanticRole)
       )
         return '';
       return rowText(props.children, source, node.type === Text ? '' : ' ');

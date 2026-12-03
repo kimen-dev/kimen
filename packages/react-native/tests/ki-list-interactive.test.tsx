@@ -448,3 +448,87 @@ it.each(selectionModes)(
     expect(move).not.toHaveBeenCalled();
   },
 );
+
+it.each(selectionModes)(
+  'S2 S6 S8 reads through passive presentational wrappers in the $role name and value',
+  async ({ selection, role }) => {
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const change = jest.fn();
+    const name = 'North Pacific Coast';
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <View role="none">
+            <Text>North</Text>
+          </View>
+          <View role="presentation">
+            <Text>Pacific</Text>
+          </View>
+          <View accessibilityRole="none">
+            <Text>Coast</Text>
+          </View>
+          <View role="none" accessibilityLabel="Region badge">
+            <Text>Popular</Text>
+          </View>
+          <Text role="presentation" onPress={jest.fn()}>
+            Preview
+          </Text>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    const choice = screen.getByRole(role);
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value: selection === 'single' ? name : [name] }]]);
+    expect(choice).toHaveProp('accessibilityLabel', name);
+  },
+);
+
+it.each([
+  { title: 'role none', props: { role: 'none' } },
+  { title: 'role presentation', props: { role: 'presentation' } },
+  { title: 'accessibilityRole none', props: { accessibilityRole: 'none' } },
+] as const)('S9 reads a trailing name through a wrapper with $title', async ({ props }) => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={remove}>
+            <View {...props}>
+              <Text>Remove</Text>
+            </View>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
+  expect(remove).toHaveBeenCalledTimes(1);
+});
+
+it('S9 uses the row label when presentational descendants have a name or an action', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <View role="presentation" accessibilityLabel="Region badge">
+              <Text>Popular</Text>
+            </View>
+            <Text accessibilityRole="none" onPress={jest.fn()}>
+              Preview
+            </Text>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  expect(screen.getByRole('button', { name: 'North' })).toBeOnTheScreen();
+});
