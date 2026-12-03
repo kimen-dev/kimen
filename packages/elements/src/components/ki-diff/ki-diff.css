@@ -69,7 +69,7 @@ td {
 
 .number,
 .mark {
-  inline-size: min-content;
+  inline-size: 0;
   text-align: end;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;

@@ -8,6 +8,15 @@
   "catalog": true,
   "catalogAction": "ki-card-add",
   "sizeBudget": {
+    "mcpApps": {
+      "raw": 1048
+    },
+    "mcpServer": {
+      "raw": 1967
+    },
+    "genuiHost": {
+      "raw": 209
+    },
     "tokenTagSheet": {
       "brotli": 223
     }

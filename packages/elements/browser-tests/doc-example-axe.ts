@@ -7,7 +7,7 @@ import {
   reviewAxeFindings,
 } from './axe-known-findings';
 import { settleEntryMotion } from './axe-motion';
-import { exampleSvgTextMeasurements, isSceneSvgText } from './contracts';
+import { exampleSvgTextMeasurements, isSceneSvgText, measureKeycapContrast } from './contracts';
 
 function axeCheckMessageKey(data: unknown): string {
   return typeof data === 'object' && data !== null && 'messageKey' in data
@@ -109,12 +109,10 @@ export async function auditExampleAccessibility(
   const findings = exampleFindings(await auditAxe(context));
   const { unresolved, stale } = reviewAxeFindings(
     location,
-    findings.filter(({ svgContrast }) => svgContrast === undefined),
+    findings.filter(({ contrast }) => contrast === undefined),
   );
   return [
-    ...findings
-      .filter(({ svgContrast }) => svgContrast === false)
-      .map(({ diagnostic }) => diagnostic),
+    ...findings.filter(({ contrast }) => contrast === false).map(({ diagnostic }) => diagnostic),
     ...unresolved.map(({ diagnostic }) => diagnostic),
     ...stale.map(
       ({ rule, check, selector }) =>
@@ -125,7 +123,7 @@ export async function auditExampleAccessibility(
 
 function exampleFindings({ violations, incomplete }: axe.AxeResults): (AxeFinding & {
   diagnostic: string;
-  svgContrast: boolean | undefined;
+  contrast: boolean | undefined;
 })[] {
   const measureSvg = svgTextContrastAudit();
   return [
@@ -133,7 +131,7 @@ function exampleFindings({ violations, incomplete }: axe.AxeResults): (AxeFindin
       nodes.map(({ target, failureSummary, element }) => ({
         key: id,
         target,
-        svgContrast: measureSvg(id, element),
+        contrast: measureSvg(id, element),
         diagnostic: `axe ${id} on ${target.join(' ')}: ${failureSummary ?? ''}`,
       })),
     ),
@@ -143,7 +141,7 @@ function exampleFindings({ violations, incomplete }: axe.AxeResults): (AxeFindin
           {
             key: axeFindingKey(id, 'unspecified'),
             target: [],
-            svgContrast: undefined,
+            contrast: undefined,
             diagnostic: `Unverified axe finding ${id} without a node`,
           },
         ];
@@ -156,7 +154,9 @@ function exampleFindings({ violations, incomplete }: axe.AxeResults): (AxeFindin
           return {
             key,
             target,
-            svgContrast,
+            contrast:
+              svgContrast ??
+              (key === 'color-contrast/nonBmp' ? measureKeycapContrast(element) : undefined),
             diagnostic: `Unverified axe finding ${key} on ${JSON.stringify(target)}`,
           };
         });

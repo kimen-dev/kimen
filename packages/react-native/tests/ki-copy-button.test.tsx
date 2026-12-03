@@ -2,10 +2,11 @@
 // @spec:086-ki-copy-button
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { announce, renderThemed, styles, svgHost, themed } from './support.js';
+import { announce, hosts, renderThemed, styles, svgHost, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { KiCopyButton } from '@kimen/react-native/ki-copy-button';
+import '@kimen/react-native/icons/circle';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { tokens as KiButtononmars } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIcononmars } from '@kimen/react-native/theme/onmars/ki-icon';
@@ -142,4 +143,19 @@ it('S11 uses quaternary paint in both brands and schemes', async () => {
       }
     }
   }
+});
+
+it('S12 shows a registered resting glyph and replaces it with the feedback check', async () => {
+  const writeClipboard = jest.fn<(value: string) => Promise<void>>().mockResolvedValue(undefined);
+  const props = { iconName: 'circle', value: '/status', label: 'Copy path', writeClipboard };
+  await renderThemed(<KiCopyButton {...props} feedbackDuration={0} />, options);
+  const button = screen.getByRole('button', { name: 'Copy path' });
+  expect(hosts('RNSVGCircle')).toHaveLength(1);
+  expect(hosts('RNSVGPath')).toHaveLength(0);
+
+  await fireEvent.press(button);
+  expect(hosts('RNSVGCircle')).toHaveLength(0);
+  expect(hosts('RNSVGPath')).toHaveLength(1);
+  expect(writeClipboard).toHaveBeenCalledWith('/status');
+  expect(screen.getByRole('button', { name: 'Copy path' })).toBeOnTheScreen();
 });

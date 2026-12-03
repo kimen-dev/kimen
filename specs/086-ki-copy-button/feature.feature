@@ -90,3 +90,9 @@ Feature: ki-copy-button copies text and confirms the result in place
       | theme      |
       | onmars     |
       | material3  |
+
+  # S12
+  Scenario: A copy button can start with a custom icon and still show feedback
+    Given a copy button configured with a route icon
+    When the person copies the path successfully
+    Then the route icon gives way to the success check

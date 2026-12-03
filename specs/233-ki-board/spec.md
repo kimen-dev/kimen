@@ -67,13 +67,26 @@ Feature: ki-board moves cards between stages
     Given Doing extends beyond the bottom of the visible board
     When the person holds the dragged Plan card near the bottom edge
     Then more of Doing scrolls into view
+
+  # S10
+  Scenario: A lane with one card uses the singular count in every limit state
+    Given a lane with one card
+    When the board displays the lane count
+    Then the lane says "1 card" with the limit and over-limit text where applicable
+
+  # S11
+  Scenario: Existing count templates still apply when a singular template is absent
+    Given a lane with a supplied count template in any limit state
+    When the board displays a count of one
+    Then the supplied template determines the count text unless a singular template is supplied
+    And a supplied template matching the default wording keeps that wording
 ```
 
 ## Scenario family coverage
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S4, S7, S8, S9 | |
+| Core behavior | S1, S4, S7, S8, S9, S10, S11 | |
 | Keyboard path | S2, S3, S4 | |
 | Assistive-tech outcome | S2, S3, S5 | |
 | Theming | S6 | |

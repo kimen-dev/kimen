@@ -37,7 +37,7 @@ Present a flowchart, message sequence or state machine as a named SVG, with the 
 | Keyboard path | S5, S9 | |
 | Assistive-tech outcome | S6, S7, S12 | |
 | Form participation | — | A diagram renders information and its controls have no submitted value. |
-| Theming | S10 | |
+| Theming | S10, S15 | |
 
 ## Behavior contract
 
@@ -132,4 +132,11 @@ Feature: ki-diagram presents diagrams from text
     Given a valid diagram in an MCP App whose host does not support file downloads
     When the reader opens the source view
     Then Copy source is available and Download SVG is absent
+
+  # S15
+  Scenario: Edge labels stay legible where a connector crosses their text
+    Given a diagram with a labeled connector
+    When the page displays the diagram in light, dark or increased contrast
+    Then the edge label has a surface-coloured outline that separates its text from the connector
+    And the label has at least 4.5 to 1 contrast against the outline and surface, or 7 to 1 in increased contrast
 ```

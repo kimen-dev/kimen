@@ -312,10 +312,10 @@ export class KiCommandPalette {
   }
 
   private keys(shortcut: string) {
-    return shortcut
-      .split(/\\s*\\+\\s*|(?<=[⌘⌃⌥⇧])(?=.)/u)
-      .filter(Boolean)
-      .map((key) => <kbd part="key">{key}</kbd>);
+    const keys = shortcut
+      .replaceAll(/([⌘⌃⌥⇧])(?=\s*[^+\s])/gu, '$1+')
+      .replaceAll(/([⌘⌃⌥⇧])\s*\+\s*$/gu, '$1++');
+    return <ki-kbd keys={keys} size="sm" exportparts="key" aria-hidden="true" />;
   }
 
   private renderLabel({ label, matches }: KiCommandMatch) {
@@ -330,13 +330,10 @@ export class KiCommandPalette {
   }
 
   render() {
-    const groups = commandGroups(
-      this.commands ?? this.declarations,
-      this.query,
-      this.recent,
-      this.recentLabel,
-    );
+    const commands = this.commands ?? this.declarations;
+    const groups = commandGroups(commands, this.query, this.recent, this.recentLabel);
     const entries = [...groups.values()].flat();
+    const hasIcons = commands.some(({ icon }) => Boolean(icon));
     return (
       <ki-dialog
         open={this.open}
@@ -426,13 +423,9 @@ export class KiCommandPalette {
                       this.select(command.id);
                     }}
                   >
-                    {command.icon && <ki-icon name={command.icon} size="sm" aria-hidden="true" />}
+                    {hasIcons && <ki-icon name={command.icon ?? ''} size="sm" aria-hidden="true" />}
                     <span class="command-label">{this.renderLabel(command)}</span>
-                    {command.shortcut && (
-                      <span class="keys" aria-hidden="true">
-                        {this.keys(command.shortcut)}
-                      </span>
-                    )}
+                    {command.shortcut && this.keys(command.shortcut)}
                   </div>
                 );
               })}
@@ -454,7 +447,7 @@ export class KiCommandPalette {
             {this.runLabel}
           </span>
           <span>
-            {this.keys(this.escapeLabel)}
+            <kbd part="key">{this.escapeLabel}</kbd>
             {this.closeLabel}
           </span>
         </div>

@@ -66,13 +66,20 @@ Feature: ki-calendar shows scheduled events
     When the person enters the day's event actions
     Then the overflow is reachable with the arrow keys
     And Escape restores focus to the day cell
+
+  # S10
+  Scenario: Month cells show a compact event label with a complete accessible name
+    Given a narrow month cell with "Release review" at 14:30 on the "Engineering" calendar
+    When the calendar displays the event
+    Then the cell shows time followed by title on one line with an ellipsis if needed
+    And the event's accessible name starts with the visible time and full title, followed by the calendar and full date
 ```
 
 ## Scenario family coverage
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S4, S6, S7 | |
+| Core behavior | S1, S4, S6, S7, S10 | |
 | Keyboard path | S2, S9 | |
 | Assistive-tech outcome | S3, S4, S5, S8 | |
 | Theming | S5 | |

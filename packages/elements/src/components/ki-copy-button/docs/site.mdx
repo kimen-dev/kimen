@@ -27,6 +27,18 @@ The check or error glyph replaces the copy icon in place. The button retains
 focus and a polite status announces the result. Localize `copied-label` and
 `copy-error-label` for the page's language.
 
+Use `icon-name` to choose a registered Lucide glyph for the resting control.
+Import that glyph before mounting the button. The check and error glyphs still
+show the clipboard result.
+
+```js
+import '@kimen/elements/icons/route';
+```
+
+```html
+<ki-copy-button value="/status" label="Copy path" icon-name="route"></ki-copy-button>
+```
+
 Copying requires the browser Clipboard API and permission to write. Listen
 for `ki-copy` to receive the exact copied string in `detail.value`, or
 `ki-copy-error` to respond to a failed copy. Guarded surfaces can bind a

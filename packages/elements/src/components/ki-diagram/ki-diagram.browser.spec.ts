@@ -1,4 +1,6 @@
 // @spec:253-ki-diagram
+import material3Css from '@kimen/tokens/css/material3?raw';
+import orbitCss from '@kimen/tokens/css/orbit?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -6,6 +8,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { sceneSvgTextMeasurements } from '../../../browser-tests/contracts';
 import { exampleCodeBlocks } from '../../../browser-tests/doc-example-markdown';
+import { contrast, parseColor, SCHEMES, THEMES } from '../../../browser-tests/modes';
 import { defineCustomElement } from '../../../dist/components/ki-diagram.js';
 import usageExamples from './usage/examples.md?raw';
 
@@ -30,7 +33,7 @@ const invalid = 'flowchart TD\nA --> B\nsubgraph Unsupported';
 
 beforeAll(() => {
   defineCustomElement();
-  styles.textContent = tokensCss;
+  styles.textContent = `${tokensCss}\n${material3Css}\n${orbitCss}`;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -343,3 +346,45 @@ it('S12: places the named image heading below a level four section', async () =>
   element.setAttribute('heading-level', 'invalid');
   await expect.element(page.getByRole('heading', { name: heading, level: 3 })).toBeVisible();
 });
+
+it.each(
+  [...THEMES, 'orbit'].flatMap((theme) =>
+    SCHEMES.flatMap((scheme) => [false, true].map((more) => ({ theme, scheme, more }))),
+  ),
+)(
+  'S15: separates edge text from its connector in $theme $scheme (more contrast: $more)',
+  async ({ theme, scheme, more }) => {
+    const region = mount(flow);
+    region.setAttribute('data-ki-theme', theme);
+    region.setAttribute('data-ki-color-scheme', scheme);
+    if (more) region.setAttribute('data-ki-contrast', 'more');
+
+    await expect.element(image()).toBeVisible();
+    const svg = image().element();
+    const canvas = svg.querySelector('rect.canvas');
+    const text = svgText(svg, 'Yes');
+    const anchor = new DOMPoint(text.x.baseVal.getItem(0).value, text.y.baseVal.getItem(0).value);
+    const edge = [...svg.querySelectorAll<SVGPolylineElement>('polyline.edge')].find((line) =>
+      line.isPointInStroke(anchor),
+    );
+    if (!canvas || !edge) throw new Error('Expected the Yes label to cross a connector');
+    const surface = parseColor(getComputedStyle(canvas).fill);
+    const connector = getComputedStyle(edge);
+    const label = getComputedStyle(text);
+    const halo = parseColor(label.stroke);
+    const ink = parseColor(label.fill);
+
+    expect(label.paintOrder.split(' ')[0]).toBe('stroke');
+    expect(Number.parseFloat(label.strokeWidth)).toBeGreaterThan(
+      Number.parseFloat(connector.strokeWidth),
+    );
+    expect(halo).toEqual(surface);
+    expect(halo.a).toBe(1);
+    expect(Number(label.strokeOpacity)).toBe(1);
+    expect(Number(label.opacity)).toBe(1);
+    const minimum = more ? 7 : 4.5;
+    expect(contrast(ink, surface)).toBeGreaterThanOrEqual(minimum);
+    expect(contrast(ink, halo)).toBeGreaterThanOrEqual(minimum);
+    expect(contrast(parseColor(connector.stroke), halo)).toBeGreaterThanOrEqual(minimum);
+  },
+);
