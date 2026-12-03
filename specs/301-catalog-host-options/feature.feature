@@ -84,6 +84,6 @@ Feature: Catalog options for an MCP host
 
   # S12
   Scenario: The main entry reports an unreadable catalog
-    Given a catalog has a throwing accessor or its properties cannot be inspected
+    Given a catalog has a throwing accessor on a string or symbol key or its properties cannot be inspected
     When the host requests a prompt, schema or tool from the main entry
     Then it receives a malformed catalog diagnostic without the emitter evaluating any accessor

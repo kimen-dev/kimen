@@ -32,7 +32,8 @@ function hasDataProperties(catalog: object): boolean {
       return false;
     }
     const descriptors = Object.getOwnPropertyDescriptors(value);
-    for (const descriptor of Object.values(descriptors)) {
+    for (const key of Reflect.ownKeys(descriptors)) {
+      const descriptor = Reflect.get(descriptors, key) as PropertyDescriptor;
       if (!('value' in descriptor)) return false;
       pending.push(descriptor.value);
     }

@@ -246,3 +246,28 @@ it.each(['top-level', 'nested'] as const)(
     expect(reads).toBe(0);
   },
 );
+
+it('S12 rejects a symbol-keyed accessor before any root derivation reads it', () => {
+  let reads = 0;
+  const values = Object.defineProperty(['assist'], Symbol.iterator, {
+    get(): never {
+      reads += 1;
+      throw new Error('inaccessible enum iterator');
+    },
+  });
+  const chip = catalogData.components['ki-chip'];
+  const catalog = {
+    ...catalogData,
+    components: {
+      'ki-chip': { ...chip, props: { ...chip.props, type: { ...chip.props.type, values } } },
+    },
+  };
+  const results = [catalogPrompt, uiSpecJsonSchema, uiSpecTool].map((derive) => derive(catalog));
+  expect(reads).toBe(0);
+  for (const result of results) {
+    expect(result).toMatchObject({
+      ok: false,
+      issues: [{ code: 'malformed-catalog', path: 'catalog' }],
+    });
+  }
+});
