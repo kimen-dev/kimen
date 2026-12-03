@@ -1,6 +1,7 @@
 // @spec:279-react-native-display-content
 import { expect, it, jest } from '@jest/globals';
-import { screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, screen, userEvent } from '@testing-library/react-native';
+import { Text } from 'react-native';
 
 import { KiDescription } from '@kimen/react-native/ki-description';
 import { KiDescriptionList } from '@kimen/react-native/ki-description-list';
@@ -23,4 +24,29 @@ it('S2 leaves the term readable and the rich value independently accessible', as
   expect(screen.getByText('Run')).toBeOnTheScreen();
   await userEvent.setup().press(screen.getByRole('link', { name: 'View logs' }));
   expect(route.mock.calls).toEqual([['/logs']]);
+});
+
+it('S2 leaves a nested inline link visible to assistive technology and independently operable', async () => {
+  const activate = jest.fn();
+  await renderThemed(
+    <KiDescriptionList label="Deployment">
+      <KiDescription name="Logs">
+        <Text>
+          See{' '}
+          <Text>
+            <Text role="link" accessibilityLabel="Open logs" onPress={activate}>
+              details
+            </Text>
+          </Text>
+        </Text>
+      </KiDescription>
+    </KiDescriptionList>,
+    { groups: [description, list] },
+  );
+  expect(screen.getByText('Logs')).toBeOnTheScreen();
+  expect(screen.queryByLabelText('Logs: See details')).toBeNull();
+  const link = screen.getByLabelText('Open logs');
+  expect(link.props.role).toBe('link');
+  await fireEvent.press(link);
+  expect(activate).toHaveBeenCalledTimes(1);
 });

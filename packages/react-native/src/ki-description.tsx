@@ -1,7 +1,10 @@
 import { isValidElement, use } from 'react';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
+import type { TextProps } from 'react-native';
+
+import { isAuthoredControl } from './authored-interaction.js';
 import { accessibleGraphic } from './accessible-graphic.js';
 import { DescriptionFlowContext } from './description-flow.js';
 import { feedbackText } from './feedback-announcement.js';
@@ -13,19 +16,22 @@ import { useComponentTheme } from './theme-context.js';
 
 export type { KiDescriptionProps } from './generated/ki-description.js';
 
+function passiveText(content: ReactNode): boolean {
+  return overlayTextRuns(content).every((run) => {
+    if (typeof run === 'string') return true;
+    const node = run.node;
+    if (!isValidElement<TextProps>(node) || node.type !== Text || isAuthoredControl(node))
+      return false;
+    return passiveText(node.props.children);
+  });
+}
+
 /** Displays a record term and value, keeping any authored value controls independently available. */
 export function KiDescription(props: KiDescriptionProps): ReactElement {
   const { children, name } = resolveKiDescriptionProps(props);
   const { tokens, direction, boldText } = useComponentTheme('ki-description-list');
   const { stacked, columns, compact, separator, basis } = use(DescriptionFlowContext);
-  const plain = overlayTextRuns(children).every(
-    (entry) =>
-      typeof entry === 'string' ||
-      (isValidElement(entry.node) &&
-        entry.node.type === Text &&
-        !Object.hasOwn(entry.node.props as object, 'onPress')),
-  );
-  const summary = plain
+  const summary = passiveText(children)
     ? [name.trim(), feedbackText(children)].filter(Boolean).join(': ')
     : undefined;
   const typography = {
