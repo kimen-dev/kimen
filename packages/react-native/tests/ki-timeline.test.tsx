@@ -749,3 +749,38 @@ it('S7 drops an arrival removed before the 200 ms window closes', async () => {
   await advanceWindow(100);
   expect(spoken).not.toHaveBeenCalled();
 });
+
+it.each([true, false])(
+  'S7 reads the committed summary at the window boundary (resolves in time %s)',
+  async (early) => {
+    const spoken = announce();
+    let resolve!: (text: string) => void;
+    const pending = new Promise<string>((complete) => {
+      resolve = complete;
+    });
+    const feed = (inserted: boolean) => (
+      <KiTimeline>
+        {inserted && (
+          <KiTimelineItem>
+            <Suspense fallback={<Text>Loading</Text>}>
+              <Text>{pending}</Text>
+            </Suspense>
+          </KiTimelineItem>
+        )}
+      </KiTimeline>
+    );
+    const view = await renderData(feed(false), [timeline]);
+    await view.rerender(dataView(feed(true), [timeline]));
+    await measureSummary(listHost(), 'Loading');
+    expect(spoken).not.toHaveBeenCalled();
+    await advanceWindow(early ? 150 : 200);
+    if (!early) expect(spoken.mock.calls).toEqual([['Loading', { queue: true }]]);
+    await act(async () => {
+      resolve('Available');
+      await pending;
+    });
+    await measureSummary(listHost(), 'Available');
+    await advanceWindow(early ? 50 : 200);
+    expect(spoken.mock.calls).toEqual([[early ? 'Available' : 'Loading', { queue: true }]]);
+  },
+);

@@ -179,7 +179,9 @@ Use `KiMeter` with `variant="bullet"` and a `target` to show a measurement again
 
 Give each `KiTimelineItem` a stable React key. Keep the keys of its enclosing groups stable so React can preserve each row when groups move. Disclosure belongs to the mounted row. React reconciles the supplied tree as it would in a plain `View`. Sort your data before rendering rows to control chronology. The native `order` prop is accepted for contract parity. Connectors use registration order, then measured positions for rows in the shared vertical stack. Timeline batches announcements for rows that mount after the first commit. Without stable keys, React reuses rows by position. Replacing the content at a reused position can retain its expanded details and stays silent. Suspense and Activity can hide or reveal retained rows without resetting their details.
 
-Timeline observes committed text and speaks only rows that are still registered when the batch is delivered. Initial rows stay quiet for their full lifetime, including when a pending summary resolves. A newly inserted row uses its first committed text. Put Suspense around the row when its loading fallback should stay outside the live feed. Author nested text in the marker and details slots inside native `Text`. Direct string and number values are wrapped for you.
+Timeline keeps initial history silent, including when a pending summary resolves. New rows enter a 200 ms batch at registration. At delivery, each surviving row contributes its latest committed summary. If Suspense is inside the summary, the batch uses the fallback while it is visible or the resolved text if it has committed. Put Suspense around the row to announce the resolved content when the row mounts. Native uses text-layout reports for rich summaries. Later edits stay silent.
+
+Author nested text in the marker and details slots inside native `Text`. Direct string and number values are wrapped for you.
 
 Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation.
 
