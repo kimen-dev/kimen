@@ -3,7 +3,7 @@
 // @spec:046-button-loading
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Animated, I18nManager } from 'react-native';
+import { AccessibilityInfo, Animated, I18nManager, Platform } from 'react-native';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/x';
@@ -31,7 +31,63 @@ const compareGeometry = (node: ReturnType<typeof button>) => {
   return { minWidth, minHeight, width, direction };
 };
 
-it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry, block activation, announce once and retain focus affordances', async () => {
+it.each([
+  { os: 'android', kind: 'KiButton', unavailableWhileLoading: false },
+  { os: 'android', kind: 'KiIconButton', unavailableWhileLoading: false },
+  { os: 'ios', kind: 'KiButton', unavailableWhileLoading: true },
+  { os: 'ios', kind: 'KiIconButton', unavailableWhileLoading: true },
+] as const)(
+  'S6 S7 S8 S11 S12 on $os, $kind retains focus and reports loading unavailability as $unavailableWhileLoading',
+  async ({ os, kind, unavailableWhileLoading }) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const spoken =
+      os === 'ios'
+        ? announce()
+        : jest
+            .spyOn(AccessibilityInfo, 'announceForAccessibility')
+            .mockImplementation(() => undefined);
+    spoken.mockClear();
+    const action = jest.fn();
+    const make = (loading: boolean) =>
+      kind === 'KiButton' ? (
+        <KiButton loading={loading} onClick={action}>
+          {label}
+        </KiButton>
+      ) : (
+        <KiIconButton label={label} loading={loading} onClick={action} />
+      );
+    const view = await renderThemed(make(false));
+    const control = button();
+    await fireEvent(control, 'focus');
+    const outline = () =>
+      button()
+        .queryAll((node) => Number(styles(node).outlineWidth) > 0)
+        .map(styles);
+    const focused = outline();
+    expect(focused).toHaveLength(1);
+
+    for (const loading of [true, false]) {
+      await view.rerender(themed(make(loading)));
+      expect(button()).toBe(control);
+      expect(control.props).toMatchObject({
+        focusable: true,
+        accessibilityRespondsToUserInteraction: true,
+        accessibilityState: { disabled: loading && unavailableWhileLoading, busy: loading },
+      });
+      expect(outline()).toEqual(focused);
+      await fireEvent.press(control);
+      await fireEvent(control, 'click', { nativeEvent: {} });
+      await fireEvent(control, 'accessibilityTap');
+      expect(action).toHaveBeenCalledTimes(loading ? 0 : 3);
+    }
+    expect(spoken.mock.calls).toEqual(
+      os === 'ios' ? [['Loading', { queue: true }]] : [['Loading']],
+    );
+  },
+);
+
+it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry and focus, block activation, and announce once', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
   const spoken = announce();
   const action = jest.fn();
   const timing = jest.spyOn(Animated, 'timing');
@@ -77,7 +133,7 @@ it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry, block activ
       }),
     ).toHaveLength(1);
     expect(button().props.focusable).toBe(true);
-    expect(getOutline().length).toBeGreaterThan(0);
+    expect(getOutline()).toHaveLength(1);
     expect(first(hosts('RNSVGCircle')).props.r).toBeGreaterThan(0);
     await fireEvent.press(button());
     await fireEvent(button(), 'accessibilityTap');
@@ -183,6 +239,7 @@ it('S3 S4 S5 retains RTL compact layout, restores the action and honors disabled
     ),
   );
   expect(button().props.focusable).toBe(false);
+  expect(button()).toBeDisabled();
   expect(state(button()).busy).toBe(false);
   expect(hosts('RNSVGSvgView')).toHaveLength(0);
   expect(spoken).toHaveBeenCalledTimes(announcements);

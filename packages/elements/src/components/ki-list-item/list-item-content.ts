@@ -1,4 +1,5 @@
 import { shadowFocusTarget } from '../../utils/shadow-focus';
+import { normalizeListItemText } from './list-item-text';
 
 const controls = [
   'a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary',
@@ -30,9 +31,5 @@ export function hasControlName(control: Element, suppliedName?: string): boolean
 }
 
 export function slotText(nodes: readonly Node[]): string {
-  return nodes
-    .map((node) => node.textContent ?? '')
-    .join('')
-    .replace(/\s+/gu, ' ')
-    .trim();
+  return normalizeListItemText(nodes.map((node) => node.textContent ?? '').join(''));
 }

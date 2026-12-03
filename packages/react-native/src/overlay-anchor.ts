@@ -95,7 +95,7 @@ export function useMeasuredFrame(
     if (!active) return;
     const request = ++sequence.current;
     // A keyed measurement uses the fallback while the latest request is pending.
-    if (measurementKey !== undefined) setFrame(undefined);
+    if (measurementKey) setFrame(undefined);
     ref.current?.measureInWindow((x, y, width, height) => {
       if (
         request !== sequence.current ||
@@ -116,8 +116,8 @@ export function useMeasuredFrame(
   }, [active, measurementKey]);
 
   useLayoutEffect(() => {
-    if (!active) setFrame(undefined);
-    measure();
+    if (active) measure();
+    else setFrame(undefined);
     return () => {
       sequence.current += 1;
     };

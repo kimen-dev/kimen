@@ -373,6 +373,10 @@ function generateComponent(tag, definition, stencil, entry) {
       'false',
     ],
     accessibilityLabel: ['string', 'Accessible name for the control.'],
+    onEnlarge: [
+      '(source: string, restoreFocus: () => void) => void',
+      'Called once to enlarge the loaded image. Call restoreFocus after the viewer closes to return screen-reader focus to its invoker.',
+    ],
     lang: ['string', 'Explicit locale for formatting and editing.'],
     scrollOffset: ['number', 'Vertical scroll position in dp.'],
     bottomInset: ['number', 'Bottom safe-area inset in dp.'],

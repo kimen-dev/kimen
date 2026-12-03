@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { listFormValue, listSelectionValue } from './ki-list.form';
+import { listFormValue } from './ki-list.form';
+import { listSelectionValue } from './ki-list.selection';
 
 describe('list form value', () => {
   it('uses a string or null for single selection and an ordered array for multiple selection', () => {
