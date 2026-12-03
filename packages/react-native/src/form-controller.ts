@@ -31,7 +31,7 @@ export interface KiNativeFormField {
 interface NativeFormContext {
   readonly controller: KiNativeFormController;
   readonly errors: ReadonlyMap<string, string>;
-  readonly measure: (id: string) => void;
+  readonly refreshLayout: () => void;
   readonly register: (id: string, read: () => KiNativeFormField) => () => void;
 }
 
@@ -64,11 +64,7 @@ export function useRegisteredField(
   return {
     error: context?.errors.get(id),
     submit: context?.controller.submit,
-    onLayout: context
-      ? () => {
-          context.measure(id);
-        }
-      : undefined,
+    onLayout: context?.refreshLayout,
   };
 }
 
@@ -77,7 +73,7 @@ export function useKiForm(): KiNativeFormController | null {
   return use(NativeForm)?.controller ?? null;
 }
 
-function isRepeated(value: KiNativeFormEntryValue): value is readonly KiNativeFormValue[] {
+function isRepeated(value: KiNativeFormField['value']): value is readonly KiNativeFormValue[] {
   return Array.isArray(value);
 }
 

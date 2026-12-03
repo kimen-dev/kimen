@@ -36,6 +36,19 @@ it('accepts grouped currency pasted in its configured locale', () => {
   expect(codec.parse(codec.display(-1234.5))).toBe(-1234.5);
 });
 
+it('keeps accounting signs and localized unit affixes in the formatted codec', () => {
+  const accounting = createNumberCodec('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    currencySign: 'accounting',
+  });
+  const unit = createNumberCodec('fr-FR', { style: 'unit', unit: 'meter' });
+
+  expect(accounting.parse(accounting.display(-1234.5))).toBe(-1234.5);
+  expect(accounting.parse('(-$1,234.50)')).toBeUndefined();
+  expect(unit.parse(unit.display(1234.5))).toBe(1234.5);
+});
+
 it.each([
   ['en-US', '1,234.', 1234],
   ['de-DE', '+1.234,5E+2', 123450],
