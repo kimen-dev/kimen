@@ -1,8 +1,12 @@
 #include <algorithm>
 #include <cstdlib>
+#include <iomanip>
 #include <iostream>
 #include <sstream>
+#include <stdexcept>
 #include <string>
+#include <unordered_map>
+#include <vector>
 #include <yoga/Yoga.h>
 
 struct TextMetrics {
@@ -36,47 +40,143 @@ YGSize measureText(YGNodeConstRef node, float width, YGMeasureMode mode, float, 
   };
 }
 
+struct LengthStyle {
+  void (*points)(YGNodeRef, float);
+  void (*percent)(YGNodeRef, float) = nullptr;
+  void (*automatic)(YGNodeRef) = nullptr;
+};
+
+float length(const std::string& value) {
+  char* end;
+  const float number = std::strtof(value.c_str(), &end);
+  if (end == value.c_str() || (*end != '\0' && std::string(end) != "%")) {
+    throw std::invalid_argument("Unsupported layout length: " + value);
+  }
+  return number;
+}
+
+void applyStyle(YGNodeRef node, const std::string& property, const std::string& value) {
+  static const std::unordered_map<std::string, YGDirection> directions{
+    {"inherit", YGDirectionInherit}, {"ltr", YGDirectionLTR}, {"rtl", YGDirectionRTL},
+  };
+  static const std::unordered_map<std::string, YGFlexDirection> flow{
+    {"row", YGFlexDirectionRow}, {"row-reverse", YGFlexDirectionRowReverse},
+    {"column", YGFlexDirectionColumn}, {"column-reverse", YGFlexDirectionColumnReverse},
+  };
+  static const std::unordered_map<std::string, YGAlign> alignment{
+    {"auto", YGAlignAuto}, {"flex-start", YGAlignFlexStart}, {"flex-end", YGAlignFlexEnd},
+    {"center", YGAlignCenter}, {"stretch", YGAlignStretch}, {"baseline", YGAlignBaseline},
+    {"start", YGAlignStart}, {"end", YGAlignEnd},
+  };
+  static const std::unordered_map<std::string, LengthStyle> lengths{
+    {"width", {YGNodeStyleSetWidth, YGNodeStyleSetWidthPercent, YGNodeStyleSetWidthAuto}},
+    {"height", {YGNodeStyleSetHeight, YGNodeStyleSetHeightPercent, YGNodeStyleSetHeightAuto}},
+    {"minWidth", {YGNodeStyleSetMinWidth, YGNodeStyleSetMinWidthPercent}},
+    {"maxWidth", {YGNodeStyleSetMaxWidth, YGNodeStyleSetMaxWidthPercent}},
+    {"minHeight", {YGNodeStyleSetMinHeight, YGNodeStyleSetMinHeightPercent}},
+    {"maxHeight", {YGNodeStyleSetMaxHeight, YGNodeStyleSetMaxHeightPercent}},
+    {"flex", {YGNodeStyleSetFlex}},
+    {"flexGrow", {YGNodeStyleSetFlexGrow}},
+    {"flexShrink", {YGNodeStyleSetFlexShrink}},
+    {"flexBasis", {YGNodeStyleSetFlexBasis, YGNodeStyleSetFlexBasisPercent, YGNodeStyleSetFlexBasisAuto}},
+  };
+  static const std::unordered_map<std::string, YGGutter> gaps{
+    {"gap", YGGutterAll}, {"rowGap", YGGutterRow}, {"columnGap", YGGutterColumn},
+  };
+  static const std::unordered_map<std::string, YGEdge> edges{
+    {"", YGEdgeAll}, {"Block", YGEdgeVertical}, {"Inline", YGEdgeHorizontal},
+    {"Vertical", YGEdgeVertical}, {"Horizontal", YGEdgeHorizontal},
+    {"Top", YGEdgeTop}, {"Bottom", YGEdgeBottom}, {"Left", YGEdgeLeft}, {"Right", YGEdgeRight},
+    {"Start", YGEdgeStart}, {"End", YGEdgeEnd}, {"BlockStart", YGEdgeTop}, {"BlockEnd", YGEdgeBottom},
+    {"InlineStart", YGEdgeStart}, {"InlineEnd", YGEdgeEnd},
+  };
+
+  const bool percent = value.ends_with('%');
+  if (property == "direction") {
+    YGNodeStyleSetDirection(node, directions.at(value));
+  } else if (property == "flexDirection") {
+    YGNodeStyleSetFlexDirection(node, flow.at(value));
+  } else if (property == "alignItems") {
+    YGNodeStyleSetAlignItems(node, alignment.at(value));
+  } else if (property == "alignSelf") {
+    YGNodeStyleSetAlignSelf(node, alignment.at(value));
+  } else if (auto sized = lengths.find(property); sized != lengths.end()) {
+    const auto& style = sized->second;
+    if (value == "auto" && style.automatic) style.automatic(node);
+    else if (percent && style.percent) style.percent(node, length(value));
+    else style.points(node, length(value));
+  } else if (auto gap = gaps.find(property); gap != gaps.end()) {
+    (percent ? YGNodeStyleSetGapPercent : YGNodeStyleSetGap)(node, gap->second, length(value));
+  } else if (property.starts_with("padding")) {
+    (percent ? YGNodeStyleSetPaddingPercent : YGNodeStyleSetPadding)(
+      node, edges.at(property.substr(7)), length(value));
+  } else if (property.starts_with("margin")) {
+    const auto edge = edges.at(property.substr(6));
+    if (value == "auto") YGNodeStyleSetMarginAuto(node, edge);
+    else (percent ? YGNodeStyleSetMarginPercent : YGNodeStyleSetMargin)(node, edge, length(value));
+  }
+}
+
+struct LayoutNode {
+  YGNodeRef node;
+  int parent;
+};
+
+float offset(const std::vector<LayoutNode>& nodes, int index, float (*coordinate)(YGNodeConstRef)) {
+  float sum = 0;
+  while (index >= 0) {
+    const auto& entry = nodes.at(index);
+    sum += coordinate(entry.node);
+    index = entry.parent;
+  }
+  return sum;
+}
+
 int main(int argc, char** argv) {
-  if (argc != 11) return 2;
-  const auto number = [argv](int index) { return std::strtof(argv[index], nullptr); };
-  const float width = number(2);
-  const float blockPadding = number(3);
-  const float inlinePadding = number(4);
-  const float gap = number(5);
-  const float glyphSize = number(6);
-  const float glyphOffset = number(7);
-  const float fontScale = number(10);
+  if (argc != 5) return 2;
 
-  // The text backend is deterministic. Yoga measures the real flex tree with
-  // a glyph advance of 0.55 em and the line height from the rendered note.
-  TextMetrics metrics{argv[1], number(8) * fontScale * 0.55f, number(9) * fontScale};
-  auto note = YGNodeNew();
-  auto glyph = YGNodeNew();
-  auto body = YGNodeNew();
-  auto text = YGNodeNew();
-  YGNodeStyleSetWidth(note, width);
-  YGNodeStyleSetFlexDirection(note, YGFlexDirectionRow);
-  YGNodeStyleSetAlignItems(note, YGAlignFlexStart);
-  YGNodeStyleSetPadding(note, YGEdgeVertical, blockPadding);
-  YGNodeStyleSetPadding(note, YGEdgeHorizontal, inlinePadding);
-  YGNodeStyleSetGap(note, YGGutterAll, gap);
-  YGNodeStyleSetWidth(glyph, glyphSize);
-  YGNodeStyleSetHeight(glyph, glyphSize);
-  YGNodeStyleSetMargin(glyph, YGEdgeTop, glyphOffset);
-  YGNodeStyleSetFlex(body, 1);
-  YGNodeSetContext(text, &metrics);
-  YGNodeSetMeasureFunc(text, measureText);
-  YGNodeInsertChild(note, glyph, 0);
-  YGNodeInsertChild(note, body, 1);
-  YGNodeInsertChild(body, text, 0);
-  YGNodeCalculateLayout(note, width, YGUndefined, YGDirectionLTR);
+  // Yoga receives the rendered layout. Only text shaping uses deterministic
+  // metrics, with a 0.55 em advance and the rendered scaled line height.
+  TextMetrics metrics{argv[1], length(argv[3]) * 0.55f, length(argv[4])};
+  std::vector<LayoutNode> nodes;
+  int glyph = -1;
+  int text = -1;
+  int parent;
+  std::string kind;
+  unsigned count;
+  while (std::cin >> parent >> kind >> count) {
+    const auto node = YGNodeNew();
+    const int index = static_cast<int>(nodes.size());
+    if (parent >= 0) {
+      const auto ancestor = nodes.at(parent).node;
+      YGNodeInsertChild(ancestor, node, YGNodeGetChildCount(ancestor));
+    }
+    nodes.push_back({node, parent});
+    for (unsigned field = 0; field < count; ++field) {
+      std::string property, value;
+      if (!(std::cin >> property >> std::quoted(value))) return 2;
+      applyStyle(node, property, value);
+    }
+    if (kind == "glyph") glyph = index;
+    if (kind == "text") {
+      text = index;
+      YGNodeSetContext(node, &metrics);
+      YGNodeSetMeasureFunc(node, measureText);
+    }
+  }
+  if (nodes.empty() || glyph < 0 || text < 0) return 2;
 
-  const float textLeft = YGNodeLayoutGetLeft(body) + YGNodeLayoutGetLeft(text);
-  const float textHeight = YGNodeLayoutGetHeight(text);
-  const float textBottom = YGNodeLayoutGetTop(body) + YGNodeLayoutGetTop(text) + textHeight;
+  const auto note = nodes.front().node;
+  YGNodeCalculateLayout(note, length(argv[2]), YGUndefined, YGDirectionInherit);
+  const auto glyphLeft = offset(nodes, glyph, YGNodeLayoutGetLeft);
+  const auto textLeft = offset(nodes, text, YGNodeLayoutGetLeft);
+  const auto textHeight = YGNodeLayoutGetHeight(nodes.at(text).node);
+  const auto bottom = offset(nodes, text, YGNodeLayoutGetTop) + textHeight;
+  const auto noteLeft = YGNodeLayoutGetLeft(note);
   std::cout << YGNodeLayoutGetHeight(note) << ' '
-            << YGNodeLayoutGetLeft(glyph) + YGNodeLayoutGetWidth(glyph) << ' '
-            << textLeft << ' ' << textLeft + YGNodeLayoutGetWidth(text) << ' '
-            << textHeight << ' ' << textBottom << '\n';
+            << noteLeft << ' ' << noteLeft + YGNodeLayoutGetWidth(note) << ' '
+            << glyphLeft << ' ' << glyphLeft + YGNodeLayoutGetWidth(nodes.at(glyph).node) << ' '
+            << textLeft << ' ' << textLeft + YGNodeLayoutGetWidth(nodes.at(text).node) << ' '
+            << textHeight << ' ' << bottom << '\n';
   YGNodeFreeRecursive(note);
 }
