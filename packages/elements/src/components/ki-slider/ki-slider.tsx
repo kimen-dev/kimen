@@ -9,18 +9,24 @@ import {
   snapValue,
 } from './ki-slider.math';
 
+import {
+  beginSliderDrag,
+  serializeSlider as serialize,
+  sliderChanged,
+  sliderDragCandidate,
+  type SliderThumb,
+  updateSliderThumb,
+} from './ki-slider.transition.js';
+
 export type KiSliderFormat = 'number' | 'percent' | 'currency';
 export type KiSliderOrientation = 'horizontal' | 'vertical';
 
 const DEFAULT_LABEL = 'Slider';
 const MINIMUM_LABEL = 'minimum';
 const MAXIMUM_LABEL = 'maximum';
-type Thumb = 0 | 1;
+type Thumb = SliderThumb;
 
 const percent = (fraction: number) => `${String(fraction * 100)}%`;
-const serialize = (selection: SliderSelection, range: boolean): number | string =>
-  range ? selection.join(',') : selection[0];
-
 function labelText(value: string | undefined, fallback: string): string {
   const text = value?.trim();
   return text === undefined || text === '' ? fallback : text;
@@ -196,12 +202,10 @@ export class KiSlider {
   }
 
   private updateThumb(thumb: Thumb, candidate: number): boolean {
-    const [lower, upper] = readSelection(this.value, this.range, this.scale);
-    const snapped = snapValue(candidate, this.scale);
-    const nextLower = thumb === 0 ? (this.range ? Math.min(snapped, upper) : snapped) : lower;
-    const nextUpper = thumb === 1 ? Math.max(snapped, lower) : upper;
-    if (nextLower === lower && nextUpper === upper) return false;
-    this.value = serialize([nextLower, nextUpper], this.range);
+    const previous = readSelection(this.value, this.range, this.scale);
+    const next = updateSliderThumb(previous, thumb, candidate, this.range, this.scale);
+    if (!sliderChanged(previous, next)) return false;
+    this.value = serialize(next, this.range);
     this.emit('input');
     return true;
   }
@@ -247,31 +251,19 @@ export class KiSlider {
       return;
     const start = readSelection(this.value, this.range, this.scale);
     const position = this.pointerFraction(event);
-    const lower = scaleFraction(start[0], this.scale);
-    const upper = scaleFraction(start[1], this.scale);
     const target = event.target;
     const hitThumb = target === this.thumbs[0] || target === this.thumbs[1];
-    const nearUpper = Math.abs(position - upper) < Math.abs(position - lower);
-    const thumb = this.range && nearUpper ? 1 : 0;
-    const offset = hitThumb ? position - (thumb === 0 ? lower : upper) : 0;
+    const drag = beginSliderDrag(start, position, hitThumb, this.range, this.scale);
 
     event.preventDefault();
-    this.drag = {
-      id: event.pointerId,
-      thumb,
-      start,
-      offset,
-      chooseDirection: this.range && start[0] === start[1],
-    };
+    this.drag = { id: event.pointerId, ...drag };
     this.interaction?.setPointerCapture(event.pointerId);
-    this.thumbs[thumb]?.focus({ preventScroll: true });
+    this.thumbs[drag.thumb]?.focus({ preventScroll: true });
     if (!hitThumb) this.movePointer(event, this.drag);
   };
 
   private movePointer(event: PointerEvent, drag: Drag): void {
-    const fraction = Math.max(0, Math.min(1, this.pointerFraction(event) - drag.offset));
-    const { min, max } = this.scale;
-    const candidate = fraction * max + (1 - fraction) * min;
+    const candidate = sliderDragCandidate(this.pointerFraction(event), drag.offset, this.scale);
     if (drag.chooseDirection && snapValue(candidate, this.scale) !== drag.start[0]) {
       drag.thumb = candidate < drag.start[0] ? 0 : 1;
       drag.chooseDirection = false;
@@ -296,8 +288,8 @@ export class KiSlider {
   private readonly onPointerUp = (event: PointerEvent): void => {
     if (this.drag?.id !== event.pointerId) return;
     const drag = this.endDrag();
-    const [lower, upper] = readSelection(this.value, this.range, this.scale);
-    if (drag !== undefined && (lower !== drag.start[0] || upper !== drag.start[1])) {
+    const selection = readSelection(this.value, this.range, this.scale);
+    if (drag !== undefined && sliderChanged(drag.start, selection)) {
       this.emit('change');
     }
   };

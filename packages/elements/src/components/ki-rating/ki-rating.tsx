@@ -4,6 +4,7 @@ import { AttachInternals, Component, Element, Event, h, Prop, State, Watch } fro
 import type { EventEmitter } from '@stencil/core';
 import { getKeyboardIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
+import { changedRating, ratingArtwork, ratingLabel } from './ki-rating.selection.js';
 import { resolveRatingIcon } from './ki-rating.glyph';
 import { ratingMax, ratingStep, ratingValue } from './ki-rating.scale';
 
@@ -168,15 +169,17 @@ export class KiRating {
 
   private format(pattern: string | null, fallback: string, value: number, max: number): string {
     // Stencil delivers null when the attribute that supplied a pattern is removed.
-    return (pattern ?? fallback)
-      .replaceAll('{value}', String(value))
-      .replaceAll('{max}', String(max));
+    return ratingLabel(pattern ?? fallback, value, max);
   }
 
   private onChoiceChange = (event: Event): void => {
     const radio = event.currentTarget as HTMLInputElement;
-    const value = Number(radio.value);
-    if (!this.unavailable && radio.checked && value !== this.value) {
+    const value = changedRating(
+      this.value,
+      Number(radio.value),
+      this.unavailable || !radio.checked,
+    );
+    if (value !== undefined) {
       this.value = value;
       this.kiChange.emit({ value });
     }
@@ -206,8 +209,9 @@ export class KiRating {
   };
 
   private renderGlyph(icon: string, position: number, displayed: number) {
-    const filled = displayed >= position;
-    const half = displayed === position - 0.5;
+    const artwork = ratingArtwork(position, displayed);
+    const filled = artwork === 'filled';
+    const half = artwork === 'half';
     return (
       <span key={`glyph-${String(position)}`} part="glyph" aria-hidden="true">
         {!filled && <ki-icon key="outline" name={icon} class="outline" />}
@@ -244,7 +248,16 @@ export class KiRating {
   }
 
   render() {
-    const icon = resolveRatingIcon(this.iconName, this.optionSingularLabel, this.optionLabel);
+    const icon = resolveRatingIcon(
+      this.iconName,
+      this.optionSingularLabel,
+      this.optionLabel,
+      process.env.NODE_ENV === 'development'
+        ? (message) => {
+            console.warn(message);
+          }
+        : undefined,
+    );
     const max = ratingMax(this.max);
     const positions = Array.from({ length: max }, (_, index) => index + 1);
     if (this.readonly) {

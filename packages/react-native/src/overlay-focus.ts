@@ -6,7 +6,7 @@ import type { View } from 'react-native';
 export type OverlayFocusTarget = ComponentRef<typeof View>;
 export type OverlayOpenerRef = RefObject<OverlayFocusTarget | null>;
 
-function focusOverlayTarget(target: OverlayFocusTarget | null | undefined): void {
+export function focusOverlayTarget(target: OverlayFocusTarget | null | undefined): void {
   if (!target) return;
   const handle = findNodeHandle(target);
   if (typeof handle !== 'number') return;

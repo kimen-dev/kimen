@@ -7,7 +7,20 @@ import '../../../icons/thumbs-up.js';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { resolveRatingIcon } from './ki-rating.glyph';
+import { resolveRatingIcon as resolveIcon } from './ki-rating.glyph';
+
+function resolveRatingIcon(name: string | null, singular: string | null, plural: string | null) {
+  return resolveIcon(
+    name,
+    singular,
+    plural,
+    process.env.NODE_ENV === 'development'
+      ? (message) => {
+          console.warn(message);
+        }
+      : undefined,
+  );
+}
 import { ratingMax, ratingStep, ratingValue } from './ki-rating.scale';
 
 describe('rating glyph diagnostics', () => {
