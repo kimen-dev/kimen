@@ -15,6 +15,7 @@ import {
   startKeyboardPress,
 } from '../../utils/keyboard-press.js';
 import { reorderGrip } from '../ki-chip-group/ki-chip-group.grip.js';
+import { chipActivation } from './ki-chip.activation.js';
 import {
   chipType,
   focusAfterChipRemoval,
@@ -124,13 +125,11 @@ export class KiChip {
   }
 
   private readonly activate = (): void => {
-    if (this.disabled) {
-      return;
-    }
-    if (this.kind === 'filter') {
-      this.selected = !this.selected;
+    const activation = chipActivation(this.kind, this.disabled, this.selected);
+    if (activation?.kind === 'change') {
+      this.selected = activation.selected;
       this.kiChange.emit({ selected: this.selected });
-    } else {
+    } else if (activation) {
       this.kiActivate.emit({ value: this.value });
     }
   };
