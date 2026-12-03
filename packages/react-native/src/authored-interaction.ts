@@ -1,12 +1,26 @@
 import { Children, isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, TextInput } from 'react-native';
+import type { ViewProps } from 'react-native';
 
 import { isMarkedInteractive } from './interactive-mark.js';
 
-interface ActionProps {
+type AccessibleNameProps = Pick<
+  ViewProps,
+  'accessibilityLabel' | 'accessibilityLabelledBy' | 'aria-label' | 'aria-labelledby'
+>;
+
+interface ActionProps
+  extends AccessibleNameProps,
+    Pick<
+      ViewProps,
+      | 'onMoveShouldSetResponder'
+      | 'onResponderGrant'
+      | 'onResponderMove'
+      | 'onResponderRelease'
+      | 'onStartShouldSetResponder'
+    > {
   readonly children?: ReactNode;
-  readonly accessibilityLabel?: string;
   readonly accessibilityRole?: string;
   readonly role?: string;
   readonly onPress?: unknown;
@@ -18,17 +32,51 @@ interface ActionProps {
   readonly accessibilityActions?: readonly unknown[];
 }
 
-const actionRoles = new Set(['button', 'checkbox', 'link', 'radio', 'switch', 'slider']);
+const actionRoles = new Set([
+  'adjustable',
+  'button',
+  'checkbox',
+  'combobox',
+  'dropdownlist',
+  'imagebutton',
+  'keyboardkey',
+  'link',
+  'menuitem',
+  'option',
+  'radio',
+  'scrollbar',
+  'search',
+  'searchbox',
+  'slider',
+  'spinbutton',
+  'switch',
+  'tab',
+  'togglebutton',
+  'treeitem',
+]);
+
+export function hasAuthoredName(props: AccessibleNameProps): boolean {
+  return (
+    props.accessibilityLabel !== undefined ||
+    props.accessibilityLabelledBy !== undefined ||
+    props['aria-label'] !== undefined ||
+    props['aria-labelledby'] !== undefined
+  );
+}
 
 export function isAuthoredControl(node: ReactNode): node is ReactElement<ActionProps> {
   if (!isValidElement<ActionProps>(node)) return false;
   const { type, props } = node;
+  // React Native calls responder predicates during gestures with the actual event.
   return (
     type === Pressable ||
     type === TextInput ||
     (typeof type !== 'string' && isMarkedInteractive(type)) ||
     actionRoles.has(props.role ?? props.accessibilityRole ?? '') ||
     Boolean(props.accessibilityActions?.length) ||
+    (typeof props.onResponderMove === 'function' &&
+      (typeof props.onStartShouldSetResponder === 'function' ||
+        typeof props.onMoveShouldSetResponder === 'function')) ||
     [
       props.onPress,
       props.onLongPress,
@@ -36,6 +84,8 @@ export function isAuthoredControl(node: ReactNode): node is ReactElement<ActionP
       props.onValueChange,
       props.onAccessibilityTap,
       props.onAccessibilityAction,
+      props.onResponderGrant,
+      props.onResponderRelease,
     ].some((handler) => typeof handler === 'function')
   );
 }
