@@ -18,7 +18,7 @@ import {
   updateMentionRanges,
 } from '#kimen-shared/ki-prompt-input-mentions';
 import type { MentionQuery, MentionRange } from '#kimen-shared/ki-prompt-input-mentions';
-import { useInsertionEffect, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
 import { Text, TextInput, View } from 'react-native';
 
@@ -239,7 +239,9 @@ export function KiPromptInput(props: KiPromptInputProps) {
   });
 
   useFeedbackAnnouncement(writingMessage, false, streaming);
-  useFeedbackAnnouncement(fileFeedback, false, Boolean(fileFeedback));
+  useEffect(() => {
+    if (permitted && fileBatch.feedback) announceFeedback(fileBatch.feedback, false);
+  }, [fileBatch, permitted]);
   useFeedbackAnnouncement(
     results ? mentionResultsLabel.replaceAll('{list}', () => results.request.label) : '',
     false,

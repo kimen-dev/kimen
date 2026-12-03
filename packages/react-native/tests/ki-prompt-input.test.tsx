@@ -1,5 +1,6 @@
 // @native:ki-prompt-input
 // @spec:116-ki-prompt-input
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiForm } from '@kimen/react-native/ki-form';
 import type { KiNativeFormController } from '@kimen/react-native/ki-form';
 import { KiPromptInput } from '@kimen/react-native/ki-prompt-input';
@@ -7,15 +8,16 @@ import type {
   KiPromptInputProps,
   KiPromptSuggestDetail,
 } from '@kimen/react-native/ki-prompt-input';
+import { tokens as buttonTheme } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as form } from '@kimen/react-native/theme/onmars/ki-form';
 import { tokens as prompt } from '@kimen/react-native/theme/onmars/ki-prompt-input';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { createRef } from 'react';
-import { I18nManager, Text } from 'react-native';
+import { AccessibilityInfo, Dimensions, I18nManager, Platform, Text, View } from 'react-native';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { action } from './overlay-support.js';
-import { announce, state, styles } from './support.js';
+import { announce, first, state, styles } from './support.js';
 
 const label = 'Message Kimen Assistant';
 const field = () => screen.getByLabelText(label);
@@ -58,7 +60,7 @@ it('S1 S3 S4 keeps the exact byte size and rejects type, count and size violatio
   expect(screen.queryByRole('button', { name: 'Remove incidents.csv' })).toBeNull();
 });
 
-it('S2 S16 S17 S18 S19 S21 S22 S23 S24 S25 bounds draft growth and preserves real action targets', async () => {
+it('S2 S16 S17 S18 S23 bounds draft growth and preserves real action targets', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   await renderNavigation(
     <KiPromptInput label={label} accept=".csv" pickAttachments={() => []} />,
@@ -134,7 +136,7 @@ it('S7 S11 S12 removes the selected file and clears attachments when acceptance 
   expect(screen.queryByRole('button', { name: 'Attach files' })).toBeNull();
 });
 
-it('S13 S14 S15 S31 registers text, restores the initial draft and excludes a disabled field', async () => {
+it('S13 S14 S15 registers text, restores the initial draft and excludes a disabled field', async () => {
   const controller = createRef<KiNativeFormController>();
   const viewOf = (disabled: boolean) => (
     <KiForm formRef={controller}>
@@ -230,4 +232,105 @@ it('S7 ignores an outstanding picker result after the host disables attachments'
   });
   await view.rerender(navigationThemed(viewOf('.csv'), groups));
   expect(screen.queryByRole('button', { name: 'Remove incidents.csv' })).toBeNull();
+});
+
+it('S4 announces identical size feedback for every completed picker batch', async () => {
+  const spoken = announce();
+  await renderNavigation(
+    <KiPromptInput label={label} accept=".csv" maxSize={10} pickAttachments={() => [oversized]} />,
+    groups,
+  );
+  await fireEvent.press(action('Attach files'));
+  await fireEvent.press(action('Attach files'));
+  expect(spoken.mock.calls).toEqual(
+    Array.from({ length: 2 }, () => [
+      'oversized.csv exceeds the file size limit.',
+      { queue: true },
+    ]),
+  );
+});
+
+const ringsWithin = (node: ReturnType<typeof action>) =>
+  node.queryAll((child) => {
+    const { position, borderWidth } = styles(child);
+    return position === 'absolute' && typeof borderWidth === 'number' && borderWidth > 0;
+  });
+
+it('S19 S21 paints one enclosure focus indicator with an older Android contrast fallback', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.spyOn(Platform, 'Version', 'get').mockReturnValue(27);
+  jest.spyOn(AccessibilityInfo, 'isHighTextContrastEnabled').mockResolvedValue(true);
+  await renderNavigation(<KiPromptInput label={label} />, groups);
+  expect(ringsWithin(composer())).toHaveLength(0);
+  await fireEvent(field(), 'focus');
+  const rings = ringsWithin(composer());
+  expect(rings).toHaveLength(1);
+  expect(rings[0]).toHaveStyle({ borderWidth: 3, borderColor: '#bb4e2a' });
+  expect(composer()).toHaveStyle({ borderWidth: 1 });
+  expect(ringsWithin(field())).toHaveLength(0);
+  await fireEvent(field(), 'blur');
+  expect(ringsWithin(composer())).toHaveLength(0);
+});
+
+it('S22 leaves inline constraints unchanged when a draft grows in a narrow row', async () => {
+  await renderNavigation(
+    <View style={{ width: 240, flexDirection: 'row' }}>
+      <Text>Label</Text>
+      <KiPromptInput label={label} />
+    </View>,
+    groups,
+  );
+  expect(composer()).toHaveStyle({ minWidth: 0, flexShrink: 1 });
+  const before = styles(composer());
+  await fireEvent.changeText(field(), 'A draft that wraps inside its allocated space');
+  await fireEvent(field(), 'contentSizeChange', {
+    nativeEvent: { contentSize: { width: 420, height: 94 } },
+  });
+  expect(styles(composer())).toEqual(before);
+  expect(field()).toHaveStyle({ minWidth: 0, height: 94 });
+});
+
+it('S24 paints independent focus rings on Attach, Send and Stop', async () => {
+  const viewOf = (streaming: boolean) => (
+    <KiPromptInput
+      label={label}
+      defaultValue="Draft"
+      accept=".csv"
+      pickAttachments={() => []}
+      status={streaming ? 'streaming' : 'idle'}
+    />
+  );
+  const view = await renderNavigation(viewOf(false), groups);
+  for (const [current, other] of [
+    ['Attach files', 'Send'],
+    ['Send', 'Attach files'],
+  ] as const) {
+    await fireEvent(action(current), 'focus');
+    expect(ringsWithin(action(current))).toHaveLength(2);
+    expect(ringsWithin(action(other))).toHaveLength(0);
+    await fireEvent(action(current), 'blur');
+  }
+  await view.rerender(navigationThemed(viewOf(true), groups));
+  await fireEvent(action('Stop generating'), 'focus');
+  expect(ringsWithin(action('Stop generating'))).toHaveLength(2);
+  expect(ringsWithin(action('Attach files'))).toHaveLength(0);
+});
+
+it('S25 uses the large onmars button corner for the composer and its editor height', async () => {
+  const window = Dimensions.get('window');
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...window, fontScale: 1 });
+  await renderNavigation(
+    <>
+      <KiPromptInput label={label} />
+      <KiButton size="lg">Reference</KiButton>
+    </>,
+    [...groups, buttonTheme],
+  );
+  const button = styles(
+    first(action('Reference').queryAll((node) => styles(node).borderRadius !== undefined)),
+  );
+  expect(styles(composer()).borderRadius).toBe(button.borderRadius);
+  expect(styles(field()).height).toBe(button.minHeight);
+  await fireEvent(field(), 'focus');
+  expect(styles(composer()).boxShadow).toHaveLength(1);
 });
