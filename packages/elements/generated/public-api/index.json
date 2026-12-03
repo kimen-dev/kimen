@@ -33,6 +33,11 @@
             "deprecatedSince": null,
             "replacement": null,
             "target": "./loader/index.js"
+          },
+          "./register": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./loader/with-dependencies.js"
           }
         },
         "modules": {
@@ -3746,6 +3751,18 @@
               }
             },
             "target": "./loader/index.js"
+          },
+          "./register": {
+            "declaration": "./loader/with-dependencies.d.ts",
+            "symbols": {
+              "defineWithDependencies": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export declare function defineWithDependencies(tags: readonly string[]): Promise<void>;"
+              }
+            },
+            "target": "./loader/with-dependencies.js"
           }
         },
         "rootSymbols": {
@@ -180207,5 +180224,5 @@
       }
     }
   },
-  "surfaceSha256": "8b1eafa01dd09be712d6137447bf8a829d1bac4d0f90890abdd9bfaa21e7f2dd"
+  "surfaceSha256": "fa1d7d25dba09f72da5d2ee75e26b40ad7ec02818a68eab965e9f9ddc058df2b"
 }

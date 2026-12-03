@@ -324,7 +324,7 @@ it.each([[], ['tokens', 'surfaces']])(
 it('creates sorted ATTW entrypoint groups from the direct inventory', () => {
   expect(createAttwPlan([...inventory].reverse())).toEqual({
     rootEntrypoints: ['.'],
-    loaderEntrypoints: ['./loader'],
+    loaderEntrypoints: ['./loader', './register'],
     componentEntrypoints: ['./ki-alert', './ki-button'],
   });
 });

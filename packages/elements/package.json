@@ -17,6 +17,8 @@
     "icons",
     "loader/index.d.ts",
     "loader/index.js",
+    "loader/with-dependencies.d.ts",
+    "loader/with-dependencies.js",
     "loader/register",
     "generated/custom-elements.json",
     "llms.txt",
@@ -160,6 +162,10 @@
     "./loader": {
       "types": "./loader/index.d.ts",
       "import": "./loader/index.js"
+    },
+    "./register": {
+      "types": "./loader/with-dependencies.d.ts",
+      "import": "./loader/with-dependencies.js"
     },
     "./ki-*": {
       "types": "./dist/components/ki-*.d.ts",

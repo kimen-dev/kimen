@@ -164,6 +164,10 @@ test('safe package contract permits only the declared package targets', () => {
   const valid = {
     '.': { types: './dist/types/index.d.ts', import: './dist/index.js' },
     './loader': { types: './loader/index.d.ts', import: './loader/index.js' },
+    './register': {
+      types: './loader/with-dependencies.d.ts',
+      import: './loader/with-dependencies.js',
+    },
     './ki-*': {
       types: './dist/components/ki-*.d.ts',
       import: './dist/components/ki-*.js',
