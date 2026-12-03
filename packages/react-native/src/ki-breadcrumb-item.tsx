@@ -8,7 +8,6 @@ import { resolveKiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js'
 import type { KiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
 import { navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
-import { plainSlotText } from './overlay-text.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
@@ -32,7 +31,9 @@ export function KiBreadcrumbItem(props: KiBreadcrumbItemProps) {
     ];
   const type: TextStyle = { color: ink, fontSize: tokens['ki-typography-size-body'] };
   const content = <OverlayContent style={type}>{children}</OverlayContent>;
-  const label = accessibilityLabel ?? plainSlotText(children).trim();
+  const currentPage = currentLabel
+    .replaceAll('{label}', '')
+    .replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu, '');
   const style = {
     minHeight: target,
     flexShrink: 1,
@@ -46,7 +47,8 @@ export function KiBreadcrumbItem(props: KiBreadcrumbItemProps) {
     return (
       <View
         {...(here || accessibilityLabel ? passiveAccessibility() : undefined)}
-        accessibilityLabel={here ? currentLabel.replaceAll('{label}', label) : accessibilityLabel}
+        accessibilityLabel={accessibilityLabel}
+        accessibilityValue={here ? { text: currentPage } : undefined}
         style={{ ...style, backgroundColor: here ? tokens['ki-breadcrumb-current-bg'] : undefined }}
       >
         {content}
