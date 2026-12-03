@@ -20,7 +20,7 @@ import {
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import type { ViewInstance } from 'react-native';
+import type { TextInstance, ViewInstance } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
 import type * as MockNativeHost from './timeline-host-mock.js';
@@ -1187,7 +1187,43 @@ it('S7 skips fully clipped fallbacks by layout size and reads through boxless vi
   ]);
 }, 2500);
 
-it('S8 gives authored fallback paragraphs the summary defaults and honors explicit styles', async () => {
+it('S7 skips an authored paragraph clipped to zero layout height before rotation', async () => {
+  const spoken = announce();
+  const pending = pendingSummary();
+  const rotated = jest.fn<(paragraph: TextInstance | null) => void>();
+  const view = await renderData(<KiTimeline />, [timeline]);
+  await view.rerender(
+    dataView(
+      <KiTimeline>
+        <KiTimelineItem>
+          <Suspense
+            fallback={
+              <>
+                <Text
+                  ref={rotated}
+                  style={{ height: 0, overflow: 'hidden', transform: [{ rotate: '45deg' }] }}
+                >
+                  Clipped authored paragraph
+                </Text>
+                <Text>Visible authored paragraph</Text>
+              </>
+            }
+          >
+            <Text>{pending}</Text>
+          </Suspense>
+        </KiTimelineItem>
+      </KiTimeline>,
+      [timeline],
+    ),
+  );
+  const rotatedBounds = rotated.mock.calls[0]?.[0]?.getBoundingClientRect();
+  expect(rotatedBounds?.width).toBeGreaterThan(0);
+  expect(rotatedBounds?.height).toBeGreaterThan(0);
+  await advanceWindow();
+  expect(spoken.mock.calls).toEqual([['Visible authored paragraph', { queue: true }]]);
+}, 2500);
+
+it('S7 gives authored fallback paragraphs the summary defaults and honors explicit styles', async () => {
   const pending = new Promise<string>(() => {
     // Keep the two fallbacks committed.
   });

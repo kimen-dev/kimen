@@ -17,9 +17,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ComponentProps, ReactElement, ReactNode } from 'react';
+import type { ComponentProps, ReactElement, ReactNode, Ref } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import type { HostInstance, TextStyle, ViewInstance } from 'react-native';
+import type { HostInstance, StyleProp, TextStyle, ViewStyle } from 'react-native';
 
 import { Control } from './control.js';
 import { disclosureActions } from './disclosure-actions.js';
@@ -78,10 +78,13 @@ function visibleText(summary: HostInstance): string {
   return read(summary);
 }
 
-function SummaryView({ ref, ...props }: ComponentProps<typeof View>): ReactElement {
-  const host = useRef<ViewInstance>(null);
-  useImperativeHandle<ViewInstance | null, ViewInstance | null>(ref, () => host.current, []);
-  const style = StyleSheet.flatten(props.style);
+function useClippingHost(
+  ref: Ref<HostInstance> | undefined,
+  authoredStyle: StyleProp<ViewStyle | TextStyle>,
+) {
+  const host = useRef<HostInstance>(null);
+  useImperativeHandle<HostInstance | null, HostInstance | null>(ref, () => host.current, []);
+  const style = StyleSheet.flatten(authoredStyle);
   const clips = style?.overflow === 'hidden' && style.display !== 'contents';
   useLayoutEffect(() => {
     const view = host.current;
@@ -91,7 +94,17 @@ function SummaryView({ ref, ...props }: ComponentProps<typeof View>): ReactEleme
       clippingViews.delete(view);
     };
   }, [clips]);
+  return host;
+}
+
+function SummaryView({ ref, ...props }: ComponentProps<typeof View>): ReactElement {
+  const host = useClippingHost(ref, props.style);
   return <View {...props} ref={host} />;
+}
+
+function SummaryParagraph({ ref, ...props }: ComponentProps<typeof Text>): ReactElement {
+  const host = useClippingHost(ref, props.style);
+  return <Text {...props} ref={host} />;
 }
 
 function isSummaryThenable(value: ReactNode): value is Extract<ReactNode, PromiseLike<unknown>> {
@@ -119,7 +132,15 @@ function SummaryContent({ children, style }: { children: ReactNode; style: TextS
     if (!isValidElement<ComponentProps<typeof View> & { fallback?: ReactNode }>(child)) {
       return nativeContent(child, style);
     }
-    if (child.type === Text) return cloneElement(child, { style: [style, child.props.style] });
+    if (child.type === Text) {
+      return (
+        <SummaryParagraph
+          {...(child.props as ComponentProps<typeof Text>)}
+          key={child.key ?? undefined}
+          style={[style, child.props.style]}
+        />
+      );
+    }
     if (child.type === Suspense) {
       // Normalize both slots inside the boundary, where React can suspend or reveal them.
       return cloneElement(child, {

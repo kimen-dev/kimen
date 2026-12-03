@@ -19,7 +19,7 @@ interface FabricNode {
   measureLayout(parent: FabricNode, callback: MeasureLayoutOnSuccessCallback): void;
 }
 
-const publicViews = new WeakMap<RendererHost, FabricNode>();
+const publicHosts = new WeakMap<RendererHost, FabricNode>();
 
 // Fabric exposes the hidden host in childNodes and textContent but reports an empty rect.
 function publicNode(
@@ -29,13 +29,14 @@ function publicNode(
 ): FabricNode {
   const raw = typeof node === 'string';
   const text = !raw && node.type === 'Text';
-  const cached = raw || text ? undefined : publicViews.get(node);
+  const virtual = text && inline;
+  const cached = raw || virtual ? undefined : publicHosts.get(node);
   if (cached) return cached;
   const style = () => (raw ? undefined : StyleSheet.flatten(node.props.style));
   const hidden = () => hiddenAncestor || style()?.display === 'none';
   const layoutSize = () => {
     const { display, height, width } = style() ?? {};
-    if (hidden() || display === 'contents' || (text && inline)) return { height: 0, width: 0 };
+    if (hidden() || display === 'contents' || virtual) return { height: 0, width: 0 };
     return {
       height: typeof height === 'number' ? height : 1,
       width: typeof width === 'number' ? width : 1,
@@ -43,7 +44,7 @@ function publicNode(
   };
   const host: FabricNode = {
     nodeType: raw ? 3 : 1,
-    nodeName: text && inline ? 'RN:Text' : 'RN:View',
+    nodeName: virtual ? 'RN:Text' : text ? 'RN:Paragraph' : 'RN:View',
     get offsetParent() {
       return hidden() ? null : {};
     },
@@ -70,7 +71,7 @@ function publicNode(
       return raw ? node : this.childNodes.map((child) => child.textContent).join('');
     },
   };
-  if (!raw && !text) publicViews.set(node, host);
+  if (!raw && !virtual) publicHosts.set(node, host);
   return host;
 }
 
