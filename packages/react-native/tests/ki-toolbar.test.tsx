@@ -6,6 +6,9 @@ import { I18nManager, Platform, Pressable, Text } from 'react-native';
 import { KiToolbar } from '@kimen/react-native/ki-toolbar';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
+import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
+import { tokens as toolbarTokens } from '@kimen/react-native/theme/onmars/ki-toolbar';
+import type { NativeThemeSource } from '@kimen/react-native/theme';
 
 import { layout, material, styles } from './overlay-support.js';
 import { toolbarWidths, toolbars } from './navigation-workflows-support.js';
@@ -100,6 +103,7 @@ it('S11 S13 S16 keeps an RTL toolbar toggle named and guarded through accessibil
     <KiToolbar label="Formatting">
       <KiIconButton label="Bold" toggle onClick={onClick} />
       <KiButton>Insert link</KiButton>
+      <KiButton>Undo</KiButton>
     </KiToolbar>,
   );
   expect(screen.getByLabelText('Formatting', { exact: true })).toBeOnTheScreen();
@@ -108,14 +112,23 @@ it('S11 S13 S16 keeps an RTL toolbar toggle named and guarded through accessibil
   expect(state(bold).checked).toBe(true);
   expect(onClick).toHaveBeenCalledTimes(1);
   expect(styles(surface()).direction).toBe('rtl');
+  const ordered = surface().queryAll((node) => {
+    const role: unknown = node.props.accessibilityRole;
+    return role === 'button' || role === 'togglebutton';
+  });
+  expect(ordered).toHaveLength(3);
+  expect(ordered[0]).toHaveAccessibleName('Bold');
+  expect(ordered[1]).toHaveAccessibleName('Insert link');
+  expect(ordered[2]).toHaveAccessibleName('Undo');
   expect(styles(bold).minHeight).toBeGreaterThanOrEqual(44);
   expect(styles(bold).minWidth).toBeGreaterThanOrEqual(44);
 });
 
-it('S12 S14 repaints the vibrant surface and its edge when theme tokens change', async () => {
+it('S12 repaints the vibrant foreground and background from the theme', async () => {
   const settings = { theme: material, scheme: 'dark' as const };
   const toolbar = (
     <KiToolbar label="Formatting" tone="vibrant">
+      Formatting tools
       <KiButton>Bold</KiButton>
     </KiToolbar>
   );
@@ -124,11 +137,28 @@ it('S12 S14 repaints the vibrant surface and its edge when theme tokens change',
   await view.rerender(
     overlayTheme(toolbar, {
       ...settings,
-      tokens: { 'ki-toolbar-vibrant-bg': '#000000', 'ki-toolbar-border': '#fafafa' },
+      tokens: { 'ki-toolbar-vibrant-bg': '#000000', 'ki-toolbar-vibrant-fg': '#fafafa' },
     }),
   );
   expect(styles(surface()).backgroundColor).not.toBe(original);
-  expect(styles(surface())).toMatchObject({ backgroundColor: '#000000', borderColor: '#fafafa' });
+  expect(styles(surface()).backgroundColor).toBe('#000000');
+  expect(styles(screen.getByText('Formatting tools')).color).toBe('#fafafa');
+});
+
+it('S14 uses the generated edge under increased contrast', async () => {
+  const toolbar = (
+    <KiToolbar label="Formatting" tone="vibrant">
+      <KiButton>Bold</KiButton>
+    </KiToolbar>
+  );
+  const contrast: NativeThemeSource = (settings) =>
+    onmars({ ...settings, increasedContrast: true });
+  const view = await renderOverlay(toolbar, { scheme: 'light' });
+  const original = styles(surface()).borderColor;
+  await view.rerender(overlayTheme(toolbar, { theme: contrast, scheme: 'light' }));
+  const tokens = toolbarTokens.select({ scheme: 'light', increasedContrast: true });
+  expect(styles(surface()).borderColor).toBe(tokens['ki-toolbar-border']);
+  expect(styles(surface()).borderColor).not.toBe(original);
 });
 
 it('retains the original toggle and callback when moving an action out of the menu', async () => {

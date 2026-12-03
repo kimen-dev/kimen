@@ -10,7 +10,6 @@ import { Animated, StyleSheet, View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 
 import { DecorativeGlyph } from './decorative-glyph.js';
-import { feedbackText } from './feedback-announcement.js';
 import { formInk } from './form-contrast.js';
 import type { KiToolbarProps } from './generated/ki-toolbar.js';
 import { resolveKiToolbarProps } from './generated/ki-toolbar.js';
@@ -25,14 +24,13 @@ import { useOverlayMotion } from './overlay-motion.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme } from './theme-context.js';
 import { ToolbarControl } from './toolbar-control.js';
+import type { ToolbarControlSnapshot } from './toolbar-control.js';
 import { toolbarVisibleCount } from './toolbar-layout.js';
 
 export type { KiToolbarProps } from './generated/ki-toolbar.js';
 
 interface ActionProps {
   readonly children?: ReactNode;
-  readonly label?: string;
-  readonly accessibilityLabel?: string;
   readonly disabled?: boolean;
   readonly loading?: boolean;
 }
@@ -71,19 +69,29 @@ function ToolbarItem({
   const identity = useId();
   const activation = useRef<(() => void) | null>(null);
   const [width, setWidth] = useState<number>();
-  const [checked, updateChecked] = useState<boolean | 'mixed'>();
+  const [control, publishControl] = useState<ToolbarControlSnapshot>();
+  const [layoutText, setLayoutText] = useState<{ source: ReactNode; label: string }>();
   const props = isToolbarAction(node) ? node.props : undefined;
-  const actionExists = Boolean(props);
   const disabled = props?.disabled === true || props?.loading === true;
-  const label = props && (props.accessibilityLabel ?? props.label ?? feedbackText(props.children));
-  const selected = checked === 'mixed' ? undefined : checked;
+  const content = props?.children;
+  // A scalar is rendered directly by KiButton. Composed labels are confirmed by the native Text.
+  const text =
+    typeof content === 'string' || typeof content === 'number'
+      ? String(content)
+      : layoutText && layoutText.source === content
+        ? layoutText.label
+        : undefined;
+  const explicit = control?.label?.trim();
+  const label = (explicit === '' ? undefined : explicit) ?? text?.trim();
+  const ready = control !== undefined;
+  const selected = typeof control?.checked === 'boolean' ? control.checked : undefined;
   useLayoutEffect(() => {
     if (width === undefined) return;
     return report(order, {
       identity,
       width,
       action:
-        actionExists && label
+        ready && label
           ? {
               label,
               disabled,
@@ -94,7 +102,7 @@ function ToolbarItem({
             }
           : undefined,
     });
-  }, [order, report, identity, width, actionExists, label, disabled, selected]);
+  }, [order, report, identity, width, ready, label, disabled, selected]);
 
   return (
     <View
@@ -119,12 +127,20 @@ function ToolbarItem({
         value={
           props
             ? {
+                onTextLayout: ({ nativeEvent: { lines } }) => {
+                  const label = lines.map(({ text }) => text.trim()).join(' ');
+                  setLayoutText((previous) =>
+                    previous?.source === content && previous?.label === label
+                      ? previous
+                      : { source: content, label },
+                  );
+                },
                 decorate: (control, state) => (
                   <ToolbarControl
                     control={control}
                     state={state}
                     activation={activation}
-                    updateChecked={updateChecked}
+                    publishControl={publishControl}
                     updateFocus={(focused) => {
                       onFocus(identity, focused);
                     }}
@@ -240,7 +256,7 @@ export function KiToolbar(props: KiToolbarProps) {
     rovingFocusIndex(tail, -1, first, {
       isFocusable: (entry) => entry?.action !== undefined,
     }) !== null;
-  const maxVisible = hasOverflow ? mountWidth : runs.length;
+  const needsWrap = !hasOverflow || tail.some((entry) => !entry?.action);
   const fill = tokens[tone === 'vibrant' ? 'ki-toolbar-vibrant-bg' : 'ki-toolbar-bg'];
   const ink = tokens[tone === 'vibrant' ? 'ki-toolbar-vibrant-fg' : 'ki-toolbar-fg'];
   const text = { color: ink, fontFamily: tokens['ki-typography-family-body'] };
@@ -273,7 +289,7 @@ export function KiToolbar(props: KiToolbarProps) {
         style={{
           direction,
           flexDirection: vertical ? 'column' : 'row',
-          flexWrap: width === undefined || !hasOverflow ? 'wrap' : 'nowrap',
+          flexWrap: needsWrap ? 'wrap' : 'nowrap',
           flexShrink: 1,
           flexGrow: docked ? 1 : undefined,
           alignItems: 'center',
@@ -305,7 +321,7 @@ export function KiToolbar(props: KiToolbarProps) {
               )
             }
             order={order}
-            hidden={order >= maxVisible}
+            hidden={hasOverflow && order >= mountWidth && rows[order]?.action !== undefined}
             report={report}
             onFocus={focus}
           />

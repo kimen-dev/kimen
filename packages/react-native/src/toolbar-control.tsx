@@ -5,6 +5,11 @@ import type { AccessibilityState, PressableProps } from 'react-native';
 
 import { useComponentTheme } from './theme-context.js';
 
+export interface ToolbarControlSnapshot {
+  readonly label: string | undefined;
+  readonly checked: AccessibilityState['checked'];
+}
+
 interface ToolbarControlProps {
   readonly control: ReactElement<PressableProps>;
   readonly state: {
@@ -14,7 +19,7 @@ interface ToolbarControlProps {
     readonly radius: number;
   };
   readonly activation: { current: (() => void) | null };
-  readonly updateChecked: (value: AccessibilityState['checked']) => void;
+  readonly publishControl: (value: ToolbarControlSnapshot | undefined) => void;
   readonly updateFocus: (focused: boolean) => void;
 }
 
@@ -23,7 +28,7 @@ export function ToolbarControl({
   control,
   state: { activate, checked, pressed, radius },
   activation,
-  updateChecked,
+  publishControl,
   updateFocus,
 }: ToolbarControlProps) {
   const { tokens } = useComponentTheme();
@@ -34,9 +39,16 @@ export function ToolbarControl({
       activation.current = null;
     };
   }, [activation, activate]);
+  const label = control.props.accessibilityLabel;
   useLayoutEffect(() => {
-    updateChecked(checked);
-  }, [checked, updateChecked]);
+    publishControl({ label, checked });
+  }, [checked, label, publishControl]);
+  useLayoutEffect(
+    () => () => {
+      publishControl(undefined);
+    },
+    [publishControl],
+  );
   const zero = tokens['ki-layout-spacing-zero'];
   const stroke = tokens['ki-control-border-width'];
   const shown =
