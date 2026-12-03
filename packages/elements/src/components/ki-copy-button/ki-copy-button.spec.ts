@@ -1,7 +1,7 @@
 // @spec:086-ki-copy-button
 import { describe, expect, it } from 'vitest';
 
-import { copySourceText, feedbackTimeout } from './ki-copy-button.behavior';
+import { copySourceText, copySucceeded, feedbackTimeout } from './ki-copy-button.behavior';
 
 describe('copy source text', () => {
   it('S2 prefers the current string value, including an empty string', () => {
@@ -36,5 +36,15 @@ describe('feedback timeout', () => {
 
   it('S7 caps a duration beyond the native timer limit', () => {
     expect(feedbackTimeout(3_000_000_000)).toBe(2_147_483_647);
+  });
+});
+
+describe('clipboard completion', () => {
+  it('S1 treats an empty copied value as successful', () => {
+    expect(copySucceeded('')).toBe(true);
+  });
+
+  it('S4 reports an unsuccessful write when no text was copied', () => {
+    expect(copySucceeded(undefined)).toBe(false);
   });
 });

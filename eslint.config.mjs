@@ -12,6 +12,8 @@ const moduleBoundaries = {
   enforceBuildableLibDependency: true,
   // The standalone server bundles the same DOM-free chart geometry.
   allow: [
+    // The native build validates this package-private glyph specifier.
+    '^#kimen-glyph/[a-z0-9]+(?:-[a-z0-9]+)*$',
     '^\\.\\./\\.\\./elements/src/components/ki-chart/chart-(data|donut|format|grid|model|plot|svg|types)\\.js$',
     // The on-demand export bundles the same Scene contracts and player timing.
     '^(?:\\.\\./){3,4}animation/dist/(?:index|contracts/scene-(?:definition|validation))\\.js$',
