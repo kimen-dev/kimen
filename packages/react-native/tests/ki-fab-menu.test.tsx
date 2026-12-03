@@ -659,11 +659,36 @@ const shortFallbacks = (['ltr', 'rtl'] as const).flatMap((direction) =>
   [80, 50, 32, 12].map((height) => ({ direction, height })),
 );
 
+it('S13 reduces an oversized trigger gap only at the fallback so one action fits', async () => {
+  mockWindowBounds(320, 100);
+  measureFabFrames(
+    (callback) => {
+      callback(4, 0, 56, 56);
+    },
+    (callback) => {
+      callback(0, 0, 320, 100);
+    },
+  );
+  await renderOverlay(
+    <KiFabMenu open label="Actions">
+      <KiFabMenuItem>Report</KiFabMenuItem>
+      <KiFabMenuItem>Folder</KiFabMenuItem>
+    </KiFabMenu>,
+    { tokens: { 'ki-fab-menu-trigger-gap': 44, 'ki-fab-menu-item-height': 44 } },
+  );
+
+  const close = first(expandedFab());
+  const panel = screen.getByTestId('kimen-composite-sheet');
+  await fireEvent(panel, 'layout', layout(160, 44));
+  expect(styles(close.parent ?? close)).toMatchObject({ top: 44, start: 248, height: 56 });
+  expect(styles(panel)).toMatchObject({ maxHeight: 44, bottom: 56, start: 144 });
+});
+
 const placementInputs = fc.record({
   width: fc.integer({ min: 30, max: 900 }),
   height: fc.integer({ min: 30, max: 900 }),
   insets: fc.tuple(fc.nat(899), fc.nat(899), fc.nat(899), fc.nat(899), fc.nat(899)),
-  gap: fc.nat(24),
+  gap: fc.nat(92),
   itemHeight: fc.integer({ min: 44, max: 72 }),
   opener: fc.constantFrom(
     'zero',
@@ -848,11 +873,14 @@ it.each(openingProfiles)(
                 : y + Number(geometry.top);
               expect(panelTop).toBeGreaterThanOrEqual(y);
               expect(panelTop + panelHeight).toBeLessThanOrEqual(usableBottom);
+              const expectedGap = fits
+                ? gap
+                : Math.min(gap, Math.max(0, placed.top - y - itemHeight));
               expect(
                 opensAbove
                   ? placed.top - panelTop - panelHeight
                   : panelTop - placed.top - placed.height,
-              ).toBe(gap);
+              ).toBe(expectedGap);
             }
 
             await dismissWithQueuedItemPress(
@@ -904,7 +932,7 @@ it.each(shortFallbacks)(
     ).toBeLessThanOrEqual(height);
     expect(position.start).toBe(248);
     expect(styles(screen.getByTestId('kimen-composite-sheet')).maxHeight).toBe(
-      Math.max(0, height - 56 - 8),
+      Math.max(0, height - 56),
     );
   },
 );

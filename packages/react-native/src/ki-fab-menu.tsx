@@ -51,7 +51,7 @@ function resolveFabStack(
     const above = trigger.y - viewport.y;
     const below = bottom - trigger.y - trigger.height;
     const room = Math.max(above, below);
-    if (room >= required) return { trigger, above: above > below, room: room - gap };
+    if (room >= required) return { trigger, above: above > below, room: room - gap, gap };
   }
 
   const width = Math.min(fallbackSize, viewport.width);
@@ -59,6 +59,8 @@ function resolveFabStack(
   const inlineMargin = Math.min(offset, viewport.width - width);
   // Give the stack priority over the bottom margin when vertical space is short.
   const bottomMargin = Math.min(offset, Math.max(0, usableHeight - height - required));
+  const spaceAbove = usableHeight - height - bottomMargin;
+  const fallbackGap = Math.min(gap, Math.max(0, spaceAbove - itemHeight));
   return {
     trigger: {
       x: direction === 'rtl' ? viewport.x + inlineMargin : right - width - inlineMargin,
@@ -67,7 +69,8 @@ function resolveFabStack(
       height,
     },
     above: true,
-    room: Math.max(0, usableHeight - height - bottomMargin - gap),
+    room: spaceAbove - fallbackGap,
+    gap: fallbackGap,
   };
 }
 
@@ -146,7 +149,6 @@ export function KiFabMenu(props: KiFabMenuProps) {
               tokens['ki-layout-touch-target'],
             ),
           }),
-        gap: triggerGap,
         renderOpener: (present) =>
           available && (
             <FabPosition position={position} bottomInset={bottomInset} onLayout={measureTrigger}>

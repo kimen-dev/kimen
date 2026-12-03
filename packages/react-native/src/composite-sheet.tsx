@@ -28,8 +28,7 @@ interface CompositeSheetProps {
     resolvePlacement: (
       viewport: Frame,
       windowHeight: number,
-    ) => { trigger: Frame; above: boolean; room: number } | undefined;
-    gap: number;
+    ) => { trigger: Frame; above: boolean; room: number; gap: number } | undefined;
     renderOpener: (present: boolean) => ReactNode;
     renderDismiss: (
       entry: Ref<OverlayFocusTarget>,
@@ -98,7 +97,7 @@ export function CompositeSheet({
     stackAnchor && viewport.frame && stackAnchor.resolvePlacement(viewport.frame, height);
   const dismissFrame = stack?.trigger;
   const frame = dismissFrame ?? anchor.frame;
-  const gap = stackAnchor?.gap ?? tokens['ki-anchored-surface-gap'];
+  const gap = stack?.gap ?? tokens['ki-anchored-surface-gap'];
   const maxWidth = Math.min(surface.maxWidth, usable.width);
   const maxHeight = Math.min(
     surface.maxHeight ?? usable.height,
