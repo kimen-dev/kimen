@@ -7,7 +7,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, TextInput, View } from 'react-native';
 import type { ComponentRef } from 'react';
-import { KiForm, useKiFormField } from '@kimen/react-native/ki-form';
+import { KiForm, useKiForm, useKiFormField } from '@kimen/react-native/ki-form';
 import type {
   KiFormContent,
   KiFormField,
@@ -465,6 +465,44 @@ it('S6 retained controller methods use the latest committed form', async () => {
   expect(await methods.getFormData()).toEqual([['Note', 'Ready']]);
   expect(formRef.current).toBe(retained);
   expect(formRef.current).toEqual(methods);
+});
+
+it('S6 a descendant layout effect submits the replacement schema to the new callbacks', async () => {
+  const previousSubmit = jest.fn();
+  const previousRespond = jest.fn();
+  const nextSubmit = jest.fn();
+  const nextRespond = jest.fn();
+
+  function SubmitOnCommit({ active }: { active: boolean }) {
+    const form = useKiForm();
+    const submitted = useRef(false);
+    useLayoutEffect(() => {
+      if (!active || !form || submitted.current) return;
+      submitted.current = true;
+      form.submit();
+    }, [active, form]);
+    return null;
+  }
+
+  const count = { type: 'object', properties: { count: { type: 'integer' } } } as const;
+  const note = { type: 'object', properties: { note: { type: 'string' } } } as const;
+  const form = (active: boolean) => (
+    <KiForm
+      actions={<SubmitOnCommit active={active} />}
+      schema={active ? note : count}
+      value={active ? { note: 'West' } : { count: 9 }}
+      onKiSubmit={active ? nextSubmit : previousSubmit}
+      onKiRespond={active ? nextRespond : previousRespond}
+    />
+  );
+  const view = await renderThemed(form(false), { groups });
+
+  await view.rerender(themed(form(true), { groups }));
+
+  expect(nextSubmit.mock.calls).toEqual([[{ values: { note: 'West' } }]]);
+  expect(nextRespond.mock.calls).toEqual([[{ action: 'accept', content: { note: 'West' } }]]);
+  expect(previousSubmit).not.toHaveBeenCalled();
+  expect(previousRespond).not.toHaveBeenCalled();
 });
 
 it('S3 S6 validates and submits the current schema before native measurements arrive', async () => {

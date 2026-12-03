@@ -5,6 +5,7 @@ import {
   Suspense,
   useCallback,
   useImperativeHandle,
+  useInsertionEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -82,7 +83,8 @@ export function KiForm(props: KiFormProps): ReactElement {
   });
   const current = draft.source === options.value ? draft.values : (options.value ?? {});
   const committed = useRef({ options, values: current, direction });
-  useLayoutEffect(() => {
+  // Descendant actions can call the controller during layout effects.
+  useInsertionEffect(() => {
     committed.current = { options, values: current, direction };
   });
   const register = useCallback((id: string, read: () => KiNativeFormField) => {
@@ -221,9 +223,10 @@ export function KiForm(props: KiFormProps): ReactElement {
   const [controller] = useState(() => ({
     submit,
     reset,
-    validate: async (focus = true) =>
-      Promise.resolve(validateFields(modeledFields(committed.current), focus)),
-    getFormData: async () => Promise.resolve(snapshot(modeledFields(committed.current))),
+    // eslint-disable-next-line @typescript-eslint/require-await -- Compute immediately and reject on error.
+    validate: async (focus = true) => validateFields(modeledFields(committed.current), focus),
+    // eslint-disable-next-line @typescript-eslint/require-await -- Compute immediately and reject on error.
+    getFormData: async () => snapshot(modeledFields(committed.current)),
   }));
   useImperativeHandle(options.formRef, () => controller, [controller]);
 
