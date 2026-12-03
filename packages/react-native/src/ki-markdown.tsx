@@ -12,7 +12,7 @@ import { markdownCodeContent, markdownSource } from '#kimen-shared/ki-markdown-r
 import { absoluteHttpOrigin, offendingScheme } from '#kimen-shared/url-scheme';
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Image, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Image, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import type { TextProps, TextStyle } from 'react-native';
 
 import { plainText } from './ai-content.js';
@@ -39,6 +39,10 @@ interface InlineRun {
 }
 
 type TextSemantics = Pick<TextProps, 'role' | 'accessibilityRole' | 'accessibilityLabel'>;
+
+function withColumn(column: string | undefined, text: string): string {
+  return [column, text].filter(Boolean).join(': ');
+}
 
 function markdownNativeUrl(
   source: string,
@@ -192,10 +196,10 @@ export function KiMarkdown(props: KiMarkdownProps) {
     column?: string,
   ) {
     const parts = inline(runs);
-    const heading = semantics?.accessibilityRole === 'header';
+    const heading = semantics?.accessibilityRole === 'header' || semantics?.role === 'heading';
     if (!parts.some(({ link }) => link))
       return (
-        <Text {...(heading && passiveAccessibility())} {...semantics} style={style}>
+        <Text {...(semantics && passiveAccessibility())} {...semantics} style={style}>
           {parts.map(({ node }) => node)}
         </Text>
       );
@@ -229,8 +233,7 @@ export function KiMarkdown(props: KiMarkdownProps) {
         <DisclosureAction
           key={children.length}
           role="link"
-          label={label}
-          hint={column}
+          label={withColumn(column, label)}
           onActivate={() => {
             navigateNative(href, route);
           }}
@@ -401,7 +404,6 @@ export function KiMarkdown(props: KiMarkdownProps) {
           </View>
         );
       case 'table': {
-        const android = Platform.OS === 'android';
         const columns = block.header.map(inlinePlainText);
         return (
           <ScrollView horizontal>
@@ -418,12 +420,11 @@ export function KiMarkdown(props: KiMarkdownProps) {
                     {Array.from({ length: block.header.length }, (_, column) => {
                       const header = rowIndex === 0;
                       const runs = row[column] ?? [];
-                      const name = inlinePlainText(runs);
-                      const columnName = android && !header ? columns[column] : undefined;
-                      const label = android
-                        ? [columnName, name].filter(Boolean).join(': ') || undefined
+                      const columnName = header ? undefined : columns[column];
+                      const label = columnName
+                        ? withColumn(columnName, inlinePlainText(runs))
                         : undefined;
-                      const role = header ? (android ? 'heading' : 'columnheader') : 'cell';
+                      const role = header ? 'heading' : 'cell';
                       const alignment = block.align[column];
                       const textAlign =
                         alignment === 'center'

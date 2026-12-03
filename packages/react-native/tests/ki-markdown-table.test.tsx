@@ -1,28 +1,50 @@
 // @native:ki-markdown
 // @spec:130-ki-markdown
 import { KiMarkdown } from '@kimen/react-native/ki-markdown';
-import { tokens as markdown } from '@kimen/react-native/theme/onmars/ki-markdown';
 import { tokens as checkbox } from '@kimen/react-native/theme/onmars/ki-checkbox';
+import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
+import { tokens as markdown } from '@kimen/react-native/theme/onmars/ki-markdown';
 import { expect, it, jest } from '@jest/globals';
-import { screen, within } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 import { first, hosts, renderThemed } from './support.js';
 
-const source = '| Name | Value |\n| --- | --- |\n| First | Second |';
+const groups = [markdown, checkbox, link];
+const header = '| Name | Value |\n| --- | --- |';
+const platforms = ['ios', 'android'] as const;
 
-it.each([
-  ['ios', 'columnheader', 'First'],
-  ['android', 'heading', 'Name: First'],
-] as const)(
-  'S8 exposes the table columns and cells on %s',
-  async (platform, header, firstLabel) => {
-    jest.replaceProperty(Platform, 'OS', platform);
-    await renderThemed(<KiMarkdown srcText={source} />, { groups: [markdown, checkbox] });
-    expect(screen.getByRole(header, { name: 'Name' })).toBeOnTheScreen();
-    const cell = screen.getByRole('cell', { name: firstLabel });
+it.each(platforms)(
+  'S8 exposes column headers with the native heading mapping on %s',
+  async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    await renderThemed(<KiMarkdown srcText={`${header}\n| First | Second |`} />, { groups });
+    // RN maps 'heading' to UIAccessibilityTraitHeader and Android's HEADER role.
+    const heading = screen.getByRole('heading', { name: 'Name' });
+    expect(hosts('Text')).toContain(heading);
     const table = first(hosts('View').filter(({ props }) => props.role === 'table'));
     const rows = table.queryAll(({ props }) => props.role === 'row');
     expect(rows).toHaveLength(2);
-    expect(within(first(rows.slice(1))).getByText('First')).toBe(cell);
+    expect(within(first(rows)).getByText('Name')).toBe(heading);
   },
 );
+
+it.each(platforms)('S8 names a readable cell with its column on %s', async (os) => {
+  jest.replaceProperty(Platform, 'OS', os);
+  await renderThemed(<KiMarkdown srcText={`${header}\n| First | Second |`} />, { groups });
+  expect(screen.getByRole('cell', { name: 'Name: First' })).toBe(screen.getByText('First'));
+  expect(screen.getByRole('cell', { name: 'Value: Second' })).toBe(screen.getByText('Second'));
+});
+
+it.each(platforms)('S8 includes column context in a cell link name on %s', async (os) => {
+  jest.replaceProperty(Platform, 'OS', os);
+  const onNavigate = jest.fn();
+  await renderThemed(<KiMarkdown srcText={`${header}\n| [First](/guide) | Second |`} />, {
+    groups,
+    onNavigate,
+  });
+  const firstLink = screen.getByRole('link', { name: 'Name: First' });
+  expect(firstLink.props.focusable).toBe(true);
+  await fireEvent.press(firstLink);
+  expect(onNavigate).toHaveBeenCalledTimes(1);
+  expect(onNavigate).toHaveBeenCalledWith('/guide');
+});
