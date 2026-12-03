@@ -354,7 +354,7 @@ it.each(
 )(
   'S15: separates edge text from its connector in $theme $scheme (more contrast: $more)',
   async ({ theme, scheme, more }) => {
-    const region = mount(sequence);
+    const region = mount(flow);
     region.setAttribute('data-ki-theme', theme);
     region.setAttribute('data-ki-color-scheme', scheme);
     if (more) region.setAttribute('data-ki-contrast', 'more');
@@ -362,11 +362,15 @@ it.each(
     await expect.element(image()).toBeVisible();
     const svg = image().element();
     const canvas = svg.querySelector('rect.canvas');
-    const edge = svg.querySelector('polyline.edge');
-    if (!canvas || !edge) throw new Error('Missing canvas or connector');
+    const text = svgText(svg, 'Yes');
+    const anchor = new DOMPoint(text.x.baseVal.getItem(0).value, text.y.baseVal.getItem(0).value);
+    const edge = [...svg.querySelectorAll<SVGPolylineElement>('polyline.edge')].find((line) =>
+      line.isPointInStroke(anchor),
+    );
+    if (!canvas || !edge) throw new Error('Expected the Yes label to cross a connector');
     const surface = parseColor(getComputedStyle(canvas).fill);
     const connector = getComputedStyle(edge);
-    const label = getComputedStyle(svgText(svg, 'Place order'));
+    const label = getComputedStyle(text);
     const halo = parseColor(label.stroke);
     const ink = parseColor(label.fill);
 
@@ -376,6 +380,8 @@ it.each(
     );
     expect(halo).toEqual(surface);
     expect(halo.a).toBe(1);
+    expect(Number(label.strokeOpacity)).toBe(1);
+    expect(Number(label.opacity)).toBe(1);
     const minimum = more ? 7 : 4.5;
     expect(contrast(ink, surface)).toBeGreaterThanOrEqual(minimum);
     expect(contrast(ink, halo)).toBeGreaterThanOrEqual(minimum);
