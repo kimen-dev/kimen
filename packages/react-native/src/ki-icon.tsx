@@ -6,6 +6,7 @@ import { SvgXml } from 'react-native-svg';
 import { resolveKiIconProps } from './generated/ki-icon.js';
 import type { KiIconProps } from './generated/ki-icon.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
+import { iconAccessibilityLabel } from './icon-accessibility.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiIconProps } from './generated/ki-icon.js';
@@ -26,7 +27,7 @@ export function KiIcon(props: KiIconProps): ReactElement | null {
   };
   const extent = inherited?.size ?? sizes[size] ?? tokens['ki-typography-size-body'];
   const ink = inherited?.color ?? tokens['ki-text-high-em'];
-  const accessibleLabel = label?.trim() ? label : undefined;
+  const accessibleLabel = iconAccessibilityLabel(label);
   const hasLabel = accessibleLabel !== undefined;
   return (
     <SvgXml

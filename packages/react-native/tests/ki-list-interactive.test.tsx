@@ -5,13 +5,16 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
 import { I18nManager, Image, Platform, Pressable, Text, View } from 'react-native';
 
+import '@kimen/react-native/icons/x';
 import { KiBadge } from '@kimen/react-native/ki-badge';
 import { KiButton } from '@kimen/react-native/ki-button';
+import { KiIcon } from '@kimen/react-native/ki-icon';
 import { KiLink } from '@kimen/react-native/ki-link';
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
 import { tokens as badgeTokens } from '@kimen/react-native/theme/onmars/ki-badge';
 import { tokens as buttonTokens } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as iconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-list';
 import { tokens as itemTokens } from '@kimen/react-native/theme/onmars/ki-list-item';
 import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
@@ -678,4 +681,25 @@ it.each([
     { groups: [...theme.groups, buttonTokens, spinnerTokens] },
   );
   expect(screen.getByRole('button', { name: 'North' })).toHaveProp('accessibilityLabel', 'North');
+});
+
+it.each([
+  { variant: 'decorative', label: undefined, name: 'North', fallback: 'North' },
+  { variant: 'labelled', label: 'Remove', name: 'Remove', fallback: undefined },
+])('S9 names a trailing button containing a $variant KiIcon', async ({ label, name, fallback }) => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <KiIcon name="x" label={label} />
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    { groups: [...theme.groups, iconTokens] },
+  );
+  expect(screen.getByRole('button', { name }).props.accessibilityLabel).toBe(fallback);
 });

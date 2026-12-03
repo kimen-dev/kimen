@@ -33,6 +33,9 @@ import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
+import { iconAccessibilityLabel } from './icon-accessibility.js';
+import { KiIcon } from './ki-icon.js';
+import type { KiIconProps } from './ki-icon.js';
 import { KiLink } from './ki-link.js';
 import type { KiLinkProps } from './ki-link.js';
 import { ListRowContext } from './list-row.js';
@@ -71,7 +74,7 @@ function rowText(content: ReactNode, separator = ' '): string {
 function hasExposedContent(content: ReactNode): boolean {
   return Children.toArray(content).some((node) => {
     if (typeof node === 'string') return node.trim() !== '';
-    if (!isValidElement<ViewProps>(node))
+    if (!isValidElement<ViewProps & Pick<KiIconProps, 'label'>>(node))
       return typeof node === 'number' || typeof node === 'bigint';
     const props = node.props;
     if (
@@ -82,6 +85,7 @@ function hasExposedContent(content: ReactNode): boolean {
       props['aria-hidden']
     )
       return false;
+    if (node.type === KiIcon) return iconAccessibilityLabel(props.label) !== undefined;
     // Opaque components can expose content through their own rendering.
     return (
       (node.type !== Fragment && node.type !== Text && node.type !== View) ||
