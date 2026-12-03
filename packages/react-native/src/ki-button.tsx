@@ -78,6 +78,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
             </View>
           )}
           <Text
+            key={group?.textKey}
             onTextLayout={group?.onTextLayout}
             style={{
               fontFamily: tokens['ki-button-font-family'],

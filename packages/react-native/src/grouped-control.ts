@@ -28,6 +28,7 @@ interface ControlState {
 
 interface GroupedPresentation {
   readonly onTextLayout?: TextProps['onTextLayout'];
+  readonly textKey?: number;
   readonly decorate?: (control: ReactElement<PressableProps>, state: ControlState) => ReactElement;
   readonly host?: Pick<
     ViewProps,

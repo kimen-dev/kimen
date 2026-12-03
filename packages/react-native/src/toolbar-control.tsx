@@ -6,8 +6,14 @@ import type { AccessibilityState, PressableProps } from 'react-native';
 import { useComponentTheme } from './theme-context.js';
 
 export interface ToolbarControlSnapshot {
+  readonly revision: number;
   readonly label: string | undefined;
   readonly checked: AccessibilityState['checked'];
+}
+
+export interface ToolbarActivation {
+  readonly revision: number;
+  readonly run: () => void;
 }
 
 interface ToolbarControlProps {
@@ -18,7 +24,8 @@ interface ToolbarControlProps {
     readonly pressed: boolean;
     readonly radius: number;
   };
-  readonly activation: { current: (() => void) | null };
+  readonly revision: number;
+  readonly activation: { current: ToolbarActivation | null };
   readonly publishControl: (value: ToolbarControlSnapshot | undefined) => void;
   readonly hidden: boolean;
   readonly updateFocus: (identity: string, focused: boolean) => void;
@@ -28,6 +35,7 @@ interface ToolbarControlProps {
 export function ToolbarControl({
   control,
   state: { activate, checked, pressed, radius },
+  revision,
   activation,
   publishControl,
   hidden,
@@ -37,15 +45,15 @@ export function ToolbarControl({
   const identity = useId();
   const [focused, setFocused] = useState(false);
   useInsertionEffect(() => {
-    activation.current = activate;
+    activation.current = { revision, run: activate };
     return () => {
       activation.current = null;
     };
-  }, [activation, activate]);
+  }, [activation, activate, revision]);
   const label = control.props.accessibilityLabel;
   useLayoutEffect(() => {
-    publishControl({ label, checked });
-  }, [checked, label, publishControl]);
+    publishControl({ revision, label, checked });
+  }, [checked, label, publishControl, revision]);
   useLayoutEffect(
     () => () => {
       publishControl(undefined);
