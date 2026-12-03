@@ -1,6 +1,6 @@
 import { use, useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
 
 import { ActivityRing, useAnnouncement } from './activity.js';
@@ -166,18 +166,24 @@ export function Control({
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityHint={hint}
-      accessibilityState={{ ...state, disabled: blocked, busy: pending }}
+      // iOS sets an accessibility trait. On Android, disabling the view clears focus.
+      accessibilityState={{
+        ...state,
+        disabled: Platform.OS === 'ios' ? blocked : disabled,
+        busy: pending,
+      }}
+      accessibilityRespondsToUserInteraction={!disabled}
       onAccessibilityTap={activate}
+      // Keep Pressability's responder so blocked touches stay inside this control.
       focusable={!disabled}
       {...group?.focus}
-      disabled={disabled ? true : undefined}
       onFocus={() => {
         setFocused(true);
       }}
       onBlur={() => {
         setFocused(false);
       }}
-      onPress={activate}
+      onPress={blocked ? undefined : activate}
       onPressIn={() => {
         setPressed(!blocked);
       }}
@@ -297,6 +303,8 @@ export function Control({
           </View>
         )}
       </View>
+      {/* Android hit-tests descendants of disabled views. Cover the entire touch surface. */}
+      {blocked && <View collapsable={false} style={{ position: 'absolute', inset: 0 }} />}
     </Pressable>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getCardHref, getCardTitle } from './card-interaction';
+import { getCardAction, getCardHref, getCardTitle } from './card-interaction';
 
 describe('ki-card interaction inputs', () => {
   it('keeps nonblank destinations and treats blank href as absent', () => {
@@ -8,6 +8,13 @@ describe('ki-card interaction inputs', () => {
     expect(getCardHref('  #incident-42 ')).toBe('#incident-42');
     expect(getCardHref(' \n ')).toBeUndefined();
     expect(getCardHref(undefined)).toBeUndefined();
+  });
+
+  it('prefers a destination to an action and requires a title for a generated trigger', () => {
+    expect(getCardAction('/projects', true, true)).toEqual({ role: 'link', href: '/projects' });
+    expect(getCardAction(' ', true, true)).toEqual({ role: 'button' });
+    expect(getCardAction('/projects', true, false)).toBeUndefined();
+    expect(getCardAction(undefined, false, true)).toBeUndefined();
   });
 
   it('keeps the authored heading level and trims its title', () => {
