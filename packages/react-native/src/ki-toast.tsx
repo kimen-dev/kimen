@@ -7,12 +7,12 @@ import type { ReactNode } from 'react';
 import { Animated, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { Control } from './control.js';
 import { feedbackText } from './feedback-announcement.js';
 import { FeedbackGlyph } from './feedback-glyph.js';
 import type { KiToastDismissDetail, KiToastProps } from './generated/ki-toast.js';
 import { resolveKiToastProps } from './generated/ki-toast.js';
 import { KiButton } from './ki-button.js';
-import { KiIconButton } from './ki-icon-button.js';
 import { isOverlayPressDisabled, overlayActivation } from './overlay-activation.js';
 import type { OverlayPressProps } from './overlay-activation.js';
 import { OverlayContent } from './overlay-content.js';
@@ -36,6 +36,29 @@ function ToastAction({ action, dismiss }: { action: ReactNode; dismiss: () => vo
     });
   }
   return cloneElement(action, overlayActivation(action.props, dismiss));
+}
+
+function ToastDismiss({ label, dismiss }: { label: string; dismiss: () => void }) {
+  const { tokens } = useComponentTheme('ki-icon-button');
+  return (
+    <Control
+      label={label}
+      role="button"
+      variant="quaternary"
+      tone="neutral"
+      size="xs"
+      iconOnly
+      onActivate={dismiss}
+    >
+      {() => (
+        <FeedbackGlyph
+          color={tokens['ki-toast-dismiss-fg']}
+          size={tokens['ki-toast-icon-size']}
+          name="x"
+        />
+      )}
+    </Control>
+  );
 }
 
 export function KiToast(props: KiToastProps) {
@@ -110,7 +133,6 @@ export function KiToast(props: KiToastProps) {
   const gap = tokens['ki-toast-gap'];
   const padding = tokens['ki-toast-padding'];
   const iconSize = tokens['ki-toast-icon-size'];
-  const dismissInk = tokens['ki-toast-dismiss-fg'];
   return (
     <Animated.View
       pointerEvents={active ? 'auto' : 'none'}
@@ -189,16 +211,12 @@ export function KiToast(props: KiToastProps) {
         )}
       </View>
       {dismissible && (
-        <KiIconButton
+        <ToastDismiss
           label={dismissLabel}
-          variant="quaternary"
-          size="xs"
-          onClick={() => {
+          dismiss={() => {
             leave('button');
           }}
-        >
-          <FeedbackGlyph color={dismissInk} size={iconSize} name="x" />
-        </KiIconButton>
+        />
       )}
     </Animated.View>
   );

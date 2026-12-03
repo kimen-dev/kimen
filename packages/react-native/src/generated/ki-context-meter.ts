@@ -48,7 +48,7 @@ export interface KiContextMeterProps {
    *
    * @defaultValue 0
    */
-  max: number;
+  max?: number;
   /**
    * Label of used tokens not assigned to a segment.
    *
@@ -74,7 +74,7 @@ export interface KiContextMeterProps {
    *
    * @defaultValue 0
    */
-  used: number;
+  used?: number;
   /**
    * Fraction from 0 to 1 at or above which the warning appears.
    *

@@ -1,8 +1,12 @@
 import { Component, Element, Prop, State, Watch, h } from '@stencil/core';
-import { type TimelineOrder, orderTimelineItems, parseTimelineDate } from './ki-timeline.time';
+import {
+  ANNOUNCEMENT_WINDOW,
+  type TimelineOrder,
+  orderTimelineItems,
+  parseTimelineDate,
+} from './ki-timeline.time';
 
 const ITEM_TAG = ['ki', 'timeline', 'item'].join('-');
-const ANNOUNCEMENT_WINDOW = 200;
 let timelineCount = 0;
 
 interface TimelineRow {

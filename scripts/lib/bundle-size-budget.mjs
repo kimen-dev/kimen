@@ -411,6 +411,16 @@ const CATALOG_HOST_OPTIONS_SHARED_DELTAS = {
   mcpServer: { raw: 1_580 },
 };
 
+// Native data leaves. Their shared Elements behaviour modules (button group
+// and pagination paint, timeline announcements) combined with the 0.9.0 focus
+// fixes bring the MCP Apps document to 1_981_472 raw bytes and kimen-mcp
+// startup to 4_422_650, 201 B and 241 B over their limits. Keep 64 B above
+// each overrun.
+const NATIVE_DATA_LEAVES_SHARED_DELTAS = {
+  mcpApps: { raw: 265 },
+  mcpServer: { raw: 305 },
+};
+
 // Native display content. Its shared Elements behaviour modules (card, list and
 // image interaction, lightbox enlargement) combined with the 0.9.0 focus fixes
 // bring the MCP Apps document to 1_981_584 raw bytes and kimen-mcp startup to
@@ -464,6 +474,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     ANIMATION_EXPLAINER_DELTAS,
     ANIMATION_STORYBOARD_SHARED_DELTAS,
     RELEASE_090_FOCUS_SHARED_DELTAS,
+    NATIVE_DATA_LEAVES_SHARED_DELTAS,
     NATIVE_DISPLAY_CONTENT_SHARED_DELTAS,
     NATIVE_FORM_COMPOSITES_SHARED_DELTAS,
     CATALOG_HOST_OPTIONS_SHARED_DELTAS,

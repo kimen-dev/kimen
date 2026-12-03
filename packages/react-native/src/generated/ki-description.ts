@@ -14,7 +14,7 @@ export interface KiDescriptionProps {
    *
    * @defaultValue ''
    */
-  name: string;
+  name?: string;
   /**
    * The field value, including any links, status badges or copy actions.
    */

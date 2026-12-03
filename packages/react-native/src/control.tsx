@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
 
-import { ActivityRing, useAnnouncement } from './activity.js';
+import { ActivityRing } from './activity.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { GroupedControl } from './grouped-control.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
@@ -59,12 +59,11 @@ interface ControlProps {
   readonly role: AccessibilityRole;
   readonly hint?: string | undefined;
   readonly label?: string | undefined;
-  readonly state: AccessibilityState;
-  readonly disabled: boolean;
-  readonly loading: boolean;
-  readonly loadingLabel: string;
-  readonly toggle: boolean;
-  readonly selected: boolean;
+  readonly state?: AccessibilityState;
+  readonly disabled?: boolean;
+  readonly loading?: boolean;
+  readonly toggle?: boolean;
+  readonly selected?: boolean;
   readonly iconOnly?: boolean;
   readonly counter?: ReactNode;
   readonly onActivate: () => void;
@@ -87,10 +86,9 @@ export function Control({
   state,
   disabled,
   loading,
-  loadingLabel,
   toggle,
   selected,
-  iconOnly = false,
+  iconOnly,
   counter,
   onActivate,
   children,
@@ -100,9 +98,8 @@ export function Control({
   const joined = group?.joined;
   const [pressed, setPressed] = useState(false);
   const [focused, setFocused] = useState(false);
-  const pending = loading && !disabled;
-  const blocked = disabled || pending;
-  useAnnouncement(pending ? loadingLabel : undefined);
+  const pending = !!loading && !disabled;
+  const blocked = pending || !!disabled;
 
   const palette = `ki-button-${variant === 'outline' ? 'secondary' : variant}-${tone}` as const;
   const interacting = pressed && !blocked;
@@ -113,16 +110,15 @@ export function Control({
   const prefix = iconOnly ? 'ki-icon-button' : 'ki-button';
   const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
   const selectedPaint = selected && !disabled;
-  const ink = selectedPaint
-    ? tokens[`${prefix}-${selectedVariant}-selected-fg`]
-    : outlineRest
-      ? tokens['ki-button-outline-rest-fg']
-      : tokens[`${palette}-${paint}-fg`];
-  const backgroundColor = selectedPaint
-    ? tokens[`${prefix}-${selectedVariant}-selected-bg`]
-    : outlineRest
-      ? tokens['ki-button-outline-rest-bg']
-      : tokens[`${palette}-${paint}-bg`];
+  const colorPair =
+    group?.paint?.(role, state, disabled) ??
+    (selectedPaint
+      ? (`${prefix}-${selectedVariant}-selected` as const)
+      : outlineRest
+        ? 'ki-button-outline-rest'
+        : (`${palette}-${paint}` as const));
+  const ink = tokens[`${colorPair}-fg`];
+  const backgroundColor = tokens[`${colorPair}-bg`];
   const borderColor = outlineRest
     ? selectedPaint
       ? tokens[`${prefix}-outline-selected-border`]
@@ -143,8 +139,9 @@ export function Control({
     tokens['ki-density-target-min'],
     iconOnly ? Math.min(logicalSize, logicalSize + densityOffset) : logicalSize + densityOffset,
   );
-  const hitWidth = iconOnly ? Math.max(controlSize, touchTarget) : touchTarget;
-  const paintedHeight = joined ? Math.max(controlSize, touchTarget) : controlSize;
+  const targetSize = Math.max(controlSize, touchTarget);
+  const hitWidth = iconOnly ? targetSize : touchTarget;
+  const paintedHeight = joined ? targetSize : controlSize;
   const inlineSize = tokens['ki-button-inline-size'];
   const stretches = typeof inlineSize === 'string' && inlineSize.endsWith('%');
   const width = stretches ? (inlineSize as `${number}%`) : undefined;
@@ -169,14 +166,14 @@ export function Control({
       // iOS sets an accessibility trait. On Android, disabling the view clears focus.
       accessibilityState={{
         ...state,
-        disabled: Platform.OS === 'ios' ? blocked : disabled,
+        disabled: Platform.OS === 'ios' ? blocked : !!disabled,
         busy: pending,
       }}
       accessibilityRespondsToUserInteraction={!disabled}
       onAccessibilityTap={activate}
       // Keep Pressability's responder so blocked touches stay inside this control.
       focusable={!disabled}
-      {...group?.focus}
+      {...group?.host}
       onFocus={() => {
         setFocused(true);
       }}
@@ -218,7 +215,7 @@ export function Control({
               }
             : {}),
           minHeight: paintedHeight,
-          width: iconOnly ? (joined ? hitWidth : controlSize) : undefined,
+          width: iconOnly ? paintedHeight : undefined,
           flexGrow: joined ? 1 : undefined,
           position: 'relative',
           overflow: 'visible',

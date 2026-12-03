@@ -1,5 +1,5 @@
 import { groupButtonOverrides } from '#kimen-shared/button-group-presentation';
-import { Children, Fragment, cloneElement, isValidElement } from 'react';
+import { Children, Fragment, cloneElement, isValidElement, use } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
 
@@ -22,6 +22,7 @@ function isGroupButton(child: ReactNode): child is ReactElement<KiButtonProps | 
 export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
   const { attached, children, label, size, toolbar } = resolveKiButtonGroupProps(props);
   const { tokens, direction } = useComponentTheme('ki-button-group');
+  const inherited = use(GroupedControl);
   const items = Children.toArray(children).flatMap((child) =>
     isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
       ? Children.toArray(child.props.children)
@@ -72,7 +73,8 @@ export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
             >
               <GroupedControl.Provider
                 value={{
-                  focus: disabledAndroidFocus(child.props.disabled === true),
+                  ...inherited,
+                  host: disabledAndroidFocus(child.props.disabled === true),
                   joined: start || end,
                   startBorder: start ? square : undefined,
                   corners: {

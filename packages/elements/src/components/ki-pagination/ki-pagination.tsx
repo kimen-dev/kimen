@@ -2,7 +2,13 @@ import { Component, Element, Event, type EventEmitter, h, Prop, State } from '@s
 
 import '../../../icons/chevron-right.js';
 import { isAnchorChild, observeAnchorChildren } from '../../utils/anchor-child';
-import { nonnegativeInteger, pageHref, pageItems, paginationState } from './ki-pagination.model';
+import {
+  nonnegativeInteger,
+  pageItems,
+  paginationGap,
+  paginationState,
+} from './ki-pagination.model';
+import { pageHref } from './ki-pagination.url';
 
 const ANCHOR_SLOTS = ['', 'previous', 'next'];
 
@@ -246,7 +252,7 @@ export class KiPagination {
             {pageItems(page, pages, this.siblings, this.boundaries).map((item, index) =>
               item === 'gap' ? (
                 <li key={`gap-${String(index)}`} part="gap" aria-hidden="true">
-                  …
+                  {paginationGap}
                 </li>
               ) : (
                 <li key={item}>
