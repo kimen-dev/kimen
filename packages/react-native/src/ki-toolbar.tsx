@@ -2,19 +2,9 @@ import '#kimen-glyph/ellipsis';
 
 import { hasToolbarCompanion } from '#kimen-shared/ki-toolbar-layout';
 import { toolbarScrollState } from '#kimen-shared/ki-toolbar-scroll';
-import { rovingFocusIndex } from '#kimen-shared/roving-focus';
-import type { NavigationIntent } from '#kimen-shared/keyboard-intent';
-import {
-  isValidElement,
-  useCallback,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { isValidElement, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, ScrollView, StyleSheet, View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 
 import { DecorativeGlyph } from './decorative-glyph.js';
@@ -33,108 +23,80 @@ import { useOverlayMotion } from './overlay-motion.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme } from './theme-context.js';
 import { ToolbarControl } from './toolbar-control.js';
-import type { ToolbarActivation, ToolbarControlSnapshot } from './toolbar-control.js';
 import { toolbarVisibleCount } from './toolbar-layout.js';
 
 export type { KiToolbarProps } from './generated/ki-toolbar.js';
 
 interface ActionProps {
   readonly children?: ReactNode;
+  readonly label?: string;
+  readonly accessibilityLabel?: string;
   readonly disabled?: boolean;
   readonly loading?: boolean;
-  readonly onClick?: () => void;
-  readonly onKiChange?: unknown;
-  readonly href?: string;
-  readonly toggle?: boolean;
 }
 
+type ItemKey = string | number;
+
 interface MeasuredItem {
-  readonly identity: string;
   readonly width: number;
-  readonly action?:
+  readonly control:
     | {
-        readonly label: string | undefined;
-        readonly disabled: boolean;
         readonly checked: boolean | undefined;
-        readonly activate: (() => void) | undefined;
+        readonly activate: () => void;
       }
     | undefined;
 }
-
-const pendingAction = { label: undefined, disabled: true, checked: undefined, activate: undefined };
 
 function isToolbarAction(node: ReactNode): node is ReactElement<ActionProps> {
   return isValidElement(node) && typeof node.type === 'function' && isMarkedInteractive(node.type);
 }
 
+function staticName(props: ActionProps | undefined): string | undefined {
+  const explicit = props?.accessibilityLabel?.trim();
+  if (explicit) return explicit;
+  const label = props?.label?.trim();
+  if (label) return label;
+  const content = props?.children;
+  return typeof content === 'string' || typeof content === 'number'
+    ? String(content).trim()
+    : undefined;
+}
+
 function ToolbarItem({
   node,
-  order,
+  itemKey,
+  actionProps,
   hidden,
   report,
   onFocus,
 }: {
   node: ReactNode;
-  order: number;
+  itemKey: ItemKey;
+  actionProps: ActionProps | undefined;
   hidden: boolean;
-  report: (order: number, item: MeasuredItem) => () => void;
+  report: (key: ItemKey, item: MeasuredItem) => () => void;
   onFocus: (identity: string, value: boolean) => void;
 }) {
   const { tokens } = useComponentTheme();
-  const identity = useId();
-  const activation = useRef<ToolbarActivation | null>(null);
-  const publishedName = useRef(false);
+  const activation = useRef<(() => void) | null>(null);
   const [width, setWidth] = useState<number>();
-  const [control, setControl] = useState<ToolbarControlSnapshot>();
-  const [layoutText, setLayoutText] = useState<{ revision: number; label: string }>();
-  const publishControl = useCallback((snapshot: ToolbarControlSnapshot | undefined) => {
-    setControl(snapshot);
-    if (snapshot === undefined) setLayoutText(undefined);
-  }, []);
-  const source = isToolbarAction(node) ? node : undefined;
-  const props = source?.props;
-  const inputs = [source?.type, props?.onClick, props?.href, props?.toggle, props?.onKiChange];
-  const [actionSource, setActionSource] = useState({ inputs, revision: 0 });
-  const { revision } = actionSource;
-  // JSX may be recreated without replacing the authored activation.
-  if (inputs.some((input, index) => input !== actionSource.inputs[index])) {
-    setActionSource({ inputs, revision: revision + 1 });
-  }
-  const disabled = props?.disabled === true || props?.loading === true;
-  const content = props?.children;
-  // A scalar is rendered directly by KiButton. Composed labels are confirmed by the native Text.
-  const text =
-    typeof content === 'string' || typeof content === 'number'
-      ? String(content)
-      : layoutText?.revision === revision
-        ? layoutText.label
-        : undefined;
-  const explicit = control?.label?.trim();
-  const label = (explicit === '' ? undefined : explicit) ?? text?.trim();
-  const ready = control?.revision === revision;
-  const selected = typeof control?.checked === 'boolean' ? control.checked : undefined;
+  // Null means that no decorated control has committed for this item.
+  const [checked, setChecked] = useState<boolean | null | undefined>(null);
   useLayoutEffect(() => {
     if (width === undefined) return;
-    if (ready && label) publishedName.current = true;
-    return report(order, {
-      identity,
+    return report(itemKey, {
       width,
-      action:
-        ready && label
+      control:
+        checked !== null
           ? {
-              label,
-              disabled,
-              checked: selected,
+              checked,
               activate: () => {
-                const current = activation.current;
-                if (current?.revision === revision) current.run();
+                activation.current?.();
               },
             }
-          : publishedName.current && activation.current
-            ? pendingAction
-            : undefined,
+          : undefined,
     });
-  }, [order, report, identity, width, ready, label, disabled, selected, revision]);
+  }, [itemKey, report, width, checked]);
 
   return (
     <View
@@ -157,26 +119,14 @@ function ToolbarItem({
     >
       <GroupedControl.Provider
         value={
-          props
+          actionProps
             ? {
-                // A replacement may have the same text metrics. Measure the new text host once.
-                textKey: revision,
-                onTextLayout: ({ nativeEvent: { lines } }) => {
-                  if (activation.current?.revision !== revision) return;
-                  const label = lines.map(({ text }) => text.trim()).join(' ');
-                  setLayoutText((previous) =>
-                    previous?.revision === revision && previous.label === label
-                      ? previous
-                      : { revision, label },
-                  );
-                },
                 decorate: (control, state) => (
                   <ToolbarControl
                     control={control}
                     state={state}
-                    revision={revision}
                     activation={activation}
-                    publishControl={publishControl}
+                    publishChecked={setChecked}
                     hidden={hidden}
                     updateFocus={onFocus}
                   />
@@ -187,7 +137,7 @@ function ToolbarItem({
                       focusable: false,
                       importantForAccessibility: 'no-hide-descendants',
                     }
-                  : disabledAndroidFocus(props.disabled === true),
+                  : disabledAndroidFocus(actionProps.disabled === true),
               }
             : null
         }
@@ -230,7 +180,7 @@ export function KiToolbar(props: KiToolbarProps) {
   const fabGap = tokens['ki-toolbar-fab-gap'];
   const [width, setWidth] = useState<number>();
   const [fabWidth, setFabWidth] = useState(zero);
-  const [items, setItems] = useState<ReadonlyMap<number, MeasuredItem>>(() => new Map());
+  const [items, setItems] = useState<ReadonlyMap<ItemKey, MeasuredItem>>(() => new Map());
   const [focused, setFocused] = useState<string>();
   const currentFocus = useRef<string | undefined>(undefined);
   const overflowId = useId();
@@ -241,13 +191,13 @@ export function KiToolbar(props: KiToolbarProps) {
   );
   const hidden = visibility === 'hidden';
   const report = useMemo(
-    () => (order: number, item: MeasuredItem) => {
-      setItems((previous) => new Map(previous).set(order, item));
+    () => (key: ItemKey, item: MeasuredItem) => {
+      setItems((previous) => new Map(previous).set(key, item));
       return () => {
         setItems((previous) => {
-          if (previous.get(order) !== item) return previous;
+          if (previous.get(key) !== item) return previous;
           const remaining = new Map(previous);
-          remaining.delete(order);
+          remaining.delete(key);
           return remaining;
         });
       };
@@ -269,28 +219,28 @@ export function KiToolbar(props: KiToolbarProps) {
     tokens['ki-toolbar-scroll-easing'],
   );
 
-  const runs = overlayTextRuns(children);
-  const rows = runs.map((_, order) => items.get(order));
+  const rows = overlayTextRuns(children).map((run, order) => {
+    const key = typeof run === 'string' ? order : run.key;
+    const measured = items.get(key);
+    const actionProps =
+      typeof run !== 'string' && isToolbarAction(run.node) ? run.node.props : undefined;
+    const name = staticName(actionProps);
+    // Read the authored name in the same render that supplies the keyed control's new activation.
+    const action = measured?.control && name ? { ...measured.control, name } : undefined;
+    return { key, run, actionProps, width: measured?.width, action };
+  });
+  const widths = rows.map(({ width }) => width);
   const available =
     width === undefined
       ? undefined
       : width - start - end - 2 * edge - (companion && !vertical ? fabWidth + fabGap : zero);
   const mountWidth =
-    available !== undefined && rows.every((item) => item !== undefined)
-      ? toolbarVisibleCount(
-          rows.map(({ width }) => width),
-          available,
-          gap,
-          target,
-        )
-      : runs.length;
+    available !== undefined && widths.every((width) => width !== undefined)
+      ? toolbarVisibleCount(widths, available, gap, target)
+      : rows.length;
   // A passive divider may fall in the overflow tail. It never becomes a menu action.
   const tail = vertical ? [] : rows.slice(mountWidth);
-  const first: NavigationIntent = 'first';
-  const hasOverflow =
-    rovingFocusIndex(tail, -1, first, {
-      isFocusable: (entry) => entry?.action !== undefined,
-    }) !== null;
+  const hasOverflow = tail.some(({ action }) => action !== undefined);
   useLayoutEffect(() => {
     if (!hasOverflow) focus(overflowId, false);
     const offset = scrollOffset ?? zero;
@@ -307,7 +257,6 @@ export function KiToolbar(props: KiToolbarProps) {
       return previous === 'hidden' ? 'visible' : previous;
     });
   }, [hideOnScroll, scrollOffset, scrollExtent, focused, hasOverflow, overflowId, focus, zero]);
-  const needsWrap = !hasOverflow || tail.some((entry) => !entry?.action?.label);
   const fill = tokens[tone === 'vibrant' ? 'ki-toolbar-vibrant-bg' : 'ki-toolbar-bg'];
   const ink = tokens[tone === 'vibrant' ? 'ki-toolbar-vibrant-fg' : 'ki-toolbar-fg'];
   const text = { color: ink, fontFamily: tokens['ki-typography-family-body'] };
@@ -320,6 +269,19 @@ export function KiToolbar(props: KiToolbarProps) {
   const slide = reducedMotion
     ? undefined
     : [{ translateY: opacity.interpolate({ inputRange: [0, 1], outputRange: [height, zero] }) }];
+  const controls = rows.map(({ key, run, actionProps, action }, order) => (
+    <ToolbarItem
+      key={key}
+      itemKey={key}
+      actionProps={actionProps}
+      node={
+        typeof run === 'string' ? <OverlayContent style={text}>{run}</OverlayContent> : run.node
+      }
+      hidden={!vertical && order >= mountWidth && action !== undefined}
+      report={report}
+      onFocus={focus}
+    />
+  ));
 
   return (
     <Animated.View
@@ -340,11 +302,9 @@ export function KiToolbar(props: KiToolbarProps) {
         style={{
           direction,
           flexDirection: vertical ? 'column' : 'row',
-          flexWrap: needsWrap ? 'wrap' : 'nowrap',
           flexShrink: 1,
           flexGrow: docked ? 1 : undefined,
           alignItems: 'center',
-          justifyContent: docked ? 'space-around' : undefined,
           backgroundColor: fill,
           borderColor: border,
           borderWidth: edge,
@@ -361,22 +321,26 @@ export function KiToolbar(props: KiToolbarProps) {
         }}
       >
         <NavigationName label={label} role="toolbar" />
-        {runs.map((run, order) => (
-          <ToolbarItem
-            key={typeof run === 'string' ? order : run.key}
-            node={
-              typeof run === 'string' ? (
-                <OverlayContent style={text}>{run}</OverlayContent>
-              ) : (
-                run.node
-              )
-            }
-            order={order}
-            hidden={hasOverflow && order >= mountWidth && rows[order]?.action?.label !== undefined}
-            report={report}
-            onFocus={focus}
-          />
-        ))}
+        {vertical ? (
+          controls
+        ) : (
+          <ScrollView
+            testID="kimen-toolbar-scroll"
+            horizontal
+            focusable={false}
+            keyboardShouldPersistTaps="handled"
+            style={{ flexGrow: docked ? 1 : zero }}
+            contentContainerStyle={{
+              direction,
+              alignItems: 'center',
+              gap,
+              flexGrow: docked ? 1 : undefined,
+              justifyContent: docked ? 'space-around' : undefined,
+            }}
+          >
+            {controls}
+          </ScrollView>
+        )}
         {hasOverflow && (
           <MenuHostChecked.Provider value>
             <KiMenu
@@ -406,24 +370,21 @@ export function KiToolbar(props: KiToolbarProps) {
                 </MenuAnchor>
               }
             >
-              {tail.map((entry) => {
-                const action = entry?.action;
-                return (
-                  entry &&
+              {tail.map(
+                ({ key, actionProps, action }) =>
                   action && (
                     <KiMenuItem
-                      key={entry.identity}
-                      value={entry.identity}
-                      disabled={action.disabled}
+                      key={key}
+                      value={String(key)}
+                      disabled={actionProps?.disabled === true || actionProps?.loading === true}
                       type={action.checked === undefined ? 'item' : 'checkbox'}
                       {...(action.checked !== undefined ? { checked: action.checked } : {})}
-                      {...(action.activate ? { onClick: action.activate } : {})}
+                      onClick={action.activate}
                     >
-                      {action.label}
+                      {action.name}
                     </KiMenuItem>
-                  )
-                );
-              })}
+                  ),
+              )}
             </KiMenu>
           </MenuHostChecked.Provider>
         )}

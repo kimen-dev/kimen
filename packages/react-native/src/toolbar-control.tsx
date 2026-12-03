@@ -5,17 +5,6 @@ import type { AccessibilityState, PressableProps } from 'react-native';
 
 import { useComponentTheme } from './theme-context.js';
 
-export interface ToolbarControlSnapshot {
-  readonly revision: number;
-  readonly label: string | undefined;
-  readonly checked: AccessibilityState['checked'];
-}
-
-export interface ToolbarActivation {
-  readonly revision: number;
-  readonly run: () => void;
-}
-
 interface ToolbarControlProps {
   readonly control: ReactElement<PressableProps>;
   readonly state: {
@@ -24,9 +13,8 @@ interface ToolbarControlProps {
     readonly pressed: boolean;
     readonly radius: number;
   };
-  readonly revision: number;
-  readonly activation: { current: ToolbarActivation | null };
-  readonly publishControl: (value: ToolbarControlSnapshot | undefined) => void;
+  readonly activation: { current: (() => void) | null };
+  readonly publishChecked: (value: boolean | null | undefined) => void;
   readonly hidden: boolean;
   readonly updateFocus: (identity: string, focused: boolean) => void;
 }
@@ -35,9 +23,8 @@ interface ToolbarControlProps {
 export function ToolbarControl({
   control,
   state: { activate, checked, pressed, radius },
-  revision,
   activation,
-  publishControl,
+  publishChecked,
   hidden,
   updateFocus,
 }: ToolbarControlProps) {
@@ -45,20 +32,19 @@ export function ToolbarControl({
   const identity = useId();
   const [focused, setFocused] = useState(false);
   useInsertionEffect(() => {
-    activation.current = { revision, run: activate };
+    activation.current = activate;
     return () => {
       activation.current = null;
     };
-  }, [activation, activate, revision]);
-  const label = control.props.accessibilityLabel;
+  }, [activation, activate]);
   useLayoutEffect(() => {
-    publishControl({ revision, label, checked });
-  }, [checked, label, publishControl, revision]);
+    publishChecked(typeof checked === 'boolean' ? checked : undefined);
+  }, [checked, publishChecked]);
   useLayoutEffect(
     () => () => {
-      publishControl(undefined);
+      publishChecked(null);
     },
-    [publishControl],
+    [publishChecked],
   );
   useLayoutEffect(() => {
     if (!hidden)

@@ -2,10 +2,11 @@ Feature: Native navigation workflows
   Native toolbars, wizards and account menus preserve access to actions and progress.
 
   # S1
-  Scenario: A narrow toolbar keeps trailing actions available
-    Given a native toolbar with Bold, Italic and Insert link
-    When the available width shrinks to fit only Bold and More actions
-    Then Italic and Insert link are available in More actions in their original order
+  Scenario: A narrow toolbar keeps actions available by name
+    Given a native toolbar with statically named actions and actions named by composed content
+    When the available width shrinks
+    Then trailing actions with static names are available in More actions in their original order
+    And actions named by composed content remain reachable by scrolling the toolbar horizontally
 
   # S2
   Scenario: Account dismissal restores screen-reader focus

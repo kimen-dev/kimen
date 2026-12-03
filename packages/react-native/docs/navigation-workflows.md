@@ -4,7 +4,7 @@ Import each view and theme group by tag. Supply the active brand's groups to Kim
 
 ## Toolbar
 
-Supply direct KiButton and KiIconButton actions in reading order. Give icon actions a label. A horizontal bar uses the available width to keep a leading group of actions visible. The trailing actions go into a native menu with their original activation behavior and toggle state. Vertical toolbars keep their controls in a column. The FAB remains an independent control beside a floating toolbar.
+Supply direct KiButton and KiIconButton actions in reading order. Give icon actions a label. A horizontal bar uses the available width to keep a leading group of actions visible. Trailing actions with an explicit label or string or number children go into a native menu with their current activation behavior and toggle state. Actions named by composed content stay in the horizontal scroll area with the name the platform derives from their content. Vertical toolbars keep their controls in a column. The FAB remains an independent control beside a floating toolbar.
 
 ```tsx
 <KiToolbar label="Formatting" overflowLabel="More formatting actions">

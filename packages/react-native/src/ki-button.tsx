@@ -1,4 +1,3 @@
-import { use } from 'react';
 import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
@@ -7,7 +6,6 @@ import { markInteractive } from './interactive-mark.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
 import { resolveKiButtonProps } from './generated/ki-button.js';
 import type { KiButtonProps } from './generated/ki-button.js';
-import { GroupedControl } from './grouped-control.js';
 import { navigateNative } from './navigation.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
@@ -36,7 +34,6 @@ export function KiButton(props: KiButtonProps): ReactElement {
   } = resolved;
   const theme = useComponentTheme('ki-button', 'ki-spinner');
   const { route } = useThemeContext();
-  const group = use(GroupedControl);
   const destination = href?.trim();
   const interactiveToggle = !destination && toggle;
   const selection = useSelection(selected, interactiveToggle, onKiChange);
@@ -78,8 +75,6 @@ export function KiButton(props: KiButtonProps): ReactElement {
             </View>
           )}
           <Text
-            key={group?.textKey}
-            onTextLayout={group?.onTextLayout}
             style={{
               fontFamily: tokens['ki-button-font-family'],
               fontSize: tokens[`ki-button-${resolvedSize}-font-size`],

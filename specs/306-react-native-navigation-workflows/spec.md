@@ -2,7 +2,7 @@
 
 ## Behavior
 
-The toolbar groups authored actions and uses the native menu when space runs out. The wizard keeps each step's fields mounted and collects portable values from every step when finishing. The user menu combines the native avatar and menu.
+The toolbar groups authored actions and uses the native menu for actions named by an explicit label or string or number children. Composed names stay on the original control in the horizontally scrollable toolbar. The wizard keeps each step's fields mounted and collects portable values from every step when finishing. The user menu combines the native avatar and menu.
 
 ## Gherkin
 
@@ -11,10 +11,11 @@ Feature: Native navigation workflows
   Native toolbars, wizards and account menus preserve access to actions and progress.
 
   # S1
-  Scenario: A narrow toolbar keeps trailing actions available
-    Given a native toolbar with Bold, Italic and Insert link
-    When the available width shrinks to fit only Bold and More actions
-    Then Italic and Insert link are available in More actions in their original order
+  Scenario: A narrow toolbar keeps actions available by name
+    Given a native toolbar with statically named actions and actions named by composed content
+    When the available width shrinks
+    Then trailing actions with static names are available in More actions in their original order
+    And actions named by composed content remain reachable by scrolling the toolbar horizontally
 
   # S2
   Scenario: Account dismissal restores screen-reader focus
@@ -33,7 +34,7 @@ Feature: Native navigation workflows
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1 | Width-driven overflow supplements the web toolbar. |
+| Core behavior | S1 | Statically named actions can go into overflow. Composed names stay on horizontally scrollable controls. |
 | Keyboard path | S2 | Native dismissal and restoration supplement platform traversal. |
 | Assistive-tech outcome | S2, S3 | The native menu restores focus and the wizard describes progress. |
 | Form participation | | The 218 matrix covers validation and aggregate submission. |
@@ -56,7 +57,7 @@ The toolbar uses the toolbar surface tokens with the native menu palette for ove
 | S1 | Applies | Actions sit on a rounded native surface. |
 | S2 | Adapted | The host places the docked bar at the bottom. The bar uses bottom and inline insets and horizontal layout. |
 | S3 | Applies | The floating FAB is a sibling of the toolbar action group. |
-| S4 | Adapted | The host supplies scroll offsets. The toolbar hides while scrolling down unless an action has focus. |
+| S4 | Adapted | The host supplies vertical scroll offsets. The toolbar hides while scrolling down unless an action has focus. Horizontal scrolling reaches actions named by composed content. Only actions with an explicit label or string or number children can go into More actions. |
 | S5 | Adapted | An upward host scroll restores the toolbar. |
 | S6 | Adapted | Each enabled action is independently reachable in reading order. Directional traversal belongs to the platform. |
 | S7 | Adapted | A vertical stack keeps each action independently reachable through platform traversal. |
