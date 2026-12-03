@@ -51,15 +51,55 @@ interface Draft {
   text: string;
   tokens: MentionRange[];
 }
+interface Selection {
+  start: number;
+  end: number;
+}
+
+interface DraftSelection extends Selection {
+  text: string;
+}
+
 interface MentionRequest {
   query: MentionQuery;
   label: string;
   draft: string;
+  caret: number;
   triggers: string;
 }
 interface MentionResults {
   request: MentionRequest;
   items: readonly KiPromptMentionSuggestion[];
+}
+
+function editedRange(previous: string, next: string, selection: DraftSelection | undefined) {
+  if (selection?.text !== previous) return changedRange(previous, next);
+
+  function replacement(start: number, end: number) {
+    const insertedLength = next.length - previous.length + end - start;
+    if (
+      start >= 0 &&
+      end <= previous.length &&
+      insertedLength >= 0 &&
+      previous.slice(0, start) === next.slice(0, start) &&
+      previous.slice(end) === next.slice(start + insertedLength)
+    )
+      return { start, end, insertedLength };
+    return undefined;
+  }
+
+  const { start, end } = selection;
+  const removed = previous.length - next.length;
+  // Deletion at a collapsed selection can run backwards or forwards. Prefer
+  // Backspace when the two edits have the same visible result.
+  if (start === end && removed > 0) {
+    return (
+      replacement(start - removed, end) ??
+      replacement(start, end + removed) ??
+      changedRange(previous, next)
+    );
+  }
+  return replacement(start, end) ?? changedRange(previous, next);
 }
 
 const emptyAttachments: { files: readonly PromptFile[]; feedback: string } = {
@@ -118,7 +158,8 @@ export function KiPromptInput(props: KiPromptInputProps) {
   const [fileBatch, setFileBatch] = useState(emptyAttachments);
   const [focused, setFocused] = useState(false);
   const [contentHeight, setContentHeight] = useState(tokens['ki-prompt-input-min-height']);
-  const [selection, setSelection] = useState<{ start: number; end: number }>();
+  const [selection, setSelection] = useState<Selection>();
+  const nativeSelection = useRef<DraftSelection | undefined>(undefined);
   const [suggestions, setSuggestions] = useState<MentionResults>();
   const request = useRef<MentionRequest | undefined>(undefined);
   const picker = useRef<object | undefined>(undefined);
@@ -225,6 +266,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
       closeResults();
       clearFiles();
       setSelection(undefined);
+      nativeSelection.current = undefined;
       setDraft({ text: provided.value ? text : initialText.current, tokens: [] });
     },
   });
@@ -245,7 +287,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
     );
     const trigger = query && triggerList.find(({ char }) => char === query.trigger);
     if (!query || !trigger) return;
-    const pending = { query, label: trigger.label, draft: next, triggers: signature };
+    const pending = { query, label: trigger.label, draft: next, caret, triggers: signature };
     request.current = pending;
     onKiSuggest({
       trigger: query.trigger,
@@ -264,7 +306,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
 
   function edit(next: string) {
     if (disabled || next === text) return;
-    const change = changedRange(text, next);
+    const change = editedRange(text, next, nativeSelection.current);
     const [start, end] = expandMentionRange(ranges, change.start, change.end);
     const inserted = next.slice(change.start, change.start + change.insertedLength);
     const edited = text.slice(0, start) + inserted + text.slice(end);
@@ -279,6 +321,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
           false,
         );
     }
+    nativeSelection.current = { text: edited, start: caret, end: caret };
     changeDraft(edited, nextRanges);
     suggest(edited, caret, nextRanges);
   }
@@ -292,7 +335,9 @@ export function KiPromptInput(props: KiPromptInputProps) {
     nextRanges.push({ id: item.id, label: item.label, kind: item.kind, start, end: caret });
     nextRanges.sort((first, second) => first.start - second.start);
     closeResults();
-    changeDraft(text.slice(0, start) + inserted + text.slice(end), nextRanges);
+    const updated = text.slice(0, start) + inserted + text.slice(end);
+    nativeSelection.current = { text: updated, start: caret, end: caret };
+    changeDraft(updated, nextRanges);
     setSelection({ start: caret, end: caret });
     announceFeedback(
       mentionAddedLabel.replaceAll('{label}', () => item.label),
@@ -355,6 +400,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
     });
     closeResults();
     clearFiles();
+    nativeSelection.current = undefined;
     changeDraft('', []);
     input.current?.focus();
   }
@@ -471,8 +517,12 @@ export function KiPromptInput(props: KiPromptInputProps) {
         scrollEnabled={contentHeight > maximum}
         submitBehavior={keyboardSend ? 'submit' : 'newline'}
         onChangeText={edit}
-        onSelectionChange={() => {
+        onSelectionChange={({ nativeEvent }) => {
+          const { start, end } = nativeEvent.selection;
+          nativeSelection.current = { text, start, end };
           if (selection) setSelection(undefined);
+          const pending = request.current;
+          if (pending && (start !== end || end !== pending.caret)) closeResults();
         }}
         onFocus={() => {
           setFocused(true);
