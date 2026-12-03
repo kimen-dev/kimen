@@ -8,24 +8,23 @@ const { build } = requireFromCatalog('esbuild');
 const animation = fileURLToPath(new URL('packages/animation', workspace));
 
 // Spec 301. Each limit reserves 64 B over the measured artifact using Node
-// with bundled zlib. The root only recognizes the host marker. The subpaths
-// carry the restricted derivation and are measured separately. The bundled
-// limits include Catalog's restriction support: frozen restrictions whose
-// marker survives copies, and registered entries rewritten so their defaults
-// and guidance name only the values that remain.
+// with bundled zlib. The root includes its catalog diagnostic and the
+// subpaths carry restricted derivation. Measure each with Catalog bundled
+// and external.
 const entries = [
-  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_636, 9_630] },
+  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_643, 9_630] },
   {
     entry: './prompt',
     file: 'prop-aware-prompt',
-    limits: [72_213, 8_758],
+    limits: [72_193, 8_713],
   },
   {
     entry: './compact',
     file: 'compact',
-    limits: [59_124, 5_749],
+    limits: [59_176, 5_743],
   },
 ];
+const checkReserve = process.argv.includes('--check-reserve');
 const catalogModes = [
   { mode: 'bundled', external: [] },
   { mode: 'external', external: ['@kimen/catalog'] },
@@ -64,6 +63,6 @@ for (const { entry, file, baseline, limits } of entries) {
     process.stdout.write(
       `Emitter ${entry} ${mode} (zlib ${process.versions.zlib}): ${raw.length} B raw, ${gzip} B gzip, ${budget}\n`,
     );
-    if (gzip > limit) process.exitCode = 1;
+    if (gzip > limit || (checkReserve && limit - gzip !== 64)) process.exitCode = 1;
   }
 }

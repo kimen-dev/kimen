@@ -21,6 +21,7 @@ const GENERATED = [
   'file-tree-input.ts',
   'url-scheme.ts',
   'scenes/index.ts',
+  'scenes/prop-guidance.ts',
   'scenes/explainer.ts',
   'scenes/explainer.schema.json',
   'scenes/explainer-validation.ts',
@@ -73,6 +74,7 @@ test('S9 a hand-edited committed catalog artifact fails the catalog sync gate', 
   for (const path of [
     'packages/catalog/src/generated/catalog-guidance.ts',
     'packages/catalog/src/generated/chart-contract.ts',
+    'packages/catalog/src/generated/scenes/prop-guidance.ts',
     'packages/emitter/src/generated/prop-guidance.ts',
   ]) {
     await put(root, path, 'hand edited\n');

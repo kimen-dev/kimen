@@ -110,8 +110,9 @@ export const packageContentRules = Object.freeze({
       'dist/generated/catalog-guidance.js',
       'dist/generated/catalog-structure.js',
       'dist/generated/catalog.js',
-      // This generated data table is already readable in the emitted JavaScript.
+      // These generated data tables are already readable in the emitted JavaScript.
       'dist/generated/chart-contract.js',
+      'dist/generated/scenes/prop-guidance.js',
     ]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +91 B packed and +612 B unpacked.

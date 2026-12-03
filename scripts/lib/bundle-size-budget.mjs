@@ -403,14 +403,12 @@ const RELEASE_090_FOCUS_SHARED_DELTAS = {
   mcpServer: { raw: 2_492 },
 };
 
-// Catalog host options (spec 301). Catalog's restriction support, the root
-// restriction guard and the formatting and schema builders the root shares
-// with its opt-in subpaths bring the MCP Apps document to 1_981_934 raw bytes
-// and kimen-mcp startup to 4_423_865, 663 B and 1_456 B over their limits.
-// Keep 64 B above each overrun.
+// Catalog host options (spec 301), measured on main 1d23d9eb. The MCP Apps
+// document and kimen-mcp startup measure 1_982_845 and 4_424_876 raw bytes,
+// 663 B and 1_516 B over their main limits. Keep 64 B above each overrun.
 const CATALOG_HOST_OPTIONS_SHARED_DELTAS = {
   mcpApps: { raw: 727 },
-  mcpServer: { raw: 1_520 },
+  mcpServer: { raw: 1_580 },
 };
 
 // Native form composites. Their shared Elements behaviour modules (search

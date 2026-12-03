@@ -56,6 +56,7 @@ const catalog = Object.freeze([
     'explainer-validation.ts',
     'explainer.schema.json',
     'explainer.ts',
+    'prop-guidance.ts',
     ...optedInSceneIds.flatMap((id) => [`${id}.schema.json`, `${id}.ts`]),
   ]
     .sort()
