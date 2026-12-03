@@ -12,7 +12,14 @@ type AccessibleNameProps = Pick<
 
 interface ActionProps
   extends AccessibleNameProps,
-    Pick<ViewProps, 'onResponderGrant' | 'onResponderRelease'> {
+    Pick<
+      ViewProps,
+      | 'onMoveShouldSetResponder'
+      | 'onResponderGrant'
+      | 'onResponderMove'
+      | 'onResponderRelease'
+      | 'onStartShouldSetResponder'
+    > {
   readonly children?: ReactNode;
   readonly accessibilityRole?: string;
   readonly role?: string;
@@ -67,6 +74,9 @@ export function isAuthoredControl(node: ReactNode): node is ReactElement<ActionP
     (typeof type !== 'string' && isMarkedInteractive(type)) ||
     actionRoles.has(props.role ?? props.accessibilityRole ?? '') ||
     Boolean(props.accessibilityActions?.length) ||
+    (typeof props.onResponderMove === 'function' &&
+      (typeof props.onStartShouldSetResponder === 'function' ||
+        typeof props.onMoveShouldSetResponder === 'function')) ||
     [
       props.onPress,
       props.onLongPress,

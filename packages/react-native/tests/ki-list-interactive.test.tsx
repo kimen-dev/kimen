@@ -417,3 +417,34 @@ it('S9 preserves the trailing button’s explicit accessibility name', async () 
   await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
   expect(remove).toHaveBeenCalledTimes(1);
 });
+
+it.each(selectionModes)(
+  'S2 S6 S8 excludes responder drags from the $role name and value',
+  async ({ selection, role }) => {
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const start = jest.fn(() => true);
+    const move = jest.fn(() => true);
+    const scrub = jest.fn();
+    const change = jest.fn();
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <Text onResponderMove={jest.fn()}>North</Text>
+          <View onStartShouldSetResponder={start} onResponderMove={scrub}>
+            <Text>Scrub</Text>
+          </View>
+          <Text onMoveShouldSetResponder={move} onResponderMove={scrub}>
+            Scrub
+          </Text>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    const choice = screen.getByRole(role);
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value: selection === 'single' ? 'North' : ['North'] }]]);
+    expect(choice).toHaveProp('accessibilityLabel', 'North');
+    expect(start).not.toHaveBeenCalled();
+    expect(move).not.toHaveBeenCalled();
+  },
+);
