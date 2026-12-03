@@ -46,7 +46,7 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
     pending.current = undefined;
     const ready = layoutOrder(rows.current).flatMap((item) => {
       if (!batch?.rows.has(item) || item.current.announced) return [];
-      const text = item.current.summary.current?.textContent.replace(/\s+/gu, ' ').trim();
+      const text = item.current.summary().replace(/\s+/gu, ' ').trim();
       return text ? [{ item, text }] : [];
     });
     if (ready.length === 0) return;

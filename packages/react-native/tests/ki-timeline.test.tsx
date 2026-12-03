@@ -18,40 +18,24 @@ import {
   useRef,
   useState,
 } from 'react';
-import type * as MockReact from 'react';
-import type { ReactElement, ReactNode, Ref as MockRef } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import type { TextProps as MockTextProps } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
+import type * as MockNativeHost from './timeline-host-mock.js';
 
-// The Jest renderer exposes committed host children instead of Fabric's textContent.
-jest.mock('react-native/Libraries/Text/Text', () => {
-  const { createElement, useImperativeHandle, useRef } =
-    jest.requireActual<typeof MockReact>('react');
-  interface MockTextHost {
-    children: (MockTextHost | string)[];
-  }
-
-  function textOf(node: MockTextHost | string): string {
-    return typeof node === 'string' ? node : node.children.map(textOf).join('');
-  }
-
-  function MockText({
-    ref,
-    ...props
-  }: Omit<MockTextProps, 'ref'> & { ref?: MockRef<{ readonly textContent: string }> }) {
-    const host = useRef<MockTextHost>(null);
-    useImperativeHandle(ref, () => ({
-      get textContent() {
-        return host.current ? textOf(host.current) : '';
-      },
-    }));
-    return createElement('Text', { ...props, ref: host });
-  }
-
-  return { __esModule: true, default: MockText };
-});
+jest.mock('react-native/Libraries/Text/Text', () => ({
+  __esModule: true,
+  default: jest
+    .requireActual<typeof MockNativeHost>('./timeline-host-mock.js')
+    .mockFabricHost('Text'),
+}));
+jest.mock('react-native/Libraries/Components/View/View', () => ({
+  __esModule: true,
+  default: jest
+    .requireActual<typeof MockNativeHost>('./timeline-host-mock.js')
+    .mockFabricHost('View'),
+}));
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -851,4 +835,31 @@ it('S7 resumes a pending batch at its original deadline after Activity replay', 
   expect(spoken.mock.calls).toEqual([['Retained row', { queue: true }]]);
   await advanceWindow();
   expect(spoken).toHaveBeenCalledTimes(1);
+});
+
+it('S7 reads only the visible fallback when a committed summary suspends again', async () => {
+  const spoken = announce();
+  const pending = new Promise<string>(() => {
+    // Leave the primary branch suspended through the announcement.
+  });
+  const feed = (inserted: boolean, text: string | Promise<string>) => (
+    <KiTimeline>
+      {inserted && (
+        <KiTimelineItem>
+          <Suspense fallback={<Text>Visible new fallback</Text>}>
+            <Text>{text}</Text>
+          </Suspense>
+        </KiTimelineItem>
+      )}
+    </KiTimeline>
+  );
+  const view = await renderData(feed(false, ''), [timeline]);
+  await view.rerender(dataView(feed(true, 'Revealed old text'), [timeline]));
+  expect(screen.getByText('Revealed old text')).toBeOnTheScreen();
+  await advanceWindow(100);
+  await view.rerender(dataView(feed(true, pending), [timeline]));
+  expect(screen.queryByText('Revealed old text')).toBeNull();
+  expect(screen.getByText('Visible new fallback')).toBeOnTheScreen();
+  await advanceWindow(100);
+  expect(spoken.mock.calls).toEqual([['Visible new fallback', { queue: true }]]);
 });

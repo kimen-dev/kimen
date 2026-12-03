@@ -6,7 +6,7 @@ import {
 import { use, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import type { TextInstance } from 'react-native';
+import type { HostInstance } from 'react-native';
 
 import { Control } from './control.js';
 import { disclosureActions } from './disclosure-actions.js';
@@ -39,6 +39,18 @@ function hasSlot(value: ReactNode): boolean {
   return Array.isArray(value) ? value.some(hasSlot) : value != null && typeof value !== 'boolean';
 }
 
+function visibleText(node: HostInstance['childNodes'][number]): string {
+  if (node.nodeType === 3) return node.textContent;
+  // Virtual text is laid out as part of its enclosing visible paragraph.
+  if (node.nodeName !== 'RN:Text') {
+    const { width, height } = (
+      node as typeof node & Pick<HostInstance, 'getBoundingClientRect'>
+    ).getBoundingClientRect();
+    if (!width && !height) return '';
+  }
+  return Array.from(node.childNodes, visibleText).join('');
+}
+
 /** Presents a dated timeline entry with an optional details disclosure. */
 export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
   const { datetime, tone, iconName, start, children, details, detailsLabel } =
@@ -47,14 +59,14 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
     useComponentTheme('ki-timeline');
   const timeline = use(TimelineContext);
   const register = timeline?.register;
-  const summary = useRef<TextInstance>(null);
-  const row: TimelineItemInstance = useRef({ y: undefined, announced: false, summary });
+  const summary = useRef<HostInstance>(null);
+  const row: TimelineItemInstance = useRef({
+    y: undefined,
+    announced: false,
+    summary: () => (summary.current ? visibleText(summary.current) : ''),
+  });
   useLayoutEffect(() => register?.(row), [register]);
 
-  const hasSummary =
-    children != null &&
-    typeof children !== 'boolean' &&
-    (!Array.isArray(children) || children.length > 0);
   const connect = timeline && timeline.last !== row;
   const [expanded, setExpanded] = useState(false);
   const timestamp = parseTimelineDate(datetime);
@@ -155,11 +167,7 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
           paddingBottom: connect ? gap : undefined,
         }}
       >
-        {hasSummary && (
-          <Text ref={summary} style={contentStyle}>
-            {children}
-          </Text>
-        )}
+        {hasSlot(children) && <View ref={summary}>{nativeContent(children, contentStyle)}</View>}
         {timeLabel && (
           <Text
             style={{
