@@ -198,6 +198,8 @@ export interface LiveSurfaceOptions {
   readonly mountParent?: Element;
   /** The catalog in use, fixed for the surface's life (032 S16); default built-in. */
   readonly catalog?: Catalog;
+  /** Reject blocks and native primitives throughout the surface's life (spec 301). */
+  readonly closedTree?: boolean;
   /**
    * The allowed origins of URL props and Markdown destinations, fixed for
    * the surface's life. Absent, the scheme allowlist applies. Present, a URL
@@ -1183,6 +1185,7 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
   const context: ValidationContext = {
     allowedUrlOrigins: options.allowedUrlOrigins,
     catalog,
+    closedTree: options.closedTree,
     inlineTranscriptsOnly: options.inlineTranscriptsOnly,
     resolveSource: options.resolveSource,
   };

@@ -10,6 +10,7 @@
 /packages/elements/llms.txt merge=kimen-generated
 /packages/elements/llms/*.md merge=kimen-generated
 /packages/elements/src/components.d.ts merge=kimen-generated
+/packages/emitter/src/generated/prop-guidance.ts merge=kimen-generated
 /packages/react/src/components.ts merge=kimen-generated
 /packages/react/src/ki-*.ts merge=kimen-generated
 /packages/tokens/dist/css/*.css merge=kimen-generated

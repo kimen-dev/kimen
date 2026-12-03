@@ -80,7 +80,8 @@
         "outputs": [
           "{projectRoot}/dist",
           "{projectRoot}/tsconfig.tsbuildinfo",
-          "{projectRoot}/src/generated"
+          "{projectRoot}/src/generated",
+          "{workspaceRoot}/packages/emitter/src/generated/prop-guidance.ts"
         ]
       },
       "test-browser": {

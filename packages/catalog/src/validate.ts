@@ -124,12 +124,28 @@ export interface CatalogPropConstraint {
   readonly description: string;
 }
 
+/** An exact sentence reviewed for use in a restricted prompt. */
+export interface CatalogPropGuidance {
+  /** A top-level guidance field, or `props.<name>`, `slots.<name>` or `events.<name>`. */
+  readonly field: string;
+  readonly text: string;
+  /** Every prop the sentence needs. An empty array affirms independence from props. */
+  readonly props: readonly string[];
+  /** Affirms that the sentence works in a tree of literal components and slot text. */
+  readonly closedSafe?: boolean | undefined;
+  /** Eligible chart plots this sentence applies to. */
+  readonly plots?: readonly string[] | undefined;
+}
+
 /** One published custom element's schema (tag, props, slots, guidance). */
 export interface CatalogEntry {
   readonly tag: string;
   readonly description: string;
   readonly whenToUse: string;
   readonly whenNotToUse: string;
+  readonly propGuidance?: readonly CatalogPropGuidance[];
+  /** Original vocabulary for registered and Animation entries after the host narrows props. */
+  readonly guidanceProps?: readonly string[];
   readonly props: Readonly<Record<string, CatalogPropConstraint>>;
   readonly slots: Readonly<Record<string, string>>;
   readonly events: Readonly<Record<string, string>>;
@@ -151,6 +167,8 @@ export interface Catalog {
   readonly catalogSchemaVersion: string;
   /** One entry per component, keyed by tag (key ≡ `entry.tag`). */
   readonly components: Readonly<Record<string, CatalogEntry>>;
+  /** Marks a host-selected prop, enum or plot vocabulary for opt-in emitters. */
+  readonly restricted?: true;
   /** The elements version a generated catalog derives from; absent on standalone consumer catalogs. */
   readonly elementsVersion?: string | undefined;
 }
@@ -212,6 +230,7 @@ export interface ValidationIssue {
   readonly code:
     | 'invalid-scene'
     | 'action-not-allowed'
+    | 'block-not-allowed'
     | 'collect-budget'
     | 'collect-key-conflict'
     | 'collect-no-value'
@@ -228,6 +247,7 @@ export interface ValidationIssue {
     | 'invalid-reference'
     | 'malformed-spec'
     | 'missing-required-prop'
+    | 'native-primitive-not-allowed'
     | 'prop-out-of-range'
     | 'size-budget'
     | 'undeclared-action'
@@ -561,6 +581,7 @@ function rangeViolation(value: number, constraint: CatalogPropConstraint): strin
 
 /** What every node check of one validation run shares. */
 interface CheckContext {
+  readonly closedTree: boolean | undefined;
   readonly declaredActions: ReadonlySet<string>;
   readonly entries: Readonly<Record<string, CatalogEntry>>;
   readonly issues: ValidationIssue[];
@@ -1168,12 +1189,24 @@ export function ownEntry<T>(
   return record !== undefined && Object.hasOwn(record, name) ? record[name] : undefined;
 }
 
-function checkChartPlot(node: UiSpecNode, path: string, context: CheckContext): void {
+function checkChartPlot(
+  node: UiSpecNode,
+  entry: CatalogEntry,
+  path: string,
+  context: CheckContext,
+): void {
   const { issues } = context;
   if (node.component !== 'ki-chart') return;
   const type = ownEntry(node.props, 'type');
-  const plot = chartPlotContract(type);
-  if (!plot) return;
+  const plot = chartPlotContract(type, entry.props);
+  if (!plot) {
+    issues.push({
+      code: type === undefined ? 'missing-required-prop' : 'invalid-prop-type',
+      message: 'ki-chart requires an eligible plot type',
+      path: `${path}.props.type`,
+    });
+    return;
+  }
   const priorIssues = issues.length;
   const allowed: Readonly<Record<string, ChartPlotProfile>> = {
     ...plot.required,
@@ -1355,6 +1388,15 @@ export function validateCatalogProp(
 
 function checkNode(node: UiSpecNode, path: string, context: CheckContext): void {
   const { entries, issues, scope } = context;
+  if (context.closedTree === true && isNativePrimitive(node.component)) {
+    issues.push({
+      code: 'native-primitive-not-allowed',
+      message: 'a closed tree only accepts literal catalog components',
+      path: `${path}.component`,
+      value: node.component,
+    });
+    return;
+  }
   checkId(node, path, scope.ids, issues);
   const entry = ownEntry(entries, node.component);
   if (node.id !== undefined && entry !== undefined && collectedValueProp(entry) !== undefined) {
@@ -1430,7 +1472,7 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
     if (node.component === 'ki-workflow') checkWorkflow(node, path, issues);
     if (issues.length === priorIssues) {
       checkDialogCommand(node, path, context);
-      checkChartPlot(node, path, context);
+      checkChartPlot(node, entry, path, context);
     }
     // The image contract requires a description only for informative media.
     if (node.component === 'ki-image' && ownEntry(node.props, 'decorative') !== true) {
@@ -1507,6 +1549,17 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
   }
 }
 
+/** Freezes a catalog entry or definition before exposing it to callers. */
+export function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
+    for (const child of Object.values(value)) {
+      deepFreeze(child);
+    }
+    Object.freeze(value);
+  }
+  return value;
+}
+
 /**
  * Crosses untrusted input to a plain-data clone through the purity wall
  * (string input is parsed as JSON after a byte-budget pre-check; object input
@@ -1555,6 +1608,8 @@ export interface ValidationContext {
   readonly resolveSource?: ((name: string) => unknown) | undefined;
   /** The catalog in use (spec 032); absent, the built-in generated catalog. */
   readonly catalog?: Catalog | undefined;
+  /** Accept only literal catalog component nodes and slot text (spec 301). */
+  readonly closedTree?: boolean | undefined;
   /**
    * The allowed origins of URL props (FR-018). Absent, URL props are held to
    * the scheme allowlist alone. Present — even empty — every URL prop value
@@ -1596,7 +1651,14 @@ export function validatePlainData(
     readonly maxExpandedBytes?: number;
   } = {},
 ): ValidationReport & { spec?: UiSpec } {
-  const expanded = expandBlocks(data, blockPage, rootPath, requireBlockIds, context.resolveSource);
+  const expanded = expandBlocks(
+    data,
+    blockPage,
+    rootPath,
+    requireBlockIds,
+    context.resolveSource,
+    context.closedTree,
+  );
   if (expanded.issues.length > 0) return { issues: expanded.issues, ok: false };
   if (expanded.expanded) {
     // Expansion can repeat copy and synthesize nodes. Charge the ordinary
@@ -1631,6 +1693,7 @@ export function validatePlainData(
   const nodeScope = scope ?? createValidationScope();
   checkNode(root, rootPath, {
     allowedUrlOrigins: context.allowedUrlOrigins,
+    closedTree: context.closedTree,
     declaredActions: new Set(parsed.data.actions ?? []),
     entries: (context.catalog ?? builtInCatalog).components,
     issues,
