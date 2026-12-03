@@ -16,7 +16,7 @@ import { tokens as icon } from '@kimen/react-native/theme/onmars/ki-icon';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as mdIcon } from '@kimen/react-native/theme/material3/ki-icon';
 
-import { first, state, styles } from './support.js';
+import { first, hosts, state, styles } from './support.js';
 
 export { first, hosts, paint, styles } from './support.js';
 export { material };
@@ -73,16 +73,27 @@ export function expandedFab() {
   return modalContainer().queryAll((node) => node.type === 'View' && state(node).expanded === true);
 }
 
-export async function presentAndLayoutFabCloser() {
+export async function layoutFabFirstAction(actionHeight = 44) {
+  const { width } = styles(screen.getByTestId('kimen-composite-sheet'));
+  if (typeof width !== 'number') return;
+  const scrollport = first(hosts('RCTScrollView'));
+  const padding = styles({ props: { style: scrollport.props.contentContainerStyle } });
+  const actionWidth = width - 2 * Number(padding.paddingHorizontal ?? 0);
+  const item = first(screen.getAllByRole('menuitem'));
+  await fireEvent(item, 'layout', layout(actionWidth, actionHeight));
+}
+
+export async function presentAndLayoutFabCloser(actionHeight?: number) {
   await fireEvent(modal(), 'show');
   const closer = first(expandedFab());
   const wrapper = closer.parent ?? closer;
   const { width, height } = styles(wrapper);
   await fireEvent(wrapper, 'layout', layout(Number(width), Number(height)));
+  if (actionHeight !== undefined) await layoutFabFirstAction(actionHeight);
 }
 
-export async function layoutFabCloser() {
-  await presentAndLayoutFabCloser();
+export async function layoutFabCloser(actionHeight: number | null = 44) {
+  await presentAndLayoutFabCloser(actionHeight ?? undefined);
   await act(async () => {
     await new Promise<void>((complete) => {
       requestAnimationFrame(() => {

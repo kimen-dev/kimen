@@ -1,4 +1,4 @@
-import { isValidElement, useLayoutEffect, useRef } from 'react';
+import { isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, Ref, RefObject } from 'react';
 import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -26,6 +26,7 @@ interface CompositeSheetProps {
   trigger?: ReactNode;
   placement?: OverlayPlacement;
   stackAnchor?: {
+    scope: string;
     itemHeight: number;
     itemWidth: number;
     padding: number;
@@ -34,8 +35,18 @@ interface CompositeSheetProps {
     resolvePlacement: (
       viewport: Frame,
       windowHeight: number,
+      stayAtFallback: boolean,
     ) =>
-      | { trigger: Frame; above: boolean; room: number; gap: number; fallback?: boolean }
+      | {
+          trigger: Frame;
+          above: boolean;
+          room: number;
+          gap: number;
+          fallback?: boolean;
+          rejectedOpener?: boolean;
+          openerWidth?: number | undefined;
+          openerPadding?: number | undefined;
+        }
       | undefined;
     renderOpener: (present: boolean) => ReactNode;
     renderDismiss: (
@@ -102,8 +113,34 @@ export function CompositeSheet({
   const viewport = useMeasuredFrame(present, stackAnchor ? zero : undefined);
   const { panel, onLayout } = usePanelLayout(present && anchored);
   const usable = viewport.frame ?? { x: zero, y: zero, width, height };
+  const [placementDecision, setPlacementDecision] = useState<{
+    viewport: Frame;
+    windowHeight: number;
+    scope: string;
+    fallback: boolean;
+  }>();
+  const decision =
+    placementDecision?.viewport === viewport.frame &&
+    placementDecision?.scope === stackAnchor?.scope &&
+    placementDecision?.windowHeight === height
+      ? placementDecision
+      : undefined;
   const stack =
-    stackAnchor && viewport.frame && stackAnchor.resolvePlacement(viewport.frame, height);
+    stackAnchor &&
+    viewport.frame &&
+    stackAnchor.resolvePlacement(viewport.frame, height, decision?.fallback ?? false);
+  if (stackAnchor && viewport.frame && stack && !decision?.fallback) {
+    // The initial fallback is provisional while the opener is being measured.
+    // Once an opener is rejected at its own width, a wider layout cannot qualify it again.
+    if (stack.rejectedOpener || (decision && stack.fallback) || (!decision && !stack.fallback)) {
+      setPlacementDecision({
+        viewport: viewport.frame,
+        windowHeight: height,
+        scope: stackAnchor.scope,
+        fallback: !!stack.fallback,
+      });
+    }
+  }
   const dismissFrame = stack?.trigger;
   const frame = dismissFrame ?? anchor.frame;
   const gap = stack?.gap ?? tokens['ki-anchored-surface-gap'];
@@ -118,14 +155,16 @@ export function CompositeSheet({
     stackAnchor ? (stack?.room ?? zero) : usable.height,
   );
   const stackPadding = stackAnchor && {
-    paddingHorizontal: stack?.fallback
-      ? Math.min(
-          stackAnchor.padding,
-          maxHeight < stackAnchor.itemHeight
-            ? zero
-            : Math.max(zero, (maxWidth - stackAnchor.itemWidth) / 2),
-        )
-      : stackAnchor.padding,
+    paddingHorizontal:
+      stack?.openerPadding ??
+      (stack?.fallback
+        ? Math.min(
+            stackAnchor.padding,
+            maxHeight < stackAnchor.itemHeight
+              ? zero
+              : Math.max(zero, (maxWidth - stackAnchor.itemWidth) / 2),
+          )
+        : stackAnchor.padding),
     paddingVertical: Math.min(
       stackAnchor.padding,
       Math.max(zero, (maxHeight - stackAnchor.itemHeight) / 2),
@@ -225,7 +264,7 @@ export function CompositeSheet({
                       bottom: stack?.above ? usable.height - stack.room : sheet ? zero : undefined,
                       padding: stackAnchor ? undefined : surface.padding,
                       overflow: stackAnchor ? 'hidden' : surface.overflow,
-                      width: sheet ? maxWidth : undefined,
+                      width: sheet ? maxWidth : stack?.openerWidth,
                       start: effective?.start,
                       top: stackAnchor
                         ? stack && !stack.above

@@ -2,16 +2,19 @@ import '#kimen-glyph/plus';
 import '#kimen-glyph/x';
 import { FAB_MENU_MAX_ACTIONS, FAB_MENU_MIN_ACTIONS } from '#kimen-shared/ki-fab-menu-actions';
 import { Children, isValidElement, useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { Animated, View } from 'react-native';
+import type { ReactElement } from 'react';
+import { Animated, PixelRatio, View } from 'react-native';
 
 import { CompositeSheet } from './composite-sheet.js';
 import { FabControl, FabPosition } from './fab-control.js';
 import { FabMenuFirstActionLayout, FabMenuSelection } from './fab-menu-selection.js';
+import { feedbackText } from './feedback-announcement.js';
 import type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
 import { resolveKiFabMenuProps } from './generated/ki-fab-menu.js';
 import { KiFabMenuItem } from './ki-fab-menu-item.js';
+import type { KiFabMenuItemProps } from './ki-fab-menu-item.js';
 import type { Frame } from './overlay-anchor.js';
-import { useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
+import { useMeasuredFrame } from './overlay-anchor.js';
 import { useOverlayValue } from './overlay-value.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -27,6 +30,12 @@ function resolveFabStack(
     fallbackSize,
     gap,
     itemHeight,
+    action,
+    itemMinimum,
+    panelMaxWidth,
+    padding,
+    canAnchor,
+    stayAtFallback,
   }: {
     direction: 'ltr' | 'rtl';
     offset: number;
@@ -34,6 +43,12 @@ function resolveFabStack(
     fallbackSize: number;
     gap: number;
     itemHeight: number;
+    action?: { width: number; height: number } | undefined;
+    itemMinimum: number;
+    panelMaxWidth: number;
+    padding: number;
+    canAnchor: boolean;
+    stayAtFallback: boolean;
   },
 ) {
   const right = viewport.x + viewport.width;
@@ -41,7 +56,11 @@ function resolveFabStack(
   const usableHeight = bottom - viewport.y;
   if (usableHeight <= 0) return undefined;
   const required = itemHeight + gap;
+  let openerWidth: number | undefined;
+  let openerPadding: number | undefined;
+  let rejectedOpener = false;
   if (
+    !stayAtFallback &&
     trigger &&
     trigger.x >= viewport.x &&
     trigger.y >= viewport.y &&
@@ -51,14 +70,38 @@ function resolveFabStack(
     const above = trigger.y - viewport.y;
     const below = bottom - trigger.y - trigger.height;
     const room = Math.max(above, below);
-    if (room >= required) return { trigger, above: above > below, room: room - gap, gap };
+    if (room >= itemMinimum + gap) {
+      const width = Math.min(panelMaxWidth, viewport.width);
+      const inline = Math.min(padding, Math.max(0, (width - itemMinimum) / 2));
+      const measuredAtOpener =
+        action && Math.abs(action.width - (width - 2 * inline)) < 1 / PixelRatio.get();
+      if (measuredAtOpener && room < action.height + gap) {
+        rejectedOpener = true;
+      } else {
+        if (measuredAtOpener && canAnchor) {
+          return {
+            trigger,
+            above: above > below,
+            room: room - gap,
+            gap,
+            openerWidth: width,
+            openerPadding: inline,
+          };
+        }
+        // Lay out the real action at the opener's width while the X stays at the fallback.
+        openerWidth = width;
+        openerPadding = inline;
+      }
+    }
   }
 
   const width = Math.min(fallbackSize, viewport.width);
   const height = Math.min(fallbackSize, usableHeight);
   const inlineMargin = Math.min(offset, viewport.width - width);
   // Give the stack priority over the bottom margin when vertical space is short.
-  const bottomMargin = Math.min(offset, Math.max(0, usableHeight - height - required));
+  const bottomMargin = stayAtFallback
+    ? 0
+    : Math.min(offset, Math.max(0, usableHeight - height - required));
   const spaceAbove = usableHeight - height - bottomMargin;
   const fallbackGap = Math.min(gap, Math.max(0, spaceAbove - itemHeight));
   return {
@@ -70,6 +113,9 @@ function resolveFabStack(
     },
     above: true,
     fallback: true,
+    rejectedOpener,
+    openerWidth,
+    openerPadding,
     room: spaceAbove - fallbackGap,
     gap: fallbackGap,
   };
@@ -95,7 +141,10 @@ export function KiFabMenu(props: KiFabMenuProps) {
   const [visible, setOpen] = useOverlayValue(requested, provided.open);
   const [selection, setSelection] = useState<KiFabMenuSelectDetail>();
   const actions = Children.toArray(children)
-    .filter((node) => isValidElement(node) && node.type === KiFabMenuItem)
+    .filter(
+      (node): node is ReactElement<KiFabMenuItemProps> =>
+        isValidElement(node) && node.type === KiFabMenuItem,
+    )
     .slice(0, FAB_MENU_MAX_ACTIONS);
   const available = actions.length >= FAB_MENU_MIN_ACTIONS;
   const open = visible && available;
@@ -145,7 +194,23 @@ export function KiFabMenu(props: KiFabMenuProps) {
   }, [canAnchor, fallbackLaidOut, open, opening, presented, reducedMotion, revealedOpening]);
   const inset = bottomInset ?? tokens['ki-layout-spacing-zero'];
   const trigger = useMeasuredFrame(available, inset, opening);
-  const { panel: firstAction, onLayout: measureFirstAction } = usePanelLayout(open);
+  const actionSet = JSON.stringify(
+    actions.map(({ key, props }) => [
+      key,
+      props.value,
+      props.href,
+      props.iconName,
+      props.variant,
+      feedbackText(props.children),
+    ]),
+  );
+  const actionScope = JSON.stringify([opening, actionSet]);
+  const [actionLayout, setActionLayout] = useState<{
+    scope: string;
+    width: number;
+    height: number;
+  }>();
+  const firstAction = actionLayout?.scope === actionScope ? actionLayout : undefined;
   const measureTrigger = trigger.measure;
   const triggerGap = tokens['ki-fab-menu-trigger-gap'];
   const fallbackSize = Math.max(
@@ -155,6 +220,8 @@ export function KiFabMenu(props: KiFabMenuProps) {
   );
   const itemHeight = firstAction?.height ?? tokens['ki-layout-touch-target'];
   const itemWidth = firstAction?.width ?? tokens['ki-layout-touch-target'];
+  const padding = tokens['ki-layout-spacing-md'];
+  const panelMaxWidth = tokens['ki-anchored-surface-max-width'];
   const wasOpen = useRef(open);
 
   useLayoutEffect(() => {
@@ -181,19 +248,26 @@ export function KiFabMenu(props: KiFabMenuProps) {
       ink={tokens['ki-text-high-em']}
       openerRef={trigger.ref}
       stackAnchor={{
+        scope: JSON.stringify([actionScope, inset]),
         itemHeight,
         itemWidth,
-        padding: tokens['ki-layout-spacing-md'],
+        padding,
         observeEntry,
         onPresentationChange: setPresented,
-        resolvePlacement: (viewport, windowHeight) =>
-          resolveFabStack(canAnchor ? trigger.frame : undefined, viewport, {
+        resolvePlacement: (viewport, windowHeight, stayAtFallback) =>
+          resolveFabStack(trigger.frame, viewport, {
             direction,
             offset: tokens['ki-fab-offset'],
             bottomLimit: windowHeight - inset,
             fallbackSize,
             gap: triggerGap,
             itemHeight,
+            action: firstAction,
+            itemMinimum: tokens['ki-layout-touch-target'],
+            panelMaxWidth,
+            padding,
+            canAnchor,
+            stayAtFallback,
           }),
         renderOpener: (present) =>
           available && (
@@ -274,7 +348,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
       onClosed={onKiClose}
       surface={{
         alignSelf: 'flex-end',
-        maxWidth: tokens['ki-anchored-surface-max-width'],
+        maxWidth: panelMaxWidth,
         backgroundColor: tokens['ki-surface-s0'],
         borderRadius: tokens['ki-corner-anchored-panel'],
       }}
@@ -287,7 +361,30 @@ export function KiFabMenu(props: KiFabMenuProps) {
               setSelection(detail);
             }}
           >
-            <FabMenuFirstActionLayout.Provider key={opening} value={measureFirstAction}>
+            <FabMenuFirstActionLayout.Provider
+              key={actionScope}
+              value={({
+                nativeEvent: {
+                  layout: { width, height },
+                },
+              }) => {
+                if (
+                  !open ||
+                  !Number.isFinite(width) ||
+                  !Number.isFinite(height) ||
+                  width <= 0 ||
+                  height <= 0
+                )
+                  return;
+                setActionLayout((previous) =>
+                  previous?.scope === actionScope &&
+                  previous.width === width &&
+                  previous.height === height
+                    ? previous
+                    : { scope: actionScope, width, height },
+                );
+              }}
+            >
               {actions[0]}
             </FabMenuFirstActionLayout.Provider>
             {actions.slice(1)}
