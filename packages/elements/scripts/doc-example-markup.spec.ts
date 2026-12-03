@@ -1,0 +1,40 @@
+// @spec:291-html-doc-examples
+import { createFragment } from '@stencil/core/mock-doc';
+import { expect, it } from 'vitest';
+import { contractIssues, exampleElements } from '../browser-tests/doc-example-markup';
+
+const contracts = new Map([
+  ['ki-tabs', { attributes: [], slots: [] }],
+  ['ki-tab', { attributes: ['value'], slots: [] }],
+  ['ki-copy-button', { attributes: ['value'], slots: [] }],
+]);
+
+it('S2: checks pasted markup independently of runtime slot and attribute mutations', () => {
+  const html = `<ki-tabs><ki-tab value="overview">Overview</ki-tab></ki-tabs>
+    <ki-copy-button value="Copy this"></ki-copy-button>`;
+  const authored = createFragment(html);
+  const rendered = createFragment(html);
+  rendered.querySelector('ki-tab')?.setAttribute('slot', 'tab');
+  rendered.querySelector('ki-copy-button')?.setAttribute('tone', 'neutral');
+
+  expect(contractIssues(exampleElements(authored), contracts)).toEqual([]);
+  expect(contractIssues(exampleElements(rendered), contracts)).toEqual([
+    '<ki-tab> uses undeclared slot "tab" on <ki-tabs>',
+    '<ki-copy-button> has undeclared attribute "tone"',
+  ]);
+});
+
+it('S2: validates authored templates and ignores markup in comments and scripts', () => {
+  const authored = createFragment(`
+    <!-- <ki-copy-button unknown="ignored"></ki-copy-button> -->
+    <script type="application/json">{"html":"<ki-copy-button unknown>"}</script>
+    <template>
+      <ki-tabs><button slot="tab">Tab</button></ki-tabs>
+      <ki-copy-button tone="neutral"></ki-copy-button>
+    </template>`);
+
+  expect(contractIssues(exampleElements(authored), contracts)).toEqual([
+    '<button> uses undeclared slot "tab" on <ki-tabs>',
+    '<ki-copy-button> has undeclared attribute "tone"',
+  ]);
+});
