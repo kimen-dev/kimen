@@ -2,8 +2,8 @@
 // @spec:099-ki-search
 
 import { expect, it, jest } from '@jest/globals';
-import { act, fireEvent, screen } from '@testing-library/react-native';
-import { useState } from 'react';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { startTransition, useState } from 'react';
 import { AccessibilityInfo, I18nManager, Text } from 'react-native';
 import { KiSearch } from '@kimen/react-native/ki-search';
 import { KiSearchSuggestion } from '@kimen/react-native/ki-search-suggestion';
@@ -12,6 +12,7 @@ import { action, modal, modalContainer } from './overlay-support.js';
 import { announce, hosts, renderThemed, styles, themed } from './support.js';
 
 const groups = [tokens];
+const searchModes = ['docked', 'fullscreen'] as const;
 const suggestions = [
   <KiSearchSuggestion key="p" value="paris">
     Paris
@@ -20,6 +21,15 @@ const suggestions = [
     Rome
   </KiSearchSuggestion>,
 ];
+
+function searchEditor(mode: (typeof searchModes)[number]) {
+  const view = mode === 'fullscreen' ? within(modalContainer()) : screen;
+  return view.getByRole('searchbox');
+}
+
+function recentRemoval(name: RegExp) {
+  return screen.getByRole('button', { name }).props.onAccessibilityTap as () => void;
+}
 
 it('S1 S8 S12 S13 opens a named docked editor and requests only the final query', async () => {
   jest.useFakeTimers();
@@ -297,12 +307,14 @@ it('S1 S7 ignores queued recent removal after a newer edit, even when the row su
   expect(remove.mock.calls).toEqual([[{ value: 'Rome' }]]);
 });
 
-it.each([true, false])(
-  'S11 accepts recent removal only before a same-batch edit (remove first: %s)',
-  async (removeFirst) => {
+it.each(
+  searchModes.flatMap((mode) => [true, false].map((removeFirst) => [mode, removeFirst] as const)),
+)(
+  'S11 accepts %s recent removal only before a same-batch edit (remove first: %s)',
+  async (mode, removeFirst) => {
     const remove = jest.fn();
     await renderThemed(
-      <KiSearch mode="docked" open onKiRemoveRecent={remove}>
+      <KiSearch mode={mode} open onKiRemoveRecent={remove}>
         <KiSearchSuggestion value="Rome" recent>
           Rome
         </KiSearchSuggestion>
@@ -311,46 +323,77 @@ it.each([true, false])(
     );
     const removeButton = () => screen.queryByRole('button', { name: /remove.*Rome/iu });
     const activate = removeButton()?.props.onAccessibilityTap as () => void;
-    const edit = screen.getByRole('searchbox').props.onChangeText as (value: string) => void;
+    const edit = searchEditor(mode).props.onChangeText as (value: string) => void;
     await act(() => {
       if (removeFirst) activate();
       edit('Berlin');
       if (!removeFirst) activate();
     });
-    expect(screen.getByDisplayValue('Berlin')).toBeTruthy();
+    expect(searchEditor(mode)).toHaveProp('value', 'Berlin');
     expect(remove.mock.calls).toEqual(removeFirst ? [[{ value: 'Rome' }]] : []);
     expect(removeButton() === null).toBe(removeFirst);
   },
 );
 
-it('S11 notifies the host when a same-batch edit unmounts an accepted removal', async () => {
+it.each(searchModes)(
+  'S11 notifies the host when a same-batch edit unmounts an accepted %s removal',
+  async (mode) => {
+    const remove = jest.fn();
+    const sample = (id?: number) => (
+      <KiSearch
+        mode={mode}
+        onKiRemoveRecent={remove}
+        {...(id === undefined ? {} : { suggestionsRequestId: id })}
+      >
+        {id === 1 && (
+          <KiSearchSuggestion value="Rome" recent>
+            Rome
+          </KiSearchSuggestion>
+        )}
+      </KiSearch>
+    );
+    const view = await renderThemed(sample(), { groups });
+    await fireEvent.changeText(screen.getByRole('searchbox'), 'Rom');
+    await view.rerender(themed(sample(1), { groups }));
+    const activate = screen.getByRole('button', { name: /remove.*Rome/iu }).props
+      .onAccessibilityTap as () => void;
+    const edit = searchEditor(mode).props.onChangeText as (value: string) => void;
+    await act(() => {
+      activate();
+      edit('Berlin');
+    });
+    expect(screen.queryByRole('option', { name: 'Rome' })).toBeNull();
+    expect(searchEditor(mode)).toHaveProp('value', 'Berlin');
+    expect(remove.mock.calls).toEqual([[{ value: 'Rome' }]]);
+  },
+);
+
+it.each(searchModes)('S11 delivers accepted %s removals at both React priorities', async (mode) => {
   const remove = jest.fn();
-  const sample = (id?: number) => (
-    <KiSearch
-      mode="docked"
-      onKiRemoveRecent={remove}
-      {...(id === undefined ? {} : { suggestionsRequestId: id })}
-    >
-      {id === 1 && (
-        <KiSearchSuggestion value="Rome" recent>
-          Rome
-        </KiSearchSuggestion>
-      )}
-    </KiSearch>
+  await renderThemed(
+    <KiSearch mode={mode} open onKiRemoveRecent={remove}>
+      <KiSearchSuggestion value="Barcelona" recent>
+        Barcelona
+      </KiSearchSuggestion>
+      <KiSearchSuggestion value="Bilbao" recent>
+        Bilbao
+      </KiSearchSuggestion>
+    </KiSearch>,
+    { groups },
   );
-  const view = await renderThemed(sample(), { groups });
-  await fireEvent.changeText(screen.getByRole('searchbox'), 'Rom');
-  await view.rerender(themed(sample(1), { groups }));
-  const activate = screen.getByRole('button', { name: /remove.*Rome/iu }).props
-    .onAccessibilityTap as () => void;
-  const edit = screen.getByRole('searchbox').props.onChangeText as (value: string) => void;
+  const removeBarcelona = recentRemoval(/remove.*Barcelona/iu);
+  const removeBilbao = recentRemoval(/remove.*Bilbao/iu);
+  const edit = searchEditor(mode).props.onChangeText as (value: string) => void;
   await act(() => {
-    activate();
+    startTransition(removeBarcelona);
+    removeBilbao();
     edit('Berlin');
   });
-  expect(screen.queryByRole('option', { name: 'Rome' })).toBeNull();
-  expect(screen.getByDisplayValue('Berlin')).toBeTruthy();
-  expect(remove.mock.calls).toEqual([[{ value: 'Rome' }]]);
+  expect(searchEditor(mode)).toHaveProp('value', 'Berlin');
+  expect(screen.queryAllByRole('option')).toHaveLength(0);
+  expect(remove).toHaveBeenCalledTimes(2);
+  expect(remove).toHaveBeenCalledWith({ value: 'Barcelona' });
+  expect(remove).toHaveBeenCalledWith({ value: 'Bilbao' });
 });
 
 it('S10 S14 honors a host close after the host echoed a local search opening', async () => {
