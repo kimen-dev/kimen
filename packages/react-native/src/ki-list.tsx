@@ -23,6 +23,7 @@ import type { KiListChangeDetail, KiListProps, KiListValue } from './generated/k
 import { KiListItem } from './ki-list-item.js';
 import { ListRowContext } from './list-row.js';
 import type { ListRow } from './list-row.js';
+import { separatorPaint } from './separator-paint.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiListChangeDetail, KiListProps, KiListValue } from './generated/ki-list.js';
@@ -127,6 +128,19 @@ export function KiList(props: KiListProps): ReactElement {
   const padding = Math.max(minimumSpace, tokens['ki-list-padding'] * density);
   const gap = Math.max(minimumSpace, tokens['ki-list-gap'] * density);
   const heading = label?.trim();
+  const zero = tokens['ki-layout-spacing-zero'];
+  const dividerWidth = tokens['ki-list-item-divider-width'];
+  const dividerInk = tokens['ki-list-item-divider-color'];
+  // The standard decorative hairlines fall below the native 3:1 boundary floor.
+  const dividerColor =
+    dividerInk === tokens['ki-outline-base-em'] || dividerInk === tokens['ki-outline-med-em']
+      ? tokens['ki-outline-strong']
+      : dividerInk;
+  const divider = dividerWidth > zero && {
+    ...separatorPaint(zero, zero, dividerWidth, dividerColor, 'block-end').border,
+    // Keep the boundary on the list backdrop, beyond the choice's focus ring.
+    marginBlockStart: mode === 'none' ? undefined : minimumSpace + dividerWidth,
+  };
   const elements = Children.toArray(children).filter(
     (child): child is ReactElement => isValidElement(child) && child.type === KiListItem,
   );
@@ -236,7 +250,17 @@ export function KiList(props: KiListProps): ReactElement {
           key={child.key}
           value={{ index, mode, selected, register, unregister, activate }}
         >
-          {child}
+          <View pointerEvents="box-none">
+            {child}
+            {divider && index < elements.length - 1 && (
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                pointerEvents="none"
+                style={divider}
+              />
+            )}
+          </View>
         </ListRowContext.Provider>
       ))}
     </View>
