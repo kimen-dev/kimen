@@ -202,12 +202,12 @@ export function KiConversation(props: KiConversationProps) {
 
   return (
     <View
-      role="list"
       style={{ direction, flex: 1, minWidth: zero, maxWidth: tokens['ki-conversation-max-width'] }}
     >
       <View
         ref={name}
         {...passiveAccessibility()}
+        role="list"
         accessibilityLabel={label}
         pointerEvents="none"
         style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
