@@ -63,6 +63,14 @@
       "types": "./dist/types/react-native/src/ki-card.d.ts",
       "import": "./dist/ki-card.js"
     },
+    "./ki-carousel": {
+      "types": "./dist/types/react-native/src/ki-carousel.d.ts",
+      "import": "./dist/ki-carousel.js"
+    },
+    "./ki-carousel-item": {
+      "types": "./dist/types/react-native/src/ki-carousel-item.d.ts",
+      "import": "./dist/ki-carousel-item.js"
+    },
     "./ki-checkbox": {
       "types": "./dist/types/react-native/src/ki-checkbox.d.ts",
       "import": "./dist/ki-checkbox.js"
@@ -435,6 +443,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-card.d.ts",
       "import": "./dist/theme/onmars/ki-card.js"
     },
+    "./theme/onmars/ki-carousel": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-carousel.d.ts",
+      "import": "./dist/theme/onmars/ki-carousel.js"
+    },
+    "./theme/onmars/ki-carousel-item": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-carousel-item.d.ts",
+      "import": "./dist/theme/onmars/ki-carousel-item.js"
+    },
     "./theme/onmars/ki-checkbox": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-checkbox.d.ts",
       "import": "./dist/theme/onmars/ki-checkbox.js"
@@ -798,6 +814,14 @@
     "./theme/material3/ki-card": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-card.d.ts",
       "import": "./dist/theme/material3/ki-card.js"
+    },
+    "./theme/material3/ki-carousel": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-carousel.d.ts",
+      "import": "./dist/theme/material3/ki-carousel.js"
+    },
+    "./theme/material3/ki-carousel-item": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-carousel-item.d.ts",
+      "import": "./dist/theme/material3/ki-carousel-item.js"
     },
     "./theme/material3/ki-checkbox": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-checkbox.d.ts",

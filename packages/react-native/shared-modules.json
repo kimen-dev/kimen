@@ -17,6 +17,7 @@
   "ki-avatar-presentation": "packages/elements/src/components/ki-avatar/ki-avatar.presentation.ts",
   "ki-breadcrumb-layout": "packages/elements/src/components/ki-breadcrumb/ki-breadcrumb.layout.ts",
   "ki-calendar-dates": "packages/elements/src/components/ki-calendar/ki-calendar.dates.ts",
+  "ki-carousel-position": "packages/elements/src/components/ki-carousel/ki-carousel.position.ts",
   "ki-checkpoint-behavior": "packages/elements/src/components/ki-checkpoint/ki-checkpoint.behavior.ts",
   "ki-chip-activation": "packages/elements/src/components/ki-chip/ki-chip.activation.ts",
   "ki-chip-group-keyboard": "packages/elements/src/components/ki-chip-group/ki-chip-group.keyboard.ts",

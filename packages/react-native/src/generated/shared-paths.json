@@ -55,6 +55,9 @@
       "#kimen-shared/ki-calendar-dates": [
         "../../../elements/src/components/ki-calendar/ki-calendar.dates.ts"
       ],
+      "#kimen-shared/ki-carousel-position": [
+        "../../../elements/src/components/ki-carousel/ki-carousel.position.ts"
+      ],
       "#kimen-shared/ki-checkpoint-behavior": [
         "../../../elements/src/components/ki-checkpoint/ki-checkpoint.behavior.ts"
       ],
@@ -306,6 +309,12 @@
       ],
       "@kimen/react-native/theme/onmars/ki-card": [
         "./tokens/onmars/ki-card.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-carousel": [
+        "./tokens/onmars/ki-carousel.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-carousel-item": [
+        "./tokens/onmars/ki-carousel-item.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-checkbox": [
         "./tokens/onmars/ki-checkbox.ts"
@@ -579,6 +588,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-card": [
         "./tokens/material3/ki-card.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-carousel": [
+        "./tokens/material3/ki-carousel.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-carousel-item": [
+        "./tokens/material3/ki-carousel-item.ts"
       ],
       "@kimen/react-native/theme/material3/ki-checkbox": [
         "./tokens/material3/ki-checkbox.ts"

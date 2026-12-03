@@ -1109,6 +1109,133 @@
       }
     }
   },
+  "ki-carousel": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:announcement",
+          "part:controls",
+          "part:next",
+          "part:position",
+          "part:previous",
+          "part:rotation",
+          "part:viewport"
+        ],
+        "reason": "React Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-carousel-control-active-border",
+          "css:--ki-carousel-control-backdrop-filter",
+          "css:--ki-carousel-control-bg",
+          "css:--ki-carousel-control-bg-image",
+          "css:--ki-carousel-control-border",
+          "css:--ki-carousel-control-fg",
+          "css:--ki-carousel-control-gap",
+          "css:--ki-carousel-control-hover-bg",
+          "css:--ki-carousel-control-hover-border",
+          "css:--ki-carousel-control-hover-fg",
+          "css:--ki-carousel-control-icon-press-transform",
+          "css:--ki-carousel-control-icon-size",
+          "css:--ki-carousel-control-press-transform",
+          "css:--ki-carousel-control-radius",
+          "css:--ki-carousel-control-shadow",
+          "css:--ki-carousel-control-size",
+          "css:--ki-carousel-full-screen-block-size",
+          "css:--ki-carousel-full-screen-radius",
+          "css:--ki-carousel-gap",
+          "css:--ki-carousel-intrinsic-inline-size",
+          "css:--ki-carousel-preview-min-inline-size",
+          "css:--ki-carousel-radius",
+          "css:--ki-control-border-width",
+          "css:--ki-density-space-scale",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "The native theme resolves these tokens."
+      },
+      {
+        "members": ["method:goTo", "method:next", "method:previous"],
+        "reason": "The native carouselRef exposes the same methods through a React ref."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Supply KiCarouselItem children and a label. Use carouselRef to call next, previous or goTo.",
+        "reason": "Describe native composition and host responsibilities."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "123-ki-carousel",
+        "matrix": "285-react-native-navigation-composites",
+        "heading": "ki-carousel"
+      }
+    ],
+    "hostMembers": {
+      "carouselRef": "Native React refs expose the same promise-returning slide methods."
+    },
+    "trackOmissions": {
+      "current": "Distinguish a default position from a host-controlled leading index."
+    },
+    "memberGuidance": {
+      "prop:current": {
+        "text": "One-based leading slide. Updating the prop aligns the viewport without sending a change notification.",
+        "reason": "Describe the native rendering and callback contract."
+      },
+      "event:ki-slide-change": {
+        "text": "Called with the committed leading index after a user action, an imperative move or a rotation.",
+        "reason": "Describe the native rendering and callback contract."
+      }
+    }
+  },
+  "ki-carousel-item": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:content", "part:preview"],
+        "reason": "React Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-carousel-item-backdrop-filter",
+          "css:--ki-carousel-item-bg",
+          "css:--ki-carousel-item-bg-image",
+          "css:--ki-carousel-item-fg",
+          "css:--ki-carousel-item-min-block-size",
+          "css:--ki-carousel-item-padding",
+          "css:--ki-carousel-radius",
+          "css:--ki-control-border-width",
+          "css:--ki-density-space-scale",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "The native theme resolves these tokens."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Supply content for one native carousel slide. The optional preview is decorative and sits outside the accessible slide content.",
+        "reason": "Describe native composition and host responsibilities."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "123-ki-carousel",
+        "matrix": "285-react-native-navigation-composites",
+        "heading": "ki-carousel-item"
+      }
+    ],
+    "memberGuidance": {
+      "slot:preview": {
+        "text": "Optional decorative content for a narrow adjacent preview.",
+        "reason": "Native previews are silent and the full page owns accessible content."
+      }
+    }
+  },
   "ki-checkbox": {
     "status": "landed",
     "exclusions": [
