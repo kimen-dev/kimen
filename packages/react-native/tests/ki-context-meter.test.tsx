@@ -1,0 +1,54 @@
+// @native:ki-context-meter
+// @spec:211-ki-context-meter
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { renderThemed, styles } from './support.js';
+import { KiContextMeter } from '@kimen/react-native/ki-context-meter';
+import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
+import { tokens as KiIconButtonTokens } from '@kimen/react-native/theme/onmars/ki-icon-button';
+import { tokens as KiSpinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
+import { tokens as KiContextMeterTokens } from '@kimen/react-native/theme/onmars/ki-context-meter';
+
+const options = {
+  groups: [KiButtonTokens, KiIconTokens, KiIconButtonTokens, KiSpinnerTokens, KiContextMeterTokens],
+};
+
+it('S1 S2 S3 exposes usage and reveals the inline breakdown on the same focusable action', async () => {
+  const onKiCompact = jest.fn();
+  await renderThemed(
+    <KiContextMeter
+      used={128000}
+      max={200000}
+      segments={[{ label: 'Files', value: 52100 }]}
+      compactable
+      onKiCompact={onKiCompact}
+    />,
+    options,
+  );
+  expect(
+    screen.getByRole('progressbar', { name: 'Context used' }).props.accessibilityValue,
+  ).toEqual({ min: 0, max: 200000, now: 128000, text: '64% of 200K tokens' });
+  const trigger = () => screen.getByRole('button', { name: 'Context used: 64%' });
+  expect(trigger().props.focusable).toBe(true);
+  expect(screen.queryByText('Files')).toBeNull();
+  await fireEvent(trigger(), 'accessibilityTap');
+  expect(trigger().props.accessibilityState).toMatchObject({ expanded: true });
+  expect(screen.getByText('Files')).toBeOnTheScreen();
+  expect(screen.getByText('52.1K')).toBeOnTheScreen();
+  expect(screen.getByText('Free')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Compact conversation' }));
+  expect(onKiCompact).toHaveBeenCalledTimes(1);
+  await fireEvent.press(trigger());
+  expect(trigger().props.accessibilityState).toMatchObject({ expanded: false });
+  expect(screen.queryByText('Files')).toBeNull();
+});
+
+it('S4 S5 presents a threshold warning and honors trigger colors', async () => {
+  await renderThemed(<KiContextMeter used={91} max={100} />, {
+    ...options,
+    tokens: { 'ki-context-meter-trigger-fg': '#123456' },
+  });
+  expect(screen.getByText('Almost full')).toBeOnTheScreen();
+  expect(styles(screen.getByText('91%'))).toMatchObject({ color: '#123456' });
+});

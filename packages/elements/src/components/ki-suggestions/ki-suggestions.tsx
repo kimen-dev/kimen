@@ -1,4 +1,5 @@
 import { Component, Element, Event, type EventEmitter, Listen, Prop, h } from '@stencil/core';
+import { completeSuggestionSelection } from './ki-suggestions.behavior';
 
 export type KiSuggestionsVariant = 'chips' | 'cards';
 export type KiSuggestionsMode = 'send' | 'fill';
@@ -68,11 +69,7 @@ export class KiSuggestions {
     if (!text || !event.composedPath().includes(button)) return;
 
     const selection = this.kiSelect.emit({ text });
-    const composer = this.composer;
-    if (selection.defaultPrevented || !composer) return;
-
-    if (this.mode === 'fill') composer.value = text;
-    composer.focus();
+    completeSuggestionSelection(this.composer, this.mode, text, selection.defaultPrevented);
   }
 
   render() {

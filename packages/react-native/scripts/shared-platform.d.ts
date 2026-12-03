@@ -2,6 +2,7 @@
 declare class URL {
   constructor(input: string);
   readonly origin: string;
+  readonly hostname: string;
   readonly protocol: string;
   readonly username: string;
   readonly password: string;

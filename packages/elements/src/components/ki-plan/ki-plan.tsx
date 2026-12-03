@@ -2,34 +2,13 @@ import '../../../icons/list-ordered.js';
 import { Component, Element, Event, type EventEmitter, h, Prop, State } from '@stencil/core';
 import { arrayData } from '../../utils/array-data';
 import type { KiPlanStepState } from '../ki-plan-step/ki-plan-step';
+import { completedSteps, isStep, runningSteps } from './ki-plan.behavior';
 
 export type KiPlanState = 'proposed' | 'running' | 'done';
 export interface KiPlanStepData {
   text: string;
   state: KiPlanStepState;
   detail?: string;
-}
-
-const stepStates = new Set<KiPlanStepState>([
-  'pending',
-  'todo',
-  'running',
-  'done',
-  'failed',
-  'skipped',
-]);
-
-function isStep(value: unknown): value is KiPlanStepData {
-  return (
-    !!value &&
-    typeof value === 'object' &&
-    'text' in value &&
-    typeof value.text === 'string' &&
-    value.text.trim() !== '' &&
-    'state' in value &&
-    stepStates.has(value.state as KiPlanStepState) &&
-    (!('detail' in value) || value.detail === undefined || typeof value.detail === 'string')
-  );
 }
 
 /**
@@ -136,17 +115,7 @@ export class KiPlan {
 
   componentDidRender(): void {
     const steps = (this.dataSteps ?? this.declaredSteps).filter(isStep);
-    const running = steps
-      .map((step, index) =>
-        step.state === 'running'
-          ? this.runningLabel
-              .replaceAll('{step}', () => step.text)
-              .replaceAll('{number}', String(index + 1))
-              .replaceAll('{total}', String(steps.length))
-          : '',
-      )
-      .filter(Boolean)
-      .join(' ');
+    const running = runningSteps(steps, this.runningLabel);
     if (this.previousRunning !== undefined && this.previousRunning !== running)
       this.announcement = running;
     this.previousRunning = running;
@@ -159,7 +128,7 @@ export class KiPlan {
       displayed.length > 0 && displayed.length === (supplied ?? this.declaredSteps).length;
     const listRole = 'list';
     const proposed = this.state === 'proposed';
-    const completed = displayed.filter((step) => step.state === 'done').length;
+    const completed = completedSteps(displayed);
     const count = this.countLabel
       .replaceAll('{done}', String(completed))
       .replaceAll('{total}', String(displayed.length));

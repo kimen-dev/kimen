@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { formatSourceLabel, orderSources, readSourceUrl } from './sources-model';
+import { formatSourceLabel, orderSources } from './sources-model';
+import { readSourceUrl } from './sources-url';
 
 describe('source order', () => {
   it('uses the first resolved citation, then preserves declaration order for uncited sources', () => {

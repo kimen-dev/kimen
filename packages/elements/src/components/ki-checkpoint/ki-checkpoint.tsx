@@ -1,6 +1,7 @@
 import '../../../icons/history.js';
 import '../../../icons/rotate-ccw.js';
 import { Component, Element, Event, type EventEmitter, h, Prop, State } from '@stencil/core';
+import { restoreTarget } from './ki-checkpoint.behavior';
 
 /**
  * A named conversation checkpoint with optional confirmed restoration.
@@ -60,8 +61,7 @@ export class KiCheckpoint {
   };
 
   private get restoreTarget(): string {
-    const id = this.checkpointId ?? this.host.id;
-    return this.restorable && id.trim() ? id : '';
+    return restoreTarget(this.restorable, this.checkpointId ?? this.host.id);
   }
 
   private readonly restore = (event: CustomEvent): void => {

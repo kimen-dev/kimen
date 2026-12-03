@@ -5,17 +5,21 @@ import Svg, { Circle } from 'react-native-svg';
 
 import type { NativeBezier } from './generated/theme-types.js';
 
+export function announceNative(label: string): void {
+  if (Platform.OS === 'ios') {
+    AccessibilityInfo.announceForAccessibilityWithOptions(label, { queue: true });
+  } else {
+    AccessibilityInfo.announceForAccessibility(label);
+  }
+}
+
 export function useAnnouncement(label: string | undefined): void {
   const previous = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (label === previous.current) return;
     previous.current = label;
     if (!label) return;
-    if (Platform.OS === 'ios') {
-      AccessibilityInfo.announceForAccessibilityWithOptions(label, { queue: true });
-    } else {
-      AccessibilityInfo.announceForAccessibility(label);
-    }
+    announceNative(label);
   }, [label]);
 }
 
