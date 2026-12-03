@@ -42,6 +42,23 @@ it('resolves known em context and defers em where text size is unknown', () => {
   });
 });
 
+it('selects the scheme of a light-dark color through an alias', () => {
+  const dictionary = {
+    allTokens: [
+      token('series', 'light-dark(#bc4c26, #dd6f48)', 'color'),
+      token('ink', '{series}', 'color'),
+    ],
+  };
+  const names = new Set(['ink']);
+  const resolveMix = (value) => value;
+  expect(
+    resolveNativeComposition(dictionary, 'default', resolveMix, names, 'light').tokens.ink,
+  ).toBe('#bc4c26');
+  expect(
+    resolveNativeComposition(dictionary, 'default', resolveMix, names, 'dark').tokens.ink,
+  ).toBe('#dd6f48');
+});
+
 it('ships independently selectable semantic and component entries, including meaningful deltas', async () => {
   const { selectNativeTheme: onmars } = await import('../../dist/theme/onmars.js');
   const { selectNativeTheme: material } = await import('../../dist/theme/material3.js');
