@@ -5,7 +5,7 @@ import type { KiTableColumn, KiTableProps, KiTableRow } from '@kimen/react-nativ
 import { tokens as table } from '@kimen/react-native/theme/onmars/ki-table';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { expect, it, jest } from '@jest/globals';
-import { I18nManager } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 import { first, hosts, state, styles } from './support.js';
 import { dataView, renderData } from './data-support.js';
 
@@ -157,4 +157,16 @@ it('S16 S18 paints separate focus and selection indicators on 44 dp activation s
   await fireEvent(column, 'focus');
   expect(hosts('View').some((node) => styles(node).borderColor === '#ffffff')).toBe(true);
   expect(checkbox).toBeChecked();
+});
+
+it('S12 sends Android both the authored column name and the spoken sort direction', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await renderData(services(), [table]);
+  const header = screen.getByRole('columnheader', { name: 'Name' });
+  // BaseViewManager builds the content description from these properties.
+  const value = header.props.accessibilityValue as { text?: string } | undefined;
+  const contentDescription = [header.props.accessibilityLabel as string | undefined, value?.text]
+    .filter(Boolean)
+    .join(', ');
+  expect(contentDescription).toBe('Name, Ascending');
 });

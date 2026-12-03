@@ -273,6 +273,7 @@ export function KiTable(props: KiTableProps): ReactElement | null {
             <DataAction
               key={index}
               role="columnheader"
+              label={label}
               value={sortText}
               onActivate={() => {
                 options.onKiSort?.(request);
