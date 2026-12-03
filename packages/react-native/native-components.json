@@ -1951,6 +1951,64 @@
       }
     ]
   },
+  "ki-conversation-list": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:actions", "part:group-label", "part:history", "part:row"],
+        "reason": "React Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-sm-height",
+          "css:--ki-button-sm-radius",
+          "css:--ki-card-body-padding",
+          "css:--ki-conversation-list-bg",
+          "css:--ki-conversation-list-border",
+          "css:--ki-conversation-list-fg",
+          "css:--ki-conversation-list-radius",
+          "css:--ki-conversation-list-row-current-bg",
+          "css:--ki-conversation-list-row-current-fg",
+          "css:--ki-conversation-list-row-hover-bg",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
+          "css:--ki-outline-hairline-width",
+          "css:--ki-spacing-action-compact-gap",
+          "css:--ki-spacing-action-gap",
+          "css:--ki-spacing-action-inset",
+          "css:--ki-text-med-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-letter-spacing-spaced-out",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "The native theme resolves these tokens."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Supply the history and its current ID. Handle open, rename, pin and delete requests in the application.",
+        "reason": "Describe native composition and host responsibilities."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "209-ki-conversation-list",
+        "matrix": "308-react-native-ai-conversation",
+        "heading": "ki-conversation-list"
+      }
+    ],
+    "hostMembers": {
+      "currentLabel": "A spoken current-location marker supplements native selected state. Use {label} for the title."
+    }
+  },
   "ki-copy-button": {
     "status": "landed",
     "exclusions": [

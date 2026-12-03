@@ -111,6 +111,10 @@
       "types": "./dist/types/react-native/src/ki-conversation.d.ts",
       "import": "./dist/ki-conversation.js"
     },
+    "./ki-conversation-list": {
+      "types": "./dist/types/react-native/src/ki-conversation-list.d.ts",
+      "import": "./dist/ki-conversation-list.js"
+    },
     "./ki-copy-button": {
       "types": "./dist/types/react-native/src/ki-copy-button.d.ts",
       "import": "./dist/ki-copy-button.js"
@@ -555,6 +559,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-conversation.d.ts",
       "import": "./dist/theme/onmars/ki-conversation.js"
     },
+    "./theme/onmars/ki-conversation-list": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-conversation-list.d.ts",
+      "import": "./dist/theme/onmars/ki-conversation-list.js"
+    },
     "./theme/onmars/ki-copy-button": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-copy-button.d.ts",
       "import": "./dist/theme/onmars/ki-copy-button.js"
@@ -990,6 +998,10 @@
     "./theme/material3/ki-conversation": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-conversation.d.ts",
       "import": "./dist/theme/material3/ki-conversation.js"
+    },
+    "./theme/material3/ki-conversation-list": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-conversation-list.d.ts",
+      "import": "./dist/theme/material3/ki-conversation-list.js"
     },
     "./theme/material3/ki-copy-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-copy-button.d.ts",

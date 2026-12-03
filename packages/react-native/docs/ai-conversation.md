@@ -17,3 +17,14 @@ return using the Jump to latest action. Place the composer outside the transcrip
 
 The jump keeps the transcript height and follows the device motion preference.
 Its label, bottom offset and shadow can be provided by the host and theme.
+
+## History
+
+`KiConversationList` uses the conversation-list, menu and menu-item groups.
+Supply items with a stable `id`, a title and an update timestamp. Use
+`current` to identify the open conversation. The row announces that state in
+words through the localized `currentLabel` template.
+
+The history asks the host to open, create, rename, pin or delete a conversation.
+Update the items after accepting a request. The row menu and delete confirmation
+use platform focus and dismissal. Set `readOnly` to hide management controls.

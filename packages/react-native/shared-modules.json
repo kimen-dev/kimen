@@ -26,6 +26,7 @@
   "ki-combobox-options": "packages/elements/src/components/ki-combobox/ki-combobox.options.ts",
   "ki-combobox-selection": "packages/elements/src/components/ki-combobox/ki-combobox.selection.ts",
   "ki-context-meter-data": "packages/elements/src/components/ki-context-meter/ki-context-meter.data.ts",
+  "ki-conversation-list-data": "packages/elements/src/components/ki-conversation-list/ki-conversation-list.data.ts",
   "ki-conversation-scroll": "packages/elements/src/components/ki-conversation/ki-conversation.scroll.ts",
   "ki-copy-button-behavior": "packages/elements/src/components/ki-copy-button/ki-copy-button.behavior.ts",
   "ki-counter-count": "packages/elements/src/components/ki-counter/ki-counter.count.ts",
