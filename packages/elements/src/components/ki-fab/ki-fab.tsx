@@ -6,7 +6,7 @@ import {
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press';
-import { viewportScrollPosition } from './ki-fab.scroll';
+import { scrollCollapsed, viewportScrollPosition } from './ki-fab.scroll';
 
 export type KiFabSize = 'md' | 'lg' | 'xl';
 export type KiFabVariant = 'primary' | 'secondary' | 'surface';
@@ -123,7 +123,7 @@ export class KiFab {
     if (!this.scrollView) return;
     const currentScroll = this.readScrollPosition(this.scrollView);
     if (currentScroll === this.previousScroll) return;
-    this.collapsed = currentScroll > this.previousScroll;
+    this.collapsed = scrollCollapsed(this.previousScroll, currentScroll, this.collapsed);
     this.previousScroll = currentScroll;
   };
 

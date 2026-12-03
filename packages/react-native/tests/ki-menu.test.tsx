@@ -1,0 +1,189 @@
+// @native:ki-menu
+// @spec:081-ki-menu
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { Pressable, Text } from 'react-native';
+
+import { KiMenu } from '@kimen/react-native/ki-menu';
+import { KiMenuGroup } from '@kimen/react-native/ki-menu-group';
+import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
+import { tokens as menuBase } from '@kimen/react-native/theme/onmars/ki-menu';
+import { tokens as menuMd } from '@kimen/react-native/theme/material3/ki-menu';
+import { state } from './support.js';
+import { compositeTests } from './composite-support.js';
+import {
+  action,
+  material,
+  measureFrames,
+  measurePanel,
+  modal,
+  layout,
+  scrim,
+  spoken,
+  styles,
+} from './overlay-support.js';
+
+const { overlayTheme, renderOverlay } = compositeTests([menuBase, menuMd]);
+
+const row = (name: string) => screen.getByRole('menuitem', { name });
+const choices = (
+  <>
+    <KiMenuItem value="open">Open file</KiMenuItem>
+    <KiMenuItem value="pin" type="checkbox">
+      Pin file
+    </KiMenuItem>
+    <KiMenuItem value="locked" disabled>
+      Rename file
+    </KiMenuItem>
+    <KiMenuGroup label="Sort">
+      <KiMenuItem value="name" type="radio" checked>
+        Name
+      </KiMenuItem>
+      <KiMenuItem value="date" type="radio">
+        Date
+      </KiMenuItem>
+    </KiMenuGroup>
+  </>
+);
+
+it('S23 names the menu independently of the invoker and updates the label while open', async () => {
+  const anchor = <Pressable accessibilityRole="button" accessibilityLabel="Actions" />;
+  const menu = (label: string) => (
+    <KiMenu anchor={anchor} label={label} accessibilityLabel="Native actions">
+      <KiMenuItem>Open file</KiMenuItem>
+    </KiMenu>
+  );
+  const view = await renderOverlay(menu('Row actions'));
+  await fireEvent.press(action('Actions'));
+  expect(screen.getByTestId('kimen-composite-sheet').props.accessibilityLabel).toBe('Row actions');
+
+  await view.rerender(overlayTheme(menu('More actions')));
+  expect(screen.getByTestId('kimen-composite-sheet').props.accessibilityLabel).toBe('More actions');
+
+  await view.rerender(overlayTheme(menu(' ')));
+  expect(screen.getByTestId('kimen-composite-sheet').props.accessibilityLabel).toBe(
+    'Native actions',
+  );
+});
+
+it('S1 S5 S6 S7 S13 S14 exposes authored order and guards the item and invoker activation paths', async () => {
+  const select = jest.fn();
+  const authored = jest.fn();
+  const open = jest.fn();
+  await renderOverlay(
+    <KiMenu
+      anchor={
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Files"
+          onAccessibilityTap={open}
+        />
+      }
+      onKiSelect={select}
+    >
+      <KiMenuItem value="open" onClick={authored}>
+        Open file
+      </KiMenuItem>
+      <KiMenuItem value="locked" disabled>
+        Rename file
+      </KiMenuItem>
+    </KiMenu>,
+  );
+  await fireEvent(action('Files'), 'accessibilityTap');
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(state(action('Files')).expanded).toBe(true);
+  expect(screen.getByTestId('kimen-composite-sheet').props).toMatchObject({
+    role: 'menu',
+    accessibilityLabel: 'Files',
+  });
+  expect(screen.getAllByRole('menuitem').map((item) => item.props.accessibilityLabel)).toEqual([
+    'Open file',
+    'Rename file',
+  ]);
+  await fireEvent(row('Rename file'), 'accessibilityTap');
+  expect(select).not.toHaveBeenCalled();
+  await fireEvent(row('Open file'), 'accessibilityTap');
+  expect(authored).toHaveBeenCalledTimes(1);
+  expect(select).toHaveBeenCalledWith({ value: 'open' });
+  expect(screen.queryByTestId('kimen-composite-sheet')).toBeNull();
+});
+
+it('S2 S3 uses the checkbox and radio close rules and stable action values', async () => {
+  const select = jest.fn();
+  const anchor = <Pressable accessibilityRole="button" accessibilityLabel="Files" />;
+  await renderOverlay(
+    <KiMenu anchor={anchor} onKiSelect={select}>
+      {choices}
+    </KiMenu>,
+  );
+  await fireEvent.press(action('Files'));
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Pin file' }));
+  expect(state(screen.getByRole('checkbox', { name: 'Pin file' })).checked).toBe(true);
+  expect(select).toHaveBeenLastCalledWith({ value: 'pin', checked: true });
+  await fireEvent.press(screen.getByRole('radio', { name: 'Date' }));
+  expect(select).toHaveBeenLastCalledWith({ value: 'date', checked: true });
+  expect(screen.queryByTestId('kimen-composite-sheet')).toBeNull();
+  await fireEvent.press(action('Files'));
+  expect(state(screen.getByRole('radio', { name: 'Date' })).checked).toBe(true);
+  expect(state(screen.getByRole('radio', { name: 'Name' })).checked).toBe(false);
+  expect(state(screen.getByRole('checkbox', { name: 'Pin file' })).checked).toBe(true);
+});
+
+it('S4 S8 closes from an outside touch or the platform request', async () => {
+  const view = await renderOverlay(<KiMenu open>{choices}</KiMenu>);
+  measurePanel(50, 50, 200, 300);
+  await fireEvent.press(scrim(), { nativeEvent: { locationX: 25, locationY: 110 } });
+  expect(screen.queryByTestId('kimen-composite-sheet')).toBeNull();
+  await view.rerender(overlayTheme(<KiMenu open={false}>{choices}</KiMenu>));
+  await view.rerender(overlayTheme(<KiMenu open>{choices}</KiMenu>));
+  await fireEvent(modal(), 'requestClose');
+  expect(screen.queryByTestId('kimen-composite-sheet')).toBeNull();
+});
+
+it('S10 S11 S12 S19 S20 S21 filters in place, announces matches and exposes the clear action', async () => {
+  const announce = spoken();
+  await renderOverlay(
+    <KiMenu open filterLabel="Search actions" clearLabel="Clear search">
+      {choices}
+    </KiMenu>,
+  );
+  const filter = screen.getByLabelText('Search actions');
+  expect(styles(filter).borderWidth).toBeGreaterThan(0);
+  await fireEvent.changeText(filter, 'file');
+  expect(announce).toHaveBeenCalledWith('Matching actions: 3');
+  expect(screen.queryByRole('radio')).toBeNull();
+  await fireEvent(action('Clear search'), 'accessibilityTap');
+  expect(filter.props.value).toBe('');
+  expect(screen.getAllByRole('radio')).toHaveLength(2);
+  expect(announce).toHaveBeenLastCalledWith('Matching actions: 5');
+});
+
+it('S15 S16 S17 S18 anchors within the usable frame and obtains its paint from the selected theme', async () => {
+  const anchor = (
+    <Pressable accessibilityRole="button" accessibilityLabel="Files">
+      <Text>Files</Text>
+    </Pressable>
+  );
+  measureFrames([40, 260, 80, 20], [40, 260, 80, 20], [0, 0, 320, 300]);
+  const view = await renderOverlay(
+    <KiMenu anchor={anchor} open>
+      {choices}
+    </KiMenu>,
+  );
+  const panel = () => screen.getByTestId('kimen-composite-sheet');
+  const onmars = styles(panel()).backgroundColor;
+  await fireEvent(panel(), 'layout', layout(110, 100));
+  expect(styles(panel()).position).toBe('absolute');
+  expect(Number(styles(panel()).top)).toBeLessThan(260);
+  await view.rerender(
+    overlayTheme(
+      <KiMenu anchor={anchor} open>
+        {choices}
+      </KiMenu>,
+      { theme: material, scheme: 'dark', direction: 'rtl' },
+    ),
+  );
+  await fireEvent(panel(), 'layout', layout(110, 100));
+  expect(styles(panel()).backgroundColor).not.toBe(onmars);
+  expect(styles(panel()).direction).toBe('rtl');
+});

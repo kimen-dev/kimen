@@ -1,7 +1,11 @@
 // @spec:096-ki-breadcrumb
 import { expect, it } from 'vitest';
 
-import { formatMoreLabel, getCollapsedRange } from './ki-breadcrumb.layout';
+import {
+  formatMoreLabel,
+  getCollapsedRange,
+  selectBreadcrumbOverflow,
+} from './ki-breadcrumb.layout';
 
 it.each([
   [4, 4],
@@ -28,4 +32,13 @@ it.each([
 
 it('S6 inserts the hidden level count in the supplied label', () => {
   expect(formatMoreLabel('Browse {n} earlier levels', 3)).toBe('Browse 3 earlier levels');
+});
+
+it('S2 selects overflow levels without changing either visible edge', () => {
+  const levels = ['Workspace', 'Projects', 'Kimen', 'Packages', 'Releases', 'Settings'];
+  expect(selectBreadcrumbOverflow(levels, { start: 1, end: 4 })).toEqual([
+    'Projects',
+    'Kimen',
+    'Packages',
+  ]);
 });

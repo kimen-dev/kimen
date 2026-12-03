@@ -10,7 +10,7 @@ import { tokens as dialogMaterial } from '@kimen/react-native/theme/material3/ki
 import { tokens as popoverMaterial } from '@kimen/react-native/theme/material3/ki-popover';
 import { tokens as dialog } from '@kimen/react-native/theme/onmars/ki-dialog';
 import { tokens as popover } from '@kimen/react-native/theme/onmars/ki-popover';
-import { action, modal, overlayTests } from './overlay-support.js';
+import { action, first, hosts, modal, overlayTests } from './overlay-support.js';
 
 const { renderOverlay } = overlayTests([dialog, dialogMaterial], [popover, popoverMaterial]);
 
@@ -86,4 +86,23 @@ it('finding 3 restores a popover’s owned trigger on dismissal', async () => {
   await fireEvent(modal(), 'requestClose');
   await act(() => jest.advanceTimersByTimeAsync(17));
   expect(focus).toHaveBeenCalledWith(openerTag);
+});
+
+it('S6 S7 keeps the Android dialog heading as a screen-reader entry without a hardware focus stop', async () => {
+  const platform = jest.replaceProperty(Platform, 'OS', 'android');
+  try {
+    await renderOverlay(<KiDialog heading="Archive report?" open />);
+    const heading = first(
+      hosts('View').filter(({ props }) => props.accessibilityRole === 'header'),
+    );
+    expect(heading.props).toMatchObject({
+      accessibilityLabel: 'Archive report?',
+      importantForAccessibility: 'yes',
+      accessible: false,
+      focusable: false,
+    });
+    expect(action('Close').props.focusable).toBe(true);
+  } finally {
+    platform.restore();
+  }
 });
