@@ -217,6 +217,22 @@ it('S4 S10 can hide on scroll after the focused action is removed', async () => 
   expect(bar().props.pointerEvents).toBe('none');
 });
 
+it('S4 can hide on scroll after a focused control is replaced under the same key', async () => {
+  const toolbar = (bold: boolean, scrollOffset: number) => (
+    <KiToolbar label="Formatting" hideOnScroll scrollOffset={scrollOffset} scrollExtent={100}>
+      {bold ? <KiButton key="action">Bold</KiButton> : <KiIconButton key="action" label="Undo" />}
+    </KiToolbar>
+  );
+  const view = await renderOverlay(toolbar(true, 0));
+  await fireEvent(screen.getByRole('button', { name: 'Bold' }), 'focus');
+  await view.rerender(overlayTheme(toolbar(false, 40)));
+  expect(screen.queryByRole('button', { name: 'Bold' })).toBeNull();
+  expect(bar().props.pointerEvents).toBe('none');
+  await fireEvent(screen.getByRole('button', { name: 'Undo' }), 'focus');
+  await view.rerender(overlayTheme(toolbar(false, 60)));
+  expect(bar().props.pointerEvents).toBeUndefined();
+});
+
 it.each(['Italics', 'More actions'])(
   'S4 S10 releases focus when resizing removes %s from the toolbar',
   async (name) => {

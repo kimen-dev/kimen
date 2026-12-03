@@ -1,4 +1,4 @@
-import { cloneElement, useInsertionEffect, useLayoutEffect, useState } from 'react';
+import { cloneElement, useId, useInsertionEffect, useLayoutEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 import type { AccessibilityState, PressableProps } from 'react-native';
@@ -20,7 +20,8 @@ interface ToolbarControlProps {
   };
   readonly activation: { current: (() => void) | null };
   readonly publishControl: (value: ToolbarControlSnapshot | undefined) => void;
-  readonly updateFocus: (focused: boolean) => void;
+  readonly hidden: boolean;
+  readonly updateFocus: (identity: string, focused: boolean) => void;
 }
 
 /** Preserve the authored control and its activation while presenting a menu proxy. */
@@ -29,9 +30,11 @@ export function ToolbarControl({
   state: { activate, checked, pressed, radius },
   activation,
   publishControl,
+  hidden,
   updateFocus,
 }: ToolbarControlProps) {
   const { tokens } = useComponentTheme();
+  const identity = useId();
   const [focused, setFocused] = useState(false);
   useInsertionEffect(() => {
     activation.current = activate;
@@ -49,6 +52,12 @@ export function ToolbarControl({
     },
     [publishControl],
   );
+  useLayoutEffect(() => {
+    if (!hidden)
+      return () => {
+        updateFocus(identity, false);
+      };
+  }, [hidden, identity, updateFocus]);
   const zero = tokens['ki-layout-spacing-zero'];
   const stroke = tokens['ki-control-border-width'];
   const shown =
@@ -72,12 +81,12 @@ export function ToolbarControl({
     onFocus: (event) => {
       control.props.onFocus?.(event);
       setFocused(true);
-      updateFocus(true);
+      updateFocus(identity, true);
     },
     onBlur: (event) => {
       control.props.onBlur?.(event);
       setFocused(false);
-      updateFocus(false);
+      updateFocus(identity, false);
     },
     children: (state) => (
       <>

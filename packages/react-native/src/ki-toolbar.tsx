@@ -112,12 +112,6 @@ function ToolbarItem({
           : undefined,
     });
   }, [order, report, identity, width, ready, label, disabled, selected]);
-  useLayoutEffect(() => {
-    if (!hidden)
-      return () => {
-        onFocus(identity, false);
-      };
-  }, [hidden, identity, onFocus]);
 
   return (
     <View
@@ -151,9 +145,8 @@ function ToolbarItem({
                     state={state}
                     activation={activation}
                     publishControl={publishControl}
-                    updateFocus={(focused) => {
-                      onFocus(identity, focused);
-                    }}
+                    hidden={hidden}
+                    updateFocus={onFocus}
                   />
                 ),
                 host: hidden
