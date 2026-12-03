@@ -194,7 +194,53 @@ it('S3 S4 S5 reveals errors in order, requests focus and resets authored values'
   );
   await fireEvent.press(screen.getByRole('button', { name: 'Reset' }));
   expect(screen.getByLabelText('Second').props.value).toBe('');
-  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.queryByText('Check the following fields')).toBeNull();
+});
+
+it('S3 consecutive validations replace the error summary and pending focus', async () => {
+  const controller = { current: null as KiNativeFormController | null };
+  const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
+  const validate = jest.fn<() => string>().mockReturnValue('Amount required');
+  function Field() {
+    const target = useRef<ComponentRef<typeof TextInput>>(null);
+    useKiFormField({ name: 'Amount', target, validate });
+    return (
+      <TextInput
+        accessibilityLabel="Amount"
+        ref={(node) => {
+          if (node)
+            Object.defineProperty(node, 'canonical', {
+              value: { nativeTag: 321 },
+              configurable: true,
+            });
+          target.current = node;
+        }}
+      />
+    );
+  }
+  await renderThemed(
+    <KiForm formRef={controller}>
+      <Field />
+    </KiForm>,
+    { groups },
+  );
+  const current = controller.current;
+  if (!current) throw new Error('Missing controller');
+  await act(async () => {
+    expect(await current.validate(false)).toBe(false);
+  });
+  expect(screen.getByText('Check the following fields')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Amount: Amount required' })).toBeTruthy();
+
+  await act(async () => {
+    const before = current.validate();
+    validate.mockReturnValue('');
+    const after = current.validate(false);
+    expect(await Promise.all([before, after])).toEqual([false, true]);
+  });
+  expect(screen.queryByText('Check the following fields')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Amount: Amount required' })).toBeNull();
+  expect(focus).not.toHaveBeenCalled();
 });
 
 it('S6 responds with typed schema values', async () => {
