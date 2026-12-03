@@ -1,6 +1,7 @@
 import { isSvgNode, type SvgChild } from '#kimen-shared/chart-svg';
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import { Circle, G, Line, Path, Polygon, Rect, Text } from 'react-native-svg';
+import { formContrast } from './form-contrast.js';
 import type { NativeTokens, NativeTypography } from './generated/theme-types.js';
 
 const elements = {
@@ -20,6 +21,17 @@ export function chartInk(value: string | number | undefined, tokens: NativeToken
   return tokens[value.slice(6, -1) as keyof NativeTokens] as string | undefined;
 }
 
+/** Chooses readable text over a matrix fill composited onto the chart. */
+export function chartCellInk(fill: string, tokens: NativeTokens): string {
+  const surface = tokens['ki-chart-bg'];
+  const preferred = tokens['ki-chart-label'];
+  const contrast = (ink: string) => formContrast(ink, fill, surface);
+  if (contrast(preferred) >= 4.5) return preferred;
+  const dark = tokens['ki-surface-black'];
+  const light = tokens['ki-surface-white'];
+  return contrast(dark) >= contrast(light) ? dark : light;
+}
+
 export function paintChartSvg(
   child: SvgChild,
   tokens: NativeTokens,
@@ -27,11 +39,12 @@ export function paintChartSvg(
   activate: (index: number) => void,
   key = 0,
   dim = false,
+  cellInk?: string,
 ): ReactNode {
   if (!isSvgNode(child)) {
     if (Array.isArray(child))
       return (child as readonly SvgChild[]).map((node, index) =>
-        paintChartSvg(node, tokens, typography, activate, index, dim),
+        paintChartSvg(node, tokens, typography, activate, index, dim, cellInk),
       );
     return typeof child === 'number' || typeof child === 'string' ? child : null;
   }
@@ -58,7 +71,8 @@ export function paintChartSvg(
   const outline = tokens['ki-outline-strong'];
   const line = has('line');
   const filled = outlines.some(has);
-  const axis = has('axis') || has('crosshair');
+  const guide = has('crosshair');
+  const axis = has('axis');
   const grid = has('grid');
   const total = has('total');
   const label = child.tag === 'text';
@@ -81,7 +95,7 @@ export function paintChartSvg(
           fontFamily: face.fontFamily,
           textAnchor,
           alignmentBaseline,
-          fill: tokens[total ? 'ki-chart-fg' : 'ki-chart-label'],
+          fill: cellInk ?? tokens[total ? 'ki-chart-fg' : 'ki-chart-label'],
         }
       : {}),
     ...(label || fill === undefined
@@ -101,11 +115,7 @@ export function paintChartSvg(
     ...(has('flow-hit') ? { fill: 'none' } : {}),
     stroke: has('flow-hit')
       ? tokens['ki-surface-transparent']
-      : has('point-active') ||
-          has('flow-active') ||
-          has('crosshair') ||
-          filled ||
-          has('cell-pattern')
+      : has('point-active') || has('flow-active') || filled || has('cell-pattern')
         ? outline
         : grid
           ? tokens['ki-chart-grid']
@@ -121,13 +131,42 @@ export function paintChartSvg(
         : filled || grid || axis || has('reference') || has('cell-pattern') || has('flow')
           ? hairline
           : strokeWidth,
-    strokeDasharray:
-      has('reference') || has('crosshair') ? tokens['ki-chart-swatch-radius'] : strokeDasharray,
+    strokeDasharray: has('reference') || guide ? tokens['ki-chart-swatch-radius'] : strokeDasharray,
   };
   const Geometry = Component as ComponentType<typeof props>;
+  const cell =
+    child.tag === 'g'
+      ? child.children.find(
+          (node) =>
+            isSvgNode(node) &&
+            (node.attributes['class'] === 'cell' ||
+              node.attributes['class'] === 'cell point-active'),
+        )
+      : undefined;
+  const cellFill = isSvgNode(cell) ? chartInk(cell.attributes['fill'], tokens) : undefined;
+  const ink = typeof cellFill === 'string' ? chartCellInk(cellFill, tokens) : undefined;
   const children = child.children.map((node, index) =>
-    paintChartSvg(node, tokens, typography, activate, index, dim || has('dim')),
+    paintChartSvg(node, tokens, typography, activate, index, dim || has('dim'), ink),
   );
+  if (guide) {
+    // At least one opaque band contrasts with every possible composited fill.
+    return (
+      <G key={props.key}>
+        {createElement(Geometry, {
+          ...props,
+          key: 'halo',
+          stroke: tokens['ki-surface-white'],
+          strokeWidth: weight + 2 * hairline,
+        })}
+        {createElement(Geometry, {
+          ...props,
+          key: 'ink',
+          stroke: tokens['ki-surface-black'],
+          strokeWidth: weight,
+        })}
+      </G>
+    );
+  }
   if (line) {
     return (
       <G key={props.key}>

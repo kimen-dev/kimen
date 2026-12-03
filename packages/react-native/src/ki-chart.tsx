@@ -12,7 +12,7 @@ import { useInsertionEffect, useLayoutEffect, useMemo, useRef, useState } from '
 import type { ReactElement } from 'react';
 import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
-import { chartInk, paintChartSvg } from './chart-svg-native.js';
+import { chartCellInk, chartInk, paintChartSvg } from './chart-svg-native.js';
 import { resolveKiChartProps } from './generated/ki-chart.js';
 import type { KiChartProps } from './generated/ki-chart.js';
 import { navigateNative } from './navigation.js';
@@ -192,6 +192,7 @@ export function KiChart(props: KiChartProps): ReactElement {
     reading.legend.map(({ label, value, slot }) => ({
       label: [label, value].filter(Boolean).join(' · '),
       color: chartColor(slot),
+      mark: undefined,
     }));
 
   const text = { ...typography['body-1'], color: tokens['ki-chart-fg'] };
@@ -255,28 +256,45 @@ export function KiChart(props: KiChartProps): ReactElement {
             gap: tokens['ki-chart-gap'],
           }}
         >
-          {legend.map(({ label, color }, index) => (
-            <View
-              key={index}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: tokens['ki-chart-label-gap'],
-              }}
-            >
+          {legend.map(({ label, color, mark }, index) => {
+            const fill = chartInk(color, tokens) as string;
+            return (
               <View
+                key={index}
                 style={{
-                  width: tokens['ki-chart-swatch-size'],
-                  height: tokens['ki-chart-swatch-size'],
-                  backgroundColor: chartInk(color, tokens) as string,
-                  borderRadius: tokens['ki-chart-swatch-radius'],
-                  borderColor: tokens['ki-outline-strong'],
-                  borderWidth: tokens['ki-chart-border-width'],
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: tokens['ki-chart-label-gap'],
                 }}
-              />
-              {!!label && <Text style={text}>{label}</Text>}
-            </View>
-          ))}
+              >
+                <View
+                  style={{
+                    minWidth: tokens['ki-chart-swatch-size'],
+                    minHeight: tokens['ki-chart-swatch-size'],
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: fill,
+                    borderRadius: tokens['ki-chart-swatch-radius'],
+                    borderColor: tokens['ki-outline-strong'],
+                    borderWidth: tokens['ki-chart-border-width'],
+                  }}
+                >
+                  {mark && (
+                    <Text
+                      style={{
+                        ...typography['caption-1'],
+                        color: chartCellInk(fill, tokens),
+                        paddingHorizontal: tokens['ki-chart-label-gap'],
+                      }}
+                    >
+                      {mark}
+                    </Text>
+                  )}
+                </View>
+                {!!label && <Text style={text}>{label}</Text>}
+              </View>
+            );
+          })}
         </View>
       )}
       <View
@@ -348,9 +366,9 @@ export function KiChart(props: KiChartProps): ReactElement {
                     );
                   }}
                 />
-                {paintChartSvg(plot.grid, tokens, typography, inspect)}
-                {paintChartSvg(plot.marks, tokens, typography, inspect)}
-                {paintChartSvg(plot.crosshair, tokens, typography, inspect)}
+                {[plot.grid, plot.marks, plot.crosshair].map((layer, index) =>
+                  paintChartSvg(layer, tokens, typography, inspect, index),
+                )}
               </Svg>
             </ScrollView>
           </View>
