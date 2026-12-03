@@ -1,3 +1,4 @@
+import { shouldRequestTreeChildren } from './ki-tree-item.loading';
 import '../../../icons/check.js';
 import '../../../icons/chevron-right.js';
 import '../../../icons/minus.js';
@@ -151,11 +152,13 @@ export class KiTreeItem {
 
   private requestChildren(): void {
     if (
-      !this.loadRequested &&
-      this.expanded &&
-      this.lazy &&
-      !this.disabled &&
-      itemChildren(this.host).length === 0
+      shouldRequestTreeChildren(
+        this.loadRequested,
+        this.expanded,
+        this.lazy,
+        this.disabled,
+        itemChildren(this.host).length,
+      )
     ) {
       this.loadRequested = true;
       this.loading = true;
