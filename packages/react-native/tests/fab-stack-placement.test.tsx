@@ -74,17 +74,18 @@ it.each(['ltr', 'rtl'] as const)(
     await fireEvent.press(trigger);
     await commitFabFrame();
     const panel = screen.getByTestId('kimen-composite-sheet');
-    await fireEvent(panel, 'layout', layout(160, 150));
+    const panelWidth = Number(styles(panel).width);
+    await fireEvent(panel, 'layout', layout(panelWidth, 150));
     const geometry = styles(panel);
     const logicalStart = Number(geometry.start);
-    const physicalX = direction === 'rtl' ? 360 - logicalStart - 160 : logicalStart;
+    const physicalX = direction === 'rtl' ? 360 - logicalStart - panelWidth : logicalStart;
 
     const bottom = 640 - Number(geometry.bottom);
     expect(bottom - 150).toBeGreaterThanOrEqual(0);
     expect(bottom).toBeLessThan(frame[1]);
     expect(physicalX).toBeGreaterThanOrEqual(0);
-    expect(physicalX + 160).toBeLessThanOrEqual(360);
-    expect(direction === 'rtl' ? physicalX : physicalX + 160).toBe(
+    expect(physicalX + panelWidth).toBeLessThanOrEqual(360);
+    expect(direction === 'rtl' ? physicalX : physicalX + panelWidth).toBe(
       direction === 'rtl' ? x : x + 56,
     );
   },
@@ -129,21 +130,23 @@ it.each(['ltr', 'rtl'] as const)(
       const [, triggerTop, triggerWidth] = frame(inset);
       const above = triggerTop - triggerGap;
       expect(styles(panel()).maxHeight).toBe(above);
-      await fireEvent(panel(), 'layout', layout(160, above));
+      const panelWidth = Number(styles(panel()).width);
+      await fireEvent(panel(), 'layout', layout(panelWidth, above));
       const { bottom, start, top } = styles(panel());
       const panelTop = bottom === undefined ? Number(top) : 220 - Number(bottom) - above;
-      const panelX = direction === 'rtl' ? 256 - Number(start) - 160 : Number(start);
+      const panelX = direction === 'rtl' ? 256 - Number(start) - panelWidth : Number(start);
       expect(panelTop).toBeGreaterThanOrEqual(0);
       expect(panelTop + above).toBeLessThan(triggerTop);
       expect(panelX).toBeGreaterThanOrEqual(0);
-      expect(panelX + 160).toBeLessThanOrEqual(256);
-      expect(direction === 'ltr' ? panelX + 160 : panelX).toBe(
-        direction === 'ltr' ? x + triggerWidth : x,
+      expect(panelX + panelWidth).toBeLessThanOrEqual(256);
+      expect(direction === 'ltr' ? panelX + panelWidth : panelX).toBe(
+        direction === 'ltr'
+          ? Math.max(panelWidth, x + triggerWidth)
+          : Math.min(x, 256 - panelWidth),
       );
     };
     await fireEvent.press(action('Actions'));
     await commitFabFrame();
-    await fireEvent(panel(), 'layout', layout(160, 145));
     await assertBounds(60);
 
     provideFrame = (callback) => {
@@ -228,7 +231,7 @@ it.each(['ltr', 'rtl'] as const)(
       await commitFabFrame();
       const panel = screen.getByTestId('kimen-composite-sheet');
       const panelHeight = Number(styles(panel).maxHeight);
-      await fireEvent(panel, 'layout', layout(160, panelHeight));
+      await fireEvent(panel, 'layout', layout(Number(styles(panel).width), panelHeight));
       const panelBottom = windowHeight - Number(styles(panel).bottom);
       expect(panelBottom).toBeGreaterThanOrEqual(panelHeight);
       expect(frame[1] - panelBottom).toBe(triggerGap);
@@ -359,5 +362,66 @@ it.each(['ltr', 'rtl'] as const)(
         });
       });
     }
+  },
+);
+
+it.each(['ltr', 'rtl'] as const)(
+  'S13 positions the %s panel at its rendered width on the first frame after an inset reset',
+  async (direction) => {
+    jest.useFakeTimers();
+    const get = Dimensions.get.bind(Dimensions);
+    jest.spyOn(Dimensions, 'get').mockImplementation((target) => ({
+      ...get(target),
+      width: 320,
+      height: 480,
+    }));
+    const opener = [direction === 'ltr' ? 248 : 16, 360, 56, 56] as const;
+    let delay = false;
+    let finishMeasure: ((...bounds: number[]) => void) | undefined;
+    measureFabFrames(
+      (callback) => {
+        if (delay) finishMeasure = callback;
+        else callback(...opener);
+      },
+      (callback) => {
+        callback(0, 0, 320, 480);
+      },
+    );
+    const actions = [
+      <KiFabMenuItem key="report">Report</KiFabMenuItem>,
+      <KiFabMenuItem key="folder">Folder</KiFabMenuItem>,
+    ];
+    const menu = (inset: number) => (
+      <KiFabMenu open bottomInset={inset} label="Actions">
+        {actions}
+      </KiFabMenu>
+    );
+    const theme = { direction, tokens: { 'ki-anchored-surface-max-width': 160 } };
+    const view = await renderOverlay(menu(100), theme);
+    await commitFabFrame();
+    const panel = screen.getByTestId('kimen-composite-sheet');
+    await fireEvent(panel, 'layout', layout(104, 120));
+    expect(panel).toBeVisible();
+    expect(styles(panel).start).toBe(200);
+
+    delay = true;
+    await view.rerender(overlayTheme(menu(0), theme));
+    const pendingStart = styles(panel).start;
+    expect(panel).not.toBeVisible();
+    await act(() => {
+      expect(finishMeasure).toBeDefined();
+      finishMeasure?.(...opener);
+    });
+    await commitFabFrame();
+
+    expect(panel).toBeVisible();
+    expect(styles(panel)).toMatchObject({ width: 160, start: 144 });
+    const { start, width } = styles(panel);
+    const left = direction === 'ltr' ? Number(start) : 320 - Number(start) - Number(width);
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(left + Number(width)).toBeLessThanOrEqual(320);
+    expect(pendingStart).toBeUndefined();
+    await fireEvent(panel, 'layout', layout(160, 120));
+    expect(styles(panel).start).toBe(144);
   },
 );

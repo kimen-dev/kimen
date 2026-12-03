@@ -76,7 +76,6 @@ interface CompositeSheetProps {
 interface StackDecision {
   scope: string;
   viewport: Frame;
-  width: number;
   height: number;
   placement: 'measuring' | 'choose' | 'opener' | 'fallback';
 }
@@ -135,7 +134,6 @@ export function CompositeSheet({
   const anchored = external || stackAnchor !== undefined;
   const zero = tokens['ki-layout-spacing-zero'];
   const viewport = useMeasuredFrame(present && (stackAnchor?.viewportActive ?? true));
-  const { panel, onLayout } = usePanelLayout(present && anchored);
   const [placementDecision, setPlacementDecision] = useState<StackDecision>();
   const stackViewport = viewport.frame ?? placementDecision?.viewport;
   const usable = stackViewport ?? { x: zero, y: zero, width, height };
@@ -144,22 +142,22 @@ export function CompositeSheet({
     viewport.frame &&
     placementDecision?.viewport === viewport.frame &&
     placementDecision.scope === scope &&
-    placementDecision.width === width &&
     placementDecision.height === height
       ? placementDecision
       : undefined;
-  if (scope !== undefined && viewport.frame && !decision) {
-    setPlacementDecision({
-      scope,
-      viewport: viewport.frame,
-      width,
-      height,
-      placement: 'measuring',
-    });
-  }
+  // Invalidate the panel for one commit when the viewport or stack scope resets.
+  const { panel, onLayout } = usePanelLayout(present && !!(external || decision));
+  const reset =
+    scope !== undefined && viewport.frame && !decision
+      ? { scope, viewport: viewport.frame, height, placement: 'measuring' as const }
+      : undefined;
   const entryReady = stackAnchor?.entryReady;
   useLayoutEffect(() => {
-    if (!open || !entryReady || !decision?.viewport || decision.placement !== 'measuring') return;
+    if (reset) {
+      setPlacementDecision(reset);
+      return;
+    }
+    if (!open || !entryReady || decision?.placement !== 'measuring') return;
     // Choose with the measurements available for the first visible frame of this scope.
     const frame = requestAnimationFrame(() => {
       setPlacementDecision((current) =>
@@ -169,7 +167,7 @@ export function CompositeSheet({
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [decision, entryReady, open]);
+  }, [decision, entryReady, open, reset]);
   const placementReady = !!decision && decision.placement !== 'measuring';
   const stack =
     stackAnchor &&
@@ -217,17 +215,19 @@ export function CompositeSheet({
       Math.max(zero, (maxHeight - stackAnchor.itemHeight) / 2),
     ),
   };
+  const stackWidth = stack?.openerWidth;
+  const positionedWidth = stackWidth ?? (panel && Math.min(panel.width, maxWidth));
   const effective =
-    frame &&
-    panel &&
-    anchorPosition(
-      frame,
-      { width: Math.min(panel.width, maxWidth), height: Math.min(panel.height, maxHeight) },
-      usable,
-      stack ? (stack.above ? 'top-end' : 'bottom-end') : placement,
-      direction,
-      gap,
-    );
+    frame && positionedWidth !== undefined
+      ? anchorPosition(
+          frame,
+          { width: positionedWidth, height: Math.min(panel?.height ?? maxHeight, maxHeight) },
+          usable,
+          stack ? (stack.above ? 'top-end' : 'bottom-end') : placement,
+          direction,
+          gap,
+        )
+      : undefined;
   const sheet = !anchored;
   const closing = useOverlayClosing(open);
   const close = () => {
@@ -325,7 +325,7 @@ export function CompositeSheet({
                       bottom: stack?.above ? usable.height - stack.room : sheet ? zero : undefined,
                       padding: stackAnchor ? undefined : surface.padding,
                       overflow: stackAnchor ? 'hidden' : surface.overflow,
-                      width: sheet ? maxWidth : stack?.openerWidth,
+                      width: sheet ? maxWidth : stackWidth,
                       start: effective?.start,
                       top: stackAnchor
                         ? stack && !stack.above
