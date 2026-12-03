@@ -396,6 +396,43 @@ it.each(searchModes)('S11 delivers accepted %s removals at both React priorities
   expect(remove).toHaveBeenCalledWith({ value: 'Bilbao' });
 });
 
+it.each(searchModes)(
+  'S11 delivers an accepted %s removal to its original callback',
+  async (mode) => {
+    const original = jest.fn();
+    const replacement = jest.fn();
+    const recent = [
+      <KiSearchSuggestion key="valencia" value="Valencia" recent>
+        Valencia
+      </KiSearchSuggestion>,
+      <KiSearchSuggestion key="granada" value="Granada" recent>
+        Granada
+      </KiSearchSuggestion>,
+    ];
+    const sample = (onKiRemoveRecent: typeof original) => (
+      <KiSearch mode={mode} open onKiRemoveRecent={onKiRemoveRecent}>
+        {recent}
+      </KiSearch>
+    );
+    const view = await renderThemed(sample(original), { groups });
+    const removeValencia = recentRemoval(/remove.*Valencia/iu);
+    const removeGranada = recentRemoval(/remove.*Granada/iu);
+    await act(async () => {
+      removeValencia();
+      expect(original).not.toHaveBeenCalled();
+      await view.rerender(themed(sample(replacement), { groups }));
+    });
+    expect(screen.queryByRole('option', { name: 'Valencia' })).toBeNull();
+    expect(original.mock.calls).toEqual([[{ value: 'Valencia' }]]);
+    expect(replacement).not.toHaveBeenCalled();
+
+    await act(removeGranada);
+    expect(screen.queryByRole('option', { name: 'Granada' })).toBeNull();
+    expect(replacement.mock.calls).toEqual([[{ value: 'Granada' }]]);
+    expect(original).toHaveBeenCalledTimes(1);
+  },
+);
+
 it('S10 S14 honors a host close after the host echoed a local search opening', async () => {
   const sample = (open: boolean) => (
     <KiSearch mode="docked" open={open}>

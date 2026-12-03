@@ -40,6 +40,11 @@ import { overlayTextRuns, plainSlotText } from './overlay-text.js';
 
 export type { KiSearchProps, KiSearchValueDetail } from './generated/ki-search.js';
 
+interface AcceptedRemoval {
+  readonly value: string;
+  readonly notify: KiSearchProps['onKiRemoveRecent'];
+}
+
 export function KiSearch(props: KiSearchProps): ReactElement {
   const options = resolveKiSearchProps(props);
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-search');
@@ -64,6 +69,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   const [requestId, setRequestId] = useState<number>();
   const accepted = useRef<{ requestId: number; children: ReactNode }>(null);
   const handler = useRef(options.onKiInput);
+  const recentHandler = useRef(options.onKiRemoveRecent);
   const didClose = useRef(false);
   const [requests] = useState(() =>
     createSearchRequests(
@@ -81,7 +87,8 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   useEffect(() => requests.cancel, [requests]);
   useLayoutEffect(() => {
     handler.current = options.onKiInput;
-  }, [options.onKiInput]);
+    recentHandler.current = options.onKiRemoveRecent;
+  }, [options.onKiInput, options.onKiRemoveRecent]);
 
   const valueSource = options.provided.value ? options.value : undefined;
   const openSource = options.provided.open ? options.open : undefined;
@@ -143,7 +150,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   useAnnouncement(open ? (options.loading ? options.loadingLabel : count) : undefined);
 
   const pending = useRef<{ value: string } | 'clear'>(null);
-  const [removals, setRemovals] = useState<{ value: string }[]>([]);
+  const [removals, setRemovals] = useState<AcceptedRemoval[]>([]);
   useLayoutEffect(() => {
     const detail = pending.current;
     pending.current = null;
@@ -157,7 +164,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     if (presentation.active()) {
       focusOverlayTarget(fullscreen ? inputRef.current : opener.current);
     }
-    for (const removal of removals) options.onKiRemoveRecent?.(removal);
+    for (const { value, notify } of removals) notify?.({ value });
   });
 
   function edit(next: string) {
@@ -367,7 +374,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           acceptRemoval: (removed) => {
             if (!acceptsAction()) return false;
             // The owner delivers accepted removals even when the row unmounts on a query edit.
-            const removal = { value: removed };
+            const removal = { value: removed, notify: recentHandler.current };
             setRemovals((items) => [...items, removal]);
             return true;
           },
