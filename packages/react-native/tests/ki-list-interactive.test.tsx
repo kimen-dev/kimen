@@ -510,7 +510,7 @@ it.each([
   expect(remove).toHaveBeenCalledTimes(1);
 });
 
-it('S9 uses the row label when presentational descendants have a name or an action', async () => {
+it('S9 uses a passive presentational child’s name and excludes the nested action', async () => {
   await renderThemed(
     <KiList>
       <KiListItem
@@ -530,7 +530,7 @@ it('S9 uses the row label when presentational descendants have a name or an acti
     </KiList>,
     theme,
   );
-  expect(screen.getByRole('button', { name: 'North' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Region badge' })).toBeOnTheScreen();
 });
 
 it('S9 names a mixed trailing button from its own passive text', async () => {
@@ -559,4 +559,66 @@ it('S9 names a mixed trailing button from its own passive text', async () => {
   expect(screen.getByText('Preview')).toBeOnTheScreen();
   await fireEvent.press(button);
   expect(remove).toHaveBeenCalledTimes(1);
+});
+
+it('S9 preserves a trailing button name supplied by its Text accessibility label', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <Text accessibilityLabel="Remove permanently">×</Text>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  const button = screen.getByRole('button', { name: 'Remove permanently' });
+  expect(button.props.accessibilityLabel).toBeUndefined();
+});
+
+it('S9 leaves the native name intact across passive layout children', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <Text>Remove</Text>
+            <View accessibilityRole="text">
+              <Text>permanently</Text>
+            </View>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  const button = screen.getByRole('button', { name: 'Remove permanently' });
+  expect(button.props.accessibilityLabel).toBeUndefined();
+});
+
+it('S9 uses a passive child’s accessibility label in a mixed trailing button name', async () => {
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={jest.fn()}>
+            <Text accessibilityLabel="Remove">×</Text>
+            <Text accessibilityRole="link" onPress={jest.fn()}>
+              Preview
+            </Text>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  expect(screen.getByRole('button', { name: 'Remove' })).toHaveProp('accessibilityLabel', 'Remove');
 });

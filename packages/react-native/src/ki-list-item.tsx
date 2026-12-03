@@ -52,15 +52,15 @@ function rowText(content: ReactNode, source: 'row' | 'trailing' = 'row', separat
       const { node } = entry;
       if (!isValidElement<ViewProps>(node) || (node.type !== Text && node.type !== View)) return '';
       const props = node.props;
-      const role = props.role ?? props.accessibilityRole;
-      const semanticRole = role !== undefined && role !== 'none' && props.role !== 'presentation';
-      if (
-        StyleSheet.flatten(props.style)?.display === 'none' ||
-        isAuthoredControl(node) ||
-        hasAuthoredName(props) ||
-        ((source === 'row' || node.type === View) && semanticRole)
-      )
-        return '';
+      if (StyleSheet.flatten(props.style)?.display === 'none' || isAuthoredControl(node)) return '';
+      if (source === 'trailing') {
+        const label = props['aria-label'] ?? props.accessibilityLabel;
+        if (label?.trim()) return label;
+      } else {
+        const role = props.role ?? props.accessibilityRole;
+        const semanticRole = role !== undefined && role !== 'none' && props.role !== 'presentation';
+        if (hasAuthoredName(props) || semanticRole) return '';
+      }
       return rowText(props.children, source, node.type === Text ? '' : ' ');
     })
     .join(separator);
@@ -132,17 +132,20 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     else if (destination) navigateNative(destination, route);
   }
 
-  const trailing =
+  let trailing = end;
+  if (
     !option &&
     endControls === 1 &&
     isAuthoredControl(end) &&
     end.type !== KiLink &&
     !hasAuthoredName(end.props)
-      ? cloneElement(end, {
-          accessibilityLabel:
-            normalizeListItemText(rowText(end.props.children, 'trailing')) || label,
-        })
-      : end;
+  ) {
+    const content = end.props.children;
+    const passiveName = normalizeListItemText(rowText(content, 'trailing'));
+    if (!passiveName || countAuthoredControls(content) > 0) {
+      trailing = cloneElement(end, { accessibilityLabel: passiveName || label });
+    }
+  }
   const step = size === 'sm' || size === 'lg' || size === 'xl' ? (`${size}-` as const) : '';
   const multiLine = hasTextOrContent(secondary);
   const primarySize = tokens[`ki-list-item-${step}primary-font-size`];
