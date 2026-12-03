@@ -24,6 +24,8 @@ For Material 3, import the selector and groups from `theme/material3`. Install t
 
 The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
 
+[Navigation and structure](navigation.md) covers the layouts, disclosures, tabs and stepper.
+
 The package is private during device review. [Foundation spec](../../specs/277-react-native-foundation/spec.md) · [Component recipe](../../specs/277-react-native-foundation/plan.md#recipe-for-native-components)
 
 ## Form fields
@@ -177,7 +179,7 @@ Use `KiMeter` with `variant="bullet"` and a `target` to show a measurement again
 </KiCalendar>
 ```
 
-Give each `KiTimelineItem` a stable React key. Keep the keys of its enclosing groups stable so React can preserve each row when groups move. Disclosure belongs to the mounted row. React reconciles the supplied tree as it would in a plain `View`. Sort your data before rendering rows to control chronology. The native `order` prop is accepted for contract parity. Connectors use registration order, then measured positions for rows in the shared vertical stack. Timeline batches announcements for rows that mount after the first commit. Without stable keys, React reuses rows by position. Replacing the content at a reused position can retain its expanded details and stays silent. Suspense and Activity can hide or reveal retained rows without resetting their details.
+Give each `KiTimelineItem` a stable React key. Keep the keys of its enclosing groups stable so React can preserve each row when groups move. Disclosure belongs to the mounted row. React reconciles the supplied tree as it would in a plain `View`. Sort your data before rendering rows to control chronology. The native `order` prop is accepted for contract parity. Connectors use registration order, then measured positions for rows in the shared vertical stack. Without stable keys, React reuses rows by position. Replacing the content at a reused position can retain its expanded details. Suspense and Activity can hide or reveal retained rows without resetting their details.
 
 Timeline keeps initial history silent, including when a pending summary resolves. New rows enter a 200 ms batch at registration. At delivery, each surviving row contributes its latest committed summary. If Suspense is inside the summary, the batch uses the fallback while it is visible or the resolved text if it has committed. Put Suspense around the row to announce the resolved content when the row mounts. Native uses text-layout reports for rich summaries. Later edits stay silent.
 

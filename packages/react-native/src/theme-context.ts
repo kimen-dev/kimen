@@ -14,6 +14,7 @@ export interface KimenTheme extends NativeTheme {
 
 interface Context {
   readonly value: KimenTheme & { readonly paginationPaint?: boolean };
+  readonly scope: object;
   readonly groups: ReadonlyMap<NativeComponentTag, NativeTokenGroup>;
   readonly route?: ((href: string) => void) | undefined;
 }

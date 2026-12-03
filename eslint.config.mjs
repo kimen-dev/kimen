@@ -150,6 +150,19 @@ export default tseslint.config(
     },
   },
   {
+    // The native build admits only generated glyph geometry and binds its own registry.
+    files: ['packages/react-native/src/**/*.{ts,tsx}'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [...moduleBoundaries.allow, '^\\.\\./\\.\\./elements/icons/[a-z][a-z0-9-]*\\.js$'],
+        },
+      ],
+    },
+  },
+  {
     // Build-time access to the web token compiler. Native view sources keep the regular boundaries.
     files: ['packages/react-native/scripts/tokens/*.mjs'],
     rules: {
