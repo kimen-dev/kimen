@@ -115,12 +115,6 @@ export const PROP_GUIDANCE = {
         lines.push(`${BOUND_ACTION_PREFIX}${instruction}.`);
       }
     }
-    const chip = byTag.get('ki-chip');
-    const group = byTag.get('ki-chip-group');
-    const hasInput = [chip, group].some((entry) => entry?.props['type']?.values?.includes('input'));
-    if (hasInput && Object.hasOwn(chip?.props ?? {}, 'removable')) {
-      lines.push(BOUND_ACTION_PREFIX + 'set `removable` to true on input chips.');
-    }
     return lines;
   },
 };

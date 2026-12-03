@@ -139,17 +139,30 @@ it('S1 recommends removable chips only when the chip or its group offers input',
     ...group,
     props: { ...group.props, type: { ...group.props.type, values: ['filter'] } },
   };
-  const rule = 'set `removable` to true on input chips';
-  const options = { verbosity: 'compact', guidance: 'available-props' } as const;
-  expect(promptText(catalogPrompt(offer(noType), options))).not.toContain(rule);
-  expect(promptText(catalogPrompt(offer(withoutInput, withoutGroupInput), options))).not.toContain(
-    rule,
-  );
-  expect(promptText(catalogPrompt(offer(chip), options))).toContain(rule);
-  expect(promptText(catalogPrompt(offer(noType, group), options))).toContain(rule);
-  expect(
-    promptText(catalogPrompt(offer(narrow('ki-chip', ['removable']), group), options)),
-  ).not.toContain(rule);
+  const options = { verbosity: 'compact' } as const;
+  const cases = [
+    { entries: [noType], canRemove: false },
+    { entries: [withoutInput, withoutGroupInput], canRemove: false },
+    { entries: [chip], canRemove: true },
+    { entries: [noType, group], canRemove: true },
+    { entries: [withoutInput, group], canRemove: true },
+    { entries: [narrow('ki-chip', ['removable']), group], canRemove: false },
+  ];
+  for (const emit of [rootPrompt, catalogPrompt]) {
+    for (const { entries, canRemove } of cases) {
+      for (const closedTree of [false, true]) {
+        const text = promptText(emit(offer(...entries), { ...options, closedTree }));
+        const instructions = text
+          .split('\n')
+          .filter((line) => line.startsWith('- For bound actions, '));
+        const events = text.split('\n').find((line) => line.startsWith('- Events ('));
+        expect(
+          instructions.some((line) => /set [`"]removable[`"] to true on input chips/u.test(line)),
+        ).toBe(canRemove);
+        expect(events?.includes('ki-remove for removable input')).toBe(canRemove);
+      }
+    }
+  }
 });
 
 async function fixtureDocument() {

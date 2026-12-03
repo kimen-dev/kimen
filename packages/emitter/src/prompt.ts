@@ -12,14 +12,13 @@ import {
   type ChartPlotProfile,
   COLLECT_MAX_ENTRIES,
   dialogActionEvent,
-  getCatalogEntry,
   isChartPlotField,
   NATIVE_PRIMITIVE_TAGS,
   validateUiSpec,
 } from '@kimen/catalog';
 import { emissionBlocks, promptBlockExample } from './blocks.js';
 import type { Derivation, ResolvedEntry } from './issues.js';
-import { invalidOption, resolveEntries, success, versionStamp } from './issues.js';
+import { invalidOption, isNarrowed, resolveEntries, success, versionStamp } from './issues.js';
 import type { DerivationOptions } from './schema.js';
 
 /** The declared range of a bounded number as the prompt states it (S17). */
@@ -134,11 +133,12 @@ interface PropGuidance {
 
 // Where an action name alone fires (spec 154): three components pick the
 // event from their own state, others declare it or have just one.
+const removalEvent = ', ki-remove for removable input,';
+const removableInstruction = 'set "removable" to true on input chips';
+const chipEvents = (input: boolean) =>
+  `an action name fires on ki-change for filter${input ? removalEvent : ''} and ki-activate for assist, based on the chip or parent group type`;
+
 const modeEvents = new Map([
-  [
-    'ki-chip',
-    'an action name fires on ki-change for filter, ki-remove for removable input, and ki-activate for assist, based on the chip or parent group type',
-  ],
   [
     'ki-dialog',
     'an action name fires on ki-confirm when "confirm-label" is set and on ki-close otherwise',
@@ -181,6 +181,7 @@ function componentBlock(
   filter: PropGuidance | undefined,
   closedTree: boolean,
   filtered: boolean,
+  inputChip: boolean,
 ): readonly string[] {
   // The root has no approval data. Only the opt-in formatter can supply prose here.
   const prose = filtered ? filter?.prose?.(entry, closedTree) : entry;
@@ -234,7 +235,7 @@ function componentBlock(
     const activation = declared ?? dialog ?? (eventNames.length === 1 ? eventNames[0] : undefined);
     const mode = !filtered || (dialog && Object.hasOwn(entry.props, 'confirm-label'));
     const named =
-      (mode ? modeEvents.get(tag) : undefined) ??
+      (tag === 'ki-chip' ? chipEvents(inputChip) : mode ? modeEvents.get(tag) : undefined) ??
       (activation === undefined
         ? 'an action name alone is rejected, so map each event that should act'
         : `an action name fires on \`${activation}\``);
@@ -322,19 +323,16 @@ export function formatCatalogPrompt(
   }
   const resolved = resolveEntries(catalog, options);
   if (!resolved.ok) return resolved;
-  const filtered = resolved.artifact.map(([tag, entry]) => {
-    if (closedTree) return true;
-    const original = getCatalogEntry(tag)?.props;
-    const names: readonly string[] = Array.isArray(entry.guidanceProps)
-      ? entry.guidanceProps
-      : Object.keys(original ?? {});
-    return (
-      names.some((name) => !Object.hasOwn(entry.props, name)) ||
-      (tag === 'ki-chart' &&
-        chartPlotContracts(entry.props).length !== original?.['type']?.values?.length)
-    );
-  });
+  const entries = resolved.artifact;
+  const filtered = entries.map((entry) => closedTree || isNarrowed(entry));
   const restricted = filtered.includes(true);
+  const chip = entries.find(([tag]) => tag === 'ki-chip')?.[1];
+  const inputChip =
+    Object.hasOwn(chip?.props ?? {}, 'removable') &&
+    entries.some(
+      ([tag, { props }]) =>
+        (tag === 'ki-chip' || tag === 'ki-chip-group') && props['type']?.values?.includes('input'),
+    );
   const fields =
     filter?.collectionFields?.(resolved.artifact) ??
     (restricted ? '' : '"checked", "selected" or "value"');
@@ -364,8 +362,11 @@ export function formatCatalogPrompt(
     if (filter?.boundActions) lines.push(...filter.boundActions(resolved.artifact));
     else if (!restricted) {
       lines.push(
-        '- For bound actions, use type "button" on ki-button, omit "href-template" on ki-pagination, and set "removable" to true on input chips.',
+        `- For bound actions, use type "button" on ki-button, omit "href-template" on ki-pagination, and ${removableInstruction}.`,
       );
+    }
+    if ((restricted || filter?.boundActions) && inputChip) {
+      lines.push(`- For bound actions, ${removableInstruction}.`);
     }
   }
   if (closedTree) {
@@ -399,6 +400,7 @@ export function formatCatalogPrompt(
         filter,
         closedTree,
         filtered[index] === true,
+        inputChip,
       ),
       '',
     );
