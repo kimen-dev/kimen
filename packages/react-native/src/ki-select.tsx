@@ -42,7 +42,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   const opener = options.openerRef ?? ownOpener;
   const initialRow = useRef<ComponentRef<typeof View>>(null);
   const targets = useRef(new Map<number, ComponentRef<typeof View>>());
-  const [picked, setPicked] = useState<{ value: string; identity: OptionRow['identity'] }>();
+  const [picked, setPicked] = useState<string>();
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
   const [typed, setTyped] = useState('');
@@ -64,12 +64,11 @@ export function KiSelect(props: KiSelectProps): ReactElement {
       disabled: option.disabled,
     });
   }
-  const retained = picked && roster.find(({ identity }) => identity === picked.identity);
-  const selected = options.provided.value
-    ? retained && picked.value === options.value
-      ? retained
-      : resolveSelection(roster, options.value)
-    : retained;
+  const retained = roster.find(({ identity }) => identity === picked);
+  const selected =
+    options.provided.value && retained?.value !== options.value
+      ? resolveSelection(roster, options.value)
+      : retained;
   const selectedIndex = selected ? roster.indexOf(selected) : -1;
   const first = openHighlight(roster, selectedIndex);
   const match = roster.findIndex(({ identity, disabled }) => identity === activeRow && !disabled);
@@ -98,7 +97,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   }, [open, options.disabled]);
 
   useLayoutEffect(() => {
-    if (picked && (!retained || (options.provided.value && picked.value !== options.value))) {
+    if (picked !== undefined && (!retained || selected !== retained)) {
       setPicked(undefined);
     }
   });
@@ -124,7 +123,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
     dismiss();
     if (choice === selected) return;
     custom.withdraw();
-    setPicked({ value: choice.value, identity: choice.identity });
+    setPicked(choice.identity);
     const detail = { value: choice.value };
     pending.current = detail;
     options.onInput?.(detail);

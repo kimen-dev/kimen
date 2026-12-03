@@ -255,3 +255,32 @@ it.each([false, true])(
     });
   },
 );
+
+it('S1 S25 resolves a controlled duplicate whose live value no longer matches', async () => {
+  const change = jest.fn();
+  const sample = (value: string) => (
+    <KiSelect label="Route" value="x" onChange={change}>
+      <KiOption key="first" value="x">
+        First route
+      </KiOption>
+      <KiOption key="second" value={value}>
+        Second route
+      </KiOption>
+    </KiSelect>
+  );
+  const view = await renderThemed(sample('x'), { groups });
+  await fireEvent.press(screen.getByRole('combobox'));
+  await fireEvent.press(screen.getByRole('option', { name: 'Second route' }));
+  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({
+    text: 'Second route',
+  });
+  await view.rerender(themed(sample('y'), { groups }));
+  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({
+    text: 'First route',
+  });
+  await view.rerender(themed(sample('x'), { groups }));
+  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({
+    text: 'First route',
+  });
+  expect(change.mock.calls).toEqual([[{ value: 'x' }]]);
+});
