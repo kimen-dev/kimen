@@ -4,7 +4,7 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 import { KiSlider } from '@kimen/react-native/ki-slider';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-slider';
 import { hosts, renderThemed, styles, themed } from './support.js';
@@ -139,4 +139,17 @@ it('S1 commits once after a controlled host echoes every preview', async () => {
   await fireEvent(thumb, 'responderRelease', event(65));
   await fireEvent(thumb, 'responderRelease', event(65));
   expect(change.mock.calls).toEqual([[{ value: 65 }]]);
+});
+
+it('S4 exposes integer Android step units for a fractional slider range', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const change = jest.fn();
+  await renderThemed(
+    <KiSlider min={0.1} max={0.9} step={0.1} value={0.5} lang="en" onChange={change} />,
+    { groups },
+  );
+  const control = screen.getByRole('adjustable');
+  expect(control.props.accessibilityValue).toEqual({ min: 0, max: 8, now: 4, text: '0.5' });
+  await fireEvent(control, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+  expect(change.mock.calls).toEqual([[{ value: 0.6 }]]);
 });

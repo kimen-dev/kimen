@@ -20,6 +20,7 @@ import type { ReactElement } from 'react';
 import { Platform, Text, View } from 'react-native';
 import type { GestureResponderEvent, LayoutChangeEvent, ViewStyle } from 'react-native';
 
+import { adjustableValue } from './adjustable-value.js';
 import { FieldMessage } from './field-ui.js';
 import { formContrast, formInk } from './form-contrast.js';
 import { FormFocusRing } from './form-focus-ring.js';
@@ -244,12 +245,15 @@ export function KiSlider(props: KiSliderProps): ReactElement {
         accessibilityLabel={options.range ? `${label} ${suffix}` : label}
         accessibilityHint={options.helpText}
         accessibilityState={{ disabled: options.disabled }}
-        accessibilityValue={{
-          min: index === 1 ? selection[0] : scale.min,
-          max: options.range && index === 0 ? selection[1] : scale.max,
-          now: value,
-          text: formatter.format(value),
-        }}
+        accessibilityValue={adjustableValue(
+          {
+            min: index === 1 ? selection[0] : scale.min,
+            max: options.range && index === 0 ? selection[1] : scale.max,
+            now: value,
+            text: formatter.format(value),
+          },
+          scale,
+        )}
         accessibilityActions={
           options.disabled ? [] : [{ name: 'increment' }, { name: 'decrement' }]
         }

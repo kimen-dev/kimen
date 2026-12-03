@@ -9,6 +9,7 @@ import type { ReactElement } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
+import { adjustableValue } from './adjustable-value.js';
 import { accessibleGraphic } from './accessible-graphic.js';
 import { resolveKiRatingProps } from './generated/ki-rating.js';
 import type { KiRatingProps } from './generated/ki-rating.js';
@@ -133,7 +134,10 @@ export function KiRating(props: KiRatingProps): ReactElement {
         accessibilityLabel: options.label,
         accessibilityHint: options.required && value === 0 ? options.requiredMessage : undefined,
         accessibilityState: { disabled: options.disabled },
-        accessibilityValue: { min: 0, max, now: value, text: score },
+        accessibilityValue: adjustableValue(
+          { min: 0, max, now: value, text: score },
+          { min: 0, max, step },
+        ),
         accessibilityActions: options.disabled
           ? []
           : [{ name: 'increment' }, { name: 'decrement' }],
