@@ -19,33 +19,19 @@ export interface AxeFinding {
   target: axe.UnlabelledFrameSelector;
 }
 
-// These are the six bgOverlap selectors reported by Chromium in round 3.
-// The cited spec mounts this same block and measures the SVG paint at each label.
-const processDiagram = {
-  file: 'packages/elements/src/components/ki-diagram/usage/examples.md',
-  block: 1,
-  rule: 'color-contrast',
-  check: 'bgOverlap',
-  coveredBy:
-    'packages/elements/src/components/ki-diagram/ki-diagram.browser.spec.ts — S1: meets 4.5:1 on the published process diagram fills and edge halos',
-};
-
-const diagramLabels = [
-  ['text[x="72"]', 'Order sits on its rectangle fill.'],
-  ['text[x="224"]', 'Ready? sits on its decision diamond fill.'],
-  ['text[y="42"]', 'Ship sits on its rectangle fill.'],
-  ['text[y="114"]', 'Repair sits on its rectangle fill.'],
-  ['text[y="60"]', 'Yes overlaps the connecting edge and is painted over its own stroke halo.'],
-  ['text[y="96"]', 'No overlaps the connecting edge and is painted over its own stroke halo.'],
-] as const;
-
-export const axeKnownFindings: readonly AxeKnownFinding[] = diagramLabels.map(
-  ([selector, justification]) => ({
-    ...processDiagram,
-    selector: [['ki-diagram', selector]],
-    justification,
-  }),
-);
+export const axeKnownFindings: readonly AxeKnownFinding[] = [
+  {
+    file: 'packages/elements/src/components/ki-kbd/usage/examples.md',
+    block: 1,
+    rule: 'color-contrast',
+    check: 'nonBmp',
+    selector: [['ki-kbd', 'span[aria-hidden="true"]']],
+    justification:
+      'Axe skips the stand-alone Command glyph. The glyph inherits the keycap ink, which the token sweep measures at 4.5:1 against the keycap fill.',
+    coveredBy:
+      'packages/tokens/scripts/check-contrast.mjs — componentPairs and evaluateContext sweep --ki-kbd-cap-fg against --ki-kbd-cap-bg',
+  },
+];
 
 export function axeFindingKey(rule: string, check?: string): string {
   return check === undefined ? rule : `${rule}/${check}`;

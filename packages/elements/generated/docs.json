@@ -47372,7 +47372,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-kbd\n\nUse plus signs to separate keys and a trailing double plus for the plus key. `Mod` follows the platform. Localize the spoken names with the modifier and key label props.\n\n```html\n<p>Press <ki-kbd keys=\"Mod+K\"></ki-kbd> to search.</p>\n```\n"
+        "examples": "# Using ki-kbd\n\nUse plus signs to separate keys and a trailing double plus for the plus key. Use `Mod+K` for a shortcut that follows the platform. Localize the spoken names with the modifier and key label props.\n\n```html\n<p>On macOS, press <ki-kbd keys=\"Command+K\"></ki-kbd> to search.</p>\n```\n"
       },
       "props": [
         {

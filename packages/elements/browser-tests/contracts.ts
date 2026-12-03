@@ -196,6 +196,12 @@ function describe(element: Element): string {
   return `${host}${element.localName}${part === null ? '' : `[part=${part}]`}`;
 }
 
+function requiredTextContrast(style: CSSStyleDeclaration, scale = 1): number {
+  const size = Number.parseFloat(style.fontSize) * scale;
+  const weight = Number(style.fontWeight);
+  return size >= 24 || (size >= 18.66 && weight >= 700) ? 3 : 4.5;
+}
+
 function measure(
   styled: Element,
   color: string,
@@ -211,13 +217,10 @@ function measure(
     const ground = svgGround === undefined ? backdrop : over(parseColor(svgGround), backdrop);
     return contrast(over(foreground, ground, opacity), ground);
   });
-  const size = Number.parseFloat(style.fontSize);
-  const weight = Number(style.fontWeight);
-  const large = size >= 24 || (size >= 18.66 && weight >= 700);
   return {
     kind,
     ratio: Math.min(...ratios),
-    required: large ? 3 : 4.5,
+    required: requiredTextContrast(style),
     text: text.trim().slice(0, 32),
     where: describe(styled),
   };
@@ -290,12 +293,21 @@ interface SvgPaint {
   opacity: number;
   children: SvgPaint[];
   matrix?: DOMMatrix;
-  fill?: Rgba;
-  stroke?: Rgba;
+  fill?: Rgba | null;
+  stroke?: Rgba | null;
   clip?: (point: DOMPoint) => boolean;
 }
 
 const CLEAR: Rgba = { a: 0, r: 0, g: 0, b: 0 };
+
+function svgPaintColor(value: string, opacity: number): Rgba | null {
+  if (value === 'none' || opacity === 0) return CLEAR;
+  // The sampler can composite solid sRGB paint. An unresolved paint server or
+  // unsupported color space must not be mistaken for a transparent layer.
+  if (!/^(?:rgba?\(|color\(srgb )[\d., /]+\)$/u.test(value)) return null;
+  const color = parseColor(value);
+  return { ...color, a: color.a * opacity };
+}
 
 function composite(ink: Rgba, ground: Rgba, opacity = 1): Rgba {
   const cover = ink.a * opacity;
@@ -365,10 +377,8 @@ function svgPaintFrame(stage: SVGSVGElement, canvas?: Rgba) {
       const matrix = element.getScreenCTM()?.inverse();
       if (!matrix) return undefined;
       paint.matrix = matrix;
-      const fill = parseColor(style.fill);
-      const stroke = parseColor(style.stroke);
-      paint.fill = { ...fill, a: fill.a * Number(style.fillOpacity) };
-      paint.stroke = { ...stroke, a: stroke.a * Number(style.strokeOpacity) };
+      paint.fill = svgPaintColor(style.fill, Number(style.fillOpacity));
+      paint.stroke = svgPaintColor(style.stroke, Number(style.strokeOpacity));
     }
     for (const child of element.children) {
       if (!(child instanceof SVGElement)) continue;
@@ -391,7 +401,7 @@ function sampleSvgText(
   point: DOMPoint,
   halo: Rgba,
   ink: Rgba,
-): readonly [Rgba, Rgba, boolean] {
+): readonly [Rgba, Rgba, boolean] | undefined {
   if (layer.order > order || (layer.element instanceof SVGTextElement && layer.order !== order))
     return [CLEAR, CLEAR, false];
   if (layer.clip && !layer.clip(point)) return [CLEAR, CLEAR, false];
@@ -399,10 +409,12 @@ function sampleSvgText(
   let ground = CLEAR;
   if (layer.element instanceof SVGGeometryElement && layer.matrix) {
     const local = point.matrixTransform(layer.matrix);
-    if (layer.fill?.a && layer.element.isPointInFill(local)) {
+    if ((layer.fill === null || layer.fill?.a) && layer.element.isPointInFill(local)) {
+      if (layer.fill === null) return undefined;
       ground = layer.fill;
     }
-    if (layer.stroke?.a && layer.element.isPointInStroke(local)) {
+    if ((layer.stroke === null || layer.stroke?.a) && layer.element.isPointInStroke(local)) {
+      if (layer.stroke === null) return undefined;
       ground = composite(layer.stroke, ground);
     }
   }
@@ -410,7 +422,9 @@ function sampleSvgText(
   let paintedText = false;
   for (const child of layer.children) {
     if (child.order > order) break;
-    const [below, painted, hasText] = sampleSvgText(child, order, point, halo, ink);
+    const sample = sampleSvgText(child, order, point, halo, ink);
+    if (!sample) return undefined;
+    const [below, painted, hasText] = sample;
     paintedText ||= hasText;
     ground = composite(below, ground, child.opacity);
     foreground = composite(painted, foreground, child.opacity);
@@ -422,21 +436,19 @@ function sampleSvgText(
 function sceneSvgRatio(
   element: SVGTextContentElement,
   { tree, rows, paints, bounds }: ReturnType<typeof svgPaintFrame>,
-): number | undefined {
+): Pick<TextMeasurement, 'ratio' | 'required'> | undefined {
   const row = element.closest('text');
   const matrix = element.getScreenCTM();
   const order = row ? rows.get(row) : undefined;
   if (!tree || order === undefined || !matrix) return undefined;
   const style = getComputedStyle(element);
   const runOpacity = element === row ? 1 : Number(style.opacity);
-  const fill = parseColor(style.fill);
-  const ink = { ...fill, a: fill.a * Number(style.fillOpacity) * runOpacity };
-  const stroke = parseColor(style.stroke);
+  const ink = svgPaintColor(style.fill, Number(style.fillOpacity) * runOpacity);
   const halo =
     style.paintOrder.startsWith('stroke') && Number.parseFloat(style.strokeWidth) > 0
-      ? { ...stroke, a: stroke.a * Number(style.strokeOpacity) * runOpacity }
+      ? svgPaintColor(style.stroke, Number(style.strokeOpacity) * runOpacity)
       : CLEAR;
-  if (runOpacity === 0) return undefined;
+  if (!ink || !halo || runOpacity === 0) return undefined;
   let minimum: number | undefined;
   const chars = element.getNumberOfChars();
   for (let index = 0; index < chars; index += 1) {
@@ -453,7 +465,9 @@ function sceneSvgRatio(
         point.y > bounds.bottom
       )
         continue;
-      const [below, painted, hasText] = sampleSvgText(tree, order, point, halo, ink);
+      const sample = sampleSvgText(tree, order, point, halo, ink);
+      if (!sample) return undefined;
+      const [below, painted, hasText] = sample;
       if (!hasText) continue;
       for (const surface of paints) {
         const ratio = contrast(
@@ -464,7 +478,9 @@ function sceneSvgRatio(
       }
     }
   }
-  return minimum;
+  return minimum === undefined
+    ? undefined
+    : { ratio: minimum, required: requiredTextContrast(style, Math.hypot(matrix.c, matrix.d)) };
 }
 
 function measureSceneText(
@@ -474,14 +490,18 @@ function measureSceneText(
   const spans = [...element.querySelectorAll('tspan')].filter(
     (span) => span.textContent.trim() && isPainted(span),
   );
-  const ratios = (spans.length ? spans : [element])
-    .map((run) => sceneSvgRatio(run, frame))
-    .filter((ratio) => ratio !== undefined);
-  if (!ratios.length) return undefined;
+  let weakest: Pick<TextMeasurement, 'ratio' | 'required'> | undefined;
+  for (const run of spans.length ? spans : [element]) {
+    const measurement = sceneSvgRatio(run, frame);
+    if (!measurement) return undefined;
+    if (!weakest || measurement.ratio / measurement.required < weakest.ratio / weakest.required) {
+      weakest = measurement;
+    }
+  }
+  if (!weakest) return undefined;
   return {
     kind: 'text',
-    ratio: Math.min(...ratios),
-    required: 4.5,
+    ...weakest,
     text: element.textContent.trim().slice(0, 32),
     where: describe(element),
   };

@@ -17,7 +17,6 @@ import {
   isSceneSvgText,
   sceneCaptionMeasurement,
   sceneSvgTextMeasurements,
-  svgTextMeasurement,
   textMeasurements,
 } from './contracts';
 
@@ -176,30 +175,38 @@ function hasVerifiedMenuPopup(control: HTMLElement | undefined): boolean {
   );
 }
 
-function isDiagramSvgLabel(element: Element): boolean {
-  const root = element.getRootNode();
-  return (
-    element instanceof SVGTextElement &&
-    root instanceof ShadowRoot &&
-    root.host.localName === 'ki-diagram' &&
-    element.matches('svg[part="diagram"] text:is(.node-label, .edge-label)')
-  );
-}
-
-function hasVerifiedSvgTextContrast(element: Element | undefined): boolean {
-  if (!(element instanceof SVGTextElement)) return false;
+function isKimenSvgText(element: SVGTextContentElement): boolean {
   const root = element.getRootNode();
   if (!(root instanceof ShadowRoot)) return false;
-  const plotLabel =
-    root.host.localName === 'ki-chart' &&
-    element.matches(
-      '[part="plot"] svg[aria-hidden="true"] :is(.tick, .direct, .total, .cell-status, .cell-step)',
-    );
-  if (!plotLabel && !isDiagramSvgLabel(element)) return false;
-  // Axe cannot infer the background of SVG text or judge single-character
-  // ticks. Cell labels use the chart surface as a halo over the cell fill.
-  const { ratio, required } = svgTextMeasurement(element);
-  return ratio >= required;
+  switch (root.host.localName) {
+    case 'ki-diagram':
+      return element.closest('svg[part="diagram"]') !== null;
+    case 'ki-chart':
+      return element.closest('[part="plot"] svg[aria-hidden="true"]') !== null;
+    default:
+      return isSceneSvgText(element);
+  }
+}
+
+/** Undefined means the finding is outside the SVG contrast check's scope. */
+export function svgTextContrastAudit() {
+  const frames = new Map<SVGSVGElement, ReturnType<typeof sceneSvgTextMeasurements>>();
+  return (rule: string, element: Element | undefined): boolean | undefined => {
+    if (
+      rule !== 'color-contrast' ||
+      !(element instanceof SVGTextContentElement) ||
+      !element.ownerSVGElement ||
+      !isKimenSvgText(element)
+    ) {
+      return undefined;
+    }
+
+    const svg = element.ownerSVGElement;
+    const measure = frames.get(svg) ?? sceneSvgTextMeasurements(svg);
+    frames.set(svg, measure);
+    const { ratio, required } = measure(element);
+    return ratio >= required;
+  };
 }
 
 function hasVerifiedKeycapContrast(glyph: HTMLElement | undefined): boolean {
@@ -233,30 +240,17 @@ function isNamedArtifactPreview(frame: HTMLElement | undefined): boolean {
 }
 
 function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
-  const frames = new Map<SVGSVGElement, ReturnType<typeof sceneSvgTextMeasurements>>();
+  const svgContrast = svgTextContrastAudit();
   return results.incomplete.flatMap((finding) =>
     finding.nodes.flatMap((node) =>
       [...node.any, ...node.all, ...node.none].map((check) => {
         const key = `${finding.id}/${axeCheckMessageKey(check.data)}`;
-        // Axe asks for manual review whenever an invoker has both popup and
-        // controls semantics, even when the reference is valid. Verify the
-        // actual menu reference and expanded state on the reported control.
-        if (
-          finding.id === 'color-contrast' &&
-          node.element instanceof SVGTextContentElement &&
-          node.element.ownerSVGElement &&
-          (isSceneSvgText(node.element) ||
-            (key === 'color-contrast/bgOverlap' && isDiagramSvgLabel(node.element)))
-        ) {
-          // Diagram labels overlap by design. Sample the painted shape and the edge halo.
-          // Light example ratios are 18.06:1 (box), 15.89:1 (decision), 6.93:1 (halo).
-          if (hasEmptySceneTextClip(node.element))
-            return { key, target: node.target, allowed: true };
-          const svg = node.element.ownerSVGElement;
-          const measure = frames.get(svg) ?? sceneSvgTextMeasurements(svg);
-          frames.set(svg, measure);
-          const { ratio, required } = measure(node.element);
-          return { key, target: node.target, allowed: ratio >= required };
+        const svg = svgContrast(finding.id, node.element);
+        if (svg !== undefined) {
+          // Component frame tests also scan zero-sized reveals before the text is painted.
+          const clipped =
+            node.element instanceof SVGTextContentElement && hasEmptySceneTextClip(node.element);
+          return { key, target: node.target, allowed: svg || clipped };
         }
         if (key === 'color-contrast/elmPartiallyObscuring' && node.element instanceof HTMLElement) {
           const ink = sceneCaptionMeasurement(node.element);
@@ -265,8 +259,6 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
         const verified =
           (key === 'aria-valid-attr-value/controlsWithinPopup' &&
             hasVerifiedMenuPopup(node.element)) ||
-          ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
-            hasVerifiedSvgTextContrast(node.element)) ||
           (key === 'color-contrast/nonBmp' && hasVerifiedKeycapContrast(node.element)) ||
           (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
         return { key, target: node.target, allowed: verified };

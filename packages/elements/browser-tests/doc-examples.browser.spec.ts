@@ -173,7 +173,7 @@ it('S3: reports other content outside landmarks beside a working app shell skip 
   ]);
 });
 
-it('S3: reports an unverified gradient on ordinary example content', async () => {
+it('S3: reports an unlisted non-SVG contrast finding', async () => {
   const issues = await commands.auditDocExample(`
     <p style="background-image:linear-gradient(white,black);color:#666">Example text</p>
   `);
@@ -182,15 +182,37 @@ it('S3: reports an unverified gradient on ordinary example content', async () =>
   );
 });
 
-it('S3: reports diagram overlap outside the reviewed example block', async () => {
+it('S3: reports the Command glyph outside its reviewed example block', async () => {
+  const keycap = examples.find(({ name }) =>
+    name.endsWith('/ki-kbd/usage/examples.md (HTML block 1)'),
+  );
+  if (!keycap) throw new Error('Missing keycap example');
+
+  const selector = JSON.stringify([['ki-kbd', 'span[aria-hidden="true"]']]);
+  expect(await commands.auditDocExample(keycap.html)).toContain(
+    `Unverified axe finding color-contrast/nonBmp on ${selector}`,
+  );
+});
+
+function processDiagramExample() {
   const diagram = examples.find(({ name }) =>
     name.endsWith('/ki-diagram/usage/examples.md (HTML block 1)'),
   );
   if (!diagram) throw new Error('Missing process diagram example');
+  return diagram.html;
+}
 
-  const issues = await commands.auditDocExample(diagram.html);
-  const selector = JSON.stringify([['ki-diagram', 'text[x="72"]']]);
-  expect(issues).toContain(`Unverified axe finding color-contrast/bgOverlap on ${selector}`);
+it('S3: accepts measured diagram contrast without a reviewed entry', async () => {
+  expect(await commands.auditDocExample(processDiagramExample())).toEqual([]);
+});
+
+it('S3: reports diagram text whose ink has low contrast against the box fill', async () => {
+  const diagram = processDiagramExample().replaceAll(
+    '<ki-diagram ',
+    '<ki-diagram style="--ki-diagram-node-fg: var(--ki-diagram-node-bg)" ',
+  );
+  const issues = await commands.auditDocExample(diagram);
+  expect(issues).toContainEqual(expect.stringMatching(/color-contrast.*ki-diagram.*text\[x=/u));
 });
 
 it('S3: renders the labelled warning glyph with its documented setup', async () => {
