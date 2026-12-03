@@ -2,6 +2,7 @@ import '#kimen-glyph/check';
 import '#kimen-glyph/chevron-left';
 import '#kimen-glyph/chevron-right';
 
+import { getIcon } from '#kimen-shared/icon-registry';
 import { generatedListItemHref, listItemHasConflict } from '#kimen-shared/list-item-policy';
 import {
   listItemLabel,
@@ -9,6 +10,8 @@ import {
   normalizeListItemText,
 } from '#kimen-shared/list-item-text';
 import {
+  Children,
+  Fragment,
   cloneElement,
   isValidElement,
   use,
@@ -19,15 +22,20 @@ import {
   useState,
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Platform, Pressable, View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import type { ViewProps, ViewStyle } from 'react-native';
 
-import { countAuthoredControls, isAuthoredControl } from './authored-interaction.js';
+import {
+  countAuthoredControls,
+  hasAuthoredName,
+  isAuthoredControl,
+} from './authored-interaction.js';
 import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
-import { feedbackText } from './feedback-announcement.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
+import { iconAccessibilityLabel, iconAccessibilityMarker } from './icon-accessibility.js';
+import type { KiIconProps } from './ki-icon.js';
 import { KiLink } from './ki-link.js';
 import type { KiLinkProps } from './ki-link.js';
 import { ListRowContext } from './list-row.js';
@@ -40,6 +48,52 @@ export type { KiListItemProps } from './generated/ki-list-item.js';
 
 function hasTextOrContent(content: ReactNode): boolean {
   return overlayTextRuns(content).some((entry) => typeof entry !== 'string' || entry.trim() !== '');
+}
+
+function rowText(content: ReactNode, separator = ' '): string {
+  return overlayTextRuns(content)
+    .map((entry) => {
+      if (typeof entry === 'string') return entry;
+      const { node } = entry;
+      if (!isValidElement<ViewProps>(node) || (node.type !== Text && node.type !== View)) return '';
+      const props = node.props;
+      const role = props.role ?? props.accessibilityRole;
+      const semanticRole = role !== undefined && role !== 'none' && props.role !== 'presentation';
+      if (
+        StyleSheet.flatten(props.style)?.display === 'none' ||
+        isAuthoredControl(node) ||
+        hasAuthoredName(props) ||
+        semanticRole
+      )
+        return '';
+      return rowText(props.children, node.type === Text ? '' : ' ');
+    })
+    .join(separator);
+}
+
+function hasExposedContent(content: ReactNode): boolean {
+  return Children.toArray(content).some((node) => {
+    if (typeof node === 'string') return node.trim() !== '';
+    if (!isValidElement<ViewProps & Pick<KiIconProps, 'label' | 'name'>>(node))
+      return typeof node === 'number' || typeof node === 'bigint';
+    const props = node.props;
+    if (
+      StyleSheet.flatten(props.style)?.display === 'none' ||
+      props.accessibilityElementsHidden ||
+      props.importantForAccessibility === 'no-hide-descendants' ||
+      props.importantForAccessibility === 'no' ||
+      props['aria-hidden']
+    )
+      return false;
+    if (typeof node.type === 'function' && Object.hasOwn(node.type, iconAccessibilityMarker))
+      return iconAccessibilityLabel(props.label) !== undefined && Boolean(getIcon(props.name));
+    // Opaque components can expose content through their own rendering.
+    return (
+      (node.type !== Fragment && node.type !== Text && node.type !== View) ||
+      hasAuthoredName(props) ||
+      hasExposedContent(props.children)
+    );
+  });
 }
 
 /** Composes a passive, navigational or selectable native list row. */
@@ -63,10 +117,8 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     isValidElement<KiLinkProps>(children) &&
     children.type === KiLink &&
     children.props.href !== undefined;
-  const primary = normalizeListItemText(
-    feedbackText(authored ? children.props.children : children),
-  );
-  const detail = normalizeListItemText(feedbackText(secondary));
+  const primary = normalizeListItemText(rowText(authored ? children.props.children : children));
+  const detail = normalizeListItemText(rowText(secondary));
   const label = listItemLabel(primary, detail);
   const rowValue = listItemOptionValue(value, primary);
   const endControls = countAuthoredControls(end);
@@ -115,8 +167,8 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     endControls === 1 &&
     isAuthoredControl(end) &&
     end.type !== KiLink &&
-    !end.props.accessibilityLabel &&
-    !feedbackText(end.props.children)
+    !hasAuthoredName(end.props) &&
+    !hasExposedContent(end.props.children)
       ? cloneElement(end, { accessibilityLabel: label })
       : end;
   const step = size === 'sm' || size === 'lg' || size === 'xl' ? (`${size}-` as const) : '';

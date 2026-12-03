@@ -77,6 +77,21 @@ it('bundles Toast dismissal without the Icon Button component', async () => {
   expect(iconButtonChunks).toEqual([]);
 });
 
+it.each(['./ki-list', './ki-list-item'])(
+  'bundles %s without the KiIcon renderer',
+  async (entry) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
+    const { metafile } = bundleNativeEntry(entry, { metafile: true });
+    const iconChunks = Object.keys(metafile.inputs)
+      .filter((path) => path.startsWith('dist/'))
+      .filter((path) => {
+        const source = readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+        return /^\/\/ src\/ki-icon\.tsx$/mu.test(source);
+      });
+    expect(iconChunks).toEqual([]);
+  },
+);
+
 it('keeps the Timeline pair limit equal to the sum of its entry caps', async () => {
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
