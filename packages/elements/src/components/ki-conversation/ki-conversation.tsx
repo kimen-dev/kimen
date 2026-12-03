@@ -1,7 +1,11 @@
 import '../../../icons/arrow-down.js';
 
 import { Component, h, Prop, State, Watch } from '@stencil/core';
-import { isAtConversationEnd } from './ki-conversation.scroll';
+import {
+  conversationAwayFromEnd,
+  isAtConversationEnd,
+  shouldFollowConversation,
+} from './ki-conversation.scroll';
 
 const SCROLL_SETTLE_MS = 150;
 
@@ -89,8 +93,16 @@ export class KiConversation {
 
   private followTranscript = (): void => {
     const viewport = this.viewport;
-    if (!this.stickToBottom || !viewport || this.jumpTarget !== undefined) return;
-    if (this.awayFromEnd && !this.atEnd(viewport)) return;
+    if (
+      !viewport ||
+      !shouldFollowConversation(
+        this.stickToBottom,
+        this.awayFromEnd,
+        this.awayFromEnd && this.atEnd(viewport),
+        this.jumpTarget !== undefined,
+      )
+    )
+      return;
 
     this.goToEnd();
   };
@@ -112,7 +124,9 @@ export class KiConversation {
     if (!this.awayFromEnd && viewport.scrollTop === this.followedOffset) return;
     const atEnd = this.atEnd(viewport);
     if (atEnd) this.followedOffset = viewport.scrollTop;
-    this.setAwayFromEnd(!atEnd);
+    this.setAwayFromEnd(
+      conversationAwayFromEnd(this.awayFromEnd, atEnd, viewport.scrollTop, this.followedOffset),
+    );
   };
 
   private stopTrackingJump = (): void => {
