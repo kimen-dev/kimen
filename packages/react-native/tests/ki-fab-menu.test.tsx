@@ -1,0 +1,413 @@
+// @native:ki-fab-menu
+// @spec:128-ki-fab-menu
+import { expect, it, jest } from '@jest/globals';
+import {
+  act,
+  fireEvent,
+  isHiddenFromAccessibility,
+  screen,
+  within,
+} from '@testing-library/react-native';
+import { Animated, Platform } from 'react-native';
+
+import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
+import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
+import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
+import { tokens as fabMd } from '@kimen/react-native/theme/material3/ki-fab';
+import { tokens as fabMenuBase } from '@kimen/react-native/theme/onmars/ki-fab-menu';
+import { tokens as fabMenuMd } from '@kimen/react-native/theme/material3/ki-fab-menu';
+import { tokens as fabMenuItemBase } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
+import { tokens as fabMenuItemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
+import { compositeTests } from './composite-support.js';
+import {
+  action,
+  expandedFab,
+  first,
+  hosts,
+  material,
+  mockScreenReaderTarget,
+  modal,
+  modalContainer,
+  scrim,
+  styles,
+} from './overlay-support.js';
+import { state } from './support.js';
+
+const { overlayTheme, renderOverlay } = compositeTests(
+  [fabBase, fabMd],
+  [fabMenuBase, fabMenuMd],
+  [fabMenuItemBase, fabMenuItemMd],
+);
+
+const items = Array.from({ length: 7 }, (_, index) => (
+  <KiFabMenuItem key={index} value={String(index)}>
+    Action {index}
+  </KiFabMenuItem>
+));
+
+it('S30 an initially open native menu enters through its in-modal close control', async () => {
+  const { focus, nativeTag, restore } = mockScreenReaderTarget('Close actions');
+  try {
+    await renderOverlay(
+      <KiFabMenu open label="Actions" closeLabel="Close actions">
+        {items}
+      </KiFabMenu>,
+    );
+    expect(focus).not.toHaveBeenCalled();
+    await fireEvent(modal(), 'show');
+    expect(screen.getByRole('menuitem', { name: 'Action 0' })).toBeVisible();
+    expect(focus).toHaveBeenCalledWith(nativeTag);
+  } finally {
+    restore();
+  }
+});
+
+it.each(['programmatic', 'touch'] as const)(
+  'S31 S33 requests modal entry on show after a %s open reports its state',
+  async (opening) => {
+    const { focus, nativeTag, restore } = mockScreenReaderTarget('Close actions');
+    const onOpen = jest.fn();
+    const menu = (open: boolean) => (
+      <KiFabMenu open={open} label="Actions" closeLabel="Close actions" onKiOpen={onOpen}>
+        {items}
+      </KiFabMenu>
+    );
+    try {
+      const view = await renderOverlay(menu(false));
+      if (opening === 'touch') await fireEvent.press(action('Actions'));
+      else await view.rerender(overlayTheme(menu(true)));
+      expect(onOpen).toHaveBeenCalledTimes(1);
+      expect(focus).not.toHaveBeenCalled();
+      await fireEvent(modal(), 'show');
+      expect(focus).toHaveBeenCalledWith(nativeTag);
+      await fireEvent(modal(), 'show');
+      expect(focus).toHaveBeenCalledTimes(1);
+    } finally {
+      restore();
+    }
+  },
+);
+
+it.each(['android', 'ios'] as const)(
+  'S5 keeps Create visible and disabled with one action on %s',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    const open = jest.fn();
+    const view = await renderOverlay(
+      <KiFabMenu label="Create" onKiOpen={open}>
+        {items[0]}
+      </KiFabMenu>,
+    );
+    // RNTL's role query does not include Android's screenReaderFocusable hosts.
+    const disabledCreate = { name: 'Create', disabled: true };
+    const trigger =
+      platform === 'android'
+        ? first(
+            screen.container.queryAll(
+              (node) =>
+                !isHiddenFromAccessibility(node) &&
+                node.props.accessibilityRole === 'button' &&
+                node.props.accessibilityLabel === disabledCreate.name &&
+                state(node).disabled === disabledCreate.disabled &&
+                node.props.screenReaderFocusable === true &&
+                node.props.importantForAccessibility === 'yes',
+            ),
+          )
+        : screen.getByRole('button', disabledCreate);
+    expect(trigger.props.focusable).toBe(false);
+    expect(trigger.props.accessible).toBe(platform === 'ios');
+    expect(trigger).toBeVisible();
+    expect(trigger).toBeDisabled();
+    await fireEvent.press(trigger);
+    await fireEvent(trigger, 'accessibilityTap');
+    expect(open).not.toHaveBeenCalled();
+    expect(screen.queryAllByRole('menuitem')).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: 'Close menu' })).toBeNull();
+
+    await view.rerender(
+      overlayTheme(
+        <KiFabMenu label="Create" onKiOpen={open}>
+          {items}
+        </KiFabMenu>,
+      ),
+    );
+    const enabled = screen.getByRole('button', { name: 'Create', disabled: false });
+    await fireEvent.press(enabled);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('menuitem', { name: 'Action 0' })).toBeVisible();
+  },
+);
+
+it.each(['android', 'ios'] as const)(
+  'S11 exposes the named menu and independently accessible actions on %s',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    const select = jest.fn();
+    await renderOverlay(
+      <KiFabMenu label="Create" onKiSelect={select}>
+        <KiFabMenuItem>New message</KiFabMenuItem>
+        <KiFabMenuItem href="/event">New event</KiFabMenuItem>
+      </KiFabMenu>,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Create', expanded: false }));
+    const menu = screen.getByRole('menu', { name: 'Create' });
+    expect(menu).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Close menu', expanded: true })).toBeVisible();
+    const command = screen.getByRole('menuitem', { name: 'New message' });
+    const link = screen.getByRole('link', { name: 'New event' });
+    expect(within(menu).queryByRole('menuitem', { name: 'New message' })).toBe(
+      platform === 'android' ? command : null,
+    );
+    await fireEvent(command, 'focus');
+    await fireEvent(link, 'focus');
+    expect(select).not.toHaveBeenCalled();
+    await fireEvent(command, 'accessibilityTap');
+    expect(select).toHaveBeenCalledWith({ value: 'New message' });
+  },
+);
+
+it('S1 S2 S4 S6 S7 S16 exposes a bounded, ordered action list and delivers selection once', async () => {
+  const select = jest.fn();
+  const open = jest.fn();
+  const close = jest.fn();
+  await renderOverlay(
+    <KiFabMenu label="Actions" onKiSelect={select} onKiOpen={open} onKiClose={close}>
+      {items}
+    </KiFabMenu>,
+  );
+  await fireEvent(action('Actions'), 'accessibilityTap');
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(screen.getAllByRole('menuitem').map((item) => item.props.accessibilityLabel)).toEqual(
+    items.slice(0, 6).map((_, index) => 'Action ' + String(index)),
+  );
+  const row = screen.getByRole('menuitem', { name: 'Action 4' });
+  expect(styles(row).minHeight).toBeGreaterThanOrEqual(44);
+  await fireEvent(row, 'focus');
+  expect(select).not.toHaveBeenCalled();
+  const dismiss = modal().props.onDismiss as () => void;
+  await fireEvent(row, 'accessibilityTap');
+  expect(select).toHaveBeenCalledTimes(1);
+  expect(select).toHaveBeenCalledWith({ value: '4' });
+  expect(close).not.toHaveBeenCalled();
+  await act(dismiss);
+  expect(close).toHaveBeenCalledTimes(1);
+});
+
+it('S3 S8 S15 S17 dismissal follows the scrim and accessibility policy on the same mount', async () => {
+  const view = await renderOverlay(
+    <KiFabMenu label="Actions" open scrim={false}>
+      {items}
+    </KiFabMenu>,
+  );
+  expect(screen.queryByTestId('kimen-overlay-scrim', { includeHiddenElements: true })).toBeNull();
+  await view.rerender(
+    overlayTheme(
+      <KiFabMenu label="Actions" open>
+        {items}
+      </KiFabMenu>,
+    ),
+  );
+  await fireEvent.press(scrim());
+  expect(screen.queryByRole('button', { name: 'Close menu' })).toBeNull();
+  await view.rerender(
+    overlayTheme(
+      <KiFabMenu label="Actions" open={false}>
+        {items}
+      </KiFabMenu>,
+    ),
+  );
+  await view.rerender(
+    overlayTheme(
+      <KiFabMenu label="Actions" open>
+        {items}
+      </KiFabMenu>,
+    ),
+  );
+  await fireEvent(modalContainer(), 'accessibilityEscape');
+  expect(screen.queryByRole('button', { name: 'Close menu' })).toBeNull();
+});
+
+it('S12 S14 S20 S23 changes trigger and action treatments with state and theme', async () => {
+  const view = await renderOverlay(<KiFabMenu label="Actions">{items}</KiFabMenu>, {
+    tokens: { 'ki-fab-menu-trigger-bg': '#243568', 'ki-fab-primary-bg': '#981267' },
+  });
+  expect(styles(action('Actions')).backgroundColor).toBe('#243568');
+  await fireEvent.press(action('Actions'));
+  const close = screen.getAllByRole('button', { name: 'Close menu' })[0];
+  expect(close).toBeDefined();
+  const row = () => screen.getByRole('menuitem', { name: 'Action 0' });
+  const resting = styles(row()).backgroundColor;
+  expect(styles(first(expandedFab())).backgroundColor).toBe('#981267');
+  await view.rerender(
+    overlayTheme(<KiFabMenu label="Actions">{items}</KiFabMenu>, {
+      theme: material,
+      scheme: 'dark',
+      direction: 'rtl',
+      increasedContrast: true,
+    }),
+  );
+  expect(styles(row()).direction).toBe('rtl');
+  expect(styles(row()).backgroundColor).not.toBe(resting);
+});
+
+it('S10 S25 S26 S27 S28 routes a native link and closes the list', async () => {
+  const navigate = jest.fn();
+  const select = jest.fn();
+  await renderOverlay(
+    <KiFabMenu label="Actions" open onKiSelect={select}>
+      <KiFabMenuItem href="/archive" value="archive">
+        Archive
+      </KiFabMenuItem>
+      <KiFabMenuItem>Compose</KiFabMenuItem>
+    </KiFabMenu>,
+    { onNavigate: navigate },
+  );
+  await fireEvent(screen.getByRole('link', { name: 'Archive' }), 'accessibilityTap');
+  expect(navigate).toHaveBeenCalledWith('/archive');
+  expect(select).toHaveBeenCalledWith({ value: 'archive' });
+  expect(screen.queryByRole('button', { name: 'Close menu' })).toBeNull();
+});
+
+function holdExitAnimation() {
+  jest.useFakeTimers();
+  const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
+  const timing = jest.spyOn(Animated, 'timing').mockImplementation((value, { toValue }) => ({
+    start: (finish) => {
+      start(finish);
+      if (toValue === 1 && value instanceof Animated.Value) {
+        value.setValue(1);
+        finish?.({ finished: true });
+      }
+    },
+    stop: jest.fn(),
+    reset: jest.fn(),
+  }));
+  return { start, timing };
+}
+
+async function dismissWithQueuedItemPress(close: ReturnType<typeof action>) {
+  const item = screen.getByRole('menuitem', { name: 'Report' });
+  const release = close.props.onResponderRelease as (event: unknown) => void;
+  const queuedClick = item.props.onClick as (event: unknown) => void;
+  const touch = {
+    persist: jest.fn(),
+    currentTarget: { measure: jest.fn() },
+    nativeEvent: { pageX: 0, pageY: 0 },
+  };
+  await fireEvent(close, 'responderGrant', touch);
+  await act(() => {
+    release(touch);
+    queuedClick({ currentTarget: item, target: item, nativeEvent: {} });
+  });
+}
+
+const dismissals = (['android', 'ios'] as const).flatMap((platform) =>
+  (['ltr', 'rtl'] as const).flatMap((direction) =>
+    [false, true].map((scrim) => ({ platform, direction, scrim })),
+  ),
+);
+
+it.each(dismissals)(
+  'S1 closes from the fixed $platform $direction modal trigger with scrim=$scrim before a queued item press',
+  async ({ platform, direction, scrim: shade }) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    const { start, timing } = holdExitAnimation();
+    const select = jest.fn();
+    const itemSelect = jest.fn();
+    await renderOverlay(
+      <KiFabMenu
+        label="Actions"
+        position="fixed"
+        bottomInset={32}
+        scrim={shade}
+        onKiSelect={select}
+      >
+        <KiFabMenuItem onKiSelect={itemSelect}>Report</KiFabMenuItem>
+        <KiFabMenuItem>Folder</KiFabMenuItem>
+      </KiFabMenu>,
+      { direction, motion: true },
+    );
+    await fireEvent.press(action('Actions'));
+    await fireEvent(modal(), 'show');
+    const controls = expandedFab();
+    expect(controls).toHaveLength(1);
+    const close = first(controls);
+    expect(close.props.accessibilityLabel).toBe('Close menu');
+    expect(close).toBeVisible();
+    expect(screen.getAllByRole('button', { name: 'Close menu' })).toHaveLength(1);
+    const opener = first(
+      hosts('View').filter(
+        (node) =>
+          node.props.accessibilityLabel === 'Actions' && typeof node.props.onClick === 'function',
+      ),
+    );
+    expect(opener.props.focusable).toBe(false);
+    expect(opener.parent?.props).toMatchObject({
+      pointerEvents: 'none',
+      accessibilityElementsHidden: true,
+      importantForAccessibility: 'no-hide-descendants',
+    });
+    expect(styles(opener.parent ?? opener).opacity).toBe(0);
+    await dismissWithQueuedItemPress(close);
+
+    expect(select).not.toHaveBeenCalled();
+    expect(itemSelect).not.toHaveBeenCalled();
+    expect(timing).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ toValue: 0 }),
+    );
+    expect(modal().props.visible).toBe(true);
+    expect(modalContainer().props.pointerEvents).toBe('none');
+    expect(opener.parent?.props.pointerEvents).toBe('none');
+
+    const exit = start.mock.calls.at(-1)?.[0];
+    expect(exit).toBeDefined();
+    await act(() => {
+      exit?.({ finished: true });
+    });
+    expect(action('Actions')).toBeEnabled();
+  },
+);
+
+it.each(['ltr', 'rtl'] as const)(
+  'S1 requests entry focus for each %s opening during an interrupted exit',
+  async (direction) => {
+    const { timing } = holdExitAnimation();
+    const { focus, nativeTag, restore } = mockScreenReaderTarget('Close menu');
+    const onKiClose = jest.fn();
+    const settings = { direction, motion: true };
+    const menu = (open: boolean) => (
+      <KiFabMenu open={open} label="Actions" onKiClose={onKiClose}>
+        {items}
+      </KiFabMenu>
+    );
+    try {
+      const view = await renderOverlay(menu(true), settings);
+      await fireEvent(modal(), 'show');
+      const nativeModal = modal();
+      const close = first(expandedFab());
+      expect(focus).toHaveBeenCalledTimes(1);
+
+      await view.rerender(overlayTheme(menu(false), settings));
+      expect(timing).toHaveBeenLastCalledWith(
+        expect.anything(),
+        expect.objectContaining({ toValue: 0 }),
+      );
+      expect(nativeModal.props.visible).toBe(true);
+      await view.rerender(overlayTheme(menu(true), settings));
+      await act(() => {
+        jest.runOnlyPendingTimers();
+      });
+
+      expect(modal()).toBe(nativeModal);
+      expect(first(expandedFab())).toBe(close);
+      expect(close).toBeVisible();
+      expect(onKiClose).not.toHaveBeenCalled();
+      expect(focus.mock.calls).toEqual([[nativeTag], [nativeTag]]);
+      await fireEvent(nativeModal, 'show');
+      expect(focus).toHaveBeenCalledTimes(2);
+    } finally {
+      restore();
+    }
+  },
+);

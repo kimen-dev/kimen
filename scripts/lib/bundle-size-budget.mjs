@@ -403,6 +403,18 @@ const RELEASE_090_FOCUS_SHARED_DELTAS = {
   mcpServer: { raw: 2_492 },
 };
 
+// Native overlay composites. Their shared Elements behaviour modules (menu
+// selection, notification read state, FAB scroll, show-more expansion and
+// confirmation decision) combined with the 0.9.0 focus fixes bring the MCP Apps
+// document to 1_981_440 raw bytes and kimen-mcp startup to 4_422_618, 169 B
+// and 209 B over their limits. Keep 64 B above each overrun.
+// Combined with Data B, startup Brotli measures 755_597 B against 755_500 B.
+// The Overlay allowance keeps 64 B above that measurement.
+const NATIVE_OVERLAY_COMPOSITES_SHARED_DELTAS = {
+  mcpApps: { raw: 233 },
+  mcpServer: { raw: 273, brotli: 161 },
+};
+
 // Catalog host options (spec 301), measured on main 1d23d9eb. The MCP Apps
 // document and kimen-mcp startup measure 1_982_845 and 4_424_876 raw bytes,
 // 663 B and 1_516 B over their main limits. Keep 64 B above each overrun.
@@ -486,6 +498,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     RELEASE_090_FOCUS_SHARED_DELTAS,
     NATIVE_DATA_LEAVES_SHARED_DELTAS,
     NATIVE_DISPLAY_CONTENT_SHARED_DELTAS,
+    NATIVE_OVERLAY_COMPOSITES_SHARED_DELTAS,
     NATIVE_FORM_COMPOSITES_SHARED_DELTAS,
     CATALOG_HOST_OPTIONS_SHARED_DELTAS,
     NATIVE_NAVIGATION_B_SHARED_DELTAS,

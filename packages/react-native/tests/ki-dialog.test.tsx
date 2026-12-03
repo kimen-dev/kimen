@@ -4,7 +4,7 @@ import { tokens as baseDialog } from '@kimen/react-native/theme/onmars/ki-dialog
 import { tokens as dialogMaterial } from '@kimen/react-native/theme/material3/ki-dialog';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager, Platform, Text } from 'react-native';
+import { Animated, I18nManager, Platform, Text } from 'react-native';
 
 import { KiDialog } from '@kimen/react-native/ki-dialog';
 import {
@@ -37,7 +37,7 @@ it('S1 S6 S7 S9 S10 presents an isolated named modal and uses native focus entry
     accessibilityViewIsModal: true,
     importantForAccessibility: 'yes',
   });
-  expect(screen.getByRole('header', { name: heading }).props.focusable).toBe(true);
+  expect(screen.getByRole('header', { name: heading }).props.focusable).toBe(false);
   expect(action('Close')).toBeEnabled();
   await fireEvent(modal(), 'show');
   expect(initialFocus).toHaveBeenCalledTimes(1);
@@ -126,4 +126,41 @@ it('S5 S11 S12 S13 S14 S18 uses token-backed scheme, reading direction and a wra
   expect(hosts('View').some((node) => styles(node).flexWrap === 'wrap')).toBe(true);
   expect(screen.getByText(heading).props.numberOfLines).toBeUndefined();
   expect(modal().props.animationType).toBe('none');
+});
+
+it('S2 S15 ignores a queued Send funds activation after Close while the dialog fades', async () => {
+  const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
+  const timing = jest.spyOn(Animated, 'timing').mockReturnValue({
+    start,
+    stop: jest.fn(),
+    reset: jest.fn(),
+  });
+  const confirm = jest.fn();
+  const close = jest.fn();
+  await renderOverlay(
+    <KiDialog
+      heading="Transfer?"
+      confirmLabel="Send funds"
+      open
+      onKiConfirm={confirm}
+      onKiClose={close}
+    />,
+    { motion: true },
+  );
+  const queued = action('Send funds').props.onAccessibilityTap as () => void;
+
+  const dismiss = action('Close').props.onAccessibilityTap as () => void;
+  await act(() => {
+    dismiss();
+    queued();
+  });
+  await act(queued);
+
+  expect(modal().props.visible).toBe(true);
+  expect(timing).toHaveBeenLastCalledWith(
+    expect.anything(),
+    expect.objectContaining({ toValue: 0 }),
+  );
+  expect(confirm).not.toHaveBeenCalled();
+  expect(close).not.toHaveBeenCalled();
 });

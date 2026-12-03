@@ -12,6 +12,11 @@ import {
 } from '../../utils/keyboard-press';
 import { shadowFocusTarget } from '../../utils/shadow-focus';
 
+import {
+  isNotificationUnread,
+  reconcileNotificationReadState,
+} from './ki-notification-center.read';
+
 export type KiNotificationFilter = 'all' | 'mentions' | 'unread';
 
 export interface KiNotificationAction {
@@ -211,12 +216,7 @@ export class KiNotificationCenter {
 
   @Watch('items')
   protected reconcileReadState(): void {
-    const remaining = new Set(
-      (this.items ?? this.declarations)
-        .filter((item) => !item.read && this.readIds.has(item.id))
-        .map((item) => item.id),
-    );
-    if (remaining.size !== this.readIds.size) this.readIds = remaining;
+    this.readIds = reconcileNotificationReadState(this.items ?? this.declarations, this.readIds);
   }
 
   private readDeclarations = (): void => {
@@ -355,12 +355,8 @@ export class KiNotificationCenter {
     }
   };
 
-  private unread(item: KiNotificationItem): boolean {
-    return !item.read && !this.readIds.has(item.id);
-  }
-
   private openItem(item: KiNotificationItem): void {
-    const unread = this.unread(item);
+    const unread = isNotificationUnread(item, this.readIds);
     if (unread) {
       this.readIds = new Set([...this.readIds, item.id]);
       if (this.filter === 'unread') this.panel?.focus({ preventScroll: true });
@@ -386,7 +382,7 @@ export class KiNotificationCenter {
   }
 
   private renderItem(item: KiNotificationItem) {
-    const unread = this.unread(item);
+    const unread = isNotificationUnread(item, this.readIds);
     const rowText = [item.actor, item.title, item.body, item.time].filter(Boolean).join(' ');
     return (
       <li key={item.id} part="item" data-unread={unread ? '' : undefined}>
@@ -448,7 +444,7 @@ export class KiNotificationCenter {
       seen.add(item.id);
       return true;
     });
-    const unread = source.filter((item) => this.unread(item));
+    const unread = source.filter((item) => isNotificationUnread(item, this.readIds));
     const visible =
       this.filter === 'mentions'
         ? source.filter((item) => item.mention)

@@ -7,3 +7,8 @@ export function viewportScrollPosition(
   const maxScroll = Math.max(0, scrollHeight - viewportHeight);
   return Math.min(maxScroll, Math.max(0, scrollY));
 }
+
+/** Stops and elastic overscroll leave the previous presentation unchanged. */
+export function scrollCollapsed(previous: number, current: number, collapsed: boolean): boolean {
+  return current === previous ? collapsed : current > previous;
+}
