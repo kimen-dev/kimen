@@ -19,7 +19,8 @@ const files = {
 const examples = Object.entries(files)
   .sort(([first], [second]) => first.localeCompare(second))
   .flatMap(([path, markdown]) => {
-    const file = path.startsWith('../../animation/')
+    // No relative literal here: select-affected reads quoted ../ paths as inputs.
+    const file = path.includes('/animation/src/components/')
       ? path.replace(/^\.\.\/\.\.\//u, 'packages/')
       : path.replace(/^\.\.\//u, 'packages/elements/');
     const blocks = exampleCodeBlocks(markdown);
