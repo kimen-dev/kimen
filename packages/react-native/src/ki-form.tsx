@@ -72,20 +72,26 @@ export function KiForm(props: KiFormProps): ReactElement {
   const measurementSequence = useRef(0);
   const frame = useRef<number | null>(null);
   const fields = useRef(new Map<string, () => KiNativeFormField>());
-  const [errors, setErrors] = useState<FieldError[]>([]);
+  const [validation, setValidation] = useState<{ version: number; errors: FieldError[] }>();
+  const errors = validation?.errors ?? [];
   const [status, setStatus] = useState<string>();
   const [focused, setFocused] = useState<string>();
-  const pendingFocus = useRef<KiNativeFormField>(null);
+  const pendingFocus = useRef<{ version: number; field: KiNativeFormField }>(null);
   const previousSchema = useRef(options.schema);
   const [draft, setDraft] = useState<{ source: KiFormProps['value']; values: KiFormContent }>({
     source: options.value,
     values: options.value ?? {},
   });
   const current = draft.source === options.value ? draft.values : (options.value ?? {});
-  const committed = useRef({ options, values: current, direction });
+  const committed = useRef({ options, values: current, direction, version: 0 });
   // Descendant actions can call the controller during layout effects.
   useInsertionEffect(() => {
-    committed.current = { options, values: current, direction };
+    committed.current = {
+      options,
+      values: current,
+      direction,
+      version: committed.current.version + 1,
+    };
   });
   const register = useCallback((id: string, read: () => KiNativeFormField) => {
     fields.current.set(id, read);
@@ -131,15 +137,20 @@ export function KiForm(props: KiFormProps): ReactElement {
     const next = options.schema;
     previousSchema.current = next;
     if (!previous && !next) return;
+    const { version } = committed.current;
     const unchanged = (name: string) => sameSchemaValidation(previous, next, name);
-    if (pendingFocus.current && !unchanged(pendingFocus.current.name)) pendingFocus.current = null;
-    setErrors((errors) => {
-      const retained = errors.filter(({ id }) => unchanged(id));
-      return retained.length === errors.length ? errors : retained;
+    const focus = pendingFocus.current;
+    if (focus && focus.version < version && !unchanged(focus.field.name)) {
+      pendingFocus.current = null;
+    }
+    setValidation((result) => {
+      if (!result || result.version >= version) return result;
+      const errors = result.errors.filter(({ id }) => unchanged(id));
+      return errors.length === result.errors.length ? result : { ...result, errors };
     });
   }, [options.schema]);
   useLayoutEffect(() => {
-    if (pendingFocus.current) focusOverlayTarget(pendingFocus.current.target?.current);
+    if (pendingFocus.current) focusOverlayTarget(pendingFocus.current.field.target?.current);
     pendingFocus.current = null;
   });
 
@@ -171,13 +182,18 @@ export function KiForm(props: KiFormProps): ReactElement {
     );
   }
 
-  function validateFields(rows: [string, KiNativeFormField][], focus: boolean) {
+  function validateFields(
+    form: typeof committed.current,
+    focus: boolean,
+    rows = modeledFields(form),
+  ) {
     const evaluated = rows.map(([id, field]) => {
       return { id, field, message: field.disabled ? '' : (field.validate?.() ?? '') };
     });
     const result = aggregateFormValidity(evaluated, ({ message }) => message.trim() !== '');
-    pendingFocus.current = focus ? (result.first?.field ?? null) : null;
-    setErrors(result.errors);
+    const { version } = form;
+    pendingFocus.current = focus && result.first ? { version, field: result.first.field } : null;
+    setValidation({ version, errors: result.errors });
     return result.valid;
   }
 
@@ -190,7 +206,7 @@ export function KiForm(props: KiFormProps): ReactElement {
     const { options } = form;
     setStatus(undefined);
     const rows = modeledFields(form);
-    if (!validateFields(rows, true)) return;
+    if (!validateFields(form, true, rows)) return;
     const entries = snapshot(rows);
     const values = submittedValues(entries);
     options.onKiSubmit?.({ values });
@@ -209,13 +225,13 @@ export function KiForm(props: KiFormProps): ReactElement {
     pendingFocus.current = null;
     setDraft({ source: options.value, values: options.value ?? {} });
     for (const read of fields.current.values()) read().reset?.();
-    setErrors([]);
+    setValidation(undefined);
     setStatus(undefined);
   }
 
   function respond(action: 'decline' | 'cancel') {
     pendingFocus.current = null;
-    setErrors([]);
+    setValidation(undefined);
     options.onKiRespond?.({ action });
     setStatus(action === 'decline' ? options.declinedLabel : options.cancelledLabel);
   }
@@ -224,7 +240,7 @@ export function KiForm(props: KiFormProps): ReactElement {
     submit,
     reset,
     // eslint-disable-next-line @typescript-eslint/require-await -- Compute immediately and reject on error.
-    validate: async (focus = true) => validateFields(modeledFields(committed.current), focus),
+    validate: async (focus = true) => validateFields(committed.current, focus),
     // eslint-disable-next-line @typescript-eslint/require-await -- Compute immediately and reject on error.
     getFormData: async () => snapshot(modeledFields(committed.current)),
   }));
@@ -357,7 +373,13 @@ export function KiForm(props: KiFormProps): ReactElement {
                     submitOnEnter={options.showActions && options.actions == null}
                     onEdit={(value) => {
                       setDraft({ source: options.value, values: { ...current, [name]: value } });
-                      setErrors((previous) => previous.filter(({ field }) => field.name !== name));
+                      setValidation(
+                        (result) =>
+                          result && {
+                            ...result,
+                            errors: result.errors.filter(({ field }) => field.name !== name),
+                          },
+                      );
                     }}
                   />
                 </View>

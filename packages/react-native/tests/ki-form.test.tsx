@@ -39,6 +39,17 @@ function FileField({ name, file }: { name: string; file: KiNativeFormFile }) {
   return null;
 }
 
+function SubmitOnCommit({ active }: { active: boolean }) {
+  const form = useKiForm();
+  const submitted = useRef(false);
+  useLayoutEffect(() => {
+    if (!active || !form || submitted.current) return;
+    submitted.current = true;
+    form.submit();
+  }, [active, form]);
+  return null;
+}
+
 function TextField({
   name,
   initial,
@@ -473,17 +484,6 @@ it('S6 a descendant layout effect submits the replacement schema to the new call
   const nextSubmit = jest.fn();
   const nextRespond = jest.fn();
 
-  function SubmitOnCommit({ active }: { active: boolean }) {
-    const form = useKiForm();
-    const submitted = useRef(false);
-    useLayoutEffect(() => {
-      if (!active || !form || submitted.current) return;
-      submitted.current = true;
-      form.submit();
-    }, [active, form]);
-    return null;
-  }
-
   const count = { type: 'object', properties: { count: { type: 'integer' } } } as const;
   const note = { type: 'object', properties: { note: { type: 'string' } } } as const;
   const form = (active: boolean) => (
@@ -503,6 +503,48 @@ it('S6 a descendant layout effect submits the replacement schema to the new call
   expect(nextRespond.mock.calls).toEqual([[{ action: 'accept', content: { note: 'West' } }]]);
   expect(previousSubmit).not.toHaveBeenCalled();
   expect(previousRespond).not.toHaveBeenCalled();
+});
+
+it('S3 keeps validation feedback when a descendant layout effect submits newly required fields', async () => {
+  const native = jest.requireActual<{ findNodeHandle: unknown }>('react-native');
+  jest
+    .spyOn(native, 'findNodeHandle', 'get')
+    .mockReturnValue(({ props }: { props: { accessibilityLabel?: string } }) =>
+      props.accessibilityLabel === 'City Required' ? 421 : 422,
+    );
+  const focus = jest
+    .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+    .mockImplementation(() => undefined);
+  const spoken = announce();
+  const submit = jest.fn();
+  const respond = jest.fn();
+  const properties = {
+    city: { type: 'string', title: 'City' },
+    postalCode: { type: 'string', title: 'Postal code' },
+  } as const;
+  const form = (required: boolean) => (
+    <KiForm
+      actions={<SubmitOnCommit active={required} />}
+      schema={{ type: 'object', properties, required: required ? ['city', 'postalCode'] : [] }}
+      onKiSubmit={submit}
+      onKiRespond={respond}
+    />
+  );
+  const view = await renderThemed(form(false), { groups });
+  await screen.findByLabelText('City');
+  expect(screen.queryByText('Check the following fields')).toBeNull();
+
+  await view.rerender(themed(form(true), { groups }));
+
+  expect(submit).not.toHaveBeenCalled();
+  expect(respond).not.toHaveBeenCalled();
+  expect(screen.getByText('Check the following fields')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'City: Required' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Postal code: Required' })).toBeTruthy();
+  expect(screen.getByLabelText('City Required').props.accessibilityHint).toBe('Required');
+  expect(screen.getByLabelText('Postal code Required').props.accessibilityHint).toBe('Required');
+  expect(spoken).toHaveBeenCalledWith('Check the following fields', { queue: true });
+  expect(focus.mock.calls).toEqual([[421]]);
 });
 
 it('S3 S6 validates and submits the current schema before native measurements arrive', async () => {
