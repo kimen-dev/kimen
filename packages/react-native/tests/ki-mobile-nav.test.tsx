@@ -2,6 +2,8 @@
 // @native:ki-mobile-nav-item
 // @spec:119-ki-mobile-nav
 import { KiIcon } from '@kimen/react-native/ki-icon';
+import { forwardRef, memo } from 'react';
+import { iconAccessibilityMarker, isAccessibilityIcon } from '../src/icon-accessibility.js';
 import { tokens as icon } from '@kimen/react-native/theme/onmars/ki-icon';
 import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
 import { KiMobileNav } from '@kimen/react-native/ki-mobile-nav';
@@ -171,4 +173,28 @@ it('S5 S7 S11 S14 keeps names and scaled RTL targets with visible, explicit, or 
   expect(styles(tablist())).toMatchObject({ direction: 'rtl', flexWrap: 'wrap' });
   expect(screen.getByText('Settings').props.allowFontScaling).toBe(true);
   expect(styles(first(tabs.slice(2))).paddingTop).toBe(32);
+});
+
+it('S5 S14 uses the fallback for a memoized glyph that renders nothing', async () => {
+  const WrappedIcon = memo(KiIcon);
+  await renderNavigation(
+    <KiMobileNav>
+      <KiMobileNavItem iconName="" href="/inbox" fallbackLabel="Open Inbox">
+        <WrappedIcon name="unregistered-review-glyph" label="Inbox glyph" />
+      </KiMobileNavItem>
+      <KiMobileNavItem iconName="" href="/library" fallbackLabel="Open Library">
+        <Text>Library</Text>
+      </KiMobileNavItem>
+    </KiMobileNav>,
+    [bar, item, icon],
+  );
+  expect(screen.queryByLabelText('Inbox glyph')).toBeNull();
+  expect(screen.getByRole('tab', { name: 'Open Inbox' })).toBeOnTheScreen();
+  expect(screen.getByRole('tab', { name: 'Library' })).toBeOnTheScreen();
+});
+
+it('S5 S14 recognizes the icon marker through memo and forwardRef', () => {
+  const renderIcon = Object.assign(() => null, { [iconAccessibilityMarker]: true });
+  expect(isAccessibilityIcon(memo(forwardRef(renderIcon)))).toBe(true);
+  expect(isAccessibilityIcon(memo(forwardRef(() => null)))).toBe(false);
 });

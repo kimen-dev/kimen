@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { ViewProps } from 'react-native';
 import { hasAuthoredName } from './authored-interaction.js';
 import type { KiIconProps } from './generated/ki-icon.js';
-import { iconAccessibilityLabel, iconAccessibilityMarker } from './icon-accessibility.js';
+import { iconAccessibilityLabel, isAccessibilityIcon } from './icon-accessibility.js';
 
 export function hasTabContent(content: ReactNode): boolean {
   return Children.toArray(content).some((node) => {
@@ -21,7 +21,7 @@ export function hasTabContent(content: ReactNode): boolean {
       StyleSheet.flatten(props.style)?.display === 'none'
     )
       return false;
-    if (typeof type === 'function' && Object.hasOwn(type, iconAccessibilityMarker))
+    if (isAccessibilityIcon(type))
       return iconAccessibilityLabel(props.label) !== undefined && Boolean(getIcon(props.name));
     return (
       (type !== Fragment && type !== Text && type !== View) ||
