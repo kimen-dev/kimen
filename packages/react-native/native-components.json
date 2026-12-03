@@ -4304,6 +4304,88 @@
       }
     }
   },
+  "ki-markdown": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:content"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-checkbox-border-width",
+          "css:--ki-checkbox-checked-rest-bg",
+          "css:--ki-checkbox-checked-rest-border",
+          "css:--ki-checkbox-checked-rest-fg",
+          "css:--ki-checkbox-control-size",
+          "css:--ki-checkbox-radius",
+          "css:--ki-checkbox-unchecked-rest-bg",
+          "css:--ki-checkbox-unchecked-rest-border",
+          "css:--ki-corner-inline",
+          "css:--ki-density-space-scale",
+          "css:--ki-effect-component-primary-default-shadow",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-5xl",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-markdown-backdrop-filter",
+          "css:--ki-markdown-bg",
+          "css:--ki-markdown-bg-image",
+          "css:--ki-markdown-block-gap",
+          "css:--ki-markdown-fg",
+          "css:--ki-markdown-heading-family",
+          "css:--ki-markdown-inline-code-backdrop-filter",
+          "css:--ki-markdown-inline-code-bg",
+          "css:--ki-markdown-inline-code-bg-image",
+          "css:--ki-markdown-inline-code-fg",
+          "css:--ki-markdown-list-indent",
+          "css:--ki-markdown-muted-backdrop-filter",
+          "css:--ki-markdown-muted-bg",
+          "css:--ki-markdown-muted-bg-image",
+          "css:--ki-markdown-muted-fg",
+          "css:--ki-markdown-quote-border",
+          "css:--ki-outline-low-em",
+          "css:--ki-spacing-action-hairline",
+          "css:--ki-surface-special-dark-s0-light-s2",
+          "css:--ki-surface-special-light-s0-dark-s4",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-family-mono",
+          "css:--ki-typography-line-height-body-2",
+          "css:--ki-typography-line-height-heading-1",
+          "css:--ki-typography-line-height-heading-2",
+          "css:--ki-typography-line-height-title-1",
+          "css:--ki-typography-line-height-title-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-body-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-size-heading-1",
+          "css:--ki-typography-size-heading-2",
+          "css:--ki-typography-size-title-1",
+          "css:--ki-typography-size-title-2",
+          "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Show a formatted answer as native text and views. Pass allowedOrigins when the host isolates links and image origins.",
+        "reason": "Describe native host composition and platform behavior."
+      }
+    },
+    "hostMembers": {
+      "allowedOrigins": "The native host passes the renderer-owned allowlist directly because there is no DOM scope attribute.",
+      "writeClipboard": "Code samples use the host clipboard callback."
+    },
+    "traceability": [
+      {
+        "spec": "130-ki-markdown",
+        "matrix": "307-react-native-ai-composites",
+        "heading": "ki-markdown"
+      }
+    ]
+  },
   "ki-menu": {
     "status": "landed",
     "exclusions": [

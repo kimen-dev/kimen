@@ -142,6 +142,15 @@
       "#kimen-shared/ki-indicator-position": [
         "../../../elements/src/components/ki-indicator/ki-indicator.position.ts"
       ],
+      "#kimen-shared/ki-markdown-behavior": [
+        "../../../elements/src/components/ki-markdown/ki-markdown.behavior.ts"
+      ],
+      "#kimen-shared/ki-markdown-inline": [
+        "../../../elements/src/components/ki-markdown/ki-markdown.inline.ts"
+      ],
+      "#kimen-shared/ki-markdown-routing": [
+        "../../../elements/src/components/ki-markdown/ki-markdown.routing.ts"
+      ],
       "#kimen-shared/ki-menu-selection": [
         "../../../elements/src/components/ki-menu/ki-menu.selection.ts"
       ],
@@ -475,6 +484,9 @@
       "@kimen/react-native/theme/onmars/ki-list-item": [
         "./tokens/onmars/ki-list-item.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-markdown": [
+        "./tokens/onmars/ki-markdown.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-menu": [
         "./tokens/onmars/ki-menu.ts"
       ],
@@ -807,6 +819,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-list-item": [
         "./tokens/material3/ki-list-item.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-markdown": [
+        "./tokens/material3/ki-markdown.ts"
       ],
       "@kimen/react-native/theme/material3/ki-menu": [
         "./tokens/material3/ki-menu.ts"

@@ -227,6 +227,10 @@
       "types": "./dist/types/react-native/src/ki-list-item.d.ts",
       "import": "./dist/ki-list-item.js"
     },
+    "./ki-markdown": {
+      "types": "./dist/types/react-native/src/ki-markdown.d.ts",
+      "import": "./dist/ki-markdown.js"
+    },
     "./ki-menu": {
       "types": "./dist/types/react-native/src/ki-menu.d.ts",
       "import": "./dist/ki-menu.js"
@@ -675,6 +679,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-list-item.d.ts",
       "import": "./dist/theme/onmars/ki-list-item.js"
     },
+    "./theme/onmars/ki-markdown": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-markdown.d.ts",
+      "import": "./dist/theme/onmars/ki-markdown.js"
+    },
     "./theme/onmars/ki-menu": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-menu.d.ts",
       "import": "./dist/theme/onmars/ki-menu.js"
@@ -1118,6 +1126,10 @@
     "./theme/material3/ki-list-item": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-list-item.d.ts",
       "import": "./dist/theme/material3/ki-list-item.js"
+    },
+    "./theme/material3/ki-markdown": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-markdown.d.ts",
+      "import": "./dist/theme/material3/ki-markdown.js"
     },
     "./theme/material3/ki-menu": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-menu.d.ts",

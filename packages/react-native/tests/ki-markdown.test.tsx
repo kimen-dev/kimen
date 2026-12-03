@@ -1,0 +1,133 @@
+// @native:ki-markdown
+// @spec:130-ki-markdown
+import { KiMarkdown } from '@kimen/react-native/ki-markdown';
+import { tokens as markdown } from '@kimen/react-native/theme/onmars/ki-markdown';
+import { tokens as checkbox } from '@kimen/react-native/theme/onmars/ki-checkbox';
+import { tokens as code } from '@kimen/react-native/theme/onmars/ki-code-block';
+import { tokens as copy } from '@kimen/react-native/theme/onmars/ki-copy-button';
+import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
+import { tokens as note } from '@kimen/react-native/theme/onmars/ki-note';
+import { tokens as divider } from '@kimen/react-native/theme/onmars/ki-divider';
+import { tokens as icon } from '@kimen/react-native/theme/onmars/ki-icon';
+import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as iconButton } from '@kimen/react-native/theme/onmars/ki-icon-button';
+import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { I18nManager, Platform } from 'react-native';
+import { first, hosts, renderThemed, styles, themed } from './support.js';
+
+const moreContrast: typeof selectNativeTheme = (settings) =>
+  selectNativeTheme({ ...settings, increasedContrast: true });
+
+const options = {
+  groups: [markdown, checkbox, code, copy, link, note, divider, icon, button, iconButton, spinner],
+};
+
+it('S1 uses a defined source before slot text, including an explicit empty update', async () => {
+  const view = await renderThemed(<KiMarkdown># Workspace</KiMarkdown>, options);
+  expect(screen.getByRole('header', { name: 'Workspace' })).toBeOnTheScreen();
+  await view.rerender(themed(<KiMarkdown srcText="# Release"># Workspace</KiMarkdown>, options));
+  expect(screen.getByRole('header', { name: 'Release' })).toBeOnTheScreen();
+  expect(screen.queryByText('Workspace')).toBeNull();
+  await view.rerender(themed(<KiMarkdown srcText=""># Workspace</KiMarkdown>, options));
+  expect(screen.queryByRole('header')).toBeNull();
+});
+
+it('S2 S3 S6 S7 keeps markup inert, routes relative links and scopes links and images', async () => {
+  const onNavigate = jest.fn();
+  const source =
+    '<script>alert(1)</script>\n\n[Blocked](javascript&colon;alert) [Guide](/guide)\n\n[Docs](https://docs.example/page) [Outside](https://outside.example/page) [Other](https://docs.example@outside.example/)\n\n![Diagram](https://docs.example/chart.png) ![Hidden](https://outside.example/a.png)';
+  const themedOptions = { ...options, onNavigate };
+  const view = await renderThemed(<KiMarkdown srcText={source} />, themedOptions);
+  expect(screen.getByText('<script>alert(1)</script>')).toBeOnTheScreen();
+  expect(screen.queryByRole('link', { name: 'Blocked' })).toBeNull();
+  await fireEvent.press(screen.getByRole('link', { name: 'Guide' }));
+  expect(onNavigate).toHaveBeenCalledTimes(1);
+  expect(onNavigate).toHaveBeenCalledWith('/guide');
+  expect(hosts('Image')).toHaveLength(0);
+
+  await view.rerender(
+    themed(
+      <KiMarkdown srcText={source} allowImages allowedOrigins={['https://docs.example']} />,
+      themedOptions,
+    ),
+  );
+  expect(screen.getAllByRole('link')).toHaveLength(1);
+  expect(screen.getByRole('link', { name: 'Docs' })).toBeOnTheScreen();
+  expect(screen.getByLabelText('Diagram')).toBeOnTheScreen();
+  expect(screen.queryByLabelText('Hidden')).toBeNull();
+  expect(hosts('Image')).toHaveLength(1);
+  expect(screen.getByText(/Hidden/u)).toBeOnTheScreen();
+});
+
+it('S4 retains code and table roots while an answer streams', async () => {
+  const start = '| Name | Value |\n| --- | --- |\n| First |\n\n```ts\nconst first = 1;';
+  const next =
+    '| Name | Value |\n| --- | --- |\n| First | Second |\n\n```ts\nconst first = 1;\nconst second = 2;\n```';
+  const view = await renderThemed(<KiMarkdown streaming srcText={start} />, options);
+  const title = screen.getByText('Name');
+  const codeLine = screen.getByText('const first = 1;');
+  await view.rerender(themed(<KiMarkdown streaming srcText={next} />, options));
+  expect(screen.getByText('Name')).toBe(title);
+  expect(screen.getByText('const first = 1;')).toBe(codeLine);
+  expect(screen.getByText('Second')).toBeOnTheScreen();
+  expect(screen.getByText('const second = 2;')).toBeOnTheScreen();
+});
+
+it('S7 S8 S12 exposes the code language and a touch-sized host copy action', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const writeClipboard = jest.fn<(value: string) => void>();
+  await renderThemed(
+    <KiMarkdown
+      srcText={'[Guide](/guide)\n\n```ts\nconst answer = 42;\n```'}
+      writeClipboard={writeClipboard}
+    />,
+    options,
+  );
+  const button = screen.getByRole('button', { name: 'Copy code' });
+  expect(screen.getByLabelText('ts')).toBeOnTheScreen();
+  expect(styles(button)).toMatchObject({ minWidth: 44, minHeight: 44 });
+  await fireEvent(button, 'accessibilityTap');
+  expect(writeClipboard).toHaveBeenCalledTimes(1);
+  expect(writeClipboard).toHaveBeenCalledWith('const answer = 42;');
+});
+
+it('S8 S9 S10 S11 S13 S14 S15 S16 S17 exposes styled prose, read-only tasks and structural markers', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const source = [
+    '**Bold** ~~deleted~~ `run`',
+    '> ordinary quote',
+    '> [!NOTE]\n> Keep this',
+    '> [!TIP]\n> Try this',
+    '> [!IMPORTANT]\n> Review this',
+    '> [!WARNING]\n> Watch this',
+    '> [!CAUTION]\n> Stop here',
+    '> [!OTHER]\n> Unknown marker',
+    '---',
+    '- [x] Complete\n- [ ] Pending',
+    '1. First in order',
+    '- Bullet',
+    'Underlined\n---',
+  ].join('\n\n');
+  await renderThemed(<KiMarkdown srcText={source} />, {
+    ...options,
+    theme: moreContrast,
+    tokens: { 'ki-markdown-inline-code-bg': '#112233', 'ki-markdown-list-indent': 56 },
+  });
+  expect(styles(screen.getByText('run')).backgroundColor).toBe('#112233');
+  expect(styles(screen.getByText('deleted')).textDecorationLine).toBe('line-through');
+  expect(screen.getByRole('checkbox', { name: 'Complete' })).toBeChecked();
+  expect(screen.getByRole('checkbox', { name: 'Pending' })).not.toBeChecked();
+  expect(screen.getByRole('checkbox', { name: 'Pending' })).toBeDisabled();
+  expect(screen.getByRole('separator')).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: 'Underlined' })).toBeOnTheScreen();
+  expect(screen.getByText(/Unknown marker/u)).toBeOnTheScreen();
+  expect(screen.queryByText(/\[!NOTE\]/u)).toBeNull();
+  expect(screen.getByText('Keep this')).toBeOnTheScreen();
+  const markerColumns = hosts('View').filter((view) => styles(view).minWidth === 56);
+  expect(markerColumns).toHaveLength(4);
+  expect(styles(first(hosts('View'))).direction).toBe('rtl');
+});

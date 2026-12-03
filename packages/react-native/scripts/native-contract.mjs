@@ -415,6 +415,10 @@ function generateComponent(tag, definition, stencil, entry) {
     citationOrder: ['readonly string[]', 'Cited reference IDs in reading order.'],
     onOpen: ['(detail: { name: string }) => void', 'Request that the host open this file.'],
     openLabel: ['string', 'Accessible open action, followed by the file name.', '"Open"'],
+    allowedOrigins: [
+      'readonly string[]',
+      'Allowed canonical HTTP(S) origins for Markdown links and images. An empty list blocks all destinations.',
+    ],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
   for (const field of hostMembersUsed) {
