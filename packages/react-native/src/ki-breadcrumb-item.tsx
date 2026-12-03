@@ -1,0 +1,90 @@
+import { use, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import type { TextStyle } from 'react-native';
+
+import { passiveAccessibility } from './ai-passive-focus.js';
+import { BreadcrumbItemContext, breadcrumbItem } from './breadcrumb-item-context.js';
+import { resolveKiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
+import type { KiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
+import { navigateNative } from './navigation.js';
+import { OverlayContent } from './overlay-content.js';
+import { plainSlotText } from './overlay-text.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
+
+export type { KiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
+
+export function KiBreadcrumbItem(props: KiBreadcrumbItemProps) {
+  const { accessibilityLabel, children, current, currentLabel, href, onClick } =
+    resolveKiBreadcrumbItemProps(props);
+  const context = use(BreadcrumbItemContext);
+  const { tokens } = useComponentTheme('ki-breadcrumb');
+  const { route } = useThemeContext();
+  const [focused, setFocused] = useState(false);
+  const here = context?.current ?? current;
+  const target = tokens['ki-layout-touch-target'];
+  const ink =
+    tokens[
+      here
+        ? 'ki-breadcrumb-current-fg'
+        : context?.inModal
+          ? 'ki-breadcrumb-menu-fg'
+          : 'ki-breadcrumb-fg'
+    ];
+  const type: TextStyle = { color: ink, fontSize: tokens['ki-typography-size-body'] };
+  const content = <OverlayContent style={type}>{children}</OverlayContent>;
+  const label = accessibilityLabel ?? plainSlotText(children).trim();
+  const style = {
+    minHeight: target,
+    flexShrink: 1,
+    justifyContent: 'center',
+    paddingInline: tokens['ki-breadcrumb-padding-inline'],
+    paddingBlock: tokens['ki-breadcrumb-padding-block'],
+    borderRadius: tokens['ki-breadcrumb-radius'],
+  } as const;
+
+  if (here || (href === undefined && !onClick)) {
+    return (
+      <View
+        {...(here || accessibilityLabel ? passiveAccessibility() : undefined)}
+        accessibilityLabel={here ? currentLabel.replaceAll('{label}', label) : accessibilityLabel}
+        style={{ ...style, backgroundColor: here ? tokens['ki-breadcrumb-current-bg'] : undefined }}
+      >
+        {content}
+      </View>
+    );
+  }
+
+  function activate() {
+    context?.dismiss?.();
+    if (href !== undefined) navigateNative(href, route);
+    onClick?.();
+  }
+
+  return (
+    <Pressable
+      ref={context?.entry}
+      accessibilityRole="link"
+      accessibilityLabel={accessibilityLabel}
+      onAccessibilityTap={activate}
+      onPress={activate}
+      onFocus={() => {
+        setFocused(true);
+      }}
+      onBlur={() => {
+        setFocused(false);
+      }}
+      style={({ pressed }) => ({
+        ...style,
+        minWidth: target,
+        backgroundColor: pressed ? tokens['ki-state-layer-pressed'] : undefined,
+        outlineColor: focused || pressed ? tokens['ki-focus-ring-color'] : undefined,
+        outlineWidth: focused || pressed ? tokens['ki-focus-ring-width'] : undefined,
+        outlineOffset: focused || pressed ? tokens['ki-focus-ring-offset'] : undefined,
+      })}
+    >
+      {content}
+    </Pressable>
+  );
+}
+
+Object.defineProperty(KiBreadcrumbItem, breadcrumbItem, { value: true });

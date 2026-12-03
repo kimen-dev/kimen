@@ -15,6 +15,7 @@
   "ki-alert-tone": "packages/elements/src/components/ki-alert/ki-alert.tone.ts",
   "ki-avatar-group-roster": "packages/elements/src/components/ki-avatar-group/ki-avatar-group.roster.ts",
   "ki-avatar-presentation": "packages/elements/src/components/ki-avatar/ki-avatar.presentation.ts",
+  "ki-breadcrumb-layout": "packages/elements/src/components/ki-breadcrumb/ki-breadcrumb.layout.ts",
   "ki-calendar-dates": "packages/elements/src/components/ki-calendar/ki-calendar.dates.ts",
   "ki-checkpoint-behavior": "packages/elements/src/components/ki-checkpoint/ki-checkpoint.behavior.ts",
   "ki-chip-activation": "packages/elements/src/components/ki-chip/ki-chip.activation.ts",
