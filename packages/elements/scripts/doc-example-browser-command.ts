@@ -1,3 +1,4 @@
+import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { createFragment, serializeNodeToHtml } from '@stencil/core/mock-doc';
 import { defineBrowserCommand } from '@vitest/browser-playwright';
@@ -72,10 +73,6 @@ export const auditDocExample = defineBrowserCommand(
     const markup = inlineModules.size ? serializeNodeToHtml(fragment) : html;
     const setupPath = '/__kimen_doc_example_setup__.js';
     if (setup) inlineModules.set(setupPath, setup);
-    const scriptSources = [...fragment.querySelectorAll('script[src]')].map((script) =>
-      script.getAttribute('src'),
-    );
-    if (setup) scriptSources.push(setupPath);
     const body =
       exampleContainer(fragment) === 'main'
         ? `<main id="kimen-doc-example">${markup}</main>`
@@ -106,7 +103,7 @@ export const auditDocExample = defineBrowserCommand(
         (input) => {
           if (window === window.top) Object.assign(window, { kimenDocExampleInput: input });
         },
-        { html, modules, scriptSources, setupPath: setup ? setupPath : undefined },
+        { html, modules, setupPath: setup ? setupPath : undefined },
       );
       await example.route(
         (request) =>
@@ -161,10 +158,8 @@ export const auditDocExample = defineBrowserCommand(
             </script>
             <script type="module">
               import { auditExample } from '/browser-tests/doc-example-fixture.ts';
-              auditExample(window.kimenDocExampleInput).then(
-                result => { window.kimenDocExampleResult = result; },
-                error => { window.kimenDocExampleResult = [String(error)]; }
-              );
+              window.kimenDocExampleResult = auditExample(window.kimenDocExampleInput)
+                .catch(error => [String(error)]);
             </script>
           </head>
           <body>${body}</body></html>`,
@@ -172,12 +167,16 @@ export const auditDocExample = defineBrowserCommand(
       );
       // The parser executes the original classic and module scripts, as it does in Demo.astro.
       await example.goto(url.href, { timeout: 10_000 });
-      const result = await example.waitForFunction(
-        () => (window as Window & { kimenDocExampleResult?: string[] }).kimenDocExampleResult,
-        undefined,
-        { polling: 50, timeout: 10_000 },
-      );
-      const findings = await result.jsonValue();
+      // Await the page's promise directly so runner polling cannot appear in its timer stack.
+      const deadline = new AbortController();
+      const findings = await Promise.race([
+        example.evaluate(
+          () =>
+            (window as Window & { kimenDocExampleResult?: Promise<string[]> })
+              .kimenDocExampleResult,
+        ),
+        wait(10_000, undefined, { signal: deadline.signal }),
+      ]).finally(() => deadline.abort());
       if (!findings) throw new Error('The example audit did not return a result');
       issues.push(...findings);
       if (expectedGlyph) {

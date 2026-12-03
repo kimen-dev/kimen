@@ -12,21 +12,20 @@
   const frames = new Set();
   const startupLimit = 5000;
   let tracking = true;
-  let sources;
 
   function fromExample() {
     if (!tracking) return false;
-    const input = window.kimenDocExampleInput;
-    if (!input) return false;
-    sources ??= new Set([
-      new URL(location.pathname + location.search, location.origin).href,
-      ...input.scriptSources.map((source) => new URL(source, location.href).href),
-    ]);
-    // The first HTTP frame is the scheduling call. This init script runs from
-    // a local file, so browser internals and calls originating in components
-    // do not inherit an example's ownership farther down the stack.
+    // The first HTTP frame identifies who scheduled the work. Classify that
+    // caller so imported helpers are covered without walking the import graph.
     const caller = new Error().stack?.match(/(https?:\/\/[^\s)]+):\d+:\d+/u)?.[1];
-    return sources.has(caller);
+    if (!caller) return true;
+    const { origin, pathname } = new URL(caller);
+    return (
+      origin === location.origin &&
+      !pathname.includes('/dist/components/') &&
+      !pathname.includes('/icons/') &&
+      pathname !== '/@vite/client'
+    );
   }
 
   function scheduleTimer(schedule, kind, callback, delay, args) {

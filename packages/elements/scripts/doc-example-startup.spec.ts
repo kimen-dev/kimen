@@ -20,7 +20,6 @@ function install() {
     clearInterval,
     requestAnimationFrame: (callback: () => void): number => Number(setTimeout(callback, 16)),
     cancelAnimationFrame: clearTimeout,
-    kimenDocExampleInput: { scriptSources: ['/setup.js'] },
     kimenDocExampleStartup: undefined as
       | { finish: (setup: Promise<void>) => Promise<string[]> }
       | undefined,
@@ -59,8 +58,13 @@ it('S4: drains example timers and ignores component-origin timers', async () => 
   );
   startup.run(
     'setTimeout(() => fired("detached component"), 6000)',
-    new URL('/dist/component.js', url).href,
+    new URL('/@fs/kimen/dist/components/component.js', url).href,
   );
+  startup.run(
+    'setTimeout(() => fired("detached glyph"), 6000)',
+    new URL('/icons/bell.js', url).href,
+  );
+  startup.run('setTimeout(() => fired("Vite client"), 6000)', new URL('/@vite/client', url).href);
   startup.run('setTimeout(() => fired("timeout"), 2000)');
   const result = startup.finish(Promise.resolve());
   await vi.advanceTimersByTimeAsync(2000);
@@ -85,4 +89,27 @@ it('S4: reports each pending example timer at the cap and honours cancellation',
     'Detached startup work: setTimeout (7000 ms)',
   ]);
   expect(startup.fired).not.toHaveBeenCalled();
+});
+
+it('S4: waits for a timer whose scheduling frame is a same-origin setup helper', async () => {
+  const startup = install();
+  startup.run('setTimeout(() => fired("helper"), 2000)', new URL('/helpers/delayed.js', url).href);
+  let finished = false;
+  const result = startup.finish(Promise.resolve()).then((issues) => {
+    finished = true;
+    return issues;
+  });
+  await vi.advanceTimersByTimeAsync(1999);
+  expect(finished).toBe(false);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(await result).toEqual([]);
+  expect(startup.fired).toHaveBeenCalledExactlyOnceWith('helper');
+});
+
+it('S4: reports a pending timer when its scheduling frame has no URL', async () => {
+  const startup = install();
+  startup.run('setTimeout(() => fired("unattributed"), 6000)', 'unattributed.js');
+  const result = startup.finish(Promise.resolve());
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(await result).toEqual(['Detached startup work: setTimeout (6000 ms)']);
 });
