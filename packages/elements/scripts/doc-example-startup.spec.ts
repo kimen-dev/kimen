@@ -10,7 +10,7 @@ const animationRuntime = '/@fs/kimen/packages/animation/dist/components/';
 function install() {
   vi.useFakeTimers();
   const fired = vi.fn<(kind: string) => void>();
-  const context = createContext({ URL, location: url, fired });
+  const context = createContext({ Event, EventTarget, URL, location: url, fired });
   const window = {
     top: context,
     setTimeout: (callback: () => void, delay: number): number =>
@@ -130,3 +130,30 @@ it.each(['/examples/icons/delayed.js', '/examples/dist/components/delayed.js'])(
     expect(await result).toEqual(['Detached startup work: setTimeout (6000 ms)']);
   },
 );
+
+it('S4: completes startup before a later component event runs its example listener', async () => {
+  const startup = install();
+  startup.run(`
+    const tour = new EventTarget();
+    tour.addEventListener('ki-tour-end', () => {
+      fired('tour ended');
+      setTimeout(() => fired('listener timer'), 6000);
+    });
+  `);
+  startup.run(
+    "setTimeout(() => tour.dispatchEvent(new Event('ki-tour-end')), 1000)",
+    new URL('/dist/components/ki-tour.js', url).href,
+  );
+
+  const completed = vi.fn<(issues: string[]) => void>();
+  const result = startup.finish(Promise.resolve()).then(completed);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(completed).toHaveBeenCalledExactlyOnceWith([]);
+  expect(startup.fired).not.toHaveBeenCalled();
+  await result;
+
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(startup.fired.mock.calls).toEqual([['tour ended']]);
+  await vi.advanceTimersByTimeAsync(6000);
+  expect(startup.fired.mock.calls).toEqual([['tour ended'], ['listener timer']]);
+});

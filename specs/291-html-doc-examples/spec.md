@@ -6,6 +6,10 @@ The Chromium gate discovers HTML usage examples from disk, including those
 added with new components. Each failure identifies the source file and the
 one-based HTML block index.
 
+Startup covers example setup, including the first tick of a scheduled interval.
+Later interval ticks and listeners invoked by component events after startup
+belong to component behaviour.
+
 ## Derived from
 
 - Kimen 0.9.0 documentation review, rows 11–13 and the examples coverage gap.
