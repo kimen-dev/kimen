@@ -84,11 +84,28 @@ function SummaryView({ ref, ...props }: ComponentProps<typeof View>): ReactEleme
   return <View {...props} ref={host} />;
 }
 
+function isSummaryThenable(value: ReactNode): value is Extract<ReactNode, PromiseLike<unknown>> {
+  return typeof value === 'object' && value !== null && 'then' in value;
+}
+
+function wrapSummaryThenables(value: ReactNode, style: TextStyle): ReactNode {
+  if (Array.isArray(value))
+    return value.map((child: ReactNode) => wrapSummaryThenables(child, style));
+  if (isSummaryThenable(value)) {
+    // Keep the synthetic key scoped to this array entry.
+    return [
+      <SummaryContent key="thenable" style={style}>
+        {value}
+      </SummaryContent>,
+    ];
+  }
+  return value;
+}
+
 function SummaryContent({ children, style }: { children: ReactNode; style: TextStyle }): ReactNode {
-  // Let React track pending branches before Children.map can throw a raw thenable.
-  const content =
-    children && typeof children === 'object' && 'then' in children ? use(children) : children;
-  return Children.map(content, (child) => {
+  // React tracks suspension inside each branch before Children.map visits the arrays.
+  const content = isSummaryThenable(children) ? use(children) : children;
+  return Children.map(wrapSummaryThenables(content, style), (child) => {
     if (!isValidElement<ComponentProps<typeof View> & { fallback?: ReactNode }>(child)) {
       return nativeContent(child, style);
     }

@@ -984,6 +984,69 @@ it('S7 announces a plain fallback together with a nested rich fallback', async (
   ]);
 }, 2500);
 
+function summaryArray(pending: Promise<string>): ReactNode[] {
+  const children: ReactNode[] = ['Resolved ', pending];
+  let reads = 0;
+  Reflect.defineProperty(children, '1', {
+    get() {
+      // Bound synchronous retries while keeping the promise itself untouched.
+      if (++reads > 120) throw new Error('Pending array summary was retried without yielding');
+      return pending;
+    },
+  });
+  return children;
+}
+
+const ordinaryPendingSummary = () =>
+  new Promise<string>(() => {
+    // Keep the content pending past the announcement window.
+  });
+
+it.each([
+  ['shared guarded', pendingSummary, true],
+  ['distinct guarded', pendingSummary, false],
+  ['shared ordinary', ordinaryPendingSummary, true],
+  ['distinct ordinary', ordinaryPendingSummary, false],
+] as const)(
+  'S7 announces two fallbacks with %s promises inside child arrays',
+  async (_kind, makePending, shared) => {
+    const spoken = announce();
+    const audit = makePending();
+    const review = shared ? audit : makePending();
+    const attachments = makePending();
+    const view = await renderData(<KiTimeline />, [timeline]);
+    await view.rerender(
+      dataView(
+        <KiTimeline>
+          <KiTimelineItem>
+            <Suspense fallback="Loading audit">{[summaryArray(audit)]}</Suspense>
+          </KiTimelineItem>
+          <KiTimelineItem>
+            <Suspense
+              fallback={
+                <View>
+                  <Text>{'Loading review '}</Text>
+                  <Suspense fallback="with attachments">{summaryArray(attachments)}</Suspense>
+                </View>
+              }
+            >
+              <>{summaryArray(review)}</>
+            </Suspense>
+          </KiTimelineItem>
+        </KiTimeline>,
+        [timeline],
+      ),
+    );
+    expect(screen.getByText('Loading audit')).toBeOnTheScreen();
+    expect(screen.getByText('with attachments')).toBeOnTheScreen();
+    await advanceWindow();
+    expect(spoken.mock.calls).toEqual([
+      ['Loading audit\nLoading review with attachments', { queue: true }],
+    ]);
+  },
+  2500,
+);
+
 it('S7 normalizes an Activity fallback and leaves the hidden summary silent', async () => {
   const spoken = announce();
   const pending = pendingSummary();
@@ -1011,7 +1074,7 @@ it('S7 normalizes an Activity fallback and leaves the hidden summary silent', as
   expect(spoken.mock.calls).toEqual([['Loading audit', { queue: true }]]);
 }, 2500);
 
-it('S8 preserves token defaults and authored paragraph styles inside Activity', async () => {
+it('S7 preserves token defaults and authored paragraph styles inside Activity', async () => {
   const pending = pendingSummary();
   const ink = '#123456';
   const override = { fontSize: 24 };
