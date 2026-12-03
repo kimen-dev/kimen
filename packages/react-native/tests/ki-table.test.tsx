@@ -170,3 +170,13 @@ it('S12 sends Android both the authored column name and the spoken sort directio
     .join(', ');
   expect(contentDescription).toBe('Name, Ascending');
 });
+
+it('S7 removes the native pin when stickyHeader changes on the mounted table', async () => {
+  const view = await renderData(services({ stickyHeader: true }), [table]);
+  const pinned = () =>
+    first(hosts('RCTScrollView').filter(({ props }) => !props.horizontal)).props
+      .stickyHeaderIndices as readonly number[] | undefined;
+  expect(pinned()).toEqual([0]);
+  await view.rerender(dataView(services({ stickyHeader: false }), [table]));
+  expect(pinned() ?? []).toEqual([]);
+});
