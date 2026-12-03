@@ -4,6 +4,7 @@ import {
   parseTimelineDate,
 } from '#kimen-shared/ki-timeline-time';
 import {
+  Activity,
   Children,
   Fragment,
   Suspense,
@@ -84,7 +85,7 @@ function SummaryContent({ children, style }: { children: ReactNode; style: TextS
         fallback: <SummaryContent style={style}>{child.props.fallback}</SummaryContent>,
       });
     }
-    if (child.type === Fragment || child.type === View) {
+    if (child.type === Activity || child.type === Fragment || child.type === View) {
       return cloneElement(child, {
         children: <SummaryContent style={style}>{child.props.children}</SummaryContent>,
       });

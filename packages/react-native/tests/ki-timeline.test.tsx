@@ -983,6 +983,54 @@ it('S7 announces a plain fallback together with a nested rich fallback', async (
   ]);
 }, 2500);
 
+it('S7 normalizes an Activity fallback and leaves the hidden summary silent', async () => {
+  const spoken = announce();
+  const pending = pendingSummary();
+  const feed = (mode?: 'visible' | 'hidden') => (
+    <KiTimeline>
+      {mode && (
+        <KiTimelineItem>
+          <Activity mode="visible">
+            <Suspense fallback="Loading audit">{pending}</Suspense>
+          </Activity>
+          <Activity mode={mode}>
+            <Text>Confidential draft</Text>
+          </Activity>
+        </KiTimelineItem>
+      )}
+    </KiTimeline>
+  );
+  const view = await renderData(feed(), [timeline]);
+  await view.rerender(dataView(feed('visible'), [timeline]));
+  expect(screen.getByText('Loading audit')).toBeOnTheScreen();
+  expect(screen.getByText('Confidential draft')).toBeOnTheScreen();
+  await view.rerender(dataView(feed('hidden'), [timeline]));
+  expect(screen.queryByText('Confidential draft')).toBeNull();
+  await advanceWindow();
+  expect(spoken.mock.calls).toEqual([['Loading audit', { queue: true }]]);
+}, 2500);
+
+it('S8 preserves token defaults and authored paragraph styles inside Activity', async () => {
+  const pending = pendingSummary();
+  const ink = '#123456';
+  const override = { fontSize: 24 };
+  await renderData(
+    <KiTimelineItem>
+      <Text>Reference paragraph</Text>
+      <Activity mode="visible">
+        <Suspense fallback={<Text style={override}>Activity paragraph</Text>}>
+          <Text>{pending}</Text>
+        </Suspense>
+      </Activity>
+    </KiTimelineItem>,
+    [timeline],
+    { tokens: { 'ki-timeline-item-fg': ink } },
+  );
+  const defaults = styles(screen.getByText('Reference paragraph'));
+  expect(defaults).toMatchObject({ color: ink });
+  expect(styles(screen.getByText('Activity paragraph'))).toEqual({ ...defaults, ...override });
+}, 2500);
+
 it('S7 walks a boxless fallback and leaves the hidden primary unread', async () => {
   const spoken = announce();
   const pending = new Promise<string>(() => {
