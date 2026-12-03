@@ -37,14 +37,11 @@ it('S9 pauses and restarts rotation with the same translated name for both actio
     groups,
   );
   const toggle = action('Toggle rotation');
-  await fireEvent(toggle, 'pressIn');
-  await fireEvent(toggle, 'focus');
   await fireEvent.press(toggle);
   await act(() => {
     jest.advanceTimersByTime(6000);
   });
   expect(change).not.toHaveBeenCalled();
-  await fireEvent(toggle, 'pressIn');
   await fireEvent.press(toggle);
   await act(() => {
     jest.advanceTimersByTime(5000);
@@ -104,3 +101,27 @@ it('S31 keeps the pressed boundary and removes glyph motion under reduced motion
   expect(next.queryAll((node) => styles(node).transform !== undefined)).toHaveLength(0);
   await fireEvent(next, 'responderTerminate', touch);
 });
+
+it.each(['press', 'accessibilityTap'] as const)(
+  'S9 decides %s from the current state after a canceled Pause gesture',
+  async (activate) => {
+    jest.useFakeTimers();
+    jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(false);
+    const change = jest.fn();
+    await renderNavigation(
+      <KiCarousel label="Highlights" autoplay={5000} onKiSlideChange={change}>
+        {slides}
+      </KiCarousel>,
+      groups,
+    );
+    const pause = action('Pause');
+    await fireEvent(pause, 'responderGrant', touch);
+    await fireEvent(pause, 'focus');
+    await fireEvent(pause, 'responderTerminate', touch);
+    await fireEvent(action('Play'), activate);
+    await act(() => {
+      jest.advanceTimersByTime(5000);
+    });
+    expect(change).toHaveBeenCalledWith({ index: 2 });
+  },
+);

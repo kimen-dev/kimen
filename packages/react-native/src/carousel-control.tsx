@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { disabledAndroidFocus } from './navigation-accessibility.js';
@@ -20,10 +20,9 @@ export function CarouselControl({
   const { reducedMotion, theme, tokens } = useComponentTheme('ki-carousel');
   const [focused, setFocused] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const pressedAction = useRef<(() => void) | null>(null);
   const target = Math.max(tokens['ki-carousel-control-size'], tokens['ki-layout-touch-target']);
-  function activate(action: () => void) {
-    if (!disabled) action();
+  function activate() {
+    if (!disabled) onActivate();
   }
   return (
     <Pressable
@@ -32,17 +31,8 @@ export function CarouselControl({
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onAccessibilityTap={() => {
-        activate(onActivate);
-      }}
-      onPress={() => {
-        const action = pressedAction.current ?? onActivate;
-        pressedAction.current = null;
-        activate(action);
-      }}
-      onPressIn={() => {
-        pressedAction.current = onActivate;
-      }}
+      onAccessibilityTap={activate}
+      onPress={activate}
       onFocus={() => {
         setFocused(true);
         pause();
