@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   acceptsFile,
-  appendPromptFiles,
   canSendPrompt,
+  promptFileFeedback,
   selectAttachments,
   shouldSubmit,
 } from './ki-prompt-input.files';
@@ -91,16 +91,17 @@ describe('submit shortcuts', () => {
 it('S1 S3 S4 keeps the accepted native descriptor and reports each rejected file', () => {
   const csv = { uri: 'file:///incidents.csv', name: 'incidents.csv', type: 'text/csv', size: 10 };
   const over = { ...csv, name: 'oversized.csv', size: 11 };
-  const unknown = { ...csv, name: 'unknown.csv', size: undefined };
-  const [files, feedback] = appendPromptFiles([], [csv, over, unknown], '.csv', undefined, 10, {
-    type: '{name}: type',
-    count: '{name}: count',
-    size: '{name}: size',
-  });
-  expect(files).toEqual([csv]);
-  expect(files[0]).toBe(csv);
-  expect(feedback).toBe('oversized.csv: size unknown.csv: size');
-  expect(canSendPrompt(false, 'idle', '', files.length)).toBe(true);
-  expect(canSendPrompt(false, 'submitted', 'Draft', files.length)).toBe(false);
-  expect(canSendPrompt(true, 'idle', 'Draft', files.length)).toBe(false);
+  const { accepted, rejected } = selectAttachments([csv, over], '.csv', 0, undefined, 10);
+  expect(accepted).toEqual([csv]);
+  expect(accepted[0]).toBe(csv);
+  expect(
+    promptFileFeedback(rejected, {
+      type: '{name}: type',
+      count: '{name}: count',
+      size: '{name}: size',
+    }),
+  ).toBe('oversized.csv: size');
+  expect(canSendPrompt(false, 'idle', '', accepted.length)).toBe(true);
+  expect(canSendPrompt(false, 'submitted', 'Draft', accepted.length)).toBe(false);
+  expect(canSendPrompt(true, 'idle', 'Draft', accepted.length)).toBe(false);
 });

@@ -3,8 +3,8 @@ export type RejectionReason = 'type' | 'size' | 'count';
 
 interface Attachment {
   name: string;
-  type?: string | undefined;
-  size?: number | undefined;
+  type: string;
+  size: number;
 }
 
 interface AttachmentSelection<AttachmentType> {
@@ -15,11 +15,11 @@ interface AttachmentSelection<AttachmentType> {
 interface SubmitKeys {
   readonly key: string;
   readonly isComposing: boolean;
-  readonly repeat?: boolean;
-  readonly shiftKey?: boolean;
-  readonly altKey?: boolean;
-  readonly ctrlKey?: boolean;
-  readonly metaKey?: boolean;
+  readonly repeat: boolean;
+  readonly shiftKey: boolean;
+  readonly altKey: boolean;
+  readonly ctrlKey: boolean;
+  readonly metaKey: boolean;
   readonly keyCode?: number;
 }
 
@@ -29,10 +29,10 @@ export function acceptsFile(file: Attachment, accept: string): boolean {
   return accept
     .toLowerCase()
     .split(',')
-    .some((specifier) => {
-      const rule = specifier.trim();
+    .map((specifier) => specifier.trim())
+    .some((rule) => {
       if (rule.startsWith('.')) return name.endsWith(rule);
-      if (rule.endsWith('/*')) return type?.startsWith(rule.slice(0, -1));
+      if (rule.endsWith('/*')) return type.startsWith(rule.slice(0, -1));
       return rule !== '' && type === rule;
     });
 }
@@ -57,7 +57,7 @@ export function selectAttachments<AttachmentType extends Attachment>(
   for (const file of files) {
     let reason: RejectionReason | undefined;
     if (!acceptsFile(file, accept)) reason = 'type';
-    else if (!((file.size ?? Infinity) <= sizeLimit)) reason = 'size';
+    else if (file.size > sizeLimit) reason = 'size';
     else if (accepted.length >= remaining) reason = 'count';
     if (reason) rejected.push({ file, reason });
     else accepted.push(file);
@@ -75,12 +75,8 @@ export function shouldSubmit(event: SubmitKeys, mode: 'enter' | 'mod-enter'): bo
   ) {
     return false;
   }
-  const modified = event.ctrlKey === true || event.metaKey === true;
+  const modified = event.ctrlKey || event.metaKey;
   return mode === 'mod-enter' ? modified : !modified;
-}
-
-export function attachmentTypesEnabled(accept: string | undefined): boolean {
-  return !!accept?.trim();
 }
 
 export function canSendPrompt(
@@ -92,19 +88,11 @@ export function canSendPrompt(
   return !disabled && (status ?? 'idle') === 'idle' && (!!text?.trim() || count > 0);
 }
 
-export function appendPromptFiles<AttachmentType extends Attachment>(
-  current: readonly AttachmentType[],
-  next: Iterable<AttachmentType>,
-  accept: string,
-  maxFiles: number | undefined,
-  maxSize: number | undefined,
+export function promptFileFeedback(
+  rejected: readonly { file: { name: string }; reason: RejectionReason }[],
   messages: Record<RejectionReason, string>,
-): [files: AttachmentType[], feedback: string] {
-  const { accepted, rejected } = selectAttachments(next, accept, current.length, maxFiles, maxSize);
-  return [
-    current.concat(accepted),
-    rejected
-      .map(({ file, reason }) => messages[reason].replaceAll('{name}', () => file.name))
-      .join(' '),
-  ];
+): string {
+  return rejected
+    .map(({ file, reason }) => messages[reason].replaceAll('{name}', () => file.name))
+    .join(' ');
 }

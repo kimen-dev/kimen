@@ -37,9 +37,9 @@ import {
 } from './ki-prompt-input.mentions';
 
 import {
-  appendPromptFiles,
-  attachmentTypesEnabled,
   canSendPrompt,
+  promptFileFeedback,
+  selectAttachments,
   shouldSubmit,
 } from './ki-prompt-input.files';
 import { type FileBatch, transferFiles } from './ki-prompt-input.transfer';
@@ -220,7 +220,7 @@ export class KiPromptInput {
   }
 
   private get attachmentsEnabled(): boolean {
-    return attachmentTypesEnabled(this.accept);
+    return !!this.accept?.trim();
   }
 
   private get canSend(): boolean {
@@ -737,20 +737,19 @@ export class KiPromptInput {
   private handleFiles(files: FileBatch): boolean {
     const accept = this.accept?.trim();
     if (!accept || this.effectiveDisabled || files.length === 0) return false;
-    const [attachments, feedback] = appendPromptFiles(
-      this.attachments,
+    const { accepted, rejected } = selectAttachments(
       files,
       accept,
+      this.attachments.length,
       this.maxFiles,
       this.maxSize,
-      {
-        type: this.fileTypeMessage,
-        size: this.fileSizeMessage,
-        count: this.fileCountMessage,
-      },
     );
-    this.attachments = attachments;
-    this.feedback = feedback;
+    this.attachments = this.attachments.concat(accepted);
+    this.feedback = promptFileFeedback(rejected, {
+      type: this.fileTypeMessage,
+      size: this.fileSizeMessage,
+      count: this.fileCountMessage,
+    });
     return true;
   }
 

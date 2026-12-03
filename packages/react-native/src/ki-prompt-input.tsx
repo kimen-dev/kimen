@@ -5,9 +5,9 @@ import '#kimen-glyph/x';
 
 import { arrayData } from '#kimen-shared/array-data';
 import {
-  appendPromptFiles,
-  attachmentTypesEnabled,
   canSendPrompt,
+  promptFileFeedback,
+  selectAttachments,
   shouldSubmit,
 } from '#kimen-shared/ki-prompt-input-files';
 import {
@@ -126,7 +126,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
   const text = provided.value ? (value ?? '') : draft.text;
   const ranges = draft.text === text ? draft.tokens : [];
   if (draft.text !== text) setDraft({ text, tokens: [] });
-  const permitted = attachmentTypesEnabled(accept);
+  const permitted = Boolean(accept?.trim());
   const files = permitted ? fileBatch.files : emptyAttachments.files;
   const fileFeedback = permitted ? fileBatch.feedback : '';
   if (!permitted && fileBatch !== emptyAttachments) setFileBatch(emptyAttachments);
@@ -312,19 +312,30 @@ export function KiPromptInput(props: KiPromptInputProps) {
       const types = latest.accept?.trim();
       if (latest.disabled || !types) return;
       setFileBatch(({ files }) => {
-        const [accepted, feedback] = appendPromptFiles(
-          files,
-          picked,
+        const choices = picked.map((file) => ({
+          file,
+          name: file.name,
+          type: file.type ?? '',
+          size:
+            file.size !== undefined && file.size >= 0 && Number.isSafeInteger(file.size)
+              ? file.size
+              : Infinity,
+        }));
+        const { accepted, rejected } = selectAttachments(
+          choices,
           types,
+          files.length,
           latest.maxFiles,
           latest.maxSize,
-          {
+        );
+        return {
+          files: files.concat(accepted.map(({ file }) => file)),
+          feedback: promptFileFeedback(rejected, {
             type: latest.fileTypeMessage,
             size: latest.fileSizeMessage,
             count: latest.fileCountMessage,
-          },
-        );
-        return { files: accepted, feedback };
+          }),
+        };
       });
     } catch {
       // The host owns picker cancellation and platform errors.
@@ -372,7 +383,18 @@ export function KiPromptInput(props: KiPromptInputProps) {
       )
     : undefined;
   const actionPaint = { fill: surface, ink: formInk(tokens, ink, surface) };
-  const keyboardSend = shouldSubmit({ key: 'Enter', isComposing: false }, submitOn);
+  const keyboardSend = shouldSubmit(
+    {
+      key: 'Enter',
+      isComposing: false,
+      repeat: false,
+      altKey: false,
+      shiftKey: false,
+      ctrlKey: false,
+      metaKey: false,
+    },
+    submitOn,
+  );
   const glyph = (glyphName: string, color: string) => (
     <DecorativeGlyph
       name={glyphName}
