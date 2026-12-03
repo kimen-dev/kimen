@@ -124,6 +124,12 @@
       "#kimen-shared/ki-meter-math": [
         "../../../elements/src/components/ki-meter/ki-meter.math.ts"
       ],
+      "#kimen-shared/ki-mobile-nav-current": [
+        "../../../elements/src/components/ki-mobile-nav-item/ki-mobile-nav-item.current.ts"
+      ],
+      "#kimen-shared/ki-mobile-nav-keyboard": [
+        "../../../elements/src/components/ki-mobile-nav/ki-mobile-nav.keyboard.ts"
+      ],
       "#kimen-shared/ki-note-icons": [
         "../../../elements/src/components/ki-note/ki-note.icons.ts"
       ],
@@ -397,6 +403,12 @@
       "@kimen/react-native/theme/onmars/ki-meter": [
         "./tokens/onmars/ki-meter.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-mobile-nav": [
+        "./tokens/onmars/ki-mobile-nav.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-mobile-nav-item": [
+        "./tokens/onmars/ki-mobile-nav-item.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-note": [
         "./tokens/onmars/ki-note.ts"
       ],
@@ -663,6 +675,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-meter": [
         "./tokens/material3/ki-meter.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-mobile-nav": [
+        "./tokens/material3/ki-mobile-nav.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-mobile-nav-item": [
+        "./tokens/material3/ki-mobile-nav-item.ts"
       ],
       "@kimen/react-native/theme/material3/ki-note": [
         "./tokens/material3/ki-note.ts"

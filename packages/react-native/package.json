@@ -191,6 +191,14 @@
       "types": "./dist/types/react-native/src/ki-meter.d.ts",
       "import": "./dist/ki-meter.js"
     },
+    "./ki-mobile-nav": {
+      "types": "./dist/types/react-native/src/ki-mobile-nav.d.ts",
+      "import": "./dist/ki-mobile-nav.js"
+    },
+    "./ki-mobile-nav-item": {
+      "types": "./dist/types/react-native/src/ki-mobile-nav-item.d.ts",
+      "import": "./dist/ki-mobile-nav-item.js"
+    },
     "./ki-note": {
       "types": "./dist/types/react-native/src/ki-note.d.ts",
       "import": "./dist/ki-note.js"
@@ -555,6 +563,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-meter.d.ts",
       "import": "./dist/theme/onmars/ki-meter.js"
     },
+    "./theme/onmars/ki-mobile-nav": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-mobile-nav.d.ts",
+      "import": "./dist/theme/onmars/ki-mobile-nav.js"
+    },
+    "./theme/onmars/ki-mobile-nav-item": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-mobile-nav-item.d.ts",
+      "import": "./dist/theme/onmars/ki-mobile-nav-item.js"
+    },
     "./theme/onmars/ki-note": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-note.d.ts",
       "import": "./dist/theme/onmars/ki-note.js"
@@ -910,6 +926,14 @@
     "./theme/material3/ki-meter": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-meter.d.ts",
       "import": "./dist/theme/material3/ki-meter.js"
+    },
+    "./theme/material3/ki-mobile-nav": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-mobile-nav.d.ts",
+      "import": "./dist/theme/material3/ki-mobile-nav.js"
+    },
+    "./theme/material3/ki-mobile-nav-item": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-mobile-nav-item.d.ts",
+      "import": "./dist/theme/material3/ki-mobile-nav-item.js"
     },
     "./theme/material3/ki-note": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-note.d.ts",

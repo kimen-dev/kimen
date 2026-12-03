@@ -40,6 +40,8 @@
   "ki-indicator-position": "packages/elements/src/components/ki-indicator/ki-indicator.position.ts",
   "ki-list-selection": "packages/elements/src/components/ki-list/ki-list.selection.ts",
   "ki-meter-math": "packages/elements/src/components/ki-meter/ki-meter.math.ts",
+  "ki-mobile-nav-current": "packages/elements/src/components/ki-mobile-nav-item/ki-mobile-nav-item.current.ts",
+  "ki-mobile-nav-keyboard": "packages/elements/src/components/ki-mobile-nav/ki-mobile-nav.keyboard.ts",
   "ki-note-icons": "packages/elements/src/components/ki-note/ki-note.icons.ts",
   "ki-pagination-model": "packages/elements/src/components/ki-pagination/ki-pagination.model.ts",
   "ki-plan-behavior": "packages/elements/src/components/ki-plan/ki-plan.behavior.ts",

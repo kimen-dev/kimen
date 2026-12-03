@@ -1,0 +1,121 @@
+// @native:ki-mobile-nav
+// @native:ki-mobile-nav-item
+// @spec:119-ki-mobile-nav
+import { KiMobileNav } from '@kimen/react-native/ki-mobile-nav';
+import { KiMobileNavItem } from '@kimen/react-native/ki-mobile-nav-item';
+import { tokens as bar } from '@kimen/react-native/theme/onmars/ki-mobile-nav';
+import { tokens as item } from '@kimen/react-native/theme/onmars/ki-mobile-nav-item';
+import { tokens as materialBar } from '@kimen/react-native/theme/material3/ki-mobile-nav';
+import { tokens as materialItem } from '@kimen/react-native/theme/material3/ki-mobile-nav-item';
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { expect, it, jest } from '@jest/globals';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { I18nManager, Keyboard, Linking } from 'react-native';
+import { navigationThemed, renderNavigation } from './navigation-support.js';
+import { first, state, styles } from './support.js';
+
+const tablist = () => first(screen.container.queryAll(({ props }) => props.role === 'tablist'));
+
+const tabs = ['Home', 'Search', 'Inbox', 'Saved', 'Profile'];
+function destinations(active = 'Home') {
+  return tabs.map((label) => (
+    <KiMobileNavItem
+      key={label}
+      iconName="circle"
+      current={label === active}
+      href={`/app/${label}`}
+      count={label === 'Inbox' ? 123 : undefined}
+    >
+      {label}
+    </KiMobileNavItem>
+  ));
+}
+
+it('S1 S4 S5 S11 S13 S14 gives each destination one 48 dp target with its name, count and selected state', async () => {
+  const route = jest.fn();
+  const view = await renderNavigation(
+    <KiMobileNav label="Main" onDestinationSelect={route}>
+      {destinations()}
+    </KiMobileNav>,
+    [bar, item],
+  );
+  const list = screen.getAllByRole('tab');
+  expect(list).toHaveLength(5);
+  expect(screen.getByLabelText('Main').props.focusable).toBe(false);
+  for (const tab of list) {
+    expect(styles(tab).minHeight).toBeGreaterThanOrEqual(48);
+    expect(styles(tab).minWidth).toBeGreaterThanOrEqual(48);
+  }
+  expect(tablist().props.accessible).toBe(false);
+  const home = screen.getByRole('tab', { name: 'Home' });
+  const inbox = screen.getByRole('tab', { name: 'Inbox' });
+  expect(state(home).selected).toBe(true);
+  expect(inbox.props.accessibilityValue).toEqual({ text: '123 new' });
+  expect(screen.getByText('99+', { includeHiddenElements: true })).toBeOnTheScreen();
+  await fireEvent(inbox, 'focus');
+  expect(state(home).selected).toBe(true);
+  await fireEvent(inbox, 'accessibilityTap');
+  expect(route).toHaveBeenCalledTimes(1);
+  expect(route).toHaveBeenCalledWith('/app/Inbox');
+  expect(state(inbox).selected).toBe(false);
+  await view.rerender(
+    navigationThemed(
+      <KiMobileNav onDestinationSelect={route}>{destinations('Inbox')}</KiMobileNav>,
+      [bar, item],
+    ),
+  );
+  expect(state(screen.getByRole('tab', { name: 'Inbox' })).selected).toBe(true);
+  expect(route).toHaveBeenCalledTimes(1);
+});
+
+it('S3 restores the current destination after the keyboard hides', async () => {
+  const subscriptions = new Map<string, () => void>();
+  const original = Keyboard.addListener.bind(Keyboard);
+  jest.spyOn(Keyboard, 'addListener').mockImplementation((event, listener) => {
+    subscriptions.set(event, () =>
+      listener({ endCoordinates: { height: 240 } } as Parameters<typeof listener>[0]),
+    );
+    return original(event, listener);
+  });
+  await renderNavigation(<KiMobileNav>{destinations('Inbox')}</KiMobileNav>, [bar, item]);
+  await act(() => subscriptions.get('keyboardDidShow')?.());
+  expect(screen.queryAllByRole('tab')).toHaveLength(0);
+  await act(() => subscriptions.get('keyboardDidHide')?.());
+  expect(state(screen.getByRole('tab', { name: 'Inbox' })).selected).toBe(true);
+});
+
+it('S2 S6 S7 S8 S9 S10 S11 S15 adapts the floating bar and destination paint across themes', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const content = <KiMobileNav variant="floating">{destinations()}</KiMobileNav>;
+  const view = await renderNavigation(content, [bar, item], {
+    scheme: 'dark',
+    tokens: { 'ki-mobile-nav-item-current-bg': 'yellow', 'ki-mobile-nav-item-active-bg': 'orange' },
+  });
+  const home = screen.getByRole('tab', { name: 'Home' });
+  expect(styles(home).backgroundColor).toBe('yellow');
+  const search = screen.getByRole('tab', { name: 'Search' });
+  await fireEvent(search, 'hoverIn');
+  expect(styles(search).backgroundColor).toBe('orange');
+  expect(styles(tablist()).direction).toBe('rtl');
+  expect(styles(tablist()).boxShadow).toBeDefined();
+  await view.rerender(navigationThemed(content, [materialBar, materialItem], { theme: material }));
+  expect(styles(tablist()).minHeight).toBe(64);
+  expect(styles(tablist()).borderRadius).toBeGreaterThan(14);
+  expect(styles(screen.getByRole('tab', { name: 'Home' })).backgroundColor).toBeUndefined();
+});
+
+it('S12 hands absolute destinations to the host without opening Linking', async () => {
+  const route = jest.fn();
+  const open = jest.spyOn(Linking, 'openURL');
+  await renderNavigation(
+    <KiMobileNav onDestinationSelect={route}>
+      <KiMobileNavItem href="HTTPS://example.com" iconName="circle">
+        Docs
+      </KiMobileNavItem>
+    </KiMobileNav>,
+    [bar, item],
+  );
+  await fireEvent.press(screen.getByRole('tab', { name: 'Docs' }));
+  expect(route).toHaveBeenCalledWith('https://example.com');
+  expect(open).not.toHaveBeenCalled();
+});

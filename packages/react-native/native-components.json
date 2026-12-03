@@ -3704,6 +3704,121 @@
       }
     }
   },
+  "ki-mobile-nav": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:bar"],
+        "reason": "React Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-mobile-nav-backdrop-filter",
+          "css:--ki-mobile-nav-bg",
+          "css:--ki-mobile-nav-bg-image",
+          "css:--ki-mobile-nav-border",
+          "css:--ki-mobile-nav-border-width",
+          "css:--ki-mobile-nav-floating-bg",
+          "css:--ki-mobile-nav-floating-inset",
+          "css:--ki-mobile-nav-floating-padding",
+          "css:--ki-mobile-nav-floating-radius",
+          "css:--ki-mobile-nav-floating-shadow",
+          "css:--ki-mobile-nav-font-family",
+          "css:--ki-mobile-nav-height",
+          "css:--ki-mobile-nav-item-margin-inline",
+          "css:--ki-mobile-nav-item-target-min"
+        ],
+        "reason": "The native theme resolves these tokens."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Place the bar after the app content and supply three to five KiMobileNavItem children. Supply the insets from the host application.",
+        "reason": "Describe native composition and host responsibilities."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "119-ki-mobile-nav",
+        "matrix": "285-react-native-navigation-composites",
+        "heading": "ki-mobile-nav"
+      }
+    ],
+    "hostMembers": {
+      "safeAreaInsets": "The host supplies bottom, start and end system insets in dp.",
+      "onDestinationSelect": "The host owns routing for both relative and absolute destinations."
+    }
+  },
+  "ki-mobile-nav-item": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:indicator", "part:label", "part:link"],
+        "reason": "React Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-mobile-nav-border-width",
+          "css:--ki-mobile-nav-font-family",
+          "css:--ki-mobile-nav-indicator-bg",
+          "css:--ki-mobile-nav-indicator-block-size",
+          "css:--ki-mobile-nav-indicator-fg",
+          "css:--ki-mobile-nav-indicator-inline-size",
+          "css:--ki-mobile-nav-indicator-outline-width",
+          "css:--ki-mobile-nav-indicator-radius",
+          "css:--ki-mobile-nav-item-active-bg",
+          "css:--ki-mobile-nav-item-current-bg",
+          "css:--ki-mobile-nav-item-current-fg",
+          "css:--ki-mobile-nav-item-fg",
+          "css:--ki-mobile-nav-item-focus-radius",
+          "css:--ki-mobile-nav-item-font-size",
+          "css:--ki-mobile-nav-item-font-weight",
+          "css:--ki-mobile-nav-item-gap",
+          "css:--ki-mobile-nav-item-hover-bg",
+          "css:--ki-mobile-nav-item-hover-fg",
+          "css:--ki-mobile-nav-item-icon-size",
+          "css:--ki-mobile-nav-item-line-height",
+          "css:--ki-mobile-nav-item-margin-block",
+          "css:--ki-mobile-nav-item-margin-inline",
+          "css:--ki-mobile-nav-item-motion-duration",
+          "css:--ki-mobile-nav-item-radius",
+          "css:--ki-mobile-nav-item-target-min",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-typography-visually-hidden-size"
+        ],
+        "reason": "The native theme resolves these tokens."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Provide a registered glyph, a label and a route for each tab. Mark the current destination from host routing state.",
+        "reason": "Describe native composition and host responsibilities."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "119-ki-mobile-nav",
+        "matrix": "285-react-native-navigation-composites",
+        "heading": "ki-mobile-nav-item"
+      }
+    ],
+    "hostMembers": {
+      "accessibilityLabel": "An explicit name can replace a label supplied by custom native content.",
+      "onDestinationSelect": "Use a host callback when the item is rendered without a navigation bar."
+    },
+    "memberGuidance": {
+      "prop:href": {
+        "text": "Destination sent to the host router when the tab is activated.",
+        "reason": "Describe the native rendering and callback contract."
+      },
+      "slot:(default)": {
+        "text": "Visible destination label. Use the tab href to supply the route.",
+        "reason": "Describe the native rendering and callback contract."
+      }
+    }
+  },
   "ki-note": {
     "status": "landed",
     "exclusions": [
