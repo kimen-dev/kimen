@@ -118,6 +118,9 @@
       "#kimen-shared/ki-fab-scroll": [
         "../../../elements/src/components/ki-fab/ki-fab.scroll.ts"
       ],
+      "#kimen-shared/ki-file-card-format": [
+        "../../../elements/src/components/ki-file-card/ki-file-card.format.ts"
+      ],
       "#kimen-shared/ki-filter-bar-state": [
         "../../../elements/src/components/ki-filter-bar/ki-filter-bar.state.ts"
       ],
@@ -429,6 +432,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-feature-icon": [
         "./tokens/onmars/ki-feature-icon.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-file-card": [
+        "./tokens/onmars/ki-file-card.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-filter-bar": [
         "./tokens/onmars/ki-filter-bar.ts"
@@ -759,6 +765,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-feature-icon": [
         "./tokens/material3/ki-feature-icon.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-file-card": [
+        "./tokens/material3/ki-file-card.ts"
       ],
       "@kimen/react-native/theme/material3/ki-filter-bar": [
         "./tokens/material3/ki-filter-bar.ts"

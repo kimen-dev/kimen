@@ -171,6 +171,10 @@
       "types": "./dist/types/react-native/src/ki-feature-icon.d.ts",
       "import": "./dist/ki-feature-icon.js"
     },
+    "./ki-file-card": {
+      "types": "./dist/types/react-native/src/ki-file-card.d.ts",
+      "import": "./dist/ki-file-card.js"
+    },
     "./ki-filter-bar": {
       "types": "./dist/types/react-native/src/ki-filter-bar.d.ts",
       "import": "./dist/ki-filter-bar.js"
@@ -615,6 +619,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-feature-icon.d.ts",
       "import": "./dist/theme/onmars/ki-feature-icon.js"
     },
+    "./theme/onmars/ki-file-card": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-file-card.d.ts",
+      "import": "./dist/theme/onmars/ki-file-card.js"
+    },
     "./theme/onmars/ki-filter-bar": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-filter-bar.d.ts",
       "import": "./dist/theme/onmars/ki-filter-bar.js"
@@ -1054,6 +1062,10 @@
     "./theme/material3/ki-feature-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-feature-icon.d.ts",
       "import": "./dist/theme/material3/ki-feature-icon.js"
+    },
+    "./theme/material3/ki-file-card": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-file-card.d.ts",
+      "import": "./dist/theme/material3/ki-file-card.js"
     },
     "./theme/material3/ki-filter-bar": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-filter-bar.d.ts",

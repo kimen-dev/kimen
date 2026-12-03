@@ -413,6 +413,8 @@ function generateComponent(tag, definition, stencil, entry) {
       'References declared within this answer.',
     ],
     citationOrder: ['readonly string[]', 'Cited reference IDs in reading order.'],
+    onOpen: ['(detail: { name: string }) => void', 'Request that the host open this file.'],
+    openLabel: ['string', 'Accessible open action, followed by the file name.', '"Open"'],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
   for (const field of hostMembersUsed) {

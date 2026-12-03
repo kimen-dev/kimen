@@ -3109,6 +3109,51 @@
       }
     }
   },
+  "ki-file-card": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:card", "part:icon", "part:name", "part:status"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-sm-height",
+          "css:--ki-button-sm-radius",
+          "css:--ki-card-body-padding",
+          "css:--ki-file-card-bg",
+          "css:--ki-file-card-border",
+          "css:--ki-file-card-error-border",
+          "css:--ki-file-card-error-fg",
+          "css:--ki-file-card-fg",
+          "css:--ki-file-card-radius",
+          "css:--ki-file-card-tile-bg",
+          "css:--ki-file-card-tile-fg",
+          "css:--ki-outline-hairline-width",
+          "css:--ki-spacing-action-compact-gap",
+          "css:--ki-spacing-action-inset",
+          "css:--ki-spacing-standard-inset",
+          "css:--ki-text-med-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-1",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "hostMembers": {
+      "onOpen": "The host can open the file from a named native action. The component does not transfer or preview the document.",
+      "openLabel": "The visible name remains static unless an open callback is supplied."
+    },
+    "traceability": [
+      {
+        "spec": "213-ki-file-card",
+        "matrix": "307-react-native-ai-composites",
+        "heading": "ki-file-card"
+      }
+    ]
+  },
   "ki-filter-bar": {
     "status": "landed",
     "exclusions": [

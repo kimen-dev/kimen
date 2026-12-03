@@ -38,6 +38,7 @@
   "ki-drawer-gesture": "packages/elements/src/components/ki-drawer/ki-drawer.gesture.ts",
   "ki-fab-menu-actions": "packages/elements/src/components/ki-fab-menu/ki-fab-menu.actions.ts",
   "ki-fab-scroll": "packages/elements/src/components/ki-fab/ki-fab.scroll.ts",
+  "ki-file-card-format": "packages/elements/src/components/ki-file-card/ki-file-card.format.ts",
   "ki-filter-bar-state": "packages/elements/src/components/ki-filter-bar/ki-filter-bar.state.ts",
   "ki-form-email": "packages/elements/src/components/ki-form/ki-form.email.ts",
   "ki-form-schema": "packages/elements/src/components/ki-form/ki-form.schema-data.ts",
