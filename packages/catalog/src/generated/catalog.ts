@@ -875,6 +875,18 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Localized count above the limit.";
           readonly default: "{count} cards, limit {limit}, over limit";
         };
+        readonly "singular-count-label": {
+          readonly type: "string";
+          readonly description: "Text for one card without a limit. Use {count}. Falls back to the existing wording when omitted.";
+        };
+        readonly "singular-limit-label": {
+          readonly type: "string";
+          readonly description: "Text for one card at or below the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.";
+        };
+        readonly "singular-over-limit-label": {
+          readonly type: "string";
+          readonly description: "Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.";
+        };
         readonly "wip-limit": {
           readonly type: "number";
           readonly description: "Advisory work-in-progress limit.";

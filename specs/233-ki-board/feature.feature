@@ -60,3 +60,15 @@ Feature: ki-board moves cards between stages
     Given Doing extends beyond the bottom of the visible board
     When the person holds the dragged Plan card near the bottom edge
     Then more of Doing scrolls into view
+
+  # S10
+  Scenario: A lane with one card uses the singular count in every limit state
+    Given a lane with one card
+    When the board displays the lane count
+    Then the lane says "1 card" with the limit and over-limit text where applicable
+
+  # S11
+  Scenario: Existing count templates still apply when a singular template is absent
+    Given a lane with a custom count template
+    When the board displays a count of one
+    Then the supplied template determines the count text unless a singular template is supplied

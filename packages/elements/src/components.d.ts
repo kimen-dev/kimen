@@ -819,6 +819,18 @@ export namespace Components {
          */
         "overLimitLabel": string;
         /**
+          * Text for one card without a limit. Use {count}. Falls back to the existing wording when omitted.
+         */
+        "singularCountLabel"?: string;
+        /**
+          * Text for one card at or below the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.
+         */
+        "singularLimitLabel"?: string;
+        /**
+          * Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.
+         */
+        "singularOverLimitLabel"?: string;
+        /**
           * Advisory work-in-progress limit.
           * @minimum 0
          */
@@ -13426,6 +13438,18 @@ declare namespace LocalJSX {
          */
         "overLimitLabel"?: string;
         /**
+          * Text for one card without a limit. Use {count}. Falls back to the existing wording when omitted.
+         */
+        "singularCountLabel"?: string;
+        /**
+          * Text for one card at or below the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.
+         */
+        "singularLimitLabel"?: string;
+        /**
+          * Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.
+         */
+        "singularOverLimitLabel"?: string;
+        /**
           * Advisory work-in-progress limit.
           * @minimum 0
          */
@@ -22433,6 +22457,9 @@ declare namespace LocalJSX {
         "countLabel": string;
         "limitLabel": string;
         "overLimitLabel": string;
+        "singularCountLabel"?: string;
+        "singularLimitLabel"?: string;
+        "singularOverLimitLabel"?: string;
     }
     interface KiBreadcrumbAttributes {
         "label": string;

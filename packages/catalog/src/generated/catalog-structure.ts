@@ -397,6 +397,9 @@ export const catalogStructure: Catalog = {
         "label": {"type":"string","description":"","default":"","required":true},
         "limit-label": {"type":"string","description":"","default":"{count} cards, limit {limit}"},
         "over-limit-label": {"type":"string","description":"","default":"{count} cards, limit {limit}, over limit"},
+        "singular-count-label": {"type":"string","description":""},
+        "singular-limit-label": {"type":"string","description":""},
+        "singular-over-limit-label": {"type":"string","description":""},
         "wip-limit": {"type":"number","description":"","minimum":0}
       },
       "slots": {

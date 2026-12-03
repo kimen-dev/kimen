@@ -2,6 +2,15 @@ import '../../../icons/plus.js';
 
 import { Component, Element, Event, type EventEmitter, Prop, State, h } from '@stencil/core';
 
+const countLabels = {
+  count: { singular: '{count} card', plural: '{count} cards' },
+  limit: { singular: '{count} card, limit {limit}', plural: '{count} cards, limit {limit}' },
+  overLimit: {
+    singular: '{count} card, limit {limit}, over limit',
+    plural: '{count} cards, limit {limit}, over limit',
+  },
+};
+
 /**
  * A named workflow lane with a count and optional work-in-progress limit.
  *
@@ -40,6 +49,15 @@ export class KiBoardColumn {
   /** Localized count above the limit. */
   @Prop() overLimitLabel = '{count} cards, limit {limit}, over limit';
 
+  /** Text for one card without a limit. Use {count}. Falls back to the existing wording when omitted. */
+  @Prop() singularCountLabel?: string;
+
+  /** Text for one card at or below the limit. Use {count} and {limit}. Falls back to the existing wording when omitted. */
+  @Prop() singularLimitLabel?: string;
+
+  /** Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted. */
+  @Prop() singularOverLimitLabel?: string;
+
   /** Requests a new card in this column. */
   @Event({ eventName: 'ki-card-add', bubbles: true, composed: true, cancelable: false })
   kiCardAdd!: EventEmitter<{ column: string }>;
@@ -58,7 +76,19 @@ export class KiBoardColumn {
     const limit = this.wipLimit;
     const limited = limit !== undefined && Number.isInteger(limit) && limit >= 0;
     const over = limited && this.count > limit;
-    const label = (over ? this.overLimitLabel : limited ? this.limitLabel : this.countLabel)
+    const state = over ? 'overLimit' : limited ? 'limit' : 'count';
+    const plural = this[`${state}Label`];
+    const defaults = countLabels[state];
+    const singular = over
+      ? this.singularOverLimitLabel
+      : limited
+        ? this.singularLimitLabel
+        : this.singularCountLabel;
+    const template =
+      this.count === 1
+        ? (singular ?? (plural === defaults.plural ? defaults.singular : plural))
+        : plural;
+    const label = template
       .replaceAll('{count}', String(this.count))
       .replaceAll('{limit}', String(limit));
     return (

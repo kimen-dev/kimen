@@ -433,14 +433,14 @@ export declare interface KiBoardCard extends Components.KiBoardCard {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiBoardColumn,
-  inputs: ['addLabel', 'addable', 'columnId', 'countLabel', 'label', 'limitLabel', 'overLimitLabel', 'wipLimit']
+  inputs: ['addLabel', 'addable', 'columnId', 'countLabel', 'label', 'limitLabel', 'overLimitLabel', 'singularCountLabel', 'singularLimitLabel', 'singularOverLimitLabel', 'wipLimit']
 })
 @Component({
   selector: 'ki-board-column',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['addLabel', 'addable', 'columnId', 'countLabel', 'label', 'limitLabel', 'overLimitLabel', 'wipLimit'],
+  inputs: ['addLabel', 'addable', 'columnId', 'countLabel', 'label', 'limitLabel', 'overLimitLabel', 'singularCountLabel', 'singularLimitLabel', 'singularOverLimitLabel', 'wipLimit'],
 })
 export class KiBoardColumn {
   protected el: HTMLKiBoardColumnElement;

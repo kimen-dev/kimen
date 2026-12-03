@@ -244,6 +244,9 @@ export const catalogGuidance: CatalogGuidance = {
       "label": "Workflow stage name.",
       "limit-label": "Localized count with a limit.",
       "over-limit-label": "Localized count above the limit.",
+      "singular-count-label": "Text for one card without a limit. Use {count}. Falls back to the existing wording when omitted.",
+      "singular-limit-label": "Text for one card at or below the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.",
+      "singular-over-limit-label": "Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.",
       "wip-limit": "Advisory work-in-progress limit."
     },
     "slots": {

@@ -26,5 +26,59 @@ it('S5: an over-limit lane updates its count after a card leaves', async () => {
     '<ki-board label="Sprint"><ki-board-column label="Doing" wip-limit="1"><ki-board-card>Plan</ki-board-card><ki-board-card>Build</ki-board-card></ki-board-column></ki-board>';
   await expect.element(page.getByText('2 cards, limit 1, over limit')).toBeVisible();
   fixture.querySelector('ki-board-card')?.remove();
-  await expect.element(page.getByText('1 cards, limit 1')).toBeVisible();
+  await expect.element(page.getByText('1 card, limit 1')).toBeVisible();
 });
+
+it.each([
+  ['', '1 card'],
+  ['wip-limit="1"', '1 card, limit 1'],
+  ['wip-limit="0"', '1 card, limit 0, over limit'],
+] as const)('S10: shows the singular count as %s %s', async (attributes, label) => {
+  fixture.innerHTML = `<ki-board label="Sprint"><ki-board-column label="Doing" ${attributes}>
+    <ki-board-card>Plan</ki-board-card>
+  </ki-board-column></ki-board>`;
+  await expect.element(page.getByText(label, { exact: true })).toBeVisible();
+});
+
+it('S10: uses the plural for an empty lane', async () => {
+  fixture.innerHTML =
+    '<ki-board label="Sprint"><ki-board-column label="Doing"></ki-board-column></ki-board>';
+  await expect.element(page.getByText('0 cards', { exact: true })).toBeVisible();
+});
+
+it.each([
+  {
+    attributes: '',
+    template: 'count-label',
+    existing: '{count} tasks',
+    singular: '{count} task',
+    current: '1 tasks',
+    updated: '1 task',
+  },
+  {
+    attributes: 'wip-limit="1"',
+    template: 'limit-label',
+    existing: '{count} tasks of {limit}',
+    singular: '{count} task of {limit}',
+    current: '1 tasks of 1',
+    updated: '1 task of 1',
+  },
+  {
+    attributes: 'wip-limit="0"',
+    template: 'over-limit-label',
+    existing: '{count} tasks beyond {limit}',
+    singular: '{count} task beyond {limit}',
+    current: '1 tasks beyond 0',
+    updated: '1 task beyond 0',
+  },
+])(
+  'S11: supports both the existing and singular $template templates',
+  async ({ attributes, template, existing, singular, current, updated }) => {
+    fixture.innerHTML = `<ki-board label="Sprint"><ki-board-column label="Doing" ${attributes} ${template}="${existing}">
+    <ki-board-card>Plan</ki-board-card>
+  </ki-board-column></ki-board>`;
+    await expect.element(page.getByText(current, { exact: true })).toBeVisible();
+    fixture.querySelector('ki-board-column')?.setAttribute(`singular-${template}`, singular);
+    await expect.element(page.getByText(updated, { exact: true })).toBeVisible();
+  },
+);
