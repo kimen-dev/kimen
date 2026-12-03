@@ -2,13 +2,13 @@
 // @spec:108-ki-time-input
 import { expect, it, jest } from '@jest/globals';
 import { KiForm } from '@kimen/react-native/ki-form';
-import type { KiNativeFormController } from '@kimen/react-native/ki-form';
+import type { KiNativeFormController, KiNativeFormEntry } from '@kimen/react-native/ki-form';
 import { KiTimeInput } from '@kimen/react-native/ki-time-input';
 import { tokens as form } from '@kimen/react-native/theme/onmars/ki-form';
 import { tokens as input } from '@kimen/react-native/theme/onmars/ki-input';
 import { tokens as time } from '@kimen/react-native/theme/onmars/ki-time-input';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { createRef } from 'react';
+import { createRef, useLayoutEffect } from 'react';
 import { dataView, renderData } from './data-support.js';
 import { modalContainer } from './overlay-support.js';
 import { state, styles } from './support.js';
@@ -205,4 +205,32 @@ it('withdraws the server error when the user chooses the saved time', async () =
   expect(onInput).not.toHaveBeenCalled();
   expect(onChange).not.toHaveBeenCalled();
   expect(onKiChange).not.toHaveBeenCalled();
+});
+
+it('publishes the new time before a descendant layout effect reads the form', async () => {
+  const controller = createRef<KiNativeFormController>();
+  const observed: Promise<readonly KiNativeFormEntry[]>[] = [];
+  function ReadTime({ value }: { value: string }) {
+    useLayoutEffect(() => {
+      if (value === '17:00' && controller.current) observed.push(controller.current.getFormData());
+    }, [value]);
+    return null;
+  }
+  const view = (value: string) =>
+    dataView(
+      <KiForm formRef={controller}>
+        <KiTimeInput
+          name="start"
+          label="Start time"
+          value={value}
+          start={<ReadTime value={value} />}
+        />
+      </KiForm>,
+      groups,
+    );
+  const mounted = await render(view('09:30'));
+  const api = controller.current;
+  await mounted.rerender(view('17:00'));
+  expect(controller.current).toBe(api);
+  expect(await Promise.all(observed)).toEqual([[['start', '17:00']]]);
 });
