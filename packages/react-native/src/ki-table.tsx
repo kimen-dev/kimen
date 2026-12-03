@@ -13,7 +13,7 @@ import {
 import { sortGlyph, sortRequest } from '#kimen-shared/table-sort';
 import { isValidElement, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { FlatList, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { FlatList, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import { DataAction } from './data-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
@@ -66,6 +66,9 @@ export function KiTable(props: KiTableProps): ReactElement | null {
   const options = resolveKiTableProps(props);
   const { direction, tokens, typography } = useComponentTheme('ki-table');
   const window = useWindowDimensions();
+  const android = Platform.OS === 'android';
+  const columnHeaderRole = android ? 'heading' : 'columnheader';
+  const rowHeaderRole = android ? 'heading' : 'rowheader';
   const [available, setAvailable] = useState<number>();
   const content =
     isValidElement<KiTableContentProps>(options.children) &&
@@ -226,7 +229,7 @@ export function KiTable(props: KiTableProps): ReactElement | null {
               fontVariant: numeric ? (['tabular-nums'] as 'tabular-nums'[]) : undefined,
             };
             const value = item.cells[index];
-            const role = rowHeader && !isFooter ? 'rowheader' : 'cell';
+            const role = rowHeader && !isFooter ? rowHeaderRole : 'cell';
             return (
               <View
                 key={index}
@@ -272,7 +275,7 @@ export function KiTable(props: KiTableProps): ReactElement | null {
           return request ? (
             <DataAction
               key={index}
-              role="columnheader"
+              role={columnHeaderRole}
               label={label}
               value={sortText}
               onActivate={() => {
@@ -285,7 +288,7 @@ export function KiTable(props: KiTableProps): ReactElement | null {
             </DataAction>
           ) : (
             <View key={index} style={style}>
-              <Text role="columnheader" style={header}>
+              <Text role={columnHeaderRole} style={header}>
                 {label}
               </Text>
             </View>

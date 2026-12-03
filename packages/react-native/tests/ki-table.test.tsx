@@ -6,6 +6,7 @@ import { tokens as table } from '@kimen/react-native/theme/onmars/ki-table';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { expect, it, jest } from '@jest/globals';
 import { I18nManager, Platform } from 'react-native';
+import type { ViewProps } from 'react-native';
 import { first, hosts, state, styles } from './support.js';
 import { dataView, renderData } from './data-support.js';
 
@@ -26,6 +27,7 @@ function services(props: KiTableProps = {}, records: KiTableRow[] = rows) {
 }
 
 it('S2 S9 S12 announces headers and requests a sort without taking ownership', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
   const onKiSort = jest.fn();
   await renderData(services({ onKiSort }), [table]);
   const name = screen.getByRole('columnheader', { name: 'Name' });
@@ -159,16 +161,37 @@ it('S16 S18 paints separate focus and selection indicators on 44 dp activation s
   expect(checkbox).toBeChecked();
 });
 
-it('S12 sends Android both the authored column name and the spoken sort direction', async () => {
+type HeaderRoleProps = Pick<ViewProps, 'role' | 'accessibilityRole'>;
+
+function isAndroidHeading({ role, accessibilityRole }: HeaderRoleProps): boolean {
+  // ReactAccessibilityDelegate maps role to the native role before setting isHeading.
+  return role == null ? accessibilityRole === 'header' : role === 'heading';
+}
+
+it('S12 exposes native Android headings and keeps sort activation and its spoken value', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
-  await renderData(services(), [table]);
-  const header = screen.getByRole('columnheader', { name: 'Name' });
+  const onKiSort = jest.fn();
+  await renderData(
+    <KiTable onKiSort={onKiSort}>
+      <KiTableContent columns={[...columns, { label: 'Status' }]} rows={rows} />
+    </KiTable>,
+    [table],
+  );
+  const header = screen.getByLabelText('Name');
+  expect({
+    sortableColumn: isAndroidHeading(header.props as HeaderRoleProps),
+    passiveColumn: isAndroidHeading(screen.getByText('Status').props as HeaderRoleProps),
+    rowHeader: isAndroidHeading(screen.getByText('Billing API').props as HeaderRoleProps),
+    plainCell: isAndroidHeading(screen.getByText('12').props as HeaderRoleProps),
+  }).toEqual({ sortableColumn: true, passiveColumn: true, rowHeader: true, plainCell: false });
   // BaseViewManager builds the content description from these properties.
   const value = header.props.accessibilityValue as { text?: string } | undefined;
   const contentDescription = [header.props.accessibilityLabel as string | undefined, value?.text]
     .filter(Boolean)
     .join(', ');
   expect(contentDescription).toBe('Name, Ascending');
+  await fireEvent(header, 'click', { currentTarget: header, target: header, nativeEvent: {} });
+  expect(onKiSort.mock.calls).toEqual([[{ key: 'name', direction: 'descending' }]]);
 });
 
 it('S7 removes the native pin when stickyHeader changes on the mounted table', async () => {
