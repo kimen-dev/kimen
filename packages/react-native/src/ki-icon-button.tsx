@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { Platform, View } from 'react-native';
 
+import { useAnnouncement } from './activity.js';
 import { markInteractive } from './interactive-mark.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
 import { resolveKiIconButtonProps } from './generated/ki-icon-button.js';
@@ -35,6 +36,7 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
   const checked = toggle ? selection.selected : pressed;
   const android = Platform.OS === 'android';
   const reportedExpanded = android && disabled ? undefined : expanded;
+  useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (
     <Control
       // Android retains its expanded tag until the host is replaced.
@@ -51,7 +53,6 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
       }}
       disabled={disabled}
       loading={loading}
-      loadingLabel={loadingLabel}
       selected={selection.selected}
       toggle={toggle}
       iconOnly
