@@ -49,3 +49,11 @@ it('S3: names the app shell navigation without labelling the page wrapper', () =
   expect(example.querySelector('ki-sidebar')?.getAttribute('label')).toBe('Workspace routes');
   expect(example.querySelector('ki-app-shell > main h1')?.textContent).toBe('Overview');
 });
+
+it('S3: places the top nav brand inside the application header landmark', () => {
+  const example = firstHtmlExample(
+    new URL('../src/components/ki-top-nav/usage/examples.md', import.meta.url),
+  );
+  expect(example.querySelector('header > ki-top-nav > a[slot="brand"]')?.textContent).toBe('Kimen');
+  expect(example.querySelector('a[href="#content"] + header + main#content')).not.toBeNull();
+});
