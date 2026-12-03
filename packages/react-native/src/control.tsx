@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
 
-import { ActivityRing, useAnnouncement } from './activity.js';
+import { ActivityRing } from './activity.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { GroupedControl } from './grouped-control.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
@@ -62,7 +62,6 @@ interface ControlProps {
   readonly state?: AccessibilityState;
   readonly disabled?: boolean;
   readonly loading?: boolean;
-  readonly loadingLabel?: string;
   readonly toggle?: boolean;
   readonly selected?: boolean;
   readonly iconOnly?: boolean;
@@ -87,7 +86,6 @@ export function Control({
   state,
   disabled,
   loading,
-  loadingLabel,
   toggle,
   selected,
   iconOnly,
@@ -102,7 +100,6 @@ export function Control({
   const [focused, setFocused] = useState(false);
   const pending = !!loading && !disabled;
   const blocked = pending || !!disabled;
-  useAnnouncement(pending ? loadingLabel : undefined);
 
   const palette = `ki-button-${variant === 'outline' ? 'secondary' : variant}-${tone}` as const;
   const interacting = pressed && !blocked;

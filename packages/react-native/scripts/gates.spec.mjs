@@ -65,9 +65,21 @@ it('keeps disclosure-specific code out of the production button import', async (
   expect(text.match(/\b(?:disclosure|expanded)\b/u)?.[0]).toBeUndefined();
 });
 
+it('bundles Toast dismissal without the Icon Button component', async () => {
+  const { bundleNativeEntry } = await import('./size.mjs');
+  const { metafile } = bundleNativeEntry('./ki-toast', { metafile: true });
+  const iconButtonChunks = Object.keys(metafile.inputs)
+    .filter((path) => path.startsWith('dist/'))
+    .filter((path) => {
+      const source = readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+      return /^\/\/ src\/ki-icon-button\.tsx$/mu.test(source);
+    });
+  expect(iconButtonChunks).toEqual([]);
+});
+
 it('keeps the Timeline pair limit equal to the sum of its entry caps', async () => {
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6518);
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6447);
 });

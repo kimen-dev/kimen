@@ -16,7 +16,6 @@ import '../../elements/icons/chevron-left.js';
 import '../../elements/icons/chevron-right.js';
 import { useAnnouncement } from './activity.js';
 import { Control } from './control.js';
-import { resolveKiButtonProps } from './generated/ki-button.js';
 import { resolveKiPaginationProps } from './generated/ki-pagination.js';
 import type { KiPaginationProps } from './generated/ki-pagination.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
@@ -144,7 +143,6 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
       },
     },
   };
-  const button = resolveKiButtonProps({});
 
   function pageAction(number: number, position: 'previous' | 'next' | 'page'): ReactElement {
     const isPage = position === 'page';
@@ -169,7 +167,6 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
         tone="neutral"
         size="md"
         loading={false}
-        loadingLabel={button.loadingLabel}
         toggle={false}
         selected={current}
         onActivate={() => {
