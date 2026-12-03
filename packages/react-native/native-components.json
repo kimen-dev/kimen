@@ -8029,5 +8029,100 @@
     "trackOmissions": {
       "open": "Distinguish a host reset to false from an omitted open prop."
     }
+  },
+  "ki-wizard": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:footer"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-card-bg",
+          "css:--ki-card-body-padding",
+          "css:--ki-card-border-color",
+          "css:--ki-card-border-width",
+          "css:--ki-card-fg",
+          "css:--ki-card-footer-padding",
+          "css:--ki-card-radius",
+          "css:--ki-density-space-scale",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-outline-hairline-width",
+          "css:--ki-text-med-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-wizard-footer-border",
+          "css:--ki-wizard-gap"
+        ],
+        "reason": "React Native uses generated theme values and exposes no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "306-react-native-navigation-workflows",
+        "heading": "ki-wizard",
+        "spec": "218-ki-wizard"
+      }
+    ],
+    "portableDeclaration": "components/ki-wizard/ki-wizard.d.ts",
+    "nativeTypes": {
+      "event:ki-finish": {
+        "reason": "Use the native form controller payload, preserving files and repeated values across steps. Descriptors retain the MIME type and byte count.",
+        "source": "CustomEvent<KiFormSubmission>",
+        "type": "{ values: Readonly<Record<string, string | number | boolean | { name: string; type: string; size: number; uri: string } | readonly (string | number | boolean | { name: string; type: string; size: number; uri: string })[]>> }"
+      }
+    },
+    "memberGuidance": {
+      "event:ki-finish": {
+        "text": "Reports the portable submitted values of all validated steps, including repeat values and file descriptors.",
+        "reason": "Native forms expose portable values rather than FormData."
+      }
+    }
+  },
+  "ki-wizard-step": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-text-high-em",
+          "css:--ki-text-med-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-line-height-title-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-title-2",
+          "css:--ki-typography-weight-body-semibold",
+          "css:--ki-wizard-step-gap"
+        ],
+        "reason": "React Native uses generated theme values and exposes no CSS custom properties."
+      },
+      {
+        "members": ["method:focusStep", "method:getFormData", "method:validate"],
+        "reason": "The native step exposes these methods through wizardStepRef and uses portable entries in place of FormData."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "306-react-native-navigation-workflows",
+        "heading": "ki-wizard-step",
+        "spec": "218-ki-wizard"
+      }
+    ],
+    "portableDeclaration": "components/ki-wizard-step/ki-wizard-step.d.ts",
+    "hostMembers": {
+      "wizardStepRef": "Provides validate, screen-reader focus and native form data methods."
+    },
+    "memberGuidance": {
+      "prop:stepId": {
+        "text": "Stable identifier used by ki-wizard.current. An omitted identifier follows the mounted native step instance.",
+        "reason": "React Native has no HTML id fallback."
+      }
+    }
   }
 }

@@ -451,6 +451,14 @@
       "types": "./dist/types/react-native/src/ki-user-menu.d.ts",
       "import": "./dist/ki-user-menu.js"
     },
+    "./ki-wizard": {
+      "types": "./dist/types/react-native/src/ki-wizard.d.ts",
+      "import": "./dist/ki-wizard.js"
+    },
+    "./ki-wizard-step": {
+      "types": "./dist/types/react-native/src/ki-wizard-step.d.ts",
+      "import": "./dist/ki-wizard-step.js"
+    },
     "./theme": {
       "types": "./dist/types/react-native/src/theme.d.ts",
       "import": "./dist/theme.js"
@@ -899,6 +907,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-user-menu.d.ts",
       "import": "./dist/theme/onmars/ki-user-menu.js"
     },
+    "./theme/onmars/ki-wizard": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-wizard.d.ts",
+      "import": "./dist/theme/onmars/ki-wizard.js"
+    },
+    "./theme/onmars/ki-wizard-step": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-wizard-step.d.ts",
+      "import": "./dist/theme/onmars/ki-wizard-step.js"
+    },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
       "import": "./dist/theme/material3.js"
@@ -1338,6 +1354,14 @@
     "./theme/material3/ki-user-menu": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-user-menu.d.ts",
       "import": "./dist/theme/material3/ki-user-menu.js"
+    },
+    "./theme/material3/ki-wizard": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-wizard.d.ts",
+      "import": "./dist/theme/material3/ki-wizard.js"
+    },
+    "./theme/material3/ki-wizard-step": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-wizard-step.d.ts",
+      "import": "./dist/theme/material3/ki-wizard-step.js"
     }
   },
   "sideEffects": [

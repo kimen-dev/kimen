@@ -265,6 +265,9 @@
       "#kimen-shared/ki-user-menu-selection": [
         "../../../elements/src/components/ki-user-menu/ki-user-menu.selection.ts"
       ],
+      "#kimen-shared/ki-wizard-state": [
+        "../../../elements/src/components/ki-wizard/ki-wizard.state.ts"
+      ],
       "#kimen-shared/layout-gap": [
         "../../../elements/src/utils/layout-gap.ts"
       ],
@@ -646,6 +649,12 @@
       "@kimen/react-native/theme/onmars/ki-user-menu": [
         "./tokens/onmars/ki-user-menu.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-wizard": [
+        "./tokens/onmars/ki-wizard.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-wizard-step": [
+        "./tokens/onmars/ki-wizard-step.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -975,6 +984,12 @@
       ],
       "@kimen/react-native/theme/material3/ki-user-menu": [
         "./tokens/material3/ki-user-menu.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-wizard": [
+        "./tokens/material3/ki-wizard.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-wizard-step": [
+        "./tokens/material3/ki-wizard-step.ts"
       ]
     }
   }

@@ -1,0 +1,173 @@
+// @native:ki-wizard
+// @native:ki-wizard-step
+// @spec:218-ki-wizard
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { createRef } from 'react';
+import { AccessibilityInfo, Text } from 'react-native';
+import { useKiFormField } from '@kimen/react-native/ki-form';
+import type { KiNativeFormFile, KiNativeFormField } from '@kimen/react-native/ki-form';
+import { KiWizard } from '@kimen/react-native/ki-wizard';
+import { KiWizardStep } from '@kimen/react-native/ki-wizard-step';
+import type { KiWizardStepProps } from '@kimen/react-native/ki-wizard-step';
+import { wizards } from './navigation-workflows-support.js';
+import { action, material, mockScreenReaderTarget, styles } from './overlay-support.js';
+
+const { renderOverlay, overlayTheme } = wizards;
+
+it('S1 S2 S3 advances, focuses Review after it is visible, and returns to a mounted Workspace', async () => {
+  const target = mockScreenReaderTarget('Review');
+  const onKiStepChange = jest.fn();
+  try {
+    await renderOverlay(
+      <KiWizard onKiStepChange={onKiStepChange}>
+        <KiWizardStep stepId="workspace" label="Workspace">
+          <Text>Studio</Text>
+        </KiWizardStep>
+        <KiWizardStep stepId="review" label="Review">
+          <Text>Ready</Text>
+        </KiWizardStep>
+      </KiWizard>,
+    );
+    expect(target.focus).not.toHaveBeenCalled();
+    await fireEvent(action('Next'), 'accessibilityTap');
+    expect(screen.getByRole('header', { name: 'Review' })).toBeOnTheScreen();
+    expect(screen.getByText('Workspace, Completed')).toBeOnTheScreen();
+    expect(target.focus).toHaveBeenCalledWith(target.nativeTag);
+    expect(onKiStepChange).toHaveBeenNthCalledWith(1, { current: 'review' });
+
+    await fireEvent.press(action('Back'));
+    expect(screen.getByText('Studio')).toBeOnTheScreen();
+    expect(screen.queryByText('Ready')).toBeNull();
+    expect(onKiStepChange).toHaveBeenNthCalledWith(2, { current: 'workspace' });
+    expect(onKiStepChange).toHaveBeenCalledTimes(2);
+  } finally {
+    target.restore();
+  }
+});
+
+it('S4 blocks progress and focuses the invalid required field', async () => {
+  const native = jest.requireActual<{ findNodeHandle: unknown }>('react-native');
+  jest
+    .spyOn(native, 'findNodeHandle', 'get')
+    .mockReturnValue((node: { props: { accessibilityLabel?: string } }) =>
+      node.props.accessibilityLabel === 'Workspace name Required' ? 705 : undefined,
+    );
+  const focus = jest
+    .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+    .mockImplementation(() => undefined);
+  await renderOverlay(
+    <KiWizard>
+      <KiWizardStep
+        stepId="workspace"
+        label="Workspace"
+        schema={{
+          type: 'object',
+          properties: { workspace: { type: 'string', title: 'Workspace name' } },
+          required: ['workspace'],
+        }}
+      />
+      <KiWizardStep stepId="review" label="Review">
+        <Text>Ready</Text>
+      </KiWizardStep>
+    </KiWizard>,
+  );
+  await screen.findByLabelText('Workspace name Required');
+  await fireEvent.press(action('Next'));
+  expect(screen.queryByText('Ready')).toBeNull();
+  expect(screen.getByRole('header', { name: 'Workspace' })).toBeOnTheScreen();
+  expect(screen.getByText('Check the following fields')).toBeOnTheScreen();
+  expect(focus).toHaveBeenCalledWith(705);
+});
+
+it('S5 respects the native footer boundary token and allows the status text to scale', async () => {
+  await renderOverlay(
+    <KiWizard statusLabel="Saved">
+      <KiWizardStep label="Workspace" />
+    </KiWizard>,
+    { theme: material, scheme: 'dark', tokens: { 'ki-wizard-footer-border': '#fafafa' } },
+  );
+  const status = screen.getByText('Step 1 of 1 · Saved');
+  const boundary = status.parent?.queryAll((node) => styles(node).borderBottomColor === '#fafafa');
+  expect(boundary).toHaveLength(1);
+  expect(status.props.allowFontScaling).not.toBe(false);
+});
+
+const firstFile: KiNativeFormFile = {
+  name: 'workspace.csv',
+  type: 'text/csv',
+  size: 23,
+  uri: 'file:///workspace.csv',
+};
+const secondFile: KiNativeFormFile = {
+  name: 'review.png',
+  type: 'image/png',
+  size: 813,
+  uri: 'file:///review.png',
+};
+
+function AuthoredField(props: KiNativeFormField) {
+  useKiFormField(props);
+  return <Text>{props.name}</Text>;
+}
+
+it('S6 finishes with ordered repeated files and preserves their MIME types and byte sizes', async () => {
+  const onKiFinish = jest.fn();
+  const validate = jest.fn(() => undefined);
+  await renderOverlay(
+    <KiWizard onKiFinish={onKiFinish}>
+      <KiWizardStep stepId="workspace" label="Workspace">
+        <AuthoredField name="workspace" value="Studio" validate={validate} />
+        <AuthoredField name="files" value={[firstFile, 'note']} />
+      </KiWizardStep>
+      <KiWizardStep stepId="review" label="Review">
+        <AuthoredField name="files" value={secondFile} validate={validate} />
+      </KiWizardStep>
+    </KiWizard>,
+  );
+  await fireEvent.press(action('Next'));
+  expect(onKiFinish).not.toHaveBeenCalled();
+  await fireEvent(action('Finish'), 'accessibilityTap');
+  expect(validate).toHaveBeenCalledTimes(3);
+  expect(onKiFinish).toHaveBeenCalledTimes(1);
+  expect(onKiFinish).toHaveBeenCalledWith({
+    values: { workspace: 'Studio', files: [firstFile, 'note', secondFile] },
+  });
+});
+
+it('S7 makes the first late-arriving step current without moving focus', async () => {
+  const target = mockScreenReaderTarget('Workspace');
+  try {
+    const view = await renderOverlay(<KiWizard />);
+    await view.rerender(
+      overlayTheme(
+        <KiWizard>
+          <KiWizardStep label="Workspace" />
+        </KiWizard>,
+      ),
+    );
+    expect(screen.getByRole('header', { name: 'Workspace' })).toBeOnTheScreen();
+    expect(screen.getByText('Workspace, Current')).toBeOnTheScreen();
+    expect(target.focus).not.toHaveBeenCalled();
+  } finally {
+    target.restore();
+  }
+});
+
+it('keeps stable step methods that read newly committed values on the same instance', async () => {
+  const ref =
+    createRef<
+      NonNullable<Extract<KiWizardStepProps['wizardStepRef'], { current: unknown }>>['current']
+    >();
+  const viewFor = (value: string) => (
+    <KiWizardStep label="Workspace" wizardStepRef={ref}>
+      <AuthoredField name="workspace" value={value} />
+    </KiWizardStep>
+  );
+  const view = await renderOverlay(viewFor('Studio'));
+  const controller = ref.current;
+  expect(controller).not.toBeNull();
+  await view.rerender(overlayTheme(viewFor('New Studio')));
+  expect(ref.current).toBe(controller);
+  await expect(controller?.getFormData()).resolves.toEqual([['workspace', 'New Studio']]);
+});
