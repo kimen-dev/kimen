@@ -12,7 +12,6 @@ import * as z from 'zod/mini';
 
 import { catalogStructure } from './generated/catalog-structure.js';
 import { isNativePrimitive, nativeEntryViolation } from './primitives.js';
-import { inheritCatalogNarrowing } from './provenance.js';
 import { propNameViolation } from './prop-names.js';
 import { isCompatibleSchemaVersion } from './schema-version.js';
 import { tagGrammarViolation } from './tag-grammar.js';
@@ -393,6 +392,7 @@ function checkEntry(
   entry: ParsedEntry,
   issues: RegistrationIssue[],
   pathRoot = 'definition.components',
+  restricted = false,
 ): void {
   const fromBase = pathRoot !== 'definition.components';
   const path = `${pathRoot}.${key}`;
@@ -430,7 +430,7 @@ function checkEntry(
     });
   }
   for (const field of GUIDANCE_FIELDS) {
-    if (entry[field].trim() === '') {
+    if (!restricted && entry[field].trim() === '') {
       issues.push({
         code: 'missing-guidance',
         message: `"${entry.tag}" ${field} guidance is required and must not be blank`,
@@ -654,9 +654,10 @@ export function createCatalog(
         if (!parsedBase.success) {
           issues.push(...baseSchemaIssues(parsedBase.error));
         } else {
+          restricted = baseRecord['restricted'] === true;
           baseComponents = {};
           for (const [key, entry] of Object.entries(parsedBase.data)) {
-            checkEntry(key, entry, issues, 'options.extend.components');
+            checkEntry(key, entry, issues, 'options.extend.components', restricted);
             baseComponents[key] = normalizeEntry(entry);
           }
           for (const [key] of entries) {
@@ -669,7 +670,6 @@ export function createCatalog(
               });
             }
           }
-          restricted = baseRecord['restricted'] === true;
           const versionCandidate = baseRecord['elementsVersion'];
           if (typeof versionCandidate === 'string') {
             baseElementsVersion = versionCandidate;
@@ -696,6 +696,5 @@ export function createCatalog(
     ...(baseElementsVersion === undefined ? {} : { elementsVersion: baseElementsVersion }),
     ...(restricted ? { restricted: true } : {}),
   };
-  if (base !== undefined) inheritCatalogNarrowing(catalog, base);
   return { catalog: deepFreeze(catalog), issues: [], ok: true };
 }

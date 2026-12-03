@@ -16,15 +16,12 @@ const SENTENCE = /\S[\s\S]*?(?:[.!?](?=\s|$)|$)/gu;
 
 const totalPlots = chartPlotContracts().length;
 
-function bindingScope(entry: CatalogEntry, narrowed: readonly string[] | undefined) {
+function bindingScope(entry: CatalogEntry) {
   const eligible = entry.tag === 'ki-chart' ? chartPlotContracts(entry.props) : undefined;
   return (fields: readonly unknown[], scope: unknown): boolean => {
     if (
       !fields.every(
-        (name): name is string =>
-          typeof name === 'string' &&
-          Object.hasOwn(entry.props, name) &&
-          (!narrowed?.includes(name) || (eligible !== undefined && name === 'type')),
+        (name): name is string => typeof name === 'string' && Object.hasOwn(entry.props, name),
       )
     ) {
       return false;
@@ -80,12 +77,8 @@ function allowedProse(
   return (text.match(SENTENCE) ?? []).filter((sentence) => reviewed.has(sentence)).join(' ');
 }
 
-export function filterProse(
-  entry: CatalogEntry,
-  closedTree: boolean,
-  narrowed?: readonly string[],
-): CatalogEntry {
-  const applies = bindingScope(entry, narrowed);
+export function filterProse(entry: CatalogEntry, closedTree: boolean): CatalogEntry {
+  const applies = bindingScope(entry);
   const keep = (field: string, text: string) =>
     allowedProse(entry, field, text, closedTree, applies);
   const fields = (group: string, sources: Readonly<Record<string, string>>) =>

@@ -465,11 +465,24 @@ it.each([undefined, 'available-props'] as const)(
         props: { mode: { ...entry.props.mode, values: ['current'] } },
       },
     });
-    for (const verbosity of [undefined, 'compact'] as const) {
-      const text = promptText(catalogPrompt(narrowed, { guidance, verbosity }));
-      expect(text).toContain('`mode` (enum: "current")');
-      expect(text).toContain('Shows the workflow status.');
-      expect(text).not.toContain('legacy');
+    for (const copy of [{ ...narrowed }, structuredClone(narrowed), narrowed]) {
+      for (const verbosity of [undefined, 'compact'] as const) {
+        const text = promptText(catalogPrompt(copy, { guidance, verbosity }));
+        expect(text).toContain('`mode` (enum: "current")');
+        expect(text).toContain('Shows the workflow status.');
+        expect(text).not.toContain('legacy');
+      }
     }
+    expect(narrowed.components[tag]?.props.mode).not.toHaveProperty('default');
+    expect(JSON.stringify(narrowed)).not.toContain('legacy');
+    const extension = createCatalog(
+      { components: { 'extra-status': { ...entry, tag: 'extra-status' } } },
+      { extend: structuredClone(narrowed) },
+    );
+    expect(extension.ok).toBe(true);
+    if (!extension.ok) throw new Error(JSON.stringify(extension.issues));
+    expect(
+      promptText(catalogPrompt(extension.catalog, { components: [tag], guidance })),
+    ).not.toContain('legacy');
   },
 );

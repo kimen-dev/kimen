@@ -1,25 +1,4 @@
-import {
-  type Catalog,
-  type CatalogEntry,
-  type CatalogPropConstraint,
-  deepFreeze,
-} from './validate.js';
-
-const narrowed = /* @__PURE__ */ new WeakMap<Catalog, ReadonlyMap<string, readonly string[]>>();
-
-function propNarrowed(
-  name: string,
-  original: CatalogPropConstraint,
-  props: CatalogEntry['props'],
-): boolean {
-  if (!Object.hasOwn(props, name)) return true;
-  const values = props[name]?.values;
-  return (
-    original.values?.some(
-      (value) => !Array.isArray(values) || !Array.prototype.includes.call(values, value),
-    ) === true
-  );
-}
+import { type Catalog, type CatalogEntry, deepFreeze } from './validate.js';
 
 /** Reads the copyable restriction marker without evaluating an accessor. */
 export function catalogRestriction(catalog: object): boolean | null {
@@ -57,16 +36,6 @@ function hasDataProperties(catalog: object): boolean {
   return true;
 }
 
-export function inheritCatalogNarrowing(catalog: Catalog, base: Catalog): void {
-  const props = narrowed.get(base);
-  if (props) narrowed.set(catalog, props);
-}
-
-/** Gets the props whose contract was narrowed by restrictCatalog. */
-export function catalogNarrowedProps(catalog: Catalog, tag: string): readonly string[] | undefined {
-  return narrowed.get(catalog)?.get(tag);
-}
-
 // Scene contracts carry an executable validator for local rendering. Keep it
 // callable in the original restriction and out of serialized artifact data.
 function copyCatalogData<T>(data: T): T {
@@ -82,20 +51,73 @@ function copyCatalogData<T>(data: T): T {
   return copy as T;
 }
 
+function restrictEntry(entry: CatalogEntry, before: CatalogEntry | undefined): CatalogEntry {
+  const narrowed = new Set<string>();
+  const props = Object.fromEntries(
+    Object.entries(entry.props).map(([name, constraint]) => {
+      const previous = before?.props[name]?.values;
+      const { values, default: fallback, ...rest } = constraint;
+      if (
+        values &&
+        previous?.some((value) => !values.includes(value)) &&
+        !(entry.tag === 'ki-chart' && name === 'type')
+      ) {
+        narrowed.add(name);
+      }
+      return [
+        name,
+        values && typeof fallback === 'string' && !values.includes(fallback)
+          ? { ...rest, values }
+          : constraint,
+      ] as const;
+    }),
+  );
+  for (const name of Object.keys(before?.props ?? {})) {
+    if (!Object.hasOwn(props, name)) narrowed.add(name);
+  }
+  if (entry.guidanceProps === undefined || narrowed.size === 0) return { ...entry, props };
+  const reviewed = (entry.propGuidance ?? []).filter(({ props: fields }) =>
+    fields.every((name) => Object.hasOwn(props, name) && !narrowed.has(name)),
+  );
+  const keep = (field: string, text: string) =>
+    (text.match(/\S[\s\S]*?(?:[.!?](?=\s|$)|$)/gu) ?? [])
+      .filter((sentence) =>
+        reviewed.some((binding) => binding.field === field && binding.text === sentence),
+      )
+      .join(' ');
+  const fields = (group: string, sources: Readonly<Record<string, string>>) =>
+    Object.fromEntries(
+      Object.entries(sources).map(([name, text]) => [name, keep(`${group}.${name}`, text)]),
+    );
+  return {
+    ...entry,
+    description: keep('description', entry.description),
+    whenToUse: keep('whenToUse', entry.whenToUse),
+    whenNotToUse: keep('whenNotToUse', entry.whenNotToUse),
+    props: Object.fromEntries(
+      Object.entries(props).map(([name, prop]) => [
+        name,
+        { ...prop, description: keep(`props.${name}`, prop.description) },
+      ]),
+    ),
+    events: fields('events', entry.events),
+    slots: fields('slots', entry.slots),
+    propGuidance: reviewed,
+  };
+}
+
 /** Creates an explicitly restricted catalog from the host's filtered component map. */
 export function restrictCatalog(catalog: Catalog, components: Catalog['components']): Catalog {
-  const result = deepFreeze(copyCatalogData<Catalog>({ ...catalog, components, restricted: true }));
-  const changes = new Map<string, readonly string[]>();
-  for (const [tag, { props }] of Object.entries(components)) {
-    const changed = new Set(catalogNarrowedProps(catalog, tag));
-    const before = Object.hasOwn(catalog.components, tag)
-      ? catalog.components[tag]?.props
-      : undefined;
-    for (const [name, prop] of Object.entries(before ?? {})) {
-      if (propNarrowed(name, prop, props)) changed.add(name);
-    }
-    if (changed.size > 0) changes.set(tag, Object.freeze([...changed]));
-  }
-  narrowed.set(result, changes);
-  return result;
+  const selected = Object.fromEntries(
+    Object.entries(components).map(([tag, entry]) => [
+      tag,
+      restrictEntry(
+        entry,
+        Object.hasOwn(catalog.components, tag) ? catalog.components[tag] : undefined,
+      ),
+    ]),
+  );
+  return deepFreeze(
+    copyCatalogData<Catalog>({ ...catalog, components: selected, restricted: true }),
+  );
 }
