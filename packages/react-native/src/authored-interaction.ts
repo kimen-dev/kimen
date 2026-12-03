@@ -5,7 +5,8 @@ import type { GestureResponderHandlers } from 'react-native';
 
 import { isMarkedInteractive } from './interactive-mark.js';
 
-interface ActionProps extends GestureResponderHandlers {
+interface ActionProps
+  extends Pick<GestureResponderHandlers, 'onResponderGrant' | 'onResponderRelease'> {
   readonly children?: ReactNode;
   readonly accessibilityLabel?: string;
   readonly accessibilityRole?: string;
@@ -19,11 +20,33 @@ interface ActionProps extends GestureResponderHandlers {
   readonly accessibilityActions?: readonly unknown[];
 }
 
-const actionRoles = new Set(['button', 'checkbox', 'link', 'radio', 'switch', 'slider']);
+const actionRoles = new Set([
+  'adjustable',
+  'button',
+  'checkbox',
+  'combobox',
+  'dropdownlist',
+  'imagebutton',
+  'keyboardkey',
+  'link',
+  'menuitem',
+  'option',
+  'radio',
+  'scrollbar',
+  'search',
+  'searchbox',
+  'slider',
+  'spinbutton',
+  'switch',
+  'tab',
+  'togglebutton',
+  'treeitem',
+]);
 
 export function isAuthoredControl(node: ReactNode): node is ReactElement<ActionProps> {
   if (!isValidElement<ActionProps>(node)) return false;
   const { type, props } = node;
+  // React Native calls responder predicates during gestures with the actual event.
   return (
     type === Pressable ||
     type === TextInput ||
@@ -37,18 +60,8 @@ export function isAuthoredControl(node: ReactNode): node is ReactElement<ActionP
       props.onValueChange,
       props.onAccessibilityTap,
       props.onAccessibilityAction,
-      props.onStartShouldSetResponder,
-      props.onStartShouldSetResponderCapture,
-      props.onMoveShouldSetResponder,
-      props.onMoveShouldSetResponderCapture,
       props.onResponderGrant,
-      props.onResponderMove,
-      props.onResponderReject,
       props.onResponderRelease,
-      props.onResponderStart,
-      props.onResponderEnd,
-      props.onResponderTerminate,
-      props.onResponderTerminationRequest,
     ].some((handler) => typeof handler === 'function')
   );
 }

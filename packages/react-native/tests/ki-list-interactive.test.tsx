@@ -229,7 +229,7 @@ const selectionModes = [
 ] as const;
 
 it.each(selectionModes)(
-  'S2 S6 S8 excludes responder Views from the $role name and value',
+  'S2 S6 S8 excludes authored responder actions from the $role name and value',
   async ({ selection, role }) => {
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);
     const change = jest.fn();
@@ -238,9 +238,6 @@ it.each(selectionModes)(
         <KiListItem>
           <View>
             <Text>North</Text>
-            <View onStartShouldSetResponder={() => true}>
-              <Text>Preview</Text>
-            </View>
             <View onResponderRelease={jest.fn()}>
               <Text>Remove</Text>
             </View>
@@ -312,5 +309,53 @@ it.each(selectionModes)(
     await fireEvent.press(choice);
     expect(change.mock.calls).toEqual([[{ value: selection === 'single' ? name : [name] }]]);
     expect(choice).toHaveProp('accessibilityLabel', name);
+  },
+);
+
+it.each(selectionModes)(
+  'S2 S6 S8 keeps capture-only View text in the $role name and value',
+  async ({ selection, role }) => {
+    const capture = jest.fn(() => false);
+    const change = jest.fn();
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <View onStartShouldSetResponderCapture={capture}>
+            <Text>North</Text>
+          </View>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    const choice = screen.getByRole(role);
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value: selection === 'single' ? 'North' : ['North'] }]]);
+    expect(choice).toHaveProp('accessibilityLabel', 'North');
+    expect(capture).not.toHaveBeenCalled();
+  },
+);
+
+it.each(selectionModes)(
+  'S2 S6 S8 keeps passive responder Text in the $role name and value',
+  async ({ selection, role }) => {
+    const start = jest.fn(() => true);
+    const termination = jest.fn(() => false);
+    const change = jest.fn();
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <Text onStartShouldSetResponder={start} onResponderTerminationRequest={termination}>
+            North
+          </Text>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    const choice = screen.getByRole(role);
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value: selection === 'single' ? 'North' : ['North'] }]]);
+    expect(choice).toHaveProp('accessibilityLabel', 'North');
+    expect(start).not.toHaveBeenCalled();
+    expect(termination).not.toHaveBeenCalled();
   },
 );
