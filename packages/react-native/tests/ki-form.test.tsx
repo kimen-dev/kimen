@@ -5,7 +5,7 @@
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, TextInput } from 'react-native';
+import { AccessibilityInfo, TextInput, View } from 'react-native';
 import type { ComponentRef } from 'react';
 import { KiForm, useKiFormField } from '@kimen/react-native/ki-form';
 import type { KiNativeFormController, KiNativeFormFile } from '@kimen/react-native/ki-form';
@@ -340,3 +340,65 @@ it.each(['constructor', '__proto__', 'toString', 'hasOwnProperty'])(
     });
   },
 );
+
+it('S1 S3 S6 reads nested fields again after equal-size keyed wrappers trade places', async () => {
+  const controller = { current: null as KiNativeFormController | null };
+  const submit = jest.fn();
+  const focus = jest
+    .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+    .mockImplementation(() => undefined);
+  let invalid = false;
+  function Field({ file, y }: { file: boolean; y: number }) {
+    const target = useRef<ComponentRef<typeof TextInput>>(null);
+    useKiFormField({
+      name: 'route',
+      label: file ? 'File' : 'Text',
+      target,
+      value: file ? firstFile : 'North',
+      validate: () => (invalid ? 'Enter a route' : ''),
+    });
+    return (
+      <TextInput
+        ref={(node) => {
+          target.current = node;
+          if (!node) return;
+          Object.defineProperty(node, 'canonical', {
+            configurable: true,
+            value: { nativeTag: file ? 252 : 251 },
+          });
+          node.measureLayout = (_form, success) => {
+            success(0, y, 44, 44);
+          };
+        }}
+      />
+    );
+  }
+  const sample = (order: boolean[]) => (
+    <KiForm onKiSubmit={submit} formRef={controller}>
+      {order.map((file, index) => (
+        <View key={String(file)} style={{ width: 44, height: 44 }}>
+          <View>
+            <Field file={file} y={index * 44} />
+          </View>
+        </View>
+      ))}
+    </KiForm>
+  );
+  const view = await renderThemed(sample([false, true]), { groups });
+  expect(await controller.current?.getFormData()).toEqual([
+    ['route', 'North'],
+    ['route', firstFile],
+  ]);
+  await view.rerender(themed(sample([true, false]), { groups }));
+  expect(await controller.current?.getFormData()).toEqual([
+    ['route', firstFile],
+    ['route', 'North'],
+  ]);
+  await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+  expect(submit).toHaveBeenCalledWith({ values: { route: [firstFile, 'North'] } });
+  invalid = true;
+  await act(async () => {
+    expect(await controller.current?.validate()).toBe(false);
+  });
+  expect(focus).toHaveBeenCalledWith(252);
+});

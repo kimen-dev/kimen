@@ -106,6 +106,8 @@ export function KiForm(props: KiFormProps): ReactElement {
           (name) => fields.current.get(name)?.().target,
         ).map((field) => [field.name, field])
       : [...fields.current].map(([id, read]) => [id, read()]);
+    // A wrapper can move while the local layout frames stay unchanged.
+    for (const [id] of entries) measure(id);
     // Keep an unmeasured field's registration slot until its layout arrives.
     const measured = entries.flatMap((entry) => {
       const position = positions.current.get(entry[0]);
@@ -119,8 +121,8 @@ export function KiForm(props: KiFormProps): ReactElement {
     );
   }
 
-  function validateFields(focus: boolean): boolean {
-    const evaluated = modeledFields().map(([id, field]) => {
+  function validateFields(focus: boolean, rows = modeledFields()): boolean {
+    const evaluated = rows.map(([id, field]) => {
       return { id, field, message: field.disabled ? '' : (field.validate?.() ?? '') };
     });
     const result = aggregateFormValidity(evaluated, ({ message }) => message.trim() !== '');
@@ -129,14 +131,15 @@ export function KiForm(props: KiFormProps): ReactElement {
     return result.valid;
   }
 
-  function snapshot() {
-    return formEntries(modeledFields().map(([, field]) => field));
+  function snapshot(rows = modeledFields()) {
+    return formEntries(rows.map(([, field]) => field));
   }
 
   function submit() {
     setStatus(undefined);
-    if (!validateFields(true)) return;
-    const entries = snapshot();
+    const rows = modeledFields();
+    if (!validateFields(true, rows)) return;
+    const entries = snapshot(rows);
     const values = submittedValues(entries);
     options.onKiSubmit?.({ values });
     if (options.schema) {

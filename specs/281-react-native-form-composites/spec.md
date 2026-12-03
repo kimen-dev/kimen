@@ -419,7 +419,7 @@ Feature: Native form composites expose mobile actions
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | Native submits in measured visual order from top to bottom and logical start to end. Registration breaks ties and provides the initial order. The controller preserves portable file descriptors and repeated names. |
+| S1 | Adapted | Native measures fields against the form on every controller read and submits from top to bottom and logical start to end. The last measurement supplies a fallback. Registration order breaks ties and supplies the initial order. The controller preserves portable file descriptors and repeated names. |
 | S2 | Adapted | Native keyboard field submission and button activation call the controller. |
 | S3 | Adapted | The form announces errors in measured visual order and moves screen-reader focus to the first invalid field in that order. The web uses DOM order. |
 | S4 | Adapted | Reset invokes each authored field reset callback and restores schema defaults. |
