@@ -350,3 +350,49 @@ it('S9 recommends command and commandfor only for an offered dialog and names it
     await realm.happyDOM.close();
   }
 });
+
+it('S1 explains that only a non-blank confirm-label selects ki-confirm', async () => {
+  const catalog = offer(narrow('ki-dialog', []));
+  const realm = await fixtureDocument();
+  try {
+    for (const [label, expected] of [
+      [undefined, 'ki-close'],
+      ['', 'ki-close'],
+      [' \t ', 'ki-close'],
+      ['Confirm', 'ki-confirm'],
+    ] as const) {
+      const surface = realm.document.createElement('main');
+      const fired: string[] = [];
+      const props = {
+        heading: 'Details',
+        ...(label === undefined ? {} : { 'confirm-label': label }),
+      };
+      expect(
+        renderUiSpec(
+          {
+            version: 1,
+            actions: ['activate'],
+            root: { component: 'ki-dialog', action: 'activate', props },
+          },
+          { catalog, surface, closedTree: true, onAction: (action) => fired.push(action.action) },
+        ).ok,
+      ).toBe(true);
+      const dialog = surface.querySelector('ki-dialog');
+      const EventType = realm.document.defaultView?.Event;
+      if (!dialog || !EventType) throw new Error('dialog event fixture did not mount');
+      for (const event of ['ki-close', 'ki-confirm']) {
+        fired.length = 0;
+        dialog.dispatchEvent(new EventType(event, { bubbles: true }));
+        expect(fired).toEqual(event === expected ? ['activate'] : []);
+      }
+    }
+    for (const emit of [rootPrompt, catalogPrompt]) {
+      for (const verbosity of [undefined, 'compact'] as const) {
+        const text = promptText(emit(catalog, { closedTree: true, verbosity }));
+        expect(text).toContain('non-blank `confirm-label`');
+      }
+    }
+  } finally {
+    await realm.happyDOM.close();
+  }
+});

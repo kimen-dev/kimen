@@ -6,7 +6,7 @@ Feature: Catalog options for an MCP host
     Given a host has narrowed a stock, Animation or registered component
     When it derives a prompt from that catalog
     Then retained prose explicitly binds available fields and identifies an eligible plot when the plot set changes
-    And action guidance reflects the offered chip input values and the dialog's actual activation event
+    And action guidance reflects the offered chip input values and selects confirmation only for a non-blank dialog label
     And unreviewed consumer prose is absent
 
   # S2

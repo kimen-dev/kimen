@@ -138,16 +138,14 @@ const removableInstruction = 'set "removable" to true on input chips';
 const chipEvents = (input: boolean) =>
   `an action name fires on ki-change for filter${input ? removalEvent : ''} and ki-activate for assist, based on the chip or parent group type`;
 
-const modeEvents = new Map([
-  [
-    'ki-dialog',
-    'an action name fires on ki-confirm when "confirm-label" is set and on ki-close otherwise',
-  ],
-  [
-    'ki-prompt-input',
-    'an action name fires on ki-submit while idle and on ki-stop while streaming, and its data includes status and draft value; local files stay on the DOM event',
-  ],
-]);
+function modeEvent(tag: string, filtered: boolean): string | undefined {
+  if (tag === 'ki-dialog') {
+    const label = filtered ? 'there is a non-blank `confirm-label`' : '"confirm-label" is set';
+    return `an action name fires on ki-confirm when ${label} and on ki-close otherwise`;
+  }
+  if (tag === 'ki-prompt-input')
+    return 'an action name fires on ki-submit while idle and on ki-stop while streaming, and its data includes status and draft value; local files stay on the DOM event';
+}
 
 function plotLines(plots: [string, ChartPlotContract][], props: CatalogEntry['props']) {
   const profiles = new Set<ChartPlotProfile>();
@@ -235,7 +233,7 @@ function componentBlock(
     const activation = declared ?? dialog ?? (eventNames.length === 1 ? eventNames[0] : undefined);
     const mode = !filtered || (dialog && Object.hasOwn(entry.props, 'confirm-label'));
     const named =
-      (tag === 'ki-chip' ? chipEvents(inputChip) : mode ? modeEvents.get(tag) : undefined) ??
+      (tag === 'ki-chip' ? chipEvents(inputChip) : mode ? modeEvent(tag, filtered) : undefined) ??
       (activation === undefined
         ? 'an action name alone is rejected, so map each event that should act'
         : `an action name fires on \`${activation}\``);
