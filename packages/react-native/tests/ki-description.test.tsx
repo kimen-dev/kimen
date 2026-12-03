@@ -69,3 +69,32 @@ it('S4 S5 repaints the term and stacks values in compact column layout', async (
   expect(styles(term()).color).not.toBe(original);
   expect(styles(row()).flexDirection).toBe('column');
 });
+
+it('S1 S3 groups a term and value with a passive responder callback', async () => {
+  await renderThemed(
+    <KiDescriptionList label="Settings">
+      <KiDescription name="Region">
+        <Text onResponderTerminationRequest={() => false}>North</Text>
+      </KiDescription>
+    </KiDescriptionList>,
+    theme,
+  );
+  expect(screen.getByLabelText('Region: North')).toBeOnTheScreen();
+});
+
+it('S3 keeps actionable drag Text out of passive term and value grouping', async () => {
+  const claim = jest.fn(() => true);
+  await renderThemed(
+    <KiDescriptionList label="Settings">
+      <KiDescription name="Region">
+        <Text onStartShouldSetResponder={claim} onResponderMove={jest.fn()}>
+          North
+        </Text>
+      </KiDescription>
+    </KiDescriptionList>,
+    theme,
+  );
+  expect(screen.queryByLabelText('Region: North')).toBeNull();
+  expect(screen.getByText('North')).toBeOnTheScreen();
+  expect(claim).not.toHaveBeenCalled();
+});
