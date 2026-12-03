@@ -58,25 +58,17 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
   const row: TimelineItemInstance = useRef({ y: undefined, announced: false });
   useLayoutEffect(() => register?.(row), [register]);
 
-  const baseline = useRef<string | undefined>(undefined);
   const text =
     typeof children === 'string' || typeof children === 'number' ? String(children) : undefined;
   const reportSummary = useCallback(
     (value: string) => {
-      const summary = value.replace(/\s+/gu, ' ').trim();
-      const previous = baseline.current;
-      baseline.current = summary;
-      if (!row.current.initial || (previous !== undefined && previous !== summary)) {
-        announce?.(row, summary);
-      }
+      if (!row.current.initial) announce?.(row, value.replace(/\s+/gu, ' ').trim());
     },
     [announce],
   );
   useLayoutEffect(() => {
-    // A replacement prop can belong to a row React kept by position.
-    baseline.current = undefined;
     if (text !== undefined) reportSummary(text);
-  }, [children, text, reportSummary]);
+  }, [text, reportSummary]);
   const connect = timeline && timeline.last !== row;
   const [expanded, setExpanded] = useState(false);
   const timestamp = parseTimelineDate(datetime);

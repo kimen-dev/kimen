@@ -566,45 +566,51 @@ async function measureSummary(container: ReturnType<typeof screen.getByRole>, te
   await fireEvent(target, 'textLayout', { nativeEvent: { lines: [{ text }] } });
 }
 
-it('S7 leaves a pending summary to Suspense and announces its resolved text once', async () => {
-  const spoken = announce();
-  let resolve!: (text: string) => void;
-  const pending = new Promise<string>((complete) => {
-    resolve = complete;
-  });
-  const summary = (
-    <Suspense fallback={<Text>Loading review</Text>}>
-      <Text>{pending}</Text>
-    </Suspense>
-  );
-  await renderData(
-    <>
-      <KiTimeline label="Timeline summary">
-        <KiTimelineItem>{summary}</KiTimelineItem>
-      </KiTimeline>
-      <View accessibilityRole="list" accessibilityLabel="Reference summary">
-        {summary}
-      </View>
-    </>,
-    [timeline],
-  );
-  const timelineList = () => listHost('Timeline summary');
-  const referenceList = () => within(listHost('Reference summary'));
-  expect(referenceList().getByText('Loading review')).toBeOnTheScreen();
-  expect(within(timelineList()).getByText('Loading review')).toBeOnTheScreen();
-  await measureSummary(timelineList(), 'Loading review');
-  expect(spoken).not.toHaveBeenCalled();
-  await act(async () => {
-    resolve('Review published');
-    await pending;
-  });
-  expect(referenceList().getByText('Review published')).toBeOnTheScreen();
-  expect(within(timelineList()).getByText('Review published')).toBeOnTheScreen();
-  expect(within(timelineList()).queryByText('Loading review')).toBeNull();
-  await measureSummary(timelineList(), 'Review published');
-  await measureSummary(timelineList(), 'Review published');
-  expect(spoken.mock.calls).toEqual([['Review published', { queue: true }]]);
-});
+it.each([false, true])(
+  'S7 keeps an initial suspended summary quiet (parent rerender %s)',
+  async (rerender) => {
+    const spoken = announce();
+    let resolve!: (text: string) => void;
+    const pending = new Promise<string>((complete) => {
+      resolve = complete;
+    });
+    const feed = (label: string) => {
+      const summary = (
+        <Suspense fallback={<Text>Loading review</Text>}>
+          <Text>{pending}</Text>
+        </Suspense>
+      );
+      return (
+        <>
+          <KiTimeline label={label}>
+            <KiTimelineItem>{summary}</KiTimelineItem>
+          </KiTimeline>
+          <View accessibilityRole="list" accessibilityLabel="Reference summary">
+            {summary}
+          </View>
+        </>
+      );
+    };
+    const view = await renderData(feed('Timeline summary'), [timeline]);
+    const label = rerender ? 'Updated feed' : 'Timeline summary';
+    if (rerender) await view.rerender(dataView(feed(label), [timeline]));
+    expect(within(listHost('Reference summary')).getByText('Loading review')).toBeOnTheScreen();
+    expect(within(listHost(label)).getByText('Loading review')).toBeOnTheScreen();
+    await measureSummary(listHost(label), 'Loading review');
+    expect(spoken).not.toHaveBeenCalled();
+    await act(async () => {
+      resolve('Review published');
+      await pending;
+    });
+    expect(within(listHost('Reference summary')).getByText('Review published')).toBeOnTheScreen();
+    expect(within(listHost(label)).getByText('Review published')).toBeOnTheScreen();
+    expect(within(listHost(label)).queryByText('Loading review')).toBeNull();
+    await measureSummary(listHost(label), 'Review published');
+    await view.rerender(dataView(feed('Final feed'), [timeline]));
+    await measureSummary(listHost('Final feed'), 'Review published');
+    expect(spoken).not.toHaveBeenCalled();
+  },
+);
 
 function RemoveDuringLayout({ remove }: { remove: () => void }) {
   useLayoutEffect(remove, [remove]);
