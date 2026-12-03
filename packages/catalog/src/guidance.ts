@@ -12,6 +12,7 @@
  *
  * Internal module — not part of the package's public surface.
  */
+import { rememberDefaultCatalog } from './provenance.js';
 import type { Catalog } from './validate.js';
 
 /** The guidance prose of one custom element: what its structure leaves blank. */
@@ -51,8 +52,7 @@ function fill(record: Record<string, string>, text: Readonly<Record<string, stri
  * blanks, and the elements version it derives from. Only keys the structure
  * has are written, each where it is, so the result equals the catalog the
  * generator derived, key order included (the catalog tests compare them).
- * The copy shares nothing with `structure`: changing `catalogData` never
- * changes the catalog the boundary validates against by default.
+ * The immutable copy shares nothing with `structure`.
  * `generated/catalog.ts` gives the result the literal type the generator
  * prints for that catalog.
  */
@@ -79,9 +79,9 @@ export function withGuidance(
       }
     }
   }
-  return {
+  return rememberDefaultCatalog({
     catalogSchemaVersion: structure.catalogSchemaVersion,
     components: components as unknown as Catalog['components'],
     elementsVersion,
-  };
+  });
 }

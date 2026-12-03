@@ -95,8 +95,9 @@ Feature: Catalog options for an MCP host
 
   # S11
   Scenario: The main entry directs a restricted host to the matching artifact
-    Given a host has marked a restricted catalog or requested a closed tree
+    Given a host has narrowed a catalog or requested a closed tree
     When it requests a prompt, schema or tool from the main entry
     Then the diagnostic names the matching entry point for that artifact
-    And the host can derive the artifact from that entry point
+    And a structural copy or extension of a narrowed catalog receives the same diagnostic
+    And the emitter rejects accessor properties without reading them
 ```

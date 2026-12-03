@@ -21,10 +21,7 @@ export interface HostOptions extends DerivationOptions {
   readonly closedTree?: boolean;
 }
 
-/** Creates an explicitly restricted catalog from the host's filtered component map. */
-export function restrictCatalog(catalog: Catalog, components: Catalog['components']): Catalog {
-  return { ...catalog, components, restricted: true };
-}
+export { restrictCatalog } from '@kimen/catalog';
 
 export function isNarrowed([tag, { props, guidanceProps }]: ResolvedEntry, stock = false): boolean {
   const base = getCatalogEntry(tag)?.props ?? {};

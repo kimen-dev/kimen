@@ -351,6 +351,12 @@
           ],
           "signature": "generated data: the catalog generated from the elements manifest, sealed by catalog-sync"
         },
+        "catalogRestriction": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function catalogRestriction(catalog: object): boolean | null;"
+        },
         "chartPlotContracts": {
           "kinds": [
             "value"
@@ -440,6 +446,12 @@
             "value"
           ],
           "signature": "export declare function renderUiSpec(input: unknown, options: RenderOptions): RenderResult;"
+        },
+        "restrictCatalog": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function restrictCatalog(catalog: Catalog, components: Catalog['components']): Catalog;"
         },
         "selectSpecIcons": {
           "kinds": [

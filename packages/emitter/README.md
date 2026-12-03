@@ -78,12 +78,12 @@ the standard text. [See the cart surface recipe](https://kimen.dev/docs/guides/e
 ## Restricted catalogs
 
 For prop, enum or plot restrictions, pass the filtered component map to
-`restrictCatalog(catalog, components)` from either emitter subpath. It sets
-the `restricted: true` marker on the returned catalog. Use that same value
-with the emitter and the Catalog validator or renderer. Keep the marker
-when passing a copy to another host process. The root checks this marker
-without examining component entries and returns a `restricted-catalog`
-diagnostic naming the subpath.
+`restrictCatalog(catalog, components)` from either emitter subpath. Use the
+returned catalog with the emitter and the Catalog validator or renderer. Keep its
+`restricted: true` metadata when copying it between processes. The root
+recognizes catalogs created by Kimen and checks other catalogs against
+the built-in vocabulary once per object. A restricted catalog receives a
+`restricted-catalog` diagnostic naming the subpath.
 
 - `@kimen/emitter/prompt` exports `catalogPrompt`.
 - `@kimen/emitter/compact` exports `uiSpecJsonSchema` and `uiSpecTool` for full

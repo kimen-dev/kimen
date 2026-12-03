@@ -67,6 +67,7 @@ export {
   type LiveSurfaceOptions,
   type LiveTextOp,
 } from './live.js';
+export { catalogRestriction, restrictCatalog } from './provenance.js';
 export { contentModelViolation, NATIVE_PRIMITIVE_TAGS, textViolation } from './primitives.js';
 export {
   type CatalogCreationOptions,

@@ -579,7 +579,8 @@ your semantics.
 If an emitter host removes props, enum values or plots, create the marked
 catalog with `restrictCatalog(catalog, components)` from either Emitter
 subpath. Use the returned catalog at the Catalog boundary as well. Extending
-it with `createCatalog` preserves its restriction marker.
+it with `createCatalog` preserves its restriction, including narrowed built-in
+entries in an unmarked base.
 
 When no `catalog` option is supplied everything behaves exactly as before:
 the built-in generated catalog is the boundary and unknown tags — including
