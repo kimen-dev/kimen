@@ -84,7 +84,7 @@ Feature: Catalog options for an MCP host
     When the host derives prompt and schema artifacts for a closed tree
     Then the artifacts offer only literal catalog components and slot text
     And the schema rejects blocks and native primitives at any depth
-    And following reviewed instructions for dialog invokers, accessible names and source references renders a literal tree
+    And matching a citation ref to the source-id on a visible source resolves the citation
 
   # S10
   Scenario: The repair prompt explains a closed-tree violation

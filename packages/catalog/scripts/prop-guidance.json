@@ -115,15 +115,6 @@
         }
       ]
     },
-    "ki-citation": {
-      "props.ref": [
-        {
-          "text": "ID or source-id of the source.",
-          "binds": ["ref"],
-          "closedSafe": true
-        }
-      ]
-    },
     "ki-dialog": {
       "props.heading": [
         {
@@ -197,11 +188,6 @@
         {
           "text": "As a direct child of `ki-sources`.",
           "binds": [],
-          "closedSafe": true
-        },
-        {
-          "text": "In guarded specs\nuse `source-id` as the identifier on both the source and its citations.",
-          "binds": ["source-id"],
           "closedSafe": true
         }
       ],

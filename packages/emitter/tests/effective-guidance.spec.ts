@@ -225,7 +225,6 @@ it('S1 S9 restores reviewed dialog invokers, accessible names and source referen
     ['ki-dialog', 'Visible dialog title and accessible-name source.', ['heading']],
     ['ki-drawer', 'Provide a heading whenever the drawer opens.', ['heading']],
     ['ki-switch', 'Visible label and accessible name.', []],
-    ['ki-citation', 'ID or source-id of the source.', ['ref']],
   ] as const;
   for (const [tag, sentence, dependencies] of cases) {
     for (const verbosity of [undefined, 'compact'] as const) {
@@ -286,5 +285,24 @@ it('S1 S9 restores reviewed dialog invokers, accessible names and source referen
     expect(result).toEqual({ ok: true, diagnostics: [] });
   } finally {
     await realm.happyDOM.close();
+  }
+});
+
+it('S9 pairs the source-id on the offered source with ref on the citation', () => {
+  const fixtures = [narrow('ki-citation', []), narrow('ki-sources', [])];
+  const pairing =
+    'Use the same value in `ki-source.props["source-id"]` and `ki-citation.props.ref`.';
+  for (const verbosity of [undefined, 'compact'] as const) {
+    const options = { closedTree: true, verbosity };
+    const text = promptText(catalogPrompt(offer(...fixtures, narrow('ki-source', [])), options));
+    expect(text).toContain(pairing);
+    expect(text).not.toContain('ID or source-id');
+    expect(text).not.toContain('on both the source and its citations');
+    for (const names of [['source-id'], ['title'], ['href', 'snippet']]) {
+      const withheld = promptText(
+        catalogPrompt(offer(...fixtures, narrow('ki-source', names)), options),
+      );
+      expect(withheld).not.toContain(pairing);
+    }
   }
 });

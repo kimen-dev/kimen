@@ -1,4 +1,9 @@
-import { type CatalogEntry, chartPlotContracts, isChartPlotField } from '@kimen/catalog';
+import {
+  type CatalogEntry,
+  chartPlotContracts,
+  isChartPlotField,
+  validateCatalogProp,
+} from '@kimen/catalog';
 import { propBindings } from './generated/prop-guidance.js';
 import { isRecord, type ResolvedEntry } from './issues.js';
 
@@ -118,3 +123,23 @@ export const PROP_GUIDANCE = {
     return lines;
   },
 };
+
+export function compositionGuidance(entries: readonly ResolvedEntry[]): string[] {
+  const available = new Map(entries);
+  const accepts = (tag: string, name: string, value: string) => {
+    const props = available.get(tag)?.props;
+    const constraint = props && Object.hasOwn(props, name) ? props[name] : undefined;
+    return constraint !== undefined && !validateCatalogProp(tag, name, value, constraint);
+  };
+  if (
+    available.has('ki-sources') &&
+    accepts('ki-citation', 'ref', 'reference') &&
+    accepts('ki-source', 'source-id', 'reference') &&
+    accepts('ki-source', 'title', 'Reference title') &&
+    (accepts('ki-source', 'href', 'https://example.com/reference') ||
+      accepts('ki-source', 'snippet', 'Reference excerpt'))
+  ) {
+    return ['- Use the same value in `ki-source.props["source-id"]` and `ki-citation.props.ref`.'];
+  }
+  return [];
+}
