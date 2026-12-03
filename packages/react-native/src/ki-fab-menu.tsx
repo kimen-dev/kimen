@@ -247,13 +247,16 @@ export function KiFabMenu(props: KiFabMenuProps) {
   if (actionLayout.scope !== actionScope) setActionLayout({ scope: actionScope });
   const firstAction = actionLayout.scope === actionScope ? actionLayout.size : undefined;
   const triggerGap = tokens['ki-fab-menu-trigger-gap'];
+  const touchTarget = tokens['ki-layout-touch-target'];
   const fallbackSize = Math.max(
     tokens['ki-fab-size'],
     tokens['ki-fab-coarse-min-size'],
-    tokens['ki-layout-touch-target'],
+    touchTarget,
   );
-  const itemHeight = firstAction?.height ?? tokens['ki-layout-touch-target'];
-  const itemWidth = firstAction?.width ?? tokens['ki-layout-touch-target'];
+  const itemHeight =
+    firstAction?.height ??
+    Math.max(touchTarget, theme.value.tokens['ki-fab-menu-item-height'] ?? touchTarget);
+  const itemWidth = firstAction?.width ?? touchTarget;
   const padding = tokens['ki-layout-spacing-md'];
   const panelMaxWidth = tokens['ki-anchored-surface-max-width'];
   const scope = JSON.stringify([
@@ -304,7 +307,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
     gap: triggerGap,
     itemHeight,
     action: firstAction,
-    itemMinimum: tokens['ki-layout-touch-target'],
+    itemMinimum: touchTarget,
     panelMaxWidth,
     padding,
     canAnchor: decision.placement !== 'pending-frame',

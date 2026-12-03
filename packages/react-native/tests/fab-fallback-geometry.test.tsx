@@ -1,7 +1,7 @@
 // @native:ki-fab-menu
 // @spec:128-ki-fab-menu
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import fc from 'fast-check';
 import { Dimensions } from 'react-native';
 
@@ -14,7 +14,15 @@ import { tokens as menuMd } from '@kimen/react-native/theme/material3/ki-fab-men
 import { tokens as itemBase } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
 import { tokens as itemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
 import { compositeTests } from './composite-support.js';
-import { expandedFab, first, hosts, layout, measureFabFrames, styles } from './overlay-support.js';
+import {
+  expandedFab,
+  first,
+  hosts,
+  layout,
+  measureFabFrames,
+  presentAndLayoutFabCloser,
+  styles,
+} from './overlay-support.js';
 
 const { renderOverlay } = compositeTests([fabBase, fabMd], [menuBase, menuMd], [itemBase, itemMd]);
 const geometry = fc.record({
@@ -155,4 +163,50 @@ it.each(['ltr', 'rtl'] as const)(
     expect(cases).toBe(512);
   },
   120_000,
+);
+
+it.each(['ltr', 'rtl'] as const)(
+  'S13 fits the themed first action on the first visible frame before %s action layout',
+  async (direction) => {
+    jest.useFakeTimers();
+    const get = Dimensions.get.bind(Dimensions);
+    jest.spyOn(Dimensions, 'get').mockImplementation((target) => ({
+      ...get(target),
+      width: 320,
+      height: 128,
+    }));
+    measureFabFrames(
+      (callback) => {
+        callback(0, 0, 0, 0);
+      },
+      (callback) => {
+        callback(0, 0, 320, 128);
+      },
+    );
+    await renderOverlay(
+      <KiFabMenu open label="Actions">
+        <KiFabMenuItem>Report</KiFabMenuItem>
+        <KiFabMenuItem>Folder</KiFabMenuItem>
+      </KiFabMenu>,
+      {
+        direction,
+        tokens: { 'ki-fab-menu-item-height': 62, 'ki-fab-menu-trigger-gap': 24 },
+      },
+    );
+    await presentAndLayoutFabCloser();
+    await act(() => {
+      jest.runOnlyPendingTimers();
+    });
+
+    const close = first(expandedFab());
+    expect(close).toBeVisible();
+    expect(styles(close.parent ?? close).height).toBe(56);
+    const port = first(hosts('RCTScrollView'));
+    const { paddingVertical } = styles({ props: { style: port.props.contentContainerStyle } });
+    const { minHeight } = styles(screen.getByRole('menuitem', { name: 'Report' }));
+    expect(minHeight).toBe(62);
+    expect(Number(paddingVertical) + Number(minHeight)).toBeLessThanOrEqual(
+      Number(styles(port).maxHeight),
+    );
+  },
 );
