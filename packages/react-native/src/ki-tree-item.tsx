@@ -54,7 +54,10 @@ export function KiTreeItem(props: KiTreeItemProps) {
     tokens['ki-tree-touch-row-min'],
   );
   const boxSize = tokens['ki-tree-item-box-size'];
-  const indentation = ((row?.level ?? 1) - 1) * tokens['ki-tree-indent'];
+  const depth = ((row?.level ?? 1) - 1) * tokens['ki-tree-indent'];
+  const indentation = row
+    ? Math.min(depth, Math.max(0, row.availableWidth - target * (branch ? 2 : 1)))
+    : depth;
   const actions = disabled
     ? []
     : [

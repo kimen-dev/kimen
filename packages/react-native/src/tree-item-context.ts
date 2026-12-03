@@ -8,6 +8,7 @@ export const TreeItemContext = createContext<{
   mode: NonNullable<KiTreeProps['selection']>;
   label: ReactNode;
   level: number;
+  availableWidth: number;
   branch: boolean;
   expanded: boolean;
   checked: TreeCheck;

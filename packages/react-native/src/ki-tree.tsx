@@ -1,7 +1,7 @@
 import { shouldRequestTreeChildren } from '#kimen-shared/ki-tree-item-loading';
 import { canExpandTreeRow } from '#kimen-shared/ki-tree-selection';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import { resolveKiTreeProps } from './generated/ki-tree.js';
 import type { KiTreeProps } from './generated/ki-tree.js';
 import { NavigationName } from './navigation-accessibility.js';
@@ -17,6 +17,11 @@ type Notice = { key: string; expanded: boolean } | { selectedItems: readonly { k
 export function KiTree(props: KiTreeProps) {
   const { children, label, onKiSelectionChange, selection } = resolveKiTreeProps(props);
   const { direction, tokens } = useComponentTheme('ki-tree');
+  const { width: windowWidth } = useWindowDimensions();
+  const [width, setWidth] = useState<number>();
+  const padding = tokens['ki-tree-padding'];
+  const border = tokens['ki-tree-edge-width'];
+  const availableWidth = (width ?? windowWidth) - 2 * (padding + border);
   const [state, setState] = useState<{ inputs: TreeInputs; notices: readonly Notice[] }>(() => ({
     inputs: new Map(),
     notices: [],
@@ -95,14 +100,17 @@ export function KiTree(props: KiTreeProps) {
 
   return (
     <View
+      onLayout={({ nativeEvent }) => {
+        setWidth(nativeEvent.layout.width);
+      }}
       style={{
         direction,
         backgroundColor: tokens['ki-tree-bg'],
         borderRadius: tokens['ki-tree-radius'],
-        padding: tokens['ki-tree-padding'],
+        padding,
         gap: tokens['ki-tree-row-gap'],
         borderColor: tokens['ki-outline-control'],
-        borderWidth: tokens['ki-tree-edge-width'],
+        borderWidth: border,
       }}
     >
       <NavigationName label={label} role="group" />
@@ -115,6 +123,7 @@ export function KiTree(props: KiTreeProps) {
               mode: selection,
               label: row.label,
               level: row.level,
+              availableWidth,
               branch: row.branch,
               expanded: row.expanded,
               checked: row.checked,
