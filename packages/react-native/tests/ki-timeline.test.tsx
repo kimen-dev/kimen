@@ -898,3 +898,42 @@ it('S7 keeps plain Suspense fallback and resolved text in native Text hosts', as
   await advanceWindow();
   expect(spoken).toHaveBeenCalledTimes(1);
 });
+
+it('S7 walks a boxless fallback and leaves the hidden primary unread', async () => {
+  const spoken = announce();
+  const pending = new Promise<string>(() => {
+    // Keep the primary branch suspended at delivery.
+  });
+  const feed = (summary?: string | Promise<string>) => (
+    <KiTimeline>
+      {summary && (
+        <KiTimelineItem>
+          <Suspense
+            fallback={
+              <View style={{ display: 'contents' }}>
+                <View style={{ display: 'none' }}>
+                  <Text>Hidden audit aside</Text>
+                </View>
+                <Text>Visible audit fallback</Text>
+              </View>
+            }
+          >
+            <View>
+              <Text>{summary}</Text>
+            </View>
+          </Suspense>
+          {' complete'}
+        </KiTimelineItem>
+      )}
+    </KiTimeline>
+  );
+  const view = await renderData(feed(), [timeline]);
+  await view.rerender(dataView(feed('Old audit'), [timeline]));
+  expect(screen.getByText('Old audit')).toBeOnTheScreen();
+  await advanceWindow(100);
+  await view.rerender(dataView(feed(pending), [timeline]));
+  expect(screen.queryByText('Old audit')).toBeNull();
+  expect(screen.getByText('Visible audit fallback')).toBeOnTheScreen();
+  await advanceWindow(100);
+  expect(spoken.mock.calls).toEqual([['Visible audit fallback complete', { queue: true }]]);
+});

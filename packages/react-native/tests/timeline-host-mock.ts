@@ -14,21 +14,28 @@ interface FabricNode {
   readonly nodeName: string;
   readonly childNodes: readonly FabricNode[];
   readonly textContent: string;
+  readonly offsetParent: object | null;
   getBoundingClientRect(): { height: number; width: number };
 }
 
 // Fabric exposes the hidden host in childNodes and textContent but reports an empty rect.
-function publicNode(node: RendererHost | string, inline = false): FabricNode {
+function publicNode(
+  node: RendererHost | string,
+  inline = false,
+  hiddenAncestor = false,
+): FabricNode {
   const raw = typeof node === 'string';
   const text = !raw && node.type === 'Text';
-  const hidden = !raw && StyleSheet.flatten(node.props.style)?.display === 'none';
-  const extent = hidden || (text && inline) ? 0 : 1;
+  const display = raw ? undefined : StyleSheet.flatten(node.props.style)?.display;
+  const hidden = hiddenAncestor || display === 'none';
+  const extent = hidden || display === 'contents' || (text && inline) ? 0 : 1;
   return {
     nodeType: raw ? 3 : 1,
     nodeName: text && inline ? 'RN:Text' : 'RN:View',
+    offsetParent: hidden ? null : {},
     getBoundingClientRect: () => ({ height: extent, width: extent }),
     get childNodes() {
-      return raw ? [] : node.children.map((child) => publicNode(child, text));
+      return raw ? [] : node.children.map((child) => publicNode(child, text, hidden));
     },
     get textContent(): string {
       return raw ? node : this.childNodes.map((child) => child.textContent).join('');

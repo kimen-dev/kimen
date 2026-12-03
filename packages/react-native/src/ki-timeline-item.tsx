@@ -54,10 +54,10 @@ function visibleText(node: HostInstance['childNodes'][number]): string {
   if (node.nodeType === 3) return node.textContent;
   // Virtual text is laid out as part of its enclosing visible paragraph.
   if (node.nodeName !== 'RN:Text') {
-    const { width, height } = (
-      node as typeof node & Pick<HostInstance, 'getBoundingClientRect'>
-    ).getBoundingClientRect();
-    if (!width && !height) return '';
+    const host = node as typeof node & Pick<HostInstance, 'getBoundingClientRect' | 'offsetParent'>;
+    const { width, height } = host.getBoundingClientRect();
+    // A displayed boxless host still has an offset parent in Fabric.
+    if (!width && !height && !host.offsetParent) return '';
   }
   return Array.from(node.childNodes, visibleText).join('');
 }
