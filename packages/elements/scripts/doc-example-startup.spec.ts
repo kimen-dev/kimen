@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 const init = readFileSync(new URL('./doc-example-startup.js', import.meta.url), 'utf8');
 const url = new URL('http://localhost/__kimen_doc_example__.html');
+const animationRuntime = '/@fs/kimen/packages/animation/dist/components/';
 
 function install() {
   vi.useFakeTimers();
@@ -20,6 +21,7 @@ function install() {
     clearInterval,
     requestAnimationFrame: (callback: () => void): number => Number(setTimeout(callback, 16)),
     cancelAnimationFrame: clearTimeout,
+    kimenDocExampleInput: { animationRuntimePrefixes: [animationRuntime] },
     kimenDocExampleStartup: undefined as
       | { finish: (setup: Promise<void>) => Promise<string[]> }
       | undefined,
@@ -58,7 +60,11 @@ it('S4: drains example timers and ignores component-origin timers', async () => 
   );
   startup.run(
     'setTimeout(() => fired("detached component"), 6000)',
-    new URL('/@fs/kimen/dist/components/component.js', url).href,
+    new URL('/dist/components/component.js', url).href,
+  );
+  startup.run(
+    'setTimeout(() => fired("detached animation component"), 6000)',
+    new URL(`${animationRuntime}ki-scene-component.js`, url).href,
   );
   startup.run(
     'setTimeout(() => fired("detached glyph"), 6000)',
@@ -113,3 +119,14 @@ it('S4: reports a pending timer when its scheduling frame has no URL', async () 
   await vi.advanceTimersByTimeAsync(5000);
   expect(await result).toEqual(['Detached startup work: setTimeout (6000 ms)']);
 });
+
+it.each(['/examples/icons/delayed.js', '/examples/dist/components/delayed.js'])(
+  'S4: tracks a same-origin helper at %s outside the runtime roots',
+  async (path) => {
+    const startup = install();
+    startup.run('setTimeout(() => fired("example helper"), 6000)', new URL(path, url).href);
+    const result = startup.finish(Promise.resolve());
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(await result).toEqual(['Detached startup work: setTimeout (6000 ms)']);
+  },
+);

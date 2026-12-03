@@ -22,8 +22,11 @@
     const { origin, pathname } = new URL(caller);
     return (
       origin === location.origin &&
-      !pathname.includes('/dist/components/') &&
-      !pathname.includes('/icons/') &&
+      !pathname.startsWith('/dist/components/') &&
+      !pathname.startsWith('/icons/') &&
+      !window.kimenDocExampleInput?.animationRuntimePrefixes?.some((prefix) =>
+        pathname.startsWith(prefix),
+      ) &&
       pathname !== '/@vite/client'
     );
   }

@@ -97,10 +97,10 @@ it('S1 S4: reports an error in a detached 2000 ms startup timeout', async () => 
   expect(issues).toEqual(['Page error: delayed setup failed']);
 });
 
-it('S1 S4: reports a detached error from an imported setup helper', async () => {
+it('S1 S4: reports a detached error from an imported example helper under an icons folder', async () => {
   const issues = await commands.auditDocExample(
     '<p>Example content</p>',
-    "import '/scripts/fixtures/doc-example-delayed-error.js';",
+    "import '/scripts/fixtures/examples/icons/doc-example-delayed-error.js';",
   );
   expect(issues).toEqual(['Page error: imported helper startup failed']);
 });

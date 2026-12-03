@@ -7,6 +7,10 @@ import type { ExampleLocation } from '../browser-tests/axe-known-findings.ts';
 import type { ExpectedExampleGlyph } from '../browser-tests/doc-example-command.d.ts';
 import { exampleContainer } from '../browser-tests/doc-example-markup.ts';
 
+// Vite serves Animation builds outside the Elements root through its filesystem mount.
+const animationRuntime = new URL('../../animation/dist/components/', import.meta.url).pathname;
+const animationRuntimePrefixes = [`/@fs${animationRuntime}`, `/@fs/${animationRuntime}`];
+
 const image = {
   contentType: 'image/png',
   path: fileURLToPath(new URL('../../../site/og-image.png', import.meta.url)),
@@ -110,7 +114,13 @@ export const auditDocExample = defineBrowserCommand(
         (input) => {
           if (window === window.top) Object.assign(window, { kimenDocExampleInput: input });
         },
-        { html, modules, setupPath: setup ? setupPath : undefined, location },
+        {
+          html,
+          modules,
+          setupPath: setup ? setupPath : undefined,
+          location,
+          animationRuntimePrefixes,
+        },
       );
       await example.route(
         (request) =>
