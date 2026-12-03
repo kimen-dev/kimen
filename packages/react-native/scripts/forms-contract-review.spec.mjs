@@ -25,3 +25,20 @@ it('documents AI provenance on the accessible affix, separately from the field q
   expect(exclusion?.reason).not.toContain('labelHint');
   expect(generated).toContain(guidance);
 });
+
+it('documents cached form order after an idle move in the guide and the S1 matrix row', () => {
+  const guide = readFileSync(new URL('../docs/forms-composites.md', import.meta.url), 'utf8');
+  const spec = readFileSync(
+    new URL('../../../specs/281-react-native-form-composites/spec.md', import.meta.url),
+    'utf8',
+  );
+  const form = spec.split('\n### ki-form\n')[1]?.split('\n### ', 1)[0];
+  const order = form?.split('\n').find((line) => line.startsWith('| S1 |')) ?? '';
+
+  for (const source of [guide, order]) {
+    const text = source.replaceAll(/\s+/gu, ' ').toLowerCase();
+    expect.soft(text).toContain('first operation after a move without a layout event');
+    expect.soft(text).toContain('previous order and schedule a refresh, even several frames later');
+    expect.soft(text).toContain('field or container layout schedules a refresh');
+  }
+});

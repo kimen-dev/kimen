@@ -743,6 +743,8 @@ it.each(['container', 'field', 'read'] as const)(
       y.text = 44;
       y.file = 0;
       if (trigger === 'read') {
+        await act(() => jest.advanceTimersByTimeAsync(4 * 17));
+        expect(measured).not.toHaveBeenCalled();
         expect(await current.getFormData()).toEqual(firstOrder);
       } else {
         const view =

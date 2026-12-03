@@ -36,7 +36,7 @@ Register an authored field in a child of `KiForm` with `useKiFormField`. The app
 
 Await `formRef.current?.getFormData()` for ordered entries and `formRef.current?.validate()` for validity. Both methods compute their results immediately from the registered fields and their latest measured positions. Submission validates and calls `onKiSubmit` in the same call. Fields with measurements follow visual reading order, from top to bottom and logical start to end. Fields without measurements keep their registration slot, and registration order breaks ties.
 
-Pass the `onLayout` returned by `useKiFormField` to the measured view. A field or form container layout schedules one measurement batch for the next animation frame. Form operations also schedule a refresh in case an ancestor moves fields without triggering a layout event inside the form. An operation in that same frame can use the previous order. The next operation uses the updated order once native measurements arrive. A custom action can call `useKiForm()?.submit()`.
+Pass the `onLayout` returned by `useKiFormField` to the measured view. A field or container layout schedules a refresh for the next animation frame. The first operation after a move without a layout event may use the previous order and schedule a refresh, even several frames later. Reads use the updated order once the native measurements arrive. A custom action can call `useKiForm()?.submit()`.
 
 ```tsx
 import { KiForm, useKiFormField } from '@kimen/react-native/ki-form';
