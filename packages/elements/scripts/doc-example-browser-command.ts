@@ -1,6 +1,8 @@
 import { fileURLToPath } from 'node:url';
+import { createFragment } from '@stencil/core/mock-doc';
 import { defineBrowserCommand } from '@vitest/browser-playwright';
 import type { Route } from 'playwright';
+import { exampleContainer } from '../browser-tests/doc-example-markup.ts';
 
 const image = {
   contentType: 'image/png',
@@ -52,6 +54,10 @@ const stubs = new Map<string, NonNullable<Parameters<Route['fulfill']>[0]>>([
 ]);
 
 export const auditDocExample = defineBrowserCommand(async ({ page }, html: string) => {
+  const body =
+    exampleContainer(createFragment(html)) === 'main'
+      ? `<main id="kimen-doc-example">${html}</main>`
+      : `<div id="kimen-doc-example">${html}</div>`;
   const example = await page.context().newPage();
   const url = new URL('/__kimen_doc_example__.html', page.url());
   const issues: string[] = [];
@@ -90,7 +96,7 @@ export const auditDocExample = defineBrowserCommand(async ({ page }, html: strin
               window.kimenDocExampleAudit = auditExample(window.kimenDocExampleMarkup);
             </script>
           </head>
-          <body><div id="kimen-doc-example">${html}</div></body></html>`,
+          <body>${body}</body></html>`,
       }),
     );
     // The parser executes the original classic and module scripts, as it does in Demo.astro.

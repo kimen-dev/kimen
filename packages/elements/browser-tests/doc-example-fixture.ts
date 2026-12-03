@@ -14,11 +14,6 @@ export async function auditExample(html: string): Promise<string[]> {
   if (!root) throw new Error('Missing example surface');
   const authored = document.createElement('template');
   authored.innerHTML = html;
-  // Like the docs page, ordinary snippets live inside a main landmark.
-  // Standalone layouts supply their own main and keep it at the document level.
-  if (!authored.content.querySelector('main, [role="main"], ki-app-shell')) {
-    root.setAttribute('role', 'main');
-  }
   const authoredElements = [...exampleElements(authored.content)];
   const tags = new Set(
     [...authoredElements, ...root.querySelectorAll('*')].map(({ localName }) => localName),

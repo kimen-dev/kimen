@@ -12,6 +12,11 @@ interface ComponentContract {
   slots: readonly string[];
 }
 
+export function exampleContainer(root: ParentNode): 'div' | 'main' {
+  // A native main gives a snippet the same sectioning context as the docs.
+  return root.querySelector('main, [role="main"], ki-app-shell') ? 'div' : 'main';
+}
+
 /** Visit inert template contents as well as the surrounding HTML. */
 export function* exampleElements(root: ParentNode): Generator<Element> {
   for (const element of root.querySelectorAll('*')) {

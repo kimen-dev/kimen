@@ -1,13 +1,30 @@
 // @spec:291-html-doc-examples
 import { createFragment } from '@stencil/core/mock-doc';
 import { expect, it } from 'vitest';
-import { contractIssues, exampleElements } from '../browser-tests/doc-example-markup';
+import {
+  contractIssues,
+  exampleContainer,
+  exampleElements,
+} from '../browser-tests/doc-example-markup';
 
 const contracts = new Map([
   ['ki-tabs', { attributes: [], slots: [] }],
   ['ki-tab', { attributes: ['value'], slots: [] }],
   ['ki-copy-button', { attributes: ['value'], slots: [] }],
 ]);
+
+it.each([
+  [
+    '<header>Weekly report</header><ki-page-header heading="Release notes"></ki-page-header>',
+    'main',
+  ],
+  ['<script type="application/json">{"markup":"<main>"}</script>', 'main'],
+  ['<main>App content</main>', 'div'],
+  ['<div role="main">App content</div>', 'div'],
+  ['<ki-app-shell></ki-app-shell>', 'div'],
+] as const)('S3: renders %s in a %s fixture', (markup, container) => {
+  expect(exampleContainer(createFragment(markup))).toBe(container);
+});
 
 it('S2: checks pasted markup independently of runtime slot and attribute mutations', () => {
   const html = `<ki-tabs><ki-tab value="overview">Overview</ki-tab></ki-tabs>
