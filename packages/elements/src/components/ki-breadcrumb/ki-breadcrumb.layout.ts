@@ -13,3 +13,11 @@ export function getCollapsedRange(
 export function formatMoreLabel(template: string, count: number): string {
   return template.replaceAll('{n}', String(count));
 }
+
+/** Select the destinations represented by the half-open overflow range. */
+export function selectBreadcrumbOverflow<T>(
+  levels: readonly T[],
+  range: { start: number; end: number },
+): T[] {
+  return levels.slice(range.start, range.end);
+}
