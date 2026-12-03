@@ -144,7 +144,12 @@ export function KiCarousel(props: KiCarouselProps) {
     function select(target: number, source: MoveSource) {
       if (!count || (source === 'automatic' && screenReaderActive.current)) return;
       const selected = normalizeIndex(target, limit);
-      if (selected === latestTarget.current && scrolling.current?.type !== 'drag') return;
+      const pending = scrolling.current;
+      if (selected === latestTarget.current && pending?.type !== 'drag') {
+        if (source === 'control' && pending?.type === 'move' && pending.source === 'automatic')
+          pending.source = source;
+        return;
+      }
       latestTarget.current = selected;
       const animate =
         width > zero && viewport.current !== null && !reducedMotion && selected !== index;
