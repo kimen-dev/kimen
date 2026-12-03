@@ -17,14 +17,22 @@ import {
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press';
-import { rovingFocusIndex, rovingTabIndex } from '../../utils/roving-focus';
+import { rovingTabIndex } from '../../utils/roving-focus';
 import {
+  appointmentFormats,
+  appointmentLabels,
   type Appointment,
   type KiTimeSlot,
   readSlots,
   schedule,
   supportedZone,
 } from './ki-time-slot-picker.schedule';
+import {
+  appointmentDay,
+  appointmentFocus,
+  appointmentSelection,
+  selectedAppointment,
+} from './ki-time-slot-picker.selection';
 
 /**
  * Available appointments organized by date in a named time zone.
@@ -106,11 +114,7 @@ export class KiTimeSlotPicker {
   private original = '';
   private anchor: HTMLElement | undefined;
   private readonly buttons = new Map<string, HTMLButtonElement>();
-  private formatTime: Intl.DateTimeFormat | undefined;
-  private formatRangeDay: Intl.DateTimeFormat | undefined;
-  private formatTimeOffset: Intl.DateTimeFormat | undefined;
-  private formatDayOffset: Intl.DateTimeFormat | undefined;
-  private formatDate: Intl.DateTimeFormat | undefined;
+  private formats: ReturnType<typeof appointmentFormats> | undefined;
 
   componentWillLoad(): void {
     this.updateSchedule();
@@ -126,9 +130,7 @@ export class KiTimeSlotPicker {
   }
 
   private get selected(): Appointment | undefined {
-    return this.days
-      .flatMap(({ slots }) => slots)
-      .find(({ start, available }) => start === this.value && available);
+    return selectedAppointment(this.days, this.value);
   }
 
   @Watch('locale')
@@ -147,35 +149,16 @@ export class KiTimeSlotPicker {
       locale = undefined;
     }
     this.days = schedule(this.slots ?? readSlots(this.slotsJson), this.duration, locale, timeZone);
-    this.formatDate = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeZone });
-    const time: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', timeZone };
-    const day: Intl.DateTimeFormatOptions = { ...time, day: 'numeric', month: 'short' };
-    this.formatTime = new Intl.DateTimeFormat(locale, time);
-    this.formatRangeDay = new Intl.DateTimeFormat(locale, day);
-    this.formatTimeOffset = new Intl.DateTimeFormat(locale, {
-      ...time,
-      timeZoneName: 'shortOffset',
-    });
-    this.formatDayOffset = new Intl.DateTimeFormat(locale, { ...day, timeZoneName: 'shortOffset' });
+    this.formats = appointmentFormats(locale, timeZone);
     this.revealSelection();
   }
 
   @Watch('value')
   revealSelection(next: string | null | undefined = this.value): void {
     this.value = next ?? '';
-    const selectedDay = this.days.find(({ slots }) =>
-      slots.some(({ start, available }) => start === this.value && available),
-    );
-    const retainedDay = this.days.find(
-      ({ id, slots }) => id === this.dayId && slots.some(({ available }) => available),
-    );
-    const day =
-      selectedDay ??
-      retainedDay ??
-      this.days.find(({ slots }) => slots.some(({ available }) => available)) ??
-      this.days[0];
+    const day = appointmentDay(this.days, this.value, this.dayId);
     this.dayId = day?.id;
-    this.tabStop = selectedDay ? this.value : day?.slots.find(({ available }) => available)?.start;
+    this.tabStop = this.selected?.start ?? appointmentFocus(day?.slots ?? [], -1, 'first')?.start;
     this.syncForm();
   }
 
@@ -241,7 +224,7 @@ export class KiTimeSlotPicker {
     const day = this.days.find(({ id }) => id === event.detail.value);
     if (!day || this.unavailable) return;
     this.dayId = day.id;
-    this.tabStop = day.slots.find(({ available }) => available)?.start;
+    this.tabStop = appointmentFocus(day.slots, -1, 'first')?.start;
   };
 
   private selectZone = (event: Event): void => {
@@ -251,7 +234,7 @@ export class KiTimeSlotPicker {
   };
 
   private selectSlot(start: string): void {
-    if (this.unavailable || this.value === start) return;
+    if (this.unavailable || !appointmentSelection(this.days, start, this.value)) return;
     this.value = start;
     this.kiChange.emit({ value: start });
   }
@@ -262,11 +245,7 @@ export class KiTimeSlotPicker {
     const intent = getKeyboardIntent(event.key, 'both', direction);
     if (!isNavigationIntent(intent)) return;
     event.preventDefault();
-    const destination = rovingFocusIndex(slots, index, intent, {
-      isFocusable: ({ available }) => available,
-      wrap: true,
-    });
-    const target = destination === null ? undefined : slots[destination];
+    const target = appointmentFocus(slots, index, intent);
     if (target) {
       this.tabStop = target.start;
       this.buttons.get(target.start)?.focus();
@@ -277,32 +256,12 @@ export class KiTimeSlotPicker {
     if (!this.unavailable && this.selected) this.kiConfirm.emit({ value: this.value });
   };
 
-  private offset(date: Date): string | undefined {
-    return this.formatTimeOffset?.formatToParts(date).find(({ type }) => type === 'timeZoneName')
-      ?.value;
-  }
-
-  private range({ from, to }: Appointment): string {
-    const sameDay = this.formatDate?.format(from) === this.formatDate?.format(to);
-    if (this.offset(from) !== this.offset(to)) {
-      const format = sameDay ? this.formatTimeOffset : this.formatDayOffset;
-      if (format) return `${format.format(from)} – ${format.format(to)}`;
-    }
-    return (sameDay ? this.formatTime : this.formatRangeDay)?.formatRange(from, to) ?? '';
-  }
-
   render() {
     const day = this.days.find(({ id }) => id === this.dayId);
     const slots = day?.slots ?? [];
     const tabIndex = slots.findIndex(({ start }) => start === this.tabStop);
     const zone = supportedZone(this.timeZone) ? this.timeZone : 'UTC';
-    const startLabels = new Map<string, string>();
-    const labelCounts = new Map<string, number>();
-    for (const { start, from } of slots) {
-      const label = this.formatTime?.format(from) ?? '';
-      startLabels.set(start, label);
-      labelCounts.set(label, (labelCounts.get(label) ?? 0) + 1);
-    }
+    const labels = this.formats ? appointmentLabels(slots, this.formats) : [];
     const zones = [
       ...new Set([
         zone,
@@ -366,7 +325,7 @@ export class KiTimeSlotPicker {
             this.anchor = el;
           }}
         >
-          {slots.map(({ start, from, available }, index) => (
+          {slots.map(({ start, available }, index) => (
             <button
               key={start}
               type="button"
@@ -391,16 +350,14 @@ export class KiTimeSlotPicker {
                 else this.buttons.delete(start);
               }}
             >
-              {(labelCounts.get(startLabels.get(start) ?? '') ?? 0) > 1
-                ? this.formatTimeOffset?.format(from)
-                : startLabels.get(start)}
+              {labels[index]}
             </button>
           ))}
         </div>
         <div class="picker-footer">
           <span part="summary" role="status">
             {selected && selectedDay
-              ? `${selectedDay.name} · ${this.range(selected)} ${zone}`
+              ? `${selectedDay.name} · ${this.formats?.range(selected) ?? ''} ${zone}`
               : this.showError && !this.internals.validity.valid
                 ? this.internals.validationMessage
                 : !slots.some(({ available }) => available)

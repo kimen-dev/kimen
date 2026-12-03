@@ -104,3 +104,64 @@ export function schedule(
   }
   return [...days.values()];
 }
+
+interface AppointmentFormats {
+  readonly time: (date: Date) => string;
+  readonly timeWithOffset: (date: Date) => string;
+  readonly range: (appointment: Appointment) => string;
+}
+
+export function appointmentFormats(
+  locale: string | undefined,
+  timeZone: string,
+): AppointmentFormats {
+  const formatDate = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeZone });
+  const time: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', timeZone };
+  const day: Intl.DateTimeFormatOptions = { ...time, day: 'numeric', month: 'short' };
+  const formatTime = new Intl.DateTimeFormat(locale, time);
+  const formatRangeDay = new Intl.DateTimeFormat(locale, day);
+  // Some native Intl implementations expose shortOffset through the supported
+  // time-zone-name set but reject it in the formatter constructor.
+  function offsetFormat(options: Intl.DateTimeFormatOptions) {
+    try {
+      return new Intl.DateTimeFormat(locale, { ...options, timeZoneName: 'shortOffset' });
+    } catch {
+      return new Intl.DateTimeFormat(locale, { ...options, timeZoneName: 'short' });
+    }
+  }
+  const formatTimeOffset = offsetFormat(time);
+  const formatDayOffset = offsetFormat(day);
+  const offset = (date: Date) =>
+    formatTimeOffset.formatToParts(date).find(({ type }) => type === 'timeZoneName')?.value;
+  return {
+    time: (date: Date) => formatTime.format(date),
+    timeWithOffset: (date: Date) => formatTimeOffset.format(date),
+    range({ from, to }: Appointment): string {
+      const sameDay = formatDate.format(from) === formatDate.format(to);
+      const adjusted = offset(from) !== offset(to);
+      const format = adjusted
+        ? sameDay
+          ? formatTimeOffset
+          : formatDayOffset
+        : sameDay
+          ? formatTime
+          : formatRangeDay;
+      return !adjusted && typeof format.formatRange === 'function'
+        ? format.formatRange(from, to)
+        : `${format.format(from)} – ${format.format(to)}`;
+    },
+  };
+}
+
+export function appointmentLabels(
+  slots: readonly Appointment[],
+  formats: AppointmentFormats,
+): string[] {
+  const labels = slots.map(({ from }) => formats.time(from));
+  const counts = new Map<string, number>();
+  for (const label of labels) counts.set(label, (counts.get(label) ?? 0) + 1);
+  return slots.map(({ from }, index) => {
+    const label = labels[index] ?? '';
+    return (counts.get(label) ?? 0) > 1 ? formats.timeWithOffset(from) : label;
+  });
+}
