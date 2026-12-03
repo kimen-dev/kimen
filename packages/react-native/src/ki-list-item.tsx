@@ -23,7 +23,7 @@ import { Platform, Pressable, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { countAuthoredControls, isAuthoredControl } from './authored-interaction.js';
-import { ContentFocus } from './content-focus.js';
+import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { feedbackText } from './feedback-announcement.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
@@ -50,7 +50,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const { route } = useThemeContext();
   const group = use(ListRowContext);
   const id = useId();
-  const [focused, setFocused] = useState(false);
+  const { focused, focusEvents } = useContentFocus();
   const [pressed, setPressed] = useState(false);
   const warned = useRef(false);
   const register = group?.register;
@@ -317,12 +317,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
       accessible
       focusable
       role={role}
-      onFocus={() => {
-        setFocused(true);
-      }}
-      onBlur={() => {
-        setFocused(false);
-      }}
+      {...focusEvents}
       onPressIn={() => {
         setPressed(true);
       }}

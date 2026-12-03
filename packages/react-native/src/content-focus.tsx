@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import type { ReactElement } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { useThemeContext } from './theme-context.js';
@@ -26,6 +27,27 @@ function OutlineLayer({ style }: { readonly style: ViewStyle }): ReactElement {
       style={style}
     />
   );
+}
+
+/**
+ * Android View focus events drive custom paint. React Native keeps View focus
+ * dispatch behind enableImperativeFocus on iOS, where Full Keyboard Access
+ * provides the visible indicator.
+ */
+export function useContentFocus() {
+  const [focused, setFocused] = useState(false);
+  const android = Platform.OS === 'android';
+  const focusEvents = android
+    ? {
+        onFocus: () => {
+          setFocused(true);
+        },
+        onBlur: () => {
+          setFocused(false);
+        },
+      }
+    : undefined;
+  return { focused: android && focused, focusEvents };
 }
 
 /** Focus paint for a content action, including Android versions without outset shadows. */

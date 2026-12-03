@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import type { TextStyle, ViewProps } from 'react-native';
 
 import { countAuthoredControls, isAuthoredControl } from './authored-interaction.js';
-import { ContentFocus } from './content-focus.js';
+import { ContentFocus, useContentFocus } from './content-focus.js';
 import { feedbackText } from './feedback-announcement.js';
 import { resolveKiCardProps } from './generated/ki-card.js';
 import type { KiCardProps } from './generated/ki-card.js';
@@ -63,7 +63,7 @@ export function KiCard(props: KiCardProps): ReactElement {
   } = resolveKiCardProps(props);
   const { tokens, direction, boldText } = useComponentTheme('ki-card');
   const { route } = useThemeContext();
-  const [focused, setFocused] = useState(false);
+  const { focused, focusEvents } = useContentFocus();
   const [pressed, setPressed] = useState(false);
   const authored =
     isValidElement<KiLinkProps>(header) &&
@@ -183,12 +183,7 @@ export function KiCard(props: KiCardProps): ReactElement {
           focusable={!authored}
           onPress={activate}
           onAccessibilityTap={authored ? undefined : activate}
-          onFocus={() => {
-            setFocused(true);
-          }}
-          onBlur={() => {
-            setFocused(false);
-          }}
+          {...focusEvents}
           onPressIn={() => {
             setPressed(true);
           }}

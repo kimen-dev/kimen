@@ -93,6 +93,11 @@ Article XII covers generated contracts, native views and token groups.
 
 Visual parts derive from the counterpart of the same name. The empty-state tile derives from `ki-feature-icon` and the list uses the existing list-item choice tokens.
 
+On Android, the card, image invoker and list option paint a custom outline
+when React Native dispatches View focus. On iOS, Full Keyboard Access supplies
+the visible focus indicator. React Native 0.88 keeps View focus dispatch
+behind the default-off imperative-focus flag.
+
 ### ki-card
 
 [009-ki-card](../009-ki-card/feature.feature)
@@ -109,7 +114,7 @@ Visual parts derive from the counterpart of the same name. The empty-state tile 
 | S7 | Applies | Dark scheme repaints the card. |
 | S9 | Adapted | The native card paints state changes immediately. |
 | S10 | Adapted | An authored native link owns navigation through the host router. |
-| S11 | Adapted | The platform keyboard activates the authored link. |
+| S11 | Adapted | The platform keyboard activates the authored link. iOS Full Keyboard Access draws its own indicator. |
 | S12 | Adapted | A named native link retains its role and state. |
 | S13 | Adapted | The native theme paints the card and its native link. |
 | S14 | Not applicable | Native React views mount without custom-element registration. |
@@ -173,7 +178,7 @@ Visual parts derive from the counterpart of the same name. The empty-state tile 
 | S3 | Applies | One failure per request shows the fallback and calls onKiError. |
 | S4 | Applies | Refused sources do not reach the native image. |
 | S5 | Applies | A changed source starts a fresh attempt. |
-| S6 | Adapted | A passive figure adds no hardware focus stop. |
+| S6 | Adapted | A passive figure adds no hardware focus stop. The optional invoker uses system focus paint on iOS. |
 | S7 | Adapted | Native image semantics expose the supplied description. |
 | S8 | Applies | The fallback retains the description. |
 | S9 | Adapted | A decorative visual hides its descendants. |
@@ -222,7 +227,7 @@ Visual parts derive from the counterpart of the same name. The empty-state tile 
 | S11 | Not applicable | Native views have no browser validity. |
 | S12 | Not applicable | The host resets selection through value. |
 | S13 | Applies | The active theme paints selection. |
-| S14 | Adapted | Increased contrast uses native tokens. |
+| S14 | Adapted | Increased contrast uses native tokens. iOS Full Keyboard Access provides visible focus. |
 | S15 | Not applicable | The item owns the chevron. |
 | S16 | Adapted | Changes render immediately. |
 | S17 | Not applicable | The item owns touch size. |
@@ -271,7 +276,7 @@ Visual parts derive from the counterpart of the same name. The empty-state tile 
 | S11 | Not applicable | A native item does not provide validity. |
 | S12 | Not applicable | A native item does not reset a form. |
 | S13 | Applies | Native theme paints the selected row. |
-| S14 | Adapted | Native increased contrast and focus tokens preserve state. |
+| S14 | Adapted | Native increased contrast and Android focus tokens preserve state. iOS Full Keyboard Access paints focus. |
 | S15 | Applies | The chevron faces inline end. |
 | S16 | Adapted | Native paint changes render immediately. |
 | S17 | Applies | The touch surface meets the themed minimum target. |
