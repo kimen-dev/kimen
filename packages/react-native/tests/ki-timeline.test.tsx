@@ -808,7 +808,12 @@ it('S7 cancels a pending batch when the timeline unmounts', async () => {
   expect(spoken).not.toHaveBeenCalled();
 });
 
-it('S7 resumes a pending batch at its original deadline after Activity replay', async () => {
+it.each([
+  ['ordinary replay', 0],
+  ['a 60-second wall-clock correction', 60_000],
+] as const)('S7 keeps the original Activity deadline after %s', async (_case, rollback) => {
+  const wallTime = new Date('2026-11-19T12:05:00Z').getTime();
+  jest.setSystemTime(wallTime);
   const spoken = announce();
   const schedule = jest.spyOn(globalThis, 'setTimeout');
   const cancel = jest.spyOn(globalThis, 'clearTimeout');
@@ -827,6 +832,7 @@ it('S7 resumes a pending batch at its original deadline after Activity replay', 
   await advanceWindow(100);
   await view.rerender(dataView(feed('hidden', true), [timeline]));
   expect(cancel.mock.calls.flat()).toContain(batch);
+  jest.setSystemTime(wallTime + 100 - rollback);
   await advanceWindow(50);
   await view.rerender(dataView(feed('visible', true), [timeline]));
   await advanceWindow(49);

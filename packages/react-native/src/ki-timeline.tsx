@@ -13,6 +13,9 @@ import type { TimelineItemInstance } from './timeline-context.js';
 
 export type { KiTimelineProps } from './generated/ki-timeline.js';
 
+// React Native provides this clock independently of the TypeScript DOM library.
+declare const performance: { now(): number };
+
 interface AnnouncementBatch {
   readonly rows: Set<TimelineItemInstance>;
   readonly deadline: number;
@@ -61,7 +64,7 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
         if (committed.current) {
           const batch = (pending.current ??= {
             rows: new Set(),
-            deadline: Date.now() + ANNOUNCEMENT_WINDOW,
+            deadline: performance.now() + ANNOUNCEMENT_WINDOW,
             timer: setTimeout(flush, ANNOUNCEMENT_WINDOW),
           });
           batch.rows.add(row);
@@ -92,7 +95,7 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
     const batch = pending.current;
     // A retained Activity resumes its batch at the original deadline.
     if (batch && batch.timer === undefined) {
-      batch.timer = setTimeout(flush, Math.max(0, batch.deadline - Date.now()));
+      batch.timer = setTimeout(flush, Math.max(0, batch.deadline - performance.now()));
     }
     return () => {
       const batch = pending.current;
