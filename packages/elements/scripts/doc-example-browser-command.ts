@@ -71,6 +71,10 @@ export const auditDocExample = defineBrowserCommand(
     const markup = inlineModules.size ? serializeNodeToHtml(fragment) : html;
     const setupPath = '/__kimen_doc_example_setup__.js';
     if (setup) inlineModules.set(setupPath, setup);
+    const scriptSources = [...fragment.querySelectorAll('script[src]')].map((script) =>
+      script.getAttribute('src'),
+    );
+    if (setup) scriptSources.push(setupPath);
     const body =
       exampleContainer(fragment) === 'main'
         ? `<main id="kimen-doc-example">${markup}</main>`
@@ -93,12 +97,15 @@ export const auditDocExample = defineBrowserCommand(
       issues.push(`Console error: ${error}`);
     });
     try {
+      await example.addInitScript({
+        path: fileURLToPath(new URL('./doc-example-startup.js', import.meta.url)),
+      });
       // Pass the authored source as data for the second, inert markup parse.
       await example.addInitScript(
         (input) => {
           if (window === window.top) Object.assign(window, { kimenDocExampleInput: input });
         },
-        { html, modules, setupPath: setup ? setupPath : undefined },
+        { html, modules, scriptSources, setupPath: setup ? setupPath : undefined },
       );
       await example.route(
         (request) =>

@@ -77,6 +77,37 @@ it('S1: awaits setup registered by an example before closing its page', async ()
   expect(issues).toContain('Page error: registered setup failed');
 });
 
+it('S1 S4: reports an error in a detached 2000 ms startup timeout', async () => {
+  const issues = await commands.auditDocExample(`
+    <p>Example content</p>
+    <script>setTimeout(() => { throw new Error('delayed setup failed'); }, 2000);</script>
+  `);
+  expect(issues).toEqual(['Page error: delayed setup failed']);
+});
+
+it('S4: awaits successful example timers before inspecting the rendered content', async () => {
+  const issues = await commands.auditDocExample(`
+    <button id="action" type="button"></button>
+    <script type="module">
+      const interval = setInterval(() => {
+        clearInterval(interval);
+        requestAnimationFrame(() => {
+          setTimeout(() => { document.querySelector('#action').textContent = 'Save'; }, 20);
+        });
+      }, 200);
+    </script>
+  `);
+  expect(issues).toEqual([]);
+});
+
+it('S4: reports the delay of startup work pending at the five-second cap', async () => {
+  const issues = await commands.auditDocExample(`
+    <p>Example content</p>
+    <script>setTimeout(() => {}, 6000);</script>
+  `);
+  expect(issues).toEqual(['Detached startup work: setTimeout (6000 ms)']);
+});
+
 it('S3: audits example content appended outside the snippet', async () => {
   const issues = await commands.auditDocExample(`
     <span>Example content</span>

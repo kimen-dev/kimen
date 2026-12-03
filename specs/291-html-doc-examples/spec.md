@@ -15,7 +15,7 @@ one-based HTML block index.
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2 | |
+| Core behavior | S1, S2, S4 | |
 | Keyboard path | | N/A. The gate introduces no interaction pattern. |
 | Assistive-tech outcome | S3 | |
 | Form participation | | N/A. The gate introduces no form control. |
@@ -45,4 +45,11 @@ Feature: Published HTML usage examples work when copied
     Given a usage example has rendered
     When the examples gate checks its accessibility
     Then the example passes the shared accessibility audit
+
+  # S4
+  Scenario: An example completes its scheduled startup work
+    Given a usage example schedules work during startup
+    When the examples gate runs the example
+    Then startup errors are reported
+    And work still pending after five seconds is reported with its delay
 ```

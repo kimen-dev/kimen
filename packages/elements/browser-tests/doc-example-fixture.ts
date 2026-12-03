@@ -9,15 +9,16 @@ const sceneModules = import.meta.glob<{ defineCustomElement: () => void }>(
   '../../animation/dist/components/ki-*.js',
 );
 
-export async function auditExample({
-  html,
-  modules,
-  setupPath,
-}: {
+interface ExampleInput {
   html: string;
   modules: readonly string[];
   setupPath?: string;
-}): Promise<string[]> {
+}
+
+async function prepareExample(
+  { html, modules, setupPath }: ExampleInput,
+  issues: string[],
+): Promise<void> {
   const root = document.getElementById('kimen-doc-example');
   if (!root) throw new Error('Missing example surface');
   const authored = document.createElement('template');
@@ -37,7 +38,8 @@ export async function auditExample({
     try {
       await import(/* @vite-ignore */ setupPath);
     } catch (error) {
-      return [pageError(error)];
+      issues.push(pageError(error));
+      return;
     }
   }
 
@@ -60,12 +62,14 @@ export async function auditExample({
   ]);
 
   // The parsed template stays inert. The registry supplies only the built constructor metadata.
-  const issues = contractIssues(authoredElements, contracts, (tag) => {
-    const definition = customElements.get(tag) as
-      | (CustomElementConstructor & { formAssociated?: boolean })
-      | undefined;
-    return definition?.formAssociated === true;
-  });
+  issues.push(
+    ...contractIssues(authoredElements, contracts, (tag) => {
+      const definition = customElements.get(tag) as
+        | (CustomElementConstructor & { formAssociated?: boolean })
+        | undefined;
+      return definition?.formAssociated === true;
+    }),
+  );
   // Import the same URLs as the parser. The module registry shares their evaluation,
   // so this waits for top-level await and reports rejections without rerunning setup.
   const setup = await Promise.allSettled(
@@ -80,6 +84,18 @@ export async function auditExample({
   } catch (error) {
     issues.push(pageError(error));
   }
+}
+
+export async function auditExample(input: ExampleInput): Promise<string[]> {
+  const issues: string[] = [];
+  const startup = (
+    window as Window & {
+      kimenDocExampleStartup?: { finish: (setup: Promise<void>) => Promise<string[]> };
+    }
+  ).kimenDocExampleStartup;
+  if (!startup) throw new Error('Missing example startup tracker');
+  const detached = await startup.finish(prepareExample(input, issues));
+  if (detached.length) return [...issues, ...detached];
   // The rendered document includes overlays and nodes that scripts place outside the snippet.
   const { violations, untriaged } = await auditAccessibility(document.body);
   return [

@@ -1,0 +1,88 @@
+// @spec:291-html-doc-examples
+import { readFileSync } from 'node:fs';
+import { createContext, runInContext } from 'node:vm';
+import { afterEach, expect, it, vi } from 'vitest';
+
+const init = readFileSync(new URL('./doc-example-startup.js', import.meta.url), 'utf8');
+const url = new URL('http://localhost/__kimen_doc_example__.html');
+
+function install() {
+  vi.useFakeTimers();
+  const fired = vi.fn<(kind: string) => void>();
+  const context = createContext({ URL, location: url, fired });
+  const window = {
+    top: context,
+    setTimeout: (callback: () => void, delay: number): number =>
+      Number(setTimeout(callback, delay)),
+    setInterval: (callback: () => void, delay: number): number =>
+      Number(setInterval(callback, delay)),
+    clearTimeout,
+    clearInterval,
+    requestAnimationFrame: (callback: () => void): number => Number(setTimeout(callback, 16)),
+    cancelAnimationFrame: clearTimeout,
+    kimenDocExampleInput: { scriptSources: ['/setup.js'] },
+    kimenDocExampleStartup: undefined as
+      | { finish: (setup: Promise<void>) => Promise<string[]> }
+      | undefined,
+  };
+  Object.assign(context, window);
+  runInContext(
+    `
+    Object.defineProperty(globalThis, 'window', { value: globalThis });
+    Object.defineProperty(globalThis, 'location', { configurable: false });
+    globalThis.top = globalThis;
+  `,
+    context,
+  );
+  runInContext(init, context, { filename: 'doc-example-startup.js' });
+  const { kimenDocExampleStartup } = context as typeof window;
+  if (!kimenDocExampleStartup) throw new Error('Missing timer instrumentation');
+  return {
+    fired,
+    run: (source: string, filename = url.href) => runInContext(source, context, { filename }),
+    finish: kimenDocExampleStartup.finish,
+  };
+}
+
+afterEach(() => vi.useRealTimers());
+
+it('S4: drains example timers and ignores component-origin timers', async () => {
+  const startup = install();
+  startup.run(
+    `
+    const interval = setInterval(() => {
+      clearInterval(interval);
+      requestAnimationFrame(() => fired('frame'));
+    }, 20);
+  `,
+    new URL('/setup.js', url).href,
+  );
+  startup.run(
+    'setTimeout(() => fired("detached component"), 6000)',
+    new URL('/dist/component.js', url).href,
+  );
+  startup.run('setTimeout(() => fired("timeout"), 2000)');
+  const result = startup.finish(Promise.resolve());
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(await result).toEqual([]);
+  expect(startup.fired.mock.calls).toEqual([['frame'], ['timeout']]);
+});
+
+it('S4: reports each pending example timer at the cap and honours cancellation', async () => {
+  const startup = install();
+  startup.run(`
+    clearTimeout(setTimeout(() => fired('cancelled'), 6000));
+    setInterval(() => fired('interval'), 6500);
+    setTimeout(() => fired('timeout'), 7000);
+  `);
+  const setup = new Promise<void>((resolve) => {
+    setTimeout(resolve, 7500);
+  });
+  const result = startup.finish(setup);
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(await result).toEqual([
+    'Detached startup work: setInterval (6500 ms)',
+    'Detached startup work: setTimeout (7000 ms)',
+  ]);
+  expect(startup.fired).not.toHaveBeenCalled();
+});
