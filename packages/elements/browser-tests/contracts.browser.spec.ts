@@ -297,12 +297,7 @@ it('measures scene glyph ink over transformed SVG fills and clip reveals', async
   const root = scope.attachShadow({ mode: 'open' });
   root.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" part="stage"
       viewBox="0 0 160 60" width="160" height="60" style="background: white">
-    <defs>
-      <clipPath id="revealed"><rect width="20" height="60"/></clipPath>
-      <linearGradient id="black-fill">
-        <stop stop-color="black"/><stop offset="1" stop-color="black"/>
-      </linearGradient>
-    </defs>
+    <defs><clipPath id="revealed"><rect width="20" height="60"/></clipPath></defs>
     <g transform="translate(30 0)">
       <rect width="90" height="60" fill="black" clip-path="url(#revealed)"/>
       <text x="5" y="34" fill="white">I</text>
@@ -334,19 +329,6 @@ it('measures scene glyph ink over transformed SVG fills and clip reveals', async
     white.style.strokeWidth = '4px';
     white.style.paintOrder = 'stroke';
     expect(svgTextMeasurement(white)).toMatchObject({ ratio: 21, required: 4.5 });
-
-    white.style.stroke = 'none';
-    white.style.fill = '#666';
-    expect(svgTextMeasurement(white)).toMatchObject({ required: 4.5 });
-    white.style.fontSize = '24px';
-    const large = svgTextMeasurement(white);
-    expect(large.required).toBe(3);
-    expect(large.ratio).toBeGreaterThan(3);
-    expect(large.ratio).toBeLessThan(4.5);
-
-    white.style.fill = 'black';
-    root.querySelector('g > rect')?.setAttribute('fill', 'url(#black-fill)');
-    expect(svgTextMeasurement(white).ratio).toBe(1);
   } finally {
     scope.remove();
   }

@@ -5,8 +5,9 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineButton } from '../dist/components/ki-button.js';
 import { defineCustomElement as defineTooltip } from '../dist/components/ki-tooltip.js';
-import { parkPointer } from './axe';
-import { auditAccessibility } from './axe-audit';
+import { expectAccessible, parkPointer } from './axe';
+import { exampleSvgTextMeasurements, sceneSvgTextMeasurements } from './contracts';
+import { auditExampleAccessibility } from './doc-example-axe';
 
 const fixture = document.createElement('main');
 const style = document.createElement('style');
@@ -75,12 +76,12 @@ it('S3: reports a zero-size button wash without a reviewed entry', async () => {
   button.style.backgroundSize = '0px 0px';
   reportGradient(button);
 
-  expect((await auditAccessibility(fixture)).untriaged).toEqual([
-    { key: 'color-contrast/bgGradient', target: ['button'], allowed: false },
+  expect(await auditExampleAccessibility(fixture)).toEqual([
+    'Unverified axe finding color-contrast/bgGradient on ["button"]',
   ]);
 });
 
-it('S3: reports a real axe overlap when a pointer-transparent sibling covers the trigger', async () => {
+it('S3: reports the same overlap in examples that the component audit excuses', async () => {
   await parkPointer();
   fixture.innerHTML = `<div style="position: relative; display: inline-block">
     <ki-tooltip label="Saves a draft">
@@ -99,17 +100,45 @@ it('S3: reports a real axe overlap when a pointer-transparent sibling covers the
   if (!trigger) throw new Error('Missing tooltip overlap fixture');
 
   const { incomplete } = await axe.run(fixture, { runOnly: ['color-contrast'], elementRef: true });
-  const overlap = incomplete
+  const node = incomplete
     .find(({ id }) => id === 'color-contrast')
-    ?.nodes.find(({ element }) => element === trigger)
-    ?.any.find(
-      ({ data }) => (data as { messageKey?: string } | undefined)?.messageKey === 'bgOverlap',
-    );
+    ?.nodes.find(({ element }) => element === trigger);
+  const overlap = node?.any.find(
+    ({ data }) => (data as { messageKey?: string } | undefined)?.messageKey === 'bgOverlap',
+  );
   expect(overlap).toBeDefined();
   expect(overlap?.relatedNodes).toEqual([]);
-  expect((await auditAccessibility(fixture)).untriaged).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({ key: 'color-contrast/bgOverlap', allowed: false }),
-    ]),
+  await expectAccessible(fixture, { keepPointer: true });
+  expect(await auditExampleAccessibility(fixture)).toContain(
+    `Unverified axe finding color-contrast/bgOverlap on ${JSON.stringify(node?.target)}`,
   );
+});
+
+it('S3: measures large example text and leaves unsupported SVG paint unresolved', () => {
+  fixture.innerHTML = `<svg width="160" height="60" style="background: white">
+    <defs>
+      <linearGradient id="black-fill">
+        <stop stop-color="black"/><stop offset="1" stop-color="black"/>
+      </linearGradient>
+    </defs>
+    <rect width="160" height="60" fill="black"/>
+    <text x="20" y="34" fill="#666">Name</text>
+  </svg>`;
+  const stage = fixture.querySelector('svg');
+  const label = stage?.querySelector('text');
+  const fill = stage?.querySelector('rect');
+  if (!stage || !label || !fill) throw new Error('Missing SVG contrast fixture');
+
+  const measure = () => exampleSvgTextMeasurements(stage)(label);
+  expect(measure().required).toBe(4.5);
+  label.style.fontSize = '24px';
+  const large = measure();
+  expect(large.required).toBe(3);
+  expect(large.ratio).toBeGreaterThan(3);
+  expect(large.ratio).toBeLessThan(4.5);
+  expect(sceneSvgTextMeasurements(stage)(label).required).toBe(4.5);
+
+  label.style.fill = 'black';
+  fill.setAttribute('fill', 'url(#black-fill)');
+  expect(measure().ratio).toBe(1);
 });

@@ -1,8 +1,178 @@
+// Shared axe assertion.
+//
+// Every browser spec used to assert `results.violations` and drop
+// `results.incomplete` on the floor. `incomplete` is not "passed" — it is
+// "axe could not decide", and for a shadow-DOM component library that is
+// exactly where the interesting cases land: text over a gradient, a trigger
+// overlapped by its own popup, a colour axe cannot resolve to a pixel.
+//
+// Dropping it silently means the accessibility gate reports green on the
+// findings it understands least. This helper asserts BOTH, and allows an
+// incomplete finding through only when axe is structurally unable to decide
+// AND something else in this repository measures the same pixels.
+import axe from 'axe-core';
 import { expect } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { auditAccessibility } from './axe-audit';
+import { settleEntryMotion } from './axe-motion';
+import {
+  hasEmptySceneTextClip,
+  isSceneSvgText,
+  sceneCaptionMeasurement,
+  sceneSvgTextMeasurements,
+  svgTextMeasurement,
+  textMeasurements,
+} from './contracts';
 
-export { settleEntryMotion } from './axe-audit';
+export { settleEntryMotion } from './axe-motion';
+
+/**
+ * Reasons axe reports as undecidable, each paired with the instrument that
+ * does decide. An entry here is a promise, not a shrug: if the named
+ * instrument stops covering the case, the entry is a lie and must go.
+ *
+ * Keyed by `${ruleId}/${messageKey}` — the message key is axe's own name for
+ * WHY it gave up, so a rule that starts failing for a different reason is not
+ * silently covered by an allowance written for another one.
+ */
+const UNDECIDABLE: Readonly<Record<string, string>> = {
+  'color-contrast/bgGradient':
+    'ki-button hover states only. axe gives up on any `background-image: linear-gradient(...)`, but this gradient is DEGENERATE — the button surface sheet (ki-button.surface.css, shared with ki-icon-button) builds it as linear-gradient(var(--_ki-button-overlay), var(--_ki-button-overlay)), two stops of one custom property, i.e. a flat hover wash over a solid background-color. There is no gradation to sample. What IS measured: check-contrast.mjs holds every `-hover-fg` against its `-hover-bg` at 4.5:1. What is NOT, and this allowance exists to say so out loud: nobody composites the wash on top. The token carrying it is keyed per variant+state (--ki-button-secondary-hover-overlay) while the fill is keyed per variant+tone+state, so no sibling lookup reaches it. A one-off derivation was run over all four theme x scheme combos and found TWO cells, each painted by ki-button and ki-icon-button alike, that fall under AA once the wash is composited: --ki-button-secondary-danger-hover at 4.80 -> 4.49 (onmars light, 3% black wash), and --ki-button-secondary-success-hover at 5.36 -> 4.49 (material3 dark, 8% #e6e0e9 wash). It is NOT wired in, because every lever that fixes it is founder-gated: the hover label is the shared semantic role ki.text.<tone>-high-em, and the audit already holds an open decision to move tone text from 700 to 600 — which measures 3.49 on the same washed tint, worse. See the audit tone-ramp decision.',
+  'color-contrast/bgOverlap':
+    'ki-tooltip triggers only. axe refuses when another element overlaps the text; here it is the tooltip bubble, which sits at visibility: hidden over its own trigger in the rest state and therefore paints nothing at all. The trigger is a plain <button> on the page surface, and bare-page.browser.spec.ts measures exactly that pair by reading computed colour and compositing up the flat tree rather than inferring from geometry.',
+};
+
+interface IncompleteDetail {
+  key: string;
+  target: string;
+  allowed: boolean;
+}
+
+function hasVerifiedMenuPopup(control: HTMLElement | undefined): boolean {
+  if (
+    !control?.matches('button, [role="button"]') ||
+    control.getAttribute('aria-haspopup') !== 'menu'
+  ) {
+    return false;
+  }
+  const directId = control.getAttribute('aria-controls');
+  const root = control.getRootNode();
+  const trigger = directId ? control : root instanceof ShadowRoot ? root.host : null;
+  const tree = trigger?.getRootNode();
+  const id = trigger?.getAttribute('aria-controls');
+  if (!trigger?.id || !id || !(tree instanceof Document || tree instanceof ShadowRoot)) {
+    return false;
+  }
+  const menu = tree.getElementById(id);
+  if (menu?.localName !== 'ki-menu' || menu.getAttribute('anchor') !== trigger.id) {
+    return false;
+  }
+  const targets = control.ariaControlsElements;
+  if (!directId && (targets?.length !== 1 || targets[0] !== menu)) {
+    return false;
+  }
+  const popup = menu.shadowRoot?.querySelector('[part="popup"][popover]');
+  return Boolean(
+    popup?.querySelector('[role="menu"]') &&
+      control.getAttribute('aria-expanded') === String(popup.matches(':popover-open')),
+  );
+}
+
+function hasVerifiedSvgTextContrast(element: Element | undefined): boolean {
+  if (!(element instanceof SVGTextElement)) return false;
+  const root = element.getRootNode();
+  if (!(root instanceof ShadowRoot)) return false;
+  const plotLabel =
+    root.host.localName === 'ki-chart' &&
+    element.matches(
+      '[part="plot"] svg[aria-hidden="true"] :is(.tick, .direct, .total, .cell-status, .cell-step)',
+    );
+  const diagramLabel =
+    root.host.localName === 'ki-diagram' &&
+    element.matches('svg[part="diagram"] :is(.node-label, .edge-label)');
+  if (!plotLabel && !diagramLabel) return false;
+  // Axe cannot infer the background of SVG text or judge single-character
+  // ticks. Cell labels use the chart surface as a halo over the cell fill.
+  const { ratio, required } = svgTextMeasurement(element);
+  return ratio >= required;
+}
+
+function hasVerifiedKeycapContrast(glyph: HTMLElement | undefined): boolean {
+  const root = glyph?.getRootNode();
+  if (
+    !glyph?.matches('kbd[part="key"] > span[aria-hidden="true"]') ||
+    !(root instanceof ShadowRoot) ||
+    root.host.localName !== 'ki-kbd' ||
+    !/^[⌘⌃⌥⇧↵]$/u.test(glyph.textContent)
+  ) {
+    return false;
+  }
+  // Axe stops before measuring a symbol-only text run. Measure the painted
+  // glyph against the keycap and the surfaces behind it.
+  const [ink] = textMeasurements(glyph);
+  return ink !== undefined && ink.ratio >= ink.required;
+}
+
+function isNamedArtifactPreview(frame: HTMLElement | undefined): boolean {
+  if (!(frame instanceof HTMLIFrameElement)) return false;
+  const root = frame.getRootNode();
+  // Axe can audit the frame element, while the empty sandbox makes its
+  // document opaque to the parent. Artifact S3 and S7 pin this boundary.
+  return (
+    root instanceof ShadowRoot &&
+    root.host.localName === 'ki-artifact' &&
+    frame.closest('[part="body"]') !== null &&
+    frame.getAttribute('sandbox') === '' &&
+    frame.title.trim().length > 0
+  );
+}
+
+interface AxeFixtureOptions {
+  keepPointer?: boolean;
+}
+
+function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
+  const frames = new Map<SVGSVGElement, ReturnType<typeof sceneSvgTextMeasurements>>();
+  return results.incomplete.flatMap((finding) =>
+    finding.nodes.flatMap((node) =>
+      [...node.any, ...node.all, ...node.none].map((check) => {
+        const messageKey =
+          typeof check.data === 'object' && check.data !== null && 'messageKey' in check.data
+            ? String((check.data as { messageKey?: unknown }).messageKey)
+            : 'unspecified';
+        const key = `${finding.id}/${messageKey}`;
+        // Axe asks for manual review whenever an invoker has both popup and
+        // controls semantics, even when the reference is valid. Verify the
+        // actual menu reference and expanded state on the reported control.
+        if (
+          finding.id === 'color-contrast' &&
+          node.element instanceof SVGTextContentElement &&
+          node.element.ownerSVGElement &&
+          isSceneSvgText(node.element)
+        ) {
+          if (hasEmptySceneTextClip(node.element))
+            return { key, target: String(node.target), allowed: true };
+          const svg = node.element.ownerSVGElement;
+          const measure = frames.get(svg) ?? sceneSvgTextMeasurements(svg);
+          frames.set(svg, measure);
+          const { ratio, required } = measure(node.element);
+          return { key, target: String(node.target), allowed: ratio >= required };
+        }
+        if (key === 'color-contrast/elmPartiallyObscuring' && node.element instanceof HTMLElement) {
+          const ink = sceneCaptionMeasurement(node.element);
+          if (ink) return { key, target: String(node.target), allowed: ink.ratio >= ink.required };
+        }
+        const verified =
+          (key === 'aria-valid-attr-value/controlsWithinPopup' &&
+            hasVerifiedMenuPopup(node.element)) ||
+          ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
+            hasVerifiedSvgTextContrast(node.element)) ||
+          (key === 'color-contrast/nonBmp' && hasVerifiedKeycapContrast(node.element)) ||
+          (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
+        return { key, target: String(node.target), allowed: verified || key in UNDECIDABLE };
+      }),
+    ),
+  );
+}
 
 /** Half the side of the parking probe, and its distance from the window edge. */
 const PARK_INSET = 4;
@@ -123,24 +293,22 @@ export function userAgentControls(root: ParentNode): Element[] {
   ];
 }
 
-interface AxeFixtureOptions {
-  keepPointer?: boolean;
-}
-
 export async function expectAccessible(
-  context: Parameters<typeof auditAccessibility>[0] = document.body,
+  context: Parameters<typeof axe.run>[0] = document.body,
   options: AxeFixtureOptions = {},
 ): Promise<void> {
   if (options.keepPointer !== true) {
     await parkPointer();
   }
-  const { violations, untriaged } = await auditAccessibility(context);
-  expect(violations).toEqual([]);
+  await settleEntryMotion();
+  const results = await axe.run(context, { elementRef: true });
+  expect(results.violations).toEqual([]);
 
+  const untriaged = detailsOf(results).filter((detail) => !detail.allowed);
   expect(
     untriaged,
     `Unverified axe findings: ${untriaged
-      .map((detail) => `${detail.key} on ${detail.target.join(',')}`)
+      .map((detail) => `${detail.key} on ${detail.target}`)
       .join('; ')}`,
   ).toEqual([]);
 }

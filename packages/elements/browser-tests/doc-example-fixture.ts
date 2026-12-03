@@ -1,15 +1,9 @@
 import baseCss from '@kimen/tokens/css/base?raw';
 import tokensCss from '@kimen/tokens/css?raw';
-import type axe from 'axe-core';
 import contracts from 'virtual:kimen-doc-example-contracts';
-import { auditAxe, axeCheckMessageKey, svgTextContrastAudit } from './axe-audit';
-import {
-  type AxeFinding,
-  axeFindingKey,
-  type ExampleLocation,
-  reviewAxeFindings,
-} from './axe-known-findings';
+import type { ExampleLocation } from './axe-known-findings';
 import { defineWithDependencies } from '../loader/with-dependencies.js';
+import { auditExampleAccessibility } from './doc-example-axe';
 import { contractIssues, exampleElements } from './doc-example-markup';
 
 const sceneModules = import.meta.glob<{ defineCustomElement: () => void }>(
@@ -105,66 +99,8 @@ export async function auditExample(input: ExampleInput): Promise<string[]> {
   const detached = await startup.finish(prepareExample(input, issues));
   if (detached.length) return [...issues, ...detached];
   // The rendered document includes overlays and nodes that scripts place outside the snippet.
-  const findings = exampleFindings(await auditAxe(document.body));
-  const { unresolved, stale } = reviewAxeFindings(
-    input.location,
-    findings.filter(({ svgContrast }) => svgContrast === undefined),
-  );
-  return [
-    ...new Set([
-      ...issues,
-      ...findings
-        .filter(({ svgContrast }) => svgContrast === false)
-        .map(({ diagnostic }) => diagnostic),
-      ...unresolved.map(({ diagnostic }) => diagnostic),
-      ...stale.map(
-        ({ rule, check, selector }) =>
-          `Stale axe exception ${axeFindingKey(rule, check)} on ${JSON.stringify(selector)}`,
-      ),
-    ]),
-  ];
-}
-
-function exampleFindings({ violations, incomplete }: axe.AxeResults): (AxeFinding & {
-  diagnostic: string;
-  svgContrast: boolean | undefined;
-})[] {
-  const measureSvg = svgTextContrastAudit();
-  return [
-    ...violations.flatMap(({ id, nodes }) =>
-      nodes.map(({ target, failureSummary, element }) => ({
-        key: id,
-        target,
-        svgContrast: measureSvg(id, element),
-        diagnostic: `axe ${id} on ${target.join(' ')}: ${failureSummary ?? ''}`,
-      })),
-    ),
-    ...incomplete.flatMap(({ id, nodes }) => {
-      if (!nodes.length) {
-        return [
-          {
-            key: axeFindingKey(id, 'unspecified'),
-            target: [],
-            svgContrast: undefined,
-            diagnostic: `Unverified axe finding ${id} without a node`,
-          },
-        ];
-      }
-      return nodes.flatMap(({ target, any, all, none, element }) => {
-        const checks = [...any, ...all, ...none];
-        const svgContrast = measureSvg(id, element);
-        return (checks.length ? checks : [undefined]).map((check) => {
-          const key = axeFindingKey(id, axeCheckMessageKey(check?.data));
-          return {
-            key,
-            target,
-            svgContrast,
-            diagnostic: `Unverified axe finding ${key} on ${JSON.stringify(target)}`,
-          };
-        });
-      });
-    }),
-  ];
+  const findings = await auditExampleAccessibility(document.body, input.location);
+  return [...new Set([...issues, ...findings])];
 }
 
 function pageError(error: unknown): string {
