@@ -256,9 +256,9 @@ export class KiCalendar {
     anchor?: string,
   ) {
     const { id, title, calendar } = event;
-    const name = [title, calendarEventTiming(event, day, time, this), calendar?.trim()]
-      .filter(Boolean)
-      .join(', ');
+    const timing = calendarEventTiming(event, day, time, this);
+    const name = [title, timing, calendar?.trim()].filter(Boolean).join(', ');
+    const compact = this.#mode === 'month' && anchor === undefined;
     const series = calendarEventSeries(calendar);
     return (
       <button
@@ -266,6 +266,7 @@ export class KiCalendar {
         type="button"
         part="event"
         class="action"
+        aria-label={compact ? name : undefined}
         tabIndex={-1}
         onKeyDown={startKeyboardPress}
         onKeyUp={releaseKeyboardPress}
@@ -282,7 +283,9 @@ export class KiCalendar {
         }}
       >
         <span class="dot" data-series={series} aria-hidden="true" />
-        <span>{name}</span>
+        <span class={{ 'compact-label': compact }}>
+          {compact ? [timing, title].filter(Boolean).join(' ') : name}
+        </span>
       </button>
     );
   }

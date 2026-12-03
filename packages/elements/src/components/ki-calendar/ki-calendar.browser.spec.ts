@@ -108,7 +108,7 @@ it('S9: the grid has one Tab stop and its action mode reaches overflow by keyboa
   await expectFocused(cell);
 });
 
-it('S8: a timed continuation shows local timing and a distinct calendar name, including in overflow', async () => {
+it('S8: a timed continuation exposes local timing and a distinct calendar name, including in overflow', async () => {
   const element = calendar() as HTMLKiCalendarElement;
   element.events = [
     {
@@ -143,7 +143,6 @@ it('S8: a timed continuation shows local timing and a distinct calendar name, in
       name: `On call, Continues until 02:00, ${team}`,
     });
     await expect.element(action).toBeVisible();
-    await expect.element(action).toMatchTextContent(team);
     await expect.element(action).toMatchTextContent('Continues until 02:00');
   }
   await continued.getByRole('button', { name: '+1 more' }).click();
@@ -170,3 +169,28 @@ it('S6: day view shows only the focused date', async () => {
   await expect.element(page.getByRole('gridcell', { name: /^18 November 2026\b/u })).toBeVisible();
   await expect.element(page.getByRole('gridcell')).toHaveLength(1);
 });
+
+it.each(['month', 'week', 'day'] as const)(
+  'S10: %s shows the event with its complete accessible name',
+  async (view) => {
+    const element = calendar(`view="${view}"`) as HTMLKiCalendarElement;
+    const title = 'Release review with the distributed engineering team';
+    element.style.inlineSize = '320px';
+    element.events = [{ id: 'release', title, start: '2026-11-18T14:30', calendar: 'Engineering' }];
+    const name = `${title}, 14:30, Engineering`;
+    const action = page.getByRole('button', { name, exact: true });
+    await expect.element(action).toBeVisible();
+    if (view === 'month') {
+      await expect.element(action).toHaveTextContent(`14:30 ${title}`);
+      const label = action.element().querySelector('span:last-child');
+      if (!(label instanceof HTMLElement)) throw new Error('Missing event label');
+      const style = getComputedStyle(label);
+      expect(style.whiteSpace).toBe('nowrap');
+      expect(style.textOverflow).toBe('ellipsis');
+      expect(style.overflowWrap).toBe('normal');
+      expect(label.clientWidth).toBeLessThan(label.scrollWidth);
+    } else {
+      await expect.element(action).toHaveTextContent(name);
+    }
+  },
+);
