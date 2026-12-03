@@ -93,6 +93,7 @@
           "{workspaceRoot}/site/privacy/**/*",
           "{workspaceRoot}/packages/catalog/browser-tests/fixtures/**/*",
           "{workspaceRoot}/packages/animation/generated/docs.json",
+          "{workspaceRoot}/packages/animation/generated/custom-elements.json",
           "{workspaceRoot}/packages/animation/src/components/**/*",
           "{workspaceRoot}/packages/animation/src/player/**/*"
         ],
@@ -141,6 +142,7 @@
     "@vitest/browser-playwright": "5.1.1",
     "axe-core": "4.14.1",
     "jsqr": "1.4.0",
+    "mdast-util-from-markdown": "2.1.0",
     "playwright": "1.65.1",
     "remark-gfm": "4.0.1",
     "size-limit": "14.3.0",

@@ -4,7 +4,10 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible } from '../../../browser-tests/axe';
+import { sceneSvgTextMeasurements } from '../../../browser-tests/contracts';
+import { exampleCodeBlocks } from '../../../browser-tests/doc-example-markdown';
 import { defineCustomElement } from '../../../dist/components/ki-diagram.js';
+import usageExamples from './usage/examples.md?raw';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -79,6 +82,32 @@ it('S1: draws a layered flowchart with a decision, labeled branches and a return
   const arrows = svg.querySelectorAll('polyline');
   expect(arrows).toHaveLength(4);
   expect(arrows[3]?.points.numberOfItems).toBeGreaterThan(4);
+});
+
+it('S1: meets 4.5:1 on the published process diagram fills and edge halos', async () => {
+  const example = exampleCodeBlocks(usageExamples).find(({ lang }) => lang === 'html');
+  if (!example) throw new Error('Missing process diagram example');
+  const template = document.createElement('template');
+  template.innerHTML = example.value;
+  fixture.append(template.content);
+  await expect.element(image()).toBeVisible();
+  const svg = image().element();
+  if (!(svg instanceof SVGSVGElement)) throw new Error('Missing process diagram SVG');
+
+  const labels = [...svg.querySelectorAll('text')];
+  expect(labels.map((label) => label.textContent).sort()).toEqual([
+    'No',
+    'Order',
+    'Ready?',
+    'Repair',
+    'Ship',
+    'Yes',
+  ]);
+  const measure = sceneSvgTextMeasurements(svg);
+  for (const label of labels) {
+    const { ratio, text } = measure(label);
+    expect(ratio, text).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 it('S1: renders competing branch labels in separate areas of the SVG', async () => {

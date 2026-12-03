@@ -91,15 +91,41 @@ Feature: ki-tour walks through features in place
     Given a focused tour on Create followed by Import
     When the application removes Create
     Then Import is spotlighted before its tour dialog receives focus
+
+  # S15
+  Scenario: An initially open tour starts when its target gains layout
+    Given a tour is open in markup and its target has no size at first
+    When the target becomes available during startup
+    Then the tour shows that step without moving page focus
+
+  # S16
+  Scenario: An initially open tour stops waiting when no target appears
+    Given a tour is open in markup and its target stays unavailable
+    When the startup wait expires
+    Then the tour closes and reports the unavailable reason
+    And a target appearing later does not reopen it
+
+  # S17
+  Scenario: A running tour ends when its only target becomes hidden or clipped
+    Given the only step of a running tour is visible
+    When its target becomes hidden or fully clipped
+    Then the tour closes and reports the unavailable reason
+
+  # S18
+  Scenario: A moved tour keeps waiting until its original deadline
+    Given a tour is open in markup and waiting for its target to gain layout
+    When the application moves the tour to another parent
+    Then a target appearing before the deadline opens its step without moving page focus
+    And an unavailable target at the original deadline ends the tour once
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S5, S6, S7, S8, S9 |  |
+| Core behavior | S1, S5, S6, S7, S8, S9, S16, S17, S18 |  |
 | Keyboard path | S2, S10 |  |
-| Assistive-tech outcome | S3, S11, S12, S13, S14 |  |
+| Assistive-tech outcome | S3, S11, S12, S13, S14, S15 |  |
 | Form participation |  | No submitted form value. |
 | Theming | S4 |  |
 
@@ -112,6 +138,6 @@ Feature: ki-tour walks through features in place
 
 ## API decisions
 
-`current` is a zero-based index into the authored sequence. Use the property-only `steps` array or `ki-tour-step` children. Target IDs resolve in the same tree. Navigation skips unavailable targets and close returns focus to the current target, or the invoker when the target cannot be focused. `ki-step-change` reports navigation and `ki-tour-end` reports why the tour ended. The spotlight and its clear scrim preserve non-modal behavior.
+`current` is a zero-based index into the authored sequence. Use the property-only `steps` array or `ki-tour-step` children. Target IDs resolve in the same tree. An initially open tour briefly waits for its first available target without taking focus. Navigation skips unavailable targets and close returns focus to the current target, or the invoker when the target cannot be focused. `ki-step-change` reports navigation and `ki-tour-end` reports why the tour ended. The spotlight and its clear scrim preserve non-modal behavior.
 
 While a modal is active, the tour renders only if both its panel and target are in that modal’s flat tree. Otherwise it waits until the modal closes, then resumes if a step is available. Escape dismisses the tour before its modal, including when focus is on the highlighted target. The spotlight follows the target’s visual position. A live target becoming hidden, fully clipped, or detached advances the tour or ends it as unavailable. The dialog description includes the actual step and total. Guarded tours accept direct `ki-tour-step` declarations.

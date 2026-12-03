@@ -1,0 +1,159 @@
+// @spec:291-html-doc-examples
+import { readFileSync } from 'node:fs';
+import { createContext, runInContext } from 'node:vm';
+import { afterEach, expect, it, vi } from 'vitest';
+
+const init = readFileSync(new URL('./doc-example-startup.js', import.meta.url), 'utf8');
+const url = new URL('http://localhost/__kimen_doc_example__.html');
+const animationRuntime = '/@fs/kimen/packages/animation/dist/components/';
+
+function install() {
+  vi.useFakeTimers();
+  const fired = vi.fn<(kind: string) => void>();
+  const context = createContext({ Event, EventTarget, URL, location: url, fired });
+  const window = {
+    top: context,
+    setTimeout: (callback: () => void, delay: number): number =>
+      Number(setTimeout(callback, delay)),
+    setInterval: (callback: () => void, delay: number): number =>
+      Number(setInterval(callback, delay)),
+    clearTimeout,
+    clearInterval,
+    requestAnimationFrame: (callback: () => void): number => Number(setTimeout(callback, 16)),
+    cancelAnimationFrame: clearTimeout,
+    kimenDocExampleInput: { animationRuntimePrefixes: [animationRuntime] },
+    kimenDocExampleStartup: undefined as
+      | { finish: (setup: Promise<void>) => Promise<string[]> }
+      | undefined,
+  };
+  Object.assign(context, window);
+  runInContext(
+    `
+    Object.defineProperty(globalThis, 'window', { value: globalThis });
+    Object.defineProperty(globalThis, 'location', { configurable: false });
+    globalThis.top = globalThis;
+  `,
+    context,
+  );
+  runInContext(init, context, { filename: 'doc-example-startup.js' });
+  const { kimenDocExampleStartup } = context as typeof window;
+  if (!kimenDocExampleStartup) throw new Error('Missing timer instrumentation');
+  return {
+    fired,
+    run: (source: string, filename = url.href) => runInContext(source, context, { filename }),
+    finish: kimenDocExampleStartup.finish,
+  };
+}
+
+afterEach(() => vi.useRealTimers());
+
+it('S4: drains example timers and ignores component-origin timers', async () => {
+  const startup = install();
+  startup.run(
+    `
+    const interval = setInterval(() => {
+      clearInterval(interval);
+      requestAnimationFrame(() => fired('frame'));
+    }, 20);
+  `,
+    new URL('/setup.js', url).href,
+  );
+  startup.run(
+    'setTimeout(() => fired("detached component"), 6000)',
+    new URL('/dist/components/component.js', url).href,
+  );
+  startup.run(
+    'setTimeout(() => fired("detached animation component"), 6000)',
+    new URL(`${animationRuntime}ki-scene-component.js`, url).href,
+  );
+  startup.run(
+    'setTimeout(() => fired("detached glyph"), 6000)',
+    new URL('/icons/bell.js', url).href,
+  );
+  startup.run('setTimeout(() => fired("Vite client"), 6000)', new URL('/@vite/client', url).href);
+  startup.run('setTimeout(() => fired("timeout"), 2000)');
+  const result = startup.finish(Promise.resolve());
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(await result).toEqual([]);
+  expect(startup.fired.mock.calls).toEqual([['frame'], ['timeout']]);
+});
+
+it('S4: reports each pending example timer at the cap and honours cancellation', async () => {
+  const startup = install();
+  startup.run(`
+    clearTimeout(setTimeout(() => fired('cancelled'), 6000));
+    setInterval(() => fired('interval'), 6500);
+    setTimeout(() => fired('timeout'), 7000);
+  `);
+  const setup = new Promise<void>((resolve) => {
+    setTimeout(resolve, 7500);
+  });
+  const result = startup.finish(setup);
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(await result).toEqual([
+    'Detached startup work: setInterval (6500 ms)',
+    'Detached startup work: setTimeout (7000 ms)',
+  ]);
+  expect(startup.fired).not.toHaveBeenCalled();
+});
+
+it('S4: waits for a timer whose scheduling frame is a same-origin setup helper', async () => {
+  const startup = install();
+  startup.run('setTimeout(() => fired("helper"), 2000)', new URL('/helpers/delayed.js', url).href);
+  let finished = false;
+  const result = startup.finish(Promise.resolve()).then((issues) => {
+    finished = true;
+    return issues;
+  });
+  await vi.advanceTimersByTimeAsync(1999);
+  expect(finished).toBe(false);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(await result).toEqual([]);
+  expect(startup.fired).toHaveBeenCalledExactlyOnceWith('helper');
+});
+
+it('S4: reports a pending timer when its scheduling frame has no URL', async () => {
+  const startup = install();
+  startup.run('setTimeout(() => fired("unattributed"), 6000)', 'unattributed.js');
+  const result = startup.finish(Promise.resolve());
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(await result).toEqual(['Detached startup work: setTimeout (6000 ms)']);
+});
+
+it.each(['/examples/icons/delayed.js', '/examples/dist/components/delayed.js'])(
+  'S4: tracks a same-origin helper at %s outside the runtime roots',
+  async (path) => {
+    const startup = install();
+    startup.run('setTimeout(() => fired("example helper"), 6000)', new URL(path, url).href);
+    const result = startup.finish(Promise.resolve());
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(await result).toEqual(['Detached startup work: setTimeout (6000 ms)']);
+  },
+);
+
+it('S4: completes startup before a later component event runs its example listener', async () => {
+  const startup = install();
+  startup.run(`
+    const tour = new EventTarget();
+    tour.addEventListener('ki-tour-end', () => {
+      fired('tour ended');
+      setTimeout(() => fired('listener timer'), 6000);
+    });
+  `);
+  startup.run(
+    "setTimeout(() => tour.dispatchEvent(new Event('ki-tour-end')), 1000)",
+    new URL('/dist/components/ki-tour.js', url).href,
+  );
+
+  const completed = vi.fn<(issues: string[]) => void>();
+  const result = startup.finish(Promise.resolve()).then(completed);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(completed).toHaveBeenCalledExactlyOnceWith([]);
+  expect(startup.fired).not.toHaveBeenCalled();
+  await result;
+
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(startup.fired.mock.calls).toEqual([['tour ended']]);
+  await vi.advanceTimersByTimeAsync(6000);
+  expect(startup.fired.mock.calls).toEqual([['tour ended'], ['listener timer']]);
+});
