@@ -142,3 +142,46 @@ it('S3: measures large example text and leaves unsupported SVG paint unresolved'
   fill.setAttribute('fill', 'url(#black-fill)');
   expect(measure().ratio).toBe(1);
 });
+
+function mountExampleSvg(markup: string) {
+  const container = document.createElement('div');
+  const host = document.createElement('div');
+  const shadow = host.attachShadow({ mode: 'open' });
+  shadow.innerHTML = markup;
+  container.append(host);
+  fixture.append(container);
+  const stage = shadow.querySelector('svg');
+  const label = stage?.querySelector('text');
+  if (!stage || !label) throw new Error('Missing SVG contrast fixture');
+  return { container, host, stage, label };
+}
+
+it('S3: leaves a label under later SVG paint unresolved', () => {
+  const { stage, label } = mountExampleSvg(`<svg width="160" height="60" style="background:white">
+    <text x="20" y="34" fill="black">Name</text>
+    <rect width="100" height="60" fill="white" opacity=".9"/>
+  </svg>`);
+  expect(exampleSvgTextMeasurements(stage)(label).ratio).toBe(1);
+});
+
+it.each(['visibility:hidden', 'display:none', 'opacity:0'])(
+  'S3: measures a label when the later SVG element is hidden by %s',
+  (style) => {
+    const { stage, label } = mountExampleSvg(`<svg width="160" height="60" style="background:white">
+      <text x="20" y="34" fill="black">Name</text>
+      <rect width="100" height="60" fill="white" style="${style}"/>
+    </svg>`);
+    expect(exampleSvgTextMeasurements(stage)(label).ratio).toBe(21);
+  },
+);
+
+it.each(['host', 'container'] as const)(
+  'S3: leaves a label with opacity on its %s unresolved',
+  (ancestor) => {
+    const svg = mountExampleSvg(`<svg width="160" height="60" style="background:white">
+      <text x="20" y="34" fill="black">Name</text>
+    </svg>`);
+    svg[ancestor].style.opacity = '.1';
+    expect(exampleSvgTextMeasurements(svg.stage)(svg.label).ratio).toBe(1);
+  },
+);

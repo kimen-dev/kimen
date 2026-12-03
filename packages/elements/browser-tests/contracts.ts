@@ -341,13 +341,64 @@ function rectangularClip(element: Element, value = getComputedStyle(element).cli
 }
 
 /** A zero-sized reveal covers no pixels, even if axe reports its text. */
-export function hasEmptySceneTextClip(element: SVGTextContentElement): boolean {
+export function hasEmptySceneTextClip(element: SVGElement): boolean {
   const stage = element.ownerSVGElement;
   for (let node: Element | null = element; node && node !== stage; node = node.parentElement) {
     const rect = rectangularClip(node);
     if (rect && (rect.width.baseVal.value === 0 || rect.height.baseVal.value === 0)) return true;
   }
   return false;
+}
+
+function exampleSvgPaint(stage: SVGSVGElement) {
+  return [
+    ...stage.querySelectorAll<SVGGraphicsElement>(
+      'path, rect, circle, ellipse, line, polyline, polygon, text, tspan, image, use, foreignObject',
+    ),
+  ].flatMap((element) => {
+    if (
+      element.closest('defs, clipPath, mask, pattern, marker, symbol') ||
+      !isPainted(element) ||
+      hasEmptySceneTextClip(element)
+    )
+      return [];
+    const style = getComputedStyle(element);
+    const fill = svgPaintColor(style.fill, Number(style.fillOpacity), 'example');
+    const strokePaint = svgPaintColor(style.stroke, Number(style.strokeOpacity), 'example');
+    if (element instanceof SVGGeometryElement && fill?.a === 0 && strokePaint?.a === 0) return [];
+    const stroke = strokePaint?.a === 0 ? 0 : Number.parseFloat(style.strokeWidth) / 2;
+    const matrix = element.getScreenCTM();
+    const scaled = matrix && style.vectorEffect !== 'non-scaling-stroke';
+    const horizontal = scaled ? stroke * Math.hypot(matrix.a, matrix.c) : stroke;
+    const vertical = scaled ? stroke * Math.hypot(matrix.b, matrix.d) : stroke;
+    const paddingX = Number.isFinite(horizontal) ? horizontal : Infinity;
+    const paddingY = Number.isFinite(vertical) ? vertical : Infinity;
+    const box = element.getBoundingClientRect();
+    return [
+      {
+        element,
+        left: box.left - paddingX,
+        right: box.right + paddingX,
+        top: box.top - paddingY,
+        bottom: box.bottom + paddingY,
+      },
+    ];
+  });
+}
+
+function hasLaterSvgPaint(label: SVGTextContentElement, paint: ReturnType<typeof exampleSvgPaint>) {
+  const text = label.getBoundingClientRect();
+  return paint.some(({ element, left, right, top, bottom }) => {
+    const order = label.compareDocumentPosition(element);
+    return (
+      Boolean(order & Node.DOCUMENT_POSITION_FOLLOWING) &&
+      !(order & Node.DOCUMENT_POSITION_CONTAINED_BY) &&
+      left < text.right &&
+      right > text.left &&
+      top < text.bottom &&
+      bottom > text.top
+    );
+  });
 }
 
 function svgPaintFrame(
@@ -404,6 +455,7 @@ function svgPaintFrame(
     tree: walk(stage),
     rows,
     mode,
+    laterPaint: mode === 'example' ? exampleSvgPaint(stage) : [],
     paints: backdrops(stage, canvas),
     bounds: stage.getBoundingClientRect(),
   };
@@ -451,6 +503,7 @@ function sceneSvgRatio(
   element: SVGTextContentElement,
   { tree, rows, paints, bounds, mode }: ReturnType<typeof svgPaintFrame>,
 ): Pick<TextMeasurement, 'ratio' | 'required'> | undefined {
+  if (mode === 'example' && opacityOf(element) < 1) return undefined;
   const row = element.closest('text');
   const matrix = element.getScreenCTM();
   const order = row ? rows.get(row) : undefined;
@@ -505,6 +558,7 @@ function measureSceneText(
   element: SVGTextContentElement,
   frame: ReturnType<typeof svgPaintFrame>,
 ): TextMeasurement | undefined {
+  if (frame.mode === 'example' && hasLaterSvgPaint(element, frame.laterPaint)) return undefined;
   const spans = [...element.querySelectorAll('tspan')].filter(
     (span) => span.textContent.trim() && isPainted(span),
   );
