@@ -3,6 +3,7 @@
 // @spec:128-ki-fab-menu
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 
 import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
 import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
@@ -13,7 +14,7 @@ import { tokens as fabMenuMd } from '@kimen/react-native/theme/material3/ki-fab-
 import { tokens as fabMenuItemBase } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
 import { tokens as fabMenuItemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
 import { compositeTests } from './composite-support.js';
-import { action, expandedFab, first, material, styles } from './overlay-support.js';
+import { action, expandedFab, first, hosts, material, paint, styles } from './overlay-support.js';
 
 const { renderOverlay } = compositeTests(
   [fabBase, fabMd],
@@ -68,6 +69,76 @@ const strokes = (control: ReturnType<typeof action>) =>
         Number(styles(node).borderWidth) > 0,
     )
     .map((node) => ({ color: styles(node).borderColor, width: Number(styles(node).borderWidth) }));
+
+function rgbOver(color: unknown, background: readonly number[] = [0, 0, 0]) {
+  const packed = paint(color);
+  if (typeof packed !== 'number')
+    throw new TypeError(`Expected rendered paint, got ${String(color)}`);
+  const alpha = (packed >>> 24) / 255;
+  return [16, 8, 0].map(
+    (shift, index) => ((packed >>> shift) & 255) * alpha + (background[index] ?? 0) * (1 - alpha),
+  );
+}
+
+function contrast(first: readonly number[], second: readonly number[]) {
+  const luminance = (rgb: readonly number[]) =>
+    [0.2126, 0.7152, 0.0722].reduce((sum, weight, index) => {
+      const channel = (rgb[index] ?? 0) / 255;
+      return (
+        sum + weight * (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
+      );
+    }, 0);
+  const a = luminance(first);
+  const b = luminance(second);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+const contrastProfiles = profiles
+  .filter(({ variant }) => variant === 'surface')
+  .flatMap((profile) =>
+    (profile.increasedContrast ? [27, 28] : [27]).map((api) => ({ ...profile, api })),
+  );
+
+it.each(contrastProfiles)(
+  'S14 paints a resting boundary and visible focus ring on Android $api in $theme $scheme increased=$increasedContrast',
+  async ({ theme, scheme, increasedContrast, api }) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(api);
+    jest.spyOn(AccessibilityInfo, 'isHighTextContrastEnabled').mockResolvedValue(increasedContrast);
+    await renderOverlay(
+      <KiFabMenu open label="Actions">
+        <KiFabMenuItem variant="surface">Report</KiFabMenuItem>
+        <KiFabMenuItem variant="surface">Folder</KiFabMenuItem>
+      </KiFabMenu>,
+      { ...(theme === 'material3' && { theme: material }), scheme, increasedContrast },
+    );
+    const item = screen.getByRole('menuitem', { name: 'Report' });
+    const rest = styles(item);
+    const panel = rgbOver(styles(first(hosts('RCTScrollView'))).backgroundColor);
+    const fill = rgbOver(rest.backgroundColor, panel);
+    const border = Number(rest.borderWidth) > 0 ? rest.borderColor : rest.backgroundColor;
+    const boundary = Math.min(
+      contrast(rgbOver(border, fill), panel),
+      contrast(rgbOver(border, panel), panel),
+    );
+    expect(strokes(item)).toEqual([]);
+    await fireEvent(item, 'focus');
+    const ring = strokes(item);
+    const width = increasedContrast ? 3 : 2;
+    expect(ring.map((stroke) => stroke.width)).toEqual([width, width]);
+    const againstPanel = Math.max(
+      ...ring.map(({ color }) => contrast(rgbOver(color, panel), panel)),
+    );
+    const againstFill = Math.max(...ring.map(({ color }) => contrast(rgbOver(color, fill), fill)));
+    process.stdout.write(
+      `FAB S14 API ${String(api)} ${theme} ${scheme} increased=${String(increasedContrast)}: ${boundary.toFixed(2)} resting, ${againstPanel.toFixed(2)} focus/panel, ${againstFill.toFixed(2)} focus/fill\n`,
+    );
+    expect(againstPanel).toBeGreaterThanOrEqual(3);
+    expect(againstFill).toBeGreaterThanOrEqual(3);
+    expect(boundary).toBeGreaterThanOrEqual(3);
+    expect(Number(rest.borderWidth)).toBeGreaterThan(0);
+  },
+);
 
 async function expectHeldPaint(
   control: ReturnType<typeof action>,

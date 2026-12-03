@@ -240,7 +240,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S11 | Adapted | The native menu and individual actions expose their roles and names. |
 | S12 | Applies | The open trigger uses the primary color pair. |
 | S13 | Adapted | The menu is fixed at the bottom-end of the safe area. The decorative gap and bottom offset yield before the scrollport shrinks. The host inset and close target keep their size. Native placement does not anchor to an opener elsewhere on screen. |
-| S14 | Adapted | Native increased contrast supplies boundaries and focus. |
+| S14 | Adapted | Actions draw a themed resting outline in increased contrast and on Android API 24–27. The two-stroke focus indicator follows the contrast preference. |
 | S15 | Applies | Reduced motion allows the stack to open immediately. |
 | S16 | Adapted | The close control keeps the native touch minimum as the action stack scrolls. |
 | S17 | Applies | Removing a boolean override restores its default on state. |
@@ -278,7 +278,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S11 | Adapted | Each action exposes its own name and role. |
 | S12 | Not applicable | The containing composite owns this behavior. |
 | S13 | Not applicable | The containing composite owns this behavior. |
-| S14 | Not applicable | The containing composite owns this behavior. |
+| S14 | Adapted | Actions draw a themed resting outline in increased contrast and on Android API 24–27, with a separate focus indicator. |
 | S15 | Not applicable | The containing composite owns this behavior. |
 | S16 | Adapted | The action itself maintains the native touch minimum. |
 | S17 | Not applicable | The containing composite owns this behavior. |
