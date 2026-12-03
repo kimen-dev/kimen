@@ -6,12 +6,12 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 Dictate into a prompt that the person can edit before sending.
 
-Place the microphone control in the `actions` slot of a prompt and link it with `for`. The control requests microphone access on activation. Call `deliverTranscript(text)` for each returned result. This appends the words even if the previous capture returned the same text. Use `transcript` for direct text supplied through markup. The application owns transcription and sending.
+Place the microphone control in the `tools` slot of a prompt and link it with `for`. The control requests microphone access on activation. Call `deliverTranscript(text)` for each returned result. This appends the words even if the previous capture returned the same text. Use `transcript` for direct text supplied through markup. The application owns transcription and sending.
 
 Listen for `ki-recording` to receive the Blob and duration. For application-managed capture, set `capture="host"`, handle `ki-record-request`, and update `state`, `level` and `elapsed`. Unsupported browsers use the same request event. The level is a number from 0 to 1, and times are in seconds. Use `max-duration` to limit recording time.
 
 ```html
 <ki-prompt-input id="report" label="Report">
-  <ki-voice-input slot="actions" for="report" capture="host" max-duration="30"></ki-voice-input>
+  <ki-voice-input slot="tools" for="report" capture="host" max-duration="30"></ki-voice-input>
 </ki-prompt-input>
 ```

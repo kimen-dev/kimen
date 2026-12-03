@@ -90294,7 +90294,7 @@
         }
       ],
       "usage": {
-        "examples": "# ki-voice-input\n\nDictate into a prompt that the person can edit before sending.\n\n```html\n<ki-prompt-input id=\"report\" label=\"Report\">\n  <ki-voice-input slot=\"actions\" for=\"report\" capture=\"host\" max-duration=\"30\"></ki-voice-input>\n</ki-prompt-input>\n```\n\n```js\nconst voice = document.querySelector('ki-voice-input');\nvoice.addEventListener('ki-record-request', ({ detail }) => {\n  if (detail.action === 'start') voice.state = 'listening';\n  else voice.state = 'transcribing';\n});\n// Call this after each transcription completes.\nawait voice.deliverTranscript('List yesterday’s failed runs.');\n```\n"
+        "examples": "# ki-voice-input\n\nDictate into a prompt that the person can edit before sending.\n\n```html\n<ki-prompt-input id=\"report\" label=\"Report\">\n  <ki-voice-input slot=\"tools\" for=\"report\" capture=\"host\" max-duration=\"30\"></ki-voice-input>\n</ki-prompt-input>\n```\n\n```js\nconst voice = document.querySelector('ki-voice-input');\nvoice.addEventListener('ki-record-request', ({ detail }) => {\n  if (detail.action === 'start') voice.state = 'listening';\n  else voice.state = 'transcribing';\n});\n// Call this after each transcription completes.\nawait voice.deliverTranscript('List yesterday’s failed runs.');\n```\n"
       },
       "props": [
         {
