@@ -37,7 +37,7 @@ it.each([
   { os: 'ios', kind: 'KiButton', unavailableWhileLoading: true },
   { os: 'ios', kind: 'KiIconButton', unavailableWhileLoading: true },
 ] as const)(
-  'S6 S7 S8 S11 S12 on $os, $kind retains focus and reports loading unavailability as $unavailableWhileLoading',
+  'S6 S7 S8 S11 S12 on $os, $kind reports loading unavailability as $unavailableWhileLoading and retains focus',
   async ({ os, kind, unavailableWhileLoading }) => {
     jest.replaceProperty(Platform, 'OS', os);
     const spoken =
@@ -54,7 +54,7 @@ it.each([
           {label}
         </KiButton>
       ) : (
-        <KiIconButton label={label} loading={loading} onClick={action} />
+        <KiIconButton label={label} loading={loading} onClick={action} expanded />
       );
     const view = await renderThemed(make(false));
     const control = button();
@@ -74,6 +74,7 @@ it.each([
         accessibilityRespondsToUserInteraction: true,
         accessibilityState: { disabled: loading && unavailableWhileLoading, busy: loading },
       });
+      expect(state(control).expanded).toBe(kind === 'KiIconButton' ? true : undefined);
       expect(outline()).toEqual(focused);
       await fireEvent.press(control);
       await fireEvent(control, 'click', { nativeEvent: {} });
@@ -86,7 +87,7 @@ it.each([
   },
 );
 
-it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry and focus, block activation, and announce once', async () => {
+it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry, block activation, announce once and retain focus affordances', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const spoken = announce();
   const action = jest.fn();

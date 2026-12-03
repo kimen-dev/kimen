@@ -51,17 +51,21 @@ export function normalizeValue(
   return mode === 'range' ? rangeValue(start, end) : start;
 }
 
-export function calendarLocale(locale?: string, pageLanguage?: string): string {
-  for (const candidate of [locale, pageLanguage]) {
-    if (!candidate) continue;
-    try {
-      const [supported] = Intl.DateTimeFormat.supportedLocalesOf(candidate);
-      if (supported) return supported;
-    } catch {
-      // An invalid language tag falls back to the page or runtime language.
-    }
+export function supportedCalendarLocale(locale?: string): string | undefined {
+  if (!locale) return undefined;
+  try {
+    return Intl.DateTimeFormat.supportedLocalesOf(locale)[0];
+  } catch {
+    return undefined;
   }
-  return new Intl.DateTimeFormat().resolvedOptions().locale;
+}
+
+export function calendarLocale(locale?: string, pageLanguage?: string): string {
+  return (
+    supportedCalendarLocale(locale) ??
+    supportedCalendarLocale(pageLanguage) ??
+    new Intl.DateTimeFormat().resolvedOptions().locale
+  );
 }
 
 const dateOptions = { calendar: 'gregory', timeZone: 'UTC' } as const;
@@ -139,7 +143,7 @@ export function parseEntry(
   for (const part of entries) {
     const tokens = part.trim().match(/\d+|\D+/gu);
     if (tokens?.length !== parts.length) return undefined;
-    const date: Record<string, string> & { year?: string; month?: string; day?: string } = {};
+    const date: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = {};
     for (const { type, value } of parts) {
       const token = tokens.shift() ?? '';
       if (type === 'literal') {
@@ -153,17 +157,29 @@ export function parseEntry(
   return normalizeValue(dates.join('/'), mode, min, max);
 }
 
-// Fallback for engines that have yet to expose Intl.Locale week data.
+// CLDR 48.0.0 supplemental/weekData.json. Legacy Intl.Locale engines can
+// maximize a territory but expose no week info. The native resolver reuses this lookup.
 const saturdayRegions = 'AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY'.split(' ');
 const sundayRegions =
   'AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN IS JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW'.split(
     ' ',
   );
 
-export function firstWeekday(locale: string, override?: number): number {
+export function firstWeekdayForRegion(region: string): number {
+  if (sundayRegions.includes(region)) return 0;
+  if (saturdayRegions.includes(region)) return 6;
+  return region === 'MV' ? 5 : 1;
+}
+
+export function firstWeekday(
+  locale: string,
+  override?: number,
+  resolveWithoutLocale?: (locale: string) => number,
+): number {
   if (override !== undefined && Number.isInteger(override) && override >= 0 && override <= 6) {
     return override;
   }
+  if (typeof Intl.Locale !== 'function') return resolveWithoutLocale?.(locale) ?? 1;
   interface WeekInfo {
     firstDay: number;
   }
@@ -173,10 +189,7 @@ export function firstWeekday(locale: string, override?: number): number {
   } = new Intl.Locale(locale);
   const first = (language.getWeekInfo?.() ?? language.weekInfo)?.firstDay;
   if (first !== undefined) return first % 7;
-  const region = language.maximize().region ?? '';
-  if (sundayRegions.includes(region)) return 0;
-  if (saturdayRegions.includes(region)) return 6;
-  return region === 'MV' ? 5 : 1;
+  return firstWeekdayForRegion(language.maximize().region ?? '');
 }
 
 export function weekdayDates(first: number): Date[] {

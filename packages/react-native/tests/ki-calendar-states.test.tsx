@@ -1,0 +1,274 @@
+// @native:ki-calendar
+// @spec:234-ki-calendar
+import { expect, it, jest } from '@jest/globals';
+import { KiCalendar } from '@kimen/react-native/ki-calendar';
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { tokens as materialCalendar } from '@kimen/react-native/theme/material3/ki-calendar';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { AccessibilityInfo, processColor } from 'react-native';
+import { dataView, renderData } from './data-support.js';
+import { first, state, styles } from './support.js';
+
+it('S5 distinguishes today from the selected date and keeps its underline when selected', async () => {
+  jest.useFakeTimers({ now: new Date(2026, 10, 19, 12) });
+  try {
+    await renderData(<KiCalendar date="2026-11-18" locale="en-US" />, [calendar], {
+      scheme: 'light',
+    });
+    const today = () => screen.getByRole('button', { name: 'November 19, 2026, Today' });
+    const selected = screen.getByRole('button', { name: 'November 18, 2026' });
+    expect(state(today()).selected).toBe(false);
+    expect(state(selected).selected).toBe(true);
+    expect(styles(today()).backgroundColor).not.toBe(styles(selected).backgroundColor);
+    expect(styles(screen.getByText('19')).textDecorationLine).toBe('underline');
+    await fireEvent.press(today());
+    expect(state(today()).selected).toBe(true);
+    expect(styles(screen.getByText('19')).textDecorationLine).toBe('underline');
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+function paintColor(color: unknown) {
+  if (typeof color !== 'string') throw new TypeError('Expected a rendered color');
+  const packed = processColor(color);
+  if (typeof packed !== 'number') throw new Error(`Unsupported test color ${color}`);
+  return {
+    rgb: [(packed >>> 16) & 255, (packed >>> 8) & 255, packed & 255],
+    opacity: (packed >>> 24) / 255,
+  };
+}
+
+function painted(color: unknown, backdrop: number[]) {
+  const { rgb, opacity } = paintColor(color);
+  return rgb.map((channel, index) => channel * opacity + (backdrop[index] ?? 0) * (1 - opacity));
+}
+
+function contrast(ink: unknown, background: number[]) {
+  const luminance = (rgb: number[]) =>
+    rgb.reduce((sum, channel, index) => {
+      const value = channel / 255;
+      return (
+        sum +
+        ([0.2126, 0.7152, 0.0722][index] ?? 0) *
+          (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+      );
+    }, 0);
+  const a = luminance(painted(ink, background));
+  const b = luminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+const appearances = [
+  ['onmars light', selectNativeTheme, calendar, 'light'],
+  ['onmars dark', selectNativeTheme, calendar, 'dark'],
+  ['material3 light', material, materialCalendar, 'light'],
+  ['material3 dark', material, materialCalendar, 'dark'],
+] as const;
+
+it.each(appearances)(
+  'S5 keeps selected-day text and event labels readable in %s',
+  async (_name, theme, group, scheme) => {
+    jest.useFakeTimers({ now: new Date(2026, 10, 18, 12) });
+    try {
+      const date = '2026-11-18';
+      const events = ['First', 'Second', 'Third'].map((title) => ({
+        id: title,
+        start: date,
+        title,
+      }));
+      await renderData(<KiCalendar date={date} locale="en-US" events={events} />, [group], {
+        theme,
+        scheme,
+      });
+      const day = () => screen.getByRole('button', { name: 'November 18, 2026, Today' });
+      const layer = () =>
+        day().queryAll(
+          (node) =>
+            styles(node).backgroundColor === theme({ scheme }).tokens['ki-state-layer-pressed'],
+        );
+      const canvas = paintColor(group.select({ scheme })['ki-calendar-bg']).rgb;
+      const selected = painted(styles(day()).backgroundColor, canvas);
+      expect(contrast(styles(screen.getByText('18')).color, selected)).toBeGreaterThanOrEqual(4.5);
+      for (const label of ['First, All day', 'Second, All day', '+1 more']) {
+        const button = screen.getByRole('button', { name: label });
+        const fill = styles(
+          first(button.queryAll((node) => node.type.startsWith('View'))),
+        ).backgroundColor;
+        expect(
+          contrast(styles(screen.getByText(label)).color, painted(fill, canvas)),
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+      const restingFill = styles(day()).backgroundColor;
+      await fireEvent(day(), 'responderGrant', {
+        nativeEvent: { pageX: 0, pageY: 0 },
+        persist: jest.fn(),
+      });
+      expect(styles(day()).backgroundColor).toBe(restingFill);
+      const pressed = painted(styles(first(layer())).backgroundColor, selected);
+      expect(contrast(styles(screen.getByText('18')).color, pressed)).toBeGreaterThanOrEqual(4.5);
+    } finally {
+      jest.useRealTimers();
+    }
+  },
+);
+
+const profiles = appearances.flatMap(([label, theme, group, scheme]) =>
+  [false, true].map(
+    (increasedContrast) =>
+      [
+        `${label} (${increasedContrast ? 'increased contrast' : 'standard contrast'})`,
+        theme,
+        group,
+        scheme,
+        increasedContrast,
+      ] as const,
+  ),
+);
+
+it.each(profiles)(
+  'S5 separates the focused selection from its ring in %s',
+  async (_label, theme, group, scheme, increasedContrast) => {
+    jest
+      .spyOn(AccessibilityInfo, 'isDarkerSystemColorsEnabled')
+      .mockResolvedValue(increasedContrast);
+    await renderData(<KiCalendar date="2026-11-18" locale="en-US" />, [group], { theme, scheme });
+    const day = () => screen.getByRole('button', { name: /^November 18, 2026/u });
+    const surface = paintColor(group.select({ scheme, increasedContrast })['ki-calendar-bg']).rgb;
+    const fill = painted(styles(day()).backgroundColor, surface);
+    await fireEvent(day(), 'focus');
+    const indicator = styles(day());
+    expect(state(day()).selected).toBe(true);
+    expect(contrast(indicator.outlineColor ?? indicator.borderColor, fill)).toBeGreaterThanOrEqual(
+      3,
+    );
+    expect(
+      contrast(indicator.outlineColor ?? indicator.borderColor, surface),
+    ).toBeGreaterThanOrEqual(3);
+    expect(indicator.outlineWidth).toBe(
+      theme({ scheme, increasedContrast }).tokens['ki-focus-ring-width'],
+    );
+    const offset = theme({ scheme, increasedContrast }).tokens['ki-focus-ring-offset'];
+    expect(indicator.outlineOffset).toBe(offset);
+    expect(indicator.margin).toBe(
+      offset + theme({ scheme, increasedContrast }).tokens['ki-focus-ring-width'],
+    );
+    await fireEvent(day(), 'responderGrant', {
+      nativeEvent: { pageX: 0, pageY: 0 },
+      persist: jest.fn(),
+    });
+    const layer = first(
+      day().queryAll(
+        (node) =>
+          styles(node).backgroundColor ===
+          theme({ scheme, increasedContrast }).tokens['ki-state-layer-pressed'],
+      ),
+    );
+    const focused = styles(day());
+    const pressed = painted(styles(layer).backgroundColor, fill);
+    // The inner border meets the fill in a two-stroke treatment.
+    const fillStroke =
+      focused.borderWidth === focused.outlineWidth ? focused.borderColor : focused.outlineColor;
+    expect(contrast(focused.outlineColor, surface)).toBeGreaterThanOrEqual(3);
+    expect(contrast(fillStroke, fill)).toBeGreaterThanOrEqual(3);
+    expect(contrast(fillStroke, pressed)).toBeGreaterThanOrEqual(3);
+  },
+);
+
+it.each(profiles)(
+  'S5 keeps all pressed event category marks readable in %s',
+  async (_label, theme, group, scheme, increasedContrast) => {
+    const date = '2026-11-18';
+    const categories = ['D', 'A', 'B', 'Work'] as const;
+    const series = [
+      'ki-calendar-series-1',
+      'ki-calendar-series-2',
+      'ki-calendar-series-3',
+      'ki-calendar-series-4',
+    ] as const;
+    const events = categories.map((calendar) => ({
+      id: calendar,
+      title: 'Review',
+      start: date,
+      calendar,
+    }));
+    jest
+      .spyOn(AccessibilityInfo, 'isDarkerSystemColorsEnabled')
+      .mockResolvedValue(increasedContrast);
+    await renderData(
+      <KiCalendar date={date} view="day" locale="en-US" events={events} />,
+      [group],
+      { theme, scheme },
+    );
+    const tokenValues = group.select({ scheme, increasedContrast });
+    const surface = paintColor(tokenValues['ki-calendar-bg']).rgb;
+    for (const [index, category] of categories.entries()) {
+      const event = () => screen.getByRole('button', { name: `Review, All day, ${category}` });
+      await fireEvent(event(), 'pressIn');
+      const views = event().queryAll((node) => node.type.startsWith('View'));
+      const mark = first(
+        views.filter((node) => styles(node).width === tokenValues['ki-calendar-event-mark-size']),
+      );
+      const token = first(series.slice(index));
+      expect(styles(mark).backgroundColor).toBe(tokenValues[token]);
+      const pressed = painted(styles(first(views)).backgroundColor, surface);
+      expect(contrast(styles(mark).backgroundColor, pressed)).toBeGreaterThanOrEqual(3);
+      await fireEvent(event(), 'pressOut');
+    }
+  },
+);
+
+it.each(profiles)(
+  'S5 keeps a distinct current-day cue through focus and press in %s',
+  async (_label, theme, group, scheme, increasedContrast) => {
+    jest.useFakeTimers({ now: new Date(2026, 10, 18, 12) });
+    try {
+      jest
+        .spyOn(AccessibilityInfo, 'isDarkerSystemColorsEnabled')
+        .mockResolvedValue(increasedContrast);
+      const canvas = paintColor(group.select({ scheme, increasedContrast })['ki-calendar-bg']).rgb;
+      const selection = (day: number) => (
+        <KiCalendar date={`2026-11-${String(day)}`} view="week" locale="en-US" />
+      );
+      const view = await renderData(selection(17), [group], { theme, scheme });
+      for (const selected of [false, true]) {
+        for (const date of [18, 19]) {
+          await view.rerender(
+            dataView(selection(selected ? date : 17), [group], { theme, scheme }),
+          );
+          const day = () =>
+            screen.getByRole('button', {
+              name: new RegExp(`^November ${String(date)}, 2026`, 'u'),
+            });
+          const numeral = () => styles(screen.getByText(String(date)));
+          expect(state(day()).selected).toBe(selected);
+          await fireEvent(day(), 'focus');
+          expect(styles(day()).outlineWidth).toBeGreaterThan(0);
+          expect(numeral().textDecorationLine).toBe(date === 18 ? 'underline' : undefined);
+          const fill = painted(styles(day()).backgroundColor, canvas);
+          if (date === 18) expect(contrast(numeral().color, fill)).toBeGreaterThanOrEqual(3);
+          await fireEvent(day(), 'responderGrant', {
+            nativeEvent: { pageX: 0, pageY: 0 },
+            persist: jest.fn(),
+          });
+          expect(numeral().textDecorationLine).toBe(date === 18 ? 'underline' : undefined);
+          const layerInk = theme({ scheme, increasedContrast }).tokens['ki-state-layer-pressed'];
+          const pressedFill = selected
+            ? painted(
+                styles(first(day().queryAll((node) => styles(node).backgroundColor === layerInk)))
+                  .backgroundColor,
+                fill,
+              )
+            : painted(styles(day()).backgroundColor, canvas);
+          if (date === 18) expect(contrast(numeral().color, pressedFill)).toBeGreaterThanOrEqual(3);
+          await fireEvent(day(), 'responderTerminate', { nativeEvent: {}, persist: jest.fn() });
+          await fireEvent(day(), 'blur');
+        }
+      }
+    } finally {
+      jest.useRealTimers();
+    }
+  },
+);
