@@ -68,6 +68,15 @@
         }
       ]
     },
+    "ki-button": {
+      "props.commandfor": [
+        {
+          "text": "Set it together with `command` to connect a dialog declaratively.",
+          "binds": ["command", "commandfor"],
+          "closedSafe": true
+        }
+      ]
+    },
     "ki-button-group": {
       "props.attached": [
         {
@@ -106,11 +115,52 @@
         }
       ]
     },
+    "ki-citation": {
+      "props.ref": [
+        {
+          "text": "ID or source-id of the source.",
+          "binds": ["ref"],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-dialog": {
+      "props.heading": [
+        {
+          "text": "Visible dialog title and accessible-name source.",
+          "binds": ["heading"],
+          "closedSafe": true
+        },
+        {
+          "text": "When to use: name the interrupting decision, for example \"Delete\naccount?\".",
+          "binds": ["heading"],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-drawer": {
+      "props.heading": [
+        {
+          "text": "Provide a heading whenever the drawer opens.",
+          "binds": ["heading"],
+          "closedSafe": true
+        }
+      ]
+    },
     "ki-icon": {
       "description": [
         {
           "text": "A static Lucide glyph selected by name from the application's per-icon imports.",
           "binds": ["name"],
+          "closedSafe": true
+        }
+      ]
+    },
+    "ki-icon-button": {
+      "props.commandfor": [
+        {
+          "text": "Set it together with `command` to connect a dialog declaratively.",
+          "binds": ["command", "commandfor"],
           "closedSafe": true
         }
       ]
@@ -194,6 +244,13 @@
         {
           "text": "binary settings whose change takes effect immediately.",
           "binds": ["checked"],
+          "closedSafe": true
+        }
+      ],
+      "slots.": [
+        {
+          "text": "Visible label and accessible name.",
+          "binds": [],
           "closedSafe": true
         }
       ]

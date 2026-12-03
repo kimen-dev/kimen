@@ -196,3 +196,82 @@ it('S1 a restricted dialog accepts shorthand on ki-close and offers the event ma
     await realm.happyDOM.close();
   }
 });
+
+it('S1 S9 restores reviewed dialog invokers, accessible names and source references', async () => {
+  const cases = [
+    [
+      'ki-button',
+      'Set it together with `command` to connect a dialog declaratively.',
+      ['command', 'commandfor'],
+    ],
+    [
+      'ki-icon-button',
+      'Set it together with `command` to connect a dialog declaratively.',
+      ['command', 'commandfor'],
+    ],
+    ['ki-dialog', 'Visible dialog title and accessible-name source.', ['heading']],
+    ['ki-drawer', 'Provide a heading whenever the drawer opens.', ['heading']],
+    ['ki-switch', 'Visible label and accessible name.', []],
+    ['ki-citation', 'ID or source-id of the source.', ['ref']],
+  ] as const;
+  for (const [tag, sentence, dependencies] of cases) {
+    for (const verbosity of [undefined, 'compact'] as const) {
+      expect(
+        promptText(catalogPrompt(offer(narrow(tag, [])), { closedTree: true, verbosity })),
+      ).toContain(sentence);
+      for (const name of dependencies) {
+        expect(
+          promptText(catalogPrompt(offer(narrow(tag, [name])), { closedTree: true, verbosity })),
+        ).not.toContain(sentence);
+      }
+    }
+  }
+  const realm = await fixtureDocument();
+  try {
+    const surface = realm.document.createElement('main');
+    const result = renderUiSpec(
+      {
+        version: 1,
+        root: {
+          component: 'ki-card',
+          slots: {
+            '': [
+              {
+                component: 'ki-button',
+                props: { command: 'show-modal', commandfor: 'details' },
+                slots: { '': ['Open'] },
+              },
+              {
+                component: 'ki-icon-button',
+                props: { label: 'Open details', command: 'show-modal', commandfor: 'details' },
+              },
+              { component: 'ki-dialog', id: 'details', props: { heading: 'Details' } },
+              { component: 'ki-drawer', props: { heading: 'Filters' } },
+              { component: 'ki-switch', slots: { '': ['Show details'] } },
+              { component: 'ki-citation', props: { ref: 'references' } },
+              {
+                component: 'ki-sources',
+                slots: {
+                  '': [
+                    {
+                      component: 'ki-source',
+                      props: {
+                        'source-id': 'references',
+                        title: 'References',
+                        snippet: 'Reference text',
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        },
+      },
+      { surface, closedTree: true },
+    );
+    expect(result).toEqual({ ok: true, diagnostics: [] });
+  } finally {
+    await realm.happyDOM.close();
+  }
+});

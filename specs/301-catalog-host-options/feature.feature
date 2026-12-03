@@ -5,8 +5,8 @@ Feature: Catalog options for an MCP host
   Scenario: Restricted prompts retain only approved guidance
     Given a host has narrowed a stock, Animation or registered component
     When it derives a prompt from that catalog
-    Then every retained sentence has an explicit binding to available props
-    And sentences reviewed as independent of props may survive
+    Then retained prose explicitly binds available fields and identifies an eligible plot when the plot set changes
+    And action guidance reflects available input modes and the dialog's actual activation event
     And unreviewed consumer prose is absent
 
   # S2
@@ -14,7 +14,7 @@ Feature: Catalog options for an MCP host
     Given guidance with a reviewed sentence and a similar unapproved sentence
     When the catalog is generated
     Then only the explicitly reviewed sentence is approved for restricted prompts
-    And every declared prop binding names a prop on that component
+    And every binding names available props and any declared plot exists on the chart
 
   # S3
   Scenario: A compact announcement carries the component tree shape
@@ -65,7 +65,7 @@ Feature: Catalog options for an MCP host
     When the host derives prompt and schema artifacts for a closed tree
     Then the artifacts offer only literal catalog components and slot text
     And the schema rejects blocks and native primitives at any depth
-    And each retained guidance sentence is explicitly reviewed for a closed tree
+    And following reviewed instructions for dialog invokers, accessible names and source references renders a literal tree
 
   # S10
   Scenario: The repair prompt explains a closed-tree violation

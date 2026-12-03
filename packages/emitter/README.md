@@ -90,7 +90,11 @@ Use the complete sentence as it appears in the field. Omit the approval
 when the sentence depends on markup or props the host might forbid.
 The root Emitter uses structural guidance for restricted entries without
 loading the approval data. Both imports list a narrowed chart's eligible
-types and the fields allowed for each plot. Pass
+types and distinguish required fields from optional fields for each plot.
+Give plot-specific advice a `plots` list, such as `['histogram']`. At least
+one listed plot must remain eligible and accept every bound field. Omit
+plot declarations for general chart guidance that can be dropped when the
+plot set changes. Pass
 `{ guidance: 'available-props' }` to the prompt subpath to derive shared
 collection and action instructions from the selected props.
 
