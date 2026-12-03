@@ -85,6 +85,7 @@ export function KiConversation(props: KiConversationProps) {
     followed: undefined as number | undefined,
     jump: undefined as number | undefined,
     away: false,
+    dragging: false,
   });
   const [away, setAway] = useState(false);
   const items = useMemo(() => Children.toArray(children), [children]);
@@ -113,6 +114,7 @@ export function KiConversation(props: KiConversationProps) {
   function followGrowth() {
     const current = position.current;
     if (
+      !current.dragging &&
       current.viewport > zero &&
       shouldFollowConversation(
         stickToBottom,
@@ -130,7 +132,7 @@ export function KiConversation(props: KiConversationProps) {
     current.followed = undefined;
     current.away = false;
     setAway(false);
-    if (stickToBottom && current.viewport > zero) {
+    if (stickToBottom && !current.dragging && current.viewport > zero) {
       current.followed = Math.max(zero, current.content - current.viewport);
       list.current?.scrollToEnd({ animated: false });
     }
@@ -194,8 +196,14 @@ export function KiConversation(props: KiConversationProps) {
           followGrowth();
         }}
         onScrollBeginDrag={() => {
-          position.current.jump = undefined;
-          position.current.followed = undefined;
+          const current = position.current;
+          current.dragging = true;
+          current.jump = undefined;
+          current.followed = undefined;
+        }}
+        onScrollEndDrag={(event) => {
+          onScroll(event);
+          position.current.dragging = false;
         }}
         onScroll={onScroll}
       />

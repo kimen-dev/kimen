@@ -7,7 +7,7 @@ import { KiConversation } from '@kimen/react-native/ki-conversation';
 import { tokens as conversation } from '@kimen/react-native/theme/onmars/ki-conversation';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
 import { renderNavigation } from './navigation-support.js';
-import { action, layout } from './overlay-support.js';
+import { action, layout, mockScreenReaderTarget } from './overlay-support.js';
 
 const viewport = () => screen.getByTestId('kimen-conversation-viewport');
 const scroll = (offset: number, height: number) => ({
@@ -57,38 +57,72 @@ it('S6 S9 keeps a passive transcript name and no jump action when following is d
 });
 
 it('S8 S15 S16 S17 S19 floats a themed touch target and keeps it through the scroll', async () => {
-  const follow = jest.spyOn(FlatList.prototype, 'scrollToEnd');
-  await renderNavigation(
-    <KiConversation stickToBottom>First reply</KiConversation>,
-    [conversation, button],
-    { tokens: { 'ki-conversation-jump-offset': 24 } },
-  );
-  await fireEvent(viewport(), 'layout', layout(300, 100));
-  await fireEvent(viewport(), 'contentSizeChange', 300, 200);
-  await fireEvent.scroll(viewport(), scroll(40, 200));
-  const jump = action('Jump to latest');
-  expect(StyleSheet.flatten(jump.props.style)).toMatchObject({ minHeight: 44, minWidth: 44 });
-  expect(screen.getByTestId('kimen-conversation-jump')).toHaveStyle({ bottom: 24 });
-  await fireEvent(jump, 'accessibilityTap');
-  expect(follow).toHaveBeenLastCalledWith({ animated: true });
-  await fireEvent.scroll(viewport(), scroll(60, 200));
-  expect(jump).toBeOnTheScreen();
-  await fireEvent.scroll(viewport(), scroll(100, 200));
-  expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
+  const target = mockScreenReaderTarget('Conversation');
+  try {
+    const follow = jest.spyOn(FlatList.prototype, 'scrollToEnd');
+    await renderNavigation(
+      <KiConversation stickToBottom>First reply</KiConversation>,
+      [conversation, button],
+      { tokens: { 'ki-conversation-jump-offset': 24 } },
+    );
+    await fireEvent(viewport(), 'layout', layout(300, 100));
+    await fireEvent(viewport(), 'contentSizeChange', 300, 200);
+    await fireEvent.scroll(viewport(), scroll(40, 200));
+    const jump = action('Jump to latest');
+    expect(StyleSheet.flatten(jump.props.style)).toMatchObject({ minHeight: 44, minWidth: 44 });
+    expect(screen.getByTestId('kimen-conversation-jump')).toHaveStyle({ bottom: 24 });
+    await fireEvent(jump, 'accessibilityTap');
+    expect(follow).toHaveBeenLastCalledWith({ animated: true });
+    await fireEvent.scroll(viewport(), scroll(60, 200));
+    expect(jump).toBeOnTheScreen();
+    expect(target.focus).not.toHaveBeenCalled();
+    await fireEvent.scroll(viewport(), scroll(100, 200));
+    expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
+    expect(target.focus.mock.calls).toEqual([[target.nativeTag]]);
+  } finally {
+    target.restore();
+  }
 });
 
 it('S18 jumps without animation under reduced motion', async () => {
-  const follow = jest.spyOn(FlatList.prototype, 'scrollToEnd').mockClear();
-  const motion = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  const target = mockScreenReaderTarget('Conversation');
+  try {
+    const follow = jest.spyOn(FlatList.prototype, 'scrollToEnd').mockClear();
+    const motion = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    await renderNavigation(<KiConversation stickToBottom>First reply</KiConversation>, [
+      conversation,
+      button,
+    ]);
+    motion.mockRestore();
+    await fireEvent(viewport(), 'layout', layout(300, 100));
+    await fireEvent(viewport(), 'contentSizeChange', 300, 200);
+    await fireEvent.scroll(viewport(), scroll(40, 200));
+    await fireEvent.press(action('Jump to latest'));
+    expect(follow).toHaveBeenLastCalledWith({ animated: false });
+    expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
+    expect(target.focus.mock.calls).toEqual([[target.nativeTag]]);
+  } finally {
+    target.restore();
+  }
+});
+
+it('S5 suspends following before the first drag scroll event and resumes at the end', async () => {
+  const follow = jest.spyOn(FlatList.prototype, 'scrollToEnd');
   await renderNavigation(<KiConversation stickToBottom>First reply</KiConversation>, [
     conversation,
     button,
   ]);
-  motion.mockRestore();
   await fireEvent(viewport(), 'layout', layout(300, 100));
   await fireEvent(viewport(), 'contentSizeChange', 300, 200);
-  await fireEvent.scroll(viewport(), scroll(40, 200));
-  await fireEvent.press(action('Jump to latest'));
-  expect(follow).toHaveBeenLastCalledWith({ animated: false });
-  expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
+  await fireEvent.scroll(viewport(), scroll(100, 200));
+  await fireEvent(viewport(), 'scrollBeginDrag', scroll(100, 200));
+  follow.mockClear();
+  await fireEvent(viewport(), 'contentSizeChange', 300, 240);
+  expect(follow).not.toHaveBeenCalled();
+  await fireEvent.scroll(viewport(), scroll(80, 240));
+  expect(action('Jump to latest')).toBeOnTheScreen();
+  await fireEvent(viewport(), 'scrollEndDrag', scroll(80, 240));
+  await fireEvent.scroll(viewport(), scroll(140, 240));
+  await fireEvent(viewport(), 'contentSizeChange', 300, 280);
+  expect(follow.mock.calls).toEqual([[{ animated: false }]]);
 });
