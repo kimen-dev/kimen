@@ -532,3 +532,31 @@ it('S9 uses the row label when presentational descendants have a name or an acti
   );
   expect(screen.getByRole('button', { name: 'North' })).toBeOnTheScreen();
 });
+
+it('S9 names a mixed trailing button from its own passive text', async () => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        end={
+          <Pressable role="button" onPress={remove}>
+            <View>
+              <Text>Remove</Text>
+            </View>
+            <Text accessibilityRole="link" onPress={jest.fn()}>
+              Preview
+            </Text>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  const button = screen.getByRole('button', { name: 'Remove' });
+  expect(button).toHaveProp('accessibilityLabel', 'Remove');
+  expect(screen.getByText('Preview')).toBeOnTheScreen();
+  await fireEvent.press(button);
+  expect(remove).toHaveBeenCalledTimes(1);
+});

@@ -137,9 +137,11 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     endControls === 1 &&
     isAuthoredControl(end) &&
     end.type !== KiLink &&
-    !hasAuthoredName(end.props) &&
-    !normalizeListItemText(rowText(end.props.children, 'trailing'))
-      ? cloneElement(end, { accessibilityLabel: label })
+    !hasAuthoredName(end.props)
+      ? cloneElement(end, {
+          accessibilityLabel:
+            normalizeListItemText(rowText(end.props.children, 'trailing')) || label,
+        })
       : end;
   const step = size === 'sm' || size === 'lg' || size === 'xl' ? (`${size}-` as const) : '';
   const multiLine = hasTextOrContent(secondary);
