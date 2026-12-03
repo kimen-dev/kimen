@@ -12478,7 +12478,7 @@ defineItem();
   <ki-sidebar-group label="Workspace">
     <ki-sidebar-item href="/members" icon-name="users">Members</ki-sidebar-item>
   </ki-sidebar-group>
-  <button slot="footer" type="button" aria-label="Account: Ana Garcia">AG</button>
+  <button slot="footer" type="button" aria-label="AG, account for Ana García">AG</button>
 </ki-sidebar>
 ```
 
