@@ -267,6 +267,7 @@ it.each([
     palette.commands = [
       { id: 'download', label: 'Download', shortcut: 'Mod+D' },
       { id: 'bookmark', label: 'Bookmark', shortcut: '⌘B' },
+      { id: 'zoom', label: 'Zoom in', shortcut: '⌘+' },
     ];
     palette.open = true;
 
@@ -281,6 +282,9 @@ it.each([
     await expect
       .poll(() => keys(page.getByRole('option', { name: 'Bookmark' }).element()))
       .toEqual(['⌘', 'B']);
+    await expect
+      .poll(() => keys(page.getByRole('option', { name: 'Zoom in' }).element()))
+      .toEqual(['⌘', '+']);
     const footer = palette.shadowRoot?.querySelector('[part="footer"]');
     if (!footer) throw new Error('Missing keyboard legend');
     await expect.poll(() => keys(footer)).toEqual(['↑', '↓']);

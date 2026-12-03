@@ -312,7 +312,9 @@ export class KiCommandPalette {
   }
 
   private keys(shortcut: string) {
-    const keys = shortcut.replaceAll(/([⌘⌃⌥⇧])(?=\s*[^+\s])/gu, '$1+');
+    const keys = shortcut
+      .replaceAll(/([⌘⌃⌥⇧])(?=\s*[^+\s])/gu, '$1+')
+      .replaceAll(/([⌘⌃⌥⇧])\s*\+\s*$/gu, '$1++');
     return <ki-kbd keys={keys} size="sm" exportparts="key" aria-hidden="true" />;
   }
 
