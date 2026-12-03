@@ -98,6 +98,10 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     setQuery({ source: valueSource, value: options.value });
   }, [query.source, valueSource, options.value, requests]);
 
+  useLayoutEffect(() => {
+    if (expanded.source !== openSource) setExpanded({ source: openSource, open: options.open });
+  }, [expanded.source, openSource, options.open]);
+
   const incoming = options.suggestionsRequestId;
   const currentBatch = incoming !== undefined && incoming === requestId;
   useLayoutEffect(() => {

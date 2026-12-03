@@ -296,3 +296,17 @@ it('S1 S7 ignores queued recent removal after a newer edit, even when the row su
   await fireEvent(button(), 'accessibilityTap');
   expect(remove.mock.calls).toEqual([[{ value: 'Rome' }]]);
 });
+
+it('S10 S14 honors a host close after the host echoed a local search opening', async () => {
+  const sample = (open: boolean) => (
+    <KiSearch mode="docked" open={open}>
+      <KiSearchSuggestion value="r">Rome</KiSearchSuggestion>
+    </KiSearch>
+  );
+  const view = await renderThemed(sample(false), { groups });
+  await fireEvent(screen.getByRole('searchbox'), 'focus');
+  expect(screen.getByRole('option', { name: 'Rome' })).toBeTruthy();
+  await view.rerender(themed(sample(true), { groups }));
+  await view.rerender(themed(sample(false), { groups }));
+  expect(screen.queryByRole('option')).toBeNull();
+});
