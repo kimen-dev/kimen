@@ -1236,6 +1236,124 @@
       }
     }
   },
+  "ki-chart": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:card",
+          "part:description",
+          "part:heading",
+          "part:legend",
+          "part:plot",
+          "part:table",
+          "part:tooltip"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-border-width",
+          "css:--ki-button-font-family",
+          "css:--ki-button-font-weight",
+          "css:--ki-button-padding-block",
+          "css:--ki-button-quaternary-neutral-active-bg",
+          "css:--ki-button-quaternary-neutral-hover-bg",
+          "css:--ki-button-quaternary-neutral-hover-fg",
+          "css:--ki-button-quaternary-neutral-rest-bg",
+          "css:--ki-button-quaternary-neutral-rest-border",
+          "css:--ki-button-quaternary-neutral-rest-fg",
+          "css:--ki-button-xs-font-size",
+          "css:--ki-button-xs-height",
+          "css:--ki-button-xs-line-height",
+          "css:--ki-button-xs-min-target",
+          "css:--ki-button-xs-padding-inline",
+          "css:--ki-button-xs-radius",
+          "css:--ki-chart-1",
+          "css:--ki-chart-area-opacity",
+          "css:--ki-chart-axis",
+          "css:--ki-chart-bg",
+          "css:--ki-chart-border-color",
+          "css:--ki-chart-border-width",
+          "css:--ki-chart-description-gap",
+          "css:--ki-chart-dot-size",
+          "css:--ki-chart-fg",
+          "css:--ki-chart-gap",
+          "css:--ki-chart-grid",
+          "css:--ki-chart-label",
+          "css:--ki-chart-label-gap",
+          "css:--ki-chart-line-width",
+          "css:--ki-chart-neutral",
+          "css:--ki-chart-padding",
+          "css:--ki-chart-radius",
+          "css:--ki-chart-ranked-radius",
+          "css:--ki-chart-ranked-row-size",
+          "css:--ki-chart-section-gap",
+          "css:--ki-chart-swatch-radius",
+          "css:--ki-chart-swatch-size",
+          "css:--ki-chart-tooltip-width",
+          "css:--ki-density-target-min",
+          "css:--ki-elevation-e3",
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-link-fg",
+          "css:--ki-link-underline-thickness-hover",
+          "css:--ki-surface-tooltip-inverse",
+          "css:--ki-table-bg",
+          "css:--ki-table-border",
+          "css:--ki-table-border-width",
+          "css:--ki-table-cell-padding-inline",
+          "css:--ki-table-fg",
+          "css:--ki-table-header-bg",
+          "css:--ki-table-header-fg",
+          "css:--ki-table-row-height-compact",
+          "css:--ki-text-med-em",
+          "css:--ki-text-tooltip-inverse",
+          "css:--ki-tooltip-font-size",
+          "css:--ki-tooltip-line-height",
+          "css:--ki-tooltip-padding-block",
+          "css:--ki-tooltip-padding-inline",
+          "css:--ki-tooltip-radius",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-line-height-title-1",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-size-heading-1",
+          "css:--ki-typography-size-title-1",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["prop:headingLevel"],
+        "reason": "Native headings do not expose HTML heading levels."
+      },
+      {
+        "members": ["prop:keyboardLabel"],
+        "reason": "Native options participate in device traversal without web plot shortcuts."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "305-react-native-data-composites",
+        "heading": "ki-chart",
+        "spec": "180-ki-chart"
+      }
+    ],
+    "hostMembers": {
+      "lang": "The application can set the locale used for chart values and ticks."
+    },
+    "guidance": {
+      "description": {
+        "text": "Displays comparisons and distributions in native SVG or a ranked list, with an accessible View data disclosure.",
+        "reason": "Touch can inspect the plot and platform traversal can activate the individual data actions."
+      }
+    }
+  },
   "ki-checkbox": {
     "status": "landed",
     "exclusions": [
@@ -6809,6 +6927,85 @@
         "heading": "ki-tab-panel variants"
       }
     ]
+  },
+  "ki-table": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-surface-transparent",
+          "css:--ki-table-backdrop-filter",
+          "css:--ki-table-bg",
+          "css:--ki-table-bg-image",
+          "css:--ki-table-border",
+          "css:--ki-table-border-width",
+          "css:--ki-table-caption-font-family",
+          "css:--ki-table-cell-padding-inline",
+          "css:--ki-table-fg",
+          "css:--ki-table-focus-radius",
+          "css:--ki-table-focus-ring-color",
+          "css:--ki-table-focus-ring-offset",
+          "css:--ki-table-focus-ring-width",
+          "css:--ki-table-header-bg",
+          "css:--ki-table-header-bg-image",
+          "css:--ki-table-header-fg",
+          "css:--ki-table-header-height",
+          "css:--ki-table-meta-bg",
+          "css:--ki-table-meta-fg",
+          "css:--ki-table-radius",
+          "css:--ki-table-row-height",
+          "css:--ki-table-row-height-compact",
+          "css:--ki-table-row-hover-bg",
+          "css:--ki-table-row-hover-fg",
+          "css:--ki-table-row-selected-bg",
+          "css:--ki-table-row-selected-fg",
+          "css:--ki-table-skeleton",
+          "css:--ki-table-skeleton-height",
+          "css:--ki-table-skeleton-radius",
+          "css:--ki-table-sort-gap",
+          "css:--ki-table-sort-glyph-size",
+          "css:--ki-table-touch-target-min",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "305-react-native-data-composites",
+        "heading": "ki-table",
+        "spec": "097-ki-table"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Displays captioned data in a horizontally scrollable native table. Supply one KiTableContent child with columns and records.",
+        "reason": "The default React slot represents the author-supplied table structure."
+      }
+    },
+    "memberGuidance": {
+      "slot:(default)": {
+        "text": "One KiTableContent child supplies caption, columns and rows. Its record dataKey corresponds to the web data-key.",
+        "reason": "Native slots cannot contain HTML table markup."
+      },
+      "prop:selectable": {
+        "text": "Adds a leading selection column. Supply distinct, nonempty dataKey values to make records selectable.",
+        "reason": "The native table owns the checkbox group."
+      },
+      "event:ki-sort": {
+        "text": "Reports the column key and next direction on activation. Update the supplied row order and sort state in the app.",
+        "reason": "Native receives scalar details through a React callback."
+      }
+    }
   },
   "ki-tabs": {
     "status": "landed",

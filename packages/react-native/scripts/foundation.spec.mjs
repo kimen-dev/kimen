@@ -198,7 +198,9 @@ it('resolves chart declaration types through their portable sibling imports', ()
   ];
   expect(generated).toContain('hrefField?: ChartField');
   expect(generated).toContain('export interface ChartField');
-  expect(generated).toContain('declare const chartUnits:');
+  expect(generated).toMatch(/export type SimpleUnit = .*"acre".*"year".*\[number\]/u);
+  expect(generated).toMatch(/tone: .*"success", "warning", "danger".*\[number\] \| 'none'/u);
+  expect(generated).not.toContain('typeof chartUnits');
   expect(generated).not.toContain('stencil-public-runtime');
 });
 

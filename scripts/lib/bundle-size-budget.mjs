@@ -471,6 +471,19 @@ const NATIVE_NAVIGATION_B_SHARED_DELTAS = {
   mcpServer: { raw: 101, brotli: 322 },
 };
 
+// The chart reading and table transition extractions also reach web bundles.
+// With Navigation B and Overlays B, MCP Apps measured 1,984,543 B raw and
+// MCP startup measured 4,426,573 B raw and 755,901 B Brotli. The existing
+// Brotli caps cover the compressed bundles with at least 64 B to spare.
+// The full-sheet table page still measures 60,884 B Brotli.
+// After integrating F3 (#762), MCP Apps measures 1,987,021 B raw and MCP
+// startup 4,429,797 B raw with bundled zlib. Keep 64 B above each.
+const NATIVE_DATA_COMPOSITES_SHARED_DELTAS = {
+  mcpApps: { raw: 201 },
+  mcpServer: { raw: 202 },
+  fullSheetPages: { tenComponents: 103 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -512,6 +525,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_FORM_COMPOSITES_SHARED_DELTAS,
     CATALOG_HOST_OPTIONS_SHARED_DELTAS,
     NATIVE_NAVIGATION_B_SHARED_DELTAS,
+    NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
