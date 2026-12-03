@@ -22,6 +22,7 @@ import { OverlayArrow } from './overlay-arrow.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
+import type { PopoverPresentation } from './popover-disclosure.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
 import { OverlayTrigger } from './overlay-trigger.js';
@@ -30,6 +31,7 @@ import { useComponentTheme } from './theme-context.js';
 export type { KiPopoverProps } from './generated/ki-popover.js';
 
 export function KiPopover(props: KiPopoverProps) {
+  const resolved = resolveKiPopoverProps(props);
   const {
     appearance,
     arrow,
@@ -43,7 +45,7 @@ export function KiPopover(props: KiPopoverProps) {
     onKiOpen,
     open: requested,
     placement,
-  } = resolveKiPopoverProps(props);
+  } = resolved;
   const rich = appearance === 'rich';
   const plain = kind === 'toggletip' && !rich;
   const { direction, reducedMotion, tokens } = useComponentTheme(
@@ -220,7 +222,8 @@ export function KiPopover(props: KiPopoverProps) {
         initialFocus={initialFocus}
         openerRef={opener}
         focusReady={Boolean(position)}
-        onClosed={onKiClose}
+        onClosed={(resolved as PopoverPresentation).onClosed}
+        onDismissed={onKiClose}
       >
         {(entry, surface) => (
           <View

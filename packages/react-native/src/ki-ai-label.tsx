@@ -7,7 +7,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiAiLabelProps } from './generated/ki-ai-label.js';
 import type { KiAiLabelProps } from './generated/ki-ai-label.js';
-import { KiPopover } from './ki-popover.js';
+import { DisclosurePopover } from './popover-disclosure.js';
 import { OverlayAction } from './overlay-content.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -97,14 +97,14 @@ export function KiAiLabel(props: KiAiLabelProps) {
   }
 
   return (
-    <KiPopover
+    <DisclosurePopover
       open={open}
       closeLabel={resolved.closeLabel}
       label={resolved.popoverLabel}
       onKiOpen={() => {
         setOpen(true);
       }}
-      onKiClose={() => {
+      onClosed={() => {
         setOpen(false);
       }}
       for={
@@ -164,6 +164,6 @@ export function KiAiLabel(props: KiAiLabelProps) {
           />
         )}
       </View>
-    </KiPopover>
+    </DisclosurePopover>
   );
 }

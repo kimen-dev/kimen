@@ -21,7 +21,9 @@ interface OverlayFocusOptions {
   openerRef?: OverlayOpenerRef | undefined;
   initialFocus?: (() => void) | undefined;
   restoreFocus?: (() => void) | undefined;
+  /** State update for the latest presentation. */
   onClosed?: (() => void) | undefined;
+  /** Completion notification for each presentation that has finished dismissing. */
   onDismissed?: (() => void) | undefined;
 }
 

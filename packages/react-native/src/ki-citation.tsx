@@ -7,7 +7,7 @@ import { DisclosureAction } from './ai-disclosure.js';
 import { sourceFields } from './ai-source.js';
 import { resolveKiCitationProps } from './generated/ki-citation.js';
 import type { KiCitationProps } from './generated/ki-citation.js';
-import { KiPopover } from './ki-popover.js';
+import { DisclosurePopover } from './popover-disclosure.js';
 import { navigateNative } from './navigation.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
@@ -51,7 +51,7 @@ export function KiCitation(props: KiCitationProps) {
   const sourceText = { ...typography['body-1'], color: panelInk };
   const radius = tokens['ki-citation-radius'];
   return (
-    <KiPopover
+    <DisclosurePopover
       open={visible}
       placement="top"
       arrow={false}
@@ -60,7 +60,7 @@ export function KiCitation(props: KiCitationProps) {
       onKiOpen={() => {
         setOpen(true);
       }}
-      onKiClose={() => {
+      onClosed={() => {
         setOpen(false);
       }}
       for={
@@ -138,6 +138,6 @@ export function KiCitation(props: KiCitationProps) {
         {domain ? <Text style={sourceText}>{domain}</Text> : null}
         {snippet ? <Text style={sourceText}>{snippet}</Text> : null}
       </View>
-    </KiPopover>
+    </DisclosurePopover>
   );
 }
