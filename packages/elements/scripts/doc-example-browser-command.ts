@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { createFragment, serializeNodeToHtml } from '@stencil/core/mock-doc';
 import { defineBrowserCommand } from '@vitest/browser-playwright';
 import type { Route } from 'playwright';
+import type { ExpectedExampleGlyph } from '../browser-tests/doc-example-command.d.ts';
 import { exampleContainer } from '../browser-tests/doc-example-markup.ts';
 
 const image = {
@@ -54,7 +55,7 @@ const stubs = new Map<string, NonNullable<Parameters<Route['fulfill']>[0]>>([
 ]);
 
 export const auditDocExample = defineBrowserCommand(
-  async ({ page }, html: string, setup?: string, expectedIcon?: string) => {
+  async ({ page }, html: string, setup?: string, expectedGlyph?: ExpectedExampleGlyph) => {
     const fragment = createFragment(html);
     const inlineModules = new Map<string, string>();
     const modules = [...fragment.querySelectorAll('script')]
@@ -152,6 +153,7 @@ export const auditDocExample = defineBrowserCommand(
             </script>
             <script type="importmap">
               {"imports":{
+                "@kimen/elements/icons/bell":"/icons/bell.js",
                 "@kimen/elements/icons/circle-check":"/icons/circle-check.js",
                 "@kimen/elements/icons/triangle-alert":"/icons/triangle-alert.js",
                 "@kimen/elements/ki-icon":"/dist/components/ki-icon.js"
@@ -178,10 +180,18 @@ export const auditDocExample = defineBrowserCommand(
       const findings = await result.jsonValue();
       if (!findings) throw new Error('The example audit did not return a result');
       issues.push(...findings);
-      if (expectedIcon) {
-        const image = example.getByRole('img', { name: expectedIcon, exact: true });
-        if (!(await image.locator('svg:has(path)').isVisible())) {
-          issues.push(`Missing visible glyph labelled "${expectedIcon}"`);
+      if (expectedGlyph) {
+        const { label, name } = expectedGlyph;
+        const icon = name
+          ? example
+              .locator('ki-icon-button')
+              .filter({
+                has: example.getByRole('button', { name: label, exact: true }),
+              })
+              .locator(`ki-icon[name=${JSON.stringify(name)}]`)
+          : example.getByRole('img', { name: label, exact: true });
+        if (!(await icon.locator('svg:has(path)').isVisible())) {
+          issues.push(`Missing visible glyph labelled "${label}"`);
         }
       }
     } catch (error) {

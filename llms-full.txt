@@ -16217,8 +16217,11 @@ Examples:
 Put the top nav inside the page's `header` so the brand and global actions
 belong to the banner. Use direct anchors for primary sections and keep the
 skip link before the header. Position the header itself to keep the bar
-sticky as the page scrolls. Import `@kimen/elements/icons/bell` for the
-notification glyph.
+sticky as the page scrolls.
+
+```js setup
+import '@kimen/elements/icons/bell';
+```
 
 ```html
 <a href="#content" class="skip-link">Skip to content</a>

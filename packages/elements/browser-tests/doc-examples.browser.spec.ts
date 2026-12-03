@@ -184,9 +184,23 @@ it('S3: renders the labelled warning glyph with its documented setup', async () 
   );
   if (!warning) throw new Error('Missing warning icon example');
 
-  const withoutSetup = await commands.auditDocExample(warning.html, undefined, 'Warning');
+  const expectedGlyph = { label: 'Warning' };
+  const withoutSetup = await commands.auditDocExample(warning.html, undefined, expectedGlyph);
   expect(withoutSetup).toContain('Missing visible glyph labelled "Warning"');
-  expect(await commands.auditDocExample(warning.html, warning.setup, 'Warning')).toEqual([]);
+  expect(await commands.auditDocExample(warning.html, warning.setup, expectedGlyph)).toEqual([]);
+});
+
+it('S1: loads the bell glyph inside the example notification button', async () => {
+  const header = examples.find(({ name }) =>
+    name.endsWith('/ki-top-nav/usage/examples.md (HTML block 1)'),
+  );
+  if (!header) throw new Error('Missing top nav header example');
+
+  const expectedGlyph = { label: 'Notifications, 3 unread', name: 'bell' };
+  expect(await commands.auditDocExample(header.html, undefined, expectedGlyph)).toContain(
+    'Missing visible glyph labelled "Notifications, 3 unread"',
+  );
+  expect(await commands.auditDocExample(header.html, header.setup, expectedGlyph)).toEqual([]);
 });
 
 it('S3: renders the steps configured by the workflow example on load', async () => {
