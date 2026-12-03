@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectFocused } from '../../../browser-tests/release-focus';
 import { expectAccessible } from '../../../browser-tests/axe';
+import { settleFrames } from '../../../browser-tests/visual/fixtures';
 import { defineCustomElement as define0 } from '../../../dist/components/ki-tour.js';
 
 import { defineCustomElement as defineDialog } from '../../../dist/components/ki-dialog.js';
@@ -286,8 +287,11 @@ it('S15: waits for layout before opening a declarative tour and preserves focus'
 
   await expect.poll(() => tour.shadowRoot?.querySelector('[part="panel"]')).toBeTruthy();
   expect(tour.open).toBe(true);
-  await expect.element(panel).not.toBeVisible();
+  expect(target.getBoundingClientRect().width).toBe(0);
+  expect(tour.shadowRoot?.querySelector('[part="panel"]')?.matches(':popover-open')).toBe(false);
+  // The tracking frame must see layout return, since the observer ignores style changes.
   target.style.removeProperty('display');
+  expect(target.getBoundingClientRect().width).toBeGreaterThan(0);
 
   await expect.element(panel).toBeVisible();
   expectSpotlight(tour, target);
@@ -305,10 +309,13 @@ it('S16: closes once after waiting for a missing initial target', async () => {
   await expect.poll(() => tour.shadowRoot?.querySelector('[part="panel"]')).toBeTruthy();
   expect(tour.open).toBe(true);
   await expect.poll(() => tour.open, { timeout: 3000 }).toBe(false);
-  expect(ended).toHaveBeenCalledExactlyOnceWith({ reason: 'unavailable', current: 0 });
 
   target.style.removeProperty('display');
-  await expect.element(page.getByRole('dialog', { name: 'Create a run' })).not.toBeVisible();
+  expect(target.getBoundingClientRect().width).toBeGreaterThan(0);
+  await settleFrames(2);
+  expect(tour.open).toBe(false);
+  expect(ended).toHaveBeenCalledExactlyOnceWith({ reason: 'unavailable', current: 0 });
+  await expect.element(page.getByRole('dialog', { name: 'Create a run' })).not.toBeInTheDocument();
   expect(document.activeElement).toBe(search);
 });
 
