@@ -35,24 +35,18 @@ export function readSchemaContent(
   schema: KiFormSchema,
   read: (name: string) => unknown,
 ): KiFormContent {
-  const entries = new Map<string, Scalar>();
+  const entries: [string, Scalar][] = [];
   for (const [name, field] of Object.entries(schema.properties)) {
     const value = read(name);
-    if (field.type === 'boolean')
-      entries.set(name, value !== null && value !== undefined && value !== false);
-    else if (typeof value === 'string' && value !== '') {
+    if (field.type === 'boolean') {
+      entries.push([name, value !== null && value !== undefined && value !== false]);
+    } else if (value !== '' && (typeof value === 'string' || typeof value === 'number')) {
       if (field.type === 'number' || field.type === 'integer') {
         const number = Number(value);
-        if (Number.isFinite(number)) entries.set(name, number);
-      } else {
-        entries.set(name, value);
+        if (Number.isFinite(number)) entries.push([name, number]);
+      } else if (typeof value === 'string') {
+        entries.push([name, value]);
       }
-    } else if (
-      typeof value === 'number' &&
-      Number.isFinite(value) &&
-      (field.type === 'number' || field.type === 'integer')
-    ) {
-      entries.set(name, value);
     }
   }
   return Object.fromEntries(entries);
@@ -69,13 +63,11 @@ export function schemaFieldError(
   value: unknown,
   labels: SchemaErrorLabels,
 ): string {
-  if (
-    definition.type === 'integer' &&
-    ((typeof value === 'string' && value !== '') || typeof value === 'number') &&
-    !Number.isInteger(Number(value))
-  )
+  if ((typeof value !== 'string' && typeof value !== 'number') || value === '') return '';
+  if (definition.type === 'integer' && !Number.isInteger(Number(value))) {
     return labels.integerLabel;
-  if (definition.type === 'string' && typeof value === 'string' && value !== '') {
+  }
+  if (definition.type === 'string' && typeof value === 'string') {
     if (definition.minLength !== undefined && value.length < definition.minLength) {
       return labels.minLengthLabel.replace('{limit}', String(definition.minLength));
     }

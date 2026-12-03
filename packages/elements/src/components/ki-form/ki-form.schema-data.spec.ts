@@ -24,6 +24,29 @@ it('reads scalar answers from either platform and keeps their types', () => {
   ]);
 });
 
+it('S6 preserves native numbers and excludes files from scalar schema answers', () => {
+  const values: Record<string, unknown> = {
+    copies: 4,
+    title: { name: 'invoice.csv', type: 'text/csv' },
+    approved: '',
+    date: '',
+  };
+  expect(
+    readSchemaContent(
+      {
+        type: 'object',
+        properties: {
+          copies: { type: 'integer' },
+          title: { type: 'string' },
+          approved: { type: 'boolean' },
+          date: { type: 'string', format: 'date' },
+        },
+      },
+      (name) => values[name],
+    ),
+  ).toEqual({ copies: 4, approved: true });
+});
+
 it('collects errors in field order and exposes the first invalid field', () => {
   const labels = {
     integerLabel: 'Whole number',

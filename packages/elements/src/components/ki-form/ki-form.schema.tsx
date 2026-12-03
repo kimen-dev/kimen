@@ -90,14 +90,7 @@ export function renderSchemaField(
 }
 
 export function schemaContent(schema: KiFormSchema, data: FormData): KiFormContent {
-  return readSchemaContent(schema, (name) => {
-    const value = data.get(name);
-    return typeof value === 'string' || value === null
-      ? value
-      : schema.properties[name]?.type === 'boolean'
-        ? true
-        : undefined;
-  });
+  return readSchemaContent(schema, (name) => data.get(name));
 }
 
 /** Check constraints native controls cannot enforce on untouched prefills. */
@@ -112,8 +105,7 @@ export function checkSchemaFields(
   for (const [name, definition] of Object.entries(schema.properties)) {
     const field = HTMLFormControlsCollection.prototype.namedItem.call(controls, name);
     if (!(field instanceof HTMLElement) || !('customError' in field)) continue;
-    const value = data.get(name);
-    const error = schemaFieldError(definition, value, labels);
+    const error = schemaFieldError(definition, data.get(name), labels);
     // A user edit can withdraw the displayed error without clearing the
     // property. Re-applying the same error must re-arm validity.
     if (error && field.customError === error) field.customError = '';
