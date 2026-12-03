@@ -32,7 +32,7 @@ export interface KiNotificationProps {
    *
    * @defaultValue ''
    */
-  heading: string;
+  heading?: string;
   /**
    * Decorative icon name for a system notification.
    *
@@ -62,7 +62,7 @@ export interface KiNotificationProps {
    *
    * @defaultValue ''
    */
-  value: string;
+  value?: string;
   /**
    * Plain text supporting content.
    */

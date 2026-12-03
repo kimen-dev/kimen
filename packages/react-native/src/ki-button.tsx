@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
+import { useAnnouncement } from './activity.js';
 import { markInteractive } from './interactive-mark.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
 import { resolveKiButtonProps } from './generated/ki-button.js';
@@ -37,6 +38,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
   const selection = useSelection(selected, interactiveToggle, onKiChange);
   const resolvedSize = controlSize(size);
   const { tokens, boldText } = theme;
+  useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (
     <Control
       variant={controlVariant(variant, 'ki-button', theme.theme)}
@@ -53,7 +55,6 @@ export function KiButton(props: KiButtonProps): ReactElement {
       }
       disabled={disabled}
       loading={loading}
-      loadingLabel={loadingLabel}
       selected={selection.selected}
       toggle={interactiveToggle}
       onActivate={() => {

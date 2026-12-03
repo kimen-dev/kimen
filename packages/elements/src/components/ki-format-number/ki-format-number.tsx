@@ -1,5 +1,6 @@
 import { Component, Element, Prop, h } from '@stencil/core';
 import { formatLocale } from '../../utils/format-locale';
+import { numberFormatOptions } from './ki-format-number.options';
 
 /**
  * Displays a raw number using local number conventions and tabular figures.
@@ -40,26 +41,13 @@ export class KiFormatNumber {
   @Prop() maximumFractionDigits?: number;
 
   render() {
-    const {
-      value,
-      formatStyle,
-      currency,
-      unit,
-      notation,
-      minimumFractionDigits,
-      maximumFractionDigits,
-    } = this;
+    const { value } = this;
     if (value === undefined || !Number.isFinite(value)) return null;
 
     try {
-      const text = new Intl.NumberFormat(formatLocale(this.host), {
-        style: formatStyle ?? (currency === undefined ? 'decimal' : 'currency'),
-        currency,
-        unit,
-        notation,
-        minimumFractionDigits,
-        maximumFractionDigits,
-      }).format(value);
+      const text = new Intl.NumberFormat(formatLocale(this.host), numberFormatOptions(this)).format(
+        value,
+      );
       return <span>{text}</span>;
     } catch {
       return null;

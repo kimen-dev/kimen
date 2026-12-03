@@ -221,3 +221,68 @@ it('keeps catalog-only link requirements out of the React Native props', () => {
   expect(contracts[tag]).toContain('href?: string | undefined;');
   expect(contracts[tag]).toContain('externalLabel: "(opens in a new tab)"');
 });
+
+it('accepts a labeled sparkline without catalog-only copy', () => {
+  const tag = 'ki-sparkline';
+  const contracts = generateContract(cem, docs, { [tag]: auditEntry(tag) });
+  const source =
+    contracts[tag] + "resolveKiSparklineProps({ label: 'Weekly usage', values: [1, 2] });";
+  expect(
+    checkTypes(new Map([[join(nativeRoot, 'src/generated', '__wave-ki-sparkline.ts'), source]])),
+  ).toEqual([]);
+});
+
+it('accepts defaults on web-compatible meter and calendar-event calls', () => {
+  const entries = Object.fromEntries(
+    ['ki-meter', 'ki-calendar-event'].map((tag) => [tag, auditEntry(tag)]),
+  );
+  const contracts = generateContract(cem, docs, entries);
+  const calls = {
+    'ki-meter': "resolveKiMeterProps({ label: 'Usage' });",
+    'ki-calendar-event': "resolveKiCalendarEventProps({ eventId: 'release' });",
+  };
+  expect(
+    checkTypes(
+      new Map(
+        Object.entries(contracts).map(([tag, source]) => [
+          join(nativeRoot, 'src/generated', `__wave-${tag}.ts`),
+          source + calls[tag],
+        ]),
+      ),
+    ),
+  ).toEqual([]);
+});
+
+it('generates the Display link and Data call shapes together from the landed manifest', () => {
+  const calls = {
+    'ki-link': 'resolveKiLinkProps({});',
+    'ki-sparkline': "resolveKiSparklineProps({ label: 'Weekly usage', values: [1, 2] });",
+    'ki-meter': "resolveKiMeterProps({ label: 'Usage' });",
+    'ki-calendar-event': "resolveKiCalendarEventProps({ eventId: 'release' });",
+  };
+  const entries = Object.fromEntries(
+    Object.keys(calls).map((tag) => {
+      expect(nativeManifest[tag]?.status).toBe('landed');
+      return [tag, nativeManifest[tag]];
+    }),
+  );
+  const contracts = generateContract(cem, docs, entries);
+  expect(
+    checkTypes(
+      new Map(
+        Object.entries(contracts).map(([tag, source]) => [
+          join(nativeRoot, 'src/generated', `__integration-${tag}.ts`),
+          source + calls[tag],
+        ]),
+      ),
+    ),
+  ).toEqual([]);
+});
+
+it('records the retained legacy weekday lists and the native parser boundary', () => {
+  const spec = read('specs/288-react-native-data-leaf/spec.md');
+  const decision = spec.match(/## Weekday lookup and web parity\n([\s\S]*?)(?=\n## )/u)?.[1];
+  expect(decision).toContain('byte-identical to `c91c5521`');
+  expect(decision).toContain('native-only');
+  expect(decision).toContain('209,952');
+});

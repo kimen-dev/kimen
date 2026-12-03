@@ -1,3 +1,5 @@
+import { canonicalFormatLocale } from './format-locale.language';
+
 function languageOf(host: HTMLElement): string | undefined {
   let element: Element | null = host;
   while (element) {
@@ -15,11 +17,5 @@ function languageOf(host: HTMLElement): string | undefined {
 
 /** Resolve the closest language declaration, including slotted content and shadow hosts. */
 export function formatLocale(host: HTMLElement, locale?: string): string | undefined {
-  const language = locale ?? languageOf(host);
-  if (!language) return undefined;
-  try {
-    return Intl.getCanonicalLocales(language)[0];
-  } catch {
-    return undefined;
-  }
+  return canonicalFormatLocale(locale ?? languageOf(host));
 }

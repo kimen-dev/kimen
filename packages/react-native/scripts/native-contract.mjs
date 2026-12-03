@@ -262,16 +262,17 @@ function generateComponent(tag, definition, stencil, entry) {
     const description = memberGuidance[key]?.text ?? member.description;
     if (omittedKinds.has(kind)) throw new Error(`${tag}: review native exclusion for ${key}`);
     if (kind === 'prop') {
-      const sourceType = props.get(field)?.complexType;
+      const prop = props.get(field);
+      const sourceType = prop?.complexType;
       const defaultValue = dependentDefaults.get(field) ?? initial;
+      const catalogOptional =
+        prop?.docsTags?.some(({ name }) => name === 'catalogRequired') &&
+        (prop.optional === true || (prop.required === false && defaultValue !== undefined));
       add(
         field,
         nativeTypes[key]?.type ??
           restoreLibraryReferences(member.type?.text ?? sourceType?.resolved, sourceType?.original),
-        props.get(field)?.docsTags?.some(({ name }) => name === 'catalogRequired') &&
-          props.get(field)?.optional === true
-          ? false
-          : member.required === true,
+        member.required === true && !catalogOptional,
         [
           ...doc(description),
           ...(defaultValue === undefined ? [] : ['', `@defaultValue ${defaultValue}`]),
@@ -590,6 +591,17 @@ export function assertNativeDefaults({ implementation, name, tag }) {
     if (node === initializer) return;
     if (ts.isIdentifier(node) && node.text === propName) {
       const parent = node.parent;
+      // A generated default can erase the distinction between absent and explicit.
+      const checksPresence =
+        ts.isCallExpression(parent) &&
+        parent.arguments.length === 2 &&
+        parent.arguments[0] === node &&
+        ts.isStringLiteral(parent.arguments[1]) &&
+        ts.isPropertyAccessExpression(parent.expression) &&
+        ts.isIdentifier(parent.expression.expression) &&
+        parent.expression.expression.text === 'Object' &&
+        parent.expression.name.text === 'hasOwn';
+
       const call = parent.parent;
       // Mutable disclosures need to distinguish omission from an authored default.
       const authoredOpen =
@@ -602,6 +614,7 @@ export function assertNativeDefaults({ implementation, name, tag }) {
         call.expression.text === 'useDisclosure' &&
         call.arguments[0] === parent;
       if (
+        !checksPresence &&
         !authoredOpen &&
         !(
           (ts.isPropertyAccessExpression(parent) || ts.isPropertyAssignment(parent)) &&

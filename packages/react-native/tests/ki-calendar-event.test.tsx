@@ -1,0 +1,80 @@
+// @native:ki-calendar-event
+// @spec:234-ki-calendar
+import { expect, it, jest } from '@jest/globals';
+import { KiCalendar } from '@kimen/react-native/ki-calendar';
+import { KiCalendarEvent } from '@kimen/react-native/ki-calendar-event';
+import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { dataView, renderData } from './data-support.js';
+import { state } from './support.js';
+
+const date = '2026-11-18';
+const event = (
+  <KiCalendarEvent eventId="release" heading="Release review" start="2026-11-18T14:30" />
+);
+const groups = [calendar];
+
+it('S3 resolves authored declarations, with an explicit empty event array taking precedence', async () => {
+  const view = await renderData(
+    <KiCalendar date={date} view="day" locale="es-ES">
+      {event}
+    </KiCalendar>,
+    groups,
+  );
+  expect(screen.getByRole('button', { name: 'Release review, 14:30' })).toBeOnTheScreen();
+  await view.rerender(
+    dataView(
+      <KiCalendar date={date} view="day" locale="es-ES" events={[]}>
+        {event}
+      </KiCalendar>,
+      groups,
+    ),
+  );
+  expect(screen.queryByRole('button', { name: 'Release review, 14:30' })).toBeNull();
+  await view.rerender(
+    dataView(
+      <KiCalendar date={date} view="day" locale="es-ES">
+        {event}
+      </KiCalendar>,
+      groups,
+    ),
+  );
+  expect(screen.getByRole('button', { name: 'Release review, 14:30' })).toBeOnTheScreen();
+});
+
+it('S4 S9 keeps the declared overflow event reachable and passes its ID on activation', async () => {
+  const activate = jest.fn();
+  await renderData(
+    <KiCalendar date={date} locale="es-ES" onKiEventActivate={activate}>
+      {event}
+      <KiCalendarEvent eventId="support" heading="Support" start="2026-11-18T15:00" />
+      <KiCalendarEvent eventId="planning" heading="Planning" start="2026-11-18T16:00" />
+    </KiCalendar>,
+    groups,
+  );
+  const more = screen.getByRole('button', { name: '+1 more' });
+  await fireEvent(more, 'accessibilityTap');
+  expect(state(more).expanded).toBe(true);
+  await fireEvent(screen.getByRole('button', { name: 'Planning, 16:00' }), 'accessibilityTap');
+  expect(activate.mock.calls).toEqual([[{ id: 'planning' }]]);
+});
+
+it('S7 S8 uses the shared exclusive interval and exposes an authored continuation', async () => {
+  await renderData(
+    <KiCalendar date={date} view="day" locale="es-ES">
+      <KiCalendarEvent eventId="closed" heading="Closed" start="2026-11-17" end="2026-11-18" />
+      <KiCalendarEvent
+        eventId="night"
+        heading="On call"
+        start="2026-11-17T18:00"
+        end="2026-11-18T02:00"
+        calendar="Operations"
+      />
+    </KiCalendar>,
+    groups,
+  );
+  expect(screen.queryByRole('button', { name: /Closed/u })).toBeNull();
+  expect(
+    screen.getByRole('button', { name: 'On call, Continues until 2:00, Operations' }),
+  ).toBeOnTheScreen();
+});

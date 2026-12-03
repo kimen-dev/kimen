@@ -6661,5 +6661,411 @@
         "type": "{ values: Readonly<Record<string, string | number | boolean | { name: string; type: string; size: number; uri: string } | readonly (string | number | boolean | { name: string; type: string; size: number; uri: string })[]>> }"
       }
     }
+  },
+  "ki-calendar": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:day", "part:event", "part:grid"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-font-weight",
+          "css:--ki-button-quaternary-neutral-active-bg",
+          "css:--ki-button-quaternary-neutral-hover-bg",
+          "css:--ki-button-sm-font-size",
+          "css:--ki-button-sm-height",
+          "css:--ki-button-sm-radius",
+          "css:--ki-button-xs-height",
+          "css:--ki-button-xs-radius",
+          "css:--ki-calendar-bg",
+          "css:--ki-calendar-cell-min-block",
+          "css:--ki-calendar-event-mark-size",
+          "css:--ki-calendar-fg",
+          "css:--ki-calendar-line-color",
+          "css:--ki-calendar-padding",
+          "css:--ki-calendar-radius",
+          "css:--ki-calendar-series-1",
+          "css:--ki-calendar-series-2",
+          "css:--ki-calendar-series-3",
+          "css:--ki-calendar-series-4",
+          "css:--ki-calendar-today-bg",
+          "css:--ki-calendar-today-fg",
+          "css:--ki-control-border-width",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xl",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
+          "css:--ki-status-radius",
+          "css:--ki-surface-s1",
+          "css:--ki-text-supporting",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-family-display",
+          "css:--ki-typography-size-caption-1",
+          "css:--ki-typography-size-title-2",
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-semibold",
+          "css:--ki-typography-weight-display-normal"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-calendar",
+        "spec": "234-ki-calendar"
+      }
+    ],
+    "memberGuidance": {
+      "prop:moreLabel": {
+        "text": "Localized template for a day’s inline overflow toggle. Supply {count}.",
+        "reason": "The native grid expands overflow in place."
+      },
+      "slot:(default)": {
+        "text": "Direct KiCalendarEvent children when events is omitted.",
+        "reason": "Native declarations are read from React children."
+      }
+    }
+  },
+  "ki-calendar-event": {
+    "status": "landed",
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-calendar-event",
+        "spec": "234-ki-calendar"
+      }
+    ],
+    "guidance": {
+      "description": {
+        "text": "Declares a scheduled event for the native calendar.",
+        "reason": "Native events are exposed by the containing calendar."
+      },
+      "whenToUse": {
+        "text": "Compose with KiCalendar when passing event declarations as children.",
+        "reason": "Refer to the native calendar entry."
+      }
+    },
+    "memberGuidance": {
+      "prop:eventId": {
+        "text": "Stable app ID. Supply it when declaring this event inside KiCalendar.",
+        "reason": "React declarations do not have a DOM host ID."
+      }
+    }
+  },
+  "ki-format-date": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["css:--ki-format-date-font-family"],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-format-date",
+        "spec": "093-ki-format"
+      }
+    ],
+    "memberGuidance": {
+      "prop:locale": {
+        "text": "Language tag for the formatted date. Omit to use the device locale.",
+        "reason": "Native has no HTML language inheritance."
+      }
+    }
+  },
+  "ki-format-number": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["css:--ki-format-number-font-family"],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-format-number",
+        "spec": "093-ki-format"
+      }
+    ]
+  },
+  "ki-meter": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:band",
+          "part:indicator",
+          "part:label",
+          "part:status",
+          "part:target",
+          "part:track",
+          "part:value"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-data-graphic-hairline",
+          "css:--ki-meter-bullet-radius",
+          "css:--ki-meter-bullet-size",
+          "css:--ki-meter-danger-color",
+          "css:--ki-meter-gauge-size",
+          "css:--ki-meter-indicator-color",
+          "css:--ki-meter-label-gap",
+          "css:--ki-meter-marker-inset",
+          "css:--ki-meter-reading-gap",
+          "css:--ki-meter-status-gap",
+          "css:--ki-meter-success-color",
+          "css:--ki-meter-target-color",
+          "css:--ki-meter-target-width",
+          "css:--ki-meter-track-color",
+          "css:--ki-meter-track-size",
+          "css:--ki-meter-warning-color",
+          "css:--ki-progress-linear-radius",
+          "css:--ki-surface-s0",
+          "css:--ki-surface-s2",
+          "css:--ki-surface-s3",
+          "css:--ki-surface-s4",
+          "css:--ki-text-danger-high-em",
+          "css:--ki-text-high-em",
+          "css:--ki-text-med-em",
+          "css:--ki-text-success-high-em",
+          "css:--ki-text-warning-high-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-heading-1",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-size-heading-1",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-meter",
+        "spec": "244-ki-meter"
+      }
+    ],
+    "nativeTypes": {
+      "prop:thresholds": {
+        "source": "readonly MeterThreshold[] | undefined",
+        "type": "readonly { at: number; tone: 'success' | 'warning' | 'danger'; status: string }[] | undefined",
+        "reason": "Preserve the exact threshold shape without exporting the web chart measurement tuple as native API."
+      }
+    }
+  },
+  "ki-pagination": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:compact",
+          "part:gap",
+          "part:list",
+          "part:load-more",
+          "part:navigation",
+          "part:next",
+          "part:page",
+          "part:previous",
+          "part:status"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-pagination-arrow-fg",
+          "css:--ki-pagination-arrow-hover-bg",
+          "css:--ki-pagination-arrow-hover-fg",
+          "css:--ki-pagination-compact-gap",
+          "css:--ki-pagination-current-bg",
+          "css:--ki-pagination-current-fg",
+          "css:--ki-pagination-gap",
+          "css:--ki-pagination-item-backdrop-filter",
+          "css:--ki-pagination-item-bg",
+          "css:--ki-pagination-item-bg-image",
+          "css:--ki-pagination-item-fg",
+          "css:--ki-pagination-item-hover-bg",
+          "css:--ki-pagination-item-hover-fg",
+          "css:--ki-pagination-item-radius",
+          "css:--ki-pagination-item-size",
+          "css:--ki-pagination-link-arrow-icon-size",
+          "css:--ki-pagination-more-gap",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-medium"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-pagination",
+        "spec": "100-ki-pagination"
+      },
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-pagination landmarks",
+        "spec": "290-component-landmarks"
+      }
+    ],
+    "cancellableEvents": {
+      "ki-page-change": {
+        "reason": "A synchronous false replaces cancellation of the web page-change event.",
+        "firesWhen": "Requests a different page before routing. Return false to prevent native navigation."
+      }
+    },
+    "memberGuidance": {
+      "prop:hrefTemplate": {
+        "text": "HTTP(S) or app-relative destination containing {page}. App-relative links use the theme provider router.",
+        "reason": "Native routing has no document base URI."
+      },
+      "slot:(default)": {
+        "text": "Authored actions replacing generated page numbers and directions. Compose with previous and next in reading order.",
+        "reason": "Native slots carry React content."
+      }
+    }
+  },
+  "ki-relative-time": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["css:--ki-relative-time-font-family"],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-relative-time",
+        "spec": "093-ki-format"
+      }
+    ]
+  },
+  "ki-sparkline": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:image"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-sparkline-area-opacity",
+          "css:--ki-sparkline-line-width",
+          "css:--ki-sparkline-neutral-ink",
+          "css:--ki-sparkline-primary-ink",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-sparkline",
+        "spec": "181-ki-sparkline"
+      }
+    ]
+  },
+  "ki-timeline": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:announcements", "part:item", "part:list"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-timeline-dot-size",
+          "css:--ki-timeline-gap",
+          "css:--ki-timeline-item-fg",
+          "css:--ki-timeline-line",
+          "css:--ki-timeline-line-width",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-visually-hidden-size"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-timeline",
+        "spec": "114-ki-timeline"
+      }
+    ]
+  },
+  "ki-timeline-item": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:content", "part:details", "part:dot", "part:summary", "part:time"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-layout-spacing-xxs",
+          "css:--ki-timeline-dot-backdrop-filter",
+          "css:--ki-timeline-dot-bg",
+          "css:--ki-timeline-dot-bg-image",
+          "css:--ki-timeline-dot-danger-bg",
+          "css:--ki-timeline-dot-danger-fg",
+          "css:--ki-timeline-dot-fg",
+          "css:--ki-timeline-dot-icon-size",
+          "css:--ki-timeline-dot-primary-bg",
+          "css:--ki-timeline-dot-primary-fg",
+          "css:--ki-timeline-dot-radius",
+          "css:--ki-timeline-dot-size",
+          "css:--ki-timeline-dot-success-bg",
+          "css:--ki-timeline-dot-success-fg",
+          "css:--ki-timeline-dot-warning-bg",
+          "css:--ki-timeline-dot-warning-fg",
+          "css:--ki-timeline-gap",
+          "css:--ki-timeline-item-fg",
+          "css:--ki-timeline-line-width",
+          "css:--ki-timeline-time-bg",
+          "css:--ki-timeline-time-fg",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-2"
+        ],
+        "reason": "Native views consume the generated theme instead of CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "288-react-native-data-leaf",
+        "heading": "ki-timeline-item",
+        "spec": "114-ki-timeline"
+      }
+    ]
   }
 }

@@ -108,7 +108,6 @@ export function KiCopyButton(props: KiCopyButtonProps): ReactElement {
         state={{}}
         disabled={false}
         loading={false}
-        loadingLabel={resolved.label}
         toggle={false}
         selected={false}
         iconOnly={!visible}
