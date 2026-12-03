@@ -79,13 +79,19 @@ Feature: ki-command-palette finds and runs app commands
     When the user opens the command palette
     Then the command shows "D" and the platform modifier in separate keycaps
     And the keyboard legend shows separate up and down arrow keycaps
+
+  # S13
+  Scenario: Command labels align when only some commands have icons
+    Given a command list with an icon for Find file and no icon for Open file
+    When both commands are displayed
+    Then their labels start at the same inline position
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S5, S8, S9, S12 |  |
+| Core behavior | S1, S5, S8, S9, S12, S13 |  |
 | Keyboard path | S2, S6, S7, S10, S11 |  |
 | Assistive-tech outcome | S3, S9 |  |
 | Form participation |  | No submitted form value. |

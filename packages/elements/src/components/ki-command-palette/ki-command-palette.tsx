@@ -328,13 +328,10 @@ export class KiCommandPalette {
   }
 
   render() {
-    const groups = commandGroups(
-      this.commands ?? this.declarations,
-      this.query,
-      this.recent,
-      this.recentLabel,
-    );
+    const commands = this.commands ?? this.declarations;
+    const groups = commandGroups(commands, this.query, this.recent, this.recentLabel);
     const entries = [...groups.values()].flat();
+    const hasIcons = commands.some(({ icon }) => Boolean(icon));
     return (
       <ki-dialog
         open={this.open}
@@ -424,7 +421,7 @@ export class KiCommandPalette {
                       this.select(command.id);
                     }}
                   >
-                    {command.icon && <ki-icon name={command.icon} size="sm" aria-hidden="true" />}
+                    {hasIcons && <ki-icon name={command.icon ?? ''} size="sm" aria-hidden="true" />}
                     <span class="command-label">{this.renderLabel(command)}</span>
                     {command.shortcut && this.keys(command.shortcut)}
                   </div>

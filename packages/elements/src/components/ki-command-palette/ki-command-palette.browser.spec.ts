@@ -289,3 +289,31 @@ it.each([
     mockPlatform.mockRestore();
   }
 });
+
+it('S13: aligns labels across commands with and without icons', async () => {
+  const palette = mount();
+  palette.commands = [
+    { id: 'find', label: 'Find file', group: 'Search', icon: 'search' },
+    { id: 'open', label: 'Open file', group: 'File' },
+  ];
+  palette.open = true;
+  const find = page.getByText('Find file', { exact: true });
+  const open = page.getByText('Open file', { exact: true });
+  await expect.element(find).toBeVisible();
+  await expect.element(open).toBeVisible();
+  const withIcon = find.element().getBoundingClientRect().left;
+  const withoutIcon = open.element().getBoundingClientRect().left;
+  expect(Math.abs(withIcon - withoutIcon)).toBeLessThan(1);
+});
+
+it('S13: starts every label at the list padding when the commands have no icons', async () => {
+  const palette = mount();
+  palette.open = true;
+  const overview = page.getByText('Overview', { exact: true });
+  const option = page.getByRole('option', { name: 'Overview' });
+  await expect.element(overview).toBeVisible();
+  const row = option.element();
+  const start = row.getBoundingClientRect().left;
+  const padding = Number.parseFloat(getComputedStyle(row).paddingInlineStart);
+  expect(overview.element().getBoundingClientRect().left).toBeCloseTo(start + padding, 0);
+});
