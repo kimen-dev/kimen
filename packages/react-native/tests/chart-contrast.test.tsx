@@ -63,6 +63,7 @@ it.each(profiles)(
     const group = theme === onmars ? onmarsChart : materialChart;
     const mode = { scheme, increasedContrast };
     const surface = group.select(mode)['ki-chart-bg'];
+    if (surface === undefined) throw new Error('Expected chart background');
     const chart = (count: number) => (
       <KimenThemeProvider theme={(options) => theme({ ...options, ...mode })} groups={[group]}>
         <KiChart {...base} type="area" color={{ field: 'series' }} data={{ rows: area(count) }} />
@@ -136,6 +137,7 @@ it('S15 S19 pairs tracker legend codes with their statuses and paints readable c
   expect(screen.getAllByText(/^(1|2)$/)).toHaveLength(2);
   const surface = materialChart.select({ scheme: 'light' })['ki-chart-bg'];
   const ink = material({ scheme: 'light' }).tokens['ki-text-danger-high-em'];
+  if (surface === undefined) throw new Error('Expected chart background');
   const code = first(
     hosts('RNSVGText').filter(
       (label) =>
