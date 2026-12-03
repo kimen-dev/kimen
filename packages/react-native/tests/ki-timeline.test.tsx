@@ -810,8 +810,9 @@ it('S7 cancels a pending batch when the timeline unmounts', async () => {
 
 it.each([
   ['ordinary replay', 0],
-  ['a 60-second wall-clock correction', 60_000],
-] as const)('S7 keeps the original Activity deadline after %s', async (_case, rollback) => {
+  ['a 60-second wall-clock rollback', -60_000],
+  ['a 60-second wall-clock advance', 60_000],
+] as const)('S7 keeps the original Activity deadline after %s', async (_case, adjustment) => {
   const wallTime = new Date('2026-11-19T12:05:00Z').getTime();
   jest.setSystemTime(wallTime);
   const spoken = announce();
@@ -832,7 +833,7 @@ it.each([
   await advanceWindow(100);
   await view.rerender(dataView(feed('hidden', true), [timeline]));
   expect(cancel.mock.calls.flat()).toContain(batch);
-  jest.setSystemTime(wallTime + 100 - rollback);
+  jest.setSystemTime(wallTime + 100 + adjustment);
   await advanceWindow(50);
   await view.rerender(dataView(feed('visible', true), [timeline]));
   await advanceWindow(49);
@@ -965,4 +966,48 @@ it('S8 gives authored fallback paragraphs the summary defaults and honors explic
   expect(defaults).toMatchObject({ color: ink, fontSize: expect.any(Number) });
   expect(styles(screen.getByText('Inherited paragraph'))).toEqual(defaults);
   expect(styles(screen.getByText('Authored paragraph'))).toEqual({ ...defaults, ...override });
+});
+
+it('S7 batches plain and boxless fallbacks at the original deadline after a forward clock jump', async () => {
+  const wallTime = new Date('2026-11-19T12:05:00Z').getTime();
+  jest.setSystemTime(wallTime);
+  const spoken = announce();
+  const pending = new Promise<string>(() => {
+    // Keep both fallbacks visible when the batch resumes.
+  });
+  const feed = (mode: 'visible' | 'hidden', inserted: boolean) => (
+    <Activity mode={mode}>
+      <KiTimeline>
+        {inserted && (
+          <>
+            <KiTimelineItem>
+              <Suspense fallback="Loading audit">{pending}</Suspense>
+            </KiTimelineItem>
+            <KiTimelineItem>
+              <Suspense
+                fallback={
+                  <View style={{ display: 'contents' }}>
+                    <Text>Loading review</Text>
+                  </View>
+                }
+              >
+                <Text>{pending}</Text>
+              </Suspense>
+            </KiTimelineItem>
+          </>
+        )}
+      </KiTimeline>
+    </Activity>
+  );
+  const view = await renderData(feed('visible', false), [timeline]);
+  await view.rerender(dataView(feed('visible', true), [timeline]));
+  await advanceWindow(100);
+  await view.rerender(dataView(feed('hidden', true), [timeline]));
+  jest.setSystemTime(wallTime + 60_100);
+  await advanceWindow(50);
+  await view.rerender(dataView(feed('visible', true), [timeline]));
+  await advanceWindow(49);
+  expect(spoken).not.toHaveBeenCalled();
+  await advanceWindow(1);
+  expect(spoken.mock.calls).toEqual([['Loading audit\nLoading review', { queue: true }]]);
 });
