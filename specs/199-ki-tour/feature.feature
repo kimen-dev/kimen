@@ -84,3 +84,22 @@ Feature: ki-tour walks through features in place
     Given a focused tour on Create followed by Import
     When the application removes Create
     Then Import is spotlighted before its tour dialog receives focus
+
+  # S15
+  Scenario: An initially open tour starts when its target gains layout
+    Given a tour is open in markup and its target has no size at first
+    When the target becomes available during startup
+    Then the tour shows that step without moving page focus
+
+  # S16
+  Scenario: An initially open tour stops waiting when no target appears
+    Given a tour is open in markup and its target stays unavailable
+    When the startup wait expires
+    Then the tour closes and reports the unavailable reason
+    And a target appearing later does not reopen it
+
+  # S17
+  Scenario: A running tour ends when its only target becomes hidden or clipped
+    Given the only step of a running tour is visible
+    When its target becomes hidden or fully clipped
+    Then the tour closes and reports the unavailable reason

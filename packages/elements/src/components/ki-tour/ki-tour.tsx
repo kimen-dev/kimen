@@ -37,6 +37,8 @@ interface ResolvedStep extends KiTourEntry {
   anchor: Element;
 }
 
+const STARTUP_WAIT_MS = 1000;
+
 /**
  * A non-modal tour of features anchored to controls on the page.
  *
@@ -130,6 +132,7 @@ export class KiTour {
 
   private initiallyOpen: boolean | undefined;
   private focusOnStep = false;
+  private startupDeadline = 0;
 
   connectedCallback(): void {
     this.initiallyOpen ??= this.open;
@@ -138,6 +141,7 @@ export class KiTour {
 
   componentWillLoad(): void {
     this.focusOnStep = this.open && this.initiallyOpen === false;
+    if (this.open && this.initiallyOpen) this.startupDeadline = performance.now() + STARTUP_WAIT_MS;
     this.syncSurfaces();
   }
 
@@ -218,7 +222,8 @@ export class KiTour {
   private readonly trackStep = (): void => {
     this.frame = undefined;
     if (!this.canTrack()) return;
-    if (this.active && !this.available(this.active.anchor)) this.reconcile();
+    if (this.startupDeadline || (this.active && !this.available(this.active.anchor)))
+      this.reconcile();
     this.showStep();
     if (!this.canTrack()) return;
     const rect = this.active?.anchor.getBoundingClientRect();
@@ -250,6 +255,7 @@ export class KiTour {
 
   @Watch('open')
   protected syncOpen(): void {
+    this.startupDeadline = 0;
     this.focusOnStep = this.open;
     this.syncSurfaces();
   }
@@ -301,6 +307,10 @@ export class KiTour {
 
   private reconcile = (): void => {
     if (!this.open) return;
+    if (this.startupDeadline && performance.now() >= this.startupDeadline) {
+      this.end('unavailable');
+      return;
+    }
     const declared =
       this.steps ??
       Array.from(this.host.querySelectorAll<HTMLElement>(':scope > ki-tour-step'), (step) => ({
@@ -327,8 +337,12 @@ export class KiTour {
       });
     if (missing) this.resolved = resolved;
     const next = resolved.find((step) => step.index >= this.current) ?? resolved.at(-1);
-    if (!next) this.end('unavailable');
-    else if (this.current !== next.index) {
+    if (!next) {
+      if (!this.startupDeadline) this.end('unavailable');
+      return;
+    }
+    this.startupDeadline = 0;
+    if (this.current !== next.index) {
       this.focusOnStep ||= this.panel?.matches(':focus-within') === true;
       this.current = next.index;
     }

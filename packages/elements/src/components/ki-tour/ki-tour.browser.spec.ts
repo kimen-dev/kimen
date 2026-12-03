@@ -236,7 +236,7 @@ it('S14: follows a transformed ancestor and advances after the live target is re
   expectSpotlight(tour, replacement);
 });
 
-it.each(['hidden', 'clipped'])('ends when the active target becomes %s', async (mode) => {
+it.each(['hidden', 'clipped'])('S17: ends when the active target becomes %s', async (mode) => {
   const tour = mount();
   tour.steps = [{ target: 'create', heading: 'Create a run', body: 'Start a new run.' }];
   const target = page.getByRole('button', { name: 'Create', exact: true }).element();
@@ -258,6 +258,58 @@ it.each(['hidden', 'clipped'])('ends when the active target becomes %s', async (
   } else scroller.scrollTop = 100;
   await expect.poll(() => tour.open).toBe(false);
   expect(ended.mock.calls[0]?.[0].detail).toEqual({ reason: 'unavailable', current: 0 });
+});
+
+function mountInitiallyOpen() {
+  fixture.innerHTML = `<input aria-label="Page search">
+    <button id="create" type="button" style="display:none">Create</button>`;
+  const search = fixture.querySelector('input');
+  const target = fixture.querySelector('button');
+  if (!search || !target) throw new Error('Missing tour fixture controls.');
+  search.focus();
+  fixture.insertAdjacentHTML(
+    'beforeend',
+    `<ki-tour open>
+      <ki-tour-step for="create" heading="Create a run">Start a new run.</ki-tour-step>
+    </ki-tour>`,
+  );
+  const tour = fixture.querySelector('ki-tour');
+  if (!tour) throw new Error('Missing fixture tour.');
+  return { tour, target, search };
+}
+
+it('S15: waits for layout before opening a declarative tour and preserves focus', async () => {
+  const { tour, target, search } = mountInitiallyOpen();
+  const ended = vi.fn();
+  tour.addEventListener('ki-tour-end', ended);
+  const panel = page.getByRole('dialog', { name: 'Create a run' });
+
+  await expect.poll(() => tour.shadowRoot?.querySelector('[part="panel"]')).toBeTruthy();
+  expect(tour.open).toBe(true);
+  await expect.element(panel).not.toBeVisible();
+  target.style.removeProperty('display');
+
+  await expect.element(panel).toBeVisible();
+  expectSpotlight(tour, target);
+  expect(document.activeElement).toBe(search);
+  expect(ended).not.toHaveBeenCalled();
+});
+
+it('S16: closes once after waiting for a missing initial target', async () => {
+  const { tour, target, search } = mountInitiallyOpen();
+  const ended = vi.fn<(detail: KiTourEndDetail) => void>();
+  tour.addEventListener('ki-tour-end', (event: CustomEvent<KiTourEndDetail>) => {
+    ended(event.detail);
+  });
+
+  await expect.poll(() => tour.shadowRoot?.querySelector('[part="panel"]')).toBeTruthy();
+  expect(tour.open).toBe(true);
+  await expect.poll(() => tour.open, { timeout: 3000 }).toBe(false);
+  expect(ended).toHaveBeenCalledExactlyOnceWith({ reason: 'unavailable', current: 0 });
+
+  target.style.removeProperty('display');
+  await expect.element(page.getByRole('dialog', { name: 'Create a run' })).not.toBeVisible();
+  expect(document.activeElement).toBe(search);
 });
 
 it('announces the true position and total in a long tour', async () => {
