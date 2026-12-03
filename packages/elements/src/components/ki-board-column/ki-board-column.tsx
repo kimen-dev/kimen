@@ -51,7 +51,8 @@ export class KiBoardColumn {
   /** Localized count. */
   @Prop()
   get countLabel(): string {
-    if (this.suppliedLabels?.countLabel !== undefined) return this.suppliedLabels.countLabel;
+    const supplied = this.suppliedLabels?.countLabel;
+    if (supplied !== undefined) return supplied;
     if (!this.countLabelsReady) return undefined as never;
     return '{count} cards';
   }
@@ -62,7 +63,8 @@ export class KiBoardColumn {
   /** Localized count with a limit. */
   @Prop()
   get limitLabel(): string {
-    if (this.suppliedLabels?.limitLabel !== undefined) return this.suppliedLabels.limitLabel;
+    const supplied = this.suppliedLabels?.limitLabel;
+    if (supplied !== undefined) return supplied;
     if (!this.countLabelsReady) return undefined as never;
     return '{count} cards, limit {limit}';
   }
@@ -73,8 +75,8 @@ export class KiBoardColumn {
   /** Localized count above the limit. */
   @Prop()
   get overLimitLabel(): string {
-    if (this.suppliedLabels?.overLimitLabel !== undefined)
-      return this.suppliedLabels.overLimitLabel;
+    const supplied = this.suppliedLabels?.overLimitLabel;
+    if (supplied !== undefined) return supplied;
     if (!this.countLabelsReady) return undefined as never;
     return '{count} cards, limit {limit}, over limit';
   }
@@ -98,28 +100,32 @@ export class KiBoardColumn {
   @State() private count = 0;
   @State() private suppliedLabels?: Partial<Record<CountLabelProp, string | undefined>>;
 
-  // Stencil reassigns the host's own props on first connection. Keep omitted
-  // labels undefined through that step, then expose their documented defaults.
   private countLabelsReady = false;
+
+  constructor() {
+    // Stencil reassigns own props on first connection. The label accessors
+    // already run through the prototype proxies, which track template writes.
+    for (const state of Object.keys(singularLabels)) {
+      const prop = `${state}Label`;
+      if (Object.getOwnPropertyDescriptor(this, prop)?.get) Reflect.deleteProperty(this, prop);
+    }
+    this.countLabelsReady = true;
+  }
 
   // Attribute changes also matter when their value matches the public default.
   @AttrDeserialize('countLabel')
   @AttrDeserialize('limitLabel')
   @AttrDeserialize('overLimitLabel')
-  protected deserializeCountLabel(template?: string | null, prop?: string): string {
-    return this.setCountLabel(template, prop as CountLabelProp);
-  }
-
-  private setCountLabel(template: string | null | undefined, prop: CountLabelProp): string {
+  protected setCountLabel(template?: string | null, prop?: string): string {
+    const key = prop as CountLabelProp;
     const supplied = template ?? undefined;
-    if (this.suppliedLabels?.[prop] !== supplied) {
-      this.suppliedLabels = { ...this.suppliedLabels, [prop]: supplied };
+    if (this.suppliedLabels?.[key] !== supplied) {
+      this.suppliedLabels = { ...this.suppliedLabels, [key]: supplied };
     }
-    return this[prop];
+    return this[key];
   }
 
   componentWillLoad(): void {
-    this.countLabelsReady = true;
     this.countCards();
   }
 

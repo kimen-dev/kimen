@@ -59,10 +59,10 @@ it('S10 S11: a supplied count template leaves the omitted limit template singula
   await expect.element(page.getByText('1 cards', { exact: true })).toBeVisible();
 });
 
-it.each([
-  ['', 'count-label', 'countLabel', '{count} cards', '1 card', '1 cards'],
+const defaultTemplates = [
+  [undefined, 'count-label', 'countLabel', '{count} cards', '1 card', '1 cards'],
   [
-    'wip-limit="1"',
+    1,
     'limit-label',
     'limitLabel',
     '{count} cards, limit {limit}',
@@ -70,16 +70,19 @@ it.each([
     '1 cards, limit 1',
   ],
   [
-    'wip-limit="0"',
+    0,
     'over-limit-label',
     'overLimitLabel',
     '{count} cards, limit {limit}, over limit',
     '1 card, limit 0, over limit',
     '1 cards, limit 0, over limit',
   ],
-] as const)(
+] as const;
+
+it.each(defaultTemplates)(
   'S11: preserves the default wording when explicitly supplied via %s %s',
-  async (attributes, attribute, prop, template, singular, explicit) => {
+  async (limit, attribute, prop, template, singular, explicit) => {
+    const attributes = limit === undefined ? '' : `wip-limit="${String(limit)}"`;
     fixture.innerHTML = `<ki-board label="Sprint"><ki-board-column label="Doing" ${attributes} ${attribute}="${template}">
       <ki-board-card>Plan</ki-board-card>
     </ki-board-column></ki-board>`;
@@ -92,6 +95,20 @@ it.each([
     expect(column[prop]).toBe(template);
 
     column[prop] = template;
+    await expect.element(page.getByText(explicit, { exact: true })).toBeVisible();
+  },
+);
+
+it.each(defaultTemplates)(
+  'S11: preserves a default template assigned before mounting for limit %s (%s)',
+  async (limit, _attribute, prop, template, _singular, explicit) => {
+    const column = document.createElement('ki-board-column');
+    expect(column[prop].trim()).toBe(template);
+    column[prop] = template;
+    column.label = 'Doing';
+    if (limit !== undefined) column.wipLimit = limit;
+    column.innerHTML = '<ki-board-card>Plan</ki-board-card>';
+    fixture.append(column);
     await expect.element(page.getByText(explicit, { exact: true })).toBeVisible();
   },
 );
