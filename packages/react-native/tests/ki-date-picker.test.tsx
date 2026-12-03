@@ -230,3 +230,33 @@ it('S15 S17 S18 S22 S23 S24 S25 S26 S27 uses native modal, scrolling and increas
   expect(hosts('Text').some((view) => styles(view).color === '#778899')).toBe(true);
   jest.useRealTimers();
 });
+
+it('S10 S11 uses the device week for an unsupported locale and honors an explicit override', async () => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
+  Reflect.deleteProperty(Intl, 'Locale');
+  jest
+    .spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions')
+    .mockReturnValue(new Intl.DateTimeFormat('en-US').resolvedOptions());
+  const firstHeading = () =>
+    first(hosts('Text').filter(({ props }) => props.role === 'columnheader')).props
+      .accessibilityLabel;
+  const view = (firstDayOfWeek?: number) =>
+    dataView(
+      <KiDatePicker
+        label="Departure"
+        {...november}
+        locale="zz-001"
+        {...(firstDayOfWeek === undefined ? {} : { firstDayOfWeek })}
+      />,
+      groups,
+    );
+  try {
+    const mounted = await render(view());
+    await fireEvent.press(trigger());
+    expect(firstHeading()).toBe('Sunday');
+    await mounted.rerender(view(6));
+    expect(firstHeading()).toBe('Saturday');
+  } finally {
+    if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
+  }
+});

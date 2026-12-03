@@ -5,6 +5,7 @@ import {
   isoDate,
   normalizeValue,
   parseEntry,
+  supportedCalendarLocale,
   todayDate,
 } from '#kimen-shared/ki-date-picker-dates';
 import {
@@ -43,7 +44,8 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
   const opener = useRef<OverlayFocusTarget>(null);
   const initial = useRef<OverlayFocusTarget>(null);
   const [session, setSession] = useState<CalendarSession>();
-  const locale = calendarLocale(options.locale);
+  const supported = supportedCalendarLocale(options.locale);
+  const locale = supported ?? calendarLocale();
   const bounds = [isoDate(options.min), isoDate(options.max)] as const;
   const normalize = (value: string) => normalizeValue(value, options.mode, ...bounds);
   const field = usePickerField(
@@ -140,7 +142,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
             <DatePickerCalendar
               initialFocus={initial}
               locale={locale}
-              localeSource={options.locale ?? locale}
+              localeSource={supported ? (options.locale ?? supported) : locale}
               firstDayOfWeek={options.firstDayOfWeek}
               active={session.active}
               draft={session.draft}
