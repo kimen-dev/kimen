@@ -285,3 +285,32 @@ it.each(selectionModes)(
     expect(choice).toHaveProp('accessibilityLabel', 'North');
   },
 );
+
+it.each(selectionModes)(
+  'S2 S6 S8 preserves inline Text joins and block boundaries in the $role name and value',
+  async ({ selection, role }) => {
+    const change = jest.fn();
+    const name = 'Northeast Pacific Coast';
+    await renderThemed(
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem>
+          <View>
+            <Text>
+              North<Text>east</Text>
+            </Text>
+          </View>
+          <View>
+            <Text>
+              Pacific <Text>Coast</Text>
+            </Text>
+          </View>
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    const choice = screen.getByRole(role);
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value: selection === 'single' ? name : [name] }]]);
+    expect(choice).toHaveProp('accessibilityLabel', name);
+  },
+);

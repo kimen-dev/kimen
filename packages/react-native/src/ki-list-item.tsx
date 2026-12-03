@@ -42,8 +42,8 @@ function hasTextOrContent(content: ReactNode): boolean {
   return overlayTextRuns(content).some((entry) => typeof entry !== 'string' || entry.trim() !== '');
 }
 
-function rowText(content: ReactNode): string {
-  const text = overlayTextRuns(content)
+function rowText(content: ReactNode, separator = ' '): string {
+  return overlayTextRuns(content)
     .map((entry) => {
       if (typeof entry === 'string') return entry;
       const { node } = entry;
@@ -60,10 +60,9 @@ function rowText(content: ReactNode): string {
         isAuthoredControl(node)
       )
         return '';
-      return rowText(props.children);
+      return rowText(props.children, node.type === Text ? '' : ' ');
     })
-    .join(' ');
-  return normalizeListItemText(text);
+    .join(separator);
 }
 
 /** Composes a passive, navigational or selectable native list row. */
@@ -87,8 +86,8 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     isValidElement<KiLinkProps>(children) &&
     children.type === KiLink &&
     children.props.href !== undefined;
-  const primary = rowText(authored ? children.props.children : children);
-  const detail = rowText(secondary);
+  const primary = normalizeListItemText(rowText(authored ? children.props.children : children));
+  const detail = normalizeListItemText(rowText(secondary));
   const label = listItemLabel(primary, detail);
   const rowValue = listItemOptionValue(value, primary);
   const endControls = countAuthoredControls(end);
