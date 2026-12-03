@@ -98,7 +98,9 @@ it('S11 ignores a queued filter edit after Close while the menu fades', async ()
     dismiss();
     queued('Missing');
   });
-  await act(() => { queued('Still missing'); });
+  await act(() => {
+    queued('Still missing');
+  });
 
   expect(modal().props.visible).toBe(true);
   expect(timing).toHaveBeenLastCalledWith(

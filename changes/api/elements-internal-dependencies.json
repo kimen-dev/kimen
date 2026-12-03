@@ -1,0 +1,19 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/exports/.~1register": "a2508c05b265c4358b6f5ed38ea623e9354beaffe56b04e603d12fd44ec8a9be",
+    "/packages/@kimen~1elements/modules/.~1register": "f4fa58c1e91872fefae98be4b0d57320cb43adb878e4eb6e02074529d76455cf",
+    "/packages/@kimen~1elements/modules/.~1register/declaration": "46d2e0fd98c10dfa0f023e2ecc1ef8f7d044d11e06a368f3f646cdc98e2b2367",
+    "/packages/@kimen~1elements/modules/.~1register/symbols/defineWithDependencies": "ef1d7044a21bcbb344295c78ff20402b6d107bfaed9f6710b45c501c9e43df9d",
+    "/packages/@kimen~1elements/modules/.~1register/target": "9dfad5f0f2adab39875acb1c2fef0c423f37073ccffd228f657defaf169401df"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Add an opt-in Elements registration entry point for selected tags and their internal dependencies.",
+  "release": "minor",
+  "schemaVersion": 2
+}

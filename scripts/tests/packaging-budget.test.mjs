@@ -5,11 +5,14 @@ import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { brotliCompressSync, gzipSync } from 'node:zlib';
 import ts from 'typescript';
 import {
   createSizeLimitConfig,
   renderCompositeEntry,
 } from '../../packages/elements/scripts/run-size-limit.mjs';
+import { runtimeExportName } from '../../packages/elements/scripts/write-loader.mjs';
+import { LOADER_APPLICATION, workspaceBundlers } from '../consumer-loader-bundles.mjs';
 import { checkPackaging, createAttwPlan } from '../gates/check-packaging.mjs';
 import { deriveBundleSizeBudgets } from '../lib/bundle-size-budget.mjs';
 import { packageContentRules } from '../lib/package-contents.mjs';
@@ -29,7 +32,7 @@ test('ATTW component entrypoints are derived and sorted from inventory', () => {
 
   assert.deepEqual(plan.componentEntrypoints, ['./ki-alpha', './ki-beta', './ki-gamma']);
   assert.deepEqual(plan.rootEntrypoints, ['.']);
-  assert.deepEqual(plan.loaderEntrypoints, ['./loader']);
+  assert.deepEqual(plan.loaderEntrypoints, ['./loader', './register']);
 });
 
 test('S1: packaging invokes publint once per publishable package and checks every component in one ATTW batch', async () => {
@@ -138,7 +141,7 @@ test('packaging type-checks all elements and representative glyph entrypoints', 
   );
   assert.equal(elementsAttw.length, 3);
   const entrypoints = elementsAttw.map(({ args }) => args.slice(args.indexOf('--entrypoints') + 1));
-  assert.deepEqual(entrypoints.slice(0, 2), [['.'], ['./loader']]);
+  assert.deepEqual(entrypoints.slice(0, 2), [['.'], ['./loader', './register']]);
   assert.ok(entrypoints[2].some((path) => path.startsWith('./ki-')));
   assert.deepEqual(
     entrypoints[2].filter((path) => path.startsWith('./icons/')),
@@ -371,6 +374,61 @@ test('each release package has positive tarball and unpacked size budgets', () =
       assert.ok(Number.isSafeInteger(limit) && limit > 0, `${name} needs a ${metric} size budget`);
     }
   }
+});
+
+test('the legacy Elements loader application has zero bundle size growth', async () => {
+  const elementsRoot = join(workspaceRoot, 'packages/elements');
+  const [template, barrel, shims] = await Promise.all([
+    readFile(new URL('fixtures/elements-legacy-loader.js.txt', import.meta.url), 'utf8'),
+    readFile(join(elementsRoot, 'dist/components/index.js'), 'utf8'),
+    readdir(join(elementsRoot, 'loader/register')),
+  ]);
+  // Use the pre-spec-304 entry with the very same shims and runtime as the build under test.
+  const dispatch = shims
+    .map((shim) => shim.slice(0, -3))
+    .sort((left, right) => left.localeCompare(right))
+    .map((tag) => `  ${JSON.stringify(tag)}: () => import("./register/${tag}.js"),`)
+    .join('\n');
+  const baseline = template
+    .replaceAll('  /* MODULES */', dispatch)
+    .replaceAll('/* NONCE */', runtimeExportName(barrel));
+  const esbuild = await workspaceBundlers().esbuild();
+  const options = {
+    absWorkingDir: elementsRoot,
+    stdin: { contents: LOADER_APPLICATION, resolveDir: elementsRoot, sourcefile: 'main.js' },
+    bundle: true,
+    splitting: true,
+    format: 'esm',
+    platform: 'browser',
+    minify: true,
+    target: 'es2022',
+    write: false,
+    outdir: 'dist',
+  };
+  const measure = ({ outputFiles }) => {
+    const entry = outputFiles.find(({ path }) => path.endsWith('/stdin.js'));
+    assert.ok(entry, 'the loader application has an entry chunk');
+    return {
+      minified: entry.contents.length,
+      gzip: gzipSync(entry.contents).length,
+      brotli: brotliCompressSync(entry.contents).length,
+    };
+  };
+  const reference = await esbuild.build({
+    ...options,
+    plugins: [
+      {
+        name: 'pre-registration-loader',
+        setup(build) {
+          build.onLoad({ filter: /[/\\]loader[/\\]index\.js$/ }, () => ({
+            contents: baseline,
+            resolveDir: join(elementsRoot, 'loader'),
+          }));
+        },
+      },
+    ],
+  });
+  assert.deepEqual(measure(await esbuild.build(options)), measure(reference));
 });
 
 test('size budgets derive defaults and one entry per declared composite group', () => {
