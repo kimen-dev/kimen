@@ -22,6 +22,8 @@ import { resolveKiFabMenuProps } from './generated/ki-fab-menu.js';
 import { KiFabMenuItem } from './ki-fab-menu-item.js';
 import type { Frame } from './overlay-anchor.js';
 import { anchorPosition, useMeasuredFrame } from './overlay-anchor.js';
+import type { OverlayFocusTarget } from './overlay-focus.js';
+import { focusOverlayTarget } from './overlay-focus.js';
 import { useOverlayValue } from './overlay-value.js';
 import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 
@@ -332,6 +334,8 @@ export function KiFabMenu(props: KiFabMenuProps) {
     Math.min(padding, stack.room < itemHeight ? 0 : Math.max(0, (panelWidth - itemWidth) / 2));
   const paddingVertical = Math.min(padding, Math.max(0, (stack.room - itemHeight) / 2));
   const wasOpen = useRef(open);
+  const closeRef = useRef<OverlayFocusTarget>(null);
+  const focusedOpening = useRef(0);
 
   useLayoutEffect(() => {
     if (!available && visible) setOpen(false);
@@ -346,6 +350,13 @@ export function KiFabMenu(props: KiFabMenuProps) {
       onKiSelect?.(selection);
     }
   }, [open, onKiOpen, onKiSelect, selection]);
+
+  useLayoutEffect(() => {
+    // A logical opening can reuse the native modal while its exit animation is running.
+    if (!open || !presented || focusedOpening.current === opening) return;
+    focusedOpening.current = opening;
+    focusOverlayTarget(closeRef.current);
+  }, [open, opening, presented]);
 
   const sheet = (
     <CompositeSheet
@@ -410,7 +421,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
               </View>
             </FabPosition>
           ),
-        renderDismiss: (entry, close, opacity) => (
+        renderDismiss: (close, opacity) => (
           <Animated.View
             key={opening}
             style={{
@@ -423,7 +434,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
             }}
           >
             <FabControl
-              controlRef={entry}
+              controlRef={closeRef}
               label={closeLabel}
               iconName="x"
               size="md"

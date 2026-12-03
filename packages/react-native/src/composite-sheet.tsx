@@ -1,5 +1,5 @@
 import { isValidElement, useLayoutEffect, useRef } from 'react';
-import type { ReactNode, Ref, RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
@@ -9,7 +9,6 @@ import type { OverlayClosingRef } from './overlay-closing.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import { CompositeAction } from './composite-action.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
-import { focusOverlayTarget } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { OverlayTrigger } from './overlay-trigger.js';
@@ -32,11 +31,7 @@ interface CompositeSheetProps {
     observeEntry: (opacity: Animated.Value) => () => void;
     onPresentationChange: (presented: boolean) => void;
     renderOpener: (present: boolean) => ReactNode;
-    renderDismiss: (
-      entry: Ref<OverlayFocusTarget>,
-      close: () => void,
-      opacity: Animated.Value,
-    ) => ReactNode;
+    renderDismiss: (close: () => void, opacity: Animated.Value) => ReactNode;
   };
   openerRef?: OverlayOpenerRef | undefined;
   scrim?: boolean;
@@ -93,7 +88,6 @@ export function CompositeSheet({
   );
   const external = isValidElement<{ accessibilityLabel?: string }>(trigger);
   const ownRef = useRef<OverlayFocusTarget>(null);
-  const stackEntry = useRef<OverlayFocusTarget>(null);
   const onStackPresentation = stack?.onPresentationChange;
   useLayoutEffect(() => {
     if (!present) onStackPresentation?.(false);
@@ -159,7 +153,6 @@ export function CompositeSheet({
         initialFocus={
           onStackPresentation
             ? () => {
-                focusOverlayTarget(stackEntry.current);
                 onStackPresentation(true);
               }
             : initialFocus
@@ -247,7 +240,7 @@ export function CompositeSheet({
                 ) : (
                   panelView
                 )}
-                {present && stack?.renderDismiss(stackEntry, close, opacity)}
+                {present && stack?.renderDismiss(close, opacity)}
               </View>
             </OverlayClosing.Provider>
           );

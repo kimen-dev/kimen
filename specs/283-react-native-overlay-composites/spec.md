@@ -227,7 +227,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | The guarded close button stays mounted and accessible during layout and resize. It receives one screen-reader entry focus request per opening. The window and host inset give it an immediate bounded position. At the first visible frame the button uses the qualified opener or the usable bottom-end fallback. A fallback stays there until the viewport or action set changes. An opener can move to the fallback once. |
+| S1 | Applies | The guarded close button stays mounted and accessible during layout and resize. It receives one screen-reader entry focus request per logical opening, including a reopen during the exit animation. The window and host inset give it an immediate bounded position. At the first visible frame the button uses the qualified opener or the usable bottom-end fallback. A fallback stays there until the viewport or action set changes. An opener can move to the fallback once. |
 | S2 | Applies | Choosing an action closes the stack. |
 | S3 | Applies | The scrim dismisses the menu. |
 | S4 | Applies | The stack shows at most six actions. |

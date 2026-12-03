@@ -1296,3 +1296,44 @@ it.each(shortFallbacks)(
     );
   },
 );
+
+it.each(['ltr', 'rtl'] as const)(
+  'S1 requests entry focus for each %s opening during an interrupted exit',
+  async (direction) => {
+    const { timing } = holdExitAnimation();
+    const { focus, nativeTag, restore } = mockScreenReaderTarget('Close menu');
+    const onKiClose = jest.fn();
+    const settings = { direction, motion: true };
+    const menu = (open: boolean) => (
+      <KiFabMenu open={open} label="Actions" onKiClose={onKiClose}>
+        {items}
+      </KiFabMenu>
+    );
+    try {
+      const view = await renderOverlay(menu(true), settings);
+      await layoutAnimatedFabCloser();
+      const nativeModal = modal();
+      expect(focus).toHaveBeenCalledTimes(1);
+
+      await view.rerender(overlayTheme(menu(false), settings));
+      expect(timing).toHaveBeenLastCalledWith(
+        expect.anything(),
+        expect.objectContaining({ toValue: 0 }),
+      );
+      expect(nativeModal.props.visible).toBe(true);
+      await view.rerender(overlayTheme(menu(true), settings));
+      await act(() => {
+        jest.runOnlyPendingTimers();
+      });
+
+      expect(modal()).toBe(nativeModal);
+      expect(first(expandedFab())).toBeVisible();
+      expect(onKiClose).not.toHaveBeenCalled();
+      expect(focus.mock.calls).toEqual([[nativeTag], [nativeTag]]);
+      await fireEvent(nativeModal, 'show');
+      expect(focus).toHaveBeenCalledTimes(2);
+    } finally {
+      restore();
+    }
+  },
+);
