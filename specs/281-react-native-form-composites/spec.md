@@ -393,9 +393,9 @@ Feature: Native form composites expose mobile actions
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | The native controller submits ordered registered values as portable descriptors and scalars, preserving repeated names. |
+| S1 | Adapted | Native submits in measured visual order from top to bottom and logical start to end. Registration breaks ties and provides the initial order. The controller preserves portable file descriptors and repeated names. |
 | S2 | Adapted | Native keyboard field submission and button activation call the controller. |
-| S3 | Adapted | The form announces a native error list and focuses the first invalid field for screen readers. |
+| S3 | Adapted | The form announces errors in measured visual order and moves screen-reader focus to the first invalid field in that order. The web uses DOM order. |
 | S4 | Adapted | Reset invokes each authored field reset callback and restores schema defaults. |
 | S5 | Adapted | The generated native form theme supplies the grid gap. |
 | S6 | Adapted | A schema produces the same typed response. Date fields use ISO date text. Choice fields use the native select dismissal paths and platform traversal. |

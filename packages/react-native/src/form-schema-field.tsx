@@ -37,7 +37,7 @@ export function FormSchemaField({
   const label = field.title ?? name;
   const choices = schemaChoices(field);
   const numeric = field.type === 'number' || field.type === 'integer';
-  const { error, submit } = useRegisteredField(name, { name, target });
+  const { error, submit, onLayout } = useRegisteredField(name, { name, target });
   const ink = tokens['ki-text-high-em'];
 
   if (choices) {
@@ -92,6 +92,7 @@ export function FormSchemaField({
       ) : (
         <TextInput
           ref={target}
+          onLayout={onLayout}
           accessibilityLabel={fieldName(label, required ? requiredLabel : undefined)}
           accessibilityHint={error ?? field.description}
           keyboardType={

@@ -414,7 +414,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiNativeFormField {\n    readonly name: string;\n    readonly label?: string | undefined;\n    readonly value?: KiNativeFormValue | readonly KiNativeFormValue[] | undefined;\n    readonly disabled?: boolean | undefined;\n    readonly target?: RefObject<ComponentRef<typeof View> | null> | undefined;\n    readonly validate?: (() => string | undefined) | undefined;\n    readonly reset?: (() => void) | undefined;\n}"
+          "signature": "interface KiNativeFormField {\n    readonly name: string;\n    readonly label?: string | undefined;\n    readonly value?: KiNativeFormValue | readonly KiNativeFormValue[] | undefined;\n    readonly disabled?: boolean | undefined;\n    readonly target?: RefObject<ComponentRef<typeof View> | null> | undefined;\n    readonly layoutTarget?: KiNativeFormField['target'];\n    readonly validate?: (() => string | undefined) | undefined;\n    readonly reset?: (() => void) | undefined;\n}"
         },
         "KiNativeFormFile": {
           "kinds": [
@@ -450,7 +450,7 @@
           "kinds": [
             "value"
           ],
-          "signature": "export declare function useKiFormField(field: KiNativeFormField): {\n    error: string | undefined;\n    submit: (() => void) | undefined;\n};"
+          "signature": "export declare function useKiFormField(field: KiNativeFormField): {\n    error: string | undefined;\n    submit: (() => void) | undefined;\n    onLayout: (() => void) | undefined;\n};"
         }
       },
       "target": "./dist/ki-form.js"

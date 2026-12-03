@@ -209,3 +209,70 @@ it.each([
     expect(respond).not.toHaveBeenCalled();
   },
 );
+
+it('S1 S3 reorders repeated text and file fields by their live form positions', async () => {
+  const controller = { current: null as KiNativeFormController | null };
+  const submit = jest.fn();
+  const focus = jest
+    .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+    .mockImplementation(() => undefined);
+  const position = { text: [0, 0], file: [80, 0] };
+  function Input({ file }: { file: boolean }) {
+    const target = useRef<ComponentRef<typeof TextInput>>(null);
+    const kind = file ? 'file' : 'text';
+    const field = useKiFormField({
+      name: 'mixed',
+      label: kind,
+      target,
+      value: file ? firstFile : 'North',
+      validate: () => (invalid ? 'Enter a value' : ''),
+    }) as { onLayout?: () => void };
+    return (
+      <TextInput
+        ref={(node) => {
+          target.current = node;
+          if (!node) return;
+          Object.defineProperty(node, 'canonical', {
+            configurable: true,
+            value: { nativeTag: file ? 152 : 151 },
+          });
+          node.measureLayout = (_form, success) => {
+            const [x = 0, y = 0] = position[kind];
+            success(x, y, 44, 44);
+          };
+        }}
+        accessibilityLabel={kind}
+        onLayout={field.onLayout}
+      />
+    );
+  }
+  let invalid = false;
+  await renderThemed(
+    <KiForm formRef={controller} onKiSubmit={submit}>
+      <Input file={false} />
+      <Input file />
+    </KiForm>,
+    { groups },
+  );
+  expect(await controller.current?.getFormData()).toEqual([
+    ['mixed', 'North'],
+    ['mixed', firstFile],
+  ]);
+  position.text = [0, 55];
+  for (const kind of ['text', 'file']) {
+    await fireEvent(screen.getByLabelText(kind), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 44, height: 44 } },
+    });
+  }
+  expect(await controller.current?.getFormData()).toEqual([
+    ['mixed', firstFile],
+    ['mixed', 'North'],
+  ]);
+  await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+  expect(submit).toHaveBeenCalledWith({ values: { mixed: [firstFile, 'North'] } });
+  invalid = true;
+  await act(async () => {
+    expect(await controller.current?.validate()).toBe(false);
+  });
+  expect(focus).toHaveBeenCalledWith(152);
+});

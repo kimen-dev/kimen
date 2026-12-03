@@ -23,6 +23,7 @@ export interface KiNativeFormField {
   readonly value?: KiNativeFormValue | readonly KiNativeFormValue[] | undefined;
   readonly disabled?: boolean | undefined;
   readonly target?: RefObject<ComponentRef<typeof View> | null> | undefined;
+  readonly layoutTarget?: KiNativeFormField['target'];
   readonly validate?: (() => string | undefined) | undefined;
   readonly reset?: (() => void) | undefined;
 }
@@ -30,6 +31,7 @@ export interface KiNativeFormField {
 interface NativeFormContext {
   readonly controller: KiNativeFormController;
   readonly errors: ReadonlyMap<string, string>;
+  readonly measure: (id: string) => void;
   readonly register: (id: string, read: () => KiNativeFormField) => () => void;
 }
 
@@ -39,6 +41,7 @@ export const NativeForm = createContext<NativeFormContext | null>(null);
 export function useKiFormField(field: KiNativeFormField): {
   error: string | undefined;
   submit: (() => void) | undefined;
+  onLayout: (() => void) | undefined;
 } {
   return useRegisteredField(useId(), field);
 }
@@ -49,6 +52,7 @@ export function useRegisteredField(
 ): {
   error: string | undefined;
   submit: (() => void) | undefined;
+  onLayout: (() => void) | undefined;
 } {
   const context = use(NativeForm);
   const register = context?.register;
@@ -57,7 +61,15 @@ export function useRegisteredField(
     current.current = field;
   }, [field]);
   useLayoutEffect(() => register?.(id, () => current.current), [id, register]);
-  return { error: context?.errors.get(id), submit: context?.controller.submit };
+  return {
+    error: context?.errors.get(id),
+    submit: context?.controller.submit,
+    onLayout: context
+      ? () => {
+          context.measure(id);
+        }
+      : undefined,
+  };
 }
 
 /** Access actions from within the native form or its actions slot. */
