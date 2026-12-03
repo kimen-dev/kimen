@@ -2,7 +2,7 @@ import '#kimen-glyph/plus';
 import '#kimen-glyph/x';
 import { FAB_MENU_MAX_ACTIONS, FAB_MENU_MIN_ACTIONS } from '#kimen-shared/ki-fab-menu-actions';
 import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Animated, View } from 'react-native';
 
 import { CompositeSheet } from './composite-sheet.js';
 import { FabControl, FabPosition } from './fab-control.js';
@@ -32,7 +32,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
     scrim,
     variant,
   } = resolveKiFabMenuProps(props);
-  const { tokens } = useComponentTheme('ki-fab-menu', 'ki-fab');
+  const { direction, tokens } = useComponentTheme('ki-fab-menu', 'ki-fab');
   const [visible, setOpen] = useOverlayValue(requested, provided.open);
   const [selection, setSelection] = useState<KiFabMenuSelectDetail>();
   const actions = Children.toArray(children)
@@ -59,68 +59,107 @@ export function KiFabMenu(props: KiFabMenuProps) {
   }, [open, onKiOpen, onKiSelect, selection]);
 
   return (
-    <>
-      {available && (
-        <FabPosition position={position} bottomInset={bottomInset} onLayout={trigger.measure}>
-          <FabControl
-            controlRef={trigger.ref}
-            onLayout={trigger.measure}
-            label={open ? closeLabel : label}
-            iconName={open ? 'x' : iconName}
-            size="md"
-            variant={open ? 'primary' : variant}
-            paintOverride={
-              !open && variant === 'secondary'
-                ? {
-                    fill: tokens['ki-fab-menu-trigger-bg'],
-                    ink: tokens['ki-fab-menu-trigger-fg'],
-                    pressedFill: tokens['ki-fab-menu-trigger-active-bg'],
-                    pressedOverlay: tokens['ki-fab-menu-trigger-active-overlay'],
+    <CompositeSheet
+      open={open}
+      setOpen={setOpen}
+      role="menu"
+      label={label}
+      closeLabel={closeLabel}
+      ink={tokens['ki-text-high-em']}
+      openerRef={trigger.ref}
+      stackAnchor={{
+        frame: trigger.frame,
+        gap: stackGap,
+        renderOpener: (present) =>
+          available && (
+            <FabPosition position={position} bottomInset={bottomInset} onLayout={trigger.measure}>
+              <View
+                pointerEvents={present ? 'none' : undefined}
+                importantForAccessibility={present ? 'no-hide-descendants' : undefined}
+                accessibilityElementsHidden={present}
+                style={{
+                  alignSelf: 'flex-start',
+                  opacity: present ? tokens['ki-layout-spacing-zero'] : undefined,
+                }}
+              >
+                <FabControl
+                  controlRef={trigger.ref}
+                  onLayout={trigger.measure}
+                  label={label}
+                  iconName={iconName}
+                  size="md"
+                  variant={variant}
+                  paintOverride={
+                    variant === 'secondary'
+                      ? {
+                          fill: tokens['ki-fab-menu-trigger-bg'],
+                          ink: tokens['ki-fab-menu-trigger-fg'],
+                          pressedFill: tokens['ki-fab-menu-trigger-active-bg'],
+                          pressedOverlay: tokens['ki-fab-menu-trigger-active-overlay'],
+                        }
+                      : undefined
                   }
-                : undefined
-            }
-            expanded={open}
-            onActivate={() => {
-              if (!open) trigger.measure();
-              setOpen(!open);
+                  expanded={false}
+                  disabled={present}
+                  onActivate={() => {
+                    trigger.measure();
+                    setOpen(true);
+                  }}
+                />
+              </View>
+            </FabPosition>
+          ),
+        renderDismiss: (entry, close, bounds, viewport, opacity) => (
+          <Animated.View
+            style={{
+              position: 'absolute',
+              start:
+                direction === 'rtl'
+                  ? viewport.x + viewport.width - bounds.x - bounds.width
+                  : bounds.x - viewport.x,
+              top: bounds.y - viewport.y,
+              width: bounds.width,
+              height: bounds.height,
+              opacity,
             }}
-          />
-        </FabPosition>
+          >
+            <FabControl
+              controlRef={entry}
+              label={closeLabel}
+              iconName="x"
+              size="md"
+              variant="primary"
+              expanded
+              bounds={bounds}
+              onActivate={close}
+            />
+          </Animated.View>
+        ),
+      }}
+      scrim={scrim}
+      scrimColor={tokens['ki-fab-menu-scrim-bg']}
+      lightDismiss={scrim}
+      onClosed={onKiClose}
+      surface={{
+        alignSelf: 'flex-end',
+        padding: tokens['ki-layout-spacing-md'],
+        maxWidth: tokens['ki-anchored-surface-max-width'],
+        backgroundColor: tokens['ki-surface-s0'],
+        borderRadius: tokens['ki-corner-anchored-panel'],
+      }}
+    >
+      {(_entry, close) => (
+        <View style={{ gap: tokens['ki-fab-menu-gap'] }}>
+          <FabMenuSelection.Provider
+            value={(detail) => {
+              close();
+              setSelection(detail);
+            }}
+          >
+            {actions}
+          </FabMenuSelection.Provider>
+        </View>
       )}
-      <CompositeSheet
-        open={open}
-        setOpen={setOpen}
-        role="menu"
-        label={label}
-        closeLabel={closeLabel}
-        ink={tokens['ki-text-high-em']}
-        openerRef={trigger.ref}
-        stackAnchor={{ frame: trigger.frame, gap: stackGap }}
-        scrim={scrim}
-        scrimColor={tokens['ki-fab-menu-scrim-bg']}
-        lightDismiss={scrim}
-        onClosed={onKiClose}
-        surface={{
-          alignSelf: 'flex-end',
-          padding: tokens['ki-layout-spacing-md'],
-          maxWidth: tokens['ki-anchored-surface-max-width'],
-          backgroundColor: tokens['ki-surface-s0'],
-          borderRadius: tokens['ki-corner-anchored-panel'],
-        }}
-      >
-        {(_entry, close) => (
-          <View style={{ gap: tokens['ki-fab-menu-gap'] }}>
-            <FabMenuSelection.Provider
-              value={(detail) => {
-                close();
-                setSelection(detail);
-              }}
-            >
-              {actions}
-            </FabMenuSelection.Provider>
-          </View>
-        )}
-      </CompositeSheet>
-    </>
+    </CompositeSheet>
   );
 }

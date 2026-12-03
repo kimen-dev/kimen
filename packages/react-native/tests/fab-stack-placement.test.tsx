@@ -14,8 +14,8 @@ import { tokens as fabMenuItemMd } from '@kimen/react-native/theme/material3/ki-
 import { compositeTests } from './composite-support.js';
 import { action, styles } from './overlay-support.js';
 
-import { Dimensions, Platform } from 'react-native';
-import { first, hosts, layout, measureFrames } from './overlay-support.js';
+import { DeviceEventEmitter, Dimensions, Platform } from 'react-native';
+import { expandedFab, first, hosts, layout, measureFrames } from './overlay-support.js';
 
 const { overlayTheme, renderOverlay } = compositeTests(
   [fabBase, fabMd],
@@ -145,5 +145,75 @@ it.each(['ltr', 'rtl'] as const)(
     expect(styles(panel()).maxHeight).toBe(frame(72)[1] - 12);
     const scroll = first(hosts('RCTScrollView'));
     expect(scroll).toBeOnTheScreen();
+  },
+);
+
+it.each(['ltr', 'rtl'] as const)(
+  'S13 keeps the measured %s trigger and stack aligned after a native window resize',
+  async (direction) => {
+    const originalWindow = Dimensions.get('window');
+    const originalScreen = Dimensions.get('screen');
+    const changeWindow = (width: number, height: number) => {
+      DeviceEventEmitter.emit('didUpdateDimensions', {
+        window: { ...originalWindow, width, height },
+        screen: { ...originalScreen, width, height },
+      });
+    };
+    changeWindow(256, 220);
+    const bounds = [0, 0, 256, 220] as const;
+    const triggerAt = (width: number, height: number) =>
+      [direction === 'ltr' ? width - 72 : 16, height - 144, 56, 56] as const;
+    const measure = measureFrames();
+    measure.mockImplementation((callback) => {
+      callback(...bounds);
+    });
+    try {
+      await renderOverlay(
+        <KiFabMenu label="Actions" position="fixed" bottomInset={72}>
+          <KiFabMenuItem>Report</KiFabMenuItem>
+          <KiFabMenuItem>Folder</KiFabMenuItem>
+        </KiFabMenu>,
+        { direction },
+      );
+      measure.mockClear();
+      measure.mockImplementationOnce((callback) => {
+        callback(...triggerAt(256, 220));
+      });
+      await fireEvent.press(action('Actions'));
+      const measuredOpener = measure.mock.contexts[0];
+
+      const next = [0, 0, 310, 260] as const;
+      const frame = triggerAt(next[2], next[3]);
+      measure.mockClear();
+      measure.mockImplementation(function (this: unknown, callback) {
+        callback(...(this === measuredOpener ? frame : next));
+      });
+      await act(() => {
+        changeWindow(next[2], next[3]);
+      });
+      expect(measure.mock.contexts).toContain(measuredOpener);
+      expect(measure.mock.contexts.some((view) => view !== measuredOpener)).toBe(true);
+      const panel = screen.getByTestId('kimen-composite-sheet');
+      const panelHeight = Number(styles(panel).maxHeight);
+      await fireEvent(panel, 'layout', layout(160, panelHeight));
+      const panelBottom = next[3] - Number(styles(panel).bottom);
+      expect(panelBottom).toBeGreaterThanOrEqual(panelHeight);
+      expect(frame[1] - panelBottom).toBe(4);
+      const close = first(expandedFab());
+      const closeBounds = styles(close.parent ?? close);
+      const physicalX =
+        direction === 'ltr'
+          ? Number(closeBounds.start)
+          : next[2] - Number(closeBounds.start) - frame[2];
+      expect(closeBounds).toMatchObject({ top: frame[1], width: frame[2], height: frame[3] });
+      expect(physicalX).toBe(frame[0]);
+    } finally {
+      await act(() => {
+        DeviceEventEmitter.emit('didUpdateDimensions', {
+          window: originalWindow,
+          screen: originalScreen,
+        });
+      });
+    }
   },
 );

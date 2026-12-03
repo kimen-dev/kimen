@@ -24,7 +24,18 @@ interface CompositeSheetProps {
   ink: string;
   trigger?: ReactNode;
   placement?: OverlayPlacement;
-  stackAnchor?: { frame: Frame | undefined; gap: number };
+  stackAnchor?: {
+    frame: Frame | undefined;
+    gap: number;
+    renderOpener: (present: boolean) => ReactNode;
+    renderDismiss: (
+      entry: Ref<OverlayFocusTarget>,
+      close: () => void,
+      trigger: Frame,
+      viewport: Frame,
+      opacity: Animated.Value,
+    ) => ReactNode;
+  };
   openerRef?: OverlayOpenerRef | undefined;
   scrim?: boolean;
   scrimColor?: string | undefined;
@@ -82,6 +93,7 @@ export function CompositeSheet({
   const usable = viewport.frame ?? { x: zero, y: zero, width, height };
   const frame = stackAnchor?.frame ?? anchor.frame;
   const gap = stackAnchor?.gap ?? tokens['ki-anchored-surface-gap'];
+  const dismissFrame = stackAnchor && viewport.frame && frame;
   const maxWidth = Math.min(surface.maxWidth, usable.width);
   // The stack's bottom is fixed above the trigger, even during relayout. Until both
   // native windows are measured, keep it at zero height.
@@ -113,6 +125,7 @@ export function CompositeSheet({
 
   return (
     <>
+      {stackAnchor?.renderOpener(present)}
       {external && (
         <OverlayTrigger
           anchorRef={anchor.ref}
@@ -130,7 +143,7 @@ export function CompositeSheet({
       <OverlayModal
         present={present}
         interaction={overlayInteractionProps(open)}
-        focusReady={open}
+        focusReady={open && (!stackAnchor || !!dismissFrame)}
         openerRef={openerRef ?? ownRef}
         label={name}
         initialFocus={initialFocus}
@@ -141,7 +154,7 @@ export function CompositeSheet({
         onClosed={onClosed}
       >
         {(entry, panelRef) => {
-          const closeAction = (
+          const closeAction = !stackAnchor && (
             <View style={{ alignSelf: 'flex-end' }}>
               <CompositeAction
                 controlRef={childEntry ? undefined : entry}
@@ -200,11 +213,13 @@ export function CompositeSheet({
                       contentContainerStyle={stackAnchor && { padding: surface.padding }}
                     >
                       {children(entry, close, closing)}
-                      {stackAnchor && closeAction}
                     </ScrollView>
-                    {!stackAnchor && closeAction}
+                    {closeAction}
                   </Animated.View>
                 )}
+                {present &&
+                  dismissFrame &&
+                  stackAnchor.renderDismiss(entry, close, dismissFrame, usable, opacity)}
               </View>
             </OverlayClosing.Provider>
           );

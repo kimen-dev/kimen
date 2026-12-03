@@ -20,6 +20,8 @@ interface FabControlProps {
   onActivate: () => void;
   role?: PressableProps['accessibilityRole'];
   expanded?: boolean;
+  disabled?: boolean;
+  bounds?: { width: number; height: number };
   paintOverride?: ComponentProps<typeof CompositeAction>['paint'] | undefined;
   controlRef?: Ref<OverlayFocusTarget> | undefined;
   onLayout?: PressableProps['onLayout'];
@@ -35,6 +37,8 @@ export function FabControl({
   onActivate,
   role,
   expanded,
+  disabled,
+  bounds,
   paintOverride,
   controlRef,
   onLayout,
@@ -49,6 +53,8 @@ export function FabControl({
     alignSelf: 'flex-start',
     minWidth: face,
     minHeight: face,
+    width: bounds?.width,
+    height: bounds?.height,
     paddingStart: extended
       ? tokens['ki-fab-padding-inline-start']
       : tokens['ki-layout-spacing-zero'],
@@ -66,6 +72,7 @@ export function FabControl({
       onLayout={onLayout}
       label={label}
       onActivate={onActivate}
+      disabled={disabled ?? false}
       accessibilityRole={role ?? 'button'}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       radius={tokens[`${geometry}-radius`]}

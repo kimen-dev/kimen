@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
 import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
@@ -64,11 +64,12 @@ it.each(['android', 'ios'] as const)(
       await fireEvent(host, 'focus');
       expect(strokes()).toHaveLength(2);
       expect(held()).toBe(0);
-      callback.mockImplementation(() => {
+      const nativePress = host.props.onClick as (event: unknown) => void;
+      await act(() => {
+        nativePress({ currentTarget: host, target: host, nativeEvent: {} });
         expect(strokes()).toHaveLength(2);
         expect(held()).toBe(0);
       });
-      await fireEvent(host, 'click', { currentTarget: host, target: host, nativeEvent: {} });
       expect(callback).toHaveBeenCalledTimes(1);
     };
 

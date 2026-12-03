@@ -16,7 +16,7 @@ import { tokens as icon } from '@kimen/react-native/theme/onmars/ki-icon';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as mdIcon } from '@kimen/react-native/theme/material3/ki-icon';
 
-import { first } from './support.js';
+import { first, state } from './support.js';
 
 export { first, hosts, paint, styles } from './support.js';
 export { material };
@@ -67,6 +67,10 @@ export function modalContainer() {
         typeof props.onAccessibilityEscape === 'function',
     ),
   );
+}
+
+export function expandedFab() {
+  return modalContainer().queryAll((node) => node.type === 'View' && state(node).expanded === true);
 }
 
 export const action = (name: string) => screen.getByRole('button', { name });
