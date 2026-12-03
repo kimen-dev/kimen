@@ -13,7 +13,7 @@ import { tokens as fabMenuMd } from '@kimen/react-native/theme/material3/ki-fab-
 import { tokens as fabMenuItemBase } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
 import { tokens as fabMenuItemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
 import { compositeTests } from './composite-support.js';
-import { action, expandedFab, first, material, measureFrames, styles } from './overlay-support.js';
+import { action, expandedFab, first, material, styles } from './overlay-support.js';
 
 const { renderOverlay } = compositeTests(
   [fabBase, fabMd],
@@ -101,10 +101,6 @@ it.each(profiles)(
   'S18 S21 paints the closed $variant and open primary trigger in $theme $scheme increased=$increasedContrast',
   async ({ theme, scheme, increasedContrast, variant }) => {
     jest.useFakeTimers();
-    const measure = measureFrames();
-    measure.mockImplementation((callback) => {
-      callback(0, 0, 320, 480);
-    });
     await renderOverlay(
       <KiFabMenu label="Actions" variant={variant}>
         <KiFabMenuItem>Report</KiFabMenuItem>
@@ -122,9 +118,6 @@ it.each(profiles)(
       palette[variant === 'secondary' ? 'menu' : variant],
       increasedContrast,
     );
-    measure.mockImplementationOnce((callback) => {
-      callback(248, 400, 56, 56);
-    });
     await fireEvent.press(action('Actions'));
     await expectHeldPaint(first(expandedFab()), palette.primary, increasedContrast);
   },

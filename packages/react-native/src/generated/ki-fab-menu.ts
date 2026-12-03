@@ -36,7 +36,7 @@ export interface KiFabMenuProps {
    */
   open?: boolean;
   /**
-   * Static anchors to the host. Fixed anchors to the viewport's block-end inline-end corner.
+   * Positions the closed trigger. The open action stack uses the bottom-end corner of the native modal safe area.
    *
    * @defaultValue 'static'
    */

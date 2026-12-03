@@ -30,17 +30,7 @@ import { tokens as showMoreBase } from '@kimen/react-native/theme/onmars/ki-show
 import { tokens as showMoreMd } from '@kimen/react-native/theme/material3/ki-show-more';
 import { state } from './support.js';
 import { compositeTests } from './composite-support.js';
-import {
-  action,
-  first,
-  hosts,
-  layout,
-  layoutFabCloser,
-  measureFabFrames,
-  measureFrames,
-  modal,
-  styles,
-} from './overlay-support.js';
+import { action, first, hosts, layout, measureFrames, modal, styles } from './overlay-support.js';
 
 const { renderOverlay } = compositeTests(
   [menuBase, menuMd],
@@ -96,7 +86,7 @@ it('S2 completes an Android dismissal once', async () => {
     await act(() => {
       jest.runOnlyPendingTimers();
     });
-    expect(screen.queryByTestId('kimen-composite-sheet')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Close menu' })).toBeNull();
     expect(close).toHaveBeenCalledTimes(1);
   } finally {
     jest.useRealTimers();
@@ -174,20 +164,7 @@ it('S5 shows the pilot loading affordance and rejects repeat decision activation
   expect(approve).toHaveBeenCalledTimes(1);
 });
 
-it('S6 keeps the measured FAB target inside the viewport above a 32 dp host inset', async () => {
-  const size = { width: 256, height: 220 };
-  const get = Dimensions.get.bind(Dimensions);
-  jest.spyOn(Dimensions, 'get').mockImplementation((target) => ({ ...get(target), ...size }));
-  let opener = [0, 0, 0, 0];
-  const measure = measureFabFrames(
-    (callback) => {
-      callback(...opener);
-    },
-    (callback) => {
-      callback(0, 0, size.width, size.height);
-    },
-    'Compose',
-  );
+it('S6 keeps a 56 dp FAB target above the host inset', async () => {
   await renderOverlay(
     <KiFabMenu label="Compose" position="fixed" bottomInset={32}>
       <KiFabMenuItem>Report</KiFabMenuItem>
@@ -195,25 +172,12 @@ it('S6 keeps the measured FAB target inside the viewport above a 32 dp host inse
     </KiFabMenu>,
   );
   const button = action('Compose');
-  const wrapper = first(hosts('View').filter((node) => styles(node).bottom === 48));
-  const width = Number(styles(button).minWidth);
-  const height = Number(styles(button).minHeight);
-  const right = size.width - Number(styles(wrapper).end);
-  const bottom = size.height - Number(styles(wrapper).bottom);
-  const frame = [right - width, bottom - height, width, height] as const;
-  opener = [...frame];
-  measure.mockClear();
-  await fireEvent(wrapper, 'layout', layout(width, height));
-  expect(measure).toHaveBeenCalledTimes(1);
-  expect(width).toBeGreaterThanOrEqual(56);
-  expect(height).toBeGreaterThanOrEqual(56);
-  expect(right - width).toBeGreaterThanOrEqual(0);
-  expect(right).toBeLessThanOrEqual(size.width);
-  expect(bottom - height).toBeGreaterThanOrEqual(0);
-  expect(bottom).toBeLessThan(size.height - 32);
+  expect(Number(styles(button).minWidth)).toBeGreaterThanOrEqual(56);
+  expect(Number(styles(button).minHeight)).toBeGreaterThanOrEqual(56);
 
   await fireEvent.press(button);
-  await layoutFabCloser();
-  const panel = screen.getByTestId('kimen-composite-sheet');
-  expect(Number(styles(panel).top) + Number(styles(panel).height)).toBe(frame[1] - 8);
+  const close = action('Close menu');
+  expect(Number(styles(close).minWidth)).toBeGreaterThanOrEqual(56);
+  expect(Number(styles(close).minHeight)).toBeGreaterThanOrEqual(56);
+  expect(styles(close.parent ?? close).paddingBottom).toBe(48);
 });

@@ -25,7 +25,6 @@ interface OverlayModalProps {
   children: (
     entry: RefObject<OverlayFocusTarget | null>,
     panel: Ref<OverlayFocusTarget>,
-    root: OverlayOpenerRef,
   ) => ReactNode;
 }
 
@@ -117,7 +116,7 @@ export function OverlayModal({
           />
         )}
         <OverlaySafeArea pointerEvents="box-none" style={{ flex: 1 }}>
-          {children(focus.target, panel, root)}
+          {children(focus.target, panel)}
         </OverlaySafeArea>
       </View>
     </Modal>

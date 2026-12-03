@@ -24,7 +24,6 @@ interface CompositeActionProps
     | 'onAccessibilityAction'
     | 'nativeID'
     | 'onFocus'
-    | 'onLayout'
   > {
   label: string;
   disabled?: boolean;
@@ -58,7 +57,6 @@ export function CompositeAction({
   onAccessibilityAction,
   nativeID,
   onFocus,
-  onLayout,
 }: CompositeActionProps) {
   const { direction, tokens } = useThemeContext().value;
   const [focused, setFocused] = useState(false);
@@ -84,7 +82,6 @@ export function CompositeAction({
     <Pressable
       ref={controlRef}
       nativeID={nativeID}
-      onLayout={onLayout}
       accessible={!screenReaderHidden && (Platform.OS !== 'android' || !disabled)}
       focusable={!disabled}
       importantForAccessibility={screenReaderHidden ? 'no' : 'yes'}
@@ -117,7 +114,6 @@ export function CompositeAction({
         paddingHorizontal: tokens['ki-layout-spacing-md'],
         paddingVertical: tokens['ki-layout-spacing-xs'],
         ...style,
-        // Explicit dimensions fit the FAB closer within its measured viewport.
         minHeight:
           style?.height ??
           Math.max(tokens['ki-layout-touch-target'], Number(style?.minHeight ?? zero)),

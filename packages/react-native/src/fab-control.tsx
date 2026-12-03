@@ -21,10 +21,8 @@ interface FabControlProps {
   role?: PressableProps['accessibilityRole'];
   expanded?: boolean;
   disabled?: boolean;
-  bounds?: { width: number; height: number };
   paintOverride?: ComponentProps<typeof CompositeAction>['paint'] | undefined;
   controlRef?: Ref<OverlayFocusTarget> | undefined;
-  onLayout?: PressableProps['onLayout'];
 }
 
 export function FabControl({
@@ -38,10 +36,8 @@ export function FabControl({
   role,
   expanded,
   disabled,
-  bounds,
   paintOverride,
   controlRef,
-  onLayout,
 }: FabControlProps) {
   const { tokens } = useComponentTheme('ki-fab');
   const prefix = variant === 'secondary' ? 'ki-fab' : (`ki-fab-${variant}` as const);
@@ -49,29 +45,17 @@ export function FabControl({
   const type = size === 'md' ? 'ki-fab' : 'ki-fab-lg';
   const face = Math.max(tokens[`${geometry}-size`], tokens['ki-fab-coarse-min-size']);
   const legacyAndroid = Platform.OS === 'android' && Platform.Version < 28;
-  const outline = tokens['ki-control-border-width'];
-  const extent = bounds ? Math.min(bounds.width, bounds.height) : Number.POSITIVE_INFINITY;
-  const borderWidth = legacyAndroid
-    ? Math.min(outline, extent / 2)
-    : tokens['ki-layout-spacing-zero'];
-  const glyphSize = Math.min(tokens[`${geometry}-icon-size`], extent - 2 * borderWidth);
-  const blockPadding = tokens['ki-fab-padding-block'];
-  const paddingVertical = bounds
-    ? Math.min(blockPadding, (bounds.height - glyphSize - 2 * borderWidth) / 2)
-    : blockPadding;
   const style = {
-    alignSelf: 'flex-start',
+    alignSelf: expanded ? 'flex-end' : 'flex-start',
     minWidth: face,
     minHeight: face,
-    width: bounds?.width,
-    height: bounds?.height,
     paddingStart: extended
       ? tokens['ki-fab-padding-inline-start']
       : tokens['ki-layout-spacing-zero'],
     paddingEnd: extended ? tokens['ki-fab-padding-inline-end'] : tokens['ki-layout-spacing-zero'],
-    paddingVertical,
+    paddingVertical: tokens['ki-fab-padding-block'],
     gap: tokens['ki-fab-gap'],
-    borderWidth: legacyAndroid ? borderWidth : undefined,
+    borderWidth: legacyAndroid ? tokens['ki-control-border-width'] : undefined,
     borderColor: legacyAndroid ? tokens['ki-outline-control'] : undefined,
     boxShadow: legacyAndroid ? undefined : [...tokens['ki-fab-shadow']],
   } satisfies ViewStyle;
@@ -79,7 +63,6 @@ export function FabControl({
   return (
     <CompositeAction
       controlRef={controlRef}
-      onLayout={onLayout}
       label={label}
       onActivate={onActivate}
       disabled={disabled ?? false}
@@ -109,7 +92,7 @@ export function FabControl({
           ) : iconName ? (
             <DecorativeGlyph
               name={iconName}
-              size={glyphSize}
+              size={tokens[`${geometry}-icon-size`]}
               ink={ink}
               strokeWidth={tokens['ki-glyph-stroke-width']}
             />
@@ -138,12 +121,10 @@ export function FabControl({
 export function FabPosition({
   position,
   bottomInset,
-  onLayout,
   children,
 }: {
   position: KiFabProps['position'];
   bottomInset?: number | undefined;
-  onLayout?: PressableProps['onLayout'];
   children: ReactNode;
 }) {
   const { direction, tokens } = useComponentTheme('ki-fab');
@@ -156,11 +137,11 @@ export function FabPosition({
     bottom: offset + (bottomInset ?? tokens['ki-layout-spacing-zero']),
   };
   return bottomInset === undefined ? (
-    <OverlaySafeArea pointerEvents="box-none" style={style} onLayout={onLayout}>
+    <OverlaySafeArea pointerEvents="box-none" style={style}>
       {children}
     </OverlaySafeArea>
   ) : (
-    <View pointerEvents="box-none" style={style} onLayout={onLayout}>
+    <View pointerEvents="box-none" style={style}>
       {children}
     </View>
   );

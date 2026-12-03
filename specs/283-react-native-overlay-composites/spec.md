@@ -60,7 +60,7 @@ Feature: Native overlay composites
 
 ## Constitution impact
 
-Article XII covers platform dismissal, traversal, measured layout and native accessibility actions.
+Article XII covers platform dismissal, traversal and native accessibility actions.
 
 ## Derived from
 
@@ -227,7 +227,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | The guarded close button stays mounted and accessible during layout and resize. It receives one screen-reader entry focus request per logical opening, including a reopen during the exit animation. The window and host inset give it an immediate bounded position. At the first visible frame the button uses the qualified opener or the usable bottom-end fallback. A fallback stays there until the viewport or action set changes. An opener can move to the fallback once. |
+| S1 | Applies | The actions stack above the close button. |
 | S2 | Applies | Choosing an action closes the stack. |
 | S3 | Applies | The scrim dismisses the menu. |
 | S4 | Applies | The stack shows at most six actions. |
@@ -239,10 +239,10 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S10 | Adapted | Native link actions use the host router or Linking. |
 | S11 | Adapted | The native menu and individual actions expose their roles and names. |
 | S12 | Applies | The open trigger uses the primary color pair. |
-| S13 | Applies | The stack opens on the side with more usable room, choosing below on a tie. The opener needs room for the full themed gap and the first action measured at the opener's panel width. The first visible frame commits the placement with the measurements then available. A fallback stays fixed within the current viewport and action set. An opener can fall back once if it loses qualification. The stack uses the panel's rendered width for anchoring. Both the panel and the close button clamp to the current usable area on both axes. The latest safe-area child layout defines the usable bounds in modal coordinates, including when it arrives before a window resize. The outer modal measurement must match both window dimensions within 1 dp before measuring the child to refine window coordinates. Every change to the ordered action identities clears the current action measurement and placement decision, including a return to an earlier set. The fallback reserves the greater of the themed action height and the native touch minimum until the first action reports layout. It trims vertical padding before the gap and caps inline padding to fit the action. If height is insufficient, the stack scrolls with the gap and both paddings at zero. |
+| S13 | Adapted | The menu is fixed at the bottom-end of the safe area. The action stack scrolls when space runs out. Native placement does not anchor to an opener elsewhere on screen. |
 | S14 | Adapted | Native increased contrast supplies boundaries and focus. |
 | S15 | Applies | Reduced motion allows the stack to open immediately. |
-| S16 | Adapted | The fallback maintains the native touch minimum when it fits. A shorter usable viewport bounds the target. |
+| S16 | Adapted | The close control keeps the native touch minimum as the action stack scrolls. |
 | S17 | Applies | Removing a boolean override restores its default on state. |
 | S18 | Adapted | A held touch shows the trigger variant’s active fill and layer. Web hover and scale are outside the native control states. |
 | S19 | Adapted | A held touch shows the active fill and layer for each command and link variant. Web hover and scale are outside the native control states. |
@@ -256,7 +256,7 @@ Article XII covers platform dismissal, traversal, measured layout and native acc
 | S27 | Adapted | The native item exposes link semantics. |
 | S28 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S29 | Not applicable | There is no pre-registration HTML. |
-| S30 | Adapted | A native modal contains platform traversal from its first presentation and requests screen-reader focus on the in-modal close control. |
+| S30 | Adapted | The native modal requests screen-reader focus on the close control once per logical opening, including reopening during exit. |
 | S31 | Adapted | Programmatic opening uses the same modal entry. The close control receives the screen-reader focus request and native traversal reaches the actions. |
 | S32 | Not applicable | Native React children mount with the action list. Opening requires at least two authored actions. |
 | S33 | Adapted | The open event reports the state change. The operating system's modal show event controls accessibility entry, and the platform owns hardware focus. |

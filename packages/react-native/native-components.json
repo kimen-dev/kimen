@@ -5406,6 +5406,10 @@
       "open": "Distinguish a host reset from the omitted presentation prop."
     },
     "memberGuidance": {
+      "prop:position": {
+        "text": "Positions the closed trigger. The open action stack uses the bottom-end corner of the native modal safe area.",
+        "reason": "The fixed native modal layout applies to both closed trigger positions."
+      },
       "event:ki-close": {
         "text": "Called after the native modal dismisses and screen-reader focus is restored.",
         "reason": "A completion notification follows native dismissal."

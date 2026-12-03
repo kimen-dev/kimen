@@ -1,7 +1,7 @@
 import { isValidElement, useLayoutEffect, useRef } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import type { ViewProps, ViewStyle } from 'react-native';
+import type { ViewStyle } from 'react-native';
 import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
 
 import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
@@ -23,19 +23,6 @@ interface CompositeSheetProps {
   ink: string;
   trigger?: ReactNode;
   placement?: OverlayPlacement;
-  stack?: {
-    viewport: {
-      attach: (child: OverlayFocusTarget | null, root: OverlayOpenerRef) => void;
-      onLayout: NonNullable<ViewProps['onLayout']>;
-    };
-    panel: ViewStyle & { width: number; maxHeight: number };
-    padding: ViewStyle;
-    hidden: boolean;
-    observeEntry: (opacity: Animated.Value) => () => void;
-    onPresentationChange: (presented: boolean) => void;
-    renderOpener: (present: boolean) => ReactNode;
-    renderDismiss: (close: () => void, opacity: Animated.Value) => ReactNode;
-  };
   openerRef?: OverlayOpenerRef | undefined;
   scrim?: boolean;
   lightDismiss?: boolean;
@@ -50,18 +37,6 @@ interface CompositeSheetProps {
   surface: ViewStyle & { backgroundColor: string; maxWidth: number; maxHeight?: number };
 }
 
-function StackEntryObserver({
-  opacity,
-  observe,
-}: {
-  opacity: Animated.Value;
-  observe: (opacity: Animated.Value) => () => void;
-}) {
-  // Child layout effects run before the sheet starts its native-driver animation.
-  useLayoutEffect(() => observe(opacity), [observe, opacity]);
-  return null;
-}
-
 export function CompositeSheet({
   open,
   setOpen,
@@ -71,7 +46,6 @@ export function CompositeSheet({
   ink,
   trigger,
   placement = 'bottom-start',
-  stack,
   openerRef,
   scrim = true,
   lightDismiss = true,
@@ -91,22 +65,17 @@ export function CompositeSheet({
   );
   const external = isValidElement<{ accessibilityLabel?: string }>(trigger);
   const ownRef = useRef<OverlayFocusTarget>(null);
-  const onStackPresentation = stack?.onPresentationChange;
-  useLayoutEffect(() => {
-    if (!present) onStackPresentation?.(false);
-  }, [onStackPresentation, present]);
   const anchor = useMeasuredFrame(external && present);
   const measureTrigger = anchor.measure;
   useLayoutEffect(() => {
     measureTrigger();
   }, [measureTrigger, trigger]);
   const zero = tokens['ki-layout-spacing-zero'];
-  const viewport = useMeasuredFrame(!stack && present);
+  const viewport = useMeasuredFrame(present);
   const { panel, onLayout } = usePanelLayout(external && present);
   const usable = viewport.frame ?? { x: zero, y: zero, width, height };
-  const maxWidth = stack?.panel.width ?? Math.min(surface.maxWidth, usable.width);
-  const maxHeight =
-    stack?.panel.maxHeight ?? Math.min(surface.maxHeight ?? usable.height, usable.height);
+  const maxWidth = Math.min(surface.maxWidth, usable.width);
+  const maxHeight = Math.min(surface.maxHeight ?? usable.height, usable.height);
   const effective =
     anchor.frame &&
     panel &&
@@ -118,7 +87,7 @@ export function CompositeSheet({
       direction,
       tokens['ki-anchored-surface-gap'],
     );
-  const sheet = !external && !stack;
+  const sheet = !external;
   const closing = useOverlayClosing(open);
   const close = () => {
     if (closing.current) return;
@@ -129,10 +98,6 @@ export function CompositeSheet({
 
   return (
     <>
-      {open && !reducedMotion && stack && (
-        <StackEntryObserver opacity={opacity} observe={stack.observeEntry} />
-      )}
-      {stack?.renderOpener(present)}
       {external && (
         <OverlayTrigger
           anchorRef={anchor.ref}
@@ -153,21 +118,14 @@ export function CompositeSheet({
         focusReady={open}
         openerRef={openerRef ?? ownRef}
         label={name}
-        initialFocus={
-          onStackPresentation
-            ? () => {
-                onStackPresentation(true);
-              }
-            : initialFocus
-        }
+        initialFocus={initialFocus}
         scrim={scrim}
         onScrim={lightDismiss ? close : undefined}
         onEscape={close}
         onClosed={onClosed}
       >
-        {(entry, panelRef, root) => {
-          const stackViewport = stack?.viewport;
-          const closeAction = !stack && (
+        {(entry, panelRef) => {
+          const closeAction = (
             <View style={{ alignSelf: 'flex-end' }}>
               <CompositeAction
                 controlRef={childEntry ? undefined : entry}
@@ -190,18 +148,15 @@ export function CompositeSheet({
               collapsable={false}
               role={role}
               accessibilityLabel={name}
-              testID={stack ? undefined : 'kimen-composite-sheet'}
+              testID="kimen-composite-sheet"
               style={{
                 ...surface,
                 opacity,
                 direction,
-                alignSelf: sheet ? 'center' : stack ? 'stretch' : (surface.alignSelf ?? 'stretch'),
-                flexShrink: stack ? 1 : undefined,
+                alignSelf: sheet ? 'center' : (surface.alignSelf ?? 'stretch'),
                 position: effective || sheet ? 'absolute' : undefined,
                 bottom: sheet ? zero : undefined,
-                padding: stack ? undefined : surface.padding,
-                overflow: stack ? 'hidden' : surface.overflow,
-                width: stack || sheet ? maxWidth : undefined,
+                width: sheet ? maxWidth : undefined,
                 start: effective?.start,
                 top: effective?.y,
                 maxWidth,
@@ -212,11 +167,7 @@ export function CompositeSheet({
                 maxHeight,
               }}
             >
-              <ScrollView
-                keyboardShouldPersistTaps="handled"
-                style={stack ? { flexShrink: 1, maxWidth, maxHeight } : { flexShrink: 1 }}
-                contentContainerStyle={stack?.padding}
-              >
+              <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }}>
                 {children(entry, close, closing)}
               </ScrollView>
               {closeAction}
@@ -225,32 +176,17 @@ export function CompositeSheet({
           return (
             <OverlayClosing.Provider value={closing}>
               <View
-                ref={
-                  stackViewport
-                    ? (child) => {
-                        stackViewport.attach(child, root);
-                      }
-                    : viewport.ref
-                }
-                onLayout={stackViewport?.onLayout ?? viewport.measure}
+                ref={viewport.ref}
+                onLayout={viewport.measure}
                 collapsable={false}
                 pointerEvents="box-none"
                 style={{
                   flex: 1,
                   justifyContent: 'flex-end',
                   alignItems: 'center',
-                  // Mount both animated layers before presenting the first frame.
-                  opacity: stack?.hidden ? zero : undefined,
                 }}
               >
-                {stack && present ? (
-                  <View pointerEvents="box-none" testID="kimen-composite-sheet" style={stack.panel}>
-                    {panelView}
-                  </View>
-                ) : (
-                  panelView
-                )}
-                {present && stack?.renderDismiss(close, opacity)}
+                {panelView}
               </View>
             </OverlayClosing.Provider>
           );

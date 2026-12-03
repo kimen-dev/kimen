@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
-import { FabMenuFirstActionLayout, FabMenuSelection } from './fab-menu-selection.js';
+import { FabMenuSelection } from './fab-menu-selection.js';
 import { feedbackText } from './feedback-announcement.js';
 import type { KiFabMenuItemProps } from './generated/ki-fab-menu-item.js';
 import { resolveKiFabMenuItemProps } from './generated/ki-fab-menu-item.js';
@@ -19,7 +19,6 @@ export function KiFabMenuItem(props: KiFabMenuItemProps) {
   const { tokens } = useComponentTheme('ki-fab-menu-item');
   const { route } = useThemeContext();
   const report = use(FabMenuSelection);
-  const onLayout = use(FabMenuFirstActionLayout);
   const name = feedbackText(children);
   const destination = href?.trim();
   const prefix =
@@ -28,7 +27,6 @@ export function KiFabMenuItem(props: KiFabMenuItemProps) {
     <CompositeAction
       accessibilityRole={destination ? 'link' : 'menuitem'}
       label={name}
-      onLayout={onLayout}
       onActivate={() => {
         const detail = { value: fabMenuActionValue(value, name) };
         if (destination) navigateNative(destination, route);

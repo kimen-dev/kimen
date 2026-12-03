@@ -79,8 +79,11 @@ Import `@kimen/react-native/icons/plus` for that standalone FAB. A `KiFabMenu`
 also needs the `ki-fab-menu` and `ki-fab-menu-item` groups. Author two to six
 actions and give the trigger a localized label. Use `href` for a destination.
 The provider routes safe relative links and React Native Linking handles
-supported absolute links. The list restores screen-reader focus to its
-trigger after dismissal.
+supported absolute links. The open stack sits at the bottom-end of the
+modal safe area and scrolls above the close button when space runs out.
+The `position` prop places the closed trigger. Use `bottomInset` for
+additional host clearance inside the modal safe area. The list restores
+screen-reader focus to its trigger after dismissal.
 
 ```tsx
 <KiFabMenu label="Create" position="fixed" bottomInset={safeBottom} onKiSelect={select}>
