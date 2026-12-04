@@ -4,10 +4,13 @@
     "composite": false,
     "incremental": false,
     "noEmit": true,
+    "declaration": false,
+    "allowJs": true,
     "types": ["node"],
     "jsx": "react-jsx",
     "moduleResolution": "bundler",
     "module": "esnext"
   },
-  "include": ["."]
+  "include": ["."],
+  "exclude": ["fixtures/bad-usage.tsx"]
 }
