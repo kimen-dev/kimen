@@ -563,8 +563,7 @@ export class KiDialog {
     if (active === boundary && isNativePlayer(boundary)) {
       // The media controls live in a closed UA shadow tree. Let the browser
       // finish traversing them, then catch the first stop outside the player.
-      const edge = event.shiftKey ? 'start' : 'end';
-      const guard = dialog.querySelector<HTMLElement>(`[data-focus-boundary="${edge}"]`);
+      const guard = this.focusBoundary(dialog, event.shiftKey);
       if (guard) {
         guard.tabIndex = 0;
         this.armedFocusGuard = guard;
@@ -583,11 +582,24 @@ export class KiDialog {
       if (active instanceof HTMLAreaElement || next instanceof HTMLAreaElement) target = next;
     }
     if (!target) return;
+    if (isNativePlayer(target)) {
+      // Start on the other side so the same native Tab enters the player's
+      // internal controls in the requested direction.
+      const entry = this.focusBoundary(dialog, !event.shiftKey);
+      if (entry) {
+        entry.focus({ preventScroll: true });
+        return;
+      }
+    }
     target.focus();
     if (target === active || activeElementThroughShadow(dialog.ownerDocument) !== active) {
       event.preventDefault();
     }
   };
+
+  private focusBoundary(dialog: HTMLDialogElement, start: boolean): HTMLElement | null {
+    return dialog.querySelector<HTMLElement>(`[data-focus-boundary="${start ? 'start' : 'end'}"]`);
+  }
 
   private disarmFocusGuard(): void {
     if (this.armedFocusGuard) this.armedFocusGuard.tabIndex = -1;
