@@ -21,7 +21,7 @@ import { Presentation } from '../src/Presentation';
 import { copy } from '../src/copy';
 import type { Fixture, Page } from '../src/model';
 import { initialAppearance, schemes } from '../src/model';
-import { authoredSvgPaths, expectFixture } from './fixture-outcome';
+import { authoredSvgShapes, expectFixture, expectSvgOutput } from './fixture-outcome';
 
 jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
 
@@ -93,17 +93,14 @@ it.each(combinations)(
         ).toBeVisible();
       }
       expectFixture(example, fixture);
-      const paths = authoredSvgPaths(fixture);
-      if (paths.length > 0) {
+      const shapes = authoredSvgShapes(fixture);
+      if (shapes.length > 0) {
         if (fixture.tag === 'ki-menu' || fixture.tag === 'ki-popover') {
           const [anchor] = fixture.slots[fixture.tag === 'ki-menu' ? 'anchor' : 'for'] ?? [];
           const name = typeof anchor === 'object' ? String(anchor.props['label']) : copy.open;
           await fireEvent.press(within(example).getByRole('button', { name }));
         }
-        const renderedPaths = example
-          .queryAll((node) => String(node.type).startsWith('RNSVGPath'))
-          .map((node) => node.props['d']);
-        expect(renderedPaths).toEqual(expect.arrayContaining(paths));
+        expectSvgOutput(example, shapes);
       }
       if (total === 1) continue;
       const last = state === total - 1;
@@ -396,6 +393,30 @@ it('S1 paints the Rename pencil using the authored SVG stroke', async () => {
   expect(pencil).toBeOnTheScreen();
   expect(pencil?.parent).toHaveProp('stroke', { type: 2 }); // currentColor brush
   expect(Number(pencil?.parent?.props['strokeWidth'])).toBe(2);
+});
+
+it.each([
+  {
+    tag: 'ki-input',
+    state: 10,
+    hostType: 'RNSVGCircle',
+    geometry: { cx: '11', cy: '11', r: '7' },
+  },
+  {
+    tag: 'ki-chip',
+    state: 7,
+    hostType: 'RNSVGRect',
+    geometry: { x: '3', y: '5', width: '18', height: '16', rx: '2' },
+  },
+])('S1 preserves the authored $hostType in $tag', async ({ tag, state, hostType, geometry }) => {
+  await render(<Gallery />);
+  await openComponent(tag);
+  await advanceExamples(state);
+  const [shape] = screen
+    .getByTestId(`example:${tag}`)
+    .queryAll((node) => String(node.type).startsWith(hostType));
+  expect(shape).toBeOnTheScreen();
+  expect(shape?.props).toMatchObject(geometry);
 });
 
 it.each(['Cancel', 'Confirm'])(

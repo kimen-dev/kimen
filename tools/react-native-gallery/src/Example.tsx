@@ -8,13 +8,13 @@ import { createElement, useRef, useState } from 'react';
 import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import type { PressableProps } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import hills from '../assets/hills.png';
 import { components } from '../generated/registry';
 import { writeClipboard } from './clipboard';
 import { Action, GalleryText } from './controls';
 import { copy } from './copy';
-import type { Fixture, FixtureNode } from './model';
+import type { Fixture, FixtureNode, FixtureSvgShape } from './model';
 
 type FixtureProps = Readonly<Record<string, unknown>>;
 
@@ -144,12 +144,7 @@ function dialogFooter(node: FixtureNode, close: () => void): FixtureProps {
   };
 }
 
-interface GlyphPath {
-  readonly d: string;
-  readonly fill?: string;
-  readonly stroke?: string;
-  readonly 'stroke-width'?: string;
-}
+const svgShapes = { circle: Circle, path: Path, rect: Rect };
 
 function Media({ node }: { readonly node: FixtureNode }) {
   const { tokens } = useKimenTheme();
@@ -163,7 +158,7 @@ function Media({ node }: { readonly node: FixtureNode }) {
       />
     );
   }
-  const paths = node.props['paths'] as readonly GlyphPath[];
+  const shapes = node.props['shapes'] as readonly FixtureSvgShape[];
   const ink = tokens['ki-text-high-em'];
   function color(value: string) {
     const [, name] = /^var\(--(ki-[\w-]+)\)$/u.exec(value) ?? [];
@@ -185,15 +180,18 @@ function Media({ node }: { readonly node: FixtureNode }) {
         typeof node.props['strokeWidth'] === 'string' ? node.props['strokeWidth'] : undefined
       }
     >
-      {paths.map((path, index) => (
-        <Path
-          key={index}
-          d={path.d}
-          {...(path.fill ? { fill: color(path.fill) } : {})}
-          {...(path.stroke ? { stroke: color(path.stroke) } : {})}
-          {...(path['stroke-width'] ? { strokeWidth: path['stroke-width'] } : {})}
-        />
-      ))}
+      {shapes.map(({ tag, geometry, fill, stroke, strokeWidth }, index) => {
+        const Shape = svgShapes[tag];
+        return (
+          <Shape
+            key={index}
+            {...geometry}
+            fill={fill ? color(fill) : undefined}
+            stroke={stroke ? color(stroke) : undefined}
+            strokeWidth={strokeWidth}
+          />
+        );
+      })}
     </Svg>
   );
 }

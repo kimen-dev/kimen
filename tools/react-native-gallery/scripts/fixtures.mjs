@@ -24,6 +24,11 @@ const buttonSlotGlyphs = new Map([
   ['>', 'chevron-right'],
 ]);
 const headingTag = /^h[1-6]$/u;
+const svgGeometry = new Map([
+  ['path', ['d']],
+  ['circle', ['cx', 'cy', 'r']],
+  ['rect', ['x', 'y', 'width', 'height', 'rx', 'ry']],
+]);
 const deprecatedVariants = new Set(['ki-button', 'ki-icon-button', 'ki-fab']);
 const normalize = (text) => text.replaceAll(/\s+/gu, ' ').trim();
 const attr = (node) =>
@@ -164,10 +169,23 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
     const attributes = attr(node);
     if (!tags.has(tag)) {
       if (tag === 'svg') {
-        const paths = children(node)
-          .filter((child) => child.tagName === 'path')
-          .map(attr);
-        return paths.length
+        const shapes = children(node).flatMap((child) => {
+          const names = svgGeometry.get(child.tagName);
+          if (!names) return [];
+          const { fill, stroke, 'stroke-width': strokeWidth, ...geometry } = attr(child);
+          return [
+            {
+              tag: child.tagName,
+              fill,
+              stroke,
+              strokeWidth,
+              geometry: Object.fromEntries(
+                Object.entries(geometry).filter(([name]) => names.includes(name)),
+              ),
+            },
+          ];
+        });
+        return shapes.length
           ? {
               tag: 'svg',
               props: {
@@ -175,7 +193,7 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
                 fill: attributes.fill,
                 stroke: attributes.stroke,
                 strokeWidth: attributes['stroke-width'],
-                paths,
+                shapes,
               },
               children: [],
               slots: {},
