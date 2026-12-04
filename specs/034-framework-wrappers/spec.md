@@ -245,7 +245,7 @@ Feature: Framework wrappers
     When React hydrates the view
     Then the initial HTML already contains the class and presentation attributes
     And React reuses the hosts without hydration warnings
-    And later updates preserve classes added by the component or the application
+    And hydration and later updates preserve classes added by the component or the application
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*

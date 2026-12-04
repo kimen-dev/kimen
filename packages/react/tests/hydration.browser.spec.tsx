@@ -53,9 +53,11 @@ it('S13 hydrates real server output and reconciles each presentation prop', asyn
   const ref = createRef<HTMLElement>();
   // Hydrate the original server attributes before connection lets Stencil
   // add its own markers and reflected defaults.
-  const root = hydrateRoot(container, hydrationScene(wrappers, 'initial', ref, activate), {
-    onRecoverableError: recoverable,
-  });
+  const root = hydrateRoot(
+    container,
+    hydrationScene(wrappers, 'initial', { ref, onActivate: activate, warnOnMismatch: true }),
+    { onRecoverableError: recoverable },
+  );
   try {
     await expect.poll(() => ref.current).toBe(scene);
     document.body.append(container);
@@ -70,7 +72,9 @@ it('S13 hydrates real server output and reconciles each presentation prop', asyn
     card.dispatchEvent(event);
     expect(activate).toHaveBeenCalledExactlyOnceWith(event);
 
-    flushSync(() => { root.render(hydrationScene(wrappers, 'updated')); });
+    flushSync(() => {
+      root.render(hydrationScene(wrappers, 'updated'));
+    });
     await expect
       .poll(() => presentation(scene))
       .toEqual([
@@ -78,7 +82,9 @@ it('S13 hydrates real server output and reconciles each presentation prop', asyn
         { classes: ['app-owned', 'portrait', 'small'], props: { size: 'sm' } },
         { classes: ['app-owned', 'embedded', 'results'], props: { size: 'md', surface: 'none' } },
       ]);
-    flushSync(() => { root.render(hydrationScene(wrappers, 'removed')); });
+    flushSync(() => {
+      root.render(hydrationScene(wrappers, 'removed'));
+    });
     await expect
       .poll(() => presentation(scene))
       .toEqual(hosts.map(() => ({ classes: ['app-owned'], props: {} })));
@@ -96,12 +102,51 @@ it('S13 hydrates real server output and reconciles each presentation prop', asyn
   }
 });
 
+it('S13 reuses already upgraded server hosts and preserves their classes', async () => {
+  const { container, scene } = await serverFixture();
+  expect(presentation(scene)).toEqual(initial);
+  const hosts = [...scene.children];
+  const ref = createRef<HTMLElement>();
+  const recoverable = vi.fn();
+  let root: ReturnType<typeof hydrateRoot> | undefined;
+  document.body.append(container);
+  try {
+    await expect.poll(() => hosts.every((node) => node.classList.contains('hydrated'))).toBe(true);
+    for (const host of hosts) {
+      expect(customElements.get(host.localName)).toBeDefined();
+      expect(host.shadowRoot).not.toBeNull();
+      host.classList.add('app-owned');
+    }
+    const classes = hosts.map((host) => [...host.classList].sort());
+
+    root = hydrateRoot(container, hydrationScene(wrappers, 'initial', { ref }), {
+      onRecoverableError: recoverable,
+    });
+    await expect.poll(() => ref.current).toBe(scene);
+    expect(container.firstElementChild).toBe(scene);
+    expect(scene.children).toHaveLength(hosts.length);
+    for (const [index, host] of hosts.entries()) {
+      expect(scene.children[index]).toBe(host);
+      expect([...host.classList].sort()).toEqual(classes[index]);
+      expect(host.classList.contains('hydrated')).toBe(true);
+      expect(host.classList.contains('app-owned')).toBe(true);
+    }
+    expect(recoverable).not.toHaveBeenCalled();
+  } finally {
+    root?.unmount();
+    container.remove();
+  }
+});
+
 it('S13 reports an authored class mismatch when the caller enables hydration warnings', async () => {
   const { container, scene } = await serverFixture();
   scene.querySelector('ki-card')?.setAttribute('class', 'mismatched');
   const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   const ref = createRef<HTMLElement>();
-  const root = hydrateRoot(container, hydrationScene(wrappers, 'initial', ref));
+  const root = hydrateRoot(
+    container,
+    hydrationScene(wrappers, 'initial', { ref, warnOnMismatch: true }),
+  );
   try {
     await expect.poll(() => ref.current).toBe(scene);
     expect(error.mock.calls.flat()).toEqual(

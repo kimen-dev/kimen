@@ -22,11 +22,18 @@ const presentation = {
 export function hydrationScene(
   wrappers: { KiCard: typeof KiCard; KiAvatar: typeof KiAvatar; KiEmptyState: typeof KiEmptyState },
   phase: keyof typeof presentation,
-  ref?: Ref<HTMLElement>,
-  onActivate?: ComponentProps<typeof KiCard>['onKiActivate'],
+  {
+    ref,
+    onActivate,
+    warnOnMismatch = false,
+  }: {
+    ref?: Ref<HTMLElement>;
+    onActivate?: ComponentProps<typeof KiCard>['onKiActivate'];
+    warnOnMismatch?: boolean;
+  } = {},
 ): ReactElement {
   const { card, avatar, empty } = presentation[phase];
-  const checkWarnings = { suppressHydrationWarning: false };
+  const checkWarnings = warnOnMismatch ? { suppressHydrationWarning: false } : {};
   return createElement(
     'main',
     { ref },
