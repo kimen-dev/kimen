@@ -563,7 +563,11 @@ it('S22 sends the current source with exact whitespace to the host writer once',
   host.addEventListener('ki-copy', copied);
   Object.assign(host, { writeClipboard });
   host.textContent = currentSource;
-  await expect.element(part(host, 'code')).toHaveTextContent('world');
+  await expect
+    .poll(() =>
+      [...part(host, 'code').querySelectorAll('.line-text')].map((line) => line.textContent),
+    )
+    .toEqual(['  hello', '\tworld', '']);
 
   await page.getByRole('button', { name: 'Copy code' }).click();
 
