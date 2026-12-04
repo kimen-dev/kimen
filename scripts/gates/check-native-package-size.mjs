@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 
 import { nativeThemeExports } from '../../packages/react-native/scripts/tokens/theme-entries.mjs';
 
-// The conversation and navigation waves with all registered themes measure
-// 747,937 B packed with bundled zlib and 3,477,070 B unpacked.
-const limits = { size: 748_001, unpackedSize: 3_477_134 };
+// The conversation, navigation and AI composites with all registered themes
+// measure 779,712 B packed with bundled zlib and 3,605,356 B unpacked.
+const limits = { size: 779_776, unpackedSize: 3_605_420 };
 const [pack] = JSON.parse(
   execFileSync(
     'npm',

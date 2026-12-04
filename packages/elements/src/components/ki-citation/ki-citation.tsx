@@ -4,6 +4,8 @@ import { AnchoredOverlay } from '../../utils/anchored-overlay';
 import { formatSourceLabel } from '../ki-sources/sources-model';
 import { type CitationTarget, connectCitation, sameSource } from '../ki-sources/sources-scope';
 
+import { citationDisclosureOpen } from './ki-citation.disclosure';
+
 const DEFAULT_LABEL = 'Source {number}: {title}';
 
 /**
@@ -100,11 +102,13 @@ export class KiCitation {
 
   private updatePreview(): void {
     if (
-      this.target &&
       this.trigger &&
       !this.host.hidden &&
-      !this.dismissed &&
-      (this.pointerInside || this.focused)
+      citationDisclosureOpen(
+        Boolean(this.target),
+        this.pointerInside || this.focused,
+        this.dismissed,
+      )
     ) {
       this.overlay.show(this.preview, this.trigger, this.overlayOptions);
     } else {

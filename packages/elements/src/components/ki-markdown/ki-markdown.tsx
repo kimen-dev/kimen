@@ -10,6 +10,7 @@ import {
   parseOriginScope,
 } from './ki-markdown.behavior';
 import type { MarkdownInline } from './ki-markdown.inline';
+import { markdownCodeContent, markdownSource } from './ki-markdown.routing';
 
 type Content = VNode | string;
 type Destination = ReturnType<typeof markdownDestination>;
@@ -116,8 +117,10 @@ export class KiMarkdown {
 
   private block(token: MarkdownBlock, destination: (url: string) => Destination): Content {
     switch (token.type) {
-      case 'code':
-        return h(childTag('code-block'), { language: decodeMarkdownText(token.lang) }, token.text);
+      case 'code': {
+        const { language, text } = markdownCodeContent(token);
+        return h(childTag('code-block'), { language }, text);
+      }
       case 'heading':
         return h(
           `h${String(headingLevel(token.depth, this.headingOffset))}`,
@@ -237,7 +240,7 @@ export class KiMarkdown {
     const documentOrigin = doc.defaultView?.location.origin ?? 'null';
     const destination = (url: string) =>
       markdownDestination(url, doc.baseURI, documentOrigin, origins);
-    const source = this.srcText ?? this.lightText;
+    const source = markdownSource(this.srcText, this.lightText);
 
     return (
       <div part="content">{this.blocks(parseMarkdown(source, this.streaming), destination)}</div>
