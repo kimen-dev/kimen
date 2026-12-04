@@ -267,3 +267,16 @@ it.each(['disabled', 'delayed'] as const)(
     });
   },
 );
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrAnchoredOverlays: (mode: 'disabled' | 'delayed') => Promise<string[]>;
+  }
+}
+
+it.each(['disabled', 'delayed'] as const)(
+  'S16: initially open anchored overlays are readable in %s mode',
+  async (mode) => {
+    expect(await commands.ssrAnchoredOverlays(mode)).toEqual([]);
+  },
+);

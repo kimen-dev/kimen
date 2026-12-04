@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createFragment } from '@stencil/core/mock-doc';
 import { renderToString } from '../dist/hydrate/index.mjs';
+import { browserFixtures } from './ssr-fixtures.ts';
 
 test('S16: an authored open dialog exposes a readable section and its footer before enhancement', async () => {
   const { html } = await renderToString(
@@ -92,4 +93,32 @@ test('S16: an initially open tour presents its authored instructions without lay
     ?.content.querySelector('[part="panel"]:not([popover])');
   assert.equal(panel?.querySelector('h2')?.textContent?.trim(), 'Import data');
   assert.equal(panel?.querySelector('[part="body"]')?.textContent?.trim(), 'Choose a CSV.');
+});
+
+test('S16: anchored menus and popovers expose their authored open surfaces', async () => {
+  for (const fullDocument of [true, false]) {
+    const { html } = await renderToString(browserFixtures['anchored-overlays'].document, {
+      fullDocument,
+      removeUnusedStyles: false,
+    });
+    const output = createFragment(html);
+    for (const [tag, part] of [
+      ['ki-menu', 'popup'],
+      ['ki-popover', 'surface'],
+    ]) {
+      const shadow = output.querySelector(tag)?.querySelector('template')?.content;
+      const surface = shadow?.querySelector(`[part="${part}"]`);
+      assert.ok(surface, tag);
+      assert.equal(surface.hasAttribute('popover'), false, tag);
+      assert.ok(surface.querySelector('slot'), tag);
+    }
+  }
+  const { html } = await renderToString(
+    '<ki-menu open anchor="missing"></ki-menu><ki-popover open for="missing"></ki-popover>',
+    { fullDocument: false, removeUnusedStyles: false },
+  );
+  for (const tag of ['ki-menu', 'ki-popover']) {
+    const shadow = createFragment(html).querySelector(tag)?.querySelector('template')?.content;
+    assert.ok(shadow?.querySelector('[popover="manual"]'), tag);
+  }
 });

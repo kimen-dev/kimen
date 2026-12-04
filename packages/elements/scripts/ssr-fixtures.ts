@@ -104,6 +104,16 @@ defineCustomElement();
 document.getElementById('script-sentinel').textContent = 'Enhanced';`;
 
 export const browserFixtures = {
+  'anchored-overlays': {
+    document: fixtureDocument(
+      'anchored-overlays',
+      `<button id="options">Options</button>
+       <ki-menu id="open-menu" anchor="options" open><ki-menu-item value="edit">Edit entry</ki-menu-item></ki-menu>
+       <button id="more">More</button>
+       <ki-popover id="open-popover" for="more" open><a href="/details">Read entry</a></ki-popover>`,
+    ),
+    registration: lazyRegistration,
+  },
   textarea: {
     document: fixtureDocument(
       'textarea',

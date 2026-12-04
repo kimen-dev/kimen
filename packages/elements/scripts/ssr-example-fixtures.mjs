@@ -37,6 +37,7 @@ const nativeExample = {
 
 const firstPaintScenarios = [
   'dialog',
+  'anchored-overlays',
   'drawer-modal',
   'drawer-nonmodal',
   'validation',

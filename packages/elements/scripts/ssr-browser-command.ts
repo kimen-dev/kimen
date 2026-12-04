@@ -607,3 +607,23 @@ export const ssrTextarea = defineBrowserCommand(async ({ page }, mode: 'disabled
     return { initial, edited, errors };
   }),
 );
+
+export const ssrAnchoredOverlays = defineBrowserCommand(
+  async ({ page }, mode: 'disabled' | 'delayed') =>
+    withSsrFixture(page, mode, 'anchored-overlays', async ({ fixture, errors, release }) => {
+      const item = fixture.getByText('Edit entry', { exact: true });
+      const link = fixture.getByRole('link', { name: 'Read entry' });
+      await item.waitFor({ state: 'visible' });
+      await link.waitFor({ state: 'visible' });
+      if (mode === 'delayed') {
+        release();
+        await fixture.locator('ki-menu [part="popup"]:popover-open').waitFor({ state: 'visible' });
+        await fixture
+          .locator('ki-popover [part="surface"]:popover-open')
+          .waitFor({ state: 'visible' });
+        await item.waitFor({ state: 'visible' });
+        await link.waitFor({ state: 'visible' });
+      }
+      return errors;
+    }),
+);

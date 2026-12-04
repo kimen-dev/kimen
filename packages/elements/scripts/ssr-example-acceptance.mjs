@@ -172,6 +172,8 @@ const openSurfaces = {
   'ki-dialog': '[data-ssr-fallback]',
   'ki-notification-center': '[part="panel"]:not([popover])',
   'ki-user-menu': '[part="panel"]:not([popover])',
+  'ki-menu': '[part="popup"]:not([popover])',
+  'ki-popover': '[part="surface"]:not([popover])',
   'ki-tour': '[part="panel"]:not([popover])',
   'ki-command-palette': 'ki-dialog[open]',
 };
