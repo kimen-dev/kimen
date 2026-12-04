@@ -1,6 +1,6 @@
 # Spec 309 — Web SSR with Declarative Shadow DOM and progressive enhancement
 
-**Status** — Phase 0 contract and probe. Later lots own delivery and component acceptance.
+**Status** — Phase 1 infrastructure. Later lots own component adoption.
 
 ## Scope and rollout
 
@@ -82,7 +82,7 @@ together. Reserved IDs preserve the original acceptance references.
 | Phase | Acceptance |
 | --- | --- |
 | NJ0 | S2, S14 and S15 cover the probe. S1, S4 and S13 cover the badge pilot. |
-| NJ1 | A Node ESM consumer using the typed export from the packed Elements package gets initial styled HTML. Its browser bundle carries zero server-renderer bytes (S3). Establish the production render and upgrade path, browser evidence and budgets before promotion (S16–S18). |
+| NJ1 | A Node ESM consumer using the typed export from the packed Elements package gets initial styled HTML. Its browser bundle carries zero server-renderer bytes (S3). Establish the production render and upgrade path, browser evidence and budgets before promotion (S16–S19). |
 | P1 | Static content preserves meaningful text, style and semantics on first paint. |
 | P2–P5 | Adopt the disclosure, invoker and form contracts above (S5–S7, S9–S12). Preserve the specified state through upgrade. |
 | P6–P8 | Prove applicable native actions, including keyboard navigation, and named fallbacks with the same acceptance checks. An L2 widget provides its documented usable native fallback. An L3 widget exposes readable state and explains its unavailable capability (S8). |
@@ -92,11 +92,11 @@ together. Reserved IDs preserve the original acceptance references.
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S13, S14 | Initial rendering, serialization, upgrade and diagnostics. |
+| Core behavior | S1–S3, S13, S14, S16, S18, S19 | Initial rendering, serialization, upgrade, budgets and diagnostics. |
 | Keyboard path | S4, S13 | The badge adds no keyboard stop. A native link still works before upgrade. |
 | Assistive-tech outcome | S4 | Initial text is accessible with scripts disabled. |
-| Form participation | N/A | NJ0's badge has no form participation. Later lots cover native form ownership. |
-| Theming | S1, S13 | Initial token styling and appearance after upgrade. |
+| Form participation | S17 | The shared fixture uses native field ownership. Component adoption belongs to the pattern lots. |
+| Theming | S1, S13, S16 | Initial token styling, sheet closure and appearance after upgrade. |
 
 ## Budgets and approval
 
@@ -197,4 +197,38 @@ Feature: Web SSR with Declarative Shadow DOM and progressive enhancement
     When the probe measures the server, client and one- and twenty-instance HTML
     Then it reports raw, gzip and Brotli bytes and their comparable deltas
     And it records render diagnostics alongside measurements
+
+  # S3
+  Scenario: A packed Node ESM consumer renders styled HTML
+    Given the published Elements package and an ordinary browser entry
+    When the server renders a status badge through the typed hydrate export
+    Then the response contains the styled badge and its text
+    And the browser entry includes zero server-renderer bytes
+
+  # S16
+  Scenario: The mixed settings route has a clean and budgeted first response
+    Given the production settings route and its clean HTML baseline
+    When the server renders the route
+    Then all ten components render without diagnostics
+    And the response loads the core and rendered tag-sheet closure
+    And the component and route HTML stay within five percent of their baselines
+
+  # S17
+  Scenario: Late registration preserves edits in the original native fields
+    Given a focused edited text field with a selection and a changed checkbox
+    When the component runtime upgrades the page
+    Then the original fields retain focus, selection, text and checked state
+    And form data contains the live values exactly once
+
+  # S18
+  Scenario: The App Router response survives both upgrades
+    Given an opt-in React server component with an authored slot
+    When the browser enhances the server response
+    Then React hydrates without recovery and Stencil upgrades the original host and shadow content
+
+  # S19
+  Scenario: Boolean attributes have the same meaning on server and browser
+    Given controls with absent, empty and false boolean attributes, including a default-on control
+    When the page renders and upgrades
+    Then the controls keep the same enabled and default states
 ```
