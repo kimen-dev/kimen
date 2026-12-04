@@ -3,14 +3,12 @@
 import { afterEach, expect, it, jest } from '@jest/globals';
 import { KiDialog } from '@kimen/react-native/ki-dialog';
 import type { KiDialogCloseDetail } from '@kimen/react-native/ki-dialog';
-import { tokens as materialDialog } from '@kimen/react-native/theme/material3/ki-dialog';
-import { tokens as baseDialog } from '@kimen/react-native/theme/onmars/ki-dialog';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Dimensions, I18nManager, Text } from 'react-native';
 
 import { action, first, hosts, material, modal, overlayTests, styles } from './overlay-support.js';
 
-const { renderOverlay } = overlayTests([baseDialog, materialDialog]);
+const { renderOverlay } = overlayTests('ki-dialog');
 const dimensions = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
 
 function resize(width: number, fontScale = dimensions.window.fontScale) {
