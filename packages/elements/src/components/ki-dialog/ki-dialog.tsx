@@ -193,6 +193,9 @@ export class KiDialog {
   private bodyObserver?: ResizeObserver;
   private armedFocusGuard: HTMLElement | undefined;
   private backdropArmed = false;
+  private renderingInputs = '';
+  private renderedInputs = '';
+  private deferredOpen: { promise: Promise<void>; complete: () => void } | undefined;
   private commandInvoker: HTMLElement | undefined;
   private disconnectInvokers: (() => void) | undefined;
 
@@ -240,7 +243,20 @@ export class KiDialog {
     this.arm();
   }
 
+  private componentDidRender(): void {
+    this.renderedInputs = this.renderingInputs;
+    const deferred = this.deferredOpen;
+    if (!deferred || this.renderedInputs !== this.modalInputs()) return;
+    this.deferredOpen = undefined;
+    try {
+      this.syncDialogToHost();
+    } finally {
+      deferred.complete();
+    }
+  }
+
   disconnectedCallback(): void {
+    this.cancelDeferredOpen();
     this.releaseModal?.();
     this.releaseModal = undefined;
     this.stopWatchingCompactViewport();
@@ -273,7 +289,7 @@ export class KiDialog {
   @Method()
   show(): Promise<void> {
     if (!this.open) this.host.setAttribute('open', '');
-    return Promise.resolve();
+    return this.deferredOpen?.promise ?? Promise.resolve();
   }
 
   /**
@@ -618,12 +634,23 @@ export class KiDialog {
 
   private syncDialogToHost(): void {
     if (!this.open) {
+      this.cancelDeferredOpen();
       this.acceptClose('method');
       return;
     }
 
     const dialog = this.dialog;
     if (dialog && this.host.isConnected && !dialog.matches(':modal')) {
+      if (this.renderedInputs !== this.modalInputs()) {
+        if (!this.deferredOpen) {
+          let complete!: () => void;
+          const promise = new Promise<void>((resolve) => {
+            complete = resolve;
+          });
+          this.deferredOpen = { promise, complete };
+        }
+        return;
+      }
       const newOpening = !this.opening;
       const opening = (this.opening ??= { id: ++this.lastOpeningId, invoker: this.commandInvoker });
       this.commandInvoker = undefined;
@@ -660,6 +687,22 @@ export class KiDialog {
       this.announceOpenings();
       if (this.opening === opening) this.assistFocusEntry(opening);
     }
+  }
+
+  private cancelDeferredOpen(): void {
+    this.deferredOpen?.complete();
+    this.deferredOpen = undefined;
+  }
+
+  private modalInputs(): string {
+    return JSON.stringify([
+      this.heading,
+      this.description,
+      this.fullscreen,
+      this.compactViewport,
+      this.closeLabel,
+      this.confirmLabel,
+    ]);
   }
 
   private announceOpenings(): void {
@@ -762,6 +805,7 @@ export class KiDialog {
   }
 
   render() {
+    this.renderingInputs = this.modalInputs();
     // Required by contract (catalog, typed wrappers), yet hand-written HTML can
     // still omit it: the dialog then renders unnamed instead of throwing.
     const heading = (this.heading as string | undefined)?.trim();
