@@ -1,5 +1,5 @@
 // @spec:309-web-ssr-progressive-enhancement
-import { KiAlert, KiTestResults } from '../src/next.js';
+import { KiAlert, KiForm, KiTestResults } from '../src/next.js';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
@@ -39,4 +39,20 @@ it('S18: structured props reach the same Stencil render as attributes', async ()
   const html = renderToStaticMarkup(page);
   expect(html).toContain('Validation');
   expect(html).toContain('Submission');
+});
+
+it('S18: the server form accepts authored native fields and attribute-backed options', async () => {
+  const page = await KiForm({
+    heading: 'Edit record',
+    fieldGrid: true,
+    children: createElement(
+      'label',
+      null,
+      'Note',
+      createElement('input', { name: 'note', defaultValue: 'Saved' }),
+    ),
+  });
+  const html = renderToStaticMarkup(page);
+  expect(html).toContain('Edit record');
+  expect(html).toContain('<input name="note" value="Saved">');
 });

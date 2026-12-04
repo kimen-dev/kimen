@@ -21,8 +21,12 @@ for (const { tag, props } of components) {
   const properties = Object.fromEntries(
     props.filter(({ attr }) => attr).map(({ name, attr }) => [name, attr]),
   );
+  const clientOnly = props.filter(({ attr }) => !attr).map(({ name }) => JSON.stringify(name));
+  const types = [`ComponentProps<typeof Client.${name}>`, clientOnly.join(' | ')]
+    .filter(Boolean)
+    .join(', ');
   lines.push(
-    `export const ${name}: ServerComponent<ComponentProps<typeof Client.${name}>> = /* @__PURE__ */ createServerComponent<ComponentProps<typeof Client.${name}>>({ tagName: ${JSON.stringify(tag)}, properties: ${JSON.stringify(properties)}, hydrateModule, serializeShadowRoot });`,
+    `export const ${name}: ServerComponent<${types}> = /* @__PURE__ */ createServerComponent<${types}>({ tagName: ${JSON.stringify(tag)}, properties: ${JSON.stringify(properties)}, hydrateModule, serializeShadowRoot });`,
   );
 }
 await writeFile(new URL('../../react/src/next.ts', import.meta.url), lines.join('\n') + '\n');

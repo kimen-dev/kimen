@@ -33,7 +33,9 @@ as declarative shadow roots. Load the token stylesheets separately.
 
 ## Next App Router
 
-Import server wrappers from `@kimen/react/next` in a Node Server Component.
+Import server wrappers from `@kimen/react/next` in a Node Server Component. Their
+props cover attribute-backed component options and static native slots. Use
+the client entry for properties such as the form schema and for event handlers.
 
 ```tsx
 import { KiBadge } from '@kimen/react/next';
