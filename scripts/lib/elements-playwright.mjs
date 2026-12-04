@@ -7,3 +7,5 @@ const requireFromElements = createRequire(
 export function loadElementsPlaywright() {
   return requireFromElements('playwright');
 }
+
+export { browserLaunchOptions } from '../../packages/elements/scripts/browser-launch-options.mjs';
