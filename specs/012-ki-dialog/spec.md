@@ -167,6 +167,16 @@ documented defaults (closed, default appearance).
    **When** the page renders, **Then** the dialog renders closed with its
    default appearance.
 
+### Known limits
+
+The focus wrap follows DOM order for ordinary Tab stops. Positive `tabindex`
+ordering is outside this contract. The wrap can use a slotted host or one
+control in its open shadow root. The browser handles navigation within closed
+shadow roots and native media controls.
+
+An image-map link participates in the wrap when its named map and matching
+image are in the same DOM tree and inside the dialog.
+
 ### Edge Cases
 
 - `show()` on an already-open dialog and `close()` on an already-closed one
@@ -261,10 +271,15 @@ Feature: Dialog
     Then focus lands inside the dialog with visible focus indication
 
   # S7
-  Scenario: Tab keeps focus inside the open dialog
-    Given an open dialog whose last focusable action is "Delete"
-    When the user presses Tab from "Delete"
-    Then focus stays inside the dialog and never reaches the page behind
+  Scenario Outline: Tab wraps between available actions inside the open dialog
+    Given an open dialog with "Close" first and "Delete" last among available actions
+    When the user presses <key> from <start>
+    Then focus moves to <destination> inside the dialog
+
+    Examples:
+      | key       | start    | destination |
+      | Tab       | "Delete" | "Close"     |
+      | Shift+Tab | "Close"  | "Delete"    |
 
   # S8
   Scenario: Escape closes the dialog and returns focus to the opener

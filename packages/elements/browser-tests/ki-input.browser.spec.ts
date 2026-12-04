@@ -7,6 +7,7 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
+import { defineCustomElement as defineKiButton } from '../dist/components/ki-button.js';
 import { defineCustomElement as defineKiIcon } from '../dist/components/ki-icon.js';
 import { defineCustomElement } from '../dist/components/ki-input.js';
 import { defineCustomElement as defineKiOption } from '../dist/components/ki-option.js';
@@ -31,6 +32,7 @@ const MATERIAL3_STYLE_ID = 'ki-input-browser-material3-token-style';
 beforeAll(() => {
   defineCustomElement();
   defineKiIcon();
+  defineKiButton();
 });
 
 function ensureTokens(): void {
@@ -661,27 +663,106 @@ describe('ki-input in a real browser', () => {
     expect(submissions).toBe(1);
   });
 
-  it('S8 Enter activates the default submit button as the submitter', async () => {
-    cleanup();
-    const form = document.createElement('form');
-    const button = submitButton();
-    button.name = 'action';
-    button.value = 'save';
-    form.append(button);
-    document.body.append(form);
-    const el = await mount({ label: 'Email', name: 'email', value: 'ada@example.com' }, form);
-    let submitterValue: string | null = null;
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      submitterValue = (event.submitter as HTMLButtonElement | null)?.value ?? null;
-    });
+  it.each([true, false])(
+    'S8 preserves the no-button path with a second text-entry field (native: %s)',
+    async (native) => {
+      cleanup();
+      const form = document.createElement('form');
+      document.body.append(form);
+      const input = native
+        ? form.appendChild(document.createElement('input'))
+        : requireInput(await mount({ label: 'Email', name: 'email' }, form));
+      const email = document.createElement('input');
+      email.type = 'email';
+      email.setAttribute('aria-label', 'Backup email');
+      form.append(email);
 
-    requireInput(el).focus();
-    await userEvent.keyboard('{Enter}');
-    await new Promise((resolve) => requestAnimationFrame(resolve));
+      const submitters: (HTMLElement | null)[] = [];
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        submitters.push(event.submitter);
+      });
+      input.focus();
+      await userEvent.keyboard('{Enter}');
 
-    expect(submitterValue).toBe('save');
-  });
+      expect(submitters).toEqual(native ? [] : [null]);
+    },
+  );
+
+  it.each([
+    { state: 'disabled', action: '<button id="save" disabled>Save</button>', submits: false },
+    {
+      state: 'fieldset-disabled',
+      action: '<fieldset disabled><button id="save" type="submit">Save</button></fieldset>',
+      submits: false,
+    },
+    { state: 'enabled', action: '<button id="save">Save</button>', submits: true },
+    { state: 'outside the form', action: '', submits: true },
+  ])(
+    'S8 Enter follows the native input with a default button that is $state',
+    async ({ action, submits }) => {
+      for (const native of [true, false]) {
+        cleanup();
+        const fixture = document.createElement('div');
+        fixture.innerHTML = `
+        ${action === '' ? '<button id="save" form="edit">Save</button>' : ''}
+        <form id="edit">
+          ${action === '' ? '<button type="submit" form="other">Different form</button>' : ''}
+          ${action}
+          <button type="submit">Save later</button>
+        </form>
+        <form id="other"></form>
+      `;
+        document.body.append(fixture);
+        const form = fixture.querySelector<HTMLFormElement>('#edit');
+        const button = fixture.querySelector<HTMLButtonElement>('#save');
+        if (!form || !button) throw new Error('Missing implicit submission fixture');
+        const events: (string | HTMLElement | null)[] = [];
+        button.addEventListener('click', () => events.push('click'));
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          events.push(event.submitter);
+        });
+
+        const input = native
+          ? form.appendChild(document.createElement('input'))
+          : requireInput(await mount({ label: 'Email', name: 'email' }, form));
+        input.focus();
+        await userEvent.keyboard('{Enter}');
+
+        expect(events, native ? 'native input' : 'ki-input').toEqual(
+          submits ? ['click', button] : [],
+        );
+      }
+    },
+  );
+
+  it.each([true, false])(
+    'S8 Enter respects a sole Kimen submit action (disabled: %s)',
+    async (disabled) => {
+      cleanup();
+      const form = document.createElement('form');
+      form.innerHTML = `<ki-button type="submit" name="action" value="save" ${disabled ? 'disabled' : ''}>Save</ki-button>`;
+      document.body.append(form);
+      const input = requireInput(await mount({ label: 'Email', name: 'email' }, form));
+      const button = form.querySelector('ki-button');
+      if (!button) throw new Error('Missing Kimen submit action');
+      await expect.poll(() => button.shadowRoot?.querySelector('button')?.disabled).toBe(disabled);
+      const clicks: MouseEvent[] = [];
+      const submissions: (FormDataEntryValue | null)[] = [];
+      button.addEventListener('click', (event) => clicks.push(event));
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        submissions.push(new FormData(form, event.submitter).get('action'));
+      });
+
+      input.focus();
+      await userEvent.keyboard('{Enter}');
+
+      expect(clicks).toHaveLength(disabled ? 0 : 1);
+      expect(submissions).toEqual(disabled ? [] : ['save']);
+    },
+  );
 
   it('S10 a same-task required change blocks submission (validity mirrored immediately)', async () => {
     cleanup();

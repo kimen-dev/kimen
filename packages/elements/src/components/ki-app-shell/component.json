@@ -16,7 +16,7 @@
   },
   "sizeBudget": {
     "marginal": {
-      "brotli": 15118
+      "brotli": 15183
     },
     "worstCase": {
       "brotli": 21440

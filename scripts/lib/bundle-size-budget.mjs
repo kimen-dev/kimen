@@ -493,6 +493,21 @@ const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
   mcpServer: { raw: 806, brotli: 322 },
 };
 
+// Form default activation, Dialog focus and Select ARIA run in the shared web
+// bundles. With bundled zlib, MCP Apps now measures 1,989,495 B raw and MCP
+// startup measures 4,432,271 B raw and 757,579 B Brotli. The ten-component
+// page measures 49,413 B Brotli with split tokens and 61,271 B with the full
+// sheet. The affected caps allow 64 B above their measured sizes.
+// With Navigation C and AI Composites merged, MCP Apps measures 476,758 B
+// gzip and 356,438 B Brotli. Keep 64 B above both compressed measurements.
+// The merged Wizard measures 32,415 B marginal and 38,707 B standalone.
+const FORMS_DIALOG_SELECT_SHARED_DELTAS = {
+  mcpApps: { raw: 1669, gzip: 254, brotli: 365 },
+  mcpServer: { raw: 1668, brotli: 465 },
+  pages: { tenComponents: 177 },
+  fullSheetPages: { tenComponents: 387 },
+};
+
 // Spec 306 reuses Elements wizard and account rules in React Native.
 // Combined with F3, Apps and startup measure 1,987,128 B and 4,429,904 B
 // raw. Keep 64 B above each measurement.
@@ -540,6 +555,15 @@ const TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS = {
   mcpApps: { brotli: 241 },
 };
 
+// Merging the forms and dialog fixes (#768) with these additions brings MCP
+// Apps to 477,187 B gzip and 356,816 B Brotli, and MCP startup to
+// 1,049,319 B gzip and 757,820 B Brotli with bundled zlib. Keep 64 B above
+// each combined measurement.
+const TOOL_CALL_FORMS_MERGE_SHARED_DELTAS = {
+  mcpApps: { gzip: 429, brotli: 137 },
+  mcpServer: { gzip: 383, brotli: 154 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -583,12 +607,14 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_NAVIGATION_B_SHARED_DELTAS,
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
+    FORMS_DIALOG_SELECT_SHARED_DELTAS,
     NATIVE_NAVIGATION_C_SHARED_DELTAS,
     NATIVE_AI_COMPOSITES_SHARED_DELTAS,
     TOOL_CALL_AND_CLIPBOARD_SHARED_DELTAS,
     TOOL_CALL_DISCLOSURE_SHARED_DELTAS,
     TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS,
     TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
+    TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
