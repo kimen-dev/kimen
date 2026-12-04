@@ -1,7 +1,7 @@
 // @spec:279-react-native-display-content
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
 
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
@@ -114,3 +114,37 @@ it('S5 clears authored multiple choices with an explicit empty array on the same
   expect(state(option('North')).checked).toBe(false);
   expect(change).not.toHaveBeenCalled();
 });
+
+it.each([
+  { name: 'Remove', text: 'Remove', explicit: undefined },
+  { name: 'North', text: undefined, explicit: undefined },
+  { name: 'Remove region', text: 'Remove', explicit: 'Remove region' },
+])(
+  'S10 keeps nested and hidden text out of the trailing name $name',
+  async ({ name, text, explicit }) => {
+    const remove = jest.fn();
+    await renderThemed(
+      <KiList>
+        <KiListItem
+          end={
+            <Pressable role="button" accessibilityLabel={explicit} onPress={remove}>
+              <View role="none">{text && <Text>{text}</Text>}</View>
+              <View accessibilityElementsHidden accessibilityLabel="Decorative preview" />
+              <View>
+                <Text accessibilityRole="link" onPress={jest.fn()}>
+                  Preview
+                </Text>
+              </View>
+            </Pressable>
+          }
+        >
+          North
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    const control = screen.getByRole('button', { name });
+    await fireEvent.press(control);
+    expect(remove).toHaveBeenCalledTimes(1);
+  },
+);

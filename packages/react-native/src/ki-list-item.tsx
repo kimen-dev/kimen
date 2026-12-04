@@ -50,23 +50,39 @@ function hasTextOrContent(content: ReactNode): boolean {
   return overlayTextRuns(content).some((entry) => typeof entry !== 'string' || entry.trim() !== '');
 }
 
-function rowText(content: ReactNode, separator = ' '): string {
+function hiddenFromAccessibility(props: ViewProps): boolean {
+  return (
+    StyleSheet.flatten(props.style)?.display === 'none' ||
+    props.accessibilityElementsHidden === true ||
+    props['aria-hidden'] === true ||
+    props.importantForAccessibility === 'no-hide-descendants' ||
+    props.importantForAccessibility === 'no'
+  );
+}
+
+function rowText(content: ReactNode, separator = ' ', forTrailingControl = false): string {
   return overlayTextRuns(content)
     .map((entry) => {
       if (typeof entry === 'string') return entry;
       const { node } = entry;
-      if (!isValidElement<ViewProps>(node) || (node.type !== Text && node.type !== View)) return '';
+      if (!isValidElement<ViewProps & Pick<KiIconProps, 'label' | 'name'>>(node)) return '';
       const props = node.props;
+      if (isAuthoredControl(node)) return '';
+      const hidden = forTrailingControl
+        ? hiddenFromAccessibility(props)
+        : StyleSheet.flatten(props.style)?.display === 'none';
+      if (hidden) return '';
+      if (forTrailingControl) {
+        const name = props['aria-label'] ?? props.accessibilityLabel;
+        if (name !== undefined) return name;
+        if (isAccessibilityIcon(node.type) && getIcon(props.name))
+          return iconAccessibilityLabel(props.label) ?? '';
+      }
+      if (node.type !== Text && node.type !== View) return '';
       const role = props.role ?? props.accessibilityRole;
       const semanticRole = role !== undefined && role !== 'none' && props.role !== 'presentation';
-      if (
-        StyleSheet.flatten(props.style)?.display === 'none' ||
-        isAuthoredControl(node) ||
-        hasAuthoredName(props) ||
-        semanticRole
-      )
-        return '';
-      return rowText(props.children, node.type === Text ? '' : ' ');
+      if (!forTrailingControl && (hasAuthoredName(props) || semanticRole)) return '';
+      return rowText(props.children, node.type === Text ? '' : ' ', forTrailingControl);
     })
     .join(separator);
 }
@@ -77,14 +93,7 @@ function hasExposedContent(content: ReactNode): boolean {
     if (!isValidElement<ViewProps & Pick<KiIconProps, 'label' | 'name'>>(node))
       return typeof node === 'number' || typeof node === 'bigint';
     const props = node.props;
-    if (
-      StyleSheet.flatten(props.style)?.display === 'none' ||
-      props.accessibilityElementsHidden ||
-      props.importantForAccessibility === 'no-hide-descendants' ||
-      props.importantForAccessibility === 'no' ||
-      props['aria-hidden']
-    )
-      return false;
+    if (hiddenFromAccessibility(props)) return false;
     if (isAccessibilityIcon(node.type))
       return iconAccessibilityLabel(props.label) !== undefined && Boolean(getIcon(props.name));
     // Opaque components can expose content through their own rendering.
@@ -162,15 +171,17 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     else if (destination) navigateNative(destination, route);
   }
 
-  const trailing =
-    !option &&
-    endControls === 1 &&
-    isAuthoredControl(end) &&
-    end.type !== KiLink &&
-    !hasAuthoredName(end.props) &&
-    !hasExposedContent(end.props.children)
-      ? cloneElement(end, { accessibilityLabel: label })
-      : end;
+  let trailing = end;
+  if (!option && endControls === 1 && isAuthoredControl(end) && end.type !== KiLink) {
+    if (!hasAuthoredName(end.props)) {
+      if (countAuthoredControls(end.props.children) > 0) {
+        const passiveName = normalizeListItemText(rowText(end.props.children, ' ', true));
+        trailing = cloneElement(end, { accessibilityLabel: passiveName || label });
+      } else if (!hasExposedContent(end.props.children)) {
+        trailing = cloneElement(end, { accessibilityLabel: label });
+      }
+    }
+  }
   const step = size === 'sm' || size === 'lg' || size === 'xl' ? (`${size}-` as const) : '';
   const multiLine = hasTextOrContent(secondary);
   const primarySize = tokens[`ki-list-item-${step}primary-font-size`];

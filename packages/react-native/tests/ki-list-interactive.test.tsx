@@ -649,27 +649,6 @@ it('S9 uses the row name for an icon-only trailing button with no exposed conten
   expect(screen.getByRole('button', { name: 'North' })).toHaveProp('accessibilityLabel', 'North');
 });
 
-it('S9 treats nested actions inside a trailing control as unsupported composition', async () => {
-  await renderThemed(
-    <KiList>
-      <KiListItem
-        end={
-          <Pressable role="button" onPress={jest.fn()}>
-            <Text>Remove</Text>
-            <Text accessibilityRole="link" onPress={jest.fn()}>
-              Preview
-            </Text>
-          </Pressable>
-        }
-      >
-        North
-      </KiListItem>
-    </KiList>,
-    theme,
-  );
-  expect(screen.getByText('Preview')).toBeOnTheScreen();
-});
-
 it.each([
   { content: 'empty', button: <KiButton /> },
   { content: 'accessory-only', button: <KiButton start={<Text>Decoration</Text>} /> },
