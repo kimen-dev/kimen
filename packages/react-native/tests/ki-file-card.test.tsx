@@ -10,7 +10,7 @@ import { KiFileCard } from '@kimen/react-native/ki-file-card';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-file-card';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Buffer } from 'node:buffer';
+import { Blob as NodeBlob, Buffer } from 'node:buffer';
 import { Platform } from 'react-native';
 import { announce, first, hosts, renderThemed, styles, themed } from './support.js';
 
@@ -157,8 +157,8 @@ it('S6 S7 reads a host Blob for native Image and drops failed and stale previews
   const png =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMQbzzyHwAEawJc7p8AbQAAAABJRU5ErkJggg==';
   const bytes = Uint8Array.from(Buffer.from(png, 'base64'));
-  const firstBlob = new Blob([bytes], { type: 'image/png', lastModified: 0 });
-  const secondBlob = new Blob([bytes], { type: 'IMAGE/PNG', lastModified: 0 });
+  const firstBlob = new NodeBlob([bytes], { type: 'image/png' });
+  const secondBlob = new NodeBlob([bytes], { type: 'IMAGE/PNG' });
   // The Jest Blob lowercases MIME types. React Native's Blob preserves them.
   Object.defineProperty(secondBlob, 'type', { value: 'IMAGE/PNG' });
   try {
