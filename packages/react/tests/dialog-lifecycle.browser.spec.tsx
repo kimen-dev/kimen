@@ -59,8 +59,9 @@ it('S19 a nested popover and dialog keep their events with their own wrappers', 
   await child.show();
   await expect.poll(() => childOpened.mock.calls.length).toBe(1);
   expect(bubbled.mock.calls.map(([event]) => event.target)).toEqual([popover, child]);
-  const closed = new Promise((resolve) => { child.addEventListener('ki-close', resolve, { once: true }); },
-  );
+  const closed = new Promise((resolve) => {
+    child.addEventListener('ki-close', resolve, { once: true });
+  });
   await child.close();
   await closed;
   expect(parentOpened).toHaveBeenCalledTimes(1);
@@ -68,15 +69,29 @@ it('S19 a nested popover and dialog keep their events with their own wrappers', 
   expect(host.open).toBe(true);
 });
 
-it.each([false, true])(
-  'S19 a reopen uses the callback from the same commit (previous callback: %s)',
-  async (hadCallback) => {
+it.each([
+  { hadCallback: false, openFirst: true },
+  { hadCallback: true, openFirst: true },
+  { hadCallback: false, openFirst: false },
+  { hadCallback: true, openFirst: false },
+])(
+  'S19 a reopen announces the committed props (previous callback: $hadCallback, open first: $openFirst)',
+  async ({ hadCallback, openFirst }) => {
     const ref = createRef<ComponentRef<typeof KiDialog>>();
     const old = vi.fn();
-    const reopened = vi.fn();
+    const reopened = vi.fn(() => ({
+      heading: ref.current?.heading,
+      description: ref.current?.description,
+    }));
     flushSync(() => {
       root.render(
-        <KiDialog heading="Review A" ref={ref} open {...(hadCallback ? { onKiOpen: old } : {})} />,
+        <KiDialog
+          heading="Review A"
+          description="Decision A"
+          ref={ref}
+          open
+          {...(hadCallback ? { onKiOpen: old } : {})}
+        />,
       );
     });
     await expect.poll(() => ref.current?.shadowRoot?.querySelector('dialog')?.open).toBe(true);
@@ -84,6 +99,7 @@ it.each([false, true])(
       root.render(
         <KiDialog
           heading="Review A"
+          description="Decision A"
           ref={ref}
           open={false}
           {...(hadCallback ? { onKiOpen: old } : {})}
@@ -94,11 +110,30 @@ it.each([false, true])(
     old.mockClear();
 
     flushSync(() => {
-      root.render(<KiDialog heading="Review B" ref={ref} open onKiOpen={reopened} />);
+      root.render(
+        openFirst ? (
+          <KiDialog
+            open
+            heading="Review B"
+            description="Decision B"
+            ref={ref}
+            onKiOpen={reopened}
+          />
+        ) : (
+          <KiDialog
+            heading="Review B"
+            description="Decision B"
+            open
+            ref={ref}
+            onKiOpen={reopened}
+          />
+        ),
+      );
     });
     expect(old).not.toHaveBeenCalled();
     expect(reopened).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ detail: { openingId: 2 } }),
     );
+    expect(reopened).toHaveReturnedWith({ heading: 'Review B', description: 'Decision B' });
   },
 );

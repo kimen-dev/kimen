@@ -73,6 +73,7 @@ export function createComponent<
       const properties = node as unknown as Record<string, unknown>;
       const old = previous.current;
       const keys = new Set([...Object.keys(elementProps), ...Object.keys(old)]);
+      const commitDialogOpen = tagName === 'ki-dialog' && keys.delete('open');
       // Property setters can dispatch synchronously during this commit.
       for (const key of keys) {
         const event = eventName(key);
@@ -104,8 +105,6 @@ export function createComponent<
         properties[key] = value;
         if (value == null && key in HTMLElement.prototype) node.removeAttribute(key);
       }
-      previous.current = elementProps;
-
       // Stencil also owns classes on the host, including hydration and scope markers.
       if (previousClass.current !== nextClass) {
         const desired = classTokens(nextClass);
@@ -115,6 +114,9 @@ export function createComponent<
         node.classList.add(...desired);
         previousClass.current = nextClass;
       }
+      // Opening can focus content and synchronously announce the decision.
+      if (commitDialogOpen) properties['open'] = elementProps['open'];
+      previous.current = elementProps;
     });
 
     useCommitEffect(() => {
