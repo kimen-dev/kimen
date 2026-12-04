@@ -4,7 +4,7 @@ import { tokens as basePopover } from '@kimen/react-native/theme/onmars/ki-popov
 import { tokens as popoverMaterial } from '@kimen/react-native/theme/material3/ki-popover';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager, Pressable, Text, TextInput } from 'react-native';
+import { I18nManager, Platform, Pressable, Text, TextInput } from 'react-native';
 
 import { KiPopover } from '@kimen/react-native/ki-popover';
 import type { KiPopoverProps } from '@kimen/react-native/ki-popover';
@@ -58,6 +58,38 @@ it('S1 S2 S6 composes trigger activation and closes once from the outside', asyn
   await act(complete);
   expect(close).toHaveBeenCalledTimes(1);
   expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: false });
+});
+
+it('S2 emits a completion for each iOS dismissal across a rapid reopen', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const close = jest.fn();
+  await renderOverlay(popover({ onKiClose: close }));
+  await fireEvent.press(action('Filters'));
+  const firstDismissal = modal().props.onDismiss as () => void;
+  await fireEvent(modalContainer(), 'accessibilityEscape');
+  await fireEvent.press(action('Filters'));
+  expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: true });
+  const secondDismissal = modal().props.onDismiss as () => void;
+  await fireEvent(modalContainer(), 'accessibilityEscape');
+  expect(close).not.toHaveBeenCalled();
+  await act(firstDismissal);
+  expect(close).toHaveBeenCalledTimes(1);
+  await act(secondDismissal);
+  expect(close).toHaveBeenCalledTimes(2);
+  expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: false });
+});
+
+it('S2 only calls the public close callback when a host spreads overlay props', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const hostProps = { onClosed: jest.fn(), onKiClose: jest.fn() };
+  await renderOverlay(<KiPopover for={trigger()} {...hostProps} />);
+  await fireEvent.press(action('Filters'));
+  const complete = modal().props.onDismiss as () => void;
+  await fireEvent(modalContainer(), 'accessibilityEscape');
+  expect(hostProps.onKiClose).not.toHaveBeenCalled();
+  await act(complete);
+  expect(hostProps.onKiClose).toHaveBeenCalledTimes(1);
+  expect(hostProps.onClosed).not.toHaveBeenCalled();
 });
 
 it('S3 S4 S11 exposes focus entry on presentation and closes from native escape', async () => {

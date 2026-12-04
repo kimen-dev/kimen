@@ -8,6 +8,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiInput } from '../dist/components/ki-input.js';
+import { defineCustomElement as defineKiMenu } from '../dist/components/ki-menu.js';
 import { defineCustomElement as defineKiOption } from '../dist/components/ki-option.js';
 import { defineCustomElement as defineKiSelect } from '../dist/components/ki-select.js';
 import { expectAccessible } from './axe';
@@ -35,6 +36,7 @@ beforeAll(() => {
   defineKiSelect();
   defineKiOption();
   defineKiInput();
+  defineKiMenu();
 });
 
 function cleanup(): void {
@@ -184,13 +186,17 @@ describe('ki-select in a real browser', () => {
 
   it('S3 disabling a select while its options are open closes them', async () => {
     const el = await mountSelect();
+    const button = trigger(el);
+    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
 
-    await userEvent.click(trigger(el));
-    await expect.element(trigger(el)).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(button);
+    await expect.element(button).toHaveAttribute('aria-activedescendant', rowAt(el, 0).id);
     el.disabled = true;
 
-    await expect.element(trigger(el)).toHaveAttribute('aria-expanded', 'false');
-    expect(trigger(el).disabled).toBe(true);
+    await expect.element(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button.disabled).toBe(true);
+    expect(button.hasAttribute('aria-activedescendant')).toBe(false);
+    expect(listbox?.matches(':popover-open')).toBe(false);
   });
 
   // Select-only combobox (APG): DOM focus stays on the combobox while the
@@ -632,6 +638,135 @@ describe('ki-select in a real browser', () => {
     await userEvent.keyboard('f');
     expect(unselected.value).toBe('');
   });
+
+  it('S8 publishes the collapsed state and the new submitted value before input and change', async () => {
+    const { el, form } = await mountForm('value="es"');
+    const button = trigger(el);
+    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    const events: unknown[] = [];
+    const capture = (event: Event): void => {
+      events.push({
+        type: event.type,
+        open: listbox?.matches(':popover-open'),
+        expanded: button.getAttribute('aria-expanded'),
+        active: button.getAttribute('aria-activedescendant'),
+        value: el.value,
+        submitted: new FormData(form).get('country'),
+      });
+    };
+    el.addEventListener('input', capture);
+    el.addEventListener('change', capture);
+
+    button.focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    await expect.element(button).toHaveAttribute('aria-activedescendant', rowAt(el, 1).id);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(listbox?.matches(':popover-open')).toBe(true);
+    await userEvent.keyboard('{Enter}');
+
+    const committed = {
+      open: false,
+      expanded: 'false',
+      active: null,
+      value: 'fr',
+      submitted: 'fr',
+    };
+    expect(events).toEqual([
+      { type: 'input', ...committed },
+      { type: 'change', ...committed },
+    ]);
+  });
+
+  it('S8 restores the active option when a change listener reopens the list in the same task', async () => {
+    const el = await mountSelect('value="es"');
+    const button = trigger(el);
+    el.addEventListener(
+      'change',
+      () => {
+        button.click();
+      },
+      { once: true },
+    );
+
+    button.focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    const next = rowAt(el, 1);
+    await expect.element(button).toHaveAttribute('aria-activedescendant', next.id);
+    await userEvent.keyboard('{Enter}');
+
+    await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+    expect(button.getAttribute('aria-activedescendant')).toBe(next.id);
+    expect(next.getAttribute('data-highlighted')).toBe('true');
+    expect(el.value).toBe('fr');
+  });
+
+  it('S9 Escape dismisses the select before the enclosing Kimen menu', async () => {
+    const el = await mountSelect('value="es"');
+    const menu = document.createElement('ki-menu');
+    const opener = Object.assign(document.createElement('button'), {
+      id: 'settings',
+      textContent: 'Settings',
+    });
+    menu.setAttribute('anchor', opener.id);
+    const header = document.createElement('div');
+    header.slot = 'header';
+    const cancelled: boolean[] = [];
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') cancelled.push(event.defaultPrevented);
+    });
+    header.append(el);
+    menu.append(header);
+    main().append(opener, menu);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect.poll(() => menu.hasAttribute('open')).toBe(true);
+
+    trigger(el).focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    expect(listbox?.matches(':popover-open')).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    expect(listbox?.matches(':popover-open')).toBe(false);
+    expect(el.value).toBe('es');
+    expect(cancelled).toEqual([true]);
+    expect(menu.hasAttribute('open')).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => menu.hasAttribute('open')).toBe(false);
+  });
+
+  it.each([true, false])(
+    'S9 Escape in a host overlay respecting cancellation: %s',
+    async (respectCancellation) => {
+      const el = await mountSelect('value="es"');
+      const overlay = document.createElement('div');
+      overlay.popover = 'manual';
+      const cancelled: boolean[] = [];
+      overlay.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        cancelled.push(event.defaultPrevented);
+        if (!respectCancellation || !event.defaultPrevented) overlay.hidePopover();
+      });
+      overlay.append(el);
+      main().append(overlay);
+      overlay.showPopover();
+
+      trigger(el).focus();
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+      expect(listbox?.matches(':popover-open')).toBe(true);
+      await userEvent.keyboard('{Escape}');
+      expect(listbox?.matches(':popover-open')).toBe(false);
+      expect(el.value).toBe('es');
+      expect(cancelled).toEqual([true]);
+      expect(overlay.matches(':popover-open')).toBe(respectCancellation);
+
+      if (respectCancellation) {
+        await userEvent.keyboard('{Escape}');
+        expect(cancelled).toEqual([true, false]);
+        expect(overlay.matches(':popover-open')).toBe(false);
+      }
+    },
+  );
 
   // The active option is what assistive technology announces: it must never
   // point at an option that stopped being available while the list is open.
@@ -1308,7 +1443,9 @@ describe('ki-select active and selected options can be told apart', () => {
     'S7 the keyboard-active option shows an indicator at 3:1 or more against the panel ($theme $scheme)',
     async ({ theme, scheme }) => {
       const el = await openWithPortugalActive(theme, scheme);
-      const active = getComputedStyle(rowAt(el, 2));
+      const current = rowAt(el, 2);
+      expect(current.getAttribute('data-highlighted')).toBe('true');
+      const active = getComputedStyle(current);
 
       expect(active.outlineStyle).toBe('solid');
       expect(Number.parseFloat(active.outlineWidth)).toBeGreaterThanOrEqual(2);

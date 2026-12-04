@@ -2,11 +2,11 @@ import { expect, it } from 'vitest';
 
 import budgets from '../size-budgets.json' with { type: 'json' };
 
-// Main's approved caps for production bundles that were unchanged when the lots merged.
+// Production consumer caps, including the shared button support for toolbar overflow.
 it.each([
   ['./ki-avatar', 1_675],
   ['./ki-badge', 875],
-  ['./ki-button-group', 4_695],
+  ['./ki-button-group', 4_764],
   ['./ki-chip', 2_725],
   ['./ki-code-block', 5_542],
   ['./ki-copy-button', 4_160],
@@ -14,7 +14,7 @@ it.each([
   ['./ki-divider', 625],
   ['./ki-feature-icon', 975],
   ['./ki-icon', 800],
-  ['./ki-icon-button', 3_004],
+  ['./ki-icon-button', 3_108],
   ['./ki-indicator', 1_200],
   ['./ki-link', 2_300],
   ['./ki-skeleton', 1_625],
