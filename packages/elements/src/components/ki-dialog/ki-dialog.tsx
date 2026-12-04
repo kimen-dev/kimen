@@ -1,5 +1,16 @@
 import '../../../icons/x.js';
-import { Component, Element, Event, h, Listen, Method, Prop, State, Watch } from '@stencil/core';
+import {
+  Build,
+  Component,
+  Element,
+  Event,
+  h,
+  Listen,
+  Method,
+  Prop,
+  State,
+  Watch,
+} from '@stencil/core';
 import {
   connectDialogInvokers,
   type DialogCommandEvent,
@@ -181,6 +192,7 @@ export class KiDialog {
   }
 
   connectedCallback(): void {
+    if (!Build.isBrowser) return;
     this.disconnectInvokers = connectDialogInvokers(this.host);
     this.watchFullscreen();
     // Back in the document after a move or a removal: disconnectedCallback
@@ -193,7 +205,8 @@ export class KiDialog {
   }
 
   componentDidLoad(): void {
-    this.arm();
+    if (Build.isBrowser) this.arm();
+    else this.syncFooterVisibility();
   }
 
   disconnectedCallback(): void {

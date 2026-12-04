@@ -25,10 +25,11 @@ export function watchDefaultSlot(host: HTMLElement, report: (filled: boolean) =>
   const sync = (): void => {
     report(defaultSlotFilled(host));
   };
+  sync();
+  if (typeof MutationObserver === 'undefined') return () => undefined;
   const observer = new MutationObserver(sync);
   observer.observe(host, { characterData: true, childList: true, subtree: true });
   host.shadowRoot?.addEventListener('slotchange', sync);
-  sync();
   return () => {
     observer.disconnect();
     host.shadowRoot?.removeEventListener('slotchange', sync);

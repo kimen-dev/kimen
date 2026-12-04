@@ -6,3 +6,8 @@ const CLIENT_RUNTIME = /[\\/]@stencil[\\/]core[\\/]internal[\\/]client[\\/]index
 
 /** Whether a Rollup module id is Stencil's client runtime. */
 export const isStencilClientRuntime = (id) => CLIENT_RUNTIME.test(id);
+
+const HYDRATE_RUNTIME = /[\\/]@stencil[\\/]core[\\/]internal[\\/]hydrate[\\/]index\.js(?:\?.*)?$/u;
+
+/** Whether a Rollup module id is Stencil's server component runtime. */
+export const isStencilHydrateRuntime = (id) => HYDRATE_RUNTIME.test(id);

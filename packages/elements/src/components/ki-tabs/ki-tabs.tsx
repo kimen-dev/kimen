@@ -1,4 +1,4 @@
-import { Component, Element, Event, Host, Prop, Watch, h } from '@stencil/core';
+import { Build, Component, Element, Event, Host, Prop, Watch, h } from '@stencil/core';
 import { childDisabled, childValue } from '../../utils/child-props';
 import { rovingTabIndex } from '../../utils/roving-focus';
 import {
@@ -163,6 +163,7 @@ export class KiTabs {
   }
 
   connectedCallback(): void {
+    if (!Build.isBrowser) return;
     this.childObserver = new MutationObserver(() => {
       this.reconcile();
     });
@@ -548,7 +549,8 @@ export class KiTabs {
 
   private setBooleanAttribute(element: HTMLElement, name: string, enabled: boolean): void {
     if (element.hasAttribute(name) !== enabled) {
-      element.toggleAttribute(name, enabled);
+      if (enabled) element.setAttribute(name, '');
+      else element.removeAttribute(name);
     }
   }
 

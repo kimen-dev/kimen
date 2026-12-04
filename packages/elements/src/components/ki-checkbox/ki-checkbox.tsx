@@ -1,5 +1,6 @@
 import {
   AttachInternals,
+  Build,
   Component,
   forceUpdate,
   Element,
@@ -437,6 +438,7 @@ export class KiCheckbox {
   }
 
   private syncValidity(): void {
+    if (!Build.isBrowser) return;
     const customError = this.customErrorWithdrawn ? '' : fieldText(this.customError);
     const applicationError = customError || this.customValidity;
     this.input?.setCustomValidity(applicationError);

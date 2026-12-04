@@ -1,5 +1,6 @@
 import {
   AttachInternals,
+  Build,
   Component,
   Element,
   Host,
@@ -470,10 +471,12 @@ export class KiSelect {
     ) as HTMLElement[];
     const selectedElement = this.selectedOption?.element;
 
-    this.mutationObserver?.disconnect();
-    this.mutationObserver = new MutationObserver(() => {
-      this.reconcileRoster();
-    });
+    if (Build.isBrowser) {
+      this.mutationObserver?.disconnect();
+      this.mutationObserver = new MutationObserver(() => {
+        this.reconcileRoster();
+      });
+    }
 
     this.roster = options.map((element, index) => {
       const text = optionLabelText(element);

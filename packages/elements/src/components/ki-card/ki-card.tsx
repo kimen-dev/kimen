@@ -1,4 +1,5 @@
 import {
+  Build,
   Component,
   Element,
   Event,
@@ -133,16 +134,18 @@ export class KiCard {
     // (codex review). Armed on every connection: disconnectedCallback
     // releases the observer, and a card that is moved in the document (a
     // reordered grid) connects again without loading again.
-    this.observer?.disconnect();
-    this.observer = new MutationObserver(() => {
-      this.syncAllRegions();
-    });
-    this.observer.observe(this.host, {
-      attributeFilter: ['aria-hidden', 'hidden', 'href', 'slot'],
-      characterData: true,
-      childList: true,
-      subtree: true,
-    });
+    if (Build.isBrowser) {
+      this.observer?.disconnect();
+      this.observer = new MutationObserver(() => {
+        this.syncAllRegions();
+      });
+      this.observer.observe(this.host, {
+        attributeFilter: ['aria-hidden', 'hidden', 'href', 'slot'],
+        characterData: true,
+        childList: true,
+        subtree: true,
+      });
+    }
     // Content written while the card was out of the document. On the first
     // connection the slots are not rendered yet: componentDidLoad syncs.
     this.syncAllRegions();

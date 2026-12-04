@@ -1,4 +1,14 @@
-import { AttachInternals, Component, Element, Listen, Prop, State, Watch, h } from '@stencil/core';
+import {
+  AttachInternals,
+  Build,
+  Component,
+  Element,
+  Listen,
+  Prop,
+  State,
+  Watch,
+  h,
+} from '@stencil/core';
 import {
   applyFieldLengthLimit,
   CountedFieldMessage,
@@ -511,6 +521,7 @@ export class KiInput {
   }
 
   private syncValidity(): void {
+    if (!Build.isBrowser) return;
     const customError = this.customErrorWithdrawn ? '' : fieldText(this.customError);
     const applicationError = customError || this.customValidity;
     this.input?.setCustomValidity(applicationError);
