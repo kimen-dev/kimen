@@ -803,6 +803,24 @@ describe('ki-dialog in a real browser', () => {
     expect(el.open).toBe(false);
   });
 
+  it('S15 reports one native close after the dialog is removed before delivery', async () => {
+    cleanup();
+    const el = await mountDialog();
+    const notices: CloseReason[] = [];
+    el.addEventListener('ki-close', (event) => {
+      notices.push((event as KiCloseEvent).detail.reason);
+    });
+    await openDialog(el);
+
+    internalDialog(el).close();
+    el.remove();
+
+    await waitFor(() => notices.length > 0, 'detached native close reported');
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    expect(notices).toEqual(['method']);
+    expect(el.open).toBe(false);
+  });
+
   it('S6 opening from the keyboard follows focus-entry priority with visible focus', async () => {
     cleanup();
     const opener = document.createElement('button');

@@ -424,7 +424,7 @@ export class KiDialog {
     this.host.removeAttribute('open');
     if (detached) {
       dialog.removeAttribute('open');
-      this.finishDismissal(dismissal);
+      if (!nativeEventReceived) this.finishDismissal(dismissal);
     } else if (dialog.open) {
       dialog.close();
     }
