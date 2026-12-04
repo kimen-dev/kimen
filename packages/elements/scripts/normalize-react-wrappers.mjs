@@ -7,6 +7,44 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 import { COMPONENT_TAG } from './component-metadata.mjs';
+import requiredEvents from './react-required-events.json' with { type: 'json' };
+
+// Required keys from the pre-controlled-controls wrapper contract remain
+// required for consumers reading those maps. New keys are optional in the
+// exported maps, while registration and callback inference use every key.
+function optionalEventKeys(parsed, replacements) {
+  const optionalMaps = new Set();
+  for (const statement of parsed.statements) {
+    if (
+      !ts.isTypeAliasDeclaration(statement) ||
+      !statement.name.text.endsWith('Events') ||
+      !ts.isTypeLiteralNode(statement.type)
+    )
+      continue;
+    const name = statement.name.text;
+    const required = requiredEvents[name] ?? [];
+    for (const member of statement.type.members) {
+      if (!ts.isPropertySignature(member) || !ts.isIdentifier(member.name)) continue;
+      if (required.includes(member.name.text)) continue;
+      optionalMaps.add(name);
+      if (!member.questionToken) replacements.push([member.name.end, member.name.end, '?']);
+    }
+  }
+  function visit(node) {
+    if (
+      ts.isTypeReferenceNode(node) &&
+      ts.isIdentifier(node.typeName) &&
+      optionalMaps.has(node.typeName.text)
+    ) {
+      const parent = node.parent;
+      if (!(ts.isTypeReferenceNode(parent) && parent.typeName.getText(parsed) === 'Required')) {
+        replacements.push([node.getStart(parsed), node.end, `Required<${node.typeName.text}>`]);
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  if (optionalMaps.size) visit(parsed);
+}
 
 export function normalizeReactWrapper(source, file) {
   const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
@@ -29,8 +67,9 @@ export function normalizeReactWrapper(source, file) {
       replacements.push([module.getStart(parsed) + 1, module.end - 1, './runtime.js']);
     }
   }
+  optionalEventKeys(parsed, replacements);
   let normalized = source;
-  for (const [start, end, value] of replacements.reverse()) {
+  for (const [start, end, value] of replacements.sort(([a], [b]) => b - a)) {
     normalized = normalized.slice(0, start) + value + normalized.slice(end);
   }
   return normalized

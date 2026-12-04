@@ -81,3 +81,10 @@ Feature: Persistent button selection
     When the person taps within its minimum touch target
     Then the button changes selection
     And selection preserves the minimum target and the painted control size
+
+  # S13
+  Scenario: A controlled text toggle stays app-owned inside a form
+    Given a controlled ki-button that the application selected after accepting a retry
+    When the form is reset
+    Then the button stays pressed and contributes no form data
+    And no activation or change is emitted
