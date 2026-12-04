@@ -789,14 +789,20 @@ describe('ki-dialog in a real browser', () => {
     await expect.poll(() => closed).toEqual([1]);
   });
 
-  it.each([false, true])(
-    'S1 S19 S25 drains requests made during beforetoggle (veto: %s)',
-    async (veto) => {
+  it.each([
+    ['close()', false],
+    ['open=false', false],
+    ['close()', true],
+  ] as const)(
+    'S1 S19 S25 drains requests made during beforetoggle (%s, veto: %s)',
+    async (close, veto) => {
       cleanup();
       const el = await mountDialog();
       const dialog = internalDialog(el);
       const events: [string, number][] = [];
       el.addEventListener('ki-open', (event) => {
+        expect(el.open).toBe(true);
+        expect(dialog.matches(':modal')).toBe(true);
         events.push(['open', (event as KiOpenEvent).detail.openingId]);
       });
       el.addEventListener('ki-close', (event) => {
@@ -806,7 +812,8 @@ describe('ki-dialog in a real browser', () => {
         'beforetoggle',
         (event) => {
           if (veto) event.preventDefault();
-          void el.close();
+          if (close === 'close()') void el.close();
+          else el.open = false;
         },
         { once: true },
       );

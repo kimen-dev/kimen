@@ -209,8 +209,9 @@ export class KiDialog {
   private disconnectInvokers: (() => void) | undefined;
 
   @Watch('open')
-  protected handleOpenChange(open: boolean): void {
+  protected handleOpenChange(): void {
     if (this.writingOpen) return;
+    const { open } = this;
     this.presentationQueue().run(() => {
       if (open) void this.present();
       else this.closeWithReason('method');
@@ -293,7 +294,7 @@ export class KiDialog {
   private arm(): void {
     document.addEventListener('keydown', this.handleKeyDown, { capture: true });
     this.syncFooterVisibility();
-    this.handleOpenChange(this.open);
+    this.handleOpenChange();
   }
 
   /**
@@ -765,6 +766,7 @@ export class KiDialog {
       this.confirmPresentation();
       this.presentationAttempt = undefined;
       if (dialog.open && dialog.matches(':modal')) {
+        this.setHostOpen(true);
         this.releaseModal?.();
         this.releaseModal = registerOverlayModal(dialog);
       } else {
