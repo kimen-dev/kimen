@@ -3,9 +3,8 @@ import { readFileSync } from 'node:fs';
 
 import { nativeThemeExports } from '../../packages/react-native/scripts/tokens/theme-entries.mjs';
 
-// Spec 302 with the Calendar opacity fallback measures 698,567 B packed with bundled zlib
-// and 3,261,050 B unpacked.
-const limits = { size: 698_631, unpackedSize: 3_261_114 };
+// The Calendar backdrop fix measures 698,616 B packed with bundled zlib and 3,261,197 B unpacked.
+const limits = { size: 698_631, unpackedSize: 3_261_261 };
 const [pack] = JSON.parse(
   execFileSync(
     'npm',

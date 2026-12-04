@@ -66,19 +66,23 @@ const calendarAction = {
 
 function eventMarkPaint(tokens: NativeTokens, mark: string, fill: string) {
   const surface = tokens['ki-calendar-bg'];
-  if (formContrast(mark, fill, surface) >= 3) return { color: mark, keylines: [] };
+  const page = tokens['ki-surface-s0'];
+  const backdrop = formComposite(fill, formComposite(surface, page));
+  if (formContrast(mark, backdrop, page) >= 3) return { color: mark, keylines: [] };
 
-  const backdrop = formComposite(fill, surface);
   const outer = formInk(tokens, surface, backdrop);
   if (formContrast(mark, outer, backdrop) >= 3) return { color: mark, keylines: [outer] };
 
   const light = tokens['ki-surface-white'];
   const dark = tokens['ki-surface-black'];
-  const darkRatio = formContrast(mark, dark, backdrop);
-  const lightRatio = formContrast(mark, light, backdrop);
+  const keyline = formComposite(outer, backdrop);
+  const score = (ink: string) =>
+    Math.min(formContrast(ink, outer, backdrop), formContrast(mark, ink, keyline));
+  const darkRatio = score(dark);
+  const lightRatio = score(light);
   if (Math.max(darkRatio, lightRatio) < 3) {
-    // At low opacity even the strongest keyline cannot separate the mark.
-    return { color: formInk(tokens, backdrop, outer), keylines: [outer] };
+    // The row already contrasts with the outer keyline as it is painted here.
+    return { color: backdrop, keylines: [outer] };
   }
   return { color: mark, keylines: [outer, darkRatio >= lightRatio ? dark : light] };
 }

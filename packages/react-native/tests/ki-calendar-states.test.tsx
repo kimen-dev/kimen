@@ -308,38 +308,45 @@ it('S5 separates the category mark when its fill and the pressed row need differ
   expect(result.colors).toHaveLength(3);
 });
 
-it('S5 keeps a translucent event mark visible when both keyline inks fall short', async () => {
-  const date = '2026-11-18';
-  const color = '#ffffff33';
-  const fill = '#ffffff';
-  await renderData(
-    <KiCalendar
-      date={date}
-      view="day"
-      locale="en-US"
-      events={[{ id: 'release', title: 'Review', start: date, calendar: 'D' }]}
-    />,
-    [calendar],
-    {
-      scheme: 'light',
-      tokens: {
-        'ki-calendar-series-1': color,
-        'ki-button-quaternary-neutral-active-bg': fill,
+it.each([
+  { fill: '#ffffff', surface: '#ffffff' },
+  { fill: '#8a8a8a', surface: '#00000089' },
+  { fill: '#8a8a8a80', surface: '#00000089' },
+])(
+  'S5 keeps a translucent event mark visible over $fill and $surface',
+  async ({ fill, surface }) => {
+    const date = '2026-11-18';
+    const color = '#ffffff33';
+    const page = '#ffffff';
+    await renderData(
+      <KiCalendar
+        date={date}
+        view="day"
+        locale="en-US"
+        events={[{ id: 'release', title: 'Review', start: date, calendar: 'D' }]}
+      />,
+      [calendar],
+      {
+        scheme: 'light',
+        tokens: {
+          'ki-calendar-series-1': color,
+          'ki-calendar-bg': surface,
+          'ki-surface-s0': page,
+          'ki-button-quaternary-neutral-active-bg': fill,
+        },
       },
-    },
-  );
-  const event = screen.getByRole('button', { name: 'Review, All day, D' });
-  await fireEvent(event, 'pressIn');
-  const tokens = calendar.select({ scheme: 'light' });
-  const result = eventMarkPaint(
-    event,
-    tokens['ki-calendar-event-mark-size'],
-    paintColor(tokens['ki-calendar-bg']).rgb,
-  );
-  expect(Math.min(...result.ratios)).toBeGreaterThanOrEqual(3);
-  expect(result.colors.length).toBeGreaterThan(1);
-  expect(paintColor(result.colors.at(-1)).opacity).toBe(1);
-});
+    );
+    const event = screen.getByRole('button', { name: 'Review, All day, D' });
+    await fireEvent(event, 'pressIn');
+    const tokens = calendar.select({ scheme: 'light' });
+    const calendarBackdrop = painted(surface, paintColor(page).rgb);
+    const result = eventMarkPaint(event, tokens['ki-calendar-event-mark-size'], calendarBackdrop);
+    expect(result.fill).toEqual(painted(fill, calendarBackdrop));
+    expect(Math.min(...result.ratios)).toBeGreaterThanOrEqual(3);
+    expect(result.colors.length).toBeGreaterThan(1);
+    expect(paintColor(result.colors.at(-1)).opacity).toBe(1);
+  },
+);
 
 it.each(profiles)(
   'S5 keeps a distinct current-day cue through focus and press in %s',
