@@ -69,7 +69,7 @@ Feature: Select
     Given a select in a browser without CSS anchor positioning
     When the user opens the list with the keyboard
     Then the list aligns with its trigger even outside a clipping container
-    And it stays aligned as the container scrolls or room runs out below the trigger
+    And it stays aligned during scrolling, clipping and layout changes
     And the highlighted option can be committed from the keyboard
 
   # Family: keyboard path
