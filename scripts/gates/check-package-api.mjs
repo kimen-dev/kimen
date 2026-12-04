@@ -25,8 +25,43 @@ async function readCommitted(path) {
   }
 }
 
-export async function checkPackageApi({ root, packages = GENERATIVE_PACKAGES, write = false }) {
+const reactNextDeclaration = 'changes/api/packages/react-next.release.json';
+
+async function checkReactNextRelease(root) {
+  const declaration = JSON.parse((await readCommitted(join(root, reactNextDeclaration))) ?? 'null');
+  if (
+    declaration?.package !== '@kimen/react' ||
+    declaration.subpath !== './next' ||
+    declaration.semver !== 'minor'
+  ) {
+    return `@kimen/react/next requires a minor declaration in ${reactNextDeclaration}`;
+  }
+  const manifest = JSON.parse(await readFile(join(root, 'packages/react/package.json'), 'utf8'));
+  const entrypoint = manifest.exports?.['./next'];
+  if (
+    manifest.type !== 'module' ||
+    typeof declaration.entrypoint?.types !== 'string' ||
+    typeof declaration.entrypoint?.node?.import !== 'string' ||
+    Object.keys(declaration.entrypoint).join(',') !== 'types,node' ||
+    Object.keys(declaration.entrypoint.node).join(',') !== 'import' ||
+    JSON.stringify(entrypoint) !== JSON.stringify(declaration.entrypoint)
+  ) {
+    return '@kimen/react/next changed its declared Node import and type entry';
+  }
+  return null;
+}
+
+export async function checkPackageApi({
+  root,
+  packages = GENERATIVE_PACKAGES,
+  write = false,
+  checkReactNext = packages === GENERATIVE_PACKAGES,
+}) {
   const problems = [];
+  if (checkReactNext) {
+    const problem = await checkReactNextRelease(root);
+    if (problem) problems.push(problem);
+  }
   for (const { name, directory, snapshot: snapshotPath, dataExports } of packages) {
     const packageRoot = join(root, directory);
     const packageJson = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));

@@ -284,3 +284,41 @@ test('the gate covers React Native, Animation and the four generative packages',
   );
   assert.equal(Object.isFrozen(GENERATIVE_PACKAGES), true);
 });
+
+test('S18 the React server subpath requires a minor declaration that pins Node and types', async (t) => {
+  const root = await aRepository(t);
+  const entrypoint = { types: './dist/next.d.ts', node: { import: './dist/next.js' } };
+  const manifest = (entry) =>
+    put(
+      root,
+      'packages/react/package.json',
+      JSON.stringify({
+        name: '@kimen/react',
+        type: 'module',
+        exports: { './next': entry },
+      }),
+    );
+  const path = 'changes/api/packages/react-next.release.json';
+  const declare = (semver = 'minor') =>
+    put(
+      root,
+      path,
+      JSON.stringify({
+        package: '@kimen/react',
+        subpath: './next',
+        semver,
+        entrypoint,
+      }),
+    );
+  const checked = () => checkPackageApi({ root, packages: [], checkReactNext: true });
+  await manifest(entrypoint);
+  assert.match((await checked()).problems.join('\n'), /React.*minor declaration/iu);
+  await declare('patch');
+  assert.match((await checked()).problems.join('\n'), /minor declaration/iu);
+  await declare();
+  assert.deepEqual((await checked()).problems, []);
+  await manifest({ import: './dist/next.js', types: './dist/next.d.ts' });
+  assert.match((await checked()).problems.join('\n'), /Node import and type entry/iu);
+  await manifest({ ...entrypoint, types: './dist/index.d.ts' });
+  assert.match((await checked()).problems.join('\n'), /Node import and type entry/iu);
+});
