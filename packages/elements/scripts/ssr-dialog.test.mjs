@@ -78,3 +78,18 @@ test('S16: initially open menu and notification panels are readable without the 
     assert.ok(panel.textContent.includes(label), tag);
   }
 });
+
+test('S16: an initially open tour presents its authored instructions without layout', async () => {
+  const { html } = await renderToString(
+    `<button id="import">Import</button><ki-tour open>
+       <ki-tour-step for="import" heading="Import data">Choose a CSV.</ki-tour-step>
+     </ki-tour>`,
+    { fullDocument: false, removeUnusedStyles: false },
+  );
+  const host = createFragment(html).querySelector('ki-tour');
+  const panel = host
+    ?.querySelector('template')
+    ?.content.querySelector('[part="panel"]:not([popover])');
+  assert.equal(panel?.querySelector('h2')?.textContent?.trim(), 'Import data');
+  assert.equal(panel?.querySelector('[part="body"]')?.textContent?.trim(), 'Choose a CSV.');
+});
