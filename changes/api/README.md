@@ -6,10 +6,13 @@ The normative schema is
 
 ## Layout
 
-- The production baseline comes from the newest stable tag on protected main.
-  The gate verifies its index and component shards together. A local run needs
-  that tag and its Git objects. `baselines/<version>.json` holds frozen snapshots
-  for explicit historical comparisons.
+- The production baseline comes from the newest `published/vX.Y.Z` marker on
+  protected main. The release workflow writes the marker after completing npm
+  publication for the entire candidate. Until the first marker exists, the gate
+  uses the newest stable tag from before the marker protocol. The gate verifies
+  the tag's index and component shards together. A local run needs the tag and
+  its Git objects. `baselines/<version>.json` holds frozen snapshots for
+  explicit historical comparisons.
 - `<feature>.json` declares one public change. It records the protected
   baseline, affected packages, release class, rationale and exact delta
   fingerprints. The gate reads every declaration at this directory level.

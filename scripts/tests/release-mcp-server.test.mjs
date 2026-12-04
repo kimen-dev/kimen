@@ -26,14 +26,18 @@ test('S7 installs the locally packed MCP server and completes its stdio handshak
     cwd: staging,
     env: { HOME: root, PATH: process.env.PATH, npm_config_cache: join(root, 'cache') },
   });
-  const [{ filename, unpackedSize }] = JSON.parse(stdout);
+  const [{ filename, files, unpackedSize }] = JSON.parse(stdout);
   const tarball = await readFile(join(staging, filename));
   const size = packedTarballSize(gunzipSync(tarball));
-  const { budget } = packageContentRules['@kimen/mcp-server'];
+  const { assets, budget } = packageContentRules['@kimen/mcp-server'];
   assert.ok(size <= budget.packed, `Packed MCP tarball: ${size} B > ${budget.packed} B`);
   assert.ok(
     unpackedSize <= budget.unpacked,
     `Unpacked MCP tarball: ${unpackedSize} B > ${budget.unpacked} B`,
+  );
+  assert.deepEqual(
+    files.map(({ path }) => path).sort(),
+    [...assets, 'dist/kimen-mcp.mjs', 'LICENSE', 'NOTICE', 'package.json', 'README.md'].sort(),
   );
   const published = JSON.parse(await readFile(join(staging, 'package.json'), 'utf8'));
   assert.equal(published.nx, undefined);

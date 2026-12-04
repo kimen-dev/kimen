@@ -1,5 +1,5 @@
 import { parseHttpSource, readHttpSource } from '../components/ki-sources/sources-hostname.js';
-import { absoluteHttpInput, escapeHttpTail } from './url-scheme.js';
+import { absoluteHttpInput, escapeHttpDestinationInput } from './url-scheme.js';
 export {
   artifactPreviewUrl,
   escapeNavigationTail,
@@ -16,6 +16,6 @@ export function absoluteHttpOrigin(value: string): string | null {
 
 /** Serialize a link using the same canonical authority as the native origin policy. */
 export function absoluteHttpDestination(value: string): string | undefined {
-  const input = absoluteHttpInput(escapeHttpTail(value));
+  const input = absoluteHttpInput(escapeHttpDestinationInput(value));
   return input ? parseHttpSource(input)?.destination : undefined;
 }

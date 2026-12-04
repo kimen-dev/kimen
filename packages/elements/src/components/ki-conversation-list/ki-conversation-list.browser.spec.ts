@@ -273,6 +273,21 @@ it('S8: links to the replacement character for an unmatched surrogate', async ()
     .toHaveAttribute('href', 'https://example.org/notes-%EF%BF%BD');
 });
 
+it('S8: keeps a link when the username and password contain unmatched surrogates', async () => {
+  const history = mount();
+  history.items = [
+    {
+      id: 'release',
+      title: 'Release notes',
+      updated: Date.now(),
+      href: 'https://name\ud800:pw\udc00@example.org/notes',
+    },
+  ];
+  await expect
+    .element(page.getByRole('link', { name: 'Release notes', exact: true }))
+    .toHaveAttribute('href', 'https://name%EF%BF%BD:pw%EF%BF%BD@example.org/notes');
+});
+
 it('S9: shows plain metadata and describes the title without renaming it', async () => {
   const history = mount();
   history.items = (history.items ?? []).map((row) =>

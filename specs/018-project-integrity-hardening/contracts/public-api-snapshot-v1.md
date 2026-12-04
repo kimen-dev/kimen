@@ -69,9 +69,12 @@ anything else fails the gate. Internal DTCG type/default representation
 changes — and changes in how the stylesheets carry the same effective values —
 do not override this published CSS contract.
 
-The production gate reads the newest stable tag on protected main and verifies
-the snapshot digest across its index and component shards. The local Git
-repository must contain that release. Explicit historical baselines can use
+The production gate reads the newest `published/vX.Y.Z` marker on protected
+main and verifies the snapshot digest across its index and component shards.
+The release workflow records that marker after all candidate packages reach npm.
+Until the first marker exists, the gate uses the newest stable release tag
+from before the marker protocol. The local Git repository must contain that
+release. Explicit historical baselines can use
 `changes/api/baselines/<version>.json`. A missing baseline is allowed only for
 an explicit first-release declaration.
 

@@ -55,23 +55,33 @@ export function absoluteHttpOrigin(value: string): string | null {
   return absoluteHttpUrl(value)?.origin ?? null;
 }
 
-/** Apply the URL parser's USVString replacement and space encoding to a navigation tail. */
-export function escapeNavigationTail(value: string): string {
-  // Under /u, the surrogate range matches only isolated code units.
-  return value.replaceAll(/[ \ud800-\udfff]/gu, (character) =>
-    character === ' ' ? '%20' : '%EF%BF%BD',
+function escapeIsolatedSurrogates(value: string): string {
+  // Match a valid pair first, then replace any remaining surrogate code unit.
+  return value.replaceAll(/[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g, (unit) =>
+    unit.length === 2 ? unit : '%EF%BF%BD',
   );
 }
 
-/** Leave the authority intact for strict validation. */
-export function escapeHttpTail(value: string): string {
+/** Apply the URL parser's USVString replacement and space encoding to a navigation tail. */
+export function escapeNavigationTail(value: string): string {
+  return escapeIsolatedSurrogates(value).replaceAll(' ', '%20');
+}
+
+/** Apply the shared replacement to userinfo and the tail while leaving host validation intact. */
+export function escapeHttpDestinationInput(value: string): string {
   const authority = /^https?:\/\/[^/\\?#]*/iu.exec(value)?.[0];
-  return authority ? authority + escapeNavigationTail(value.slice(authority.length)) : value;
+  if (!authority) return value;
+  const hostStart = authority.lastIndexOf('@') + 1;
+  return (
+    escapeIsolatedSurrogates(authority.slice(0, hostStart)) +
+    authority.slice(hostStart) +
+    escapeNavigationTail(value.slice(authority.length))
+  );
 }
 
 /** Serialize one absolute HTTP(S) destination for a link. */
 export function absoluteHttpDestination(value: string): string | undefined {
-  return absoluteHttpUrl(escapeHttpTail(value))?.href;
+  return absoluteHttpUrl(escapeHttpDestinationInput(value))?.href;
 }
 
 /** Absolute, credential-free HTTPS URL for a sandboxed artifact preview. */
