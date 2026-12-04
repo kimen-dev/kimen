@@ -371,3 +371,33 @@ it('S19 keeps pagination paint tokens and flags out of shared controls', () => {
     expect(source).not.toMatch(/ki-pagination|paginationPaint/u);
   }
 });
+
+it('S21 restores generated actions as an authored slot renders null and reappears', async () => {
+  function Authored({ shown }: { shown: boolean }) {
+    return shown ? <KiButton href="?page=6">Next results</KiButton> : null;
+  }
+
+  const request = jest.fn<PageRequest>();
+  const viewOf = (shown: boolean) => (
+    <KiPagination {...page} next={<Authored shown={shown} />} onKiPageChange={request} />
+  );
+  const view = await renderData(viewOf(true), groups);
+  const authoredLayout = (height: number) =>
+    fireEvent(first(nav().children.filter((child) => typeof child !== 'string')), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 640, height } },
+    });
+  await authoredLayout(44);
+  expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+
+  await view.rerender(dataView(viewOf(false), groups));
+  await authoredLayout(0);
+  expect(previous()).toBeOnTheScreen();
+  await fireEvent.press(next());
+  expect(request).toHaveBeenCalledWith({ page: 6 });
+
+  await view.rerender(dataView(viewOf(true), groups));
+  await authoredLayout(44);
+  expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+});

@@ -248,8 +248,6 @@ The marker and details slots accept strings, numbers, and fragments containing t
 
 Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation.
 
-An authored pagination slot counts as present when it contains a React element, even if that element’s component returns `null`. Put the condition at the slot boundary (`{show && <Authored />}`) so generated actions can appear while the authored action is absent.
-
 Calendar emits the visible interval with an exclusive end. In month view, additional events expand in the day cell. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual actions. Selecting a day or page requires activation.
 
 [Native data and time contract](../../specs/288-react-native-data-leaf/spec.md)
