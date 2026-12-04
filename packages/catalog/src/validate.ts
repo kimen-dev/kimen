@@ -41,7 +41,7 @@ import {
   readChartProp,
   type ChartPropKind,
 } from './chart-props.js';
-import { DIALOG_TAG, isDialogCommand, isDialogInvoker } from './dialog-commands.js';
+import { DIALOG_TAG, isDialogCommand, isDialogInvoker } from './dialog-policy.js';
 import { catalogStructure } from './generated/catalog-structure.js';
 import { isFile } from './generated/file-tree-input.js';
 import { artifactPreviewUrl } from './generated/url-scheme.js';
@@ -54,11 +54,12 @@ import {
   isTableCell,
   rootViolation,
   textViolation,
-} from './primitives.js';
+} from './primitive-policy.js';
 import { sourceTags } from './source-reference.js';
 import { validTimeSlots } from './time-slot-validation.js';
 import { isUrlProp, urlViolation } from './url-policy.js';
 import { checkWorkflow } from './workflow.js';
+import { utf8Bytes } from './utf8.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
 
 /** Closed scene contract supplied by an opted-in catalog. */
@@ -566,6 +567,15 @@ export const uiSpecShape: { safeParse(data: unknown): unknown } = uiSpecSchema;
  * The declared bounds of a number prop as the message names them, or null
  * when the value lies inside them (S18). Bounds are inclusive.
  */
+function locatedIssue(
+  code: ValidationIssue['code'],
+  path: string,
+  value: string | undefined,
+  message: string,
+): ValidationIssue {
+  return { code, message, path, value };
+}
+
 function rangeViolation(value: number, constraint: CatalogPropConstraint): string | null {
   const { minimum, maximum } = constraint;
   const below = minimum !== undefined && value < minimum;
@@ -617,12 +627,14 @@ function checkUrl(
         ? { code: 'url-scheme' as const, reason: 'must be non-blank when supplied' }
         : null);
   if (violation !== null) {
-    context.issues.push({
-      code: violation.code,
-      message: `${component} URL prop "${name}" ${violation.reason}`,
-      path,
-      value,
-    });
+    context.issues.push(
+      locatedIssue(
+        violation.code,
+        path,
+        value,
+        `${component} URL prop "${name}" ${violation.reason}`,
+      ),
+    );
   }
 }
 
@@ -658,6 +670,21 @@ export function acceptsEnumValue(value: unknown, constraint: CatalogPropConstrai
     typeof value === 'string' &&
     (constraint.values?.includes(value) === true ||
       constraint.deprecatedValues?.includes(value) === true)
+  );
+}
+
+function propTypeIssue(
+  component: string,
+  name: string,
+  expected: string,
+  path: string,
+  value: unknown,
+): ValidationIssue {
+  return locatedIssue(
+    'invalid-prop-type',
+    path,
+    String(value),
+    `${component} prop "${name}" expects ${expected}`,
   );
 }
 
@@ -698,12 +725,7 @@ function checkProp(
     case 'number':
     case 'string': {
       if (typeof value !== constraint.type) {
-        issues.push({
-          code: 'invalid-prop-type',
-          message: `${component} prop "${name}" expects a ${constraint.type} value`,
-          path,
-          value: String(value),
-        });
+        issues.push(propTypeIssue(component, name, `a ${constraint.type} value`, path, value));
         return;
       }
       if (
@@ -722,37 +744,35 @@ function checkProp(
         checkSerializedViewerInput(component, name, value, path, issues);
       const range = typeof value === 'number' ? rangeViolation(value, constraint) : null;
       if (range !== null) {
-        issues.push({
-          code: 'prop-out-of-range',
-          message: `${component} prop "${name}" must be ${range}`,
-          path,
-          value: String(value),
-        });
+        issues.push(
+          locatedIssue(
+            'prop-out-of-range',
+            path,
+            String(value),
+            `${component} prop "${name}" must be ${range}`,
+          ),
+        );
       }
       return;
     }
     case 'number-or-string': {
       if (!acceptsNumberOrString(value)) {
-        issues.push({
-          code: 'invalid-prop-type',
-          message: `${component} prop "${name}" expects a number or string value`,
-          path,
-          value: String(value),
-        });
+        issues.push(propTypeIssue(component, name, `a number or string value`, path, value));
       }
       return;
     }
     case 'enum': {
       const values = constraint.values ?? [];
       if (!acceptsEnumValue(value, constraint)) {
-        issues.push({
-          code: 'invalid-prop-type',
-          message: `${component} prop "${name}" expects one of ${values
-            .map((allowed) => `"${allowed}"`)
-            .join(', ')}`,
-          path,
-          value: String(value),
-        });
+        issues.push(
+          propTypeIssue(
+            component,
+            name,
+            `one of ${values.map((allowed) => `"${allowed}"`).join(', ')}`,
+            path,
+            value,
+          ),
+        );
       }
       return;
     }
@@ -782,14 +802,16 @@ function checkRequiredProps(
     const deliberatelyEmpty = constraint.allowEmpty === true && value === '';
     const blank = typeof value === 'string' && value.trim() === '' && !deliberatelyEmpty;
     if (value === undefined || blank) {
-      issues.push({
-        code: 'missing-required-prop',
-        message: blank
-          ? `${node.component} requires a non-blank value for the prop "${name}"`
-          : `${node.component} requires the prop "${name}"`,
-        path: `${path}.props.${name}`,
-        value: name,
-      });
+      issues.push(
+        locatedIssue(
+          'missing-required-prop',
+          `${path}.props.${name}`,
+          name,
+          blank
+            ? `${node.component} requires a non-blank value for the prop "${name}"`
+            : `${node.component} requires the prop "${name}"`,
+        ),
+      );
     }
   }
 }
@@ -808,21 +830,25 @@ function checkId(
     return;
   }
   if (!NODE_ID_GRAMMAR.test(node.id)) {
-    issues.push({
-      code: 'invalid-id',
-      message: `node id "${node.id}" does not match ${NODE_ID_GRAMMAR.source}`,
-      path: `${path}.id`,
-      value: node.id,
-    });
+    issues.push(
+      locatedIssue(
+        'invalid-id',
+        `${path}.id`,
+        node.id,
+        `node id "${node.id}" does not match ${NODE_ID_GRAMMAR.source}`,
+      ),
+    );
     return;
   }
   if (ids.has(node.id)) {
-    issues.push({
-      code: 'duplicate-id',
-      message: `node id "${node.id}" is already used by another node`,
-      path: `${path}.id`,
-      value: node.id,
-    });
+    issues.push(
+      locatedIssue(
+        'duplicate-id',
+        `${path}.id`,
+        node.id,
+        `node id "${node.id}" is already used by another node`,
+      ),
+    );
     return;
   }
   ids.set(node.id, node.component);
@@ -879,24 +905,28 @@ export function checkCommandTargets(scope: NodeValidationScope): ValidationIssue
   const issues: ValidationIssue[] = [];
   for (const { id, path } of scope.commandTargets) {
     if (scope.ids.get(id) !== DIALOG_TAG) {
-      issues.push({
-        code: 'invalid-command-target',
-        message: `commandfor "${id}" must refer to a ${DIALOG_TAG} in the same surface`,
-        path,
-        value: id,
-      });
+      issues.push(
+        locatedIssue(
+          'invalid-command-target',
+          path,
+          id,
+          `commandfor "${id}" must refer to a ${DIALOG_TAG} in the same surface`,
+        ),
+      );
     }
   }
   // Spec 152: a reference names a node of the same spec or surface. An id
   // no node carries would resolve in the host page, outside the surface.
   for (const { id, path } of scope.references) {
     if (!scope.ids.has(id)) {
-      issues.push({
-        code: 'invalid-reference',
-        message: `"${id}" names no node of the same surface; a reference may only name a node id of the spec`,
-        path,
-        value: id,
-      });
+      issues.push(
+        locatedIssue(
+          'invalid-reference',
+          path,
+          id,
+          `"${id}" names no node of the same surface; a reference may only name a node id of the spec`,
+        ),
+      );
     }
   }
   // Spec 153: a collected field is a node of the same spec or surface whose
@@ -904,19 +934,23 @@ export function checkCommandTargets(scope: NodeValidationScope): ValidationIssue
   for (const { id, path } of scope.collects) {
     const component = scope.ids.get(id);
     if (component === undefined) {
-      issues.push({
-        code: 'collect-unknown-node',
-        message: `collect names "${id}", which no node of the same surface carries as its id`,
-        path,
-        value: id,
-      });
+      issues.push(
+        locatedIssue(
+          'collect-unknown-node',
+          path,
+          id,
+          `collect names "${id}", which no node of the same surface carries as its id`,
+        ),
+      );
     } else if (!scope.collectable.has(id)) {
-      issues.push({
-        code: 'collect-no-value',
-        message: `collect names "${id}", a ${component} that declares no checked, selected or value to collect`,
-        path,
-        value: id,
-      });
+      issues.push(
+        locatedIssue(
+          'collect-no-value',
+          path,
+          id,
+          `collect names "${id}", a ${component} that declares no checked, selected or value to collect`,
+        ),
+      );
     }
   }
   return issues;
@@ -925,12 +959,14 @@ export function checkCommandTargets(scope: NodeValidationScope): ValidationIssue
 /** One declared action name, or `undeclared-action` at `path`. */
 function checkDeclaredAction(action: string, path: string, context: CheckContext): void {
   if (!context.declaredActions.has(action)) {
-    context.issues.push({
-      code: 'undeclared-action',
-      message: `action "${action}" is not declared in the spec's action list`,
-      path,
-      value: action,
-    });
+    context.issues.push(
+      locatedIssue(
+        'undeclared-action',
+        path,
+        action,
+        `action "${action}" is not declared in the spec's action list`,
+      ),
+    );
   }
 }
 
@@ -961,12 +997,14 @@ function checkAction(
     node.component === 'ki-markdown' ||
     sourceTags.has(node.component)
   ) {
-    context.issues.push({
-      code: 'action-not-allowed',
-      message: `the ${native ? 'native ' : ''}element ${node.component} cannot bind an action`,
-      path: at,
-      value: typeof action === 'string' ? action : node.component,
-    });
+    context.issues.push(
+      locatedIssue(
+        'action-not-allowed',
+        at,
+        typeof action === 'string' ? action : node.component,
+        `the ${native ? 'native ' : ''}element ${node.component} cannot bind an action`,
+      ),
+    );
     return;
   }
   if (typeof action === 'string') {
@@ -1573,7 +1611,7 @@ export function toPlainData(
   labels: WallLabels = SPEC_LABELS,
 ): { data: unknown; issues: readonly ValidationIssue[] } {
   if (typeof input === 'string') {
-    const byteLength = new TextEncoder().encode(input).length;
+    const byteLength = utf8Bytes(input);
     if (byteLength > maxBytes) {
       return {
         data: undefined,

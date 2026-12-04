@@ -8,3 +8,7 @@ declare class URL {
   readonly password: string;
   readonly href: string;
 }
+
+declare const performance: { now(): number };
+declare function setTimeout(callback: () => void, delay: number): number;
+declare function structuredClone<T>(value: T): T;

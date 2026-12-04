@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import '#kimen-glyph/chevron-down';
 import '#kimen-glyph/chevron-up';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
 import { plainText } from './ai-content.js';
 import { resolveKiPlanStepProps } from './generated/ki-plan-step.js';
@@ -77,3 +78,5 @@ export function KiPlanStep(props: KiPlanStepProps): ReactElement {
     </View>
   );
 }
+
+canonicalGenUiViews.set(KiPlanStep, 'ki-plan-step');

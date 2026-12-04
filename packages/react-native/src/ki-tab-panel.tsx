@@ -2,6 +2,7 @@ import { use } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { resolveKiTabPanelProps } from './generated/ki-tab-panel.js';
 import type { KiTabPanelProps } from './generated/ki-tab-panel.js';
 import { TabPanelContext } from './tab-context.js';
@@ -40,3 +41,5 @@ export function KiTabPanel(props: KiTabPanelProps): ReactElement {
     </View>
   );
 }
+
+canonicalGenUiViews.set(KiTabPanel, 'ki-tab-panel');
