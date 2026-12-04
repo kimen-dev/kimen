@@ -384,9 +384,12 @@ describe('agent surfaces', () => {
     expect(declaration.members.map((member: ManifestMember) => member.name)).toEqual([
       'command',
       'commandfor',
+      'controlled',
+      'controls',
       'current',
       'disabled',
       'download',
+      'expanded',
       'href',
       'loading',
       'loadingLabel',
@@ -401,7 +404,7 @@ describe('agent surfaces', () => {
       'value',
       'variant',
     ]);
-    expect(declaration.attributes).toHaveLength(18);
+    expect(declaration.attributes).toHaveLength(21);
     expect(declaration.slots).toHaveLength(3);
     expect(declaration.cssParts.map((part: { name: string }) => part.name)).toEqual([
       'button',
@@ -409,6 +412,10 @@ describe('agent surfaces', () => {
       'spinner',
     ]);
     expect(declaration.events).toMatchObject([
+      {
+        name: 'ki-activate',
+        type: { text: 'CustomEvent<{ current: boolean; proposed: boolean }>' },
+      },
       { name: 'ki-change', type: { text: 'CustomEvent<{ selected: boolean }>' } },
     ]);
     expect(declaration.cssProperties).toEqual([]);

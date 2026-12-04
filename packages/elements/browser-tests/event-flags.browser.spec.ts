@@ -624,6 +624,15 @@ const emitters: readonly EventCase[] = [
   },
   {
     tag: 'ki-button',
+    type: 'ki-activate',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-button toggle>Bookmark</ki-button>');
+      await button('Bookmark').click();
+    },
+  },
+  {
+    tag: 'ki-button',
     type: 'ki-change',
     flags: notice,
     trigger: async () => {
@@ -691,6 +700,15 @@ const emitters: readonly EventCase[] = [
       await expect.poll(() => chart.shadowRoot?.querySelectorAll('path.bar').length).toBe(4);
       inShadow(chart, '[part="plot"]', HTMLDivElement).focus();
       await userEvent.keyboard('{End}{Enter}');
+    },
+  },
+  {
+    tag: 'ki-checkbox',
+    type: 'ki-activate',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-checkbox>Europe</ki-checkbox>');
+      await page.getByRole('checkbox', { name: 'Europe', exact: true }).click();
     },
   },
   {
@@ -1207,6 +1225,15 @@ const emitters: readonly EventCase[] = [
     trigger: async () => {
       await mount('<ki-prompt-input label="Message"></ki-prompt-input>');
       await page.getByRole('textbox', { name: 'Message' }).fill('@q');
+    },
+  },
+  {
+    tag: 'ki-rating',
+    type: 'ki-activate',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-rating label="Usefulness"></ki-rating>');
+      await page.getByRole('radio', { name: '3 stars', exact: true }).click();
     },
   },
   {
