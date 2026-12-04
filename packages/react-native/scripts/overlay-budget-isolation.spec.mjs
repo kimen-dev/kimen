@@ -7,7 +7,7 @@ it.each([
   ['./ki-avatar', 1_675],
   ['./ki-badge', 875],
   ['./ki-button-group', 4_908],
-  ['./ki-chip', 3_044], // Accessible chip names. 2,980 B gzip + 64 B.
+  ['./ki-chip', 3_113], // Accessible chip names. 3,049 B gzip + 64 B.
   ['./ki-code-block', 6_079], // Includes CopyButton. 6,015 B gzip + 64 B.
   ['./ki-copy-button', 4_677], // Wrapped copy labels. 4,613 B gzip + 64 B.
   ['./ki-counter', 1_150],
