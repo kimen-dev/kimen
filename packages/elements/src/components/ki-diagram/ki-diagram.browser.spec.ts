@@ -1,6 +1,5 @@
 // @spec:253-ki-diagram
 import material3Css from '@kimen/tokens/css/material3?raw';
-import orbitCss from '@kimen/tokens/css/orbit?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -33,7 +32,12 @@ const invalid = 'flowchart TD\nA --> B\nsubgraph Unsupported';
 
 beforeAll(() => {
   defineCustomElement();
-  styles.textContent = `${tokensCss}\n${material3Css}\n${orbitCss}`;
+  styles.textContent = `${tokensCss}
+${material3Css}
+[data-ki-theme='custom'] {
+  --ki-diagram-bg: light-dark(#f0fff4, #10251c);
+  --ki-diagram-edge-color: light-dark(#164127, #d6ffe2);
+}`;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -348,7 +352,7 @@ it('S12: places the named image heading below a level four section', async () =>
 });
 
 it.each(
-  [...THEMES, 'orbit'].flatMap((theme) =>
+  [...THEMES, 'custom'].flatMap((theme) =>
     SCHEMES.flatMap((scheme) => [false, true].map((more) => ({ theme, scheme, more }))),
   ),
 )(
@@ -378,6 +382,9 @@ it.each(
     expect(Number.parseFloat(label.strokeWidth)).toBeGreaterThan(
       Number.parseFloat(connector.strokeWidth),
     );
+    if (theme === 'custom') {
+      expect(surface).toEqual(parseColor(scheme === 'light' ? '#f0fff4' : '#10251c'));
+    }
     expect(halo).toEqual(surface);
     expect(halo.a).toBe(1);
     expect(Number(label.strokeOpacity)).toBe(1);
