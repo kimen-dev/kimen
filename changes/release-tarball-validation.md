@@ -5,3 +5,4 @@
 - Omit the duplicate source map for the generated explainer data from the published catalog.
 - Validate published tarball contents, package size budgets, and package entry points in required CI. Run the consumer contract fixtures in core and in Chromium.
 - Check that the packed Elements loader requests only displayed components in both esbuild and Vite.
+- Resolve packed consumers from the frozen workspace installation and run the offline release audit across Chromium, Firefox, and WebKit.

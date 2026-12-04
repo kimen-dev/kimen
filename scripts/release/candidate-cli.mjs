@@ -65,13 +65,9 @@ async function verify(arguments_, verifyCandidateImpl, environment, command = 'v
   const allowed = new Set(['--archive', '--sha256']);
   if (command !== 'verify') allowed.add('--npm-cache');
   const options = parseCandidateOptions(arguments_, allowed);
-  const cache =
-    command === 'prime-smoke-cache' || options.has('--npm-cache')
-      ? {
-          npmCache: resolve(required(options, '--npm-cache')),
-          offline: command === 'smoke',
-        }
-      : undefined;
+  const cache = options.has('--npm-cache')
+    ? { npmCache: resolve(required(options, '--npm-cache')) }
+    : undefined;
   return verifyCandidateImpl({
     archivePath: resolve(required(options, '--archive')),
     environment,
@@ -100,9 +96,9 @@ export async function runCandidateCli({
     });
   } else if (command === 'verify') {
     result = await verify(commandArguments, verifyCandidateImpl, environment);
-  } else if (command === 'smoke' || command === 'prime-smoke-cache') {
+  } else if (command === 'smoke') {
     result = await verify(commandArguments, smokeCandidateImpl, environment, command);
-  } else fail('usage: candidate-cli.mjs <build|measure|verify|smoke|prime-smoke-cache> [options]');
+  } else fail('usage: candidate-cli.mjs <build|measure|verify|smoke> [options]');
   stdout.write(`${JSON.stringify(result)}\n`);
   return result;
 }

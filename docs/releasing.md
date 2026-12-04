@@ -115,16 +115,16 @@ outside the set that is not `private` carries one at all.
 
 **Clean-consumer smoke.** Right after it builds the candidate,
 `validate-core` installs the generative UI packages, with elements and
-tokens, from their tarballs into a fresh npm project: third-party
-dependencies such as `zod` come from the registry and lifecycle scripts stay
-off. Each `@kimen/*` package must be installed
+tokens, from their tarballs into a fresh npm project. Third-party
+dependencies such as `zod` come from the frozen workspace installation.
+Lifecycle scripts stay off. Each `@kimen/*` package must be installed
 exactly once, from its tarball. Then each package answers one DOM-free call
 in Node: `validateUiSpec` on a one-node spec, `catalogPrompt` and
 `uiSpecJsonSchema`, an A2UI adapter refusing an unsupported version, and the
 MCP Apps surface resource and the version it announces.
 
 The smoke then gives each framework wrapper a consumer of its own: the
-wrapper and elements from their tarballs, the framework from the registry
+wrapper and elements from their tarballs, the framework from the workspace
 at the exact versions the wrapper develops against (React and its types,
 Vue without the optional `vue-router`, Angular core, common, forms,
 platform-browser and RxJS). The React consumer must not install
@@ -146,32 +146,30 @@ serves each bundle alone and requires a `ki-button` rendered from its own
 lazy chunk with no request outside the bundle
 (`scripts/consumer-loader-bundles.mjs`).
 
-**Offline dry run.** With the workspace dependencies, Chromium and the
-consumer caches prepared, run `bash scripts/gates/gates-suite.sh`. The core
-builds the packages and checks their entry points, sizes, publint and ATTW.
-The tarball gate keeps the candidate in the temporary directory it prints
-and runs both packed consumers on that archive. To repeat the tarball gate
-after a build, pass an unused output directory and the prepared cache:
+**Offline dry run.** Run `bash scripts/gates/gates-suite.sh` with the workspace
+dependencies installed from the frozen pnpm lock and Chromium available.
+The core builds the packages and checks entry points, sizes, publint and
+ATTW. The tarball gate retains the candidate and runs the clean Node
+and packed Chromium consumers on its SHA-256. For local release parity
+after the build, use `--release` with an unused output directory:
 
 ```sh
-bash scripts/gates/cache-env.sh -- bash scripts/gates/gates-tarballs.sh --offline "$output" "$cache"
+bash scripts/gates/cache-env.sh -- bash scripts/gates/gates-tarballs.sh --release "$output" "$cache"
 ```
 
-The Node smoke uses stock npm in offline mode and adds the verified local
-tarballs to its cache before installing. Provisioning third-party
-dependencies and the Chromium binary is a separate, network-enabled step.
-Use the archive and digest from a candidate build and set
-`KIMEN_CONSUMER_CACHE_DIR` to the prepared cache when running the full suite.
+This runs Chromium, Firefox and WebKit and records each engine's exit code
+and log with the archive. Use `--offline` to run the Chromium-only PR check.
+
+Each clean consumer generates an install lockfile from the verified Kimen
+tarballs and third-party packages materialized by the frozen workspace
+install in pnpm's virtual store. The Node smoke seeds stock npm's cache
+from those files and runs `npm ci --offline`. The browser contract uses
+the same files and selects the frozen installer for each documented
+manager. Both checks can start with empty consumer caches. Prepare
+Playwright binaries separately with:
 
 ```sh
-node scripts/release/candidate-cli.mjs prime-smoke-cache \
-  --archive "$archive" --sha256 "$digest" --npm-cache "$cache/npm"
-mkdir -p "$cache/pnpm-prime" "$cache/xdg"
-npm cache add --cache "$cache/npm" @csstools/css-tokenizer@4.0.3
-printf '%s\n' '{"private":true}' >"$cache/pnpm-prime/package.json"
-XDG_CACHE_HOME="$cache/xdg" pnpm --dir "$cache/pnpm-prime" \
-  --store-dir "$cache/pnpm-store" add --ignore-scripts --save-exact @csstools/css-tokenizer@4.0.3
-bash scripts/gates/cache-env.sh -- pnpm --filter @kimen/elements exec playwright install chromium
+bash scripts/gates/cache-env.sh -- pnpm --filter @kimen/elements exec playwright install chromium firefox webkit
 ```
 
 Each wrapper's `NOTICE` follows what its build contains. The Vue wrapper

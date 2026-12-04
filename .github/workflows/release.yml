@@ -141,7 +141,7 @@ jobs:
       # The generative UI packages name one another through workspace ranges
       # the candidate rewrote to its exact version. A fresh npm project
       # installs them from these tarballs, their third-party dependencies
-      # from the registry and lifecycle scripts off, and each package answers
+      # from the frozen workspace installation and lifecycle scripts off, and each package answers
       # one call in Node (scripts/release/consumer-smoke.mjs).
       - name: Smoke the candidate in a clean consumer
         env:
@@ -267,11 +267,6 @@ jobs:
           set -euo pipefail
           archive="$RUNNER_TEMP/downloaded-candidate/candidate.tar"
           consumer_cache="$RUNNER_TEMP/consumer-cache"
-          mkdir -p "$consumer_cache/npm" "$consumer_cache/pnpm-store" "$consumer_cache/xdg" "$consumer_cache/pnpm-prime"
-          # Prime the token checker's parser for both offline installers.
-          npm cache add --cache "$consumer_cache/npm" @csstools/css-tokenizer@4.0.3
-          printf '%s\n' '{"private": true}' >"$consumer_cache/pnpm-prime/package.json"
-          XDG_CACHE_HOME="$consumer_cache/xdg" pnpm --dir "$consumer_cache/pnpm-prime" --store-dir "$consumer_cache/pnpm-store" add --ignore-scripts --save-exact @csstools/css-tokenizer@4.0.3
           NPM_CONFIG_OFFLINE=true npm_config_offline=true node scripts/release/packed-consumer.mjs \
             --archive "$archive" \
             --sha256 "${{ needs.validate-core.outputs.candidate-sha256 }}" \

@@ -445,11 +445,6 @@ jobs:
         run: |
           set -euo pipefail
           cache="$RUNNER_TEMP/consumer-cache"
-          mkdir -p "$cache/pnpm-prime" "$cache/xdg"
-          printf '%s\n' '{"private": true}' >"$cache/pnpm-prime/package.json"
-          npm cache add --cache "$cache/npm" @csstools/css-tokenizer@4.0.3
-          XDG_CACHE_HOME="$cache/xdg" pnpm --dir "$cache/pnpm-prime" --store-dir "$cache/pnpm-store" \
-            add --ignore-scripts --save-exact @csstools/css-tokenizer@4.0.3
           node scripts/release/packed-consumer.mjs \
             --archive "$RUNNER_TEMP/downloaded-candidate/candidate.tar" \
             --sha256 "$CANDIDATE_SHA256" \

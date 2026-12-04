@@ -108,7 +108,7 @@ test('offline smoke seeds stock npm from the candidate and the installed pnpm de
   // These tarballs deliberately have no smoke entry points. Reaching the
   // missing-module error proves the real npm installation ran first.
   await assert.rejects(
-    smokeGenerativeConsumer({ tarballs, version, cache: { npmCache, offline: true } }),
+    smokeGenerativeConsumer({ tarballs, version, cache: { npmCache } }),
     /Cannot find package|Cannot find module/u,
   );
   const cached = spawnSync('npm', ['cache', 'ls', '--offline', '--cache', npmCache], {
