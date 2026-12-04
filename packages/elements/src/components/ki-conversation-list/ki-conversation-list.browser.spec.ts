@@ -249,6 +249,15 @@ it('S8: uses the normalized address of a typed link', async () => {
     .toHaveAttribute('href', 'https://example.com/Draft%20notes');
 });
 
+it('S8: exposes the browser-resolved relative path for a colon after a space', async () => {
+  const history = mount();
+  const href = 'Release notes: v2';
+  history.items = [{ id: 'release', title: 'Release notes', updated: Date.now(), href }];
+  const link = page.getByRole('link', { name: 'Release notes', exact: true });
+  await expect.element(link).toHaveAttribute('href', 'Release%20notes:%20v2');
+  expect((link.element() as HTMLAnchorElement).href).toBe(new URL(href, document.baseURI).href);
+});
+
 it('S9: shows plain metadata and describes the title without renaming it', async () => {
   const history = mount();
   history.items = (history.items ?? []).map((row) =>

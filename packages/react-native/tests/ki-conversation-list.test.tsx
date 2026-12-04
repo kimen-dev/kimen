@@ -192,6 +192,22 @@ it('S8 keeps a relative destination on the open button without a provider router
   expect(open.mock.calls).toEqual([[{ id: 'release' }]]);
 });
 
+it('S8 routes a relative path with a colon after a space', async () => {
+  const route = jest.fn();
+  const open = jest.fn();
+  await renderNavigation(
+    <KiConversationList
+      items={[{ ...items[0], href: 'Release notes: v2' }]}
+      onKiOpenConversation={open}
+    />,
+    groups,
+    { onNavigate: route },
+  );
+  await fireEvent.press(screen.getByRole('link', { name: 'Release notes' }));
+  expect(route.mock.calls).toEqual([['Release%20notes:%20v2']]);
+  expect(open).not.toHaveBeenCalled();
+});
+
 async function withNativeURL(run: () => Promise<void>): Promise<void> {
   const { URL: NativeURL } = jest.requireActual<{ URL: typeof URL }>(
     'react-native/Libraries/Blob/URL',

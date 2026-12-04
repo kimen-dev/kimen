@@ -102,3 +102,14 @@ it('S8 rejects control characters before classifying a destination', () => {
     conversationHref({ id: 'release', title: 'Release notes', updated: 0, href }, true),
   ).toBeUndefined();
 });
+
+it('S8 treats a colon after a space as a relative path', () => {
+  const base = 'https://app.example.org/history/';
+  const href = 'Release notes: v2';
+  const destination = conversationHref(
+    { id: 'release', title: 'Release notes', updated: 0, href },
+    true,
+  );
+  expect(destination).toBe('Release%20notes:%20v2');
+  expect(new URL(destination ?? '', base).href).toBe(new URL(href, base).href);
+});

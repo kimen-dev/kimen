@@ -103,9 +103,9 @@ export function conversationHref(
   if (!hostItems || typeof item.href !== 'string' || /[\p{Cc}]/u.test(item.href)) return;
   const href = item.href.trim();
   if (!href) return;
-  const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(href.replaceAll(' ', ''));
+  const hasScheme = /^[a-z][a-z\d+.-]*:/iu.test(href);
   if (hasScheme) return absoluteHttpDestination(href);
-  return /^\/\/|\\/u.test(href) ? undefined : href;
+  return /^\/\/|\\/u.test(href) ? undefined : href.replaceAll(' ', '%20');
 }
 
 export function conversationMetadata(item: KiConversationHistoryItem): string | undefined {
