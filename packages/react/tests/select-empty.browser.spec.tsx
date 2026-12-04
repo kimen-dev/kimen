@@ -49,6 +49,7 @@ function renderSelects(
       <>
         <Select
           id="property"
+          data-select-fixture-name="property"
           label="Property"
           name="property"
           placeholder={placeholder}
@@ -59,6 +60,7 @@ function renderSelects(
         </Select>
         <Select
           id="omitted"
+          data-select-fixture-name="omitted"
           label="Omitted"
           name="omitted"
           placeholder={placeholder}
@@ -74,6 +76,7 @@ function renderSelects(
         {includeLate && (
           <Select
             id="late"
+            data-select-fixture-name="late"
             label="Late options"
             name="late"
             placeholder={placeholder}
@@ -89,10 +92,13 @@ function renderSelects(
 
 function authorBeforeUpgrade(node: HTMLElement | null): void {
   // Give the unregistered hosts real markup for the surrounding field. The
-  // value alone is supplied through the wrapper before the element exists.
+  // ref runs before the wrapper's layout effect writes properties such as id.
+  // The value alone is supplied through the wrapper before upgrade.
   if (!node) return;
-  node.setAttribute('label', node.id);
-  node.setAttribute('name', node.id);
+  const name = node.dataset['selectFixtureName'];
+  if (!name) throw new Error('missing pre-upgrade fixture name');
+  node.setAttribute('label', name);
+  node.setAttribute('name', name);
   node.setAttribute('placeholder', placeholder);
 }
 
@@ -118,14 +124,15 @@ it(`S34 preserves the React ${version} property through custom element upgrade`,
   expect(customElements.get('ki-select')).toBeUndefined();
   const form = renderSelects(BeforeUpgradeSelect, true, true, true);
   const property = form.querySelector('ki-select[name="property"]');
-  expect(property?.shadowRoot).toBeNull();
+  if (!property) throw new Error('missing unregistered property fixture');
+  expect(property.shadowRoot).toBeNull();
 
   await import('../src/ki-select');
   await expect.poll(() => labels(form)).toEqual(['All', placeholder, 'All', placeholder]);
   expect(new FormData(form).get('property')).toBe('');
   expect(new FormData(form).has('omitted')).toBe(false);
   expect(new FormData(form).get('attribute')).toBe('');
-  expect(property?.hasAttribute('value')).toBe(false);
+  expect(property.hasAttribute('value')).toBe(false);
 
   const late = form.querySelector('ki-select[name="late"]');
   expect(new FormData(form).has('late')).toBe(false);
