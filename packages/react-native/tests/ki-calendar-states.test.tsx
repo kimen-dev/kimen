@@ -131,7 +131,7 @@ const profiles = appearances.flatMap(([label, theme, group, scheme]) =>
   ),
 );
 
-const focusProfiles = appearances.flatMap(([label, select, group, scheme]) =>
+const appearanceProfiles = appearances.flatMap(([label, select, group, scheme]) =>
   [
     { mode: 'standard', increasedContrast: false, reducedTransparency: false },
     { mode: 'increased contrast', increasedContrast: true, reducedTransparency: true },
@@ -145,7 +145,7 @@ const focusProfiles = appearances.flatMap(([label, select, group, scheme]) =>
   })),
 );
 
-it.each(focusProfiles)(
+it.each(appearanceProfiles)(
   'S5 separates the focused selection from its ring in $label',
   async ({ theme, group, scheme, settings }) => {
     await renderData(<KiCalendar date="2026-11-18" locale="en-US" />, [group], { theme, scheme });
@@ -201,9 +201,33 @@ it.each(focusProfiles)(
   },
 );
 
-it.each(profiles)(
-  'S5 keeps all pressed event category marks readable in %s',
-  async (_label, theme, group, scheme, increasedContrast) => {
+function eventMarkPaint(
+  event: ReturnType<typeof screen.getByRole>,
+  size: unknown,
+  surface: number[],
+) {
+  const views = event.queryAll((node) => node.type.startsWith('View'));
+  const mark = first(
+    views.filter(
+      (node) => node.props.accessibilityElementsHidden === true && styles(node).width === size,
+    ),
+  );
+  const colors = [mark, ...mark.queryAll((node) => node !== mark)]
+    .map((node) => styles(node).backgroundColor)
+    .filter((ink): ink is string => typeof ink === 'string');
+  const fill = painted(styles(first(views)).backgroundColor, surface);
+  let backdrop = fill;
+  const ratios = colors.map((color) => {
+    const ratio = contrast(color, backdrop);
+    backdrop = painted(color, backdrop);
+    return ratio;
+  });
+  return { colors, ratios, fill };
+}
+
+it.each(appearanceProfiles)(
+  'S5 keeps every event mark distinct through rest and press in $label',
+  async ({ theme, group, scheme, settings }) => {
     const date = '2026-11-18';
     const categories = ['D', 'A', 'B', 'Work'] as const;
     const series = [
@@ -218,36 +242,71 @@ it.each(profiles)(
       start: date,
       calendar,
     }));
-    jest
-      .spyOn(AccessibilityInfo, 'isDarkerSystemColorsEnabled')
-      .mockResolvedValue(increasedContrast);
     await renderData(
       <KiCalendar date={date} view="day" locale="en-US" events={events} />,
       [group],
       { theme, scheme },
     );
-    const tokenValues = group.select({ scheme, increasedContrast });
+    const tokenValues = group.select({ scheme, ...settings });
     const surface = paintColor(tokenValues['ki-calendar-bg']).rgb;
     const pairs: [string, number][] = [];
     for (const [index, category] of categories.entries()) {
       const event = () => screen.getByRole('button', { name: `Review, All day, ${category}` });
-      await fireEvent(event(), 'pressIn');
-      const views = event().queryAll((node) => node.type.startsWith('View'));
-      const mark = first(
-        views.filter((node) => styles(node).width === tokenValues['ki-calendar-event-mark-size']),
-      );
       const token = first(series.slice(index));
-      expect(styles(mark).backgroundColor).toBe(tokenValues[token]);
-      const pressed = painted(styles(first(views)).backgroundColor, surface);
-      pairs.push([
-        `${token} / pressed event fill`,
-        contrast(styles(mark).backgroundColor, pressed),
-      ]);
+
+      for (const phase of ['rest', 'pressed']) {
+        if (phase === 'pressed') await fireEvent(event(), 'pressIn');
+        const { colors, ratios, fill } = eventMarkPaint(
+          event(),
+          tokenValues['ki-calendar-event-mark-size'],
+          surface,
+        );
+        expect(colors.at(-1)).toBe(tokenValues[token]);
+        const label = screen.getByText(`Review, All day, ${category}`);
+        expect(contrast(styles(label).color, fill)).toBeGreaterThanOrEqual(4.5);
+        for (const [layer, ratio] of ratios.entries()) {
+          const pair = ratios.length === 1 ? 'mark / fill' : `paint layer ${String(layer + 1)}`;
+          pairs.push([`${token} at ${phase}: ${pair}`, ratio]);
+        }
+      }
       await fireEvent(event(), 'pressOut');
     }
     expect(pairs.filter(([, ratio]) => ratio < 3)).toEqual([]);
   },
 );
+
+it('S5 separates the category mark when its fill and the pressed row need different keyline inks', async () => {
+  const date = '2026-11-18';
+  const color = '#555555';
+  const fill = '#a0a0a0';
+  await renderData(
+    <KiCalendar
+      date={date}
+      view="day"
+      locale="en-US"
+      events={[{ id: 'release', title: 'Review', start: date, calendar: 'D' }]}
+    />,
+    [calendar],
+    {
+      scheme: 'light',
+      tokens: {
+        'ki-calendar-series-1': color,
+        'ki-button-quaternary-neutral-active-bg': fill,
+      },
+    },
+  );
+  const event = screen.getByRole('button', { name: 'Review, All day, D' });
+  await fireEvent(event, 'pressIn');
+  const tokens = calendar.select({ scheme: 'light' });
+  const result = eventMarkPaint(
+    event,
+    tokens['ki-calendar-event-mark-size'],
+    paintColor(tokens['ki-calendar-bg']).rgb,
+  );
+  expect(contrast(color, result.fill)).toBeLessThan(3);
+  expect(Math.min(...result.ratios)).toBeGreaterThanOrEqual(3);
+  expect(result.colors).toHaveLength(3);
+});
 
 it.each(profiles)(
   'S5 keeps a distinct current-day cue through focus and press in %s',

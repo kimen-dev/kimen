@@ -25,7 +25,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Control } from './control.js';
 import { useDisclosurePresentation } from './disclosure-presentation.js';
-import { formComposite, formInk } from './form-contrast.js';
+import { formComposite, formContrast, formInk } from './form-contrast.js';
 import { resolveKiCalendarEventProps } from './generated/ki-calendar-event.js';
 import type { KiCalendarEventProps } from './generated/ki-calendar-event.js';
 import { resolveKiCalendarProps } from './generated/ki-calendar.js';
@@ -34,9 +34,10 @@ import type {
   KiCalendarProps,
   KiCalendarRange,
 } from './generated/ki-calendar.js';
+import type { NativeTokens } from './generated/theme-types.js';
 import { GroupedControl } from './grouped-control.js';
 import { KiCalendarEvent } from './ki-calendar-event.js';
-import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
+import { useComponentTheme } from './theme-context.js';
 
 export type {
   KiCalendarProps,
@@ -63,6 +64,63 @@ const calendarAction = {
   size: 'sm',
 } as const;
 
+function markKeylines(tokens: NativeTokens, mark: string, fill: string): string[] {
+  const surface = tokens['ki-calendar-bg'];
+  if (formContrast(mark, fill, surface) >= 3) return [];
+
+  const backdrop = formComposite(fill, surface);
+  const outer = formInk(tokens, surface, backdrop);
+  if (formContrast(mark, outer, backdrop) >= 3) return [outer];
+
+  // When one ink cannot separate both sides, choose the mark's band separately.
+  const light = tokens['ki-surface-white'];
+  const dark = tokens['ki-surface-black'];
+  const inner =
+    formContrast(mark, dark, backdrop) >= formContrast(mark, light, backdrop) ? dark : light;
+  return inner === outer ? [outer] : [outer, inner];
+}
+
+function CalendarEventMark({
+  tokens,
+  color,
+  fill,
+}: {
+  readonly tokens: NativeTokens;
+  readonly color: string;
+  readonly fill: string;
+}): ReactElement {
+  const size = tokens['ki-calendar-event-mark-size'];
+  const band = tokens['ki-control-border-width'];
+  const keylines = markKeylines(tokens, color, fill);
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      pointerEvents="none"
+      style={{ width: size, height: size }}
+    >
+      {keylines.map((backgroundColor, index) => {
+        const outset = band * (keylines.length - index);
+        return (
+          <View
+            key={backgroundColor}
+            style={{
+              position: 'absolute',
+              top: -outset,
+              bottom: -outset,
+              start: -outset,
+              end: -outset,
+              borderRadius: size / 2 + outset,
+              backgroundColor,
+            }}
+          />
+        );
+      })}
+      <View style={[StyleSheet.absoluteFill, { borderRadius: size / 2, backgroundColor: color }]} />
+    </View>
+  );
+}
+
 interface DayProps {
   day: string;
   today: boolean;
@@ -88,9 +146,7 @@ function CalendarDay({
   calendar,
   select,
 }: DayProps) {
-  const themeContext = useThemeContext();
-  const { tokens, typography, direction, boldText, theme, scheme } =
-    useComponentTheme('ki-calendar');
+  const { tokens, typography, direction, boldText } = useComponentTheme('ki-calendar');
   const [expanded, setExpanded] = useState(false);
   const disclosure = useDisclosurePresentation(expanded, setExpanded);
   const [focused, setFocused] = useState(false);
@@ -116,19 +172,6 @@ function CalendarDay({
   const ringOffset = tokens['ki-focus-ring-offset'];
   const surface = tokens['ki-calendar-bg'];
   const pressLayer = tokens['ki-state-layer-pressed'];
-  const eventTheme =
-    theme === 'material3' && scheme === 'dark'
-      ? {
-          ...themeContext,
-          value: {
-            ...themeContext.value,
-            tokens: {
-              ...tokens,
-              'ki-button-quaternary-neutral-active-bg': tokens['ki-state-layer-pressed'],
-            },
-          },
-        }
-      : themeContext;
   const moreCount = month ? Math.max(0, events.length - monthEventLimit) : 0;
   const visible = moreCount ? events.slice(0, monthEventLimit) : events;
   const overflow = expanded && moreCount ? events.slice(monthEventLimit) : [];
@@ -137,7 +180,6 @@ function CalendarDay({
   };
   const more = calendar.moreLabel.replaceAll('{count}', number.format(moreCount));
   const minimumDaySize = tokens['ki-calendar-cell-min-block'];
-  const mark = tokens['ki-calendar-event-mark-size'];
   const renderEvent = (event: ParsedEvent) => {
     const label = [
       event.title,
@@ -148,32 +190,26 @@ function CalendarDay({
       .join(', ');
     const series = String(calendarEventSeries(event.calendar) + 1) as '1' | '2' | '3' | '4';
     return (
-      <Theme.Provider key={event.id} value={eventTheme}>
-        <Control
-          {...calendarAction}
-          label={label}
-          onActivate={() => {
-            if (expanded) setExpanded(false);
-            calendar.onKiEventActivate?.({ id: event.id });
-          }}
-        >
-          {(color) => (
-            <>
-              <View
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-                style={{
-                  backgroundColor: tokens[`ki-calendar-series-${series}`],
-                  width: mark,
-                  height: mark,
-                  borderRadius: mark / 2,
-                }}
-              />
-              <Text style={{ ...text, color, flexShrink: 1 }}>{label}</Text>
-            </>
-          )}
-        </Control>
-      </Theme.Provider>
+      <Control
+        {...calendarAction}
+        key={event.id}
+        label={label}
+        onActivate={() => {
+          if (expanded) setExpanded(false);
+          calendar.onKiEventActivate?.({ id: event.id });
+        }}
+      >
+        {(color, eventFill) => (
+          <>
+            <CalendarEventMark
+              tokens={tokens}
+              color={tokens[`ki-calendar-series-${series}`]}
+              fill={eventFill}
+            />
+            <Text style={{ ...text, color, flexShrink: 1 }}>{label}</Text>
+          </>
+        )}
+      </Control>
     );
   };
   return (
