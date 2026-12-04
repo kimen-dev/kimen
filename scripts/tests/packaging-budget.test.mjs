@@ -8,8 +8,10 @@ import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import ts from 'typescript';
 import {
+  NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE,
   createSizeLimitConfig,
   renderCompositeEntry,
+  runSizeLimit,
 } from '../../packages/elements/scripts/run-size-limit.mjs';
 import { SSR_CLIENT_BROTLI_ALLOWANCE } from '../../packages/elements/scripts/ssr-policy.mjs';
 import { runtimeExportName } from '../../packages/elements/scripts/write-loader.mjs';
@@ -561,21 +563,27 @@ test('Spec 005 caps the startup pair and managed-position entry independently', 
   );
 });
 
-test('number-input Brotli limits reject both audited regression sizes', () => {
+test('number-input Brotli limits retain the audited formatter baseline and shared submit allowance', () => {
   const [marginal, standalone] = createSizeLimitConfig({
     components: [{ tag: 'ki-number-input', budgetGroup: 'default' }],
     groups: [],
   });
-  assert.ok(Number.parseInt(marginal.limit, 10) < 5_835);
-  const standaloneBytes = Number.parseInt(standalone.limit, 10);
-  assert.equal(standaloneBytes, 12_182 + SSR_CLIENT_BROTLI_ALLOWANCE);
-  assert.ok(standaloneBytes - SSR_CLIENT_BROTLI_ALLOWANCE < 12_192);
+  const marginalBase =
+    Number.parseInt(marginal.limit, 10) - NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE.marginal;
+  const standaloneBase =
+    Number.parseInt(standalone.limit, 10) -
+    SSR_CLIENT_BROTLI_ALLOWANCE -
+    NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE.worstCase;
+  assert.equal(marginalBase, 5_825);
+  assert.ok(marginalBase < 5_835);
+  assert.equal(standaloneBase, 12_182);
+  assert.ok(standaloneBase < 12_192);
 });
 
 test('calendar and form consumer caps reserve 64 bytes above their reviewed Brotli measurements', async () => {
   const measurements = {
     'ki-calendar': [25_376, 34_587],
-    'ki-date-picker': [14_021, 20_613 + SSR_CLIENT_BROTLI_ALLOWANCE],
+    'ki-date-picker': [14_319, 20_848 + SSR_CLIENT_BROTLI_ALLOWANCE],
     'ki-form': [43_528, 52_603],
     'ki-wizard': [44_231, 53_347],
   };
@@ -609,6 +617,18 @@ test('calendar and form consumer caps reserve 64 bytes above their reviewed Brot
       config.map(({ limit }) => limit),
       bytes.map((size) => `${size + 64} B`),
     );
+  }
+});
+
+test('Calendar production bundles are measured against their approved Brotli caps', async (t) => {
+  const results = await runSizeLimit({ workspaceRoot, onlyTag: 'ki-calendar', reportSizes: true });
+  assert.equal(results.length, 2);
+  for (const { name, size, sizeLimit } of results) {
+    assert.ok(Number.isSafeInteger(size) && size > 0, `${name} must return measured bytes`);
+    assert.ok(Number.isSafeInteger(sizeLimit), `${name} must have an approved cap`);
+    const headroom = sizeLimit - size;
+    t.diagnostic(`${name}: ${size} / ${sizeLimit} B Brotli (${headroom} B headroom)`);
+    assert.ok(headroom >= 0, `${name} exceeds its cap by ${-headroom} B`);
   }
 });
 

@@ -25,6 +25,10 @@ const exactWeekdays = [
   ['en-GB-u-rg-cn71', 'Sunday'],
   ['en-GB-u-rg-usca', 'Sunday'],
   ['en-u-sd-gbeng', 'Monday'],
+  ['de-u-rg-cn71', 'Sonntag'],
+  ['de-u-rg-twzzzz', 'Sonntag'],
+  ['de-u-sd-cn71', 'Montag'],
+  ['de-u-sd-twzzzz', 'Montag'],
 ] as const;
 
 beforeAll(registerLocaleSubdivisions);

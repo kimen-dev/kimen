@@ -1,11 +1,11 @@
 // @spec:124-ki-date-picker
 import tokensCss from '@kimen/tokens/css?raw';
 import { expect, it, vi } from 'vitest';
-import { commands, page } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 
 import { defineCustomElement } from '../dist/components/ki-date-picker.js';
 
-it('S11 S12 S13 keeps the editor and form state ready while subdivision data is pending', async () => {
+it('S6 S8 S11 S12 S13 queues calendar keys while keeping the editor and form ready', async () => {
   const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
   const form = document.createElement('form');
   const styles = document.createElement('style');
@@ -35,16 +35,23 @@ it('S11 S12 S13 keeps the editor and form state ready while subdivision data is 
     expect(await commands.datePickerSubdivisionChunkRequested()).toBe(false);
 
     await page.getByRole('button', { name: /^Change date,/u }).click();
-    const firstWeekday = page.getByRole('columnheader').first();
+    const dialog = page.getByRole('dialog', { name: 'Choose date' });
     await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
-    await expect.element(firstWeekday).toHaveAccessibleName('Monday');
+    await expect.element(dialog).toHaveAttribute('aria-busy', 'true');
+    await expect.element(dialog).toHaveFocus();
+    expect(dialog.getByRole('grid').query()).toBeNull();
+    await userEvent.keyboard('{Home}{Enter}');
     expect(new FormData(form).get('departure')).toBe('2026-11-12');
     expect(form.checkValidity()).toBe(false);
 
     await commands.releaseDatePickerSubdivisionChunk();
-    await expect.element(firstWeekday).toHaveAccessibleName('Sunday');
-    expect(new FormData(form).get('departure')).toBe('2026-11-12');
+    await expect.poll(() => new FormData(form).get('departure')).toBe('2026-11-08');
+    await expect.element(dialog).not.toBeInTheDocument();
     expect(form.checkValidity()).toBe(false);
+
+    await page.getByRole('button', { name: /^Change date,/u }).click();
+    const firstWeekday = dialog.getByRole('columnheader').first();
+    await expect.element(firstWeekday).toHaveAccessibleName('Sunday');
   } finally {
     await commands.releaseDatePickerSubdivisionChunk();
     styles.remove();

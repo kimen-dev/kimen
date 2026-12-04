@@ -129,6 +129,25 @@ describe('localized entry', () => {
     },
   );
 
+  it.each(['engine', 'source'] as const)(
+    'S11 applies the same rg and sd rules to subdivision aliases with %s canonicalization',
+    async (canonicalization) => {
+      const { prepareWeekData, webFirstWeekday } = await import('./ki-date-picker.week-data.web');
+      const getCanonicalLocales =
+        canonicalization === 'engine' ? Intl.getCanonicalLocales : (value: string) => [value];
+      vi.stubGlobal('Intl', { getCanonicalLocales, Locale: undefined });
+      try {
+        await prepareWeekData('de-u-rg-cn71');
+        expect(webFirstWeekday('de-u-rg-cn71')).toBe(0);
+        expect(webFirstWeekday('de-u-rg-twzzzz')).toBe(0);
+        expect(webFirstWeekday('de-u-sd-cn71')).toBe(1);
+        expect(webFirstWeekday('de-u-sd-twzzzz')).toBe(1);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    },
+  );
+
   it('fetches subdivision data only when the week fallback needs it', async () => {
     vi.resetModules();
     const { prepareWeekData, webFirstWeekday } = await import('./ki-date-picker.week-data.web');

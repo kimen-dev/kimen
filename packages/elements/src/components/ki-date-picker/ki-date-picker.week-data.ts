@@ -87,8 +87,10 @@ function overrideTerritory(
 ): string | undefined {
   const [, region, suffix = ''] = /^([a-z]{2}|\d{3})([a-z0-9]+)$/u.exec(value) ?? [];
   if (!region || !regionCode(region)) return undefined;
-  if (suffix === 'zzzz') return wholeRegion ? region : undefined;
-  return findSubdivision(value, region, suffix);
+  const canonicalRegion = suffix === 'zzzz' ? value : findSubdivision(value, region, suffix);
+  if (canonicalRegion?.endsWith('zzzz'))
+    return wholeRegion ? canonicalRegion.slice(0, -4) : undefined;
+  return canonicalRegion;
 }
 
 type WeekKeywords = Partial<Record<'fw' | 'rg' | 'ca' | 'sd', string>> &

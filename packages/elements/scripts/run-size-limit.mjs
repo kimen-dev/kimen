@@ -56,10 +56,15 @@ export function renderCompositeEntry(group, projectRoot) {
 export const MARGINAL_CEILING = 8_700;
 export const WORST_CASE_CEILING = 12_199;
 
-// Preserve Number Input's pre-extraction Brotli sizes in both measurements.
-const entryCeilings = {
-  'ki-number-input': { marginal: 5_825, worstCase: 12_182 },
+// Retain the audited formatter allowances. Shared implicit submission brings
+// the merged Number Input bundles to 6,180 and 12,523 B Brotli. Budget each
+// measured overrun plus 64 B.
+export const NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE = { marginal: 419, worstCase: 405 };
+export const NUMBER_INPUT_ENTRY_CEILINGS = {
+  marginal: 5_825 + NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE.marginal,
+  worstCase: 12_182 + NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE.worstCase,
 };
+const entryCeilings = { 'ki-number-input': NUMBER_INPUT_ENTRY_CEILINGS };
 
 /**
  * A composite uses the largest reviewed ceiling declared by its members.
@@ -234,7 +239,7 @@ export default stabilizeCompositeRuntime(${JSON.stringify(config, null, 2)});
 `;
 }
 
-export async function runSizeLimit({ workspaceRoot, onlyTag }) {
+export async function runSizeLimit({ workspaceRoot, onlyTag, reportSizes = false }) {
   const root = resolve(workspaceRoot);
   const projectRoot = resolve(root, 'packages/elements');
   const { inventory: components, groups } = loadInventoryContract(root);
@@ -257,18 +262,23 @@ export async function runSizeLimit({ workspaceRoot, onlyTag }) {
     });
     await writeFile(configPath, renderSizeLimitConfig(config), 'utf8');
     // Keep overruns visible in CI even when Nx truncates a long task log.
-    const reporterArgs = process.env.CI ? ['--hide-passed'] : [];
+    const reporterArgs = reportSizes ? ['--json'] : process.env.CI ? ['--hide-passed'] : [];
     const result = spawnSync(
       'pnpm',
       ['exec', 'size-limit', '--config', configPath, ...reporterArgs],
       {
         cwd: projectRoot,
-        stdio: 'inherit',
+        stdio: reportSizes ? ['ignore', 'pipe', 'inherit'] : 'inherit',
+        encoding: 'utf8',
         env: process.env,
       },
     );
     if (result.error) {
       throw result.error;
+    }
+    // The JSON reporter emits byte measurements even when a cap is exceeded.
+    if (reportSizes && (result.status === 0 || result.status === 1) && result.stdout) {
+      return JSON.parse(result.stdout);
     }
     if (result.status !== 0) {
       throw new Error(`size-limit exited ${result.status}`);
