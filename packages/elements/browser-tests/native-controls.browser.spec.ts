@@ -132,6 +132,10 @@ it.each([
     <textarea data-ki-textarea data-ki-size="${size}" rows="2">Example</textarea>
     <ki-textarea size="${size}" label="Textarea" rows="2" value="Example"></ki-textarea>
     <select data-ki-select data-ki-size="${size}"><option value="example">Example</option></select>
+    <select data-ki-select data-ki-size="${size}" multiple size="2">
+      <option value="example" selected>Example</option>
+      <option value="another">Another</option>
+    </select>
     <ki-select size="${size}" label="Select" value="example">
       <ki-option value="example">Example</ki-option>
     </ki-select>`);
@@ -140,22 +144,23 @@ it.each([
     await expect
       .poll(() => selectHost.shadowRoot?.querySelector('[part="value"]')?.textContent.trim())
       .toBe('Example');
-    for (const [tag, textPart, paintPart] of [
-      ['input', 'input', 'field'],
-      ['textarea', 'textarea', 'field'],
-      ['select', 'trigger', 'trigger'],
+    for (const [nativeSelector, componentTag, textPart, paintPart] of [
+      ['input', 'ki-input', 'input', 'field'],
+      ['textarea', 'ki-textarea', 'textarea', 'field'],
+      ['select:not([multiple])', 'ki-select', 'trigger', 'trigger'],
+      ['select[multiple]', 'ki-select', 'trigger', 'trigger'],
     ] as const) {
-      const host = select(region, `ki-${tag}`);
+      const host = select(region, componentTag);
       await expect
         .poll(() => Boolean(host.shadowRoot?.querySelector(`[part="${paintPart}"]`)))
         .toBe(true);
       const shadow = host.shadowRoot;
-      if (!shadow) throw new Error(`Expected rendered ki-${tag}`);
-      const nativePaint = getComputedStyle(select(region, tag));
+      if (!shadow) throw new Error(`Expected rendered ${componentTag}`);
+      const nativePaint = getComputedStyle(select(region, nativeSelector));
       const componentText = getComputedStyle(select(shadow, `[part="${textPart}"]`));
       const componentPaint = getComputedStyle(select(shadow, `[part="${paintPart}"]`));
       for (const property of ['font-family', 'font-size', 'font-weight', 'color']) {
-        expect(nativePaint.getPropertyValue(property), `${tag} ${property}`).toBe(
+        expect(nativePaint.getPropertyValue(property), `${nativeSelector} ${property}`).toBe(
           componentText.getPropertyValue(property),
         );
       }
@@ -164,7 +169,7 @@ it.each([
         'border-block-end-color',
         'border-start-start-radius',
       ]) {
-        expect(nativePaint.getPropertyValue(property), `${tag} ${property}`).toBe(
+        expect(nativePaint.getPropertyValue(property), `${nativeSelector} ${property}`).toBe(
           componentPaint.getPropertyValue(property),
         );
       }
