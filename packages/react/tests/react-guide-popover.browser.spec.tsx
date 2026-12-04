@@ -9,10 +9,12 @@ it('S4: dismisses the popover on Escape and keeps it closed after a React commit
   const trigger = page.getByRole('button', { name: 'Filters' });
   await trigger.click();
   const field = page.getByRole('textbox', { name: 'Owner' });
+  const ownerInput = await field.findElement();
+  await expect.element(ownerInput).toBeVisible();
   await field.click();
   await userEvent.keyboard('{Escape}');
   await expect.element(trigger).toHaveFocus();
   render(<Filters />);
   await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
-  await expect.element(field).not.toBeVisible();
+  await expect.element(ownerInput).not.toBeVisible();
 });

@@ -14,7 +14,9 @@ it('S6 S7 S9: fills the slotted form, contains focus and restores the opener', a
   const modal = host.getByRole('dialog', { name: 'Edit decision' });
   const title = host.getByRole('textbox', { name: 'Title' });
   const save = host.getByRole('button', { name: 'Save' });
-  await expect.element(modal).toBeVisible();
+  const nativeDialog = await modal.findElement();
+  assert.instanceOf(nativeDialog, HTMLDialogElement);
+  await expect.element(nativeDialog).toBeVisible();
   const saveButton = await save.findElement();
   assert.instanceOf(saveButton, HTMLButtonElement);
   // An explicit stop includes the native button in macOS WebKit's Tab order.
@@ -35,6 +37,7 @@ it('S6 S7 S9: fills the slotted form, contains focus and restores the opener', a
   await expect
     .element(page.getByRole('status', { name: 'Saved decision' }))
     .toHaveTextContent('Updated decision');
-  await expect.element(modal).not.toBeVisible();
+  await expect.element(nativeDialog).not.toBeVisible();
+  expect(nativeDialog.open).toBe(false);
   await expect.element(opener).toHaveFocus();
 });
