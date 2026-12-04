@@ -133,7 +133,8 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
         true,
       );
       await checkFormDefaults(page);
-      const topic = page.getByRole('textbox', { name: 'Topic' });
+      const topic = page.locator('#native-form').getByRole('textbox', { name: 'Topic' });
+      assert.equal(await topic.count(), 1);
       await topic.fill('Unsaved');
       const originalTopic = await topic.elementHandle();
       await topic.evaluate((input) => input.setSelectionRange(1, 4));
