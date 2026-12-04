@@ -340,12 +340,22 @@ it('S15 announces formatted activity once inside a modal dialog', async () => {
   expect(announcementText(live)).toBe('');
   const updates: string[] = [];
   const observer = new MutationObserver(() => updates.push(announcementText(live)));
-  observer.observe(live, { childList: true });
   try {
+    await browser.installClock();
+  } catch {
+    // S7 may already have installed the page's clock.
+  }
+  await browser.pauseClock();
+  try {
+    observer.observe(live, { childList: true, characterData: true, subtree: true });
     timeline.insertAdjacentHTML('beforeend', event('<strong>Release shipped</strong>', deploy));
-    await expect.poll(() => updates).toEqual(['Release shipped']);
+    await advanceClockAndRender(250);
+    expect(updates).toEqual(['Release shipped']);
+    await advanceClockAndRender(250);
+    expect(updates).toEqual(['Release shipped']);
   } finally {
     observer.disconnect();
     dialog.close();
+    await browser.resumeClock();
   }
 });
