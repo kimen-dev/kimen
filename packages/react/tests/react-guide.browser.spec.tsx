@@ -180,16 +180,23 @@ it('S6 S7 S9: fills the slotted form, contains focus and restores the opener', a
 });
 
 it('S1 S2 S4 S6 S11 S12 S13: paints the skeleton shape and scopes the two status regions', async () => {
-  const { render, surface } = mount(<LoadingStatus loading saving={false} />);
-  const appStatus = page.getByRole('region', { name: 'Carga de resultados' }).getByRole('status');
+  const { render, surface } = mount(<LoadingStatus loading={false} saving={false} />);
+  const appStatus = page.getByTestId('catalog-loading').getByRole('status');
+  const results = page.getByRole('region', { name: 'Resultados' });
   const button = page.getByRole('button', { name: 'Guardar' });
-  const skeleton = surface.querySelector('ki-skeleton');
   const buttonStatus = () =>
     surface.querySelector('ki-button')?.shadowRoot?.querySelector('[role="status"]');
 
+  await expect.element(results).toHaveAttribute('aria-busy', 'false');
+  await expect.element(appStatus).toBeEmptyDOMElement();
+  render(<LoadingStatus loading saving={false} />);
+  await expect.element(results).toHaveAttribute('aria-busy', 'true');
   await expect.element(appStatus).toHaveTextContent('Cargando resultados');
+  expect(results.element().contains(appStatus.element())).toBe(false);
+  const skeleton = surface.querySelector('ki-skeleton');
   await expect.poll(() => skeleton?.shadowRoot?.querySelector('[part="shape"]')).toBeTruthy();
   assert.isNotNull(skeleton);
+  expect(skeleton.getAttribute('aria-hidden')).toBe('true');
   expect(skeleton.hasAttribute('shape')).toBe(false);
   const shape = skeleton.shadowRoot?.querySelector('[part="shape"]');
   assert.exists(shape);
@@ -202,7 +209,9 @@ it('S1 S2 S4 S6 S11 S12 S13: paints the skeleton shape and scopes the two status
   assert.exists(region);
   expect(region.textContent).toBe('');
   render(<LoadingStatus loading={false} saving />);
+  await expect.element(results).toHaveAttribute('aria-busy', 'false');
   await expect.element(appStatus).toBeEmptyDOMElement();
+  expect(surface.querySelector('ki-skeleton')).toBeNull();
   await expect.poll(() => region.textContent).toBe('Guardando');
   expect(buttonStatus()).toBe(region);
   await expect.element(button).toHaveAccessibleName('Guardar');

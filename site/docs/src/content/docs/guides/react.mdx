@@ -281,14 +281,15 @@ for the native `form="id"` association.
 Set `KiSkeleton`'s `shape` prop to `text`, `circle` or `rect`.
 The prop does not reflect to the host attribute. Inspect the painted
 `shape` part when checking geometry or applying a part style. The
-skeletons are decorative. Keep one localized status region mounted
-for the group and update its text as loading starts and ends.
+skeletons are decorative. Reflect loading with `aria-busy` on the results
+region. Keep one localized status region mounted outside that busy subtree
+and update its text as loading starts and ends.
 
 `KiButton` keeps a separate status region mounted for its own
 `loadingLabel`. It fills during effective loading and clears
 afterward while the button keeps its accessible name. Scope page
 status assertions to your own container, such as
-`page.getByRole('region', { name: 'Carga de resultados' }).getByRole('status')`.
+`page.getByTestId('catalog-loading').getByRole('status')`.
 Check actual announcements with the screen readers your app supports.
 
 <Code code={loadingStatus} lang="tsx" />
