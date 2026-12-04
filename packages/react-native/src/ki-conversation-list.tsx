@@ -269,6 +269,8 @@ export function KiConversationList(props: KiConversationListProps) {
             {group.items.map((item) => {
               const selected = isCurrentConversation(item, current);
               const href = conversationHref(item, Array.isArray(items));
+              const absolute = /^https?:/u.test(href ?? '');
+              const destination = absolute || route ? href : undefined;
               const metadata = conversationMetadata(item);
               const rowName = metadata ? `${item.title}, ${metadata}` : item.title;
               const rowFill = selected ? tokens['ki-conversation-list-row-current-bg'] : fill;
@@ -329,7 +331,7 @@ export function KiConversationList(props: KiConversationListProps) {
                         label={
                           selected ? currentLabel.replaceAll('{label}', () => rowName) : rowName
                         }
-                        accessibilityRole={href ? 'link' : 'button'}
+                        accessibilityRole={destination ? 'link' : 'button'}
                         accessibilityState={{ selected }}
                         paint={{ fill: rowFill, ink: rowInk, pressedFill: rowFill }}
                         style={{
@@ -339,11 +341,11 @@ export function KiConversationList(props: KiConversationListProps) {
                           borderStartColor: selected ? rowInk : tokens['ki-surface-transparent'],
                         }}
                         onActivate={() => {
-                          if (!href) {
+                          if (!destination) {
                             onKiOpenConversation?.({ id: item.id });
                             return;
                           }
-                          dispatchNativeLink(href, /^https?:/u.test(href), route);
+                          dispatchNativeLink(destination, absolute, route);
                         }}
                       >
                         {(color) => (
