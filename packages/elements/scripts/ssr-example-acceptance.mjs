@@ -9,11 +9,24 @@ import { documentedExamples, exampleFixtures } from './ssr-example-fixtures.mjs'
 const catalogSource = new URL('../../catalog/src/generated/catalog-structure.ts', import.meta.url);
 const { catalogStructure } = await import(catalogSource.href);
 const inventory = JSON.parse(readFileSync(new URL('../generated/docs.json', import.meta.url)));
+const shadowTags = new Set(
+  inventory.components
+    .filter(({ encapsulation }) => encapsulation === 'shadow')
+    .map(({ tag }) => tag),
+);
 const options = {
-  serializeShadowRoot: 'declarative-shadow-dom',
   removeUnusedStyles: false,
   timeout: 2_000,
 };
+const mixed = {
+  default: 'declarative-shadow-dom',
+  scoped: inventory.components.map(({ tag }) => tag).filter((_, index) => index % 2 === 0),
+};
+const modes = [
+  ['dsd', 'declarative-shadow-dom'],
+  ['scoped', 'scoped'],
+  ['mixed', mixed],
+];
 const seen = new Set();
 const failures = [];
 let fetchAttempts = 0;
@@ -28,6 +41,26 @@ function documentHtml(markup) {
     : `<!doctype html><html lang="en"><head><title>Example</title></head><body>${markup}</body></html>`;
 }
 
+function isAuthored(node) {
+  // Stencil assigns owner zero to authored light-DOM nodes moved into slots.
+  const annotation = node.getAttribute('c-id');
+  return annotation === null || annotation.startsWith('0.');
+}
+
+function shadowTemplate(host) {
+  return host.children.find((child) => child.hasAttribute('shadowrootmode'));
+}
+
+function renderedParts(host, selector) {
+  if (!host) return [];
+  const template = shadowTemplate(host);
+  if (template) return Array.from(template.content.querySelectorAll(selector));
+  return Array.from(host.querySelectorAll(selector)).filter((node) =>
+    node.classList.contains(`sc-${host.localName}`),
+  );
+}
+const renderedPart = (host, selector) => renderedParts(host, selector)[0];
+
 function assertAuthoredErrors(authored, output) {
   for (const [index, control] of authored.querySelectorAll('[custom-error]').entries()) {
     const expected = control.getAttribute('custom-error')?.trim();
@@ -37,9 +70,8 @@ function assertAuthoredErrors(authored, output) {
     )
       continue;
     const host = output.querySelectorAll('[custom-error]')[index];
-    const shadow = host?.querySelector('template')?.content;
-    const field = shadow?.querySelector('[aria-invalid="true"]');
-    const message = shadow?.querySelector('[part="error"]:not([hidden])');
+    const field = renderedPart(host, '[aria-invalid="true"]');
+    const message = renderedPart(host, '[part="error"]:not([hidden])');
     assert.ok(field, `${control.localName} must announce the authored error`);
     assert.equal(message?.textContent?.trim(), expected, control.localName);
     assert.ok(
@@ -62,7 +94,7 @@ function assertFieldDefaults(authored, output) {
     const hosts = output.querySelectorAll(tag);
     for (const [index, control] of authored.querySelectorAll(tag).entries()) {
       if (!control.hasAttribute('value') && !control.hasAttribute('checked')) continue;
-      const field = hosts[index]?.querySelector('template')?.content.querySelector(selector);
+      const field = renderedPart(hosts[index], selector);
       assert.ok(field, tag);
       if (control.hasAttribute('value')) {
         const value = control.getAttribute('value').replace(/\r\n?/gu, '\n');
@@ -83,7 +115,7 @@ function assertFieldDefaults(authored, output) {
   }
 
   for (const selector of ['input[value]', 'textarea', 'option[selected]']) {
-    const fields = output.querySelectorAll(selector);
+    const fields = Array.from(output.querySelectorAll(selector)).filter(isAuthored);
     for (const [index, control] of authored.querySelectorAll(selector).entries()) {
       const field = fields[index];
       assert.ok(field, selector);
@@ -117,18 +149,15 @@ function assertComponentChoices(authored, output) {
       const value = control.getAttribute('value');
       if (!value) continue;
       const host = rendered[index];
-      const shadow = host?.querySelector('template')?.content;
-      assert.ok(shadow, tag);
+      assert.ok(host, tag);
       if (tag === 'ki-select') {
         assert.equal(
-          shadow.querySelector('[part="value"]')?.textContent?.trim(),
+          renderedPart(host, '[part="value"]')?.textContent?.trim(),
           optionName(control, value),
           tag,
         );
       } else if (tag === 'ki-combobox' && control.hasAttribute('multiple')) {
-        const labels = Array.from(shadow.querySelectorAll('[part="tag"]'), (part) =>
-          part.textContent.trim(),
-        );
+        const labels = renderedParts(host, '[part="tag"]').map((part) => part.textContent.trim());
         assert.deepEqual(
           labels,
           JSON.parse(value).map((item) => optionName(control, item)),
@@ -136,27 +165,25 @@ function assertComponentChoices(authored, output) {
         );
       } else if (tag === 'ki-combobox') {
         assert.equal(
-          shadow.querySelector('input')?.getAttribute('value'),
+          renderedPart(host, 'input')?.getAttribute('value'),
           optionName(control, value),
           tag,
         );
       } else if (tag === 'ki-slider') {
-        const values = Array.from(shadow.querySelectorAll('[aria-valuenow]'), (thumb) =>
+        const values = renderedParts(host, '[aria-valuenow]').map((thumb) =>
           Number(thumb.getAttribute('aria-valuenow') ?? NaN),
         );
         assert.deepEqual(values, value.split(',').map(Number), tag);
       } else if (tag === 'ki-number-input') {
-        const editor = shadow.querySelector('input[aria-valuenow]');
+        const editor = renderedPart(host, 'input[aria-valuenow]');
         assert.equal(Number(editor?.getAttribute('aria-valuenow') ?? NaN), Number(value), tag);
         assert.ok(editor?.getAttribute('value')?.trim(), tag);
       } else if (tag === 'ki-date-picker' || tag === 'ki-time-input') {
-        assert.ok(shadow.querySelector('input')?.getAttribute('value')?.trim(), tag);
+        assert.ok(renderedPart(host, 'input')?.getAttribute('value')?.trim(), tag);
       } else {
         const childTag = tag === 'ki-radio-group' ? 'ki-radio' : 'ki-segment';
         const selected = Array.from(host.querySelectorAll(childTag)).find((child) =>
-          child
-            .querySelector('template')
-            ?.content.querySelector('[checked], [aria-checked="true"]'),
+          renderedPart(child, '[checked], [aria-checked="true"]'),
         );
         assert.equal(selected?.getAttribute('value'), value, tag);
       }
@@ -180,7 +207,7 @@ const openSurfaces = {
 
 function assertOpenStates(authored, output) {
   const selector = '[open]:not([open="false"])';
-  const after = output.querySelectorAll(selector);
+  const after = Array.from(output.querySelectorAll(selector)).filter(isAuthored);
   for (const [index, control] of authored.querySelectorAll(selector).entries()) {
     const tag = control.localName;
     const host = after[index];
@@ -188,8 +215,7 @@ function assertOpenStates(authored, output) {
     if (tag === 'details' || tag === 'dialog') continue;
     const part = openSurfaces[tag];
     assert.ok(part, `Documented open ${tag} needs a first-paint assertion`);
-    const shadow = host.querySelector('template')?.content;
-    const surface = shadow?.querySelector(part);
+    const surface = renderedPart(host, part);
     assert.ok(
       surface && !surface.hasAttribute('hidden'),
       `${tag} must expose its initial open surface`,
@@ -198,10 +224,7 @@ function assertOpenStates(authored, output) {
     if (tag === 'ki-sources')
       assert.ok(surface.querySelector('ol li'), 'Sources must show a citation');
     if (tag === 'ki-command-palette') {
-      assert.ok(
-        surface.querySelector('template')?.content.querySelector('[data-ssr-fallback]'),
-        tag,
-      );
+      assert.ok(renderedPart(surface, '[data-ssr-fallback]'), tag);
     }
     if (tag === 'ki-tour') {
       const firstStep = control.querySelector('ki-tour-step');
@@ -218,34 +241,49 @@ for (const { name, markup } of exampleFixtures) {
   const authored = createFragment(markup);
   const tags = new Set(Array.from(authored.querySelectorAll('*'), (node) => node.localName));
   for (const tag of tags) seen.add(tag);
-  for (const fullDocument of [true, false]) {
-    const input = fullDocument ? documentHtml(markup) : markup;
-    try {
-      const before = fetchAttempts;
-      const result = await renderToString(input, { ...options, fullDocument });
-      assert.equal(fetchAttempts, before, 'SSR attempted to fetch');
-      assert.deepEqual(result.diagnostics, []);
-      const output = createFragment(result.html);
-      assertAuthoredErrors(authored, output);
-      assertFieldDefaults(authored, output);
-      assertComponentChoices(authored, output);
-      assertOpenStates(authored, output);
-      for (const tag of tags) {
-        if (tag.startsWith('ki-')) {
-          assert.ok(
-            result.components.some((component) => component.tag === tag),
-            `${tag} was not rendered`,
-          );
-          assert.ok(output.querySelector(tag), `${tag} is absent from the returned HTML`);
+  for (const [mode, serializeShadowRoot] of modes) {
+    for (const fullDocument of [true, false]) {
+      const input = fullDocument ? documentHtml(markup) : markup;
+      try {
+        const before = fetchAttempts;
+        const result = await renderToString(input, {
+          ...options,
+          fullDocument,
+          serializeShadowRoot,
+        });
+        assert.equal(fetchAttempts, before, 'SSR attempted to fetch');
+        assert.deepEqual(result.diagnostics, []);
+        const output = createFragment(result.html);
+        assertAuthoredErrors(authored, output);
+        assertFieldDefaults(authored, output);
+        assertComponentChoices(authored, output);
+        assertOpenStates(authored, output);
+        for (const tag of tags) {
+          if (tag.startsWith('ki-')) {
+            assert.ok(
+              result.components.some((component) => component.tag === tag),
+              `${tag} was not rendered`,
+            );
+            const host = output.querySelector(tag);
+            assert.ok(host, `${tag} is absent from the returned HTML`);
+            if (shadowTags.has(tag)) {
+              const scoped = mode === 'scoped' || (mode === 'mixed' && mixed.scoped.includes(tag));
+              assert.equal(
+                Boolean(shadowTemplate(host)),
+                !scoped,
+                `${tag} must use the requested shadow representation`,
+              );
+            }
+          }
         }
+      } catch (error) {
+        const reasons = error.errors?.map(({ messageText }) => messageText.split('\n')[0]) ?? [
+          error.message,
+        ];
+        failures.push(
+          `${name} (${mode} ${fullDocument ? 'document' : 'fragment'}): ${[...new Set(reasons)].join(' | ')}`,
+        );
       }
-    } catch (error) {
-      const reasons = error.errors?.map(({ messageText }) => messageText.split('\n')[0]) ?? [
-        error.message,
-      ];
-      failures.push(
-        `${name} (${fullDocument ? 'document' : 'fragment'}): ${[...new Set(reasons)].join(' | ')}`,
-      );
     }
   }
 }
@@ -263,5 +301,5 @@ assert.deepEqual(
 );
 if (failures.length) throw new Error(failures.join('\n'));
 console.log(
-  `${String(documentedExamples.length)} documented HTML examples and ${String(exampleFixtures.length * 2)} clean renders across both delivery modes (${String(required.length)} required tags)`,
+  `${String(documentedExamples.length)} documented HTML examples and ${String(exampleFixtures.length * modes.length * 2)} clean DSD, scoped and mixed document and fragment renders (${String(required.length)} required tags)`,
 );

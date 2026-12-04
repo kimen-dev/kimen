@@ -346,11 +346,14 @@ export class KiRadioGroup {
 
   componentWillLoad(): void {
     this.pendingValue = this.value;
+    if (!Build.isBrowser)
+      this.roster = Array.from(this.host.children).filter((child) => this.isKiRadio(child));
     this.syncInputs();
   }
 
   componentDidLoad(): void {
-    this.syncRoster();
+    if (Build.isBrowser) this.syncRoster();
+    else this.reconcileSelection();
   }
 
   componentDidRender(): void {
@@ -691,6 +694,7 @@ export class KiRadioGroup {
   }
 
   private inputFor(radio: KiRadioElement): HTMLInputElement | null {
+    if (!Build.isBrowser && !radio.shadowRoot) return radio.querySelector('input[type="radio"]');
     return radio.shadowRoot?.querySelector('input') ?? null;
   }
 

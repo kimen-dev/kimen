@@ -311,11 +311,15 @@ export class KiSelect {
     // moved (a keyed reorder, a drag between lists) connects again without
     // loading again. On the first connection the slot is not rendered yet:
     // componentDidLoad reads the options.
-    this.reconcileRoster();
+    if (Build.isBrowser) this.reconcileRoster();
+  }
+
+  private componentWillLoad(): void {
+    if (!Build.isBrowser) this.reconcileRoster();
   }
 
   componentDidLoad(): void {
-    this.reconcileRoster();
+    if (Build.isBrowser) this.reconcileRoster();
     this.syncValidity();
   }
 
@@ -392,7 +396,7 @@ export class KiSelect {
   };
 
   private readonly handleSlotChange = (): void => {
-    this.reconcileRoster();
+    if (Build.isBrowser) this.reconcileRoster();
   };
 
   private readonly handleTriggerClick = (): void => {
@@ -460,12 +464,10 @@ export class KiSelect {
   };
 
   private reconcileRoster(): void {
-    const slot = this.host.shadowRoot?.querySelector('slot');
-    if (!slot) {
-      // Nothing rendered yet: there are no options to read.
-      return;
-    }
-    const assigned = slot.assignedElements({ flatten: Build.isBrowser });
+    const assigned = Build.isBrowser
+      ? this.host.shadowRoot?.querySelector('slot')?.assignedElements({ flatten: true })
+      : Array.from(this.host.children);
+    if (!assigned) return;
     const options = assigned.filter(
       (element) => element.localName === 'ki-option',
     ) as HTMLElement[];

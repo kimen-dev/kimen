@@ -3,6 +3,7 @@ import '../../../icons/paperclip.js';
 import '../../../icons/square.js';
 import {
   AttachInternals,
+  Build,
   Component,
   Element,
   Event,
@@ -228,6 +229,11 @@ export class KiPromptInput {
   }
 
   componentWillLoad(): void {
+    if (!Build.isBrowser) {
+      this.hasAttachmentSlot = Array.from(this.host.children).some(
+        (child) => child.getAttribute('slot') === 'attachments',
+      );
+    }
     this.syncValue();
   }
 
@@ -814,6 +820,7 @@ export class KiPromptInput {
             role={listRole}
             aria-label={this.attachmentsLabel}
             hidden={this.attachments.length === 0 && !this.hasAttachmentSlot}
+            {...(!Build.isBrowser && { inert: disabled })}
           >
             {this.attachments.map((file, index) => (
               <li key={index}>
@@ -834,7 +841,7 @@ export class KiPromptInput {
             <slot
               key="extra"
               name="attachments"
-              {...{ inert: disabled }}
+              {...(Build.isBrowser && { inert: disabled })}
               onSlotchange={this.onAttachmentSlotChange}
             />
           </ul>

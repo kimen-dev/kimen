@@ -58,7 +58,8 @@ contract extends [172](../172-anchor-button-classes/spec.md) for native navigati
   controlled state from the live edit and reserve overwrites for an explicit
   subsequent write. Reject unexpected duplicate actions.
 - Render every documented HTML example for catalog tags and published Elements
-  as a document and a fragment. Verify authored validation, initial field
+  as a document and a fragment in DSD, scoped and mixed shadow modes.
+  Verify authored validation, initial field
   values and open surfaces in the returned HTML. Defer network requests until
   browser enhancement. Reject any render diagnostics for a release
   fixture even if HTML is returned.

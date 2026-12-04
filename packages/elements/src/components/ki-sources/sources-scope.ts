@@ -130,6 +130,7 @@ function affectsSources(record: MutationRecord): boolean {
 class SourcesScope {
   private readonly lists = new Map<HTMLElement, SourceList>();
   private readonly citations = new Map<HTMLElement, CitationListener>();
+  private readonly serverDefinitions = new WeakMap<HTMLElement, SourceDefinition[]>();
   private readonly observer: MutationObserver;
   private pending = false;
 
@@ -158,6 +159,7 @@ class SourcesScope {
   }
 
   registerList(host: HTMLElement, list: SourceList): () => void {
+    if (!Build.isBrowser) this.serverDefinitions.set(host, this.definitionsFor(host));
     return this.register(this.lists, host, list);
   }
 
@@ -196,6 +198,19 @@ class SourcesScope {
     });
   }
 
+  private definitionsFor(host: HTMLElement): SourceDefinition[] {
+    const group = referenceGroup(host);
+    return Array.from(host.children).flatMap((child) => {
+      const source =
+        child instanceof HTMLElement &&
+        child.localName === SOURCE &&
+        referenceGroup(child) === group
+          ? definitionFor(child)
+          : undefined;
+      return source ? [source] : [];
+    });
+  }
+
   private update(): void {
     const ownersByGroup = new Map<ReferenceGroup, Map<string, SourceList>>();
     const definitionsByList = new Map<SourceList, SourceDefinition[]>();
@@ -208,14 +223,13 @@ class SourcesScope {
       const ownerById = ownersByGroup.get(group) ?? new Map<string, SourceList>();
       ownersByGroup.set(group, ownerById);
       const definitions: SourceDefinition[] = [];
-      for (const child of host.children) {
-        const source =
-          child instanceof HTMLElement &&
-          child.localName === SOURCE &&
-          referenceGroup(child) === group
-            ? definitionFor(child)
-            : undefined;
-        if (source && !ownerById.has(source.id)) {
+      // Scoped rendering can relocate a definition before another citation
+      // registers. Keep its ownership and authored destination.
+      const candidates = Build.isBrowser
+        ? this.definitionsFor(host)
+        : (this.serverDefinitions.get(host) ?? []);
+      for (const source of candidates) {
+        if (!ownerById.has(source.id)) {
           definitions.push(source);
           ownerById.set(source.id, list);
         }

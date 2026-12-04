@@ -1,6 +1,6 @@
 import '../../../icons/check.js';
 import '../../../icons/chevron-right.js';
-import { Component, Element, Host, Listen, Prop, State, Watch, h } from '@stencil/core';
+import { Build, Component, Element, Host, Listen, Prop, State, Watch, h } from '@stencil/core';
 import {
   defaultSlotAnchor,
   isNativeAnchorCurrent,
@@ -116,6 +116,8 @@ export class KiListItem implements ListRow {
   private namedControl: Element | undefined;
   private suppliedName: string | undefined;
   private ready = false;
+  private authoredNodes?: Node[];
+  private authoredAnchor: HTMLAnchorElement | undefined;
 
   @Watch('href')
   protected hrefChanged(): void {
@@ -189,6 +191,10 @@ export class KiListItem implements ListRow {
     }
     // Seed the regions before the first render so text and controls are
     // available as soon as the row surface appears.
+    if (!Build.isBrowser) {
+      this.authoredNodes = Array.from(this.host.childNodes);
+      this.authoredAnchor = defaultSlotAnchor(this.host.children);
+    }
     this.syncSlotState();
     this.ready = true;
     this.register();
@@ -242,7 +248,7 @@ export class KiListItem implements ListRow {
   }
 
   componentDidLoad(): void {
-    this.syncSlotState();
+    if (Build.isBrowser) this.syncSlotState();
   }
 
   disconnectedCallback(): void {
@@ -255,9 +261,11 @@ export class KiListItem implements ListRow {
   private syncSlotState = (): void => {
     if (!this.host.isConnected) return;
     const root = this.host.shadowRoot;
-    const lightNodes = Array.from(this.host.childNodes).filter(
-      (node) => node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE,
-    );
+    // Scoped rendering moves authored nodes inside the generated row surface.
+    // Keep using the authored children when the owner updates selection.
+    const lightNodes = (
+      (Build.isBrowser ? undefined : this.authoredNodes) ?? Array.from(this.host.childNodes)
+    ).filter((node) => node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE);
     const regionNodes = (region: Region): Node[] => {
       const name = region === 'primary' ? '' : region;
       const selector = name ? `slot[name="${name}"]` : 'slot:not([name])';
@@ -285,7 +293,7 @@ export class KiListItem implements ListRow {
     this.primaryText = slotText(nodes.primary);
     this.secondaryText = slotText(nodes.secondary);
 
-    const anchor = defaultSlotAnchor(this.host.children);
+    const anchor = Build.isBrowser ? defaultSlotAnchor(this.host.children) : this.authoredAnchor;
     this.nativeLink = Boolean(anchor);
     this.nativeCurrent = isNativeAnchorCurrent(anchor);
     this.nativeFocusVisible = isNativeAnchorFocusVisible(anchor);
