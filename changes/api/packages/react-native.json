@@ -672,7 +672,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiChipProps {\n    disabled?: boolean;\n    removable?: boolean;\n    removeAriaLabel?: string | undefined;\n    removeLabel?: string;\n    reorderHelp?: string;\n    reorderLabel?: string;\n    selected?: boolean;\n    size?: \"md\" | \"sm\";\n    type?: \"assist\" | \"filter\" | \"input\" | undefined;\n    value?: string;\n    onKiActivate?: (detail: {\n        value: string;\n    }) => void;\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    onKiRemove?: (detail: {\n        value: string;\n    }) => false | void;\n    children?: ReactNode;\n    start?: ReactNode;\n}"
+          "signature": "interface KiChipProps {\n    disabled?: boolean;\n    removable?: boolean;\n    removeAriaLabel?: string | undefined;\n    removeLabel?: string;\n    reorderHelp?: string;\n    reorderLabel?: string;\n    selected?: boolean;\n    size?: \"md\" | \"sm\";\n    type?: \"assist\" | \"filter\" | \"input\" | undefined;\n    value?: string;\n    onKiActivate?: (detail: {\n        value: string;\n    }) => void;\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    onKiRemove?: (detail: {\n        value: string;\n    }) => false | void;\n    children?: ReactNode;\n    start?: ReactNode;\n    label?: string;\n    accessibilityLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-chip.js"

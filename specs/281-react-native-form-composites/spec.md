@@ -51,6 +51,12 @@ Feature: Native form composites expose mobile actions
     When the user selects the option
     Then the field displays its collapsed label and exposes the spoken name
     And the selection reports the option's submitted value
+
+  # S8
+  Scenario: Custom chip content uses its supplied spoken name for removal
+    Given a removable chip with custom visual content and a supplied spoken name
+    When assistive technology reads the removal action
+    Then the action name includes the supplied spoken name
 ```
 
 ## Scenario Family Coverage
@@ -59,7 +65,7 @@ Feature: Native form composites expose mobile actions
 | --- | --- | --- |
 | Core behavior | S1, S3, S4, S5, S7 | Native reorder, adjustment, dismissal, and selection. |
 | Keyboard path | S2, S5 | The platform owns hardware traversal and the dismissal path. |
-| Assistive-tech outcome | S1, S2, S3, S4, S5, S7 | Native focus and actions expose equivalent outcomes. |
+| Assistive-tech outcome | S1, S2, S3, S4, S5, S7, S8 | Native focus and actions expose equivalent outcomes. |
 | Form participation | S6 | Portable file descriptors survive collection and submission. |
 | Theming | | Existing web theme scenarios apply through the generated native theme. |
 
@@ -85,7 +91,7 @@ Feature: Native form composites expose mobile actions
 | S6 | Not applicable | The companion `ki-chip-group` covers this scenario. |
 | S7 | Not applicable | The companion `ki-chip-group` covers this scenario. |
 | S8 | Not applicable | The companion `ki-chip-group` covers this scenario. |
-| S9 | Applies | An assist chip is a named button. |
+| S9 | Applies | An assist chip is a named button. The host can supply an explicit label for custom content. |
 | S10 | Applies | A disabled pill declines activation and removal. |
 | S11 | Adapted | The generated native theme supplies selection paint. |
 | S12 | Not applicable | The companion `ki-chip-group` covers this scenario. |
@@ -95,7 +101,7 @@ Feature: Native form composites expose mobile actions
 | S16 | Not applicable | The companion `ki-chip-group` covers this scenario. |
 | S17 | Not applicable | The companion `ki-chip-group` covers this scenario. |
 | S18 | Adapted | The native selected mark and shape use the generated chip theme. |
-| S19 | Applies | The full name overrides the remove label. |
+| S19 | Applies | The full removal name overrides the action prefix and the chip's spoken label. |
 
 ### ki-chip-group
 

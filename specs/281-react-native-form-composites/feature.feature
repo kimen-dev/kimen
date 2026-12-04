@@ -46,3 +46,9 @@ Feature: Native form composites expose mobile actions
     When the user selects the option
     Then the field displays its collapsed label and exposes the spoken name
     And the selection reports the option's submitted value
+
+  # S8
+  Scenario: Custom chip content uses its supplied spoken name for removal
+    Given a removable chip with custom visual content and a supplied spoken name
+    When assistive technology reads the removal action
+    Then the action name includes the supplied spoken name

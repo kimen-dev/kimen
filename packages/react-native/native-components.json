@@ -1655,6 +1655,10 @@
         "spec": "075-ki-chip"
       }
     ],
+    "hostMembers": {
+      "label": "Supply a plain label for custom chip content.",
+      "accessibilityLabel": "Supply the spoken chip name used by activation, removal and reorder actions."
+    },
     "trackOmissions": {
       "selected": "An omitted selection follows user activation. A host-supplied selection stays authoritative."
     },

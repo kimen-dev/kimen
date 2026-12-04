@@ -1,5 +1,6 @@
 // @native:ki-chip
 // @spec:075-ki-chip
+// @spec:281-react-native-form-composites
 
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
@@ -84,6 +85,43 @@ it('S13 S19 leaves hidden text out of the chip remove name', async () => {
     { groups: [tokens] },
   );
   expect(screen.getByRole('button', { name: 'Remove Europe' })).toBeOnTheScreen();
+});
+
+it.each([
+  { first: 'AC', label: 'ACME' },
+  { first: 'AC ', label: 'AC ME' },
+])('S8 S9 S13 preserves authored inline chip names $label', async ({ first, label }) => {
+  const spans = (
+    <>
+      <Text>{first}</Text>
+      <Text>ME</Text>
+    </>
+  );
+  await renderThemed(
+    <>
+      <KiChip type="assist">{spans}</KiChip>
+      <KiChip type="input" removable>
+        {spans}
+      </KiChip>
+    </>,
+    { groups: [tokens] },
+  );
+  expect(screen.getByRole('button', { name: label })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: `Remove ${label}` })).toBeOnTheScreen();
+});
+
+it('S8 S13 uses an explicit name for removal and preserves custom content', async () => {
+  function CompanyLabel() {
+    return <Text>ACME</Text>;
+  }
+  await renderThemed(
+    <KiChip type="input" removable label="Acme" accessibilityLabel="Acme headquarters">
+      <CompanyLabel />
+    </KiChip>,
+    { groups: [tokens] },
+  );
+  expect(screen.getByText('ACME')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Remove Acme headquarters' })).toBeOnTheScreen();
 });
 
 it('S1 lets a completion callback read the committed uncontrolled selection', async () => {

@@ -107,7 +107,7 @@ export function ChipControl({
               : tokens['ki-chip-font-weight'],
           }}
         >
-          {options.children}
+          {options.children ?? options.label}
         </Text>
       </>
     );
