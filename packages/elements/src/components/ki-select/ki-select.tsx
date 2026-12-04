@@ -574,6 +574,8 @@ export class KiSelect {
     if (this.selectedIndex === index) {
       return;
     }
+    this.triggerElement?.setAttribute('aria-expanded', 'false');
+    this.triggerElement?.removeAttribute('aria-activedescendant');
     this.selectedIndex = index;
     // The user's choice settles any request that was still waiting.
     this.pendingValue = '';
@@ -607,7 +609,6 @@ export class KiSelect {
 
   private openWithHighlight(index: number): void {
     this.open = true;
-    this.triggerElement?.setAttribute('aria-expanded', 'true');
     setOverlayOpen(this.listboxElement, this.open);
     this.highlight(index);
     document.addEventListener('pointerdown', this.handleOutsidePointerDown);
@@ -615,21 +616,13 @@ export class KiSelect {
 
   private close(): void {
     this.open = false;
-    this.highlightedIndex = -1;
-    this.triggerElement?.setAttribute('aria-expanded', 'false');
-    this.triggerElement?.removeAttribute('aria-activedescendant');
     setOverlayOpen(this.listboxElement, this.open);
+    this.highlightedIndex = -1;
     document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
   }
 
   private highlight(index: number): void {
     this.highlightedIndex = index;
-    const activeId = this.roster[index]?.id;
-    if (activeId) {
-      this.triggerElement?.setAttribute('aria-activedescendant', activeId);
-    } else {
-      this.triggerElement?.removeAttribute('aria-activedescendant');
-    }
     requestAnimationFrame(() => {
       this.scrollHighlightedIntoView();
     });
@@ -718,6 +711,20 @@ export class KiSelect {
   render() {
     const selected = this.selectedOption;
     const displayValue = selected?.label ?? this.placeholder;
+    const activeId = this.open ? this.roster[this.highlightedIndex]?.id : undefined;
+    // A listener can reopen during the commit before Stencil renders the
+    // collapsed state. Repair the imperative update if the rendered values
+    // stayed the same and Stencil skipped writing them.
+    const triggerRef =
+      this.open && this.triggerElement?.ariaExpanded === 'false'
+        ? (element?: HTMLButtonElement) => {
+            this.setTriggerRef(element);
+            if (element?.ariaExpanded === 'false') {
+              element.ariaExpanded = 'true';
+              if (activeId) element.setAttribute('aria-activedescendant', activeId);
+            }
+          }
+        : this.setTriggerRef;
     const messages = {
       help: fieldText(this.helpText),
       error: this.userInvalid ? this.message : '',
@@ -732,14 +739,15 @@ export class KiSelect {
         </label>
         <button
           key="trigger"
-          ref={this.setTriggerRef}
+          ref={triggerRef}
           id={this.triggerId}
           part="trigger"
           type="button"
           tabIndex={this.effectiveDisabled ? -1 : 0}
           role="combobox"
-          aria-expanded="false"
+          aria-expanded={this.open ? 'true' : 'false'}
           aria-controls={this.listboxId}
+          aria-activedescendant={activeId}
           aria-required={this.required ? 'true' : null}
           aria-invalid={fieldInvalid(messages)}
           aria-describedby={fieldDescribedBy(messages)}

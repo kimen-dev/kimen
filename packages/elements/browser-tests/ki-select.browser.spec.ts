@@ -186,13 +186,17 @@ describe('ki-select in a real browser', () => {
 
   it('S3 disabling a select while its options are open closes them', async () => {
     const el = await mountSelect();
+    const button = trigger(el);
+    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
 
-    await userEvent.click(trigger(el));
-    await expect.element(trigger(el)).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(button);
+    await expect.element(button).toHaveAttribute('aria-activedescendant', rowAt(el, 0).id);
     el.disabled = true;
 
-    await expect.element(trigger(el)).toHaveAttribute('aria-expanded', 'false');
-    expect(trigger(el).disabled).toBe(true);
+    await expect.element(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button.disabled).toBe(true);
+    expect(button.hasAttribute('aria-activedescendant')).toBe(false);
+    expect(listbox?.matches(':popover-open')).toBe(false);
   });
 
   // Select-only combobox (APG): DOM focus stays on the combobox while the
@@ -662,6 +666,23 @@ describe('ki-select in a real browser', () => {
       'input',
       { open: false, expanded: 'false', active: null, value: 'fr', submitted: 'fr' },
     ]);
+  });
+
+  it('S8 restores the active option when a change listener reopens the list in the same task', async () => {
+    const el = await mountSelect('value="es"');
+    const button = trigger(el);
+    el.addEventListener('change', () => { button.click(); }, { once: true });
+
+    button.focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    const next = rowAt(el, 1);
+    await expect.element(button).toHaveAttribute('aria-activedescendant', next.id);
+    await userEvent.keyboard('{Enter}');
+
+    await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+    expect(button.getAttribute('aria-activedescendant')).toBe(next.id);
+    expect(next.getAttribute('data-highlighted')).toBe('true');
+    expect(el.value).toBe('fr');
   });
 
   it('S9 Escape dismisses the select before the enclosing Kimen menu', async () => {
@@ -1407,7 +1428,9 @@ describe('ki-select active and selected options can be told apart', () => {
     'S7 the keyboard-active option shows an indicator at 3:1 or more against the panel ($theme $scheme)',
     async ({ theme, scheme }) => {
       const el = await openWithPortugalActive(theme, scheme);
-      const active = getComputedStyle(rowAt(el, 2));
+      const current = rowAt(el, 2);
+      expect(current.getAttribute('data-highlighted')).toBe('true');
+      const active = getComputedStyle(current);
 
       expect(active.outlineStyle).toBe('solid');
       expect(Number.parseFloat(active.outlineWidth)).toBeGreaterThanOrEqual(2);
