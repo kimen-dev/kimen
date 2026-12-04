@@ -39,10 +39,10 @@ Search for `ki-breadcrumb`. The items should begin on the right, and their separ
 
 On iOS and Android, open `ki-image`. **Square crop** fills its square with the hills image. **Whole image** shows the entire wide image inside the square. **Source refused** shows the fallback. Expo Go loads the hills PNG from the Metro server used for the QR code.
 
-If the authored artwork changes, regenerate the private PNG from the same source.
+If the authored artwork changes, regenerate the private PNG from the gallery directory.
 
 ```sh
-rsvg-convert packages/elements/src/components/ki-image/fixtures/hills.svg   -o tools/react-native-gallery/assets/hills.png
+rsvg-convert ../../packages/elements/src/components/ki-image/fixtures/hills.svg -o assets/hills.png
 ```
 
 ## Update the gallery
