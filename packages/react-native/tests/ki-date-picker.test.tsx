@@ -636,3 +636,23 @@ it('S10 S11 uses the device week for an unsupported locale and honors an explici
     if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
   }
 });
+
+it.each([
+  ['en-840', 'Sunday'],
+  ['en-GB-u-rg-uszzzz', 'Sunday'],
+  ['en-US-u-fw-thu-rg-afzzzz', 'Thursday'],
+  ['en', 'Sunday'],
+])('S11 honors %s without Intl.Locale', async (locale, firstWeekday) => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
+  Reflect.deleteProperty(Intl, 'Locale');
+  try {
+    await render(
+      dataView(<KiDatePicker label="Departure" {...november} locale={locale} />, groups),
+    );
+    await fireEvent.press(trigger());
+    const heading = first(hosts('Text').filter(({ props }) => props.role === 'columnheader'));
+    expect(heading.props.accessibilityLabel).toBe(firstWeekday);
+  } finally {
+    if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
+  }
+});

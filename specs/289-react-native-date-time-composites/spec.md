@@ -61,7 +61,7 @@ Feature: Native date and time composites
 | S8 | Adapted | Platform activation commits the focused day. |
 | S9 | Adapted | Android Back or Escape, or iOS Cancel, scrim or Accessibility Escape, closes the modal and restores screen-reader focus. Hardware focus restoration belongs to the platform. |
 | S10 | Adapted | An expanded trigger opens a named modal. The month is announced and the selected date exposes its name and state. Enabled days are separate focus targets. |
-| S11 | Applies | The explicit week start reorders accessible weekday headings. |
+| S11 | Applies | The locale and explicit week start order accessible weekday headings. |
 | S12 | Adapted | KiForm receives one ISO range under the declared field name. |
 | S13 | Adapted | KiForm checks the typed ISO constraints and exposes the field's error. |
 | S14 | Adapted | KiForm restores the field's initial uncontrolled value. A controlled value remains host-owned. |

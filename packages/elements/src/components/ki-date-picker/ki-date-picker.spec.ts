@@ -68,12 +68,29 @@ describe('localized entry', () => {
     expect(firstWeekday('en-GB', 0)).toBe(0);
   });
 
-  it('defaults to Monday without Intl.Locale or an injected week resolver', () => {
-    vi.stubGlobal('Intl', { ...Intl, Locale: undefined });
+  it.each([
+    ['en-840', 0],
+    ['en-004', 6],
+    ['en-462', 5],
+    ['en-GB-u-rg-uszzzz', 0],
+    ['en-GB-u-rg-004zzzz', 6],
+    ['en-GB-u-fw-thu-rg-uszzzz', 4],
+    ['en-US-u-rg-invalid', 0],
+    ['en-GB-x-u-fw-thu', 1],
+    ['en-US-u-fw-invalid-fw-sat', 0],
+    ['en-US-u-ca-iso8601', 1],
+    ['en-u-sd-gbeng', 1],
+    ['en', 0],
+    ['fa', 6],
+    ['dv', 5],
+    ['zh-Hant', 0],
+    ['zh-Hans', 1],
+    ['es-419', 1],
+  ] as const)('uses the CLDR fallback for %s without Intl.Locale', (locale, weekday) => {
+    vi.stubGlobal('Intl', { getCanonicalLocales: Intl.getCanonicalLocales, Locale: undefined });
     try {
-      expect(firstWeekday('en-US')).toBe(1);
-      expect(firstWeekday('en-US', undefined, () => 6)).toBe(6);
-      expect(firstWeekday('en-US', 3, () => 6)).toBe(3);
+      expect(firstWeekday(locale)).toBe(weekday);
+      expect(firstWeekday(locale, 3)).toBe(3);
     } finally {
       vi.unstubAllGlobals();
     }

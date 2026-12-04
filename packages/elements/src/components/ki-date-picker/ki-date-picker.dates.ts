@@ -1,3 +1,5 @@
+export { firstWeekday } from './ki-date-picker.week-data.js';
+
 export type DatePickerMode = 'single' | 'range';
 
 const minDate = '0001-01-01';
@@ -155,41 +157,6 @@ export function parseEntry(
     dates.push([date.year, date.month, date.day].join('-'));
   }
   return normalizeValue(dates.join('/'), mode, min, max);
-}
-
-// CLDR 48.0.0 supplemental/weekData.json. Legacy Intl.Locale engines can
-// maximize a territory but expose no week info. The native resolver reuses this lookup.
-const saturdayRegions = 'AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY'.split(' ');
-const sundayRegions =
-  'AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN IS JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW'.split(
-    ' ',
-  );
-
-export function firstWeekdayForRegion(region: string): number {
-  if (sundayRegions.includes(region)) return 0;
-  if (saturdayRegions.includes(region)) return 6;
-  return region === 'MV' ? 5 : 1;
-}
-
-export function firstWeekday(
-  locale: string,
-  override?: number,
-  resolveWithoutLocale?: (locale: string) => number,
-): number {
-  if (override !== undefined && Number.isInteger(override) && override >= 0 && override <= 6) {
-    return override;
-  }
-  if (typeof Intl.Locale !== 'function') return resolveWithoutLocale?.(locale) ?? 1;
-  interface WeekInfo {
-    firstDay: number;
-  }
-  const language: Intl.Locale & {
-    getWeekInfo?: () => WeekInfo;
-    weekInfo?: WeekInfo;
-  } = new Intl.Locale(locale);
-  const first = (language.getWeekInfo?.() ?? language.weekInfo)?.firstDay;
-  if (first !== undefined) return first % 7;
-  return firstWeekdayForRegion(language.maximize().region ?? '');
 }
 
 export function weekdayDates(first: number): Date[] {
