@@ -2,7 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
-const snapshot = 'packages/elements/generated/public-api/index.json';
+const directory = 'packages/elements/generated/public-api';
+const snapshot = `${directory}/index.json`;
 
 /** Read the Elements signatures used to classify changes against the newest stable release. */
 export function readPublishedElementsNamespaces(root = workspace) {
@@ -52,5 +53,41 @@ export function readPublishedElementsNamespaces(root = workspace) {
     }
     published[entry] = { ...published[entry], Components, JSX };
   }
+  // Direct imports are split out of the index. Use the same protected tag
+  // as the root and shared entry points, including type-only exports.
+  const componentDirectory = `${directory}/components/`;
+  const paths = git('ls-tree', '-r', '--name-only', tag, '--', componentDirectory)
+    .split('\n')
+    .filter((path) => path.endsWith('.json'));
+  if (paths.length)
+    Object.assign(published, readComponentSymbols(root, tag, paths, componentDirectory));
   return { ...published, '.': elements.modules?.['.']?.symbols ?? {} };
+}
+
+function readComponentSymbols(root, tag, paths, directory) {
+  const output = execFileSync('git', ['cat-file', '--batch'], {
+    cwd: root,
+    input: paths
+      .map(
+        (path) => `${tag}:${path}
+`,
+      )
+      .join(''),
+    maxBuffer: 32 * 1024 * 1024,
+  });
+  const published = {};
+  let offset = 0;
+  for (const path of paths) {
+    const headerEnd = output.indexOf(10, offset);
+    const header = /^\w+ blob (\d+)$/u.exec(output.toString('utf8', offset, headerEnd));
+    if (!header) throw new Error(`The elements API snapshot at ${tag} is missing ${path}`);
+    const start = headerEnd + 1;
+    const end = start + Number(header[1]);
+    const { modules } = JSON.parse(output.toString('utf8', start, end));
+    if (modules?.symbols) {
+      published[`./${path.slice(directory.length, -'.json'.length)}`] = modules.symbols;
+    }
+    offset = end + 1;
+  }
+  return published;
 }
