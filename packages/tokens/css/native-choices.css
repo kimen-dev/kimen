@@ -361,7 +361,7 @@ label[data-ki-choice]:has(> input:focus-visible) > [data-ki-indicator] {
 }
 
 label[data-ki-choice]:has(> input:enabled:is([aria-invalid="true"], :user-invalid)) > [data-ki-indicator] {
-  border-color: var(--ki-outline-danger-high-em);
+  border-color: var(--ki-text-danger-high-em);
   border-style: dashed;
 }
 

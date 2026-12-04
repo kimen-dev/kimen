@@ -55,6 +55,7 @@ Feature: Kimen styling for native form controls and chips
     Given opted-in fields, chips and choices in different theme and density regions
     When the page applies the region's theme, scheme and density
     Then text has at least 4.5 to 1 contrast and control boundaries and marks have at least 3 to 1
+    And error boundaries reach at least 4.5 to 1 in more contrast
     And compact and touch spacing follow the region's tokens
 
   # S9

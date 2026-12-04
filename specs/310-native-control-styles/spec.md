@@ -31,7 +31,9 @@ only supplies layout and typography. Associate the label with `for` and link
 both messages through the field's `aria-describedby`. Use `aria-invalid="true"`
 for an authored error. HTML constraints control submission and highlight a
 failed control using the browser's user-invalid state. A reset restores HTML
-defaults. An authored error is part of the current document.
+defaults. An authored error is part of the current document. The error boundary
+uses the high-emphasis danger ink and reaches 3:1 on the page and surfaces s0
+through s3, rising to at least 4.5:1 in more-contrast mode.
 
 ## Derived from
 
@@ -115,6 +117,7 @@ Feature: Kimen styling for native form controls and chips
     Given opted-in fields, chips and choices in different theme and density regions
     When the page applies the region's theme, scheme and density
     Then text has at least 4.5 to 1 contrast and control boundaries and marks have at least 3 to 1
+    And error boundaries reach at least 4.5 to 1 in more contrast
     And compact and touch spacing follow the region's tokens
 
   # S9

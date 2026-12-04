@@ -121,7 +121,7 @@ input:is([type="checkbox"], [type="radio"]):where(:enabled) + label[data-ki-chip
 
 input:is([type="checkbox"], [type="radio"]):where(:enabled):is([aria-invalid="true"], :user-invalid)
   + label[data-ki-chip="filter"] {
-  border-color: var(--ki-outline-danger-high-em);
+  border-color: var(--ki-text-danger-high-em);
   border-style: dashed;
 }
 

@@ -46,7 +46,7 @@ const stylesheet = document.createElement('style');
 stylesheet.textContent = [staticCss, material3Css, orbitCss].join('\n');
 const themeCases = ['onmars', 'material3', 'orbit'].flatMap((theme) =>
   ['light', 'dark'].flatMap((scheme) =>
-    ['default', 'more'].map((contrast) => ({ theme, scheme, contrast })),
+    ['default', 'reduce-transparency', 'more'].map((contrast) => ({ theme, scheme, contrast })),
   ),
 );
 const fields = 'input[data-ki-input], textarea[data-ki-textarea], select[data-ki-select]';
@@ -270,13 +270,32 @@ it('S6 S7 submits successful entries and resets authored defaults with scripts d
   expect([...destination.searchParams]).toEqual(submitted);
 });
 
+const controlSurfaces = ['base', 's0', 's1', 's2', 's3'];
+
+function paintedEdgeColors(paint: CSSStyleDeclaration): string[] {
+  return ['block-start', 'block-end', 'inline-start', 'inline-end'].flatMap((side) => {
+    const width = Number.parseFloat(paint.getPropertyValue(`border-${side}-width`));
+    const style = paint.getPropertyValue(`border-${side}-style`);
+    const color = paint.getPropertyValue(`border-${side}-color`);
+    return width > 0 && style !== 'none' && style !== 'hidden' && alphaOf(color) > 0 ? [color] : [];
+  });
+}
+
 function expectBoundary(paint: CSSStyleDeclaration, outside: string, label: string) {
   // A solid checked fill can itself delineate the edge when its border is transparent.
   const ratio = Math.max(
-    paintContrast(paint.borderInlineStartColor, outside),
-    paintContrast(paint.backgroundColor, outside),
+    ...[...paintedEdgeColors(paint), paint.backgroundColor].map((ink) =>
+      paintContrast(ink, outside),
+    ),
   );
   expect(ratio, `${label} boundary`).toBeGreaterThanOrEqual(3);
+}
+
+function setContrastContext(region: HTMLElement, theme: string, scheme: string, contrast: string) {
+  region.dataset.kiTheme = theme;
+  region.dataset.kiColorScheme = scheme;
+  if (contrast === 'more') region.dataset.kiContrast = 'more';
+  if (contrast === 'reduce-transparency') region.dataset.kiTransparency = 'reduce';
 }
 
 it.each(themeCases)(
@@ -287,26 +306,42 @@ it.each(themeCases)(
         <input type="checkbox" role="switch">
         <span data-ki-indicator aria-hidden="true"></span> Off
       </label>`);
-    region.dataset.kiTheme = theme;
-    region.dataset.kiColorScheme = scheme;
-    region.dataset.kiContrast = contrast;
+    setContrastContext(region, theme, scheme, contrast);
     const surface = getComputedStyle(region).backgroundColor;
     for (const measurement of textMeasurements(region, {
       exclude: [...region.querySelectorAll('label:has(> input:disabled), input:disabled + label')],
     })) {
       expect(measurement.ratio, measurement.text).toBeGreaterThanOrEqual(4.5);
     }
-    for (const field of region.querySelectorAll(fields)) {
+    const controls = [...region.querySelectorAll(fields)];
+    const chips = [
+      ...region.querySelectorAll(
+        'a[data-ki-chip], label[data-ki-chip]:not(input:disabled + label)',
+      ),
+    ];
+    const indicators = [
+      ...region.querySelectorAll('label:not(:has(> input:disabled)) > [data-ki-indicator]'),
+    ];
+    for (const surfaceName of controlSurfaces) {
+      region.style.backgroundColor = `var(--ki-surface-${surfaceName})`;
+      const outside = getComputedStyle(region).backgroundColor;
+      for (const control of [...controls, ...chips, ...indicators]) {
+        expectBoundary(
+          getComputedStyle(control),
+          outside,
+          `${control.id || control.localName} on ${surfaceName}`,
+        );
+      }
+    }
+    region.style.backgroundColor = 'var(--ki-surface-base)';
+    for (const field of controls) {
       const paint = getComputedStyle(field);
-      expectBoundary(paint, surface, field.id);
       expect(paintContrast(paint.color, paint.backgroundColor), field.id).toBeGreaterThanOrEqual(
         4.5,
       );
     }
-    for (const chip of region.querySelectorAll('[data-ki-chip]:not(input:disabled + label)')) {
-      if (chip instanceof HTMLSpanElement) continue;
+    for (const chip of chips) {
       const paint = getComputedStyle(chip);
-      expectBoundary(paint, surface, chip.textContent);
       if (chip.matches('input:checked + label')) {
         const mark = getComputedStyle(chip, '::before');
         expect(
@@ -314,13 +349,10 @@ it.each(themeCases)(
         ).toBeGreaterThanOrEqual(3);
       }
     }
-    for (const indicator of region.querySelectorAll(
-      'label:not(:has(> input:disabled)) > [data-ki-indicator]',
-    )) {
+    for (const indicator of indicators) {
       const paint = getComputedStyle(indicator);
       const mark = getComputedStyle(indicator, '::before');
       const choice = indicator.parentElement?.dataset.kiChoice;
-      expectBoundary(paint, surface, choice ?? 'choice');
       if (mark.content === 'none') continue;
       const markInk =
         choice === 'checkbox' || (choice === 'switch' && mark.borderBlockEndStyle === 'solid')
@@ -331,6 +363,33 @@ it.each(themeCases)(
     const query = select(region, '#query');
     query.focus({ focusVisible: true });
     expect(paintContrast(getComputedStyle(query).outlineColor, surface)).toBeGreaterThanOrEqual(3);
+  },
+);
+
+it.each(themeCases)(
+  'S8 $theme $scheme $contrast paints invalid edges across the surface scale',
+  ({ theme, scheme, contrast }) => {
+    const region = mount();
+    setContrastContext(region, theme, scheme, contrast);
+    for (const control of region.querySelectorAll(`${fields}, #available, #tag-local`)) {
+      control.setAttribute('aria-invalid', 'true');
+    }
+    const invalidPaint = region.querySelectorAll(
+      `${fields}, #available + [data-ki-indicator], label[for="tag-local"]`,
+    );
+    const floor = contrast === 'more' ? 4.5 : 3;
+    for (const surfaceName of controlSurfaces) {
+      region.style.backgroundColor = `var(--ki-surface-${surfaceName})`;
+      const outside = getComputedStyle(region).backgroundColor;
+      for (const control of invalidPaint) {
+        const edges = paintedEdgeColors(getComputedStyle(control));
+        const label = `${control.id || control.localName} on ${surfaceName}`;
+        expect(edges.length, label).toBeGreaterThan(0);
+        for (const edge of edges) {
+          expect(paintContrast(edge, outside), label).toBeGreaterThanOrEqual(floor);
+        }
+      }
+    }
   },
 );
 

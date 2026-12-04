@@ -378,7 +378,7 @@ input[data-ki-input]:where(:not([type="hidden"])):where(:is([aria-invalid="true"
 div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"])):is([aria-invalid="true"], :user-invalid):enabled)) {
   --_ki-native-field-bg: var(--ki-input-invalid-bg);
   --_ki-native-field-fg: var(--ki-input-invalid-fg);
-  --_ki-native-field-border: var(--ki-input-invalid-border);
+  --_ki-native-field-border: var(--ki-text-danger-high-em);
   --_ki-native-field-label-fg: var(--ki-input-invalid-label-fg);
   --_ki-native-field-placeholder-fg: var(--ki-input-invalid-placeholder-fg);
 }
@@ -421,7 +421,7 @@ textarea[data-ki-textarea]:where(:is([aria-invalid="true"], :user-invalid):enabl
 div[data-ki-field]:has(> :where(textarea[data-ki-textarea]:is([aria-invalid="true"], :user-invalid):enabled)) {
   --_ki-native-field-bg: var(--ki-textarea-invalid-bg);
   --_ki-native-field-fg: var(--ki-textarea-invalid-fg);
-  --_ki-native-field-border: var(--ki-textarea-invalid-border);
+  --_ki-native-field-border: var(--ki-text-danger-high-em);
   --_ki-native-field-label-fg: var(--ki-textarea-invalid-label-fg);
   --_ki-native-field-placeholder-fg: var(--ki-textarea-invalid-placeholder-fg);
 }
@@ -478,7 +478,7 @@ textarea[data-ki-textarea]:where(:is([aria-invalid="true"], :user-invalid):enabl
 
 select[data-ki-select]:where(:is([aria-invalid="true"], :user-invalid):enabled) {
   --_ki-native-field-shadow: var(--ki-focus-danger);
-  --_ki-native-field-border: var(--ki-outline-danger-high-em);
+  --_ki-native-field-border: var(--ki-text-danger-high-em);
 }
 
 select[data-ki-select]:where(:disabled) {
