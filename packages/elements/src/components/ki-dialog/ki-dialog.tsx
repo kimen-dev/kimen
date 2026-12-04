@@ -733,6 +733,7 @@ export class KiDialog {
   }
 
   private cancelDeferredOpen(): void {
+    this.commandInvoker = undefined;
     this.deferredOpen?.complete();
     this.deferredOpen = undefined;
   }

@@ -767,7 +767,13 @@ describe('ki-dialog in a real browser', () => {
     el.addEventListener('ki-close', (event) => {
       closed.push((event as KiCloseEvent).detail.openingId);
     });
-    dialog.addEventListener('beforetoggle', (event) => { event.preventDefault(); }, { once: true });
+    dialog.addEventListener(
+      'beforetoggle',
+      (event) => {
+        event.preventDefault();
+      },
+      { once: true },
+    );
 
     await el.show();
     expect(dialog.open).toBe(false);
@@ -814,6 +820,39 @@ describe('ki-dialog in a real browser', () => {
       expect(activeElementDeep()).toBe(button);
     },
   );
+
+  it('S8 S19 discards the invoker of a command canceled before its render', async () => {
+    cleanup();
+    const el = await mountDialog();
+    const a = document.createElement('button');
+    a.textContent = 'Open A';
+    const b = document.createElement('button');
+    b.textContent = 'Open B';
+    document.body.prepend(a, b);
+
+    a.focus();
+    el.heading = 'Decision A';
+    const command = Object.assign(new Event('command', { cancelable: true }), {
+      command: 'show-modal',
+      source: a,
+    });
+    el.dispatchEvent(command);
+    expect(el.open).toBe(true);
+    expect(internalDialog(el).open).toBe(false);
+    const canceled = el.close();
+
+    b.focus();
+    el.heading = 'Decision B';
+    const shown = el.show();
+    await Promise.all([canceled, shown]);
+    expect(internalDialog(el).matches(':modal')).toBe(true);
+    const closed = new Promise((resolve) => {
+      el.addEventListener('ki-close', resolve, { once: true });
+    });
+    await el.close();
+    await closed;
+    expect(activeElementDeep()).toBe(b);
+  });
 
   it('S15 a dialog closed while out of the document is closed when it returns and reports it once', async () => {
     cleanup();
