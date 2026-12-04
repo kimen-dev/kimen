@@ -129,6 +129,9 @@ jobs:
           node-version-file: packages/mcp-server/.node-version
           cache: pnpm
 
+      - name: Check release toolchain
+        run: bash scripts/gates/check-release-toolchain.sh
+
       - name: Install
         run: pnpm install --frozen-lockfile
 

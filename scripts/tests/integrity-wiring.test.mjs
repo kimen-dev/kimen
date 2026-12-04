@@ -60,6 +60,30 @@ test('consumer contract fixtures run in core and in the last Chromium shard', as
   assert.match(browser, /node scripts\/gates\/run-consumer-browser-fixtures\.mjs/u);
 });
 
+test('PR and release candidates use the same pinned Node, bundled npm and workspace pnpm', async () => {
+  const [ci, release, manifest, nodeVersion] = await Promise.all([
+    read('.github/workflows/ci.yml'),
+    read('.github/workflows/release.yml'),
+    read('package.json'),
+    read('packages/mcp-server/.node-version'),
+  ]);
+  const core = /^ {2}core:\n([\s\S]+?)(?=^ {2}\w)/mu.exec(ci)?.[1];
+  const validate = /^ {2}validate-core:\n([\s\S]+?)(?=^ {2}\w)/mu.exec(release)?.[1];
+  assert.ok(core && validate);
+  assert.match(nodeVersion.trim(), /^\d+\.\d+\.\d+$/u);
+  assert.match(JSON.parse(manifest).packageManager, /^pnpm@\d+\.\d+\.\d+$/u);
+  const pnpmAction = /^\s*uses: (pnpm\/action-setup@[0-9a-f]{40})[^\n]*\n(?:\s*\n)+/mu;
+  const setupPnpm = (job) => pnpmAction.exec(job.replace(/^([ ]+)- uses:/gmu, '$1  uses:'))?.[1];
+  assert.ok(setupPnpm(core), 'pnpm setup must use the root packageManager version');
+  assert.equal(setupPnpm(core), setupPnpm(validate));
+  for (const job of [core, validate]) {
+    assert.match(job, /^ {10}node-version-file: packages\/mcp-server\/\.node-version$/mu);
+    assert.doesNotMatch(job, /^\s*node-version:/mu);
+    const toolchain = job.indexOf('bash scripts/gates/check-release-toolchain.sh');
+    assert.ok(toolchain >= 0 && toolchain < job.indexOf('pnpm install --frozen-lockfile'));
+  }
+});
+
 test('required CI smokes and publishes the core candidate for one packed Chromium consumer job', async () => {
   const workflow = await read('.github/workflows/ci.yml');
   const packedJob = /^ {2}packed-consumer:\n([\s\S]+?)(?=^ {2}quality:)/mu.exec(workflow)?.[1];
