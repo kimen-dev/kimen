@@ -1,0 +1,18 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "231e73087c1bd426d50d1500c1f107c55b0ba469dcd590cbd2aba4a362703ef7",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "d76510d7f93fab82c4ec0c4fca649819dd3d42c49ace30e62b4f7d302d24ab36",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "4a101306c480e4b8610897adbf84778a215a6d135420cd2fd240a82046a01477",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "7a1c3a346707b8018f57c77232d08cbb8efa8a55932e1d0751271acc59c6178d"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Bind the combined optional Elements props, JSX attributes and event detail signatures from the integration train.",
+  "release": "minor",
+  "schemaVersion": 2
+}
