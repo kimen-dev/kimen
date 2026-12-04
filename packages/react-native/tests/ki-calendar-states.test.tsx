@@ -300,6 +300,33 @@ function eventMarkPaint(event: ReturnType<typeof screen.getByRole>, size: unknow
   return { colors, ratios, fill, surface };
 }
 
+it('S5 scores a pressed event label against the translucent fill painted by the control', async () => {
+  const date = '2026-11-18';
+  const preferred = '#c9c9c9';
+  await renderData(
+    <KiCalendar
+      date={date}
+      view="day"
+      locale="en-US"
+      events={[{ id: 'release', title: 'Review', start: date }]}
+    />,
+    [calendar],
+    {
+      scheme: 'light',
+      tokens: {
+        'ki-calendar-bg': '#ffffff',
+        'ki-button-quaternary-neutral-active-bg': '#080808af',
+        'ki-button-quaternary-neutral-active-fg': preferred,
+      },
+    },
+  );
+  await fireEvent(screen.getByRole('button', { name: 'Review, All day' }), 'pressIn');
+  const label = screen.getByText('Review, All day');
+  const backdrop = paintedBackdrop(label);
+  expect(contrast(preferred, backdrop)).toBeLessThan(4.5);
+  expect(contrast(styles(label).color, backdrop)).toBeGreaterThanOrEqual(4.5);
+});
+
 it.each(appearanceProfiles)(
   'S5 keeps the title, event labels and marks legible in $label',
   async ({ theme, group, scheme, settings }) => {
