@@ -35,10 +35,9 @@ const examples = Object.entries(files)
       .replace(/^\.\.\/\.\.\//u, 'packages/')
       .replace(/^\.\.\//u, 'packages/elements/');
     const blocks = exampleCodeBlocks(markdown);
-    const setup = blocks
+    const setupBlocks = blocks
       .filter(({ lang, meta }) => lang === 'js' && meta === 'setup')
-      .map(({ value }) => value)
-      .join('\n');
+      .map(({ value }) => value);
     return blocks
       .filter(({ lang }) => lang === 'html')
       .map(({ value }, index) => ({
@@ -46,7 +45,8 @@ const examples = Object.entries(files)
         file,
         block: index + 1,
         html: value,
-        setup,
+        setup: setupBlocks.join('\n'),
+        setupBlocks,
       }));
   });
 
@@ -314,10 +314,51 @@ it('S1 S2: guides/your-components offers an upgraded disclosure and projects aut
   ).toEqual([]);
 }, 20_000);
 
+function verifiedThemeSetup(setupBlocks: readonly string[]): string {
+  const [styles, registration] = setupBlocks;
+  if (!styles || !registration || setupBlocks.length !== 2) {
+    throw new Error('Expected the theme guide’s split-sheet and registration setup blocks');
+  }
+
+  // Static imports load the documented modules. Check the fallback before
+  // the guide calls defineButton() and defineLink(), with no fixture defaults.
+  const verifyFallback = `
+    const hostButton = document.querySelector('ki-button:not(:defined)');
+    const nativeFallback = document.querySelector('ki-link:not(:defined) > a[href="#delivery-details"]');
+    if (!hostButton || !nativeFallback?.getClientRects().length ||
+        !document.getElementById('delivery-details') ||
+        !(parseFloat(getComputedStyle(nativeFallback).textDecorationThickness) > 0)) {
+      throw new Error('Expected a visible native link styled by the documented sheets before registration');
+    }
+    if (!getComputedStyle(hostButton).getPropertyValue('--ki-button-sm-height').trim()) {
+      throw new Error('The guide did not load the button token sheet');
+    }
+  `;
+  const verifyUpgrade = `
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const nativeButton = hostButton.shadowRoot?.querySelector('button');
+    const expectedHeight = parseFloat(getComputedStyle(document.documentElement).fontSize) * 2.75;
+    if (!customElements.get('ki-link') || !nativeButton ||
+        Math.abs(nativeButton.getBoundingClientRect().height - expectedHeight) > 0.1) {
+      throw new Error('Expected upgraded tags and a button painted at the theme’s 2.75rem height');
+    }
+  `;
+  return [styles, verifyFallback, registration, verifyUpgrade].join('\n');
+}
+
 it.each(examples)(
   'S1 S2 S3: $name',
-  async ({ name, html, setup, file, block }) => {
-    const issues = await commands.auditDocExample(html, setup, undefined, { file, block });
+  async ({ name, html, setup, setupBlocks, file, block }) => {
+    const location = { file, block };
+    const issues = file.endsWith('/guides/your-theme.mdx')
+      ? await commands.auditDocExample(
+          html,
+          verifiedThemeSetup(setupBlocks),
+          undefined,
+          location,
+          'standalone',
+        )
+      : await commands.auditDocExample(html, setup, undefined, location);
     expect(issues, name).toEqual([]);
   },
   20_000,

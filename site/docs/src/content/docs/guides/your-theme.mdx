@@ -10,22 +10,20 @@ published names, and each component page lists its styling properties.
 
 ## Load and scope your CSS
 
-In a bundled app, import the core and the sheets for the tags you use, or
-use `@kimen/tokens/css` to load all of them. Add the page stylesheet and then
-your overrides in the app’s entry point.
+In a bundled app, load the core, the sheets for the tags you use, and the
+page stylesheet. The standalone example uses these four imports.
 
-```ts
+```js setup
 import '@kimen/tokens/css/core';
 import '@kimen/tokens/css/ki-button';
 import '@kimen/tokens/css/ki-link';
 import '@kimen/tokens/css/base';
-import './theme.css';
 ```
 
 For a standalone page, register the two tags used below in the browser entry
 point. If your app already registers them, use its existing setup.
 
-```ts
+```js setup
 import { defineCustomElement as defineButton } from '@kimen/elements/ki-button';
 import { defineCustomElement as defineLink } from '@kimen/elements/ki-link';
 
@@ -45,8 +43,11 @@ or on the region you want to theme.
 
 ### Try a theme
 
-Move the contents of the `<style>` block to `theme.css` in your app. Keep
-units on dimensions, including `0px` for zero when a token takes a length.
+The example defines its overrides in a `<style>` block. To keep them in a
+separate `theme.css` in your app, move the contents there and import that file
+after the Kimen sheets. You can also use `@kimen/tokens/css` in place of the
+core and per-tag sheets to load all tokens. Keep units on dimensions,
+including `0px` for zero when a token takes a length.
 
 ```html
 <style>

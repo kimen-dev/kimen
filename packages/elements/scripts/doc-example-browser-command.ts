@@ -19,6 +19,12 @@ const consumerImports = {
   '@kimen/emitter/compact': `/@fs${new URL('../../emitter/dist/compact.js', import.meta.url).pathname}`,
   '@kimen/emitter/prompt': `/@fs${new URL('../../emitter/dist/prop-aware-prompt.js', import.meta.url).pathname}`,
 };
+const tokenCssImports = Object.fromEntries(
+  ['core', 'ki-button', 'ki-link', 'base'].map((sheet) => [
+    `@kimen/tokens/css/${sheet}`,
+    `/@fs${new URL(`../../tokens/dist/css/${sheet}.css`, import.meta.url).pathname}?import`,
+  ]),
+);
 
 const image = {
   contentType: 'image/png',
@@ -76,6 +82,7 @@ export const auditDocExample = defineBrowserCommand(
     setup?: string,
     expectedGlyph?: ExpectedExampleGlyph,
     location?: ExampleLocation,
+    mode?: 'standalone',
   ) => {
     const fragment = createFragment(html);
     const inlineModules = new Map<string, string>();
@@ -128,6 +135,7 @@ export const auditDocExample = defineBrowserCommand(
           modules,
           setupPath: setup ? setupPath : undefined,
           location,
+          standalone: mode === 'standalone',
           animationRuntimePrefixes,
         },
       );
@@ -180,8 +188,11 @@ export const auditDocExample = defineBrowserCommand(
                   '@kimen/elements/icons/bell': '/icons/bell.js',
                   '@kimen/elements/icons/circle-check': '/icons/circle-check.js',
                   '@kimen/elements/icons/triangle-alert': '/icons/triangle-alert.js',
+                  '@kimen/elements/ki-button': '/dist/components/ki-button.js',
                   '@kimen/elements/ki-icon': '/dist/components/ki-icon.js',
+                  '@kimen/elements/ki-link': '/dist/components/ki-link.js',
                   ...consumerImports,
+                  ...tokenCssImports,
                 },
               })}
             </script>
