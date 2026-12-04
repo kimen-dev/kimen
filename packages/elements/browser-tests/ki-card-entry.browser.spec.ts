@@ -2,12 +2,13 @@
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import axe from 'axe-core';
-import { assert, beforeAll, expect, it } from 'vitest';
+import { afterAll, assert, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { defineCustomElement as defineButton } from '../dist/components/ki-button.js';
 import { defineCustomElement as defineCard } from '../dist/components/ki-card.js';
 import { parkPointer } from './axe';
+import { mediaPreferencePollOptions } from './media-preference';
 import { contrast, deepElements, over, parseColor } from './modes';
 import type { Rgba } from './modes';
 
@@ -15,13 +16,82 @@ const browser = commands as unknown as {
   emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
 };
 
-beforeAll(() => {
+let probe: HTMLElement;
+let tokenStyle: HTMLStyleElement;
+
+beforeAll(async () => {
   defineButton();
   defineCard();
-  const style = document.createElement('style');
-  style.textContent = tokensCss + material3Css;
-  document.head.append(style);
+  tokenStyle = document.createElement('style');
+  tokenStyle.textContent = tokensCss + material3Css;
+  document.head.append(tokenStyle);
+
+  // WebKit updates media queries in shadow roots already mounted when
+  // Playwright changes the preference. Keep both component sheets mounted
+  // while switching, then mount a fresh card to test its actual entry.
+  probe = document.createElement('div');
+  probe.inert = true;
+  probe.style.cssText = 'position:fixed;inline-size:0;block-size:0;overflow:clip;visibility:hidden';
+  probe.innerHTML = '<ki-card><ki-button>Motion witness</ki-button></ki-card>';
+  document.body.append(probe);
+  await expect
+    .poll(() => probe.querySelector('ki-button')?.shadowRoot?.querySelector('[part="button"]'))
+    .toBeTruthy();
 });
+
+afterAll(() => {
+  probe.remove();
+  tokenStyle.remove();
+});
+
+async function setEntryMotion(motion: 'reduce' | 'no-preference') {
+  await browser.emulateReducedMotion(motion);
+  const card = probe.querySelector('ki-card');
+  const button = probe.querySelector('ki-button')?.shadowRoot?.querySelector('[part="button"]');
+  assert.exists(card);
+  assert.exists(button);
+  const allowsMotion = motion === 'no-preference';
+  await expect
+    .poll(
+      () => ({
+        media: matchMedia(`(prefers-reduced-motion: ${motion})`).matches,
+        card: getComputedStyle(card).animationName.includes('ki-card-enter'),
+        button: Number.parseFloat(getComputedStyle(button).transitionDuration) > 0,
+      }),
+      mediaPreferencePollOptions,
+    )
+    .toEqual({ media: true, card: allowsMotion, button: allowsMotion });
+}
+
+function pauseEntryStyles(card: HTMLElement) {
+  // Adopt this before connection so a short animation on a rendered shadow
+  // descendant cannot finish before Playwright has found the controls.
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(`
+    :host, *, *::before, *::after {
+      animation-play-state: paused !important;
+    }
+    ::slotted(*) {
+      animation-play-state: paused !important;
+    }
+  `);
+  for (const element of deepElements(card)) {
+    const root = element.shadowRoot;
+    if (root) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+  }
+}
+
+function describeAnimation(animation: Animation) {
+  const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
+  const element =
+    target instanceof Element
+      ? [target.localName, target.getAttribute('part')].filter(Boolean).join(' ')
+      : undefined;
+  return {
+    name: animation instanceof CSSAnimation ? animation.animationName : animation.constructor.name,
+    element,
+  };
+}
 
 // Build the paint stack from the focused control up through its shadow
 // and slot ancestors. Opacity composites each group as one layer.
@@ -77,59 +147,68 @@ const cases = (['onmars', 'material3'] as const).flatMap((theme) =>
 it.each(cases)(
   'S17 preserves entry contrast and focus in $theme $scheme ($motion)',
   async ({ theme, scheme, motion }) => {
-    await browser.emulateReducedMotion(motion);
     const scene = document.createElement('main');
     scene.dataset.kiTheme = theme;
     scene.dataset.kiColorScheme = scheme;
     scene.style.backgroundColor = 'var(--ki-surface-base)';
     scene.style.padding = 'var(--ki-space-xl)';
-    scene.innerHTML = `
-    <button tabindex="0">Before</button>
-    <ki-card variant="outlined" style="animation-play-state: paused">
-      <a slot="header" href="#report" tabindex="0">Quarterly report</a>
-      <p>Data from the previous quarter.</p>
-      <ki-button slot="footer" type="button" variant="primary">Bookmark</ki-button>
-    </ki-card>
-    <button tabindex="0">After</button>
-  `;
-
     try {
-      expect(matchMedia(`(prefers-reduced-motion: ${motion})`).matches).toBe(true);
-      document.body.append(scene);
+      await setEntryMotion(motion);
+      await parkPointer();
+      scene.innerHTML = `
+        <button tabindex="0">Before</button>
+        <ki-card variant="outlined">
+          <a slot="header" href="#report" tabindex="0">Quarterly report</a>
+          <p>Data from the previous quarter.</p>
+          <ki-button slot="footer" type="button" variant="primary">Bookmark</ki-button>
+        </ki-card>
+        <button tabindex="0">After</button>
+      `;
       const card = scene.querySelector('ki-card');
       assert.exists(card);
+      const footerHost = card.querySelector('ki-button');
+      assert.exists(footerHost);
+      if (motion === 'no-preference') {
+        assert.exists(card.shadowRoot);
+        assert.exists(footerHost.shadowRoot);
+        pauseEntryStyles(card);
+      }
+      document.body.append(scene);
       const link = page.getByRole('link', { name: 'Quarterly report' });
-      const footer = page.getByRole('button', { name: 'Bookmark' });
       const surface = () => card.shadowRoot?.querySelector('[part="card"]');
       await expect.poll(surface).toBeTruthy();
-      await expect.element(footer).toBeVisible();
-      await parkPointer();
+      await expect.poll(() => footerHost.shadowRoot?.querySelector('[part="button"]')).toBeTruthy();
 
       const panel = surface();
-      const footerHost = card.querySelector('ki-button');
-      const button = footerHost?.shadowRoot?.querySelector('[part="button"]');
+      const button = footerHost.shadowRoot?.querySelector('[part="button"]');
       const before = scene.querySelector('button');
       const after = page.getByRole('button', { name: 'After' });
       assert.exists(panel);
-      assert.exists(footerHost);
       assert.exists(button);
       assert.exists(before);
 
-      const [entry] = card.getAnimations();
+      const animations = deepElements(card).flatMap((element) => element.getAnimations());
       if (motion === 'reduce') {
-        expect(deepElements(card).flatMap((element) => element.getAnimations())).toEqual([]);
+        expect(animations.map(describeAnimation), 'animations in the rendered card').toEqual([]);
       } else {
-        assert.exists(entry);
-        await entry.ready;
+        expect(card.getAnimations().map(describeAnimation)).toContainEqual({
+          name: 'ki-card-enter',
+          element: 'ki-card',
+        });
+        for (const animation of animations) animation.pause();
+        await Promise.all(animations.map((animation) => animation.ready));
       }
-      const duration = Number(entry?.effect?.getComputedTiming().activeDuration ?? 0);
-      if (entry) expect(duration).toBeGreaterThan(0);
 
-      for (const fraction of entry ? [0, 0.5] : [0]) {
-        if (entry) {
-          entry.currentTime = duration * fraction;
-          expect(getComputedStyle(card).translate).not.toBe('none');
+      for (const fraction of motion === 'no-preference' ? [0, 0.5] : [0]) {
+        for (const animation of animations) {
+          const timing = animation.effect?.getComputedTiming();
+          assert.exists(timing);
+          const duration = Number(timing.activeDuration);
+          expect(duration).toBeGreaterThan(0);
+          expect(Number.isFinite(duration)).toBe(true);
+          animation.currentTime = (timing.delay ?? 0) + duration * fraction;
         }
+        if (motion === 'no-preference') expect(getComputedStyle(card).translate).not.toBe('none');
 
         before.focus();
         await userEvent.tab();
