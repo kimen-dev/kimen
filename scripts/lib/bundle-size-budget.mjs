@@ -590,12 +590,12 @@ const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
 };
 
 // The standalone MCP Apps document embeds the deferred CLDR validator. It
-// measures 2_009_802 B raw, 487_367 B gzip, and 364_696 B Brotli. MCP startup
-// measures 4_452_399 B raw, 1_060_378 B gzip, and 765_519 B Brotli with bundled
+// measures 2_009_830 B raw, 487_367 B gzip, and 364_636 B Brotli. MCP startup
+// measures 4_452_427 B raw, 1_060_379 B gzip, and 765_426 B Brotli with bundled
 // zlib. Keep 64 B above each measurement.
 const CLDR_VALIDITY_SHARED_DELTAS = {
-  mcpApps: { raw: 15_314, gzip: 8_672, brotli: 6_735 },
-  mcpServer: { raw: 14_969, gzip: 9_277, brotli: 6_503 },
+  mcpApps: { raw: 15_342, gzip: 8_672, brotli: 6_675 },
+  mcpServer: { raw: 14_997, gzip: 9_278, brotli: 6_410 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {

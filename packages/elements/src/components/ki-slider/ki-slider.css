@@ -92,10 +92,8 @@
   backdrop-filter: var(--ki-slider-track-backdrop-filter);
 }
 
-@media (forced-colors: none) {
-  .field:where(:not(.disabled)) [part="track"] {
-    outline: var(--ki-control-border-width) solid var(--ki-outline-control);
-  }
+.field:where(:not(.disabled)) [part="track"] {
+  outline: var(--ki-control-border-width) solid var(--ki-outline-control);
 }
 
 .vertical [part="track"] {
@@ -249,6 +247,10 @@
   [part="mark"],
   [part="center-tick"] {
     background-color: CanvasText;
+  }
+
+  .field:where(:not(.disabled)) [part="track"] {
+    outline: none;
   }
 
   [part="fill"] {

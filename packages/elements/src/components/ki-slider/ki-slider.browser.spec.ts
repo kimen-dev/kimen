@@ -295,6 +295,25 @@ describe('ki-slider', () => {
     }
   });
 
+  it('S16 keeps the default rail edge if forced-colors media queries never match', async () => {
+    const host = await mount('<ki-slider label="Volume" value="60"></ki-slider>');
+    const shadow = required(host.shadowRoot);
+    const queries = [...shadow.styleSheets, ...shadow.adoptedStyleSheets]
+      .flatMap((sheet) => Array.from(sheet.cssRules))
+      .filter(
+        (rule): rule is CSSMediaRule =>
+          rule instanceof CSSMediaRule && rule.media.mediaText.includes('forced-colors'),
+      )
+      .map((rule) => ({ rule, media: rule.media.mediaText }));
+    expect(queries.length).toBeGreaterThan(0);
+    try {
+      for (const { rule } of queries) rule.media.mediaText = 'not all';
+      expect(getComputedStyle(part(host, 'track')).outlineStyle).toBe('solid');
+    } finally {
+      for (const { rule, media } of queries) rule.media.mediaText = media;
+    }
+  });
+
   it('changes position immediately with reduced motion', async () => {
     try {
       await media.emulateReducedMotion('reduce');
