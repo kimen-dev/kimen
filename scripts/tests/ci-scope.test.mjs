@@ -134,11 +134,11 @@ const workflowTests = async () =>
   selectWorkflowTestFiles(await readdir(testsDirectory), readTestSource);
 
 // The run block of the core step that only this scope enables.
-function stepRunFor(workflow, scope) {
-  const step = new RegExp(
-    String.raw`^ {8}if: steps\.scope\.outputs\.scope == '${scope}'\n {8}run: \|\n((?: {10}.+\n)+)`,
-    'mu',
-  ).exec(workflow);
+function workflowPolicyRun(workflow) {
+  const step =
+    /^ {8}if: steps\.scope\.outputs\.scope == 'workflows'\n {8}run: \|\n((?: {10}.+\n)+)/mu.exec(
+      workflow,
+    );
   return (step?.[1] ?? '')
     .replaceAll(/^ {10}/gmu, '')
     .trim()
@@ -155,7 +155,7 @@ test('a workflow-only pull request runs every infrastructure test that reads a w
     new URL('../../.github/workflows/ci.yml', import.meta.url),
     'utf8',
   );
-  assert.deepEqual(stepRunFor(workflow, 'workflows'), [
+  assert.deepEqual(workflowPolicyRun(workflow), [
     'node scripts/gates/check-workflows.mjs',
     'node scripts/run-infra-tests.mjs --workflows',
   ]);
