@@ -4,6 +4,7 @@ import {
   Element,
   Event,
   type EventEmitter,
+  forceUpdate,
   h,
   Listen,
   Prop,
@@ -174,8 +175,8 @@ export class KiDatePicker {
     return webFirstWeekday(this.#resolvedLocale, this.firstDayOfWeek);
   }
 
-  componentWillRender(): Promise<void> | undefined {
-    return prepareWeekData(this.#resolvedLocale, this.firstDayOfWeek);
+  connectedCallback(): void {
+    this.syncForm();
   }
 
   componentDidLoad(): void {
@@ -334,7 +335,24 @@ export class KiDatePicker {
     this.draft = draft;
     this.active = active;
     this.#focusDayAfterRender = true;
+    this.#loadCalendarWeekData();
   };
+
+  @Watch('firstDayOfWeek')
+  protected weekStartChanged(): void {
+    if (this.#open) this.#loadCalendarWeekData();
+  }
+
+  #loadCalendarWeekData(): void {
+    void prepareWeekData(this.#resolvedLocale, this.firstDayOfWeek)?.then(() => {
+      if (!this.host.isConnected) return;
+      this.syncForm();
+      if (this.#open) {
+        this.#focusDayAfterRender ||= this.host.shadowRoot?.activeElement?.matches('.day') === true;
+        forceUpdate(this);
+      }
+    });
+  }
 
   #closeCalendar(focus?: HTMLElement): void {
     if (!this.#open) return;
