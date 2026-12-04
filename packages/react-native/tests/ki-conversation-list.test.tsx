@@ -231,12 +231,18 @@ it('S8 keeps a malformed HTTP destination on the native open action', async () =
   }
 });
 
-it('S9 shows optional metadata and exposes it as a native row hint', async () => {
+it('S9 includes metadata in the native name independently of VoiceOver hints', async () => {
   await renderNavigation(
-    <KiConversationList items={[{ ...items[0], metadata: '4 Dec · Ada' }, items[1]]} />,
+    <KiConversationList
+      current="release"
+      items={[
+        { ...items[0], metadata: '4 Dec · Ada' },
+        { ...items[1], title: 'Release notes', metadata: '2 Dec · Sam' },
+      ]}
+    />,
     groups,
   );
   expect(screen.getByText('4 Dec · Ada')).toBeOnTheScreen();
-  expect(action('Release notes')).toHaveProp('accessibilityHint', '4 Dec · Ada');
-  expect(action('Chart review').props.accessibilityHint).toBeUndefined();
+  expect(action('Release notes, 4 Dec · Ada, current page')).toBeOnTheScreen();
+  expect(action('Release notes, 2 Dec · Sam')).toBeOnTheScreen();
 });

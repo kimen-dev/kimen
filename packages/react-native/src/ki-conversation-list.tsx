@@ -271,6 +271,7 @@ export function KiConversationList(props: KiConversationListProps) {
               const selected = isCurrentConversation(item, current);
               const href = conversationHref(item, Array.isArray(items));
               const metadata = conversationMetadata(item);
+              const rowName = metadata ? `${item.title}, ${metadata}` : item.title;
               const rowFill = selected ? tokens['ki-conversation-list-row-current-bg'] : fill;
               const rowInk = selected ? tokens['ki-conversation-list-row-current-fg'] : ink;
               return (
@@ -327,11 +328,8 @@ export function KiConversationList(props: KiConversationListProps) {
                           else rowTargets.current.delete(item.id);
                         }}
                         label={
-                          selected
-                            ? currentLabel.replaceAll('{label}', () => item.title)
-                            : item.title
+                          selected ? currentLabel.replaceAll('{label}', () => rowName) : rowName
                         }
-                        accessibilityHint={metadata}
                         accessibilityRole={href ? 'link' : 'button'}
                         accessibilityState={{ selected }}
                         paint={{ fill: rowFill, ink: rowInk, pressedFill: rowFill }}

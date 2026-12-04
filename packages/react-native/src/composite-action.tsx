@@ -18,7 +18,6 @@ interface CompositePaint {
 interface CompositeActionProps
   extends Pick<
     PressableProps,
-    | 'accessibilityHint'
     | 'accessibilityRole'
     | 'accessibilityState'
     | 'accessibilityActions'
@@ -54,7 +53,6 @@ export function CompositeAction({
   radius,
   style,
   children,
-  accessibilityHint,
   accessibilityRole = 'button',
   accessibilityState,
   accessibilityActions,
@@ -94,7 +92,6 @@ export function CompositeAction({
       importantForAccessibility={screenReaderHidden ? 'no' : 'yes'}
       disabled={disabled}
       accessibilityLabel={label}
-      accessibilityHint={accessibilityHint}
       accessibilityRole={accessibilityRole}
       accessibilityState={{ ...accessibilityState, disabled }}
       accessibilityActions={accessibilityActions}

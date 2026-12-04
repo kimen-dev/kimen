@@ -75,4 +75,4 @@ theme provider's `onNavigate` handles relative destinations. Absolute
 HTTP(S) destinations use React Native Linking. The selected row retains
 its localized current-page name. Rows without destinations call
 `onKiOpenConversation`. Optional `metadata` is host-formatted text shown
-beneath the title and exposed as the row's accessibility hint.
+beneath the title and included in the accessible row name.
