@@ -35,8 +35,8 @@ it('keeps the lightbox marginal bundle within its budget after sharing image log
       },
     };
     await sizeLimit([smallLib], { checks: [check] });
-    // The dialog footer focus fix brings the composite to 13,093 B Brotli.
-    expect(check.size).toBeLessThanOrEqual(13_157);
+    // Dialog's rendered-target checks bring the composite to 13,211 B Brotli.
+    expect(check.size).toBeLessThanOrEqual(13_275);
   } finally {
     await rm(scratch, { recursive: true, force: true });
   }
