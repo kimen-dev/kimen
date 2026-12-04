@@ -1207,6 +1207,7 @@ export async function installTarballs(options, example, overrides = {}) {
 export function consumerRuntime(overrides = {}) {
   return {
     assertImportsAreExported,
+    audit: process.env.KIMEN_RELEASE_AUDIT === '1',
     bundleLoaderApplications,
     compileSnippets,
     installTarballs,
@@ -1254,6 +1255,44 @@ async function checkInstalledRecipe(
     }
     packageReport.push({ name, source: 'tarball', workspaceLinked: false });
   }
+  const failures = [];
+  let quickstart;
+  let loader;
+  try {
+    quickstart = await checkInstalledQuickstart({
+      runtime,
+      installedPackages,
+      consumerDirectory,
+      archiveLlmsBytes,
+      packedLlms,
+      engine,
+    });
+  } catch (error) {
+    if (!runtime.audit) throw error;
+    failures.push(new Error(`Quickstart: ${error.message}`, { cause: error }));
+  }
+  try {
+    loader = await runtime.runLoaderBundleSmoke({
+      bundles: await runtime.bundleLoaderApplications({ consumerDirectory }),
+      engine,
+    });
+  } catch (error) {
+    failures.push(new Error(`Packed Elements loader: ${error.message}`, { cause: error }));
+  }
+  if (failures.length > 0) {
+    throw new AggregateError(failures, failures.map(({ message }) => message).join('\n'));
+  }
+  return { packages: packageReport, ...quickstart, loader };
+}
+
+async function checkInstalledQuickstart({
+  runtime,
+  installedPackages,
+  consumerDirectory,
+  archiveLlmsBytes,
+  packedLlms,
+  engine,
+}) {
   const elements = installedPackages.get('@kimen/elements');
   const packedLlmsPath = join(elements.packageRoot, 'llms.txt');
   await runtime.requireRegularFile(packedLlmsPath, 'packed llms.txt');
@@ -1279,12 +1318,7 @@ async function checkInstalledRecipe(
     installedPackages,
     tokenCssSpecifiers: snippetContract.tokenCssSpecifiers,
   });
-  // The lazy loader, bundled by an application (scripts/consumer-loader-bundles.mjs).
-  const loader = await runtime.runLoaderBundleSmoke({
-    bundles: await runtime.bundleLoaderApplications({ consumerDirectory }),
-    engine,
-  });
-  return { packages: packageReport, snippets: snippetReport, browser, loader };
+  return { snippets: snippetReport, browser };
 }
 
 async function inFreshConsumer(baseDirectory, callback) {

@@ -45,6 +45,29 @@ import {
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const hiddenImport = '@kimen/elements/dist/private.js';
 
+test('S8 a broken quickstart still checks the installed loader during a release audit', async (t) => {
+  const fixture = await createConsumerFixture(t, { includeRegistration: false });
+  await assert.rejects(
+    executeConsumerContract(
+      {
+        'elements-tarball': fixture.elementsTarball,
+        'tokens-tarball': fixture.tokensTarball,
+        'consumer-dir': fixture.consumer,
+        'cache-dir': join(fixture.root, 'cache'),
+        report: fixture.report,
+      },
+      {
+        audit: true,
+        bundleLoaderApplications: async () => [],
+        runLoaderBundleSmoke: async () => {
+          throw new Error('injected loader failure');
+        },
+      },
+    ),
+    /registration call[\s\S]*injected loader failure/u,
+  );
+});
+
 test('S8 an invalid Elements quickstart still reports a separate packed Animation failure', async (t) => {
   const fixture = await createConsumerFixture(t, { includeRegistration: false });
   await assert.rejects(
