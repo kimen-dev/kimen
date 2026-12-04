@@ -353,6 +353,7 @@ Feature: Select
       | closed | "f"                           | "France" |
       | open   | "f"                           | "France" |
       | open   | "pol" in quick succession     | "Poland" |
+      | closed | "pol" while positioning loads | "Poland" |
       | open   | "p" twice in quick succession | "Poland" |
       | open   | "p" and, after a pause, "f"   | "France" |
 
