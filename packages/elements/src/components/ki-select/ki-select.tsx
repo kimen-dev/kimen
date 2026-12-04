@@ -762,6 +762,7 @@ export class KiSelect {
 
   private renderOption(option: RosterOption, index: number) {
     const highlighted = this.open && this.highlightedIndex === index;
+    const { lang, dir } = option.language;
     return (
       // Options are activated by pointer; all keyboard interaction lives on the
       // combobox trigger via aria-activedescendant (APG select-only), so these
@@ -771,7 +772,7 @@ export class KiSelect {
         id={option.id}
         part="option"
         role="option"
-        {...option.language}
+        {...(lang === undefined ? {} : { lang })}
         aria-selected={this.selectedIndex === index ? 'true' : 'false'}
         aria-disabled={option.disabled ? 'true' : null}
         data-highlighted={highlighted ? 'true' : null}
@@ -780,7 +781,7 @@ export class KiSelect {
           this.commit(index);
         }}
       >
-        {option.label}
+        <span {...(dir === undefined ? {} : { dir })}>{option.label}</span>
       </div>
     );
   }

@@ -943,11 +943,13 @@ describe('ki-select in a real browser', () => {
         .toContain('option "All countries"');
       const option = rowAt(el, 0);
       const mixed = rowAt(el, 1);
+      const mixedText = mixed.querySelector('span');
+      if (!mixedText) throw new Error('missing mixed-direction label');
       expect(option.lang).toBe('en');
-      expect(option.dir).toBe('ltr');
+      expect(option.querySelector('span')?.dir).toBe('ltr');
       expect(mixed.getAttribute('lang')).toBe('');
-      expect(mixed.dir).toBe('auto');
-      expect(getComputedStyle(mixed).direction).toBe('rtl');
+      expect(mixedText.dir).toBe('auto');
+      expect(getComputedStyle(mixedText).direction).toBe('rtl');
 
       const optionTree = await browserCommands.accessibilityTree(['All countries']);
       expect(optionTree !== null).toBe(navigator.userAgent.includes('Chrome/'));
@@ -1028,13 +1030,45 @@ describe('ki-select in a real browser', () => {
       expect(label.hasAttribute('dir')).toBe(false);
       expect(getComputedStyle(label).direction).toBe('ltr');
       expect(rowAt(el, 0).hasAttribute('lang')).toBe(false);
-      expect(rowAt(el, 0).hasAttribute('dir')).toBe(false);
+      expect(rowAt(el, 0).querySelector('span')?.hasAttribute('dir')).toBe(false);
       expect(el.value).toBe('all');
     } finally {
       if (oldLanguage) root.lang = oldLanguage;
       else root.removeAttribute('lang');
       cleanup();
     }
+  });
+
+  it('S33 keeps the selected mark at the trailing edge of an RTL list with LTR text', async () => {
+    const el = await mountSelect(
+      'dir="rtl" value="en"',
+      '<ki-option value="en" lang="en" dir="ltr">UK</ki-option>',
+    );
+    trigger(el).focus();
+    await userEvent.keyboard('{ArrowDown}');
+
+    const row = rowAt(el, 0);
+    expect(row.getAttribute('aria-selected')).toBe('true');
+    expect(getComputedStyle(row).direction).toBe('rtl');
+    const text = row.querySelector('span');
+    if (!text) throw new Error('missing directional option text');
+    expect(getComputedStyle(text).direction).toBe('ltr');
+    const mark = getComputedStyle(row, '::after');
+    expect(mark.content).toBe('""');
+    expect(Number.parseFloat(mark.inlineSize)).toBeGreaterThan(0);
+
+    // The label and generated mark are the two flex items. In an RTL row
+    // the label is at the right and the generated mark is at the left.
+    const rowBounds = row.getBoundingClientRect();
+    const labelBounds = text.getBoundingClientRect();
+    expect(rowBounds.right - labelBounds.right).toBeCloseTo(
+      Number.parseFloat(getComputedStyle(row).paddingInlineStart),
+      0,
+    );
+    expect(labelBounds.left - rowBounds.left).toBeGreaterThan(
+      Number.parseFloat(getComputedStyle(row).paddingInlineEnd) +
+        Number.parseFloat(mark.inlineSize),
+    );
   });
 
   it('S7 S8 S33 keeps the active option through a localization update', async () => {
