@@ -591,7 +591,9 @@ export const ssrTextarea = defineBrowserCommand(async ({ page }, mode: 'disabled
     await notes.fill('Early edit');
     await notes.evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(1, 5));
     release();
-    await fixture.locator('#script-sentinel[data-ready]').waitFor({ state: 'attached' });
+    await fixture.waitForFunction(() =>
+      new FormData(document.querySelector('form') ?? undefined).has('notes'),
+    );
     const edited = await notes.evaluate(
       (field: HTMLTextAreaElement, before) => ({
         sameNode: field === before,

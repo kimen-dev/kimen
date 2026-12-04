@@ -109,9 +109,7 @@ export const browserFixtures = {
       'textarea',
       '<form><ki-textarea label="Notes" name="notes" value="Original notes"></ki-textarea><ki-textarea label="Whitespace" value="&#10;&#9; "></ki-textarea></form>',
     ),
-    registration: `${lazyRegistration}
-await document.querySelector('ki-textarea').componentOnReady();
-document.getElementById('script-sentinel').setAttribute('data-ready', '');`,
+    registration: lazyRegistration,
   },
   transcript: {
     document: fixtureDocument('transcript', '<ki-transcript src="/demo.vtt"></ki-transcript>'),

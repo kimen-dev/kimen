@@ -9,7 +9,7 @@ import { createFragment } from '@stencil/core/mock-doc';
 
 import { ssrBadgePilot, ssrFixturePlugin, ssrForm } from './ssr-browser-command.ts';
 import { badgeInputHash, readBadgeArtifact } from './ssr-fixture-inputs.ts';
-import { SSR_ARTIFACT, badgeDocument } from './ssr-fixtures.ts';
+import { SSR_ARTIFACT, badgeDocument, browserFixtures } from './ssr-fixtures.ts';
 
 test('the delayed pilot rejects registration that happens during the native click', async () => {
   const ignored = () => undefined;
@@ -229,4 +229,15 @@ test('S18: browser config refuses to serve an unprepared SSR fixture', (context)
     () => ssrFixturePlugin(workspace).configureServer({ middlewares: { use: () => undefined } }),
     /Prepare the built SSR fixtures/u,
   );
+});
+
+test('S17: the textarea fixture registers a direct custom element without lazy methods', async () => {
+  const script = browserFixtures.textarea.registration.replace(/^import [^\n]+\n/u, '');
+  const sentinel = { textContent: '' };
+  const host = {};
+  await runInNewContext(`(async () => {${script}})()`, {
+    defineCustomElements: async () => undefined,
+    document: { getElementById: () => sentinel, querySelector: () => host },
+  });
+  assert.equal(sentinel.textContent, 'Enhanced');
 });
