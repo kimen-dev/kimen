@@ -26,6 +26,16 @@ type KiSelectElement = HTMLElement & {
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
+  accessibilityTree: (languageNames: string[]) => Promise<
+    | {
+        role: string;
+        name: string;
+        value: unknown;
+        language: unknown;
+        domLanguage?: unknown;
+      }[]
+    | null
+  >;
   emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
   installClock: () => Promise<void>;
   pauseClock: () => Promise<void>;
@@ -763,6 +773,16 @@ describe('ki-select in a real browser', () => {
       expect(mixed.dir).toBe('auto');
       expect(getComputedStyle(mixed).direction).toBe('rtl');
 
+      const optionTree = await browserCommands.accessibilityTree(['All countries']);
+      expect(optionTree !== null).toBe(navigator.userAgent.includes('Chrome/'));
+      if (optionTree) {
+        const row = optionTree.find(
+          ({ role, name }) => role === 'option' && name === 'All countries',
+        );
+        expect(row?.domLanguage).toBe('en');
+        expect([null, 'en']).toContain(row?.language);
+      }
+
       await userEvent.keyboard('{Enter}');
       await expect.poll(() => valueText(el)).toBe('All countries');
       expect(await browserCommands.ariaSnapshot('ki-select')).toContain('combobox "País"');
@@ -770,6 +790,33 @@ describe('ki-select in a real browser', () => {
       expect(label?.getAttribute('lang')).toBe('en');
       expect(label?.getAttribute('dir')).toBe('ltr');
       expect(trigger(el).hasAttribute('lang')).toBe(false);
+
+      const fieldTree = await browserCommands.accessibilityTree(['País', 'All countries']);
+      expect(fieldTree !== null).toBe(optionTree !== null);
+      if (fieldTree) {
+        const field = fieldTree.find(({ role, name }) => role === 'combobox' && name === 'País');
+        expect(field?.domLanguage).toBe('es');
+        expect([null, 'es']).toContain(field?.language);
+        const selectedText = fieldTree.find(
+          ({ role, name }) => role === 'StaticText' && name === 'All countries',
+        );
+        if (selectedText) {
+          expect(selectedText.domLanguage).toBe('en');
+          expect([null, 'en']).toContain(selectedText.language);
+        }
+        console.info('S33 Chromium language fields', {
+          option: optionTree?.find(
+            ({ role, name }) => role === 'option' && name === 'All countries',
+          )?.language,
+          field: field?.language,
+          selectedText: selectedText ? selectedText.language : 'no separate AX text node',
+          fieldValue: field?.value,
+        });
+      } else {
+        console.info(
+          'S33 language evidence uses DOM metadata and role/name snapshots on this engine',
+        );
+      }
 
       const authored = el.querySelector('ki-option[value="all"]');
       if (!authored || !label) throw new Error('missing selected label');
