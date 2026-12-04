@@ -134,5 +134,11 @@
   "chart-svg": "packages/elements/src/components/ki-chart/chart-svg.ts",
   "chart-types": "packages/elements/src/components/ki-chart/chart-types.ts",
   "table-selection": "packages/elements/src/components/ki-table/ki-table.selection.ts",
-  "table-sort": "packages/elements/src/components/ki-table/ki-table.sort.ts"
+  "table-sort": "packages/elements/src/components/ki-table/ki-table.sort.ts",
+  "catalog-prepare": "packages/catalog/src/prepare.ts",
+  "catalog-action-budget": "packages/catalog/src/action-budget.ts",
+  "catalog-action-detail": "packages/catalog/src/action-detail.ts",
+  "catalog-action-payload": "packages/catalog/src/action-payload.ts",
+  "catalog-structure": "packages/catalog/src/generated/catalog-structure.ts",
+  "catalog-validate": "packages/catalog/src/validate.ts"
 }

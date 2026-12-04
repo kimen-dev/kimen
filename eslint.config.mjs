@@ -197,6 +197,39 @@ export default tseslint.config(
     },
   },
   {
+    // These private type references are emitted inside the native package.
+    // Runtime imports still resolve through the reviewed shared source boundary.
+    files: ['packages/react-native/src/genui.tsx', 'packages/react-native/src/genui-plan.ts'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./catalog/src/(?:action-detail|chart-props|prepare|validate)\\.js$',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Generate the native map from the existing catalog artifact.
+    files: ['packages/react-native/scripts/genui-map.mjs'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./catalog/src/generated/catalog-structure\\.ts$',
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Exercise public package specifiers as a native app resolves them.
     files: ['packages/react-native/tests/**/*.{ts,tsx}'],
     rules: {
@@ -206,7 +239,8 @@ export default tseslint.config(
           ...moduleBoundaries,
           allow: [
             ...moduleBoundaries.allow,
-            '^@kimen/react-native/(?:ki-[a-z0-9-]+|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
+            '^@kimen/react-native/(?:genui(?:-inventory)?|ki-[a-z0-9-]+|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
+            '^\\.\\./\\.\\./catalog/tests/fixtures/guarded-specs\\.js$',
           ],
         },
       ],

@@ -6,7 +6,7 @@ import { markInteractive } from './interactive-mark.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
 import { resolveKiButtonProps } from './generated/ki-button.js';
 import type { KiButtonProps } from './generated/ki-button.js';
-import { navigateNative } from './navigation.js';
+import { allowsNavigation, navigateNative } from './navigation.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiButtonProps } from './generated/ki-button.js';
@@ -62,8 +62,8 @@ export function KiButton(props: KiButtonProps): ReactElement {
       selected={selection.selected}
       toggle={interactiveToggle}
       onActivate={() => {
-        if (destination) navigateNative(destination, route);
-        else selection.activate();
+        if (!destination) selection.activate();
+        else if (allowsNavigation(onClick)) navigateNative(destination, route);
         onClick?.();
       }}
     >

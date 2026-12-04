@@ -15,6 +15,14 @@
     "NOTICE"
   ],
   "exports": {
+    "./genui": {
+      "types": "./dist/types/react-native/src/genui.d.ts",
+      "import": "./dist/genui.js"
+    },
+    "./genui-inventory": {
+      "types": "./dist/types/react-native/src/generated/genui-inventory.d.ts",
+      "import": "./dist/genui-inventory.js"
+    },
     "./ki-accordion": {
       "types": "./dist/types/react-native/src/ki-accordion.d.ts",
       "import": "./dist/ki-accordion.js"
@@ -1531,6 +1539,7 @@
       "scope:native"
     ],
     "implicitDependencies": [
+      "@kimen/catalog",
       "@kimen/elements",
       "@kimen/tokens"
     ],
@@ -1554,6 +1563,8 @@
           "default",
           "^default",
           "{workspaceRoot}/specs/277-react-native-foundation/**/*",
+          "{workspaceRoot}/specs/294-react-native-genui-renderer/**/*",
+          "{workspaceRoot}/packages/catalog/tests/fixtures/guarded-specs.ts",
           "{workspaceRoot}/specs/282-react-native-overlay-primitives/**/*",
           "{workspaceRoot}/specs/278-react-native-display-primitives/**/*",
           "{workspaceRoot}/specs/280-react-native-forms/**/*",

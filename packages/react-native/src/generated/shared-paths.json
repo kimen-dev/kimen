@@ -409,6 +409,24 @@
       "#kimen-shared/table-sort": [
         "../../../elements/src/components/ki-table/ki-table.sort.ts"
       ],
+      "#kimen-shared/catalog-prepare": [
+        "../../../catalog/src/prepare.ts"
+      ],
+      "#kimen-shared/catalog-action-budget": [
+        "../../../catalog/src/action-budget.ts"
+      ],
+      "#kimen-shared/catalog-action-detail": [
+        "../../../catalog/src/action-detail.ts"
+      ],
+      "#kimen-shared/catalog-action-payload": [
+        "../../../catalog/src/action-payload.ts"
+      ],
+      "#kimen-shared/catalog-structure": [
+        "../../../catalog/src/generated/catalog-structure.ts"
+      ],
+      "#kimen-shared/catalog-validate": [
+        "../../../catalog/src/validate.ts"
+      ],
       "#kimen-glyph/*": [
         "../../../elements/icons/*.js"
       ],

@@ -3,7 +3,14 @@ import { realpathSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 import { build } from 'esbuild';
-import { nativeRoot, sharedAliases, checkSharedLogic, workspace } from './shared-logic.mjs';
+import {
+  nativeRoot,
+  sharedAliases,
+  checkSharedLogic,
+  isSharedSchemaSource,
+  sharedSchemaEntry,
+  workspace,
+} from './shared-logic.mjs';
 
 const read = async (name) => JSON.parse(await readFile(join(nativeRoot, name), 'utf8'));
 const dist = join(nativeRoot, 'dist');
@@ -21,6 +28,8 @@ const entries = Object.fromEntries(
       : [`contracts/${tag}`, join(nativeRoot, 'src/generated', `${tag}.ts`)],
   ),
 );
+entries.genui = join(nativeRoot, 'src/genui.tsx');
+entries['genui-inventory'] = join(nativeRoot, 'src/generated/genui-inventory.ts');
 entries.theme = join(nativeRoot, 'src/theme.tsx');
 for (const subpath of Object.keys(pkg.exports).filter((entry) => entry.startsWith('./theme/'))) {
   const name = subpath.slice('./theme/'.length);
@@ -75,12 +84,18 @@ await build({
             ? { path: sharedAliases['#kimen-shared/icon-registry'] }
             : undefined,
         );
+        builder.onResolve({ filter: /^zod\// }, ({ path, importer }) => {
+          const schema = sharedSchemaEntry(path, importer);
+          if (schema) return { path: schema };
+          return { errors: [{ text: `Unreviewed native runtime dependency ${path}` }] };
+        });
         builder.onLoad({ filter: /./, namespace: 'file' }, ({ path }) => {
           const source = realpathSync(path);
           if (
             source.startsWith(nativeSource + '/') ||
             portableSources.has(source) ||
-            glyphSources.has(source)
+            glyphSources.has(source) ||
+            isSharedSchemaSource(source)
           ) {
             return undefined;
           }
