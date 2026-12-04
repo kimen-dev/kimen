@@ -56,6 +56,10 @@ export interface KiCopyButtonProps {
    */
   variant?: "ghost" | "outline" | "primary" | "quaternary" | "secondary";
   /**
+   * Supply the application's clipboard writer. Throw or reject to report a failed copy. Omitting the writer reports a copy failure.
+   */
+  writeClipboard?: ((value: string) => void | Promise<void>) | undefined;
+  /**
    * Fired after a successful clipboard write. The detail carries the exact text copied.
    */
   onKiCopy?: (detail: { value: string }) => void;
@@ -68,12 +72,6 @@ export interface KiCopyButtonProps {
    * places the icon at the inline start. Use plain text or non-interactive markup.
    */
   children?: ReactNode;
-  /**
-   * Application-owned clipboard write. Throw or reject to report a failed copy.
-   *
-   * Supply the application’s clipboard writer. Omitting it reports a copy failure.
-   */
-  writeClipboard?: (value: string) => void | Promise<void>;
 }
 
 const KiCopyButtonDefaults = {
