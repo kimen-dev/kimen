@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { canonicalJson, canonicalJsonSha256 } from './canonical-json.mjs';
 import {
   hasCompatibleClassAddition,
+  hasCompatibleElementsClassAddition,
   hasCompatibleElementsNamespaceAddition,
   hasCompatibleInterfaceAddition,
 } from './public-api-namespaces.mjs';
@@ -559,7 +560,7 @@ function elementsModuleRelease(subpath, symbol, before, after) {
   if (hasCompatibleInterfaceAddition(before, after)) return 'minor';
   const compatible =
     subpath === '.'
-      ? hasCompatibleClassAddition(before, after)
+      ? hasCompatibleElementsClassAddition(before, after)
       : hasCompatibleElementsNamespaceAddition(symbol, before, after);
   return compatible ? 'minor' : 'major';
 }
@@ -674,11 +675,25 @@ function compareModules(
           subpath === '.' &&
           Object.hasOwn(legacyRootSymbols, symbol);
         const versionedReference = !historical && (generatedNamespace || legacyClass);
-        const baselineRelease = additiveInterface
-          ? 'minor'
-          : versionedReference
-            ? elementsModuleRelease(subpath, symbol, beforeSymbols[symbol], afterSymbols[symbol])
-            : 'major';
+        const historicalRootAddition =
+          historical &&
+          packageName === ELEMENTS_PACKAGE &&
+          subpath === '.' &&
+          hasCompatibleElementsClassAddition(beforeSymbols[symbol], afterSymbols[symbol]);
+        const baselineRelease =
+          additiveInterface || historicalRootAddition
+            ? 'minor'
+            : versionedReference
+              ? legacyClass &&
+                hasCompatibleClassAddition(beforeSymbols[symbol], afterSymbols[symbol])
+                ? 'minor'
+                : elementsModuleRelease(
+                    subpath,
+                    symbol,
+                    beforeSymbols[symbol],
+                    afterSymbols[symbol],
+                  )
+              : 'major';
         // Compatible changes keep their historical ledger fingerprint.
         // Breaking changes bind to the signature that actually shipped.
         const bindingRelease = historical

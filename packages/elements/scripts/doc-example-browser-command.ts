@@ -13,6 +13,15 @@ const animationRuntimePrefixes = [`/@fs${animationRuntime}`, `/@fs/${animationRu
 const startupPath = '/__kimen_doc_example_startup__.js';
 type ExampleWindow = Window & { kimenDocExampleAudit?: ExampleAudit };
 
+// Inline example setup runs as a native module in the standalone page.
+// Map public entry names to Vite-served package builds for its bare imports.
+const consumerImports = {
+  '@kimen/catalog': `/@fs${new URL('../../catalog/dist/index.js', import.meta.url).pathname}`,
+  '@kimen/emitter': `/@fs${new URL('../../emitter/dist/index.js', import.meta.url).pathname}`,
+  '@kimen/emitter/compact': `/@fs${new URL('../../emitter/dist/compact.js', import.meta.url).pathname}`,
+  '@kimen/emitter/prompt': `/@fs${new URL('../../emitter/dist/prop-aware-prompt.js', import.meta.url).pathname}`,
+};
+
 const image = {
   contentType: 'image/png',
   path: fileURLToPath(new URL('../../../site/og-image.png', import.meta.url)),
@@ -75,6 +84,7 @@ export const auditDocExample = defineBrowserCommand(
     setup?: string,
     expectedGlyph?: ExpectedExampleGlyph,
     location?: ExampleLocation,
+    mode?: 'standalone',
   ) => {
     const fragment = createFragment(html);
     const inlineModules = new Map<string, string>();
@@ -131,6 +141,7 @@ export const auditDocExample = defineBrowserCommand(
           modules,
           setupPath: setup ? setupPath : undefined,
           location,
+          standalone: mode === 'standalone',
           animationRuntimePrefixes,
         },
       );
@@ -179,12 +190,24 @@ export const auditDocExample = defineBrowserCommand(
               globalThis.__vitest_browser_runner__ = { wrapDynamicImport: load => load() };
             </script>
             <script type="importmap">
-              {"imports":{
-                "@kimen/elements/icons/bell":"/icons/bell.js",
-                "@kimen/elements/icons/circle-check":"/icons/circle-check.js",
-                "@kimen/elements/icons/triangle-alert":"/icons/triangle-alert.js",
-                "@kimen/elements/ki-icon":"/dist/components/ki-icon.js"
-              }}
+              ${JSON.stringify({
+                imports: {
+                  '@kimen/elements/icons/bell': '/icons/bell.js',
+                  '@kimen/elements/icons/circle-check': '/icons/circle-check.js',
+                  '@kimen/elements/icons/triangle-alert': '/icons/triangle-alert.js',
+                  '@kimen/elements/ki-button': '/dist/components/ki-button.js',
+                  '@kimen/elements/ki-icon': '/dist/components/ki-icon.js',
+                  '@kimen/elements/ki-link': '/dist/components/ki-link.js',
+                  // Vite serves these sheets through the Elements workspace dependency.
+                  '@kimen/tokens/css/core': '/node_modules/@kimen/tokens/dist/css/core.css?import',
+                  '@kimen/tokens/css/ki-button':
+                    '/node_modules/@kimen/tokens/dist/css/ki-button.css?import',
+                  '@kimen/tokens/css/ki-link':
+                    '/node_modules/@kimen/tokens/dist/css/ki-link.css?import',
+                  '@kimen/tokens/css/base': '/node_modules/@kimen/tokens/dist/css/base.css?import',
+                  ...consumerImports,
+                },
+              }).replaceAll('<', '\\u003c')}
             </script>
             <script type="module">
               import { auditExample } from '/browser-tests/doc-example-fixture.ts';

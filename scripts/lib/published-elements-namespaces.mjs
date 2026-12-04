@@ -52,10 +52,8 @@ export function readPublishedElementsNamespaces(root = workspace) {
     }
     published[entry] = { ...published[entry], Components, JSX };
   }
-  const rootClasses = Object.entries(elements.modules?.['.']?.symbols ?? {}).filter(
-    ([name, symbol]) =>
-      Object.hasOwn(elements.rootSymbols ?? {}, name) &&
-      symbol.signature.startsWith('export declare class '),
+  const rootClasses = Object.entries(elements.modules?.['.']?.symbols ?? {}).filter(([, symbol]) =>
+    symbol.signature.startsWith('export declare class '),
   );
   return { ...published, '.': { ...published['.'], ...Object.fromEntries(rootClasses) } };
 }

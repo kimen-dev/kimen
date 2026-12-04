@@ -17,20 +17,29 @@ const files = {
     import: 'default',
     eager: true,
   }),
+  ...import.meta.glob<string>('../../../site/docs/src/content/docs/guides/your-theme.mdx', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+  ...import.meta.glob<string>('../../../site/docs/src/content/docs/guides/your-components.mdx', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
 };
 const examples = Object.entries(files)
   .sort(([first], [second]) => first.localeCompare(second))
   .flatMap(([path, markdown]) => {
     // No relative literal here: select-affected reads quoted ../ paths as inputs.
     const file = path
-      .replace(/^\.\.\/src\//u, 'packages/elements/src/')
-      .replace(/^\.\.\/\.\.\/(?=animation\/)/u, 'packages/')
-      .replace(/^\.\.\/\.\.\/\.\.\/(?=site\/)/u, '');
+      .replace(/^\.\.\/\.\.\/\.\.\//u, '')
+      .replace(/^\.\.\/\.\.\//u, 'packages/')
+      .replace(/^\.\.\//u, 'packages/elements/');
     const blocks = exampleCodeBlocks(markdown);
-    const setup = blocks
+    const setupBlocks = blocks
       .filter(({ lang, meta }) => lang === 'js' && meta === 'setup')
-      .map(({ value }) => value)
-      .join('\n');
+      .map(({ value }) => value);
     return blocks
       .filter(({ lang }) => lang === 'html')
       .map(({ value }, index) => ({
@@ -38,7 +47,8 @@ const examples = Object.entries(files)
         file,
         block: index + 1,
         html: value,
-        setup,
+        setup: setupBlocks.join('\n'),
+        setupBlocks,
       }));
   });
 
@@ -300,10 +310,91 @@ it('S3: renders the steps configured by the workflow example on load', async () 
   expect(await commands.auditDocExample(workflow.html, verifySteps)).toEqual([]);
 });
 
+it('S1 S2 S3: guides/your-components upgrades, projects slots and audits expanded disclosures', async () => {
+  const disclosure = examples.find(({ file }) => file.endsWith('/guides/your-components.mdx'));
+  if (!disclosure) throw new Error('Missing consumer disclosure example');
+
+  const verifyDisclosure = `
+    const offered = tool.artifact.inputSchema.$defs.node.anyOf;
+    if (offered.length !== 1 || offered[0].$ref !== '#/$defs/' + tag) {
+      throw new Error('The tool must offer only the registered disclosure');
+    }
+    if (!(standardSurface.firstElementChild instanceof ExampleDisclosure)) {
+      throw new Error('The advertised disclosure did not upgrade');
+    }
+
+    const authored = document.querySelector(tag);
+    const assigned = new Map(Array.from(authored.shadowRoot.querySelectorAll('slot'),
+      (slot) => [slot.name, slot.assignedElements()]));
+    const projectedNames = new Set();
+    for (const child of authored.children) {
+      if (!Object.hasOwn(entry.slots, child.slot) || !assigned.get(child.slot)?.includes(child)) {
+        throw new Error('The authored disclosure has an unrecognized or unprojected slot');
+      }
+      projectedNames.add(child.slot);
+    }
+    if (Object.keys(entry.slots).some((name) => !projectedNames.has(name))) {
+      throw new Error('The authored disclosure must exercise each declared slot');
+    }
+
+    for (const surface of [standardSurface, restrictedSurface]) {
+      const details = surface.firstElementChild.shadowRoot.querySelector('details');
+      const content = details.querySelector('slot:not([name])').parentElement;
+      if (content.getClientRects().length) throw new Error('Closed disclosure content has a painted box');
+      details.open = true;
+      if (!content.getClientRects().length) throw new Error('Expanded disclosure content is missing');
+    }
+  `;
+  expect(
+    await commands.auditDocExample(disclosure.html, `${disclosure.setup}\n${verifyDisclosure}`),
+  ).toEqual([]);
+}, 20_000);
+
+function verifiedThemeSetup(setupBlocks: readonly string[]): string {
+  const [styles, registration] = setupBlocks;
+  if (!styles || !registration || setupBlocks.length !== 2) {
+    throw new Error('Expected the theme guide’s split-sheet and registration setup blocks');
+  }
+
+  // Static imports load the documented modules. Check the fallback before
+  // the guide calls defineButton() and defineLink(), with no fixture defaults.
+  const verifyFallback = `
+    const hostButton = document.querySelector('ki-button:not(:defined)');
+    const nativeFallback = document.querySelector('ki-link:not(:defined) > a[href="#delivery-details"]');
+    if (!hostButton || !nativeFallback?.getClientRects().length ||
+        !document.getElementById('delivery-details') ||
+        !(parseFloat(getComputedStyle(nativeFallback).textDecorationThickness) > 0)) {
+      throw new Error('Expected a visible native link styled by the documented sheets before registration');
+    }
+    if (!getComputedStyle(hostButton).getPropertyValue('--ki-button-sm-height').trim()) {
+      throw new Error('The guide did not load the button token sheet');
+    }
+  `;
+  const verifyUpgrade = `
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const nativeButton = hostButton.shadowRoot?.querySelector('button');
+    const expectedHeight = parseFloat(getComputedStyle(document.documentElement).fontSize) * 2.75;
+    if (!customElements.get('ki-link') || !nativeButton ||
+        Math.abs(nativeButton.getBoundingClientRect().height - expectedHeight) > 0.1) {
+      throw new Error('Expected upgraded tags and a button painted at the theme’s 2.75rem height');
+    }
+  `;
+  return [styles, verifyFallback, registration, verifyUpgrade].join('\n');
+}
+
 it.each(examples)(
   'S1 S2 S3: $name',
-  async ({ name, html, setup, file, block }) => {
-    const issues = await commands.auditDocExample(html, setup, undefined, { file, block });
+  async ({ name, html, setup, setupBlocks, file, block }) => {
+    const location = { file, block };
+    const issues = file.endsWith('/guides/your-theme.mdx')
+      ? await commands.auditDocExample(
+          html,
+          verifiedThemeSetup(setupBlocks),
+          undefined,
+          location,
+          'standalone',
+        )
+      : await commands.auditDocExample(html, setup, undefined, location);
     expect(issues, name).toEqual([]);
   },
   20_000,
