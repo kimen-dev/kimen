@@ -23,7 +23,7 @@ const NATIVE_CONTROL_SHEETS = {
   './css/native-fields':
     /^(?:div\[data-ki-field\]|input\[data-ki-input\]|textarea\[data-ki-textarea\]|select\[data-ki-select\])/u,
   './css/native-chip':
-    /^(?:(?:span|a\[href\])\[data-ki-chip\]|label\[data-ki-chip='filter'\]|input:is\(\[type='checkbox'\],\[type='radio'\]\).*?(?::has\(\+|\+)label\[data-ki-chip='filter'\])/u,
+    /^(?:(?:span|a\[href\])\[data-ki-chip\]|span\[data-ki-chip-filter\]|label\[data-ki-chip='filter'\]|input:is\(\[type='checkbox'\],\[type='radio'\]\).*?(?::has\(\+|\+)label\[data-ki-chip='filter'\])/u,
   './css/native-choices': /^label\[data-ki-choice(?:\]|='(?:checkbox|radio|switch)'\])/u,
 };
 const NATIVE_CONTROL_MEDIA = new Set([...ANCHOR_BUTTON_MEDIA, '@media (pointer: coarse)']);

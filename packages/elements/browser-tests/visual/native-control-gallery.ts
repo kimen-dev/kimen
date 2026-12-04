@@ -56,8 +56,10 @@ const gallery = {
     ),
     pair(
       `<span data-ki-chip>Topic</span> <a data-ki-chip href="#gallery-location">Browse</a>
-        <input id="gallery-filter" type="checkbox" checked>
-        <label data-ki-chip="filter" for="gallery-filter">News</label>`,
+        <span data-ki-chip-filter>
+          <input id="gallery-filter" type="checkbox" checked>
+          <label data-ki-chip="filter" for="gallery-filter">News</label>
+        </span>`,
       '<ki-chip type="input">Topic</ki-chip> <ki-chip type="assist">Browse</ki-chip> <ki-chip selected>News</ki-chip>',
     ),
     pair(

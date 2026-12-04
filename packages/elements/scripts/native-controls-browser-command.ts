@@ -44,7 +44,40 @@ async function readKeyboardPath(page: Page) {
   return stops;
 }
 
-export type NativeControlProbe = 'edit' | 'keyboard' | 'validation' | 'link';
+async function readFilterChip(page: Page, id: string) {
+  return page.locator(`label[for="${id}"]`).evaluate((label) => {
+    if (!(label instanceof HTMLLabelElement) || !(label.control instanceof HTMLInputElement)) {
+      throw new TypeError('Expected a filter chip label');
+    }
+    const rect = label.getBoundingClientRect();
+    const paint = getComputedStyle(label);
+    return {
+      focused: document.activeElement === label.control,
+      outlined: paint.outlineStyle === 'solid' && Number.parseFloat(paint.outlineWidth) > 0,
+      inView:
+        rect.top >= -1 &&
+        rect.left >= -1 &&
+        rect.bottom <= window.innerHeight + 1 &&
+        rect.right <= window.innerWidth + 1,
+      checked: label.control.checked,
+    };
+  });
+}
+
+async function zoomedKeyboardPath(page: Page) {
+  await page.locator('#first-chip').focus();
+  const checkboxInitiallyInView = (await readFilterChip(page, 'wrapped-chip')).inView;
+  await page.keyboard.press('Tab');
+  const checkbox = await readFilterChip(page, 'wrapped-chip');
+  await page.keyboard.press('Tab');
+  const firstRadio = await readFilterChip(page, 'first-radio-chip');
+  const radioInitiallyInView = (await readFilterChip(page, 'wrapped-radio-chip')).inView;
+  await page.keyboard.press('ArrowDown');
+  const radio = await readFilterChip(page, 'wrapped-radio-chip');
+  return { checkboxInitiallyInView, checkbox, firstRadio, radioInitiallyInView, radio };
+}
+
+export type NativeControlProbe = 'edit' | 'keyboard' | 'zoomed-keyboard' | 'validation' | 'link';
 
 export async function nativeControlsWithoutJavaScript(
   runner: Page,
@@ -56,7 +89,8 @@ export async function nativeControlsWithoutJavaScript(
   if (browser === null) throw new Error('Expected a Playwright browser');
   const context = await browser.newContext({
     javaScriptEnabled: false,
-    viewport: { width: 320, height: 900 },
+    viewport:
+      probe === 'zoomed-keyboard' ? { width: 640, height: 300 } : { width: 320, height: 900 },
     colorScheme: 'light',
     reducedMotion: 'reduce',
   });
@@ -81,6 +115,15 @@ export async function nativeControlsWithoutJavaScript(
             form { display: grid; gap: var(--ki-space-md); }
             fieldset { min-inline-size: 0; }
             .filters { display: flex; flex-wrap: wrap; gap: var(--ki-space-md); }
+            ${
+              probe === 'zoomed-keyboard'
+                ? `
+              html { zoom: 2; }
+              .zoom-filters { display: flex; flex-wrap: wrap; row-gap: 12rem; }
+              .zoom-filters > span { flex-basis: 65%; }
+            `
+                : ''
+            }
           </style>
           <noscript><p>JavaScript desactivado</p></noscript>
           ${markup}</html>`,
@@ -89,6 +132,9 @@ export async function nativeControlsWithoutJavaScript(
     const page = await context.newPage();
     await page.goto(fixtureUrl);
     const scriptsDisabled = await page.getByText('JavaScript desactivado').isVisible();
+    if (probe === 'zoomed-keyboard') {
+      return { scriptsDisabled, ...(await zoomedKeyboardPath(page)) };
+    }
     if (probe === 'keyboard') {
       return {
         scriptsDisabled,

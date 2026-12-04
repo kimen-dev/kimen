@@ -14,7 +14,11 @@ import { commands } from 'vitest/browser';
 import type { nativeControlsWithoutJavaScript } from '../scripts/native-controls-browser-command';
 import { expectAccessible, parkPointer } from './axe';
 import { alphaOf, paintContrast, textMeasurements } from './contracts';
-import { nativeControlCss, nativeControlsForm } from './fixtures/native-controls';
+import {
+  nativeControlCss,
+  nativeControlsForm,
+  zoomedFilterChips,
+} from './fixtures/native-controls';
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
@@ -193,6 +197,22 @@ it('S4 the script-disabled keyboard path is visible at 320 CSS pixels', async ()
     scriptsDisabled: true,
     fits: true,
     stops: ids.map((id) => ({ id, outlined: true })),
+  });
+});
+
+it('S4 scrolls wrapped checkbox and radio chips into view at 200 percent zoom', async () => {
+  const result = await browserCommands.nativeControlsWithoutJavaScript(
+    staticCss,
+    zoomedFilterChips,
+    'zoomed-keyboard',
+  );
+  expect(result).toEqual({
+    scriptsDisabled: true,
+    checkboxInitiallyInView: false,
+    checkbox: { focused: true, outlined: true, inView: true, checked: false },
+    firstRadio: { focused: true, outlined: true, inView: true, checked: true },
+    radioInitiallyInView: false,
+    radio: { focused: true, outlined: true, inView: true, checked: true },
   });
 });
 

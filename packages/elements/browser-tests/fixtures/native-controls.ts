@@ -4,6 +4,26 @@ import fieldCss from '@kimen/tokens/css/native-fields?raw';
 
 export const nativeControlCss = [fieldCss, chipCss, choiceCss].join('\n');
 
+function filterChip(type: 'checkbox' | 'radio', id: string, label: string, attrs: string) {
+  return `<span data-ki-chip-filter>
+    <input id="${id}" type="${type}" tabindex="0" ${attrs}>
+    <label data-ki-chip="filter" for="${id}">${label}</label>
+  </span>`;
+}
+
+export const zoomedFilterChips = `
+<div class="zoom-filters">
+  ${filterChip('checkbox', 'first-chip', 'Primer filtro', '')}
+  ${filterChip('checkbox', 'wrapped-chip', 'Segundo filtro', '')}
+</div>
+<fieldset>
+  <legend>Orden</legend>
+  <div class="zoom-filters">
+    ${filterChip('radio', 'first-radio-chip', 'Recientes', 'name="zoom-order" checked')}
+    ${filterChip('radio', 'wrapped-radio-chip', 'Antiguos', 'name="zoom-order"')}
+  </div>
+</fieldset>`;
+
 export const nativeControlsForm = `
 <form action="/results" method="get" aria-label="Búsqueda">
   <div data-ki-field>
@@ -35,19 +55,14 @@ export const nativeControlsForm = `
   <div class="filters">
     <span data-ki-chip>Catálogo</span>
     <a href="#help" data-ki-chip tabindex="0">Ayuda</a>
-    <input id="tag-news" type="checkbox" name="tag" value="news" checked tabindex="0">
-    <label data-ki-chip="filter" for="tag-news">Noticias</label>
-    <input id="tag-local" type="checkbox" name="tag" value="local" tabindex="0">
-    <label data-ki-chip="filter" for="tag-local">Cerca de mí</label>
-    <input id="tag-disabled" type="checkbox" name="tag" value="hidden" checked disabled>
-    <label data-ki-chip="filter" for="tag-disabled">Archivados</label>
+    ${filterChip('checkbox', 'tag-news', 'Noticias', 'name="tag" value="news" checked')}
+    ${filterChip('checkbox', 'tag-local', 'Cerca de mí', 'name="tag" value="local"')}
+    ${filterChip('checkbox', 'tag-disabled', 'Archivados', 'name="tag" value="hidden" checked disabled')}
   </div>
   <fieldset>
     <legend>Orden</legend>
-    <input type="radio" name="order" value="recent" id="recent" checked tabindex="0">
-    <label data-ki-chip="filter" for="recent">Recientes</label>
-    <input type="radio" name="order" value="oldest" id="oldest" tabindex="0">
-    <label data-ki-chip="filter" for="oldest">Antiguos</label>
+    ${filterChip('radio', 'recent', 'Recientes', 'name="order" value="recent" checked')}
+    ${filterChip('radio', 'oldest', 'Antiguos', 'name="order" value="oldest"')}
   </fieldset>
   <label data-ki-choice="checkbox">
     <input type="checkbox" name="available" value="yes" id="available" tabindex="0">

@@ -26,7 +26,7 @@ The package exports these stylesheets:
 | `@kimen/tokens/css/base` | The page contract: page background/foreground and body font, painted from tokens, and group items laid out as blocks until their tags register |
 | `@kimen/tokens/css/anchor-button` | Optional button styling for native `<a href data-ki-button>` links. Load it alongside `css/core` and `css/ki-button`, or alongside the full token sheet. |
 | `@kimen/tokens/css/native-fields` | Optional styles for text-entry `input[data-ki-input]`, `textarea[data-ki-textarea]`, and `select[data-ki-select]`, including multiple select. |
-| `@kimen/tokens/css/native-chip` | Optional styles for `span[data-ki-chip]`, `a[href][data-ki-chip]`, and a checkbox or radio followed by its `label[data-ki-chip="filter"]`. |
+| `@kimen/tokens/css/native-chip` | Optional styles for `span[data-ki-chip]`, `a[href][data-ki-chip]`, and a checkbox or radio followed by its `label[data-ki-chip="filter"]` inside `span[data-ki-chip-filter]`. |
 | `@kimen/tokens/css/native-choices` | Optional checkbox, radio, and switch artwork for a native input inside `label[data-ki-choice]` with a decorative `span[data-ki-indicator]`. |
 | `@kimen/tokens/css` | The full sheet, the simple alternative to the core and the tag sheets: every `--ki-*` token of the onmars default theme in one stylesheet |
 | `@kimen/tokens/css/material3` | The Material 3 reference theme: its overrides of the default theme, opt-in via `data-ki-theme` |

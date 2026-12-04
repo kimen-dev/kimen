@@ -28,6 +28,7 @@ Feature: Kimen styling for native form controls and chips
     When the reader navigates by keyboard
     Then each enabled control is reachable in document order with visible focus
     And the form fits within the viewport
+    And wrapped filter chips stay in view when focused at 200 percent zoom
 
   # S5
   Scenario: Assistive technology reads the native form semantics

@@ -60,6 +60,25 @@ input:is([type="checkbox"], [type="radio"]):has(+ label[data-ki-chip="filter"]:n
   clip-path: inset(50%);
 }
 
+/* Keep the focus target on the chip even when its flex row wraps. */
+span[data-ki-chip-filter]:where(:not([hidden])) {
+  position: relative;
+  display: inline-flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  vertical-align: middle;
+}
+
+span[data-ki-chip-filter] > input:is([type="checkbox"], [type="radio"]):has(+ label[data-ki-chip="filter"]:not([hidden])) {
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  clip-path: none;
+  pointer-events: none;
+}
+
 @media (hover: hover) {
   a[href][data-ki-chip]:hover,
   input:is([type="checkbox"], [type="radio"]):where(:enabled:not(:checked)) + label[data-ki-chip="filter"]:hover {

@@ -113852,6 +113852,7 @@
               "data-ki-chip": [
                 "filter"
               ],
+              "data-ki-chip-filter": [],
               "data-ki-size": [
                 "sm"
               ]
@@ -180414,5 +180415,5 @@
       }
     }
   },
-  "surfaceSha256": "50e0611c1f481e437f261e07628fd0e6018c0c776a870cc2221579dbcdd03fb3"
+  "surfaceSha256": "7ea9dfad17a51f97a6428630734c02df309df4720f1fab414666ac3f81652a60"
 }

@@ -65,12 +65,16 @@ the DOM and live model stay aligned.
 Load `@kimen/tokens/css/native-chip` with `css/core` and `css/ki-chip`,
 or with the full token sheet. Use text for a display chip, an anchor for
 navigation, or a checkbox and its immediately following label for a filter.
+Wrap each filter in its own `span[data-ki-chip-filter]` so keyboard focus
+scrolls the visible chip into view when the row wraps.
 
 ```html
 <span data-ki-chip>Technology</span>
 <a href="/topics/technology" data-ki-chip>Browse technology</a>
-<input type="checkbox" id="technology" name="topic" value="technology" checked>
-<label for="technology" data-ki-chip="filter">Technology</label>
+<span data-ki-chip-filter>
+  <input type="checkbox" id="technology" name="topic" value="technology" checked>
+  <label for="technology" data-ki-chip="filter">Technology</label>
+</span>
 ```
 
 For mutually exclusive filters, use same-name radio inputs and a fieldset

@@ -21,7 +21,9 @@ Set `data-ki-size` on the field, chip, or choice label. Omitted or unrecognized
 sizes use medium. Fields and choices inherit theme, color scheme and density.
 Chip paint keeps its component's height and interactive chips respect the
 region's minimum target. For a switch use `input[type="checkbox"][role="switch"]`.
-For a filter associate the label with the preceding input through `for` and `id`.
+For a filter, put the input and its immediately following label inside
+`span[data-ki-chip-filter]` and associate them through `for` and `id`. The
+wrapper keeps the focus target on the chip when the row wraps.
 
 A field may sit in a `div[data-ki-field]` with a direct `label`, the control,
 and optional `data-ki-description` and `data-ki-error` elements. The wrapper
@@ -86,6 +88,7 @@ Feature: Kimen styling for native form controls and chips
     When the reader navigates by keyboard
     Then each enabled control is reachable in document order with visible focus
     And the form fits within the viewport
+    And wrapped filter chips stay in view when focused at 200 percent zoom
 
   # S5
   Scenario: Assistive technology reads the native form semantics

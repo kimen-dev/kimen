@@ -376,10 +376,15 @@ test('native control sheets record only opted-in selectors and read public token
       stylesheetSources: { [subpath]: css },
     });
 
-  assert.deepEqual(build(rule)[subpath], {
+  const wrapper = 'span[data-ki-chip-filter] { position: relative; }';
+  assert.deepEqual(build(`${rule} ${wrapper}`)[subpath], {
     target,
     nativeControls: true,
-    attributeValues: { 'data-ki-chip': ['filter'], 'data-ki-size': ['sm'] },
+    attributeValues: {
+      'data-ki-chip': ['filter'],
+      'data-ki-chip-filter': [],
+      'data-ki-size': ['sm'],
+    },
   });
   assert.throws(() => build(rule.replace('] {', '], label {')), /unscoped selector/u);
   assert.throws(() => build(rule.replace(token, '--ki-unknown')), /reads unknown token/u);
