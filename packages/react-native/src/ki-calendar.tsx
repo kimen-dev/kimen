@@ -398,7 +398,10 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
         borderWidth,
       }}
     >
-      <Text accessibilityRole="header" style={{ ...typography['title-1'], color: text.color }}>
+      <Text
+        accessibilityRole="header"
+        style={{ ...typography['title-1'], color: formInk(tokens, text.color, surface, 4.5) }}
+      >
         {title}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>

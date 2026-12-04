@@ -496,6 +496,17 @@ it.each([
   },
 );
 
+it('S5 keeps title contrast with a translucent Calendar background override', async () => {
+  await renderData(<KiCalendar date="2026-11-18" view="day" locale="en-US" />, [calendar], {
+    scheme: 'light',
+    tokens: { 'ki-calendar-bg': '#00000080' },
+  });
+  const heading = screen.getByRole('header');
+  const backing = paintedBackdrop(heading);
+  expect(backing).toEqual([124, 123, 122]);
+  expect(contrast(styles(heading).color, backing)).toBeGreaterThanOrEqual(4.5);
+});
+
 it.each(profiles)(
   'S5 keeps a distinct current-day cue through focus and press in %s',
   async (_label, theme, group, scheme, increasedContrast) => {

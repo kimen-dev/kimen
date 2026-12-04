@@ -29,7 +29,8 @@ or pass token overrides to customize a reference theme.
 The native contrast guarantee covers registered themes whose tokens pass the
 build gate. The gate requires an opaque `ki-surface-base` in every scheme and
 contrast mode. Apps that override component tokens are responsible for checking
-contrast with their overrides.
+contrast with their overrides. Calendar resolves its title ink against the
+painted backdrop when an app overrides the Calendar background.
 
 Install the matching `ki-icon` group when rendering a `KiIcon`. Register each
 glyph with a side-effect import such as `@kimen/react-native/icons/x`. The app

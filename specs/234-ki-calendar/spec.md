@@ -98,8 +98,10 @@ Native Calendar paints an opaque backing by compositing `ki-calendar-bg` over
 day, and the composited row fill for event labels, marks and keylines. Registered
 themes must resolve `ki-surface-base` to an opaque color in every scheme and
 contrast mode. With their registered tokens, titles and event labels reach
-4.5:1 and event marks and keylines reach 3:1. Apps that override component
-tokens are responsible for the resulting contrast.
+4.5:1 and event marks and keylines reach 3:1. When an app overrides the
+Calendar background, Calendar preserves the preferred title ink if it reaches
+4.5:1 against the painted backing and chooses a higher-contrast ink otherwise.
+Apps are responsible for contrast in other component token overrides.
 
 Calendar composites translucent app overrides of the theme base over the
 scheme's opaque fallback, white in light and black in dark.
