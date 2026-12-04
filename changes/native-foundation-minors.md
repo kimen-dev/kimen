@@ -2,6 +2,6 @@
 '@kimen/react-native': minor
 ---
 
-- Compose attached split menus and labeled toggle tooltips with native ButtonGroup controls.
+- Compose attached split menus and labeled toggle tooltips with native ButtonGroup controls. Dismiss a tooltip when its trigger is replaced or becomes unavailable.
 - Preserve Material 3 control depth on Android 7 and 8 with token-derived elevation.
-- Use host-provided window safe-area insets in the theme provider for fixed and modal overlays.
+- Use host-provided window safe-area insets for fixed and modal overlays. Preserve system insets by default on iOS, and preserve the host’s inline insets when a fixed FAB overrides the bottom inset.

@@ -2,7 +2,9 @@
 // @spec:086-ki-copy-button
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { announce, hosts, renderThemed, styles, svgHost, themed } from './support.js';
+import { Platform } from 'react-native';
+
+import { announce, controlPaint, hosts, renderThemed, styles, svgHost, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { KiCopyButton } from '@kimen/react-native/ki-copy-button';
@@ -159,3 +161,16 @@ it('S12 shows a registered resting glyph and replaces it with the feedback check
   expect(writeClipboard).toHaveBeenCalledWith('/status');
   expect(screen.getByRole('button', { name: 'Copy path' })).toBeOnTheScreen();
 });
+
+it.each(['light', 'dark'] as const)(
+  'S11 keeps the default Material 3 copy button flat on Android API 24 in %s mode',
+  async (scheme) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(24);
+    await renderThemed(<KiCopyButton />, { theme: material, groups: themes[1][1], scheme });
+    const copy = screen.getByRole('button', { name: 'Copy' });
+    expect(controlPaint(copy)).toMatchObject({ elevation: undefined, boxShadow: undefined });
+    await fireEvent(copy, 'pressIn');
+    expect(controlPaint(copy)).toMatchObject({ elevation: undefined, boxShadow: undefined });
+  },
+);

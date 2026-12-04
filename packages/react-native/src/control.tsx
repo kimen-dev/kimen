@@ -156,10 +156,16 @@ export function Control({
   // Android 7–8 can draw elevation shadows but ignores outset box shadows.
   const legacyShadow = Platform.OS === 'android' && Platform.Version < 28;
   const elevation = legacyShadow
-    ? shadow?.reduce(
+    ? shadow?.reduce<number | undefined>(
         (depth, layer) =>
-          layer.inset ? depth : Math.max(depth, Math.abs(layer.offsetY), layer.blurRadius),
-        tokens['ki-layout-spacing-zero'],
+          layer.inset
+            ? depth
+            : Math.max(
+                depth ?? tokens['ki-layout-spacing-zero'],
+                Math.abs(layer.offsetY),
+                layer.blurRadius,
+              ),
+        undefined,
       )
     : undefined;
 
