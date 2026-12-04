@@ -8,7 +8,8 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineButton } from '../dist/components/ki-button.js';
 import { defineCustomElement as defineCard } from '../dist/components/ki-card.js';
 import { parkPointer } from './axe';
-import { contrast, over, parseColor } from './modes';
+import { contrast, deepElements, over, parseColor } from './modes';
+import type { Rgba } from './modes';
 
 const browser = commands as unknown as {
   emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
@@ -21,6 +22,51 @@ beforeAll(() => {
   style.textContent = tokensCss + material3Css;
   document.head.append(style);
 });
+
+// Build the paint stack from the focused control up through its shadow
+// and slot ancestors. Opacity composites each group as one layer.
+function layerOver(foreground: Rgba, background: Rgba): Rgba {
+  const under = background.a * (1 - foreground.a);
+  const a = foreground.a + under;
+  if (a === 0) return { r: 0, g: 0, b: 0, a };
+  return {
+    r: (foreground.r * foreground.a + background.r * under) / a,
+    g: (foreground.g * foreground.a + background.g * under) / a,
+    b: (foreground.b * foreground.a + background.b * under) / a,
+    a,
+  };
+}
+
+function paintedContrast(target: Element, color: string, scene: HTMLElement, outline = false) {
+  let foreground = parseColor(color);
+  let background: Rgba = { r: 0, g: 0, b: 0, a: 0 };
+  let node: Element | null = target;
+  while (node !== scene) {
+    assert.exists(node);
+    const style = getComputedStyle(node);
+    // An outline paints outside its element's background.
+    if (!outline || node !== target) {
+      const fill = parseColor(style.backgroundColor);
+      foreground = layerOver(foreground, fill);
+      background = layerOver(background, fill);
+    }
+    const opacity = Number(style.opacity);
+    foreground.a *= opacity;
+    background.a *= opacity;
+    const root = node.getRootNode();
+    node =
+      node.assignedSlot ?? node.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
+  }
+  const canvas = parseColor(getComputedStyle(scene).backgroundColor);
+  return contrast(over(foreground, canvas), over(background, canvas));
+}
+
+function checkFocus(target: Element, scene: HTMLElement) {
+  const style = getComputedStyle(target);
+  expect(style.outlineStyle).toBe('solid');
+  expect(Number.parseFloat(style.outlineWidth)).toBeGreaterThan(0);
+  expect(paintedContrast(target, style.outlineColor, scene, true)).toBeGreaterThanOrEqual(3);
+}
 
 const cases = (['onmars', 'material3'] as const).flatMap((theme) =>
   (['light', 'dark'] as const).flatMap((scheme) =>
@@ -60,61 +106,54 @@ it.each(cases)(
       await parkPointer();
 
       const panel = surface();
+      const footerHost = card.querySelector('ki-button');
+      const button = footerHost?.shadowRoot?.querySelector('[part="button"]');
+      const before = scene.querySelector('button');
+      const after = page.getByRole('button', { name: 'After' });
       assert.exists(panel);
-      const paper = parseColor(getComputedStyle(scene).backgroundColor);
-      const fill = over(parseColor(getComputedStyle(panel).backgroundColor), paper);
-      const panelInk = getComputedStyle(panel).color;
-      const paintedContrast = (ink: string, background: typeof fill) => {
-        // The card host composites its entire painted group onto the page.
-        const foreground = over(parseColor(ink), background);
-        const alpha = Number(getComputedStyle(card).opacity);
-        return contrast(
-          over({ ...foreground, a: alpha }, paper),
-          over({ ...background, a: alpha }, paper),
-        );
-      };
-      const checkText = (ink: string, localFill = fill) => {
-        expect(paintedContrast(ink, localFill)).toBeGreaterThanOrEqual(4.5);
-      };
-      const checkFocus = (target: Element, background: typeof fill) => {
-        const ring = getComputedStyle(target);
-        expect(ring.outlineStyle).toBe('solid');
-        expect(parseFloat(ring.outlineWidth)).toBeGreaterThan(0);
-        expect(paintedContrast(ring.outlineColor, background)).toBeGreaterThanOrEqual(3);
-      };
+      assert.exists(footerHost);
+      assert.exists(button);
+      assert.exists(before);
 
       const [entry] = card.getAnimations();
       if (motion === 'reduce') {
-        expect(entry).toBeUndefined();
+        expect(deepElements(card).flatMap((element) => element.getAnimations())).toEqual([]);
       } else {
         assert.exists(entry);
         await entry.ready;
-        entry.currentTime = 0;
-        expect(getComputedStyle(card).translate).not.toBe('none');
       }
-      checkText(panelInk);
-      expect(getComputedStyle(card).opacity).toBe('1');
+      const duration = Number(entry?.effect?.getComputedTiming().activeDuration ?? 0);
+      if (entry) expect(duration).toBeGreaterThan(0);
 
-      (page.getByRole('button', { name: 'Before' }).element() as HTMLElement).focus();
-      await userEvent.tab();
-      await expect.element(link).toHaveFocus();
-      await expect.poll(() => getComputedStyle(panel).outlineStyle).toBe('solid');
-      checkText(getComputedStyle(link.element()).color);
-      checkFocus(panel, paper);
+      for (const fraction of entry ? [0, 0.5] : [0]) {
+        if (entry) {
+          entry.currentTime = duration * fraction;
+          expect(getComputedStyle(card).translate).not.toBe('none');
+        }
 
-      if (entry) entry.currentTime = Number(entry.effect?.getComputedTiming().activeDuration) / 2;
-      checkText(panelInk);
-      checkFocus(panel, paper);
-      await userEvent.tab();
-      await expect.element(footer).toHaveFocus();
-      const buttonStyle = getComputedStyle(footer.element());
-      checkText(buttonStyle.color, over(parseColor(buttonStyle.backgroundColor), fill));
-      checkFocus(footer.element(), fill);
+        before.focus();
+        await userEvent.tab();
+        await expect.element(link).toHaveFocus();
+        await expect.poll(() => getComputedStyle(panel).outlineStyle).toBe('solid');
+        expect(
+          paintedContrast(link.element(), getComputedStyle(link.element()).color, scene),
+        ).toBeGreaterThanOrEqual(4.5);
+        checkFocus(panel, scene);
+
+        await userEvent.tab();
+        await expect
+          .poll(() => [document.activeElement, footerHost.shadowRoot?.activeElement])
+          .toEqual([footerHost, button]);
+        expect(
+          paintedContrast(button, getComputedStyle(button).color, scene),
+        ).toBeGreaterThanOrEqual(4.5);
+        checkFocus(button, scene);
+        await userEvent.tab();
+        await expect.element(after).toHaveFocus();
+      }
 
       const { violations } = await axe.run(card, { runOnly: ['color-contrast'] });
       expect(violations).toEqual([]);
-      await userEvent.tab();
-      await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
     } finally {
       scene.remove();
       await browser.emulateReducedMotion(null);
