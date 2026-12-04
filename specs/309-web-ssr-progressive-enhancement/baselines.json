@@ -998,6 +998,8 @@
       },
       "referenceRoute": {
         "1": {
+          "status": "final",
+          "sourceCommit": "3341229d2bf580361d9542fb6e0a908c36e3e617",
           "plain": {
             "raw": 752,
             "gzip": 379,
@@ -1005,98 +1007,39 @@
           },
           "dsd": {
             "bytes": {
-              "raw": 138210,
-              "gzip": 18668,
-              "brotli": 13424
+              "raw": 138611,
+              "gzip": 18782,
+              "brotli": 13506
             },
             "delta": {
-              "raw": 137458,
-              "gzip": 18289,
-              "brotli": 13160
+              "raw": 137859,
+              "gzip": 18403,
+              "brotli": 13242
             },
-            "styleBytes": 127108,
-            "diagnostics": [
-              {
-                "level": "error",
-                "messageText": "ReferenceError: MutationObserver is not defined",
-                "count": 4
-              },
-              {
-                "level": "error",
-                "messageText": "TypeError: t.adoptedStyleSheets is not iterable",
-                "count": 1
-              },
-              {
-                "level": "error",
-                "messageText": "Error: At present jQuery does not support the :scope selector.",
-                "count": 3
-              },
-              {
-                "level": "error",
-                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
-                "count": 2
-              },
-              {
-                "level": "error",
-                "messageText": "TypeError: t.toggleAttribute is not a function",
-                "count": 1
-              },
-              {
-                "level": "error",
-                "messageText": "Error: Syntax error, unrecognized expression: unsupported pseudo: hover",
-                "count": 1
-              }
-            ]
+            "styleBytes": 127155,
+            "diagnostics": []
           },
           "scoped": {
             "bytes": {
-              "raw": 166650,
-              "gzip": 21350,
-              "brotli": 15824
+              "raw": 166960,
+              "gzip": 21434,
+              "brotli": 15952
             },
             "delta": {
-              "raw": 165898,
-              "gzip": 20971,
-              "brotli": 15560
+              "raw": 166208,
+              "gzip": 21055,
+              "brotli": 15688
             },
-            "styleBytes": 156544,
-            "diagnostics": [
-              {
-                "level": "error",
-                "messageText": "ReferenceError: MutationObserver is not defined",
-                "count": 3
-              },
-              {
-                "level": "error",
-                "messageText": "TypeError: t.adoptedStyleSheets is not iterable",
-                "count": 1
-              },
-              {
-                "level": "error",
-                "messageText": "Error: At present jQuery does not support the :scope selector.",
-                "count": 3
-              },
-              {
-                "level": "error",
-                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
-                "count": 2
-              },
-              {
-                "level": "error",
-                "messageText": "Flattening is not supported for Stencil non-shadow slots.",
-                "count": 5
-              },
-              {
-                "level": "error",
-                "messageText": "TypeError: t.toggleAttribute is not a function",
-                "count": 1
-              },
-              {
-                "level": "error",
-                "messageText": "Error: Syntax error, unrecognized expression: unsupported pseudo: hover",
-                "count": 1
-              }
-            ]
+            "styleBytes": 156653,
+            "diagnostics": []
+          },
+          "delivery": {
+            "bytes": {
+              "raw": 146121,
+              "gzip": 20247,
+              "brotli": 14676
+            },
+            "diagnostics": []
           }
         }
       }
@@ -1228,7 +1171,7 @@
       "units": "bytes"
     },
     "referenceRoute": "Elements size gate tenComponents fixture. JavaScript and complete HTML are measured separately.",
-    "htmlComparison": "Complete serialized documents over identical plain hosts. Token CSS is excluded. Rows with diagnostics measure partial output. Use the complete release route after diagnostics are resolved to enforce the proposed 5% growth ceiling."
+    "htmlComparison": "The probe compares complete serialized documents over identical plain hosts. Rows with diagnostics are historical partial output. The HTML ceiling uses the final reference route delivery, including token stylesheet links and the light-DOM stylesheet."
   },
   "needsFounderApproval": {
     "status": "Proposed by the lead under delegation. Founder approval is pending.",

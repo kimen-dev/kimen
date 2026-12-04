@@ -113,6 +113,7 @@
           "default",
           "^default",
           "componentBudget",
+          "{workspaceRoot}/specs/309-web-ssr-progressive-enhancement/baselines.json",
           "{workspaceRoot}/specs/309-web-ssr-progressive-enhancement/release-baseline.json"
         ]
       },

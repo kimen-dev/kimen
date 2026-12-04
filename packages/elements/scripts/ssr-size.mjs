@@ -2,7 +2,11 @@ import { readFile, readdir } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 
-import { SSR_CLIENT_BROTLI_ALLOWANCE } from './ssr-policy.mjs';
+import {
+  SSR_CLIENT_BROTLI_ALLOWANCE,
+  htmlGrowthCeiling,
+  referenceRouteHtmlBaseline,
+} from './ssr-policy.mjs';
 import { renderToString, tokenStylesheets } from '../dist/hydrate/index.mjs';
 import { PAGES, compressedSizes, measureScript, sizeGateEsbuild } from './page-weight.mjs';
 import { BADGE_HTML } from './ssr-fixtures.ts';
@@ -14,6 +18,7 @@ const baselinePath = new URL(
   '../../../specs/309-web-ssr-progressive-enhancement/release-baseline.json',
   import.meta.url,
 );
+const routeBaselinePath = new URL('./baselines.json', baselinePath);
 const buildOptions = {
   buildId: 'kimen-ssr',
   removeUnusedStyles: false,
@@ -128,7 +133,7 @@ function enforce(measured, baseline) {
       check(
         `${fixture} HTML ${encoding}`,
         actual,
-        Math.floor(baseline.html[fixture]?.[encoding] * 1.05),
+        htmlGrowthCeiling(baseline.html[fixture]?.[encoding]),
       );
     }
   }
@@ -138,5 +143,9 @@ function enforce(measured, baseline) {
 const measured = await measure();
 process.stdout.write(JSON.stringify(measured, null, 2) + '\n');
 if (process.argv[2] !== '--measure') {
-  enforce(measured, JSON.parse(await readFile(baselinePath, 'utf8')));
+  const [baseline, { releaseBuild }] = await Promise.all(
+    [baselinePath, routeBaselinePath].map(async (path) => JSON.parse(await readFile(path, 'utf8'))),
+  );
+  baseline.html.tenComponents = referenceRouteHtmlBaseline(releaseBuild.html.referenceRoute['1']);
+  enforce(measured, baseline);
 }
