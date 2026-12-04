@@ -484,6 +484,15 @@ const NATIVE_DATA_COMPOSITES_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 103 },
 };
 
+// Spec 308 shares transcript following, history actions, reply order and
+// attachment rules with native. With F3 and bundled zlib, MCP Apps measures
+// 1,987,625 raw bytes and startup measures 4,430,401 raw and 756,524 Brotli
+// bytes. Preserve 64 bytes above the measurements where a cap needs room.
+const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
+  mcpApps: { raw: 805 },
+  mcpServer: { raw: 806, brotli: 322 },
+};
+
 // Spec 306 reuses Elements wizard and account rules in React Native.
 // Combined with F3, Apps and startup measure 1,987,128 B and 4,429,904 B
 // raw. Keep 64 B above each measurement.
@@ -534,6 +543,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     CATALOG_HOST_OPTIONS_SHARED_DELTAS,
     NATIVE_NAVIGATION_B_SHARED_DELTAS,
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
+    NATIVE_AI_CONVERSATION_SHARED_DELTAS,
     NATIVE_NAVIGATION_C_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {

@@ -1,0 +1,336 @@
+// @native:ki-prompt-input
+// @spec:116-ki-prompt-input
+import { KiButton } from '@kimen/react-native/ki-button';
+import { KiForm } from '@kimen/react-native/ki-form';
+import type { KiNativeFormController } from '@kimen/react-native/ki-form';
+import { KiPromptInput } from '@kimen/react-native/ki-prompt-input';
+import type {
+  KiPromptInputProps,
+  KiPromptSuggestDetail,
+} from '@kimen/react-native/ki-prompt-input';
+import { tokens as buttonTheme } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as form } from '@kimen/react-native/theme/onmars/ki-form';
+import { tokens as prompt } from '@kimen/react-native/theme/onmars/ki-prompt-input';
+import { expect, it, jest } from '@jest/globals';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { createRef } from 'react';
+import { AccessibilityInfo, Dimensions, I18nManager, Platform, Text, View } from 'react-native';
+import { navigationThemed, renderNavigation } from './navigation-support.js';
+import { action } from './overlay-support.js';
+import { announce, first, state, styles } from './support.js';
+
+const label = 'Message Kimen Assistant';
+const field = () => screen.getByLabelText(label);
+const composer = () => screen.getByTestId('kimen-prompt-input');
+const groups = [prompt, form];
+const csv = { name: 'incidents.csv', type: 'text/csv', size: 10, uri: 'file:///incidents.csv' };
+const oversized = { ...csv, name: 'oversized.csv', size: 11, uri: 'file:///oversized.csv' };
+
+it('S1 S3 S4 keeps the exact byte size and rejects type, count and size violations', async () => {
+  const submitted = jest.fn();
+  const pick = jest.fn<NonNullable<KiPromptInputProps['pickAttachments']>>(() => [
+    csv,
+    oversized,
+    { ...csv, name: 'photo.png', type: 'image/png' },
+    { ...csv, name: 'extra.csv' },
+  ]);
+  await renderNavigation(
+    <KiPromptInput
+      label={label}
+      accept=".csv"
+      maxSize={10}
+      maxFiles={1}
+      pickAttachments={pick}
+      onKiSubmit={submitted}
+    />,
+    groups,
+  );
+  await fireEvent.changeText(field(), 'Summarise the incidents');
+  await fireEvent(action('Attach files'), 'accessibilityTap');
+  expect(pick).toHaveBeenCalledTimes(1);
+  expect(pick).toHaveBeenCalledWith({ accept: '.csv', maxFiles: 1, maxSize: 10 });
+  expect(action('Remove incidents.csv')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Remove oversized.csv' })).toBeNull();
+  expect(screen.getByText(/oversized.csv exceeds the file size limit/)).toBeOnTheScreen();
+  expect(screen.getByText(/photo.png has an unsupported file type/)).toBeOnTheScreen();
+  expect(screen.getByText(/extra.csv exceeds the maximum number of attachments/)).toBeOnTheScreen();
+  await fireEvent(action('Send'), 'accessibilityTap');
+  expect(submitted.mock.calls).toEqual([[{ text: 'Summarise the incidents', files: [csv] }]]);
+  expect(field()).toHaveDisplayValue('');
+  expect(screen.queryByRole('button', { name: 'Remove incidents.csv' })).toBeNull();
+});
+
+it('S2 S16 S17 S18 S23 bounds draft growth and preserves real action targets', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  await renderNavigation(
+    <KiPromptInput label={label} accept=".csv" pickAttachments={() => []} />,
+    groups,
+    { tokens: { 'ki-prompt-input-bg': '#143642' } },
+  );
+  expect(composer()).toHaveStyle({ direction: 'rtl', backgroundColor: '#143642' });
+  await fireEvent(field(), 'focus');
+  const first = styles(field()).height;
+  await fireEvent(field(), 'contentSizeChange', {
+    nativeEvent: { contentSize: { width: 120, height: 100 } },
+  });
+  expect(styles(field()).height).toBeGreaterThan(Number(first));
+  expect(field().props.scrollEnabled).toBe(false);
+  await fireEvent(field(), 'contentSizeChange', {
+    nativeEvent: { contentSize: { width: 120, height: 500 } },
+  });
+  expect(field().props.scrollEnabled).toBe(true);
+  await fireEvent.changeText(field(), 'Hello');
+  const attach = action('Attach files');
+  expect(styles(attach).minWidth).toBeGreaterThanOrEqual(44);
+  expect(styles(action('Send')).minHeight).toBeGreaterThanOrEqual(44);
+});
+
+it('S5 S6 S8 S9 S12 S20 respects busy state and native submit versus newline modes', async () => {
+  const submit = jest.fn();
+  const stop = jest.fn();
+  const spoken = announce();
+  const viewOf = (status: KiPromptInputProps['status'], mode: 'enter' | 'mod-enter' = 'enter') => (
+    <KiPromptInput
+      label={label}
+      status={status}
+      submitOn={mode}
+      defaultValue="Hello"
+      onKiSubmit={submit}
+      onKiStop={stop}
+    />
+  );
+  const view = await renderNavigation(viewOf('submitted'), groups);
+  await fireEvent(field(), 'submitEditing');
+  expect(submit).not.toHaveBeenCalled();
+  await view.rerender(navigationThemed(viewOf('streaming'), groups));
+  expect(screen.getByText('Writing…')).toBeOnTheScreen();
+  expect(spoken).toHaveBeenCalledWith('Writing…', { queue: true });
+  await fireEvent(action('Stop generating'), 'accessibilityTap');
+  expect(stop).toHaveBeenCalledTimes(1);
+  expect(field()).toHaveDisplayValue('Hello');
+  await view.rerender(navigationThemed(viewOf('idle', 'mod-enter'), groups));
+  expect(field().props.submitBehavior).toBe('newline');
+  await fireEvent.changeText(field(), 'Hello\n');
+  expect(submit).not.toHaveBeenCalled();
+  await view.rerender(navigationThemed(viewOf('idle'), groups));
+  await fireEvent(field(), 'submitEditing');
+  expect(submit.mock.calls).toEqual([[{ text: 'Hello\n', files: [] }]]);
+});
+
+it('S7 S11 S12 removes the selected file and clears attachments when acceptance is removed', async () => {
+  const viewOf = (accept: string) => (
+    <KiPromptInput
+      label={label}
+      accept={accept}
+      pickAttachments={() => [csv]}
+      attachments={<>Context {3}</>}
+    />
+  );
+  const view = await renderNavigation(viewOf('.csv'), groups);
+  await fireEvent.press(action('Attach files'));
+  expect(screen.getByLabelText('Attachments')).toBeOnTheScreen();
+  await fireEvent(action('Remove incidents.csv'), 'accessibilityTap');
+  expect(screen.queryByRole('button', { name: 'Remove incidents.csv' })).toBeNull();
+  await view.rerender(navigationThemed(viewOf(''), groups));
+  expect(screen.queryByLabelText('Attachments')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Attach files' })).toBeNull();
+});
+
+it('S13 S14 S15 registers text, restores the initial draft and excludes a disabled field', async () => {
+  const controller = createRef<KiNativeFormController>();
+  const viewOf = (disabled: boolean) => (
+    <KiForm formRef={controller}>
+      <KiPromptInput
+        label={label}
+        name="message"
+        disabled={disabled}
+        defaultValue="Hello"
+        accept=".csv"
+        pickAttachments={() => [csv]}
+      />
+    </KiForm>
+  );
+  const view = await renderNavigation(viewOf(false), groups);
+  await fireEvent.changeText(field(), 'Edited @draft');
+  await fireEvent.press(action('Attach files'));
+  expect(await controller.current?.getFormData()).toEqual([['message', 'Edited @draft']]);
+  await act(() => controller.current?.reset());
+  expect(field()).toHaveDisplayValue('Hello');
+  expect(screen.queryByRole('button', { name: 'Remove incidents.csv' })).toBeNull();
+  await view.rerender(navigationThemed(viewOf(true), groups));
+  expect(state(action('Send')).disabled).toBe(true);
+  expect(field().props.editable).toBe(false);
+  expect(await controller.current?.getFormData()).toEqual([]);
+});
+
+it('S26 S27 S28 S29 S30 inserts, deletes, dismisses and submits structured mentions', async () => {
+  const submit = jest.fn();
+  const respond = jest.fn(({ respond }: KiPromptSuggestDetail) => {
+    respond([{ id: 'file-1', label: 'incidents.csv', kind: 'file' }]);
+  });
+  await renderNavigation(
+    <KiPromptInput
+      label={label}
+      onKiSuggest={respond}
+      onKiSubmit={submit}
+      tools={<Text>Tools</Text>}
+    />,
+    groups,
+  );
+  await fireEvent.changeText(field(), '@in');
+  expect(respond).toHaveBeenLastCalledWith(expect.objectContaining({ trigger: '@', query: 'in' }));
+  expect(screen.getByLabelText('Mention')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('option', { name: 'incidents.csv' }));
+  expect(field()).toHaveDisplayValue('@incidents.csv');
+  await fireEvent.changeText(field(), '@incidents.cs');
+  expect(field()).toHaveDisplayValue('');
+  await fireEvent.changeText(field(), '/c');
+  await fireEvent.press(action('Close'));
+  expect(screen.queryByRole('option', { name: 'incidents.csv' })).toBeNull();
+  expect(field()).toHaveDisplayValue('/c');
+  await fireEvent.changeText(field(), '@i');
+  await fireEvent.press(screen.getByRole('option', { name: 'incidents.csv' }));
+  await fireEvent.press(action('Send'));
+  expect(submit).toHaveBeenCalledWith({
+    text: '@incidents.csv',
+    files: [],
+    tokens: [{ id: 'file-1', kind: 'file', label: 'incidents.csv' }],
+  });
+});
+
+it('S1 S6 observes controlled empty values without echoing host updates', async () => {
+  const input = jest.fn();
+  const viewOf = (value: string) => <KiPromptInput label={label} value={value} onInput={input} />;
+  const view = await renderNavigation(viewOf('Hello'), groups);
+  await view.rerender(navigationThemed(viewOf(''), groups));
+  expect(field()).toHaveDisplayValue('');
+  expect(state(action('Send')).disabled).toBe(true);
+  expect(input).not.toHaveBeenCalled();
+  await fireEvent.changeText(field(), 'Edited');
+  expect(input.mock.calls).toEqual([[{ value: 'Edited' }]]);
+  expect(field()).toHaveDisplayValue('');
+});
+
+it('S7 ignores an outstanding picker result after the host disables attachments', async () => {
+  let complete: ((files: readonly (typeof csv)[]) => void) | undefined;
+  const pick = jest.fn(
+    () =>
+      new Promise<readonly (typeof csv)[]>((resolve) => {
+        complete = resolve;
+      }),
+  );
+  const viewOf = (accept: string) => (
+    <KiPromptInput label={label} accept={accept} pickAttachments={pick} />
+  );
+  const view = await renderNavigation(viewOf('.csv'), groups);
+  await fireEvent.press(action('Attach files'));
+  await fireEvent.press(action('Attach files'));
+  expect(pick).toHaveBeenCalledTimes(1);
+  await view.rerender(navigationThemed(viewOf(''), groups));
+  await act(() => {
+    complete?.([csv]);
+  });
+  await view.rerender(navigationThemed(viewOf('.csv'), groups));
+  expect(screen.queryByRole('button', { name: 'Remove incidents.csv' })).toBeNull();
+});
+
+it('S4 announces identical size feedback for every completed picker batch', async () => {
+  const spoken = announce();
+  await renderNavigation(
+    <KiPromptInput label={label} accept=".csv" maxSize={10} pickAttachments={() => [oversized]} />,
+    groups,
+  );
+  await fireEvent.press(action('Attach files'));
+  await fireEvent.press(action('Attach files'));
+  expect(spoken.mock.calls).toEqual(
+    Array.from({ length: 2 }, () => [
+      'oversized.csv exceeds the file size limit.',
+      { queue: true },
+    ]),
+  );
+});
+
+const ringsWithin = (node: ReturnType<typeof action>) =>
+  node.queryAll((child) => {
+    const { position, borderWidth } = styles(child);
+    return position === 'absolute' && typeof borderWidth === 'number' && borderWidth > 0;
+  });
+
+it('S19 S21 paints one enclosure focus indicator with an older Android contrast fallback', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.spyOn(Platform, 'Version', 'get').mockReturnValue(27);
+  jest.spyOn(AccessibilityInfo, 'isHighTextContrastEnabled').mockResolvedValue(true);
+  await renderNavigation(<KiPromptInput label={label} />, groups);
+  expect(ringsWithin(composer())).toHaveLength(0);
+  await fireEvent(field(), 'focus');
+  const rings = ringsWithin(composer());
+  expect(rings).toHaveLength(1);
+  expect(rings[0]).toHaveStyle({ borderWidth: 3, borderColor: '#bb4e2a' });
+  expect(composer()).toHaveStyle({ borderWidth: 1 });
+  expect(ringsWithin(field())).toHaveLength(0);
+  await fireEvent(field(), 'blur');
+  expect(ringsWithin(composer())).toHaveLength(0);
+});
+
+it('S22 leaves inline constraints unchanged when a draft grows in a narrow row', async () => {
+  await renderNavigation(
+    <View style={{ width: 240, flexDirection: 'row' }}>
+      <Text>Label</Text>
+      <KiPromptInput label={label} />
+    </View>,
+    groups,
+  );
+  expect(composer()).toHaveStyle({ minWidth: 0, flexShrink: 1 });
+  const before = styles(composer());
+  await fireEvent.changeText(field(), 'A draft that wraps inside its allocated space');
+  await fireEvent(field(), 'contentSizeChange', {
+    nativeEvent: { contentSize: { width: 420, height: 94 } },
+  });
+  expect(styles(composer())).toEqual(before);
+  expect(field()).toHaveStyle({ minWidth: 0, height: 94 });
+});
+
+it('S24 paints independent focus rings on Attach, Send and Stop', async () => {
+  const viewOf = (streaming: boolean) => (
+    <KiPromptInput
+      label={label}
+      defaultValue="Draft"
+      accept=".csv"
+      pickAttachments={() => []}
+      status={streaming ? 'streaming' : 'idle'}
+    />
+  );
+  const view = await renderNavigation(viewOf(false), groups);
+  for (const [current, other] of [
+    ['Attach files', 'Send'],
+    ['Send', 'Attach files'],
+  ] as const) {
+    await fireEvent(action(current), 'focus');
+    expect(ringsWithin(action(current))).toHaveLength(2);
+    expect(ringsWithin(action(other))).toHaveLength(0);
+    await fireEvent(action(current), 'blur');
+  }
+  await view.rerender(navigationThemed(viewOf(true), groups));
+  await fireEvent(action('Stop generating'), 'focus');
+  expect(ringsWithin(action('Stop generating'))).toHaveLength(2);
+  expect(ringsWithin(action('Attach files'))).toHaveLength(0);
+});
+
+it('S25 uses the large onmars button corner for the composer and its editor height', async () => {
+  const window = Dimensions.get('window');
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...window, fontScale: 1 });
+  await renderNavigation(
+    <>
+      <KiPromptInput label={label} />
+      <KiButton size="lg">Reference</KiButton>
+    </>,
+    [...groups, buttonTheme],
+  );
+  const button = styles(
+    first(action('Reference').queryAll((node) => styles(node).borderRadius !== undefined)),
+  );
+  expect(styles(composer()).borderRadius).toBe(button.borderRadius);
+  expect(styles(field()).height).toBe(button.minHeight);
+  await fireEvent(field(), 'focus');
+  expect(styles(composer()).boxShadow).toHaveLength(1);
+});

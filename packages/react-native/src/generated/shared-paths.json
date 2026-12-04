@@ -82,6 +82,12 @@
       "#kimen-shared/ki-context-meter-data": [
         "../../../elements/src/components/ki-context-meter/ki-context-meter.data.ts"
       ],
+      "#kimen-shared/ki-conversation-list-data": [
+        "../../../elements/src/components/ki-conversation-list/ki-conversation-list.data.ts"
+      ],
+      "#kimen-shared/ki-conversation-scroll": [
+        "../../../elements/src/components/ki-conversation/ki-conversation.scroll.ts"
+      ],
       "#kimen-shared/ki-copy-button-behavior": [
         "../../../elements/src/components/ki-copy-button/ki-copy-button.behavior.ts"
       ],
@@ -136,6 +142,15 @@
       "#kimen-shared/ki-menu-selection": [
         "../../../elements/src/components/ki-menu/ki-menu.selection.ts"
       ],
+      "#kimen-shared/ki-message-behavior": [
+        "../../../elements/src/components/ki-message/ki-message.behavior.ts"
+      ],
+      "#kimen-shared/ki-message-branches": [
+        "../../../elements/src/components/ki-message/ki-message.branches.ts"
+      ],
+      "#kimen-shared/ki-message-reply-order": [
+        "../../../elements/src/components/ki-message/ki-message.reply-order.ts"
+      ],
       "#kimen-shared/ki-notification-center-read": [
         "../../../elements/src/components/ki-notification-center/ki-notification-center.read.ts"
       ],
@@ -165,6 +180,12 @@
       ],
       "#kimen-shared/ki-progress-math": [
         "../../../elements/src/components/ki-progress/ki-progress.math.ts"
+      ],
+      "#kimen-shared/ki-prompt-input-files": [
+        "../../../elements/src/components/ki-prompt-input/ki-prompt-input.files.ts"
+      ],
+      "#kimen-shared/ki-prompt-input-mentions": [
+        "../../../elements/src/components/ki-prompt-input/ki-prompt-input.mentions.ts"
       ],
       "#kimen-shared/ki-rating-glyph": [
         "../../../elements/src/components/ki-rating/ki-rating.glyph.ts"
@@ -439,6 +460,12 @@
       "@kimen/react-native/theme/onmars/ki-context-meter": [
         "./tokens/onmars/ki-context-meter.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-conversation": [
+        "./tokens/onmars/ki-conversation.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-conversation-list": [
+        "./tokens/onmars/ki-conversation-list.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-copy-button": [
         "./tokens/onmars/ki-copy-button.ts"
       ],
@@ -526,6 +553,9 @@
       "@kimen/react-native/theme/onmars/ki-menu-item": [
         "./tokens/onmars/ki-menu-item.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-message": [
+        "./tokens/onmars/ki-message.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-meter": [
         "./tokens/onmars/ki-meter.ts"
       ],
@@ -567,6 +597,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-progress": [
         "./tokens/onmars/ki-progress.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-prompt-input": [
+        "./tokens/onmars/ki-prompt-input.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-qr": [
         "./tokens/onmars/ki-qr.ts"
@@ -781,6 +814,12 @@
       "@kimen/react-native/theme/material3/ki-context-meter": [
         "./tokens/material3/ki-context-meter.ts"
       ],
+      "@kimen/react-native/theme/material3/ki-conversation": [
+        "./tokens/material3/ki-conversation.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-conversation-list": [
+        "./tokens/material3/ki-conversation-list.ts"
+      ],
       "@kimen/react-native/theme/material3/ki-copy-button": [
         "./tokens/material3/ki-copy-button.ts"
       ],
@@ -868,6 +907,9 @@
       "@kimen/react-native/theme/material3/ki-menu-item": [
         "./tokens/material3/ki-menu-item.ts"
       ],
+      "@kimen/react-native/theme/material3/ki-message": [
+        "./tokens/material3/ki-message.ts"
+      ],
       "@kimen/react-native/theme/material3/ki-meter": [
         "./tokens/material3/ki-meter.ts"
       ],
@@ -909,6 +951,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-progress": [
         "./tokens/material3/ki-progress.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-prompt-input": [
+        "./tokens/material3/ki-prompt-input.ts"
       ],
       "@kimen/react-native/theme/material3/ki-qr": [
         "./tokens/material3/ki-qr.ts"

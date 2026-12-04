@@ -1,24 +1,29 @@
 import { isCompositionKey } from '../../utils/keyboard-intent';
 export type RejectionReason = 'type' | 'size' | 'count';
 
-interface AttachmentSelection {
-  accepted: File[];
-  rejected: { file: File; reason: RejectionReason }[];
+interface Attachment {
+  name: string;
+  type: string;
+  size: number;
 }
 
-export type FileBatch = Iterable<File> & { readonly length: number };
-
-interface FileTransferData {
-  files: FileBatch;
-  items: Iterable<Pick<DataTransferItem, 'getAsFile'>>;
+interface AttachmentSelection<AttachmentType> {
+  accepted: AttachmentType[];
+  rejected: { file: AttachmentType; reason: RejectionReason }[];
 }
 
-type SubmitKeys = Pick<
-  KeyboardEvent,
-  'key' | 'isComposing' | 'repeat' | 'shiftKey' | 'altKey' | 'ctrlKey' | 'metaKey'
-> & { readonly keyCode: number };
+interface SubmitKeys {
+  readonly key: string;
+  readonly isComposing: boolean;
+  readonly repeat: boolean;
+  readonly shiftKey: boolean;
+  readonly altKey: boolean;
+  readonly ctrlKey: boolean;
+  readonly metaKey: boolean;
+  readonly keyCode?: number;
+}
 
-export function acceptsFile(file: File, accept: string): boolean {
+export function acceptsFile(file: Attachment, accept: string): boolean {
   const name = file.name.toLowerCase();
   const type = file.type;
   return accept
@@ -32,27 +37,22 @@ export function acceptsFile(file: File, accept: string): boolean {
     });
 }
 
-export function transferFiles({ files, items }: FileTransferData): FileBatch {
-  if (files.length) return files;
-  return Array.from(items, (item) => item.getAsFile()).filter((file) => file !== null);
-}
-
 function limit(value: number | undefined): number {
   const maximum = Math.floor(value ?? -1);
   return maximum >= 0 ? maximum : Infinity;
 }
 
-export function selectAttachments(
-  files: Iterable<File>,
+export function selectAttachments<AttachmentType extends Attachment>(
+  files: Iterable<AttachmentType>,
   accept: string,
   existingCount: number,
   maxFiles?: number,
   maxSize?: number,
-): AttachmentSelection {
+): AttachmentSelection<AttachmentType> {
   const remaining = limit(maxFiles) - existingCount;
   const sizeLimit = limit(maxSize);
-  const accepted: File[] = [];
-  const rejected: AttachmentSelection['rejected'] = [];
+  const accepted: AttachmentType[] = [];
+  const rejected: AttachmentSelection<AttachmentType>['rejected'] = [];
 
   for (const file of files) {
     let reason: RejectionReason | undefined;
@@ -77,4 +77,22 @@ export function shouldSubmit(event: SubmitKeys, mode: 'enter' | 'mod-enter'): bo
   }
   const modified = event.ctrlKey || event.metaKey;
   return mode === 'mod-enter' ? modified : !modified;
+}
+
+export function canSendPrompt(
+  disabled: boolean,
+  status: 'idle' | 'submitted' | 'streaming' | undefined,
+  text: string | undefined,
+  count: number,
+): boolean {
+  return !disabled && (status ?? 'idle') === 'idle' && (!!text?.trim() || count > 0);
+}
+
+export function promptFileFeedback(
+  rejected: readonly { file: { name: string }; reason: RejectionReason }[],
+  messages: Record<RejectionReason, string>,
+): string {
+  return rejected
+    .map(({ file, reason }) => messages[reason].replaceAll('{name}', () => file.name))
+    .join(' ');
 }

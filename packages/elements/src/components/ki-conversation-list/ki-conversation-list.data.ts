@@ -82,3 +82,44 @@ export function groupConversations(
   }
   return [...groups.values()].filter((group) => group.items.length > 0);
 }
+
+export function isCurrentConversation(
+  item: KiConversationHistoryItem,
+  current: string | undefined,
+): boolean {
+  return item.id === current;
+}
+
+type ConversationRowAction =
+  | { kind: 'rename'; id: string; draft: string }
+  | { kind: 'pin'; id: string; pinned: boolean }
+  | { kind: 'delete'; item: KiConversationHistoryItem };
+
+export function conversationRowAction(
+  value: string,
+  item: KiConversationHistoryItem,
+): ConversationRowAction | undefined {
+  switch (value) {
+    case 'rename':
+      return { kind: 'rename', id: item.id, draft: item.title };
+    case 'pin':
+      return { kind: 'pin', id: item.id, pinned: !item.pinned };
+    case 'delete':
+      return { kind: 'delete', item };
+    default:
+      return undefined;
+  }
+}
+
+export function conversationRename(
+  item: KiConversationHistoryItem,
+  draft: string | undefined,
+): { id: string; title: string } | undefined {
+  const title = draft?.trim();
+  return title && title !== item.title ? { id: item.id, title } : undefined;
+}
+
+export function conversationDeleteFocus(ids: readonly string[], deleted: string): string[] {
+  const index = ids.indexOf(deleted);
+  return [...ids.slice(index + 1), ...ids.slice(0, index).reverse()];
+}

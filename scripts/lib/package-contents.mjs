@@ -108,8 +108,10 @@ export const packageContentRules = Object.freeze({
     // Keep 4,096 B of headroom in each cap. The 0.9.0 F3 visual fixes measured
     // 1_367_621 B packed on their own and fit inside this headroom.
     // Spec 306 with Data C and F3 unpacks to 5_559_277 B with bundled zlib.
-    // Keep 64 B above the combined unpacked measurement.
-    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_559_341 }),
+    // F3 and spec 308 together measure 1_368_638 B packed and 5_559_557 B
+    // unpacked. With spec 305, the merged candidate measures 1_368_734 B
+    // packed and 5_559_774 B unpacked. Keep 64 B above the unpacked size.
+    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_559_838 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

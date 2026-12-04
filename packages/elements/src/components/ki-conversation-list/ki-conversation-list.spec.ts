@@ -1,5 +1,11 @@
 import { expect, it } from 'vitest';
-import { groupConversations } from './ki-conversation-list.data';
+import {
+  conversationDeleteFocus,
+  conversationRename,
+  conversationRowAction,
+  groupConversations,
+  isCurrentConversation,
+} from './ki-conversation-list.data';
 
 it('uses local calendar boundaries, sorts descending and keeps pinned chats first', () => {
   const date = (d: number, hour = 12) => new Date(2026, 10, d, hour);
@@ -33,4 +39,24 @@ it('ignores invalid entries and filters titles case insensitively', () => {
       'en',
     ).flatMap(({ items }) => items.map(({ id }) => id)),
   ).toEqual(['a']);
+});
+
+it('S4 S5 S6 keeps row identity across editing, pinning and deletion', () => {
+  const item = { id: 'release', title: 'Release notes', updated: 0, pinned: true };
+  expect(isCurrentConversation(item, 'release')).toBe(true);
+  expect(isCurrentConversation(item, 'another')).toBe(false);
+  expect(conversationRowAction('rename', item)).toEqual({
+    kind: 'rename',
+    id: 'release',
+    draft: 'Release notes',
+  });
+  expect(conversationRowAction('pin', item)).toEqual({ kind: 'pin', id: 'release', pinned: false });
+  expect(conversationRowAction('delete', item)).toEqual({ kind: 'delete', item });
+  expect(conversationRowAction('open', item)).toBeUndefined();
+  expect(conversationRename(item, '  Release draft  ')).toEqual({
+    id: 'release',
+    title: 'Release draft',
+  });
+  expect(conversationRename(item, ' Release notes')).toBeUndefined();
+  expect(conversationDeleteFocus(['a', 'release', 'b', 'c'], 'release')).toEqual(['b', 'c', 'a']);
 });
