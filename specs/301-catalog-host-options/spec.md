@@ -39,6 +39,7 @@ Feature: Catalog options for an MCP host
     When the catalog is generated
     Then only the explicitly reviewed sentence is approved for restricted prompts
     And every binding names available props supported by each declared plot
+    And possessive and compound references need the same annotations as plain references
 
   # S3
   Scenario: A compact announcement carries the component tree shape
