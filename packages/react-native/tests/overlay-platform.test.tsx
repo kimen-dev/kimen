@@ -26,7 +26,7 @@ import {
 } from './overlay-support.js';
 import { measureYoga, yogaNode } from './yoga-bounds.js';
 
-const { renderOverlay } = overlayTests(
+const { renderOverlay, overlayTheme } = overlayTests(
   'ki-dialog',
   'ki-drawer',
   'ki-popover',
@@ -184,7 +184,6 @@ it('S8 lets a long heading wrap at 200 percent while the body stays in a scroll 
 it('S4 applies updated host safe-area insets to the iOS modal content view', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const dialog = <KiDialog heading="Archive report" open />;
-  const { overlayTheme } = overlayTests([baseDialog, dialogMaterial]);
   const { rerender } = await renderOverlay(dialog, {
     safeAreaInsets: { top: 24, bottom: 34, start: 5, end: 9 },
   });
@@ -251,7 +250,7 @@ it.each(['native', 'host'] as const)(
   async (source) => {
     jest.replaceProperty(Platform, 'OS', 'ios');
     jest.replaceProperty(I18nManager, 'isRTL', false);
-    const { renderOverlay, overlayTheme } = overlayTests([basePopover, popoverMaterial]);
+    const { renderOverlay, overlayTheme } = overlayTests('ki-popover');
     const popover = (
       <KiPopover
         open

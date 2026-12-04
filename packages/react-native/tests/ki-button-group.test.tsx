@@ -12,14 +12,7 @@ import { KiIconButton } from '@kimen/react-native/ki-icon-button';
 import { KiMenu } from '@kimen/react-native/ki-menu';
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
-import { tokens as menu } from '@kimen/react-native/theme/onmars/ki-menu';
-import { tokens as menuMaterial } from '@kimen/react-native/theme/material3/ki-menu';
-import { tokens as menuItem } from '@kimen/react-native/theme/onmars/ki-menu-item';
-import { tokens as menuItemMaterial } from '@kimen/react-native/theme/material3/ki-menu-item';
-import { tokens as tooltip } from '@kimen/react-native/theme/onmars/ki-tooltip';
-import { tokens as tooltipMaterial } from '@kimen/react-native/theme/material3/ki-tooltip';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-button-group';
-import { tokens as tokensMaterial } from '@kimen/react-native/theme/material3/ki-button-group';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { layout, measureFrames, overlayTests } from './overlay-support.js';
 import { first, hosts, state, styles } from './support.js';
@@ -105,11 +98,7 @@ it('S5 S6 S7 S8 S9 S11 leaves platform focus to individually named actions', asy
 });
 
 it('S4 joins the menu anchor to Save and activates only the requested action', async () => {
-  const { renderOverlay } = overlayTests(
-    [tokens, tokensMaterial],
-    [menu, menuMaterial],
-    [menuItem, menuItemMaterial],
-  );
+  const { renderOverlay } = overlayTests('ki-button-group', 'ki-menu', 'ki-menu-item');
   const animation = jest.spyOn(Animated, 'timing');
   const save = jest.fn();
   const select = jest.fn();
@@ -160,7 +149,7 @@ it('S4 joins the menu anchor to Save and activates only the requested action', a
 });
 
 it('S10 shows the tooltip on focus while keeping the toggle named and pressed', async () => {
-  const { renderOverlay } = overlayTests([tokens, tokensMaterial], [tooltip, tooltipMaterial]);
+  const { renderOverlay } = overlayTests('ki-button-group', 'ki-tooltip');
   measureFrames([50, 180, 44, 44]);
   const change = jest.fn();
   await renderOverlay(
@@ -187,11 +176,7 @@ it('S10 shows the tooltip on focus while keeping the toggle named and pressed', 
 
 it('S4 opens and collapses the split menu through TalkBack without invoking Save', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
-  const { renderOverlay } = overlayTests(
-    [tokens, tokensMaterial],
-    [menu, menuMaterial],
-    [menuItem, menuItemMaterial],
-  );
+  const { renderOverlay } = overlayTests('ki-button-group', 'ki-menu', 'ki-menu-item');
   const save = jest.fn();
   const anchorPress = jest.fn();
   await renderOverlay(
@@ -224,9 +209,9 @@ it.each(['disabled', 'loading'] as const)(
   async (unavailable) => {
     jest.replaceProperty(Platform, 'OS', 'android');
     const { renderOverlay, overlayTheme } = overlayTests(
-      [tokens, tokensMaterial],
-      [menu, menuMaterial],
-      [menuItem, menuItemMaterial],
+      'ki-button-group',
+      'ki-menu',
+      'ki-menu-item',
     );
     const group = (available: boolean) => (
       <KiButtonGroup label="Saving" attached>

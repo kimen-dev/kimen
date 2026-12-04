@@ -3,15 +3,8 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
-import {
-  announce,
-  controlPaint,
-  hosts,
-  materialGroups,
-  renderThemed,
-  styles,
-  themed,
-} from './support.js';
+import { announce, controlPaint, hosts, renderThemed, styles, themed } from './support.js';
+import { themeGroups, themeSelector } from './theme-support.js';
 import { KiPlan } from '@kimen/react-native/ki-plan';
 import { KiPlanStep } from '@kimen/react-native/ki-plan-step';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
@@ -20,10 +13,6 @@ import { tokens as KiIconButtonTokens } from '@kimen/react-native/theme/onmars/k
 import { tokens as KiSpinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { tokens as KiPlanTokens } from '@kimen/react-native/theme/onmars/ki-plan';
 import { tokens as KiPlanStepTokens } from '@kimen/react-native/theme/onmars/ki-plan-step';
-
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as mdPlan } from '@kimen/react-native/theme/material3/ki-plan';
-import { tokens as mdPlanStep } from '@kimen/react-native/theme/material3/ki-plan-step';
 
 const options = {
   groups: [
@@ -121,8 +110,16 @@ it('S2 derives approval elevation from the Material 3 rest and press shadows on 
   await renderThemed(
     <KiPlan heading="Migration" state="proposed" steps={[{ text: 'Read', state: 'pending' }]} />,
     {
-      theme: material,
-      groups: [...materialGroups, mdPlan, mdPlanStep],
+      theme: themeSelector('material3'),
+      groups: themeGroups(
+        'material3',
+        'ki-button',
+        'ki-icon',
+        'ki-icon-button',
+        'ki-spinner',
+        'ki-plan',
+        'ki-plan-step',
+      ),
       tokens: {
         'ki-button-primary-rest-shadow': [shadow, { ...shadow, blurRadius: 18, inset: true }],
         'ki-button-primary-active-shadow': [{ ...shadow, blurRadius: 9 }],
