@@ -418,6 +418,12 @@ function generateComponent(tag, definition, stencil, entry) {
     ],
     defaultValue: ['string', 'Initial and reset text for an uncontrolled native composer.'],
     announcementText: ['string', 'Explicit spoken text for an authored message body.'],
+    announcement: ['string', 'Complete spoken reply supplied by the host.'],
+    replyAnnouncementLabel: [
+      'string',
+      'Generic localized announcement for an assistant reply with no declared speech source.',
+      '"Assistant replied"',
+    ],
     showActionsLabel: [
       'string',
       'Accessible name of the earlier reply action disclosure.',
@@ -447,13 +453,11 @@ function generateComponent(tag, definition, stencil, entry) {
     ],
     taskCheckedLabel: [
       'string',
-      'Localized state spoken for a checked Markdown task.',
-      '"Checked"',
+      'Localized state spoken for a checked Markdown task. Defaults to “Checked”.',
     ],
     taskUncheckedLabel: [
       'string',
-      'Localized state spoken for an unchecked Markdown task.',
-      '"Unchecked"',
+      'Localized state spoken for an unchecked Markdown task. Defaults to “Unchecked”.',
     ],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});

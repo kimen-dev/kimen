@@ -2066,6 +2066,9 @@
         "reason": "Describe native composition and host responsibilities."
       }
     },
+    "hostMembers": {
+      "replyAnnouncementLabel": "Localize the generic announcement for a custom assistant reply without a speech source."
+    },
     "traceability": [
       {
         "spec": "115-ki-conversation",
@@ -4589,7 +4592,8 @@
     "hostMembers": {
       "messageActions": "Native controls replace data-message-action bindings. Supply localized labels for regenerate and rating actions.",
       "showActionsLabel": "Native touch and accessibility activation can disclose an earlier reply toolbar.",
-      "announcementText": "Supply the spoken body for opaque authored native content. The transcript still announces its author."
+      "announcementText": "Supply the spoken body. The transcript includes the author.",
+      "announcement": "Supply the full announcement for a composed reply. Plain message text and direct Markdown source need no override."
     }
   },
   "ki-meter": {

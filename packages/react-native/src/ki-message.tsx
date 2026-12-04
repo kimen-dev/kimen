@@ -17,9 +17,7 @@ import type { ViewStyle } from 'react-native';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { passiveAccessibility } from './ai-passive-focus.js';
 import { CompositeAction } from './composite-action.js';
-import { transcriptText } from './conversation-content.js';
 import { ConversationTranscript, conversationMessage } from './conversation-context.js';
-import { useConversationBody } from './conversation-speech.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { announceFeedback } from './feedback-announcement.js';
 import { formInk } from './form-contrast.js';
@@ -57,7 +55,7 @@ export function KiMessage(props: KiMessageProps) {
     streaming,
   } = resolveKiMessageProps(props);
   const { direction, increasedContrast, tokens } = useComponentTheme('ki-conversation');
-  const earlier = use(ConversationTranscript)?.earlier;
+  const earlier = use(ConversationTranscript);
   const [disclosed, setDisclosed] = useState(false);
   const [selected, setSelected] = useOverlayValue(feedback, Object.hasOwn(props, 'feedback'));
   const [pendingFeedback, setPendingFeedback] = useState<KiMessageProps['feedback']>();
@@ -95,7 +93,6 @@ export function KiMessage(props: KiMessageProps) {
     : tokens['ki-typography-size-body'];
   const text = { color: ink, fontSize, fontFamily: tokens['ki-typography-family-body'] };
   const body = { ...text, textAlign: event ? 'center' : 'auto' } as const;
-  const speechBody = useConversationBody(children, { ...body, flexShrink: 1 });
   const pressedInk = formInk(tokens, ink, surface);
 
   function glyph(glyphName: string, glyphInk: string) {
@@ -207,9 +204,6 @@ export function KiMessage(props: KiMessageProps) {
           {name}
         </Text>
         <View
-          ref={speechBody.host}
-          collapsable={speechBody.host ? false : undefined}
-          onLayout={speechBody.changed}
           style={{
             flexDirection: 'row',
             flexWrap: 'wrap',
@@ -219,7 +213,7 @@ export function KiMessage(props: KiMessageProps) {
           }}
         >
           {event && !!iconName && glyph(iconName, ink)}
-          {speechBody.content}
+          {nativeContent(children, { ...body, flexShrink: 1 })}
           {streaming && (
             <View
               testID="kimen-message-caret"
@@ -318,6 +312,6 @@ export function KiMessage(props: KiMessageProps) {
   );
 }
 
-Object.defineProperty(KiMessage, conversationMessage, { value: transcriptText });
+Object.defineProperty(KiMessage, conversationMessage, { value: true });
 
 canonicalGenUiViews.set(KiMessage, 'ki-message');

@@ -10,21 +10,20 @@ import type { MarkdownBlock } from '#kimen-shared/ki-markdown-behavior';
 import type { MarkdownInline } from '#kimen-shared/ki-markdown-inline';
 import { markdownCodeContent, markdownSource } from '#kimen-shared/ki-markdown-routing';
 import { absoluteHttpOrigin, offendingScheme } from '#kimen-shared/url-scheme';
-import { Fragment, use, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Image, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import type { HostInstance, TextProps, TextStyle } from 'react-native';
+import type { TextProps, TextStyle } from 'react-native';
 
 import { plainText } from './ai-content.js';
 import { DisclosureAction } from './ai-disclosure.js';
 import { passiveAccessibility } from './ai-passive-focus.js';
-import { ConversationBodySpeech, conversationMarkdown } from './conversation-context.js';
+import { conversationMarkdown } from './conversation-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiMarkdownProps } from './generated/ki-markdown.js';
 import type { KiMarkdownProps } from './generated/ki-markdown.js';
 import { KiDivider } from './ki-divider.js';
 import { KiNote } from './ki-note.js';
-import { markdownAnnouncement, spokenMarkdown } from './markdown-announcement.js';
 import { MarkdownCode } from './markdown-code.js';
 import { navigateNative } from './navigation.js';
 import { separatorBoundary } from './separator-paint.js';
@@ -96,8 +95,6 @@ export function KiMarkdown(props: KiMarkdownProps) {
     srcText,
     streaming,
     allowedOrigins,
-    taskCheckedLabel,
-    taskUncheckedLabel,
     writeClipboard,
   } = resolveKiMarkdownProps(props);
   const { direction, tokens, typography } = useComponentTheme('ki-markdown', 'ki-checkbox');
@@ -105,18 +102,6 @@ export function KiMarkdown(props: KiMarkdownProps) {
   const { route } = context;
   const window = useWindowDimensions();
   const blocks = parseMarkdown(markdownSource(srcText, plainText(children)), streaming);
-  const speech = use(ConversationBodySpeech);
-  const speechHost = useRef<HostInstance>(null);
-  useLayoutEffect(
-    () =>
-      speechHost.current
-        ? speech?.describe(
-            speechHost.current,
-            spokenMarkdown(blocks, taskCheckedLabel, taskUncheckedLabel),
-          )
-        : undefined,
-    [speech, blocks, taskCheckedLabel, taskUncheckedLabel],
-  );
   const ink = tokens['ki-markdown-fg'];
   const body = { ...typography['body-2'], color: ink };
   const semibold = tokens['ki-typography-weight-body-semibold'];
@@ -485,13 +470,10 @@ export function KiMarkdown(props: KiMarkdownProps) {
   }
 
   return (
-    <View
-      ref={speech ? speechHost : undefined}
-      style={{ direction, gap, backgroundColor: tokens['ki-markdown-bg'] }}
-    >
+    <View style={{ direction, gap, backgroundColor: tokens['ki-markdown-bg'] }}>
       {renderBlocks(blocks)}
     </View>
   );
 }
 
-Object.defineProperty(KiMarkdown, conversationMarkdown, { value: markdownAnnouncement });
+Object.defineProperty(KiMarkdown, conversationMarkdown, { value: true });

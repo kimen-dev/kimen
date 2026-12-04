@@ -109,9 +109,15 @@ export interface KiMessageProps {
   /**
    * Explicit spoken text for an authored message body.
    *
-   * Supply the spoken body for opaque authored native content. The transcript still announces its author.
+   * Supply the spoken body. The transcript includes the author.
    */
   announcementText?: string;
+  /**
+   * Complete spoken reply supplied by the host.
+   *
+   * Supply the full announcement for a composed reply. Plain message text and direct Markdown source need no override.
+   */
+  announcement?: string;
 }
 
 const KiMessageDefaults = {

@@ -173,9 +173,9 @@ it('S10 announces content when aria-hidden overrides the legacy visibility prop'
   const reply = (streaming: boolean) => (
     <KiConversation>
       <KiMessage streaming={streaming}>
-        <View accessibilityElementsHidden aria-hidden={false}>
-          <KiMarkdown srcText="Build ready" />
-        </View>
+        <Text accessibilityElementsHidden aria-hidden={false}>
+          Build ready
+        </Text>
         <View accessibilityElementsHidden aria-hidden={false} style={{ display: 'none' }}>
           <KiMarkdown srcText="Hidden draft" />
         </View>
@@ -186,7 +186,7 @@ it('S10 announces content when aria-hidden overrides the legacy visibility prop'
     </KiConversation>
   );
   const view = await renderNavigation(reply(true), markdownGroups);
-  expect(screen.getByText('Build ready')).toBeOnTheScreen();
+  expect(screen.getByText('Build ready', { includeHiddenElements: true })).toBeOnTheScreen();
   expect(spoken).not.toHaveBeenCalled();
   await view.rerender(navigationThemed(reply(false), markdownGroups));
   expect(spoken.mock.calls).toEqual([['Assistant said. Build ready', { queue: true }]]);
@@ -202,9 +202,7 @@ it.each([undefined, 'Release confirmed'])(
           streaming={streaming}
           {...(override === undefined ? {} : { announcementText: override })}
         >
-          <View importantForAccessibility="no">
-            <KiMarkdown srcText="Build ready" />
-          </View>
+          <KiMarkdown srcText="Build ready" />
           <View style={[{ padding: 8 }, { display: 'none' }]}>
             <KiMarkdown srcText="Hidden draft" />
           </View>

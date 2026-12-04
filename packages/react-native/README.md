@@ -142,6 +142,8 @@ Compose Markdown explicitly, as on the web. Plain strings in a `KiMessage` body 
 
 In a guarded GenUI spec, compose a registered `ki-markdown` node inside `ki-message`. Its destinations use the surface's `allowedUrlOrigins` policy.
 
+Completion speech comes from plain authored text or the source of a directly composed `KiMarkdown`. When a custom component supplies the reply body, pass the full spoken reply as `KiMessage announcement`. Keep `streaming` enabled until that announcement is ready. `KiConversation replyAnnouncementLabel` localizes the generic “Assistant replied” notice for a reply with no declared speech source. Existing `announcementText` supplies the spoken body after the author name.
+
 When a native conversation announces a completed reply, it includes the state of Markdown tasks. Pass `taskCheckedLabel` and `taskUncheckedLabel` to `KiMarkdown` to localize the spoken states. The defaults are “Checked” and “Unchecked”.
 
 ## Overlays and feedback

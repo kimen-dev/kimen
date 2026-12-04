@@ -32,12 +32,21 @@ export interface KiConversationProps {
    * The chronological transcript, normally ki-message elements.
    */
   children?: ReactNode;
+  /**
+   * Generic localized announcement for an assistant reply with no declared speech source.
+   *
+   * Localize the generic announcement for a custom assistant reply without a speech source.
+   *
+   * @defaultValue "Assistant replied"
+   */
+  replyAnnouncementLabel?: string;
 }
 
 const KiConversationDefaults = {
   jumpLabel: "Jump to latest",
   label: "Conversation",
   stickToBottom: false,
+  replyAnnouncementLabel: "Assistant replied",
 } as const satisfies Partial<KiConversationProps>;
 
 export function resolveKiConversationProps(props: KiConversationProps): KiConversationProps & Required<Pick<KiConversationProps, keyof typeof KiConversationDefaults>> {
@@ -46,5 +55,6 @@ export function resolveKiConversationProps(props: KiConversationProps): KiConver
     jumpLabel: props.jumpLabel === undefined ? KiConversationDefaults.jumpLabel : props.jumpLabel,
     label: props.label === undefined ? KiConversationDefaults.label : props.label,
     stickToBottom: props.stickToBottom === undefined ? KiConversationDefaults.stickToBottom : props.stickToBottom,
+    replyAnnouncementLabel: props.replyAnnouncementLabel === undefined ? KiConversationDefaults.replyAnnouncementLabel : props.replyAnnouncementLabel,
   };
 }

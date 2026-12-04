@@ -18,15 +18,9 @@ export function feedbackText(children: ReactNode): string {
     .trim();
 }
 
-export function committedFeedbackText(
-  root: HostInstance,
-  clippingViews?: WeakSet<object>,
-  descriptions?: WeakMap<object, string>,
-): string {
+export function committedFeedbackText(root: HostInstance, clippingViews: WeakSet<object>): string {
   function read(node: HostInstance['childNodes'][number]): string {
     if (node.nodeType === 3) return node.textContent;
-    const description = descriptions?.get(node);
-    if (description !== undefined) return description ? ` ${description} ` : '';
     // Virtual text is laid out as part of its enclosing visible paragraph.
     if (node.nodeName !== 'RN:Text') {
       const host = node as typeof node &
@@ -42,7 +36,7 @@ export function committedFeedbackText(
         (host.nodeName === 'RN:View' || host.nodeName === 'RN:Paragraph')
       )
         return '';
-      if (clippingViews?.has(host)) {
+      if (clippingViews.has(host)) {
         const layout = { clipped: false };
         // Fabric synchronously measures the committed layout without transforms.
         host.measureLayout(root, (_x, _y, layoutWidth, layoutHeight) => {
