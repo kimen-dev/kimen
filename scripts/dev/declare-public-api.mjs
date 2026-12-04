@@ -12,7 +12,7 @@ import {
 } from '../gates/check-public-api.mjs';
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { createPublicApiDeclaration, evaluatePublicApiChange } from '../lib/public-api.mjs';
-import { readPublishedElementsNamespaces } from '../lib/published-elements-namespaces.mjs';
+import { readPublishedElementsSignatures } from '../lib/published-elements-namespaces.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const directory = join(root, 'changes/api');
@@ -68,14 +68,14 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
     baseline,
     except: mode === 'migrate' ? path : undefined,
   });
-  const releasedNamespaces = readPublishedElementsNamespaces();
+  const published = readPublishedElementsSignatures();
   const options = {
     baseline,
     candidate,
     declarations,
     release: releaseOrRef,
     reason,
-    releasedNamespaces,
+    ...published,
   };
   if (mode === 'migrate') {
     const declaration = await readCanonicalJson('legacy declaration', path);
@@ -89,7 +89,7 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
     baseline,
     candidate,
     declarations: [...declarations, declaration],
-    releasedNamespaces,
+    ...published,
     publishedTokens: await readPublishedTokenDeprecations(directory),
   });
   if (result.decision === 'blocked') throw new Error(result.reasons.join('\n'));

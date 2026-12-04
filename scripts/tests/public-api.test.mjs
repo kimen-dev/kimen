@@ -942,3 +942,34 @@ test('[S10] a versioned release baseline classifies an optional legacy instance 
     'passed',
   );
 });
+
+test('[S10] a breaking declaration stays valid when its exact signature ships', async () => {
+  const { createPublicApiDeclaration, createPublicApiSnapshot, evaluatePublicApiChange } =
+    await loadSubject();
+  const surface = (version, result) =>
+    legacyClassSurface(version, [`    checkValidity(): ${result};`]);
+  const symbols = (value) => value.packages[elementsPackage].modules['.'].symbols;
+  const baseline = createPublicApiSnapshot(surface('0.0.0', 'void'));
+  const previous = symbols(surface('1.2.0', 'boolean'));
+  const shipped = surface('1.3.0', 'number');
+  const candidate = createPublicApiSnapshot(shipped);
+  const before = { baseline, candidate, releasedNamespaces: { '.': previous } };
+  const declaration = createPublicApiDeclaration({
+    ...before,
+    release: 'major',
+    reason: 'Change the validity result type.',
+  });
+  const declarations = [declaration];
+  assert.equal(evaluatePublicApiChange({ ...before, declarations }).decision, 'passed');
+
+  const after = {
+    baseline,
+    declarations,
+    releasedNamespaces: { '.': symbols(shipped) },
+    previousPublishedSignature: (subpath, symbol) =>
+      subpath === '.' ? previous[symbol] : undefined,
+  };
+  assert.equal(evaluatePublicApiChange({ ...after, candidate }).decision, 'passed');
+  const later = createPublicApiSnapshot(surface('1.4.0', 'boolean'));
+  assert.equal(evaluatePublicApiChange({ ...after, candidate: later }).decision, 'blocked');
+});
