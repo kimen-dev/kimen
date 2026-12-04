@@ -199,6 +199,10 @@ it('S10 names the controls, announces the month and exposes one tab stop', async
 it.each([
   ['en-840', 'Sunday'],
   ['en-GB-u-rg-uszzzz', 'Sunday'],
+  ['en-GB-u-rg-usca', 'Sunday'],
+  ['en-US-u-rg-gbfoo', 'Sunday'],
+  ['en-US-u-rg-419zzzz', 'Sunday'],
+  ['en-u-sd-gbfoo', 'Sunday'],
   ['en-US-u-fw-thu-rg-afzzzz', 'Thursday'],
   ['en', 'Sunday'],
 ] as const)('S11 places %s weekdays in locale order without Intl.Locale', async (locale, first) => {

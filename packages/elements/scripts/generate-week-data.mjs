@@ -14,13 +14,15 @@ async function readSupplemental(file) {
   return data;
 }
 
-const [{ metadata }, { likelySubtags }, { weekData }, regionSource] = await Promise.all([
-  readSupplemental('aliases.json'),
-  readSupplemental('likelySubtags.json'),
-  readSupplemental('weekData.json'),
-  readFile(join(validity, 'region.xml'), 'utf8'),
-]);
-const { territoryAlias, languageAlias } = metadata.alias;
+const [{ metadata }, { likelySubtags }, { weekData }, regionSource, subdivisionSource] =
+  await Promise.all([
+    readSupplemental('aliases.json'),
+    readSupplemental('likelySubtags.json'),
+    readSupplemental('weekData.json'),
+    readFile(join(validity, 'region.xml'), 'utf8'),
+    readFile(join(validity, 'subdivision.xml'), 'utf8'),
+  ]);
+const { territoryAlias, languageAlias, subdivisionAlias } = metadata.alias;
 const { firstDay } = weekData;
 const worldDay = firstDay['001'];
 const regionDay = (region) => firstDay[region] ?? worldDay;
@@ -38,20 +40,20 @@ function expand(range) {
   );
 }
 
-const regions = new Map(
-  [
-    ...regionSource.matchAll(
-      /<id\b[^>]*idStatus='(?:regular|macroregion|special)'[^>]*>([\s\S]*?)<\/id>/gu,
-    ),
-  ]
-    .flatMap(([, body]) =>
+function validityCodes(source, status) {
+  return [...source.matchAll(/<id\b[^>]*idStatus='([^']+)'[^>]*>([\s\S]*?)<\/id>/gu)]
+    .filter(([, value]) => value === status)
+    .flatMap(([, , body]) =>
       body
         .replace(/<!--[\s\S]*?-->/gu, '')
         .trim()
         .split(/\s+/u),
     )
-    .flatMap(expand)
-    .map((region) => [region, regionDay(region)]),
+    .flatMap(expand);
+}
+
+const regions = new Map(
+  validityCodes(regionSource, 'regular').map((region) => [region, regionDay(region)]),
 );
 const splitRegions = {};
 const aliasTargets = new Set();
@@ -130,6 +132,61 @@ for (const [key, region] of likelyTerritory) {
 const declaration = (name, value, type) =>
   `export const ${name}${type ? `: ${type}` : ''} = ${JSON.stringify(value, null, 2)};\n`;
 const sorted = (object) => Object.fromEntries(Object.entries(object).sort());
+const subdivisionRegions = {};
+const subdivisions = new Set(validityCodes(subdivisionSource, 'regular'));
+for (const [alias, { _replacement }] of Object.entries(subdivisionAlias)) {
+  const region = /^([a-z]{2}|\d{3})/u.exec(_replacement.toLowerCase())?.[0];
+  if (!region) continue;
+  if (alias.startsWith(region)) subdivisions.add(alias);
+  else subdivisionRegions[alias] = region;
+}
+
+// Group suffixes by shape so numeric ranges and adjacent alphabetic codes
+// can both be stored as small rank differences.
+const byRegion = new Map();
+for (const code of subdivisions) {
+  const [, region, suffix] = /^([a-z]{2}|\d{3})(.+)$/u.exec(code);
+  let shape = '';
+  let rank = 0;
+  for (const character of suffix) {
+    const decimal = character <= '9';
+    shape += decimal ? '0' : 'a';
+    rank = rank * (decimal ? 10 : 26) + character.charCodeAt(0) - (decimal ? 48 : 97);
+  }
+  const groups = byRegion.get(region) ?? new Map();
+  const ranks = groups.get(shape) ?? [];
+  ranks.push(rank);
+  groups.set(shape, ranks);
+  byRegion.set(region, groups);
+}
+const subdivisionCodes = Object.fromEntries(
+  [...byRegion]
+    .sort()
+    .map(([region, groups]) => [
+      region,
+      Object.fromEntries([...groups].sort().map(([shape, ranks]) => [shape, encodeGaps(ranks)])),
+    ]),
+);
+const subdivisionWeekRegions = Object.fromEntries(
+  Object.entries(subdivisionRegions).filter(
+    ([alias, region]) =>
+      regionDay(alias.slice(0, 2).toUpperCase()) !== regionDay(region.toUpperCase()),
+  ),
+);
+await writeFile(
+  new URL('../src/components/ki-date-picker/ki-date-picker.subdivision-data.ts', import.meta.url),
+  '// Generated from Unicode CLDR 49 subdivision validity and aliases by generate-week-data.mjs.\n' +
+    declaration(
+      'subdivisionCodes',
+      subdivisionCodes,
+      'Readonly<Record<string, Readonly<Record<string, string>>>>',
+    ) +
+    declaration(
+      'subdivisionRegions',
+      sorted(subdivisionRegions),
+      'Readonly<Record<string, string>>',
+    ),
+);
 await writeFile(
   new URL('../src/components/ki-date-picker/ki-date-picker.likely-data.ts', import.meta.url),
   '// Generated from Unicode CLDR 49 week data, likely subtags, aliases and region validity by generate-week-data.mjs.\n' +
@@ -140,6 +197,11 @@ await writeFile(
     declaration(
       'likelyAliasTerritories',
       sorted(likelyAliasTerritories),
+      'Readonly<Record<string, string>>',
+    ) +
+    declaration(
+      'subdivisionWeekRegions',
+      sorted(subdivisionWeekRegions),
       'Readonly<Record<string, string>>',
     ),
 );

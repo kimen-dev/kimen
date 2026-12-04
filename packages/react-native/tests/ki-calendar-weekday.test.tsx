@@ -52,6 +52,8 @@ it.each([
   ['en-GB-u-rg-uszzzz', 'Sunday'],
   ['en-GB-u-rg-usca', 'Sunday'],
   ['en-US-u-rg-zzzzzz', 'Sunday'],
+  ['en-US-u-rg-419zzzz', 'Sunday'],
+  ['en-GB-u-rg-cn71', 'Sunday'],
   ['en-US-u-rg-gbzzzz', 'Monday'],
   ['en-US-u-fw-sat-rg-gbzzzz', 'Saturday'],
 ])('S2 resolves weekday fallback for %s', async (locale, weekday) => {
@@ -59,7 +61,7 @@ it.each([
   Reflect.deleteProperty(Intl, 'Locale');
   try {
     // Model a Hermes backend that returns the original spelling, including deprecated regions.
-    if (/^en-[A-Z]{2}$/u.test(locale)) {
+    if (/^en-[A-Z]{2}$/u.test(locale) || locale === 'en-GB-u-rg-cn71') {
       jest.spyOn(Intl, 'getCanonicalLocales').mockImplementation((value) => {
         if (locale === 'en-BU') throw new RangeError('Region alias rejected');
         return [String(value)];

@@ -9,6 +9,7 @@ import {
   parseEntry,
 } from './ki-date-picker.dates';
 import { firstWeekday } from './ki-date-picker.week-data';
+import { prepareWeekData, webFirstWeekday } from './ki-date-picker.week-data.web';
 
 describe('date value', () => {
   it('treats a removed value attribute as empty', () => {
@@ -75,15 +76,16 @@ describe('localized entry', () => {
     ['en-GB-u-rg-uszzzz', 0],
     ['en-GB-u-rg-usca', 0],
     ['en-US-u-rg-zzzzzz', 0],
-    ['en-US-u-rg-gbfoo', 1],
+    ['en-US-u-rg-gbfoo', 0],
     ['en-GB-u-rg-004zzzz', 6],
-    ['en-US-u-rg-419zzzz', 1],
+    ['en-US-u-rg-419zzzz', 0],
     ['en-GB-u-fw-thu-rg-uszzzz', 4],
     ['en-US-u-rg-invalid', 0],
     ['en-GB-x-u-fw-thu', 1],
     ['en-US-u-fw-invalid-fw-sat', 0],
     ['en-US-u-ca-iso8601', 1],
     ['en-u-sd-gbeng', 1],
+    ['en-u-sd-gbfoo', 0],
     ['en', 0],
     ['ars', 0],
     ['en-536', 0],
@@ -93,11 +95,12 @@ describe('localized entry', () => {
     ['zh-Hant', 0],
     ['zh-Hans', 1],
     ['es-419', 1],
-  ] as const)('uses the CLDR fallback for %s without Intl.Locale', (locale, weekday) => {
+  ] as const)('S11 uses the CLDR fallback for %s without Intl.Locale', async (locale, weekday) => {
     vi.stubGlobal('Intl', { getCanonicalLocales: Intl.getCanonicalLocales, Locale: undefined });
     try {
-      expect(firstWeekday(locale)).toBe(weekday);
-      expect(firstWeekday(locale, 3)).toBe(3);
+      await prepareWeekData(locale);
+      expect(webFirstWeekday(locale)).toBe(weekday);
+      expect(webFirstWeekday(locale, 3)).toBe(3);
     } finally {
       vi.unstubAllGlobals();
     }
@@ -108,13 +111,55 @@ describe('localized entry', () => {
     ['en-536', 0],
     ['ckb-536', 6],
     ['ckb-u-rg-536zzzz', 6],
-  ] as const)('resolves %s when canonicalization preserves the source', (locale, expected) => {
-    vi.stubGlobal('Intl', {
-      getCanonicalLocales: (value: string) => [value],
-      Locale: undefined,
-    });
+    ['en-GB-u-rg-cn71', 0],
+    ['en-GB-u-sd-cn71', 1],
+  ] as const)(
+    'S11 resolves %s when canonicalization preserves the source',
+    async (locale, expected) => {
+      vi.stubGlobal('Intl', {
+        getCanonicalLocales: (value: string) => [value],
+        Locale: undefined,
+      });
+      try {
+        await prepareWeekData(locale);
+        expect(webFirstWeekday(locale)).toBe(expected);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    },
+  );
+
+  it('fetches subdivision data only when the week fallback needs it', async () => {
+    vi.resetModules();
+    const { prepareWeekData, webFirstWeekday } = await import('./ki-date-picker.week-data.web');
+    class ModernLocale {
+      getWeekInfo() {
+        return { firstDay: 5 };
+      }
+    }
+    class LegacyWeekInfo {
+      weekInfo = { firstDay: 6 };
+    }
+    const tag = 'en-GB-u-rg-usca';
+    const canon = Intl.getCanonicalLocales;
     try {
-      expect(firstWeekday(locale)).toBe(expected);
+      vi.stubGlobal('Intl', { getCanonicalLocales: canon, Locale: ModernLocale });
+      expect(prepareWeekData(tag)).toBeUndefined();
+      expect(webFirstWeekday(tag)).toBe(5);
+      vi.stubGlobal('Intl', { getCanonicalLocales: canon, Locale: LegacyWeekInfo });
+      expect(prepareWeekData(tag)).toBeUndefined();
+      expect(webFirstWeekday(tag)).toBe(6);
+      vi.stubGlobal('Intl', { getCanonicalLocales: canon, Locale: undefined });
+      expect(prepareWeekData('en-GB')).toBeUndefined();
+      expect(prepareWeekData('en-GB-u-rg-uszzzz')).toBeUndefined();
+      expect(prepareWeekData('en-GB-x-u-rg-usca')).toBeUndefined();
+      expect(prepareWeekData('en-GB-u-fw-tue-rg-usca')).toBeUndefined();
+      expect(prepareWeekData(tag, 1)).toBeUndefined();
+      const request = prepareWeekData(tag);
+      expect(request).toBeInstanceOf(Promise);
+      expect(prepareWeekData('en-u-sd-gbeng')).toBe(request);
+      await request;
+      expect(webFirstWeekday(tag)).toBe(0);
     } finally {
       vi.unstubAllGlobals();
     }

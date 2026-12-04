@@ -4,6 +4,7 @@ import {
   regionDays,
   scriptWeekdays,
   splitRegions,
+  subdivisionWeekRegions,
 } from './ki-date-picker.likely-data.js';
 
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
@@ -68,13 +69,32 @@ function canonicalTag(tag: string): string {
   }
 }
 
-function overrideTerritory(value: string): string | undefined {
-  // Week data depends on the territory prefix, regardless of the subdivision suffix.
-  const region = /^([a-z]{2}|\d{3})[a-z0-9]+$/u.exec(value)?.[1];
-  return region && regionCode(region) ? region : undefined;
+export type SubdivisionLookup = (
+  value: string,
+  region: string,
+  suffix: string,
+) => string | undefined;
+
+function subdivisionPrefix(value: string, region: string): string {
+  return subdivisionWeekRegions[value] ?? region;
 }
 
-function weekStartFromTag(source: string, language?: { maximize?(): Intl.Locale }): number {
+function overrideTerritory(
+  value: string,
+  wholeRegion: boolean,
+  findSubdivision: SubdivisionLookup,
+): string | undefined {
+  const [, region, suffix] = /^([a-z]{2}|\d{3})([a-z0-9]+)$/u.exec(value) ?? [];
+  if (!region || !suffix || !regionCode(region)) return undefined;
+  if (suffix === 'zzzz') return wholeRegion ? region : undefined;
+  return findSubdivision(value, region, suffix);
+}
+
+function weekStartFromTag(
+  source: string,
+  language: { maximize?(): Intl.Locale } | undefined,
+  findSubdivision: SubdivisionLookup,
+): number {
   const tag = canonicalTag(source).toLowerCase().split('-x-')[0] ?? '';
   const unicode = /-u((?:-[a-z0-9]{2,8})+)/u.exec(tag)?.[1] ?? '';
   const keywords = new Map<string, string>();
@@ -86,13 +106,13 @@ function weekStartFromTag(source: string, language?: { maximize?(): Intl.Locale 
 
   const [, primary = '', script, region] = baseTag.exec(tag) ?? [];
   const key = script ? `${primary}-${script}` : primary;
-  const regionOverride = overrideTerritory(keywords.get('rg') ?? '');
+  const regionOverride = overrideTerritory(keywords.get('rg') ?? '', true, findSubdivision);
   if (regionOverride) return regionWeekday(regionOverride, primary, key);
   if (keywords.get('ca') === 'iso8601') return 1;
 
   if (region) return regionWeekday(region, primary, key);
 
-  const subdivision = overrideTerritory(keywords.get('sd') ?? '');
+  const subdivision = overrideTerritory(keywords.get('sd') ?? '', false, findSubdivision);
   if (subdivision) return regionWeekday(subdivision, primary, key);
 
   const likely = language?.maximize?.().region?.toLowerCase();
@@ -104,7 +124,12 @@ interface WeekInfo {
   firstDay: number;
 }
 
-export function firstWeekday(language: string, override?: number, source = language): number {
+export function firstWeekday(
+  language: string,
+  override?: number,
+  source = language,
+  findSubdivision: SubdivisionLookup = subdivisionPrefix,
+): number {
   if (override !== undefined && Number.isInteger(override) && override >= 0 && override <= 6) {
     return override;
   }
@@ -115,5 +140,5 @@ export function firstWeekday(language: string, override?: number, source = langu
       })
     | undefined = typeof Intl.Locale === 'function' ? new Intl.Locale(language) : undefined;
   const first = (locale?.getWeekInfo?.() ?? locale?.weekInfo)?.firstDay;
-  return first === undefined ? weekStartFromTag(source, locale) : first % 7;
+  return first === undefined ? weekStartFromTag(source, locale, findSubdivision) : first % 7;
 }
