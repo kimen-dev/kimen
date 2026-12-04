@@ -18,8 +18,9 @@ it.each([
   ['./ki-indicator', 1_200],
   ['./ki-link', 2_300],
   ['./ki-skeleton', 1_625],
-  ['./ki-source', 3_921],
-  ['./ki-sources', 5_382],
+  // Shared hostname validation measures 3,933 B and 5,427 B, with 64 B reserve.
+  ['./ki-source', 3_997],
+  ['./ki-sources', 5_491],
   ['./ki-spinner', 1_600],
   ['./ki-status', 1_300],
   ['./ki-suggestions', 700],
