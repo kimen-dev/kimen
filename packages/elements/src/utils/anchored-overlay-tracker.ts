@@ -24,7 +24,8 @@ export function trackOverlayPosition(
   let clipped = false;
   let needsUpdate = false;
   let previousBounds: DOMRectReadOnly | undefined;
-  const animations = new Set<Animation>();
+  let animationTimer: number | undefined;
+  let animations = new Set<Animation>();
   const anchorAncestors = new Set<Node>();
   const motionEvents = ['transitionstart', 'animationstart'];
 
@@ -91,36 +92,47 @@ export function trackOverlayPosition(
     frame ??= view.requestAnimationFrame(() => {
       frame = undefined;
       const bounds = trigger.getBoundingClientRect();
-      if (needsUpdate || bounds.x !== previousBounds?.x || bounds.y !== previousBounds.y) {
+      if (
+        needsUpdate ||
+        bounds.x !== previousBounds?.x ||
+        bounds.y !== previousBounds.y ||
+        bounds.width !== previousBounds.width ||
+        bounds.height !== previousBounds.height
+      ) {
         needsUpdate = false;
         watchMovement(bounds);
         update();
       }
-      for (const animation of animations) {
-        if (animation.playState !== 'running') animations.delete(animation);
-      }
-      if (animations.size > 0) requestFrame();
+      if (hasRunningAnimation()) requestFrame();
     });
   }
 
-  function trackAnimations(active: Animation[]): void {
-    for (const animation of active) {
-      const effect = animation.effect;
-      if (
-        animation.playState === 'running' &&
-        effect instanceof KeyframeEffect &&
-        effect.target &&
-        anchorAncestors.has(effect.target)
-      ) {
-        animations.add(animation);
+  function hasRunningAnimation(): boolean {
+    for (const animation of animations) {
+      if (animation.playState === 'running') return true;
+    }
+    return false;
+  }
+
+  function scanAnimations(): void {
+    const active = new Set<Animation>();
+    for (const node of anchorAncestors) {
+      if (!(node instanceof Element)) continue;
+      for (const animation of node.getAnimations()) {
+        const effect = animation.effect;
+        if (effect instanceof KeyframeEffect && effect.target === node) active.add(animation);
       }
     }
-    if (animations.size > 0) requestFrame();
+    const changed =
+      active.size !== animations.size || [...active].some((item) => !animations.has(item));
+    animations = active;
+    // Sample a new or removed effect even if it already stopped running.
+    if (changed || hasRunningAnimation()) requestFrame();
   }
 
   function onMotionStart(event: Event): void {
     if (event.target instanceof Element && anchorAncestors.has(event.target)) {
-      trackAnimations(event.target.getAnimations());
+      scanAnimations();
     }
   }
 
@@ -155,6 +167,8 @@ export function trackOverlayPosition(
 
   function unwatchAncestors(): void {
     tree.disconnect();
+    if (animationTimer !== undefined) view.clearInterval(animationTimer);
+    animationTimer = undefined;
     animations.clear();
     for (const node of ancestors) {
       if (node instanceof ShadowRoot) {
@@ -179,7 +193,6 @@ export function trackOverlayPosition(
       }
       if (clipped && (node instanceof Document || node instanceof ShadowRoot)) {
         for (const event of motionEvents) node.addEventListener(event, onMotionStart, true);
-        trackAnimations(node.getAnimations());
       }
       tree.observe(
         node,
@@ -187,6 +200,12 @@ export function trackOverlayPosition(
           ? { subtree: true, attributes: true, characterData: true, childList: true }
           : { childList: true },
       );
+    }
+    if (clipped) {
+      // Element.animate() has no CSS start event. Discover effects on this
+      // chain at a bounded cadence and read geometry only on a motion signal.
+      scanAnimations();
+      animationTimer = view.setInterval(scanAnimations, 50);
     }
   }
 

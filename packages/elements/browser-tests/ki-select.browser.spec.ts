@@ -884,7 +884,7 @@ describe('ki-select in a real browser', () => {
     }
   });
 
-  it.each(['immediately', 'during a transition'])(
+  it.each(['immediately', 'during a transition', 'during a scripted animation'])(
     'S32 follows a clipped trigger moving %s at the same visible ratio',
     async (motion) => {
       const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
@@ -920,15 +920,23 @@ describe('ki-select in a real browser', () => {
         // Let the trigger-sized observer switch to its clipped threshold.
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
-        const finished =
-          motion === 'during a transition'
-            ? new Promise((resolve) => {
-                el.style.transition = 'inset-inline-start 240ms linear';
-                el.addEventListener('transitionend', resolve, { once: true });
-              })
-            : undefined;
-        el.style.insetInlineStart = '-8px';
-        await finished;
+        if (motion === 'during a scripted animation') {
+          const animation = el.animate(
+            { transform: ['translateX(0px)', 'translateX(12px)'] },
+            { duration: 240, fill: 'forwards' },
+          );
+          await animation.finished;
+        } else {
+          const finished =
+            motion === 'during a transition'
+              ? new Promise((resolve) => {
+                  el.style.transition = 'inset-inline-start 240ms linear';
+                  el.addEventListener('transitionend', resolve, { once: true });
+                })
+              : undefined;
+          el.style.insetInlineStart = '-8px';
+          await finished;
+        }
         const moved = control.getBoundingClientRect();
         expect(moved.left - initial.left).toBeCloseTo(12);
         expect(moved.top).toBe(initial.top);
