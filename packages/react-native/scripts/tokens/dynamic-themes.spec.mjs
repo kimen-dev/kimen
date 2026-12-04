@@ -155,10 +155,22 @@ function consumerThemeFixture() {
       dark: { ...darkConfig, include: [...darkConfig.include, ...darkConfig.source], source: ['tokens/fixture.dark.tokens.json'] },
     }`,
   );
-  for (const [scheme, color] of Object.entries({ light: '#e8eef4', dark: '#17283a' })) {
+  const palettes = {
+    light: { color: '#e8eef4', button: '#234567' },
+    dark: { color: '#17283a', button: '#cde4f2' },
+  };
+  for (const [scheme, { color, button }] of Object.entries(palettes)) {
     writeFileSync(
       join(root, tokens, `tokens/fixture.${scheme}.tokens.json`),
-      JSON.stringify({ ki: { surface: { base: { $type: 'color', $value: color } } } }),
+      JSON.stringify({
+        ki: {
+          surface: { base: { $type: 'color', $value: color } },
+          button: {
+            md: { height: { $type: 'dimension', $value: { value: 47, unit: 'px' } } },
+            primary: { neutral: { rest: { bg: { $type: 'color', $value: button } } } },
+          },
+        },
+      }),
     );
   }
   return root;
@@ -264,7 +276,10 @@ it('S2 S4 builds an added registry theme and resolves its JS and types from a co
       component: tokens.component,
       light: light.tokens['ki-surface-base'],
       dark: dark.tokens['ki-surface-base'],
-      button: tokens.select({ scheme: 'light' })['ki-button-md-height'],
+      button: [light.scheme, dark.scheme].map(scheme => {
+        const values = tokens.select({ scheme });
+        return [values['ki-button-md-height'], values['ki-button-primary-neutral-rest-bg']];
+      }),
     }));
   `,
   );
@@ -286,7 +301,10 @@ it('S2 S4 builds an added registry theme and resolves its JS and types from a co
     component: 'ki-button',
     light: '#e8eef4',
     dark: '#17283a',
-    button: expect.any(Number),
+    button: [
+      [47, '#234567'],
+      [47, '#cde4f2'],
+    ],
   });
 
   const types = readFileSync(join(declarations, '../theme-types.d.ts'), 'utf8');
