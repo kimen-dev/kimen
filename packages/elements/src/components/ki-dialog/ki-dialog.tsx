@@ -181,6 +181,7 @@ export class KiDialog {
   private compactMedia: MediaQueryList | undefined;
   private lastOpeningId = 0;
   private opening: Opening | undefined;
+  private presentationAttempt?: { invoker: Opening['invoker'] } | undefined;
   private readonly openingAnnouncements: number[] = [];
   private announcingOpenings = false;
   private fullscreenCloseRequest?: { opening: Opening; reason: KiDialogCloseReason } | undefined;
@@ -192,7 +193,7 @@ export class KiDialog {
   private footer: HTMLDivElement | undefined;
   private bodyObserver?: ResizeObserver;
   private armedFocusGuard: HTMLElement | undefined;
-  private backdropArmed = false;
+  private backdropOpening: Opening | undefined;
   private renderingInputs = '';
   private renderedInputs = '';
   private deferredOpen: { promise: Promise<void>; complete: () => void } | undefined;
@@ -262,7 +263,7 @@ export class KiDialog {
     this.stopWatchingCompactViewport();
     this.disconnectInvokers?.();
     this.disconnectInvokers = undefined;
-    this.backdropArmed = false;
+    this.backdropOpening = undefined;
     this.disarmFocusGuard();
     this.bodyObserver?.disconnect();
     document.removeEventListener('keydown', this.handleKeyDown, { capture: true });
@@ -338,7 +339,7 @@ export class KiDialog {
   }
 
   private closeWithReason(reason: KiDialogCloseReason): void {
-    if (this.opening) {
+    if (this.confirmPresentation()) {
       this.acceptClose(reason);
     } else {
       this.open = false;
@@ -352,12 +353,13 @@ export class KiDialog {
       return;
     }
 
-    const opening = this.opening;
+    const opening = this.confirmPresentation();
     this.requestingCommandClose = true;
     try {
       if (typeof dialog.requestClose === 'function') {
         dialog.requestClose();
-        if (!dialog.hasAttribute('open') && this.opening === opening) this.acceptClose('command');
+        if (!dialog.hasAttribute('open') && this.opening === opening)
+          this.acceptClose('command', 'pending');
       } else if (dialog.dispatchEvent(new globalThis.Event('cancel', { cancelable: true }))) {
         if (this.opening === opening) this.acceptClose('command');
       }
@@ -398,11 +400,11 @@ export class KiDialog {
 
   private readonly handleConfirm = (event: MouseEvent): void => {
     event.stopPropagation();
-    this.kiConfirm.emit();
+    if (this.dialog?.open && this.confirmPresentation()) this.kiConfirm.emit();
   };
 
   private requestFullscreenClose(reason: KiDialogCloseReason): void {
-    const opening = this.opening;
+    const opening = this.confirmPresentation();
     if (
       !this.dialog?.open ||
       !opening ||
@@ -434,36 +436,43 @@ export class KiDialog {
 
   private acceptClose(
     reason: KiDialogCloseReason,
-    nativeEventReceived = false,
+    nativeClose?: 'pending' | 'received',
   ): Dismissal | undefined {
-    const { dialog, opening } = this;
+    const dialog = this.dialog;
+    const opening = this.confirmPresentation();
     if (!dialog || !opening) return;
 
     // The native close event arrives later. Retire this opening and release
     // its layer before close() can return focus and run application code.
     const dismissal = { opening, reason, reported: opening.reportingClose === true };
     const detached = !this.host.isConnected;
-    if (!nativeEventReceived && !detached) this.dismissals.push(dismissal);
+    const willReport =
+      !detached && nativeClose !== 'received' && (dialog.open || nativeClose === 'pending');
+    if (willReport) this.dismissals.push(dismissal);
     this.opening = undefined;
-    this.backdropArmed = false;
+    this.backdropOpening = undefined;
     this.disarmFocusGuard();
     this.releaseModal?.();
     this.releaseModal = undefined;
     this.open = false;
     this.host.removeAttribute('open');
-    if (detached) {
-      dialog.removeAttribute('open');
-      if (!nativeEventReceived) this.finishDismissal(dismissal);
-    } else if (dialog.open) {
-      dialog.close();
-    }
+    if (detached) dialog.removeAttribute('open');
+    else if (!nativeClose && dialog.open) dialog.close();
+    if (!willReport && nativeClose !== 'received') this.finishDismissal(dismissal);
     return dismissal;
   }
+
+  private readonly handleBeforeToggle = (event: ToggleEvent): void => {
+    if (event.target === this.dialog && event.newState === 'closed') {
+      this.acceptClose(this.requestingCommandClose ? 'command' : 'method', 'pending');
+    }
+  };
 
   private readonly handleNativeClose = (event: Event): void => {
     if (event.target !== this.dialog) return;
     const dismissal =
-      this.dismissals.shift() ?? (this.dialog.open ? undefined : this.acceptClose('method', true));
+      this.dismissals.shift() ??
+      (this.dialog.open ? undefined : this.acceptClose('method', 'received'));
     if (dismissal) this.finishDismissal(dismissal);
   };
 
@@ -484,25 +493,33 @@ export class KiDialog {
   private readonly handlePointerDown = (event: PointerEvent): void => {
     const dialog = this.dialog;
     if (!this.closeOnBackdrop || !dialog || event.target !== dialog) {
-      this.backdropArmed = false;
+      this.backdropOpening = undefined;
       return;
     }
 
-    this.backdropArmed = isOutsideRect(
+    this.backdropOpening = isOutsideRect(
       event.clientX,
       event.clientY,
       dialog.getBoundingClientRect(),
-    );
+    )
+      ? this.confirmPresentation()
+      : undefined;
   };
 
   private readonly handleClick = (event: MouseEvent): void => {
     const dialog = this.dialog;
-    if (!this.closeOnBackdrop || !this.backdropArmed || !dialog || event.target !== dialog) {
-      this.backdropArmed = false;
+    if (
+      !this.closeOnBackdrop ||
+      !this.opening ||
+      this.backdropOpening !== this.opening ||
+      !dialog ||
+      event.target !== dialog
+    ) {
+      this.backdropOpening = undefined;
       return;
     }
 
-    this.backdropArmed = false;
+    this.backdropOpening = undefined;
     if (!isOutsideRect(event.clientX, event.clientY, dialog.getBoundingClientRect())) {
       return;
     }
@@ -652,7 +669,7 @@ export class KiDialog {
     }
 
     const dialog = this.dialog;
-    if (dialog && this.host.isConnected && !dialog.matches(':modal')) {
+    if (dialog && this.host.isConnected && !this.presentationAttempt && !dialog.matches(':modal')) {
       if (this.renderedInputs !== this.modalInputs()) {
         if (!this.deferredOpen) {
           let complete!: () => void;
@@ -663,8 +680,8 @@ export class KiDialog {
         }
         return;
       }
-      const newOpening = !this.opening;
-      const opening = (this.opening ??= { id: ++this.lastOpeningId, invoker: this.commandInvoker });
+      const attempt = this.opening ? undefined : { invoker: this.commandInvoker };
+      this.presentationAttempt = attempt;
       this.commandInvoker = undefined;
       // Removal takes a modal dialog out of the top layer and leaves its
       // native `open` attribute behind: back in the document it would sit in
@@ -676,29 +693,43 @@ export class KiDialog {
       this.releaseModal?.();
       const release = registerOverlayModal(dialog);
       this.releaseModal = release;
-      // showModal can synchronously focus an authored target that dismisses
-      // or reopens the dialog. Announce both openings in creation order.
-      if (newOpening) this.openingAnnouncements.push(opening.id);
       try {
         dialog.showModal();
-      } catch (error) {
-        release();
-        if (this.opening === opening) {
-          this.releaseModal = undefined;
-          this.opening = undefined;
-          this.open = false;
+      } finally {
+        if (this.presentationAttempt === attempt) {
+          this.confirmPresentation();
+          this.presentationAttempt = undefined;
         }
-        const index = this.openingAnnouncements.indexOf(opening.id);
-        if (index >= 0) this.openingAnnouncements.splice(index, 1);
-        throw error;
+        // A veto returns normally without creating a modal. A synchronous
+        // close or nested open will already have released or replaced this layer.
+        if (this.releaseModal === release && (!dialog.open || !dialog.matches(':modal'))) {
+          release();
+          this.releaseModal = undefined;
+          this.acceptClose('method');
+          this.open = false;
+          this.host.removeAttribute('open');
+        }
       }
-      if (this.opening === opening) {
+      const opening = this.opening;
+      if (opening && this.releaseModal === release) {
         this.observeBody();
         if (!this.host.hasAttribute('open')) this.host.setAttribute('open', '');
       }
       this.announceOpenings();
-      if (this.opening === opening) this.assistFocusEntry(opening);
+      if (opening && this.opening === opening && this.releaseModal === release) {
+        this.assistFocusEntry(opening);
+      }
     }
+  }
+
+  private confirmPresentation(): Opening | undefined {
+    const attempt = this.presentationAttempt;
+    if (attempt && this.dialog?.open && this.dialog.matches(':modal')) {
+      this.presentationAttempt = undefined;
+      this.opening = { id: ++this.lastOpeningId, invoker: attempt.invoker };
+      this.openingAnnouncements.push(this.opening.id);
+    }
+    return this.opening;
   }
 
   private cancelDeferredOpen(): void {
@@ -866,6 +897,7 @@ export class KiDialog {
         ref={this.setDialogRef}
         aria-labelledby={heading ? 'heading' : undefined}
         aria-describedby={description ? 'description' : undefined}
+        onBeforeToggle={this.handleBeforeToggle}
         onCancel={this.handleCancel}
         onClose={this.handleNativeClose}
         onPointerDown={this.handlePointerDown}

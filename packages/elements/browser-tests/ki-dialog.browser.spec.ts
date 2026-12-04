@@ -755,34 +755,65 @@ describe('ki-dialog in a real browser', () => {
     await expect.poll(() => dismissals).toEqual(openings);
   });
 
-  it('S19 announces both openings when native autofocus closes A and reopens B', async () => {
+  it('S1 S19 discards a beforetoggle veto and closes the next presentation with its own ID', async () => {
     cleanup();
-    const el = await mountDialog({}, document.body, '<button autofocus>Stay</button>');
-    const button = requireEl(el, 'button');
-    const events: [string, number][] = [];
+    const el = await mountDialog();
+    const dialog = internalDialog(el);
+    const opened: number[] = [];
+    const closed: number[] = [];
     el.addEventListener('ki-open', (event) => {
-      events.push(['open', (event as KiOpenEvent).detail.openingId]);
+      opened.push((event as KiOpenEvent).detail.openingId);
     });
     el.addEventListener('ki-close', (event) => {
-      events.push(['close', (event as KiCloseEvent).detail.openingId]);
+      closed.push((event as KiCloseEvent).detail.openingId);
     });
-    button.addEventListener(
-      'focus',
-      () => {
-        el.open = false;
-        el.open = true;
-      },
-      { once: true },
-    );
+    dialog.addEventListener('beforetoggle', (event) => { event.preventDefault(); }, { once: true });
 
     await el.show();
+    expect(dialog.open).toBe(false);
+    expect(dialog.matches(':modal')).toBe(false);
+    expect(el.open).toBe(false);
+    expect(opened).toEqual([]);
 
-    await expect.poll(() => events.map(([type]) => type)).toEqual(['open', 'open', 'close']);
-    expect(events[0]?.[1]).toBe(events[2]?.[1]);
-    expect(events[1]?.[1]).not.toBe(events[0]?.[1]);
-    expect(internalDialog(el).matches(':modal')).toBe(true);
-    expect(activeElementDeep()).toBe(button);
+    await el.close();
+    await openDialog(el);
+    expect(opened).toEqual([1]);
+    await el.close();
+    await expect.poll(() => closed).toEqual([1]);
   });
+
+  it.each(['host', 'native'] as const)(
+    'S19 announces both openings when autofocus closes A through %s',
+    async (path) => {
+      cleanup();
+      const el = await mountDialog({}, document.body, '<button autofocus>Stay</button>');
+      const button = requireEl(el, 'button');
+      const events: [string, number][] = [];
+      el.addEventListener('ki-open', (event) => {
+        events.push(['open', (event as KiOpenEvent).detail.openingId]);
+      });
+      el.addEventListener('ki-close', (event) => {
+        events.push(['close', (event as KiCloseEvent).detail.openingId]);
+      });
+      button.addEventListener(
+        'focus',
+        () => {
+          if (path === 'native') internalDialog(el).close();
+          else el.open = false;
+          el.open = true;
+        },
+        { once: true },
+      );
+
+      await el.show();
+
+      await expect.poll(() => events.map(([type]) => type)).toEqual(['open', 'open', 'close']);
+      expect(events[0]?.[1]).toBe(events[2]?.[1]);
+      expect(events[1]?.[1]).not.toBe(events[0]?.[1]);
+      expect(internalDialog(el).matches(':modal')).toBe(true);
+      expect(activeElementDeep()).toBe(button);
+    },
+  );
 
   it('S15 a dialog closed while out of the document is closed when it returns and reports it once', async () => {
     cleanup();
