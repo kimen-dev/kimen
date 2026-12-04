@@ -92,6 +92,10 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 - `ki-toaster` reuses [049-ki-toast](../049-ki-toast/feature.feature).
 - `ki-tooltip` reuses [013-ki-tooltip](../013-ki-tooltip/feature.feature).
 
+Modal and fixed overlays use logical window insets from the host’s theme
+provider. Android modals fit their own system window. Anchored panels continue
+to measure and clamp to the resulting content area.
+
 ## Native applicability
 
 ### ki-alert

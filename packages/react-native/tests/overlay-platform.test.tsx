@@ -189,3 +189,38 @@ it('S8 lets a long heading wrap at 200 percent while the body stays in a scroll 
   ).toHaveLength(1);
   expect(screen.getByText('Access history')).toBeOnTheScreen();
 });
+
+it('S4 applies updated host safe-area insets to the iOS modal content view', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const dialog = <KiDialog heading="Archive report" open />;
+  const { overlayTheme } = overlayTests([baseDialog, dialogMaterial]);
+  const { rerender } = await renderOverlay(dialog, {
+    safeAreaInsets: { top: 24, bottom: 34, start: 5, end: 9 },
+  });
+  const safeArea = () =>
+    first(modalContainer().queryAll(({ props }) => props.pointerEvents === 'box-none'));
+  expect(safeArea().type).toBe('View');
+  expect(styles(safeArea())).toMatchObject({
+    paddingTop: 24,
+    paddingBottom: 34,
+    paddingStart: 5,
+    paddingEnd: 9,
+  });
+  await rerender(overlayTheme(dialog, { safeAreaInsets: { start: 48, end: 30 } }));
+  expect(styles(safeArea())).toMatchObject({ paddingStart: 48, paddingEnd: 30 });
+  expect(styles(safeArea()).paddingTop).toBeUndefined();
+});
+
+it('S4 leaves an Android modal inside the system-fitted window', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await renderOverlay(<KiDialog heading="Archive report" open />, {
+    safeAreaInsets: { top: 24, bottom: 16 },
+  });
+  const frame = first(
+    modalContainer().queryAll(
+      ({ props, type }) => type === 'View' && props.pointerEvents === 'box-none',
+    ),
+  );
+  expect(styles(frame).paddingTop).toBeUndefined();
+  expect(styles(frame).paddingBottom).toBeUndefined();
+});

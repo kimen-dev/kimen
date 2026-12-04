@@ -1,8 +1,29 @@
-import { SafeAreaView } from 'react-native';
+import { Platform, View } from 'react-native';
 import type { ViewProps } from 'react-native';
 
-/** Core iOS insets without a native-module peer. Android modals use the OS window insets. */
-export function OverlaySafeArea(props: ViewProps) {
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- Both supported RN minors expose this core view. Its replacement requires an additional native peer.
-  return <SafeAreaView {...props} />;
+import { useThemeContext } from './theme-context.js';
+
+/** Inset window overlays using the app's safe-area provider. */
+export function OverlaySafeArea({ modal, style, ...props }: ViewProps & { modal?: boolean }) {
+  const { safeAreaInsets } = useThemeContext();
+  // Android Modal fits its own window to the system bars.
+  const insets = modal && Platform.OS === 'android' ? undefined : safeAreaInsets;
+  return (
+    <View
+      {...props}
+      style={
+        insets
+          ? [
+              style,
+              {
+                paddingTop: insets.top,
+                paddingBottom: insets.bottom,
+                paddingStart: insets.start,
+                paddingEnd: insets.end,
+              },
+            ]
+          : style
+      }
+    />
+  );
 }

@@ -19,10 +19,10 @@ import type {
 } from './generated/theme-types.js';
 
 import { Theme, useThemeContext } from './theme-context.js';
-import type { KimenTheme } from './theme-context.js';
+import type { KimenTheme, NativeSafeAreaInsets } from './theme-context.js';
 
 export type * from './generated/theme-types.js';
-export type { KimenTheme } from './theme-context.js';
+export type { KimenTheme, NativeSafeAreaInsets } from './theme-context.js';
 
 export interface KimenThemeProviderProps {
   /** Selector from the app's chosen native token entry. */
@@ -32,6 +32,8 @@ export interface KimenThemeProviderProps {
   readonly tokens?: Partial<NativeTokens>;
   readonly groups?: readonly NativeTokenGroup[];
   readonly onNavigate?: (href: string) => void;
+  /** Window safe-area insets in dp from the app's safe-area provider. Use logical inline edges. */
+  readonly safeAreaInsets?: NativeSafeAreaInsets;
   readonly typography?: Partial<NativeTypography>;
   readonly children?: ReactNode;
 }
@@ -90,6 +92,7 @@ export function KimenThemeProvider({
   children,
   groups,
   onNavigate,
+  safeAreaInsets,
 }: KimenThemeProviderProps): ReactElement {
   const context = use(Theme);
   const parent = context?.value ?? null;
@@ -162,6 +165,7 @@ export function KimenThemeProvider({
       scope,
       groups: selectedGroups,
       route: onNavigate ?? context?.route,
+      safeAreaInsets: safeAreaInsets ?? context?.safeAreaInsets,
     };
   }, [
     theme,
@@ -172,6 +176,7 @@ export function KimenThemeProvider({
     typography,
     groups,
     onNavigate,
+    safeAreaInsets,
     context,
     parent,
     deviceScheme,
