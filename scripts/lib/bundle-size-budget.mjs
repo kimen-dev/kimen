@@ -612,6 +612,8 @@ const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
 // MCP startup measures 758,431 B Brotli; 64 B above the measurement.
 const INITIAL_HTML_GENUI_MERGE_SHARED_DELTAS = {
   mcpServer: { brotli: 169 },
+  // The «data» subset document measures 58,584 B Brotli after the merge.
+  mcpAppsData: { brotli: 113 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
