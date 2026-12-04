@@ -19,6 +19,7 @@ import { moveToNewParent } from './reconnect';
 
 type CloseReason = 'method' | 'escape' | 'backdrop' | 'command';
 type KiCloseEvent = CustomEvent<{ reason: CloseReason; openingId: number }>;
+type KiOpenEvent = CustomEvent<{ openingId: number }>;
 type KiDialogElement = HTMLElement & {
   close: () => Promise<void>;
   closeOnBackdrop: boolean;
@@ -699,6 +700,10 @@ describe('ki-dialog in a real browser', () => {
   it('S1 a dialog moved to another parent while open stays modal and closes once', async () => {
     cleanup();
     const el = await mountDialog();
+    const openings: number[] = [];
+    el.addEventListener('ki-open', (event) => {
+      openings.push((event as KiOpenEvent).detail.openingId);
+    });
     const events: CloseReason[] = [];
     el.addEventListener('ki-close', (event) => {
       events.push((event as KiCloseEvent).detail.reason);
@@ -713,12 +718,70 @@ describe('ki-dialog in a real browser', () => {
     expect(el.open).toBe(true);
     expect(el.hasAttribute('open')).toBe(true);
     expect(events).toEqual([]);
+    expect(openings).toHaveLength(1);
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => events.length === 1, 'moved dialog reported its close');
     expect(events).toEqual(['escape']);
     expect(el.open).toBe(false);
     expect(internalDialog(el).open).toBe(false);
+  });
+
+  it('S15 S19 retires A on detached close and announces B when reattached', async () => {
+    cleanup();
+    const el = await mountDialog();
+    const openings: number[] = [];
+    const dismissals: number[] = [];
+    el.addEventListener('ki-open', (event) => {
+      openings.push((event as KiOpenEvent).detail.openingId);
+    });
+    el.addEventListener('ki-close', (event) => {
+      dismissals.push((event as KiCloseEvent).detail.openingId);
+    });
+    await openDialog(el);
+
+    el.remove();
+    await el.close();
+    await el.show();
+    document.body.append(el);
+
+    await waitFor(() => internalDialog(el).matches(':modal'), 'B becomes modal');
+    await expect.poll(() => dismissals).toEqual([openings[0]]);
+    expect(openings).toHaveLength(2);
+    expect(openings[1]).not.toBe(openings[0]);
+    expect(el.open).toBe(true);
+
+    await el.close();
+    await expect.poll(() => dismissals).toEqual(openings);
+  });
+
+  it('S19 announces both openings when native autofocus closes A and reopens B', async () => {
+    cleanup();
+    const el = await mountDialog({}, document.body, '<button autofocus>Stay</button>');
+    const button = requireEl(el, 'button');
+    const events: [string, number][] = [];
+    el.addEventListener('ki-open', (event) => {
+      events.push(['open', (event as KiOpenEvent).detail.openingId]);
+    });
+    el.addEventListener('ki-close', (event) => {
+      events.push(['close', (event as KiCloseEvent).detail.openingId]);
+    });
+    button.addEventListener(
+      'focus',
+      () => {
+        el.open = false;
+        el.open = true;
+      },
+      { once: true },
+    );
+
+    await el.show();
+
+    await expect.poll(() => events.map(([type]) => type)).toEqual(['open', 'open', 'close']);
+    expect(events[0]?.[1]).toBe(events[2]?.[1]);
+    expect(events[1]?.[1]).not.toBe(events[0]?.[1]);
+    expect(internalDialog(el).matches(':modal')).toBe(true);
+    expect(activeElementDeep()).toBe(button);
   });
 
   it('S15 a dialog closed while out of the document is closed when it returns and reports it once', async () => {

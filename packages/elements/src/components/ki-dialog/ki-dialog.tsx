@@ -177,6 +177,8 @@ export class KiDialog {
   private compactMedia: MediaQueryList | undefined;
   private lastOpeningId = 0;
   private opening: Opening | undefined;
+  private readonly openingAnnouncements: number[] = [];
+  private announcingOpenings = false;
   private readonly dismissals: Dismissal[] = [];
   private requestingCommandClose = false;
   private dialog: HTMLDialogElement | undefined;
@@ -313,7 +315,7 @@ export class KiDialog {
   }
 
   private closeWithReason(reason: KiDialogCloseReason): void {
-    if (this.host.isConnected && this.opening) {
+    if (this.opening) {
       this.acceptClose(reason);
     } else {
       this.open = false;
@@ -405,14 +407,20 @@ export class KiDialog {
     // The native close event arrives later. Retire this opening and release
     // its layer before close() can return focus and run application code.
     const dismissal = { opening, reason, reported: opening.reportingClose === true };
-    if (!nativeEventReceived) this.dismissals.push(dismissal);
+    const detached = !this.host.isConnected;
+    if (!nativeEventReceived && !detached) this.dismissals.push(dismissal);
     this.opening = undefined;
     this.backdropArmed = false;
     this.releaseModal?.();
     this.releaseModal = undefined;
     this.open = false;
     this.host.removeAttribute('open');
-    if (dialog.open) dialog.close();
+    if (detached) {
+      dialog.removeAttribute('open');
+      this.finishDismissal(dismissal);
+    } else if (dialog.open) {
+      dialog.close();
+    }
     return dismissal;
   }
 
@@ -420,7 +428,10 @@ export class KiDialog {
     if (event.target !== this.dialog) return;
     const dismissal =
       this.dismissals.shift() ?? (this.dialog.open ? undefined : this.acceptClose('method', true));
-    if (!dismissal) return;
+    if (dismissal) this.finishDismissal(dismissal);
+  };
+
+  private finishDismissal(dismissal: Dismissal): void {
     const { opening, reason, reported } = dismissal;
 
     setTimeout(() => {
@@ -432,7 +443,7 @@ export class KiDialog {
         this.kiClose.emit({ reason, openingId: opening.id });
       }
     }, 0);
-  };
+  }
 
   private readonly handlePointerDown = (event: PointerEvent): void => {
     const dialog = this.dialog;
@@ -570,11 +581,12 @@ export class KiDialog {
   }
 
   private syncDialogToHost(): void {
-    if (!this.dialog || !this.host.isConnected) {
+    if (!this.open) {
+      this.acceptClose('method');
       return;
     }
 
-    if (this.open && !this.dialog.matches(':modal')) {
+    if (this.dialog && this.host.isConnected && !this.dialog.matches(':modal')) {
       const newOpening = !this.opening;
       const opening = (this.opening ??= { id: ++this.lastOpeningId, invoker: this.commandInvoker });
       this.commandInvoker = undefined;
@@ -585,19 +597,31 @@ export class KiDialog {
       // close that never happened, so the stale attribute is dropped first.
       this.dialog.removeAttribute('open');
       this.syncFooterVisibility();
+      // showModal can synchronously focus an authored target that dismisses
+      // or reopens the dialog. Announce both openings in creation order.
+      if (newOpening) this.openingAnnouncements.push(opening.id);
       this.dialog.showModal();
-      if (this.opening !== opening) return;
-      this.releaseModal?.();
-      this.releaseModal = registerOverlayModal(this.dialog);
-      this.observeBody();
-      if (!this.host.hasAttribute('open')) this.host.setAttribute('open', '');
-      if (newOpening) this.kiOpen.emit({ openingId: opening.id });
+      if (this.opening === opening) {
+        this.releaseModal?.();
+        this.releaseModal = registerOverlayModal(this.dialog);
+        this.observeBody();
+        if (!this.host.hasAttribute('open')) this.host.setAttribute('open', '');
+      }
+      this.announceOpenings();
       if (this.opening === opening) this.assistFocusEntry(opening);
-      return;
     }
+  }
 
-    if (!this.open && this.dialog.open) {
-      this.acceptClose('method');
+  private announceOpenings(): void {
+    if (this.announcingOpenings) return;
+    this.announcingOpenings = true;
+    try {
+      for (const openingId of this.openingAnnouncements) {
+        this.kiOpen.emit({ openingId });
+      }
+      this.openingAnnouncements.length = 0;
+    } finally {
+      this.announcingOpenings = false;
     }
   }
 
