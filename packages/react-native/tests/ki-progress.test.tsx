@@ -4,7 +4,7 @@ import { tokens as baseProgress } from '@kimen/react-native/theme/onmars/ki-prog
 import { tokens as progressMaterial } from '@kimen/react-native/theme/material3/ki-progress';
 import { expect, it, jest } from '@jest/globals';
 import { screen } from '@testing-library/react-native';
-import { Animated, I18nManager } from 'react-native';
+import { Animated, I18nManager, Platform } from 'react-native';
 
 import { KiProgress } from '@kimen/react-native/ki-progress';
 import { hosts, material, overlayTests, styles } from './overlay-support.js';
@@ -75,4 +75,17 @@ it('S10 S11 S12 follows the changed scheme, theme and logical direction', async 
   );
   expect(fill().backgroundColor).not.toBe(color);
   expect(fill().width).toBe('40%');
+});
+
+it('S7 exposes the Android progress reading without opting into hardware focus', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await renderOverlay(<KiProgress label={label} value={40} />);
+  const host = screen.getByLabelText(label);
+  expect(host.props).toMatchObject({
+    accessibilityRole: 'progressbar',
+    accessibilityValue: { min: 0, max: 100, now: 40 },
+    focusable: false,
+    importantForAccessibility: 'yes',
+  });
+  expect(host.props.accessible).not.toBe(true);
 });
