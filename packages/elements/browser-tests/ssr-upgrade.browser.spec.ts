@@ -59,7 +59,7 @@ it('S19: DSD and the lazy runtime agree on false, empty, absent and default-true
     expect(await commands.ssrBooleans(mode)).toEqual({
       disabled: [false, true, false],
       dismissible: [true, false],
-      accessibleDismiss: mode === 'disabled' ? 0 : 1,
+      dismiss: { name: 'Dismiss', focusable: mode === 'normal' },
       errors: [],
     });
   }

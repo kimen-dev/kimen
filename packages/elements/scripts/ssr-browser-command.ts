@@ -321,9 +321,22 @@ export const ssrBooleans = defineBrowserCommand(async ({ page }, mode: SsrMode) 
       .evaluateAll((hosts) =>
         hosts.map((host) => Boolean(host.shadowRoot?.querySelector('ki-icon-button'))),
       );
-    const dismiss = fixture.getByRole('button', { name: 'Dismiss', exact: true });
-    if (mode === 'normal') await dismiss.waitFor({ state: 'visible' });
-    return { disabled, dismissible, accessibleDismiss: await dismiss.count(), errors };
+    if (mode === 'normal') {
+      await fixture
+        .locator('#default-on ki-icon-button:not([inert])')
+        .waitFor({ state: 'attached' });
+    }
+    const dismiss = await fixture
+      .locator('#default-on ki-icon-button button')
+      .evaluate((button: HTMLButtonElement) => {
+        button.focus();
+        const root = button.getRootNode();
+        return {
+          name: button.getAttribute('aria-label'),
+          focusable: root instanceof ShadowRoot && root.activeElement === button,
+        };
+      });
+    return { disabled, dismissible, dismiss, errors };
   }),
 );
 
