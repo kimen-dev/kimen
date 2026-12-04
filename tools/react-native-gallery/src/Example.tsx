@@ -159,6 +159,7 @@ function Media({ node }: { readonly node: FixtureNode }) {
     );
   }
   const shapes = node.props['shapes'] as readonly FixtureSvgShape[];
+  const { stroke: rootStroke, strokeWidth: rootStrokeWidth } = node.props;
   const ink = tokens['ki-text-high-em'];
   function color(value: string) {
     const [, name] = /^var\(--(ki-[\w-]+)\)$/u.exec(value) ?? [];
@@ -175,10 +176,8 @@ function Media({ node }: { readonly node: FixtureNode }) {
       color={ink}
       viewBox={String(node.props['viewBox'] ?? '')}
       fill={color(String(node.props['fill'] ?? 'currentColor'))}
-      stroke={typeof node.props['stroke'] === 'string' ? color(node.props['stroke']) : undefined}
-      strokeWidth={
-        typeof node.props['strokeWidth'] === 'string' ? node.props['strokeWidth'] : undefined
-      }
+      {...(typeof rootStroke === 'string' ? { stroke: color(rootStroke) } : {})}
+      {...(typeof rootStrokeWidth === 'string' ? { strokeWidth: rootStrokeWidth } : {})}
     >
       {shapes.map(({ tag, geometry, fill, stroke, strokeWidth }, index) => {
         const Shape = svgShapes[tag];
@@ -186,9 +185,9 @@ function Media({ node }: { readonly node: FixtureNode }) {
           <Shape
             key={index}
             {...geometry}
-            fill={fill ? color(fill) : undefined}
-            stroke={stroke ? color(stroke) : undefined}
-            strokeWidth={strokeWidth}
+            {...(fill ? { fill: color(fill) } : {})}
+            {...(stroke ? { stroke: color(stroke) } : {})}
+            {...(strokeWidth ? { strokeWidth } : {})}
           />
         );
       })}
