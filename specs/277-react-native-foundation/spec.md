@@ -101,15 +101,15 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S3 | Applies | Expose a name only for meaningful icons. |
 | S4 | Not applicable | No browser form serialization. |
 | S5 | Adapted | Use themed stroke width and inherited ink and size from a native parent. |
-| S6 | Not applicable | Guarded native renderer belongs to the GenUI lot. |
+| S6 | Applies | Spec 294 rejects unavailable glyphs and reports their names before drawing. |
 | S7 | Applies | Expose no accessible image or asset request for an unknown name. |
 | S8 | Not applicable | The A2UI DOM adapter is outside the native pilot. |
 | S9 | Adapted | Preserve geometry under dark appearance, contrast, transparency and reduced-motion preferences. |
 | S10 | Adapted | A production bundle selecting one glyph contains that registration and no other glyphs. |
-| S11 | Not applicable | Guarded native renderer belongs to the GenUI lot. |
+| S11 | Applies | Spec 294 rejects actions attached to a passive icon. |
 | S12 | Not applicable | The source scenario audits web captures. [Spec 295 S1](../295-react-native-expo-gallery/spec.md#gherkin) covers native gallery appearances for all four pilots, with device observations recorded on their checklists. |
 | S13 | Not applicable | The MCP web surface and server are outside the pilot. |
-| S14 | Not applicable | Native catalog inventory belongs to the GenUI lot. |
+| S14 | Adapted | Spec 294 exposes only the glyphs both registered and selected by the native host. Its generated inventory separately lists the native catalog tags. |
 | S15 | Adapted | Render the glyph at its native parent slot’s constrained size. |
 
 ### ki-spinner
@@ -473,4 +473,4 @@ Each owning lot reviews and tests the following behavior before exporting the co
 ### Later lots
 
 - **Native GenUI.** Validate with the neutral catalog, fail closed for unmapped tags and unknown glyph names, and reuse URL policy and action throttling. Generalize the existing action budget identity from DOM Element to opaque object in its own behavior-preserving change. Bundle the audited validation boundary and its schema implementation. Report any peer or size conflict before exposing the renderer.
-- **Gallery and docs.** [Spec 295](../295-react-native-expo-gallery/spec.md) provides the Expo Go review surface for the native entries and theme compositions. Record iOS and Android results on the component checklists.
+- **Gallery and docs.** Document per-entry imports, Expo Go and bare integration, four composition demos, density, modes, RTL and 200% text. Capture iOS and Android evidence for all gallery states.

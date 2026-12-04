@@ -2,6 +2,7 @@ import { use, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { formInk, formPressed } from './form-contrast.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import { resolveKiSegmentProps } from './generated/ki-segment.js';
@@ -134,3 +135,5 @@ export function KiSegment(props: KiSegmentProps): ReactElement {
     </Pressable>
   );
 }
+
+canonicalGenUiViews.set(KiSegment, 'ki-segment');
