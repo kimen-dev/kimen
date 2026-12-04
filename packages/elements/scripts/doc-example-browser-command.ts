@@ -40,7 +40,7 @@ const captions = {
 };
 
 const stubs = new Map<string, NonNullable<Parameters<Route['fulfill']>[0]>>([
-  // Image, avatar, card, carousel, empty state and lightbox examples use illustrative URLs.
+  // Image, avatar, carousel, empty state and lightbox examples use illustrative URLs.
   ...[
     '/images/coast-thumb.webp',
     '/images/coast.webp',
@@ -48,7 +48,6 @@ const stubs = new Map<string, NonNullable<Parameters<Route['fulfill']>[0]>>([
     '/images/empty-inbox.svg',
     '/avatar.png',
     '/avatars/ana.png',
-    '/telemetry.png',
     '/cover.jpg',
     '/hills.jpg',
     '/floor-plan.png',
