@@ -22,7 +22,7 @@ import {
   useState,
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ViewProps, ViewStyle } from 'react-native';
 
 import {
@@ -109,7 +109,11 @@ function hasExposedContent(content: ReactNode): boolean {
 function nameTrailingControl(content: ReactNode, rowLabel: string): ReactNode {
   if (Array.isArray(content))
     return content.map((child: ReactNode) => nameTrailingControl(child, rowLabel));
-  if (isValidElement<{ children?: ReactNode }>(content) && content.type === Fragment) {
+  if (
+    isValidElement<ViewProps>(content) &&
+    (content.type === Fragment ||
+      ((content.type === View || content.type === ScrollView) && !isAuthoredControl(content)))
+  ) {
     return cloneElement(content, undefined, nameTrailingControl(content.props.children, rowLabel));
   }
   if (!isAuthoredControl(content) || content.type === KiLink || hasAuthoredName(content.props))

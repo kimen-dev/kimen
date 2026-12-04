@@ -118,11 +118,12 @@ it('S5 clears authored multiple choices with an explicit empty array on the same
 
 it.each([
   { name: 'Remove', text: 'Remove', explicit: undefined, wrapped: true },
+  { name: 'Remove', text: 'Remove', explicit: undefined, wrapped: true, passive: true },
   { name: 'North', text: undefined, explicit: undefined },
   { name: 'Remove region', text: 'Remove', explicit: 'Remove region' },
 ])(
   'S10 keeps nested and hidden text out of the trailing name $name',
-  async ({ name, text, explicit, wrapped }) => {
+  async ({ name, text, explicit, wrapped, passive }) => {
     const remove = jest.fn();
     const button = (
       <Pressable key="remove" role="button" accessibilityLabel={explicit} onPress={remove}>
@@ -135,16 +136,18 @@ it.each([
         </View>
       </Pressable>
     );
+    const trailing = passive ? <View testID="trailing-layout">{button}</View> : button;
     await renderThemed(
       <KiList>
         <KiListItem
-          end={wrapped ? <>{[null, <Fragment key="trailing">{button}</Fragment>]}</> : button}
+          end={wrapped ? <>{[null, <Fragment key="trailing">{trailing}</Fragment>]}</> : trailing}
         >
           North
         </KiListItem>
       </KiList>,
       theme,
     );
+    if (passive) expect(screen.getByTestId('trailing-layout')).toBeOnTheScreen();
     const control = screen.getByRole('button', { name });
     await fireEvent.press(control);
     expect(remove).toHaveBeenCalledTimes(1);
