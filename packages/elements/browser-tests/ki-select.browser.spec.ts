@@ -413,6 +413,28 @@ describe('ki-select in a real browser', () => {
     expect(changes).toHaveLength(0);
   });
 
+  it('S24 S25 clears a committed empty selection when its option is replaced', async () => {
+    const { el, form } = await mountForm('', '<ki-option value="">All</ki-option>');
+    const events = vi.fn();
+    el.addEventListener('input', events);
+    el.addEventListener('change', events);
+    trigger(el).focus();
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await expect.poll(() => valueText(el)).toBe('All');
+    expect(new FormData(form).get('country')).toBe('');
+    expect(el.hasAttribute('value')).toBe(false);
+    expect(events).toHaveBeenCalledTimes(2);
+    events.mockClear();
+
+    el.replaceChildren(propertyOption('', 'Every country'));
+
+    await expect.poll(() => rowAt(el, 0).textContent).toBe('Every country');
+    expect(valueText(el)).toBe('Choose a country');
+    expect(el.value).toBe('');
+    expect(new FormData(form).has('country')).toBe(false);
+    expect(events).not.toHaveBeenCalled();
+  });
+
   it('S11 resolves a value assigned as a property before options are slotted (framework path)', async () => {
     // Frameworks (React/Vue/Angular) set the `value` PROPERTY after the host
     // connects and often before child <ki-option>s upgrade. The requested value

@@ -573,8 +573,7 @@ export class KiSelect {
       // In order: a request still waiting for its option; the value itself,
       // set before any option could carry it or left by an option that has
       // just gone and that another one may carry too; the declared attribute.
-      const currentValue =
-        selectedElement || this.value !== '' ? this.value : this.host.getAttribute('value');
+      const currentValue = this.value !== '' ? this.value : this.host.getAttribute('value');
       this.selectByValue(this.pendingValue ?? currentValue);
       if (selectedElement) {
         // The selected option left and no other carries its value: the
