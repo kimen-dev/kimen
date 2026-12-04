@@ -145,6 +145,9 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
          printf 'browser\\tbrowser-executable:%s\\tgreen\\n' "$1"
          printf 'browser\\ttest-browser:%s:%s\\tgreen\\n' "$1" "$KIMEN_BROWSER_SHARD"
          printf 'browser\\ttest-browser-animation:%s\\tgreen\\n' "$1"
+         if [ "$1" != webkit ] || [ "$FIXTURE_MISSING" != next ]; then
+           printf 'browser\\ttest-next-browser:%s\\tgreen\\n' "$1"
+         fi
          if [ "$1" = webkit ] && [ "$FIXTURE_MISSING" = platform ] && [ "$KIMEN_REQUIRE_RELEASE_VISUALS" = 1 ]; then
            echo 'Linux visual baselines not verified' >&2
            printf 'browser\\trelease-visuals:webkit\\tred\\n'
@@ -214,6 +217,7 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
   for (const [missing, expected, message] of [
     ['', 0, /Capability evidence exit 0/u],
     ['evidence', 1, /webkit.*release-visuals/u],
+    ['next', 1, /must record one Next SSR suite for webkit/u],
     ['platform', 1, /Linux visual baselines not verified/u],
   ]) {
     const result = spawnSync(
