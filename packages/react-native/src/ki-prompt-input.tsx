@@ -1,0 +1,632 @@
+import '#kimen-glyph/arrow-up';
+import '#kimen-glyph/paperclip';
+import '#kimen-glyph/square';
+import '#kimen-glyph/x';
+
+import { arrayData } from '#kimen-shared/array-data';
+import {
+  canSendPrompt,
+  promptFileFeedback,
+  selectAttachments,
+  shouldSubmit,
+} from '#kimen-shared/ki-prompt-input-files';
+import {
+  changedRange,
+  expandMentionRange,
+  findMention,
+  isMentionTrigger,
+  updateMentionRanges,
+} from '#kimen-shared/ki-prompt-input-mentions';
+import type { MentionQuery, MentionRange } from '#kimen-shared/ki-prompt-input-mentions';
+import { useEffect, useInsertionEffect, useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
+import { Text, TextInput, View } from 'react-native';
+
+import { CompositeAction } from './composite-action.js';
+import { DecorativeGlyph } from './decorative-glyph.js';
+import { FieldMessage } from './field-ui.js';
+import { announceFeedback, useFeedbackAnnouncement } from './feedback-announcement.js';
+import { formInk } from './form-contrast.js';
+import { useKiFormField } from './form-controller.js';
+import { resolveKiPromptInputProps } from './generated/ki-prompt-input.js';
+import type { KiPromptInputProps, KiPromptMentionSuggestion } from './generated/ki-prompt-input.js';
+import { NavigationName } from './navigation-accessibility.js';
+import { nativeContent } from './native-content.js';
+import { separatorPaint } from './separator-paint.js';
+import { useComponentTheme } from './theme-context.js';
+
+export type {
+  KiPromptInputProps,
+  KiPromptMentionSuggestion,
+  KiPromptMentionToken,
+  KiPromptMentionTrigger,
+  KiPromptSuggestDetail,
+} from './generated/ki-prompt-input.js';
+
+export type KiPromptInputSubmitDetail = Parameters<
+  NonNullable<KiPromptInputProps['onKiSubmit']>
+>[0];
+type PromptFile = KiPromptInputSubmitDetail['files'][number];
+interface Draft {
+  text: string;
+  tokens: MentionRange[];
+}
+interface Selection {
+  start: number;
+  end: number;
+}
+
+interface DraftSelection extends Selection {
+  text: string;
+}
+
+interface MentionRequest {
+  query: MentionQuery;
+  label: string;
+  draft: string;
+  caret: number;
+  triggers: string;
+}
+interface MentionResults {
+  request: MentionRequest;
+  items: readonly KiPromptMentionSuggestion[];
+}
+
+function editedRange(previous: string, next: string, selection: DraftSelection | undefined) {
+  if (selection?.text !== previous) return changedRange(previous, next);
+
+  function replacement(start: number, end: number) {
+    const insertedLength = next.length - previous.length + end - start;
+    if (
+      start >= 0 &&
+      end <= previous.length &&
+      insertedLength >= 0 &&
+      previous.slice(0, start) === next.slice(0, start) &&
+      previous.slice(end) === next.slice(start + insertedLength)
+    )
+      return { start, end, insertedLength };
+    return undefined;
+  }
+
+  const { start, end } = selection;
+  const removed = previous.length - next.length;
+  // Deletion at a collapsed selection can run backwards or forwards. Prefer
+  // Backspace when the two edits have the same visible result.
+  if (start === end && removed > 0) {
+    return (
+      replacement(start - removed, end) ??
+      replacement(start, end + removed) ??
+      changedRange(previous, next)
+    );
+  }
+  return replacement(start, end) ?? changedRange(previous, next);
+}
+
+const emptyAttachments: { files: readonly PromptFile[]; feedback: string } = {
+  files: [],
+  feedback: '',
+};
+
+export function KiPromptInput(props: KiPromptInputProps) {
+  const options = resolveKiPromptInputProps(props);
+  const {
+    accept,
+    attachLabel,
+    attachments,
+    attachmentsLabel,
+    closeLabel,
+    commandLabel,
+    defaultValue,
+    disabled,
+    fileCountMessage,
+    fileSizeMessage,
+    fileTypeMessage,
+    label,
+    maxFiles,
+    maxSize,
+    mentionAddedLabel,
+    mentionLabel,
+    mentionRemovedLabel,
+    mentionResultsLabel,
+    name,
+    onInput,
+    onKiStop,
+    onKiSubmit,
+    onKiSuggest,
+    pickAttachments,
+    placeholder,
+    provided,
+    removeLabel,
+    sendLabel,
+    status,
+    stopLabel,
+    submitOn,
+    tools,
+    triggers,
+    triggersJson,
+    value,
+    writingMessage,
+  } = options;
+  const { direction, fontScale, tokens, typography } = useComponentTheme('ki-prompt-input');
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const enclosure = useRef<ComponentRef<typeof View>>(null);
+  const initialText = useRef(defaultValue ?? '');
+  const [draft, setDraft] = useState<Draft>(() => ({
+    text: provided.value ? (value ?? '') : initialText.current,
+    tokens: [],
+  }));
+  const [fileBatch, setFileBatch] = useState(emptyAttachments);
+  const [focused, setFocused] = useState(false);
+  const [contentHeight, setContentHeight] = useState(tokens['ki-prompt-input-min-height']);
+  const [selection, setSelection] = useState<Selection>();
+  const nativeSelection = useRef<DraftSelection | undefined>(undefined);
+  const [suggestions, setSuggestions] = useState<MentionResults>();
+  const request = useRef<MentionRequest | undefined>(undefined);
+  const picker = useRef<object | undefined>(undefined);
+  const sent = useRef(false);
+  const text = provided.value ? (value ?? '') : draft.text;
+  const ranges = draft.text === text ? draft.tokens : [];
+  if (draft.text !== text) setDraft({ text, tokens: [] });
+  const permitted = Boolean(accept?.trim());
+  const files = permitted ? fileBatch.files : emptyAttachments.files;
+  const fileFeedback = permitted ? fileBatch.feedback : '';
+  if (!permitted && fileBatch !== emptyAttachments) setFileBatch(emptyAttachments);
+  const streaming = status === 'streaming';
+  const canSend = canSendPrompt(disabled, status, text, files.length);
+  const triggerList =
+    triggers === undefined && triggersJson === undefined
+      ? [
+          { char: '@', label: mentionLabel },
+          { char: '/', label: commandLabel },
+        ]
+      : arrayData(triggers, triggersJson).filter(isMentionTrigger);
+  const signature = JSON.stringify(triggerList);
+  const results =
+    !disabled &&
+    suggestions?.request.draft === text &&
+    suggestions.request.triggers === signature &&
+    suggestions.items.length > 0
+      ? suggestions
+      : undefined;
+  const active = useRef({
+    accept,
+    disabled,
+    maxFiles,
+    maxSize,
+    signature,
+    fileTypeMessage,
+    fileSizeMessage,
+    fileCountMessage,
+  });
+
+  useInsertionEffect(() => {
+    active.current = {
+      accept,
+      disabled,
+      maxFiles,
+      maxSize,
+      signature,
+      fileTypeMessage,
+      fileSizeMessage,
+      fileCountMessage,
+    };
+    if (disabled || !permitted) picker.current = undefined;
+    if (disabled || request.current?.draft !== text || request.current.triggers !== signature)
+      request.current = undefined;
+  }, [
+    accept,
+    disabled,
+    fileCountMessage,
+    fileSizeMessage,
+    fileTypeMessage,
+    maxFiles,
+    maxSize,
+    permitted,
+    signature,
+    text,
+  ]);
+
+  useInsertionEffect(
+    () => () => {
+      picker.current = undefined;
+      request.current = undefined;
+    },
+    [],
+  );
+
+  useInsertionEffect(() => {
+    sent.current = false;
+  });
+
+  useFeedbackAnnouncement(writingMessage, false, streaming);
+  useEffect(() => {
+    if (permitted && fileBatch.feedback) announceFeedback(fileBatch.feedback, false);
+  }, [fileBatch, permitted]);
+  useFeedbackAnnouncement(
+    results ? mentionResultsLabel.replaceAll('{list}', () => results.request.label) : '',
+    false,
+    Boolean(results),
+  );
+
+  function closeResults() {
+    request.current = undefined;
+    setSuggestions(undefined);
+  }
+
+  function clearFiles() {
+    picker.current = undefined;
+    setFileBatch(emptyAttachments);
+  }
+
+  const field = useKiFormField({
+    name: name ?? '',
+    label,
+    value: text,
+    disabled,
+    layoutTarget: enclosure,
+    reset: () => {
+      closeResults();
+      clearFiles();
+      setSelection(undefined);
+      nativeSelection.current = undefined;
+      setDraft({ text: provided.value ? text : initialText.current, tokens: [] });
+    },
+  });
+
+  function changeDraft(next: string, nextRanges: MentionRange[]) {
+    setDraft({ text: next, tokens: nextRanges });
+    if (next !== text) onInput?.({ value: next });
+  }
+
+  function suggest(next: string, caret: number, nextRanges: MentionRange[]) {
+    closeResults();
+    if (!onKiSuggest) return;
+    const query = findMention(
+      next,
+      caret,
+      triggerList.map(({ char }) => char),
+      nextRanges,
+    );
+    const trigger = query && triggerList.find(({ char }) => char === query.trigger);
+    if (!query || !trigger) return;
+    const pending = { query, label: trigger.label, draft: next, caret, triggers: signature };
+    request.current = pending;
+    onKiSuggest({
+      trigger: query.trigger,
+      query: query.query,
+      ...(trigger.source === undefined ? {} : { source: trigger.source }),
+      respond: (items) => {
+        if (
+          request.current === pending &&
+          !active.current.disabled &&
+          active.current.signature === pending.triggers
+        )
+          setSuggestions({ request: pending, items: [...items] });
+      },
+    });
+  }
+
+  function edit(next: string) {
+    if (disabled || next === text) return;
+    const change = editedRange(text, next, nativeSelection.current);
+    const [start, end] = expandMentionRange(ranges, change.start, change.end);
+    const inserted = next.slice(change.start, change.start + change.insertedLength);
+    const edited = text.slice(0, start) + inserted + text.slice(end);
+    const nextRanges = updateMentionRanges(ranges, start, end, inserted.length);
+    const caret = start + inserted.length;
+    const removed = ranges.find((token) => token.start < end && token.end > start);
+    if (edited !== next) {
+      setSelection({ start: caret, end: caret });
+      if (removed)
+        announceFeedback(
+          mentionRemovedLabel.replaceAll('{label}', () => removed.label),
+          false,
+        );
+    }
+    nativeSelection.current = { text: edited, start: caret, end: caret };
+    changeDraft(edited, nextRanges);
+    suggest(edited, caret, nextRanges);
+  }
+
+  function insert(item: KiPromptMentionSuggestion) {
+    if (!results || request.current !== results.request || disabled) return;
+    const { start, end, trigger } = results.request.query;
+    const inserted = trigger + item.label.replace(/[\r\n]+/gu, ' ');
+    const caret = start + inserted.length;
+    const nextRanges = updateMentionRanges(ranges, start, end, inserted.length);
+    nextRanges.push({ id: item.id, label: item.label, kind: item.kind, start, end: caret });
+    nextRanges.sort((first, second) => first.start - second.start);
+    closeResults();
+    const updated = text.slice(0, start) + inserted + text.slice(end);
+    nativeSelection.current = { text: updated, start: caret, end: caret };
+    changeDraft(updated, nextRanges);
+    setSelection({ start: caret, end: caret });
+    announceFeedback(
+      mentionAddedLabel.replaceAll('{label}', () => item.label),
+      false,
+    );
+    input.current?.focus();
+  }
+
+  async function attach() {
+    if (!pickAttachments || disabled || !permitted || picker.current) return;
+    const ticket = {};
+    picker.current = ticket;
+    try {
+      const picked = await pickAttachments({ accept: accept?.trim() ?? '', maxFiles, maxSize });
+      if (picker.current !== ticket || picked.length === 0) return;
+      const latest = active.current;
+      const types = latest.accept?.trim();
+      if (latest.disabled || !types) return;
+      setFileBatch(({ files }) => {
+        const choices = picked.map((file) => ({
+          file,
+          name: file.name,
+          type: file.type ?? '',
+          size:
+            file.size !== undefined && file.size >= 0 && Number.isSafeInteger(file.size)
+              ? file.size
+              : Infinity,
+        }));
+        const { accepted, rejected } = selectAttachments(
+          choices,
+          types,
+          files.length,
+          latest.maxFiles,
+          latest.maxSize,
+        );
+        return {
+          files: files.concat(accepted.map(({ file }) => file)),
+          feedback: promptFileFeedback(rejected, {
+            type: latest.fileTypeMessage,
+            size: latest.fileSizeMessage,
+            count: latest.fileCountMessage,
+          }),
+        };
+      });
+    } catch {
+      // The host owns picker cancellation and platform errors.
+    } finally {
+      if (picker.current === ticket) picker.current = undefined;
+    }
+  }
+
+  function send() {
+    if (!canSend || sent.current) return;
+    sent.current = true;
+    const mentionTokens = ranges.map(({ id, kind, label }) => ({ id, kind, label }));
+    onKiSubmit?.({
+      text,
+      files: [...files],
+      ...(mentionTokens.length > 0 ? { tokens: mentionTokens } : {}),
+    });
+    closeResults();
+    clearFiles();
+    nativeSelection.current = undefined;
+    changeDraft('', []);
+    input.current?.focus();
+  }
+
+  const surface = tokens['ki-prompt-input-bg'];
+  const ink = tokens['ki-prompt-input-fg'];
+  const zero = tokens['ki-layout-spacing-zero'];
+  const gap = tokens['ki-prompt-input-action-gap'];
+  const radius = tokens['ki-prompt-input-radius'];
+  const textStyle = { ...typography['body-1'], color: ink };
+  const editorPad = tokens['ki-prompt-input-editor-padding-block'];
+  const minimum = Math.max(
+    tokens['ki-prompt-input-min-height'],
+    textStyle.lineHeight * fontScale + 2 * editorPad,
+  );
+  const maximum = Math.max(minimum, tokens['ki-prompt-input-max-height']);
+  const ring = focused
+    ? separatorPaint(
+        zero,
+        radius,
+        tokens['ki-prompt-input-focus-ring-width'],
+        formInk(tokens, tokens['ki-prompt-input-focus-ring-color'], [
+          surface,
+          tokens['ki-surface-s0'],
+        ]),
+      )
+    : undefined;
+  const actionPaint = { fill: surface, ink: formInk(tokens, ink, surface) };
+  const keyboardSend = shouldSubmit(
+    {
+      key: 'Enter',
+      isComposing: false,
+      repeat: false,
+      altKey: false,
+      shiftKey: false,
+      ctrlKey: false,
+      metaKey: false,
+    },
+    submitOn,
+  );
+  const glyph = (glyphName: string, color: string) => (
+    <DecorativeGlyph
+      name={glyphName}
+      size={tokens['ki-glyph-size-sm']}
+      ink={color}
+      strokeWidth={tokens['ki-glyph-stroke-width']}
+    />
+  );
+  function dismiss() {
+    closeResults();
+    input.current?.focus();
+  }
+
+  return (
+    <View
+      ref={enclosure}
+      testID="kimen-prompt-input"
+      onLayout={field.onLayout}
+      style={{
+        direction,
+        backgroundColor: surface,
+        borderColor: formInk(tokens, tokens['ki-prompt-input-border'], [
+          surface,
+          tokens['ki-surface-s0'],
+        ]),
+        borderWidth: tokens['ki-prompt-input-border-width'],
+        borderRadius: radius,
+        boxShadow: ring?.boxShadow,
+        padding: tokens['ki-prompt-input-padding'],
+        flexShrink: 1,
+        minWidth: zero,
+        gap,
+      }}
+    >
+      {ring?.border && <View pointerEvents="none" style={ring.border} />}
+      {permitted && (files.length > 0 || attachments != null) && (
+        <View role="list" style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
+          <NavigationName label={attachmentsLabel} role="group" />
+          {files.map((file, index) => (
+            <CompositeAction
+              key={`${file.uri}:${String(index)}`}
+              label={`${removeLabel} ${file.name}`}
+              disabled={disabled}
+              paint={actionPaint}
+              onActivate={() => {
+                setFileBatch(({ files }) => ({
+                  files: files.filter((_, position) => position !== index),
+                  feedback: '',
+                }));
+                input.current?.focus();
+              }}
+            >
+              {(color) => (
+                <>
+                  <Text style={{ ...textStyle, color, flexShrink: 1 }}>{file.name}</Text>
+                  {glyph('x', color)}
+                </>
+              )}
+            </CompositeAction>
+          ))}
+          {nativeContent(attachments, textStyle)}
+        </View>
+      )}
+      <TextInput
+        ref={input}
+        accessibilityLabel={label}
+        accessibilityState={{ disabled, expanded: Boolean(results) }}
+        placeholder={placeholder}
+        placeholderTextColor={tokens['ki-prompt-input-placeholder-fg']}
+        multiline
+        editable={!disabled}
+        value={text}
+        selection={selection}
+        scrollEnabled={contentHeight > maximum}
+        submitBehavior={keyboardSend ? 'submit' : 'newline'}
+        onChangeText={edit}
+        onSelectionChange={({ nativeEvent }) => {
+          const { start, end } = nativeEvent.selection;
+          nativeSelection.current = { text, start, end };
+          if (selection) setSelection(undefined);
+          const pending = request.current;
+          if (pending && (start !== end || end !== pending.caret)) closeResults();
+        }}
+        onFocus={() => {
+          setFocused(true);
+        }}
+        onBlur={() => {
+          setFocused(false);
+        }}
+        onSubmitEditing={() => {
+          if (keyboardSend && !results) send();
+        }}
+        onContentSizeChange={({ nativeEvent }) => {
+          setContentHeight(nativeEvent.contentSize.height);
+        }}
+        style={{
+          ...textStyle,
+          minWidth: zero,
+          height: Math.max(minimum, Math.min(maximum, contentHeight)),
+          paddingHorizontal: tokens['ki-prompt-input-editor-padding-inline'],
+          paddingVertical: editorPad,
+          textAlignVertical: 'top',
+        }}
+      />
+      {results && (
+        <View role="list" onAccessibilityEscape={dismiss} style={{ gap }}>
+          <NavigationName label={results.request.label} role="group" />
+          {results.items.map((item) => (
+            <CompositeAction
+              key={item.id}
+              label={item.label}
+              accessibilityRole="option"
+              paint={actionPaint}
+              onActivate={() => {
+                insert(item);
+              }}
+            >
+              {(color) => <Text style={{ ...textStyle, color, flexShrink: 1 }}>{item.label}</Text>}
+            </CompositeAction>
+          ))}
+          <CompositeAction label={closeLabel} paint={actionPaint} onActivate={dismiss}>
+            {(color) => <Text style={{ ...textStyle, color }}>{closeLabel}</Text>}
+          </CompositeAction>
+        </View>
+      )}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap }}>
+        {permitted && pickAttachments && (
+          <CompositeAction
+            label={attachLabel}
+            paint={actionPaint}
+            disabled={disabled}
+            onActivate={() => {
+              void attach();
+            }}
+          >
+            {(color) => glyph('paperclip', color)}
+          </CompositeAction>
+        )}
+        <View
+          importantForAccessibility={disabled ? 'no-hide-descendants' : 'auto'}
+          accessibilityElementsHidden={disabled}
+          pointerEvents={disabled ? 'none' : 'auto'}
+          style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap, minWidth: zero }}
+        >
+          {nativeContent(tools, textStyle)}
+        </View>
+        {streaming && (
+          <Text
+            role="status"
+            style={{ ...textStyle, color: tokens['ki-prompt-input-placeholder-fg'], flexShrink: 1 }}
+          >
+            {writingMessage}
+          </Text>
+        )}
+        <CompositeAction
+          label={streaming ? stopLabel : sendLabel}
+          paint={actionPaint}
+          disabled={streaming ? disabled : !canSend}
+          onActivate={
+            streaming
+              ? () => {
+                  if (disabled) return;
+                  onKiStop?.();
+                  input.current?.focus();
+                }
+              : send
+          }
+        >
+          {(color) => glyph(streaming ? 'square' : 'arrow-up', color)}
+        </CompositeAction>
+      </View>
+      {!!fileFeedback && (
+        <Text
+          role="status"
+          style={{
+            ...textStyle,
+            color: tokens['ki-prompt-input-feedback-fg'],
+            backgroundColor: tokens['ki-prompt-input-feedback-bg'],
+          }}
+        >
+          {fileFeedback}
+        </Text>
+      )}
+      <FieldMessage error={field.error} />
+    </View>
+  );
+}

@@ -119,6 +119,14 @@
       "types": "./dist/types/react-native/src/ki-context-meter.d.ts",
       "import": "./dist/ki-context-meter.js"
     },
+    "./ki-conversation": {
+      "types": "./dist/types/react-native/src/ki-conversation.d.ts",
+      "import": "./dist/ki-conversation.js"
+    },
+    "./ki-conversation-list": {
+      "types": "./dist/types/react-native/src/ki-conversation-list.d.ts",
+      "import": "./dist/ki-conversation-list.js"
+    },
     "./ki-copy-button": {
       "types": "./dist/types/react-native/src/ki-copy-button.d.ts",
       "import": "./dist/ki-copy-button.js"
@@ -247,6 +255,10 @@
       "types": "./dist/types/react-native/src/ki-menu-item.d.ts",
       "import": "./dist/ki-menu-item.js"
     },
+    "./ki-message": {
+      "types": "./dist/types/react-native/src/ki-message.d.ts",
+      "import": "./dist/ki-message.js"
+    },
     "./ki-meter": {
       "types": "./dist/types/react-native/src/ki-meter.d.ts",
       "import": "./dist/ki-meter.js"
@@ -302,6 +314,10 @@
     "./ki-progress": {
       "types": "./dist/types/react-native/src/ki-progress.d.ts",
       "import": "./dist/ki-progress.js"
+    },
+    "./ki-prompt-input": {
+      "types": "./dist/types/react-native/src/ki-prompt-input.d.ts",
+      "import": "./dist/ki-prompt-input.js"
     },
     "./ki-qr": {
       "types": "./dist/types/react-native/src/ki-qr.d.ts",
@@ -579,6 +595,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-context-meter.d.ts",
       "import": "./dist/theme/onmars/ki-context-meter.js"
     },
+    "./theme/onmars/ki-conversation": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-conversation.d.ts",
+      "import": "./dist/theme/onmars/ki-conversation.js"
+    },
+    "./theme/onmars/ki-conversation-list": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-conversation-list.d.ts",
+      "import": "./dist/theme/onmars/ki-conversation-list.js"
+    },
     "./theme/onmars/ki-copy-button": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-copy-button.d.ts",
       "import": "./dist/theme/onmars/ki-copy-button.js"
@@ -695,6 +719,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-menu-item.d.ts",
       "import": "./dist/theme/onmars/ki-menu-item.js"
     },
+    "./theme/onmars/ki-message": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-message.d.ts",
+      "import": "./dist/theme/onmars/ki-message.js"
+    },
     "./theme/onmars/ki-meter": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-meter.d.ts",
       "import": "./dist/theme/onmars/ki-meter.js"
@@ -750,6 +778,10 @@
     "./theme/onmars/ki-progress": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-progress.d.ts",
       "import": "./dist/theme/onmars/ki-progress.js"
+    },
+    "./theme/onmars/ki-prompt-input": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-prompt-input.d.ts",
+      "import": "./dist/theme/onmars/ki-prompt-input.js"
     },
     "./theme/onmars/ki-qr": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-qr.d.ts",
@@ -1039,6 +1071,14 @@
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-context-meter.d.ts",
       "import": "./dist/theme/material3/ki-context-meter.js"
     },
+    "./theme/material3/ki-conversation": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-conversation.d.ts",
+      "import": "./dist/theme/material3/ki-conversation.js"
+    },
+    "./theme/material3/ki-conversation-list": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-conversation-list.d.ts",
+      "import": "./dist/theme/material3/ki-conversation-list.js"
+    },
     "./theme/material3/ki-copy-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-copy-button.d.ts",
       "import": "./dist/theme/material3/ki-copy-button.js"
@@ -1155,6 +1195,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-menu-item.d.ts",
       "import": "./dist/theme/material3/ki-menu-item.js"
     },
+    "./theme/material3/ki-message": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-message.d.ts",
+      "import": "./dist/theme/material3/ki-message.js"
+    },
     "./theme/material3/ki-meter": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-meter.d.ts",
       "import": "./dist/theme/material3/ki-meter.js"
@@ -1210,6 +1254,10 @@
     "./theme/material3/ki-progress": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-progress.d.ts",
       "import": "./dist/theme/material3/ki-progress.js"
+    },
+    "./theme/material3/ki-prompt-input": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-prompt-input.d.ts",
+      "import": "./dist/theme/material3/ki-prompt-input.js"
     },
     "./theme/material3/ki-qr": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-qr.d.ts",
@@ -1466,6 +1514,7 @@
           "{workspaceRoot}/specs/285-react-native-navigation-composites/**/*",
           "{workspaceRoot}/specs/283-react-native-overlay-composites/**/*",
           "{workspaceRoot}/specs/305-react-native-data-composites/**/*",
+          "{workspaceRoot}/specs/308-react-native-ai-conversation/**/*",
           "{workspaceRoot}/specs/307-react-native-ai-composites/**/*"
         ]
       },

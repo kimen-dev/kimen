@@ -484,6 +484,15 @@ const NATIVE_DATA_COMPOSITES_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 103 },
 };
 
+// Spec 308 shares transcript following, history actions, reply order and
+// attachment rules with native. With F3 and bundled zlib, MCP Apps measures
+// 1,987,625 raw bytes and startup measures 4,430,401 raw and 756,524 Brotli
+// bytes. Preserve 64 bytes above the measurements where a cap needs room.
+const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
+  mcpApps: { raw: 805 },
+  mcpServer: { raw: 806, brotli: 322 },
+};
+
 // Native AI composites share the Elements citation, Markdown and transcript rules.
 // With F3 merged, MCP Apps measures 1_987_102 raw bytes and startup 4_429_878.
 // Keep 64 B above the measured raw sizes. Compressed and tarball sizes fit
@@ -535,6 +544,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     CATALOG_HOST_OPTIONS_SHARED_DELTAS,
     NATIVE_NAVIGATION_B_SHARED_DELTAS,
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
+    NATIVE_AI_CONVERSATION_SHARED_DELTAS,
     NATIVE_AI_COMPOSITES_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {

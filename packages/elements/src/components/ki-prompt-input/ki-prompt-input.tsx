@@ -37,12 +37,12 @@ import {
 } from './ki-prompt-input.mentions';
 
 import {
-  type FileBatch,
-  type RejectionReason,
+  canSendPrompt,
+  promptFileFeedback,
   selectAttachments,
   shouldSubmit,
-  transferFiles,
 } from './ki-prompt-input.files';
+import { type FileBatch, transferFiles } from './ki-prompt-input.transfer';
 
 export type KiPromptInputStatus = 'idle' | 'submitted' | 'streaming';
 export type KiPromptInputSubmitOn = 'enter' | 'mod-enter';
@@ -224,11 +224,7 @@ export class KiPromptInput {
   }
 
   private get canSend(): boolean {
-    return (
-      !this.effectiveDisabled &&
-      (this.status ?? 'idle') === 'idle' &&
-      (!!this.value?.trim() || this.attachments.length > 0)
-    );
+    return canSendPrompt(this.effectiveDisabled, this.status, this.value, this.attachments.length);
   }
 
   componentWillLoad(): void {
@@ -749,14 +745,11 @@ export class KiPromptInput {
       this.maxSize,
     );
     this.attachments = this.attachments.concat(accepted);
-    const messages: Record<RejectionReason, string> = {
+    this.feedback = promptFileFeedback(rejected, {
       type: this.fileTypeMessage,
       size: this.fileSizeMessage,
       count: this.fileCountMessage,
-    };
-    this.feedback = rejected
-      .map(({ file, reason }) => messages[reason].replaceAll('{name}', () => file.name))
-      .join(' ');
+    });
     return true;
   }
 
