@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 
-// Spec 302 measures 697,593 B packed with bundled zlib and 3,258,954 B unpacked.
-const limits = { size: 697_657, unpackedSize: 3_259_018 };
+// Spec 302 with the Calendar contrast fix measures 698,521 B packed with bundled zlib
+// and 3,260,761 B unpacked.
+const limits = { size: 698_585, unpackedSize: 3_260_825 };
 const [pack] = JSON.parse(
   execFileSync(
     'npm',
