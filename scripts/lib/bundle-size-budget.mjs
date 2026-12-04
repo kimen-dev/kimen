@@ -590,6 +590,15 @@ const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
   mcpServer: { gzip: 77 },
 };
 
+// Validate locale overrides against the complete packed CLDR subdivisions.
+// On the merged base, the MCP Apps document is 2_012_935 B raw, 488_496 B gzip,
+// and 365_124 B Brotli. MCP startup is 4_455_532 B raw, 1_061_612 B gzip,
+// and 766_020 B Brotli with bundled zlib. Each increase leaves 64 B.
+const CLDR_VALIDITY_SHARED_DELTAS = {
+  mcpApps: { raw: 18_447, gzip: 9_801, brotli: 7_163 },
+  mcpServer: { raw: 18_102, gzip: 10_511, brotli: 7_004 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -643,6 +652,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
     WEB_COMPONENT_FIXES_SHARED_DELTAS,
+    CLDR_VALIDITY_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {

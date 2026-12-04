@@ -119,7 +119,9 @@ export const packageContentRules = Object.freeze({
     // unpacked with bundled zlib. Keep 64 B above each measurement.
     // The web component fixes measure 1_372_360 B packed and 5_566_586 B
     // unpacked with bundled zlib. Each cap adds 64 B.
-    budget: Object.freeze({ packed: 1_372_424, unpacked: 5_566_650 }),
+    // Packed CLDR validity data brings the tarball to 1_382_255 B packed
+    // and 5_584_688 B unpacked. Keep 64 B above each with bundled zlib.
+    budget: Object.freeze({ packed: 1_382_319, unpacked: 5_584_752 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
