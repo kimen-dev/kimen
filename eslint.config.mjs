@@ -157,6 +157,16 @@ export default tseslint.config(
     },
   },
   {
+    // The negative type fixture has its own compiler project.
+    files: ['packages/react/tests/fixtures/bad-usage.tsx'],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+        project: 'packages/react/tests/fixtures/tsconfig.bad.json',
+      },
+    },
+  },
+  {
     // These copyable consumer examples exercise the published React entry points.
     files: ['packages/react/tests/examples/**/*.tsx'],
     rules: {
