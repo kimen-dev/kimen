@@ -211,6 +211,7 @@ it('S8: leaves JSON destinations and unsupported typed destinations as open butt
   for (const [title, href] of [
     ['Script destination', ' java\tscript:invalid'],
     ['Protocol-relative destination', '//example.org/chart'],
+    ['Out-of-range port', 'https://example.com:99999/help'],
   ] as const) {
     history.items = [{ ...chart, title, href }];
     await expect.element(page.getByRole('button', { name: title, exact: true })).toBeVisible();

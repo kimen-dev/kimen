@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import {
   conversationDeleteFocus,
+  conversationHref,
   conversationRename,
   conversationRowAction,
   groupConversations,
@@ -59,4 +60,25 @@ it('S4 S5 S6 keeps row identity across editing, pinning and deletion', () => {
   });
   expect(conversationRename(item, ' Release notes')).toBeUndefined();
   expect(conversationDeleteFocus(['a', 'release', 'b', 'c'], 'release')).toEqual(['b', 'c', 'a']);
+});
+
+it('S8 recognizes HTTP destinations with valid authorities', () => {
+  const item = { id: 'release', title: 'Release notes', updated: 0 };
+  for (const href of [
+    'HTTPS://example.com:65535/help',
+    'https://[::1]:8080/help',
+    'https://münich.example/help',
+    'https://%65xample.com/help',
+  ]) {
+    expect(conversationHref({ ...item, href }, true)).toBe(href);
+  }
+  for (const href of [
+    'https://example.com:99999/help',
+    'https://[::1]:65536/help',
+    'https://[::22222]/help',
+    'https://999.0.0.1/help',
+    'https://:443/help',
+  ]) {
+    expect(conversationHref({ ...item, href }, true)).toBeUndefined();
+  }
 });

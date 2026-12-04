@@ -207,6 +207,30 @@ it('S8 does not route declarative or unsupported destinations', async () => {
   expect(open.mock.calls).toEqual([[{ id: 'release' }], [{ id: 'release' }]]);
 });
 
+it('S8 keeps a malformed HTTP destination on the native open action', async () => {
+  const { URL: NativeURL } = jest.requireActual<{ URL: typeof URL }>(
+    'react-native/Libraries/Blob/URL',
+  );
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'URL');
+  const href = 'https://example.com:99999/help';
+  expect(new NativeURL(href).origin).toBe('https://example.com:99999');
+  Object.defineProperty(globalThis, 'URL', { configurable: true, value: NativeURL });
+  try {
+    const open = jest.fn();
+    const route = jest.fn();
+    await renderNavigation(
+      <KiConversationList items={[{ ...items[0], href }]} onKiOpenConversation={open} />,
+      groups,
+      { onNavigate: route },
+    );
+    await fireEvent.press(action('Release notes'));
+    expect(open.mock.calls).toEqual([[{ id: 'release' }]]);
+    expect(route).not.toHaveBeenCalled();
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'URL', descriptor);
+  }
+});
+
 it('S9 shows optional metadata and exposes it as a native row hint', async () => {
   await renderNavigation(
     <KiConversationList items={[{ ...items[0], metadata: '4 Dec · Ada' }, items[1]]} />,

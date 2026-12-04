@@ -5,6 +5,33 @@ export function cleanUrlInput(value: string): string {
   );
 }
 
+/** Decide whether a destination has a usable HTTP(S) authority on either platform. */
+export function hasHttpDestination(value: string): boolean {
+  const [, host, port] =
+    /^https?:\/\/(?:[^/?#@\s]*@)?(\[[\da-f:.]+\]|[^/?#:@[\]\s]+)(?::(\d*))?(?=[/?#]|$)/iu.exec(
+      value,
+    ) ?? [];
+  if (!host || /[\p{Cc} \\]/u.test(value) || !validHttpPort(+(port ?? ''))) return false;
+  if (host.startsWith('[')) return ipv6Hostname(host.slice(1, -1)) !== undefined;
+  try {
+    const domain = decodeURIComponent(host)
+      .normalize('NFKC')
+      .replaceAll(/[。．｡]/gu, '.')
+      .toLowerCase();
+    return (
+      !!domain &&
+      !domain.split('.').some((label) => forbiddenHost.test(label)) &&
+      ipv4OrDomain(domain) !== undefined
+    );
+  } catch {
+    return false;
+  }
+}
+
+function validHttpPort(port: number): boolean {
+  return port <= 65535;
+}
+
 /** Parse and serialize a source so display and navigation use the same host. */
 export function parseHttpSource(
   input: string,
@@ -28,7 +55,7 @@ export function parseHttpSource(
     fragment = '',
   ] = match;
   const port = +(portText ?? '');
-  if (port > 65535) return undefined;
+  if (!validHttpPort(port)) return undefined;
   const domain = address === undefined ? domainHostname(name ?? '') : ipv6Hostname(address);
   if (!domain) return undefined;
   const protocol = scheme.toLowerCase();

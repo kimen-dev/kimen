@@ -1,4 +1,4 @@
-import { absoluteHttpOrigin, offendingScheme } from '../../utils/url-scheme';
+import { hasHttpDestination } from '../ki-sources/sources-hostname';
 
 export interface KiConversationHistoryItem {
   id: string;
@@ -103,9 +103,7 @@ export function conversationHref(
   if (!hostItems || typeof item.href !== 'string') return undefined;
   const href = item.href.trim();
   if (!href || href.startsWith('//') || href.includes('\\') || /[\t\n\r]/u.test(href)) return;
-  if (offendingScheme(href)) return;
-  const scheme = /^https?:/iu.exec(href)?.[0];
-  if (scheme && !absoluteHttpOrigin(scheme.toLowerCase() + href.slice(scheme.length))) return;
+  if (/^[^/?#]*:/u.test(href) && !hasHttpDestination(href)) return;
   return href;
 }
 
