@@ -142,6 +142,8 @@ Compose Markdown explicitly, as on the web. Plain strings in a `KiMessage` body 
 
 In a guarded GenUI spec, compose a registered `ki-markdown` node inside `ki-message`. Its destinations use the surface's `allowedUrlOrigins` policy.
 
+When a native conversation announces a completed reply, it includes the state of Markdown tasks. Pass `taskCheckedLabel` and `taskUncheckedLabel` to `KiMarkdown` to localize the spoken states. The defaults are “Checked” and “Unchecked”.
+
 ## Overlays and feedback
 
 Import the component and the matching theme group by tag. Supply the alert's

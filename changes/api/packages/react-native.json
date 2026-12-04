@@ -1536,7 +1536,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiMarkdownProps {\n    allowImages?: boolean;\n    headingOffset?: number;\n    srcText?: string | undefined;\n    streaming?: boolean;\n    children?: ReactNode;\n    allowedOrigins?: readonly string[];\n    writeClipboard?: (value: string) => void | Promise<void>;\n}"
+          "signature": "interface KiMarkdownProps {\n    allowImages?: boolean;\n    headingOffset?: number;\n    srcText?: string | undefined;\n    streaming?: boolean;\n    children?: ReactNode;\n    allowedOrigins?: readonly string[];\n    taskCheckedLabel?: string;\n    taskUncheckedLabel?: string;\n    writeClipboard?: (value: string) => void | Promise<void>;\n}"
         }
       },
       "target": "./dist/ki-markdown.js"

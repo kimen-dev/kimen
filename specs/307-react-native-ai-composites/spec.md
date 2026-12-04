@@ -145,7 +145,7 @@ Feature: Native AI and content composites
 | S11 | Applies | The quote uses a logical start rule and indentation. |
 | S12 | Adapted | The native copy control supplies a 44 dp target when the host provides clipboard access. |
 | S13 | Applies | Emphasis and inline code preserve formatting. A native Note renders an alert. |
-| S14 | Applies | Task marks expose the task name and a read-only checked state. |
+| S14 | Adapted | Task marks expose the task name and a read-only checked state. Native transcript announcements use `taskCheckedLabel` and `taskUncheckedLabel` for each task. The web uses the native HTML checkbox semantics. |
 | S15 | Applies | Known alert markers route to the matching Note tone. An unknown marker stays in a quote. |
 | S16 | Applies | The native Divider separates passages and an underlined title remains a heading. |
 | S17 | Adapted | The generated block indent and a shared marker column align the list forms. |
