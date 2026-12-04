@@ -7,3 +7,4 @@
 - Check that the packed Elements loader requests only displayed components in both esbuild and Vite.
 - Resolve packed consumers from the frozen workspace installation and run the offline release audit across Chromium, Firefox, and WebKit.
 - Verify each documented install in an isolated project, enforce published dependency ranges, and report package and browser audit failures together.
+- Verify candidates with Node alone. Check startup imports for eager button code and bind the local release audit to Linux visual and capability evidence.

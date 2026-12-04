@@ -53,9 +53,25 @@ run_audit() {
   if [ "$check_status" != 0 ]; then status="$check_status"; fi
 }
 
+record_release_verdict() {
+  if [ "$status" = 0 ]; then
+    printf 'release\trelease-audit\tgreen\n' >"$evidence/verdict.tsv"
+  else
+    printf 'release\trelease-audit\tred\n' >"$evidence/verdict.tsv"
+    printf 'Release audit not verified (%s)\n' "$evidence"
+  fi
+}
+
 if [ "$release" = true ]; then
+  export KIMEN_OFFLINE_RELEASE=1 COREPACK_ENABLE_NETWORK=0 UV_OFFLINE=1 PIP_NO_INDEX=1
   export KIMEN_GATE_SCOPE=full KIMEN_REQUIRE_ANIMATION_BASELINES=1 KIMEN_REQUIRE_RELEASE_VISUALS=1
   evidence="$(mktemp -d "$candidate/evidence.XXXXXX")"
+  run_audit 'Offline release prerequisites' "$candidate/prerequisites.log" \
+    bash scripts/gates/check-release-prerequisites.sh
+  if [ "$status" != 0 ]; then
+    record_release_verdict
+    exit "$status"
+  fi
   run_audit 'Core suites' "$candidate/core.log" env KIMEN_GATE_EVIDENCE_READY=0 \
     KIMEN_GATE_EVIDENCE_FILE="$evidence/core.tsv" bash scripts/gates/gates-core.sh
   # A build or another core prerequisite can fail before the packaging step.
@@ -112,11 +128,6 @@ if [ "$release" = true ]; then
       node scripts/gates/check-capabilities.mjs --write-evidence "$evidence/capabilities.json" \
       --gate-evidence "$evidence/release-gates.tsv"
   fi
-  if [ "$status" = 0 ]; then
-    printf 'release\trelease-audit\tgreen\n' >"$evidence/verdict.tsv"
-  else
-    printf 'release\trelease-audit\tred\n' >"$evidence/verdict.tsv"
-    printf 'Release audit not verified (%s)\n' "$evidence"
-  fi
+  record_release_verdict
 fi
 exit "$status"

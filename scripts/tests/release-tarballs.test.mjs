@@ -27,8 +27,8 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
     ...['gates-suite.sh', 'gates-tarballs.sh'].map((name) =>
       copyFile(new URL(`scripts/gates/${name}`, root), join(gates, name)),
     ),
-    ...['cache-env.sh', 'gates-core.sh', 'gates-browser.sh'].map((name) =>
-      writeFile(join(gates, name), 'exit 0\n'),
+    ...['cache-env.sh', 'gates-core.sh', 'gates-browser.sh', 'check-release-prerequisites.sh'].map(
+      (name) => writeFile(join(gates, name), 'exit 0\n'),
     ),
     copyFile(
       new URL('scripts/release/compose-gate-evidence.mjs', root),
@@ -224,4 +224,20 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
     assert.equal(result.status, expected, result.stdout + result.stderr);
     assert.match(result.stdout, message);
   }
+
+  await writeFile(
+    join(gates, 'check-release-prerequisites.sh'),
+    'test "$COREPACK_ENABLE_NETWORK" = 0 && test "$UV_OFFLINE" = 1 || exit 99\n' +
+      'echo "Prepare a cross-device TMPDIR" >&2\nexit 1\n',
+  );
+  await writeFile(calls, '');
+  const blocked = spawnSync(
+    'bash',
+    ['scripts/gates/gates-tarballs.sh', '--release', join(checkout, 'unprepared'), cache],
+    { ...options, env: { ...options.env, FIXTURE_SUITES: suites, FIXTURE_MISSING: '' } },
+  );
+  assert.equal(blocked.status, 1, blocked.stdout + blocked.stderr);
+  assert.match(blocked.stdout, /Prepare a cross-device TMPDIR/u);
+  assert.match(blocked.stdout, /Release audit not verified/u);
+  assert.equal(await readFile(calls, 'utf8'), '');
 });

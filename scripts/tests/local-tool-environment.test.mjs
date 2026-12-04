@@ -100,3 +100,31 @@ printf '%s\\n' "$*" >> "$UV_CACHE_DIR/invocations"
     ),
   );
 });
+
+test('S6 an offline release refuses an unprepared Semgrep and never launches uvx', async (t) => {
+  const fixture = await mkdtemp(join(await realpath(tmpdir()), 'kimen-semgrep-offline-'));
+  t.after(() => rm(fixture, { force: true, recursive: true }));
+  const marker = join(fixture, 'uvx-called');
+  await writeFile(join(fixture, 'semgrep'), '#!/usr/bin/env bash\necho 0.0.0\n', { mode: 0o755 });
+  await writeFile(join(fixture, 'uvx'), '#!/usr/bin/env bash\ntouch "$FIXTURE_UVX"\n', {
+    mode: 0o755,
+  });
+  const environment = {
+    ...process.env,
+    PATH: `${fixture}${delimiter}${process.env.PATH}`,
+    TMPDIR: fixture,
+    KIMEN_CACHE_ROOT: join(fixture, 'cache'),
+    KIMEN_OFFLINE_RELEASE: '1',
+    FIXTURE_UVX: marker,
+  };
+  for (const flags of [[], ['--preflight']]) {
+    const result = spawnSync('bash', ['scripts/gates/semgrep-scan.sh', ...flags], {
+      cwd: root,
+      encoding: 'utf8',
+      env: environment,
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /offline release requires prepared Semgrep/u);
+    await assert.rejects(readFile(marker), { code: 'ENOENT' });
+  }
+});
