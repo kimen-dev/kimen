@@ -852,3 +852,68 @@ test('[S10] bootstrap classifies optional instance fields against the released e
     'major',
   );
 });
+
+function legacyClassSurface(version, members) {
+  const surface = aSurface({ elementsVersion: version });
+  const elements = surface.packages[elementsPackage];
+  elements.modules = {
+    '.': {
+      target: elements.exports['.'].target,
+      declaration: './dist/index.d.ts',
+      symbols: {
+        KiButton: {
+          kinds: ['type', 'value'],
+          signature: `export declare class KiButton {\n${members.join('\n')}\n}`,
+        },
+      },
+    },
+  };
+  return surface;
+}
+
+test('[S10] an earlier major declaration cannot authorize removal from the latest published class', async () => {
+  const { createPublicApiDeclaration, createPublicApiSnapshot, evaluatePublicApiChange } =
+    await loadSubject();
+  const baseline = createPublicApiSnapshot(legacyClassSurface('0.0.0', ['    label: number;']));
+  const earlier = legacyClassSurface('1.2.0', ['    label: string;']);
+  const latest = legacyClassSurface('1.3.0', ['    label: string;', '    hint?: string;']);
+  const candidate = createPublicApiSnapshot(earlier);
+  const publishedClasses = (surface) => ({
+    '.': surface.packages[elementsPackage].modules['.'].symbols,
+  });
+  const oldDeclaration = createPublicApiDeclaration({
+    baseline,
+    candidate,
+    release: 'major',
+    reason: 'Change the type of the label.',
+  });
+  const options = { baseline, candidate, declarations: [oldDeclaration] };
+  assert.equal(
+    evaluatePublicApiChange({
+      ...options,
+      releasedNamespaces: publishedClasses(earlier),
+    }).decision,
+    'passed',
+  );
+
+  const releasedNamespaces = publishedClasses(latest);
+  const reversal = evaluatePublicApiChange({ ...options, releasedNamespaces });
+  assert.equal(reversal.release, 'major');
+  assert.equal(reversal.decision, 'blocked');
+  assert.match(reversal.reasons.join('\n'), /Stale declaration for public API delta: .*KiButton/u);
+
+  const newDeclaration = createPublicApiDeclaration({
+    ...options,
+    releasedNamespaces,
+    release: 'major',
+    reason: 'Remove the published hint field.',
+  });
+  assert.equal(
+    evaluatePublicApiChange({
+      ...options,
+      releasedNamespaces,
+      declarations: [oldDeclaration, newDeclaration],
+    }).decision,
+    'passed',
+  );
+});
