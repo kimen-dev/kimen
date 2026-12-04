@@ -1,0 +1,524 @@
+// @spec:295-react-native-expo-gallery
+import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
+import { requireNativeModule } from 'expo';
+import { useState } from 'react';
+import {
+  AccessibilityInfo,
+  Dimensions,
+  I18nManager,
+  Image,
+  Platform,
+  StyleSheet,
+  View,
+  processColor,
+} from 'react-native';
+import type * as ReactNative from 'react-native';
+import manifest from '../../../packages/react-native/native-components.json';
+import { components, themes } from '../generated/registry';
+import { Example } from '../src/Example';
+import { ComponentPage, Gallery, pages } from '../src/Gallery';
+import { Presentation } from '../src/Presentation';
+import { copy } from '../src/copy';
+import type { Fixture, FixtureNode, Page } from '../src/model';
+import { initialAppearance, schemes } from '../src/model';
+
+jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
+
+jest.mock('react-native', () => {
+  const native = jest.requireActual<typeof ReactNative>('react-native');
+  // The Jest renderer has no window insets. Keep the compatibility view as a host
+  // View in this environment while exercising Kimen's real overlay components.
+  return Object.defineProperties(
+    {},
+    {
+      ...Object.getOwnPropertyDescriptors(native),
+      SafeAreaView: { value: native.View },
+    },
+  );
+});
+
+let warning: jest.SpiedFunction<typeof console.warn>;
+let error: jest.SpiedFunction<typeof console.error>;
+beforeEach(() => {
+  jest.useFakeTimers();
+  warning = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+afterEach(async () => {
+  try {
+    await cleanup();
+    expect({ warnings: warning.mock.calls, errors: error.mock.calls }).toEqual({
+      warnings: [],
+      errors: [],
+    });
+  } finally {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  }
+});
+
+const includesTag = (node: Fixture, tag: string): boolean =>
+  typeof node !== 'string' &&
+  (node.tag === tag ||
+    [...node.children, ...Object.values(node.slots).flat()].some((child) =>
+      includesTag(child, tag),
+    ));
+
+it('S1 has a real example and a native view for every manifest entry', () => {
+  const inventory = Object.keys(manifest).sort();
+  expect(pages.map(({ tag }) => tag).sort()).toEqual(inventory);
+  expect(Object.keys(components).sort()).toEqual(inventory);
+  expect(themes.length).toBeGreaterThan(0);
+  for (const { tag, examples } of pages) {
+    expect(examples.length).toBeGreaterThan(0);
+    expect(examples.every((example) => includesTag(example, tag))).toBe(true);
+  }
+});
+
+function TestPage({
+  page,
+  reference,
+  referenceIndex,
+}: {
+  readonly page: Page;
+  readonly reference: FixtureNode;
+  readonly referenceIndex: number;
+}) {
+  const [active, setActive] = useState(0);
+  return (
+    <>
+      <ComponentPage page={page} active={active} setActive={setActive} />
+      <View testID="direct-fixture">
+        <Example key={referenceIndex} node={reference} />
+      </View>
+    </>
+  );
+}
+
+// Compare the mounted host output with the same authored fixture mounted directly.
+// Capture stable content and paint rather than instance refs or animated values.
+function renderedOutcome(host: ReturnType<typeof screen.getByTestId> | string): unknown {
+  if (typeof host === 'string') return host;
+  const props = host.props;
+  const style = StyleSheet.flatten(props['style']);
+  return {
+    type: host.type,
+    role: props['role'] ?? props['accessibilityRole'],
+    label: props['accessibilityLabel'],
+    state: props['accessibilityState'],
+    value: props['accessibilityValue'] ?? props['value'],
+    source: props['source'],
+    path: props['d'],
+    background: style?.backgroundColor,
+    ink: style?.color ?? props['color'],
+    width: style?.width ?? props['width'],
+    height: style?.height ?? props['height'],
+    children: host.children.map(renderedOutcome),
+  };
+}
+
+const appearances = themes.flatMap((theme) => schemes.map((scheme) => ({ theme, scheme })));
+const combinations = pages.flatMap((page) =>
+  appearances.map(({ theme, scheme }) => ({
+    tag: page.tag,
+    themeId: theme.id,
+    theme,
+    scheme,
+    page,
+  })),
+);
+
+it.each(combinations)(
+  'S1 renders every $tag state with $themeId $scheme without diagnostics',
+  async ({ theme, scheme, page }) => {
+    const [first] = page.examples;
+    if (!first) throw new Error(`Missing fixture for ${page.tag}`);
+    const withReference = (reference: FixtureNode, referenceIndex: number) => (
+      <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme }}>
+        <TestPage page={page} reference={reference} referenceIndex={referenceIndex} />
+      </Presentation>
+    );
+    const view = await render(withReference(first, 0));
+    expect(screen.getByRole('header', { name: page.tag })).toBeVisible();
+    const total = page.examples.length;
+    for (const [state, fixture] of page.examples.entries()) {
+      if (state > 0) await view.rerender(withReference(fixture, state));
+      await act(async () => {
+        await jest.runOnlyPendingTimersAsync();
+      });
+      const example = screen.getByTestId(`example:${page.tag}`);
+      const reference = screen.getByTestId('direct-fixture').children.map(renderedOutcome);
+      expect(reference.length).toBeGreaterThan(0);
+      expect(example.children.map(renderedOutcome)).toEqual(reference);
+      if (total === 1) continue;
+      const last = state === total - 1;
+      expect(screen.getByText(copy.state(state, total))).toBeVisible();
+      const next = screen.getByRole('button', { name: copy.next, disabled: last });
+      if (!last) await fireEvent.press(next);
+    }
+  },
+);
+
+it('S1 preserves code lines, highlights, indentation and literal markup', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-code-block');
+  expect(screen.getByText('const size = load(3);')).toBeVisible();
+  expect(screen.getByLabelText('TypeScript · main.ts').props['accessibilityHint']).toMatch(/: 3$/u);
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByLabelText('json · settings.json').props['accessibilityValue'].text).toContain(
+    '\n  "enabled": true\n',
+  );
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByText('This is literal <text>.')).toBeVisible();
+});
+
+it('S1 keeps the authored combobox selections interactive', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-combobox');
+  expect(screen.queryByText('bug')).toBeVisible();
+  expect(screen.queryByText('search')).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByRole('combobox').props['value']).toBe('Ana Ruiz');
+  await fireEvent.changeText(screen.getByRole('combobox'), 'Juan');
+  await fireEvent.press(screen.getByRole('option', { name: 'Juan Anton' }));
+  expect(screen.getByRole('combobox').props['value']).toBe('Juan Anton');
+});
+
+async function openComponent(tag: string) {
+  await fireEvent.changeText(screen.getByLabelText(copy.search), tag);
+  await fireEvent.press(screen.getByRole('button', { name: tag }));
+}
+
+it.each([
+  ['ki-dialog', 'Confirm changes'],
+  ['ki-drawer', 'Share incident'],
+])('S1 opens and closes %s using a touch target of at least 44 dp', async (tag, heading) => {
+  await render(<Gallery />);
+  await openComponent(tag);
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'compact' }));
+  const opener = () => screen.getByRole('button', { name: copy.open });
+  const style = StyleSheet.flatten(opener().props['style']);
+  expect(style?.minHeight).toBeGreaterThanOrEqual(44);
+  expect(style?.minWidth).toBeGreaterThanOrEqual(44);
+  await fireEvent.press(opener());
+  expect(screen.getByText(heading)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  await act(async () => {
+    await jest.runAllTimersAsync();
+  });
+  expect(screen.queryByText(heading)).toBeNull();
+  expect(opener()).toBeVisible();
+});
+
+it('S2 searches the inventory and S1 opens an example page', async () => {
+  await render(<Gallery />);
+  await fireEvent.changeText(screen.getByLabelText(copy.search), 'icon button');
+  expect(screen.queryByRole('button', { name: 'ki-checkbox' })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'ki-icon-button' }));
+  expect(screen.getByTestId('example:ki-icon-button')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByText(/^State 2 of /u)).toBeVisible();
+});
+
+it('S3 updates the example when appearance controls change on its open page', async () => {
+  const dimensions = Dimensions.get('window');
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...dimensions, fontScale: 1 });
+  await render(<Gallery />);
+  await openComponent('ki-button');
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+
+  const choose = async (name: string, previous: string) => {
+    await fireEvent.press(screen.getByRole('radio', { name, checked: false }));
+    expect(screen.getByRole('radio', { name, checked: true })).toBeVisible();
+    expect(screen.getByRole('radio', { name: previous, checked: false })).toBeVisible();
+  };
+  const toggle = async (name: string) => {
+    await fireEvent.press(screen.getByRole('checkbox', { name, checked: false }));
+    expect(screen.getByRole('checkbox', { name, checked: true })).toBeVisible();
+  };
+  const button = () => screen.getByRole('button', { name: 'secondary' });
+  const label = () => screen.getByText('secondary');
+  const paint = () => {
+    const [surface] = button().queryAll(
+      (node) => typeof StyleSheet.flatten(node.props['style'])?.borderWidth === 'number',
+    );
+    if (!surface) throw new Error('Missing button surface');
+    return StyleSheet.flatten(surface.props['style']);
+  };
+  const light = paint().backgroundColor;
+  await choose('dark', 'light');
+  expect(paint().backgroundColor).not.toBe(light);
+
+  for (const { id } of themes) expect(screen.getByRole('radio', { name: id })).toBeOnTheScreen();
+  const currentTheme = themes.find(({ id }) =>
+    screen.queryByRole('radio', { name: id, checked: true }),
+  );
+  const nextTheme = themes.find(({ id }) =>
+    screen.queryByRole('radio', { name: id, checked: false }),
+  );
+  if (!currentTheme || !nextTheme) throw new Error('Expected another registered theme');
+  const dark = paint().backgroundColor;
+  await choose(nextTheme.id, currentTheme.id);
+  expect(paint().backgroundColor).not.toBe(dark);
+
+  const defaultHeight = paint().minHeight;
+  await choose('touch', 'default');
+  expect(paint().minHeight).toBeGreaterThan(defaultHeight);
+
+  const fontSize = StyleSheet.flatten(label().props['style']).fontSize;
+  await toggle(copy.largeText);
+  expect(StyleSheet.flatten(label().props['style']).fontSize).toBe(fontSize * 2);
+
+  const defaultContrast = paint().backgroundColor;
+  await toggle(copy.contrast);
+  expect(paint().backgroundColor).not.toBe(defaultContrast);
+
+  await fireEvent(button(), 'pressIn');
+  expect(paint().transform).toEqual([{ scale: expect.any(Number) }]);
+  await toggle(copy.motion);
+  expect(paint().transform).toBeUndefined();
+});
+
+it.each([
+  ['ios', false, 'm9 18 6-6-6-6'],
+  ['ios', true, 'm15 18-6-6 6-6'],
+  ['android', false, 'm9 18 6-6-6-6'],
+  ['android', true, 'm15 18-6-6 6-6'],
+] as const)('S3 mirrors the breadcrumb on %s with RTL=%s', async (platform, rtl, glyph) => {
+  jest.replaceProperty(Platform, 'OS', platform);
+  jest.replaceProperty(I18nManager, 'isRTL', rtl);
+  await render(<Gallery />);
+  await fireEvent.changeText(screen.getByLabelText(copy.search), 'ki-breadcrumb');
+  await fireEvent.press(screen.getByRole('button', { name: 'ki-breadcrumb' }));
+  const example = screen.getByTestId('example:ki-breadcrumb');
+  expect(example.queryAll((node) => node.props['d'] === glyph).length).toBeGreaterThan(0);
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  expect(screen.getByText(copy.layoutDirection(rtl ? 'rtl' : 'ltr'))).toBeVisible();
+});
+
+it('S4 exposes the device checks and S5 keeps completion local to each component', async () => {
+  const openChecks = async (tag: string) => {
+    await fireEvent.changeText(screen.getByLabelText(copy.search), tag);
+    await fireEvent.press(screen.getByRole('button', { name: tag }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+  };
+  const textCheck = { name: /^200% text/u };
+  const showIndex = () => fireEvent.press(screen.getByRole('button', { name: copy.index }));
+  await render(<Gallery />);
+  await openChecks('ki-button');
+  const compact = { name: '002-ki-button S38. Test compact layout at 200% font scaling.' };
+  await fireEvent.press(screen.getByRole('checkbox', { ...compact, checked: false }));
+  expect(screen.getByRole('checkbox', { ...compact, checked: true })).toBeOnTheScreen();
+  expect(screen.getByRole('checkbox', { name: /^(VoiceOver|TalkBack)/u })).toBeOnTheScreen();
+  expect(screen.getByRole('checkbox', { name: /^Hardware keyboard/u })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('checkbox', { ...textCheck, checked: false }));
+  await showIndex();
+  await openChecks('ki-icon');
+  expect(screen.getByRole('checkbox', { ...textCheck, checked: false })).toBeOnTheScreen();
+  await showIndex();
+  await openChecks('ki-button');
+  expect(screen.getByRole('checkbox', { ...textCheck, checked: true })).toBeOnTheScreen();
+});
+
+it('S5 returns from the device checklist to the same example state', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-button');
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByRole('button', { name: 'secondary' })).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.examples }));
+  expect(screen.getByText(/^State 2 of /u)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'secondary' })).toBeVisible();
+});
+
+it('S4 lists the drawer handle and scrim gesture outcomes', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-drawer');
+  await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+  for (const name of [
+    '103-ki-drawer S5. Swipe down from the handle. The bottom drawer closes.',
+    '103-ki-drawer S6. Try a short or sideways gesture on the handle. The bottom drawer stays open.',
+    '103-ki-drawer S16. Start a press in the drawer and release it on the scrim. The drawer stays open.',
+  ]) {
+    await fireEvent.press(screen.getByRole('checkbox', { name, checked: false }));
+    expect(screen.getByRole('checkbox', { name, checked: true })).toBeVisible();
+  }
+});
+
+it.each([
+  ['ki-switch', 'switch', 'Notifications'],
+  ['ki-checkbox', 'checkbox', 'Unchecked'],
+] as const)('S1 toggles the standalone %s in both directions', async (tag, role, name) => {
+  await render(<Gallery />);
+  await openComponent(tag);
+  await fireEvent.press(screen.getByRole(role, { name, checked: false }));
+  await fireEvent.press(screen.getByRole(role, { name, checked: true }));
+  expect(screen.getByRole(role, { name, checked: false })).toBeVisible();
+});
+
+it.each(appearances)(
+  'S1 keeps decorative button glyphs visible in $theme.id $scheme',
+  async ({ theme, scheme }) => {
+    const page = pages.find(({ tag }) => tag === 'ki-button');
+    const fixture = page?.examples.find(({ children }) => children.includes('Start and end'));
+    if (!fixture) throw new Error('Missing button slot fixture');
+    await render(
+      <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme }}>
+        <Example node={fixture} />
+      </Presentation>,
+    );
+    const button = screen.getByRole('button', { name: 'Start and end' });
+    const textInk = StyleSheet.flatten(screen.getByText('Start and end').props['style']).color;
+    const [surface] = button.queryAll(
+      (node) => typeof StyleSheet.flatten(node.props['style'])?.borderWidth === 'number',
+    );
+    const fill = StyleSheet.flatten(surface?.props['style'])?.backgroundColor;
+    const glyphs = button.queryAll((node) => String(node.type).startsWith('RNSVGSvg'));
+    expect(glyphs).toHaveLength(2);
+    for (const glyph of glyphs) {
+      expect(glyph.props['color']).toBe(textInk);
+      expect(contrast(glyph.props['color'], fill)).toBeGreaterThanOrEqual(3);
+    }
+  },
+);
+
+function luminance(color: ReactNative.ColorValue): number {
+  const packed = processColor(color);
+  if (typeof packed !== 'number' || packed >>> 24 !== 255)
+    throw new Error('Expected opaque button paint');
+  const linear = (shift: number) => {
+    const channel = ((packed >>> shift) & 255) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * linear(16) + 0.7152 * linear(8) + 0.0722 * linear(0);
+}
+
+function contrast(ink: ReactNative.ColorValue, fill: ReactNative.ColorValue): number {
+  const light = luminance(ink) + 0.05;
+  const dark = luminance(fill) + 0.05;
+  return Math.max(light, dark) / Math.min(light, dark);
+}
+
+it('S1 gives a projected tooltip anchor a full touch target and preserves its long press', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-tooltip');
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('checkbox', { name: copy.motion }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  const anchor = screen.getByRole('button', { name: 'Retention' });
+  const style = StyleSheet.flatten(anchor.props['style']);
+  expect(style?.minHeight).toBeGreaterThanOrEqual(44);
+  expect(style?.minWidth).toBeGreaterThanOrEqual(44);
+  await fireEvent(anchor, 'longPress', { defaultPrevented: false });
+  expect(screen.getByText('Grace period', { includeHiddenElements: true })).toBeOnTheScreen();
+  await fireEvent(anchor, 'pressOut');
+  await act(async () => {
+    await jest.runAllTimersAsync();
+  });
+  expect(screen.queryByText('Grace period', { includeHiddenElements: true })).toBeNull();
+});
+
+it('S1 a projected popover anchor preserves its press action', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-popover');
+  await fireEvent.press(screen.getByRole('button', { name: 'Filters', expanded: false }));
+  expect(
+    screen.getByRole('button', { name: 'Filters', expanded: true, includeHiddenElements: true }),
+  ).toBeOnTheScreen();
+});
+
+it.each(['Cancel', 'Confirm'])(
+  'S1 closes the dialog through its authored %s action',
+  async (name) => {
+    await render(<Gallery />);
+    await openComponent('ki-dialog');
+    await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+    await fireEvent.press(screen.getByRole('button', { name }));
+    await act(async () => {
+      await jest.runAllTimersAsync();
+    });
+    expect(screen.queryByText('Confirm changes')).toBeNull();
+    expect(screen.getByRole('button', { name: copy.open })).toBeVisible();
+  },
+);
+
+it.each(['ios', 'android'] as const)(
+  'S1 loads the Metro image in both fit modes on %s and refuses data',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    const uri = `http://192.0.2.1:8081/assets/assets/hills.png?platform=${platform}`;
+    jest
+      .spyOn(Image, 'resolveAssetSource')
+      .mockReturnValue({ uri, width: 480, height: 270, scale: 1 });
+    await render(<Gallery />);
+    await openComponent('ki-image');
+    for (const [caption, fit] of [
+      ['Square crop', 'cover'],
+      ['Whole image', 'contain'],
+    ] as const) {
+      expect(screen.getByText(caption)).toBeVisible();
+      const [image] = screen
+        .getByTestId('example:ki-image')
+        .queryAll((node) => node.props['resizeMode'] === fit);
+      if (!image) throw new Error(`The ${caption} fixture did not render its image`);
+      expect(image.props['source']).toEqual({ uri });
+      await fireEvent(image, 'load', { nativeEvent: { source: { width: 480, height: 270 } } });
+      expect(screen.getByLabelText('Low green hills under a pale sky')).toBeVisible();
+      await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+    }
+    expect(screen.getByText('Source refused')).toBeVisible();
+    expect(screen.getByLabelText('Image unavailable: Office floor plan')).toBeVisible();
+    expect(
+      screen.getByTestId('example:ki-image').queryAll((node) => node.props['source']),
+    ).toHaveLength(0);
+  },
+);
+
+it('S1 copies the exact authored text and announces success or the missing source', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const nativeWrite = jest
+    .fn<(text: string, options: Record<string, never>) => Promise<boolean>>()
+    .mockResolvedValue(true);
+  jest.mocked(requireNativeModule).mockReturnValueOnce({ setStringAsync: nativeWrite });
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+  await render(<Gallery />);
+  await openComponent('ki-copy-button');
+  const next = () => fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await next();
+  await next();
+  await next();
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy token' }));
+  expect(requireNativeModule).toHaveBeenCalledWith('ExpoClipboard');
+  expect(nativeWrite).toHaveBeenCalledTimes(1);
+  expect(nativeWrite).toHaveBeenCalledWith('token', {});
+  expect(announce).toHaveBeenLastCalledWith('Copied', { queue: true });
+
+  await next();
+  await next();
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy code' }));
+  expect(announce).toHaveBeenLastCalledWith("Couldn't copy", { queue: true });
+  expect(nativeWrite).toHaveBeenCalledTimes(1);
+});
+
+it('S1 renders the linked titles from the authored sources list', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-sources');
+  expect(screen.getByRole('button', { name: '2 sources', expanded: true })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Findings' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Study design' })).toBeVisible();
+});
+
+it('S1 resolves citation buttons against the authored source roster', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-citation');
+  expect(screen.getByRole('button', { name: 'Source 1: Procedure' })).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Source 2: Sample' }));
+  expect(
+    screen.getByRole('link', { name: 'Sample', includeHiddenElements: true }),
+  ).toBeOnTheScreen();
+});

@@ -1,0 +1,262 @@
+import type { KiSwitchProps } from '@kimen/react-native/ki-switch';
+import { KiTableContent } from '@kimen/react-native/ki-table';
+import type { KiTableContentProps } from '@kimen/react-native/ki-table';
+import { useKimenTheme } from '@kimen/react-native/theme';
+import type { NativeComponentTag } from '@kimen/react-native/theme';
+import { createElement, useRef, useState } from 'react';
+import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
+import { Image, Pressable, View } from 'react-native';
+import type { PressableProps } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import hills from '../assets/hills.png';
+import { components } from '../generated/registry';
+import { writeClipboard } from './clipboard';
+import { Action, GalleryText } from './controls';
+import { copy } from './copy';
+import type { Fixture, FixtureNode } from './model';
+
+type FixtureProps = Readonly<Record<string, unknown>>;
+
+function metroImageUri() {
+  const uri = Image.resolveAssetSource(hills)?.uri;
+  return uri && /^https?:\/\//u.test(uri) ? uri : '';
+}
+
+function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps): ReactNode {
+  // The generator projects only values and slots admitted by this tag's contract.
+  const Component = components[node.tag as NativeComponentTag] as ComponentType<FixtureProps>;
+  const slots = Object.fromEntries(
+    Object.entries(node.slots).map(([name, content]) => {
+      const rendered = content.map((item, index) => paint(item, index));
+      return [name, rendered.length === 1 ? rendered[0] : rendered];
+    }),
+  );
+  const props =
+    node.tag === 'ki-image' && node.props['src'] === 'metro-asset:hills'
+      ? { ...node.props, src: metroImageUri() }
+      : node.props;
+  const clipboard =
+    node.tag === 'ki-copy-button' || node.tag === 'ki-code-block' ? { writeClipboard } : undefined;
+  return createElement(
+    Component,
+    { key, ...props, ...slots, ...clipboard, ...overrides },
+    ...node.children.map((child, index) =>
+      // The checkbox group identifies members by their native component type.
+      node.tag === 'ki-checkbox-group' && typeof child !== 'string' && child.tag === 'ki-checkbox'
+        ? nativeExample(child, index)
+        : paint(child, index),
+    ),
+  );
+}
+
+function paint(node: Fixture, key: number): ReactNode {
+  if (typeof node === 'string') return node;
+  switch (node.tag) {
+    case 'ki-checkbox':
+    case 'ki-switch':
+      return <CheckedExample key={key} node={node} />;
+    case 'table':
+      return <KiTableContent key={key} {...(node.props as unknown as KiTableContentProps)} />;
+    case 'svg':
+    case 'image':
+      return <Media key={key} node={node} />;
+    case 'trigger':
+      return <FixtureTrigger key={key} label={String(node.props['label'])} />;
+    case 'heading':
+      return (
+        <GalleryText key={key} heading>
+          {node.children.filter((child) => typeof child === 'string').join(' ')}
+        </GalleryText>
+      );
+    case 'group':
+      return (
+        <View key={key}>
+          {node.children.map((child, index) =>
+            typeof child === 'string' ? (
+              <GalleryText key={index}>{child}</GalleryText>
+            ) : (
+              paint(child, index)
+            ),
+          )}
+        </View>
+      );
+    default:
+      return nativeExample(node, key);
+  }
+}
+
+function FixtureTrigger({
+  label,
+  ...pressable
+}: PressableProps & {
+  readonly label: string;
+  readonly ref?: Ref<ComponentRef<typeof Pressable>>;
+}) {
+  const { tokens } = useKimenTheme();
+  const target = tokens['ki-layout-touch-target'];
+  return (
+    <Pressable
+      {...pressable}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      focusable
+      style={{ minWidth: target, minHeight: target, justifyContent: 'center' }}
+    >
+      <GalleryText>{label}</GalleryText>
+    </Pressable>
+  );
+}
+
+function isTrigger(node: Fixture | undefined): node is FixtureNode {
+  return typeof node === 'object' && node.tag === 'trigger';
+}
+
+function dialogFooter(node: FixtureNode, close: () => void): FixtureProps {
+  const footer = node.slots['footer'] ?? [];
+  const lastAction = footer.filter(isTrigger).at(-1);
+  if (!lastAction) return {};
+  // The authored footer orders Cancel before Confirm. The primary action uses
+  // the dialog's native confirmation callback.
+  return {
+    confirmLabel: String(lastAction.props['label']),
+    footer: footer
+      .filter((item) => item !== lastAction)
+      .map((item, index) =>
+        isTrigger(item) ? (
+          <FixtureTrigger
+            key={index}
+            label={String(item.props['label'])}
+            onPress={close}
+            onAccessibilityTap={close}
+          />
+        ) : (
+          paint(item, index)
+        ),
+      ),
+  };
+}
+
+interface GlyphPath {
+  readonly d: string;
+  readonly fill?: string;
+  readonly stroke?: string;
+  readonly 'stroke-width'?: string;
+}
+
+function Media({ node }: { readonly node: FixtureNode }) {
+  const { tokens } = useKimenTheme();
+  const size = tokens['ki-icon-size-md'] ?? tokens['ki-layout-spacing-lg'];
+  if (node.tag === 'image' && typeof node.props['uri'] === 'string') {
+    return (
+      <Image
+        source={{ uri: node.props['uri'] }}
+        accessibilityLabel={String(node.props['label'] ?? '')}
+        style={{ width: size, height: size }}
+      />
+    );
+  }
+  const paths = node.props['paths'] as readonly GlyphPath[];
+  const ink = tokens['ki-text-high-em'];
+  function color(value: string) {
+    const [, name] = /^var\(--(ki-[\w-]+)\)$/u.exec(value) ?? [];
+    if (!name) return value;
+    const token = tokens[name as keyof typeof tokens];
+    return typeof token === 'string' ? token : ink;
+  }
+
+  return (
+    <Svg
+      accessible={false}
+      width={size}
+      height={size}
+      color={ink}
+      viewBox={String(node.props['viewBox'] ?? '')}
+      fill={color(String(node.props['fill'] ?? 'currentColor'))}
+    >
+      {paths.map((path, index) => (
+        <Path
+          key={index}
+          d={path.d}
+          {...(path.fill ? { fill: color(path.fill) } : {})}
+          {...(path.stroke ? { stroke: color(path.stroke) } : {})}
+          {...(path['stroke-width'] ? { strokeWidth: path['stroke-width'] } : {})}
+        />
+      ))}
+    </Svg>
+  );
+}
+
+const modalExamples = new Set(['ki-dialog', 'ki-drawer']);
+
+// Echo the native value event for fixtures whose authored state is controlled.
+const valueEvents: Readonly<Partial<Record<string, string>>> = {
+  'ki-combobox': 'onChange',
+  'ki-date-picker': 'onInput',
+  'ki-input': 'onInput',
+  'ki-number-input': 'onChange',
+  'ki-prompt-input': 'onInput',
+  'ki-radio-group': 'onChange',
+  'ki-rating': 'onKiChange',
+  'ki-segmented-control': 'onKiChange',
+  'ki-select': 'onChange',
+  'ki-slider': 'onInput',
+  'ki-tabs': 'onKiChange',
+  'ki-textarea': 'onInput',
+  'ki-time-input': 'onInput',
+  'ki-time-slot-picker': 'onKiChange',
+};
+
+function CheckedExample({ node }: { readonly node: FixtureNode }) {
+  const [checked, setChecked] = useState(node.props['checked'] === true);
+  const control: Pick<KiSwitchProps, 'checked' | 'onChange'> = {
+    checked,
+    onChange: ({ checked: next }) => setChecked(next),
+  };
+  return <>{nativeExample(node, 0, control)}</>;
+}
+
+function ValueExample({ node, event }: { readonly node: FixtureNode; readonly event: string }) {
+  const [value, setValue] = useState(node.props['value']);
+  return (
+    <>
+      {nativeExample(node, 0, {
+        value,
+        [event]: (detail: { readonly value: unknown }) => setValue(detail.value),
+      })}
+    </>
+  );
+}
+
+export function Example({ node }: { readonly node: FixtureNode }) {
+  const [open, setOpen] = useState(false);
+  const openerRef = useRef<ComponentRef<typeof Pressable>>(null);
+  if (modalExamples.has(node.tag)) {
+    const close = () => setOpen(false);
+    return (
+      <>
+        <Action label={copy.open} onPress={() => setOpen(true)} ref={openerRef} />
+        {nativeExample(node, 0, {
+          ...(node.tag === 'ki-dialog' ? dialogFooter(node, close) : {}),
+          open,
+          openerRef,
+          onKiClose: close,
+          onKiConfirm: close,
+        })}
+      </>
+    );
+  }
+  if (node.tag === 'ki-popover' || node.tag === 'ki-menu') {
+    const slot = node.tag === 'ki-menu' ? 'anchor' : 'for';
+    const props = { ...node.props };
+    delete props['open'];
+    return nativeExample(
+      { ...node, props },
+      0,
+      node.slots[slot] ? {} : { [slot]: <FixtureTrigger label={copy.open} /> },
+    );
+  }
+  const valueEvent = valueEvents[node.tag];
+  if (valueEvent && (Object.hasOwn(node.props, 'value') || node.tag === 'ki-radio-group'))
+    return <ValueExample node={node} event={valueEvent} />;
+  return <>{paint(node, 0)}</>;
+}

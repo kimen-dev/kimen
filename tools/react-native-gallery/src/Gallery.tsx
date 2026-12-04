@@ -1,0 +1,268 @@
+import { useKimenTheme } from '@kimen/react-native/theme';
+import { useEffect, useState } from 'react';
+import { BackHandler, FlatList, Platform, StatusBar, TextInput, View } from 'react-native';
+import generatedPages from '../generated/pages.json';
+import { themes } from '../generated/registry';
+import { Example } from './Example';
+import { Presentation } from './Presentation';
+import { Action, AppearanceControls, GalleryText } from './controls';
+import { baselineChecks, copy } from './copy';
+import type { Appearance, Page } from './model';
+import { initialAppearance, visiblePages } from './model';
+
+// The manifest and the projection script validate all generated routes.
+export const pages = generatedPages as readonly Page[];
+
+const checksFor = (page: Page) => [...baselineChecks(Platform.OS === 'ios'), ...page.checks];
+
+export function ComponentPage({
+  page,
+  active,
+  setActive,
+}: {
+  readonly page: Page;
+  readonly active: number;
+  readonly setActive: (index: number) => void;
+}) {
+  const { tokens } = useKimenTheme();
+  const gap = tokens['ki-layout-spacing-md'];
+  const example = page.examples[active];
+  if (!example) throw new Error(`Missing example ${active} for ${page.tag}`);
+  return (
+    <View style={{ gap }}>
+      <GalleryText heading>{page.tag}</GalleryText>
+      {page.examples.length > 1 && (
+        <View style={{ gap }}>
+          <GalleryText>{copy.state(active, page.examples.length)}</GalleryText>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
+            <Action
+              label={copy.previous}
+              disabled={active === 0}
+              onPress={() => setActive(active - 1)}
+            />
+            <Action
+              label={copy.next}
+              disabled={active === page.examples.length - 1}
+              onPress={() => setActive(active + 1)}
+            />
+          </View>
+        </View>
+      )}
+      <View
+        testID={`example:${page.tag}`}
+        style={{
+          backgroundColor: tokens['ki-card-bg'],
+          borderRadius: tokens['ki-card-radius'],
+          padding: gap,
+        }}
+      >
+        <Example key={active} node={example} />
+      </View>
+    </View>
+  );
+}
+
+function DeviceChecklist({
+  page,
+  done,
+  toggle,
+}: {
+  readonly page: Page;
+  readonly done: ReadonlySet<string>;
+  readonly toggle: (id: string) => void;
+}) {
+  const { tokens } = useKimenTheme();
+  const checks = checksFor(page);
+  return (
+    <View style={{ gap: tokens['ki-layout-spacing-md'] }}>
+      <GalleryText heading>{page.tag}</GalleryText>
+      <GalleryText heading>{copy.checklist}</GalleryText>
+      <GalleryText>{copy.checkDescription}</GalleryText>
+      <GalleryText>{copy.completion(done.size, checks.length)}</GalleryText>
+      {checks.map(({ id, outcome }) => (
+        <Action
+          key={id}
+          role="checkbox"
+          label={id.includes(' ') ? `${id}. ${outcome}` : outcome}
+          checked={done.has(id)}
+          onPress={() => toggle(id)}
+        />
+      ))}
+    </View>
+  );
+}
+
+const unchecked = new Set<string>();
+function defaultTheme() {
+  const theme = themes[0];
+  if (!theme) throw new Error('The native gallery needs at least one theme');
+  return theme;
+}
+const availableTheme = defaultTheme();
+
+export function Gallery() {
+  const [settings, setSettings] = useState(() => initialAppearance(availableTheme.id));
+  const theme = themes.find(({ id }) => id === settings.themeId) ?? availableTheme;
+  return (
+    <Presentation theme={theme} settings={settings}>
+      <GalleryRoutes
+        settings={settings}
+        update={(next) => setSettings((current) => ({ ...current, ...next }))}
+      />
+    </Presentation>
+  );
+}
+
+function GalleryRoutes({
+  settings,
+  update,
+}: {
+  readonly settings: Appearance;
+  readonly update: (next: Partial<Appearance>) => void;
+}) {
+  const { direction, tokens, typography } = useKimenTheme();
+  const [query, setQuery] = useState('');
+  const [route, setRoute] = useState<{ page: Page; active: number }>();
+  const page = route?.page;
+  const [checklist, setChecklist] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [completion, setCompletion] = useState<ReadonlyMap<Page['tag'], ReadonlySet<string>>>(
+    () => new Map(),
+  );
+  const gap = tokens['ki-layout-spacing-md'];
+  const padding = tokens['ki-layout-spacing-lg'];
+  const done = page ? (completion.get(page.tag) ?? unchecked) : unchecked;
+  const { fontSize, fontWeight, lineHeight } = typography['body-1'];
+
+  function toggle(id: string) {
+    if (!page) return;
+    setCompletion((previous) => {
+      const next = new Map(previous);
+      const checks = new Set(next.get(page.tag));
+      if (checks.has(id)) checks.delete(id);
+      else checks.add(id);
+      next.set(page.tag, checks);
+      return next;
+    });
+  }
+
+  useEffect(() => {
+    if (!page) return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (checklist) setChecklist(false);
+      else setRoute(undefined);
+      return true;
+    });
+    return () => back.remove();
+  }, [page, checklist]);
+
+  const controls = (
+    <View style={{ gap }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
+        {page && (
+          <Action
+            label={copy.index}
+            onPress={() => {
+              setChecklist(false);
+              setRoute(undefined);
+            }}
+          />
+        )}
+        <Action
+          label={copy.settings}
+          expanded={showSettings}
+          onPress={() => setShowSettings(!showSettings)}
+        />
+        {page && (
+          <Action
+            label={checklist ? copy.examples : copy.checklist}
+            onPress={() => setChecklist(!checklist)}
+          />
+        )}
+      </View>
+      {showSettings && <AppearanceControls themes={themes} settings={settings} update={update} />}
+    </View>
+  );
+
+  return (
+    <View
+      style={{
+        flex: 1,
+        direction,
+        backgroundColor: tokens['ki-surface-base'],
+        paddingBlockStart:
+          Platform.OS === 'ios' ? tokens['ki-layout-spacing-21xl'] : StatusBar.currentHeight,
+      }}
+    >
+      <StatusBar barStyle={settings.scheme === 'dark' ? 'light-content' : 'dark-content'} />
+      {route ? (
+        <FlatList
+          key={route.page.tag}
+          data={[route.page]}
+          keyExtractor={({ tag }) => tag}
+          ListHeaderComponent={controls}
+          contentContainerStyle={{
+            gap,
+            padding,
+            paddingBlockEnd: tokens['ki-layout-spacing-21xl'],
+          }}
+          renderItem={({ item }) =>
+            checklist ? (
+              <DeviceChecklist page={item} done={done} toggle={toggle} />
+            ) : (
+              <ComponentPage
+                page={item}
+                active={route.active}
+                setActive={(active) => setRoute({ page: item, active })}
+              />
+            )
+          }
+        />
+      ) : (
+        <FlatList
+          data={visiblePages(pages, query)}
+          keyExtractor={({ tag }) => tag}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{
+            gap,
+            padding,
+            paddingBlockEnd: tokens['ki-layout-spacing-21xl'],
+          }}
+          ListHeaderComponent={
+            <View style={{ gap }}>
+              <GalleryText heading>{copy.index}</GalleryText>
+              {controls}
+              <TextInput
+                accessibilityRole="search"
+                accessibilityLabel={copy.search}
+                allowFontScaling
+                autoCapitalize="none"
+                autoCorrect={false}
+                onChangeText={setQuery}
+                placeholder={copy.search}
+                placeholderTextColor={tokens['ki-text-med-em']}
+                style={{
+                  minHeight: tokens['ki-button-lg-height'],
+                  color: tokens['ki-text-high-em'],
+                  backgroundColor: tokens['ki-input-rest-bg'],
+                  borderColor: tokens['ki-outline-control'],
+                  borderWidth: tokens['ki-layout-border-width'],
+                  borderRadius: tokens['ki-input-radius'],
+                  paddingInline: padding,
+                  fontSize,
+                  fontWeight,
+                  lineHeight,
+                }}
+                value={query}
+              />
+            </View>
+          }
+          ListEmptyComponent={<GalleryText>{copy.noMatches}</GalleryText>}
+          renderItem={({ item }) => (
+            <Action label={item.tag} onPress={() => setRoute({ page: item, active: 0 })} />
+          )}
+        />
+      )}
+    </View>
+  );
+}

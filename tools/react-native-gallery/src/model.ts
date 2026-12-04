@@ -1,0 +1,67 @@
+import type {
+  NativeComponentTag,
+  NativeDensity,
+  NativeScheme,
+  NativeThemeSource,
+  NativeTokenGroup,
+} from '@kimen/react-native/theme';
+
+export interface ThemeEntry {
+  readonly id: string;
+  readonly select: NativeThemeSource;
+  readonly groups: readonly NativeTokenGroup[];
+}
+
+export interface Appearance {
+  readonly themeId: string;
+  readonly scheme: NativeScheme;
+  readonly density: NativeDensity;
+  readonly largeText: boolean;
+  readonly reducedMotion: boolean;
+  readonly increasedContrast: boolean;
+}
+
+export interface DeviceCheck {
+  readonly id: string;
+  readonly outcome: string;
+}
+
+export type Fixture = string | FixtureNode;
+export interface FixtureNode {
+  readonly tag: string;
+  readonly props: Readonly<Record<string, unknown>>;
+  readonly children: readonly Fixture[];
+  readonly slots: Readonly<Record<string, readonly Fixture[]>>;
+}
+
+export interface Page {
+  readonly tag: NativeComponentTag;
+  readonly examples: readonly FixtureNode[];
+  readonly checks: readonly DeviceCheck[];
+}
+
+export const schemes = ['light', 'dark'] as const satisfies readonly NativeScheme[];
+export const densities = [
+  'default',
+  'compact',
+  'touch',
+] as const satisfies readonly NativeDensity[];
+
+export function initialAppearance(themeId: string): Appearance {
+  return {
+    themeId,
+    scheme: 'light',
+    density: 'default',
+    largeText: false,
+    reducedMotion: false,
+    increasedContrast: false,
+  };
+}
+
+export function visiblePages(pages: readonly Page[], query: string): readonly Page[] {
+  const terms = query
+    .toLowerCase()
+    .split(/[\s-]+/u)
+    .filter(Boolean);
+  return pages.filter(({ tag }) => terms.every((term) => tag.includes(term)));
+}

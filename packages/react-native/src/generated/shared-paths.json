@@ -431,7 +431,7 @@
         "../../../catalog/src/chart-props.ts"
       ],
       "#kimen-glyph/*": [
-        "../../../elements/icons/*.js"
+        "../../../elements/icons/_glyph.d.ts"
       ],
       "@kimen/react-native/theme/onmars": [
         "./tokens/onmars.ts"

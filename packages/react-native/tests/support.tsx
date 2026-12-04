@@ -2,7 +2,7 @@ import { afterEach, beforeEach, jest } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import type { AccessibilityState } from 'react-native';
-import { AccessibilityInfo, Animated, processColor, StyleSheet } from 'react-native';
+import { AccessibilityInfo, processColor, StyleSheet } from 'react-native';
 
 import { KimenThemeProvider } from '@kimen/react-native/theme';
 import type { KimenThemeProviderProps } from '@kimen/react-native/theme';
@@ -16,6 +16,7 @@ import { tokens as materialButton } from '@kimen/react-native/theme/material3/ki
 import { tokens as materialIcon } from '@kimen/react-native/theme/material3/ki-icon';
 import { tokens as materialIconButton } from '@kimen/react-native/theme/material3/ki-icon-button';
 import { tokens as materialSpinner } from '@kimen/react-native/theme/material3/ki-spinner';
+import { mockAnimationLoops } from './animation-support.js';
 
 const onmarsGroups = [button, icon, iconButton, spinner];
 export const materialGroups = [materialButton, materialIcon, materialIconButton, materialSpinner];
@@ -48,14 +49,7 @@ export const announce = () => {
   return spoken;
 };
 
-beforeEach(() => {
-  jest.spyOn(Animated, 'loop').mockImplementation((animation) => ({
-    ...animation,
-    start: jest.fn(),
-    stop: jest.fn(),
-    reset: jest.fn(),
-  }));
-});
+beforeEach(mockAnimationLoops);
 afterEach(() => {
   jest.restoreAllMocks();
 });

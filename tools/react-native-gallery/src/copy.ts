@@ -1,0 +1,47 @@
+import type { DeviceCheck } from './model';
+
+export const copy = {
+  index: 'Components',
+  search: 'Search components',
+  noMatches: 'No matching components',
+  theme: 'Theme',
+  scheme: 'Scheme',
+  density: 'Density',
+  layoutDirection: (direction: 'ltr' | 'rtl') =>
+    direction === 'rtl' ? 'Layout direction is right to left' : 'Layout direction is left to right',
+  largeText: 'Preview 200% text',
+  motion: 'Reduce motion',
+  contrast: 'More contrast',
+  settings: 'Appearance',
+  checklist: 'Device checklist',
+  examples: 'Examples',
+  checkDescription:
+    'Mark checks after observing the result on this device. Marks are kept for this session.',
+  previous: 'Previous state',
+  next: 'Next state',
+  open: 'Open example',
+  state: (index: number, total: number) => `State ${index + 1} of ${total}`,
+  completion: (done: number, total: number) => `${done} of ${total} checked`,
+};
+
+export function baselineChecks(ios: boolean): readonly DeviceCheck[] {
+  return [
+    {
+      id: 'screen-reader',
+      outcome: ios
+        ? 'VoiceOver. Swipe through the example in reading order. Verify the spoken name, role and state, and activate each available action.'
+        : 'TalkBack. Swipe through the example in reading order. Verify the spoken name, role and state, and activate each available action.',
+    },
+    {
+      id: 'hardware-keyboard',
+      outcome: ios
+        ? 'Hardware keyboard. Enable Full Keyboard Access. Check traversal, visible focus, activation and focus return where applicable. Static content should add no action stop.'
+        : 'Hardware keyboard. Check Tab, Shift+Tab and D-pad traversal, visible focus, activation and focus return where applicable. Static content should add no action stop.',
+    },
+    {
+      id: 'text-scale',
+      outcome:
+        '200% text. Increase text size in system settings. Check labels, content, controls and scrolling for clipping or overlap.',
+    },
+  ];
+}
