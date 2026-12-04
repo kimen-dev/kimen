@@ -6,7 +6,7 @@ import { isAbsolute, relative, resolve, sep } from 'node:path';
 
 import ts from 'typescript';
 
-import { canonicalJson } from './canonical-json.mjs';
+import { canonicalJson, sha256 } from './canonical-json.mjs';
 import { buildPublicModuleSurface } from './public-api-snapshot.mjs';
 
 // A data export is declared with the data itself as its type: the generated
@@ -175,6 +175,57 @@ export function buildPackageApiSnapshot({ name, packageRoot, packageJson, dataEx
     for (const entry of entries) entry.signature = `generated data: ${origin}`;
   }
   return { package: name, modules };
+}
+
+/** Capture the named declarations and effective props behind their compact aliases. */
+export function buildReactServerApi(declaration) {
+  const program = ts.createProgram([declaration], { ...compilerOptions, strict: true });
+  const checker = program.getTypeChecker();
+  const file = program.getSourceFile(declaration);
+  const module = file && checker.getSymbolAtLocation(file);
+  if (!module) throw new Error(`Cannot read React server declarations at ${declaration}`);
+  const flags = ts.TypeFormatFlags.NoTruncation;
+  return Object.fromEntries(
+    checker.getExportsOfModule(module).map((exported) => {
+      const symbol = resolveAlias(checker, exported);
+      const type = checker.getTypeOfSymbolAtLocation(symbol, file);
+      const signatures = type.getCallSignatures().map((signature) => {
+        const props = signature.getParameters().map((parameter) => {
+          const input = checker.getTypeOfSymbolAtLocation(parameter, file);
+          return {
+            index: checker
+              .getIndexInfosOfType(input)
+              .map(({ keyType, type }) => [
+                checker.typeToString(keyType, file, flags),
+                checker.typeToString(type, file, flags),
+              ]),
+            members: Object.fromEntries(
+              checker.getPropertiesOfType(input).map((member) => [
+                member.getName(),
+                {
+                  optional: Boolean(member.flags & ts.SymbolFlags.Optional),
+                  type: checker.typeToString(
+                    checker.getTypeOfSymbolAtLocation(member, file),
+                    file,
+                    flags,
+                  ),
+                },
+              ]),
+            ),
+          };
+        });
+        return {
+          returns: checker.typeToString(checker.getReturnTypeOfSignature(signature), file, flags),
+          effectiveProps: sha256(canonicalJson(props)),
+        };
+      });
+      const declared = symbol.valueDeclaration?.type?.getText();
+      return [
+        exported.getName(),
+        { type: declared ?? checker.typeToString(type, file, flags), signatures },
+      ];
+    }),
+  );
 }
 
 /** What differs between two snapshots of the same package, one line per name. */

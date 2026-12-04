@@ -88,6 +88,12 @@ test('S1: packaging invokes publint once per publishable package and checks ever
         args.join(' ') === 'scripts/gates/check-packed-manifest.mjs --animation',
     ),
   );
+  assert.ok(
+    calls.some(
+      ({ args }) => args[1] === 'attw' && args[3] === 'packages/react' && args.includes('./next'),
+    ),
+  );
+  assert.ok(calls.some(({ args }) => args.includes('scripts/tests/react-packed.test.mjs')));
   // Each wrapper is checked as it packs, at its root and one per-component subpath.
   for (const directory of ['packages/react', 'packages/vue']) {
     assert.ok(
@@ -453,7 +459,7 @@ test('size budgets derive defaults and one entry per declared composite group', 
   );
   assert.deepEqual(config[0].path, ['dist/components/ki-alpha.js', 'dist/components/ki-beta.js']);
   assert.equal(config[0].limit, '8700 B');
-  assert.equal(config[1].limit, '12199 B');
+  assert.equal(config[1].limit, '15274 B');
 });
 
 test('a composite takes its largest reviewed marginal ceiling without changing other ceilings', () => {
@@ -467,7 +473,7 @@ test('a composite takes its largest reviewed marginal ceiling without changing o
 
   assert.deepEqual(
     config.map(({ limit }) => limit),
-    ['9200 B', '12199 B', '8700 B', '12199 B'],
+    ['9200 B', '15274 B', '8700 B', '15274 B'],
   );
 });
 
@@ -615,4 +621,16 @@ test('size budget derivation fails closed on orphaned or partial groups', () => 
       }),
     /unknown.*ki-missing/iu,
   );
+});
+
+test('S15: Elements size checks the built SSR output without rebuilding the probe or packing', async () => {
+  const elements = JSON.parse(
+    await readFile(join(workspaceRoot, 'packages/elements/package.json')),
+  );
+  const size = elements.scripts.size;
+  assert.match(size, /node --test scripts\/ssr-built\.test\.mjs/u);
+  assert.match(size, /ssr-process\.test\.mjs/u);
+  assert.match(size, /ssr-route-budget\.test\.mjs/u);
+  assert.match(size, /node scripts\/ssr-size\.mjs/u);
+  assert.doesNotMatch(size, /(?:ssr-\*|ssr-probe|ssr-packed)/u);
 });

@@ -103,7 +103,8 @@
   flex-direction: column;
 }
 
-[part="dialog"][open] {
+[part="dialog"][open],
+[part="dialog"][data-ssr-fallback] {
   display: flex;
 }
 
@@ -320,8 +321,8 @@ button:focus-visible {
       overlay var(--ki-motion-duration-fast) allow-discrete;
   }
 
-  [part="dialog"]:not([open]),
-  [part="dialog"]:not([open])::backdrop {
+  dialog[part="dialog"]:not([open]),
+  dialog[part="dialog"]:not([open])::backdrop {
     opacity: 0;
   }
 

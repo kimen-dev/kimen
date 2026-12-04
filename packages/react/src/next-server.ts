@@ -1,0 +1,255 @@
+import type { renderToString } from '@kimen/elements/hydrate';
+import {
+  Children,
+  type CSSProperties,
+  Fragment,
+  createElement,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+
+import { HydratedHost } from './next-client.js';
+
+interface ServerComponentOptions {
+  tagName: string;
+  properties: Record<string, string>;
+  hydrateModule: {
+    renderToString: typeof renderToString;
+    serializeProperty: (value: unknown) => string | number | boolean;
+  };
+  serializeShadowRoot: 'declarative-shadow-dom';
+}
+
+type ServerProps<Props> = Omit<
+  Props,
+  Extract<keyof Props, `on${string}`> | 'ref' | 'dangerouslySetInnerHTML'
+>;
+export type ServerComponent<Props> = (props: ServerProps<Props>) => Promise<ReactElement>;
+
+const nativeAliases = {
+  className: 'class',
+  htmlFor: 'for',
+  defaultChecked: 'checked',
+  defaultValue: 'value',
+};
+// Numeric CSS properties that React serializes without a length unit.
+const unitlessStyles = new Set(
+  `
+animationIterationCount aspectRatio borderImageOutset borderImageSlice borderImageWidth
+boxFlex boxFlexGroup boxOrdinalGroup columnCount columns flex flexGrow flexPositive
+flexShrink flexNegative flexOrder gridArea gridRow gridRowEnd gridRowSpan gridRowStart
+gridColumn gridColumnEnd gridColumnSpan gridColumnStart fontWeight lineClamp lineHeight
+opacity order orphans scale tabSize widows zIndex zoom fillOpacity floodOpacity
+stopOpacity strokeDasharray strokeDashoffset strokeMiterlimit strokeOpacity strokeWidth
+MozAnimationIterationCount MozBoxFlex MozBoxFlexGroup MozLineClamp
+msAnimationIterationCount msFlex msZoom msFlexGrow msFlexNegative msFlexOrder
+msFlexPositive msFlexShrink msGridColumn msGridColumnSpan msGridRow msGridRowSpan
+WebkitAnimationIterationCount WebkitBoxFlex WebKitBoxFlexGroup WebkitBoxOrdinalGroup
+WebkitColumnCount WebkitColumns WebkitFlex WebkitFlexGrow WebkitFlexPositive
+WebkitFlexShrink WebkitLineClamp
+`
+    .trim()
+    .split(/\s+/u),
+);
+const cssName = (name: string) =>
+  name.startsWith('--')
+    ? name
+    : name.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`).replace(/^ms-/u, '-ms-');
+
+function setAttribute(node: HTMLElement, name: string, value: unknown) {
+  if (value == null || name === 'ref' || name === 'key') return;
+  if (name.startsWith('on') || name === 'dangerouslySetInnerHTML') {
+    throw new TypeError('Server-rendered slots accept static markup');
+  }
+  if (name === 'style' && typeof value === 'object') {
+    for (const [property, declaration] of Object.entries(value)) {
+      if (typeof declaration === 'string')
+        node.style.setProperty(cssName(property), declaration.trim());
+      else if (typeof declaration === 'number') {
+        const unit =
+          declaration === 0 || property.startsWith('--') || unitlessStyles.has(property)
+            ? ''
+            : 'px';
+        node.style.setProperty(cssName(property), String(declaration) + unit);
+      }
+    }
+    return;
+  }
+  const attribute = Object.hasOwn(nativeAliases, name)
+    ? nativeAliases[name as keyof typeof nativeAliases]
+    : name;
+  if (
+    typeof value !== 'string' &&
+    typeof value !== 'number' &&
+    typeof value !== 'bigint' &&
+    typeof value !== 'boolean'
+  ) {
+    throw new TypeError(`Unsupported value for attribute ${attribute}`);
+  }
+  if (!/^[a-z_][\w:.-]*$/iu.test(attribute)) throw new TypeError(`Invalid attribute ${attribute}`);
+  if (
+    typeof value !== 'boolean' ||
+    attribute.startsWith('aria-') ||
+    attribute.startsWith('data-')
+  ) {
+    node.setAttribute(attribute, String(value));
+  } else if (value) {
+    node.setAttribute(attribute, '');
+  }
+}
+
+// The RSC renderer owns the surrounding tree. Stencil receives the authored
+// intrinsic slot elements before its first render and serializes them with DSD.
+function appendSlots(host: HTMLElement, children: ReactNode, selected?: ReadonlySet<string>) {
+  Children.forEach(children, (child) => {
+    if (typeof child === 'string' || typeof child === 'number' || typeof child === 'bigint') {
+      host.appendChild(host.ownerDocument.createTextNode(String(child)));
+    } else if (isValidElement<Record<string, unknown>>(child)) {
+      const { children: content, ...props } = child.props;
+      if (child.type === Fragment) {
+        appendSlots(host, content as ReactNode, selected);
+        return;
+      }
+      if (typeof child.type !== 'string') {
+        throw new TypeError('Server-rendered slots accept text, fragments and intrinsic elements');
+      }
+      const tag = child.type;
+      const node = host.ownerDocument.createElement(tag);
+      const initialValue = props['value'] ?? props['defaultValue'];
+      if (tag === 'textarea' || tag === 'select' || tag === 'input') {
+        delete props['value'];
+        delete props['defaultValue'];
+      }
+      if (tag === 'input') {
+        props['checked'] = props['checked'] ?? props['defaultChecked'];
+        delete props['defaultChecked'];
+        props['value'] = initialValue;
+      }
+      if (tag === 'option' && selected) delete props['selected'];
+      for (const [name, value] of Object.entries(props)) setAttribute(node, name, value);
+      if (tag === 'textarea') {
+        const text = initialValue ?? content;
+        if (text != null) {
+          if (
+            typeof text !== 'string' &&
+            typeof text !== 'number' &&
+            typeof text !== 'bigint' &&
+            typeof text !== 'boolean'
+          ) {
+            throw new TypeError('Server-rendered textarea slots accept plain text');
+          }
+          const value = String(text);
+          // HTML consumes the first LF immediately after the opening tag.
+          node.textContent = value.startsWith('\n') ? '\n' + value : value;
+        }
+      } else {
+        const options =
+          tag === 'select' && initialValue != null
+            ? new Set((Array.isArray(initialValue) ? initialValue : [initialValue]).map(String))
+            : selected;
+        appendSlots(node, content as ReactNode, options);
+      }
+      if (tag === 'option') {
+        const explicitValue = node.getAttribute('value');
+        const value =
+          explicitValue ?? node.textContent.replace(/[\t\n\f\r ]+/gu, ' ').replace(/^ | $/gu, '');
+        // The hydrate serializer normalizes edge whitespace in text nodes.
+        if (explicitValue === null && value !== value.trim()) node.setAttribute('value', value);
+        if (selected?.has(value)) node.setAttribute('selected', '');
+      }
+      host.appendChild(node);
+    }
+  });
+}
+
+function reactStyle(cssText: string): Map<string, string> {
+  const values = new Map<string, string>();
+  let start = 0;
+  let quote = '';
+  let nested = 0;
+  for (let index = 0; index < cssText.length; index += 1) {
+    const char = cssText[index];
+    if (char === '\\') {
+      index += 1;
+    } else if (quote) {
+      if (char === quote) quote = '';
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if ('([{'.includes(char ?? '')) {
+      nested += 1;
+    } else if (')]}'.includes(char ?? '')) {
+      nested -= 1;
+    } else if (char === ';' && nested === 0) {
+      const rule = cssText.slice(start, index);
+      start = index + 1;
+      const colon = rule.indexOf(':');
+      if (colon < 0) continue;
+      const property = rule.slice(0, colon).trim();
+      const name = property.startsWith('--')
+        ? property
+        : property
+            .replace(/-([a-z])/gu, (_, letter: string) => letter.toUpperCase())
+            .replace(/^Ms/u, 'ms');
+      values.set(name, rule.slice(colon + 1).trim());
+    }
+  }
+  return values;
+}
+
+/** Generates a server component over the existing wrapper props and Stencil attribute metadata. */
+export function createServerComponent<Props extends object>({
+  tagName,
+  properties,
+  hydrateModule,
+  serializeShadowRoot,
+}: ServerComponentOptions): ServerComponent<Props> {
+  return async (props) => {
+    const attributes: Record<string, string> = {};
+    const authoredStyle = (props as { style?: CSSProperties }).style;
+    let initialStyle: Map<string, string> | undefined;
+    let style: CSSProperties | undefined = authoredStyle;
+    const { html } = await hydrateModule.renderToString(`<${tagName}></${tagName}>`, {
+      fullDocument: false,
+      serializeShadowRoot,
+      removeUnusedStyles: false,
+      beforeHydrate(document: Document) {
+        const host = document.querySelector<HTMLElement>(tagName);
+        if (!host) throw new Error(`SSR render returned no ${tagName} host`);
+        for (const [name, value] of Object.entries(props)) {
+          if (name === 'children') appendSlots(host, value as ReactNode);
+          else if (value != null && Object.hasOwn(properties, name)) {
+            const attribute = properties[name];
+            if (attribute !== undefined)
+              host.setAttribute(attribute, String(hydrateModule.serializeProperty(value)));
+          } else setAttribute(host, name, value);
+        }
+        if (authoredStyle) initialStyle = reactStyle(host.style.cssText);
+      },
+      afterHydrate(document: Document) {
+        const host = document.querySelector<HTMLElement>(tagName);
+        if (!host) throw new Error(`SSR render returned no ${tagName} host`);
+        for (const { name, value } of Array.from(host.attributes)) attributes[name] = value;
+        if (host.style.cssText) {
+          const declarations = reactStyle(host.style.cssText);
+          const stencilStyle = Object.fromEntries(
+            [...declarations].filter(([name, value]) => initialStyle?.get(name) !== value),
+          );
+          style = { ...authoredStyle, ...stencilStyle };
+        }
+        delete attributes['style'];
+      },
+    });
+    const openingTag = /^\s*<[^\s>]+(?:\s+[^\s=>]+(?:="[^"]*")?)*>/u.exec(html)?.[0];
+    const end = html.lastIndexOf(`</${tagName}>`);
+    if (!openingTag || end < openingTag.length) {
+      throw new Error(`SSR render returned incomplete ${tagName} markup`);
+    }
+    return createElement(HydratedHost, {
+      tagName,
+      attributes,
+      style,
+      html: html.slice(openingTag.length, end),
+    });
+  };
+}

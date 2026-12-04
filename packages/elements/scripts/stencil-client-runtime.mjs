@@ -6,3 +6,57 @@ const CLIENT_RUNTIME = /[\\/]@stencil[\\/]core[\\/]internal[\\/]client[\\/]index
 
 /** Whether a Rollup module id is Stencil's client runtime. */
 export const isStencilClientRuntime = (id) => CLIENT_RUNTIME.test(id);
+
+const HYDRATE_RUNTIME = /[\\/]@stencil[\\/]core[\\/]internal[\\/]hydrate[\\/]index\.js(?:\?.*)?$/u;
+
+/** Whether a Rollup module id is Stencil's server component runtime. */
+export const isStencilHydrateRuntime = (id) => HYDRATE_RUNTIME.test(id);
+
+// Stencil 4's hydration walk indexes arrays the renderer already owns.
+// Iterating those same entries directly removes bookkeeping from the
+// hydration-only client path and keeps the visit order, including holes.
+export const compactStencilHydration = {
+  name: 'kimen-compact-stencil-hydration',
+  transform(code, id) {
+    if (!isStencilClientRuntime(id)) return null;
+    const loops = [
+      [
+        /let crIndex = 0;\s+const crLength = childRenderNodes\.length;\s+let childRenderNode;\s+for \(crIndex; crIndex < crLength; crIndex\+\+\) \{\s+childRenderNode = childRenderNodes\[crIndex\];/gu,
+        'for (const childRenderNode of childRenderNodes) {',
+      ],
+      [
+        /const snLen = slottedNodes\.length;\s+let snIndex = 0;\s+let slotGroup;\s+let snGroupIdx;\s+let snGroupLen;\s+let slottedItem;\s+let currentPos = 0;\s+for \(snIndex; snIndex < snLen; snIndex\+\+\) \{\s+slotGroup = slottedNodes\[snIndex\];\s+if \(!slotGroup \|\| !slotGroup\.length\) continue;\s+snGroupLen = slotGroup\.length;\s+snGroupIdx = 0;\s+for \(snGroupIdx; snGroupIdx < snGroupLen; snGroupIdx\+\+\) \{\s+slottedItem = slotGroup\[snGroupIdx\];/gu,
+        'let currentPos = 0; for (const slotGroup of slottedNodes) { if (!slotGroup) continue; for (let snGroupIdx = 0; snGroupIdx < slotGroup.length; snGroupIdx++) { const slottedItem = slotGroup[snGroupIdx];',
+      ],
+      [
+        /let rnIdex = 0;\s+const rnLen = shadowRootNodes\.length;\s+if \(rnLen\) \{\s+for \(rnIdex; rnIdex < rnLen; rnIdex\+\+\) \{\s+const node = shadowRootNodes\[rnIdex\];/gu,
+        'if (shadowRootNodes.length) { for (const node of shadowRootNodes) {',
+      ],
+    ];
+    for (const [pattern, replacement] of loops) {
+      if (code.match(pattern)?.length !== 1) {
+        throw new Error('Stencil changed the hydration walk; review the paired client build');
+      }
+      code = code.replace(pattern, replacement);
+    }
+    return { code, map: null };
+  },
+};
+
+// Stencil's platform constants can cross chunk boundaries. Fold the guarded
+// branch before splitting chunks so client components keep their old code.
+export const foldStencilPlatformGuard = {
+  name: 'kimen-fold-stencil-platform-guard',
+  transform(code) {
+    if (!code.includes('Build.isBrowser')) return null;
+    const platform =
+      /\bimport\s*\{[^}]*\bBuild\b[^}]*\}\s*from\s*["']@stencil\/core\/internal\/(client|hydrate)["']/u.exec(
+        code,
+      )?.[1];
+    if (!platform) return null;
+    return {
+      code: code.replaceAll(/\bBuild\.isBrowser\b/gu, platform === 'client' ? 'true' : 'false'),
+      map: null,
+    };
+  },
+};

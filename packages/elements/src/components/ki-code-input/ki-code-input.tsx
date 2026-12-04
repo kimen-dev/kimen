@@ -1,4 +1,5 @@
 import {
+  Build,
   AttachInternals,
   Component,
   Element,
@@ -204,6 +205,7 @@ export class KiCodeInput {
 
   @Watch('errorText')
   protected syncValidity(): void {
+    if (!Build.isBrowser) return;
     const input = this.input;
     if (!input || this.effectiveDisabled) {
       this.internals.setValidity({});

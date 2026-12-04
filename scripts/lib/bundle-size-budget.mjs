@@ -3,6 +3,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { readAnimationScenes } from '../../packages/animation/scripts/scene-budgets.mjs';
 import { readComponentMetadataByTag } from '../../packages/elements/scripts/component-metadata.mjs';
+import { SSR_CLIENT_BROTLI_ALLOWANCE } from '../../packages/elements/scripts/ssr-policy.mjs';
 import { validateSizeBudget } from './size-budget-values.mjs';
 
 // The pre-discovery ceilings include the headroom already granted to shared
@@ -164,8 +165,14 @@ const BASE_BUDGETS = {
   // `fullSheetPages` loads the full sheet instead, the simple alternative.
   // Shared shadow styles bring the button pages to 18,375 and 29,254 B
   // and the ten-component pages to 46,868 and 54,596 B. The limits add 1%.
-  pages: { button: 18_902, tenComponents: 47_389 },
-  fullSheetPages: { button: 29_936, tenComponents: 55_238 },
+  pages: {
+    button: 18_902 + SSR_CLIENT_BROTLI_ALLOWANCE,
+    tenComponents: 47_389 + SSR_CLIENT_BROTLI_ALLOWANCE,
+  },
+  fullSheetPages: {
+    button: 29_936 + SSR_CLIENT_BROTLI_ALLOWANCE,
+    tenComponents: 55_238 + SSR_CLIENT_BROTLI_ALLOWANCE,
+  },
 };
 
 function validateBudgets(budgets) {
@@ -582,6 +589,19 @@ const SELECT_REVIEW_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 301 },
 };
 
+// These artifacts carry the same hydration-ready Elements browser runtime.
+const SSR_CLIENT_EMBEDDED_DELTA = Object.freeze({
+  raw: 10_000,
+  gzip: 3_900,
+  brotli: SSR_CLIENT_BROTLI_ALLOWANCE,
+});
+const SSR_CLIENT_SHARED_DELTAS = {
+  mcpApps: SSR_CLIENT_EMBEDDED_DELTA,
+  mcpAppsData: SSR_CLIENT_EMBEDDED_DELTA,
+  mcpAppsForm: SSR_CLIENT_EMBEDDED_DELTA,
+  mcpServer: SSR_CLIENT_EMBEDDED_DELTA,
+};
+
 // Spec 294 shares the URL origin boundary with native. With bundled zlib,
 // startup measures 757_279 Brotli bytes. Keep 64 B above that measurement.
 const NATIVE_GENUI_ORIGIN_SHARED_DELTAS = {
@@ -806,6 +826,19 @@ const CLDR_VALIDITY_SHARED_DELTAS = {
   mcpServer: { raw: 14_997, gzip: 9_278, brotli: 6_410 },
 };
 
+// The merged spec 309 build with bundled zlib measures 360,198 B Brotli for
+// MCP Apps and 1,053,402 B gzip for MCP startup. Allow 64 B above the overruns.
+const SSR_REVIEW_MERGE_SHARED_DELTAS = {
+  mcpApps: { brotli: 158 },
+  mcpServer: { gzip: 106 },
+};
+
+// The spec 309 review fixes leave MCP startup at 1,053,486 B gzip and
+// 761,185 B Brotli with bundled zlib. Keep 64 B above each measurement.
+const SSR_REVIEW_FOLLOWUP_SHARED_DELTAS = {
+  mcpServer: { gzip: 84, brotli: 125 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -858,6 +891,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DIALOG_LIFECYCLE_SHARED_DELTAS,
     SELECT_COMPATIBILITY_SHARED_DELTAS,
     SELECT_REVIEW_SHARED_DELTAS,
+    SSR_CLIENT_SHARED_DELTAS,
     NATIVE_GENUI_ORIGIN_SHARED_DELTAS,
     TOOL_CALL_AND_CLIPBOARD_SHARED_DELTAS,
     TOOL_CALL_DISCLOSURE_SHARED_DELTAS,
@@ -883,6 +917,8 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_GENUI_MERGE_SHARED_DELTAS,
     SELECT_REPLAY_AND_CLIPPING_SHARED_DELTAS,
     SELECT_LAZY_POSITION_SHARED_DELTAS,
+    SSR_REVIEW_MERGE_SHARED_DELTAS,
+    SSR_REVIEW_FOLLOWUP_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

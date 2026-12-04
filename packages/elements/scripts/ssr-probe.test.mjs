@@ -76,6 +76,17 @@ test('S2, S15: the CLI reports both shadow modes and comparable byte counts', {
     }
   }
 
+  assert.deepEqual(
+    report.html.referenceRoute[1].dsd.diagnostics,
+    [],
+    'S16: clean production route',
+  );
+  assert.equal(
+    report.diagnostics.disabledFalse.dsd.falseAttributeDisabled,
+    false,
+    'S19: false stays false',
+  );
+
   assert.deepEqual(Object.keys(report.diagnostics), [
     'badge',
     'mutationObserver',

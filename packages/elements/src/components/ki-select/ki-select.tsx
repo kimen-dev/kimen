@@ -1,6 +1,7 @@
 import {
   AttrDeserialize,
   AttachInternals,
+  Build,
   Component,
   Element,
   Host,
@@ -499,17 +500,19 @@ export class KiSelect {
       // Nothing rendered yet: there are no options to read.
       return;
     }
-    const assigned = slot.assignedElements({ flatten: true });
+    const assigned = slot.assignedElements({ flatten: Build.isBrowser });
     const options = assigned.filter(
       (element) => element.localName === 'ki-option',
     ) as HTMLElement[];
     const selectedElement = this.selectedOption?.element;
     const activeElement = this.roster[this.highlightedIndex]?.element;
 
-    this.mutationObserver?.disconnect();
-    this.mutationObserver = new MutationObserver(() => {
-      this.reconcileRoster();
-    });
+    if (Build.isBrowser) {
+      this.mutationObserver?.disconnect();
+      this.mutationObserver = new MutationObserver(() => {
+        this.reconcileRoster();
+      });
+    }
 
     this.roster = options.map((element, index) => {
       const text = optionLabelText(element);

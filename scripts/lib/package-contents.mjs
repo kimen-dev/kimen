@@ -43,8 +43,9 @@ export const packageContentRules = Object.freeze({
     mapsEveryModule: false,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
-    // The 0.6.0 batch measures +58,259 B packed and +618,552 B unpacked.
-    budget: Object.freeze({ packed: 2_958_682, unpacked: 12_901_850 }),
+    // Spec 309 adds the Node ESM renderer and paired client runtime.
+    // The candidate measures approximately 3.41 MB packed and 14.88 MB unpacked.
+    budget: Object.freeze({ packed: 3_460_000, unpacked: 14_950_000 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -182,7 +183,8 @@ export const packageContentRules = Object.freeze({
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
-    unmappedModules: Object.freeze([]),
+    unmappedModules: Object.freeze(['dist/components.js', 'dist/next.js']),
+    unmappedGeneratedWrappers: /^dist\/ki-[a-z0-9]+(?:-[a-z0-9]+)*\.js$/u,
     assets: Object.freeze([]),
     // Local runtime: release tarball of 45,584 B and 335,811 B unpacked,
     // plus 3 % headroom.
@@ -545,6 +547,14 @@ export function reachablePaths(files, manifest, assets) {
  * `entries` are the parsed tar entries (names under `package/`), `packedSize`
  * the gzip tarball length.
  */
+/** Modules whose sources are entirely generated, so their maps repeat the shipped glue. */
+export function generatedModulesWithoutMaps(rules, paths) {
+  return [
+    ...rules.unmappedModules,
+    ...paths.filter((path) => rules.unmappedGeneratedWrappers?.test(path)),
+  ];
+}
+
 export function packageContentViolation(name, entries, packedSize) {
   const rules = packageContentRules[name];
   if (rules === undefined) return `${name} has no package content rules`;
@@ -605,8 +615,8 @@ export function packageContentViolation(name, entries, packedSize) {
       'publish the map, or drop the sourceMappingURL comment with it',
     );
   }
-  const unmapped = new Set(rules.unmappedModules);
-  const mappedAnyway = rules.unmappedModules.filter(
+  const unmapped = new Set(generatedModulesWithoutMaps(rules, paths));
+  const mappedAnyway = [...unmapped].filter(
     (module) =>
       files.has(`${module}.map`) ||
       (files.has(module) && sourceMapTargets(module, files.get(module)).length > 0),

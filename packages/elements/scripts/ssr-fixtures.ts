@@ -1,9 +1,36 @@
+import { BADGE_HTML, referenceRoute } from './ssr-markup.mjs';
+
+export { BADGE_HTML };
+
 export type SsrMode = 'disabled' | 'delayed' | 'normal';
 
-export const SSR_FIXTURE_PATH = '/__kimen_ssr__/badge';
+export interface FormFixture {
+  name: string;
+  ready: string;
+  nested?: string;
+  form: string;
+  text: string;
+  check: string;
+}
+
+export interface FormFixtureResult {
+  field: { sameNode: boolean; focused: boolean; value: string; selection: (number | null)[] };
+  checkbox: { sameNode: boolean; checked: boolean };
+  values: [string, FormDataEntryValue][];
+  inert: string | null;
+  errors: string[];
+  sameNested: boolean;
+}
+
+export interface BooleanFixtureResult {
+  disabled: boolean[];
+  dismissible: boolean[];
+  dismiss: { name: string | null; focusable: boolean };
+  errors: string[];
+}
+
 export const SSR_SCRIPT_PATH = '/__kimen_ssr__/register.js';
 export const SSR_ARTIFACT = 'reports/ssr-probe/badge.json';
-export const BADGE_HTML = '<ki-badge tone="success">Ready</ki-badge>';
 export const SENTINEL_INERT = 'Awaiting enhancement';
 const SENTINEL_ENHANCED = 'Enhanced';
 
@@ -14,8 +41,6 @@ export const badgeDocument = `<!doctype html>
   <meta charset="utf-8">
   <title>SSR badge pilot</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/__kimen_ssr__/core.css">
-  <link rel="stylesheet" href="/__kimen_ssr__/badge.css">
   <script type="module" src="${SSR_SCRIPT_PATH}"></script>
 </head>
 <body>
@@ -30,8 +55,129 @@ export const badgeDocument = `<!doctype html>
 </body>
 </html>`;
 
-export const badgeRegistration = `import { defineCustomElement } from '@kimen/elements/ki-badge';
+const badgeRegistration = `import { defineCustomElement } from '@kimen/elements/ki-badge';
 const host = document.querySelector('ki-badge[s-id]');
 globalThis.__kimenSsrBadgeNodes = { host, part: host?.shadowRoot?.querySelector('[part="badge"]') };
 defineCustomElement();
 document.getElementById('script-sentinel').textContent = ${JSON.stringify(SENTINEL_ENHANCED)};`;
+
+function fixtureDocument(name: string, content: string): string {
+  return `<!doctype html><html lang="en" data-ki-theme="onmars" data-ki-color-scheme="light">
+<head><meta charset="utf-8"><title>SSR fixture</title><link rel="icon" href="data:,">
+<script type="module" src="/__kimen_ssr__/${name}.js"></script></head>
+<body><p id="script-sentinel">${SENTINEL_INERT}</p>${content}</body></html>`;
+}
+
+const nativeForm = `<form id="native-form">
+  <ki-card><label>Topic <input data-ssr-text name="topic" value="Original"></label>
+  <label><input data-ssr-check type="checkbox" name="updates" value="yes"> Updates</label></ki-card>
+  <ki-alert tone="danger" heading="Notice">Review your entries.</ki-alert>
+</form>`;
+
+const lazyRegistration = `import { defineCustomElements } from '@kimen/elements/loader';
+await defineCustomElements();
+document.getElementById('script-sentinel').textContent = 'Enhanced';`;
+
+const formReady = `
+const card = document.querySelector('ki-card');
+const alert = document.querySelector('ki-alert');
+const icon = alert.shadowRoot.querySelector('ki-icon');
+await Promise.all([card, alert, icon].map(async (node) => {
+  await customElements.whenDefined(node.localName);
+  await node.componentOnReady?.();
+  while (node.hasAttribute('s-id')) await new Promise(requestAnimationFrame);
+}));
+await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+`;
+const markFormReady = `
+const sentinel = document.getElementById('script-sentinel');
+sentinel.textContent = 'Enhanced';
+sentinel.setAttribute('data-ready', '');
+`;
+const registerForm = `import { defineCustomElements } from '@kimen/elements/loader';
+await defineCustomElements();
+${formReady}`;
+
+const twentyButtons = '<ki-button>Save</ki-button>'.repeat(20);
+const registerButtons = `import { defineCustomElement } from '@kimen/elements/ki-button';
+defineCustomElement();
+document.getElementById('script-sentinel').textContent = 'Enhanced';`;
+
+export const browserFixtures = {
+  dialog: {
+    document: fixtureDocument(
+      'dialog',
+      '<ki-dialog open heading="Confirm" confirm-label="Confirm action"><p>Review changes</p><a slot="footer" href="#help">Help</a></ki-dialog>',
+    ),
+    registration: lazyRegistration,
+  },
+  validation: {
+    document: fixtureDocument(
+      'validation',
+      `<ki-input id="topic" label="Topic" custom-error="Correct topic"></ki-input>
+      <ki-input id="valid-topic" label="Valid topic"></ki-input>
+      <ki-checkbox id="updates" custom-error="Accept updates">Updates</ki-checkbox>
+      <ki-checkbox id="valid-updates">Valid updates</ki-checkbox>
+      <ki-checkbox-group id="regions" label="Regions" custom-error="Select an option">
+        <ki-checkbox value="eu">Europe</ki-checkbox>
+      </ki-checkbox-group>`,
+    ),
+    registration: lazyRegistration,
+  },
+  tables: {
+    document: fixtureDocument(
+      'tables',
+      `<ki-table id="selectable" selectable><table><thead><tr><th>Setting</th></tr></thead>
+      <tbody><tr data-key="language"><td>Language</td></tr></tbody></table></ki-table>
+      <ki-table id="loading" loading><table aria-busy="false"><tbody><tr><td>Region</td></tr></tbody></table></ki-table>
+      <ki-table id="cancelled" loading><table aria-busy="false"><tbody><tr><td>Account</td></tr></tbody></table></ki-table>`,
+    ),
+    registration: lazyRegistration,
+  },
+  settings: {
+    document: fixtureDocument('settings', referenceRoute),
+    registration: lazyRegistration,
+  },
+  badge: {
+    document: badgeDocument,
+    registration: badgeRegistration,
+  },
+  form: {
+    document: fixtureDocument('form', nativeForm),
+    registration: registerForm + markFormReady,
+  },
+  'form-late-overwrite': {
+    document: fixtureDocument('form-late-overwrite', nativeForm),
+    registration:
+      registerForm +
+      `
+document.querySelector('[data-ssr-text]').value = 'Late overwrite';
+` +
+      markFormReady,
+  },
+  'form-direct': {
+    document: fixtureDocument('form-direct', nativeForm),
+    registration: `import { defineCustomElement as defineCard } from '@kimen/elements/ki-card';
+import { defineCustomElement as defineAlert } from '@kimen/elements/ki-alert';
+import { defineCustomElement as defineIcon } from '@kimen/elements/ki-icon';
+defineIcon();
+defineCard();
+defineAlert();
+${formReady}
+${markFormReady}`,
+  },
+  inline: { document: fixtureDocument('inline', twentyButtons), registration: registerButtons },
+  linked: { document: fixtureDocument('linked', twentyButtons), registration: registerButtons },
+  booleans: {
+    document: fixtureDocument(
+      'booleans',
+      `
+<ki-input id="omitted" label="Omitted"></ki-input>
+<ki-input id="empty" label="Empty" disabled></ki-input>
+<ki-input id="false" label="False" disabled="false"></ki-input>
+<ki-toast id="default-on" duration="0">Default</ki-toast>
+<ki-toast id="override-off" duration="0" dismissible="false">Override</ki-toast>`,
+    ),
+    registration: lazyRegistration,
+  },
+};

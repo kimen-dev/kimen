@@ -1,0 +1,62 @@
+import { renderToString as stencilRender } from './renderer.mjs';
+import { lightTableCss, tagSheets } from './token-sheets.mjs';
+
+export { serializeProperty } from './renderer.mjs';
+
+export async function renderToString(html, options) {
+  const visibleTables = [];
+  const result = await stencilRender(html, {
+    ...options,
+    async beforeHydrate(document) {
+      await options?.beforeHydrate?.(document);
+      visibleTables.push(...document.querySelectorAll('ki-table > table:not([hidden])'));
+    },
+    async afterHydrate(document) {
+      // The light-DOM table has no virtual children. Stencil hides its authored
+      // table during SSR, so restore the visibility captured before rendering.
+      for (const table of visibleTables) table.removeAttribute('hidden');
+      await options?.afterHydrate?.(document);
+      if (options?.fullDocument !== false) return;
+      const table = document.querySelector('ki-table');
+      if (!table) return;
+      const style = document.createElement('style');
+      style.setAttribute('data-ki-ssr-table', '');
+      style.textContent = lightTableCss;
+      table.prepend(style);
+    },
+  });
+  if (result.diagnostics.length > 0) {
+    throw new AggregateError(
+      result.diagnostics,
+      result.diagnostics.map(({ messageText }) => messageText).join('\n'),
+    );
+  }
+  if (!result.html) throw new Error('SSR render returned no HTML');
+  if (options?.fullDocument !== false && result.components.some(({ tag }) => tag === 'ki-table')) {
+    result.html = result.html.replace(
+      /<\/head>(?=\s*<body\b)/u,
+      `<style data-ki-ssr-table>${lightTableCss}</style></head>`,
+    );
+  }
+  if (options?.fullDocument === false && options.serializeShadowRoot === 'scoped') {
+    const css = result.styles.filter(({ id }) => id).map(({ content }) => content).join('\n');
+    if (css) {
+      result.html = `<style data-styles>${css.replaceAll(/<\/style/giu, '<\\/style')}</style>${result.html}`;
+    }
+  }
+  return result;
+}
+
+export function tokenStylesheets(tags) {
+  const sheets = new Set();
+  const visited = new Set();
+  function visit(tag) {
+    if (visited.has(tag) || !Object.hasOwn(tagSheets, tag)) return;
+    visited.add(tag);
+    const { sheet, children } = tagSheets[tag];
+    if (sheet) sheets.add(tag);
+    for (const child of children) visit(child);
+  }
+  for (const tag of tags) visit(tag);
+  return ['core', ...[...sheets].sort()].map((sheet) => `@kimen/tokens/css/${sheet}`);
+}

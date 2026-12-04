@@ -1,4 +1,5 @@
 import {
+  Build,
   AttachInternals,
   Component,
   forceUpdate,
@@ -319,6 +320,7 @@ export class KiSwitch {
   // make it invalid. The native input carries it so its message and anchor
   // are the platform's.
   private syncValidity(): void {
+    if (!Build.isBrowser) return;
     if (!this.input) {
       return;
     }

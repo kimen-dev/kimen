@@ -299,6 +299,7 @@ describe('package content rules', () => {
         'dist/generated/surface-profile-data.js',
         'dist/generated/surface-profile-form.js',
       ],
+      '@kimen/react': ['dist/components.js', 'dist/next.js'],
     });
   });
 

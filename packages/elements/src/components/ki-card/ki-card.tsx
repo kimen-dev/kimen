@@ -1,4 +1,5 @@
 import {
+  Build,
   Component,
   Element,
   Event,
@@ -44,7 +45,7 @@ const INNER_CONTROL = [
 ].join(',');
 
 function hasAssignedContent(slot: HTMLSlotElement): boolean {
-  return slot.assignedNodes({ flatten: true }).some((node) => {
+  return slot.assignedNodes({ flatten: Build.isBrowser }).some((node) => {
     if (node.nodeType === Node.ELEMENT_NODE) {
       return true;
     }
@@ -157,16 +158,18 @@ export class KiCard {
     // (codex review). Armed on every connection: disconnectedCallback
     // releases the observer, and a card that is moved in the document (a
     // reordered grid) connects again without loading again.
-    this.observer?.disconnect();
-    this.observer = new MutationObserver(() => {
-      this.syncAllRegions();
-    });
-    this.observer.observe(this.host, {
-      attributeFilter: ['aria-hidden', 'hidden', 'href', 'slot'],
-      characterData: true,
-      childList: true,
-      subtree: true,
-    });
+    if (Build.isBrowser) {
+      this.observer?.disconnect();
+      this.observer = new MutationObserver(() => {
+        this.syncAllRegions();
+      });
+      this.observer.observe(this.host, {
+        attributeFilter: ['aria-hidden', 'hidden', 'href', 'slot'],
+        characterData: true,
+        childList: true,
+        subtree: true,
+      });
+    }
     // Content written while the card was out of the document. On the first
     // connection the slots are not rendered yet: componentDidLoad syncs.
     this.syncAllRegions();
@@ -206,7 +209,7 @@ export class KiCard {
   private syncAllRegions(): void {
     const anchor = anchorChild(this.host, 'header');
     this.authored = anchor !== undefined;
-    this.authoredFocusVisible = anchor?.matches(':focus-visible') ?? false;
+    this.authoredFocusVisible = Build.isBrowser && (anchor?.matches(':focus-visible') ?? false);
     for (const region of this.slots.keys()) {
       this.syncRegion(region);
     }
@@ -224,7 +227,7 @@ export class KiCard {
   }
 
   private syncTitle(slot: HTMLSlotElement | undefined): void {
-    const headings = slot?.assignedElements({ flatten: true }) ?? [];
+    const headings = slot?.assignedElements({ flatten: Build.isBrowser }) ?? [];
     const heading = headings[0];
     const title =
       headings.length === 1 &&

@@ -10,8 +10,8 @@ import { SSR_WORKSPACE_ROOT, badgeInputHash, readBadgeArtifact } from './ssr-fix
 import {
   SENTINEL_INERT,
   SSR_ARTIFACT,
-  SSR_FIXTURE_PATH,
   SSR_SCRIPT_PATH,
+  type FormFixture,
   type SsrMode,
 } from './ssr-fixtures.ts';
 
@@ -30,44 +30,60 @@ export async function withIsolatedPage<T>(
   }
 }
 
-export function ssrFixturePlugin(workspace = SSR_WORKSPACE_ROOT): Plugin {
+function loadSsrAssets(workspace: string) {
   const tokenCss = join(workspace, 'packages/tokens/dist/css');
   let serialized: string;
   try {
     serialized = readFileSync(join(workspace, SSR_ARTIFACT), 'utf8');
   } catch (error) {
-    throw new Error('Run ssr-probe.mjs --prepare-browser before enabling the SSR pilot', {
+    throw new Error('Prepare the built SSR fixtures with ssr-probe.mjs --prepare-browser', {
       cause: error,
     });
   }
   const artifact = readBadgeArtifact(serialized, badgeInputHash(workspace));
-  const assets = new Map([
-    [SSR_FIXTURE_PATH, { body: artifact.html, mime: 'text/html' }],
-    [SSR_SCRIPT_PATH, { body: artifact.script, mime: 'text/javascript' }],
-    [
-      '/__kimen_ssr__/core.css',
-      {
-        body: readFileSync(join(tokenCss, 'core.css'), 'utf8'),
-        mime: 'text/css',
-      },
-    ],
-    [
-      '/__kimen_ssr__/badge.css',
-      {
-        body: readFileSync(join(tokenCss, 'ki-badge.css'), 'utf8'),
-        mime: 'text/css',
-      },
-    ],
-  ]);
+  const prepared = JSON.parse(serialized) as {
+    shadowAssets?: Record<string, string>;
+    fixtures?: Record<string, { html: string; script: string; sheets: string[] }>;
+  };
+  const assets = new Map<string, { body: string; mime: string }>();
+  const fixtures = prepared.fixtures ?? { badge: { ...artifact, sheets: ['core', 'ki-badge'] } };
+  for (const [name, fixture] of Object.entries(fixtures)) {
+    const path = `/__kimen_ssr__/${name}`;
+    assets.set(path, { body: fixture.html, mime: 'text/html' });
+    assets.set(name === 'badge' ? SSR_SCRIPT_PATH : `${path}.js`, {
+      body: fixture.script,
+      mime: 'text/javascript',
+    });
+    for (const sheet of fixture.sheets) {
+      const file = `${sheet}.css`;
+      const url = `/__kimen_ssr__/tokens/${file}`;
+      if (!assets.has(url))
+        assets.set(url, { body: readFileSync(join(tokenCss, file), 'utf8'), mime: 'text/css' });
+    }
+  }
 
+  for (const [path, body] of Object.entries(prepared.shadowAssets ?? {})) {
+    assets.set(path, { body, mime: 'text/css' });
+  }
+
+  return assets;
+}
+
+export function ssrFixturePlugin(workspace = SSR_WORKSPACE_ROOT): Plugin {
   return {
     name: 'kimen-ssr-fixtures',
     configureServer(server) {
+      const assets = loadSsrAssets(workspace);
       server.middlewares.use((request, response, next) => {
         const path = request.url?.split('?', 1)[0] ?? '';
         const asset = assets.get(path);
         if (!asset) return next();
-        response.setHeader('Cache-Control', 'no-store');
+        response.setHeader(
+          'Cache-Control',
+          path.startsWith('/__kimen_ssr__/shadow/')
+            ? 'public, max-age=31536000, immutable'
+            : 'no-store',
+        );
         response.setHeader('Content-Type', `${asset.mime}; charset=utf-8`);
         response.end(asset.body);
       });
@@ -112,9 +128,21 @@ async function assertBadgeInert(page: Page, stage: string) {
   }
 }
 
-export const ssrBadgePilot = defineBrowserCommand(async ({ page }, mode: SsrMode) => {
-  const url = new URL(SSR_FIXTURE_PATH, page.url());
-  const scriptUrl = new URL(SSR_SCRIPT_PATH, url).href;
+interface FixturePage {
+  fixture: Page;
+  url: URL;
+  errors: string[];
+  release: () => void;
+}
+
+async function withSsrFixture<T>(
+  page: Page,
+  mode: SsrMode,
+  name: string,
+  run: (context: FixturePage) => Promise<T>,
+): Promise<T> {
+  const url = new URL(`/__kimen_ssr__/${name}`, page.url());
+  const scriptUrl = name === 'badge' ? new URL(SSR_SCRIPT_PATH, url).href : `${url.href}.js`;
   return withIsolatedPage(
     page,
     { javaScriptEnabled: mode !== 'disabled', colorScheme: 'light', reducedMotion: 'reduce' },
@@ -124,7 +152,6 @@ export const ssrBadgePilot = defineBrowserCommand(async ({ page }, mode: SsrMode
       fixture.on('console', (message) => {
         if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text());
       });
-
       let finishScriptGate: ((load: boolean) => void) | undefined;
       if (mode === 'delayed') {
         const loadScript = new Promise<boolean>((resolve) => {
@@ -135,81 +162,351 @@ export const ssrBadgePilot = defineBrowserCommand(async ({ page }, mode: SsrMode
           else await route.abort();
         });
       }
-
       try {
         const response = await fixture.goto(url.href, {
           waitUntil: mode === 'delayed' ? 'commit' : 'load',
         });
         if (!response?.ok()) throw new Error(`SSR fixture returned HTTP ${response?.status()}`);
         if (mode === 'delayed') {
-          // Wait for CSS without waiting for the module held at the route.
           await fixture.waitForFunction(() =>
             Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).every(
               (link) => link.sheet !== null,
             ),
           );
         }
-
-        const host = fixture.locator('ki-badge');
-        const part = fixture.locator('ki-badge [part="badge"]');
-        const sentinel = fixture.locator('#script-sentinel');
-        const before = mode === 'normal' ? undefined : await checkBadge(fixture);
-        const original =
-          mode === 'normal'
-            ? undefined
-            : {
-                host: await host.elementHandle(),
-                part: await part.elementHandle(),
-              };
-
-        if (mode !== 'normal') await assertBadgeInert(fixture, 'before interaction');
-        if (mode === 'delayed') {
-          await fixture.getByRole('link', { name: 'Read details' }).click();
-          // The held module keeps the load event pending after a same-document navigation.
-          await fixture.waitForURL(`${url.href}#details`, { waitUntil: 'commit' });
-          await assertBadgeInert(fixture, 'after the native action');
-          finishScriptGate?.(true);
-        }
-
-        if (mode !== 'disabled') await waitForBadgeUpgrade(fixture);
-
-        const previous = fixture.getByRole('button', { name: 'Previous control' });
-        const next = fixture.getByRole('button', { name: 'Next control' });
-        await previous.focus();
-        await fixture.keyboard.press('Tab');
-
-        const identity =
-          original === undefined
-            ? await fixture.evaluate(() => {
-                const initial = (window as BadgeFixtureWindow).__kimenSsrBadgeNodes;
-                const host = document.querySelector('ki-badge');
-                const part = host?.shadowRoot?.querySelector('[part="badge"]');
-                return {
-                  sameHost: host !== null && host === initial?.host,
-                  samePart: part != null && part === initial?.part,
-                };
-              })
-            : {
-                sameHost: await host.evaluate((node, previous) => node === previous, original.host),
-                samePart: await part.evaluate((node, previous) => node === previous, original.part),
-              };
-        const after = await checkBadge(fixture);
-        return {
-          ...after,
-          ...identity,
-          sentinel: await sentinel.textContent(),
-          skippedBadgeOnTab: await next.evaluate((button) => document.activeElement === button),
-          ...(mode === 'delayed'
-            ? {
-                destination: new URL(fixture.url()).hash,
-                sameAppearance: isDeepStrictEqual(before?.appearance, after.appearance),
-              }
-            : {}),
-          errors,
-        };
+        return await run({ fixture, url, errors, release: () => finishScriptGate?.(true) });
       } finally {
         finishScriptGate?.(false);
       }
     },
   );
-});
+}
+
+export const ssrBadgePilot = defineBrowserCommand(async ({ page }, mode: SsrMode) =>
+  withSsrFixture(page, mode, 'badge', async ({ fixture, url, errors, release }) => {
+    const host = fixture.locator('ki-badge');
+    const part = fixture.locator('ki-badge [part="badge"]');
+    const sentinel = fixture.locator('#script-sentinel');
+    const before = mode === 'normal' ? undefined : await checkBadge(fixture);
+    const original =
+      mode === 'normal'
+        ? undefined
+        : {
+            host: await host.elementHandle(),
+            part: await part.elementHandle(),
+          };
+
+    if (mode !== 'normal') await assertBadgeInert(fixture, 'before interaction');
+    if (mode === 'delayed') {
+      await fixture.getByRole('link', { name: 'Read details' }).click();
+      // The held module keeps the load event pending after a same-document navigation.
+      await fixture.waitForURL(`${url.href}#details`, { waitUntil: 'commit' });
+      await assertBadgeInert(fixture, 'after the native action');
+      release();
+    }
+
+    if (mode !== 'disabled') await waitForBadgeUpgrade(fixture);
+
+    const previous = fixture.getByRole('button', { name: 'Previous control' });
+    const next = fixture.getByRole('button', { name: 'Next control' });
+    await previous.focus();
+    await fixture.keyboard.press('Tab');
+
+    const identity =
+      original === undefined
+        ? await fixture.evaluate(() => {
+            const initial = (window as BadgeFixtureWindow).__kimenSsrBadgeNodes;
+            const host = document.querySelector('ki-badge');
+            const part = host?.shadowRoot?.querySelector('[part="badge"]');
+            return {
+              sameHost: host !== null && host === initial?.host,
+              samePart: part != null && part === initial?.part,
+            };
+          })
+        : {
+            sameHost: await host.evaluate((node, previous) => node === previous, original.host),
+            samePart: await part.evaluate((node, previous) => node === previous, original.part),
+          };
+    const after = await checkBadge(fixture);
+    return {
+      ...after,
+      ...identity,
+      sentinel: await sentinel.textContent(),
+      skippedBadgeOnTab: await next.evaluate((button) => document.activeElement === button),
+      ...(mode === 'delayed'
+        ? {
+            destination: new URL(fixture.url()).hash,
+            sameAppearance: isDeepStrictEqual(before?.appearance, after.appearance),
+          }
+        : {}),
+      errors,
+    };
+  }),
+);
+
+async function waitForUpgrade(page: Page, tags: string[]) {
+  await page.waitForFunction(
+    (names) =>
+      names.every(
+        (tag) =>
+          customElements.get(tag) !== undefined &&
+          document.querySelector(tag) !== null &&
+          !document.querySelector(`${tag}[s-id]`),
+      ),
+    tags,
+  );
+}
+
+export const ssrForm = defineBrowserCommand(
+  async ({ page }, mode: SsrMode, contract: FormFixture) =>
+    withSsrFixture(page, mode, contract.name, async ({ fixture, errors, release }) => {
+      const text = fixture.locator(contract.text);
+      const check = fixture.locator(contract.check);
+      if (mode === 'normal') await fixture.locator(contract.ready).waitFor({ state: 'attached' });
+      const originalNested = contract.nested
+        ? await fixture.locator(contract.nested).elementHandle()
+        : null;
+      const originalField = await text.elementHandle();
+      const originalCheck = await check.elementHandle();
+      await check.click();
+      await text.fill('Early edit');
+      await text.evaluate((field: HTMLInputElement) => field.setSelectionRange(1, 5));
+      const inert = await fixture.locator('#script-sentinel').textContent();
+      if (mode === 'delayed') {
+        if (inert !== SENTINEL_INERT)
+          throw new Error('Enhancement ran before the native field edits');
+        release();
+        await fixture.locator(contract.ready).waitFor({ state: 'attached' });
+      }
+      let sameNested = true;
+      if (contract.nested && mode !== 'disabled') {
+        const nested = fixture.locator(contract.nested);
+        await nested.and(fixture.locator(':not([s-id])')).waitFor({ state: 'attached' });
+        sameNested = await nested.evaluate(
+          (node, original) => node === original && !node.hasAttribute('s-id'),
+          originalNested,
+        );
+      }
+      const field = await text.evaluate(
+        (node: HTMLInputElement, original) => ({
+          sameNode: node === original,
+          focused: document.activeElement === node,
+          value: node.value,
+          selection: [node.selectionStart, node.selectionEnd],
+        }),
+        originalField,
+      );
+      const checkbox = await check.evaluate(
+        (node: HTMLInputElement, original) => ({
+          sameNode: node === original,
+          checked: node.checked,
+        }),
+        originalCheck,
+      );
+      const values = await fixture
+        .locator(contract.form)
+        .evaluate((form: HTMLFormElement) => Array.from(new FormData(form).entries()));
+      return { field, checkbox, values, inert, errors, sameNested };
+    }),
+);
+
+export const ssrBooleans = defineBrowserCommand(async ({ page }, mode: SsrMode) =>
+  withSsrFixture(page, mode, 'booleans', async ({ fixture, errors }) => {
+    if (mode === 'normal') await waitForUpgrade(fixture, ['ki-input', 'ki-toast']);
+    const disabled = await fixture
+      .locator('ki-input input')
+      .evaluateAll((fields) => fields.map((field) => (field as HTMLInputElement).disabled));
+    const dismissible = await fixture
+      .locator('ki-toast')
+      .evaluateAll((hosts) =>
+        hosts.map((host) => Boolean(host.shadowRoot?.querySelector('ki-icon-button'))),
+      );
+    if (mode === 'normal') {
+      await fixture
+        .locator('#default-on ki-icon-button:not([inert])')
+        .waitFor({ state: 'attached' });
+    }
+    const dismiss = await fixture
+      .locator('#default-on ki-icon-button button')
+      .evaluate((button: HTMLButtonElement) => {
+        button.focus();
+        const root = button.getRootNode();
+        return {
+          name: button.getAttribute('aria-label'),
+          focusable: root instanceof ShadowRoot && root.activeElement === button,
+        };
+      });
+    return { disabled, dismissible, dismiss, errors };
+  }),
+);
+
+export const ssrCssExperiment = defineBrowserCommand(
+  async ({ page }, fixtureName: 'inline' | 'linked', mode: 'disabled' | 'normal') =>
+    withSsrFixture(page, mode, fixtureName, async ({ fixture, errors }) => {
+      if (mode === 'normal') await waitForUpgrade(fixture, ['ki-button']);
+      const read = async () => {
+        await fixture.waitForFunction(() =>
+          [...document.querySelectorAll('ki-button')].every((host) => {
+            const root = host.shadowRoot;
+            return (
+              root &&
+              [...root.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every(
+                (link) => link.sheet,
+              )
+            );
+          }),
+        );
+        return fixture.evaluate(() => {
+          const root = document.querySelector('ki-button')?.shadowRoot;
+          const button = root?.querySelector('button');
+          const style = button && getComputedStyle(button);
+          const navigation = performance.getEntriesByType(
+            'navigation',
+          )[0] as PerformanceNavigationTiming;
+          return {
+            appearance: style ? [style.backgroundColor, style.color, style.blockSize] : null,
+            inlineStyles: root?.querySelectorAll('style').length ?? 0,
+            links: root?.querySelectorAll('link[rel="stylesheet"]').length ?? 0,
+            parserMs: navigation.domInteractive - navigation.responseEnd,
+            shadowRequests: performance
+              .getEntriesByType('resource')
+              .filter((entry) => entry.name.includes('/__kimen_ssr__/shadow/'))
+              .map((entry) => (entry as PerformanceResourceTiming).transferSize),
+          };
+        });
+      };
+      const cold = await read();
+      await fixture.reload();
+      if (mode === 'normal') await waitForUpgrade(fixture, ['ki-button']);
+      const warm = await read();
+      return { cold, warm, errors };
+    }),
+);
+
+export const ssrTable = defineBrowserCommand(async ({ page }) =>
+  withSsrFixture(page, 'disabled', 'settings', async ({ fixture, errors }) => {
+    const table = fixture.getByRole('table');
+    await table.getByRole('cell', { name: 'Language' }).waitFor({ state: 'visible' });
+    return {
+      tree: await table.ariaSnapshot(),
+      styled: await table.evaluate(
+        (node) =>
+          getComputedStyle(node).borderSpacing === '0px' &&
+          Array.from(document.querySelectorAll('style[data-ki-ssr-table]')).length === 1,
+      ),
+      sentinel: await fixture.locator('#script-sentinel').textContent(),
+      errors,
+    };
+  }),
+);
+
+export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabled' | 'delayed') =>
+  withSsrFixture(page, mode, 'validation', async ({ fixture, errors, release }) => {
+    const read = async () => {
+      const corrections: (string | null)[] = [];
+      for (const [id, role, name, correction] of [
+        ['topic', 'textbox', 'Topic', 'Correct topic'],
+        ['updates', 'checkbox', 'Updates', 'Accept updates'],
+        ['regions', 'group', 'Regions', 'Select an option'],
+      ] as const) {
+        const host = fixture.locator(`#${id}`);
+        await host.getByText(correction, { exact: true }).waitFor({ state: 'visible' });
+        corrections.push(
+          await host.getByRole(role, { name, exact: true }).evaluate((control) => {
+            const root = control.getRootNode();
+            const description = control.getAttribute('aria-describedby');
+            return control.getAttribute('aria-invalid') === 'true' &&
+              root instanceof ShadowRoot &&
+              description
+              ? (root.getElementById(description)?.textContent?.trim() ?? null)
+              : null;
+          }),
+        );
+      }
+      const border = (selector: string) =>
+        fixture.locator(selector).evaluate((node) => getComputedStyle(node).borderColor);
+      return {
+        corrections,
+        inputPaint:
+          (await border('#topic [part="field"]')) !== (await border('#valid-topic [part="field"]')),
+        checkboxPaint:
+          (await border('#updates [part="control"]')) !==
+          (await border('#valid-updates [part="control"]')),
+        groupPaint: await fixture.locator('#regions [part="error"]').evaluate((error) => {
+          const root = error.getRootNode();
+          const label = root instanceof ShadowRoot ? root.querySelector('legend') : null;
+          return Boolean(label && getComputedStyle(error).color !== getComputedStyle(label).color);
+        }),
+      };
+    };
+    const first = await read();
+    if (mode === 'disabled') return { first, upgraded: null, errors };
+    release();
+    await waitForUpgrade(fixture, ['ki-input', 'ki-checkbox', 'ki-checkbox-group']);
+    const upgraded = await read();
+    return { first, upgraded, errors };
+  }),
+);
+
+export const ssrTableVariants = defineBrowserCommand(
+  async ({ page }, mode: 'disabled' | 'delayed') =>
+    withSsrFixture(page, mode, 'tables', async ({ fixture, errors, release }) => {
+      const selective = fixture.locator('#selectable');
+      const loading = fixture.locator('#loading');
+      await selective.getByRole('cell', { name: 'Language' }).waitFor({ state: 'visible' });
+      await loading.getByRole('cell', { name: 'Region' }).waitFor({ state: 'visible' });
+      const table = loading.getByRole('table');
+      const first = {
+        busy: await table.getAttribute('aria-busy'),
+        spacing: await table.evaluate((node) => getComputedStyle(node).borderSpacing),
+        controls: await fixture.locator('ki-table ki-checkbox, .ki-table-placeholder').count(),
+      };
+      if (mode === 'disabled') return { first, upgraded: false, errors };
+      const cancelled = fixture.locator('#cancelled');
+      const cancelledTable = cancelled.getByRole('table');
+      if ((await cancelledTable.getAttribute('aria-busy')) !== 'true') {
+        throw new Error('The delayed table must start busy');
+      }
+      await cancelled.evaluate((host) => host.removeAttribute('loading'));
+      release();
+      await selective
+        .getByRole('checkbox', { name: 'Select all rows' })
+        .waitFor({ state: 'visible' });
+      await table.locator('.ki-table-placeholder').waitFor({ state: 'attached' });
+      await loading.evaluate((host) => host.removeAttribute('loading'));
+      await table.locator('.ki-table-placeholder').waitFor({ state: 'detached' });
+      await cancelled.locator('table[aria-busy="false"]').waitFor({ state: 'attached' });
+      return {
+        first,
+        upgraded:
+          (await table.getAttribute('aria-busy')) === 'false' &&
+          (await cancelledTable.getAttribute('aria-busy')) === 'false',
+        errors,
+      };
+    }),
+);
+
+export const ssrOpenDialog = defineBrowserCommand(async ({ page }, mode: 'disabled' | 'delayed') =>
+  withSsrFixture(page, mode, 'dialog', async ({ fixture, errors, release }) => {
+    await fixture.getByRole('heading', { name: 'Confirm' }).waitFor({ state: 'visible' });
+    await fixture.getByText('Review changes').waitFor({ state: 'visible' });
+    const footerLink = fixture.getByRole('link', { name: 'Help' });
+    await footerLink.waitFor({ state: 'visible' });
+    if (await fixture.getByRole('dialog').count()) {
+      throw new Error('The first response announces a modal');
+    }
+    if (mode === 'delayed') {
+      release();
+      await fixture.locator('ki-dialog dialog:modal').waitFor({ state: 'visible' });
+      await fixture.locator('[data-ssr-fallback]').waitFor({ state: 'detached' });
+      await fixture.getByRole('dialog', { name: 'Confirm' }).waitFor({ state: 'visible' });
+      await footerLink.waitFor({ state: 'visible' });
+      if (
+        !(await footerLink.evaluate((link) => link.assignedSlot?.closest('dialog:modal') != null))
+      ) {
+        throw new Error('The authored footer is outside the upgraded dialog');
+      }
+    }
+    return errors;
+  }),
+);

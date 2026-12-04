@@ -61,6 +61,9 @@ affected @kimen/elements && SUITES+=(elements)
 if [ "$SHARD_INDEX" = "$SHARD_COUNT" ] && { affected @kimen/animation || affected @kimen/tokens; }; then
   SUITES+=(animation)
 fi
+if [ "$SHARD_INDEX" = "$SHARD_COUNT" ] && { affected @kimen/react || affected @kimen/elements; }; then
+  SUITES+=(next-ssr)
+fi
 AFFECTED_WRAPPERS=()
 # Wrapper behavioral suites (spec 034) are Chromium-scoped: the wrapped
 # components already carry the three-engine matrix; the wrapper glue runs
@@ -104,6 +107,7 @@ fi
 bash scripts/gates/cache-env.sh --validate || exit 1
 
 export KIMEN_BROWSER_ENGINE="$ENGINE"
+export KIMEN_SSR=1
 export NX_TUI=false
 
 EVIDENCE_DIRECTORY="${KIMEN_WORKTREE_CACHE_ROOT:-$KIMEN_CACHE_ROOT}/gate-evidence"
@@ -199,6 +203,9 @@ elif [ -n "$SHARD" ]; then
   run_browser_gate "test-browser:$ENGINE:$SHARD" pnpm exec nx run @kimen/elements:test-browser --skipNxCache -- "--shard=$SHARD"
 else
   run_browser_gate "test-browser:$ENGINE" pnpm exec nx run @kimen/elements:test-browser --skipNxCache
+fi
+if selected next-ssr; then
+  run_browser_gate "test-next-browser:$ENGINE" pnpm exec nx run @kimen/react:test-next-browser --skipNxCache
 fi
 if [ "$SCOPE" = full ] && selected wrappers; then
   run_browser_gate "test-browser-wrappers:$ENGINE" pnpm exec nx run-many -t test-browser-wrapper --skipNxCache

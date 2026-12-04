@@ -1,0 +1,192 @@
+// @spec:309-web-ssr-progressive-enhancement
+import { commands } from 'vitest/browser';
+import { expect, it } from 'vitest';
+
+import type {
+  BooleanFixtureResult,
+  FormFixture,
+  FormFixtureResult,
+  SsrMode,
+} from '../scripts/ssr-fixtures';
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrForm: (mode: SsrMode, contract: FormFixture) => Promise<FormFixtureResult>;
+    ssrBooleans: (mode: SsrMode) => Promise<BooleanFixtureResult>;
+  }
+}
+
+const formFixture = {
+  ready: '#script-sentinel[data-ready]',
+  nested: 'ki-alert ki-icon',
+  form: '#native-form',
+  text: '[data-ssr-text]',
+  check: '[data-ssr-check]',
+};
+
+it.each([
+  ['disabled', 'form'],
+  ['delayed', 'form'],
+  ['normal', 'form'],
+  ['delayed', 'form-direct'],
+] as const)('S17: native form state in %s mode (%s)', async (mode, name) => {
+  const result = await commands.ssrForm(mode, { name, ...formFixture });
+  expect(result.field).toEqual({
+    sameNode: true,
+    focused: true,
+    value: 'Early edit',
+    selection: [1, 5],
+  });
+  expect(result.checkbox).toEqual({ sameNode: true, checked: true });
+  expect(result.values).toEqual([
+    ['topic', 'Early edit'],
+    ['updates', 'yes'],
+  ]);
+  expect(result.inert).toBe(mode === 'normal' ? 'Enhanced' : 'Awaiting enhancement');
+  expect(result.sameNested).toBe(true);
+  expect(result.errors).toEqual([]);
+});
+
+it('S17: the delayed harness detects an intentional late overwrite', async () => {
+  const result = await commands.ssrForm('delayed', { name: 'form-late-overwrite', ...formFixture });
+  expect(result.field.value).toBe('Late overwrite');
+  expect(result.values).toContainEqual(['topic', 'Late overwrite']);
+  expect(result.errors).toEqual([]);
+});
+
+it('S19: DSD and the lazy runtime agree on false, empty, absent and default-true', async () => {
+  for (const mode of ['disabled', 'normal'] as const) {
+    expect(await commands.ssrBooleans(mode)).toEqual({
+      disabled: [false, true, false],
+      dismissible: [true, false],
+      dismiss: { name: 'Dismiss', focusable: mode === 'normal' },
+      errors: [],
+    });
+  }
+});
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrCssExperiment: (
+      fixture: 'inline' | 'linked',
+      mode: 'disabled' | 'normal',
+    ) => Promise<{
+      cold: {
+        appearance: string[] | null;
+        inlineStyles: number;
+        links: number;
+        parserMs: number;
+        shadowRequests: number[];
+      };
+      warm: {
+        appearance: string[] | null;
+        inlineStyles: number;
+        links: number;
+        parserMs: number;
+        shadowRequests: number[];
+      };
+      errors: string[];
+    }>;
+  }
+}
+
+it('S16: records cold and cached shadow stylesheet behavior on the repeated control', async () => {
+  const inline = await commands.ssrCssExperiment('inline', 'disabled');
+  const inlineUpgraded = await commands.ssrCssExperiment('inline', 'normal');
+  const linked = await commands.ssrCssExperiment('linked', 'disabled');
+  const linkedUpgraded = await commands.ssrCssExperiment('linked', 'normal');
+  expect(inline.cold.inlineStyles).toBeGreaterThan(0);
+  expect(inline.cold.appearance).toEqual(inlineUpgraded.cold.appearance);
+  expect(inline.errors).toEqual([]);
+  expect(inlineUpgraded.errors).toEqual([]);
+  // The linked alternative is evidence for a later delivery decision.
+  console.info('Shadow CSS comparison', { inline, inlineUpgraded, linked, linkedUpgraded });
+});
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrTable: () => Promise<{
+      tree: string;
+      styled: boolean;
+      sentinel: string | null;
+      errors: string[];
+    }>;
+  }
+}
+
+it('S16: the HTTP settings response exposes a styled native table without scripts', async () => {
+  const result = await commands.ssrTable();
+  expect(result.tree).toContain('columnheader "Setting"');
+  expect(result.tree).toContain('cell "Language"');
+  expect(result.styled).toBe(true);
+  expect(result.sentinel).toBe('Awaiting enhancement');
+  expect(result.errors).toEqual([]);
+});
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrOpenDialog: (mode: 'disabled' | 'delayed') => Promise<string[]>;
+  }
+}
+
+it.each(['disabled', 'delayed'] as const)(
+  'S16: an open dialog has a readable fallback in %s mode',
+  async (mode) => {
+    expect(await commands.ssrOpenDialog(mode)).toEqual([]);
+  },
+);
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrTableVariants: (mode: 'disabled' | 'delayed') => Promise<{
+      first: { busy: string | null; spacing: string; controls: number };
+      upgraded: boolean;
+      errors: string[];
+    }>;
+  }
+}
+
+it.each(['disabled', 'delayed'] as const)(
+  'S16: native tables preserve authored rows in %s mode',
+  async (mode) => {
+    expect(await commands.ssrTableVariants(mode)).toEqual({
+      first: { busy: 'true', spacing: '0px', controls: 0 },
+      upgraded: mode === 'delayed',
+      errors: [],
+    });
+  },
+);
+
+interface ValidationPaint {
+  corrections: (string | null)[];
+  inputPaint: boolean;
+  checkboxPaint: boolean;
+  groupPaint: boolean;
+}
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrValidation: (mode: 'disabled' | 'delayed') => Promise<{
+      first: ValidationPaint;
+      upgraded: ValidationPaint | null;
+      errors: string[];
+    }>;
+  }
+}
+
+it.each(['disabled', 'delayed'] as const)(
+  'S16: authored validation is visible and described in %s mode',
+  async (mode) => {
+    const validPresentation = {
+      corrections: ['Correct topic', 'Accept updates', 'Select an option'],
+      inputPaint: true,
+      checkboxPaint: true,
+      groupPaint: true,
+    };
+    expect(await commands.ssrValidation(mode)).toEqual({
+      first: validPresentation,
+      upgraded: mode === 'delayed' ? validPresentation : null,
+      errors: [],
+    });
+  },
+);

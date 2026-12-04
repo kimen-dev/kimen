@@ -144,11 +144,14 @@ const wrapperShells = Object.freeze([
   'packages/angular/src/index.ts',
   'packages/react/src/index.ts',
   'packages/react/src/runtime.ts',
+  'packages/react/src/next-client.ts',
+  'packages/react/src/next-server.ts',
 ]);
 
 const wrappers = Object.freeze([
   ...wrapperTags.map((tag) => `packages/react/src/${tag}.ts`),
   'packages/react/src/components.ts',
+  'packages/react/src/next.ts',
   ...wrapperTags.map((tag) => `packages/vue/src/${tag}.ts`),
   'packages/vue/src/index.ts',
   'packages/angular/src/directives/angular-component-lib/boolean-attribute.ts',

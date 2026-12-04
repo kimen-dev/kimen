@@ -3,6 +3,8 @@ import smallLib from '@size-limit/preset-small-lib';
 import sizeLimit from 'size-limit';
 import type { PluginCheck } from 'size-limit';
 import { expect, it } from 'vitest';
+
+import { SSR_CLIENT_BROTLI_ALLOWANCE } from './ssr-policy.mjs';
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
 
 it('keeps the web number-input bundle within its shared-code size targets', async () => {
@@ -11,6 +13,5 @@ it('keeps the web number-input bundle within its shared-code size targets', asyn
   const worstCase: PluginCheck = { files: [entry] };
   await sizeLimit([smallLib], { checks: [marginal, worstCase] });
   expect.soft(marginal.size).toBeLessThanOrEqual(5_840);
-  // The shared Stencil client brings this case to 12,247 B Brotli. Allow 64 B.
-  expect(worstCase.size).toBeLessThanOrEqual(12_311);
+  expect(worstCase.size).toBeLessThanOrEqual(12_197 + SSR_CLIENT_BROTLI_ALLOWANCE);
 });
