@@ -365,6 +365,14 @@ test('@spec:018-project-integrity-hardening S13 every release gate keeps its own
     assert.match(steps[keepStep], /^ {10}overwrite: false$/mu);
     assert.doesNotMatch(steps[keepStep], /^ {8}if:/mu, 'evidence is kept only after a green gate');
   }
+  const validateCore = readJob(releaseWorkflow, 'validate-core');
+  const tarballEvidence = "printf 'core\\trelease-tarballs\\tgreen\\n'";
+  assert.ok(
+    validateCore.indexOf(tarballEvidence) > validateCore.indexOf('candidate-cli.mjs build'),
+  );
+  assert.ok(
+    validateCore.indexOf(tarballEvidence) < validateCore.indexOf('name: gate-evidence-core'),
+  );
   // The core job runs the core gates only; the browser gate runs in shards.
   const coreCommands = readJob(releaseWorkflow, 'validate-core')
     .split('\n')

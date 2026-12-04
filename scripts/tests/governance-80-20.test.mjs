@@ -40,14 +40,16 @@ test('the required result is green only when the core job and every browser shar
     return end === -1 ? rest : rest.slice(0, end);
   };
 
-  // The suite is its two gates and nothing else...
   assert.deepEqual(
     [...suite.matchAll(/^run_gate (\S+) (.+)$/gmu)].map((match) => match[2]),
-    ['bash scripts/gates/gates-core.sh', 'bash scripts/gates/gates-browser.sh chromium'],
+    [
+      'bash scripts/gates/gates-core.sh',
+      'bash scripts/gates/gates-tarballs.sh',
+      'bash scripts/gates/gates-browser.sh chromium',
+    ],
   );
-  // ...the core job runs the first...
   assert.match(job('core'), /^ {8}run: bash scripts\/gates\/gates-core\.sh$/mu);
-  // ...and the browser shards the second, one share of the files each.
+  assert.match(job('core'), /^ {8}run: bash scripts\/gates\/gates-tarballs\.sh /mu);
   const browser = job('browser');
   assert.match(browser, /^ {8}run: bash scripts\/gates\/gates-browser\.sh chromium$/mu);
   const shards = /^ {8}shard: \[([^\]]+)\]$/mu.exec(browser)?.[1].split(',').map(Number);

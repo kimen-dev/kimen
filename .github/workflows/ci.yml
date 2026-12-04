@@ -199,16 +199,7 @@ jobs:
           pnpm run packaging
 
       - name: Validate release tarballs
-        shell: bash
-        run: |
-          set -euo pipefail
-          candidate="$(mktemp -d)"
-          trap 'rm -rf -- "$candidate"' EXIT
-          node scripts/release/candidate-cli.mjs build \
-            --mode dry-run \
-            --repository-root "$GITHUB_WORKSPACE" \
-            --output-directory "$candidate" \
-            --source-sha "$GITHUB_SHA"
+        run: bash scripts/gates/gates-tarballs.sh "$RUNNER_TEMP/release-candidate"
 
   # The browser gate of the suite, its elements files split in four: each
   # shard runs a quarter of them, and the last one also the Chromium-only

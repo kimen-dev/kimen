@@ -38,11 +38,7 @@ test('every CI core scope validates the release tarballs after building publisha
   const validation = steps.find((step) => step.startsWith('name: Validate release tarballs\n'));
   assert.ok(validation, 'the required core job must validate the release tarballs');
   assert.doesNotMatch(validation, /^ {8}if:/mu);
-  assert.match(
-    validation,
-    /node scripts\/release\/candidate-cli\.mjs build\s+\\\n\s+--mode dry-run/u,
-  );
-  assert.match(validation, /--source-sha "\$GITHUB_SHA"/u);
+  assert.match(validation, /run: bash scripts\/gates\/gates-tarballs\.sh /u);
   for (const name of [
     'Core quality',
     'Affected dependency quality',
