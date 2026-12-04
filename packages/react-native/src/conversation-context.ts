@@ -25,7 +25,5 @@ export function conversationReader(type: unknown, marker: symbol): unknown {
   }
   if (typeof type !== 'function' || !Object.hasOwn(type, marker)) return undefined;
   const reader = (type as unknown as Record<symbol, unknown>)[marker];
-  return typeof reader === 'function'
-    ? (reader)
-    : undefined;
+  return typeof reader === 'function' ? reader : undefined;
 }

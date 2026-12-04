@@ -1429,5 +1429,7 @@ it('S7 S15 announces two portalled paragraphs and keeps inline text together', a
   expect(spoken.mock.calls).toEqual([['Release shipped Review next', { queue: true }]]);
   await view.unmount();
   expect(root.container.children).toHaveLength(0);
-  await act(() => { root.unmount(); });
+  await act(() => {
+    root.unmount();
+  });
 });
