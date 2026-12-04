@@ -81,3 +81,12 @@ export function expectFixture(example: TestInstance, fixture: FixtureNode) {
   if (!props) throw new Error(`Missing mounted native component for ${fixture.tag}`);
   expectProps(fixture, props);
 }
+
+export function authoredSvgPaths(fixture: Fixture): string[] {
+  if (typeof fixture === 'string') return [];
+  if (fixture.tag === 'svg') {
+    const paths = fixture.props['paths'] as readonly { readonly d: string }[];
+    return paths.map(({ d }) => d);
+  }
+  return [...fixture.children, ...Object.values(fixture.slots).flat()].flatMap(authoredSvgPaths);
+}

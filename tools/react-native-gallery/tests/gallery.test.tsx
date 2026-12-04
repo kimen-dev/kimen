@@ -22,7 +22,7 @@ import { copy } from '../src/copy';
 import type { Fixture, Page } from '../src/model';
 import { initialAppearance, schemes } from '../src/model';
 import { expectNoDiagnostics } from './diagnostics';
-import { expectFixture } from './fixture-outcome';
+import { authoredSvgPaths, expectFixture } from './fixture-outcome';
 
 jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
 
@@ -111,6 +111,18 @@ it.each(combinations)(
         ).toBeVisible();
       }
       expectFixture(example, fixture);
+      const paths = authoredSvgPaths(fixture);
+      if (paths.length > 0) {
+        if (fixture.tag === 'ki-menu' || fixture.tag === 'ki-popover') {
+          const [anchor] = fixture.slots[fixture.tag === 'ki-menu' ? 'anchor' : 'for'] ?? [];
+          const name = typeof anchor === 'object' ? String(anchor.props['label']) : copy.open;
+          await fireEvent.press(within(example).getByRole('button', { name }));
+        }
+        const renderedPaths = example
+          .queryAll((node) => String(node.type).startsWith('RNSVGPath'))
+          .map((node) => node.props['d']);
+        expect(renderedPaths).toEqual(expect.arrayContaining(paths));
+      }
       if (total === 1) continue;
       const last = state === total - 1;
       expect(screen.getByText(copy.state(state, total))).toBeVisible();
