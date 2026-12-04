@@ -155,6 +155,13 @@ export class KiSelect {
    */
   @Prop({ reflect: true }) name?: string;
 
+  // Keep a request until its option arrives. During custom element upgrade
+  // this reads the application's own property before the value field below
+  // initializes and Stencil installs its setter.
+  private pendingValue = Object.getOwnPropertyDescriptor(this, 'value')?.value as
+    | string
+    | undefined;
+
   /**
    * Live projection of the selected option value, or `""` when unselected.
    * Assigning it selects the first matching option silently; the attribute is
@@ -237,13 +244,6 @@ export class KiSelect {
   // then emptied" (clear the value, per FR-004: the value reads '' once the
   // selected option disappears).
   private sawOptions = false;
-  // A value requested by attribute, property or reset that no option carries
-  // yet. `value` reads '' meanwhile (FR-004), and the request is honoured when
-  // an option carrying it arrives, loads or takes that value: frameworks and
-  // streamed generated UI set the value before the options exist, and nobody
-  // sets it again. Undefined means there is no request waiting. An empty
-  // string can wait for an explicitly requested empty-valued option.
-  private pendingValue: string | undefined;
   // True while `value` is written to project the selection, so the watch does
   // not take the projection for a new request and drop the pending one.
   private projecting = false;
