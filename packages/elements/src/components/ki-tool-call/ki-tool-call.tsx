@@ -23,8 +23,8 @@ type KiToolCallStatus = KiToolCall['status'];
  * @slot input - Arguments supplied to the tool. Use ki-code-block for structured text.
  * @slot output - Result returned by the tool. Use ki-code-block for structured text.
  * @slot error - A failure message or a consumer-owned retry control, visible on failed calls.
- * @part disclosure - Native details surface.
- * @part summary - Native disclosure control and its status row.
+ * @part disclosure - Surface around the call.
+ * @part summary - Disclosure control or passive status row.
  * @part name - Monospaced tool identifier.
  * @part status - Badge that contains the status text and completed duration.
  * @part body - Content disclosed by opening the call.
@@ -57,6 +57,9 @@ export class KiToolCall {
    * Using the summary sets the property to the reader's choice.
    */
   @Prop({ mutable: true }) open: boolean | undefined;
+
+  /** Show a static status row when there is no eligible payload or Retry action. Defaults to false. */
+  @Prop() passive?: boolean = false;
 
   /** Language tag used to format the completed duration. Defaults to English. */
   @Prop() locale = 'en';
@@ -98,6 +101,10 @@ export class KiToolCall {
   /** A request to retry this tool call. Bind a declared surface action to handle it. */
   @Event({ eventName: 'ki-tool-retry', bubbles: true, composed: true, cancelable: false })
   kiToolRetry!: EventEmitter<{ name: string }>;
+
+  /** Reports the resulting open state after reader activation. Host writes and automatic expansion are silent. */
+  @Event({ eventName: 'ki-tool-toggle', bubbles: true, composed: true, cancelable: false })
+  kiToolToggle!: EventEmitter<{ open: boolean }>;
 
   @State() private populatedSlots = new Set<string>();
   private details: HTMLDetailsElement | undefined;
@@ -142,12 +149,17 @@ export class KiToolCall {
     this.syncExpansion();
   };
 
-  private readonly captureToggle = (): void => {
-    if (this.details && this.details.open !== this.expanded) this.open = this.details.open;
+  private readonly captureToggle = (event: Event): void => {
+    const details = this.details;
+    if (!details || event.currentTarget !== details || details.open === this.expanded) return;
+    const { open } = details;
+    this.open = open;
+    this.kiToolToggle.emit({ open });
   };
 
   private readonly syncSlot = (event: Event): void => {
     const slot = event.currentTarget as HTMLSlotElement;
+    if (!slot.isConnected) return;
     const occupied = slot.assignedElements().length > 0;
     if (occupied === this.populatedSlots.has(slot.name)) return;
 
@@ -180,15 +192,20 @@ export class KiToolCall {
     const showError = status === 'failed' && this.populatedSlots.has('error');
     const showRetry = canRetryToolCall(status, this.retryable);
     const hasPayload = this.populatedSlots.has('input') || this.populatedSlots.has('output');
+    const hasContent = hasPayload || showError || showRetry;
+    const interactive = !this.passive || hasContent;
+    const Surface = interactive ? 'details' : 'div';
+    const Summary = interactive ? 'summary' : 'div';
+    const focusability = interactive ? { tabindex: '0' } : {};
     // Native toggles and synchronous property updates share the same element state.
     return (
-      <details
+      <Surface
         key="disclosure"
         part="disclosure"
         ref={this.connectDetails}
         onToggle={this.captureToggle}
       >
-        <summary key="summary" part="summary" tabindex="0">
+        <Summary key="summary" part="summary" {...focusability}>
           <ki-icon key="wrench" class="glyph" name="wrench" />
           <span key="identity" class="identity">
             {this.toolTitle && <bdi>{this.toolTitle}</bdi>}
@@ -203,9 +220,9 @@ export class KiToolCall {
               {elapsed ? [label, elapsed].join(' · ') : label}
             </ki-badge>
           </span>
-          <ki-icon key="chevron" class="glyph chevron" name="chevron-down" />
-        </summary>
-        <div key="body" part="body" hidden={!hasPayload && !showError && !showRetry}>
+          {interactive && <ki-icon key="chevron" class="glyph chevron" name="chevron-down" />}
+        </Summary>
+        <div key="body" part="body" hidden={!hasContent}>
           {this.renderPayload('input', this.inputLabel)}
           {this.renderPayload('output', this.outputLabel)}
           <div key="error" part="error" hidden={!showError}>
@@ -218,7 +235,7 @@ export class KiToolCall {
             </button>
           )}
         </div>
-      </details>
+      </Surface>
     );
   }
 }

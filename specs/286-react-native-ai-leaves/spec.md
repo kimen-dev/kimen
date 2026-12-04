@@ -172,6 +172,11 @@ host-owned trigger controls the overlay.
 | S13 | Applies | The summary shows Needs approval and omits the duration. |
 | S14 | Applies | The call opens and reveals the error message. |
 | S15 | Adapted | Two native activations close the disclosure with nonselectable summary text. |
+| S16 | Adapted | `onKiToolToggle` receives the open state directly after native activation. |
+| S17 | Applies | Initialization, host changes to open and automatic failure expansion are silent. |
+| S18 | Applies | The passive row remains readable, with an actionable native summary only while eligible content is present. |
+| S19 | Applies | A failed passive call discloses its error message. |
+| S20 | Applies | A failed passive call discloses the native Retry button even without a payload. |
 
 ### ki-plan
 

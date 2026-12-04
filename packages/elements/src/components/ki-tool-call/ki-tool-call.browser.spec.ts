@@ -327,3 +327,96 @@ it('S15 double-clicking the tool summary leaves it closed without selecting text
   await expect.poll(() => host.open).toBe(false);
   expectNoTextSelection(host);
 });
+
+it('S16 reports one composed notification for each reader choice', async () => {
+  const host = await mount('name="search_docs"', '<p slot="output">Matches</p>');
+  const received: { open: boolean; composed: boolean; bubbles: boolean }[] = [];
+  const listener = (event: Event) => {
+    const { detail, bubbles, composed } = event as CustomEvent<{ open: boolean }>;
+    received.push({ open: detail.open, bubbles, composed });
+  };
+  fixture.addEventListener('ki-tool-toggle', listener);
+  try {
+    summary().focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => host.open).toBe(true);
+    await userEvent.click(summary());
+    await expect.poll(() => host.open).toBe(false);
+    expect(received).toEqual([
+      { open: true, composed: true, bubbles: true },
+      { open: false, composed: true, bubbles: true },
+    ]);
+  } finally {
+    fixture.removeEventListener('ki-tool-toggle', listener);
+  }
+});
+
+it('S17 keeps initial, automatic and programmatic expansion silent', async () => {
+  const received: Event[] = [];
+  const listener = (event: Event) => received.push(event);
+  fixture.addEventListener('ki-tool-toggle', listener);
+  try {
+    const host = await mount(
+      'name="search_docs" status="failed"',
+      '<p slot="error">Unavailable</p>',
+    );
+    await expect.poll(() => disclosure().open).toBe(true);
+    await settleFrames(2);
+    host.status = 'running';
+    await expect.poll(() => disclosure().open).toBe(false);
+    await settleFrames(2);
+    host.status = 'failed';
+    await expect.poll(() => disclosure().open).toBe(true);
+    await settleFrames(2);
+    host.open = false;
+    await expect.poll(() => disclosure().open).toBe(false);
+    await settleFrames(2);
+    expect(received).toEqual([]);
+  } finally {
+    fixture.removeEventListener('ki-tool-toggle', listener);
+  }
+});
+
+it('S18 skips the empty passive row in tab order and restores the disclosure for late output', async () => {
+  fixture.innerHTML =
+    '<button>Previous</button><ki-tool-call name="search_docs" status="done" passive></ki-tool-call>' +
+    '<button>Next</button>';
+  const host = tool();
+  await expect.element(page.getByText('Done', { exact: true })).toBeVisible();
+  expect(host.shadowRoot?.querySelector('details, summary, .chevron')).toBeNull();
+  page.getByRole('button', { name: 'Previous' }).element().focus();
+  await userEvent.tab();
+  await expect.element(page.getByRole('button', { name: 'Next' })).toHaveFocus();
+  await expectAccessible(fixture);
+
+  const output = document.createElement('p');
+  output.slot = 'output';
+  output.textContent = 'Late matches';
+  host.append(output);
+  await expect
+    .poll(() => host.shadowRoot?.querySelector('details'))
+    .toBeInstanceOf(HTMLDetailsElement);
+  await userEvent.click(summary());
+  await expect.element(page.getByText('Late matches')).toBeVisible();
+
+  output.remove();
+  await expect.poll(() => host.shadowRoot?.querySelector('details, summary, .chevron')).toBeNull();
+});
+
+it('S19 discloses a slotted error only when a passive call fails', async () => {
+  fixture.innerHTML =
+    '<ki-tool-call name="search_docs" status="running" passive><p slot="error">Unavailable</p></ki-tool-call>';
+  const host = tool();
+  await expect.element(page.getByText('Running', { exact: true })).toBeVisible();
+  await settleFrames(2);
+  expect(host.shadowRoot?.querySelector('details')).toBeNull();
+  host.status = 'failed';
+  await expect.poll(() => host.shadowRoot?.querySelector('details')?.open).toBe(true);
+  await expect.element(page.getByText('Unavailable')).toBeVisible();
+});
+
+it('S20 discloses Retry when it is the only content of a failed passive call', async () => {
+  await mount('name="search_docs" status="failed" passive retryable');
+  await expect.poll(() => disclosure().open).toBe(true);
+  await expect.element(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+});

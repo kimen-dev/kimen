@@ -16,6 +16,7 @@ import '#kimen-glyph/wrench';
 import { ActivityRing } from './activity.js';
 import { normalizeContent, renderTextContent } from './ai-content.js';
 import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
+import { passiveAccessibility } from './ai-passive-focus.js';
 import { resolveKiToolCallProps } from './generated/ki-tool-call.js';
 import type { KiToolCallProps } from './generated/ki-tool-call.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
@@ -33,11 +34,25 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
     'ki-spinner',
   );
   const status = visibleStatus(resolved.status);
-  const [open, toggle, setOpen] = useDisclosure(props.open, toolCallExpanded(undefined, status));
+  const [open, toggle, setOpen] = useDisclosure(
+    props.open,
+    toolCallExpanded(undefined, status),
+    (next) => {
+      resolved.onKiToolToggle?.({ open: next });
+    },
+  );
   const { input, output, error } = resolved;
   const inputContent = useMemo(() => normalizeContent(input), [input]);
   const outputContent = useMemo(() => normalizeContent(output), [output]);
   const errorContent = useMemo(() => normalizeContent(error), [error]);
+  const showError = status === 'failed';
+  const showRetry = canRetryToolCall(status, resolved.retryable);
+  const interactive =
+    !resolved.passive ||
+    showRetry ||
+    hasPayload(inputContent) ||
+    hasPayload(outputContent) ||
+    (showError && hasPayload(errorContent));
   const label = {
     pending: resolved.pendingLabel,
     running: resolved.runningLabel,
@@ -61,12 +76,18 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
   const tone = toolStatusTones[status];
   const stateInk = tone === 'neutral' ? fg : tokens[`ki-text-${tone}-high-em`];
 
+  function hasPayload(value: ReactNode[] | null | undefined): boolean {
+    return (
+      value?.some((part) => !resolved.passive || typeof part !== 'string' || !!part.trim()) ?? false
+    );
+  }
+
   function payload(
     name: string,
     value: ReactNode[] | null | undefined,
     coded: boolean,
   ): ReactElement | null {
-    if (!value?.length) return null;
+    if (!hasPayload(value)) return null;
     return (
       <View style={{ gap }}>
         <Text
@@ -104,6 +125,55 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
     );
   }
 
+  const summaryLabel = [resolved.toolTitle, resolved.name, statusText].filter(Boolean).join(' ');
+  const summaryStyle = {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: tokens['ki-tool-call-inline-gap'],
+    padding,
+  } as const;
+  const summary = (
+    <GlyphPresentationContext.Provider
+      value={{ size: tokens['ki-tool-call-icon-size'], color: tokens['ki-tool-call-icon'] }}
+    >
+      <KiIcon name="wrench" />
+      {resolved.toolTitle && (
+        <Text style={{ ...typography['body-1'], color: fg, flexShrink: 1 }}>
+          {resolved.toolTitle}
+        </Text>
+      )}
+      <Text
+        style={{
+          ...typography['body-1'],
+          color: fg,
+          flexShrink: 1,
+          fontFamily: tokens['ki-tool-call-mono-family'],
+          fontSize: tokens['ki-tool-call-font-size'],
+          lineHeight: tokens['ki-tool-call-line-height'],
+        }}
+      >
+        {resolved.name}
+      </Text>
+      {status === 'running' && (
+        <ActivityRing
+          size={tokens['ki-icon-size-sm']}
+          stroke={tokens['ki-spinner-stroke']}
+          track={tokens['ki-spinner-track']}
+          indicator={stateInk}
+          duration={tokens['ki-spinner-ring-duration']}
+          easing={tokens['ki-spinner-ring-easing']}
+          animated={!reducedMotion}
+        />
+      )}
+      <Text style={{ ...typography['caption-1'], color: stateInk, flexShrink: 1 }}>
+        {statusText}
+      </Text>
+      {interactive && <KiIcon name={open ? 'chevron-up' : 'chevron-down'} />}
+    </GlyphPresentationContext.Provider>
+  );
+
   return (
     <View
       style={{
@@ -114,62 +184,31 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
         borderRadius: tokens['ki-tool-call-radius'],
       }}
     >
-      <DisclosureAction
-        label={[resolved.toolTitle, resolved.name, statusText].filter(Boolean).join(' ')}
-        expanded={open}
-        onExpandedChange={setOpen}
-        onActivate={toggle}
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'flex-start',
-          flexWrap: 'wrap',
-          gap: tokens['ki-tool-call-inline-gap'],
-          padding,
-        }}
-      >
-        <GlyphPresentationContext.Provider
-          value={{ size: tokens['ki-tool-call-icon-size'], color: tokens['ki-tool-call-icon'] }}
+      {interactive ? (
+        <DisclosureAction
+          label={summaryLabel}
+          expanded={open}
+          onExpandedChange={setOpen}
+          onActivate={toggle}
+          style={summaryStyle}
         >
-          <KiIcon name="wrench" />
-          {resolved.toolTitle && (
-            <Text style={{ ...typography['body-1'], color: fg, flexShrink: 1 }}>
-              {resolved.toolTitle}
-            </Text>
-          )}
-          <Text
-            style={{
-              ...typography['body-1'],
-              color: fg,
-              flexShrink: 1,
-              fontFamily: tokens['ki-tool-call-mono-family'],
-              fontSize: tokens['ki-tool-call-font-size'],
-              lineHeight: tokens['ki-tool-call-line-height'],
-            }}
-          >
-            {resolved.name}
-          </Text>
-          {status === 'running' && (
-            <ActivityRing
-              size={tokens['ki-icon-size-sm']}
-              stroke={tokens['ki-spinner-stroke']}
-              track={tokens['ki-spinner-track']}
-              indicator={stateInk}
-              duration={tokens['ki-spinner-ring-duration']}
-              easing={tokens['ki-spinner-ring-easing']}
-              animated={!reducedMotion}
-            />
-          )}
-          <Text style={{ ...typography['caption-1'], color: stateInk, flexShrink: 1 }}>
-            {statusText}
-          </Text>
-          <KiIcon name={open ? 'chevron-up' : 'chevron-down'} />
-        </GlyphPresentationContext.Provider>
-      </DisclosureAction>
-      <DisclosureBody open={open} style={{ padding, gap }}>
+          {summary}
+        </DisclosureAction>
+      ) : (
+        <View
+          {...passiveAccessibility()}
+          accessibilityRole="text"
+          accessibilityLabel={summaryLabel}
+          style={summaryStyle}
+        >
+          {summary}
+        </View>
+      )}
+      <DisclosureBody open={interactive && open} style={{ padding, gap }}>
         {payload(resolved.inputLabel, inputContent, true)}
         {payload(resolved.outputLabel, outputContent, true)}
-        {status === 'failed' && payload(resolved.errorLabel, errorContent, false)}
-        {canRetryToolCall(status, resolved.retryable) && (
+        {showError && payload(resolved.errorLabel, errorContent, false)}
+        {showRetry && (
           <KiButton
             size="xs"
             variant="quaternary"

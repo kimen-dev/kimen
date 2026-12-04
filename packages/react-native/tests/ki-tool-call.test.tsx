@@ -6,7 +6,7 @@ import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Fragment, Suspense, use, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Animated, I18nManager, Modal, Pressable, Text } from 'react-native';
+import { Animated, I18nManager, Modal, Platform, Pressable, Text } from 'react-native';
 import { hosts, renderThemed, styles, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiToolCall } from '@kimen/react-native/ki-tool-call';
@@ -257,3 +257,69 @@ it.each(['generator', 'nested generator', 'one-shot wrapper'] as const)(
     if (shape === 'one-shot wrapper') expect(requestIterator).toHaveBeenCalledTimes(1);
   },
 );
+
+it.each(['ios', 'android'] as const)(
+  'S16 S17 reports reader toggles on %s and stays silent for host states',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    const onKiToolToggle = jest.fn();
+    const tool = { name: 'deploy', error: 'Unavailable', onKiToolToggle };
+    const view = await renderThemed(<KiToolCall {...tool} status="failed" />, options);
+    await view.rerender(themed(<KiToolCall {...tool} status="running" />, options));
+    await view.rerender(themed(<KiToolCall {...tool} status="failed" />, options));
+    await view.rerender(themed(<KiToolCall {...tool} status="failed" open={false} />, options));
+    expect(onKiToolToggle).not.toHaveBeenCalled();
+
+    const summary = screen.getByRole('button', { name: 'deploy Failed', expanded: false });
+    if (platform === 'android') {
+      await fireEvent(summary, 'accessibilityAction', { nativeEvent: { actionName: 'expand' } });
+      await fireEvent(summary, 'accessibilityAction', { nativeEvent: { actionName: 'collapse' } });
+    } else {
+      await fireEvent(summary, 'accessibilityTap');
+      await fireEvent.press(summary);
+    }
+    expect(onKiToolToggle.mock.calls).toEqual([[{ open: true }], [{ open: false }]]);
+  },
+);
+
+it('S18 reads a passive status row without offering a hardware stop until output arrives', async () => {
+  const tool = { name: 'deploy', status: 'done' as const, passive: true };
+  const view = await renderThemed(<KiToolCall {...tool} output=" " />, options);
+  expect(screen.queryByRole('button')).toBeNull();
+  const row = screen.getByLabelText('deploy Done');
+  expect(row.props.focusable).toBe(false);
+  expect(row.props.accessibilityState).not.toEqual(
+    expect.objectContaining({ expanded: expect.any(Boolean) }),
+  );
+
+  await view.rerender(themed(<KiToolCall {...tool} output="Late result" />, options));
+  await fireEvent.press(screen.getByRole('button', { name: 'deploy Done', expanded: false }));
+  expect(screen.getByText('Late result')).toBeOnTheScreen();
+
+  await view.rerender(themed(<KiToolCall {...tool} />, options));
+  expect(screen.queryByRole('button')).toBeNull();
+});
+
+it('S19 S20 discloses a failed passive call with either an error message or Retry alone', async () => {
+  const tool = { name: 'deploy', passive: true };
+  const view = await renderThemed(
+    <KiToolCall {...tool} status="running" error="Unavailable" />,
+    options,
+  );
+  expect(screen.queryByRole('button')).toBeNull();
+  await view.rerender(
+    themed(<KiToolCall {...tool} status="failed" error="Unavailable" />, options),
+  );
+  expect(screen.getByRole('button', { name: 'deploy Failed', expanded: true })).toBeOnTheScreen();
+  expect(screen.getByText('Unavailable')).toBeOnTheScreen();
+
+  const onKiToolRetry = jest.fn();
+  await view.rerender(
+    themed(
+      <KiToolCall {...tool} status="failed" retryable onKiToolRetry={onKiToolRetry} />,
+      options,
+    ),
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
+  expect(onKiToolRetry).toHaveBeenCalledWith({ name: 'deploy' });
+});

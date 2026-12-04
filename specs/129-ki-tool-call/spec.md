@@ -8,8 +8,8 @@
 
 | Family | Scenarios | Notes |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S7, S13, S14, S15 | Payload visibility, failure, approval and guarded retry |
-| Keyboard path | S4 | Native disclosure activation with either key |
+| Core behavior | S1, S2, S3, S7, S13, S14, S15, S16, S17, S18, S19, S20 | Payload visibility, failure, approval and guarded retry |
+| Keyboard path | S4, S16, S18 | Native disclosure activation with either key |
 | Assistive-tech outcome | S5, S6 | Native summary state, visible status text and one conversation log entry |
 | Form participation | N/A | ToolCall has no submitted value or validation. Its retry control is a non-submit action. |
 | Theming | S8, S9, S10, S11, S12 | Token overrides, forced colors, reduced motion, direction and touch density |
@@ -23,6 +23,9 @@
 - **Presentation** (agent's choice, pending founder confirmation). Follow the reference's badge tones and code surface. Display only populated payload sections, and show the error section for failed calls. The title and slot labels follow the body typography. The spinner stops moving under reduced motion.
 
 - **API declaration** (agent's choice, pending founder confirmation). Use the major declaration required by the API gate for the regenerated loader Components and JSX namespaces.
+
+- **Reader activation.** `ki-tool-toggle` bubbles and crosses shadow boundaries with `{ open }` after a reader changes the state. Initialization, app writes to `open`, and automatic expansion or collapse after a status change are silent.
+- **Passive mode.** The opt-in `passive` property defaults to false. With no input, output, visible error, or Retry action, the call shows its identity and status as a static row. The disclosure returns when eligible content arrives and uses the existing expansion rules. The static row derives its surface and typography from the disclosure and its status from the same badge.
 
 ## Gherkin
 
@@ -123,4 +126,34 @@ Feature: ki-tool-call lets people inspect an assistant tool call
     Given a closed tool call disclosure
     When the reader double-clicks its summary text
     Then the disclosure is closed and no text is selected
+
+  # S16
+  Scenario: Notify the host when a reader toggles the disclosure
+    Given a collapsed tool call with output and a host listening for disclosure changes
+    When the reader opens and then closes the disclosure
+    Then the host receives one notification for each choice with the resulting open state
+
+  # S17
+  Scenario: Keep host-driven expansion silent
+    Given a host listening for disclosure changes
+    When the host initializes the call, changes its open state or reports a failure
+    Then no reader toggle notification is sent
+
+  # S18
+  Scenario: Present a passive summary while payloads are absent
+    Given a completed tool call opted into passive mode with no payload
+    When output arrives and is later removed
+    Then the status row offers a focusable disclosure only while the output is present
+
+  # S19
+  Scenario: Disclose a failure message in passive mode
+    Given a tool call opted into passive mode with an error message
+    When the call fails
+    Then the disclosure opens and reveals the error message
+
+  # S20
+  Scenario: Disclose a retry action in passive mode
+    Given a failed retryable call opted into passive mode with no payload
+    When the reader views the call
+    Then the disclosure is open and Retry is available
 ```

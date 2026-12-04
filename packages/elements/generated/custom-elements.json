@@ -66319,6 +66319,15 @@
               "description": "Caption for the output slot."
             },
             {
+              "name": "passive",
+              "fieldName": "passive",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "Show a static status row when there is no eligible payload or Retry action. Defaults to false."
+            },
+            {
               "name": "pending-label",
               "fieldName": "pendingLabel",
               "type": {
@@ -66494,6 +66503,18 @@
             },
             {
               "kind": "field",
+              "name": "passive",
+              "privacy": "public",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "Show a static status row when there is no eligible payload or Retry action. Defaults to false.",
+              "attribute": "passive",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "pendingLabel",
               "privacy": "public",
               "type": {
@@ -66578,6 +66599,13 @@
                 "text": "CustomEvent<{ name: string; status: string; label: string }>"
               },
               "description": "Once per status transition after initialization. Append one entry to the conversation log."
+            },
+            {
+              "name": "ki-tool-toggle",
+              "type": {
+                "text": "CustomEvent<{ open: boolean }>"
+              },
+              "description": "Reports the resulting open state after reader activation. Host writes and automatic expansion are silent."
             }
           ],
           "slots": [
@@ -66601,7 +66629,7 @@
             },
             {
               "name": "disclosure",
-              "description": "Native details surface."
+              "description": "Surface around the call."
             },
             {
               "name": "error",
@@ -66633,7 +66661,7 @@
             },
             {
               "name": "summary",
-              "description": "Native disclosure control and its status row."
+              "description": "Disclosure control or passive status row."
             }
           ],
           "cssProperties": [

@@ -3567,14 +3567,14 @@ export declare interface KiToc extends Components.KiToc {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiToolCall,
-  inputs: ['approvalLabel', 'doneLabel', 'duration', 'errorLabel', 'failedLabel', 'inputLabel', 'locale', 'name', 'open', 'outputLabel', 'pendingLabel', 'retryLabel', 'retryable', 'runningLabel', 'status', 'toolTitle']
+  inputs: ['approvalLabel', 'doneLabel', 'duration', 'errorLabel', 'failedLabel', 'inputLabel', 'locale', 'name', 'open', 'outputLabel', 'passive', 'pendingLabel', 'retryLabel', 'retryable', 'runningLabel', 'status', 'toolTitle']
 })
 @Component({
   selector: 'ki-tool-call',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['approvalLabel', 'doneLabel', 'duration', 'errorLabel', 'failedLabel', 'inputLabel', 'locale', { name: 'name', required: true }, 'open', 'outputLabel', 'pendingLabel', 'retryLabel', 'retryable', 'runningLabel', 'status', 'toolTitle'],
+  inputs: ['approvalLabel', 'doneLabel', 'duration', 'errorLabel', 'failedLabel', 'inputLabel', 'locale', { name: 'name', required: true }, 'open', 'outputLabel', 'passive', 'pendingLabel', 'retryLabel', 'retryable', 'runningLabel', 'status', 'toolTitle'],
 })
 export class KiToolCall {
   protected el: HTMLKiToolCallElement;
