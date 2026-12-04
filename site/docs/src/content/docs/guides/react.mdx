@@ -1,0 +1,288 @@
+---
+title: React integration
+description: Integrate Kimen web components with React forms, state, focus, overlays and split token stylesheets.
+---
+
+This guide uses the client-side `@kimen/react` wrappers. Install
+`@kimen/react` and `@kimen/tokens` at the same version. Install
+`@kimen/elements` at that version too if you import its registration helpers,
+element types or individual glyphs directly. See
+[Framework integration](/docs/guides/frameworks/#react-wrapper) for React
+peers and TypeScript setup.
+
+## Submit forms with KiButton
+
+`KiButton type="submit"` runs HTML's `requestSubmit()` from its internal
+click handler. With valid form data, the form's `onSubmit` runs before
+React's bubble-phase `onClick` on the wrapper. The submitter is a
+temporary native button carrying the Kimen button's `name` and `value`.
+Read it or construct `FormData(form, submitter)` inside `onSubmit`, while
+the proxy is still attached. This is the form contract in spec 002 S7.
+[HTML form submission](https://html.spec.whatwg.org/multipage/forms.html#dom-form-requestsubmit-dev)
+
+Handle submission and call `preventDefault()` in the form's `onSubmit`.
+Use a native `<button type="submit">` if your handler needs the visible
+button as the submitter or relies on canceling the click before native
+submission.
+
+## Submit from an icon action
+
+`KiIconButton` renders a shadow button with `type="button"` and has no
+form association. Spec 022 S9 requires that activating it leaves form
+submission alone. For a labeled submit action use `KiButton`. For an
+icon-only action, give it an accessible `label` and call
+`form.requestSubmit()` from `onClick` to run validation and dispatch
+`submit`. Without a submitter argument, no submit button contributes its
+name and value. To include a particular native submit button's data, pass
+that button to `requestSubmit()`.
+[HTML button types](https://html.spec.whatwg.org/multipage/form-elements.html#attr-button-type)
+
+This form accepts Enter from the name field, blocks an empty name and
+resets to its initial value. The Save button contributes `intent=save`.
+The icon action takes the same submit handler without the button intent.
+
+```tsx
+import { type FormEvent, useRef, useState } from 'react';
+import { KiButton } from '@kimen/react/ki-button';
+import { KiIcon } from '@kimen/react/ki-icon';
+import { KiIconButton } from '@kimen/react/ki-icon-button';
+import { KiInput } from '@kimen/react/ki-input';
+import '@kimen/elements/icons/save';
+import '@kimen/tokens/css/core';
+import '@kimen/tokens/css/ki-button';
+import '@kimen/tokens/css/ki-icon';
+import '@kimen/tokens/css/ki-icon-button';
+import '@kimen/tokens/css/ki-input';
+
+export function ProfileForm() {
+  const form = useRef<HTMLFormElement>(null);
+  const [submission, setSubmission] = useState('');
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const data = new FormData(event.currentTarget, submitter);
+    const name = String(data.get('name') ?? '');
+    const intent = String(data.get('intent') ?? 'No submitter intent');
+    setSubmission(`${name} (${intent})`);
+  }
+
+  return (
+    <form ref={form} onSubmit={onSubmit} onReset={() => setSubmission('')}>
+      <KiInput name="name" label="Name" required />
+      <KiButton type="submit" name="intent" value="save">Save</KiButton>
+      <KiIconButton label="Save profile" onClick={() => form.current?.requestSubmit()}>
+        <KiIcon name="save" />
+      </KiIconButton>
+      <button type="reset">Reset</button>
+      <output>{submission}</output>
+    </form>
+  );
+}
+```
+
+## Control KiSwitch from React state
+
+1. On activation the internal checkbox changes. `KiSwitch` writes its
+   host `checked` value and updates its form value before React observes
+   the composed `input` event.
+2. The switch re-dispatches a composed `change` at commit. Read
+   `event.currentTarget.checked` in React's `onInput`, or read
+   `checked` from the host in a native `change` listener attached
+   through the ref.
+3. When the wrapper next commits, it reapplies React's `checked` prop,
+   even when that prop is the same as on its previous commit. A handler
+   that only logs the event schedules no state update. The host can stay
+   toggled until the wrapper commits again.
+
+Spec 008 S1 and S2 cover the toggle. Spec 034 S7 covers a controlled form
+round trip that accepts an edit. Store the new value in React state to
+accept it, and pass that state back as `checked`. If your flow requires
+the previous value to hold until approval, ask for approval before
+offering the toggle. For a commit listener, use the native event through
+the host ref. [Form events by control](https://github.com/kimen-dev/kimen/blob/main/packages/react/docs/form-events.md)
+
+```tsx
+import { useState } from 'react';
+import { KiSwitch } from '@kimen/react/ki-switch';
+import '@kimen/tokens/css/core';
+import '@kimen/tokens/css/ki-switch';
+
+export function Notifications() {
+  const [enabled, setEnabled] = useState(false);
+  return (
+    <KiSwitch checked={enabled} onInput={(event) => setEnabled(event.currentTarget.checked)}>
+      Email notifications
+    </KiSwitch>
+  );
+}
+```
+
+## Keep KiPopover state in sync
+
+With `open` bound to React state, Escape still closes a dialog popover
+and returns focus to its trigger, as required by spec 080 S4. The element
+sets its own `open` to false before it emits `ki-close`. Mirror that
+dismissal with `onKiClose={() => setOpen(false)}` so a later React commit
+does not reapply stale state. Mirror `onKiOpen` when the trigger can also
+open the popover.
+
+```tsx
+import { useId, useState } from 'react';
+import { KiInput } from '@kimen/react/ki-input';
+import { KiPopover } from '@kimen/react/ki-popover';
+import '@kimen/tokens/css/core';
+import '@kimen/tokens/css/ki-input';
+import '@kimen/tokens/css/ki-popover';
+
+export function Filters() {
+  const triggerId = useId();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button id={triggerId} type="button">Filters</button>
+      <KiPopover
+        for={triggerId}
+        label="Incident filters"
+        open={open}
+        onKiOpen={() => setOpen(true)}
+        onKiClose={() => setOpen(false)}
+      >
+        <KiInput label="Owner" />
+      </KiPopover>
+    </>
+  );
+}
+```
+
+## Navigate KiTabs
+
+`KiTabs` is horizontal. Left and Right move between tabs and account for
+text direction. Home and End reach the first and last tabs. Up and Down
+are available for scrolling, as described by the APG for horizontal
+tablists. Tab moves from the tablist to the active panel, which Kimen
+makes focusable even when it starts with a control. The next Tab reaches
+the first focusable control inside it. Keep this focus stop in keyboard
+flows and tests so users can also reach panels that start with text.
+Spec 014 S4, S6 and S15 cover navigation and panel entry.
+[APG Tabs Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)
+
+## Put search and fields on the right surface
+
+`KiMenu` uses menu keyboard navigation. Tab and Shift+Tab leave and
+close the menu, including from content placed in the informational
+`header` slot. Use `filterLabel` in React (`filter-label` in HTML) to
+filter menu actions. The built-in filter manages the tab stop for its
+Clear button when a query is present. Use a dialog-style `KiPopover`
+for editable fields that users need to tab through. See spec 081 S9,
+S10, S12 and S20.
+[APG Menu and Menubar Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/)
+
+This markup shows the filter and an informational header. With React
+wrappers, use `KiMenu` and `KiMenuItem` with the same slots and anchor ID.
+
+```html
+<button id="project-actions" type="button">Project actions</button>
+<ki-menu anchor="project-actions" label="Project actions" filter-label="Filter actions">
+  <p slot="header">Current project</p>
+  <ki-menu-item value="rename">Rename</ki-menu-item>
+  <ki-menu-item value="duplicate">Duplicate</ki-menu-item>
+</ki-menu>
+```
+
+## Toggle a checkbox or switch with Space
+
+`KiCheckbox` and `KiSwitch` use a native checkbox input. Space toggles
+the focused control, as required by spec 006 S6 and 008 S6. Enter does
+not toggle it. APG specifies Space for both patterns and makes Enter
+optional for switches. Use Space in instructions and keyboard tests.
+If a host requires a separate Enter shortcut, define it in the host and
+check how it interacts with the form's Enter-to-submit behavior.
+[APG Checkbox Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/),
+[APG Switch Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/switch/)
+
+## Observe changes and repeat activations separately
+
+`KiSegmentedControl` emits `ki-change` (`onKiChange` in React) only
+when selection changes. Activating the selected segment again leaves the
+value unchanged, as specified by 082 S2. Use `onKiChange` to sync
+selection and an explicit Save action to persist the current choice. If
+pressing a segment is itself the gesture, listen for its ordinary click
+to include pointer and keyboard activation.
+
+## Focus the KiSelect trigger
+
+Call `ref.current?.focus()` after the element has rendered. The React
+ref points to the `ki-select` host. Its shadow root delegates focus to
+the enabled combobox button, which stays collapsed. Use the host
+method from your focus management code and test the result by role.
+See spec 005 S6 and [HTML focus delegation](https://html.spec.whatwg.org/multipage/interaction.html#focus-delegate).
+
+```tsx
+import { type ComponentRef, useRef } from 'react';
+import { KiOption } from '@kimen/react/ki-option';
+import { KiSelect } from '@kimen/react/ki-select';
+import '@kimen/tokens/css/core';
+import '@kimen/tokens/css/ki-option';
+import '@kimen/tokens/css/ki-select';
+
+export function CountryPicker() {
+  const select = useRef<ComponentRef<typeof KiSelect>>(null);
+  return (
+    <>
+      <button type="button" onClick={() => select.current?.focus({ preventScroll: true })}>
+        Focus country picker
+      </button>
+      <KiSelect label="Country">
+        <KiOption value="es">Spain</KiOption>
+        <KiOption value="fr">France</KiOption>
+      </KiSelect>
+    </>
+  );
+}
+```
+
+## Measure the open KiSelect listbox
+
+The listbox opens from `scale(0.98)` with a translation.
+`getBoundingClientRect()` reads the transformed box, so a measurement
+during entry can show a different size or gap. Wait for the listbox to
+be visible and for its opening transform transition to finish before
+asserting its placement. In geometry tests you can use the browser's
+reduced-motion setting and measure once the listbox is visible, since
+spec 005 FR-015 requires the reduced-motion path to skip this transition.
+[CSSOM View geometry](https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect)
+
+## Keep toast actions available until the host deadline
+
+A toast with a slotted action or danger tone stays visible even when
+given a finite `duration` (spec 049 S5). Action toasts leave time for
+users to reach and activate the action. The component dismisses the
+toast when they activate it. Keep business deadlines such as Undo
+expiry in the host. At expiry, remove or disable the action as
+appropriate, or set `dismissed` to hide the toast. Programmatic
+dismissal via `dismissed` does not emit `ki-dismiss`.
+
+Passive toasts normally time out and pause while hovered or focused or
+while the document is hidden. To own the display lifetime of a passive
+toast, set `duration={0}` and drive `dismissed` from host state.
+
+## Load split token sheets with either registration path
+
+Load `@kimen/tokens/css/core` once and a component sheet for every Kimen
+tag your app authors, including elements you put in slots. A parent's
+sheet includes the tokens for its internally rendered children
+(spec 166 S3). Registration defines JavaScript custom elements. Import
+the CSS separately. The full `@kimen/tokens/css` can replace core and
+all component sheets.
+
+- **React wrapper or per-tag registration.** Import
+  `@kimen/react/ki-number-input`, or call `defineCustomElement()`
+  from `@kimen/elements/ki-number-input`. Both register the number input's
+  rendering dependencies. Load core and `@kimen/tokens/css/ki-number-input`
+  for its internal stepper icons.
+- **Registration by tag list.** Import `defineWithDependencies` from
+  `@kimen/elements/register` and await
+  `defineWithDependencies(['ki-number-input'])` (spec 304 S1). Load the
+  same core and number-input sheet. When your own markup contains a
+  `ki-icon`, include its component sheet and register the glyph you use.
