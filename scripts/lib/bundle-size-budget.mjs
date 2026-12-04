@@ -584,6 +584,19 @@ const DIALOG_TOOL_CALL_MERGE_SHARED_DELTAS = {
   genuiHost: { raw: 94 },
 };
 
+// Dialog focus scopes and lifecycle repairs bring MCP Apps to 1,993,909 B
+// raw / 478,005 B gzip, and MCP startup to 4,437,145 B
+// raw / 1,050,170 B gzip / 758,534 B Brotli, with bundled zlib. The split and
+// full ten-component pages measure 50,116 B and 61,974 B Brotli. Keep 64 B
+// above each changed measurement.
+const DIALOG_REVIEW_SHARED_DELTAS = {
+  // The detached-close guard measures 357,418 B Brotli. Allow 64 B above it.
+  mcpApps: { raw: 1618, gzip: 609, brotli: 419 },
+  mcpServer: { raw: 1617, gzip: 637, brotli: 318 },
+  pages: { tenComponents: 510 },
+  fullSheetPages: { tenComponents: 510 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -637,6 +650,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
     DIALOG_TOOL_CALL_MERGE_SHARED_DELTAS,
+    DIALOG_REVIEW_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

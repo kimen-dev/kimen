@@ -118,7 +118,9 @@ export const packageContentRules = Object.freeze({
     // tarball measures 1_370_453 B packed and 5_563_719 B
     // unpacked with bundled zlib. Keep 64 B above each measurement.
     // The merged Dialog lot unpacks to 5_564_669 B. Keep 64 B of unpacked headroom.
-    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_564_733 }),
+    // The dialog lifecycle and focus fixes measure 1_371_598 B packed and
+    // 5_566_301 B unpacked with bundled zlib. Keep 64 B above each measurement.
+    budget: Object.freeze({ packed: 1_371_662, unpacked: 5_566_365 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
