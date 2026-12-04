@@ -20,10 +20,12 @@ import {
   resolveFocusableTargets,
 } from './ki-dialog.focus';
 import { COMPACT_VIEWPORT, usesFullscreen } from './ki-dialog.fullscreen';
+import { PresentationQueue } from './ki-dialog.presentation';
 
 // Optional composition: direct consumers can register the Kimen button
 // separately. A native action covers single-element imports.
 const CONFIRM_BUTTON_TAG = ['ki', 'button'].join('-');
+const modalPresentations = new WeakMap<Document, PresentationQueue>();
 
 /** Close reason reported by `ki-close`. */
 export type KiDialogCloseReason = 'method' | 'escape' | 'backdrop' | 'command';
@@ -402,7 +404,11 @@ export class KiDialog {
 
   private readonly handleConfirm = (event: MouseEvent): void => {
     event.stopPropagation();
-    if (this.dialog?.open && this.confirmPresentation()) this.kiConfirm.emit();
+    const opening = this.confirmPresentation();
+    if (!opening) return;
+    this.presentationQueue().run(() => {
+      if (this.opening === opening && this.dialog?.open) this.kiConfirm.emit();
+    });
   };
 
   private requestFullscreenClose(reason: KiDialogCloseReason): void {
@@ -697,7 +703,21 @@ export class KiDialog {
     this.syncBodyTabStop();
   }
 
+  private presentationQueue(): PresentationQueue {
+    const doc = this.host.ownerDocument;
+    let queue = modalPresentations.get(doc);
+    if (!queue) {
+      queue = new PresentationQueue();
+      modalPresentations.set(doc, queue);
+    }
+    return queue;
+  }
+
   private syncDialogToHost(): void {
+    this.presentationQueue().run(() => { this.applyHostState(); });
+  }
+
+  private applyHostState(): void {
     if (!this.open) {
       this.cancelDeferredOpen();
       this.acceptClose('method');

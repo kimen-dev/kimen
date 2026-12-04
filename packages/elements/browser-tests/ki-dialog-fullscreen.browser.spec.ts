@@ -216,6 +216,32 @@ it.each([
   },
 );
 
+it('S19 announces the opening before processing Confirm from autofocus', async () => {
+  const dialog = mount('always', 'Save');
+  const field = dialog.querySelector('input');
+  if (!field) throw new Error('Missing autofocus field');
+  field.autofocus = true;
+  const saveButton = () => dialog.shadowRoot?.querySelector<HTMLElement>('[data-confirm]');
+  await expect.poll(saveButton).toBeTruthy();
+  field.addEventListener('focus', () => saveButton()?.click(), { once: true });
+
+  const events: string[] = [];
+  let openingId: number | undefined;
+  const save = vi.fn();
+  dialog.addEventListener('ki-open', (event) => {
+    openingId = (event as CustomEvent<{ openingId: number }>).detail.openingId;
+    events.push('open');
+  });
+  dialog.addEventListener('ki-confirm', () => {
+    events.push('confirm');
+    if (openingId !== undefined) save(openingId);
+  });
+
+  await dialog.show();
+  expect(events).toEqual(['open', 'confirm']);
+  expect(save.mock.calls).toEqual([[openingId]]);
+});
+
 it.each([false, true])(
   'S7 S19 announces the opening before the autofocus close request (veto: %s)',
   async (veto) => {
