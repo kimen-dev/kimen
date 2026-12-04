@@ -770,6 +770,8 @@ describe('ki-select in a real browser', () => {
     const el = await mountSelect('value="es"');
     trigger(el).focus();
     await userEvent.keyboard('{ArrowDown}');
+    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    expect(listbox?.matches(':popover-open')).toBe(true);
     el.addEventListener(
       'keydown',
       (event) => {
@@ -779,6 +781,7 @@ describe('ki-select in a real browser', () => {
     );
 
     await userEvent.keyboard('{Escape}');
+    expect(listbox?.matches(':popover-open')).toBe(true);
 
     await expect.element(trigger(el)).toHaveAttribute('aria-expanded', 'true');
     expect(el.value).toBe('es');
