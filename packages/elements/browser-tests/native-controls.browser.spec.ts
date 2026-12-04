@@ -185,6 +185,54 @@ it.each([
   },
 );
 
+it.each(themeCases.filter(({ contrast }) => contrast === 'default'))(
+  'S1 $theme $scheme uses the registered selected-option paint with and without focus',
+  async ({ theme, scheme }) => {
+    defineOption();
+    defineSelect();
+    const region = mount(`${nativeControlsForm}
+      <ki-select label="Formats" value="text">
+        <ki-option value="text">Text</ki-option>
+        <ki-option value="audio">Audio</ki-option>
+      </ki-select>`);
+    setContrastContext(region, theme, scheme, 'default');
+    const component = select(region, 'ki-select');
+    await expect
+      .poll(() => Boolean(component.shadowRoot?.querySelector('[part="trigger"]')))
+      .toBe(true);
+    const shadow = component.shadowRoot;
+    if (!shadow) throw new Error('Expected the registered select');
+    select(shadow, '[part="trigger"]').click();
+    const componentRow = '[part="option"][aria-selected="true"]';
+    await expect.poll(() => Boolean(shadow.querySelector(componentRow))).toBe(true);
+    const reference = getComputedStyle(select(shadow, componentRow));
+    const fill = reference.backgroundColor;
+    const ink = reference.color;
+    const focusPaint = document.createElement('span');
+    focusPaint.style.backgroundImage = `linear-gradient(${fill}, ${fill})`;
+    region.append(focusPaint);
+
+    const listbox = select(region, '#format');
+    const checked = select(listbox, 'option:checked');
+    const rest = getComputedStyle(checked);
+    expect(rest.backgroundColor).toBe(fill);
+    expect(rest.color).toBe(ink);
+    expect(getComputedStyle(select(listbox, 'option:not(:checked)')).backgroundColor).not.toBe(
+      fill,
+    );
+    expect(paintContrast(rest.color, rest.backgroundColor)).toBeGreaterThanOrEqual(4.5);
+
+    listbox.focus({ focusVisible: true });
+    expect(listbox).toBe(document.activeElement);
+    const focused = getComputedStyle(checked);
+    expect(focused.backgroundImage).toBe(getComputedStyle(focusPaint).backgroundImage);
+    expect(focused.getPropertyValue('-webkit-text-fill-color')).toBe(ink);
+    expect(
+      paintContrast(focused.getPropertyValue('-webkit-text-fill-color'), fill),
+    ).toBeGreaterThanOrEqual(4.5);
+  },
+);
+
 it('S2 activates an ordinary destination and paints checked filters', async () => {
   expect(await probe('link')).toEqual({ scriptsDisabled: true, hash: '#help' });
   const region = mount();
@@ -764,6 +812,34 @@ it('S9 preserves a forced-palette boundary, mark and visible focus', async (cont
         getComputedStyle(radio).backgroundColor,
       ),
     ).toBeGreaterThanOrEqual(3);
+  } finally {
+    await browserCommands.emulateForcedColors(null);
+  }
+});
+
+it('S9 uses the system selection colours for native listbox options', async (context) => {
+  await browserCommands.emulateForcedColors('active');
+  try {
+    if (!matchMedia('(forced-colors: active)').matches) {
+      context.skip('This engine does not expose forced colors through Playwright');
+      return;
+    }
+    const region = mount();
+    const system = document.createElement('span');
+    system.style.forcedColorAdjust = 'none';
+    system.style.backgroundColor = 'SelectedItem';
+    system.style.color = 'SelectedItemText';
+    region.append(system);
+    const expected = getComputedStyle(system);
+    const listbox = select(region, '#format');
+    const row = select(listbox, 'option:checked');
+    for (const focused of [false, true]) {
+      if (focused) listbox.focus({ focusVisible: true });
+      const paint = getComputedStyle(row);
+      expect(paint.backgroundColor).toBe(expected.backgroundColor);
+      expect(paint.backgroundImage).toBe('none');
+      expect(paint.getPropertyValue('-webkit-text-fill-color')).toBe(expected.color);
+    }
   } finally {
     await browserCommands.emulateForcedColors(null);
   }

@@ -315,6 +315,18 @@ select[data-ki-select] {
   cursor: pointer;
 }
 
+select[data-ki-select][multiple]:where(:enabled) option:checked:enabled {
+  background-color: var(--ki-option-selected-bg);
+  color: var(--ki-option-selected-fg);
+}
+
+/* Blink and Gecko set the focused selection's background-color and color
+   in the UA stylesheet with priority. Paint the same pair on top. */
+select[data-ki-select][multiple]:where(:enabled:focus) option:checked:enabled {
+  background-image: linear-gradient(var(--ki-option-selected-bg), var(--ki-option-selected-bg));
+  -webkit-text-fill-color: var(--ki-option-selected-fg);
+}
+
 input[data-ki-input]:where(:not([type="hidden"]))::placeholder,
 textarea[data-ki-textarea]::placeholder {
   color: var(--_ki-native-field-placeholder-fg);
@@ -503,6 +515,14 @@ select[data-ki-select]:where(:disabled) {
 }
 
 @media (forced-colors: active) {
+  select[data-ki-select][multiple]:where(:enabled) option:checked:enabled {
+    forced-color-adjust: none;
+    background-color: SelectedItem;
+    background-image: none;
+    color: SelectedItemText;
+    -webkit-text-fill-color: SelectedItemText;
+  }
+
   input[data-ki-input]:where(:not([type="hidden"])),
   textarea[data-ki-textarea],
   select[data-ki-select] {
