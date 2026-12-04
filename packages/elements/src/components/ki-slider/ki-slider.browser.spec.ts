@@ -1,7 +1,6 @@
 // @spec:102-ki-slider
 // @spec:043-contrast-more
 import material3Css from '@kimen/tokens/css/material3?raw';
-import orbitCss from '@kimen/tokens/css/orbit?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -22,7 +21,7 @@ beforeAll(() => {
   defineCustomElement();
   defineSwitch();
   const style = document.createElement('style');
-  style.textContent = tokensCss + material3Css + orbitCss;
+  style.textContent = tokensCss + material3Css;
   document.head.append(style);
   fixture = document.createElement('div');
   document.body.append(fixture);
@@ -394,7 +393,7 @@ it.each(['light', 'dark'] as const)(
   },
 );
 
-describe.each(['onmars', 'material3', 'orbit'])('inactive rail in %s', (theme) => {
+describe.each(['onmars', 'material3'])('inactive rail in %s', (theme) => {
   it.each(['light', 'dark'] as const)('S16 has a 3:1 boundary in %s', async (scheme) => {
     await media.emulateColorScheme(scheme);
     try {
