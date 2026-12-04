@@ -263,12 +263,14 @@ it.each(['native', 'host'] as const)(
     );
     const portrait = { width: 320, height: 600, fontScale: 1, scale: 1 };
     const rotated = { ...portrait, width: 600, height: 320 };
+    const portraitAnchor = [40, 510, 44, 44] as const;
+    const rotatedAnchor = [40, 220, 44, 44] as const;
     const portraitInsets: NativeSafeAreaInsets = { top: 24, bottom: 34, start: 0, end: 0 };
     const rotatedInsets: NativeSafeAreaInsets = { top: 0, bottom: 20, start: 48, end: 48 };
     const previous = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
     Dimensions.set({ window: portrait, screen: portrait });
     try {
-      const measure = measureFrames([40, 510, 44, 44]);
+      const measure = measureFrames(portraitAnchor);
       const { rerender } = await renderOverlay(
         popover,
         source === 'host' ? { safeAreaInsets: portraitInsets } : undefined,
@@ -279,7 +281,11 @@ it.each(['native', 'host'] as const)(
         screen.getByTestId('kimen-inline-overlay-viewport', { includeHiddenElements: true });
       const area = () => first([viewport().parent].filter((node) => node !== null));
 
-      async function layoutSafeArea(size: typeof portrait, insets: Required<NativeSafeAreaInsets>) {
+      async function layoutSafeArea(
+        size: typeof portrait,
+        insets: Required<NativeSafeAreaInsets>,
+        [x, y, width, height]: readonly [number, number, number, number],
+      ) {
         const rendered = styles(area());
         expect(rendered).toMatchObject({ width: size.width, height: size.height });
         const systemPadding = {
@@ -299,12 +305,15 @@ it.each(['native', 'host'] as const)(
           width: size.width - insets.start - insets.end,
           height: size.height - insets.top - insets.bottom,
         };
+        // The safe-area view translates from the measured anchor back to the window origin.
         const frame = probe
           ? first(
               measureYoga(probe, size.width, size.height, [
-                yogaNode(-1, { ...rendered, ...padding }),
-                yogaNode(0, styles(viewport())),
-              ]).slice(1),
+                yogaNode(-1, { width: size.width, height: size.height }),
+                yogaNode(0, { position: 'absolute', start: x, top: y, width, height }),
+                yogaNode(1, { ...rendered, ...padding }),
+                yogaNode(2, styles(viewport())),
+              ]).slice(3),
             )
           : expected;
         expect(frame).toEqual(expected);
@@ -316,15 +325,15 @@ it.each(['native', 'host'] as const)(
       }
 
       expect(area().type).toBe(source === 'native' ? 'SafeAreaView' : 'View');
-      const available = await layoutSafeArea(portrait, portraitInsets);
+      const available = await layoutSafeArea(portrait, portraitInsets, portraitAnchor);
       await fireEvent(panel(), 'layout', layout(100, 40));
       expect(styles(panel())).toMatchObject({ opacity: 1, start: 0 });
-      expect(Number(styles(panel()).top) + 510 + 40).toBeLessThanOrEqual(
+      expect(Number(styles(panel()).top) + portraitAnchor[1] + 40).toBeLessThanOrEqual(
         available.y + available.height,
       );
 
       measure.mockImplementationOnce((callback) => {
-        callback(40, 220, 44, 44);
+        callback(...rotatedAnchor);
       });
       await act(() => {
         Dimensions.set({ window: rotated, screen: rotated });
@@ -332,14 +341,14 @@ it.each(['native', 'host'] as const)(
       await rerender(
         overlayTheme(popover, source === 'host' ? { safeAreaInsets: rotatedInsets } : undefined),
       );
-      const landscape = await layoutSafeArea(rotated, rotatedInsets);
+      const landscape = await layoutSafeArea(rotated, rotatedInsets, rotatedAnchor);
       const placed = styles(panel());
       expect(placed).toMatchObject({
         opacity: 1,
-        start: landscape.x - 40,
+        start: landscape.x - rotatedAnchor[0],
         maxHeight: landscape.height,
       });
-      const top = Number(placed.top) + 220;
+      const top = Number(placed.top) + rotatedAnchor[1];
       expect(top).toBeGreaterThanOrEqual(landscape.y);
       expect(top + 40).toBeLessThanOrEqual(landscape.y + landscape.height);
     } finally {
