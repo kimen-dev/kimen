@@ -68,13 +68,19 @@ Feature: Native display composites
     And another trailing action is hidden
     When assistive technology reads the trailing button
     Then the trailing button is named Remove
+
+  # S11
+  Scenario: Accessibility-hidden trailing action stays touchable
+    Given a linked list row with a visible trailing Remove action hidden from assistive technology
+    When the reader taps Remove
+    Then Remove activates once and the row destination stays closed
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S4, S5, S8 | |
+| Core behavior | S4, S5, S8, S11 | |
 | Keyboard path | S6 | |
 | Assistive-tech outcome | S1, S2, S3, S6, S9, S10 | |
 | Form participation | | The host owns forms and selected application values. |
