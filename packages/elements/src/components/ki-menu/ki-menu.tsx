@@ -18,7 +18,8 @@ import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
 import {
   buttonPopupOwners,
   releaseButtonPopup,
-  supportsAriaControls,
+  syncButtonControls,
+  updateButtonPopup,
 } from '../../utils/button-aria';
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import { focusThroughShadow, shadowFocusTarget } from '../../utils/shadow-focus';
@@ -109,7 +110,6 @@ export class KiMenu {
   private resize: ResizeObserver | undefined;
   private restoreTrigger: (() => void) | undefined;
   private restoreControl: (() => void) | undefined;
-  private controlsFallback: string | undefined;
   private available: MenuItem[] = [];
   private filtered = new Set<HTMLElement>();
   private separators = new Set<HTMLElement>();
@@ -194,9 +194,7 @@ export class KiMenu {
 
     this.trigger = trigger;
     this.restoreTrigger =
-      trigger.localName === BUTTON_TAG
-        ? this.preserveButtonDisclosure(trigger as HTMLKiButtonElement)
-        : this.saveTriggerAttributes(trigger);
+      trigger.localName === BUTTON_TAG ? undefined : this.saveTriggerAttributes(trigger);
     this.triggerEvents = new AbortController();
     const options = { signal: this.triggerEvents.signal };
     trigger.addEventListener('click', this.onTriggerClick, options);
@@ -214,41 +212,12 @@ export class KiMenu {
     this.triggerControl = undefined;
     this.restoreTrigger = undefined;
     this.restoreControl = undefined;
-    this.controlsFallback = undefined;
   }
 
-  private preserveButtonDisclosure(trigger: HTMLKiButtonElement): () => void {
-    const restore = this.saveTriggerAttributes(trigger, ['aria-haspopup']);
-    if (trigger.controls == null && !trigger.hasAttribute('aria-controls')) {
-      this.controlsFallback = this.host.id;
-      trigger.setAttribute('aria-controls', this.host.id);
-    }
+  private saveTriggerAttributes(element: TriggerElement): () => void {
+    const original = triggerAttributes.map((attribute) => element.getAttribute(attribute));
     return () => {
-      restore();
-      // Remove only the menu's fallback. The host can write a new IDREF
-      // even in the same task as teardown, before Stencil reflects it.
-      if (this.hasControlsFallback(trigger)) {
-        trigger.removeAttribute('aria-controls');
-      }
-    };
-  }
-
-  private hasControlsFallback(trigger: HTMLKiButtonElement): boolean {
-    const fallback = this.controlsFallback;
-    return (
-      fallback !== undefined &&
-      (!Reflect.has(trigger, 'controls') || trigger.controls === fallback) &&
-      trigger.getAttribute('aria-controls') === fallback
-    );
-  }
-
-  private saveTriggerAttributes(
-    element: TriggerElement,
-    attributes: readonly string[] = triggerAttributes,
-  ): () => void {
-    const original = attributes.map((attribute) => element.getAttribute(attribute));
-    return () => {
-      for (const [index, attribute] of attributes.entries()) {
+      for (const [index, attribute] of triggerAttributes.entries()) {
         const value = original[index];
         if (value === null || value === undefined) element.removeAttribute(attribute);
         else element.setAttribute(attribute, value);
@@ -264,45 +233,27 @@ export class KiMenu {
     if (control !== this.triggerControl) {
       this.restoreControl?.();
       this.triggerControl = control;
-      const restore =
-        control &&
-        this.saveTriggerAttributes(
-          control,
-          preservesDisclosure ? ['aria-haspopup'] : triggerAttributes,
-        );
-      this.restoreControl =
-        control &&
-        (() => {
-          if (buttonPopupOwners.get(control) === this.host) {
-            restore?.();
-            if (preservesDisclosure) {
-              control.removeAttribute('aria-expanded');
-              if (supportsAriaControls(control)) control.ariaControlsElements = null;
-            }
-            releaseButtonPopup(control, this.host);
-          }
-        });
+      this.restoreControl = undefined;
+      if (control) {
+        const restore = this.saveTriggerAttributes(control);
+        this.restoreControl = () => {
+          releaseButtonPopup(control, this.host, restore, true);
+        };
+      }
     }
 
     if (control) buttonPopupOwners.set(control, this.host);
-    if (
-      !preservesDisclosure ||
-      (this.controlsFallback !== this.host.id &&
-        this.hasControlsFallback(trigger as HTMLKiButtonElement))
-    ) {
-      if (preservesDisclosure) this.controlsFallback = this.host.id;
+    if (!preservesDisclosure && trigger.getAttribute('aria-controls') !== this.host.id) {
       trigger.setAttribute('aria-controls', this.host.id);
     }
     if (preservesDisclosure && !control) return;
-    const button = control ?? trigger;
-    button.setAttribute('aria-haspopup', 'menu');
-    button.setAttribute('aria-expanded', String(this.shown));
+    updateButtonPopup(control ?? trigger, 'menu', this.shown);
     if (control) {
-      trigger.removeAttribute('aria-haspopup');
-      if (!preservesDisclosure) trigger.removeAttribute('aria-expanded');
-      if (supportsAriaControls(control) && control.ariaControlsElements?.[0] !== this.host) {
-        control.ariaControlsElements = [this.host];
+      if (!preservesDisclosure) {
+        trigger.removeAttribute('aria-haspopup');
+        trigger.removeAttribute('aria-expanded');
       }
+      syncButtonControls(control, [this.host]);
     }
     if (this.shown) this.labelMenu();
   }

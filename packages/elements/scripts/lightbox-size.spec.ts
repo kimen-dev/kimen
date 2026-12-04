@@ -7,6 +7,7 @@ import sizeLimit from 'size-limit';
 import type { PluginCheck } from 'size-limit';
 import { expect, it } from 'vitest';
 
+import lightbox from '../src/components/ki-lightbox/component.json' with { type: 'json' };
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
 import { renderCompositeEntry } from './run-size-limit.mjs';
 
@@ -15,10 +16,7 @@ it('keeps the lightbox marginal bundle within its regression cap', async () => {
   const scratch = await mkdtemp(join(tmpdir(), 'kimen-lightbox-size-'));
   try {
     const entry = join(scratch, 'ki-lightbox-composite.ts');
-    await writeFile(
-      entry,
-      renderCompositeEntry({ members: ['ki-lightbox', 'ki-lightbox-item'] }, project),
-    );
+    await writeFile(entry, renderCompositeEntry(lightbox.budgetGroup, project));
     const check: PluginCheck = {
       files: [entry],
       ignore: [`./${RUNTIME_CHUNK}`],
@@ -35,8 +33,7 @@ it('keeps the lightbox marginal bundle within its regression cap', async () => {
       },
     };
     await sizeLimit([smallLib], { checks: [check] });
-    // The lightbox with the shared button changes measures 13,083 B. Allow 64 B above that.
-    expect(check.size).toBeLessThanOrEqual(13_147);
+    expect(check.size).toBeLessThanOrEqual(lightbox.sizeBudget.marginal.brotli);
   } finally {
     await rm(scratch, { recursive: true, force: true });
   }

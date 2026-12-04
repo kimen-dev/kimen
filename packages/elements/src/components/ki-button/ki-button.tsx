@@ -15,6 +15,7 @@ import {
   buttonPopupOwners,
   supportsAriaControls,
   syncButtonAria,
+  syncButtonControls,
 } from '../../utils/button-aria';
 import type { KiDialogCommand } from '../../utils/dialog-invoker';
 import {
@@ -317,7 +318,11 @@ export class KiButton {
     this.#controlsObserver?.disconnect();
     const button = this.#ariaTarget;
     if (!(button instanceof HTMLButtonElement) || !this.host.isConnected) return;
-    buttonDisclosureRefresh.set(button, () => {
+    buttonDisclosureRefresh.set(button, (hadControls) => {
+      // Reconcile the popup's fields directly with the latest host values.
+      this.#forwardedExpanded = true;
+      this.#forwardedControls ||= hadControls;
+      this.forwardButtonAria();
       this.syncDisclosure();
     });
     const tree = this.host.getRootNode();
@@ -356,13 +361,7 @@ export class KiButton {
         if (element) targets.push(element);
       }
     }
-    const reflected = button.ariaControlsElements;
-    if (
-      targets?.length !== reflected?.length ||
-      targets?.some((target, i) => target !== reflected?.[i])
-    ) {
-      button.ariaControlsElements = targets;
-    }
+    syncButtonControls(button, targets);
     this.#forwardedControls = ids != null;
   }
 

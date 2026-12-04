@@ -169,3 +169,39 @@ it.each([true, false])(
     }
   },
 );
+
+it('S40 retains the app’s latest controls when a panel reuses the menu ID', async () => {
+  const fixture = mount(`
+    <ki-button id="details" type="button">Details</ki-button>
+    <section id="other">Other panel</section>
+    <ki-menu id="related" anchor="details"><ki-menu-item value="edit">Edit</ki-menu-item></ki-menu>
+  `);
+  const host = fixture.querySelector('ki-button');
+  const menu = fixture.querySelector('ki-menu');
+  if (!host || !menu) throw new Error('Expected the trigger and menu');
+  const control = await controlOf(host);
+  control.focus();
+  await expect.poll(() => control.ariaHasPopup).toBe('menu');
+
+  host.expanded = 'true';
+  host.controls = 'other';
+  await expect.poll(() => host.getAttribute('aria-controls')).toBe('other');
+  host.controls = 'related';
+  await expect.poll(() => host.getAttribute('aria-controls')).toBe('related');
+  if (Reflect.has(control, 'ariaControlsElements')) {
+    expect(control.ariaControlsElements).toEqual([menu]);
+  }
+  const panel = document.createElement('section');
+  panel.id = 'related';
+  panel.setAttribute('aria-label', 'Order details');
+  menu.replaceWith(panel);
+
+  await expect.poll(() => control.ariaHasPopup).toBeNull();
+  expect(host.controls).toBe('related');
+  expect(host.getAttribute('aria-controls')).toBe('related');
+  expect(control.ariaExpanded).toBe('true');
+  await expect.element(page.getByRole('region', { name: 'Order details' })).toBeVisible();
+  if (Reflect.has(control, 'ariaControlsElements')) {
+    await expect.poll(() => control.ariaControlsElements).toEqual([panel]);
+  }
+});

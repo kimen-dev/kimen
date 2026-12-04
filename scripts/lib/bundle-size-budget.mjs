@@ -519,6 +519,15 @@ const CONTROL_STATE_BROWSER_SHARED_DELTAS = {
   mcpServer: { raw: 1175, gzip: 322, brotli: 260 },
 };
 
+// Lot I8 closing review. Popup ownership moves the exceeded page, MCP and
+// component ceilings to the bundled-zlib measurements plus 64 bytes.
+const CONTROL_STATE_OWNERSHIP_SHARED_DELTAS = {
+  mcpAppsForm: { raw: 183 },
+  mcpServer: { brotli: 235 },
+  pages: { tenComponents: 96 },
+  fullSheetPages: { tenComponents: 96 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -565,6 +574,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     CONTROL_STATE_SHARED_DELTAS,
     CONTROL_STATE_REVIEW_SHARED_DELTAS,
     CONTROL_STATE_BROWSER_SHARED_DELTAS,
+    CONTROL_STATE_OWNERSHIP_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

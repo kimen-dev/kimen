@@ -1,4 +1,4 @@
-import { buttonPopupOwners, releaseButtonPopup } from './button-aria';
+import { buttonPopupOwners, releaseButtonPopup, updateButtonPopup } from './button-aria';
 
 /** The native invoker commands supported by Kimen dialogs. */
 export type KiDialogCommand = 'show-modal' | 'close' | 'request-close';
@@ -111,25 +111,27 @@ export function connectDialogInvokers(dialog: HTMLElement): (() => void) | undef
 
   let openers = new Set<HTMLButtonElement>();
   const clearPopup = (button: HTMLButtonElement): void => {
-    if (buttonPopupOwners.get(button) === dialog) {
+    releaseButtonPopup(button, dialog, () => {
       button.removeAttribute('aria-expanded');
       button.removeAttribute('aria-haspopup');
-      releaseButtonPopup(button, dialog);
-    }
+    });
   };
 
   const refreshPopups = (): void => {
     // Re-register any matching shadow roots that are still waiting to render.
     observer.disconnect();
-    observer.observe(tree, {
-      attributeFilter: ['class', 'command', 'commandfor', 'id', 'open'],
-      childList: true,
-      subtree: true,
-    });
+    observer.observe(dialog, { attributeFilter: ['id', 'open'] });
+    if (dialog.id) {
+      observer.observe(tree, {
+        attributeFilter: ['class', 'command', 'commandfor', 'id'],
+        childList: true,
+        subtree: true,
+      });
+    }
 
     const next = new Set<HTMLButtonElement>();
     if (isTarget(dialog.id)) {
-      const expanded = String(dialog.hasAttribute('open'));
+      const expanded = dialog.hasAttribute('open');
       for (const invoker of tree.querySelectorAll('[commandfor][command="show-modal"]')) {
         if (!isInvokerHost(invoker) || invoker.getAttribute('commandfor') !== dialog.id) {
           continue;
@@ -145,8 +147,7 @@ export function connectDialogInvokers(dialog: HTMLElement): (() => void) | undef
         }
         next.add(button);
         buttonPopupOwners.set(button, dialog);
-        button.setAttribute('aria-haspopup', 'dialog');
-        button.setAttribute('aria-expanded', expanded);
+        updateButtonPopup(button, 'dialog', expanded);
       }
     }
     for (const button of openers) {
