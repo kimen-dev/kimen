@@ -608,6 +608,17 @@ const SELECT_GENUI_MERGE_SHARED_DELTAS = {
   mcpApps: { gzip: 81, brotli: 81 },
 };
 
+// Stencil replay handling and clipped-anchor tracking share code across
+// components. Keep 64 B above the bundled-zlib measurements for each overrun,
+// including MCP startup at 1,050,460 B gzip and 759,107 B Brotli.
+const SELECT_REPLAY_AND_CLIPPING_SHARED_DELTAS = {
+  mcpApps: { raw: 399, gzip: 193, brotli: 121 },
+  mcpAppsForm: { raw: 447, gzip: 498, brotli: 383 },
+  mcpServer: { gzip: 232, brotli: 282 },
+  pages: { tenComponents: 227 },
+  fullSheetPages: { tenComponents: 227 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -664,6 +675,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
     SELECT_GENUI_MERGE_SHARED_DELTAS,
+    SELECT_REPLAY_AND_CLIPPING_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
