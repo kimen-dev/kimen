@@ -690,7 +690,7 @@ it('S27 resets the committed radio and form value immediately and silently', asy
   expect(events).toEqual([]);
 });
 
-it('S26 reports pointer and Space repeats without clearing and orders activation before change', async () => {
+it('S26 reports each pointer, Space and Enter repeat and orders activation before change', async () => {
   const { rating, shadow } = await mount(
     '<ki-rating label="Usefulness"></ki-rating>',
     'Usefulness',
@@ -704,20 +704,74 @@ it('S26 reports pointer and Space repeats without clearing and orders activation
   });
 
   await radio('3 stars').click();
-  await radio('3 stars').click();
-  const selected = shadow.querySelector<HTMLInputElement>('input:checked');
-  if (!selected) throw new Error('Expected the checked radio');
-  selected.focus();
-  await userEvent.keyboard(' ');
-
   expect(log).toEqual([
     [{ current: 0, proposed: 3 }, 0],
     [{ value: 3 }, 3],
-    [{ current: 3, proposed: 3 }, 3],
-    [{ current: 3, proposed: 3 }, 3],
   ]);
+  log.length = 0;
+  const repeat = [[{ current: 3, proposed: 3 }, 3]];
+  await radio('3 stars').click();
+  expect(log.splice(0)).toEqual(repeat);
+
+  const selected = shadow.querySelector<HTMLInputElement>('input:checked');
+  if (!selected) throw new Error('Expected the checked radio');
+  selected.focus();
+  await userEvent.keyboard('[Space]');
+  expect(log.splice(0)).toEqual(repeat);
+  await userEvent.keyboard('{Enter}');
+  expect(log).toEqual(repeat);
   await expect.element(radio('3 stars')).toBeChecked();
 });
+
+it('S26 reports a completed pointer press when the checked radio receives no click', async () => {
+  const { rating } = await mount(
+    '<ki-rating label="Usefulness" value="3"></ki-rating>',
+    'Usefulness',
+  );
+  const activate = vi.fn();
+  rating.addEventListener('ki-activate', activate);
+  const selected = radio('3 stars').element();
+  const pointer = { pointerId: 1, isPrimary: true, button: 0 };
+
+  selected.dispatchEvent(new PointerEvent('pointerup', pointer));
+  expect(activate).not.toHaveBeenCalled();
+  selected.dispatchEvent(new PointerEvent('pointerdown', pointer));
+  selected.dispatchEvent(new PointerEvent('pointerup', pointer));
+  expect(activate).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ detail: { current: 3, proposed: 3 } }),
+  );
+  await expect.element(radio('3 stars')).toBeChecked();
+});
+
+it.each(['pointer', '[Space]', '{Enter}'])(
+  'S26 keeps the application’s synchronous clear after a controlled %s repeat',
+  async (input) => {
+    const { rating } = await mount(
+      '<form><ki-rating controlled name="quality" label="Usefulness" value="3"></ki-rating></form>',
+      'Usefulness',
+    );
+    const selected = radio('3 stars');
+    const proposals: { current: number; proposed: number }[] = [];
+    const events = changes(rating);
+    rating.addEventListener('ki-activate', (event) => {
+      proposals.push((event as CustomEvent<{ current: number; proposed: number }>).detail);
+      rating.value = 0;
+    });
+
+    if (input === 'pointer') {
+      await selected.click();
+    } else {
+      (selected.element() as HTMLInputElement).focus();
+      await userEvent.keyboard(input);
+    }
+
+    expect(proposals).toEqual([{ current: 3, proposed: 3 }]);
+    await expect.element(selected).not.toBeChecked();
+    expect(rating.value).toBe(0);
+    expect(new FormData(formFixture()).has('quality')).toBe(false);
+    expect(events).toEqual([]);
+  },
+);
 
 it.each([
   {

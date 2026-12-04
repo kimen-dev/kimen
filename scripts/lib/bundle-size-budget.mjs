@@ -512,6 +512,13 @@ const CONTROL_STATE_REVIEW_SHARED_DELTAS = {
   mcpServer: { raw: 993, brotli: 136 },
 };
 
+// Lot I8 browser follow-up. Checked-star keyboard and pointer handling raises
+// the full MCP bundle ceilings to measured bytes plus 64 with bundled zlib.
+const CONTROL_STATE_BROWSER_SHARED_DELTAS = {
+  mcpApps: { raw: 1175, gzip: 349, brotli: 115 },
+  mcpServer: { raw: 1175, gzip: 322, brotli: 260 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -557,6 +564,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
     CONTROL_STATE_SHARED_DELTAS,
     CONTROL_STATE_REVIEW_SHARED_DELTAS,
+    CONTROL_STATE_BROWSER_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

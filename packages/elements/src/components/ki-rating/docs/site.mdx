@@ -50,9 +50,11 @@ save succeeds to update the visible rating, checked radio and form data. Repeati
 the selected star reports equal values. To use that as a request to clear the
 rating, save zero and write `value = 0` after the save succeeds.
 
-In controlled mode, the component cancels the radio's native selection before
-emitting `ki-activate`. If you accept in that listener, the checked radio and
-form value update during the write.
+In controlled mode, choosing a different star cancels the radio's native
+selection before emitting `ki-activate`. Repeating a star reports the
+activation when you release the pointer or press Space or Enter. If you
+accept in that listener, the checked radio and form value update during
+the write.
 
 In default mode a different choice emits `ki-activate` before committing and
 then emits `ki-change`. A repeat emits only `ki-activate`. Programmatic writes

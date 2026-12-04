@@ -57,15 +57,18 @@ it('S40 follows application disclosure state on Enter and Space, including remov
   const button = page.getByRole('button', { name: 'Details' });
   const region = page.getByRole('region', { name: 'Order details' });
   await expect.element(button).toHaveAttribute('aria-expanded', 'false');
+  await expect.element(region).not.toBeInTheDocument();
   control.focus();
   await userEvent.keyboard('{Enter}');
   await expect.element(page.getByRole('button', { name: 'Details', expanded: true })).toBeVisible();
   expect(await browserCommands.ariaSnapshotByRole('button', 'Details')).toContain('[expanded]');
   await expect.element(region).toBeVisible();
+  expect(region.element()).toBe(panel);
   if ('ariaControlsElements' in control) expect(control.ariaControlsElements).toEqual([panel]);
-  await userEvent.keyboard(' ');
+  await userEvent.keyboard('[Space]');
   await expect.element(button).toHaveAttribute('aria-expanded', 'false');
-  await expect.element(region).not.toBeVisible();
+  expect(panel.hidden).toBe(true);
+  await expect.element(region).not.toBeInTheDocument();
   await expect.element(button).toHaveFocus();
 
   host.removeAttribute('aria-expanded');
