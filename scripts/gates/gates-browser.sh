@@ -130,6 +130,7 @@ if [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" = 1 ]; then
   export KIMEN_RUN_VISUALS=1
 fi
 
+browser_status=0
 run_browser_gate() {
   local name="$1"
   shift
@@ -140,7 +141,11 @@ run_browser_gate() {
   else
     record_browser_evidence "$name" red
     echo "── BROWSER[$ENGINE] $name: FAIL"
-    exit 1
+    if [ "$name" = config-typecheck ] ||
+       { [ "${KIMEN_RELEASE_AUDIT:-}" != 1 ] && [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" != 1 ]; }; then
+      exit 1
+    fi
+    browser_status=1
   fi
 }
 
@@ -241,6 +246,9 @@ if selected mcp-server; then
   run_browser_gate "test-browser-mcp-server:$ENGINE" env \
     KIMEN_REQUIRE_ANIMATION_BROWSER=1 KIMEN_SKIP_ANIMATION_BROWSER=0 KIMEN_CHROMIUM_PATH="$BROWSER_EXECUTABLE" \
     pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1
+fi
+if [ "$browser_status" != 0 ]; then
+  exit "$browser_status"
 fi
 if [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" = 1 ]; then
   record_browser_evidence "release-visuals:$ENGINE" green

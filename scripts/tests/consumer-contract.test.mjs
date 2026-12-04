@@ -45,6 +45,22 @@ import {
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const hiddenImport = '@kimen/elements/dist/private.js';
 
+test('S8 an invalid Elements quickstart still reports a separate packed Animation failure', async (t) => {
+  const fixture = await createConsumerFixture(t, { includeRegistration: false });
+  await assert.rejects(
+    executeConsumerContract({
+      'elements-tarball': fixture.elementsTarball,
+      'tokens-tarball': fixture.tokensTarball,
+      'animation-tarball': join(fixture.root, 'missing-animation.tgz'),
+      llms: fixture.llms,
+      'consumer-dir': fixture.consumer,
+      'cache-dir': join(fixture.root, 'cache'),
+      report: fixture.report,
+    }),
+    /registration call[\s\S]*Packed Animation:.*missing-animation\.tgz/iu,
+  );
+});
+
 test('S3 esbuild and Vite identify the implementation in a symlinked workspace package', async (t) => {
   const consumerDirectory = await mkdtemp(join(tmpdir(), 'kimen-linked-loader-'));
   t.after(() => rm(consumerDirectory, { force: true, recursive: true }));

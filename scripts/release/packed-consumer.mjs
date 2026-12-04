@@ -1,14 +1,12 @@
 #!/usr/bin/env node
 // @spec:018-project-integrity-hardening#S8
 // @spec:167-loader-on-component-modules#S3
-import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import {
   CONSUMER_INSTALL_MANAGERS,
   executeConsumerContract,
-  readPackedLlmsFromTarball,
   selectedBrowserEngine,
 } from '../consumer-contract.mjs';
 import { parseCandidateOptions } from './candidate-cli.mjs';
@@ -89,13 +87,10 @@ export function runPackedConsumer(
       const tokens = tarballs.get('@kimen/tokens');
       if (!elements || !tokens)
         throw new Error('packed consumer requires Elements and Tokens tarballs');
-      const llms = join(content, 'packed-llms.txt');
-      await writeFile(llms, readPackedLlmsFromTarball(elements));
       const report = await runContract({
         'elements-tarball': elements,
         'tokens-tarball': tokens,
         'animation-tarball': tarballs.get('@kimen/animation'),
-        llms,
         'consumer-dir': join(content, 'consumer'),
         'cache-dir': cacheDirectory,
         report: join(content, 'consumer-report.json'),

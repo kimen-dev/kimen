@@ -64,7 +64,7 @@ record_release_verdict() {
 
 if [ "$release" = true ]; then
   export KIMEN_OFFLINE_RELEASE=1 COREPACK_ENABLE_NETWORK=0 UV_OFFLINE=1 PIP_NO_INDEX=1
-  export KIMEN_GATE_SCOPE=full KIMEN_REQUIRE_ANIMATION_BASELINES=1 KIMEN_REQUIRE_RELEASE_VISUALS=1
+  export KIMEN_GATE_SCOPE=full KIMEN_RELEASE_AUDIT=1 KIMEN_REQUIRE_ANIMATION_BASELINES=1 KIMEN_REQUIRE_RELEASE_VISUALS=1
   evidence="$(mktemp -d "$candidate/evidence.XXXXXX")"
   run_audit 'Offline release prerequisites' "$candidate/prerequisites.log" \
     bash scripts/gates/check-release-prerequisites.sh
