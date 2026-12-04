@@ -498,10 +498,10 @@ export class KiCheckbox {
 
   render() {
     const labelHint = fieldText(this.labelHint);
-    const messages = {
-      help: fieldText(this.helpText),
-      error: this.userInvalid ? this.message : '',
-    };
+    let error = this.userInvalid ? this.message : '';
+    if (!Build.isBrowser && !this.effectiveDisabled && !checkboxGroupFor(this.host))
+      error = fieldText(this.customError);
+    const messages = { help: fieldText(this.helpText), error };
     return [
       <label htmlFor="ki-checkbox-control">
         <input

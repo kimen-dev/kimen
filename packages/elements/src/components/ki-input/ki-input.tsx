@@ -602,10 +602,9 @@ export class KiInput {
     const minimum = normalizeLengthLimit(this.minlength);
     const type = normalizeKiInputType(this.type);
     const maximum = normalizeLengthLimit(this.maxlength);
-    const messages = {
-      help: fieldText(this.helpText),
-      error: this.userInvalid ? this.message : '',
-    };
+    let error = this.userInvalid ? this.message : '';
+    if (!Build.isBrowser && !this.effectiveDisabled) error = fieldText(this.customError);
+    const messages = { help: fieldText(this.helpText), error };
 
     const suggestion = this.hasAiLabel ? fieldText(this.aiSuggestionText) : '';
     const messageId = countedFieldDescription(messages, this.countLimit);
