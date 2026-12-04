@@ -529,7 +529,7 @@ it('S1 S7: brings a shared target back into view on Next and Back', async () => 
   for (const [action, heading] of [
     ['Next', 'Name the run'],
     ['Back', 'Create a run'],
-  ]) {
+  ] as const) {
     pane.scrollTop = 68;
     const gap = () => target.getBoundingClientRect().top - pane.getBoundingClientRect().top;
     expect(gap()).toBeCloseTo(-20);
