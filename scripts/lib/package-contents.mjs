@@ -32,8 +32,10 @@ import { validateSizeBudget } from './size-budget-values.mjs';
 //   scripts/lib/generated-source-maps.mjs removes the maps after the build.
 // - assets: files no import reaches that a consumer still reads: licences,
 //   agent docs, the custom-elements manifest.
-// - budget, in bytes: the gzip tarball and its unpacked contents. Each base
-//   is the size measured when it was set (2026-11-25) plus about 3 %, and
+// - budget, in bytes: the tarball measured with pinned gzip and its unpacked
+//   contents. The compressor change translated each packed base by the
+//   measured difference on identical npm tar data, preserving its allowance.
+//   Each base started at the size measured on 2026-11-25 plus about 3 %, and
 //   raising one needs the founder's approval. The lean catalog runtime
 //   lowered the catalog and mcp-server bases the same day to what they
 //   measured after it, plus the same 3 %. The catalog tarball (315,307 B)
@@ -44,7 +46,7 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
     // The 0.6.0 batch measures +58,259 B packed and +618,552 B unpacked.
-    budget: Object.freeze({ packed: 2_958_682, unpacked: 12_901_850 }),
+    budget: Object.freeze({ packed: 3_054_409, unpacked: 12_901_850 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -56,7 +58,7 @@ export const packageContentRules = Object.freeze({
     // Spec 171 adds 4,212 B unpacked. Typed CSS exports add another 1,494 B.
     // The combined 0.7.2 styles and theme-checker inventory need 7,407 B unpacked.
     // Spec 264 measures 2,618,490 B unpacked with the separate scene sheet.
-    budget: Object.freeze({ packed: 339_504, unpacked: 2_624_000 }),
+    budget: Object.freeze({ packed: 345_126, unpacked: 2_624_000 }),
   }),
   '@kimen/animation': Object.freeze({
     mapsEveryModule: false,
@@ -68,7 +70,7 @@ export const packageContentRules = Object.freeze({
     // The combined scene candidate unpacks to 3,097,015 B.
     // Scene allowances contribute 2,282,848 B unpacked, leaving 4,833 B of headroom.
     // Whole-train versioned pack measures 549_087 B packed and 4_182_689 B unpacked.
-    budget: Object.freeze({ packed: 187_000, unpacked: 963_443 }),
+    budget: Object.freeze({ packed: 200_747, unpacked: 963_443 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
@@ -115,7 +117,7 @@ export const packageContentRules = Object.freeze({
     // With the ToolCall and clipboard additions on top, the combined
     // tarball measures 1_370_453 B packed and 5_563_719 B
     // unpacked with bundled zlib. Keep 64 B above each measurement.
-    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_563_783 }),
+    budget: Object.freeze({ packed: 1_411_850, unpacked: 5_563_783 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -139,7 +141,7 @@ export const packageContentRules = Object.freeze({
     // restriction support, merged with the native form composites, brings it
     // to 4,888,072 B. The base limit plus scene allowances leaves 4,096 B of
     // unpacked headroom.
-    budget: Object.freeze({ packed: 548_000, unpacked: 2_861_722 }),
+    budget: Object.freeze({ packed: 568_536, unpacked: 2_861_722 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
@@ -153,7 +155,7 @@ export const packageContentRules = Object.freeze({
     // 79,908 B packed and 289,476 B unpacked. With the root restriction guard
     // the tarball measures 80,073 B packed and 290,389 B unpacked. Reserve
     // 1,024 B packed and 4,096 B unpacked for release variance.
-    budget: Object.freeze({ packed: 81_097, unpacked: 294_485 }),
+    budget: Object.freeze({ packed: 82_952, unpacked: 294_485 }),
   }),
   '@kimen/adapter-a2ui': Object.freeze({
     mapsEveryModule: true,
@@ -163,7 +165,7 @@ export const packageContentRules = Object.freeze({
     // generated schemas are standalone exports, outside the JS bundle.
     // The two opt-in catalog files grow through scene-local allowances.
     // Whole-train versioned pack measures 215_009 B packed and 1_732_663 B unpacked.
-    budget: Object.freeze({ packed: 186_000, unpacked: 1_355_676 }),
+    budget: Object.freeze({ packed: 191_916, unpacked: 1_355_676 }),
   }),
   '@kimen/adapter-mcp-apps': Object.freeze({
     mapsEveryModule: true,
@@ -176,7 +178,7 @@ export const packageContentRules = Object.freeze({
     // Shared shadow styles bring this to 485,007 / 2,207,127 B, with
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
-    budget: Object.freeze({ packed: 697_500, unpacked: 2_884_010 }),
+    budget: Object.freeze({ packed: 718_958, unpacked: 2_884_010 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
@@ -184,21 +186,21 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // Local runtime: release tarball of 45,584 B and 335,811 B unpacked,
     // plus 3 % headroom.
-    budget: Object.freeze({ packed: 65_571, unpacked: 494_916 }),
+    budget: Object.freeze({ packed: 66_519, unpacked: 494_916 }),
   }),
   '@kimen/vue': Object.freeze({
     mapsEveryModule: true,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +13 B packed and +49 B unpacked.
-    budget: Object.freeze({ packed: 55_595, unpacked: 356_754 }),
+    budget: Object.freeze({ packed: 56_919, unpacked: 356_754 }),
   }),
   '@kimen/angular': Object.freeze({
     mapsEveryModule: true,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +46 B packed and +213 B unpacked.
-    budget: Object.freeze({ packed: 89_558, unpacked: 999_291 }),
+    budget: Object.freeze({ packed: 91_521, unpacked: 999_291 }),
   }),
 });
 
