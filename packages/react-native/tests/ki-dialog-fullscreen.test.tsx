@@ -97,6 +97,23 @@ it.each([
   },
 );
 
+it.each(['always', 'never'] as const)(
+  'S7 omits blank Confirm and names Close in %s layout',
+  async (fullscreen) => {
+    await renderOverlay(
+      <KiDialog
+        open
+        heading={heading}
+        fullscreen={fullscreen}
+        closeLabel="   "
+        confirmLabel="   "
+      />,
+    );
+    expect(action('Close')).toBeOnTheScreen();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+  },
+);
+
 it('S5 S6 S7 S8 gives native focus priority and honors a dismissal veto', async () => {
   const initialFocus = jest.fn();
   const restoreFocus = jest.fn();

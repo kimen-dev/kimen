@@ -24,9 +24,9 @@ const compactWidth = Number(/^\(width < ([0-9.]+)px\)$/u.exec(COMPACT_VIEWPORT)?
 export function KiDialog(props: KiDialogProps) {
   const {
     children,
-    closeLabel,
+    closeLabel: closeLabelProp,
     closeOnBackdrop,
-    confirmLabel,
+    confirmLabel: confirmLabelProp,
     description: descriptionProp,
     footer,
     fullscreen,
@@ -40,6 +40,8 @@ export function KiDialog(props: KiDialogProps) {
     open: requested,
     restoreFocus,
   } = resolveKiDialogProps(props);
+  const closeLabel = closeLabelProp.trim() || resolveKiDialogProps({ heading }).closeLabel;
+  const confirmLabel = confirmLabelProp?.trim();
   const trimmedDescription = descriptionProp?.trim();
   const description = trimmedDescription === '' ? undefined : trimmedDescription;
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-dialog');
