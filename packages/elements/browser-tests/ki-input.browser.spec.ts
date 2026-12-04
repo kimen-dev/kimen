@@ -663,39 +663,84 @@ describe('ki-input in a real browser', () => {
     expect(submissions).toBe(1);
   });
 
-  it.each([
-    { other: '<input type="email">', submits: false },
-    { other: '<input type="number" disabled>', submits: false },
-    { other: '<input type="password" readonly>', submits: false },
-    { other: '<input type="invalid">', submits: false },
-    { other: '<input type="search" form="implicit-owner">', external: true, submits: false },
-    { other: '<ki-input label="Backup email"></ki-input>', submits: false },
-    { other: '<input type="text" form="different-owner">', submits: true },
-    { other: '<input type="checkbox"><input type="range"><textarea></textarea>', submits: true },
+  it.each<{
+    description: string;
+    fields: [string, Record<string, string>][];
+    external?: boolean;
+    submits: boolean;
+  }>([
+    { description: 'email', fields: [['input', { type: 'email' }]], submits: false },
     {
-      other: '<input type="hidden" name="requestSubmit"><input type="hidden" name="elements">',
+      description: 'disabled number',
+      fields: [['input', { type: 'number', disabled: '' }]],
+      submits: false,
+    },
+    {
+      description: 'readonly password',
+      fields: [['input', { type: 'password', readonly: '' }]],
+      submits: false,
+    },
+    { description: 'invalid type', fields: [['input', { type: 'invalid' }]], submits: false },
+    {
+      description: 'externally associated search field',
+      fields: [['input', { type: 'search', form: 'implicit-owner' }]],
+      external: true,
+      submits: false,
+    },
+    {
+      description: 'second Kimen input',
+      fields: [['ki-input', { label: 'Backup email' }]],
+      submits: false,
+    },
+    {
+      description: 'field owned by another form',
+      fields: [['input', { type: 'text', form: 'different-owner' }]],
       submits: true,
     },
-  ])('S8 counts only owned blocking fields without a submit button: $other', async (scenario) => {
-    cleanup();
-    const form = document.createElement('form');
-    form.id = 'implicit-owner';
-    const otherForm = document.createElement('form');
-    otherForm.id = 'different-owner';
-    document.body.append(form, otherForm);
-    const input = requireInput(await mount({ label: 'Email' }, form));
-    if (scenario.external) form.insertAdjacentHTML('beforebegin', scenario.other);
-    else form.insertAdjacentHTML('beforeend', scenario.other);
+    {
+      description: 'checkbox, range and textarea',
+      fields: [
+        ['input', { type: 'checkbox' }],
+        ['input', { type: 'range' }],
+        ['textarea', {}],
+      ],
+      submits: true,
+    },
+    {
+      description: 'hidden fields named like form members',
+      fields: [
+        ['input', { type: 'hidden', name: 'requestSubmit' }],
+        ['input', { type: 'hidden', name: 'elements' }],
+      ],
+      submits: true,
+    },
+  ])(
+    'S8 counts only owned blocking fields without a submit button: $description',
+    async (scenario) => {
+      cleanup();
+      const form = document.createElement('form');
+      form.id = 'implicit-owner';
+      const otherForm = document.createElement('form');
+      otherForm.id = 'different-owner';
+      document.body.append(form, otherForm);
+      const input = requireInput(await mount({ label: 'Email' }, form));
+      for (const [tag, attributes] of scenario.fields) {
+        const field = document.createElement(tag);
+        for (const [name, value] of Object.entries(attributes)) field.setAttribute(name, value);
+        if (scenario.external) form.before(field);
+        else form.append(field);
+      }
 
-    const submitters: (HTMLElement | null)[] = [];
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      submitters.push(event.submitter);
-    });
-    input.focus();
-    await userEvent.keyboard('{Enter}');
-    expect(submitters).toEqual(scenario.submits ? [null] : []);
-  });
+      const submitters: (HTMLElement | null)[] = [];
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        submitters.push(event.submitter);
+      });
+      input.focus();
+      await userEvent.keyboard('{Enter}');
+      expect(submitters).toEqual(scenario.submits ? [null] : []);
+    },
+  );
 
   it.each([
     { state: 'disabled', action: '<button id="save" disabled>Save</button>', submits: false },
