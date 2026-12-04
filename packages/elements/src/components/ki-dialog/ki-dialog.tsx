@@ -695,6 +695,24 @@ export class KiDialog {
       </h2>
     ) : null;
 
+    if (!Build.isBrowser && this.open) {
+      return (
+        <section
+          part="dialog"
+          data-ssr-fallback=""
+          aria-labelledby={heading ? 'heading' : undefined}
+        >
+          {title}
+          <div part="body">
+            <slot />
+          </div>
+          <div part="footer" ref={this.setFooterRef} hidden={!this.footerHasContent}>
+            <slot name="footer" />
+          </div>
+        </section>
+      );
+    }
+
     return (
       // Native modal <dialog> receives pointer/click events retargeted from
       // ::backdrop; keyboard behavior is the platform close request.

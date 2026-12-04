@@ -84,6 +84,13 @@ defineCustomElement();
 document.getElementById('script-sentinel').textContent = 'Enhanced';`;
 
 export const browserFixtures = {
+  dialog: {
+    document: fixtureDocument(
+      'dialog',
+      '<ki-dialog open heading="Confirm" confirm-label="Confirm action"><p>Review changes</p><a slot="footer" href="#help">Help</a></ki-dialog>',
+    ),
+    registration: lazyRegistration,
+  },
   settings: {
     document: fixtureDocument('settings', referenceRoute),
     registration: lazyRegistration,

@@ -381,3 +381,24 @@ export const ssrTable = defineBrowserCommand(async ({ page }) =>
     };
   }),
 );
+
+export const ssrOpenDialog = defineBrowserCommand(async ({ page }, mode: 'disabled' | 'delayed') =>
+  withSsrFixture(page, mode, 'dialog', async ({ fixture, errors, release }) => {
+    await fixture.getByRole('heading', { name: 'Confirm' }).waitFor({ state: 'visible' });
+    await fixture.getByText('Review changes').waitFor({ state: 'visible' });
+    await fixture.getByRole('link', { name: 'Help' }).waitFor({ state: 'visible' });
+    if (await fixture.getByRole('dialog').count()) {
+      throw new Error('The first response announces a modal');
+    }
+    if (mode === 'delayed') {
+      release();
+      await fixture.locator('ki-dialog dialog:modal').waitFor({ state: 'visible' });
+      await fixture.locator('[data-ssr-fallback]').waitFor({ state: 'detached' });
+      await fixture
+        .getByRole('dialog', { name: 'Confirm' })
+        .getByRole('link', { name: 'Help' })
+        .waitFor({ state: 'visible' });
+    }
+    return errors;
+  }),
+);

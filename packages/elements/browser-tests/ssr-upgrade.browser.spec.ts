@@ -114,3 +114,16 @@ it('S16: the HTTP settings response exposes a styled native table without script
   expect(result.sentinel).toBe('Awaiting enhancement');
   expect(result.errors).toEqual([]);
 });
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrOpenDialog: (mode: 'disabled' | 'delayed') => Promise<string[]>;
+  }
+}
+
+it.each(['disabled', 'delayed'] as const)(
+  'S16: an open dialog has a readable fallback in %s mode',
+  async (mode) => {
+    expect(await commands.ssrOpenDialog(mode)).toEqual([]);
+  },
+);

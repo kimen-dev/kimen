@@ -15,6 +15,7 @@ import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
 import {
   ssrBadgePilot,
   ssrBooleans,
+  ssrOpenDialog,
   ssrTable,
   ssrCssExperiment,
   ssrForm,
@@ -271,6 +272,7 @@ export default defineConfig({
         auditDocExample,
         ssrBadgePilot,
         ssrBooleans,
+        ssrOpenDialog,
         ssrTable,
         ssrCssExperiment,
         ssrForm,
