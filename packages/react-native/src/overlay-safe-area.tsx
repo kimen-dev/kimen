@@ -4,9 +4,14 @@ import type { ViewProps } from 'react-native';
 import { useThemeContext } from './theme-context.js';
 
 /** Inset window overlays using the host's provider or the native iOS safe area. */
-export function OverlaySafeArea({ modal, style, ...props }: ViewProps & { modal?: boolean }) {
+export function OverlaySafeArea({
+  modal,
+  skipBottomInset,
+  style,
+  ...props
+}: ViewProps & { modal?: boolean; skipBottomInset?: boolean }) {
   const { safeAreaInsets } = useThemeContext();
-  if (Platform.OS === 'ios' && !safeAreaInsets) {
+  if (Platform.OS === 'ios' && !safeAreaInsets && !skipBottomInset) {
     // eslint-disable-next-line @typescript-eslint/no-deprecated -- The default iOS path keeps system insets in the supported RN versions without another native peer.
     return <SafeAreaView {...props} style={style} />;
   }
@@ -21,7 +26,7 @@ export function OverlaySafeArea({ modal, style, ...props }: ViewProps & { modal?
               style,
               {
                 paddingTop: insets.top,
-                paddingBottom: insets.bottom,
+                paddingBottom: skipBottomInset ? undefined : insets.bottom,
                 paddingStart: insets.start,
                 paddingEnd: insets.end,
               },
