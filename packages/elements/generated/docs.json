@@ -11652,7 +11652,7 @@
           "name": "variant",
           "type": "\"default\" | \"elevated\" | \"filled\" | \"outlined\" | undefined",
           "complexType": {
-            "original": "'default' | 'elevated' | 'filled' | 'outlined'",
+            "original": "'default' | 'elevated' | 'filled' | 'outlined' | undefined",
             "resolved": "\"default\" | \"elevated\" | \"filled\" | \"outlined\" | undefined",
             "references": {}
           },
@@ -11664,9 +11664,11 @@
             {
               "name": "default",
               "text": "'default'"
+            },
+            {
+              "name": "attributeReflects"
             }
           ],
-          "default": "'default'",
           "values": [
             {
               "value": "default",
@@ -11690,8 +11692,9 @@
           ],
           "optional": true,
           "required": false,
-          "getter": false,
-          "setter": false
+          "getter": true,
+          "setter": true,
+          "default": "'default'"
         }
       ],
       "methods": [],

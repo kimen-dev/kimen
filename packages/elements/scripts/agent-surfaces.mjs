@@ -42,6 +42,14 @@ export function normalizeDocs(docs, options = {}) {
         }
       }
     }
+    // Accessors can reflect an explicitly supplied value while returning a
+    // different default for omission. Stencil cannot infer that contract.
+    for (const prop of component.props ?? []) {
+      if (!prop.attr || !prop.docsTags?.some((tag) => tag.name === 'attributeReflects')) continue;
+      prop.reflectToAttr = true;
+      prop.optional = true;
+      prop.default ??= getDocsTag(prop, 'default') || undefined;
+    }
 
     // Stencil 4.45 lists every named <slot> render() returns, documented or
     // not. A slot the component fills itself (`@managedSlot`) is not authoring

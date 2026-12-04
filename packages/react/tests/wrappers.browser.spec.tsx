@@ -198,6 +198,24 @@ describe('react wrapper', () => {
     expect(button.classList.contains('updated')).toBe(false);
   });
 
+  it('S13 preserves omitted variants and reflects explicit React updates', async () => {
+    const element = createRef<ComponentRef<typeof KiCard>>();
+    mountOnce(<KiCard ref={element}>Report</KiCard>);
+    await expect.poll(() => element.current?.classList.contains('hydrated')).toBe(true);
+    const card = element.current;
+    assert.exists(card);
+    expect(card.variant).toBe('default');
+    expect(card.hasAttribute('variant')).toBe(false);
+
+    flushSync(() => root?.render(<KiCard variant="default">Report</KiCard>));
+    await expect.poll(() => card.getAttribute('variant')).toBe('default');
+    flushSync(() => root?.render(<KiCard variant="filled">Report</KiCard>));
+    await expect.poll(() => card.getAttribute('variant')).toBe('filled');
+    flushSync(() => root?.render(<KiCard>Report</KiCard>));
+    await expect.poll(() => card.hasAttribute('variant')).toBe(false);
+    expect(card.variant).toBe('default');
+  });
+
   it('S13 hydrates initial presentation and preserves independent host classes', async () => {
     const activate = vi.fn();
     const error = vi.spyOn(console, 'error');

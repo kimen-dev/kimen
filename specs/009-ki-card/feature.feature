@@ -116,3 +116,9 @@ Feature: Card
     Then each control is reachable once with a visible focus indicator
     And text contrast is at least 4.5:1 and focus indicator contrast is at least 3:1
     And reduced motion shows the same contrast without an entrance animation
+
+  # S18
+  Scenario: An omitted variant leaves the host attribute absent
+    Given a card with no variant selection
+    When the card renders
+    Then the card uses the default treatment and its variant attribute is absent

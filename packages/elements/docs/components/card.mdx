@@ -45,7 +45,8 @@ Place separate actions in the `footer` slot.
 
 `default` uses the theme's card. The `elevated`, `filled` and `outlined`
 variants select a raised, tinted or bordered treatment.
-The host's `variant` attribute reflects the selected variant.
+An omitted `variant` uses the default treatment and leaves the host attribute absent.
+Explicit variant selections reflect on the host.
 
 ```html
 <ki-card variant="outlined" href="/incidents/42">

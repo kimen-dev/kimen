@@ -312,6 +312,12 @@ Feature: Card
     Then each control is reachable once with a visible focus indicator
     And text contrast is at least 4.5:1 and focus indicator contrast is at least 3:1
     And reduced motion shows the same contrast without an entrance animation
+
+  # S18
+  Scenario: An omitted variant leaves the host attribute absent
+    Given a card with no variant selection
+    When the card renders
+    Then the card uses the default treatment and its variant attribute is absent
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -322,7 +328,7 @@ Feature: Card
 | Keyboard path | S4, S11, S17 | |
 | Assistive-tech outcome | S5, S12 | |
 | Form participation | | The passive card holds no form value. See CardVariants S7 for activation inside a form. |
-| Theming | S6, S7, S13, S16, S17 | |
+| Theming | S6, S7, S13, S16, S17, S18 | |
 
 ## Requirements *(mandatory)*
 

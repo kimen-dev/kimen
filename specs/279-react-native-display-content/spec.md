@@ -121,6 +121,7 @@ behind the default-off imperative-focus flag.
 | S15 | Adapted | An independent footer control keeps its own activation. A blocked footer control consumes the tap without activating the card. |
 | S16 | Not applicable | Native Card uses the variant to select native styles directly, without reflecting a DOM attribute. |
 | S17 | Not applicable | Native Card renders its token-painted surface and controls immediately, with no entry animation or opacity transition. |
+| S18 | Not applicable | Native Card selects the default treatment from its props directly. Attribute absence is a web host contract. |
 
 ### ki-description
 

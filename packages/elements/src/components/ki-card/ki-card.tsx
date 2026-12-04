@@ -87,14 +87,38 @@ function hasAssignedContent(slot: HTMLSlotElement): boolean {
 })
 export class KiCard {
   @Element() private readonly host!: HTMLElement;
+  private explicitVariant: KiCard['variant'];
+  private variantReady = false;
+
+  constructor() {
+    // Keep Stencil from treating the fallback getter as an authored value
+    // when it reassigns own properties on first connection.
+    if (Object.getOwnPropertyDescriptor(this, 'variant')?.get) {
+      Reflect.deleteProperty(this, 'variant');
+    }
+    this.variantReady = true;
+  }
 
   /**
    * Surface treatment. Choose elevated for a raised panel, filled for a
    * tinted group or outlined for a bordered surface. Use default to follow
    * the theme's existing card treatment. On web, the host attribute reflects this property.
    * @default 'default'
+   * @attributeReflects
    */
-  @Prop({ reflect: true }) variant?: 'default' | 'elevated' | 'filled' | 'outlined' = 'default';
+  @Prop() get variant(): 'default' | 'elevated' | 'filled' | 'outlined' | undefined {
+    return this.explicitVariant ?? (this.variantReady ? 'default' : undefined);
+  }
+
+  set variant(value: KiCard['variant']) {
+    this.explicitVariant = value ?? undefined;
+    // The property defaults independently of the attribute. An explicit
+    // "default" still reflects, and removing it restores the absent state.
+    const attribute = value ?? null;
+    if (this.host.getAttribute('variant') === attribute) return;
+    if (attribute === null) this.host.removeAttribute('variant');
+    else this.host.setAttribute('variant', attribute);
+  }
 
   /**
    * Destination for the card's title link. Supply a text heading in the

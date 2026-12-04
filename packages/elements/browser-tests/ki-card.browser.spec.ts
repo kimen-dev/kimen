@@ -140,12 +140,35 @@ function cardPart(el: HTMLElement): HTMLElement {
   return part;
 }
 
-it('S16 updates the host variant attribute when the surface changes', async () => {
+it('S16 S18 reflects explicit variants and preserves an omitted host attribute', async () => {
   try {
+    const detached = document.createElement('ki-card');
+    expect(detached.variant).toBe('default');
+    expect(detached.hasAttribute('variant')).toBe(false);
+
+    const bare = (await mount('<ki-card>Report</ki-card>')) as HTMLKiCardElement;
+    expect(bare.variant).toBe('default');
+    expect(bare.matches('ki-card:not([variant])')).toBe(true);
+
+    const explicit = (await mount(
+      '<ki-card variant="default">Report</ki-card>',
+    )) as HTMLKiCardElement;
+    expect(explicit.variant).toBe('default');
+    expect(explicit.getAttribute('variant')).toBe('default');
+    explicit.removeAttribute('variant');
+    await expect.poll(() => explicit.matches('ki-card:not([variant])')).toBe(true);
+    expect(explicit.variant).toBe('default');
+
     const card = (await mount('<ki-card variant="outlined">Report</ki-card>')) as HTMLKiCardElement;
     expect(card.getAttribute('variant')).toBe('outlined');
     card.variant = 'filled';
     await expect.poll(() => card.getAttribute('variant')).toBe('filled');
+    Reflect.set(card, 'variant', undefined);
+    await expect.poll(() => card.matches('ki-card:not([variant])')).toBe(true);
+    expect(card.variant).toBe('default');
+
+    bare.variant = 'default';
+    await expect.poll(() => bare.getAttribute('variant')).toBe('default');
   } finally {
     cleanup();
   }
