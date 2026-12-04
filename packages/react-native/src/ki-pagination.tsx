@@ -19,7 +19,7 @@ import {
   useState,
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { AppState, Text, View, useWindowDimensions } from 'react-native';
+import { Text, View, useWindowDimensions } from 'react-native';
 import type { AccessibilityRole, AccessibilityState, ViewInstance } from 'react-native';
 
 import '../../elements/icons/chevron-left.js';
@@ -29,7 +29,7 @@ import { Control } from './control.js';
 import { resolveKiPaginationProps } from './generated/ki-pagination.js';
 import type { KiPaginationProps } from './generated/ki-pagination.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
-import { GroupedControl } from './grouped-control.js';
+import { GroupedControl, useControlMountNotification } from './grouped-control.js';
 import type { ControlPaint } from './grouped-control.js';
 import { KiButton } from './ki-button.js';
 import { KiIcon } from './ki-icon.js';
@@ -48,8 +48,18 @@ type ChildListObserver = new (
   disconnect: () => void;
 };
 
-const slotSampleInterval = 32;
 const currentPagePaint = 'ki-pagination-current' satisfies ControlPaint;
+
+function PaginationSlotControl({
+  children,
+  onMountChange,
+}: {
+  children: ReactElement;
+  onMountChange: () => void;
+}): ReactElement {
+  useControlMountNotification(onMountChange);
+  return children;
+}
 
 function authoredPagePaint(
   role: AccessibilityRole,
@@ -144,35 +154,21 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
     const host = authoredHost.current;
     if (host?.hasChildNodes) setEmptySlot(!host.hasChildNodes());
   }, []);
-  useLayoutEffect(readSlot, [children, previous, next, readSlot]);
+  useLayoutEffect(readSlot);
+  const readAfterControlCommit = useCallback(() => {
+    // Child layout cleanups run before Fabric finishes removing their hosts.
+    void Promise.resolve().then(readSlot);
+  }, [readSlot]);
+  const Observer = (globalThis as { MutationObserver?: ChildListObserver }).MutationObserver;
   useEffect(() => {
     const host = authoredHost.current;
-    if (!authored || !host?.hasChildNodes) return;
-    const Observer = (globalThis as { MutationObserver?: ChildListObserver }).MutationObserver;
-    if (Observer) {
-      const observer = new Observer(readSlot);
-      observer.observe(host, { childList: true });
-      return () => { observer.disconnect(); };
-    }
-
-    // Some Fabric hosts leave MutationObserver disabled. Sample the committed
-    // child list only while the app is active, even when layout stays fixed.
-    let timer: ReturnType<typeof setInterval> | undefined;
-    function observe(active: boolean) {
-      clearInterval(timer);
-      if (active) {
-        readSlot();
-        timer = setInterval(readSlot, slotSampleInterval);
-      }
-    }
-    const subscription = AppState.addEventListener('change', (state) => { observe(state === 'active'); },
-    );
-    observe(!AppState.currentState || AppState.currentState === 'active');
+    if (!authored || !host || !Observer) return;
+    const observer = new Observer(readSlot);
+    observer.observe(host, { childList: true });
     return () => {
-      clearInterval(timer);
-      subscription.remove();
+      observer.disconnect();
     };
-  }, [authored, readSlot]);
+  }, [Observer, authored, readSlot]);
   const showGenerated = !authored || emptySlot;
   const more = variant === 'load-more';
   const empty = showGenerated && !more && !pages;
@@ -254,11 +250,25 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
       accessibilityLabel={empty ? undefined : label}
       onLayout={(event) => {
         setAvailable(event.nativeEvent.layout.width);
+        readSlot();
       }}
       style={{ direction, alignSelf: 'stretch' }}
     >
       {authored && (
-        <GroupedControl.Provider value={{ ...inheritedControl, paint: authoredPagePaint }}>
+        <GroupedControl.Provider
+          value={{
+            ...inheritedControl,
+            paint: authoredPagePaint,
+            onControlMountChange: Observer ? undefined : readAfterControlCommit,
+            ...(!Observer && {
+              decorate: (control, state) => (
+                <PaginationSlotControl onMountChange={readAfterControlCommit}>
+                  {inheritedControl?.decorate?.(control, state) ?? control}
+                </PaginationSlotControl>
+              ),
+            }),
+          }}
+        >
           <Theme.Provider value={buttonTheme}>
             <View
               ref={authoredHost}

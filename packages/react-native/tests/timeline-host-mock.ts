@@ -27,6 +27,11 @@ interface FabricNode {
 }
 
 const publicHosts = new WeakMap<RendererHost, FabricNode>();
+let childListReads = 0;
+
+export function fabricChildListReads(): number {
+  return childListReads;
+}
 
 // Fabric exposes the hidden host in childNodes and textContent but reports an empty rect.
 function publicNode(
@@ -82,6 +87,7 @@ function publicNode(
       return raw ? [] : node.children.map((child) => publicNode(child, text, hidden()));
     },
     hasChildNodes() {
+      childListReads += 1;
       return this.childNodes.length > 0;
     },
     get textContent(): string {
