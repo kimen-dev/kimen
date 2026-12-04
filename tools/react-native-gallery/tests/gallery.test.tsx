@@ -466,3 +466,14 @@ it('S1 renders the linked titles from the authored sources list', async () => {
   expect(screen.getByRole('link', { name: 'Findings' })).toBeVisible();
   expect(screen.getByRole('link', { name: 'Study design' })).toBeVisible();
 });
+
+it('S1 resolves citation buttons against the authored source roster', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-citation');
+  expect(screen.getByRole('button', { name: 'Source 1: Procedure' })).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Source 2: Sample' }));
+  expect(
+    screen.getByRole('link', { name: 'Sample', includeHiddenElements: true }),
+  ).toBeOnTheScreen();
+});

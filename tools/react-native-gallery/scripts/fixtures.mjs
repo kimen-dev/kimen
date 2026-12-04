@@ -131,13 +131,30 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
   const tags = new Set(Object.keys(contracts));
   const contains = (node) => node.tagName === subject || children(node).some(contains);
   const anchors = new Map();
-  function collectAnchors(node) {
+  const citationSources = [];
+  const citationOrder = new Set();
+  function collectReferences(node) {
     const attributes = attr(node);
     if (attributes.id)
       anchors.set(attributes.id, attributes['aria-label'] ?? attributes.label ?? textOf(node));
-    for (const child of children(node)) collectAnchors(child);
+    if (subject === 'ki-citation' && node.tagName === 'ki-source') {
+      const id = attributes['source-id'] ?? attributes.id;
+      const sourceTitle = attributes['source-title'] ?? attributes.title ?? textOf(node);
+      if (id && sourceTitle)
+        citationSources.push({
+          id,
+          sourceTitle,
+          href: attributes.href,
+          snippet: attributes.snippet,
+        });
+    }
+    if (subject === 'ki-citation' && node.tagName === 'ki-citation') {
+      const reference = attributes['citation-ref'] ?? attributes.ref;
+      if (reference) citationOrder.add(reference);
+    }
+    for (const child of children(node)) collectReferences(child);
   }
-  collectAnchors(fragment);
+  collectReferences(fragment);
   const trigger = (label) => ({ tag: 'trigger', props: { label }, children: [], slots: {} });
 
   function project(node) {
@@ -204,7 +221,11 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
     }
     if (tag === 'ki-tree-item')
       props.itemKey ??= attributes['data-key'] ?? attributes.value ?? textOf(node);
-    if (tag === 'ki-citation') props.citationRef ??= attributes.ref ?? textOf(node);
+    if (tag === 'ki-citation') {
+      props.citationRef ??= attributes.ref ?? textOf(node);
+      props.citationSources = citationSources;
+      props.citationOrder = [...citationOrder];
+    }
     if (tag === 'ki-source') {
       props.sourceId ??= attributes.id;
       props.sourceTitle ??= attributes.title;
