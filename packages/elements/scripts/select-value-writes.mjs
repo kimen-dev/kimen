@@ -4,11 +4,11 @@ import { isStencilClientRuntime } from './stencil-client-runtime.mjs';
 // selection. Recognize an explicit equal write before Stencil discards it.
 const EQUALITY = /const didValueChange = newVal !== oldVal && !areBothNaN;/gu;
 const VALUE_INSTANCE =
-  /const instance = (BUILD\d+)\.lazyLoad \? hostRef\.\$lazyInstance\$ : elm;\n  newVal = parsePropertyValue\(/gu;
+  /const instance = (BUILD\d+)\.lazyLoad \? hostRef\.\$lazyInstance\$ : elm;\n {2}newVal = parsePropertyValue\(/gu;
 const CONNECT_REPLAY =
   /const value = elm\[memberName\];\n( +)delete elm\[memberName\];\n( +)elm\[memberName\] = value;/gu;
 const REGISTER_HOST =
-  /if \((BUILD\d+)\.lazyLoad\) \{\n    hostRef\.\$fetchedCbList\$ = \[\];\n  \}\n  const ref = hostRef;\n  hostElement\.__stencil__getHostRef = \(\) => ref;/gu;
+  /if \((BUILD\d+)\.lazyLoad\) \{\n {4}hostRef\.\$fetchedCbList\$ = \[\];\n {2}\}\n {2}const ref = hostRef;\n {2}hostElement\.__stencil__getHostRef = \(\) => ref;/gu;
 const ATTRIBUTE_REPLAY = /if \(this\.hasOwnProperty\(propName\) && (BUILD\d+)\.lazyLoad\) \{/gu;
 const INSTANCE_READY = /replayPendingSetterValues\(hostRef, cmpMeta\);/gu;
 export function recognizeSelectEmptyWrites(source) {
