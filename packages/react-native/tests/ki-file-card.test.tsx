@@ -175,6 +175,18 @@ it('S6 S7 reads a host Blob for native Image and drops failed and stale previews
     expect(image).toHaveProp('source', { uri });
     await fireEvent(image, 'error');
     expect(hosts('Image')).toHaveLength(0);
+    await view.rerender(
+      themed(
+        <KiFileCard
+          {...file}
+          thumbnailBlob={secondBlob}
+          thumbnail="https://example.org/rotated.png"
+        />,
+        options,
+      ),
+    );
+    expect(hosts('Image')).toHaveLength(0);
+    expect(read).toHaveBeenCalledTimes(2);
     await view.rerender(themed(<KiFileCard {...file} thumbnail="blob:local" />, options));
     expect(hosts('Image')).toHaveLength(0);
   } finally {

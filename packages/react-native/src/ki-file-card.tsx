@@ -53,12 +53,12 @@ export function KiFileCard(props: KiFileCardProps) {
     thumbnailBlob,
   } = resolved;
   const source = resolved.thumbnail?.trim();
-  const [failedThumbnail, setFailedThumbnail] = useState<string>();
+  const [failedUrl, setFailedUrl] = useState<string>();
   const [blobPreview, setBlobPreview] = useState<{ blob: Blob; uri: string }>();
   const [previous, setPrevious] = useState({ source, thumbnailBlob });
   if (previous.source !== source || previous.thumbnailBlob !== thumbnailBlob) {
     setPrevious({ source, thumbnailBlob });
-    setFailedThumbnail(undefined);
+    if (previous.source !== source) setFailedUrl(undefined);
     if (previous.thumbnailBlob !== thumbnailBlob) setBlobPreview(undefined);
   }
   useEffect(() => {
@@ -67,9 +67,10 @@ export function KiFileCard(props: KiFileCardProps) {
     const reader = new FileReader();
     let active = true;
     reader.onload = () => {
-      if (active && typeof reader.result === 'string') {
-        setBlobPreview({ blob: thumbnailBlob, uri: reader.result });
-      }
+      if (!active || typeof reader.result !== 'string') return;
+      setBlobPreview({ blob: thumbnailBlob, uri: reader.result });
+      // FileReader has handed off its data URI. Release its own copy.
+      reader.abort();
     };
     try {
       reader.readAsDataURL(thumbnailBlob);
@@ -83,12 +84,15 @@ export function KiFileCard(props: KiFileCardProps) {
     };
   }, [thumbnailBlob]);
   const url =
-    source && !offendingScheme(source) && !source.startsWith('//') && !source.includes('\\')
+    source &&
+    source !== failedUrl &&
+    !offendingScheme(source) &&
+    !source.startsWith('//') &&
+    !source.includes('\\')
       ? source
       : undefined;
   const localPreview = blobPreview?.blob === thumbnailBlob ? blobPreview?.uri : undefined;
-  const preview = thumbnailBlob === undefined ? url : localPreview;
-  const thumbnail = preview !== failedThumbnail ? preview : undefined;
+  const thumbnail = thumbnailBlob === undefined ? url : localPreview;
   const error = state === 'error';
   const uploading = state === 'uploading';
   const progress = clampValue(resolved.progress, 100);
@@ -159,7 +163,8 @@ export function KiFileCard(props: KiFileCardProps) {
             style={{ width: tileSize, height: tileSize }}
             resizeMode="cover"
             onError={() => {
-              setFailedThumbnail(thumbnail);
+              if (thumbnailBlob === undefined) setFailedUrl(thumbnail);
+              else setBlobPreview((current) => (current === blobPreview ? undefined : current));
             }}
           />
         ) : (
