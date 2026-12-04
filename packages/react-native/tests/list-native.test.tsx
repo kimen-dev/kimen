@@ -2,7 +2,7 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
 import { Fragment } from 'react';
-import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
@@ -120,21 +120,23 @@ it.each([
   { name: 'Remove', text: 'Remove', explicit: undefined, wrapped: true },
   { name: 'Remove', text: 'Remove', explicit: undefined, wrapped: true, passive: true },
   { name: 'Remove', text: 'Remove', explicit: undefined, skipWrapper: true },
+  { name: 'Remove', text: 'Remove', explicit: undefined, scroll: true },
   { name: 'North', text: undefined, explicit: undefined },
   { name: 'Remove region', text: 'Remove', explicit: 'Remove region' },
 ])(
   'S10 keeps nested and hidden text out of the trailing name $name',
-  async ({ name, text, explicit, wrapped, passive, skipWrapper }) => {
+  async ({ name, text, explicit, wrapped, passive, skipWrapper, scroll }) => {
     const remove = jest.fn();
+    const LabelWrapper = scroll ? ScrollView : View;
     const button = (
       <Pressable key="remove" role="button" accessibilityLabel={explicit} onPress={remove}>
-        <View
+        <LabelWrapper
           role="none"
           importantForAccessibility={skipWrapper ? 'no' : undefined}
           accessibilityLabel={skipWrapper ? 'Decorative wrapper' : undefined}
         >
           {text && <Text>{text}</Text>}
-        </View>
+        </LabelWrapper>
         <View accessibilityElementsHidden accessibilityLabel="Decorative preview" />
         <View>
           <Text accessibilityRole="link" onPress={jest.fn()}>
