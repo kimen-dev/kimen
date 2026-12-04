@@ -902,6 +902,16 @@ const SELECT_CONTROL_STATE_MERGE_SHARED_DELTAS = {
   fullSheetPages: { button: 90 },
 };
 
+// The merged spec 309 example fixes bring MCP startup to 1,055,087 B gzip
+// and 762,669 B Brotli with bundled zlib. Allow 64 B above each measurement.
+const SSR_DOCUMENTED_EXAMPLES_SHARED_DELTAS = {
+  mcpServer: { gzip: 396, brotli: 492 },
+  // The ten-component page measures 53,169 B with tag sheets and
+  // 65,027 B with the full sheet. Keep 64 B above each Brotli measurement.
+  pages: { tenComponents: 90 },
+  fullSheetPages: { tenComponents: 91 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -989,6 +999,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TRAIN_SHARED_DELTAS,
     DIALOG_PRESENTATION_REVIEW_SHARED_DELTAS,
     SELECT_CONTROL_STATE_MERGE_SHARED_DELTAS,
+    SSR_DOCUMENTED_EXAMPLES_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

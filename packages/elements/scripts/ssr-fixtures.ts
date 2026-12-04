@@ -104,6 +104,33 @@ defineCustomElement();
 document.getElementById('script-sentinel').textContent = 'Enhanced';`;
 
 export const browserFixtures = {
+  textarea: {
+    document: fixtureDocument(
+      'textarea',
+      '<form><ki-textarea label="Notes" name="notes" value="Original notes"></ki-textarea><ki-textarea label="Whitespace" value="&#10;&#9; "></ki-textarea></form>',
+    ),
+    registration: `${lazyRegistration}
+await document.querySelector('ki-textarea').componentOnReady();
+document.getElementById('script-sentinel').setAttribute('data-ready', '');`,
+  },
+  transcript: {
+    document: fixtureDocument('transcript', '<ki-transcript src="/demo.vtt"></ki-transcript>'),
+    registration: lazyRegistration,
+  },
+  'drawer-modal': {
+    document: fixtureDocument(
+      'drawer-modal',
+      '<button type="button">Outside</button><ki-drawer open placement="bottom" heading="Confirm"><p>Drawer content</p><a slot="footer" href="#help">Help</a></ki-drawer>',
+    ),
+    registration: lazyRegistration,
+  },
+  'drawer-nonmodal': {
+    document: fixtureDocument(
+      'drawer-nonmodal',
+      '<button type="button">Outside</button><ki-drawer open modal="false" heading="Confirm"><p>Drawer content</p><a slot="footer" href="#help">Help</a></ki-drawer>',
+    ),
+    registration: lazyRegistration,
+  },
   dialog: {
     document: fixtureDocument(
       'dialog',
@@ -120,7 +147,13 @@ export const browserFixtures = {
       <ki-checkbox id="valid-updates">Valid updates</ki-checkbox>
       <ki-checkbox-group id="regions" label="Regions" custom-error="Select an option">
         <ki-checkbox value="eu">Europe</ki-checkbox>
-      </ki-checkbox-group>`,
+      </ki-checkbox-group>
+      <ki-textarea id="notes" label="Notes" custom-error="Correct the notes"></ki-textarea>
+      <ki-textarea id="valid-notes" label="Valid notes"></ki-textarea>
+      <ki-switch id="enabled" custom-error="Check this setting">Enabled</ki-switch>
+      <ki-select id="country" label="Country" value="es" custom-error="Choose another country"><ki-option value="es">Spain</ki-option></ki-select>
+      <ki-select id="valid-country" label="Valid country"><ki-option value="es">Spain</ki-option></ki-select>
+      <ki-radio-group id="plan" label="Plan" custom-error="Change your plan"><ki-radio value="standard">Standard</ki-radio></ki-radio-group>`,
     ),
     registration: lazyRegistration,
   },

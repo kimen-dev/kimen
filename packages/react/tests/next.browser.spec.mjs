@@ -7,6 +7,11 @@ import { chromium, firefox, webkit } from 'playwright';
 
 async function checkFormDefaults(page) {
   const form = page.locator('#native-form');
+  assert.equal(await page.getByText('Drag label').evaluate((node) => node.draggable), true);
+  assert.equal(
+    await form.getByRole('textbox', { name: 'Topic' }).getAttribute('spellcheck'),
+    'false',
+  );
   const submission = () => form.evaluate((node) => [...new FormData(node)]);
   const initial = [
     ['topic', 'Original'],

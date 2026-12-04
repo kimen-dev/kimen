@@ -17,11 +17,11 @@ export default async function Page() {
         data-revision={revision}
         style={style}
       >
-        Check the settings.
+        Check the settings. <span draggable={true}>Drag label</span>
         <span hidden data-response={revision} />
         <form id="native-form">
           <label>
-            Topic <input name="topic" defaultValue="Original" />
+            Topic <input name="topic" defaultValue="Original" spellCheck={false} />
           </label>
           <label>
             Notes <textarea name="notes" defaultValue="Initial notes" />

@@ -27,13 +27,15 @@ HTML. Use the per-tag entry points or `defineCustomElements()` from
 `@kimen/elements/loader`. For native form ownership, place the named native
 fields in light DOM so they retain their original form owner.
 
-With `serializeShadowRoot: 'scoped'`, a fragment includes its structural
-component CSS in the returned HTML. The token stylesheets are still loaded
-separately.
+A fragment includes structural component CSS for scoped components, including
+when a mixed `serializeShadowRoot` configuration delivers the other components
+as declarative shadow roots. Load the token stylesheets separately.
 
 ## Next App Router
 
-Import server wrappers from `@kimen/react/next` in a Node Server Component.
+Import server wrappers from `@kimen/react/next` in a Node Server Component. Their
+props cover attribute-backed component options and static native slots. Use
+the client entry for properties such as the form schema and for event handlers.
 
 ```tsx
 import { KiBadge } from '@kimen/react/next';
@@ -54,3 +56,11 @@ Stencil registration of the rendered hosts and their nested components.
 
 The first delivery covers the spec 309 fixtures. Component-specific script-free
 interactions and fallbacks are tracked in the subsequent pattern contracts.
+
+
+The local Next browser smoke installs the same pinned fixture versions as CI
+from the npm cache. Populate an empty cache in a connected shell with:
+
+```sh
+bash scripts/gates/cache-env.sh -- node packages/react/scripts/test-next-browser.mjs --prepare-dependencies
+```

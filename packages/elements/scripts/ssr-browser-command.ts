@@ -408,6 +408,10 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
         ['topic', 'textbox', 'Topic', 'Correct topic'],
         ['updates', 'checkbox', 'Updates', 'Accept updates'],
         ['regions', 'group', 'Regions', 'Select an option'],
+        ['notes', 'textbox', 'Notes', 'Correct the notes'],
+        ['enabled', 'switch', 'Enabled', 'Check this setting'],
+        ['country', 'combobox', 'Country', 'Choose another country'],
+        ['plan', 'radiogroup', 'Plan', 'Change your plan'],
       ] as const) {
         const host = fixture.locator(`#${id}`);
         await host.getByText(correction, { exact: true }).waitFor({ state: 'visible' });
@@ -432,6 +436,11 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
         checkboxPaint:
           (await border('#updates [part="control"]')) !==
           (await border('#valid-updates [part="control"]')),
+        textareaPaint:
+          (await border('#notes [part="field"]')) !== (await border('#valid-notes [part="field"]')),
+        selectPaint:
+          (await border('#country [part="trigger"]')) !==
+          (await border('#valid-country [part="trigger"]')),
         groupPaint: await fixture.locator('#regions [part="error"]').evaluate((error) => {
           const root = error.getRootNode();
           const label = root instanceof ShadowRoot ? root.querySelector('legend') : null;
@@ -442,7 +451,15 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
     const first = await read();
     if (mode === 'disabled') return { first, upgraded: null, errors };
     release();
-    await waitForUpgrade(fixture, ['ki-input', 'ki-checkbox', 'ki-checkbox-group']);
+    await waitForUpgrade(fixture, [
+      'ki-input',
+      'ki-checkbox',
+      'ki-checkbox-group',
+      'ki-textarea',
+      'ki-switch',
+      'ki-select',
+      'ki-radio-group',
+    ]);
     const upgraded = await read();
     return { first, upgraded, errors };
   }),
@@ -508,5 +525,83 @@ export const ssrOpenDialog = defineBrowserCommand(async ({ page }, mode: 'disabl
       }
     }
     return errors;
+  }),
+);
+
+export const ssrTranscript = defineBrowserCommand(async ({ page }) =>
+  withSsrFixture(page, 'delayed', 'transcript', async ({ fixture, errors, release }) => {
+    const status = fixture.getByRole('status');
+    await status.getByText('Loading transcript', { exact: true }).waitFor({ state: 'visible' });
+    const panel = fixture.locator('ki-transcript [part="panel"]');
+    const initialBusy = await panel.getAttribute('aria-busy');
+    let requests = 0;
+    await fixture.route('**/demo.vtt', async (route) => {
+      requests += 1;
+      await route.fulfill({
+        contentType: 'text/vtt',
+        body: 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nLoaded cue\n',
+      });
+    });
+    release();
+    await fixture.getByText('Loaded cue', { exact: true }).waitFor({ state: 'visible' });
+    return { initialBusy, requests, errors };
+  }),
+);
+
+export const ssrOpenDrawer = defineBrowserCommand(
+  async ({ page }, mode: 'disabled' | 'delayed', modal: boolean) =>
+    withSsrFixture(
+      page,
+      mode,
+      modal ? 'drawer-modal' : 'drawer-nonmodal',
+      async ({ fixture, errors, release }) => {
+        const outside = fixture.getByRole('button', { name: 'Outside' });
+        await fixture.getByRole('heading', { name: 'Confirm' }).waitFor({ state: 'visible' });
+        await fixture.getByText('Drawer content').waitFor({ state: 'visible' });
+        await fixture.getByRole('link', { name: 'Help' }).waitFor({ state: 'visible' });
+        if ((await fixture.getByRole('dialog').count()) !== Number(!modal)) {
+          throw new Error('The first response announces the wrong drawer semantics');
+        }
+        if (mode === 'delayed') {
+          await outside.focus();
+          release();
+          await fixture
+            .locator(modal ? 'ki-drawer dialog:modal' : 'ki-drawer dialog[open]:not(:modal)')
+            .waitFor({ state: 'visible' });
+          await fixture.locator('ki-drawer [data-ssr-fallback]').waitFor({ state: 'detached' });
+          const outsideFocused = await outside.evaluate((node) => document.activeElement === node);
+          if (outsideFocused === modal)
+            throw new Error('Upgrade used the wrong drawer focus policy');
+        }
+        return errors;
+      },
+    ),
+);
+
+export const ssrTextarea = defineBrowserCommand(async ({ page }, mode: 'disabled' | 'delayed') =>
+  withSsrFixture(page, mode, 'textarea', async ({ fixture, errors, release }) => {
+    const host = fixture.locator('ki-textarea[name="notes"]');
+    const notes = host.getByRole('textbox', { name: 'Notes' });
+    const initial = [
+      await notes.inputValue(),
+      await fixture.getByRole('textbox', { name: 'Whitespace' }).inputValue(),
+    ];
+    if (mode === 'disabled') return { initial, edited: null, errors };
+    const original = await notes.elementHandle();
+    await notes.fill('Early edit');
+    await notes.evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(1, 5));
+    release();
+    await fixture.locator('#script-sentinel[data-ready]').waitFor({ state: 'attached' });
+    const edited = await notes.evaluate(
+      (field: HTMLTextAreaElement, before) => ({
+        sameNode: field === before,
+        focused: (field.getRootNode() as ShadowRoot).activeElement === field,
+        value: field.value,
+        selection: [field.selectionStart, field.selectionEnd],
+        submitted: new FormData(document.querySelector('form') ?? undefined).get('notes'),
+      }),
+      original,
+    );
+    return { initial, edited, errors };
   }),
 );

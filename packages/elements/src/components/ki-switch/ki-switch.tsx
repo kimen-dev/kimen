@@ -388,7 +388,13 @@ export class KiSwitch {
   render() {
     const messages = {
       help: fieldText(this.helpText),
-      error: this.userInvalid && !this.effectiveDisabled ? this.message : '',
+      error: Build.isBrowser
+        ? this.userInvalid && !this.effectiveDisabled
+          ? this.message
+          : ''
+        : this.effectiveDisabled
+          ? ''
+          : fieldText(this.customError),
     };
     return [
       <div class="base">

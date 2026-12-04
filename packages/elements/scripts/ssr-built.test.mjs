@@ -70,3 +70,84 @@ test('S19: empty, missing and false boolean attributes survive server rendering'
   assert.equal(fragment.querySelector('#default-on').getAttribute('dismissible'), '');
   assert.equal(fragment.querySelector('#override-off').getAttribute('dismissible'), 'false');
 });
+
+test('S16: transcript SSR displays loading and inline cues without fetching', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', () => {
+    throw new Error('SSR must never fetch');
+  });
+  const result = await renderToString(
+    `<ki-transcript src="/media/demo.vtt"></ki-transcript>
+    <ki-transcript src="/media/demo.vtt" segments='[{"start":0,"end":2,"text":"Inline cue"}]'></ki-transcript>`,
+    options,
+  );
+  assert.equal(fetch.mock.callCount(), 0);
+  assert.deepEqual(result.diagnostics, []);
+  const [remote, inline] = createFragment(result.html).querySelectorAll('ki-transcript');
+  const remotePanel = remote.querySelector('template').content;
+  assert.equal(remotePanel.querySelector('[part="panel"]').getAttribute('aria-busy'), 'true');
+  assert.match(remotePanel.querySelector('[role="status"]').textContent, /Loading transcript/u);
+  assert.match(inline.querySelector('template').content.textContent, /Inline cue/u);
+});
+
+test('S14: declarative Filter Bar choices render without the browser registry', async () => {
+  const { html, diagnostics, components } = await renderToString(
+    `<ki-filter-bar label="Filter runs"
+      filters='[{"key":"owner","label":"Owner","options":[{"value":"editor","label":"Editor"}]}]'
+      time-ranges='[{"value":"all","label":"Any time"},{"value":"week","label":"Last 7 days"}]'
+      value='{"owner":"editor"}' results="24"></ki-filter-bar>`,
+    options,
+  );
+  assert.deepEqual(diagnostics, []);
+  assert.ok(components.some(({ tag }) => tag === 'ki-segmented-control'));
+  assert.match(html, /24 results/u);
+});
+
+test('S16: a textarea initializes from text, including whitespace and a leading newline', async () => {
+  for (const [attribute, expected] of [
+    ['Original notes', 'Original notes'],
+    ['&#10;&#9; ', '\n\t '],
+  ]) {
+    const { html } = await renderToString(
+      `<ki-textarea label="Notes" value="${attribute}"></ki-textarea>`,
+      options,
+    );
+    const field = createFragment(html)
+      .querySelector('ki-textarea template')
+      .content.querySelector('textarea');
+    assert.equal(field.textContent, expected);
+    assert.ok(!field.hasAttribute('value'));
+  }
+});
+
+test('S16: an open sources list shows its authored and relative destinations', async () => {
+  const { html } = await renderToString(
+    `<ki-sources open>
+       <ki-source id="methods" href="/methods" title="Study design"></ki-source>
+       <ki-source id="report"><a href="https://example.org/study">Report</a></ki-source>
+     </ki-sources>`,
+    options,
+  );
+  const host = createFragment(html).querySelector('ki-sources');
+  const list = host.querySelector('template').content.querySelector('details[open]:not([hidden])');
+  assert.ok(list);
+  assert.equal(list.querySelectorAll('li').length, 2);
+  assert.ok(list.querySelector('a[href="/methods"]'));
+  assert.ok(list.querySelector('slot[name="source-report"]'));
+});
+
+test('S16: a segmented control exposes the authored selection in the initial response', async () => {
+  const { html } = await renderToString(
+    `<ki-segmented-control label="Time range" value="week">
+       <ki-segment value="day">Day</ki-segment><ki-segment value="week">Week</ki-segment>
+     </ki-segmented-control>`,
+    options,
+  );
+  const buttons = Array.from(createFragment(html).querySelectorAll('ki-segment'), (segment) =>
+    segment.querySelector('template').content.querySelector('[role="radio"]'),
+  );
+  assert.deepEqual(
+    buttons.map((button) => button.getAttribute('aria-checked')),
+    ['false', 'true'],
+  );
+  assert.ok(buttons.every((button) => !button.hasAttribute('disabled')));
+});

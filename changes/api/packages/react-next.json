@@ -83,11 +83,11 @@
   "KiBoard": {
     "signatures": [
       {
-        "effectiveProps": "69c2b93f7136ad0e62489b04df3d9072cf52e579512d6ca420403b1e2aebdd31",
+        "effectiveProps": "15626d52b9242281ecb87a40276fbffca04a3e807b0be7410d9d81585587bb03",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiBoard>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiBoard>, \"cards\" | \"columns\">"
   },
   "KiBoardCard": {
     "signatures": [
@@ -146,11 +146,11 @@
   "KiCalendar": {
     "signatures": [
       {
-        "effectiveProps": "9ac34d6bbeb613ea5f0e43189c4b92bc404f37617cbd1811b1f6e91e8cec1099",
+        "effectiveProps": "353c27ef1b77b5774d5fa51968584c807136b3d8713ada127f50d1ffc769ba60",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiCalendar>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiCalendar>, \"events\">"
   },
   "KiCalendarEvent": {
     "signatures": [
@@ -191,11 +191,11 @@
   "KiChart": {
     "signatures": [
       {
-        "effectiveProps": "790de0912ce73fd49449e8de9b9b0d09a1ac6b28bf10db0471944e88471c9bba",
+        "effectiveProps": "5a1c08b1e3c766434f89bb7c60dff5e0796e73fe6bd520cc963e62e409c02d85",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiChart>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiChart>, \"allowedUrlOrigins\" | \"axes\" | \"color\" | \"data\" | \"domain\" | \"hrefField\" | \"label\" | \"line\" | \"links\" | \"markers\" | \"nodes\" | \"resolveSource\" | \"size\" | \"statuses\" | \"summary\" | \"x\" | \"y\">"
   },
   "KiCheckbox": {
     "signatures": [
@@ -209,11 +209,11 @@
   "KiCheckboxGroup": {
     "signatures": [
       {
-        "effectiveProps": "0aa37517e2d7d5c250e3a7727a209aeb83ab99d247b71d0e31f7605574a092b3",
+        "effectiveProps": "66c9de4d16a91e102922ddc23a905162ad071a18ca8553b5c61b903cab963473",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiCheckboxGroup>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiCheckboxGroup>, \"value\">"
   },
   "KiCheckpoint": {
     "signatures": [
@@ -254,11 +254,11 @@
   "KiCodeBlock": {
     "signatures": [
       {
-        "effectiveProps": "c43e9f4c97ddbe0da6e432e973da2826060cc349ecc4305ff8f33a8e79c994cd",
+        "effectiveProps": "2808371f438d7afddb0e7603ceaa142fdf2a224c2fdfd7add983840c5d9d2df3",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiCodeBlock>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiCodeBlock>, \"writeClipboard\">"
   },
   "KiCodeInput": {
     "signatures": [
@@ -299,11 +299,11 @@
   "KiCommandPalette": {
     "signatures": [
       {
-        "effectiveProps": "38b168a2eb147d82bf5a57e496e5891550c01634db482235d4ea6cbcf554a32a",
+        "effectiveProps": "738c9bcb2df8d6f9e36edd74a3063e0448c6e6374337f8b3970154a04f377ca5",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiCommandPalette>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiCommandPalette>, \"commands\">"
   },
   "KiConfirmation": {
     "signatures": [
@@ -317,11 +317,11 @@
   "KiContextMeter": {
     "signatures": [
       {
-        "effectiveProps": "744b65e0c95fa44dc073b5d8d7d20b54cf7697c0afbcec42278cdcba1ad4e337",
+        "effectiveProps": "e423498cc81c60dc5e43226c050db5dca4e8f5290abe4b463b7a5b7d13d07640",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiContextMeter>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiContextMeter>, \"segments\">"
   },
   "KiConversation": {
     "signatures": [
@@ -335,20 +335,20 @@
   "KiConversationList": {
     "signatures": [
       {
-        "effectiveProps": "803e552774a88b9ff68272d93e67351b5573029ccf2053961a9093d619d5e6b7",
+        "effectiveProps": "30623e7ed72c5e8c506353f541f8c17b12d2f6baaf3d42ecfc8b946467ef44c9",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiConversationList>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiConversationList>, \"items\">"
   },
   "KiCopyButton": {
     "signatures": [
       {
-        "effectiveProps": "71530d3fbd0ba194a1d756227679218a5e846e5026e8cd251f837bfa1ecf0e14",
+        "effectiveProps": "a68a0ab17928af97a97669b036f40d3df0bc9fb2ce8e613ac402ede2fbf2cbc7",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiCopyButton>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiCopyButton>, \"writeClipboard\">"
   },
   "KiCounter": {
     "signatures": [
@@ -497,47 +497,47 @@
   "KiFileCard": {
     "signatures": [
       {
-        "effectiveProps": "781249e939b15ee594129d688d9bb468bb74cb3a7a2da4b144cc9e5cd6faa97d",
+        "effectiveProps": "29d31f57befbe8b9f0fa3c6ce1855150de45a96bbc84c37e5fd1a2d926f713b0",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiFileCard>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiFileCard>, \"thumbnailBlob\">"
   },
   "KiFileTree": {
     "signatures": [
       {
-        "effectiveProps": "e6cf6700c0fbcf8bd477ed82fcb805acb658bc06900957bd18fc9d8082721696",
+        "effectiveProps": "b09cd5be0a7dc7026985a17907b79f887b510c515bf10f2f4c810a3b15b71ebb",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiFileTree>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiFileTree>, \"files\">"
   },
   "KiFileUpload": {
     "signatures": [
       {
-        "effectiveProps": "6055343043ed4e89f0949b25566058d8a3b6055a45dd5801b352cdd69396b8cf",
+        "effectiveProps": "d3f169b73fed987f90aa22d47b5947db80c822f5bd38006a29ae6a203ef50c04",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiFileUpload>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiFileUpload>, \"files\">"
   },
   "KiFilterBar": {
     "signatures": [
       {
-        "effectiveProps": "6616fd99839751de87997e0395fcb4dced9f35dec612de2fe2118d24069787a1",
+        "effectiveProps": "4dc0a93e2e208aaace0e3184a4da8d884354e41e6c4cc8b7f9f8f90bf8c6a59b",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiFilterBar>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiFilterBar>, \"filters\" | \"timeRanges\" | \"value\">"
   },
   "KiForm": {
     "signatures": [
       {
-        "effectiveProps": "d225651f65ecfb8cd19b91bf48b2db0912a7685c31ca5cce221c10a619a45531",
+        "effectiveProps": "e22d5acc035348672399dd0ffd15e9db62517789befd95d39d659590275f453c",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiForm>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiForm>, \"schema\" | \"value\">"
   },
   "KiFormatDate": {
     "signatures": [
@@ -614,11 +614,11 @@
   "KiJsonViewer": {
     "signatures": [
       {
-        "effectiveProps": "628d08fb05c834b1c64d7947e999e532d3f8e390b59cd7c5de2b89e6666bbda0",
+        "effectiveProps": "22d885321d5a2cd1efaaca6f4abce9013e4f92042330859f00bd40dd44605bc8",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiJsonViewer>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiJsonViewer>, \"value\">"
   },
   "KiKbd": {
     "signatures": [
@@ -632,11 +632,11 @@
   "KiLightbox": {
     "signatures": [
       {
-        "effectiveProps": "e19f3ecb707b96c906047602e76e90d61616bfc39cf2fd0d89c00484e7c22346",
+        "effectiveProps": "803ac069eb3c28bd3938b938018bab9ae12ec0c1546b33b880e3481e677d417e",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiLightbox>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiLightbox>, \"items\">"
   },
   "KiLightboxItem": {
     "signatures": [
@@ -659,11 +659,11 @@
   "KiList": {
     "signatures": [
       {
-        "effectiveProps": "305a0437aabad75c761ceb6fa8866529b40a60386a3056cf5f2202ec287a040b",
+        "effectiveProps": "4a93c90a01304ba9cee961d5aef2405264056180c4d19cab8ef5ebb39f3bb691",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiList>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiList>, \"value\">"
   },
   "KiListItem": {
     "signatures": [
@@ -722,11 +722,11 @@
   "KiMeter": {
     "signatures": [
       {
-        "effectiveProps": "dc29c19e7d1d75d7445c21d335f6062bcb4b3eeda2e6af4247f3149214c3295b",
+        "effectiveProps": "566342c1a7a19825e74c8b237699f066e9204c29d6dc7b9844afba787c7cd985",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiMeter>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiMeter>, \"thresholds\">"
   },
   "KiMobileNav": {
     "signatures": [
@@ -767,11 +767,11 @@
   "KiNotificationCenter": {
     "signatures": [
       {
-        "effectiveProps": "751c901b59370a36efd27a98441d19819a83f9dd5f7a62dcafeca0ca7ea76efa",
+        "effectiveProps": "1d0d9bef7db765b8a0589de05f528628cd14e10f90c47882654e20e26bb5c2fd",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiNotificationCenter>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiNotificationCenter>, \"items\">"
   },
   "KiNumberInput": {
     "signatures": [
@@ -812,11 +812,11 @@
   "KiPlan": {
     "signatures": [
       {
-        "effectiveProps": "1c3de1de1fb133a6647e2286b2a96ada102181f7e58a93d6ee83ec7f8a18e05e",
+        "effectiveProps": "45582e0a97eaa2d9c45a836709325f71e3bc79cfc3fa2159877e7382ddc46a39",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiPlan>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiPlan>, \"steps\">"
   },
   "KiPlanStep": {
     "signatures": [
@@ -848,11 +848,11 @@
   "KiPromptInput": {
     "signatures": [
       {
-        "effectiveProps": "d2e87c66f0cf1833d298a93aa11cc02fd4a2834974c0a5fbcbc126bc6ffa88a2",
+        "effectiveProps": "6af8b1ce3abceb0b41976ad87c791663a68fba1db4f082f6bc8eea4ea4c9be42",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiPromptInput>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiPromptInput>, \"triggers\">"
   },
   "KiQr": {
     "signatures": [
@@ -983,11 +983,11 @@
   "KiSidebar": {
     "signatures": [
       {
-        "effectiveProps": "601936c6503a8a933b9a7b189f212c4eb45b9ab3c0b28bd09fef7daf01f242bb",
+        "effectiveProps": "7edf54e90d846d81887af54a33db4da5ecc683470d1aecd92204a7e6d47067fe",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiSidebar>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiSidebar>, \"preference\">"
   },
   "KiSidebarGroup": {
     "signatures": [
@@ -1082,20 +1082,20 @@
   "KiStackTrace": {
     "signatures": [
       {
-        "effectiveProps": "7b0db1ac2e3275ab0058929b6b65bd5d0a67e510797a8ad791641a951c19d328",
+        "effectiveProps": "29d70638d1ab998d1335bbd5fef5565be1979bd30fde929fe3eb9ffcbd06d200",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiStackTrace>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiStackTrace>, \"resolveFrameHref\">"
   },
   "KiStat": {
     "signatures": [
       {
-        "effectiveProps": "5559d81e73bcfe77a1dc069ee4a90e1f59c7b10cf941391e7950b3aa996877ef",
+        "effectiveProps": "8a25642c2b20c1951ff6c0427cb2f887462b851f7fc87044dcc51bb47b43a6b3",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiStat>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiStat>, \"deltaFormat\" | \"format\">"
   },
   "KiStatus": {
     "signatures": [
@@ -1136,11 +1136,11 @@
   "KiSuggestions": {
     "signatures": [
       {
-        "effectiveProps": "c8503f12de6729c94210d32093afefd8bbe78937876cf12137ed6a5edef38da6",
+        "effectiveProps": "b1314d19be427b109ff9327edbcc49c20153809d7384cb602514a230b23bcdab",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiSuggestions>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiSuggestions>, \"composer\">"
   },
   "KiSwitch": {
     "signatures": [
@@ -1190,20 +1190,20 @@
   "KiTerminal": {
     "signatures": [
       {
-        "effectiveProps": "f06dfd3345371bfe3c77662d5885c68374eecab00870318971da2eadfeebe606",
+        "effectiveProps": "5fb0c9c31c3669b6fbba9bf542556955de1bf372d4a76044ec9a72717a959193",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiTerminal>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiTerminal>, \"lines\">"
   },
   "KiTestResults": {
     "signatures": [
       {
-        "effectiveProps": "069c853a769427349ee3183ca666b3008fe9bdfb3e2f8a58f666123df269dacf",
+        "effectiveProps": "e3d0fc43d007b0831a00d031f1a6db27aa0a56d36a9cad380d8659ff25f8d007",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiTestResults>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiTestResults>, \"resolveFrameHref\">"
   },
   "KiTextarea": {
     "signatures": [
@@ -1226,11 +1226,11 @@
   "KiTimeSlotPicker": {
     "signatures": [
       {
-        "effectiveProps": "565aff07e90998186b778d9232d4b0ce4cc71f18e086260584ecc1c7925b60aa",
+        "effectiveProps": "2c10b8a6caff71193ae67f10e336b45178c9c2ced06b602be475dba3f6d539b2",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiTimeSlotPicker>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiTimeSlotPicker>, \"slots\">"
   },
   "KiTimeline": {
     "signatures": [
@@ -1316,11 +1316,11 @@
   "KiTour": {
     "signatures": [
       {
-        "effectiveProps": "5ef86ca57e61f93d07dc6aa9e9e5918a3aef67e087c533ac202b8c047cfe8cd9",
+        "effectiveProps": "230576bd5fcda86dc2c0ab6a252aa6ffac9916c3e1ffb71e0a07566e9c1a24ad",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiTour>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiTour>, \"steps\">"
   },
   "KiTourStep": {
     "signatures": [
@@ -1361,11 +1361,11 @@
   "KiUserMenu": {
     "signatures": [
       {
-        "effectiveProps": "281c8dde9ab710598655953065d87981bbdfdb9bdbc6536526d933fdb8e2785e",
+        "effectiveProps": "eaa089d818aea985f28aaae146d503d4dfba4c0efe6abfa4bad63e71ca5b781f",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiUserMenu>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiUserMenu>, \"avatar\">"
   },
   "KiVideo": {
     "signatures": [
@@ -1388,29 +1388,29 @@
   "KiWizard": {
     "signatures": [
       {
-        "effectiveProps": "8061422a0430f49623ef4c838f68e260f4cd65b60669378ba1f4a9a6de44a4b8",
+        "effectiveProps": "f3b3aefc2a89bcbf8d49eb5a73091ffccf2a78b752bb341fa79ba52cfecd84ff",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiWizard>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiWizard>, \"steps\">"
   },
   "KiWizardStep": {
     "signatures": [
       {
-        "effectiveProps": "8b1ce53b8d8ad05ac63230fbb2c1272b82526a105adfe8613edc8f91c5720ae7",
+        "effectiveProps": "c9e0f2e10a6eeab1fb2f5037493017f7b8a7935e7bbab9dbb6ba03290c493569",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiWizardStep>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiWizardStep>, \"schema\">"
   },
   "KiWorkflow": {
     "signatures": [
       {
-        "effectiveProps": "42899ba6d039f601a79fd5c124e2dacacac355eac24932498e65ea64ff654150",
+        "effectiveProps": "bce840c87add89c7005c4463c6406e4ab2365ff9362918641e7ecc1fe772c48e",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiWorkflow>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiWorkflow>, \"nodes\">"
   },
   "KiWorkflowNode": {
     "signatures": [

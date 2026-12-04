@@ -1,3 +1,4 @@
+import { Build } from '@stencil/core';
 import { anchorChild } from '../../utils/anchor-child';
 import { orderSources } from './sources-model';
 import { readSourceUrl } from './sources-url';
@@ -66,8 +67,8 @@ export function sameSource(a: NumberedSource | undefined, b: NumberedSource | un
 }
 
 function scopeFor(host: HTMLElement): SourcesScope | undefined {
-  const root = host.getRootNode();
-  if (!(root instanceof Document || root instanceof DocumentFragment)) {
+  const root = host.getRootNode() as SourceRoot;
+  if (root.nodeType !== 9 && root.nodeType !== 11) {
     return undefined;
   }
   let scope = scopes.get(root);
@@ -82,10 +83,14 @@ function definitionFor(element: HTMLElement): SourceDefinition | undefined {
   const id = element.getAttribute('source-id') ?? element.id;
   const anchor = anchorChild(element);
   const label = anchor?.getAttribute('aria-label')?.trim();
-  const title = label?.length ? label : (anchor?.text ?? element.getAttribute('title'))?.trim();
-  const href = anchor?.href ?? element.getAttribute('href');
+  const title = label?.length
+    ? label
+    : (anchor?.textContent ?? element.getAttribute('title'))?.trim();
+  const href =
+    (Build.isBrowser ? anchor?.href : anchor?.getAttribute('href')) ?? element.getAttribute('href');
   const snippet = element.getAttribute('snippet') ?? '';
-  const destination = href === null ? undefined : readSourceUrl(href, element.baseURI);
+  const base = Build.isBrowser ? element.baseURI : element.ownerDocument.baseURI;
+  const destination = href === null ? undefined : readSourceUrl(href, base);
   if (
     !id ||
     !title ||
@@ -98,7 +103,11 @@ function definitionFor(element: HTMLElement): SourceDefinition | undefined {
     id,
     title,
     snippet,
-    ...destination,
+    ...(destination && { href: Build.isBrowser ? destination.href : (href ?? destination.href) }),
+    ...(destination &&
+      (Build.isBrowser || /^([a-z]+:)?\/\//iu.test(href ?? '')) && {
+        domain: destination.domain,
+      }),
     ...(anchor ? { authored: { element, anchor } } : {}),
   };
 }
@@ -171,6 +180,10 @@ class SourcesScope {
   }
 
   private scheduleUpdate(): void {
+    if (!Build.isBrowser) {
+      this.update();
+      return;
+    }
     if (this.pending) {
       return;
     }

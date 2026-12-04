@@ -162,6 +162,8 @@ interface ValidationPaint {
   inputPaint: boolean;
   checkboxPaint: boolean;
   groupPaint: boolean;
+  textareaPaint: boolean;
+  selectPaint: boolean;
 }
 
 declare module 'vitest/browser' {
@@ -178,14 +180,89 @@ it.each(['disabled', 'delayed'] as const)(
   'S16: authored validation is visible and described in %s mode',
   async (mode) => {
     const validPresentation = {
-      corrections: ['Correct topic', 'Accept updates', 'Select an option'],
+      corrections: [
+        'Correct topic',
+        'Accept updates',
+        'Select an option',
+        'Correct the notes',
+        'Check this setting',
+        'Choose another country',
+        'Change your plan',
+      ],
       inputPaint: true,
       checkboxPaint: true,
       groupPaint: true,
+      textareaPaint: true,
+      selectPaint: true,
     };
     expect(await commands.ssrValidation(mode)).toEqual({
       first: validPresentation,
       upgraded: mode === 'delayed' ? validPresentation : null,
+      errors: [],
+    });
+  },
+);
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrTranscript: () => Promise<{
+      initialBusy: string | null;
+      requests: number;
+      errors: string[];
+    }>;
+  }
+}
+
+it('S16: a sourced transcript loads its cues only after upgrade', async () => {
+  expect(await commands.ssrTranscript()).toEqual({ initialBusy: 'true', requests: 1, errors: [] });
+});
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrOpenDrawer: (mode: 'disabled' | 'delayed', modal: boolean) => Promise<string[]>;
+  }
+}
+
+it.each([
+  ['disabled', true],
+  ['disabled', false],
+  ['delayed', true],
+  ['delayed', false],
+] as const)('S16: an open drawer is readable in %s mode (modal: %s)', async (mode, modal) => {
+  expect(await commands.ssrOpenDrawer(mode, modal)).toEqual([]);
+});
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrTextarea: (mode: 'disabled' | 'delayed') => Promise<{
+      initial: string[];
+      edited: {
+        sameNode: boolean;
+        focused: boolean;
+        value: string;
+        selection: number[];
+        submitted: FormDataEntryValue | null;
+      } | null;
+      errors: string[];
+    }>;
+  }
+}
+
+it.each(['disabled', 'delayed'] as const)(
+  'S17: a saved textarea value remains editable in %s mode',
+  async (mode) => {
+    expect(await commands.ssrTextarea(mode)).toEqual({
+      initial: ['Original notes', '\n\t '],
+      edited:
+        mode === 'delayed'
+          ? {
+              sameNode: true,
+              focused: true,
+              value: 'Early edit',
+              selection: [1, 5],
+              submitted: 'Early edit',
+            }
+          : null,
       errors: [],
     });
   },

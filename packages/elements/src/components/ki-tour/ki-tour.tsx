@@ -1,5 +1,15 @@
 import '../../../icons/x.js';
-import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import {
+  Build,
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  h,
+  Prop,
+  State,
+  Watch,
+} from '@stencil/core';
 import {
   AnchoredOverlay,
   resolveOverlayAnchor,
@@ -141,13 +151,14 @@ export class KiTour {
   }
 
   componentWillLoad(): void {
+    if (!Build.isBrowser) return;
     this.focusOnStep = this.open && this.initiallyOpen === false;
     if (this.open && this.initiallyOpen) this.startupDeadline = performance.now() + STARTUP_WAIT_MS;
     this.syncSurfaces();
   }
 
   componentDidRender(): void {
-    this.showStep();
+    if (Build.isBrowser) this.showStep();
   }
 
   private activeModal(): Element | null {
@@ -261,6 +272,7 @@ export class KiTour {
   }
 
   private syncSurfaces(): void {
+    if (!Build.isBrowser) return;
     this.observer?.disconnect();
     if (!this.open) {
       this.startupDeadline = 0;
@@ -316,15 +328,20 @@ export class KiTour {
     return width > 0 && height > 0;
   }
 
-  private reconcile = (): void => {
-    if (!this.open) return;
-    const declared =
+  private declaredSteps(): readonly KiTourEntry[] {
+    return (
       this.steps ??
       Array.from(this.host.querySelectorAll<HTMLElement>(':scope > ki-tour-step'), (step) => ({
         target: step.getAttribute('for') ?? '',
         heading: step.getAttribute('heading') ?? '',
         body: step.innerText.trim(),
-      }));
+      }))
+    );
+  }
+
+  private reconcile = (): void => {
+    if (!this.open) return;
+    const declared = this.declaredSteps();
     const resolved = declared.flatMap((step, index): ResolvedStep[] => {
       const anchor = step.target && resolveOverlayAnchor(this.host, step.target);
       return anchor && !this.host.contains(anchor) && step.heading && this.available(anchor)
@@ -397,6 +414,29 @@ export class KiTour {
   }
 
   render() {
+    if (!Build.isBrowser && this.open) {
+      const steps = this.declaredSteps();
+      const step = steps[this.current] ?? steps[0];
+      if (step) {
+        return (
+          <section
+            part="panel"
+            role="dialog"
+            aria-labelledby="heading"
+            aria-describedby="description"
+          >
+            <div class="content">
+              <h2 part="heading" id="heading">
+                {step.heading}
+              </h2>
+              <p part="body" id="description">
+                {step.body}
+              </p>
+            </div>
+          </section>
+        );
+      }
+    }
     const position = this.resolved.findIndex((step) => step.index === this.current);
     const step = this.resolved[position];
     const previous = this.resolved[position - 1];

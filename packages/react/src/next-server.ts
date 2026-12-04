@@ -21,11 +21,13 @@ interface ServerComponentOptions {
   serializeShadowRoot: 'declarative-shadow-dom';
 }
 
-type ServerProps<Props> = Omit<
+type ServerProps<Props, ClientOnly extends PropertyKey> = Omit<
   Props,
-  Extract<keyof Props, `on${string}`> | 'ref' | 'dangerouslySetInnerHTML'
+  Extract<keyof Props, `on${string}`> | 'ref' | 'dangerouslySetInnerHTML' | ClientOnly
 >;
-export type ServerComponent<Props> = (props: ServerProps<Props>) => Promise<ReactElement>;
+export type ServerComponent<Props, ClientOnly extends PropertyKey = never> = (
+  props: ServerProps<Props, ClientOnly>,
+) => Promise<ReactElement>;
 
 const nativeAliases = {
   className: 'class',
@@ -56,6 +58,17 @@ const cssName = (name: string) =>
   name.startsWith('--')
     ? name
     : name.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`).replace(/^ms-/u, '-ms-');
+
+// Enumerated boolean attributes have distinct true and false string values.
+const booleanStrings = new Set([
+  'autoreverse',
+  'contenteditable',
+  'draggable',
+  'externalresourcesrequired',
+  'focusable',
+  'preservealpha',
+  'spellcheck',
+]);
 
 function setAttribute(node: HTMLElement, name: string, value: unknown) {
   if (value == null || name === 'ref' || name === 'key') return;
@@ -91,7 +104,8 @@ function setAttribute(node: HTMLElement, name: string, value: unknown) {
   if (
     typeof value !== 'boolean' ||
     attribute.startsWith('aria-') ||
-    attribute.startsWith('data-')
+    attribute.startsWith('data-') ||
+    booleanStrings.has(attribute.toLowerCase())
   ) {
     node.setAttribute(attribute, String(value));
   } else if (value) {
@@ -198,12 +212,15 @@ function reactStyle(cssText: string): Map<string, string> {
 }
 
 /** Generates a server component over the existing wrapper props and Stencil attribute metadata. */
-export function createServerComponent<Props extends object>({
+export function createServerComponent<
+  Props extends object,
+  ClientOnly extends PropertyKey = never,
+>({
   tagName,
   properties,
   hydrateModule,
   serializeShadowRoot,
-}: ServerComponentOptions): ServerComponent<Props> {
+}: ServerComponentOptions): ServerComponent<Props, ClientOnly> {
   return async (props) => {
     const attributes: Record<string, string> = {};
     const authoredStyle = (props as { style?: CSSProperties }).style;

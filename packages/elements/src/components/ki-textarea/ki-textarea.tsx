@@ -1,4 +1,14 @@
-import { AttachInternals, Component, Element, Listen, Prop, State, Watch, h } from '@stencil/core';
+import {
+  Build,
+  AttachInternals,
+  Component,
+  Element,
+  Listen,
+  Prop,
+  State,
+  Watch,
+  h,
+} from '@stencil/core';
 import {
   applyFieldLengthLimit,
   CountedFieldMessage,
@@ -377,13 +387,34 @@ export class KiTextarea {
     this.syncValidity();
   }
 
+  private componentWillLoad(): void {
+    if (!Build.isBrowser) return;
+    const field = this.host.shadowRoot?.querySelector('textarea');
+    // A pending edit belongs to the existing native node. A newer explicit
+    // value still takes precedence over the default from the server.
+    if (
+      field?.defaultValue === this.withNativeNewlines(this.value) &&
+      field.value !== field.defaultValue
+    ) {
+      this.customErrorWithdrawn = true;
+      this.value = field.value;
+    }
+  }
+
   componentDidLoad(): void {
+    if (!Build.isBrowser) {
+      // The HTML parser consumes one LF after the opening textarea tag.
+      const value = this.withNativeNewlines(this.value);
+      if (this.textarea) this.textarea.textContent = value.startsWith('\n') ? '\n' + value : value;
+      return;
+    }
     this.syncTextareaValue();
     this.syncFormValue();
     this.syncValidity();
   }
 
   componentDidRender(): void {
+    if (!Build.isBrowser) return;
     this.syncTextareaValue();
     this.syncValidity();
   }
@@ -463,6 +494,7 @@ export class KiTextarea {
   }
 
   private syncValidity(): void {
+    if (!Build.isBrowser) return;
     if (!this.textarea?.validity) {
       return;
     }
@@ -549,7 +581,13 @@ export class KiTextarea {
     const length = this.withNativeNewlines(this.value).length;
     const messages = {
       help: fieldText(this.helpText),
-      error: this.userInvalid && !this.effectiveDisabled ? this.message : '',
+      error: Build.isBrowser
+        ? this.userInvalid && !this.effectiveDisabled
+          ? this.message
+          : ''
+        : this.effectiveDisabled
+          ? ''
+          : fieldText(this.customError),
     };
     const optionalTextareaAttributes = {
       ...(this.placeholder === undefined ? {} : { placeholder: this.placeholder }),
@@ -557,7 +595,7 @@ export class KiTextarea {
     };
 
     return (
-      <div class="root">
+      <div class="root" data-user-invalid={messages.error ? '' : undefined}>
         <label part="label" htmlFor={this.controlId}>
           {this.label}
           <LabelHint hint={fieldText(this.labelHint)} />
@@ -569,7 +607,7 @@ export class KiTextarea {
             }}
             part="textarea"
             id={this.controlId}
-            value={this.value}
+            {...(Build.isBrowser && { value: this.value })}
             rows={this.normalizedRows}
             {...(minimum === undefined ? {} : { minlength: minimum })}
             {...(maximum === undefined ? {} : { maxlength: maximum })}
