@@ -69,13 +69,19 @@ Feature: Native overlay primitives
     Given an iOS overlay using either system or application insets
     When the screen rotates
     Then the measured panel fits inside the updated usable screen area
+
+  # S10
+  Scenario: An Android drawer stays above the navigation bar
+    Given a fitted or edge-to-edge Android window
+    When a bottom drawer opens
+    Then the drawer fits within the usable screen area
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3, S4, S5, S9 | |
+| Core behavior | S1, S3, S4, S5, S9, S10 | |
 | Keyboard path | S1 | Android Modal owns hardware dismissal. |
 | Assistive-tech outcome | S2, S6 | |
 | Form participation | | None of these native views is a form control. |
@@ -98,9 +104,10 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 - `ki-toaster` reuses [049-ki-toast](../049-ki-toast/feature.feature).
 - `ki-tooltip` reuses [013-ki-tooltip](../013-ki-tooltip/feature.feature).
 
-Modal and fixed overlays use logical window insets from the host’s theme
-provider when supplied. iOS otherwise uses the core safe-area view. Android
-modals fit their own system window. Anchored panels continue
+Modal and fixed overlays use a complete window snapshot from the host’s theme
+provider when supplied. All four edges are required, with logical inline edges. iOS otherwise uses the core safe-area view. With host
+insets, Android modals extend behind the system bars and inset their content
+inside that window. Without host insets, Android uses the system window defaults. Anchored panels continue
 to measure and clamp to the resulting content area.
 
 ## Native applicability

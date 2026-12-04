@@ -34,7 +34,7 @@ const tooltip = (props: KiTooltipProps = {}) => (
   </KiTooltip>
 );
 
-it('S1 S2 S4 S6 S7 S8 preserves tap, exposes the hint and hides the duplicate preview after release', async () => {
+it('S1 S2 S7 S8 preserves tap, exposes the hint and hides the duplicate preview after release', async () => {
   jest.useFakeTimers();
   const tap = jest.fn();
   await renderOverlay(<KiTooltip label={hint}>{trigger(tap)}</KiTooltip>);
@@ -51,6 +51,20 @@ it('S1 S2 S4 S6 S7 S8 preserves tap, exposes the hint and hides the duplicate pr
   await fireEvent(action('Graph'), 'blur');
   await act(() => jest.runOnlyPendingTimersAsync());
   expect(hasPreview()).toBeNull();
+});
+
+it('S4 S6 shows the measured tooltip on focus and removes it on blur', async () => {
+  measureFrames([40, 200, 44, 44]);
+  await renderOverlay(tooltip());
+  const graph = action('Graph');
+  expect(graph.props.accessibilityHint).toBe(hint);
+  await fireEvent(graph, 'focus');
+  await fireEvent(preview(), 'layout', layout(60, 30));
+  expect(styles(preview()).opacity).toBe(1);
+  expect(screen.getByText(hint, { includeHiddenElements: true })).toBeOnTheScreen();
+  await fireEvent(graph, 'blur');
+  expect(hasPreview()).toBeNull();
+  expect(action('Graph').props.accessibilityHint).toBe(hint);
 });
 
 it('S5 handles Android Back without claiming the iOS hardware Escape key', async () => {

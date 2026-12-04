@@ -9,17 +9,9 @@ import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
 import { tokens as fabMenuBase } from '@kimen/react-native/theme/onmars/ki-fab-menu';
 import { compositeTests } from './composite-support.js';
 import { action, first, hosts, styles } from './overlay-support.js';
+import { yogaNode } from './yoga-bounds.js';
 
 const { renderOverlay } = compositeTests('ki-fab', 'ki-fab-menu', 'ki-fab-menu-item');
-
-function yogaNode(parent: number, style: ReturnType<typeof styles>) {
-  const fields = Object.entries(style).flatMap(([name, value]) =>
-    typeof value === 'string' || typeof value === 'number'
-      ? [`${name} ${JSON.stringify(String(value))}`]
-      : [],
-  );
-  return [parent, 'view', fields.length, ...fields].join(' ');
-}
 
 const probe = process.env.KIMEN_NOTE_YOGA;
 const sizes = (['ltr', 'rtl'] as const).flatMap((direction) =>

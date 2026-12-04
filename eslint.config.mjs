@@ -7,6 +7,7 @@ import nxPlugin from '@nx/eslint-plugin';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import tseslint from 'typescript-eslint';
 import nativeLint from './packages/react-native/scripts/native-lint.mjs';
+import nativeTests from './packages/react-native/native-test-discovery.json' with { type: 'json' };
 
 const moduleBoundaries = {
   enforceBuildableLibDependency: true,
@@ -227,6 +228,11 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    files: [`packages/react-native/${nativeTests.pattern}`],
+    plugins: { native: nativeLint },
+    rules: { 'native/direct-jest-registration': 'error' },
   },
   {
     // Exercise public package specifiers as a native app resolves them.

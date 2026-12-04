@@ -3006,7 +3006,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface NativeSafeAreaInsets {\n    readonly top?: number;\n    readonly bottom?: number;\n    readonly start?: number;\n    readonly end?: number;\n}"
+          "signature": "interface NativeSafeAreaInsets {\n    readonly top: number;\n    readonly bottom: number;\n    readonly start: number;\n    readonly end: number;\n}"
         },
         "NativeScheme": {
           "kinds": [

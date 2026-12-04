@@ -1,7 +1,7 @@
 import { isOutsideRect } from '#kimen-shared/ki-dialog-backdrop';
 import { useRef } from 'react';
 import type { ReactNode, Ref, RefObject } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Platform, Pressable, View } from 'react-native';
 import type { GestureResponderEvent } from 'react-native';
 
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
@@ -44,7 +44,12 @@ export function OverlayModal({
   children,
   ...focusOptions
 }: OverlayModalProps) {
-  const { direction, tokens } = useThemeContext().value;
+  const {
+    value: { direction, tokens },
+    safeAreaInsets,
+  } = useThemeContext();
+  // Pair host insets with a full-window modal so fitted Android windows are never inset twice.
+  const translucent = Platform.OS === 'android' && safeAreaInsets !== undefined;
   const focus = useOverlayFocus({
     present,
     moveFocus,
@@ -80,6 +85,8 @@ export function OverlayModal({
     <Modal
       visible={present}
       transparent
+      statusBarTranslucent={translucent}
+      navigationBarTranslucent={translucent}
       animationType="none"
       presentationStyle="overFullScreen"
       allowSwipeDismissal={false}
@@ -112,7 +119,7 @@ export function OverlayModal({
             style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
           />
         )}
-        <OverlaySafeArea modal pointerEvents="box-none" style={{ flex: 1 }}>
+        <OverlaySafeArea pointerEvents="box-none" style={{ flex: 1 }}>
           {children(focus.target, panel)}
         </OverlaySafeArea>
       </View>

@@ -13,6 +13,7 @@ import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { OverlayTrigger } from './overlay-trigger.js';
+import { prepareOverlayDisclosure } from './overlay-disclosure.js';
 import { useSheetEntryFocus } from './sheet-entry-focus.js';
 import { useThemeContext } from './theme-context.js';
 
@@ -132,6 +133,10 @@ export function CompositeSheet({
     closing.current = true;
     setOpen(false);
   };
+  const requestOpen = (next: boolean) => {
+    if (next) setOpen(true);
+    else close();
+  };
   const name = label ?? (external ? trigger.props.accessibilityLabel : undefined);
 
   return (
@@ -141,10 +146,9 @@ export function CompositeSheet({
           anchorRef={anchor.ref}
           triggerRef={ownRef}
           onLayout={anchor.measure}
-          expanded={open}
+          prepare={(control, pilot) => prepareOverlayDisclosure(control, pilot, open, requestOpen)}
           onActivate={() => {
-            if (open) close();
-            else setOpen(true);
+            requestOpen(!open);
           }}
         >
           {trigger}

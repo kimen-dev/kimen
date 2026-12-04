@@ -21,7 +21,6 @@ export interface OverlayTriggerProps extends Pick<ViewProps, 'onLayout'> {
   ) => ReactElement;
   anchorRef: Ref<OverlayFocusTarget>;
   triggerRef?: Ref<OverlayFocusTarget> | undefined;
-  expanded?: boolean | undefined;
   onActivate?: (() => void) | undefined;
   prepare?: (control: ReactElement<TriggerProps>, pilot: boolean) => ReactElement<TriggerProps>;
 }
@@ -32,7 +31,6 @@ export function OverlayTrigger({
   joined,
   decorate,
   triggerRef,
-  expanded,
   onActivate,
   prepare,
   onLayout,
@@ -63,12 +61,9 @@ export function OverlayTrigger({
   function enhance(trigger: ReactElement<TriggerProps>, pilot = false) {
     const element = prepare?.(trigger, pilot) ?? trigger;
     const original = element.props;
-    const loading = pilot && original.accessibilityState?.busy;
+    const loading = pilot && original.accessibilityState?.busy === true;
     return cloneElement(element, {
       ...(triggerRef ? { ref: bindTrigger } : {}),
-      ...(expanded === undefined
-        ? {}
-        : { accessibilityState: { ...original.accessibilityState, expanded } }),
       ...(onActivate && !loading ? overlayActivation(original, onActivate) : {}),
     });
   }

@@ -2,7 +2,7 @@
 // @spec:083-ki-button-group
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, within } from '@testing-library/react-native';
-import { Animated, View } from 'react-native';
+import { Animated, Platform, View } from 'react-native';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiButtonGroup } from '@kimen/react-native/ki-button-group';
 import { KiIcon } from '@kimen/react-native/ki-icon';
@@ -184,3 +184,74 @@ it('S10 shows the tooltip on focus while keeping the toggle named and pressed', 
   await fireEvent(bold, 'blur');
   expect(screen.queryByTestId('kimen-tooltip-preview', { includeHiddenElements: true })).toBeNull();
 });
+
+it('S4 opens and collapses the split menu through TalkBack without invoking Save', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const { renderOverlay } = overlayTests(
+    [tokens, tokensMaterial],
+    [menu, menuMaterial],
+    [menuItem, menuItemMaterial],
+  );
+  const save = jest.fn();
+  const anchorPress = jest.fn();
+  await renderOverlay(
+    <KiButtonGroup label="Saving" attached>
+      <KiButton onClick={save}>Save</KiButton>
+      <KiMenu anchor={<KiIconButton label="More save options" onClick={anchorPress} />}>
+        <KiMenuItem value="copy">Save a copy</KiMenuItem>
+      </KiMenu>
+    </KiButtonGroup>,
+  );
+  const trigger = () => screen.getByRole('button', { name: 'More save options' });
+  const expand = { nativeEvent: { actionName: 'expand' } };
+  const collapse = { nativeEvent: { actionName: 'collapse' } };
+  expect(trigger().props.accessibilityActions).toEqual([{ name: 'expand' }]);
+  await fireEvent(trigger(), 'accessibilityAction', expand);
+  await fireEvent(trigger(), 'accessibilityAction', expand);
+  expect(state(trigger()).expanded).toBe(true);
+  expect(screen.getByRole('menuitem', { name: 'Save a copy' })).toBeOnTheScreen();
+  expect(trigger().props.accessibilityActions).toEqual([{ name: 'collapse' }]);
+  await fireEvent(trigger(), 'accessibilityAction', collapse);
+  await fireEvent(trigger(), 'accessibilityAction', collapse);
+  expect(state(trigger()).expanded).toBe(false);
+  expect(screen.queryByRole('menuitem', { name: 'Save a copy' })).toBeNull();
+  expect(save).not.toHaveBeenCalled();
+  expect(anchorPress).not.toHaveBeenCalled();
+});
+
+it.each(['disabled', 'loading'] as const)(
+  'S4 removes TalkBack disclosure actions when the split trigger becomes %s',
+  async (unavailable) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const { renderOverlay, overlayTheme } = overlayTests(
+      [tokens, tokensMaterial],
+      [menu, menuMaterial],
+      [menuItem, menuItemMaterial],
+    );
+    const group = (available: boolean) => (
+      <KiButtonGroup label="Saving" attached>
+        <KiButton>Save</KiButton>
+        <KiMenu
+          anchor={
+            <KiIconButton
+              label="More save options"
+              disabled={!available && unavailable === 'disabled'}
+              loading={!available && unavailable === 'loading'}
+            />
+          }
+        >
+          <KiMenuItem value="copy">Save a copy</KiMenuItem>
+        </KiMenu>
+      </KiButtonGroup>
+    );
+    const view = await renderOverlay(group(true));
+    await view.rerender(overlayTheme(group(false)));
+    const trigger = first(
+      hosts('View').filter(({ props }) => props.accessibilityLabel === 'More save options'),
+    );
+    expect(trigger.props.accessibilityActions).toBeUndefined();
+    expect(state(trigger).expanded).toBeUndefined();
+    await fireEvent(trigger, 'accessibilityAction', { nativeEvent: { actionName: 'expand' } });
+    expect(screen.queryByRole('menuitem', { name: 'Save a copy' })).toBeNull();
+  },
+);
