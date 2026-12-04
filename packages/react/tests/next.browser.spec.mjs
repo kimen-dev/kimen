@@ -63,6 +63,28 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
         }),
         true,
       );
+      const topic = page.getByRole('textbox', { name: 'Topic' });
+      await topic.fill('Unsaved');
+      const originalTopic = await topic.elementHandle();
+      await topic.evaluate((input) => input.setSelectionRange(1, 4));
+      const revision = await page.locator('#status').getAttribute('data-revision');
+      await page.getByRole('button', { name: 'Refresh server segment' }).dispatchEvent('click');
+      await page.waitForFunction(
+        (previous) => document.querySelector('#status').getAttribute('data-revision') !== previous,
+        revision,
+      );
+      assert.deepEqual(
+        await topic.evaluate(
+          (input, original) => ({
+            same: input === original,
+            focused: document.activeElement === input,
+            value: input.value,
+            selection: [input.selectionStart, input.selectionEnd],
+          }),
+          originalTopic,
+        ),
+        { same: true, focused: true, value: 'Unsaved', selection: [1, 4] },
+      );
       assert.deepEqual(errors, []);
     } finally {
       unblock();

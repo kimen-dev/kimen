@@ -39,7 +39,10 @@ export default function Page() {
 }
 ```
 
-Server slots accept text, fragments and static intrinsic elements. The existing
+Server slots accept text, fragments and static intrinsic elements. React keeps
+the original slot nodes for the lifetime of the mounted wrapper, including
+when a Server Component refreshes. Use a new React key when replacing the
+slot tree intentionally. The existing
 `@kimen/react` client entry supplies interactive React children, property-only values and
 callback props. Include the same token sheets in the initial response. The server
 wrappers deliver declarative shadow roots and use React's commit to start
