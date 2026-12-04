@@ -337,6 +337,69 @@ describe('ki-select in a real browser', () => {
     expect(el.value).toBe('fr');
   });
 
+  it.each([false, true])(
+    'S2 S11 S13 S15 S24 distinguishes explicit empty and omitted values (late options: %s)',
+    async (late) => {
+      cleanup();
+      const style = document.createElement('style');
+      style.textContent = tokensCss;
+      const form = document.createElement('form');
+      const selects = ['property', 'omitted', 'attribute'].map((name) =>
+        Object.assign(document.createElement('ki-select'), {
+          label: 'Country',
+          name,
+          placeholder: 'Choose a country',
+        }),
+      );
+      const [property, omitted, attribute] = selects;
+      if (!property || !omitted || !attribute) throw new Error('Missing select fixture');
+      property.value = '';
+      attribute.setAttribute('value', '');
+      const events: string[] = [];
+      form.addEventListener('input', () => events.push('input'));
+      form.addEventListener('change', () => events.push('change'));
+      const labels = () => selects.map(valueText);
+      const submitted = () => [...new FormData(form).entries()];
+
+      if (!late) {
+        for (const select of selects)
+          select.append(propertyOption('', 'All'), propertyOption('fr', 'France'));
+      }
+      form.append(...selects);
+      document.body.append(style, form);
+      if (late) {
+        await expect.poll(labels).toEqual(Array(3).fill('Choose a country'));
+        expect(submitted()).toEqual([]);
+        for (const select of selects) select.append(propertyOption('fr', 'France'));
+        await expect.poll(() => selects.map((select) => rows(select).length)).toEqual([1, 1, 1]);
+        expect(labels()).toEqual(Array(3).fill('Choose a country'));
+        expect(submitted()).toEqual([]);
+        for (const select of selects) select.prepend(propertyOption('', 'All'));
+      }
+
+      await expect.poll(labels).toEqual(['All', 'Choose a country', 'All']);
+      expect(selects.map((select) => select.value)).toEqual(['', '', '']);
+      expect(submitted()).toEqual([
+        ['property', ''],
+        ['attribute', ''],
+      ]);
+      expect(property.hasAttribute('value')).toBe(false);
+
+      omitted.value = '';
+      await expect.poll(labels).toEqual(['All', 'All', 'All']);
+      expect(submitted()).toEqual([
+        ['property', ''],
+        ['omitted', ''],
+        ['attribute', ''],
+      ]);
+
+      form.reset();
+      await expect.poll(labels).toEqual(['Choose a country', 'Choose a country', 'All']);
+      expect(submitted()).toEqual([['attribute', '']]);
+      expect(events).toEqual([]);
+    },
+  );
+
   it('S25 an option that takes the requested value later becomes the selection', async () => {
     const el = await mountSelect();
     el.value = 'de';
@@ -671,7 +734,13 @@ describe('ki-select in a real browser', () => {
   it('S8 restores the active option when a change listener reopens the list in the same task', async () => {
     const el = await mountSelect('value="es"');
     const button = trigger(el);
-    el.addEventListener('change', () => { button.click(); }, { once: true });
+    el.addEventListener(
+      'change',
+      () => {
+        button.click();
+      },
+      { once: true },
+    );
 
     button.focus();
     await userEvent.keyboard('{ArrowDown}{ArrowDown}');

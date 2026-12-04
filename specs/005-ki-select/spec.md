@@ -464,12 +464,17 @@ Feature: Select
   after `ki-option` children change — MUST fall back to no selection (the
   placeholder state) without breaking rendering; after the fallback,
   reading `value` returns the empty string.
+  An explicit empty string in the property or attribute selects the first
+  empty-value option, including when that option arrives later. When `value`
+  is omitted, the select starts unselected, shows its placeholder and omits
+  its form data entry. An empty-value selection contributes an empty entry.
 - **FR-005**: A user commit MUST dispatch composed `input` and `change`
   events that cross the shadow boundary, with native-select parity;
   no component-specific `ki-` events are introduced in v1. Only user
   commits dispatch these events: programmatic `value` writes and selection
   changes caused by `ki-option` children being added or removed dispatch
   no `input`/`change` (native parity — programmatic mutation is silent).
+  Resolving an explicit empty request, including after options arrive, is silent.
 - **FR-006**: Pointer path: activating the trigger toggles the popup;
   activating an enabled option selects it and closes the popup; interacting
   outside the open popup closes it without changing the selection (light

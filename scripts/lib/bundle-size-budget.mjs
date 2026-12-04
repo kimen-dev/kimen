@@ -498,6 +498,8 @@ const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
 // is 4,431,637 B raw and the full-sheet ten-component page is 61,066 B Brotli.
 // These deltas leave 64 B above each measurement. The per-component Brotli
 // exceptions in component.json use the same headroom for affected bundles.
+// Select round 2 measures 38,580 B for Wizard and 20,338 B for Time Slot Picker
+// standalone. Their component budgets retain 64 B above those measurements.
 const FORMS_DIALOG_SELECT_SHARED_DELTAS = {
   mcpApps: { raw: 1035 },
   mcpServer: { raw: 1034 },
