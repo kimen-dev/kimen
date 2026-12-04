@@ -106,8 +106,8 @@ Feature: ki-empty-state explains an empty view
 
   # S15
   Scenario: A localized empty region and its neighboring action keep their positions
-    Given a narrow or wide page reserves its empty region using the translated message
+    Given a narrow or wide page reserves space for a translated message containing an unbroken identifier
     And a neighboring button is present in the initial HTML
     When the empty state registers
-    Then the localized region and the neighboring button keep their initial boxes
+    Then the localized region and neighboring button keep their initial boxes in either reading direction
     And the region can grow with the message

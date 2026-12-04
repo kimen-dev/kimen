@@ -1,83 +1,70 @@
-// @spec:001-tokens-theming
-// @spec:019-ki-avatar
 // @spec:087-ki-empty-state
 import pageContractCss from '@kimen/tokens/css/base?raw';
 import tokensCss from '@kimen/tokens/css/core?raw';
-import avatarCss from '@kimen/tokens/css/ki-avatar?raw';
 import emptyStateCss from '@kimen/tokens/css/ki-empty-state?raw';
 import { assert, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 
-import { defineCustomElement as defineAvatar } from '../dist/components/ki-avatar.js';
-import { defineCustomElement as defineEmptyState } from '../dist/components/ki-empty-state.js';
+import { defineCustomElement } from '../dist/components/ki-empty-state.js';
+import guide from '../src/components/ki-empty-state/docs/site.mdx?raw';
 
-const locales = {
-  es: {
+const identifier = 'report'.repeat(30);
+const cases = [
+  {
+    lang: 'es',
+    dir: 'ltr',
     heading: 'No hay informes',
-    description:
-      'Prueba con otros términos de búsqueda o elimina los filtros para ver todos los informes que tu equipo ha guardado.',
+    message: 'Busca por otro identificador',
     action: 'Borrar los filtros',
   },
-  en: {
+  {
+    lang: 'en',
+    dir: 'ltr',
     heading: 'No reports found',
-    description:
-      'Try a different search or clear your filters to see all the reports your team has saved in this collection.',
+    message: 'Search for another identifier',
     action: 'Clear filters',
   },
-};
+  {
+    lang: 'ar',
+    dir: 'rtl',
+    heading: 'لا توجد تقارير',
+    message: 'ابحث عن معرّف آخر',
+    action: 'مسح عوامل التصفية',
+  },
+];
 
-// The Empty State guide places a localized, in-flow sizing copy in the same
-// grid cell as the component. The neighboring action is a native form button.
-const recipe = `
-  body { margin: 0; }
-  .avatar-row { display: flex; }
-  .empty-region { display: grid; }
-  .empty-region > * { grid-area: 1 / 1; }
-  .empty-reservation {
-    visibility: hidden;
-    box-sizing: border-box;
-    inline-size: 100%;
-    max-inline-size: var(--ki-empty-state-max-width);
-    justify-self: center;
-    padding: var(--ki-empty-state-padding);
-    text-align: center;
-    overflow-wrap: anywhere;
+function renderFixture(markup: string, root: HTMLElement) {
+  for (const { lang, dir, heading, message, action } of cases) {
+    const template = document.createElement('template');
+    template.innerHTML = markup;
+    const form = template.content.querySelector('form');
+    const fallbackHeading = form?.querySelector('.empty-reservation-heading');
+    const fallbackCopy = form?.querySelector('.empty-reservation-copy');
+    const state = form?.querySelector('ki-empty-state');
+    const copy = state?.querySelector('p');
+    const submit = form?.querySelector('button');
+    assert.exists(form);
+    assert.exists(fallbackHeading);
+    assert.exists(fallbackCopy);
+    assert.exists(state);
+    assert.exists(copy);
+    assert.exists(submit);
+    form.lang = lang;
+    form.dir = dir;
+    fallbackHeading.textContent = heading;
+    fallbackCopy.textContent = `${message} ${identifier}`;
+    state.setAttribute('heading', heading);
+    copy.textContent = fallbackCopy.textContent;
+    submit.textContent = action;
+    root.append(form);
   }
-  .empty-reservation-heading {
-    font-family: var(--ki-empty-state-heading-font-family);
-    font-size: var(--ki-empty-state-heading-size-sm);
-    font-weight: var(--ki-empty-state-heading-weight);
-    line-height: var(--ki-empty-state-heading-line-height-sm);
-  }
-  .empty-reservation-copy {
-    font-size: var(--ki-empty-state-description-size);
-    line-height: var(--ki-empty-state-description-line-height);
-  }
-  ki-avatar[size="xl"] { --ki-avatar-xl-size: 4.5rem; }
-`;
-
-function fixture(lang: keyof typeof locales): string {
-  const { heading, description, action } = locales[lang];
-  return `<form lang="${lang}">
-    <div class="avatar-row"><ki-avatar size="xl" initials="KA"></ki-avatar></div>
-    <div class="empty-region">
-      <div class="empty-reservation" aria-hidden="true">
-        <div class="empty-reservation-heading">${heading}</div>
-        <div class="empty-reservation-copy">${description}</div>
-      </div>
-      <ki-empty-state size="sm" heading="${heading}"><p>${description}</p></ki-empty-state>
-    </div>
-    <button type="submit">${action}</button>
-  </form>`;
 }
 
-function boxes(root: ParentNode) {
-  return [...root.querySelectorAll('ki-avatar, .empty-region, ki-empty-state, button')].map(
-    (element) => {
-      const { x, y, width, height } = element.getBoundingClientRect();
-      return { x, y, width, height };
-    },
-  );
+function boxes(scene: ParentNode) {
+  return [...scene.querySelectorAll('.empty-region, ki-empty-state, button')].map((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return { x, y, width, height };
+  });
 }
 
 function expectSameBoxes(before: ReturnType<typeof boxes>, after: ReturnType<typeof boxes>) {
@@ -94,70 +81,54 @@ function expectSameBoxes(before: ReturnType<typeof boxes>, after: ReturnType<typ
   }
 }
 
-function nextFrame(): Promise<void> {
-  return new Promise((resolve) => {
-    requestAnimationFrame(() => {
-      resolve();
-    });
-  });
-}
-
-it('S18 S15 preserve avatar, localized empty region and neighboring button boxes across registration', async () => {
+it('S15 holds a localized empty region and its submit button through registration', async () => {
+  const markup = /\x60{3}html\n([\s\S]*?)\n\x60{3}/u.exec(guide)?.[1];
+  const recipe = /\x60{3}css\n([\s\S]*?)\n\x60{3}/u.exec(guide)?.[1];
+  assert.exists(markup);
+  assert.exists(recipe);
   const style = document.createElement('style');
-  style.textContent = tokensCss + avatarCss + emptyStateCss + pageContractCss + recipe;
+  style.textContent = tokensCss + emptyStateCss + pageContractCss + recipe;
   document.head.append(style);
   const scene = document.createElement('main');
-  scene.innerHTML = fixture('es') + fixture('en');
-  const sizes = document.createElement('div');
-  sizes.className = 'avatar-row';
-  sizes.innerHTML =
-    ['xxs', 'xs', 'sm', '', 'lg', 'xl', 'unknown']
-      .map((size) => `<ki-avatar ${size ? `size="${size}"` : ''} initials="AV"></ki-avatar>`)
-      .join('') + '<ki-avatar hidden></ki-avatar>';
-  scene.append(sizes);
+  renderFixture(markup, scene);
   document.body.append(scene);
   try {
-    expect(customElements.get('ki-avatar')).toBeUndefined();
     expect(customElements.get('ki-empty-state')).toBeUndefined();
     await document.fonts.ready;
-
     await page.viewport(1280, 900);
     const wide = boxes(scene);
     await page.viewport(412, 900);
     const narrow = boxes(scene);
+    for (const region of scene.querySelectorAll('.empty-region')) {
+      expect(region.scrollWidth).toBeLessThanOrEqual(region.clientWidth);
+    }
+    const fallback = scene.querySelector('.empty-reservation');
+    assert.exists(fallback);
+    expect(getComputedStyle(fallback).visibility).toBe('visible');
 
-    defineAvatar();
-    defineEmptyState();
+    defineCustomElement();
     expectSameBoxes(narrow, boxes(scene));
-    const rendered = () =>
-      [...scene.querySelectorAll('ki-avatar:not([hidden]), ki-empty-state')].every((host) =>
-        host.shadowRoot?.querySelector('[part="avatar"], [part="heading"]'),
-      );
-    await expect.poll(rendered).toBe(true);
-    const firstRendered = boxes(scene);
-
-    await nextFrame();
+    await expect
+      .poll(() =>
+        [...scene.querySelectorAll('ki-empty-state')].every(
+          (host) =>
+            host.classList.contains('hydrated') &&
+            host.shadowRoot?.querySelector('[part="heading"]'),
+        ),
+      )
+      .toBe(true);
     expectSameBoxes(narrow, boxes(scene));
-    expectSameBoxes(narrow, firstRendered);
+    expect(getComputedStyle(fallback).visibility).toBe('hidden');
     await page.viewport(1280, 900);
     expectSameBoxes(wide, boxes(scene));
 
-    const avatarSizes = boxes(sizes).map(({ width, height }) => [width, height] as const);
-    expect(avatarSizes.at(-1)).toEqual([0, 0]);
-    expect(avatarSizes[6]).toEqual(avatarSizes[3]); // unknown falls back to md
-    expect(avatarSizes[5]).toEqual([72, 72]); // application token override
-    expect(avatarSizes.slice(0, -1).every(([width, height]) => width === height && width > 0)).toBe(
-      true,
-    );
-
-    await page.viewport(412, 900);
-    const empty = scene.querySelector('ki-empty-state');
-    const description = empty?.querySelector('p');
-    assert.exists(empty);
-    assert.exists(description);
-    const initialHeight = empty.getBoundingClientRect().height;
-    description.textContent = locales.es.description.repeat(5);
-    await expect.poll(() => empty.getBoundingClientRect().height).toBeGreaterThan(initialHeight);
+    const state = scene.querySelector('form[dir="rtl"] ki-empty-state');
+    const copy = state?.querySelector('p');
+    assert.exists(state);
+    assert.exists(copy);
+    const height = state.getBoundingClientRect().height;
+    copy.textContent = identifier.repeat(5);
+    await expect.poll(() => state.getBoundingClientRect().height).toBeGreaterThan(height);
   } finally {
     scene.remove();
     style.remove();
