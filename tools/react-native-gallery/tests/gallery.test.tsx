@@ -526,3 +526,22 @@ it('S1 reports both diagnostic channels when an example emits a warning and an e
     /(?=[\s\S]*fixture warning)(?=[\s\S]*fixture error)/u,
   );
 });
+
+it('S3 doubles the page header and description font sizes and line heights', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+  await render(<Gallery />);
+  await openComponent('ki-page-header');
+  const metrics = () =>
+    [
+      screen.getByRole('header', { name: 'Deployments' }),
+      screen.getByText('Every release of Billing API.'),
+    ].map((text) => {
+      const { fontSize, lineHeight } = StyleSheet.flatten(text.props['style']);
+      return [fontSize, lineHeight];
+    });
+  const original = metrics();
+  expect(original.flat().every((value) => typeof value === 'number' && value > 0)).toBe(true);
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
+  expect(metrics()).toEqual(original.map((pair) => pair.map((value) => value * 2)));
+});
