@@ -25,7 +25,7 @@ it.each(['android', 'ios'] as const)(
     await view.rerender(
       fields(<KiTextarea label="Notes" maxlength={3} maxlengthMode="hard" />, [tokens]),
     );
-    expect(editor()).toHaveProp('maxLength', 4);
+    expect(editor().props.maxLength).toBeUndefined();
     expect(editor()).toHaveProp('value', 'ABCD');
     await fireEvent.changeText(editor(), 'AB');
     expect(editor()).toHaveProp('maxLength', 3);
@@ -39,11 +39,65 @@ it('S2 S10 preserves a host draft through the Android text filter', async () => 
     [tokens],
   );
   const editor = screen.getByLabelText('Notes');
-  expect(editor).toHaveProp('maxLength', 4);
+  expect(editor.props.maxLength).toBeUndefined();
   expect(screen.getByText('4 / 3')).toBeOnTheScreen();
   expect(editor).toHaveProp('value', 'ABCD');
   expect(editor).toHaveProp('accessibilityHint', 'Shorten the text to fit the character limit.');
 });
+
+it.each(['android', 'ios'] as const)(
+  'S8 S9 S10 limits native replacement edits in a host-supplied draft on %s',
+  async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const onInput = jest.fn();
+    const textarea = (value: string) => (
+      <KiTextarea
+        label="Notes"
+        maxlength={3}
+        maxlengthMode="hard"
+        value={value}
+        onInput={onInput}
+      />
+    );
+    const view = await renderFields(textarea('AB'), [tokens]);
+    await view.rerender(fields(textarea('ABCDE'), [tokens]));
+    const editor = () => screen.getByLabelText('Notes');
+    expect(editor()).toHaveProp('value', 'ABCDE');
+
+    await fireEvent(editor(), 'selectionChange', {
+      nativeEvent: { selection: { start: 4, end: 5 } },
+    });
+    await fireEvent.changeText(editor(), 'ABCDX');
+    expect(editor()).toHaveProp('value', 'ABCDE');
+    expect(onInput).not.toHaveBeenCalled();
+
+    await fireEvent.changeText(editor(), 'ABCD');
+    expect(editor()).toHaveProp('value', 'ABCD');
+    expect(onInput).toHaveBeenLastCalledWith({ value: 'ABCD' });
+
+    await fireEvent(editor(), 'selectionChange', {
+      nativeEvent: { selection: { start: 3, end: 4 } },
+    });
+    await fireEvent.changeText(editor(), 'ABC😀');
+    expect(editor()).toHaveProp('value', 'ABCD');
+    expect(onInput).toHaveBeenCalledTimes(1);
+
+    await fireEvent(editor(), 'selectionChange', {
+      nativeEvent: { selection: { start: 1, end: 4 } },
+    });
+    await fireEvent.changeText(editor(), 'A😀B');
+    expect(editor()).toHaveProp('value', 'A😀');
+    expect(onInput.mock.calls).toEqual([[{ value: 'ABCD' }], [{ value: 'A😀' }]]);
+
+    await view.rerender(fields(textarea('ABCDEF'), [tokens]));
+    await fireEvent(editor(), 'selectionChange', {
+      nativeEvent: { selection: { start: 0, end: 5 } },
+    });
+    await fireEvent.changeText(editor(), 'ABCZTF');
+    expect(editor()).toHaveProp('value', 'ABF');
+    expect(onInput).toHaveBeenLastCalledWith({ value: 'ABF' });
+  },
+);
 
 it('S4 exposes help and announces when a native edit reaches the limit', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
