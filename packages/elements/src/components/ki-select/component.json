@@ -11,6 +11,9 @@
   },
   "formBinding": "select",
   "sizeBudget": {
+    "worstCase": {
+      "brotli": 14786
+    },
     "mcpApps": {
       "raw": 1292,
       "gzip": 229,

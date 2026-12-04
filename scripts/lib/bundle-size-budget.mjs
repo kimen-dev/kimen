@@ -525,6 +525,18 @@ const NATIVE_AI_COMPOSITES_SHARED_DELTAS = {
   mcpServer: { raw: 283 },
 };
 
+// Select's managed positioning is bundled into the full and form surfaces.
+// Bundled zlib measurements plus 64 B give the ceilings below. The same
+// positioner reaches the standalone Select and its Wizard, Filter Bar, Form
+// and Time Slot Picker consumers. Their component ceilings use the same headroom.
+const SELECT_COMPATIBILITY_SHARED_DELTAS = {
+  mcpApps: { raw: 1833, gzip: 500, brotli: 403 },
+  mcpAppsForm: { raw: 7595, gzip: 2433, brotli: 1979 },
+  mcpServer: { raw: 1831, gzip: 401, brotli: 253 },
+  pages: { tenComponents: 2310 },
+  fullSheetPages: { tenComponents: 2310 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -571,6 +583,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     FORMS_DIALOG_SELECT_SHARED_DELTAS,
     NATIVE_NAVIGATION_C_SHARED_DELTAS,
     NATIVE_AI_COMPOSITES_SHARED_DELTAS,
+    SELECT_COMPATIBILITY_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
