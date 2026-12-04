@@ -447,7 +447,7 @@ test('size budgets derive defaults and one entry per declared composite group', 
   );
   assert.deepEqual(config[0].path, ['dist/components/ki-alpha.js', 'dist/components/ki-beta.js']);
   assert.equal(config[0].limit, '8700 B');
-  assert.equal(config[1].limit, '12199 B');
+  assert.equal(config[1].limit, '15274 B');
 });
 
 test('a composite takes its largest reviewed marginal ceiling without changing other ceilings', () => {
@@ -461,7 +461,7 @@ test('a composite takes its largest reviewed marginal ceiling without changing o
 
   assert.deepEqual(
     config.map(({ limit }) => limit),
-    ['9200 B', '12199 B', '8700 B', '12199 B'],
+    ['9200 B', '15274 B', '8700 B', '15274 B'],
   );
 });
 

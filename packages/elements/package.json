@@ -31,7 +31,7 @@
     "test": "node --test scripts/icon-modules.test.mjs scripts/prune-package-outputs.test.mjs && vitest run && vitest run --config vitest.node.config.ts",
     "test-browser": "vitest run --config vitest.browser.config.ts",
     "test:coverage": "vitest run --coverage --config vitest.browser.config.ts",
-    "size": "node scripts/run-size-limit.mjs && node scripts/page-weight.mjs",
+    "size": "node scripts/run-size-limit.mjs && node scripts/page-weight.mjs && node --test scripts/ssr-built.test.mjs && node scripts/ssr-size.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
@@ -112,7 +112,8 @@
         "inputs": [
           "default",
           "^default",
-          "componentBudget"
+          "componentBudget",
+          "{workspaceRoot}/specs/309-web-ssr-progressive-enhancement/release-baseline.json"
         ]
       },
       "storybook": {

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { SSR_CLIENT_BROTLI_ALLOWANCE } from '../../../scripts/lib/bundle-size-budget.mjs';
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
 import { readComponentMetadataByTag } from './component-metadata.mjs';
 
@@ -62,7 +63,8 @@ function componentLimit(members, metadataByTag, metric, ceiling) {
   const exceptions = members
     .map((tag) => metadataByTag.get(tag)?.sizeBudget?.[metric]?.brotli)
     .filter((bytes) => Number.isSafeInteger(bytes) && bytes > ceiling);
-  return `${String(Math.max(ceiling, ...exceptions))} B`;
+  const runtimeAllowance = metric === 'worstCase' ? SSR_CLIENT_BROTLI_ALLOWANCE : 0;
+  return `${String(Math.max(ceiling, ...exceptions) + runtimeAllowance)} B`;
 }
 
 export function createSizeLimitConfig({

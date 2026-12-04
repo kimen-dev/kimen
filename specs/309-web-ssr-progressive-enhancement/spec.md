@@ -100,7 +100,7 @@ together. Reserved IDs preserve the original acceptance references.
 
 ## Budgets and approval
 
-[Baselines and proposed ceilings](baselines.json) record server ESM raw, gzip
+[The NJ0 probe](baselines.json) and [the production baseline](release-baseline.json) record server ESM raw, gzip
 and Brotli bytes, client bytes with and without the hydrate target, and HTML
 over the same plain hosts. Measure an integrated reference route, a heavy
 composite and a repeated control. Record single-instance and route deltas.

@@ -472,10 +472,8 @@ export class KiSelect {
     const selectedElement = this.selectedOption?.element;
 
     if (Build.isBrowser) {
-      this.mutationObserver?.disconnect();
-      this.mutationObserver = new MutationObserver(() => {
-        this.reconcileRoster();
-      });
+      this.mutationObserver ??= new MutationObserver(() => { this.reconcileRoster(); });
+      this.mutationObserver.disconnect();
     }
 
     this.roster = options.map((element, index) => {

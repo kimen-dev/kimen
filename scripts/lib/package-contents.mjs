@@ -43,8 +43,9 @@ export const packageContentRules = Object.freeze({
     mapsEveryModule: false,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
-    // The 0.6.0 batch measures +58,259 B packed and +618,552 B unpacked.
-    budget: Object.freeze({ packed: 2_958_682, unpacked: 12_901_850 }),
+    // Spec 309 adds the Node ESM renderer and paired client runtime.
+    // The candidate measures approximately 3.41 MB packed and 14.88 MB unpacked.
+    budget: Object.freeze({ packed: 3_460_000, unpacked: 14_950_000 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,

@@ -1,12 +1,13 @@
 // @spec:309-web-ssr-progressive-enhancement
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { packageContentViolation } from '../../../scripts/lib/package-contents.mjs';
 import { sizeGateEsbuild } from './page-weight.mjs';
 
 const workspace = fileURLToPath(new URL('../../../', import.meta.url));
@@ -31,6 +32,15 @@ test('S3: an isolated packed ESM consumer typechecks and renders, with zero hydr
     const dependency = join(cwd, 'node_modules/@kimen/elements');
     await mkdir(dependency, { recursive: true });
     run('tar', ['-xf', pack.filename, '-C', dependency, '--strip-components', '1']);
+    const contents = await Promise.all(
+      pack.files.map(async ({ path }) => ({
+        name: `package/${path}`,
+        type: '0',
+        bytes: await readFile(join(dependency, path)),
+      })),
+    );
+    assert.equal(packageContentViolation('@kimen/elements', contents, pack.size), undefined);
+
     await writeFile(
       join(cwd, 'consumer.mts'),
       `
