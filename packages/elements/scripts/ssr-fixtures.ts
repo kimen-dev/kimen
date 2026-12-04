@@ -129,7 +129,8 @@ export const browserFixtures = {
       'tables',
       `<ki-table id="selectable" selectable><table><thead><tr><th>Setting</th></tr></thead>
       <tbody><tr data-key="language"><td>Language</td></tr></tbody></table></ki-table>
-      <ki-table id="loading" loading><table aria-busy="false"><tbody><tr><td>Region</td></tr></tbody></table></ki-table>`,
+      <ki-table id="loading" loading><table aria-busy="false"><tbody><tr><td>Region</td></tr></tbody></table></ki-table>
+      <ki-table id="cancelled" loading><table aria-busy="false"><tbody><tr><td>Account</td></tr></tbody></table></ki-table>`,
     ),
     registration: lazyRegistration,
   },

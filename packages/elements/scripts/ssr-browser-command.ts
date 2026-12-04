@@ -462,6 +462,12 @@ export const ssrTableVariants = defineBrowserCommand(
         controls: await fixture.locator('ki-table ki-checkbox, .ki-table-placeholder').count(),
       };
       if (mode === 'disabled') return { first, upgraded: false, errors };
+      const cancelled = fixture.locator('#cancelled');
+      const cancelledTable = cancelled.getByRole('table');
+      if ((await cancelledTable.getAttribute('aria-busy')) !== 'true') {
+        throw new Error('The delayed table must start busy');
+      }
+      await cancelled.evaluate((host) => host.removeAttribute('loading'));
       release();
       await selective
         .getByRole('checkbox', { name: 'Select all rows' })
@@ -469,7 +475,14 @@ export const ssrTableVariants = defineBrowserCommand(
       await table.locator('.ki-table-placeholder').waitFor({ state: 'attached' });
       await loading.evaluate((host) => host.removeAttribute('loading'));
       await table.locator('.ki-table-placeholder').waitFor({ state: 'detached' });
-      return { first, upgraded: (await table.getAttribute('aria-busy')) === 'false', errors };
+      await cancelled.locator('table[aria-busy="false"]').waitFor({ state: 'attached' });
+      return {
+        first,
+        upgraded:
+          (await table.getAttribute('aria-busy')) === 'false' &&
+          (await cancelledTable.getAttribute('aria-busy')) === 'false',
+        errors,
+      };
     }),
 );
 

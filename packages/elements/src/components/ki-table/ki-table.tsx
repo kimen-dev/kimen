@@ -162,6 +162,14 @@ export class KiTable {
       }
       return;
     }
+    const initialBusy = table?.getAttribute('data-ki-ssr-busy');
+    if (table && typeof initialBusy === 'string') {
+      table.removeAttribute('data-ki-ssr-busy');
+      if (table.getAttribute('aria-busy') === 'true') {
+        if (initialBusy) table.setAttribute('aria-busy', initialBusy);
+        else table.removeAttribute('aria-busy');
+      }
+    }
     if (this.table !== table) {
       this.removePlaceholder();
       this.selection.clear();
@@ -259,10 +267,7 @@ export class KiTable {
 
   private showPlaceholder(table: HTMLTableElement): void {
     if (!this.placeholder) {
-      const initialBusy = table.getAttribute('data-ki-ssr-busy');
-      this.previousBusy =
-        initialBusy === null ? table.getAttribute('aria-busy') : initialBusy || null;
-      table.removeAttribute('data-ki-ssr-busy');
+      this.previousBusy = table.getAttribute('aria-busy');
       this.placeholder = document.createElement('tbody');
     }
     table.setAttribute('aria-busy', 'true');
