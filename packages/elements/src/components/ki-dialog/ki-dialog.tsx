@@ -354,12 +354,12 @@ export class KiDialog {
   };
 
   private readonly handleCancel = (event: Event): void => {
-    if (this.requestingCommandClose || event.defaultPrevented) {
+    if (event.target !== this.dialog || this.requestingCommandClose || event.defaultPrevented) {
       return;
     }
 
     event.preventDefault();
-    if (this.dialog?.hasAttribute('data-fullscreen')) {
+    if (this.dialog.hasAttribute('data-fullscreen')) {
       this.requestFullscreenClose('escape');
     } else {
       this.acceptClose('escape');
@@ -416,9 +416,10 @@ export class KiDialog {
     return dismissal;
   }
 
-  private readonly handleNativeClose = (): void => {
+  private readonly handleNativeClose = (event: Event): void => {
+    if (event.target !== this.dialog) return;
     const dismissal =
-      this.dismissals.shift() ?? (this.dialog?.open ? undefined : this.acceptClose('method', true));
+      this.dismissals.shift() ?? (this.dialog.open ? undefined : this.acceptClose('method', true));
     if (!dismissal) return;
     const { opening, reason, reported } = dismissal;
 

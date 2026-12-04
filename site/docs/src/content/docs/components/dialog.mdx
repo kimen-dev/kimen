@@ -61,18 +61,19 @@ decision opens.
 
 ```ts
 let activeOpening: number | undefined;
-dialog.addEventListener('ki-open', ({ detail }) => {
-  activeOpening = detail.openingId;
+dialog.addEventListener('ki-open', (event) => {
+  if (event.target === dialog) activeOpening = event.detail.openingId;
 });
 dialog.addEventListener('ki-close', (event) => {
-  if (event.detail.openingId === activeOpening) {
+  if (event.target === dialog && activeOpening !== undefined && event.detail.openingId === activeOpening) {
     handleDismissal(event.detail.reason);
   }
 });
 ```
 
-React exposes the same events as `onKiOpen` and `onKiClose`. Read the ID
-from `event.detail`.
+The source check keeps nested popover and dialog events from changing the
+parent decision. React's `onKiOpen` and `onKiClose` callbacks already check
+the source. Read the ID from `event.detail`.
 
 ### Fullscreen
 
@@ -104,10 +105,10 @@ open, for example when the draft has unsaved changes. The button reports
 const dialog = document.querySelector('ki-dialog#event-dialog');
 
 dialog?.addEventListener('ki-close', (event) => {
-  if (event.cancelable && hasUnsavedChanges()) event.preventDefault();
+  if (event.target === dialog && event.cancelable && hasUnsavedChanges()) event.preventDefault();
 });
 dialog?.addEventListener('ki-confirm', async () => {
-  if (await saveEvent()) await dialog.close();
+  if (event.target === dialog && await saveEvent()) await dialog.close();
 });
 ```
 
@@ -135,5 +136,7 @@ it from the control that should receive focus again. Non-blocking feedback belon
 
 <script>
   const dialog = document.querySelector('ki-dialog#event-dialog');
-  dialog?.addEventListener('ki-confirm', () => void dialog.close());
+  dialog?.addEventListener('ki-confirm', (event) => {
+    if (event.target === dialog) void dialog.close();
+  });
 </script>

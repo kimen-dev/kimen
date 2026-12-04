@@ -1049,10 +1049,12 @@ describe('ki-dialog in a real browser', () => {
       const saves: string[] = [];
       let currentDecision: string | undefined;
       el.addEventListener('ki-open', (event) => {
+        if (event.target !== el) return;
         opened.push((event as CustomEvent<{ openingId: number }>).detail.openingId);
         currentDecision = el.heading;
       });
       el.addEventListener('ki-close', (event) => {
+        if (event.target !== el) return;
         const detail = (event as KiCloseEvent).detail;
         closed.push(detail);
         if (detail.openingId === opened.at(-1)) currentDecision = undefined;
