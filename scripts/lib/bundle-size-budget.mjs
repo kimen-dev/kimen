@@ -972,6 +972,12 @@ const DIALOG_DEFERRED_RENDER_SHARED_DELTAS = {
   mcpServer: { raw: 121 },
 };
 
+// Select with Stencil 4.45.6 measures 760,616 B for MCP startup Brotli
+// with bundled zlib. Retain the combined allowances and keep 64 B above it.
+const SELECT_STENCIL_4456_MERGE_SHARED_DELTAS = {
+  mcpServer: { brotli: 95 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1067,6 +1073,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DIALOG_PRESENTATION_QUEUE_SHARED_DELTAS,
     SSR_FORM_AND_OVERLAY_SHARED_DELTAS,
     DIALOG_DEFERRED_RENDER_SHARED_DELTAS,
+    SELECT_STENCIL_4456_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

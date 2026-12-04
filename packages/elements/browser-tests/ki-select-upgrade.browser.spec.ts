@@ -1,64 +1,105 @@
 // @spec:005-ki-select
 import { expect, it } from 'vitest';
-import { defineCustomElement as defineKiOption } from '../dist/components/ki-option.js';
-import { defineCustomElement as defineKiSelect } from '../dist/components/ki-select.js';
 
-it('S34 preserves a bare property authored before definition with eager and delayed options', async () => {
-  const form = document.createElement('form');
-  defineKiOption();
-  form.innerHTML = `
-    <ki-select name="omitted" label="Country" placeholder="Choose">
-      <ki-option value="">All</ki-option>
-    </ki-select>
-    <ki-select name="before" label="Country" placeholder="Choose">
-      <ki-option value="">All</ki-option>
-    </ki-select>
-    <ki-select name="delayed" label="Country" placeholder="Choose"></ki-select>
-    <ki-select name="declared" value="fr" label="Country" placeholder="Choose">
-      <ki-option value="">All</ki-option>
-      <ki-option value="fr">France</ki-option>
-    </ki-select>
-    <ki-select name="updated" value="fr" label="Country" placeholder="Choose">
-      <ki-option value="">All</ki-option>
-      <ki-option value="fr">France</ki-option>
-      <ki-option value="es">Spain</ki-option>
-    </ki-select>
-  `;
-  const controls = [...form.querySelectorAll<HTMLElement & { value: string }>('ki-select')];
-  const [, before, delayed, declared, updated] = controls;
-  if (!before || !delayed || !declared || !updated) throw new Error('missing pre-upgrade controls');
-  for (const control of [before, delayed, declared, updated]) control.value = '';
-  const labels = () =>
-    controls.map((el) => el.shadowRoot?.querySelector('[part="value"]')?.textContent);
+type Realm = Window & typeof globalThis & { selectFixtureReady: () => void };
+type Select = HTMLElement & { value: string };
 
-  document.body.append(form);
-  try {
-    expect(customElements.get('ki-select')).toBeUndefined();
-    defineKiSelect();
-    updated.setAttribute('value', 'es');
-    await expect.poll(labels).toEqual(['Choose', 'All', 'Choose', 'All', 'Spain']);
-    expect([...new FormData(form)]).toEqual([
-      ['before', ''],
-      ['declared', ''],
-      ['updated', 'es'],
-    ]);
-    expect(declared.getAttribute('value')).toBe('fr');
+const entrypoints = {
+  'per-tag modules': `
+    import { defineCustomElement as defineOption } from '/kimen-loader-fixture/dist/components/ki-option.js';
+    import { defineCustomElement as defineSelect } from '/kimen-loader-fixture/dist/components/ki-select.js';
+    defineOption();
+    defineSelect();
+  `,
+  'npm loader': `
+    import { defineCustomElements } from '/kimen-loader-fixture/loader/index.js';
+    await defineCustomElements();
+  `,
+  'site lazy bundle': "import '/kimen-loader-fixture/dist/kimen/kimen.esm.js';",
+};
 
-    delayed.append(
-      Object.assign(document.createElement('ki-option'), { value: '', textContent: 'All' }),
-    );
-    await expect.poll(labels).toEqual(['Choose', 'All', 'All', 'All', 'Spain']);
-    expect([...new FormData(form)]).toEqual([
-      ['before', ''],
-      ['delayed', ''],
-      ['declared', ''],
-      ['updated', 'es'],
-    ]);
+it.each(Object.entries(entrypoints))(
+  'S34 preserves empty property writes across definition and first render with %s',
+  async (_, entrypoint) => {
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    try {
+      const realm = frame.contentWindow as Realm;
+      const form = realm.document.createElement('form');
+      const addSelect = (name: string, defaultValue = '') => {
+        const select = realm.document.createElement('ki-select') as Select;
+        select.setAttribute('name', name);
+        select.setAttribute('label', 'Country');
+        select.setAttribute('placeholder', 'Choose');
+        if (defaultValue) select.setAttribute('value', defaultValue);
+        if (name !== 'delayed') {
+          select.innerHTML = `
+            <ki-option value="">All</ki-option>
+            <ki-option value="fr">France</ki-option>
+            <ki-option value="es">Spain</ki-option>
+          `;
+        }
+        form.append(select);
+        return select;
+      };
+      const label = (select: Select) => select.shadowRoot?.querySelector('[part="value"]');
+      const entries = () => [...new realm.FormData(form)];
 
-    form.reset();
-    await expect.poll(() => labels()[3]).toBe('France');
-    expect(new FormData(form).get('declared')).toBe('fr');
-  } finally {
-    form.remove();
-  }
-});
+      const omitted = addSelect('omitted');
+      const before = addSelect('before');
+      const delayed = addSelect('delayed');
+      const declared = addSelect('declared', 'fr');
+      const updated = addSelect('updated', 'fr');
+      for (const select of [before, delayed, declared, updated]) select.value = '';
+      realm.document.body.append(form);
+
+      expect(realm.customElements.get('ki-select')).toBeUndefined();
+      const script = realm.document.createElement('script');
+      script.type = 'module';
+      script.textContent = `${entrypoint}\nglobalThis.selectFixtureReady();`;
+      const loaded = new Promise<void>((resolve, reject) => {
+        realm.selectFixtureReady = resolve;
+        script.addEventListener('error', reject, { once: true });
+      });
+      realm.document.head.append(script);
+      await loaded;
+      await realm.customElements.whenDefined('ki-select');
+      updated.setAttribute('value', 'es');
+
+      const after = addSelect('after');
+      const afterDeclared = addSelect('after-declared', 'fr');
+      for (const select of [after, afterDeclared]) {
+        expect(label(select)?.textContent).toBeUndefined();
+        select.value = '';
+      }
+
+      const labels = () =>
+        [omitted, before, delayed, declared, updated, after, afterDeclared].map(
+          (select) => label(select)?.textContent,
+        );
+      await expect.poll(labels).toEqual(['Choose', 'All', 'Choose', 'All', 'Spain', 'All', 'All']);
+      expect(entries()).toEqual([
+        ['before', ''],
+        ['declared', ''],
+        ['updated', 'es'],
+        ['after', ''],
+        ['after-declared', ''],
+      ]);
+      expect(declared.getAttribute('value')).toBe('fr');
+      expect(afterDeclared.getAttribute('value')).toBe('fr');
+
+      delayed.innerHTML = '<ki-option value="">All</ki-option>';
+      await expect.poll(() => label(delayed)?.textContent).toBe('All');
+      expect(new realm.FormData(form).get('delayed')).toBe('');
+
+      form.reset();
+      await expect
+        .poll(() => [label(declared)?.textContent, label(afterDeclared)?.textContent])
+        .toEqual(['France', 'France']);
+      expect(new realm.FormData(form).get('declared')).toBe('fr');
+      expect(new realm.FormData(form).get('after-declared')).toBe('fr');
+    } finally {
+      frame.remove();
+    }
+  },
+);
