@@ -148,7 +148,7 @@ it('S5 S6 S16 discards touch events across an animated inline Drawer reopen', as
   const closeB = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>();
   const motion = { motion: true };
   const sample = (open: boolean, onKiClose?: KiDrawerProps['onKiClose']) =>
-    drawer({ open, modal: false, placement: 'bottom', onKiClose });
+    drawer({ open, modal: false, placement: 'bottom', ...(onKiClose && { onKiClose }) });
   const view = await renderOverlay(sample(true), motion);
   const handle = () => screen.getByTestId('kimen-drawer-handle');
   const start = { nativeEvent: { identifier: 0, pageX: 0, pageY: 0 } };
