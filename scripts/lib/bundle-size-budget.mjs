@@ -503,6 +503,13 @@ const INITIAL_HTML_GEOMETRY_SHARED_DELTAS = {
   mcpServer: { raw: 1112 },
 };
 
+// Explicit Card reflection and equal Avatar host boxes reach the shared MCP
+// artifacts. Measured raw: 1,989,407 B Apps and 4,432,234 B startup, plus 64 B.
+const INITIAL_HTML_GEOMETRY_REVIEW_SHARED_DELTAS = {
+  mcpApps: { raw: 519 },
+  mcpServer: { raw: 519 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -547,6 +554,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
     INITIAL_HTML_GEOMETRY_SHARED_DELTAS,
+    INITIAL_HTML_GEOMETRY_REVIEW_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

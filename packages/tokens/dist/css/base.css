@@ -10,8 +10,10 @@
 
 :where(ki-avatar:is(:not(:defined), :not(.hydrated)):not([hidden], ki-avatar-group > ki-avatar)) {
   display: inline-flex;
+  flex: none;
   inline-size: var(--ki-avatar-md-size);
   block-size: var(--ki-avatar-md-size);
+  vertical-align: middle;
 }
 
 :where(ki-avatar:is(:not(:defined), :not(.hydrated)):not([hidden], ki-avatar-group > ki-avatar)[size="xxs"]) {

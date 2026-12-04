@@ -125,7 +125,7 @@ Feature: Avatar
 
   # S18
   Scenario: A standalone avatar keeps its size when it registers
-    Given visible standalone avatars with a named, omitted or unknown size and the page contract
+    Given standalone avatars in stretched rows and next to text with the page contract
     When the avatars register
-    Then each keeps its initial token-sized box
+    Then each keeps its initial token-sized box and its position beside text
     And the omitted and unknown sizes occupy the medium box

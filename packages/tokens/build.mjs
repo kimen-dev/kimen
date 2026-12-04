@@ -374,8 +374,10 @@ const pageContractCss = `:root {
 
 :where(${pendingAvatar}) {
   display: inline-flex;
+  flex: none;
   inline-size: var(--ki-avatar-md-size);
   block-size: var(--ki-avatar-md-size);
+  vertical-align: middle;
 }
 
 ${avatarSizeFallbacks.join('\n\n')}

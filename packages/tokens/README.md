@@ -132,6 +132,8 @@ alongside the core and base sheets, or use the full token sheet plus base.
 Supply `size` in the initial markup to select the token. An omitted or unknown
 size uses `--ki-avatar-md-size`. Avatar groups have their own layout and size
 their members after registration.
+The host keeps its square in stretched flex rows and stays centered at the
+same alignment next to inline text when it renders.
 
 Skipping it is supported in both schemes: the page keeps the browser's own
 canvas and text colour for the active scheme, and every component stays

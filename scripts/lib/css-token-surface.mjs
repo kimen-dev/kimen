@@ -824,11 +824,14 @@ const PENDING_AVATAR =
   ':where(ki-avatar:is(:not(:defined),:not(.hydrated)):not([hidden],ki-avatar-group>ki-avatar))';
 
 function isPreRegistrationLayout(rule, property, value) {
-  return (
-    property === 'display' &&
-    ((PRE_REGISTRATION.test(rule.selector) && value === 'block') ||
-      (rule.selector === PENDING_AVATAR && value === 'inline-flex'))
-  );
+  if (rule.selector === PENDING_AVATAR) {
+    return (
+      (property === 'display' && value === 'inline-flex') ||
+      (property === 'flex' && value === 'none') ||
+      (property === 'vertical-align' && value === 'middle')
+    );
+  }
+  return PRE_REGISTRATION.test(rule.selector) && property === 'display' && value === 'block';
 }
 
 /**
