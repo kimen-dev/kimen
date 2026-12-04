@@ -14,7 +14,10 @@ import {
   parseArguments,
   requiresFullSuite,
 } from '../gates/classify-ci-scope.mjs';
-import { requiresBrowserVerification } from '../gates/dependency-browser-impact.mjs';
+import {
+  dependencyChangeNeedsBrowser,
+  requiresBrowserVerification,
+} from '../gates/dependency-browser-impact.mjs';
 import { selectWorkflowTestFiles } from '../run-infra-tests.mjs';
 
 const both = (files) => ({
@@ -422,4 +425,34 @@ test('browser infrastructure dependencies retain Chromium verification', () => {
 
 test('unrelated dependency bumps avoid Chromium startup', () => {
   assert.equal(requiresBrowserVerification(['size-limit', 'zod', '@types/node']), false);
+});
+
+test('SSR dependencies select Chromium even when peer ranges stay unchanged', () => {
+  const files = ['packages/react/package.json', 'pnpm-lock.yaml'];
+  for (const name of [
+    'react',
+    'react-dom',
+    'next',
+    '@types/react',
+    '@types/react-dom',
+    '@stencil/core',
+  ]) {
+    const execute = (_, [, path]) =>
+      JSON.stringify({
+        devDependencies: { [name]: path.startsWith('base:') ? '1.0.0' : '1.1.0' },
+        peerDependencies: { [name]: '^1.0.0' },
+      });
+    assert.equal(
+      dependencyChangeNeedsBrowser({
+        base: 'base',
+        head: 'head',
+        files: files.slice(0, 1),
+        execute,
+      }),
+      true,
+      name,
+    );
+  }
+  const execute = () => '{"devDependencies":{"zod":"4"}}';
+  assert.equal(dependencyChangeNeedsBrowser({ base: 'base', head: 'head', files, execute }), true);
 });

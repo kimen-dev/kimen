@@ -81,7 +81,8 @@ run_dependency_gate infra-tests pnpm run test:infra
 run_dependency_gate capabilities pnpm run check:capabilities
 run_dependency_gate test pnpm exec nx affected -t test --base="$BASE_SHA" --head="$HEAD_SHA" --nxBail=true
 run_dependency_gate size pnpm exec nx affected -t size --base="$BASE_SHA" --head="$HEAD_SHA" --nxBail=true
-if [ "$(node scripts/gates/dependency-browser-impact.mjs --base "$BASE_SHA" --head "$HEAD_SHA")" = 'true' ]; then
+browser_needed="$(node scripts/gates/dependency-browser-impact.mjs --base "$BASE_SHA" --head "$HEAD_SHA")" || exit 1
+if [ "$browser_needed" = 'true' ]; then
   run_dependency_gate browser bash scripts/gates/gates-browser.sh chromium
 fi
 if grep -q $'\tpartial$' "$KIMEN_GATE_EVIDENCE_FILE"; then
