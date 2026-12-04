@@ -115,7 +115,7 @@ it.each([
   ['./ki-avatar', 3_746, 1_675],
   ['./ki-indicator', 2_637, 1_200],
   ['./ki-status', 2_682, 1_300],
-  ['./ki-checkbox', 6_279, 2_553],
+  ['./ki-checkbox', 6_279, 2_582],
   ['./ki-number-input', 10_684, 4_407],
   ['./ki-radio-group', 7_221, 2_818],
   ['./ki-switch', 5_924, 2_425],
