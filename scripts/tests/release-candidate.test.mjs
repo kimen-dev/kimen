@@ -961,6 +961,44 @@ test('measurement reports every staged tarball and proposed caps even when a bud
   await assert.rejects(buildFixture(t, fixture), /@kimen\/emitter unpacks to/u);
 });
 
+test('S7 dry run reports all package violations and continues after staging failure', async (t) => {
+  const fixture = await createRepositoryFixture(t);
+  const { packed, unpacked } = packageContentRules['@kimen/emitter'].budget;
+  await writeInPackage(
+    fixture,
+    '@kimen/emitter',
+    'dist/index.js',
+    mappedModule(
+      `// ${randomBytes(packed + 4096).toString('base64')}\n// ${'a'.repeat(unpacked)}\nexport {};`,
+      'index.js',
+    ),
+  );
+  await writeInPackage(fixture, '@kimen/emitter', 'dist/discard.spec.js', 'export {};\n');
+  await rm(join(fixture.packages['@kimen/angular'], 'dist'), { recursive: true });
+
+  await assert.rejects(buildFixture(t, fixture, { mode: 'dry-run', tag: null }), (error) => {
+    assert.match(error.message, /@kimen\/emitter tarball ships tests/u);
+    assert.match(error.message, /@kimen\/emitter tarball is \d+ B, over/u);
+    assert.match(error.message, /@kimen\/emitter unpacks to \d+ B, over/u);
+    assert.match(error.message, /@kimen\/angular[^\n]*dist/u);
+    return true;
+  });
+
+  const { measureCandidatePackages } = await loadSubject();
+  const report = await measureCandidatePackages({
+    repositoryRoot: fixture.root,
+    packageDirectories: fixture.packageDirectories,
+  });
+  assert.equal(report.packages.length, packageNames.length);
+  assert.match(
+    report.packages.find(({ name }) => name === '@kimen/emitter').violation,
+    /unpacks to/u,
+  );
+  const angular = report.packages.find(({ name }) => name === '@kimen/angular');
+  assert.equal(angular.packed, null);
+  assert.match(angular.violation, /dist/u);
+});
+
 test('measurement uses the pinned compressor for the same tarball verified by the candidate', async (t) => {
   const fixture = await createRepositoryFixture(t);
   const built = await buildFixture(t, fixture);

@@ -19,6 +19,16 @@ async function manifest(directory, value) {
   await writeFile(join(directory, 'package.json'), JSON.stringify(value));
 }
 
+async function pack(directory, value) {
+  const source = join(directory, 'source');
+  await manifest(join(source, 'package'), value);
+  const archive = join(directory, 'candidate.tgz');
+  execFileSync('tar', ['--format=ustar', '-czf', archive, '-C', source, 'package'], {
+    env: { ...process.env, COPYFILE_DISABLE: '1' },
+  });
+  return archive;
+}
+
 async function linkDependency(importerModules, name, target) {
   const link = join(importerModules, name);
   await mkdir(dirname(link), { recursive: true });
@@ -38,21 +48,20 @@ async function fixture(optionalDependencies) {
   const workspace = join(directory, 'workspace');
   const tokens = join(workspace, 'packages/tokens/node_modules');
   const dependencies = { 'fixture-a': '1.0.0', 'fixture-b': '1.0.0' };
-  const source = join(directory, 'source');
-  await manifest(join(source, 'package'), {
+  const archive = await pack(directory, {
     name: '@kimen/tokens',
     version: '1.0.0',
     dependencies,
     optionalDependencies,
   });
-  const archive = join(directory, 'tokens.tgz');
-  execFileSync('tar', ['--format=ustar', '-czf', archive, '-C', source, 'package'], {
-    env: { ...process.env, COPYFILE_DISABLE: '1' },
-  });
   const a = await storedPackage(workspace, 'fixture-a', '1.0.0', { 'fixture-lib': '^1.0.0' });
   const b = await storedPackage(workspace, 'fixture-b', '1.0.0', { 'fixture-lib': '^1.0.0' });
   const first = await storedPackage(workspace, 'fixture-lib', '1.1.0');
   const second = await storedPackage(workspace, 'fixture-lib', '2.0.0');
+  await writeFile(
+    join(workspace, 'pnpm-workspace.yaml'),
+    'overrides:\n  fixture-b>fixture-lib: 2.0.0\n',
+  );
   await Promise.all([
     linkDependency(tokens, 'fixture-a', a.directory),
     linkDependency(tokens, 'fixture-b', b.directory),
@@ -97,6 +106,60 @@ it('S8 locks a pnpm consumer when an optional dependency is absent from the work
     managers: ['pnpm'],
   });
   const lock = await readFile(join(root, 'pnpm-lock.yaml'), 'utf8');
-  expect(lock).toContain('tarball: file:tarballs/tokens.tgz');
+  expect(lock).toMatch(/tarball: file:tarballs\/[^/]+\/candidate\.tgz/u);
   expect(lock).not.toContain('fixture-optional');
+});
+
+it('S8 rejects a packed React peer range that stock npm could previously override', async () => {
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'kimen-incompatible-peer-')));
+  scratch.push(directory);
+  const workspace = join(directory, 'workspace');
+  const wrapper = join(workspace, 'packages/react');
+  const react = await storedPackage(workspace, 'react', '19.3.1');
+  await linkDependency(join(wrapper, 'node_modules'), 'react', react.directory);
+  await writeFile(join(workspace, 'pnpm-workspace.yaml'), 'overrides:\n  react: 19.3.1\n');
+  const archive = await pack(directory, {
+    name: '@kimen/react',
+    version: '1.2.3',
+    peerDependencies: { react: '=99.0.0' },
+  });
+  const root = join(directory, 'consumer');
+  await mkdir(root);
+  await expect(
+    installLockedConsumer({
+      root,
+      repositoryRoot: workspace,
+      importer: wrapper,
+      frameworks: ['react@19.3.1'],
+      tarballs: new Map([['@kimen/react', archive]]),
+      managers: ['npm'],
+    }),
+  ).rejects.toThrow(/@kimen\/react@1\.2\.3 peerDependencies\.react requires =99\.0\.0.*19\.3\.1/u);
+});
+
+it('S8 checks declared ranges between candidate tarballs', async () => {
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'kimen-incompatible-candidate-')));
+  scratch.push(directory);
+  const elements = await pack(join(directory, 'elements'), {
+    name: '@kimen/elements',
+    version: '1.2.3',
+  });
+  const tokens = await pack(join(directory, 'tokens'), {
+    name: '@kimen/tokens',
+    version: '1.2.3',
+    dependencies: { '@kimen/elements': '^2.0.0' },
+  });
+  await expect(
+    installLockedConsumer({
+      root: join(directory, 'consumer'),
+      repositoryRoot: directory,
+      tarballs: new Map([
+        ['@kimen/elements', elements],
+        ['@kimen/tokens', tokens],
+      ]),
+      managers: ['npm'],
+    }),
+  ).rejects.toThrow(
+    /@kimen\/tokens@1\.2\.3 dependencies\.@kimen\/elements requires \^2\.0\.0.*1\.2\.3/u,
+  );
 });

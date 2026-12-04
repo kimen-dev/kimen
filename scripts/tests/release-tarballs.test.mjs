@@ -95,7 +95,7 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
     `import { appendFileSync } from 'node:fs';
       const engine = process.env.KIMEN_BROWSER_ENGINE;
       appendFileSync(${JSON.stringify(calls)}, JSON.stringify([engine, ...process.argv.slice(2)]) + '\\n');
-      if (engine === 'firefox') process.exitCode = 9;`,
+      `,
   );
   const cache = options.env.KIMEN_CONSUMER_CACHE_DIR;
   const offline = spawnSync('bash', ['scripts/gates/gates-suite.sh'], options);
@@ -123,17 +123,39 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
   ]);
   assert.doesNotMatch(offline.stdout, /── GATE test-browser/u);
 
-  // S6 checks the same immutable archive even after the Firefox probe fails.
+  // S6 checks the same immutable archive even after the regular Firefox suite fails.
+  const suites = join(checkout, 'suites');
+  await writeFile(
+    join(gates, 'gates-core.sh'),
+    'echo "core $KIMEN_GATE_SCOPE" >>"$FIXTURE_SUITES"\n',
+  );
+  await writeFile(
+    join(gates, 'gates-browser.sh'),
+    'echo "$1 $KIMEN_GATE_SCOPE ${KIMEN_BROWSER_SHARD:-all}" >>"$FIXTURE_SUITES"\n' +
+      '[ "$1" != firefox ] || exit 9\n',
+  );
   await writeFile(calls, '');
   const releaseCandidate = join(checkout, 'release-candidate');
   const releaseMode = spawnSync(
     'bash',
     ['scripts/gates/gates-tarballs.sh', '--release', releaseCandidate, cache],
-    options,
+    {
+      ...options,
+      env: {
+        ...options.env,
+        FIXTURE_SUITES: suites,
+        KIMEN_GATE_SCOPE: 'affected',
+        KIMEN_BROWSER_SHARD: '1/4',
+      },
+    },
   );
   assert.equal(releaseMode.status, 9, releaseMode.stderr);
   const workflowRelease = await readFile(new URL('.github/workflows/release.yml', root), 'utf8');
   const engines = /engine: \[([^\]]+)\]/u.exec(workflowRelease)[1].split(', ');
+  assert.deepEqual((await readFile(suites, 'utf8')).trim().split('\n'), [
+    'core full',
+    ...engines.map((engine) => `${engine} full all`),
+  ]);
   assert.deepEqual(
     (await readFile(calls, 'utf8')).trim().split('\n').map(JSON.parse).slice(1),
     engines.map((engine) => [
@@ -146,5 +168,9 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
       cache,
     ]),
   );
-  assert.match(releaseMode.stdout, /chromium.*exit 0[\s\S]*firefox.*exit 9[\s\S]*webkit.*exit 0/u);
+  assert.match(
+    releaseMode.stdout,
+    /Browser suite chromium exit 0[\s\S]*Browser suite firefox exit 9[\s\S]*Browser suite webkit exit 0/u,
+  );
+  assert.match(releaseMode.stdout, /Packed consumer webkit exit 0/u);
 });

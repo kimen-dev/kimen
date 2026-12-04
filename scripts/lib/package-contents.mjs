@@ -572,11 +572,6 @@ export function reachablePaths(files, manifest, assets) {
   return reached;
 }
 
-/**
- * The first rule a packed tarball breaks, as an error message, or undefined.
- * `entries` are the parsed tar entries (names under `package/`), `packedSize`
- * the gzip tarball length.
- */
 /** Modules whose sources are entirely generated, so their maps repeat the shipped glue. */
 export function generatedModulesWithoutMaps(rules, paths) {
   return [
@@ -585,9 +580,17 @@ export function generatedModulesWithoutMaps(rules, paths) {
   ];
 }
 
-export function packageContentViolation(name, entries, packedSize) {
+/**
+ * Yield the rules a packed tarball breaks in diagnostic order.
+ * `entries` are the parsed tar entries (names under `package/`), `packedSize`
+ * the gzip tarball length.
+ */
+export function* packageContentViolations(name, entries, packedSize) {
   const rules = packageContentRules[name];
-  if (rules === undefined) return `${name} has no package content rules`;
+  if (rules === undefined) {
+    yield `${name} has no package content rules`;
+    return;
+  }
   const files = new Map();
   for (const entry of entries) {
     if (entry.type === '0' && entry.name.startsWith('package/')) {
@@ -598,13 +601,13 @@ export function packageContentViolation(name, entries, packedSize) {
 
   for (const [label, test, remedy] of FORBIDDEN_PATHS) {
     const found = paths.filter(test);
-    if (found.length > 0) return describe(name, label, found, remedy);
+    if (found.length > 0) yield describe(name, label, found, remedy);
   }
   const absolute = paths.filter(
     (path) => DECLARATION.test(path) && ABSOLUTE_PATH_IN_TEXT.test(text(files.get(path))),
   );
   if (absolute.length > 0) {
-    return describe(
+    yield describe(
       name,
       'declarations naming an absolute build path in',
       absolute,
@@ -618,7 +621,7 @@ export function packageContentViolation(name, entries, packedSize) {
     .filter(([, map]) => map?.sources.some((source) => ABSOLUTE_SOURCE.test(String(source))))
     .map(([path]) => path);
   if (absoluteSources.length > 0) {
-    return describe(
+    yield describe(
       name,
       'source maps naming an absolute build path in',
       absoluteSources,
@@ -627,7 +630,7 @@ export function packageContentViolation(name, entries, packedSize) {
   }
   const maps = sourceMaps.filter(([, map]) => !embedsSources(map)).map(([path]) => path);
   if (maps.length > 0) {
-    return describe(
+    yield describe(
       name,
       'source maps without their sources',
       maps,
@@ -638,7 +641,7 @@ export function packageContentViolation(name, entries, packedSize) {
     sourceMapTargets(path, files.get(path)).some((target) => !files.has(target)),
   );
   if (dangling.length > 0) {
-    return describe(
+    yield describe(
       name,
       'links to source maps it does not ship in',
       dangling,
@@ -652,7 +655,7 @@ export function packageContentViolation(name, entries, packedSize) {
       (files.has(module) && sourceMapTargets(module, files.get(module)).length > 0),
   );
   if (mappedAnyway.length > 0) {
-    return describe(
+    yield describe(
       name,
       'a source map for the unmapped generated modules',
       mappedAnyway,
@@ -664,7 +667,7 @@ export function packageContentViolation(name, entries, packedSize) {
       (path) => SCRIPT.test(path) && !unmapped.has(path) && !files.has(`${path}.map`),
     );
     if (unmappedScripts.length > 0) {
-      return describe(
+      yield describe(
         name,
         'modules without a source map',
         unmappedScripts,
@@ -680,26 +683,31 @@ export function packageContentViolation(name, entries, packedSize) {
     manifest = null;
   }
   if (manifest === null || typeof manifest !== 'object') {
-    return `${name} tarball has no readable package/package.json`;
-  }
-  const reached = reachablePaths(files, manifest, rules.assets);
-  const unreachable = paths.filter((path) => !reached.has(path));
-  if (unreachable.length > 0) {
-    return describe(
-      name,
-      'files no export, manifest field, metadata asset or import reaches',
-      unreachable,
-      'stop packing them, or declare the entry point that uses them',
-    );
+    yield `${name} tarball has no readable package/package.json`;
+  } else {
+    const reached = reachablePaths(files, manifest, rules.assets);
+    const unreachable = paths.filter((path) => !reached.has(path));
+    if (unreachable.length > 0) {
+      yield describe(
+        name,
+        'files no export, manifest field, metadata asset or import reaches',
+        unreachable,
+        'stop packing them, or declare the entry point that uses them',
+      );
+    }
   }
 
   const unpackedSize = [...files.values()].reduce((total, bytes) => total + bytes.length, 0);
   const budget = packageContentBudget(name);
   if (packedSize > budget.packed) {
-    return `${name} tarball is ${packedSize} B, over its ${budget.packed} B budget; raising it needs the founder's approval`;
+    yield `${name} tarball is ${packedSize} B, over its ${budget.packed} B budget; raising it needs the founder's approval`;
   }
   if (unpackedSize > budget.unpacked) {
-    return `${name} unpacks to ${unpackedSize} B, over its ${budget.unpacked} B budget; raising it needs the founder's approval`;
+    yield `${name} unpacks to ${unpackedSize} B, over its ${budget.unpacked} B budget; raising it needs the founder's approval`;
   }
-  return undefined;
+}
+
+/** The first broken rule for callers that only need to fail closed. */
+export function packageContentViolation(name, entries, packedSize) {
+  return packageContentViolations(name, entries, packedSize).next().value;
 }

@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 offline=false
+release=false
 engines=(chromium)
 case "$#:${1:-}" in
   0:)
@@ -17,6 +18,7 @@ case "$#:${1:-}" in
     cache="$3"
     offline=true
     if [ "$1" = --release ]; then
+      release=true
       engines=(chromium firefox webkit)
     fi
     ;;
@@ -41,23 +43,44 @@ fi
 
 mkdir -p "$candidate"
 export NPM_CONFIG_OFFLINE=true npm_config_offline=true pnpm_config_offline=true
-result="$candidate/candidate-result.json"
-candidate_json="$(build_candidate)"
-printf '%s\n' "$candidate_json" >"$result"
-digest="$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).candidateSha256' "$result")"
-archive="$candidate/candidate.tar"
-printf 'Retained dry-run candidate at %s (%s)\n' "$archive" "$digest"
-
 status=0
-node scripts/release/candidate-cli.mjs smoke \
-  --archive "$archive" --sha256 "$digest" --npm-cache "$cache/npm" || status=$?
-for engine in "${engines[@]}"; do
-  engine_status=0
-  log="$candidate/consumer-$engine.log"
-  KIMEN_BROWSER_ENGINE="$engine" node scripts/release/packed-consumer.mjs \
-    --archive "$archive" --sha256 "$digest" --cache-dir "$cache" >"$log" 2>&1 || engine_status=$?
+run_audit() {
+  local label="$1" log="$2" check_status=0
+  shift 2
+  "$@" >"$log" 2>&1 || check_status=$?
   cat "$log"
-  printf 'Packed consumer %s exit %s (%s)\n' "$engine" "$engine_status" "$log"
-  if [ "$engine_status" != 0 ]; then status="$engine_status"; fi
+  printf '%s exit %s (%s)\n' "$label" "$check_status" "$log"
+  if [ "$check_status" != 0 ]; then status="$check_status"; fi
+}
+
+if [ "$release" = true ]; then
+  export KIMEN_GATE_SCOPE=full KIMEN_REQUIRE_ANIMATION_BASELINES=1
+  unset KIMEN_BROWSER_SHARD
+  run_audit 'Core suites' "$candidate/core.log" bash scripts/gates/gates-core.sh
+fi
+
+result="$candidate/candidate-result.json"
+digest=''
+if build_candidate >"$result"; then
+  digest="$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).candidateSha256' "$result")"
+  archive="$candidate/candidate.tar"
+  printf 'Retained dry-run candidate at %s (%s)\n' "$archive" "$digest"
+  run_audit 'Node consumer' "$candidate/consumer-node.log" node scripts/release/candidate-cli.mjs smoke \
+    --archive "$archive" --sha256 "$digest" --npm-cache "$cache/npm"
+else
+  status=$?
+  printf 'Candidate build exit %s. Packed consumers could not run.\n' "$status" >&2
+fi
+
+for engine in "${engines[@]}"; do
+  if [ "$release" = true ]; then
+    run_audit "Browser suite $engine" "$candidate/browser-$engine.log" \
+      bash scripts/gates/gates-browser.sh "$engine"
+  fi
+  if [ -n "$digest" ]; then
+    run_audit "Packed consumer $engine" "$candidate/consumer-$engine.log" \
+      env KIMEN_BROWSER_ENGINE="$engine" node scripts/release/packed-consumer.mjs \
+      --archive "$archive" --sha256 "$digest" --cache-dir "$cache"
+  fi
 done
 exit "$status"

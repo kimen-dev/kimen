@@ -6,3 +6,4 @@
 - Validate published tarball contents, package size budgets, and package entry points in required CI. Run the consumer contract fixtures in core and in Chromium.
 - Check that the packed Elements loader requests only displayed components in both esbuild and Vite.
 - Resolve packed consumers from the frozen workspace installation and run the offline release audit across Chromium, Firefox, and WebKit.
+- Verify each documented install in an isolated project, enforce published dependency ranges, and report package and browser audit failures together.

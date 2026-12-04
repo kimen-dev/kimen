@@ -328,11 +328,11 @@ describe('packed consumer mutation boundary', () => {
         calls.push('archive');
         return llms;
       },
-      installTarballs: async (_options, examples) => {
-        calls.push(`install:${examples.length}`);
+      installTarballs: async (_options, example) => {
+        calls.push(`install:${example.command}`);
         return {
           consumerDirectory: '/outside/consumer',
-          installationRuns: [{ command: examples[0].command, manager: 'pnpm', status: 'passed' }],
+          manager: 'pnpm',
         };
       },
       loadInstalledPackage: async (_consumerDirectory, name) => {
@@ -379,7 +379,7 @@ describe('packed consumer mutation boundary', () => {
       'mkdir:/outside',
       'read:/candidate/llms.txt',
       'archive',
-      'install:1',
+      'install:pnpm add @kimen/elements @kimen/tokens',
       'package:@kimen/elements',
       'package:@kimen/tokens',
       'regular:packed llms.txt:/outside/consumer/node_modules/@kimen/elements/llms.txt',
@@ -825,7 +825,7 @@ describe('packed consumer mutation boundary', () => {
     );
   });
 
-  it('S8 installs each documented manager through the locked consumer entry point', async () => {
+  it('S8 passes the documented manager, action, and package selection to the locked installer', async () => {
     const root = await temporaryRoot();
     const options = {
       'cache-dir': join(root, 'cache'),
@@ -833,12 +833,12 @@ describe('packed consumer mutation boundary', () => {
       'elements-tarball': join(root, 'elements.tgz'),
       'tokens-tarball': join(root, 'tokens.tgz'),
     };
-    const examples = consumerContractModule.extractInstallExamples(
-      'Run `pnpm add @kimen/elements @kimen/tokens` and `npm install @kimen/elements @kimen/tokens`.',
+    const [example] = consumerContractModule.extractInstallExamples(
+      'Run `npm i @kimen/elements @kimen/tokens`.',
     );
     const installCalls = [];
 
-    const result = await consumerContractModule.installTarballs(options, examples, {
+    const result = await consumerContractModule.installTarballs(options, example, {
       installLockedConsumer: async (inputs) => {
         installCalls.push(inputs);
       },
@@ -846,24 +846,15 @@ describe('packed consumer mutation boundary', () => {
 
     expect(result).toEqual({
       consumerDirectory: await realpath(options['consumer-dir']),
-      installationRuns: [
-        {
-          command: 'pnpm add @kimen/elements @kimen/tokens',
-          manager: 'pnpm',
-          status: 'passed',
-        },
-        {
-          command: 'npm install @kimen/elements @kimen/tokens',
-          manager: 'npm',
-          status: 'passed',
-        },
-      ],
+      manager: 'npm',
     });
     expect(installCalls).toEqual([
       {
         root: result.consumerDirectory,
         cacheDirectory: await realpath(options['cache-dir']),
-        managers: new Set(['pnpm', 'npm']),
+        managers: ['npm'],
+        requestedPackages: ['@kimen/elements', '@kimen/tokens'],
+        action: 'i',
         tarballs: new Map([
           ['@kimen/elements', options['elements-tarball']],
           ['@kimen/tokens', options['tokens-tarball']],
@@ -882,14 +873,12 @@ describe('packed consumer mutation boundary', () => {
       'elements-tarball': join(dirtyRoot, 'elements.tgz'),
       'tokens-tarball': join(dirtyRoot, 'tokens.tgz'),
     };
-    const examples = [
-      {
-        command: 'pnpm add @kimen/elements @kimen/tokens',
-        packages: ['@kimen/elements', '@kimen/tokens'],
-      },
-    ];
+    const example = {
+      command: 'pnpm add @kimen/elements @kimen/tokens',
+      packages: ['@kimen/elements', '@kimen/tokens'],
+    };
     await expect(
-      consumerContractModule.installTarballs(base, examples, { runCommand: () => ({ status: 0 }) }),
+      consumerContractModule.installTarballs(base, example, { runCommand: () => ({ status: 0 }) }),
     ).rejects.toThrow(/empty|clean/iu);
 
     const symlinkRoot = await temporaryRoot();
@@ -900,7 +889,7 @@ describe('packed consumer mutation boundary', () => {
     await expect(
       consumerContractModule.installTarballs(
         { ...base, 'cache-dir': join(symlinkRoot, 'cache'), 'consumer-dir': consumerLink },
-        examples,
+        example,
         { runCommand: () => ({ status: 0 }) },
       ),
     ).rejects.toThrow(/symbolic link/iu);
@@ -914,7 +903,7 @@ describe('packed consumer mutation boundary', () => {
           'cache-dir': join(nestedConsumer, 'cache'),
           'consumer-dir': nestedConsumer,
         },
-        examples,
+        example,
         { runCommand: () => ({ status: 0 }) },
       ),
     ).rejects.toThrow(/cache directory.*outside/iu);
@@ -928,7 +917,7 @@ describe('packed consumer mutation boundary', () => {
           'cache-dir': join(workspaceRoot, 'cache'),
           'consumer-dir': externalConsumer,
         },
-        examples,
+        example,
         {
           realpath: async (path) =>
             path === externalConsumer

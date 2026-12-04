@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
+  copyFile,
   mkdir,
   mkdtemp,
   readFile,
@@ -375,28 +376,74 @@ test('@spec:018-project-integrity-hardening S8 rejects one bare package name res
   );
 });
 
-test('@spec:018-project-integrity-hardening S8 executes every documented pnpm and npm install after replacing package names with tarballs', async (t) => {
+test('@spec:018-project-integrity-hardening S8 rejects incomplete alternative install commands', async (t) => {
   const fixture = await createConsumerFixture(t, {
     importPath: hiddenImport,
-    tokenDependencies: { '@csstools/css-tokenizer': '4.0.3' },
-    installCommands: [
-      'pnpm add @kimen/elements @kimen/tokens',
-      'npm install @kimen/elements @kimen/tokens',
-    ],
+    installCommands: ['npm install @kimen/elements', 'pnpm add @kimen/tokens'],
   });
-
   const result = runConsumerContract(fixture);
 
   assert.notEqual(result.status, 0);
-  assert.match(diagnostic(result), /non-exported|not exported/iu);
-  const [pnpmLock, npmLock] = await Promise.all([
-    readFile(join(fixture.consumer, 'pnpm-lock.yaml'), 'utf8'),
-    readFile(join(fixture.consumer, 'package-lock.json'), 'utf8'),
-  ]);
-  assert.match(pnpmLock, /tarball: file:.*csstools-css-tokenizer-4\.0\.3\.tgz/u);
+  assert.match(diagnostic(result), /npm install @kimen\/elements: .*absent for @kimen\/tokens/iu);
+  assert.match(diagnostic(result), /pnpm add @kimen\/tokens: .*absent for @kimen\/elements/iu);
+  const lock = JSON.parse(await readFile(join(fixture.consumer, 'package-lock.json'), 'utf8'));
+  assert.deepEqual(Object.keys(lock.packages[''].dependencies), ['@kimen/elements']);
+  await assert.rejects(readFile(fixture.report, 'utf8'), { code: 'ENOENT' });
+});
+
+test('@spec:018-project-integrity-hardening S8 compiles and renders from each documented offline installation', async (t) => {
+  const installCommands = [
+    'pnpm add @kimen/elements @kimen/tokens',
+    'npm i @kimen/tokens @kimen/elements',
+  ];
+  const fixture = await createConsumerFixture(t, {
+    tokenDependencies: { '@csstools/css-tokenizer': '4.0.3' },
+    installCommands,
+  });
+  const installations = [];
+  const report = await executeConsumerContract(
+    {
+      'elements-tarball': fixture.elementsTarball,
+      'tokens-tarball': fixture.tokensTarball,
+      'consumer-dir': fixture.consumer,
+      'cache-dir': dirname(fixture.npmCache),
+      llms: fixture.llms,
+      report: fixture.report,
+    },
+    {
+      runBrowserSmoke: async ({ consumerDirectory, installedPackages }) => {
+        await readFile(join(consumerDirectory, 'llms-snippet-1.ts'));
+        const files = await readdir(consumerDirectory);
+        const locks = files.filter((file) =>
+          ['pnpm-lock.yaml', 'package-lock.json'].includes(file),
+        );
+        assert.equal(locks.length, 1, files.join(', '));
+        const lock = await readFile(join(consumerDirectory, locks[0]), 'utf8');
+        assert.equal(installedPackages.size, 2);
+        installations.push({ consumerDirectory, lockName: locks[0], lock });
+        return {};
+      },
+      bundleLoaderApplications: async () => [],
+      runLoaderBundleSmoke: async () => [],
+    },
+  );
+  assert.deepEqual(
+    installations.map(({ lockName }) => lockName),
+    ['pnpm-lock.yaml', 'package-lock.json'],
+  );
+  assert.notEqual(installations[0].consumerDirectory, installations[1].consumerDirectory);
+  assert.match(installations[0].lock, /tarball: file:.*csstools-css-tokenizer-4\.0\.3\.tgz/u);
   assert.match(
-    JSON.parse(npmLock).packages['node_modules/@csstools/css-tokenizer'].resolved,
+    JSON.parse(installations[1].lock).packages['node_modules/@csstools/css-tokenizer'].resolved,
     /^file:.*csstools-css-tokenizer-4\.0\.3\.tgz$/u,
+  );
+  assert.deepEqual(
+    report.installationRuns,
+    installCommands.map((command) => ({
+      command,
+      manager: command.split(' ')[0],
+      status: 'passed',
+    })),
   );
 });
 
@@ -408,6 +455,29 @@ test('@spec:018-project-integrity-hardening S8 rejects a physically packed llms 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /not exported|non-exported|package exports/i);
   assert.match(diagnostic(result), new RegExp(hiddenImport.replaceAll('.', '\\.')));
+});
+
+test('S8 installs distinct candidate tarballs with identical input basenames', async (t) => {
+  const fixture = await createConsumerFixture(t, {
+    importPath: hiddenImport,
+    installCommands: ['npm install @kimen/elements @kimen/tokens'],
+  });
+  for (const key of ['elementsTarball', 'tokensTarball']) {
+    const path = join(fixture.root, key, 'package.tgz');
+    await mkdir(dirname(path));
+    await copyFile(fixture[key], path);
+    fixture[key] = path;
+  }
+  const result = runConsumerContract(fixture);
+  assert.notEqual(result.status, 0);
+  // The missing export is checked only after both tarballs were installed.
+  assert.match(diagnostic(result), /non-exported|not exported/iu);
+  for (const name of ['@kimen/elements', '@kimen/tokens']) {
+    const installed = JSON.parse(
+      await readFile(join(fixture.consumer, 'node_modules', name, 'package.json'), 'utf8'),
+    );
+    assert.equal(installed.name, name);
+  }
 });
 
 test('@spec:018-project-integrity-hardening S8 rejects unknown browser engines before consuming the candidate', async (t) => {
@@ -561,7 +631,8 @@ test('S3 both bundlers detect an undisplayed dialog in the initial packed loader
     },
   }).then(
     () => assert.fail('loader should reject the inlined dialog'),
-    (error) => assert.match(error.message, /^inlined dialog rejected by both bundlers$/u),
+    (error) =>
+      assert.match(error.message, /^pnpm add .*: inlined dialog rejected by both bundlers$/u),
   );
 });
 
