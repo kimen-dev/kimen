@@ -69,6 +69,10 @@ import { createPropertyFormatter, outputReferencesTransformed } from 'style-dict
 import { deprecationComment } from './deprecation.mjs';
 
 const THEME_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+export function assertThemeName(theme) {
+  if (!THEME_NAME.test(theme)) throw new Error(`unsupported theme name ${JSON.stringify(theme)}`);
+}
+
 // The only colour shapes the Kimen value transforms emit (#rrggbb for opaque
 // colours, rgba() for translucent ones) plus the CSS-wide transparent keyword.
 const COLOUR_LITERAL = /^(?:#[0-9a-f]{3,8}|rgba?\([^()]*\)|transparent)$/iu;
@@ -562,7 +566,7 @@ export function renderComponentStylesheet(declarations, { deprecations, modes = 
  * the theme's tokens to them.
  */
 export function renderThemeStylesheet(theme, declarations, { deprecations } = {}) {
-  if (!THEME_NAME.test(theme)) throw new Error(`unsupported theme name ${JSON.stringify(theme)}`);
+  assertThemeName(theme);
   if (declarations.size === 0) {
     throw new Error(`theme ${theme} does not differ from the base theme`);
   }

@@ -1,8 +1,9 @@
 // @spec:302-native-dynamic-themes
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   appendFileSync,
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -14,7 +15,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, it } from 'vitest';
+import { expect, it, onTestFinished } from 'vitest';
 
 import { bundleNativeEntry } from '../size.mjs';
 
@@ -24,9 +25,7 @@ const native = 'packages/react-native';
 const worktree = (...paths) => join(workspace, ...paths);
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
-it('S1 S2 S4 projects an added registry theme while preserving existing CSS bytes', ({
-  onTestFinished,
-}) => {
+function themeFixture(entry, composition) {
   const root = mkdtempSync(join(tmpdir(), 'kimen-theme-fixture-'));
   onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   const files = [
@@ -53,8 +52,45 @@ it('S1 S2 S4 projects an added registry theme while preserving existing CSS byte
   }
   appendFileSync(
     join(root, tokens, 'style-dictionary.config.mjs'),
-    "\nif (typeof themeRegistry !== 'undefined') themeRegistry.fixture = { light: orbitLightConfig, dark: orbitDarkConfig };\n",
+    `\nthemeRegistry[${JSON.stringify(entry)}] = ${composition};\n`,
   );
+  return root;
+}
+
+const malformedThemes = [
+  { entry: 'incomplete', composition: '{ light: lightConfig }', message: /incomplete.*dark/u },
+  {
+    entry: 'invalid:name',
+    composition: '{ light: lightConfig, dark: darkConfig }',
+    message: /invalid:name/u,
+  },
+];
+
+const generators = [
+  { project: tokens, script: 'build.mjs', outputs: ['dist', 'generated'] },
+  { project: native, script: 'scripts/tokens/generate-theme.mjs', outputs: ['src', 'dist'] },
+];
+
+it.each(
+  malformedThemes.flatMap((theme) => generators.map((generator) => ({ ...theme, ...generator }))),
+)(
+  'S1 rejects $entry before $project writes outputs',
+  ({ entry, composition, message, project, script, outputs }) => {
+    const root = themeFixture(entry, composition);
+    const cwd = join(root, project);
+    const manifestPath = join(cwd, 'package.json');
+    const before = readFileSync(manifestPath, 'utf8');
+    const result = spawnSync(process.execPath, [script], { cwd, encoding: 'utf8' });
+    expect(result.status).toBe(1);
+    expect(outputs.filter((output) => existsSync(join(cwd, output)))).toEqual([]);
+    expect(readFileSync(manifestPath, 'utf8')).toBe(before);
+    expect(result.stderr).toMatch(message);
+  },
+  60_000,
+);
+
+it('S1 S2 S4 projects an added registry theme while preserving existing CSS bytes', () => {
+  const root = themeFixture('fixture', '{ light: orbitLightConfig, dark: orbitDarkConfig }');
   const run = (cwd, script) =>
     execFileSync(process.execPath, [script], { cwd: join(root, cwd), encoding: 'utf8' });
   const declarations = join(root, native, 'dist/types/react-native/src/generated/tokens');

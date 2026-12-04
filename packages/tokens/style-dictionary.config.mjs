@@ -9,6 +9,8 @@ import { readdirSync } from 'node:fs';
 import StyleDictionary from 'style-dictionary';
 import { transformGroups, transforms } from 'style-dictionary/enums';
 
+import { assertThemeName } from './scripts/theme-stylesheet.mjs';
+
 // Kimen owns the value format of its CSS sheets instead of inheriting it from
 // Style Dictionary's predefined `css` transform group: every emitted value is
 // part of the published token surface (public-api.json), and Style Dictionary
@@ -223,6 +225,34 @@ export const themeRegistry = {
   material3: { light: material3LightConfig, dark: material3DarkConfig },
   orbit: { light: orbitLightConfig, dark: orbitDarkConfig },
 };
+
+export function validateThemeRegistry() {
+  const isSourceList = (paths) =>
+    Array.isArray(paths) && paths.every((path) => typeof path === 'string' && path.length > 0);
+  for (const [name, theme] of Object.entries(themeRegistry)) {
+    assertThemeName(name);
+    for (const scheme of ['light', 'dark']) {
+      const config = theme?.[scheme];
+      if (
+        !isSourceList(config?.source) ||
+        config.source.length === 0 ||
+        (config.include !== undefined && !isSourceList(config.include)) ||
+        !config.platforms?.css?.transformGroup
+      ) {
+        throw new Error(
+          `invalid theme ${JSON.stringify(name)}: missing or invalid ${scheme} configuration`,
+        );
+      }
+    }
+    if (Object.keys(theme).length !== 2) {
+      throw new Error(
+        `invalid theme ${JSON.stringify(name)}: expected only light and dark schemes`,
+      );
+    }
+  }
+  if (!themeRegistry.onmars) throw new Error('missing default theme "onmars"');
+  return themeRegistry;
+}
 
 // Modes (specs 043/044) need no composition of their own: the value a token
 // takes under a mode is a token of every composition, `ki.<mode>.<path>`

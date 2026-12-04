@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import {
   resolvedColorMix,
   sharedConfig,
-  themeRegistry,
+  validateThemeRegistry,
   withDensity,
 } from '../../../tokens/style-dictionary.config.mjs';
 import { componentSourceOf } from '../../../tokens/scripts/component-sheets.mjs';
@@ -15,6 +15,7 @@ import { DENSITIES, MODES } from '../../../tokens/scripts/theme-stylesheet.mjs';
 import { resolveNativeComposition } from './native-values.mjs';
 import { nativeThemeExports } from './theme-entries.mjs';
 
+const themeRegistry = validateThemeRegistry();
 const tokensRoot = new URL('../../../tokens/', import.meta.url);
 // These breakpoints are consumed only by measured native layouts.
 const navigationTokens = fileURLToPath(new URL('tokens/native/navigation.tokens.json', tokensRoot));
