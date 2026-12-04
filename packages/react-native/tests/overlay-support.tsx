@@ -114,7 +114,7 @@ export function mockScreenReaderTarget(label: string) {
   };
 }
 
-export function measureFrames(...frames: readonly [number, number, number, number][]) {
+export function measureFrames(...frames: readonly (readonly [number, number, number, number])[]) {
   const measure = jest.spyOn(viewMethods, 'measureInWindow');
   for (const frame of frames)
     measure.mockImplementationOnce((callback) => {
