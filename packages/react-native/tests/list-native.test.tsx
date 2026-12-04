@@ -1,6 +1,7 @@
 // @spec:279-react-native-display-content
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
+import { Fragment } from 'react';
 import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
 
 import { KiList } from '@kimen/react-native/ki-list';
@@ -116,27 +117,28 @@ it('S5 clears authored multiple choices with an explicit empty array on the same
 });
 
 it.each([
-  { name: 'Remove', text: 'Remove', explicit: undefined },
+  { name: 'Remove', text: 'Remove', explicit: undefined, wrapped: true },
   { name: 'North', text: undefined, explicit: undefined },
   { name: 'Remove region', text: 'Remove', explicit: 'Remove region' },
 ])(
   'S10 keeps nested and hidden text out of the trailing name $name',
-  async ({ name, text, explicit }) => {
+  async ({ name, text, explicit, wrapped }) => {
     const remove = jest.fn();
+    const button = (
+      <Pressable key="remove" role="button" accessibilityLabel={explicit} onPress={remove}>
+        <View role="none">{text && <Text>{text}</Text>}</View>
+        <View accessibilityElementsHidden accessibilityLabel="Decorative preview" />
+        <View>
+          <Text accessibilityRole="link" onPress={jest.fn()}>
+            Preview
+          </Text>
+        </View>
+      </Pressable>
+    );
     await renderThemed(
       <KiList>
         <KiListItem
-          end={
-            <Pressable role="button" accessibilityLabel={explicit} onPress={remove}>
-              <View role="none">{text && <Text>{text}</Text>}</View>
-              <View accessibilityElementsHidden accessibilityLabel="Decorative preview" />
-              <View>
-                <Text accessibilityRole="link" onPress={jest.fn()}>
-                  Preview
-                </Text>
-              </View>
-            </Pressable>
-          }
+          end={wrapped ? <>{[null, <Fragment key="trailing">{button}</Fragment>]}</> : button}
         >
           North
         </KiListItem>

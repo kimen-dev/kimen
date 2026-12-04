@@ -106,6 +106,25 @@ function hasExposedContent(content: ReactNode): boolean {
   });
 }
 
+function nameTrailingControl(content: ReactNode, rowLabel: string): ReactNode {
+  if (Array.isArray(content))
+    return content.map((child: ReactNode) => nameTrailingControl(child, rowLabel));
+  if (isValidElement<{ children?: ReactNode }>(content) && content.type === Fragment) {
+    return cloneElement(content, undefined, nameTrailingControl(content.props.children, rowLabel));
+  }
+  if (!isAuthoredControl(content) || content.type === KiLink || hasAuthoredName(content.props))
+    return content;
+
+  const { children } = content.props;
+  if (countAuthoredControls(children) > 0) {
+    const name = normalizeListItemText(rowText(children, ' ', true));
+    return cloneElement(content, { accessibilityLabel: name || rowLabel });
+  }
+  return hasExposedContent(children)
+    ? content
+    : cloneElement(content, { accessibilityLabel: rowLabel });
+}
+
 /** Composes a passive, navigational or selectable native list row. */
 export function KiListItem(props: KiListItemProps): ReactElement {
   const { children, disabled, end, href, secondary, selected, size, start, value } =
@@ -172,17 +191,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     else if (destination) navigateNative(destination, route);
   }
 
-  let trailing = end;
-  if (!option && endControls === 1 && isAuthoredControl(end) && end.type !== KiLink) {
-    if (!hasAuthoredName(end.props)) {
-      if (countAuthoredControls(end.props.children) > 0) {
-        const passiveName = normalizeListItemText(rowText(end.props.children, ' ', true));
-        trailing = cloneElement(end, { accessibilityLabel: passiveName || label });
-      } else if (!hasExposedContent(end.props.children)) {
-        trailing = cloneElement(end, { accessibilityLabel: label });
-      }
-    }
-  }
+  const trailing = !option && endControls === 1 ? nameTrailingControl(end, label) : end;
   const step = size === 'sm' || size === 'lg' || size === 'xl' ? (`${size}-` as const) : '';
   const multiLine = hasTextOrContent(secondary);
   const primarySize = tokens[`ki-list-item-${step}primary-font-size`];
