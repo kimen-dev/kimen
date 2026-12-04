@@ -1,23 +1,53 @@
 import {
-  subdivisionCodes,
-  subdivisionTerritories,
-  validRegions,
-} from './ki-date-picker.region-data.js';
-
-import {
-  fridayRegions,
-  languageWeekdays,
+  languageDays,
   likelyAliasTerritories,
-  multiRegion,
-  saturdayRegions,
+  regionDays,
   scriptWeekdays,
-  sundayRegions,
+  splitRegions,
 } from './ki-date-picker.likely-data.js';
 
-// Each packed character stores three two-bit week starts. Index common language
-// subtags in base 26, with two-letter tags first and three-letter tags after them.
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-const days = [1, 0, 5, 6];
+// Code zero is an unlisted region or language. The remaining codes map to weekdays.
+const days = [1, 1, 0, 5, 6];
+const weekdays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const baseTag = /^([a-z]{2,8})(?:-[a-z]{3}){0,3}(?:-([a-z]{4}))?(?:-([a-z]{2}|\d{3}))?(?=-|$)/u;
+
+function regionCode(region: string): number {
+  const index = region.length === 2 ? parseInt(region, 36) : 36 ** 2 + Number(region);
+  return (alphabet.indexOf(regionDays.charAt(index >> 1)) >> ((index & 1) * 3)) & 7;
+}
+
+function regionWeekday(region: string, primary = '', key = primary): number {
+  const candidates = splitRegions[region];
+  if (candidates) {
+    const preferred = likelyAliasTerritories[key] ?? likelyAliasTerritories[primary];
+    if (preferred && candidates.split(' ').includes(preferred)) region = preferred;
+  }
+  return days[regionCode(region)] ?? 1;
+}
+
+let decodedLanguageDays: Uint8Array | undefined;
+function decodeLanguageDays(): Uint8Array {
+  const codes = new Uint8Array(26 ** 2 + 26 ** 3);
+  languageDays.forEach((gaps, index) => {
+    let rank = 0;
+    let gap = 0;
+    let shift = 0;
+    for (const character of gaps) {
+      const digit = alphabet.indexOf(character);
+      gap |= (digit & 31) << shift;
+      if (digit >= 32) {
+        shift += 5;
+      } else {
+        rank += gap;
+        codes[rank] = index + 2;
+        gap = shift = 0;
+      }
+    }
+  });
+  return codes;
+}
+
 function likelyWeekday(primary: string, key: string): number {
   const specific = scriptWeekdays[key];
   if (specific !== undefined) return days[specific] ?? 1;
@@ -25,23 +55,8 @@ function likelyWeekday(primary: string, key: string): number {
   let index = 0;
   for (const letter of primary) index = index * 26 + letter.charCodeAt(0) - 97;
   if (primary.length === 3) index += 26 ** 2;
-  const packed = alphabet.indexOf(languageWeekdays.charAt(Math.floor(index / 3)));
-  return days[(packed >> ((index % 3) * 2)) & 3] ?? 1;
-}
-const weekdays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-const baseTag = /^([a-z]{2,8})(?:-[a-z]{3}){0,3}(?:-([a-z]{4}))?(?:-([a-z]{2}|\d{3}))?(?=-|$)/u;
-
-function contains(set: string, value: string): boolean {
-  return ` ${set} `.includes(` ${value} `);
-}
-
-function regionWeekday(region: string, primary = '', key = primary): number {
-  const preferred = likelyAliasTerritories[key] ?? likelyAliasTerritories[primary];
-  const candidates = multiRegion[region];
-  if (preferred && candidates && contains(candidates, preferred)) region = preferred;
-  if (contains(sundayRegions, region)) return 0;
-  if (contains(saturdayRegions, region)) return 6;
-  return contains(fridayRegions, region) ? 5 : 1;
+  decodedLanguageDays ??= decodeLanguageDays();
+  return days[decodedLanguageDays[index] ?? 0] ?? 1;
 }
 
 function canonicalTag(tag: string): string {
@@ -54,36 +69,9 @@ function canonicalTag(tag: string): string {
 }
 
 function overrideTerritory(value: string): string | undefined {
-  const [, region, subdivision] = /^([a-z]{2}|\d{3})([a-z0-9]+)$/u.exec(value) ?? [];
-  if (!region || !subdivision) return undefined;
-  if (subdivision === 'zzzz') return validRegions.split(' ').includes(region) ? region : undefined;
-  const alias = subdivisionTerritories[value];
-  if (alias) return alias;
-  let shape = '';
-  let rank = 0;
-  for (const character of subdivision) {
-    const decimal = character <= '9';
-    shape += decimal ? '0' : 'a';
-    rank = rank * (decimal ? 10 : 26) + character.charCodeAt(0) - (decimal ? 48 : 97);
-  }
-
-  // Each CLDR subdivision group stores sorted ranks as variable-length gaps.
-  // Characters in the upper half of the alphabet continue the current gap.
-  let position = 0;
-  let gap = 0;
-  let shift = 0;
-  for (const character of subdivisionCodes[region]?.[shape] ?? '') {
-    const digit = alphabet.indexOf(character);
-    gap |= (digit & 31) << shift;
-    if (digit >= 32) {
-      shift += 5;
-    } else {
-      position += gap;
-      if (position >= rank) return position === rank ? region : undefined;
-      gap = shift = 0;
-    }
-  }
-  return undefined;
+  // Week data depends on the territory prefix, regardless of the subdivision suffix.
+  const region = /^([a-z]{2}|\d{3})[a-z0-9]+$/u.exec(value)?.[1];
+  return region && regionCode(region) ? region : undefined;
 }
 
 function weekStartFromTag(source: string, language?: { maximize?(): Intl.Locale }): number {

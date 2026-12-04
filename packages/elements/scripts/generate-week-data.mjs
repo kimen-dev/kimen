@@ -4,25 +4,28 @@ import { join } from 'node:path';
 const [supplemental, validity] = process.argv.slice(2);
 if (!supplemental || !validity) {
   throw new Error(
-    'Usage: node generate-week-data.mjs <CLDR supplemental JSON> <CLDR validity XML>',
+    'Usage: node generate-week-data.mjs <CLDR 49 supplemental JSON> <CLDR 49 validity XML>',
   );
 }
-const read = (root, file) => readFile(join(root, file), 'utf8');
-const [aliasesSource, regionSource, subdivisionSource] = await Promise.all([
-  read(supplemental, 'aliases.json'),
-  read(validity, 'region.xml'),
-  read(validity, 'subdivision.xml'),
+
+async function readSupplemental(file) {
+  const { supplemental: data } = JSON.parse(await readFile(join(supplemental, file), 'utf8'));
+  if (data.version._cldrVersion !== '49') throw new Error(`${file} must come from CLDR 49`);
+  return data;
+}
+
+const [{ metadata }, { likelySubtags }, { weekData }, regionSource] = await Promise.all([
+  readSupplemental('aliases.json'),
+  readSupplemental('likelySubtags.json'),
+  readSupplemental('weekData.json'),
+  readFile(join(validity, 'region.xml'), 'utf8'),
 ]);
-const { territoryAlias, subdivisionAlias } = JSON.parse(aliasesSource).supplemental.metadata.alias;
-const entries = (xml, status) =>
-  [...xml.matchAll(/<id\b[^>]*idStatus='([^']+)'[^>]*>([\s\S]*?)<\/id>/gu)]
-    .filter(([, value]) => status.includes(value))
-    .flatMap(([, , body]) =>
-      body
-        .replace(/<!--[\s\S]*?-->/gu, '')
-        .trim()
-        .split(/\s+/u),
-    );
+const { territoryAlias, languageAlias } = metadata.alias;
+const { firstDay } = weekData;
+const worldDay = firstDay['001'];
+const regionDay = (region) => firstDay[region] ?? worldDay;
+const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const codes = ['mon', 'sun', 'fri', 'sat'];
 
 function expand(range) {
   const [start, end] = range.split('~');
@@ -35,96 +38,45 @@ function expand(range) {
   );
 }
 
-const regions = new Set(entries(regionSource, ['regular']).flatMap(expand));
-const regionAliases = Object.entries(territoryAlias)
-  .filter(([tag]) => /^(?:[A-Z]{2}|\d{3})$/u.test(tag))
-  .map(([tag, value]) => [tag, value._replacement.split(' ')]);
-for (const [tag, replacements] of regionAliases) {
-  if (replacements.some((region) => regions.has(region))) regions.add(tag);
-}
-const subdivisions = new Map();
-for (const range of entries(subdivisionSource, ['regular'])) {
-  const [, region, suffix] = /^([a-z]{2}|\d{3})(.+)$/u.exec(range);
-  const values = subdivisions.get(region) ?? [];
-  values.push(suffix);
-  subdivisions.set(region, values);
-}
-const deprecated = Object.fromEntries(
-  Object.entries(subdivisionAlias)
-    .map(([code, value]) => [code, value._replacement.split(' ')[0].slice(0, 2).toLowerCase()])
-    .filter(([code, region]) => region !== code.slice(0, 2)),
+const regions = new Map(
+  [
+    ...regionSource.matchAll(
+      /<id\b[^>]*idStatus='(?:regular|macroregion|special)'[^>]*>([\s\S]*?)<\/id>/gu,
+    ),
+  ]
+    .flatMap(([, body]) =>
+      body
+        .replace(/<!--[\s\S]*?-->/gu, '')
+        .trim()
+        .split(/\s+/u),
+    )
+    .flatMap(expand)
+    .map((region) => [region, regionDay(region)]),
 );
-for (const code of Object.keys(subdivisionAlias)) {
-  if (Object.hasOwn(deprecated, code)) continue;
-  const region = code.slice(0, 2);
-  const values = subdivisions.get(region) ?? [];
-  values.push(code.slice(2));
-  subdivisions.set(region, values);
-}
-
-const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-
-function encodeGaps(values) {
-  let previous = 0;
-  let packed = '';
-  for (const rank of [...new Set(values)].sort((left, right) => left - right)) {
-    let gap = rank - previous;
-    previous = rank;
-    while (gap >= 32) {
-      packed += alphabet[32 + (gap & 31)];
-      gap >>>= 5;
-    }
-    packed += alphabet[gap];
+const splitRegions = {};
+const aliasTargets = new Set();
+for (const [alias, { _replacement }] of Object.entries(territoryAlias)) {
+  if (!/^(?:[A-Z]{2}|\d{3})$/u.test(alias)) continue;
+  const [first, ...replacements] = _replacement.split(' ');
+  if (!regions.has(first)) continue;
+  regions.set(alias, regionDay(first));
+  const alternatives = replacements.filter((region) => regionDay(region) !== regionDay(first));
+  if (alternatives.length > 0) {
+    splitRegions[alias.toLowerCase()] = alternatives.join(' ').toLowerCase();
+    for (const region of alternatives) aliasTargets.add(region);
   }
-  return packed;
 }
 
-function packSubdivisions(ranges) {
-  const groups = new Map();
-  for (const suffix of ranges.flatMap(expand)) {
-    let shape = '';
-    let rank = 0;
-    for (const character of suffix) {
-      const decimal = character <= '9';
-      shape += decimal ? '0' : 'a';
-      rank = rank * (decimal ? 10 : 26) + character.charCodeAt(0) - (decimal ? 48 : 97);
-    }
-    const group = groups.get(shape) ?? [];
-    group.push(rank);
-    groups.set(shape, group);
-  }
-  return Object.fromEntries(
-    [...groups].sort().map(([shape, values]) => [shape, encodeGaps(values)]),
-  );
+// Zero marks an unknown region. Each character stores two three-bit codes.
+const regionCodes = new Uint8Array(36 ** 2 + 1000);
+for (const [region, day] of regions) {
+  const index = region.length === 2 ? parseInt(region, 36) : 36 ** 2 + Number(region);
+  regionCodes[index] = codes.indexOf(day) + 1;
 }
-
-const header =
-  '// Generated from Unicode CLDR 49 validity and alias data by generate-week-data.mjs.\n';
-const directory = new URL('../src/components/ki-date-picker/', import.meta.url);
-const regionData = Object.fromEntries(
-  [...subdivisions].sort().map(([region, values]) => [region, packSubdivisions(values)]),
-);
-await writeFile(
-  new URL('ki-date-picker.region-data.ts', directory),
-  header +
-    `export const validRegions = ${JSON.stringify([...regions].sort().join(' ').toLowerCase())};\n` +
-    `export const subdivisionCodes: Readonly<Record<string, Readonly<Record<string, string>>>> = ${JSON.stringify(regionData, null, 2)};\n` +
-    `export const subdivisionTerritories: Readonly<Record<string, string>> = ${JSON.stringify(deprecated, null, 2)};\n`,
-);
-
-const [likelySource, weekSource] = await Promise.all([
-  read(supplemental, 'likelySubtags.json'),
-  read(supplemental, 'weekData.json'),
-]);
-const { likelySubtags } = JSON.parse(likelySource).supplemental;
-const { firstDay } = JSON.parse(weekSource).supplemental.weekData;
-const { languageAlias } = JSON.parse(aliasesSource).supplemental.metadata.alias;
-const weekdayCodes = ['mon', 'sun', 'fri', 'sat'];
-const indexOf = (language) => {
-  let index = 0;
-  for (const letter of language) index = index * 26 + letter.charCodeAt(0) - 97;
-  return language.length === 2 ? index : 26 ** 2 + index;
-};
+let regionDays = '';
+for (let index = 0; index < regionCodes.length; index += 2) {
+  regionDays += alphabet[regionCodes[index] | (regionCodes[index + 1] << 3)];
+}
 
 const likelyTerritory = new Map(
   Object.entries(likelySubtags)
@@ -137,57 +89,57 @@ for (const [deprecated, { _replacement }] of Object.entries(languageAlias)) {
     /-(?:[A-Z]{2}|\d{3})$/u.exec(_replacement)?.[0].slice(1) ?? likelyTerritory.get(_replacement);
   if (territory) likelyTerritory.set(deprecated, territory);
 }
-const defaultCodes = new Uint8Array(26 ** 2 + 26 ** 3);
-const scriptCodes = {};
-const territoryWeekdays = Object.fromEntries(weekdayCodes.slice(1).map((day) => [day, []]));
-const multiRegion = {};
-const aliasTargets = new Set();
-const regionDay = (region) => firstDay[region] ?? 'mon';
-for (const [region, day] of Object.entries(firstDay)) {
-  territoryWeekdays[day]?.push(region.toLowerCase());
+
+// The two-letter tags precede the three-letter tags in base 26.
+function languageIndex(language) {
+  let index = 0;
+  for (const letter of language) index = index * 26 + letter.charCodeAt(0) - 97;
+  return language.length === 2 ? index : 26 ** 2 + index;
 }
-for (const [alias, [first, ...replacements]] of regionAliases) {
-  const day = regionDay(first);
-  const preferred = replacements.filter((region) => regionDay(region) !== day);
-  if (preferred.length > 0) {
-    multiRegion[alias.toLowerCase()] = preferred.map((region) => region.toLowerCase()).join(' ');
-    for (const region of preferred) aliasTargets.add(region);
+
+function encodeGaps(ranks) {
+  let packed = '';
+  let previous = 0;
+  for (const rank of ranks.sort((left, right) => left - right)) {
+    let gap = rank - previous;
+    previous = rank;
+    while (gap >= 32) {
+      packed += alphabet[32 + (gap & 31)];
+      gap >>>= 5;
+    }
+    packed += alphabet[gap];
   }
-  territoryWeekdays[day]?.push(alias.toLowerCase());
+  return packed;
 }
+
+const languageRanks = codes.slice(1).map(() => []);
+const scriptWeekdays = {};
 const likelyAliasTerritories = {};
 for (const [key, region] of likelyTerritory) {
   const language = key.split('-')[0];
-  const day = weekdayCodes.indexOf(regionDay(region));
-  const parentDay = weekdayCodes.indexOf(regionDay(likelyTerritory.get(language)));
-  if (/^[a-z]{2,3}$/u.test(key)) defaultCodes[indexOf(key)] = day;
-  else if (day !== (key.includes('-') ? parentDay : 0)) scriptCodes[key.toLowerCase()] = day;
-  if (aliasTargets.has(region)) likelyAliasTerritories[key.toLowerCase()] = region.toLowerCase();
-  else if (key.includes('-') && aliasTargets.has(likelyTerritory.get(language))) {
-    likelyAliasTerritories[key.toLowerCase()] = '';
+  const parent = key === language ? undefined : likelyTerritory.get(language);
+  const day = regionDay(region);
+  if (day !== regionDay(parent)) {
+    if (/^[a-z]{2,3}$/u.test(key)) languageRanks[codes.indexOf(day) - 1].push(languageIndex(key));
+    else scriptWeekdays[key.toLowerCase()] = codes.indexOf(day) + 1;
   }
+  if (aliasTargets.has(region)) likelyAliasTerritories[key.toLowerCase()] = region.toLowerCase();
+  else if (aliasTargets.has(parent)) likelyAliasTerritories[key.toLowerCase()] = '';
 }
 
-let packed = '';
-for (let index = 0; index < defaultCodes.length; index += 3) {
-  packed +=
-    alphabet[
-      defaultCodes[index] |
-        ((defaultCodes[index + 1] ?? 0) << 2) |
-        ((defaultCodes[index + 2] ?? 0) << 4)
-    ];
-}
-const sorted = (object) => Object.fromEntries(Object.entries(object).sort());
 const declaration = (name, value, type) =>
-  `export const ${name}${type ? `: Readonly<Record<string, ${type}>>` : ''} = ${JSON.stringify(value, null, 2)};\n`;
+  `export const ${name}${type ? `: ${type}` : ''} = ${JSON.stringify(value, null, 2)};\n`;
+const sorted = (object) => Object.fromEntries(Object.entries(object).sort());
 await writeFile(
-  new URL('ki-date-picker.likely-data.ts', directory),
-  '// Generated from Unicode CLDR 49 week data, likely subtags and aliases by generate-week-data.mjs.\n' +
-    declaration('languageWeekdays', packed) +
-    declaration('scriptWeekdays', sorted(scriptCodes), 'number') +
-    declaration('sundayRegions', territoryWeekdays.sun.sort().join(' ')) +
-    declaration('fridayRegions', territoryWeekdays.fri.sort().join(' ')) +
-    declaration('saturdayRegions', territoryWeekdays.sat.sort().join(' ')) +
-    declaration('multiRegion', sorted(multiRegion), 'string') +
-    declaration('likelyAliasTerritories', sorted(likelyAliasTerritories), 'string'),
+  new URL('../src/components/ki-date-picker/ki-date-picker.likely-data.ts', import.meta.url),
+  '// Generated from Unicode CLDR 49 week data, likely subtags, aliases and region validity by generate-week-data.mjs.\n' +
+    declaration('regionDays', regionDays) +
+    declaration('languageDays', languageRanks.map(encodeGaps)) +
+    declaration('scriptWeekdays', sorted(scriptWeekdays), 'Readonly<Record<string, number>>') +
+    declaration('splitRegions', sorted(splitRegions), 'Readonly<Record<string, string>>') +
+    declaration(
+      'likelyAliasTerritories',
+      sorted(likelyAliasTerritories),
+      'Readonly<Record<string, string>>',
+    ),
 );

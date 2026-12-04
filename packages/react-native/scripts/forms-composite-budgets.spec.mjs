@@ -12,10 +12,17 @@ it('keeps decorated number formats out of the KiForm consumer bundle', () => {
   expect(bundle.text).not.toMatch(/\b(?:currencySign|percentSign)\b/u);
 });
 
+const weekdayDataMarker = 'und-adlm';
+
+it('retains the week-start data in the Date Picker consumer bundle', () => {
+  const [bundle] = bundleNativeEntry('./ki-date-picker').outputFiles;
+  expect(bundle.text).toContain(weekdayDataMarker);
+});
+
 it.each(['./ki-form', './ki-wizard', './ki-wizard-step'])(
   'keeps week-start data out of the %s consumer bundle',
   (entry) => {
     const [bundle] = bundleNativeEntry(entry).outputFiles;
-    expect(bundle.text).not.toContain('und-adlm');
+    expect(bundle.text).not.toContain(weekdayDataMarker);
   },
 );
