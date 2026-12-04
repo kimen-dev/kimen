@@ -11,6 +11,10 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 import orbitCss from '@kimen/tokens/css/orbit?raw';
 import { afterEach, expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
+import { defineCustomElement as defineInput } from '../dist/components/ki-input.js';
+import { defineCustomElement as defineOption } from '../dist/components/ki-option.js';
+import { defineCustomElement as defineSelect } from '../dist/components/ki-select.js';
+import { defineCustomElement as defineTextarea } from '../dist/components/ki-textarea.js';
 import type { nativeControlsWithoutJavaScript } from '../scripts/native-controls-browser-command';
 import { expectAccessible, parkPointer } from './axe';
 import { alphaOf, paintContrast, textMeasurements } from './contracts';
@@ -110,6 +114,63 @@ it('S1 uses the field sizes on both kinds of select and on text editors', () => 
   }
   expect(getComputedStyle(select(region, 'select')).appearance).toBe('auto');
 });
+
+it.each([
+  { theme: 'onmars', scheme: 'light', size: 'sm' },
+  { theme: 'material3', scheme: 'dark', size: 'lg' },
+  { theme: 'orbit', scheme: 'light', size: 'md' },
+])(
+  'S1 $theme $scheme $size matches registered field paint and type',
+  async ({ theme, scheme, size }) => {
+    defineInput();
+    defineOption();
+    defineSelect();
+    defineTextarea();
+    const region = mount(`
+    <input data-ki-input data-ki-size="${size}" value="Example">
+    <ki-input size="${size}" label="Input" value="Example"></ki-input>
+    <textarea data-ki-textarea data-ki-size="${size}" rows="2">Example</textarea>
+    <ki-textarea size="${size}" label="Textarea" rows="2" value="Example"></ki-textarea>
+    <select data-ki-select data-ki-size="${size}"><option value="example">Example</option></select>
+    <ki-select size="${size}" label="Select" value="example">
+      <ki-option value="example">Example</ki-option>
+    </ki-select>`);
+    setContrastContext(region, theme, scheme, 'default');
+    const selectHost = select(region, 'ki-select');
+    await expect
+      .poll(() => selectHost.shadowRoot?.querySelector('[part="value"]')?.textContent.trim())
+      .toBe('Example');
+    for (const [tag, textPart, paintPart] of [
+      ['input', 'input', 'field'],
+      ['textarea', 'textarea', 'field'],
+      ['select', 'trigger', 'trigger'],
+    ] as const) {
+      const host = select(region, `ki-${tag}`);
+      await expect
+        .poll(() => Boolean(host.shadowRoot?.querySelector(`[part="${paintPart}"]`)))
+        .toBe(true);
+      const shadow = host.shadowRoot;
+      if (!shadow) throw new Error(`Expected rendered ki-${tag}`);
+      const nativePaint = getComputedStyle(select(region, tag));
+      const componentText = getComputedStyle(select(shadow, `[part="${textPart}"]`));
+      const componentPaint = getComputedStyle(select(shadow, `[part="${paintPart}"]`));
+      for (const property of ['font-family', 'font-size', 'font-weight', 'color']) {
+        expect(nativePaint.getPropertyValue(property), `${tag} ${property}`).toBe(
+          componentText.getPropertyValue(property),
+        );
+      }
+      for (const property of [
+        'background-color',
+        'border-block-end-color',
+        'border-start-start-radius',
+      ]) {
+        expect(nativePaint.getPropertyValue(property), `${tag} ${property}`).toBe(
+          componentPaint.getPropertyValue(property),
+        );
+      }
+    }
+  },
+);
 
 it('S2 activates an ordinary destination and paints checked filters', async () => {
   expect(await probe('link')).toEqual({ scriptsDisabled: true, hash: '#help' });
@@ -466,18 +527,30 @@ it('S10 applies state feedback without transitions when motion is reduced', asyn
 });
 
 it('S11 blocks an invalid submission and leaves the authored error visible', async () => {
-  expect(await probe('validation')).toEqual({
+  const result = await probe('validation');
+  expect(result).toMatchObject({
     scriptsDisabled: true,
     requests: [],
     focused: true,
     userInvalid: true,
   });
   const region = mount();
+  setContrastContext(region, 'onmars', 'light', 'default');
+  const expected = document.createElement('span');
+  expected.style.color = 'var(--ki-text-danger-high-em)';
+  expected.style.backgroundColor = 'var(--ki-input-invalid-bg)';
+  region.append(expected);
+  const errorPaint = getComputedStyle(expected);
+  expect(result.beforePaint?.border).not.toBe(errorPaint.color);
+  expect(result.beforePaint?.fill).not.toBe(errorPaint.backgroundColor);
+  expect(result.beforePaint?.borderWidth).toBeGreaterThan(0);
+  expect(result.afterPaint?.borderWidth).toBeGreaterThan(0);
+  expect(result.afterPaint?.border).toBe(errorPaint.color);
+  expect(result.afterPaint?.fill).toBe(errorPaint.backgroundColor);
+
   expect(select(region, '#notes-error')).toBeVisible();
   expect(select(region, '#notes')).toHaveAccessibleDescription('Añade contexto. Revisa la nota.');
-  expect(getComputedStyle(select(region, '#notes')).borderInlineStartColor).not.toBe(
-    getComputedStyle(select(region, '#query')).borderInlineStartColor,
-  );
+  expect(paintedEdgeColors(getComputedStyle(select(region, '#notes')))).toContain(errorPaint.color);
 });
 
 it('S12 only applies styling to opted-in markup', () => {

@@ -1,4 +1,4 @@
-import type { Page } from 'playwright';
+import type { Locator, Page } from 'playwright';
 
 const fixtureUrl = 'https://native-controls.test/';
 async function editForm(page: Page) {
@@ -77,6 +77,17 @@ async function zoomedKeyboardPath(page: Page) {
   return { checkboxInitiallyInView, checkbox, firstRadio, radioInitiallyInView, radio };
 }
 
+async function fieldPaint(field: Locator) {
+  return field.evaluate((element) => {
+    const paint = getComputedStyle(element);
+    return {
+      border: paint.borderBlockEndColor,
+      borderWidth: Number.parseFloat(paint.borderBlockEndWidth),
+      fill: paint.backgroundColor,
+    };
+  });
+}
+
 export type NativeControlProbe = 'edit' | 'keyboard' | 'zoomed-keyboard' | 'validation' | 'link';
 
 export async function nativeControlsWithoutJavaScript(
@@ -146,6 +157,7 @@ export async function nativeControlsWithoutJavaScript(
     }
     if (probe === 'validation') {
       const required = page.getByRole('searchbox');
+      const beforePaint = await fieldPaint(required);
       await required.fill('');
       await page.getByRole('button', { name: 'Buscar' }).click();
       return {
@@ -153,6 +165,8 @@ export async function nativeControlsWithoutJavaScript(
         requests,
         focused: await required.evaluate((element) => element === document.activeElement),
         userInvalid: await required.evaluate((element) => element.matches(':user-invalid')),
+        beforePaint,
+        afterPaint: await fieldPaint(required),
       };
     }
     if (probe === 'link') {

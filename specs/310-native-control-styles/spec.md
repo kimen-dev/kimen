@@ -139,6 +139,7 @@ Feature: Kimen styling for native form controls and chips
     Given a required native field and another field with an authored validation error
     When the reader attempts to submit a missing required value
     Then the browser prevents submission and focuses the required field
+    And the required field displays its invalid appearance
     And the authored error keeps its invalid appearance and accessible description
 
   # S12
