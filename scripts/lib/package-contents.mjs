@@ -115,10 +115,9 @@ export const packageContentRules = Object.freeze({
     // With the ToolCall and clipboard additions on top, the combined
     // tarball measures 1_370_453 B packed and 5_563_719 B
     // unpacked with bundled zlib. Keep 64 B above each measurement.
-    // The merged Apps surface grows the startup bundle. The release-stage
-    // archive measures 1,413,718 B with pinned fflate and 5,569,790 B unpacked.
-    // Both Node versions agree. Reserve 64 B for the fixed build and pack.
-    budget: Object.freeze({ packed: 1_413_782, unpacked: 5_569_854 }),
+    // With the Renovate batch merged, the release-stage archive measures
+    // 1,413,764 B with pinned fflate and 5,569,896 B unpacked. Reserve 64 B.
+    budget: Object.freeze({ packed: 1_413_828, unpacked: 5_569_960 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
