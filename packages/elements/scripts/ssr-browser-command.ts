@@ -5,6 +5,7 @@ import { defineBrowserCommand } from '@vitest/browser-playwright';
 import type { BrowserContextOptions, Page } from 'playwright';
 import type { Plugin } from 'vitest/config';
 
+import { badgeInputHash, readBadgeArtifact } from './ssr-fixture-inputs.ts';
 import {
   SENTINEL_INERT,
   SSR_ARTIFACT,
@@ -32,14 +33,15 @@ export async function withIsolatedPage<T>(
 }
 
 export function ssrFixturePlugin(): Plugin {
-  let artifact: { html: string; script: string };
+  let serialized: string;
   try {
-    artifact = JSON.parse(readFileSync(fixtureUrl, 'utf8')) as typeof artifact;
+    serialized = readFileSync(fixtureUrl, 'utf8');
   } catch (error) {
     throw new Error('Run ssr-probe.mjs --prepare-browser before enabling the SSR pilot', {
       cause: error,
     });
   }
+  const artifact = readBadgeArtifact(serialized, badgeInputHash());
   const assets = new Map([
     [SSR_FIXTURE_PATH, { body: artifact.html, mime: 'text/html' }],
     [SSR_SCRIPT_PATH, { body: artifact.script, mime: 'text/javascript' }],

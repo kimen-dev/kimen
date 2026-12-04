@@ -19,6 +19,7 @@ import { promisify } from 'node:util';
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
 import { generateIconModules } from './generate-icons.mjs';
 import { PAGES, compressedSizes, measureScript, sizeGateEsbuild } from './page-weight.mjs';
+import { badgeInputHash } from './ssr-fixture-inputs.ts';
 import { BADGE_HTML, SSR_ARTIFACT, badgeDocument, badgeRegistration } from './ssr-fixtures.ts';
 import { buildReleaseVariants } from './ssr-release-build.mjs';
 
@@ -220,7 +221,7 @@ async function probeDiagnostics(renderToString) {
   return cases;
 }
 
-async function prepareBadge(hydrateReady, renderToString) {
+async function prepareBadge(hydrateReady, renderToString, inputHash) {
   const html = requireCleanRender(await render(renderToString, badgeDocument, 'dsd'));
   const { outputFiles } = await sizeGateEsbuild(packageRoot).build({
     absWorkingDir: hydrateReady,
@@ -233,11 +234,14 @@ async function prepareBadge(hydrateReady, renderToString) {
     write: false,
   });
   const script = outputFiles[0].text;
+  if (badgeInputHash() !== inputHash) {
+    throw new Error('SSR badge inputs changed during preparation. Run the command again.');
+  }
   const output = join(workspaceRoot, SSR_ARTIFACT);
   await mkdir(dirname(output), { recursive: true });
   const staged = `${output}.${process.pid}.tmp`;
   try {
-    await writeFile(staged, JSON.stringify({ html, script }));
+    await writeFile(staged, JSON.stringify({ html, script, inputHash }));
     await rename(staged, output);
   } finally {
     await rm(staged, { force: true });
@@ -253,6 +257,11 @@ async function buildProbeVariants(scratch, prepareBrowser) {
 }
 
 async function runProbe({ prepareBrowser, releaseBuild }) {
+  let inputHash;
+  if (prepareBrowser) {
+    await rm(join(workspaceRoot, SSR_ARTIFACT), { force: true });
+    inputHash = badgeInputHash();
+  }
   const scratch = await realpath(await mkdtemp(join(tmpdir(), 'kimen-ssr-probe-')));
   try {
     const builds = releaseBuild
@@ -262,7 +271,8 @@ async function runProbe({ prepareBrowser, releaseBuild }) {
     const hydrateDirectory = releaseBuild ? 'hydrate-measurement' : 'dist/hydrate';
     const serverEntry = join(hydrateReady, hydrateDirectory, 'index.mjs');
     const { renderToString } = await import(pathToFileURL(serverEntry).href);
-    if (clientOnly === undefined) return await prepareBadge(hydrateReady, renderToString);
+    if (clientOnly === undefined)
+      return await prepareBadge(hydrateReady, renderToString, inputHash);
     const diagnostics = await probeDiagnostics(renderToString);
     const measureRuntime = async (directory) =>
       compressedSizes(await readFile(join(directory, 'dist/components', RUNTIME_CHUNK), 'utf8'));
