@@ -28,6 +28,8 @@ interface ServerRenderContext {
   anchorId?: string;
   /** Surrounding native form. Include its ID when slots reference it by ID. */
   form?: { id?: string };
+  /** Source authored next to an isolated citation. */
+  source?: { id: string; title: string; href: string };
 }
 
 type ServerProps<Props, ClientOnly extends PropertyKey> = Omit<
@@ -277,6 +279,7 @@ function attachRenderContext(host: HTMLElement, context: ServerRenderContext) {
   const document = host.ownerDocument;
   const form = context.form ? document.createElement('form') : undefined;
   const fieldset = context.fieldset ? document.createElement('fieldset') : undefined;
+  const sources = context.source ? document.createElement('ki-sources') : undefined;
   const anchor = context.anchorId ? document.createElement('button') : undefined;
   if (form) {
     if (context.form?.id) form.id = context.form.id;
@@ -297,9 +300,18 @@ function attachRenderContext(host: HTMLElement, context: ServerRenderContext) {
     anchor.setAttribute('type', 'button');
     document.body.appendChild(anchor);
   }
+  if (sources && context.source) {
+    const source = document.createElement('ki-source');
+    source.setAttribute('source-id', context.source.id);
+    source.setAttribute('title', context.source.title);
+    source.setAttribute('href', context.source.href);
+    sources.appendChild(source);
+    document.body.appendChild(sources);
+  }
   return () => {
     if (form || fieldset) document.body.appendChild(host);
     (form ?? fieldset)?.remove();
+    sources?.remove();
     anchor?.remove();
   };
 }
@@ -353,7 +365,13 @@ export function createServerComponent<
       afterHydrate(document: Document) {
         const host = document.querySelector<HTMLElement>(tagName);
         if (!host) throw new Error(`SSR render returned no ${tagName} host`);
-        for (const { name, value } of Array.from(host.attributes)) attributes[name] = value;
+        for (const { name, value } of Array.from(host.attributes)) {
+          // React reserves ref for its host callback. The citation resolver
+          // also reads this serialized reference before and after registration.
+          const attribute =
+            tagName === 'ki-citation' && name === 'ref' ? 'data-ki-citation-ref' : name;
+          attributes[attribute] = value;
+        }
         if (host.style.cssText) {
           const declarations = reactStyle(host.style.cssText);
           const stencilStyle = Object.fromEntries(

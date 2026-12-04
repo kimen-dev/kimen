@@ -6,6 +6,8 @@ import { readSourceUrl } from './sources-url';
 const SOURCE = 'ki-source';
 const SOURCES = 'ki-sources';
 const CITATION = 'ki-citation';
+const citationReference = (host: Element) =>
+  host.getAttribute('ref') ?? host.getAttribute('data-ki-citation-ref') ?? '';
 const SCOPE_ELEMENTS = [SOURCE, SOURCES, CITATION, 'base'].join(',');
 const sourceScopeKey = Symbol.for('kimen.sources.render-scope.v1');
 
@@ -148,6 +150,7 @@ class SourcesScope {
         'id',
         'source-id',
         'ref',
+        'data-ki-citation-ref',
         'href',
         'title',
         'snippet',
@@ -242,7 +245,7 @@ class SourcesScope {
 
     const referencesByList = new Map<SourceList, string[]>();
     for (const citation of this.root.querySelectorAll(CITATION)) {
-      const id = citation.getAttribute('ref');
+      const id = citationReference(citation);
       const list = id ? ownerOf(citation, id) : undefined;
       if (list && id) {
         const references = referencesByList.get(list) ?? [];
@@ -263,7 +266,7 @@ class SourcesScope {
       );
     }
     for (const [host, update] of this.citations) {
-      const id = host.getAttribute('ref') ?? '';
+      const id = citationReference(host);
       const list = ownerOf(host, id);
       update(list ? targetsByList.get(list)?.get(id) : undefined);
     }

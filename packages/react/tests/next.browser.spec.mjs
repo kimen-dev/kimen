@@ -56,6 +56,12 @@ async function checkFirstPaintContext(page) {
   await page.getByText('Edit entry', { exact: true }).waitFor({ state: 'visible' });
   await page.getByRole('link', { name: 'Read entry' }).waitFor({ state: 'visible' });
   for (const id of ['options', 'more']) assert.equal(await page.locator(`#${id}`).count(), 1);
+  const citation = page.locator('#evidence-citation');
+  assert.equal(await citation.getAttribute('data-ki-citation-ref'), 'evidence');
+  assert.equal(
+    await citation.getByRole('link', { name: 'Source 1: Evidence' }).getAttribute('href'),
+    '#details',
+  );
 }
 
 test('S18: the App Router hydrates React and upgrades the original Stencil host and nested root', async () => {
@@ -119,6 +125,14 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
       });
       await page.getByRole('button', { name: 'React interactions 0' }).click();
       await page.getByRole('button', { name: 'React interactions 1' }).waitFor();
+      const citation = page.locator('#evidence-citation');
+      await page.waitForFunction(
+        () => !document.querySelector('#evidence-citation').hasAttribute('s-id'),
+      );
+      assert.equal(
+        await citation.getByRole('link', { name: 'Source 1: Evidence' }).getAttribute('href'),
+        '#details',
+      );
       assert.equal(
         await page.evaluate(() => {
           const [host, link, icon, root] = window.__ssrOriginal;
