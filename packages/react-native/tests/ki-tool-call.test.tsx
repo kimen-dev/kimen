@@ -292,6 +292,9 @@ it('S18 reads a passive status row without offering a hardware stop until output
     expect.objectContaining({ expanded: expect.any(Boolean) }),
   );
 
+  await view.rerender(themed(<KiToolCall {...tool} output={<> </>} />, options));
+  expect(screen.queryByRole('button')).toBeNull();
+
   await view.rerender(themed(<KiToolCall {...tool} output="Late result" />, options));
   await fireEvent.press(screen.getByRole('button', { name: 'deploy Done', expanded: false }));
   expect(screen.getByText('Late result')).toBeOnTheScreen();

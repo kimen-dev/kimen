@@ -14,7 +14,7 @@ import '#kimen-glyph/chevron-up';
 import '#kimen-glyph/wrench';
 
 import { ActivityRing } from './activity.js';
-import { normalizeContent, renderTextContent } from './ai-content.js';
+import { contentItems, normalizeContent, renderTextContent } from './ai-content.js';
 import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
 import { passiveAccessibility } from './ai-passive-focus.js';
 import { resolveKiToolCallProps } from './generated/ki-tool-call.js';
@@ -77,9 +77,8 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
   const stateInk = tone === 'neutral' ? fg : tokens[`ki-text-${tone}-high-em`];
 
   function hasPayload(value: ReactNode[] | null | undefined): boolean {
-    return (
-      value?.some((part) => !resolved.passive || typeof part !== 'string' || !!part.trim()) ?? false
-    );
+    if (!resolved.passive) return !!value?.length;
+    return contentItems(value).some((part) => typeof part !== 'string' || !!part.trim());
   }
 
   function payload(
