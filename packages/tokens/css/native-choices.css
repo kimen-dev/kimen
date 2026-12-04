@@ -406,6 +406,11 @@ label[data-ki-choice="checkbox"]:has(> input:enabled:is([aria-invalid="true"], :
     outline-color: Highlight;
   }
 
+  label[data-ki-choice]:has(> input:enabled:is([aria-invalid="true"], :user-invalid)) > [data-ki-indicator] {
+    border-color: CanvasText;
+    border-style: dashed;
+  }
+
   label[data-ki-choice="switch"]:has(> input:enabled:not(:checked)) > [data-ki-indicator]::before {
     border-color: CanvasText;
   }

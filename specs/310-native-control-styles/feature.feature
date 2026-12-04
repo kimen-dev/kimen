@@ -61,9 +61,10 @@ Feature: Kimen styling for native form controls and chips
   # S9
   Scenario: Forced colors retain boundaries, selection and focus
     Given the form is displayed in a forced color palette
-    When the reader focuses a control or selects a choice
+    When the reader interacts with its controls
     Then the system palette keeps the control boundary and focus visible
     And checked choices remain visually distinct from unchecked choices
+    And invalid choices show a dashed border in the system palette
 
   # S10
   Scenario: Cosmetic motion respects the reader's preference

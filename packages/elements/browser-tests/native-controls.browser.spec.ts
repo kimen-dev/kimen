@@ -418,6 +418,18 @@ it('S9 preserves a forced-palette boundary, mark and visible focus', async (cont
     const chip = select(region, 'label[for="tag-news"]');
     const radio = select(region, '#grid + [data-ki-indicator]');
     const radioOff = select(region, '#list + [data-ki-indicator]');
+    const requiredChoice = selectInput(region, '#available');
+    const invalidIndicator = select(region, '#available + [data-ki-indicator]');
+    const systemInk = document.createElement('span');
+    systemInk.style.color = 'CanvasText';
+    systemInk.style.forcedColorAdjust = 'none';
+    region.append(systemInk);
+    requiredChoice.required = true;
+    select(region, 'button[type="submit"]').click();
+    await expect.poll(() => requiredChoice.matches(':user-invalid')).toBe(true);
+    const invalidPaint = getComputedStyle(invalidIndicator);
+    expect(invalidPaint.borderBlockStartStyle).toBe('dashed');
+    expect(invalidPaint.borderBlockStartColor).toBe(getComputedStyle(systemInk).color);
     field.focus({ focusVisible: true });
     expect(getComputedStyle(field).outlineStyle).toBe('solid');
     expect(alphaOf(getComputedStyle(field).borderInlineStartColor)).toBe(1);
