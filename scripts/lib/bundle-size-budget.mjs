@@ -706,6 +706,13 @@ const SELECT_CONTROL_STATE_MERGE_SHARED_DELTAS = {
   fullSheetPages: { button: 90 },
 };
 
+// With live popup styles, bundled zlib measures 359,227 B Brotli for MCP Apps
+// and 760,521 B for MCP startup. Keep 64 B above both measurements.
+const OVERLAY_STYLE_TRACKING_SHARED_DELTAS = {
+  mcpApps: { brotli: 128 },
+  mcpServer: { brotli: 156 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -773,6 +780,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_SCRIPTED_MOTION_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
     SELECT_CONTROL_STATE_MERGE_SHARED_DELTAS,
+    OVERLAY_STYLE_TRACKING_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
