@@ -150,15 +150,17 @@ lazy chunk with no request outside the bundle
 dependencies installed from the frozen pnpm lock and Chromium available.
 The core builds the packages and checks entry points, sizes, publint and
 ATTW. The tarball gate retains the candidate and runs the clean Node
-and packed Chromium consumers on its SHA-256. For local release parity
-after the build, use `--release` with an unused output directory:
+and packed Chromium consumers on its SHA-256. For local release parity,
+use `--release` with an unused output directory:
 
 ```sh
 bash scripts/gates/cache-env.sh -- bash scripts/gates/gates-tarballs.sh --release "$output" "$cache"
 ```
 
-This runs Chromium, Firefox and WebKit and records each engine's exit code
-and log with the archive. Use `--offline` to run the Chromium-only PR check.
+The release mode runs the full core gate, builds one candidate, and runs
+`gates-browser.sh` and the packed consumer in Chromium, Firefox and WebKit.
+It saves each log beside the archive and fails if any of the gates fails.
+Use `--offline` on a built workspace to run the Chromium-only tarball check.
 
 Each clean consumer generates an install lockfile from the verified Kimen
 tarballs and third-party packages materialized by the frozen workspace
