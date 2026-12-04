@@ -27,6 +27,10 @@
       "types": "./dist/types/react-native/src/generated/genui-inventory.d.ts",
       "import": "./dist/genui-inventory.js"
     },
+    "./locale-subdivisions": {
+      "types": "./dist/types/react-native/src/locale-subdivisions.d.ts",
+      "import": "./dist/locale-subdivisions.js"
+    },
     "./ki-accordion": {
       "types": "./dist/types/react-native/src/ki-accordion.d.ts",
       "import": "./dist/ki-accordion.js"

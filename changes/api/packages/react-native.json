@@ -2927,6 +2927,18 @@
       },
       "target": "./dist/ki-wizard-step.js"
     },
+    "./locale-subdivisions": {
+      "declaration": "./dist/types/react-native/src/locale-subdivisions.d.ts",
+      "symbols": {
+        "registerLocaleSubdivisions": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function registerLocaleSubdivisions(): void;"
+        }
+      },
+      "target": "./dist/locale-subdivisions.js"
+    },
     "./theme": {
       "declaration": "./dist/types/react-native/src/theme.d.ts",
       "symbols": {

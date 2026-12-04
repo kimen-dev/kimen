@@ -22,7 +22,7 @@ function regionWeekday(region: string, primary = '', key = primary): number {
   const candidates = splitRegions[region];
   if (candidates) {
     const preferred = likelyAliasTerritories[key] ?? likelyAliasTerritories[primary];
-    if (preferred && candidates.split(' ').includes(preferred)) region = preferred;
+    if (preferred && candidates.includes(preferred)) region = preferred;
   }
   return days[regionCode(region)] ?? 1;
 }
@@ -32,17 +32,15 @@ function decodeLanguageDays(): Uint8Array {
   const codes = new Uint8Array(26 ** 2 + 26 ** 3);
   languageDays.forEach((gaps, index) => {
     let rank = 0;
-    let gap = 0;
     let shift = 0;
     for (const character of gaps) {
       const digit = alphabet.indexOf(character);
-      gap |= (digit & 31) << shift;
+      rank += (digit & 31) << shift;
       if (digit >= 32) {
         shift += 5;
       } else {
-        rank += gap;
         codes[rank] = index + 2;
-        gap = shift = 0;
+        shift = 0;
       }
     }
   });
@@ -75,20 +73,26 @@ export type SubdivisionLookup = (
   suffix: string,
 ) => string | undefined;
 
-function subdivisionPrefix(value: string, region: string): string {
-  return subdivisionWeekRegions[value] ?? region;
+let subdivisionLookup: SubdivisionLookup = (value, region) =>
+  subdivisionWeekRegions[value] ?? region;
+
+export function setSubdivisionLookup(lookup: SubdivisionLookup): void {
+  subdivisionLookup = lookup;
 }
 
 function overrideTerritory(
-  value: string,
-  wholeRegion: boolean,
+  value = '',
   findSubdivision: SubdivisionLookup,
+  wholeRegion?: boolean,
 ): string | undefined {
-  const [, region, suffix] = /^([a-z]{2}|\d{3})([a-z0-9]+)$/u.exec(value) ?? [];
-  if (!region || !suffix || !regionCode(region)) return undefined;
+  const [, region, suffix = ''] = /^([a-z]{2}|\d{3})([a-z0-9]+)$/u.exec(value) ?? [];
+  if (!region || !regionCode(region)) return undefined;
   if (suffix === 'zzzz') return wholeRegion ? region : undefined;
   return findSubdivision(value, region, suffix);
 }
+
+type WeekKeywords = Partial<Record<'fw' | 'rg' | 'ca' | 'sd', string>> &
+  Record<string, string | undefined>;
 
 function weekStartFromTag(
   source: string,
@@ -97,23 +101,21 @@ function weekStartFromTag(
 ): number {
   const tag = canonicalTag(source).toLowerCase().split('-x-')[0] ?? '';
   const unicode = /-u((?:-[a-z0-9]{2,8})+)/u.exec(tag)?.[1] ?? '';
-  const keywords = new Map<string, string>();
+  const keywords: WeekKeywords = {};
   for (const [, key = '', type = ''] of unicode.matchAll(/-([a-z0-9]{2})((?:-[a-z0-9]{3,8})*)/gu)) {
-    if (!keywords.has(key)) keywords.set(key, type.slice(1));
+    keywords[key] ??= type.slice(1);
   }
-  const firstDay = weekdays.indexOf(keywords.get('fw') ?? '');
-  if (firstDay !== -1) return firstDay;
+  const firstDay = weekdays.indexOf(keywords.fw ?? '');
+  if (firstDay >= 0) return firstDay;
 
   const [, primary = '', script, region] = baseTag.exec(tag) ?? [];
   const key = script ? `${primary}-${script}` : primary;
-  const regionOverride = overrideTerritory(keywords.get('rg') ?? '', true, findSubdivision);
+  const regionOverride = overrideTerritory(keywords.rg, findSubdivision, true);
   if (regionOverride) return regionWeekday(regionOverride, primary, key);
-  if (keywords.get('ca') === 'iso8601') return 1;
+  if (keywords.ca === 'iso8601') return 1;
 
-  if (region) return regionWeekday(region, primary, key);
-
-  const subdivision = overrideTerritory(keywords.get('sd') ?? '', false, findSubdivision);
-  if (subdivision) return regionWeekday(subdivision, primary, key);
+  const territory = region ?? overrideTerritory(keywords.sd, findSubdivision);
+  if (territory) return regionWeekday(territory, primary, key);
 
   const likely = language?.maximize?.().region?.toLowerCase();
   if (likely) return regionWeekday(likely);
@@ -128,7 +130,7 @@ export function firstWeekday(
   language: string,
   override?: number,
   source = language,
-  findSubdivision: SubdivisionLookup = subdivisionPrefix,
+  findSubdivision: SubdivisionLookup = subdivisionLookup,
 ): number {
   if (override !== undefined && Number.isInteger(override) && override >= 0 && override <= 6) {
     return override;

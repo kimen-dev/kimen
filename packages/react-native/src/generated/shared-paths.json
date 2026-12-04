@@ -109,6 +109,9 @@
       "#kimen-shared/ki-date-picker-selection": [
         "../../../elements/src/components/ki-date-picker/ki-date-picker.selection.ts"
       ],
+      "#kimen-shared/ki-date-picker-subdivisions": [
+        "../../../elements/src/components/ki-date-picker/ki-date-picker.subdivisions.ts"
+      ],
       "#kimen-shared/ki-date-picker-week-data": [
         "../../../elements/src/components/ki-date-picker/ki-date-picker.week-data.ts"
       ],

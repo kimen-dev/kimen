@@ -1,9 +1,10 @@
 ---
 '@kimen/elements': minor
-'@kimen/react-native': patch
+'@kimen/react-native': minor
 ---
 
 - Date Picker and Calendar resolve fallback week starts from Unicode CLDR data, including locale overrides and inferred regions.
+- Native apps can opt in to exact Calendar and Date Picker subdivision validation through `@kimen/react-native/locale-subdivisions`.
 - Slider uses the control outline tokens to distinguish the inactive rail in light and dark themes.
 - Number Input ships a smaller localized decimal parser.
 - The sidebar demo includes its visible account initials in the accessible name.

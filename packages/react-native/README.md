@@ -292,4 +292,6 @@ Pagination leaves page state with the app. A synchronous `false` from `onKiPageC
 
 Calendar emits the visible interval with an exclusive end. In month view, additional events expand in the day cell. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual actions. Selecting a day or page requires activation.
 
+For exact validation of weekday subdivision overrides on devices without locale week data, import `registerLocaleSubdivisions` from `@kimen/react-native/locale-subdivisions` and call it once before rendering Calendar. See [exact locale subdivisions](docs/date-time-composites.md#exact-locale-subdivisions).
+
 [Native data and time contract](../../specs/288-react-native-data-leaf/spec.md)

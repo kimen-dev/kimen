@@ -843,6 +843,12 @@ const SSR_REVIEW_FOLLOWUP_SHARED_DELTAS = {
   mcpServer: { gzip: 84, brotli: 125 },
 };
 
+// The shared weekday resolver for native opt-in validation changes the
+// standalone MCP Apps document to 364_723 B Brotli. Keep 64 B above it.
+const NATIVE_LOCALE_SUBDIVISIONS_SHARED_DELTAS = {
+  mcpApps: { brotli: 87 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -911,6 +917,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS,
     WEB_COMPONENT_FIXES_SHARED_DELTAS,
     CLDR_VALIDITY_SHARED_DELTAS,
+    NATIVE_LOCALE_SUBDIVISIONS_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
     INITIAL_HTML_GEOMETRY_MERGE_SHARED_DELTAS,
