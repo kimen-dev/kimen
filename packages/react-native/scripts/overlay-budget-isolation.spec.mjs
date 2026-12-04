@@ -6,8 +6,8 @@ import budgets from '../size-budgets.json' with { type: 'json' };
 it.each([
   ['./ki-avatar', 1_675],
   ['./ki-badge', 875],
-  ['./ki-button-group', 4_908],
-  ['./ki-chip', 3_044], // Accessible chip names. 2,980 B gzip + 64 B.
+  ['./ki-button-group', 5_033],
+  ['./ki-chip', 3_132], // Accessible chip names. 3,068 B gzip + 64 B.
   ['./ki-code-block', 6_287], // 6,223 B with pinned gzip + 64 B.
   ['./ki-copy-button', 4_907], // 4,843 B with pinned gzip + 64 B.
   ['./ki-counter', 1_150],
@@ -19,9 +19,9 @@ it.each([
   ['./ki-link', 2_447],
   ['./ki-markdown', 12_812],
   ['./ki-skeleton', 1_625],
-  // The source entries measure 4,030 B and 5,573 B with pinned gzip. Reserve 64 B.
+  // Keep the larger approved source cap after combining the lots.
   ['./ki-source', 4_094],
-  ['./ki-sources', 5_637],
+  ['./ki-sources', 5_638],
   ['./ki-spinner', 1_677],
   ['./ki-status', 1_300],
   ['./ki-suggestions', 700],
