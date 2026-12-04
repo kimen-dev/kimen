@@ -1,0 +1,6 @@
+---
+'@kimen/catalog': patch
+---
+
+- Omit the duplicate source map for the generated explainer data from the published catalog.
+- Validate published tarball contents, package size budgets, and package entry points in required CI. Run the consumer contract fixtures in core and in Chromium.

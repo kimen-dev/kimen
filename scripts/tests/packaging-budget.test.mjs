@@ -35,6 +35,15 @@ test('ATTW component entrypoints are derived and sorted from inventory', () => {
   assert.deepEqual(plan.loaderEntrypoints, ['./loader', './register']);
 });
 
+test('the generated explainer data does not ship a duplicate copy in a source map', async () => {
+  const module = 'dist/generated/scenes/explainer.js';
+  const generated = join(workspaceRoot, 'packages/catalog', module);
+  assert.match(await readFile(generated, 'utf8'), /export const entry/u);
+  assert.doesNotMatch(await readFile(generated, 'utf8'), /sourceMappingURL/u);
+  assert.equal(existsSync(`${generated}.map`), false);
+  assert.ok(packageContentRules['@kimen/catalog'].unmappedModules.includes(module));
+});
+
 test('S1: packaging invokes publint once per publishable package and checks every component in one ATTW batch', async () => {
   const calls = [];
   await checkPackaging({
@@ -139,17 +148,16 @@ test('packaging type-checks all elements and representative glyph entrypoints', 
   const elementsAttw = calls.filter(
     ({ args }) => args[1] === 'attw' && args.includes('packages/elements'),
   );
-  assert.equal(elementsAttw.length, 3);
-  const entrypoints = elementsAttw.map(({ args }) => args.slice(args.indexOf('--entrypoints') + 1));
-  assert.deepEqual(entrypoints.slice(0, 2), [['.'], ['./loader', './register']]);
-  assert.ok(entrypoints[2].some((path) => path.startsWith('./ki-')));
+  assert.equal(elementsAttw.length, 1);
+  const { args } = elementsAttw[0];
+  const entrypoints = args.slice(args.indexOf('--entrypoints') + 1);
+  assert.deepEqual(entrypoints.slice(0, 3), ['.', './loader', './register']);
+  assert.ok(entrypoints.some((path) => path.startsWith('./ki-')));
   assert.deepEqual(
-    entrypoints[2].filter((path) => path.startsWith('./icons/')),
+    entrypoints.filter((path) => path.startsWith('./icons/')),
     ['./icons/circle-check', './icons/alert-triangle'],
   );
-  for (const { args } of elementsAttw) {
-    assert.equal(args.includes('--ignore-rules'), false, args.join(' '));
-  }
+  assert.equal(args.includes('--ignore-rules'), false, args.join(' '));
 });
 
 test('S4: a component with no size allowance leaves every shipped limit unchanged', () => {

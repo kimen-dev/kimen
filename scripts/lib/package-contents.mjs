@@ -128,6 +128,7 @@ export const packageContentRules = Object.freeze({
       'dist/generated/catalog.js',
       // These generated data tables are already readable in the emitted JavaScript.
       'dist/generated/chart-contract.js',
+      'dist/generated/scenes/explainer.js',
       'dist/generated/scenes/prop-guidance.js',
     ]),
     assets: Object.freeze([]),
@@ -179,7 +180,9 @@ export const packageContentRules = Object.freeze({
     // Shared shadow styles bring this to 485,007 / 2,207,127 B, with
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
-    budget: Object.freeze({ packed: 697_500, unpacked: 2_884_010 }),
+    // The merged full, data, and form surfaces measure 700,140 B packed
+    // with bundled zlib and 2,900,772 B unpacked. Reserve 64 B in each cap.
+    budget: Object.freeze({ packed: 700_204, unpacked: 2_900_836 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
@@ -194,14 +197,18 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +13 B packed and +49 B unpacked.
-    budget: Object.freeze({ packed: 55_595, unpacked: 356_754 }),
+    // Regenerated component wrappers, types and maps unpack to 357,145 B.
+    // Reserve 64 B for versioned release metadata.
+    budget: Object.freeze({ packed: 55_595, unpacked: 357_209 }),
   }),
   '@kimen/angular': Object.freeze({
     mapsEveryModule: true,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +46 B packed and +213 B unpacked.
-    budget: Object.freeze({ packed: 89_558, unpacked: 999_291 }),
+    // The APF bundle, declarations and debugger sources unpack to
+    // 1,000,994 B. Reserve 64 B for versioned release metadata.
+    budget: Object.freeze({ packed: 89_558, unpacked: 1_001_058 }),
   }),
 });
 
