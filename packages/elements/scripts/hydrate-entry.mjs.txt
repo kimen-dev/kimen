@@ -38,6 +38,12 @@ export async function renderToString(html, options) {
       `<style data-ki-ssr-table>${lightTableCss}</style></head>`,
     );
   }
+  if (options?.fullDocument === false && options.serializeShadowRoot === 'scoped') {
+    const css = result.styles.filter(({ id }) => id).map(({ content }) => content).join('\n');
+    if (css) {
+      result.html = `<style data-styles>${css.replaceAll(/<\/style/giu, '<\\/style')}</style>${result.html}`;
+    }
+  }
   return result;
 }
 

@@ -31,7 +31,7 @@
     "test": "node --test scripts/icon-modules.test.mjs scripts/prune-package-outputs.test.mjs && vitest run && vitest run --config vitest.node.config.ts",
     "test-browser": "node scripts/ssr-probe.mjs --prepare-browser && vitest run --config vitest.browser.config.ts",
     "test:coverage": "node scripts/ssr-probe.mjs --prepare-browser && vitest run --coverage --config vitest.browser.config.ts",
-    "size": "node scripts/run-size-limit.mjs && node scripts/page-weight.mjs && node --test scripts/ssr-built.test.mjs scripts/ssr-process.test.mjs scripts/ssr-table.test.mjs scripts/ssr-dialog.test.mjs scripts/ssr-toast.test.mjs scripts/ssr-validation.test.mjs scripts/ssr-route-budget.test.mjs && node scripts/ssr-size.mjs",
+    "size": "node scripts/run-size-limit.mjs && node scripts/page-weight.mjs && node --test scripts/ssr-built.test.mjs scripts/ssr-process.test.mjs scripts/ssr-table.test.mjs scripts/ssr-dialog.test.mjs scripts/ssr-toast.test.mjs scripts/ssr-validation.test.mjs scripts/ssr-route-budget.test.mjs scripts/ssr-scoped-fragment.test.mjs && node scripts/ssr-size.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

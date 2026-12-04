@@ -4,7 +4,10 @@ export type { HydrateResults, SerializeDocumentOptions };
 /** Encodes structured component properties for the paired Stencil runtime. */
 export declare function serializeProperty(value: unknown): string | number | boolean;
 
-/** Renders on Node and rejects every Stencil diagnostic, even with partial HTML. */
+/**
+ * Renders on Node and rejects every Stencil diagnostic, even with partial HTML.
+ * Scoped fragments include their structural styles in the returned HTML.
+ */
 export declare function renderToString(
   html: string,
   options?: SerializeDocumentOptions,
