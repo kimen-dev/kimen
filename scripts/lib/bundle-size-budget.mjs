@@ -537,6 +537,18 @@ const SELECT_COMPATIBILITY_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 2310 },
 };
 
+// Select's equal-write bridge ships in the shared Stencil client. Managed
+// overlays also share position tracking. Rebase the affected component and
+// surface ceilings to the bundled-zlib measurements plus 64 bytes. Combined
+// MCP startup gzip measured 1,050,151 bytes before the allowance.
+const SELECT_REVIEW_SHARED_DELTAS = {
+  mcpApps: { raw: 917, gzip: 365, brotli: 103 },
+  mcpAppsForm: { raw: 935, gzip: 552, brotli: 303 },
+  mcpServer: { raw: 918, gzip: 431, brotli: 587 },
+  pages: { tenComponents: 301 },
+  fullSheetPages: { tenComponents: 301 },
+};
+
 // ToolCall disclosure and CodeBlock clipboard changes carry into the MCP bundles.
 // With bundled zlib, MCP Apps measures 1,988,413 B raw and MCP startup measures
 // 4,431,342 B raw and 757,201 B Brotli. Allow 64 B above each overrun.
@@ -623,6 +635,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_NAVIGATION_C_SHARED_DELTAS,
     NATIVE_AI_COMPOSITES_SHARED_DELTAS,
     SELECT_COMPATIBILITY_SHARED_DELTAS,
+    SELECT_REVIEW_SHARED_DELTAS,
     TOOL_CALL_AND_CLIPBOARD_SHARED_DELTAS,
     TOOL_CALL_DISCLOSURE_SHARED_DELTAS,
     TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS,
