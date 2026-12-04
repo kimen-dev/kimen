@@ -156,3 +156,37 @@ it.each(['disabled', 'delayed'] as const)(
     });
   },
 );
+
+interface ValidationPaint {
+  corrections: (string | null)[];
+  inputPaint: boolean;
+  checkboxPaint: boolean;
+  groupPaint: boolean;
+}
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrValidation: (mode: 'disabled' | 'delayed') => Promise<{
+      first: ValidationPaint;
+      upgraded: ValidationPaint | null;
+      errors: string[];
+    }>;
+  }
+}
+
+it.each(['disabled', 'delayed'] as const)(
+  'S16: authored validation is visible and described in %s mode',
+  async (mode) => {
+    const validPresentation = {
+      corrections: ['Correct topic', 'Accept updates', 'Select an option'],
+      inputPaint: true,
+      checkboxPaint: true,
+      groupPaint: true,
+    };
+    expect(await commands.ssrValidation(mode)).toEqual({
+      first: validPresentation,
+      upgraded: mode === 'delayed' ? validPresentation : null,
+      errors: [],
+    });
+  },
+);

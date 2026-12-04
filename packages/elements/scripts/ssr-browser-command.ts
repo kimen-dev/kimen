@@ -400,6 +400,54 @@ export const ssrTable = defineBrowserCommand(async ({ page }) =>
   }),
 );
 
+export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabled' | 'delayed') =>
+  withSsrFixture(page, mode, 'validation', async ({ fixture, errors, release }) => {
+    const read = async () => {
+      const corrections: (string | null)[] = [];
+      for (const [id, role, name, correction] of [
+        ['topic', 'textbox', 'Topic', 'Correct topic'],
+        ['updates', 'checkbox', 'Updates', 'Accept updates'],
+        ['regions', 'group', 'Regions', 'Select an option'],
+      ] as const) {
+        const host = fixture.locator(`#${id}`);
+        await host.getByText(correction, { exact: true }).waitFor({ state: 'visible' });
+        corrections.push(
+          await host.getByRole(role, { name, exact: true }).evaluate((control) => {
+            const root = control.getRootNode();
+            const description = control.getAttribute('aria-describedby');
+            return control.getAttribute('aria-invalid') === 'true' &&
+              root instanceof ShadowRoot &&
+              description
+              ? (root.getElementById(description)?.textContent?.trim() ?? null)
+              : null;
+          }),
+        );
+      }
+      const border = (selector: string) =>
+        fixture.locator(selector).evaluate((node) => getComputedStyle(node).borderColor);
+      return {
+        corrections,
+        inputPaint:
+          (await border('#topic [part="field"]')) !== (await border('#valid-topic [part="field"]')),
+        checkboxPaint:
+          (await border('#updates [part="control"]')) !==
+          (await border('#valid-updates [part="control"]')),
+        groupPaint: await fixture.locator('#regions [part="error"]').evaluate((error) => {
+          const root = error.getRootNode();
+          const label = root instanceof ShadowRoot ? root.querySelector('legend') : null;
+          return Boolean(label && getComputedStyle(error).color !== getComputedStyle(label).color);
+        }),
+      };
+    };
+    const first = await read();
+    if (mode === 'disabled') return { first, upgraded: null, errors };
+    release();
+    await waitForUpgrade(fixture, ['ki-input', 'ki-checkbox', 'ki-checkbox-group']);
+    const upgraded = await read();
+    return { first, upgraded, errors };
+  }),
+);
+
 export const ssrTableVariants = defineBrowserCommand(
   async ({ page }, mode: 'disabled' | 'delayed') =>
     withSsrFixture(page, mode, 'tables', async ({ fixture, errors, release }) => {

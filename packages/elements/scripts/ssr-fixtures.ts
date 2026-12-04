@@ -111,6 +111,19 @@ export const browserFixtures = {
     ),
     registration: lazyRegistration,
   },
+  validation: {
+    document: fixtureDocument(
+      'validation',
+      `<ki-input id="topic" label="Topic" custom-error="Correct topic"></ki-input>
+      <ki-input id="valid-topic" label="Valid topic"></ki-input>
+      <ki-checkbox id="updates" custom-error="Accept updates">Updates</ki-checkbox>
+      <ki-checkbox id="valid-updates">Valid updates</ki-checkbox>
+      <ki-checkbox-group id="regions" label="Regions" custom-error="Select an option">
+        <ki-checkbox value="eu">Europe</ki-checkbox>
+      </ki-checkbox-group>`,
+    ),
+    registration: lazyRegistration,
+  },
   tables: {
     document: fixtureDocument(
       'tables',
