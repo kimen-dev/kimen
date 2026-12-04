@@ -1,3 +1,5 @@
+import { buttonPopupOwners, releaseButtonPopup, updateButtonPopup } from './button-aria';
+
 /** The native invoker commands supported by Kimen dialogs. */
 export type KiDialogCommand = 'show-modal' | 'close' | 'request-close';
 
@@ -20,7 +22,6 @@ interface InvokerHost extends HTMLElement {
 const DIALOG_TAG = ['ki', 'dialog'].join('-');
 const BUTTON_TAG = ['ki', 'button'].join('-');
 const ICON_BUTTON_TAG = ['ki', 'icon', 'button'].join('-');
-const popupOwners = new WeakMap<HTMLButtonElement, HTMLElement>();
 
 function isInvokerHost(element: Element): element is InvokerHost {
   return element.localName === BUTTON_TAG || element.localName === ICON_BUTTON_TAG;
@@ -110,25 +111,27 @@ export function connectDialogInvokers(dialog: HTMLElement): (() => void) | undef
 
   let openers = new Set<HTMLButtonElement>();
   const clearPopup = (button: HTMLButtonElement): void => {
-    if (popupOwners.get(button) === dialog) {
-      popupOwners.delete(button);
+    releaseButtonPopup(button, dialog, () => {
       button.removeAttribute('aria-expanded');
       button.removeAttribute('aria-haspopup');
-    }
+    });
   };
 
   const refreshPopups = (): void => {
     // Re-register any matching shadow roots that are still waiting to render.
     observer.disconnect();
-    observer.observe(tree, {
-      attributeFilter: ['class', 'command', 'commandfor', 'id', 'open'],
-      childList: true,
-      subtree: true,
-    });
+    observer.observe(dialog, { attributeFilter: ['id', 'open'] });
+    if (dialog.id) {
+      observer.observe(tree, {
+        attributeFilter: ['class', 'command', 'commandfor', 'id'],
+        childList: true,
+        subtree: true,
+      });
+    }
 
     const next = new Set<HTMLButtonElement>();
     if (isTarget(dialog.id)) {
-      const expanded = String(dialog.hasAttribute('open'));
+      const expanded = dialog.hasAttribute('open');
       for (const invoker of tree.querySelectorAll('[commandfor][command="show-modal"]')) {
         if (!isInvokerHost(invoker) || invoker.getAttribute('commandfor') !== dialog.id) {
           continue;
@@ -143,9 +146,8 @@ export function connectDialogInvokers(dialog: HTMLElement): (() => void) | undef
           continue;
         }
         next.add(button);
-        popupOwners.set(button, dialog);
-        button.setAttribute('aria-haspopup', 'dialog');
-        button.setAttribute('aria-expanded', expanded);
+        buttonPopupOwners.set(button, dialog);
+        updateButtonPopup(button, 'dialog', expanded);
       }
     }
     for (const button of openers) {

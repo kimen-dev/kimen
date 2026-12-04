@@ -111,15 +111,23 @@ export default defineConfig({
           label: 'Guides',
           items: [
             'guides/theming',
+            'guides/your-theme',
             'guides/component-rules',
             'guides/tokens',
             'guides/accessibility',
             'guides/frameworks',
+            'guides/react',
           ],
         },
         {
           label: 'Generative UI',
-          items: ['guides/ui-spec', 'guides/emitting-specs', 'guides/a2ui', 'guides/mcp-apps'],
+          items: [
+            'guides/ui-spec',
+            'guides/your-components',
+            'guides/emitting-specs',
+            'guides/a2ui',
+            'guides/mcp-apps',
+          ],
         },
         {
           label: 'Animation',

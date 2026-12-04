@@ -262,6 +262,15 @@ Feature: Button
       and it tracks later changes to and removal of the host description
 
   # Family: form participation
+
+  # S40
+  Scenario: A disclosure button exposes the visible state and controls its panel
+    Given a focused disclosure button controlling a separate collapsed details panel
+    When the person activates the disclosure with Enter or Space
+    Then the details panel toggles visibility and the focused button exposes its expanded state
+    And the relationship follows the panel if the application replaces or removes it
+    And the application can remove the expanded state when the action stops being a disclosure
+
   # S7
   Scenario: A submit button submits its form with the form data
     Given a form holding a named text field with a value and a submit button
@@ -460,16 +469,23 @@ Feature: Button
     Given an extra-small button on a page with an 18px font and 1.6 line height
     When the button is laid out as a block or as a flex item
     Then the button host measures exactly the height of its visible control
+
+  # S39
+  Scenario: A controlled toggle waits for the accepted press state
+    Given an unpressed controlled toggle button inside a form
+    When the person retries pressing it after the first request was rejected
+    Then it stays unpressed until the application selects it
+    And both attempts report a proposal without emitting change or submitting the form
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S11, S17, S18, S19, S20, S21, S27, S28, S29, S38 | |
-| Keyboard path | S3, S4, S22 | |
-| Assistive-tech outcome | S5, S6, S14, S23 | |
-| Form participation | S7, S8, S12, S24 | |
+| Core behavior | S1, S2, S11, S17, S18, S19, S20, S21, S27, S28, S29, S38, S39 | |
+| Keyboard path | S3, S4, S22, S39, S40 | |
+| Assistive-tech outcome | S5, S6, S14, S23, S39, S40 | |
+| Form participation | S7, S8, S12, S24, S39 | |
 | Theming | S9, S10, S13, S15, S16, S25, S26, S30, S31, S32, S33, S34, S35, S36, S37 | |
 
 ## Requirements *(mandatory)*

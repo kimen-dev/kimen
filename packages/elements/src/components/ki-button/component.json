@@ -6,6 +6,7 @@
     "hoverWitness": true
   },
   "catalog": true,
+  "catalogAction": "ki-change",
   "sizeBudget": {
     "mcpApps": {
       "raw": 3436,
