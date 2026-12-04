@@ -89,13 +89,13 @@ Feature: Native navigation and structure primitives
 | S1 | Applies | Spacing and the explicit size apply to pilot buttons. |
 | S2 | Adapted | Inherit the first variant and size. Join the painted edges with square inner corners and retain individual touch targets and rounded outer corners. |
 | S3 | Applies | Spacing and the explicit size apply to pilot buttons. |
-| S4 | Not applicable | Menu triggers belong to the overlay lot. Apps may author independent inline actions. |
+| S4 | Adapted | Join the Menu anchor to Save. Activating the anchor opens the native menu independently and reports its expanded state. |
 | S5 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S6 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S7 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S8 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S9 | Adapted | Name the group or toolbar on a separate screen-reader element. Android omits its unsupported group role. Children keep their own focus stops. |
-| S10 | Adapted | The toggle retains its name and checked state. Tooltip behavior belongs to the overlay lot. |
+| S10 | Adapted | A Tooltip around the toggle shows its label on hardware focus or touch hold. The toggle retains its accessible name and checked state. |
 | S11 | Adapted | Use native frame and separator tokens; authored children keep their own semantics. |
 
 ### ki-details

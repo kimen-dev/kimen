@@ -112,7 +112,7 @@ export function OverlayModal({
             style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
           />
         )}
-        <OverlaySafeArea pointerEvents="box-none" style={{ flex: 1 }}>
+        <OverlaySafeArea modal pointerEvents="box-none" style={{ flex: 1 }}>
           {children(focus.target, panel)}
         </OverlaySafeArea>
       </View>

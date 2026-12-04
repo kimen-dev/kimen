@@ -3,7 +3,15 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform } from 'react-native';
-import { announce, hosts, renderThemed, styles, themed } from './support.js';
+import {
+  announce,
+  controlPaint,
+  hosts,
+  materialGroups,
+  renderThemed,
+  styles,
+  themed,
+} from './support.js';
 import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
@@ -11,6 +19,10 @@ import { tokens as KiIconButtonTokens } from '@kimen/react-native/theme/onmars/k
 import { tokens as KiSpinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { tokens as KiCodeBlockTokens } from '@kimen/react-native/theme/onmars/ki-code-block';
 import { tokens as KiCopyButtonTokens } from '@kimen/react-native/theme/onmars/ki-copy-button';
+
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { tokens as mdCodeBlock } from '@kimen/react-native/theme/material3/ki-code-block';
+import { tokens as mdCopyButton } from '@kimen/react-native/theme/material3/ki-copy-button';
 
 const options = {
   groups: [
@@ -141,3 +153,20 @@ it('S23 reports one failure when the application clipboard writer rejects', asyn
   expect(onKiCopyError).toHaveBeenCalledTimes(1);
   expect(spoken).toHaveBeenCalledWith('Host clipboard unavailable', { queue: true });
 });
+
+it.each(['light', 'dark'] as const)(
+  'S21 keeps the default Material 3 code copy action flat on Android API 27 in %s mode',
+  async (scheme) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(27);
+    await renderThemed(<KiCodeBlock>const answer = 42;</KiCodeBlock>, {
+      theme: material,
+      scheme,
+      groups: [...materialGroups, mdCodeBlock, mdCopyButton],
+    });
+    const copy = screen.getByRole('button', { name: 'Copy code' });
+    expect(controlPaint(copy)).toMatchObject({ elevation: undefined, boxShadow: undefined });
+    await fireEvent(copy, 'pressIn');
+    expect(controlPaint(copy)).toMatchObject({ elevation: undefined, boxShadow: undefined });
+  },
+);

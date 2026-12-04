@@ -24,6 +24,7 @@ interface CompositeSheetProps {
   closeLabel: string;
   ink: string;
   trigger?: ReactNode;
+  Trigger?: typeof OverlayTrigger | undefined;
   placement?: OverlayPlacement;
   openerRef?: OverlayOpenerRef | undefined;
   scrim?: boolean;
@@ -47,6 +48,7 @@ export function CompositeSheet({
   closeLabel,
   ink,
   trigger,
+  Trigger = OverlayTrigger,
   placement = 'bottom-start',
   openerRef,
   scrim = true,
@@ -135,7 +137,7 @@ export function CompositeSheet({
   return (
     <>
       {external && (
-        <OverlayTrigger
+        <Trigger
           anchorRef={anchor.ref}
           triggerRef={ownRef}
           onLayout={anchor.measure}
@@ -146,7 +148,7 @@ export function CompositeSheet({
           }}
         >
           {trigger}
-        </OverlayTrigger>
+        </Trigger>
       )}
       <OverlayModal
         present={present}

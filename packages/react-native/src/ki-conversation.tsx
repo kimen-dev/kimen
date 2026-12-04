@@ -22,7 +22,7 @@ import type { ReactNode } from 'react';
 import { FlatList, Text, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { CompositeAction } from './composite-action.js';
 import {
   ConversationTranscript,

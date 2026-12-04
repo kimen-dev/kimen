@@ -2952,13 +2952,13 @@
           "kinds": [
             "value"
           ],
-          "signature": "export declare function KimenThemeProvider({ theme, scheme, density, tokens, typography, children, groups, onNavigate, }: KimenThemeProviderProps): ReactElement;"
+          "signature": "export declare function KimenThemeProvider({ theme, scheme, density, tokens, typography, children, groups, onNavigate, safeAreaInsets, }: KimenThemeProviderProps): ReactElement;"
         },
         "KimenThemeProviderProps": {
           "kinds": [
             "type"
           ],
-          "signature": "interface KimenThemeProviderProps {\n    readonly theme: NativeThemeSource;\n    readonly scheme?: NativeScheme;\n    readonly density?: NativeDensity;\n    readonly tokens?: Partial<NativeTokens>;\n    readonly groups?: readonly NativeTokenGroup[];\n    readonly onNavigate?: (href: string) => void;\n    readonly typography?: Partial<NativeTypography>;\n    readonly children?: ReactNode;\n}"
+          "signature": "interface KimenThemeProviderProps {\n    readonly theme: NativeThemeSource;\n    readonly scheme?: NativeScheme;\n    readonly density?: NativeDensity;\n    readonly tokens?: Partial<NativeTokens>;\n    readonly groups?: readonly NativeTokenGroup[];\n    readonly onNavigate?: (href: string) => void;\n    readonly safeAreaInsets?: NativeSafeAreaInsets;\n    readonly typography?: Partial<NativeTypography>;\n    readonly children?: ReactNode;\n}"
         },
         "NativeBezier": {
           "kinds": [
@@ -3001,6 +3001,12 @@
             "type"
           ],
           "signature": "interface NativeGradient {\n    readonly angle: number;\n    readonly stops: readonly {\n        readonly offset: number;\n        readonly color: string;\n    }[];\n}"
+        },
+        "NativeSafeAreaInsets": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface NativeSafeAreaInsets {\n    readonly top?: number;\n    readonly bottom?: number;\n    readonly start?: number;\n    readonly end?: number;\n}"
         },
         "NativeScheme": {
           "kinds": [

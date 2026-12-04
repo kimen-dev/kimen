@@ -178,3 +178,125 @@ it('S8 lets a long heading wrap at 200 percent while the body stays in a scroll 
   ).toHaveLength(1);
   expect(screen.getByText('Access history')).toBeOnTheScreen();
 });
+
+it('S4 applies updated host safe-area insets to the iOS modal content view', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const dialog = <KiDialog heading="Archive report" open />;
+  const { overlayTheme } = overlayTests([baseDialog, dialogMaterial]);
+  const { rerender } = await renderOverlay(dialog, {
+    safeAreaInsets: { top: 24, bottom: 34, start: 5, end: 9 },
+  });
+  const safeArea = () =>
+    first(modalContainer().queryAll(({ props }) => props.pointerEvents === 'box-none'));
+  expect(safeArea().type).toBe('View');
+  expect(styles(safeArea())).toMatchObject({
+    paddingTop: 24,
+    paddingBottom: 34,
+    paddingStart: 5,
+    paddingEnd: 9,
+  });
+  await rerender(overlayTheme(dialog, { safeAreaInsets: { start: 48, end: 30 } }));
+  expect(styles(safeArea())).toMatchObject({ paddingStart: 48, paddingEnd: 30 });
+  expect(styles(safeArea()).paddingTop).toBeUndefined();
+});
+
+it('S9 keeps default iOS modal content inside the system safe area', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  await renderOverlay(<KiDrawer heading="Archive report" open placement="bottom" />);
+  const area = modalContainer().queryAll(({ type }) => type === 'SafeAreaView');
+  expect(area).toHaveLength(1);
+  expect(screen.getByText('Archive report')).toBeOnTheScreen();
+});
+
+it('S4 leaves an Android modal inside the system-fitted window', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await renderOverlay(<KiDialog heading="Archive report" open />, {
+    safeAreaInsets: { top: 24, bottom: 16 },
+  });
+  const frame = first(
+    modalContainer().queryAll(
+      ({ props, type }) => type === 'View' && props.pointerEvents === 'box-none',
+    ),
+  );
+  expect(styles(frame).paddingTop).toBeUndefined();
+  expect(styles(frame).paddingBottom).toBeUndefined();
+});
+
+it.each(['native', 'host'] as const)(
+  'S9 keeps an inline popover inside the %s safe area as the screen rotates',
+  async (source) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    jest.replaceProperty(I18nManager, 'isRTL', false);
+    const { renderOverlay, overlayTheme } = overlayTests([basePopover, popoverMaterial]);
+    const popover = (
+      <KiPopover
+        open
+        kind="toggletip"
+        arrow={false}
+        for={<Pressable accessibilityRole="button" accessibilityLabel="Filters" />}
+      >
+        Filter options
+      </KiPopover>
+    );
+    const dimensions = { width: 320, height: 600, fontScale: 1, scale: 1 };
+    const previous = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+    Dimensions.set({ window: dimensions, screen: dimensions });
+    try {
+      const measure = measureFrames([40, 510, 44, 44]);
+      const { rerender } = await renderOverlay(
+        popover,
+        source === 'host' ? { safeAreaInsets: { top: 24, bottom: 34 } } : undefined,
+      );
+      const panel = () =>
+        first(hosts('View').filter((node) => styles(node).boxShadow !== undefined));
+      const viewport = () =>
+        screen.getByTestId('kimen-inline-overlay-viewport', { includeHiddenElements: true });
+      const area = () => first([viewport().parent].filter((node) => node !== null));
+
+      expect(area().type).toBe(source === 'native' ? 'SafeAreaView' : 'View');
+      if (source === 'host')
+        expect(styles(area())).toMatchObject({ paddingTop: 24, paddingBottom: 34 });
+      measure.mockImplementationOnce((callback) => {
+        callback(0, 24, 320, 542);
+      });
+      await fireEvent(viewport(), 'layout', layout(320, 542));
+      await fireEvent(panel(), 'layout', layout(100, 40));
+      expect(styles(panel())).toMatchObject({ opacity: 1, start: 0 });
+      expect(Number(styles(panel()).top) + 510 + 40).toBeLessThanOrEqual(566);
+
+      const rotated = { ...dimensions, width: 600, height: 320 };
+      measure
+        .mockImplementationOnce((callback) => {
+          callback(40, 220, 44, 44);
+        })
+        .mockImplementationOnce((callback) => {
+          callback(48, 0, 504, 300);
+        });
+      await act(() => {
+        Dimensions.set({ window: rotated, screen: rotated });
+      });
+      await rerender(
+        overlayTheme(
+          popover,
+          source === 'host' ? { safeAreaInsets: { start: 48, end: 48, bottom: 20 } } : undefined,
+        ),
+      );
+      expect(styles(area())).toMatchObject({ width: 600, height: 320 });
+      if (source === 'host')
+        expect(styles(area())).toMatchObject({
+          paddingStart: 48,
+          paddingEnd: 48,
+          paddingBottom: 20,
+        });
+      measure.mockImplementationOnce((callback) => {
+        callback(48, 0, 504, 300);
+      });
+      await fireEvent(viewport(), 'layout', layout(504, 300));
+      expect(styles(panel())).toMatchObject({ opacity: 1, start: 8, maxHeight: 300 });
+    } finally {
+      await act(() => {
+        Dimensions.set(previous);
+      });
+    }
+  },
+);

@@ -12,10 +12,18 @@ export interface KimenTheme extends NativeTheme {
   readonly tokens: NativeTheme['tokens'] & Partial<NativeComponentTokens>;
 }
 
+export interface NativeSafeAreaInsets {
+  readonly top?: number;
+  readonly bottom?: number;
+  readonly start?: number;
+  readonly end?: number;
+}
+
 interface Context {
   readonly value: KimenTheme;
   readonly scope: object;
   readonly groups: ReadonlyMap<NativeComponentTag, NativeTokenGroup>;
+  readonly safeAreaInsets?: NativeSafeAreaInsets | undefined;
   readonly route?: ((href: string) => void) | undefined;
 }
 

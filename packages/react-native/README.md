@@ -39,6 +39,31 @@ glyph with a side-effect import such as `@kimen/react-native/icons/x`. The app
 owns native font registration and handles relative links through the provider's
 `onNavigate` callback.
 
+### Window safe-area insets
+
+For full-window overlays and fixed controls, forward the insets from your app’s
+existing safe-area provider to `KimenThemeProvider`. With
+`react-native-safe-area-context` in the host app, the component that renders the
+theme provider can read them with `useSafeAreaInsets()`.
+
+```tsx
+const { top, bottom, left, right } = useSafeAreaInsets();
+const { isRTL } = I18nManager;
+
+<KimenThemeProvider
+  theme={selectNativeTheme}
+  groups={groups}
+  safeAreaInsets={{ top, bottom, start: isRTL ? right : left, end: isRTL ? left : right }}
+>
+  {children}
+</KimenThemeProvider>
+```
+
+Nested Kimen theme providers inherit these insets. On iOS, overlays use React
+Native’s core `SafeAreaView` by default. Passing `safeAreaInsets` uses the host
+insets and avoids that deprecated view. React Native fits Android modal windows
+to the system bars.
+
 The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
 The [display composites guide](docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.
 Give list rows a stable `key`. In an unkeyed array, identity follows React's reconciliation, so prepending a duplicate moves the visible selection to the row at the original position.
@@ -234,8 +259,9 @@ function IncidentEditor() {
   through `closeLabel`. Use the `ki-tooltip` token group alongside `ki-popover`
   for rich appearance. A plain toggletip stays inline and its trigger toggles
   it closed. A plain tooltip receives its trigger as children
-  and a supplementary `label`. Its long press reveals the preview and a
-  normal tap runs the original action. For a rich tooltip, pass the trigger
+  and a supplementary `label`. Hardware focus or a long press reveals the
+  preview. A tap runs the original action. The tooltip also accepts a
+  `KiButton` or `KiIconButton` trigger. For a rich tooltip, pass the trigger
   through `for` and supply `heading` and direct text children.
 - **Pressable actions and popover triggers** are independently accessible.
   React Native delivers their `onPress` events through Pressability. An

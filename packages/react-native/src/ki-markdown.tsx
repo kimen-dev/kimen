@@ -17,7 +17,7 @@ import type { TextProps, TextStyle } from 'react-native';
 
 import { plainText } from './ai-content.js';
 import { DisclosureAction } from './ai-disclosure.js';
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { conversationMarkdown } from './conversation-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiMarkdownProps } from './generated/ki-markdown.js';

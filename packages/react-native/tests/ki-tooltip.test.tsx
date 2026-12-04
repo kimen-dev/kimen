@@ -4,6 +4,8 @@ import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, userEvent } from '@testing-library/react-native';
 import { BackHandler, I18nManager, Pressable, Text } from 'react-native';
 
+import { KiIconButton } from '@kimen/react-native/ki-icon-button';
+
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
 import type { KiTooltipProps } from '@kimen/react-native/ki-tooltip';
 import {
@@ -119,3 +121,48 @@ it('a real press sequence invokes either long press or tap', async () => {
   await user.press(action('Graph'));
   expect(tap).toHaveBeenCalledTimes(1);
 });
+
+it.each(['replacement', 'disabled', 'loading'] as const)(
+  'S2 S6 dismisses a focused preview and cancels release on trigger %s',
+  async (change) => {
+    jest.useFakeTimers();
+    const clear = jest.spyOn(globalThis, 'clearTimeout');
+    const graph = (key = 'graph', label = 'Graph', disabled = false, loading = false) => (
+      <KiTooltip label={hint}>
+        <KiIconButton
+          key={key}
+          label={label}
+          toggle
+          selected
+          disabled={disabled}
+          loading={loading}
+        />
+      </KiTooltip>
+    );
+    const focus = async (label: string) => {
+      measureFrames([40, 200, 44, 44]);
+      await fireEvent(screen.getByRole('togglebutton', { name: label }), 'focus');
+      await fireEvent(preview(), 'layout', layout(60, 30));
+      expect(styles(preview()).opacity).toBe(1);
+    };
+    const view = await renderOverlay(graph());
+    await focus('Graph');
+    const button = screen.getByRole('togglebutton', { name: 'Graph' });
+    await fireEvent(button, 'longPress', { defaultPrevented: false });
+    await fireEvent(button, 'pressOut');
+    const pending = jest.getTimerCount();
+    expect(pending).toBeGreaterThan(0);
+    clear.mockClear();
+
+    const next =
+      change === 'replacement'
+        ? graph('table', 'Table')
+        : graph('graph', 'Graph', change === 'disabled', change === 'loading');
+    await view.rerender(overlayTheme(next));
+    expect(hasPreview()).toBeNull();
+    expect(clear).toHaveBeenCalled();
+    await view.rerender(overlayTheme(graph()));
+    expect(hasPreview()).toBeNull();
+    await focus('Graph');
+  },
+);

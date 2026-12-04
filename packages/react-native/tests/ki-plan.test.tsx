@@ -2,7 +2,16 @@
 // @spec:212-ki-plan
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { announce, hosts, renderThemed, styles, themed } from './support.js';
+import { Platform } from 'react-native';
+import {
+  announce,
+  controlPaint,
+  hosts,
+  materialGroups,
+  renderThemed,
+  styles,
+  themed,
+} from './support.js';
 import { KiPlan } from '@kimen/react-native/ki-plan';
 import { KiPlanStep } from '@kimen/react-native/ki-plan-step';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
@@ -11,6 +20,10 @@ import { tokens as KiIconButtonTokens } from '@kimen/react-native/theme/onmars/k
 import { tokens as KiSpinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { tokens as KiPlanTokens } from '@kimen/react-native/theme/onmars/ki-plan';
 import { tokens as KiPlanStepTokens } from '@kimen/react-native/theme/onmars/ki-plan-step';
+
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { tokens as mdPlan } from '@kimen/react-native/theme/material3/ki-plan';
+import { tokens as mdPlanStep } from '@kimen/react-native/theme/material3/ki-plan-step';
 
 const options = {
   groups: [
@@ -92,4 +105,32 @@ it('S2 emits one named approval only for a valid proposed plan', async () => {
   );
   await fireEvent(screen.getByRole('button', { name: 'Approve Migration' }), 'accessibilityTap');
   expect(onKiPlanApprove.mock.calls).toEqual([[{ heading: 'Migration' }]]);
+});
+
+it('S2 derives approval elevation from the Material 3 rest and press shadows on API 24', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.spyOn(Platform, 'Version', 'get').mockReturnValue(24);
+  const shadow = {
+    offsetX: 0,
+    offsetY: -7,
+    blurRadius: 2,
+    spreadDistance: 0,
+    color: '#000000',
+    inset: false,
+  };
+  await renderThemed(
+    <KiPlan heading="Migration" state="proposed" steps={[{ text: 'Read', state: 'pending' }]} />,
+    {
+      theme: material,
+      groups: [...materialGroups, mdPlan, mdPlanStep],
+      tokens: {
+        'ki-button-primary-rest-shadow': [shadow, { ...shadow, blurRadius: 18, inset: true }],
+        'ki-button-primary-active-shadow': [{ ...shadow, blurRadius: 9 }],
+      },
+    },
+  );
+  const approve = screen.getByRole('button', { name: 'Approve Migration' });
+  expect(controlPaint(approve)).toMatchObject({ elevation: 7, boxShadow: undefined });
+  await fireEvent(approve, 'pressIn');
+  expect(controlPaint(approve)).toMatchObject({ elevation: 9, boxShadow: undefined });
 });

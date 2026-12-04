@@ -52,3 +52,9 @@ Feature: Native overlay primitives
     When a dialog with a long title opens
     Then its title is allowed to wrap
     And its scrollable body remains available
+
+  # S9
+  Scenario: An iOS overlay respects the safe area after rotation
+    Given an iOS overlay using either system or application insets
+    When the screen rotates
+    Then the measured panel fits inside the updated usable screen area

@@ -312,3 +312,25 @@ it('S39 leaves a controlled toggle unselected until the host accepts a retry', a
   expect(change).not.toHaveBeenCalled();
   expect(click).toHaveBeenCalledTimes(2);
 });
+
+it.each([24, 27])('S36 retains Material 3 control depth on Android API %i', async (api) => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.spyOn(Platform, 'Version', 'get').mockReturnValue(api);
+  const view = await renderThemed(<KiButton variant="primary">{name}</KiButton>, {
+    theme: material,
+  });
+  expect(painted().elevation).toBeGreaterThan(0);
+  expect(painted().boxShadow).toBeUndefined();
+  await fireEvent(button(), 'pressIn');
+  expect(painted().elevation).toBeGreaterThan(0);
+  await view.rerender(themed(<KiButton variant="outline">{name}</KiButton>, { theme: material }));
+  expect(painted().elevation).toBeUndefined();
+});
+
+it('S36 keeps the Material 3 box shadow from Android API 28', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.spyOn(Platform, 'Version', 'get').mockReturnValue(28);
+  await renderThemed(<KiButton variant="primary">{name}</KiButton>, { theme: material });
+  expect(painted().boxShadow).toEqual(expect.arrayContaining([expect.any(Object)]));
+  expect(painted().elevation).toBeUndefined();
+});

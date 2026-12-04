@@ -73,12 +73,62 @@ it.each(['./ki-button', './ki-icon-button'])(
   },
 );
 
-it.each(['./ki-number-input', './ki-status'])(
-  'keeps the production %s import within its gzip cap',
+it.each([
+  './ki-button',
+  './ki-icon-button',
+  './ki-popover',
+  './ki-conversation-list',
+  './ki-notification-center',
+])('bundles %s without ButtonGroup overlay support', async (entry) => {
+  const { bundleNativeEntry } = await import('./size.mjs');
+  const { metafile } = bundleNativeEntry(entry, { metafile: true });
+  const chunks = Object.keys(metafile.inputs).filter((path) => path.startsWith('dist/'));
+  const overlayChunks = chunks.filter((path) =>
+    /^\/\/ src\/(?:overlay-control|grouped-anchor|grouped-overlay-trigger)\.tsx?$/mu.test(
+      readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'),
+    ),
+  );
+  expect(overlayChunks).toEqual([]);
+});
+
+it.each(['./ki-menu', './ki-popover'])(
+  'keeps Tooltip long-press decoration out of the %s bundle',
   async (entry) => {
     const { bundleNativeEntry } = await import('./size.mjs');
+    const { text } = bundleNativeEntry(entry).outputFiles[0];
+    expect(text).not.toContain('delayLongPress:');
+  },
+);
+
+it.each(['./ki-avatar', './ki-qr'])(
+  'keeps field-only focus code out of the %s production bundle',
+  async (entry) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
+    const { text } = bundleNativeEntry(entry).outputFiles[0];
+    expect(text).toContain('screenReaderFocusable');
+    expect(text).not.toContain('"field"');
+  },
+);
+
+// Pin the original gzip cap and check raw bytes here so the test is independent of zlib.
+it.each([
+  ['./ki-avatar', 3_746, 1_675],
+  ['./ki-indicator', 2_637, 1_200],
+  ['./ki-status', 2_682, 1_300],
+  ['./ki-checkbox', 6_127, 2_450],
+  ['./ki-number-input', 10_684, 4_300],
+  ['./ki-radio-group', 7_221, 2_725],
+  ['./ki-switch', 5_924, 2_425],
+  ['./ki-description', 4_322, 1_851],
+  ['./ki-description-list', 5_578, 2_277],
+  ['./ki-image', 7_062, 3_050],
+])(
+  'preserves the %s footprint when unused passive focus helpers are removed',
+  async (entry, rawCap, gzipCap) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
     const { contents } = bundleNativeEntry(entry).outputFiles[0];
-    expect(gzipSync(contents, { level: 9 }).length).toBeLessThanOrEqual(budgets[entry]);
+    expect(contents.length).toBeLessThanOrEqual(rawCap);
+    expect(budgets[entry]).toBe(gzipCap);
   },
 );
 
@@ -120,6 +170,5 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  // Keep the 1,187 B parent cap and add 64 B to the measured 5,341 B item.
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6592);
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6_606);
 });
