@@ -144,6 +144,7 @@ const wrapperShells = Object.freeze([
   'packages/angular/src/index.ts',
   'packages/react/src/index.ts',
   'packages/react/src/runtime.ts',
+  'packages/vue/src/dialog-container.ts',
 ]);
 
 const wrappers = Object.freeze([
