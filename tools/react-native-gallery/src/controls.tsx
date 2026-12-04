@@ -48,6 +48,9 @@ export function Action({
   const { tokens, typography } = useKimenTheme();
   const [focused, setFocused] = useState(false);
   const active = checked || selected;
+  const checkable = role === 'checkbox' || selected !== undefined;
+  const mark = active ? (role === 'radio' ? '◉' : '✓') : '○';
+  const showMark = checkable || role === 'radio';
   const target = tokens['ki-layout-touch-target'];
   const { fontSize, fontWeight, lineHeight } = typography['body-1'];
   return (
@@ -100,7 +103,7 @@ export function Action({
                 : tokens['ki-text-high-em'],
           }}
         >
-          {role === 'checkbox' ? `${checked ? '✓' : '○'} ${label}` : label}
+          {showMark ? `${mark} ${label}` : label}
         </Text>
       )}
     </Pressable>

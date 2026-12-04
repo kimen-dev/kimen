@@ -193,8 +193,10 @@ it('S3 updates the example when appearance controls change on its open page', as
 
   const choose = async (name: string, previous: string) => {
     await fireEvent.press(screen.getByRole('radio', { name, checked: false }));
-    expect(screen.getByRole('radio', { name, checked: true })).toBeVisible();
-    expect(screen.getByRole('radio', { name: previous, checked: false })).toBeVisible();
+    const checked = screen.getByRole('radio', { name, checked: true });
+    const unchecked = screen.getByRole('radio', { name: previous, checked: false });
+    expect(within(checked).getByText(`◉ ${name}`)).toBeVisible();
+    expect(within(unchecked).getByText(`○ ${previous}`)).toBeVisible();
   };
   const toggle = async (name: string) => {
     await fireEvent.press(screen.getByRole('checkbox', { name, checked: false }));
