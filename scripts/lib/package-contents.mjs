@@ -130,7 +130,9 @@ export const packageContentRules = Object.freeze({
     // 1,374,389 B packed and 5,573,646 B unpacked. Keep 64 B of headroom.
     // The modal presentation queue measures 1,374,487 B packed. Keep 64 B above it.
     // The deferred dialog render measures 5,573,767 B unpacked. Keep 64 B above it.
-    budget: Object.freeze({ packed: 1_374_551, unpacked: 5_573_831 }),
+    // Closing dialog reentry and the Stencil 4.45.6 merge measure 1,374,741 B
+    // packed in S7 and 5,574,369 B unpacked. Keep 64 B above each measurement.
+    budget: Object.freeze({ packed: 1_374_805, unpacked: 5_574_433 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
