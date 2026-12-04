@@ -66,7 +66,7 @@ overrides:
   # GHSA-v2hh-gcrm-f6hx; then GHSA-5jgf-p345-68v8, GHSA-f65p-4m7j-42xc,
   # GHSA-fph4-wmhf-6fwf, GHSA-jqff-g426-hqxp, GHSA-qw65-cvwx-89v3 (High)
   # and five Medium/Low, 4.1.2 → 4.2.3.
-  fast-uri: 4.2.3
+  fast-uri: 4.2.4
   # GHSA-5p4m-2wfm-xmqj. An override and not only a lockfile bump: a bump with
   # no range forcing it does not survive lockfile regeneration — the #104
   # rebase regenerated the lockfile and silently rolled this fix back.
