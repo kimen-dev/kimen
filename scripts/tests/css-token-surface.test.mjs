@@ -1,8 +1,12 @@
 // @spec:018-project-integrity-hardening#S10
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
+import { lightConfig } from '../../packages/tokens/style-dictionary.config.mjs';
 import { buildPublicStylesheetSurface } from '../lib/css-token-surface.mjs';
+import { loadOrderedTokenInventory } from '../lib/token-inventory.mjs';
 
 const publicExport = (target) => ({ target, deprecatedSince: null, replacement: null });
 
@@ -389,6 +393,29 @@ test('native control sheets record only opted-in selectors and read public token
   assert.throws(() => build(rule.replace('] {', '], label {')), /unscoped selector/u);
   assert.throws(() => build(rule.replace(token, '--ki-unknown')), /reads unknown token/u);
   assert.throws(() => build(rule.replace('background-color', token)), /must not publish token/u);
+});
+
+test('the published native choices stylesheet reads only public tokens', async () => {
+  const subpath = './css/native-choices';
+  const target = './css/native-choices.css';
+  const tokenPackage = new URL('../../packages/tokens/', import.meta.url);
+  const [inventory, css] = await Promise.all([
+    loadOrderedTokenInventory({
+      workspaceRoot: fileURLToPath(new URL('../../', import.meta.url)),
+      tokenPackageRoot: fileURLToPath(tokenPackage),
+      configurations: [
+        { id: 'onmars-light', theme: 'onmars', scheme: 'light', config: lightConfig },
+      ],
+    }),
+    readFile(new URL(target, tokenPackage), 'utf8'),
+  ]);
+
+  const surface = buildPublicStylesheetSurface({
+    packageExports: { [subpath]: publicExport(target) },
+    publicTokenNames: inventory.publicTokens.map(({ cssName }) => cssName),
+    stylesheetSources: { [subpath]: css },
+  });
+  assert.equal(surface[subpath].nativeControls, true);
 });
 
 test('[S10] the page contract may only consume public tokens', () => {

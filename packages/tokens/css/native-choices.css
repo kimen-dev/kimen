@@ -151,7 +151,7 @@ label[data-ki-choice]:where(:not([hidden])) {
 
 /* Adjacent choices keep a gap even when their labels have no separating text node. */
 label[data-ki-choice]:has(+ :where(label[data-ki-choice]:not([hidden]))) {
-  margin-inline-end: var(--ki-space-md);
+  margin-inline-end: var(--ki-checkbox-group-gap, var(--ki-spacing-action-gap));
 }
 
 label[data-ki-choice="checkbox"] > input[type="checkbox"]:has(+ [data-ki-indicator]),
