@@ -258,7 +258,7 @@ describe('ki-slider', () => {
     expect(new FormData(required(fixture.querySelector('form'))).has('volume')).toBe(false);
   });
 
-  it('keeps the track, fill, and thumb edge visible in forced colors', async (context) => {
+  it('S16 paints enabled and disabled rail boundaries with forced-colors system colors', async (context) => {
     try {
       await media.emulateForcedColors('active');
       const paletteActive = () => matchMedia('(forced-colors: active)').matches;
@@ -269,12 +269,27 @@ describe('ki-slider', () => {
         return;
       }
       const host = await mount('<ki-slider label="Volume" value="60"></ki-slider>');
-      const track = getComputedStyle(part(host, 'track')).backgroundColor;
+      const palette = document.createElement('span');
+      palette.style.forcedColorAdjust = 'none';
+      fixture.append(palette);
+      const systemColor = (name: string) => {
+        palette.style.color = name;
+        return getComputedStyle(palette).color;
+      };
+      const track = part(host, 'track');
+      const enabledRail = getComputedStyle(track);
       const fill = getComputedStyle(part(host, 'fill')).backgroundColor;
       const grip = getComputedStyle(part(host, 'thumb'), '::before');
-      expect(track).not.toBe('rgba(0, 0, 0, 0)');
-      expect(fill).not.toBe(track);
+      expect(enabledRail.backgroundColor).toBe(systemColor('CanvasText'));
+      expect(enabledRail.outlineStyle).toBe('none');
+      expect(fill).not.toBe(enabledRail.backgroundColor);
       expect(grip.borderInlineStartColor).not.toBe(grip.backgroundColor);
+
+      host.setAttribute('disabled', '');
+      await expect.element(thumb('Volume')).toHaveAttribute('aria-disabled', 'true');
+      const disabledRail = getComputedStyle(track);
+      expect(disabledRail.backgroundColor).toBe(systemColor('GrayText'));
+      expect(disabledRail.outlineStyle).toBe('none');
     } finally {
       await media.emulateForcedColors(null);
     }

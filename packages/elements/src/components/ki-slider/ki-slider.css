@@ -92,8 +92,10 @@
   backdrop-filter: var(--ki-slider-track-backdrop-filter);
 }
 
-.field:where(:not(.disabled)) [part="track"] {
-  outline: var(--ki-control-border-width) solid var(--ki-outline-control);
+@media (forced-colors: none) {
+  .field:where(:not(.disabled)) [part="track"] {
+    outline: var(--ki-control-border-width) solid var(--ki-outline-control);
+  }
 }
 
 .vertical [part="track"] {
@@ -263,6 +265,7 @@
     outline-color: Highlight;
   }
 
+  .disabled [part="track"],
   .disabled [part="fill"] {
     background-color: GrayText;
   }
