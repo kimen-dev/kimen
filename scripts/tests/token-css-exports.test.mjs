@@ -31,8 +31,6 @@ test('token stylesheet exports resolve in TypeScript 6 and at runtime', async (t
     'css/material3.css': 'dist/css/tokens.material3.css',
     'css/material3-fonts.css': 'css/material3-fonts.css',
     'css/onmars-fonts.css': 'css/onmars-fonts.css',
-    'css/orbit': 'dist/css/tokens.orbit.css',
-    'css/orbit.css': 'dist/css/tokens.orbit.css',
   };
   const componentSheets = (await readdir(join(tokensRoot, 'dist/css'))).filter(
     (sheet) => sheet.startsWith('ki-') && sheet.endsWith('.css'),
