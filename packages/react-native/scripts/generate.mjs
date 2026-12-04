@@ -20,7 +20,9 @@ const paths = Object.fromEntries(
     [relative(fileURLToPath(generated), file.replaceAll(/\.mjs$/gu, '.d.mts'))],
   ]),
 );
-paths['#kimen-glyph/*'] = ['../../../elements/icons/*.js'];
+// The build resolves and verifies each glyph's JavaScript by name. Its shared
+// empty declaration is the type target for every side-effect registration.
+paths['#kimen-glyph/*'] = ['../../../elements/icons/_glyph.d.ts'];
 const packagePath = new URL('../package.json', import.meta.url);
 const pkg = await read('../package.json');
 pkg.exports = Object.fromEntries(

@@ -1,9 +1,22 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import ts from 'typescript';
 import { afterEach, expect, it } from 'vitest';
 import budgets from '../size-budgets.json' with { type: 'json' };
+
+it('resolves registered glyph imports to their declaration in the native typecheck', () => {
+  const config = fileURLToPath(new URL('../tsconfig.json', import.meta.url));
+  const { options } = ts.getParsedCommandLineOfConfigFile(config, {}, ts.sys);
+  const importer = fileURLToPath(new URL('../src/ki-checkbox.tsx', import.meta.url));
+  const { resolvedModule } = ts.resolveModuleName('#kimen-glyph/check', importer, options, ts.sys);
+
+  expect(resolvedModule?.resolvedFileName).toBe(
+    fileURLToPath(new URL('../../elements/icons/_glyph.d.ts', import.meta.url)),
+  );
+});
 
 const roots = [];
 afterEach(() => {
