@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import type { ViewProps } from 'react-native';
 
-import { passiveFocus } from './passive-focus.js';
+import { graphicPassiveFocus } from './passive-focus.js';
 
 type GraphicProps = Pick<
   ViewProps,
@@ -18,7 +18,7 @@ type GraphicProps = Pick<
 export function accessibleGraphic(label: string | undefined): GraphicProps {
   const named = Boolean(label);
   return {
-    ...passiveFocus(Platform.OS, named ? 'graphic' : 'hidden'),
+    ...graphicPassiveFocus(Platform.OS, named),
     accessibilityRole: named ? 'image' : undefined,
     accessibilityLabel: named ? label : undefined,
     accessibilityElementsHidden: !named,

@@ -4,7 +4,7 @@ import { Platform, Text, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 
 import { useAnnouncement } from './activity.js';
-import { passiveFocus } from './passive-focus.js';
+import { fieldPassiveFocus } from './passive-focus.js';
 import { useComponentTheme } from './theme-context.js';
 
 export function useFieldError(customError: string | undefined) {
@@ -84,7 +84,7 @@ export function FieldGroupLabel({
 }): ReactElement {
   return (
     <View
-      {...passiveFocus(Platform.OS, 'field')}
+      {...fieldPassiveFocus(Platform.OS)}
       role={role}
       accessibilityState={{ disabled }}
       accessibilityLabel={accessibilityLabel}

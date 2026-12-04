@@ -3,7 +3,8 @@ import { Children, Fragment, cloneElement, isValidElement, use } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { GroupedAnchorPresentation, GroupedControl, groupedAnchorSlot } from './grouped-control.js';
+import { GroupedAnchorPresentation, groupedAnchorSlot } from './grouped-anchor.js';
+import { GroupedControl } from './grouped-control.js';
 import { resolveKiButtonGroupProps } from './generated/ki-button-group.js';
 import type { KiButtonGroupProps } from './generated/ki-button-group.js';
 import type { KiButtonProps } from './ki-button.js';

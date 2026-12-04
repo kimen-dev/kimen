@@ -7,7 +7,6 @@ import { markInteractive } from './interactive-mark.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
 import { resolveKiIconButtonProps } from './generated/ki-icon-button.js';
 import type { KiIconButtonProps } from './generated/ki-icon-button.js';
-import { markOverlayControl } from './overlay-control.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiIconButtonProps } from './generated/ki-icon-button.js';
@@ -74,6 +73,5 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
 }
 
 markInteractive(KiIconButton);
-markOverlayControl(KiIconButton);
 
 canonicalGenUiViews.set(KiIconButton, 'ki-icon-button');

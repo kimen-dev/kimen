@@ -4,11 +4,11 @@ import type { AccessibilityState } from 'react-native';
 
 import { useComponentTheme } from './theme-context.js';
 
-import { passiveFocus } from './passive-focus.js';
+import { namedPassiveFocus } from './passive-focus.js';
 import type { PassiveFocusProps } from './passive-focus.js';
 
 export function disabledAndroidFocus(disabled: boolean): PassiveFocusProps {
-  return disabled && Platform.OS === 'android' ? passiveFocus(Platform.OS, 'named') : {};
+  return disabled && Platform.OS === 'android' ? namedPassiveFocus(Platform.OS) : {};
 }
 
 interface NavigationNameProps {
@@ -25,7 +25,7 @@ export function NavigationName({ label, role, hint, state }: NavigationNameProps
   const heading = role === 'heading';
   return (
     <View
-      {...passiveFocus(Platform.OS, 'named')}
+      {...namedPassiveFocus(Platform.OS)}
       role={heading || (Platform.OS === 'android' && role !== 'toolbar') ? undefined : role}
       accessibilityRole={heading && Platform.OS === 'ios' ? 'header' : undefined}
       accessibilityLabel={label}

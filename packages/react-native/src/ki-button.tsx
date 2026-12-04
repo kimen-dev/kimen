@@ -8,7 +8,6 @@ import { Control, controlSize, controlTone, controlVariant, useSelection } from 
 import { resolveKiButtonProps } from './generated/ki-button.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { allowsNavigation, navigateNative } from './navigation.js';
-import { markOverlayControl } from './overlay-control.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiButtonProps } from './generated/ki-button.js';
@@ -102,6 +101,5 @@ export function KiButton(props: KiButtonProps): ReactElement {
 }
 
 markInteractive(KiButton);
-markOverlayControl(KiButton);
 
 canonicalGenUiViews.set(KiButton, 'ki-button');

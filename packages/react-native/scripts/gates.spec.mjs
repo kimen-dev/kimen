@@ -50,6 +50,31 @@ it.each(['./ki-button', './ki-icon-button'])(
   },
 );
 
+it.each(['./ki-button', './ki-icon-button'])(
+  'bundles %s without the overlay trigger registry',
+  async (entry) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
+    const { metafile } = bundleNativeEntry(entry, { metafile: true });
+    const chunks = Object.keys(metafile.inputs).filter((path) => path.startsWith('dist/'));
+    const overlayChunks = chunks.filter((path) =>
+      /^\/\/ src\/(?:overlay-control|grouped-anchor)\.ts$/mu.test(
+        readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'),
+      ),
+    );
+    expect(overlayChunks).toEqual([]);
+  },
+);
+
+it.each(['./ki-avatar', './ki-qr'])(
+  'keeps field-only focus code out of the %s production bundle',
+  async (entry) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
+    const { text } = bundleNativeEntry(entry).outputFiles[0];
+    expect(text).toContain('screenReaderFocusable');
+    expect(text).not.toContain('"field"');
+  },
+);
+
 it.each(['./ki-number-input', './ki-status'])(
   'keeps the production %s import within its gzip cap',
   async (entry) => {

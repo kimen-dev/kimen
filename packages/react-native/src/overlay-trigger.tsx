@@ -3,7 +3,8 @@ import type { ReactElement, ReactNode, Ref } from 'react';
 import { View } from 'react-native';
 import type { GestureResponderEvent, PressableProps, ViewProps } from 'react-native';
 
-import { GroupedAnchorPresentation, GroupedControl } from './grouped-control.js';
+import { GroupedAnchorPresentation } from './grouped-anchor.js';
+import { GroupedControl } from './grouped-control.js';
 import { isOverlayControl } from './overlay-control.js';
 import { isOverlayPressDisabled, overlayActivation } from './overlay-activation.js';
 import type { OverlayPressProps } from './overlay-activation.js';

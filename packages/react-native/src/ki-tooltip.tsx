@@ -6,7 +6,7 @@ import { Animated, BackHandler, Text, View, useWindowDimensions } from 'react-na
 
 import type { KiTooltipProps } from './generated/ki-tooltip.js';
 import { resolveKiTooltipProps } from './generated/ki-tooltip.js';
-import { GroupedAnchorPresentation, markGroupedAnchor } from './grouped-control.js';
+import { GroupedAnchorPresentation, markGroupedAnchor } from './grouped-anchor.js';
 import { inlineAnchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import { OverlayArrow } from './overlay-arrow.js';
 import { useOverlayMotion } from './overlay-motion.js';

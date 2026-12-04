@@ -6,27 +6,35 @@ export type PassiveFocusProps = Pick<
   'accessible' | 'focusable' | 'screenReaderFocusable' | 'importantForAccessibility'
 >;
 
-type Surface = 'named' | 'row' | 'field' | 'graphic' | 'hidden';
+const passive = { focusable: false } as const;
 
-/** Keep passive surfaces out of hardware traversal while preserving their reading semantics. */
-export function passiveFocus(platform: string, surface: Surface): PassiveFocusProps {
-  const android = platform === 'android';
-  const hidden = surface === 'hidden';
-  const graphic = surface === 'graphic' || hidden;
-  const field = surface === 'field';
-  // Android sets hardware focus through accessible. TalkBack uses a separate flag.
-  return {
-    focusable: false,
-    ...(surface === 'row' && android
-      ? {}
-      : { accessible: surface === 'row' ? platform === 'ios' : !android && !hidden }),
-    ...(graphic || (android && !field) ? { screenReaderFocusable: android && !hidden } : {}),
-    ...(android || graphic || field
-      ? { importantForAccessibility: hidden ? 'no-hide-descendants' : 'yes' }
-      : {}),
-  };
+// Android sets hardware focus through accessible. TalkBack uses a separate flag.
+const androidReader = {
+  ...passive,
+  screenReaderFocusable: true,
+  importantForAccessibility: 'yes',
+} as const;
+const androidNamed = { ...androidReader, accessible: false } as const;
+
+export function namedPassiveFocus(platform: string): PassiveFocusProps {
+  return platform === 'android' ? androidNamed : { ...passive, accessible: true };
 }
 
-export function passiveAccessibility(): PassiveFocusProps {
-  return passiveFocus(Platform.OS, 'row');
+export function passiveAccessibility(platform: string = Platform.OS): PassiveFocusProps {
+  return platform === 'android' ? androidReader : { ...passive, accessible: platform === 'ios' };
+}
+
+// Field headings nominate their own view for accessibility.
+export function fieldPassiveFocus(platform: string): PassiveFocusProps {
+  return { ...passive, accessible: platform !== 'android', importantForAccessibility: 'yes' };
+}
+
+export function graphicPassiveFocus(platform: string, named: boolean): PassiveFocusProps {
+  if (named && platform === 'android') return androidNamed;
+  return {
+    ...passive,
+    accessible: named,
+    screenReaderFocusable: false,
+    importantForAccessibility: named ? 'yes' : 'no-hide-descendants',
+  };
 }

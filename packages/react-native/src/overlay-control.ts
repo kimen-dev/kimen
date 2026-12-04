@@ -1,10 +1,10 @@
-// Only the pilot buttons share the control host that consumes this binding.
-const controls = new WeakSet();
+import type { ComponentType } from 'react';
 
-export function markOverlayControl(component: object): void {
-  controls.add(component);
-}
+import { canonicalGenUiViews } from './genui-registry.js';
 
+/** The canonical buttons expose the Control host that an overlay can decorate. */
 export function isOverlayControl(component: unknown): boolean {
-  return typeof component === 'function' && controls.has(component);
+  if (typeof component !== 'function') return false;
+  const tag = canonicalGenUiViews.get(component as ComponentType<never>);
+  return tag === 'ki-button' || tag === 'ki-icon-button';
 }
