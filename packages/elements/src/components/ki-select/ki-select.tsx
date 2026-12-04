@@ -514,6 +514,7 @@ export class KiSelect {
       (element) => element.localName === 'ki-option',
     ) as HTMLElement[];
     const selectedElement = this.selectedOption?.element;
+    const activeElement = this.roster[this.highlightedIndex]?.element;
 
     this.mutationObserver?.disconnect();
     this.mutationObserver = new MutationObserver(() => {
@@ -575,7 +576,12 @@ export class KiSelect {
     }
 
     if (this.open) {
-      this.highlight(openHighlight(this.roster, this.selectedIndex));
+      const activeIndex = this.roster.findIndex(
+        (option) => option.element === activeElement && !option.disabled,
+      );
+      this.highlight(
+        activeIndex < 0 ? openHighlight(this.roster, this.selectedIndex) : activeIndex,
+      );
     }
   }
 

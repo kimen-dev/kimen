@@ -729,6 +729,26 @@ describe('ki-select in a real browser', () => {
     }
   });
 
+  it('S7 S8 S33 keeps the active option through a localization update', async () => {
+    const el = await mountSelect(
+      '',
+      '<ki-option value="">All</ki-option><ki-option value="fr">France</ki-option>',
+    );
+    const control = trigger(el);
+    control.focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    const france = rowAt(el, 1);
+    await expect.element(control).toHaveAttribute('aria-activedescendant', france.id);
+
+    const all = el.querySelector('ki-option[value=""]');
+    if (!all) throw new Error('missing All option');
+    all.setAttribute('lang', 'en');
+    await expect.poll(() => rowAt(el, 0).lang).toBe('en');
+    await expect.element(control).toHaveAttribute('aria-activedescendant', france.id);
+    await userEvent.keyboard('{Enter}');
+    expect(el.value).toBe('fr');
+  });
+
   it('S6 S7 opens from keyboard with aria-activedescendant in the same shadow scope', async () => {
     const el = await mountSelect('value="fr"');
 
