@@ -163,7 +163,12 @@ export PATH="$tooling/semgrep/bin:$PATH"
 bash scripts/gates/cache-env.sh -- corepack install
 bash scripts/gates/cache-env.sh -- corepack pnpm --version
 bash scripts/gates/cache-env.sh -- pnpm --filter @kimen/elements exec playwright install --with-deps chromium firefox webkit
+bash scripts/gates/cache-env.sh -- bash scripts/gates/allow-chromium-userns.sh
 ```
+
+On hosts that restrict unprivileged user namespaces with AppArmor, the last
+command loads the same per-executable profile as the release workflow.
+Preflight launches that exact Chromium binary with its sandbox enabled.
 
 Set `TMPDIR` to a writable volume on a different filesystem from the
 checkout, such as the release workflow's 4 GiB tmpfs. With egress disabled,
