@@ -18672,6 +18672,39 @@
           "required": false,
           "getter": false,
           "setter": false
+        },
+        {
+          "name": "writeClipboard",
+          "type": "((value: string) => void | Promise<void>) | undefined",
+          "complexType": {
+            "original": "(value: string) => void | Promise<void>",
+            "resolved": "((value: string) => void | Promise<void>) | undefined",
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((value: string) => void"
+            },
+            {
+              "type": "Promise<void>)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
         }
       ],
       "methods": [],
@@ -25418,6 +25451,39 @@
             }
           ],
           "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "writeClipboard",
+          "type": "((value: string) => void | Promise<void>) | undefined",
+          "complexType": {
+            "original": "(value: string) => void | Promise<void>",
+            "resolved": "((value: string) => void | Promise<void>) | undefined",
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((value: string) => void"
+            },
+            {
+              "type": "Promise<void>)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
           "required": false,
           "getter": false,
           "setter": false
@@ -84693,11 +84759,11 @@
         },
         {
           "name": "part",
-          "text": "disclosure - Native details surface."
+          "text": "disclosure - Surface around the call."
         },
         {
           "name": "part",
-          "text": "summary - Native disclosure control and its status row."
+          "text": "summary - Disclosure control or passive status row."
         },
         {
           "name": "part",
@@ -85020,6 +85086,38 @@
           "setter": false
         },
         {
+          "name": "passive",
+          "type": "boolean | undefined",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "passive",
+          "reflectToAttr": false,
+          "docs": "Show a static status row when there is no eligible payload or Retry action. Defaults to false.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "pendingLabel",
           "type": "string",
           "complexType": {
@@ -85237,6 +85335,20 @@
           "composed": true,
           "docs": "Once per status transition after initialization. Append one entry to the conversation log.",
           "docsTags": []
+        },
+        {
+          "event": "ki-tool-toggle",
+          "detail": "{ open: boolean; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ open: boolean }",
+            "resolved": "{ open: boolean; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the resulting open state after reader activation. Host writes and automatic expansion are silent.",
+          "docsTags": []
         }
       ],
       "listeners": [],
@@ -85262,7 +85374,7 @@
         },
         {
           "name": "disclosure",
-          "docs": "Native details surface."
+          "docs": "Surface around the call."
         },
         {
           "name": "error",
@@ -85294,7 +85406,7 @@
         },
         {
           "name": "summary",
-          "docs": "Native disclosure control and its status row."
+          "docs": "Disclosure control or passive status row."
         }
       ],
       "states": [],

@@ -426,3 +426,38 @@ it('S12 uses a custom idle glyph while keeping the success check', async () => {
   await expect.poll(() => outcome(host)).toBe('check');
   expect(writeText).toHaveBeenCalledWith('/status');
 });
+
+it('S13 uses a synchronous host writer and returns to the browser writer when removed', async () => {
+  const host = await mount('<ki-copy-button value="invite"></ki-copy-button>');
+  const writeClipboard = vi.fn<(value: string) => void>();
+  const copied = vi.fn();
+  host.addEventListener('ki-copy', copied);
+  Object.assign(host, { writeClipboard });
+  await page.getByRole('button', { name: 'Copy' }).click();
+
+  await expect.element(status(host)).toHaveTextContent('Copied');
+  expect(writeClipboard.mock.calls).toEqual([['invite']]);
+  expect(writeText).not.toHaveBeenCalled();
+  expect(copied).toHaveBeenCalledTimes(1);
+
+  Object.assign(host, { writeClipboard: undefined });
+  await page.getByRole('button', { name: 'Copy' }).click();
+  await expect.poll(() => writeText.mock.calls).toEqual([['invite']]);
+  expect(writeClipboard).toHaveBeenCalledTimes(1);
+});
+
+it('S14 announces a thrown host write once without falling back', async () => {
+  const host = await mount('<ki-copy-button value="invite"></ki-copy-button>');
+  const failed = vi.fn();
+  host.addEventListener('ki-copy-error', failed);
+  const writeClipboard = vi.fn(() => {
+    throw new Error('Denied');
+  });
+  Object.assign(host, { writeClipboard });
+
+  await page.getByRole('button', { name: 'Copy' }).click();
+  await expect.element(status(host)).toHaveTextContent("Couldn't copy");
+  expect(writeClipboard).toHaveBeenCalledOnce();
+  expect(writeText).not.toHaveBeenCalled();
+  expect(failed).toHaveBeenCalledOnce();
+});

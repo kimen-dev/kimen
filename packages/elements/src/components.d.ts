@@ -1864,6 +1864,10 @@ export namespace Components {
           * @default false
          */
         "wrap": boolean;
+        /**
+          * Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.
+         */
+        "writeClipboard"?: (value: string) => void | Promise<void>;
     }
     /**
      * A form-associated verification field with one native text input and a visual box per character.
@@ -2582,6 +2586,10 @@ export namespace Components {
           * @default 'quaternary'
          */
         "variant": KiCopyButtonVariant;
+        /**
+          * Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.
+         */
+        "writeClipboard"?: (value: string) => void | Promise<void>;
     }
     /**
      * A decorative count or dot over a trigger or avatar.
@@ -8098,6 +8106,11 @@ export namespace Components {
          */
         "outputLabel": string;
         /**
+          * Show a static status row when there is no eligible payload or Retry action. Defaults to false.
+          * @default false
+         */
+        "passive"?: boolean;
+        /**
           * Status text for a call waiting to run.
           * @default 'Pending'
          */
@@ -12308,6 +12321,7 @@ declare global {
     interface HTMLKiToolCallElementEventMap {
         "ki-tool-status-change": { name: string; status: string; label: string };
         "ki-tool-retry": { name: string };
+        "ki-tool-toggle": { open: boolean };
     }
     /**
      * A disclosure for one assistant tool call, with a status and optional payloads.
@@ -14553,6 +14567,10 @@ declare namespace LocalJSX {
           * @default false
          */
         "wrap"?: boolean;
+        /**
+          * Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.
+         */
+        "writeClipboard"?: (value: string) => void | Promise<void>;
     }
     /**
      * A form-associated verification field with one native text input and a visual box per character.
@@ -15335,6 +15353,10 @@ declare namespace LocalJSX {
           * @default 'quaternary'
          */
         "variant"?: KiCopyButtonVariant;
+        /**
+          * Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.
+         */
+        "writeClipboard"?: (value: string) => void | Promise<void>;
     }
     /**
      * A decorative count or dot over a trigger or avatar.
@@ -21136,6 +21158,10 @@ declare namespace LocalJSX {
          */
         "onKi-tool-status-change"?: (event: KiToolCallCustomEvent<{ name: string; status: string; label: string }>) => void;
         /**
+          * Reports the resulting open state after reader activation. Host writes and automatic expansion are silent.
+         */
+        "onKi-tool-toggle"?: (event: KiToolCallCustomEvent<{ open: boolean }>) => void;
+        /**
           * Override the disclosure state. Without an override, failed calls are open and other calls are closed. Set open="false" for an explicit collapse. Using the summary sets the property to the reader's choice.
          */
         "open"?: boolean | undefined;
@@ -21144,6 +21170,11 @@ declare namespace LocalJSX {
           * @default 'Output'
          */
         "outputLabel"?: string;
+        /**
+          * Show a static status row when there is no eligible payload or Retry action. Defaults to false.
+          * @default false
+         */
+        "passive"?: boolean;
         /**
           * Status text for a call waiting to run.
           * @default 'Pending'
@@ -23897,6 +23928,7 @@ declare namespace LocalJSX {
         "status": 'pending' | 'running' | 'done' | 'failed' | 'approval';
         "duration": number;
         "open": boolean | undefined;
+        "passive"?: boolean;
         "locale": string;
         "retryable": boolean;
         "pendingLabel": string;

@@ -3,7 +3,7 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform } from 'react-native';
-import { hosts, renderThemed, styles, themed } from './support.js';
+import { announce, hosts, renderThemed, styles, themed } from './support.js';
 import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
@@ -43,7 +43,7 @@ it('S1 S2 S7 S8 S9 S10 S15 shows literal, named source with a decorative gutter 
   expect(hosts('RCTScrollView').some((node) => styles(node).direction === 'ltr')).toBe(true);
 });
 
-it('S3 S6 S11 S17 S19 S21 copies updated text through the stable action with a native target', async () => {
+it('S3 S6 S11 S17 S19 S21 S22 copies updated text through the stable action with a native target', async () => {
   const writeClipboard = jest.fn<(value: string) => void>();
   const onKiCopy = jest.fn();
   const view = await renderThemed(<KiCodeBlock copyable={false}>old</KiCodeBlock>, options);
@@ -117,4 +117,27 @@ it('S7 S19 exposes the Android caption once, on the readable code group', async 
   expect(group.props.screenReaderFocusable).toBe(true);
   expect(screen.queryByText('run.ts')).toBeNull();
   expect(screen.getByText('run.ts', { includeHiddenElements: true })).toBeOnTheScreen();
+});
+
+it('S23 reports one failure when the application clipboard writer rejects', async () => {
+  const writeClipboard = jest
+    .fn<(value: string) => Promise<void>>()
+    .mockRejectedValue(new Error('Denied'));
+  const onKiCopy = jest.fn();
+  const onKiCopyError = jest.fn();
+  const spoken = announce();
+  await renderThemed(
+    <KiCodeBlock
+      {...{ writeClipboard, onKiCopy, onKiCopyError }}
+      copyErrorLabel="Host clipboard unavailable"
+    >
+      source
+    </KiCodeBlock>,
+    options,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy code' }));
+  expect(writeClipboard.mock.calls).toEqual([['source']]);
+  expect(onKiCopy).not.toHaveBeenCalled();
+  expect(onKiCopyError).toHaveBeenCalledTimes(1);
+  expect(spoken).toHaveBeenCalledWith('Host clipboard unavailable', { queue: true });
 });
