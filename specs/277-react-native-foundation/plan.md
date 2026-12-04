@@ -18,7 +18,7 @@ The button link checks the existing URL scheme policy and glyphs use the existin
 
 ## Native token projection
 
-The [native generator](../../packages/react-native/scripts/tokens/generate-theme.mjs) selects the semantic layer and token files owned by tags in the native manifest. Alias targets, theme foundations and the source mode values remain build inputs. Import the semantic selector from `@kimen/react-native/theme/onmars` or `@kimen/react-native/theme/material3`. Import component groups from `@kimen/react-native/theme/<brand>/<tag>` and pass them to the provider. Each entry carries its own light and dark values and only the setting deltas that change them.
+The [native generator](../../packages/react-native/scripts/tokens/generate-theme.mjs) selects the semantic layer and token files owned by tags in the native manifest. Alias targets, theme foundations and the source mode values remain build inputs. Import the semantic selector from `@kimen/react-native/theme/<brand>`. Import component groups from `@kimen/react-native/theme/<brand>/<tag>` and pass them to the provider. Each entry carries its own light and dark values and only the setting deltas that change them.
 
 | Source | Native treatment |
 | --- | --- |

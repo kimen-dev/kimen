@@ -1,7 +1,5 @@
 // @native:ki-popover
 // @spec:080-ki-popover
-import { tokens as basePopover } from '@kimen/react-native/theme/onmars/ki-popover';
-import { tokens as popoverMaterial } from '@kimen/react-native/theme/material3/ki-popover';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform, Pressable, Text, TextInput } from 'react-native';
@@ -23,7 +21,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests([basePopover, popoverMaterial]);
+const { overlayTheme, renderOverlay } = overlayTests('ki-popover');
 
 const label = 'Incident filters';
 const trigger = (onPress?: () => void) => (

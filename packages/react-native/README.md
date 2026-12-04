@@ -22,7 +22,22 @@ export function SaveAction({ label, onSave }: { label: string; onSave: () => voi
 }
 ```
 
-For Material 3, import the selector and groups from `theme/material3`. Install the matching `ki-icon` group when rendering a `KiIcon`. Register each glyph with a side-effect import such as `@kimen/react-native/icons/x`. The app owns native font registration and handles relative links through the provider's `onNavigate` callback.
+The themes registered in `@kimen/tokens` generate matching native entries.
+Import the selector from `theme/<brand>` and the groups your screen uses from
+`theme/<brand>/<component>`. Each theme includes light and dark schemes.
+Apps can supply their own selector and matching groups to `KimenThemeProvider`
+or pass token overrides to customize a reference theme.
+
+The native contrast guarantee covers registered themes whose tokens pass the
+build gate. The gate requires an opaque `ki-surface-base` in every scheme and
+contrast mode. Apps that override component tokens are responsible for checking
+contrast with their overrides. Calendar resolves its text ink against the
+painted backdrop and preserves 4.5:1 when an app overrides its colors.
+
+Install the matching `ki-icon` group when rendering a `KiIcon`. Register each
+glyph with a side-effect import such as `@kimen/react-native/icons/x`. The app
+owns native font registration and handles relative links through the provider's
+`onNavigate` callback.
 
 The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
 The [display composites guide](docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.

@@ -1,6 +1,7 @@
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { build } from 'esbuild';
 import {
@@ -32,23 +33,19 @@ entries.genui = join(nativeRoot, 'src/genui.tsx');
 entries['genui/all'] = join(nativeRoot, 'src/generated/genui-all.ts');
 entries['genui-inventory'] = join(nativeRoot, 'src/generated/genui-inventory.ts');
 entries.theme = join(nativeRoot, 'src/theme.tsx');
-for (const subpath of Object.keys(pkg.exports).filter((entry) => entry.startsWith('./theme/'))) {
-  const name = subpath.slice('./theme/'.length);
-  entries[`theme/${name}`] = join(nativeRoot, 'src/generated/tokens', `${name}.ts`);
-}
 for (const file of glyphNames) entries[`icons/${file.slice(0, -3)}`] = join(webIcons, file);
 for (const [alias, file] of Object.entries(sharedAliases)) {
   entries[alias.replaceAll('#kimen-shared/', 'shared/')] = file;
 }
-// Keep tsc declarations and remove stale entries and chunks from earlier builds.
-await mkdir(dist, { recursive: true });
-for (const name of await readdir(dist)) {
-  if (name !== 'types') await rm(join(dist, name), { recursive: true, force: true });
+// Place independent theme data after runtime entries so theme discovery does
+// not move the runtime entries in the bundler's input order.
+for (const subpath of Object.keys(pkg.exports).filter((entry) => entry.startsWith('./theme/'))) {
+  const name = subpath.slice('./theme/'.length);
+  entries[`theme/${name}`] = join(nativeRoot, 'src/generated/tokens', `${name}.ts`);
 }
-const result = await build({
+const buildOptions = {
   absWorkingDir: nativeRoot,
   entryPoints: entries,
-  outdir: dist,
   bundle: true,
   metafile: true,
   format: 'esm',
@@ -114,20 +111,39 @@ const result = await build({
     },
   ],
   alias: sharedAliases,
-});
-// Follow the core entry's emitted chunks. A registry or view import here would
-// make every app pay for components it hasn't offered.
-const pending = ['dist/genui.js'];
-const visited = new Set();
-while (pending.length > 0) {
-  const path = pending.pop();
-  if (visited.has(path)) continue;
-  visited.add(path);
-  const output = result.metafile.outputs[path];
-  if (!output) throw new Error(`Unresolved GenUI core chunk ${path}`);
-  const view = Object.keys(output.inputs).find((input) => /^src\/ki-[a-z0-9-]+\.tsx$/u.test(input));
-  if (view) throw new Error(`GenUI core bundles native view ${view}`);
-  pending.push(...output.imports.filter(({ external }) => !external).map(({ path }) => path));
+};
+
+export function bundleNativePackage({ outdir = dist, plugins = [] } = {}) {
+  return build({
+    ...buildOptions,
+    outdir,
+    metafile: true,
+    plugins: [...plugins, ...buildOptions.plugins],
+  });
 }
-await mkdir(join(nativeRoot, 'dist/icons'), { recursive: true });
-await writeFile(join(nativeRoot, 'dist/icons/_glyph.d.ts'), 'export {};\n');
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // Keep tsc declarations and remove stale entries and chunks from earlier builds.
+  await mkdir(dist, { recursive: true });
+  for (const name of await readdir(dist)) {
+    if (name !== 'types') await rm(join(dist, name), { recursive: true, force: true });
+  }
+  const result = await bundleNativePackage();
+  // Follow the core entry's emitted chunks. A registry or view import here would
+  // make every app pay for components it hasn't offered.
+  const pending = ['dist/genui.js'];
+  const visited = new Set();
+  while (pending.length > 0) {
+    const path = pending.pop();
+    if (visited.has(path)) continue;
+    visited.add(path);
+    const output = result.metafile.outputs[path];
+    if (!output) throw new Error(`Unresolved GenUI core chunk ${path}`);
+    const view = Object.keys(output.inputs).find((input) =>
+      /^src\/ki-[a-z0-9-]+\.tsx$/u.test(input),
+    );
+    if (view) throw new Error(`GenUI core bundles native view ${view}`);
+    pending.push(...output.imports.filter(({ external }) => !external).map(({ path }) => path));
+  }
+  await writeFile(join(dist, 'icons/_glyph.d.ts'), 'export {};\n');
+}

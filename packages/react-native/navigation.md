@@ -1,6 +1,6 @@
 # Native navigation and structure
 
-Import each view from its own `@kimen/react-native/ki-*` entry. Select a theme from `theme/onmars` or `theme/material3`. Use the same theme for all component groups.
+Import each view from its own `@kimen/react-native/ki-*` entry. Select a theme from `@kimen/react-native/theme/<brand>`. Use the same brand for all component groups.
 
 | Component | Theme groups used by the view | Authoring |
 | --- | --- | --- |

@@ -7,11 +7,6 @@ import { KiButton } from '@kimen/react-native/ki-button';
 import { KiButtonGroup } from '@kimen/react-native/ki-button-group';
 import { KiLink } from '@kimen/react-native/ki-link';
 import { KiPagination } from '@kimen/react-native/ki-pagination';
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as materialButtonGroup } from '@kimen/react-native/theme/material3/ki-button-group';
-import { tokens as materialPagination } from '@kimen/react-native/theme/material3/ki-pagination';
-import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
-import { tokens as buttonGroup } from '@kimen/react-native/theme/onmars/ki-button-group';
 import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
 import { tokens as pagination } from '@kimen/react-native/theme/onmars/ki-pagination';
 import { act, fireEvent, screen } from '@testing-library/react-native';
@@ -19,6 +14,7 @@ import { useLayoutEffect, useState } from 'react';
 import { Dimensions, I18nManager, Linking, View } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
+import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 import { fabricChildListReads } from './timeline-host-mock.js';
 
 import type * as MockNativeHost from './timeline-host-mock.js';
@@ -248,17 +244,16 @@ it('S1 S16 keeps generated actions when slots contain no renderable content', as
   }
 });
 
-it('S19 matches resting and pressed paint for authored and generated actions in both themes', async () => {
+it('S19 matches resting and pressed paint for authored and generated actions in every theme', async () => {
   const tones = { 'ki-pagination-item-bg': '#223344', 'ki-pagination-item-fg': '#778899' };
   const pagePaint = (control: ReturnType<typeof screen.getByRole>, text: string) => ({
     background: styles(first(control.queryAll((node) => node.type.startsWith('View'))))
       .backgroundColor,
     ink: styles(screen.getByText(text)).color,
   });
-  for (const { groups, options } of [
-    { groups: [pagination], options: { tokens: tones } },
-    { groups: [materialPagination], options: { theme: material, tokens: tones } },
-  ]) {
+  for (const name of nativeThemeNames) {
+    const groups = themeGroups(name, 'ki-pagination');
+    const options = { theme: themeSelector(name), tokens: tones };
     const view = await renderData(<KiPagination {...page} />, groups, options);
     await layout(480);
     const generated = pagePaint(findPage(6), '6');
@@ -314,14 +309,15 @@ it('S16 S21 replaces generated actions only while a slot commits content', async
   expect(findPage(6)).toBeOnTheScreen();
 });
 
-it.each([
-  ['onmars light', onmars, pagination, buttonGroup, 'light'],
-  ['onmars dark', onmars, pagination, buttonGroup, 'dark'],
-  ['m3 light', material, materialPagination, materialButtonGroup, 'light'],
-  ['m3 dark', material, materialPagination, materialButtonGroup, 'dark'],
-] as const)(
-  'S19 paints authored current links like the generated current link in %s',
-  async (_profile, theme, paginationTokens, groupTokens, scheme) => {
+it.each(
+  nativeThemeNames.flatMap((name) =>
+    (['light', 'dark'] as const).map((scheme) => ({ name, scheme })),
+  ),
+)(
+  'S19 paints authored current links like the generated current link in $name $scheme',
+  async ({ name, scheme }) => {
+    const theme = themeSelector(name);
+    const groups = themeGroups(name, 'ki-pagination', 'ki-button-group');
     function AuthoredCurrent() {
       return (
         <KiButton href="?page=5" current variant="quaternary">
@@ -329,12 +325,11 @@ it.each([
         </KiButton>
       );
     }
-    const selectedTokens = paginationTokens.select({ scheme });
+    const selectedTokens = first(groups).select({ scheme });
     const colors = {
       backgroundColor: selectedTokens['ki-pagination-current-bg'],
       color: selectedTokens['ki-pagination-current-fg'],
     };
-    const groups = [paginationTokens, groupTokens];
     const options = { theme, scheme };
     const view = await renderData(
       <KiPagination {...page} hrefTemplate="?page={page}" />,

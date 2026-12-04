@@ -1,17 +1,13 @@
 // @native:ki-file-card
 // @spec:213-ki-file-card
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as materialFile } from '@kimen/react-native/theme/material3/ki-file-card';
-import { tokens as materialButton } from '@kimen/react-native/theme/material3/ki-button';
-import { tokens as materialProgress } from '@kimen/react-native/theme/material3/ki-progress';
 import { formContrast } from '../src/form-contrast.js';
-import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiFileCard } from '@kimen/react-native/ki-file-card';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-file-card';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 import { announce, first, hosts, renderThemed, styles, themed } from './support.js';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 
 import { tokens as progress } from '@kimen/react-native/theme/onmars/ki-progress';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
@@ -82,29 +78,18 @@ it('S1 S2 delegates open and download independently and falls back when a thumbn
   expect(download).toHaveBeenCalledWith({ name: file.name, action: 'download' });
 });
 
-const profiles = [selectNativeTheme, material].flatMap((selectTheme) =>
-  (['light', 'dark'] as const).flatMap((scheme) =>
-    [false, true].map((increasedContrast) => ({
-      selectTheme,
-      scheme,
-      increasedContrast,
-      reducedMotion: true,
-    })),
-  ),
-);
+const profiles = themeProfiles.map((profile) => ({ ...profile, reducedMotion: true }));
 
 it.each(profiles)(
   'S2 paints a visible download indicator with reduced motion in %o',
   async (profile) => {
-    const { selectTheme } = profile;
-    const fileTokens = selectTheme === material ? materialFile : tokens;
-    const groups =
-      selectTheme === material ? [materialFile, materialButton, materialProgress] : options.groups;
-    const surface = String(fileTokens.select(profile)['ki-file-card-bg']);
-    const page = selectTheme(profile).tokens['ki-surface-base'];
+    const groups = themeGroups(profile.name, 'ki-file-card', 'ki-button', 'ki-progress');
+    const theme = themeSelector(profile.name)(profile);
+    const surface = String(first(groups).select(profile)['ki-file-card-bg']);
+    const page = theme.tokens['ki-surface-base'];
     await renderThemed(<KiFileCard {...file} action="download" />, {
       groups,
-      theme: () => selectTheme(profile),
+      theme: () => theme,
     });
     const download = () => screen.getByRole('button', { name: 'Download q3-runs.csv' });
     const marks = () =>

@@ -47,6 +47,7 @@ test('S1: packaging invokes publint once per publishable package and checks ever
   assert.deepEqual(
     calls.filter(({ args }) => args[1] === 'publint').map(({ args }) => args[2]),
     [
+      'packages/react-native',
       'packages/tokens',
       'packages/elements',
       'packages/catalog',
@@ -60,6 +61,19 @@ test('S1: packaging invokes publint once per publishable package and checks ever
       'packages/vue',
       'packages/angular/dist',
     ],
+  );
+  const native = JSON.parse(
+    await readFile(join(workspaceRoot, 'packages/react-native/package.json'), 'utf8'),
+  );
+  const nativeAttw = calls.find(
+    ({ args }) => args[1] === 'attw' && args[3] === 'packages/react-native',
+  );
+  assert.ok(nativeAttw);
+  assert.deepEqual(
+    nativeAttw.args.slice(nativeAttw.args.indexOf('--entrypoints') + 1),
+    Object.keys(native.exports).filter(
+      (entry) => entry === './theme' || entry.startsWith('./theme/'),
+    ),
   );
   const animationAttw = calls.filter(
     ({ args }) => args[1] === 'attw' && args[3] === 'packages/animation',

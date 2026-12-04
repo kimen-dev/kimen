@@ -72,7 +72,7 @@ interface ControlProps {
   readonly iconOnly?: boolean;
   readonly counter?: ReactNode;
   readonly onActivate: () => void;
-  readonly children: (ink: string) => ReactNode;
+  readonly children: (ink: string, background: string) => ReactNode;
 }
 
 function alignment(value: string): ViewStyle['justifyContent'] {
@@ -261,7 +261,7 @@ export function Control({
               opacity: pending ? tokens['ki-layout-spacing-zero'] : undefined,
             }}
           >
-            {children(ink)}
+            {children(ink, backgroundColor)}
           </View>
         </GlyphPresentationContext.Provider>
         {pending && (

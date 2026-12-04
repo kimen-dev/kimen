@@ -1,5 +1,5 @@
 import { processColor } from 'react-native';
-import type { NativeTokens } from './generated/theme-types.js';
+import type { NativeScheme, NativeTokens } from './generated/theme-types.js';
 
 function channels(color: string) {
   const packed = processColor(color);
@@ -22,6 +22,24 @@ function over(foreground: Channels, background: Channels): Channels {
     green: foreground.green * weight + background.green * (1 - weight),
     blue: foreground.blue * weight + background.blue * (1 - weight),
   };
+}
+
+function rgb({ red, green, blue }: Channels): string {
+  return `rgb(${String(Math.round(red))}, ${String(Math.round(green))}, ${String(Math.round(blue))})`;
+}
+
+export function formComposite(ink: string, surface: string): string {
+  const foreground = channels(ink);
+  const background = channels(surface);
+  return foreground && background ? rgb(over(foreground, background)) : ink;
+}
+
+export function formOpaqueBase(color: string, scheme: NativeScheme): string {
+  const base = channels(color);
+  if (base?.alpha === 1) return color;
+  const channel = scheme === 'dark' ? 0 : 255;
+  const fallback = { red: channel, green: channel, blue: channel, alpha: 1 };
+  return rgb(base ? over(base, fallback) : fallback);
 }
 
 function linear(channel: number): number {
@@ -68,6 +86,23 @@ export function formInk(
   return score(dark) >= score(light) ? dark : light;
 }
 
+/** Resolve readable text on an opaque backing and an optional translucent fill. */
+export function formTextInk(
+  tokens: NativeTokens,
+  preferred: string,
+  surface: string,
+  fill?: string,
+): string {
+  const backdrop = fill === undefined ? surface : formComposite(fill, surface);
+  const ink = formInk(tokens, preferred, backdrop, 4.5);
+  const contrast = (color: string) => formContrast(color, backdrop, backdrop);
+  if (contrast(ink) >= 4.5) return ink;
+  // For a single opaque backdrop, one absolute endpoint always reaches 4.5:1.
+  const black = formOpaqueBase('transparent', 'dark');
+  const white = formOpaqueBase('transparent', 'light');
+  return contrast(black) >= contrast(white) ? black : white;
+}
+
 /** Contrast between two fills painted over the same underlying surface. */
 export function formFillContrast(first: string, second: string, surface: string): number {
   const underlay = channels(surface);
@@ -98,9 +133,9 @@ export function formPressed(
   const normalPaint = over(layer, base);
   const inversePaint = over(inverse, base);
   const from = luminance(base);
-  const { red, green, blue } =
+  const paint =
     Math.abs(luminance(normalPaint) - from) >= Math.abs(luminance(inversePaint) - from)
       ? normalPaint
       : inversePaint;
-  return `rgb(${String(Math.round(red))}, ${String(Math.round(green))}, ${String(Math.round(blue))})`;
+  return rgb(paint);
 }

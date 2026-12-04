@@ -6,11 +6,10 @@ import { LayoutAnimation, Linking, Text } from 'react-native';
 
 import { KiFab } from '@kimen/react-native/ki-fab';
 import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
-import { tokens as fabMd } from '@kimen/react-native/theme/material3/ki-fab';
 import { compositeTests } from './composite-support.js';
 import { action, hosts, material, styles } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = compositeTests([fabBase, fabMd]);
+const { overlayTheme, renderOverlay } = compositeTests('ki-fab');
 
 it('S1 S2 S3 S7 S9 S14 S19 S20 exposes a name and a 56 dp target for every authored size', async () => {
   const author = jest.fn();
