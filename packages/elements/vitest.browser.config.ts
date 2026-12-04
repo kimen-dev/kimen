@@ -15,6 +15,7 @@ import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
 import {
   ssrBadgePilot,
   ssrBooleans,
+  ssrTable,
   ssrCssExperiment,
   ssrForm,
   ssrFixturePlugin,
@@ -270,6 +271,7 @@ export default defineConfig({
         auditDocExample,
         ssrBadgePilot,
         ssrBooleans,
+        ssrTable,
         ssrCssExperiment,
         ssrForm,
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {

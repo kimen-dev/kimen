@@ -93,3 +93,23 @@ it('S16: records cold and cached shadow stylesheet behavior on the repeated cont
   // The linked alternative is evidence for a later delivery decision.
   console.info('Shadow CSS comparison', { inline, inlineUpgraded, linked, linkedUpgraded });
 });
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrTable: () => Promise<{
+      tree: string;
+      styled: boolean;
+      sentinel: string | null;
+      errors: string[];
+    }>;
+  }
+}
+
+it('S16: the HTTP settings response exposes a styled native table without scripts', async () => {
+  const result = await commands.ssrTable();
+  expect(result.tree).toContain('columnheader "Setting"');
+  expect(result.tree).toContain('cell "Language"');
+  expect(result.styled).toBe(true);
+  expect(result.sentinel).toBe('Awaiting enhancement');
+  expect(result.errors).toEqual([]);
+});

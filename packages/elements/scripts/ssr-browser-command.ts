@@ -362,3 +362,20 @@ export const ssrCssExperiment = defineBrowserCommand(
       return { cold, warm, errors };
     }),
 );
+
+export const ssrTable = defineBrowserCommand(async ({ page }) =>
+  withSsrFixture(page, 'disabled', 'settings', async ({ fixture, errors }) => {
+    const table = fixture.getByRole('table');
+    await table.getByRole('cell', { name: 'Language' }).waitFor({ state: 'visible' });
+    return {
+      tree: await table.ariaSnapshot(),
+      styled: await table.evaluate(
+        (node) =>
+          getComputedStyle(node).borderCollapse === 'separate' &&
+          Array.from(document.querySelectorAll('style[data-ki-ssr-table]')).length === 1,
+      ),
+      sentinel: await fixture.locator('#script-sentinel').textContent(),
+      errors,
+    };
+  }),
+);

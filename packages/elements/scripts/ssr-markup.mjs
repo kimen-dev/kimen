@@ -1,4 +1,4 @@
-import { BADGE_HTML } from './ssr-fixtures.ts';
+export const BADGE_HTML = '<ki-badge tone="success">Ready</ki-badge>';
 
 export const input = '<ki-input label="Topic" value="Kimen"></ki-input>';
 export const inputFalse = '<ki-input label="Topic" value="Kimen" disabled="false"></ki-input>';

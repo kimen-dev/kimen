@@ -4,7 +4,23 @@ import { lightTableCss, tagSheets } from './token-sheets.mjs';
 export { serializeProperty } from './renderer.mjs';
 
 export async function renderToString(html, options) {
-  const result = await stencilRender(html, options);
+  const result = await stencilRender(
+    html,
+    options?.fullDocument === false
+      ? {
+          ...options,
+          async afterHydrate(document) {
+            await options.afterHydrate?.(document);
+            const table = document.querySelector('ki-table');
+            if (!table) return;
+            const style = document.createElement('style');
+            style.setAttribute('data-ki-ssr-table', '');
+            style.textContent = lightTableCss;
+            table.prepend(style);
+          },
+        }
+      : options,
+  );
   if (result.diagnostics.length > 0) {
     throw new AggregateError(
       result.diagnostics,

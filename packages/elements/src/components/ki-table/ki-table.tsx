@@ -8,7 +8,6 @@ import {
   Event,
   type EventEmitter,
   h,
-  Host,
   Listen,
   Prop,
   Watch,
@@ -318,6 +317,6 @@ export class KiTable {
   }
 
   render() {
-    return <Host />;
+    return <slot />;
   }
 }

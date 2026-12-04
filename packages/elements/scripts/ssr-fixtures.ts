@@ -1,3 +1,7 @@
+import { BADGE_HTML, referenceRoute } from './ssr-markup.mjs';
+
+export { BADGE_HTML };
+
 export type SsrMode = 'disabled' | 'delayed' | 'normal';
 
 export interface FormFixture {
@@ -26,7 +30,6 @@ export interface BooleanFixtureResult {
 
 export const SSR_SCRIPT_PATH = '/__kimen_ssr__/register.js';
 export const SSR_ARTIFACT = 'reports/ssr-probe/badge.json';
-export const BADGE_HTML = '<ki-badge tone="success">Ready</ki-badge>';
 export const SENTINEL_INERT = 'Awaiting enhancement';
 const SENTINEL_ENHANCED = 'Enhanced';
 
@@ -80,6 +83,10 @@ defineCustomElement();
 document.getElementById('script-sentinel').textContent = 'Enhanced';`;
 
 export const browserFixtures = {
+  settings: {
+    document: fixtureDocument('settings', referenceRoute),
+    registration: lazyRegistration,
+  },
   badge: {
     document: badgeDocument,
     registration: badgeRegistration,
