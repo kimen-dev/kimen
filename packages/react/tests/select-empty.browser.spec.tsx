@@ -35,20 +35,30 @@ const options = [
 let form: HTMLFormElement | undefined;
 let root: ReturnType<typeof createRoot> | undefined;
 
-function ParentLayoutWrite({ Select }: { Select: typeof BeforeUpgradeSelect }) {
+function ParentLayoutWrite({
+  Select,
+  initialValue,
+  writtenValue,
+}: {
+  Select: typeof BeforeUpgradeSelect;
+  initialValue: string | undefined;
+  writtenValue: string;
+}) {
   const field = useRef<SelectElement | null>(null);
   useLayoutEffect(() => {
     if (!field.current) throw new Error('missing parent layout-effect fixture');
-    field.current.value = 'fr';
-  }, []);
+    field.current.value = writtenValue;
+  }, [writtenValue]);
 
+  // Exercise the runtime write that JavaScript callers can make.
+  const valueProp = { value: initialValue } as Pick<Components.KiSelect, 'value'>;
   return (
     <Select
       data-select-fixture-name="country"
       label="Country"
       name="country"
       placeholder={placeholder}
-      value=""
+      {...valueProp}
       ref={(node) => {
         field.current = node;
         authorBeforeUpgrade(node);
@@ -110,7 +120,7 @@ function renderSelects(
             value=""
           />
         )}
-        {includeLate && <ParentLayoutWrite Select={Select} />}
+        {includeLate && <ParentLayoutWrite Select={Select} initialValue="" writtenValue="fr" />}
       </>,
     ),
   );
@@ -182,6 +192,24 @@ it(`S15 S34 keeps the parent's newer React ${version} layout-effect write`, asyn
   expect(country?.value).toBe('fr');
   await expect.poll(() => labels(form).at(-1)).toBe('France');
   expect(new FormData(form).get('country')).toBe('fr');
+});
+
+it(`S34 keeps a React ${version} empty write after an undefined prop before render`, async () => {
+  const { KiSelect } = await import('../src/ki-select');
+  const fieldForm = document.createElement('form');
+  const changed = vi.fn();
+  fieldForm.addEventListener('input', changed);
+  fieldForm.addEventListener('change', changed);
+  document.body.append(fieldForm);
+  form = fieldForm;
+  root = createRoot(fieldForm);
+  flushSync(() =>
+    root?.render(<ParentLayoutWrite Select={KiSelect} initialValue={undefined} writtenValue="" />),
+  );
+
+  await expect.poll(() => labels(fieldForm)).toEqual(['All']);
+  expect([...new FormData(fieldForm)]).toEqual([['country', '']]);
+  expect(changed).not.toHaveBeenCalled();
 });
 
 it.each([false, true])(

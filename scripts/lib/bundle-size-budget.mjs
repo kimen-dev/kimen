@@ -868,6 +868,16 @@ const SELECT_CLIPPED_MOTION_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 66 },
 };
 
+// Select's pending input and scripted anchor motion affect the shared
+// artifacts. Each exceeded cap gets measured plus 64 B with bundled zlib.
+const SELECT_SCRIPTED_MOTION_SHARED_DELTAS = {
+  mcpApps: { raw: 145, gzip: 85, brotli: 127 },
+  mcpAppsForm: { raw: 161 },
+  mcpServer: { raw: 145, gzip: 147 },
+  pages: { tenComponents: 120 },
+  fullSheetPages: { tenComponents: 120 },
+};
+
 // Integration train measurements with bundled zlib, with 64 B above each overrun.
 const TRAIN_SHARED_DELTAS = {
   mcpAppsForm: { raw: 1549, gzip: 139, brotli: 639 },
@@ -957,6 +967,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SSR_REVIEW_MERGE_SHARED_DELTAS,
     SSR_REVIEW_FOLLOWUP_SHARED_DELTAS,
     SELECT_CLIPPED_MOTION_SHARED_DELTAS,
+    SELECT_SCRIPTED_MOTION_SHARED_DELTAS,
     TRAIN_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {

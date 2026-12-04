@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { access, lstat, readFile, readdir, readlink } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import test from 'node:test';
 
 const repositoryRoot = new URL('../../', import.meta.url);
+const requireFromRoot = createRequire(new URL('package.json', repositoryRoot));
+const { parse: parseYaml } = createRequire(requireFromRoot.resolve('nx/package.json'))('yaml');
 const readRepositoryFile = (path) => readFile(new URL(path, repositoryRoot), 'utf8');
 const isMissing = async (path) => {
   await assert.rejects(access(new URL(path, repositoryRoot)), /ENOENT/u);
@@ -24,21 +28,44 @@ test('PR quality is one required result without mutation or containment', async 
 });
 
 test('PR Chromium wrapper coverage runs the complete wrapper suite with pinned React 18', async () => {
-  const workflow = await readRepositoryFile('.github/workflows/ci.yml');
-  const browser = workflow.split('\n  browser:')[1]?.split('\n  quality:')[0] ?? '';
-  const stepName = '- name: React 18 wrapper and hydration coverage';
-  const step = browser.split(stepName)[1]?.split('\n      - ')[0] ?? '';
+  const { jobs } = parseYaml(await readRepositoryFile('.github/workflows/ci.yml'));
+  const browser = jobs.browser.steps;
+  const react18Name = 'React 18 wrapper and hydration coverage';
+  const planIndex = browser.findIndex(({ id }) => id === 'plan');
+  const installIndex = browser.findIndex(({ name }) => name === 'Install Chromium');
+  const stepIndex = browser.findIndex(({ name }) => name === react18Name);
+  const gateIndex = browser.findIndex(({ name }) => name === 'Browser quality');
 
-  assert.ok(
-    browser.indexOf('- name: Install Chromium') < browser.indexOf(stepName) &&
-      browser.indexOf(stepName) < browser.indexOf('- name: Browser quality'),
-    'run the React 18 wrapper phase before the general browser gate can stop the shard',
+  assert.ok(stepIndex >= 0, 'React 18 must run in the job that produces its shard plan');
+  assert.equal(
+    jobs.core.steps.some(({ name }) => name === react18Name),
+    false,
   );
-  assert.match(step, /pnpm exec nx run @kimen\/react:build/u);
-  assert.match(step, /contains\(steps\.plan\.outputs\.suites, 'wrappers'\)/u);
-  assert.match(step, /react@18\.3\.1 react-dom@18\.3\.1/u);
-  assert.match(step, /export KIMEN_REACT_TEST_PEER_ROOT="\$react_fixture"/u);
-  assert.match(step, /^ {10}pnpm --filter @kimen\/react run test-browser-wrapper$/mu);
+  assert.ok(
+    planIndex >= 0 && planIndex < installIndex && installIndex < stepIndex && stepIndex < gateIndex,
+  );
+  const step = browser[stepIndex];
+  const plan = browser[planIndex];
+  assert.match(plan.run, /gates-browser\.sh chromium --plan/u);
+  assert.match(plan.run, /"\$GITHUB_OUTPUT"/u);
+  const condition = /^contains\(steps\.plan\.outputs\.suites, '([^']+)'\)$/u.exec(step.if);
+  assert.ok(condition, 'schedule the test from the browser plan in the current job');
+
+  const scheduledShards = [1, 2, 3, 4].filter((shard) => {
+    const output = execFileSync('bash', ['scripts/gates/gates-browser.sh', 'chromium', '--plan'], {
+      cwd: repositoryRoot,
+      encoding: 'utf8',
+      env: { ...process.env, KIMEN_GATE_SCOPE: 'full', KIMEN_BROWSER_SHARD: `${shard}/4` },
+    });
+    return output.trim().slice('suites='.length).split(',').includes(condition[1]);
+  });
+  assert.deepEqual(scheduledShards, [4]);
+  assert.match(step.run, /pnpm exec nx run @kimen\/react:build/u);
+  assert.match(step.run, /react@18\.3\.1 react-dom@18\.3\.1/u);
+  assert.equal(browser.filter(({ name }) => name?.startsWith('React 18')).length, 1);
+  assert.match(step.run, /export KIMEN_REACT_TEST_PEER_ROOT="\$react_fixture"/u);
+  assert.match(step.run, /^pnpm --filter @kimen\/react run test-browser-wrapper$/mu);
+  assert.match(browser[gateIndex].if, /steps\.react18\.outcome == 'failure'/u);
 });
 
 // The complete suite runs as parallel jobs, and `quality` is the result that

@@ -232,6 +232,10 @@ export class KiSelect {
     return this.disabled || this.formDisabled;
   }
 
+  private get navigating(): boolean {
+    return this.open || this.pendingPosition !== undefined;
+  }
+
   private get selectedOption(): RosterOption | null {
     return this.selectedIndex >= 0 ? (this.roster[this.selectedIndex] ?? null) : null;
   }
@@ -346,7 +350,10 @@ export class KiSelect {
     next: string | null | undefined,
     previous: string | undefined,
   ): void {
-    if (this.projecting || previous === undefined) return;
+    // Stencil wires the default into its setter during host registration,
+    // before it attaches internals. Later writes can follow an undefined prop.
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Stencil calls the hook during construction
+    if (!this.internals || this.projecting) return;
     if (!this.listboxElement) {
       this.pendingValue = next ?? undefined;
     } else if (next === '' && next === previous) {
@@ -430,7 +437,7 @@ export class KiSelect {
     if (this.effectiveDisabled) {
       return;
     }
-    if (this.open || this.pendingPosition) {
+    if (this.navigating) {
       this.close();
       return;
     }
@@ -448,7 +455,7 @@ export class KiSelect {
       return;
     }
 
-    const intent = keyIntent(event.key, this.open || this.pendingPosition !== undefined);
+    const intent = keyIntent(event.key, this.navigating);
     if (!intent) {
       return;
     }
@@ -463,12 +470,11 @@ export class KiSelect {
       this.close();
       return;
     }
-    if (this.pendingPosition) return;
     if (intent === 'type') {
       this.typeahead(event.key);
       return;
     }
-    if (!this.open && intent !== 'first' && intent !== 'last') {
+    if (!this.navigating && intent !== 'first' && intent !== 'last') {
       this.handleTriggerClick();
       return;
     }
@@ -478,7 +484,7 @@ export class KiSelect {
     }
 
     const index = moveHighlight(this.roster, this.highlightedIndex, intent);
-    if (this.open) {
+    if (this.navigating) {
       this.highlight(index);
     } else {
       this.openWithHighlight(index);
@@ -572,7 +578,7 @@ export class KiSelect {
       }
     }
 
-    if (this.open) {
+    if (this.navigating) {
       const activeIndex = this.roster.findIndex(
         (option) => option.element === activeElement && !option.disabled,
       );
@@ -642,14 +648,14 @@ export class KiSelect {
     this.typedAt = now;
 
     // Closed, the search starts from the selection the popup would open on.
-    const from = this.open ? this.highlightedIndex : this.selectedIndex;
+    const from = this.navigating ? this.highlightedIndex : this.selectedIndex;
     const match = typeaheadIndex(this.roster, this.typed, from);
     if (match < 0) {
       // Nothing starts with the string: drop it so the next key starts afresh.
       this.typed = '';
     }
 
-    if (!this.open) {
+    if (!this.navigating) {
       this.openWithHighlight(match < 0 ? openHighlight(this.roster, this.selectedIndex) : match);
     } else if (match >= 0) {
       this.highlight(match);
@@ -675,18 +681,15 @@ export class KiSelect {
     } else if (this.listboxOverlay) {
       this.listboxOverlay.show(popup, trigger);
     } else {
-      const option = this.roster[index]?.element;
       const pending = import('./ki-select-managed-position');
       this.pendingPosition = pending;
+      this.highlightedIndex = index;
       void pending.then(
         ({ createManagedListbox }) => {
           if (this.pendingPosition !== pending) return;
           this.pendingPosition = undefined;
           this.listboxOverlay ??= createManagedListbox();
-          const current = this.roster.findIndex(
-            (entry) => entry.element === option && !entry.disabled,
-          );
-          this.showListbox(current < 0 ? openHighlight(this.roster, this.selectedIndex) : current);
+          this.showListbox(this.highlightedIndex);
         },
         () => {
           if (this.pendingPosition === pending) this.close();
@@ -710,6 +713,7 @@ export class KiSelect {
 
   private highlight(index: number): void {
     this.highlightedIndex = index;
+    if (!this.open) return;
     requestAnimationFrame(() => {
       this.scrollHighlightedIntoView();
     });

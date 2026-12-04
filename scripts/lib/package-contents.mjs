@@ -128,6 +128,16 @@ export const packageContentRules = Object.freeze({
     // 1_381_136 B packed and 5_581_583 B unpacked. Keep 64 B above each.
     // The form and week-data fixes bring it to 1_381_270 B packed and
     // 5_581_953 B unpacked with bundled zlib. Each cap adds 64 B.
+    // The Select replay and clipping fixes bring the staged tarball to
+    // 1,372,173 B packed with bundled zlib and 5,566,508 B unpacked.
+    // Keep 64 B above each measurement.
+    // The managed Select chunk is embedded in the MCP surface. The staged
+    // tarball measures 1,372,346 B packed and 5,566,900 B unpacked. Allow 64 B.
+    // Managed overlay motion and Select opening measure 1,372,725 B packed
+    // after release staging with bundled zlib and 5,568,024 B unpacked.
+    // Scripted anchor motion and pending Select input bring the release
+    // tarball to 1,372,829 B packed with bundled zlib and 5,568,169 B
+    // unpacked. Keep 64 B above each measurement.
     // The integration train uses the pinned gzip measurement and 64 B over each overrun.
     budget: Object.freeze({ packed: 1_430_380, unpacked: 5_607_980 }),
   }),

@@ -25,6 +25,9 @@ const budgetFields = {
   pages: ['button', 'tenComponents'],
   fullSheetPages: ['button', 'tenComponents'],
   // Reviewed per-component ceilings of run-size-limit.mjs.
+  // Select's marginal gzip measures the startup pair in every engine.
+  // Its managed fallback has a separate gzip cap for the lazy entry and
+  // its static imports, loaded on open when CSS anchoring is unavailable.
   marginal: ['brotli', 'gzip', 'managedPositionFallbackGzip'],
   worstCase: ['brotli'],
 };

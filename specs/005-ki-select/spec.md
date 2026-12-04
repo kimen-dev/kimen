@@ -354,6 +354,7 @@ Feature: Select
       | closed | "f"                           | "France" |
       | open   | "f"                           | "France" |
       | open   | "pol" in quick succession     | "Poland" |
+      | closed | "pol" while positioning loads | "Poland" |
       | open   | "p" twice in quick succession | "Poland" |
       | open   | "p" and, after a pause, "f"   | "France" |
 
@@ -646,7 +647,7 @@ Feature: Select
   walkthrough of the combobox pattern.
 - **SC-005** has two gzip gates on the same bundled Select and Option pair, with Stencil excluded.
   - **Startup** includes the initial entry and its static imports and stays within 9,000 bytes.
-  - **Managed placement** covers the lazy entry and its static imports, including the small helper shared with startup. The positioner loads only when the browser lacks the required CSS anchors. Its measured 3,176 bytes plus 64 bytes set the 3,240-byte cap in the Select size metadata.
+  - **Managed placement** covers the lazy entry and its static imports, including the small helper shared with startup. The positioner loads only when the browser lacks the required CSS anchors. Its measured 3,261 bytes plus 64 bytes set the 3,325-byte cap in the Select size metadata.
 - **SC-006**: keyboard-only operation covers 100% of the behavior available
   to pointer users.
 

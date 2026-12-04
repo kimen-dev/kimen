@@ -76,7 +76,7 @@ research D8).
 static imports). Its marginal cost is at most 9,000 bytes gzipped with
 Stencil excluded (SC-005). A second gzip check measures the lazy managed
 positioning entry and its static imports in the same composite. Its cap
-is 3,240 bytes, the measured 3,176 bytes plus 64. Browsers without CSS
+is 3,325 bytes, the measured 3,261 bytes plus 64. Browsers without CSS
 anchors load it when the list opens. The initial pair with Stencil stays
 within 25 KB, and token stylesheets keep their existing 9 KB caps.
 

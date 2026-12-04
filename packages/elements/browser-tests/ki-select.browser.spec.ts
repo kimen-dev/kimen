@@ -13,6 +13,7 @@ import { defineCustomElement as defineKiMenu } from '../dist/components/ki-menu.
 import { defineCustomElement as defineKiOption } from '../dist/components/ki-option.js';
 import { defineCustomElement as defineKiSelect } from '../dist/components/ki-select.js';
 import { expectAccessible } from './axe';
+import { atkTextLanguages } from './chromium-atk-text';
 import { hasVisibleShadow } from './contracts';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { disableComponentEffectShadows } from './flat-effects';
@@ -150,20 +151,25 @@ function blinkLanguages(tree: string[], role: RegExp, name: string): string[] {
 
 async function expectChromiumLanguages(...runs: [role: RegExp, text: string, language: string][]) {
   let blink: string[] = [];
-  const expected = runs.map(([, , language]) => [language]);
-  const actual = () => runs.map(([role, text]) => blinkLanguages(blink, role, text));
+  let linux: string[] = [];
+  const expected = runs.map(([, , language]) => ({ blink: [language], linux: [language] }));
+  const actual = () =>
+    runs.map(([role, text]) => ({
+      blink: blinkLanguages(blink, role, text),
+      linux: atkTextLanguages(linux, text),
+    }));
   try {
     await expect
       .poll(
         async () => {
           blink = await browserCommands.inspectChromiumAccessibility('blink');
+          linux = await browserCommands.inspectChromiumAccessibility('linux');
           return actual();
         },
         { timeout: 5000 },
       )
       .toEqual(expected);
   } catch (error) {
-    const linux = await browserCommands.inspectChromiumAccessibility('linux').catch(String);
     console.error('S33 Chromium accessibility trees', {
       runs: runs.map((run) => run.slice(1)),
       linux,
@@ -884,7 +890,7 @@ describe('ki-select in a real browser', () => {
     }
   });
 
-  it.each(['immediately', 'during a transition'])(
+  it.each(['immediately', 'during a transition', 'during a scripted animation'])(
     'S32 follows a clipped trigger moving %s at the same visible ratio',
     async (motion) => {
       const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
@@ -920,15 +926,23 @@ describe('ki-select in a real browser', () => {
         // Let the trigger-sized observer switch to its clipped threshold.
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
-        const finished =
-          motion === 'during a transition'
-            ? new Promise((resolve) => {
-                el.style.transition = 'inset-inline-start 240ms linear';
-                el.addEventListener('transitionend', resolve, { once: true });
-              })
-            : undefined;
-        el.style.insetInlineStart = '-8px';
-        await finished;
+        if (motion === 'during a scripted animation') {
+          const animation = el.animate(
+            { transform: ['translateX(0px)', 'translateX(12px)'] },
+            { duration: 240, fill: 'forwards' },
+          );
+          await animation.finished;
+        } else {
+          const finished =
+            motion === 'during a transition'
+              ? new Promise((resolve) => {
+                  el.style.transition = 'inset-inline-start 240ms linear';
+                  el.addEventListener('transitionend', resolve, { once: true });
+                })
+              : undefined;
+          el.style.insetInlineStart = '-8px';
+          await finished;
+        }
         const moved = control.getBoundingClientRect();
         expect(moved.left - initial.left).toBeCloseTo(12);
         expect(moved.top).toBe(initial.top);
@@ -1008,11 +1022,6 @@ describe('ki-select in a real browser', () => {
       if (linuxChromium) {
         const optionRun = /^(?:listBoxOption|menuListOption|staticText)$/u;
         await expectChromiumLanguages([optionRun, 'All countries', 'en']);
-        const platform = await browserCommands.inspectChromiumAccessibility('linux');
-        console.info(
-          'S33 Linux open option',
-          platform.filter((line) => line.includes('All countries')),
-        );
         // Simulate removing the rendered language mirror while keeping the
         // accessible text and the authored option intact.
         option.removeAttribute('lang');
@@ -1059,11 +1068,6 @@ describe('ki-select in a real browser', () => {
         await expectChromiumLanguages(
           [/^(?:comboBox\w*|labelText|staticText)$/u, 'País', 'es'],
           [/^staticText$/u, 'All countries', 'en'],
-        );
-        const platform = await browserCommands.inspectChromiumAccessibility('linux');
-        console.info(
-          'S33 Linux committed value and label',
-          platform.filter((line) => line.includes('All countries') || line.includes('País')),
         );
       }
 
