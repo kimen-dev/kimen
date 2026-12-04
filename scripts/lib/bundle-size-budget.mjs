@@ -625,6 +625,8 @@ const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
 // MCP Apps measures 478,509 B gzip and 357,921 B Brotli; 64 B above each.
 const CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS = {
   mcpApps: { gzip: 67, brotli: 116 },
+  // The «form» subset document measures 87,987 B gzip and 73,822 B Brotli.
+  mcpAppsForm: { gzip: 191, brotli: 259 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
