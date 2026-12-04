@@ -1,6 +1,6 @@
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, Animated, Platform } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 
 import { KiToast } from '@kimen/react-native/ki-toast';
 import { KiToaster } from '@kimen/react-native/ki-toaster';
@@ -8,7 +8,7 @@ import { tokens as toastMaterial } from '@kimen/react-native/theme/material3/ki-
 import { tokens as toasterMaterial } from '@kimen/react-native/theme/material3/ki-toaster';
 import { tokens as toast } from '@kimen/react-native/theme/onmars/ki-toast';
 import { tokens as toaster } from '@kimen/react-native/theme/onmars/ki-toaster';
-import { action, overlayTests } from './overlay-support.js';
+import { action, mockJavaScriptAnimations, overlayTests } from './overlay-support.js';
 
 const { renderOverlay, overlayTheme } = overlayTests(
   [toast, toastMaterial],
@@ -18,11 +18,7 @@ const advance = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
 const name = 'Draft saved';
 
 it('finding 4 Android adopts the recommended timeout without shortening it on reduced motion changes', async () => {
-  jest.useFakeTimers();
-  const timing = Animated.timing;
-  jest
-    .spyOn(Animated, 'timing')
-    .mockImplementation((value, options) => timing(value, { ...options, useNativeDriver: false }));
+  mockJavaScriptAnimations();
   jest.replaceProperty(Platform, 'OS', 'android');
   jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true);
   const timeout = jest

@@ -4,15 +4,7 @@ import { tokens as baseDrawer } from '@kimen/react-native/theme/onmars/ki-drawer
 import { tokens as drawerMaterial } from '@kimen/react-native/theme/material3/ki-drawer';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import {
-  AccessibilityInfo,
-  Animated,
-  I18nManager,
-  Platform,
-  Pressable,
-  Text,
-  View,
-} from 'react-native';
+import { AccessibilityInfo, I18nManager, Platform, Pressable, Text, View } from 'react-native';
 
 import { KiDrawer } from '@kimen/react-native/ki-drawer';
 import type { KiDrawerProps } from '@kimen/react-native/ki-drawer';
@@ -21,6 +13,7 @@ import {
   first,
   hosts,
   measurePanel,
+  mockJavaScriptAnimations,
   modal,
   modalContainer,
   overlayTests,
@@ -146,41 +139,36 @@ it('S4 S5 S6 S16 S17 distinguishes swipe, aborted gesture and disabled scrim', a
 });
 
 it('S9 S11 keeps the drawer panel opaque during its entrance slide', async () => {
+  const timing = mockJavaScriptAnimations();
   await renderOverlay(<KiDrawer heading="Edit incident" open />, { motion: true });
-  const panel = first(hosts('View').filter((node) => node.props.role === 'dialog'));
-  expect(styles(panel).opacity ?? 1).toBe(1);
-  expect(styles(panel).transform).toBeDefined();
+  const duration = timing.mock.lastCall?.[1].duration;
+  if (!duration) throw new Error('Missing drawer entrance duration');
+  const panel = () => first(hosts('View').filter((node) => node.props.role === 'dialog'));
+  expect(styles(panel()).opacity ?? 1).toBe(1);
+  expect(styles(panel()).transform).toBeDefined();
+  await act(() => jest.advanceTimersByTimeAsync(Math.floor(duration / 2)));
+  expect(styles(panel()).opacity ?? 1).toBe(1);
 });
 
 it('S11 fades from full opacity when a close interrupts drawer entry', async () => {
-  const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
-  const timing = jest.spyOn(Animated, 'timing').mockReturnValue({
-    start,
-    stop: jest.fn(),
-    reset: jest.fn(),
-  });
+  const timing = mockJavaScriptAnimations();
   const panel = () => first(hosts('View').filter((node) => node.props.role === 'dialog'));
   await renderOverlay(drawer(), { motion: true });
-  const progress = timing.mock.lastCall?.[0];
-  if (!(progress instanceof Animated.Value)) throw new Error('Missing drawer motion value');
-  await act(() => {
-    progress.setValue(0.5);
-  });
+  const duration = timing.mock.lastCall?.[1].duration;
+  if (!duration) throw new Error('Missing drawer entrance duration');
+  await act(() => jest.advanceTimersByTimeAsync(Math.floor(duration / 2)));
   expect(styles(panel()).opacity ?? 1).toBe(1);
 
   await fireEvent.press(action('Close'));
   expect(modal().props.visible).toBe(true);
   expect(styles(panel()).opacity).toBe(1);
-  const fade = timing.mock.calls.at(-2)?.[0];
-  if (!(fade instanceof Animated.Value)) throw new Error('Missing drawer exit fade');
-  expect(fade).not.toBe(progress);
-  expect(timing).toHaveBeenLastCalledWith(progress, expect.objectContaining({ toValue: 0 }));
-  await act(() => {
-    fade.setValue(0.5);
-  });
-  expect(styles(panel()).opacity).toBe(0.5);
 
-  await act(() => start.mock.lastCall?.[0]?.({ finished: true }));
+  await act(() => jest.advanceTimersByTimeAsync(Math.floor(duration / 2)));
+  expect(modal().props.visible).toBe(true);
+  expect(styles(panel()).opacity).toBeGreaterThan(0);
+  expect(styles(panel()).opacity).toBeLessThan(1);
+
+  await act(() => jest.advanceTimersByTimeAsync(duration));
   expect(screen.queryByText(heading, { includeHiddenElements: true })).toBeNull();
 });
 
