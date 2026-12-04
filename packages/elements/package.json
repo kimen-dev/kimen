@@ -91,6 +91,8 @@
           "{workspaceRoot}/site/assets/**/*",
           "{workspaceRoot}/site/playground/**/*",
           "{workspaceRoot}/site/privacy/**/*",
+          "{workspaceRoot}/site/docs/src/content/docs/guides/react.mdx",
+          "{workspaceRoot}/packages/react/tests/examples/**/*",
           "{workspaceRoot}/packages/catalog/browser-tests/fixtures/**/*",
           "{workspaceRoot}/packages/animation/generated/docs.json",
           "{workspaceRoot}/packages/animation/generated/custom-elements.json",

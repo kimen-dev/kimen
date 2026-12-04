@@ -30,7 +30,7 @@
   "scripts": {
     "build": "tsc -b --pretty false && node scripts/check-runtime-imports.mjs",
     "test": "vitest run --project react-wrapper-node",
-    "test-browser-wrapper": "vitest run --project react-wrapper-browser"
+    "test-browser-wrapper": "tsc -p tests/tsconfig.guide.json --pretty false && vitest run --project react-wrapper-browser --project react-guide-cold-cache-browser"
   },
   "dependencies": {
     "@kimen/elements": "workspace:*"

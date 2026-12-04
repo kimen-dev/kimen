@@ -1,14 +1,18 @@
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { defineBrowserCommand, playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
 const cacheRoot = process.env['KIMEN_WORKTREE_CACHE_ROOT'] ?? process.env['KIMEN_CACHE_ROOT'];
-const peerRoot = process.env['KIMEN_REACT_TEST_PEER_ROOT'];
-const peer = peerRoot ? createRequire(resolve(peerRoot, 'package.json')) : undefined;
+const peerPath = process.env['KIMEN_REACT_TEST_PEER_ROOT'];
+const peerRoot = peerPath ? realpathSync(peerPath) : undefined;
+const peer = peerRoot ? createRequire(join(peerRoot, 'package.json')) : undefined;
 if (peer) {
   for (const name of ['react', 'react-dom']) {
     const { version } = peer(`${name}/package.json`) as { version: string };
@@ -22,15 +26,26 @@ const peerImports = [
   ['react-dom', /^react-dom$/u],
   ['react-dom/client', /^react-dom\/client$/u],
 ] as const;
-const aliases = peer
-  ? peerImports.map(([specifier, find]) => ({ find, replacement: peer.resolve(specifier) }))
-  : [];
-const cacheDir = cacheRoot
-  ? join(cacheRoot, 'vite/react-wrapper', peer ? 'peer' : 'workspace')
-  : undefined;
+const peerViteConfig =
+  peer && peerRoot
+    ? {
+        resolve: {
+          alias: peerImports.map(([specifier, find]) => ({
+            find,
+            replacement: peer.resolve(specifier),
+          })),
+        },
+        server: {
+          fs: { allow: [fileURLToPath(new URL('../..', import.meta.url)), peerRoot] },
+        },
+      }
+    : {};
+const peerCacheKey = peer ? 'peer' : 'workspace';
+const cacheDir = cacheRoot ? join(cacheRoot, 'vite/react-wrapper', peerCacheKey) : undefined;
 const hydrationFixture = fileURLToPath(
   new URL('./tests/fixtures/render-hydration.mjs', import.meta.url),
 );
+const coldCacheExample = 'tests/react-guide-cold-cache.browser.spec.tsx';
 const engine = process.env['KIMEN_BROWSER_ENGINE'] ?? 'chromium';
 if (engine !== 'chromium' && engine !== 'firefox' && engine !== 'webkit') {
   throw new Error(`Unsupported React wrapper browser: ${engine}`);
@@ -39,14 +54,7 @@ if (engine !== 'chromium' && engine !== 'firefox' && engine !== 'webkit') {
 // Run one real browser per invocation and run structural scenarios in Node.
 export default defineConfig({
   ...(cacheDir ? { cacheDir } : {}),
-  ...(peerRoot
-    ? {
-        server: {
-          fs: { allow: [fileURLToPath(new URL('../..', import.meta.url)), resolve(peerRoot)] },
-        },
-      }
-    : {}),
-  resolve: { alias: aliases },
+  ...peerViteConfig,
   optimizeDeps: {
     include: ['@stencil/core/internal/client', 'react', 'react-dom/client'],
   },
@@ -56,6 +64,7 @@ export default defineConfig({
         test: {
           name: 'react-wrapper-browser',
           include: ['tests/**/*.browser.spec.{ts,tsx}'],
+          exclude: [coldCacheExample],
           browser: {
             enabled: true,
             headless: true,
@@ -73,6 +82,16 @@ export default defineConfig({
             },
             instances: [{ browser: engine, fileParallelism: false }],
           },
+        },
+      },
+      {
+        extends: './tests/examples/vitest-browser.config.ts',
+        ...peerViteConfig,
+        cacheDir: join(cacheRoot ?? tmpdir(), 'vite', 'react-guide', peerCacheKey, randomUUID()),
+        test: {
+          name: 'react-guide-cold-cache-browser',
+          include: [coldCacheExample],
+          browser: { screenshotFailures: false },
         },
       },
       {

@@ -4,9 +4,9 @@ Generated React bindings for the Kimen `ki-*` web components (spec 034):
 every published component as an idiomatic, fully typed React component —
 props typed from the component contract (enum unions preserved), `ki-*`
 custom events as typed callback props, `ref` reaching the underlying
-element, and per-component registration at module import (importing a
-component's module registers exactly that element; modules you never
-import tree-shake away).
+element, and per-component registration at module import. Each module
+registers its element and the dependencies it renders internally. Unused
+modules can be tree-shaken away.
 
 ```sh
 pnpm add @kimen/react @kimen/tokens
@@ -14,32 +14,13 @@ pnpm add @kimen/react @kimen/tokens
 ```
 
 `@kimen/react` depends on `@kimen/elements` at its own version; install
-`@kimen/tokens` at that same version. Load the token core once and one token sheet for every `ki-*` tag you
-render, named like the element (`@kimen/tokens/css/ki-button` for
-`KiButton`), or the full `@kimen/tokens/css` in place of both when the app
-uses most of the catalog.
+`@kimen/tokens` at that same version. Load the token core once and one
+sheet for every `ki-*` tag your app authors, including slotted elements.
+Each sheet includes tokens for its internally rendered children. The full
+`@kimen/tokens/css` can replace core and the per-tag sheets.
 
-```tsx
-import { KiButton, KiInput } from '@kimen/react';
-import '@kimen/tokens/css/core';
-import '@kimen/tokens/css/ki-button';
-import '@kimen/tokens/css/ki-input';
-import '@kimen/tokens/css/base';
-
-export function Form() {
-  const [name, setName] = useState('');
-  return (
-    <>
-      <KiInput
-        label="Name"
-        value={name}
-        onInput={(event) => setName((event.target as HTMLKiInputElement).value)}
-      />
-      <KiButton variant="primary" onClick={save}>Save</KiButton>
-    </>
-  );
-}
-```
+Start with the [React integration guide](https://kimen.dev/docs/guides/react/)
+for working examples, the component contracts and a migration checklist.
 
 - **Form events** vary by control. `KiInput` uses the browser's composed
   `input` for live edits and re-dispatches composed `change` on commit.

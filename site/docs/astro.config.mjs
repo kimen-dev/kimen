@@ -115,6 +115,7 @@ export default defineConfig({
             'guides/tokens',
             'guides/accessibility',
             'guides/frameworks',
+            'guides/react',
           ],
         },
         {
