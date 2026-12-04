@@ -1,15 +1,14 @@
 // @native:ki-progress
 // @spec:015-ki-progress
-import { tokens as baseProgress } from '@kimen/react-native/theme/onmars/ki-progress';
-import { tokens as progressMaterial } from '@kimen/react-native/theme/material3/ki-progress';
 import { expect, it, jest } from '@jest/globals';
 import { screen } from '@testing-library/react-native';
 import { Animated, I18nManager } from 'react-native';
 
 import { KiProgress } from '@kimen/react-native/ki-progress';
 import { hosts, material, overlayTests, styles } from './overlay-support.js';
+import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests([baseProgress, progressMaterial]);
+const { overlayTheme, renderOverlay } = overlayTests('ki-progress');
 
 const label = 'Uploading report.pdf';
 const progress = () => screen.getByRole('progressbar', { name: label });
@@ -76,3 +75,18 @@ it('S10 S11 S12 follows the changed scheme, theme and logical direction', async 
   expect(fill().backgroundColor).not.toBe(color);
   expect(fill().width).toBe('40%');
 });
+
+it.each(nativeThemeNames)(
+  'S11 selects overlay component groups for %s through a wrapped selector',
+  async (name) => {
+    const select = themeSelector(name);
+    const [tokens] = themeGroups(name, 'ki-progress');
+    await renderOverlay(<KiProgress label={label} value={40} />, {
+      scheme: 'light',
+      theme: (options) => select(options),
+    });
+    expect(fill().backgroundColor).toBe(
+      tokens?.select({ scheme: 'light' })['ki-progress-indicator-color'],
+    );
+  },
+);

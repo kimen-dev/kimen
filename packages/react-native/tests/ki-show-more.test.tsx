@@ -4,13 +4,11 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { KiShowMore } from '@kimen/react-native/ki-show-more';
-import { tokens as showMoreBase } from '@kimen/react-native/theme/onmars/ki-show-more';
-import { tokens as showMoreMd } from '@kimen/react-native/theme/material3/ki-show-more';
 import { state } from './support.js';
 import { compositeTests } from './composite-support.js';
 import { action, first, hosts, material, styles } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = compositeTests([showMoreBase, showMoreMd]);
+const { overlayTheme, renderOverlay } = compositeTests('ki-show-more');
 
 const long = 'One short line that wraps into several more lines on a narrow phone.';
 const lines = (count: number) => ({

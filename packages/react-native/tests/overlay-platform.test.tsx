@@ -1,16 +1,4 @@
 // @spec:282-react-native-overlay-primitives
-import { tokens as baseDialog } from '@kimen/react-native/theme/onmars/ki-dialog';
-import { tokens as dialogMaterial } from '@kimen/react-native/theme/material3/ki-dialog';
-import { tokens as baseDrawer } from '@kimen/react-native/theme/onmars/ki-drawer';
-import { tokens as drawerMaterial } from '@kimen/react-native/theme/material3/ki-drawer';
-import { tokens as basePopover } from '@kimen/react-native/theme/onmars/ki-popover';
-import { tokens as popoverMaterial } from '@kimen/react-native/theme/material3/ki-popover';
-import { tokens as baseToast } from '@kimen/react-native/theme/onmars/ki-toast';
-import { tokens as toastMaterial } from '@kimen/react-native/theme/material3/ki-toast';
-import { tokens as baseToaster } from '@kimen/react-native/theme/onmars/ki-toaster';
-import { tokens as toasterMaterial } from '@kimen/react-native/theme/material3/ki-toaster';
-import { tokens as baseTooltip } from '@kimen/react-native/theme/onmars/ki-tooltip';
-import { tokens as tooltipMaterial } from '@kimen/react-native/theme/material3/ki-tooltip';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Animated, Dimensions, I18nManager, Platform, Pressable, Text } from 'react-native';
@@ -37,12 +25,12 @@ import {
 } from './overlay-support.js';
 
 const { renderOverlay } = overlayTests(
-  [baseDialog, dialogMaterial],
-  [baseDrawer, drawerMaterial],
-  [basePopover, popoverMaterial],
-  [baseToast, toastMaterial],
-  [baseToaster, toasterMaterial],
-  [baseTooltip, tooltipMaterial],
+  'ki-dialog',
+  'ki-drawer',
+  'ki-popover',
+  'ki-toast',
+  'ki-toaster',
+  'ki-tooltip',
 );
 
 it('S1 presents Android Back and hardware Escape as one dismissal request and restores focus', async () => {
