@@ -8,6 +8,7 @@ import type { ReactElement } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { disclosureActions } from './disclosure-actions.js';
 import { DisclosureGroup, namedDisclosures, registerNamedDisclosure } from './disclosure-group.js';
 import { resolveKiDetailsProps } from './generated/ki-details.js';
@@ -208,3 +209,5 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
     </View>
   );
 }
+
+canonicalGenUiViews.set(KiDetails, 'ki-details');
