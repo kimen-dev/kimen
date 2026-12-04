@@ -380,7 +380,7 @@ export class KiTextarea {
     this.syncValidity();
   }
 
-  componentWillLoad(): void {
+  private componentWillLoad(): void {
     if (!Build.isBrowser) return;
     const field = this.host.shadowRoot?.querySelector('textarea');
     // A pending edit belongs to the existing native node. A newer explicit

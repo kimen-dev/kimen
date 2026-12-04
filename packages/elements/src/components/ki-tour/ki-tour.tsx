@@ -334,7 +334,7 @@ export class KiTour {
       Array.from(this.host.querySelectorAll<HTMLElement>(':scope > ki-tour-step'), (step) => ({
         target: step.getAttribute('for') ?? '',
         heading: step.getAttribute('heading') ?? '',
-        body: (Build.isBrowser ? step.innerText : step.textContent).trim(),
+        body: step.innerText.trim(),
       }))
     );
   }
