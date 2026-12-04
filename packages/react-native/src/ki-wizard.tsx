@@ -1,0 +1,317 @@
+import {
+  readWizardEntries,
+  uniqueWizardSteps,
+  wizardActiveIndex,
+  wizardStepState,
+} from '#kimen-shared/ki-wizard-state';
+import {
+  isValidElement,
+  useCallback,
+  useInsertionEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { Platform, Text, View } from 'react-native';
+
+import { announceNative } from './activity.js';
+import { submittedValues } from './form-controller.js';
+import type { KiNativeFormValues } from './form-controller.js';
+import { resolveKiWizardProps } from './generated/ki-wizard.js';
+import type { KiWizardProps } from './generated/ki-wizard.js';
+import { CompositeAction } from './composite-action.js';
+import { KiWizardStep } from './ki-wizard-step.js';
+import { NavigationName } from './navigation-accessibility.js';
+import { overlayTextRuns } from './overlay-text.js';
+import { formInk } from './form-contrast.js';
+import { useOverlayValue } from './overlay-value.js';
+import { separatorBoundary } from './separator-paint.js';
+import { useComponentTheme } from './theme-context.js';
+import { WizardPosition } from './wizard-owner.js';
+import type { WizardRegistration } from './wizard-owner.js';
+
+export type {
+  KiFormField,
+  KiFormSchema,
+  KiWizardItem,
+  KiWizardProps,
+  Scalar,
+} from './generated/ki-wizard.js';
+
+interface Transition {
+  readonly step: WizardRegistration;
+  readonly invalid: boolean;
+}
+
+export function KiWizard(props: KiWizardProps) {
+  const options = resolveKiWizardProps(props);
+  const { direction, tokens, typography } = useComponentTheme('ki-wizard', 'ki-card');
+  const [current, setCurrent] = useOverlayValue(options.current, options.current !== undefined);
+  const [steps, setSteps] = useState<ReadonlyMap<string, WizardRegistration>>(() => new Map());
+  const [completed, setCompleted] = useState<ReadonlySet<string>>(() => new Set());
+  const [invalid, setInvalid] = useState<string>();
+  const [transition, setTransition] = useState<Transition>();
+  const [finish, setFinish] = useState<{ values: KiNativeFormValues }>();
+  const busy = useRef(false);
+  const register = useCallback((step: WizardRegistration) => {
+    setSteps((previous) => new Map(previous).set(step.identity, step));
+    return () => {
+      setSteps((previous) => {
+        if (previous.get(step.identity) !== step) return previous;
+        const remaining = new Map(previous);
+        remaining.delete(step.identity);
+        return remaining;
+      });
+    };
+  }, []);
+  const roster = uniqueWizardSteps(
+    [...steps.values()].sort((first, second) => first.order - second.order),
+    ({ identity }, ids) => {
+      let id = identity;
+      while (ids.has(id)) id += '-';
+      return id;
+    },
+  );
+  const index = wizardActiveIndex(roster, current);
+  const active = roster[index];
+  const count = options.countLabel
+    .replaceAll('{current}', String(index + 1))
+    .replaceAll('{total}', String(roster.length));
+  const status = options.statusLabel ? `${count} · ${options.statusLabel}` : count;
+  const stateLabel = {
+    current: options.currentLabel,
+    done: options.doneLabel,
+    error: options.errorLabel,
+    upcoming: options.upcomingLabel,
+  };
+  const paint = tokens['ki-card-bg'];
+
+  const committed = useRef({ active, roster, index, options });
+  useInsertionEffect(() => {
+    committed.current = { active, roster, index, options };
+  });
+  const lastActive = useRef<string | undefined>(undefined);
+  const requested = useRef(options.current);
+  useLayoutEffect(() => {
+    const changed = requested.current !== options.current;
+    requested.current = options.current;
+    const previous = lastActive.current;
+    lastActive.current = active?.identity;
+
+    if (transition) {
+      setTransition(undefined);
+      if (active?.identity !== transition.step.identity) return;
+      void active.controller.focusStep(transition.invalid);
+      announceNative(
+        `${active.label}, ${transition.invalid ? options.errorLabel : options.currentLabel}, ${count}`,
+      );
+      options.onKiStepChange?.({ current: active.id });
+    } else if (changed && previous && active && previous !== active.identity) {
+      void active.controller.focusStep();
+      announceNative(`${active.label}, ${options.currentLabel}, ${count}`);
+    }
+  }, [
+    active,
+    count,
+    options.current,
+    options.currentLabel,
+    options.errorLabel,
+    options.onKiStepChange,
+    transition,
+  ]);
+
+  useLayoutEffect(() => {
+    if (!finish) return;
+    setFinish(undefined);
+    options.onKiFinish?.(finish);
+  }, [finish, options.onKiFinish]);
+
+  const move = useCallback(
+    (step: WizardRegistration, firstInvalid = false) => {
+      setCurrent(step.id);
+      setTransition({ step, invalid: firstInvalid });
+    },
+    [setCurrent],
+  );
+
+  function goBack() {
+    const { roster, index } = committed.current;
+    const previous = roster[index - 1];
+    if (previous && !busy.current) move(previous);
+  }
+
+  const goForward = useCallback(
+    async (identity?: string) => {
+      const { active, roster, index, options } = committed.current;
+      if (!active || busy.current || (identity !== undefined && active.identity !== identity))
+        return;
+      busy.current = true;
+      const next = roster[index + 1];
+      const currentWork = () => {
+        const current = committed.current;
+        return (
+          current.active?.identity === active.identity &&
+          current.roster.length === roster.length &&
+          current.roster.every((step, position) => {
+            const previous = roster[position];
+            return step.controller === previous?.controller && step.id === previous.id;
+          })
+        );
+      };
+      try {
+        if (next) {
+          const valid = !options.linear || (await active.controller.validate());
+          if (!currentWork()) return;
+          if (!valid) {
+            setInvalid(active.id);
+            void active.controller.focusStep(true);
+            return;
+          }
+          setInvalid(undefined);
+          setCompleted((previous) => new Set(previous).add(active.id));
+          move(next);
+          return;
+        }
+
+        const result = await readWizardEntries(roster, (step) =>
+          currentWork() ? step.controller : undefined,
+        );
+        if (!result || !currentWork()) return;
+        if ('invalid' in result) {
+          setInvalid(result.invalid);
+          const first = roster.find(({ id }) => id === result.invalid);
+          if (first === active) void active.controller.focusStep(true);
+          else if (first) move(first, true);
+          return;
+        }
+        setInvalid(undefined);
+        setFinish({ values: submittedValues(result.entries) });
+      } finally {
+        busy.current = false;
+      }
+    },
+    [move],
+  );
+
+  const submit = useCallback(
+    (identity: string) => {
+      void goForward(identity);
+    },
+    [goForward],
+  );
+
+  function footerAction(label: string, activate: () => void, primary: boolean, disabled = false) {
+    const fill = primary ? tokens['ki-surface-primary-high-em'] : paint;
+    const pressedFill = primary ? tokens['ki-surface-primary-med-em'] : tokens['ki-surface-s2'];
+    const ink = formInk(
+      tokens,
+      tokens[primary ? 'ki-text-primary-on-primary' : 'ki-text-high-em'],
+      [fill, pressedFill],
+      4.5,
+    );
+    return (
+      <CompositeAction
+        label={label}
+        disabled={disabled}
+        onActivate={activate}
+        paint={{ fill, ink, pressedFill }}
+        style={{ flexShrink: 1 }}
+      >
+        {(color) => <Text style={{ ...typography['body-1'], color, flexShrink: 1 }}>{label}</Text>}
+      </CompositeAction>
+    );
+  }
+
+  const authored = options.steps
+    ? uniqueWizardSteps(options.steps, (_step, ids) => {
+        let index = 1;
+        while (ids.has(`step-${String(index)}`)) index++;
+        return `step-${String(index)}`;
+      }).map(({ id, label, description, schema }) => ({
+        key: id,
+        node: (
+          <KiWizardStep
+            stepId={id}
+            label={label}
+            description={description}
+            schema={schema}
+            chooseLabel={options.chooseLabel}
+            integerLabel={options.integerLabel}
+            maxLengthLabel={options.maxLengthLabel}
+            minLengthLabel={options.minLengthLabel}
+          />
+        ),
+      }))
+    : overlayTextRuns(options.children).flatMap((run) =>
+        typeof run !== 'string' && isValidElement(run.node) && run.node.type === KiWizardStep
+          ? [run]
+          : [],
+      );
+
+  return (
+    <View
+      style={{
+        direction,
+        backgroundColor: paint,
+        borderRadius: tokens['ki-card-radius'],
+        padding: tokens['ki-card-body-padding'],
+        gap: tokens['ki-wizard-gap'],
+      }}
+    >
+      {!!active && (
+        <View
+          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-md'] }}
+        >
+          <NavigationName label={options.label} role="group" />
+          {roster.map(({ id, label, identity }, position) => (
+            <Text
+              key={identity}
+              style={{ ...typography['body-1'], color: tokens['ki-text-high-em'] }}
+              accessible={Platform.OS !== 'android'}
+              importantForAccessibility="yes"
+            >
+              {[
+                label,
+                stateLabel[wizardStepState(id, position === index, invalid, completed)],
+                position === index && invalid === id ? options.errorLabel : undefined,
+              ]
+                .filter(Boolean)
+                .join(', ')}
+            </Text>
+          ))}
+        </View>
+      )}
+      {authored.map(({ key, node }, order) => (
+        <WizardPosition.Provider
+          key={key}
+          value={{ order, register, submit, selection: active?.identity }}
+        >
+          {node}
+        </WizardPosition.Provider>
+      ))}
+      {!!active && (
+        <View style={{ gap: tokens['ki-layout-spacing-md'] }}>
+          <View
+            style={separatorBoundary(
+              tokens['ki-outline-hairline-width'],
+              formInk(tokens, tokens['ki-wizard-footer-border'], paint),
+            )}
+          />
+          <Text style={{ ...typography['body-1'], color: tokens['ki-text-med-em'] }}>{status}</Text>
+          <View
+            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-md'] }}
+          >
+            {footerAction(options.backLabel, goBack, false, index === 0)}
+            {footerAction(
+              index === roster.length - 1 ? options.finishLabel : options.nextLabel,
+              () => {
+                void goForward();
+              },
+              true,
+            )}
+          </View>
+        </View>
+      )}
+    </View>
+  );
+}

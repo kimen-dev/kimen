@@ -22,9 +22,8 @@ interface CopyFeedback {
 
 export function useCopyFeedback(options: CopyOptions): CopyFeedback {
   const [feedback, setFeedback] = useState<boolean>();
-  const pending = useRef(false);
+  const pending = useRef<symbol | undefined>(undefined);
   const completion = useRef(options);
-  const generation = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useLayoutEffect(() => {
@@ -32,8 +31,7 @@ export function useCopyFeedback(options: CopyOptions): CopyFeedback {
   }, [options]);
   useLayoutEffect(
     () => () => {
-      generation.current += 1;
-      pending.current = false;
+      pending.current = undefined;
       clearTimeout(timer.current);
     },
     [],
@@ -41,8 +39,8 @@ export function useCopyFeedback(options: CopyOptions): CopyFeedback {
 
   async function copy() {
     if (pending.current) return;
-    pending.current = true;
-    const attempt = ++generation.current;
+    const attempt = Symbol();
+    pending.current = attempt;
     const { writeClipboard, value: source } = options;
     let value: string | undefined;
     try {
@@ -53,8 +51,8 @@ export function useCopyFeedback(options: CopyOptions): CopyFeedback {
     } catch {
       // A host rejection produces the same feedback as a missing capability.
     }
-    if (generation.current !== attempt) return;
-    pending.current = false;
+    if (pending.current !== attempt) return;
+    pending.current = undefined;
     clearTimeout(timer.current);
     const { feedbackDuration, copiedLabel, copyErrorLabel, onKiCopy, onKiCopyError } =
       completion.current;

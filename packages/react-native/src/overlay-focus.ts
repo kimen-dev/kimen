@@ -21,6 +21,7 @@ interface OverlayFocusOptions {
   openerRef?: OverlayOpenerRef | undefined;
   initialFocus?: (() => void) | undefined;
   restoreFocus?: (() => void) | undefined;
+  onShow?: (() => void) | undefined;
   /** State update for the latest presentation. */
   onClosed?: (() => void) | undefined;
   /** Completion notification for each presentation that has finished dismissing. */
@@ -48,6 +49,7 @@ export function useOverlayFocus({
   openerRef,
   initialFocus,
   restoreFocus,
+  onShow,
   onClosed,
   onDismissed,
 }: OverlayFocusOptions): {
@@ -121,6 +123,7 @@ export function useOverlayFocus({
   return {
     target,
     onShow: () => {
+      onShow?.();
       if (active.current) active.current.shown = true;
       enter();
     },

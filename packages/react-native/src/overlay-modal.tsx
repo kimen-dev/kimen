@@ -19,6 +19,7 @@ interface OverlayModalProps {
   focusReady?: boolean;
   label?: string | undefined;
   openerRef?: OverlayOpenerRef | undefined;
+  onShow?: (() => void) | undefined;
   onClosed?: (() => void) | undefined;
   onDismissed?: (() => void) | undefined;
   initialFocus?: (() => void) | undefined;

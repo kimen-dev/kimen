@@ -19,16 +19,15 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
   const { tokens, typography, direction } = useComponentTheme('ki-code-block');
   const scroll = useCodeScroll(tokens);
   const source = plainText(resolved.children);
-  const lines = source.replaceAll(/\r\n?/gu, '\n').split('\n');
+  const lines = source.split(/\r\n?|\n/u);
   const metadata = [resolved.language?.trim(), resolved.filename?.trim()]
     .filter(Boolean)
     .join(' · ');
-  const fallback = resolved.label?.trim() ?? '';
-  const caption = metadata || (fallback === '' ? defaults.label : fallback);
+  const caption = [metadata, resolved.label?.trim(), defaults.label].find(Boolean);
   const ranges = resolveHighlights(resolved.highlight, lines.length);
-  const highlights = ranges.map(({ start, end }) =>
-    start === end ? String(start) : [start, end].join('–'),
-  );
+  const highlights = ranges
+    .map(({ start, end }) => (start === end ? start : [start, end].join('–')))
+    .join(', ');
   const codeStyle = codeTextStyle(tokens);
   const padding = tokens['ki-code-padding'];
   let rangeIndex = 0;
@@ -87,9 +86,7 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
           {...passiveAccessibility()}
           accessibilityRole="text"
           accessibilityLabel={caption}
-          accessibilityHint={
-            highlights.length ? `${resolved.highlightLabel}: ${highlights.join(', ')}` : undefined
-          }
+          accessibilityHint={highlights ? `${resolved.highlightLabel}: ${highlights}` : undefined}
           accessibilityValue={{ text: source }}
           style={{ paddingVertical: padding }}
         >
@@ -102,8 +99,7 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
                 key={number}
                 style={{
                   flexDirection: 'row',
-                  paddingStart: padding,
-                  paddingEnd: padding,
+                  paddingHorizontal: padding,
                   gap: padding,
                   backgroundColor: highlighted ? tokens['ki-code-highlight-bg'] : undefined,
                   borderStartWidth: tokens['ki-code-highlight-marker-width'],
