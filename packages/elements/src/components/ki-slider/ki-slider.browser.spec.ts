@@ -1,4 +1,5 @@
 // @spec:102-ki-slider
+// @spec:043-contrast-more
 import material3Css from '@kimen/tokens/css/material3?raw';
 import orbitCss from '@kimen/tokens/css/orbit?raw';
 import tokensCss from '@kimen/tokens/css?raw';
@@ -351,7 +352,7 @@ it.each(['light', 'dark'] as const)(
 );
 
 it.each(['light', 'dark'] as const)(
-  'S15 gives the disabled onmars grip the fill and edge of a disabled switch thumb in %s',
+  'S15 S9 preserves disabled grip and rail paint under more contrast in %s',
   async (scheme) => {
     await media.emulateColorScheme(scheme);
     await media.emulateReducedMotion('reduce');
@@ -371,7 +372,22 @@ it.each(['light', 'dark'] as const)(
       expect(grip.backgroundColor).toBe(thumb.backgroundColor);
       expect(grip.borderTopColor).toBe(edge.borderTopColor);
       expect(grip.borderTopWidth).not.toBe('0px');
+
+      const railPaint = () => {
+        const { backgroundColor, outlineStyle, outlineColor } = getComputedStyle(
+          part(host, 'track'),
+        );
+        return {
+          backgroundColor,
+          outlineStyle,
+          outlineColor: outlineStyle === 'none' ? null : outlineColor,
+        };
+      };
+      const standard = railPaint();
+      fixture.dataset.kiContrast = 'more';
+      expect(railPaint()).toEqual(standard);
     } finally {
+      delete fixture.dataset.kiContrast;
       await media.emulateReducedMotion('no-preference');
       await media.emulateColorScheme('light');
     }
