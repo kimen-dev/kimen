@@ -12,3 +12,14 @@ test('the image regeneration command resolves from the gallery directory', () =>
   assert.ok(existsSync(new URL(source, gallery)), `Missing image source ${source}`);
   assert.equal(new URL(output, gallery).href, new URL('assets/hills.png', gallery).href);
 });
+
+test('the iOS and Android direction checks both use explicit Expo Go launch commands', () => {
+  const instructions = readme.split('## Review right-to-left layout\n')[1]?.split('\n## ')[0];
+  assert.ok(instructions);
+  assert.deepEqual(
+    [...instructions.matchAll(/^KIMEN_GALLERY_DIRECTION=(rtl|ltr) npx expo start --go$/gmu)].map(
+      ([, direction]) => direction,
+    ),
+    ['rtl', 'ltr'],
+  );
+});

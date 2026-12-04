@@ -27,13 +27,19 @@ Open **Device checklist** and mark a check only after observing the result on yo
 
 ## Review right-to-left layout
 
-By default, the gallery follows the phone's language direction. To check both directions on the same phone, leave the project in Expo Go and stop Metro. From the gallery directory start it again with the direction you want, then scan the new QR code.
+On iOS, Expo Go may open in LTR even when the phone uses an RTL language. Automatic direction depends on Expo Go's supported localizations. Use the explicit launch commands for device verification on iOS and Android. [Expo SDK 58 RTL guide](https://docs.expo.dev/guides/localization/#rtl-support)
+
+From the gallery directory, start Metro in RTL mode, scan the QR code, and open `ki-breadcrumb`. The items should begin on the right, with separators pointing left.
 
 ```sh
 KIMEN_GALLERY_DIRECTION=rtl npx expo start --go
 ```
 
-Search for `ki-breadcrumb`. The items should begin on the right, and their separators should point left. To compare, leave the project and restart Metro with `KIMEN_GALLERY_DIRECTION=ltr npx expo start --go`. The items should begin on the left and their separators should point right. Repeat on iOS and Android.
+Leave the gallery in Expo Go and stop Metro. Launch again in LTR mode and scan the new QR code. The items should begin on the left, with separators pointing right. Record both directions on each platform.
+
+```sh
+KIMEN_GALLERY_DIRECTION=ltr npx expo start --go
+```
 
 ## Review image fixtures
 
