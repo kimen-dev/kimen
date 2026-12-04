@@ -264,27 +264,34 @@ The marker and details slots accept strings, numbers, and fragments containing t
 
 Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation.
 
-Supplying a React element reserves its Pagination slot regardless of what the element renders. For a slot that manages its own action, call `usePaginationSlotPresence` from `@kimen/react-native/ki-pagination` with the same boolean that controls the action. Passing `false` clears that slot's presence while the component stays mounted. Unmounting the reporter restores the slot's default presence. Pagination shows its generated controls when all slots are absent.
+Each supplied Pagination child reserves its place, including children inside fragments. A child that manages its own presence can call `usePaginationSlotPresence` from `@kimen/react-native/ki-pagination`. Passing `false` hides that child while it stays mounted. Passing `true` or unmounting the reporter restores its default presence. Pagination shows its generated controls when no authored child is present.
 
 ```tsx
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiPagination, usePaginationSlotPresence } from '@kimen/react-native/ki-pagination';
 import { useState } from 'react';
-import { Pressable, Text } from 'react-native';
 
 function NextResults({ onNext }: { onNext: () => void }) {
   const [available, setAvailable] = useState(true);
   usePaginationSlotPresence(available);
-  return available ? (
-    <Pressable role="button" onPress={() => {
-      onNext();
-      setAvailable(false);
-    }}>
-      <Text>Next results</Text>
-    </Pressable>
-  ) : null;
+  return (
+    <KiButton
+      onClick={() => {
+        onNext();
+        setAvailable(false);
+      }}
+    >
+      Next results
+    </KiButton>
+  );
 }
 
-<KiPagination page={page} pages={12} next={<NextResults onNext={() => setPage(page + 1)} />} />;
+<KiPagination
+  page={page}
+  pages={12}
+  onKiPageChange={({ page: nextPage }) => setPage(nextPage)}
+  next={<NextResults onNext={() => setPage(page + 1)} />}
+/>;
 ```
 
 Calendar emits the visible interval with an exclusive end. In month view, additional events expand in the day cell. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual actions. Selecting a day or page requires activation.
