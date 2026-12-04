@@ -262,7 +262,7 @@ The marker and details slots accept strings, numbers, and fragments containing t
 
 Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation.
 
-For a custom slot that independently shows and removes its actions, call `usePaginationSlotPresence` from `@kimen/react-native/ki-pagination` inside the slot component. Pass the same boolean that controls its rendered action. This gives Fabric builds with no mutation observer a commit signal even for absolutely positioned actions. When all authored slots are empty, Pagination shows the generated controls.
+Supplying a React element reserves its Pagination slot regardless of what the element renders. For a slot that manages its own action, call `usePaginationSlotPresence` from `@kimen/react-native/ki-pagination` with the same boolean that controls the action. Passing `false` clears that slot's presence while the component stays mounted. Unmounting the reporter restores the slot's default presence. Pagination shows its generated controls when all slots are absent.
 
 ```tsx
 import { KiPagination, usePaginationSlotPresence } from '@kimen/react-native/ki-pagination';

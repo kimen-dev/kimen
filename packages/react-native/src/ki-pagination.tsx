@@ -9,11 +9,8 @@ import {
 import { offendingScheme } from '#kimen-shared/url-scheme';
 import {
   Children,
-  Fragment,
   createContext,
-  isValidElement,
   use,
-  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -21,19 +18,17 @@ import {
   useState,
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import type { AccessibilityRole, AccessibilityState, ViewInstance, ViewProps } from 'react-native';
+import { Text, View, useWindowDimensions } from 'react-native';
+import type { AccessibilityRole, AccessibilityState } from 'react-native';
 
 import '../../elements/icons/chevron-left.js';
 import '../../elements/icons/chevron-right.js';
-import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
 import { useAnnouncement } from './activity.js';
-import { isAuthoredControl } from './authored-interaction.js';
 import { Control } from './control.js';
 import { resolveKiPaginationProps } from './generated/ki-pagination.js';
 import type { KiPaginationProps } from './generated/ki-pagination.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
-import { GroupedControl, useControlMountNotification } from './grouped-control.js';
+import { GroupedControl } from './grouped-control.js';
 import type { ControlPaint } from './grouped-control.js';
 import { KiButton } from './ki-button.js';
 import { KiIcon } from './ki-icon.js';
@@ -44,13 +39,6 @@ import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 export type { KiPaginationProps } from './generated/ki-pagination.js';
 
 const compactBelow = 480;
-
-type ChildListObserver = new (
-  callback: () => void,
-) => {
-  observe: (host: ViewInstance, options: { childList: true; subtree: true }) => void;
-  disconnect: () => void;
-};
 
 const currentPagePaint = 'ki-pagination-current' satisfies ControlPaint;
 
@@ -63,18 +51,13 @@ interface SlotReport {
 
 const PaginationSlotPresence = createContext<((present: boolean) => () => void) | null>(null);
 
-/** Reports whether a custom pagination slot is rendering content in this commit. */
+/** Overrides presence for the containing pagination slot until this reporter unmounts. */
 export function usePaginationSlotPresence(present: boolean): void {
   const register = use(PaginationSlotPresence);
   useLayoutEffect(() => register?.(present), [present, register]);
 }
 
-function slotIsPresent(
-  slot: SlotName,
-  content: ReactNode,
-  reports: ReadonlySet<SlotReport>,
-): boolean {
-  if (!hasSlot(content)) return false;
+function slotIsPresent(slot: SlotName, reports: ReadonlySet<SlotReport>): boolean {
   let reported = false;
   for (const report of reports) {
     if (report.slot !== slot) continue;
@@ -82,58 +65,6 @@ function slotIsPresent(
     reported = true;
   }
   return !reported;
-}
-
-const nativeLayoutHosts = new Set([
-  'RN:View',
-  'RN:ScrollView',
-  'RN:ScrollContentView',
-  'RN:AndroidHorizontalScrollView',
-  'RN:AndroidHorizontalScrollContentView',
-]);
-
-function nativeSlotContent(node: ViewInstance['childNodes'][number]): boolean {
-  if (node.nodeType === 3 || node.nodeName === 'RN:Paragraph')
-    return Boolean(node.textContent.trim());
-  return (
-    !nativeLayoutHosts.has(node.nodeName) || Array.from(node.childNodes).some(nativeSlotContent)
-  );
-}
-
-function authoredSlotContent(children: ReactNode): boolean | undefined {
-  let opaque = false;
-  for (const child of Children.toArray(children)) {
-    if (typeof child === 'string') {
-      if (child.trim()) return true;
-      continue;
-    }
-    if (!isValidElement<ViewProps>(child)) {
-      if (typeof child === 'number' || typeof child === 'bigint') return true;
-      continue;
-    }
-    const { type, props } = child;
-    if (isAccessibilitySubtreeHidden(props)) continue;
-    if (isAuthoredControl(child)) return true;
-    if (type !== Fragment && type !== Text && type !== View && type !== ScrollView) {
-      opaque = true;
-      continue;
-    }
-    const presence = authoredSlotContent(props.children);
-    if (presence) return true;
-    if (presence === undefined) opaque = true;
-  }
-  return opaque ? undefined : false;
-}
-
-function PaginationSlotControl({
-  children,
-  onMountChange,
-}: {
-  children: ReactElement;
-  onMountChange: () => void;
-}): ReactElement {
-  useControlMountNotification(onMountChange);
-  return children;
 }
 
 function authoredPagePaint(
@@ -221,12 +152,8 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
   const { tokens, typography, direction, boldText } = theme;
   const { width: deviceWidth } = useWindowDimensions();
   const [available, setAvailable] = useState<number>();
-  const [committedContent, setCommittedContent] = useState(false);
   const [reports, setReports] = useState<ReadonlySet<SlotReport>>(() => new Set());
-  const authoredHost = useRef<ViewInstance>(null);
   const { page, pages } = paginationState(resolved.page, resolved.pages);
-  const authored = hasSlot(children) || hasSlot(previous) || hasSlot(next);
-  const authoredContent = authoredSlotContent([previous, children, next]);
   const registrars = useMemo(() => {
     function register(slot: SlotName, present: boolean): () => void {
       const report = { slot, present };
@@ -250,30 +177,11 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
     ['children', children],
     ['next', next],
   ] as const;
-  const readSlot = useCallback(() => {
-    setCommittedContent(Array.from(authoredHost.current?.childNodes ?? []).some(nativeSlotContent));
-  }, []);
-  useLayoutEffect(readSlot);
-  const readAfterControlCommit = useCallback(() => {
-    // Child layout cleanups run before Fabric finishes removing their hosts.
-    void Promise.resolve().then(readSlot);
-  }, [readSlot]);
-  const Observer = (globalThis as { MutationObserver?: ChildListObserver }).MutationObserver;
-  useEffect(() => {
-    const host = authoredHost.current;
-    if (!authored || !host || !Observer) return;
-    const observer = new Observer(readSlot);
-    observer.observe(host, { childList: true, subtree: true });
-    return () => {
-      observer.disconnect();
-    };
-  }, [Observer, authored, readSlot]);
-  const showGenerated = reports.size
-    ? !slots.some(([slot, content]) => slotIsPresent(slot, content, reports))
-    : !(authoredContent ?? committedContent);
+  const authored = slots.filter(([, content]) => hasSlot(content));
+  const showGenerated = !authored.some(([slot]) => slotIsPresent(slot, reports));
   const more = variant === 'load-more';
   const empty = showGenerated && !more && !pages;
-  if (!authored && !more && !pages) return null;
+  if (authored.length === 0 && !more && !pages) return null;
   const compact = variant === 'compact' || (available ?? deviceWidth) < compactBelow;
   const text = {
     ...typography['body-1'],
@@ -351,29 +259,13 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
       accessibilityLabel={empty ? undefined : label}
       onLayout={(event) => {
         setAvailable(event.nativeEvent.layout.width);
-        readSlot();
       }}
       style={{ direction, alignSelf: 'stretch' }}
     >
-      {authored && (
-        <GroupedControl.Provider
-          value={{
-            ...inheritedControl,
-            paint: authoredPagePaint,
-            onControlMountChange: Observer ? undefined : readAfterControlCommit,
-            ...(!Observer && {
-              decorate: (control, state) => (
-                <PaginationSlotControl onMountChange={readAfterControlCommit}>
-                  {inheritedControl?.decorate?.(control, state) ?? control}
-                </PaginationSlotControl>
-              ),
-            }),
-          }}
-        >
+      {authored.length > 0 && (
+        <GroupedControl.Provider value={{ ...inheritedControl, paint: authoredPagePaint }}>
           <Theme.Provider value={buttonTheme}>
             <View
-              ref={authoredHost}
-              onLayout={readSlot}
               style={{
                 flexDirection: 'row',
                 flexWrap: 'wrap',
@@ -381,7 +273,7 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
                 gap: tokens['ki-pagination-gap'],
               }}
             >
-              {slots.map(([slot, content]) => (
+              {authored.map(([slot, content]) => (
                 <PaginationSlotPresence.Provider key={slot} value={registrars[slot]}>
                   {nativeContent(content, text)}
                 </PaginationSlotPresence.Provider>
@@ -434,10 +326,8 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
   );
 }
 
-function hasSlot(children: KiPaginationProps['children']): boolean {
-  return Children.toArray(children).some((child) =>
-    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
-      ? hasSlot(child.props.children)
-      : child !== '',
+function hasSlot(children: ReactNode): boolean {
+  return Children.toArray(children).some(
+    (child) => typeof child !== 'string' || child.trim() !== '',
   );
 }

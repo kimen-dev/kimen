@@ -1,4 +1,4 @@
-import { createContext, useLayoutEffect } from 'react';
+import { createContext } from 'react';
 import type { ReactElement } from 'react';
 import type {
   AccessibilityRole,
@@ -26,7 +26,6 @@ interface ControlState {
 }
 
 interface GroupedPresentation {
-  readonly onControlMountChange?: (() => void) | undefined;
   readonly decorate?: (control: ReactElement<PressableProps>, state: ControlState) => ReactElement;
   readonly host?: Pick<
     ViewProps,
@@ -54,10 +53,3 @@ interface GroupedPresentation {
 }
 
 export const GroupedControl = createContext<GroupedPresentation | null>(null);
-
-export function useControlMountNotification(notify: (() => void) | undefined): void {
-  useLayoutEffect(() => {
-    notify?.();
-    return notify;
-  }, [notify]);
-}
