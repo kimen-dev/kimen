@@ -48,7 +48,7 @@ export const packageContentRules = Object.freeze({
     // Spec 309 adds the Node ESM renderer and paired client runtime.
     // The candidate measures approximately 3.41 MB packed and 14.88 MB unpacked.
     // The integration train uses the pinned gzip measurement and 64 B over each overrun.
-    budget: Object.freeze({ packed: 3_597_542, unpacked: 15_084_670 }),
+    budget: Object.freeze({ packed: 3_597_551, unpacked: 15_084_663 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -148,7 +148,7 @@ export const packageContentRules = Object.freeze({
     // to 4,888,072 B. The base limit plus scene allowances leaves 4,096 B of
     // unpacked headroom.
     // The integration train uses the pinned gzip measurement and 64 B over each overrun.
-    budget: Object.freeze({ packed: 568_536, unpacked: 2_876_510 }),
+    budget: Object.freeze({ packed: 568_536, unpacked: 2_876_357 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
