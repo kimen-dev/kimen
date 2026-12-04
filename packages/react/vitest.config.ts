@@ -1,10 +1,36 @@
-import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-import { playwright } from '@vitest/browser-playwright';
+import { defineBrowserCommand, playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
 const cacheRoot = process.env['KIMEN_WORKTREE_CACHE_ROOT'] ?? process.env['KIMEN_CACHE_ROOT'];
-const cacheDir = cacheRoot ? join(cacheRoot, 'vite/react-wrapper') : undefined;
+const peerRoot = process.env['KIMEN_REACT_TEST_PEER_ROOT'];
+const peer = peerRoot ? createRequire(resolve(peerRoot, 'package.json')) : undefined;
+if (peer) {
+  for (const name of ['react', 'react-dom']) {
+    const { version } = peer(`${name}/package.json`) as { version: string };
+    if (!version.startsWith('18.')) throw new Error(`The browser peer fixture requires ${name} 18`);
+  }
+}
+const peerImports = [
+  ['react', /^react$/u],
+  ['react/jsx-runtime', /^react\/jsx-runtime$/u],
+  ['react/jsx-dev-runtime', /^react\/jsx-dev-runtime$/u],
+  ['react-dom', /^react-dom$/u],
+  ['react-dom/client', /^react-dom\/client$/u],
+] as const;
+const aliases = peer
+  ? peerImports.map(([specifier, find]) => ({ find, replacement: peer.resolve(specifier) }))
+  : [];
+const cacheDir = cacheRoot
+  ? join(cacheRoot, 'vite/react-wrapper', peer ? 'peer' : 'workspace')
+  : undefined;
+const hydrationFixture = fileURLToPath(
+  new URL('./tests/fixtures/render-hydration.mjs', import.meta.url),
+);
 const engine = process.env['KIMEN_BROWSER_ENGINE'] ?? 'chromium';
 if (engine !== 'chromium' && engine !== 'firefox' && engine !== 'webkit') {
   throw new Error(`Unsupported React wrapper browser: ${engine}`);
@@ -13,6 +39,14 @@ if (engine !== 'chromium' && engine !== 'firefox' && engine !== 'webkit') {
 // Run one real browser per invocation and run structural scenarios in Node.
 export default defineConfig({
   ...(cacheDir ? { cacheDir } : {}),
+  ...(peerRoot
+    ? {
+        server: {
+          fs: { allow: [fileURLToPath(new URL('../..', import.meta.url)), resolve(peerRoot)] },
+        },
+      }
+    : {}),
+  resolve: { alias: aliases },
   optimizeDeps: {
     include: ['@stencil/core/internal/client', 'react', 'react-dom/client'],
   },
@@ -29,6 +63,14 @@ export default defineConfig({
               engine === 'chromium' ? { launchOptions: { channel: engine } } : {},
             ),
             screenshotFailures: false,
+            commands: {
+              renderHydrationFixture: defineBrowserCommand(() => {
+                const output = execFileSync(process.execPath, [hydrationFixture], {
+                  encoding: 'utf8',
+                });
+                return JSON.parse(output) as { version: string; markup: string };
+              }),
+            },
             instances: [{ browser: engine, fileParallelism: false }],
           },
         },

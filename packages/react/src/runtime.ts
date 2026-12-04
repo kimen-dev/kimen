@@ -145,10 +145,10 @@ export function createComponent<
       [ref],
     );
     return createElement(tagName, {
+      suppressHydrationWarning: true,
       ...reactProps,
       ...initialHostProps.current,
       ref: attach,
-      suppressHydrationWarning: true,
     });
   });
   Component.displayName = tagName;
