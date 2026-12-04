@@ -47,6 +47,8 @@ Place a localized fallback in the same grid cell as `ki-empty-state`.
 The fallback supplies the heading and message while the component loads.
 After the first render, it becomes an invisible sizing copy and stays in
 flow. The native form button sits outside the grid and keeps its position.
+Both grid items wrap long identifiers. While the component loads, clip its
+hidden light DOM so that it stays inside the reserved region.
 
 ```html
 <form action="/reports">
@@ -71,9 +73,11 @@ flow. The native form button sits outside the grid and keeps its position.
 .empty-region > * {
   grid-area: 1 / 1;
   min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 .empty-region > ki-empty-state:not(.hydrated) {
   contain: size;
+  overflow: clip;
   visibility: hidden;
 }
 .empty-region:has(> ki-empty-state.hydrated) > .empty-reservation {
@@ -87,7 +91,6 @@ flow. The native form button sits outside the grid and keeps its position.
   font-family: var(--ki-typography-family-body);
   padding: var(--ki-empty-state-padding);
   text-align: center;
-  overflow-wrap: anywhere;
 }
 .empty-reservation-heading {
   margin: 0;

@@ -81,6 +81,26 @@ function expectSameBoxes(before: ReturnType<typeof boxes>, after: ReturnType<typ
   }
 }
 
+function expectContained(scene: HTMLElement, stage: string, wrappedCopy?: string) {
+  for (const region of scene.querySelectorAll('.empty-region')) {
+    const label = `${region.closest('form')?.lang ?? ''} ${stage}`;
+    expect(region.scrollWidth, label).toBeLessThanOrEqual(region.clientWidth);
+    if (wrappedCopy === undefined) continue;
+    const copy = region.querySelector(wrappedCopy);
+    assert.exists(copy);
+    expect(getComputedStyle(copy).visibility, label).toBe('visible');
+    const text = document.createRange();
+    text.selectNodeContents(copy);
+    const rects = [...text.getClientRects()];
+    expect(rects.length, `${label} wraps its visible text`).toBeGreaterThan(1);
+    const bounds = region.getBoundingClientRect();
+    for (const rect of rects) {
+      expect(rect.left, label).toBeGreaterThanOrEqual(bounds.left - 1);
+      expect(rect.right, label).toBeLessThanOrEqual(bounds.right + 1);
+    }
+  }
+}
+
 it('S15 holds a localized empty region and its submit button through registration', async () => {
   const markup = /\x60{3}html\n([\s\S]*?)\n\x60{3}/u.exec(guide)?.[1];
   const recipe = /\x60{3}css\n([\s\S]*?)\n\x60{3}/u.exec(guide)?.[1];
@@ -97,17 +117,17 @@ it('S15 holds a localized empty region and its submit button through registratio
     await document.fonts.ready;
     await page.viewport(1280, 900);
     const wide = boxes(scene);
+    expectContained(scene, 'wide before registration');
     await page.viewport(412, 900);
     const narrow = boxes(scene);
-    for (const region of scene.querySelectorAll('.empty-region')) {
-      expect(region.scrollWidth).toBeLessThanOrEqual(region.clientWidth);
-    }
+    expectContained(scene, 'narrow before registration', '.empty-reservation-copy');
     const fallback = scene.querySelector('.empty-reservation');
     assert.exists(fallback);
     expect(getComputedStyle(fallback).visibility).toBe('visible');
 
     defineCustomElement();
     expectSameBoxes(narrow, boxes(scene));
+    expectContained(scene, 'narrow during registration');
     await expect
       .poll(() =>
         [...scene.querySelectorAll('ki-empty-state')].every(
@@ -118,9 +138,11 @@ it('S15 holds a localized empty region and its submit button through registratio
       )
       .toBe(true);
     expectSameBoxes(narrow, boxes(scene));
+    expectContained(scene, 'narrow after registration', 'ki-empty-state > p');
     expect(getComputedStyle(fallback).visibility).toBe('hidden');
     await page.viewport(1280, 900);
     expectSameBoxes(wide, boxes(scene));
+    expectContained(scene, 'wide after registration');
 
     const state = scene.querySelector('form[dir="rtl"] ki-empty-state');
     const copy = state?.querySelector('p');
@@ -129,6 +151,7 @@ it('S15 holds a localized empty region and its submit button through registratio
     const height = state.getBoundingClientRect().height;
     copy.textContent = identifier.repeat(5);
     await expect.poll(() => state.getBoundingClientRect().height).toBeGreaterThan(height);
+    expectContained(scene, 'wide with a longer message');
   } finally {
     scene.remove();
     style.remove();

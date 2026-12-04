@@ -110,4 +110,4 @@ Feature: ki-empty-state explains an empty view
     And a neighboring button is present in the initial HTML
     When the empty state registers
     Then the localized region and neighboring button keep their initial boxes in either reading direction
-    And the region can grow with the message
+    And the identifier wraps within the region as the message grows
