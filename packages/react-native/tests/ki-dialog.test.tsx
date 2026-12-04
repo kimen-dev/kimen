@@ -24,6 +24,24 @@ const { overlayTheme, renderOverlay } = overlayTests([baseDialog, dialogMaterial
 
 const heading = 'Delete account';
 
+it('S6 S14 keeps the panel opaque when native focus enters during motion', async () => {
+  const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
+  const timing = jest.spyOn(Animated, 'timing').mockReturnValue({
+    start,
+    stop: jest.fn(),
+    reset: jest.fn(),
+  });
+  const initialFocus = jest.fn();
+  await renderOverlay(<KiDialog heading={heading} open initialFocus={initialFocus} />, {
+    motion: true,
+  });
+  const surface = first(hosts('View').filter((node) => node.props.role === 'dialog'));
+  expect(styles(surface).opacity ?? 1).toBe(1);
+  expect(timing).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ toValue: 1 }));
+  await fireEvent(modal(), 'show');
+  expect(initialFocus).toHaveBeenCalledTimes(1);
+});
+
 it('S1 S6 S7 S9 S10 presents an isolated named modal and uses native focus entry', async () => {
   const initialFocus = jest.fn();
   await renderOverlay(
@@ -113,7 +131,8 @@ it('S5 S11 S12 S13 S14 S18 uses token-backed scheme, reading direction and a wra
   const view = await renderOverlay(
     <KiDialog heading={heading} open confirmLabel="Delete" fullscreen={'bogus' as 'never'} />,
   );
-  expect(surface()).toMatchObject({ direction: 'rtl', opacity: 1 });
+  expect(surface().direction).toBe('rtl');
+  expect(surface().opacity ?? 1).toBe(1);
   const firstPaint = surface().backgroundColor;
   await view.rerender(
     overlayTheme(<KiDialog heading={heading} open confirmLabel="Delete" />, {

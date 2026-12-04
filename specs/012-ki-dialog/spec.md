@@ -386,7 +386,8 @@ Feature: Dialog
   tokens layered over the semantic token layer; zero hardcoded visual
   values; both shipped themes (onmars, material3) resolve the full set.
 - **FR-011**: Any open/close motion a theme defines MUST be suppressed under
-  `prefers-reduced-motion`.
+  `prefers-reduced-motion`. On entry the panel MUST be opaque from the
+  first frame so keyboard focus and content contrast remain visible.
 - **FR-012**: Unrecognized attributes or attribute values MUST NOT break
   rendering: the dialog ignores them and keeps its documented defaults
   (agent-generated markup is not trusted to be valid). Boolean attributes

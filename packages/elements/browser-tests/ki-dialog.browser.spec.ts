@@ -14,6 +14,7 @@ import { defineCustomElement as defineKiVideo } from '../dist/components/ki-vide
 import { expectAccessible, settleEntryMotion } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { whileKeyHeld } from './keyboard';
+import { contrast, over, parseColor, surfaceOf, textRatio } from './modes';
 import { moveToNewParent } from './reconnect';
 
 type CloseReason = 'method' | 'escape' | 'backdrop';
@@ -174,13 +175,106 @@ function footerButton(el: KiDialogElement, label: string): HTMLButtonElement {
 async function openDialog(el: KiDialogElement): Promise<void> {
   await el.show();
   await waitFor(() => el.open && internalDialog(el).open, 'dialog opened modally');
-  // The enter fade/rise runs under no-preference; geometry and axe scans must
-  // observe the settled surface, never a mid-transition frame. Opacity is one
-  // of the transitioned properties, not the motion itself: wait until no
-  // animation runs, then check where it left the surface.
+  // Geometry and whole-dialog axe scans use the settled surface.
   await settleEntryMotion();
   expect(getComputedStyle(internalDialog(el)).opacity, 'dialog enter settled').toBe('1');
 }
+
+describe('S6 S14 focus and contrast during modal entry', () => {
+  const cases = (['onmars', 'material3'] as const).flatMap((theme) =>
+    (['light', 'dark'] as const).flatMap((scheme) =>
+      ([false, true] as const).flatMap((reduced) =>
+        (['never', 'always'] as const).map((fullscreen) => ({
+          theme,
+          scheme,
+          reduced,
+          fullscreen,
+        })),
+      ),
+    ),
+  );
+
+  it.each(cases)(
+    '$theme $scheme, reduced motion $reduced, fullscreen $fullscreen',
+    async ({ theme, scheme, reduced, fullscreen }) => {
+      cleanup();
+      await browserCommands.emulateReducedMotion(reduced ? 'reduce' : null);
+      try {
+        ensureMaterial3Tokens();
+        document.documentElement.dataset.kiTheme = theme;
+        document.documentElement.dataset.kiColorScheme = scheme;
+        const opener = document.createElement('button');
+        opener.textContent = 'Review';
+        document.body.append(opener);
+        const el = await mountDialog(
+          { fullscreen },
+          document.body,
+          '<p>Review the decision.</p><ki-button slot="footer" variant="quaternary" autofocus>Cancel</ki-button>',
+        );
+        const dialog = internalDialog(el);
+        const button = requireEl(el, 'ki-button');
+        await waitFor(() => Boolean(button.shadowRoot?.querySelector('button')), 'action rendered');
+        const shadow = button.shadowRoot;
+        if (!shadow) throw new Error('Cancel action did not render');
+        const action = requireEl(shadow, 'button');
+        let opacityAtFocus: string | undefined;
+        action.addEventListener(
+          'focus',
+          () => {
+            opacityAtFocus = getComputedStyle(dialog).opacity;
+          },
+          { once: true },
+        );
+
+        const frames = new Promise<Animation[]>((resolve) => {
+          opener.addEventListener(
+            'click',
+            () => {
+              void el.show();
+              requestAnimationFrame(() => {
+                const animations = dialog.getAnimations();
+                for (const animation of animations) animation.pause();
+                resolve(animations);
+              });
+            },
+            { once: true },
+          );
+        });
+        opener.focus();
+        await userEvent.keyboard('{Enter}');
+        const animations = await frames;
+
+        expect(opacityAtFocus, 'opacity when the action first receives focus').toBe('1');
+        for (const progress of [0, 0.5]) {
+          for (const animation of animations) {
+            animation.currentTime = Number(animation.effect?.getTiming().duration) * progress;
+          }
+          expect(activeElementDeep(), 'focused action').toBe(action);
+          expect(getComputedStyle(dialog).opacity, 'panel opacity').toBe('1');
+          expect(textRatio(action), 'action text contrast').toBeGreaterThanOrEqual(4.5);
+          const outline = getComputedStyle(action);
+          expect(outline.outlineStyle).toBe('solid');
+          expect(parseFloat(outline.outlineWidth)).toBeGreaterThan(0);
+          const surface = surfaceOf(dialog);
+          expect(
+            contrast(over(parseColor(outline.outlineColor), surface), surface),
+          ).toBeGreaterThanOrEqual(3);
+          expect(getComputedStyle(dialog).translate === 'none').toBe(reduced);
+          expect(getComputedStyle(dialog).scale === 'none').toBe(reduced);
+        }
+
+        for (const animation of animations) animation.finish();
+        const closed = nextClose(el);
+        await userEvent.keyboard('{Escape}');
+        await closed;
+        await expect.poll(() => document.activeElement).toBe(opener);
+      } finally {
+        cleanup();
+        await browserCommands.emulateReducedMotion(null);
+      }
+    },
+  );
+});
 
 function nextClose(el: KiDialogElement): Promise<KiCloseEvent> {
   return new Promise((resolve) => {

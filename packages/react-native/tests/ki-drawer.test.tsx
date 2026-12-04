@@ -100,6 +100,13 @@ it('S4 S5 S6 S16 S17 distinguishes swipe, aborted gesture and disabled scrim', a
   expect(screen.queryByText(heading)).toBeNull();
 });
 
+it('S9 S11 keeps the drawer panel opaque during its entrance slide', async () => {
+  await renderOverlay(<KiDrawer heading="Edit incident" open />, { motion: true });
+  const panel = first(hosts('View').filter((node) => node.props.role === 'dialog'));
+  expect(styles(panel).opacity ?? 1).toBe(1);
+  expect(styles(panel).transform).toBeDefined();
+});
+
 it('S2 S3 S9 S10 S11 S13 S18 lays out a logical inline panel and keeps its sibling action available', async () => {
   const outside = jest.fn();
   jest.replaceProperty(I18nManager, 'isRTL', true);
@@ -124,7 +131,8 @@ it('S2 S3 S9 S10 S11 S13 S18 lays out a logical inline panel and keeps its sibli
   expect(screen.getByRole('header', { name: heading }).props.focusable).toBe(false);
   expect(styles(action('Close')).minHeight).toBeGreaterThanOrEqual(44);
   const surface = first(hosts('View').filter((node) => node.props.role === 'dialog'));
-  expect(styles(surface)).toMatchObject({ opacity: 1, width: 144, backgroundColor: '#112233' });
+  expect(styles(surface)).toMatchObject({ width: 144, backgroundColor: '#112233' });
+  expect(styles(surface).opacity ?? 1).toBe(1);
   expect(
     hosts('View').some(
       (node) => styles(node).direction === 'rtl' && styles(node).alignItems === 'flex-start',

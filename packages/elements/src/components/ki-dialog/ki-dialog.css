@@ -54,7 +54,7 @@
   --_ki-dialog-heading-letter-spacing: var(--ki-dialog-heading-letter-spacing);
   --_ki-dialog-heading-line-height: var(--ki-dialog-heading-line-height);
   --_ki-dialog-motion-duration: var(--ki-dialog-motion-duration);
-  --_ki-dialog-motion-easing: var(--ki-dialog-motion-easing);
+  --_ki-dialog-motion-easing: var(--ki-dialog-motion-easing, var(--ki-motion-easing-out));
 
   /* Compose the resting shadow and the 3px focus glow in the same box-shadow value. */
   --_ki-dialog-focus-shadow: var(--_ki-dialog-shadow), var(--ki-focus-primary);
@@ -321,14 +321,11 @@ button:focus-visible {
     opacity: 0;
   }
 
-  /* Enter: fade + gentle rise + settle scale at the moderate step; the focus
-   * ring eases in on box-shadow instead of snapping. */
+  /* Enter: move the opaque surface while the backdrop fades in. */
   [part="dialog"][open] {
     transition:
-      opacity var(--_ki-dialog-motion-duration) var(--_ki-dialog-motion-easing),
       translate var(--_ki-dialog-motion-duration) var(--_ki-dialog-motion-easing),
-      scale var(--_ki-dialog-motion-duration) var(--_ki-dialog-motion-easing),
-      box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-out);
+      scale var(--_ki-dialog-motion-duration) var(--_ki-dialog-motion-easing);
   }
 
   [part="dialog"][open]::backdrop {
@@ -337,7 +334,6 @@ button:focus-visible {
 
   @starting-style {
     [part="dialog"][open] {
-      opacity: 0;
       translate: 0 var(--ki-motion-distance-md);
       scale: 0.98;
     }

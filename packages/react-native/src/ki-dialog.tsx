@@ -57,7 +57,7 @@ export function KiDialog(props: KiDialogProps) {
     'method',
   );
   const closing = useOverlayClosing(open);
-  const { present, opacity } = useOverlayMotion(
+  const { present, opacity: progress } = useOverlayMotion(
     open,
     reducedMotion,
     tokens['ki-dialog-motion-duration'],
@@ -66,6 +66,10 @@ export function KiDialog(props: KiDialogProps) {
   const ink = tokens[full ? 'ki-dialog-fullscreen-fg' : 'ki-dialog-fg'];
   const border = tokens['ki-dialog-border'];
   const padding = full ? tokens['ki-layout-spacing-zero'] : tokens['ki-dialog-padding'];
+  const translateY = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [tokens['ki-motion-distance-md'], tokens['ki-layout-spacing-zero']],
+  });
 
   return (
     <OverlayModal
@@ -102,7 +106,7 @@ export function KiDialog(props: KiDialogProps) {
               role="dialog"
               accessibilityLabel={heading}
               style={{
-                opacity,
+                transform: reducedMotion ? undefined : [{ translateY }],
                 direction,
                 flex: full ? 1 : undefined,
                 flexShrink: 1,

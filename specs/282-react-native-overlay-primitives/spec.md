@@ -149,7 +149,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S5 | Adapted | Normalize unsupported fullscreen values to the default presentation. |
 | S15 | Adapted | The host closes through the open prop. Footer actions remain authored React content. |
 | S17 | Not applicable | Native uses JavaScript booleans. There is no markup attribute reflection. |
-| S6 | Adapted | Request screen-reader focus on modal entry. Hardware traversal remains platform-owned and is checked on device. |
+| S6 | Adapted | Request screen-reader focus on modal entry while the panel is fully opaque. Hardware traversal remains platform-owned and is checked on device. |
 | S7 | Adapted | The native modal owns traversal. Verify forward and backward hardware traversal on device. |
 | S8 | Adapted | Android Back and Escape, or iOS VoiceOver escape and the close action, dismiss the modal. Restore screen-reader focus to the explicit opener and check hardware return on device. iOS hardware Escape falls outside the pure-JavaScript baseline. |
 | S9 | Adapted | Use a native Modal, move focus into its container and isolate the accessible modal subtree. |
@@ -174,7 +174,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S8 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S9 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S10 | Adapted | Override the native theme or pass a supported dp, px, rem or percentage length. A bottom drawer applies the cap on the block axis. |
-| S11 | Adapted | Keep the reduced-motion surface at its final position. |
+| S11 | Adapted | Keep the reduced-motion surface at its final position and the panel opaque during motion. |
 | S12 | Not applicable | Browser forced colors do not apply. Native high contrast uses the shared theme. |
 | S13 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S14 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Scrim dismissal respects the configured opt-in and the close veto. |
