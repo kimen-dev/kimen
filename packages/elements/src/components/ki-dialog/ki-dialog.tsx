@@ -47,7 +47,11 @@ export interface KiDialogOpenDetail {
 interface Opening {
   id: number;
   invoker: HTMLElement | undefined;
-  reportingClose?: boolean;
+}
+
+interface PresentationAttempt {
+  invoker: Opening['invoker'];
+  opening?: Opening;
 }
 
 interface Dismissal {
@@ -183,10 +187,9 @@ export class KiDialog {
   private compactMedia: MediaQueryList | undefined;
   private lastOpeningId = 0;
   private opening: Opening | undefined;
-  private presentationAttempt?: { invoker: Opening['invoker'] } | undefined;
-  private readonly openingAnnouncements: number[] = [];
-  private announcingOpenings = false;
-  private fullscreenCloseRequest?: { opening: Opening; reason: KiDialogCloseReason } | undefined;
+  private presentationAttempt: PresentationAttempt | undefined;
+  private writingOpen = false;
+  private reportingClose: Opening | undefined;
   private readonly dismissals: Dismissal[] = [];
   private requestingCommandClose = false;
   private dialog: HTMLDialogElement | undefined;
@@ -199,13 +202,18 @@ export class KiDialog {
   private mediaNeighbor: HTMLSpanElement | undefined;
   private renderingInputs = '';
   private renderedInputs = '';
-  private deferredOpen: { promise: Promise<void>; complete: () => void } | undefined;
-  private commandInvoker: HTMLElement | undefined;
+  private deferredOpen:
+    | { promise: Promise<void>; complete: () => void; invoker: Opening['invoker'] }
+    | undefined;
   private disconnectInvokers: (() => void) | undefined;
 
   @Watch('open')
-  protected handleOpenChange(): void {
-    this.syncDialogToHost();
+  protected handleOpenChange(open: boolean): void {
+    if (this.writingOpen) return;
+    this.presentationQueue().run(() => {
+      if (open) void this.present();
+      else this.closeWithReason('method');
+    });
   }
 
   @Watch('fullscreen')
@@ -251,12 +259,15 @@ export class KiDialog {
     this.renderedInputs = this.renderingInputs;
     const deferred = this.deferredOpen;
     if (!deferred || this.renderedInputs !== this.modalInputs()) return;
-    this.deferredOpen = undefined;
-    try {
-      this.syncDialogToHost();
-    } finally {
-      deferred.complete();
-    }
+    this.presentationQueue().run(() => {
+      if (this.deferredOpen !== deferred || this.renderedInputs !== this.modalInputs()) return;
+      this.deferredOpen = undefined;
+      try {
+        void this.present(deferred.invoker);
+      } finally {
+        deferred.complete();
+      }
+    });
   }
 
   disconnectedCallback(): void {
@@ -281,7 +292,7 @@ export class KiDialog {
   private arm(): void {
     document.addEventListener('keydown', this.handleKeyDown, { capture: true });
     this.syncFooterVisibility();
-    this.syncDialogToHost();
+    this.handleOpenChange(this.open);
   }
 
   /**
@@ -293,8 +304,7 @@ export class KiDialog {
    */
   @Method()
   show(): Promise<void> {
-    if (!this.open) this.host.setAttribute('open', '');
-    return this.deferredOpen?.promise ?? Promise.resolve();
+    return this.enqueueRequest(() => this.present());
   }
 
   /**
@@ -307,8 +317,7 @@ export class KiDialog {
    */
   @Method()
   close(): Promise<void> {
-    this.closeWithReason('method');
-    return Promise.resolve();
+    return this.enqueueRequest(() => { this.closeWithReason('method'); });
   }
 
   @Listen('command')
@@ -319,36 +328,31 @@ export class KiDialog {
     }
 
     if (command === 'close') {
-      this.closeWithReason('command');
+      this.presentationQueue().run(() => { this.closeWithReason('command'); });
       return;
     }
 
     if (command === 'request-close') {
-      this.requestCommandClose();
+      this.withOpening(() => { this.requestCommandClose(); });
       return;
     }
 
     if (
-      this.open ||
-      // The native close event is queued. Let it finish the prior command
-      // before accepting a fresh open so it cannot consume the new opener.
-      this.dismissals.some(({ reason }) => reason === 'command') ||
       hasDialogAncestor(this.host, false) ||
       (source instanceof HTMLElement && hasDialogAncestor(source, true))
     ) {
       return;
     }
-    this.commandInvoker = source instanceof HTMLElement ? source : undefined;
-    void this.show();
+    this.presentationQueue().run(() => {
+      // Let the previous command finish before accepting a fresh opener.
+      if (this.dismissals.some(({ reason }) => reason === 'command')) return;
+      void this.present(source instanceof HTMLElement ? source : undefined);
+    });
   }
 
   private closeWithReason(reason: KiDialogCloseReason): void {
-    if (this.confirmPresentation()) {
-      this.acceptClose(reason);
-    } else {
-      this.open = false;
-      this.host.removeAttribute('open');
-    }
+    this.cancelDeferredOpen();
+    if (!this.acceptClose(reason)) this.setHostOpen(false);
   }
 
   private requestCommandClose(): void {
@@ -357,7 +361,7 @@ export class KiDialog {
       return;
     }
 
-    const opening = this.confirmPresentation();
+    const opening = this.opening;
     this.requestingCommandClose = true;
     try {
       if (typeof dialog.requestClose === 'function') {
@@ -393,7 +397,7 @@ export class KiDialog {
     if (this.dialog.hasAttribute('data-fullscreen')) {
       this.requestFullscreenClose('escape');
     } else {
-      this.acceptClose('escape');
+      this.withOpening(() => this.acceptClose('escape'));
     }
   };
 
@@ -404,42 +408,32 @@ export class KiDialog {
 
   private readonly handleConfirm = (event: MouseEvent): void => {
     event.stopPropagation();
-    const opening = this.confirmPresentation();
-    if (!opening) return;
-    this.presentationQueue().run(() => {
-      if (this.opening === opening && this.dialog?.open) this.kiConfirm.emit();
-    });
+    this.withOpening(() => this.kiConfirm.emit());
   };
 
-  private requestFullscreenClose(reason: KiDialogCloseReason): void {
-    const opening = this.confirmPresentation();
-    if (
-      !this.dialog?.open ||
-      !opening ||
-      opening.reportingClose ||
-      this.fullscreenCloseRequest?.opening === opening
-    ) {
-      return;
-    }
-    this.fullscreenCloseRequest = { opening, reason };
-    this.announceOpenings();
+  private withOpening(action: (opening: Opening) => void): void {
+    const attempt = this.presentationAttempt;
+    const current = this.opening;
+    this.presentationQueue().run(() => {
+      const opening = current ?? attempt?.opening;
+      if (opening && this.opening === opening && this.dialog?.open) action(opening);
+    });
   }
 
-  private reportFullscreenClose({
-    opening,
-    reason,
-  }: NonNullable<KiDialog['fullscreenCloseRequest']>): void {
-    opening.reportingClose = true;
-    try {
-      if (
-        !this.kiClose.emit({ reason, openingId: opening.id }).defaultPrevented &&
-        this.opening === opening
-      ) {
-        this.acceptClose(reason);
+  private requestFullscreenClose(reason: KiDialogCloseReason): void {
+    // A close listener can request a programmatic close or reopen. Those
+    // are separate intents. Suppress repeated activation of this same control.
+    if (this.reportingClose === this.opening && this.reportingClose) return;
+    this.withOpening((opening) => {
+      this.reportingClose = opening;
+      try {
+        if (!this.kiClose.emit({ reason, openingId: opening.id }).defaultPrevented) {
+          this.acceptClose(reason);
+        }
+      } finally {
+        this.reportingClose = undefined;
       }
-    } finally {
-      opening.reportingClose = false;
-    }
+    });
   }
 
   private acceptClose(
@@ -447,12 +441,12 @@ export class KiDialog {
     nativeClose?: 'pending' | 'received',
   ): Dismissal | undefined {
     const dialog = this.dialog;
-    const opening = this.confirmPresentation();
+    const opening = this.opening;
     if (!dialog || !opening) return;
 
     // The native close event arrives later. Retire this opening and release
     // its layer before close() can return focus and run application code.
-    const dismissal = { opening, reason, reported: opening.reportingClose === true };
+    const dismissal = { opening, reason, reported: this.reportingClose === opening };
     const detached = !this.host.isConnected;
     const willReport =
       !detached && nativeClose !== 'received' && (dialog.open || nativeClose === 'pending');
@@ -462,8 +456,7 @@ export class KiDialog {
     this.disarmFocusGuard();
     this.releaseModal?.();
     this.releaseModal = undefined;
-    this.open = false;
-    this.host.removeAttribute('open');
+    this.setHostOpen(false);
     if (detached) dialog.removeAttribute('open');
     else if (!nativeClose && dialog.open) dialog.close();
     if (!willReport && nativeClose !== 'received') this.finishDismissal(dismissal);
@@ -472,6 +465,9 @@ export class KiDialog {
 
   private readonly handleBeforeToggle = (event: Pick<ToggleEvent, 'target' | 'newState'>): void => {
     if (event.target === this.dialog && event.newState === 'closed') {
+      // A direct native close may occur during showModal()'s focus steps.
+      // Capture the successful presentation before the platform closes it.
+      this.confirmPresentation();
       this.acceptClose(this.requestingCommandClose ? 'command' : 'method', 'pending');
     }
   };
@@ -510,7 +506,7 @@ export class KiDialog {
       event.clientY,
       dialog.getBoundingClientRect(),
     )
-      ? this.confirmPresentation()
+      ? this.opening
       : undefined;
   };
 
@@ -532,7 +528,7 @@ export class KiDialog {
       return;
     }
 
-    this.acceptClose('backdrop');
+    this.withOpening(() => this.acceptClose('backdrop'));
   };
 
   private readonly handleBodySlotChange = (): void => {
@@ -713,83 +709,77 @@ export class KiDialog {
     return queue;
   }
 
-  private syncDialogToHost(): void {
-    this.presentationQueue().run(() => { this.applyHostState(); });
+  private enqueueRequest(request: () => void | Promise<void>): Promise<void> {
+    return new Promise((resolve, reject) => {
+      this.presentationQueue().run(() => {
+        try {
+          resolve(request());
+        } catch (error) {
+          reject(error instanceof Error ? error : new Error(String(error)));
+        }
+      });
+    });
   }
 
-  private applyHostState(): void {
-    if (!this.open) {
-      this.cancelDeferredOpen();
-      this.acceptClose('method');
-      return;
+  private setHostOpen(open: boolean): void {
+    this.writingOpen = true;
+    try {
+      this.open = open;
+      this.host.toggleAttribute('open', open);
+    } finally {
+      this.writingOpen = false;
     }
+  }
 
+  private present(invoker?: HTMLElement): void | Promise<void> {
+    this.setHostOpen(true);
     const dialog = this.dialog;
-    if (dialog && this.host.isConnected && !this.presentationAttempt && !dialog.matches(':modal')) {
-      if (this.renderedInputs !== this.modalInputs()) {
-        if (!this.deferredOpen) {
-          let complete!: () => void;
-          const promise = new Promise<void>((resolve) => {
-            complete = resolve;
-          });
-          this.deferredOpen = { promise, complete };
-        }
-        return;
+    if (!dialog || !this.host.isConnected || dialog.matches(':modal')) return;
+    if (this.renderedInputs !== this.modalInputs()) {
+      if (!this.deferredOpen) {
+        let complete!: () => void;
+        const promise = new Promise<void>((resolve) => {
+          complete = resolve;
+        });
+        this.deferredOpen = { promise, complete, invoker };
       }
-      const attempt = this.opening ? undefined : { invoker: this.commandInvoker };
-      this.presentationAttempt = attempt;
-      this.commandInvoker = undefined;
-      // Removal takes a modal dialog out of the top layer and leaves its
-      // native `open` attribute behind: back in the document it would sit in
-      // the page flow, open and not modal, with the page behind it live.
-      // `showModal()` throws on such a dialog, and `close()` would report a
-      // close that never happened, so the stale attribute is dropped first.
-      dialog.removeAttribute('open');
-      this.syncFooterVisibility();
-      this.releaseModal?.();
-      const release = registerOverlayModal(dialog);
-      this.releaseModal = release;
-      try {
-        dialog.showModal();
-      } finally {
-        if (this.presentationAttempt === attempt) {
-          this.confirmPresentation();
-          this.presentationAttempt = undefined;
-        }
-        // A veto returns normally without creating a modal. A synchronous
-        // close or nested open will already have released or replaced this layer.
-        if (this.releaseModal === release && (!dialog.open || !dialog.matches(':modal'))) {
-          release();
-          this.releaseModal = undefined;
-          this.acceptClose('method');
-          this.open = false;
-          this.host.removeAttribute('open');
-        }
-      }
-      const opening = this.opening;
-      if (opening && this.releaseModal === release) {
-        this.observeBody();
-        if (!this.host.hasAttribute('open')) this.host.setAttribute('open', '');
-      }
-      this.announceOpenings();
-      if (opening && this.opening === opening && this.releaseModal === release) {
-        this.assistFocusEntry(opening);
+      return this.deferredOpen.promise;
+    }
+
+    // Removing a modal from the document leaves a stale native open
+    // attribute. Re-present it with its existing opening ID on reattachment.
+    dialog.removeAttribute('open');
+    this.syncFooterVisibility();
+    const attempt: PresentationAttempt | undefined = this.opening ? undefined : { invoker };
+    this.presentationAttempt = attempt;
+    try {
+      dialog.showModal();
+    } finally {
+      this.confirmPresentation();
+      this.presentationAttempt = undefined;
+      if (dialog.open && dialog.matches(':modal')) {
+        this.releaseModal?.();
+        this.releaseModal = registerOverlayModal(dialog);
+      } else {
+        this.acceptClose('method');
+        this.setHostOpen(false);
       }
     }
+
+    const opening = this.opening;
+    if (opening && this.releaseModal) this.observeBody();
+    if (attempt?.opening) this.kiOpen.emit({ openingId: attempt.opening.id });
+    if (opening && this.releaseModal) this.assistFocusEntry(opening);
   }
 
-  private confirmPresentation(): Opening | undefined {
+  private confirmPresentation(): void {
     const attempt = this.presentationAttempt;
-    if (attempt && this.dialog?.open && this.dialog.matches(':modal')) {
-      this.presentationAttempt = undefined;
-      this.opening = { id: ++this.lastOpeningId, invoker: attempt.invoker };
-      this.openingAnnouncements.push(this.opening.id);
+    if (attempt && !attempt.opening && this.dialog?.open && this.dialog.matches(':modal')) {
+      this.opening = attempt.opening = { id: ++this.lastOpeningId, invoker: attempt.invoker };
     }
-    return this.opening;
   }
 
   private cancelDeferredOpen(): void {
-    this.commandInvoker = undefined;
     this.deferredOpen?.complete();
     this.deferredOpen = undefined;
   }
@@ -803,24 +793,6 @@ export class KiDialog {
       this.closeLabel,
       this.confirmLabel,
     ]);
-  }
-
-  private announceOpenings(): void {
-    if (this.announcingOpenings) return;
-    this.announcingOpenings = true;
-    try {
-      for (const openingId of this.openingAnnouncements) {
-        this.kiOpen.emit({ openingId });
-      }
-      this.openingAnnouncements.length = 0;
-    } finally {
-      this.announcingOpenings = false;
-    }
-    const request = this.fullscreenCloseRequest;
-    this.fullscreenCloseRequest = undefined;
-    if (request && this.opening === request.opening && this.dialog?.open) {
-      this.reportFullscreenClose(request);
-    }
   }
 
   private assistFocusEntry(opening: Opening): void {

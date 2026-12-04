@@ -788,6 +788,53 @@ describe('ki-dialog in a real browser', () => {
     await expect.poll(() => closed).toEqual([1]);
   });
 
+  it.each([false, true])(
+    'S1 S19 drains requests made during beforetoggle (veto: %s)',
+    async (veto) => {
+      cleanup();
+      const el = await mountDialog();
+      const dialog = internalDialog(el);
+      const events: [string, number][] = [];
+      el.addEventListener('ki-open', (event) => {
+        events.push(['open', (event as KiOpenEvent).detail.openingId]);
+      });
+      el.addEventListener('ki-close', (event) => {
+        events.push(['close', (event as KiCloseEvent).detail.openingId]);
+      });
+      dialog.addEventListener(
+        'beforetoggle',
+        (event) => {
+          if (veto) event.preventDefault();
+          void el.close();
+        },
+        { once: true },
+      );
+
+      await el.show();
+      expect(dialog.matches(':modal')).toBe(false);
+      expect(el.open).toBe(false);
+
+      await el.show();
+      expect(dialog.matches(':modal')).toBe(true);
+      await el.close();
+      await expect
+        .poll(() => events)
+        .toEqual(
+          veto
+            ? [
+                ['open', 1],
+                ['close', 1],
+              ]
+            : [
+                ['open', 1],
+                ['open', 2],
+                ['close', 1],
+                ['close', 2],
+              ],
+        );
+    },
+  );
+
   it.each(['host', 'native'] as const)(
     'S19 announces both openings when autofocus closes A through %s',
     async (path) => {
