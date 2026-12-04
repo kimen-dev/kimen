@@ -1,8 +1,8 @@
 // @native:ki-confirmation
 // @spec:098-ki-confirmation
-import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen, within } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { afterEach, expect, it, jest } from '@jest/globals';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { Dimensions, Text } from 'react-native';
 
 import { KiConfirmation } from '@kimen/react-native/ki-confirmation';
 import { tokens as confirmationBase } from '@kimen/react-native/theme/onmars/ki-confirmation';
@@ -15,6 +15,9 @@ import { state } from './support.js';
 import { compositeTests } from './composite-support.js';
 import {
   action,
+  first,
+  hosts,
+  layout,
   material,
   modal,
   modalContainer,
@@ -128,6 +131,50 @@ it('S8 S9 S10 S13 S14 S15 S16 keeps a pending request named and visible when dis
   expect(action('Delete report')).toBeEnabled();
   expect(screen.getByText('delete_report')).toBeOnTheScreen();
 });
+
+const dimensions = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+
+afterEach(() => {
+  Dimensions.set(dimensions);
+});
+
+it.each([1, 1.9, 2])(
+  'S8 keeps Close reachable alongside a long preview at font scale %s',
+  async (fontScale) => {
+    await act(() => {
+      Dimensions.set({
+        window: { ...dimensions.window, width: 320, fontScale },
+        screen: { ...dimensions.screen, width: 320, fontScale },
+      });
+    });
+    await renderOverlay(
+      <KiConfirmation {...request}>
+        {Array.from({ length: 20 }, (_, line) => (
+          <Text key={line}>Preview line {line + 1}</Text>
+        ))}
+      </KiConfirmation>,
+    );
+    await fireEvent(modal(), 'show');
+    const head = screen.getByRole('header', { name: request.heading }).parent;
+    const viewport = head?.parent;
+    if (!head || !viewport) throw new Error('Missing confirmation layout');
+    const scroll = () => first(hosts('RCTScrollView'));
+    const closeInScroll = () => scroll().queryAll((node) => node === action('Close'));
+    await fireEvent(head, 'layout', layout(320, 150));
+    await fireEvent(viewport, 'layout', layout(320, 680));
+    await fireEvent.scroll(scroll(), { nativeEvent: { contentOffset: { x: 0, y: 460 } } });
+    expect(closeInScroll()).toHaveLength(0);
+    expect(scroll().queryAll((node) => node === screen.getByText('Preview line 20'))).toHaveLength(
+      1,
+    );
+
+    await fireEvent(viewport, 'layout', layout(320, 300));
+    expect(closeInScroll()).toHaveLength(1);
+    await fireEvent.scroll(scroll(), { nativeEvent: { contentOffset: { x: 0, y: 0 } } });
+    await fireEvent.press(action('Close'));
+    expect(screen.queryByRole('header', { name: request.heading })).toBeNull();
+  },
+);
 
 it('S18 S19 withholds incomplete decisions and warns when development labels are missing', async () => {
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
