@@ -135,9 +135,13 @@ const sorted = (object) => Object.fromEntries(Object.entries(object).sort());
 const subdivisionRegions = {};
 const subdivisions = new Set(validityCodes(subdivisionSource, 'regular'));
 for (const [alias, { _replacement }] of Object.entries(subdivisionAlias)) {
-  const region = /^([a-z]{2}|\d{3})/u.exec(_replacement.toLowerCase())?.[0];
+  const [replacement] = _replacement.toLowerCase().split(' ');
+  const region = /^([a-z]{2}|\d{3})/u.exec(replacement)?.[0];
   if (!region) continue;
-  if (alias.startsWith(region)) subdivisions.add(alias);
+  // CLDR canonicalizes whole-region replacements with zzzz. Keep the
+  // suffix so rg and sd can apply their distinct validity rules.
+  if (replacement === region) subdivisionRegions[alias] = `${region}zzzz`;
+  else if (alias.startsWith(region)) subdivisions.add(alias);
   else subdivisionRegions[alias] = region;
 }
 
@@ -170,7 +174,8 @@ const subdivisionCodes = Object.fromEntries(
 const subdivisionWeekRegions = Object.fromEntries(
   Object.entries(subdivisionRegions).filter(
     ([alias, region]) =>
-      regionDay(alias.slice(0, 2).toUpperCase()) !== regionDay(region.toUpperCase()),
+      regionDay(alias.slice(0, 2).toUpperCase()) !==
+      regionDay(region.replace(/zzzz$/u, '').toUpperCase()),
   ),
 );
 await writeFile(

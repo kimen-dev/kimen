@@ -143,8 +143,8 @@ export const likelyAliasTerritories: Readonly<Record<string, string>> = {
   'und-xsux': 'iq',
 };
 export const subdivisionWeekRegions: Readonly<Record<string, string>> = {
-  cn71: 'tw',
-  cn91: 'hk',
-  cn92: 'mo',
-  usmp: 'mp',
+  cn71: 'twzzzz',
+  cn91: 'hkzzzz',
+  cn92: 'mozzzz',
+  usmp: 'mpzzzz',
 };
