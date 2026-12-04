@@ -969,6 +969,35 @@ describe('ki-dialog in a real browser', () => {
     await expect.poll(() => activeElementDeep()).toBe(target);
   }
 
+  it.each([true, false])(
+    'S7 wraps across an inline SVG link (link first: %s)',
+    async (linkFirst) => {
+      cleanup();
+      const diagram = `<svg viewBox="0 0 80 20" width="80" height="20">
+      <a href="#details" tabindex="0"><text x="0" y="15">Details</text></a>
+    </svg>`;
+      const action = '<button tabindex="0">Continue</button>';
+      const el = await mountDialog(
+        {},
+        document.body,
+        linkFirst ? diagram + action : action + diagram,
+      );
+      const link = el.querySelector<SVGAElement>('svg a');
+      if (!link) throw new Error('Missing SVG link');
+      const button = requireEl(el, 'button');
+      const [first, last] = linkFirst ? [link, button] : [button, link];
+      await openDialog(el);
+
+      last.focus();
+      await tabTo(first);
+      await tabTo(last);
+      await tabTo(first);
+      await tabTo(last, true);
+      await tabTo(first, true);
+      await tabTo(last, true);
+    },
+  );
+
   it('S21 wraps around the tabindex order in both directions', async () => {
     cleanup();
     const el = await mountDialog(

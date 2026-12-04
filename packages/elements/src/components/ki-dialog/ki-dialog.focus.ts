@@ -1,11 +1,17 @@
 import { overlayParent } from '../../utils/overlay-dismissal';
 import { shadowFocusTarget } from '../../utils/shadow-focus';
 
+type FocusTarget = HTMLElement | SVGElement;
+
+function isSvgElement(element: Element): element is SVGElement {
+  return element.namespaceURI === 'http://www.w3.org/2000/svg';
+}
+
 export function resolveEntryFocusTarget(
   host: HTMLElement,
   dialog: HTMLDialogElement,
   bodyFirst = false,
-): HTMLElement | null {
+): FocusTarget | null {
   const children = [...host.children];
   const isFooter = (element: Element) => element.getAttribute('slot') === 'footer';
   const focusable = bodyFirst
@@ -28,22 +34,25 @@ export function resolveEntryFocusTarget(
 }
 
 /** Flat keyboard order of the native dialog, including its internal actions. */
-export function resolveFocusableTargets(dialog: HTMLDialogElement): HTMLElement[] {
+export function resolveFocusableTargets(dialog: HTMLDialogElement): FocusTarget[] {
   return focusScope(dialog.children, dialog);
 }
 
-function focusScope(nodes: Iterable<Node>, dialog: HTMLDialogElement): HTMLElement[] {
-  const entries: { priority: number; targets: HTMLElement[] }[] = [];
+function focusScope(nodes: Iterable<Node>, dialog: HTMLDialogElement): FocusTarget[] {
+  const entries: { priority: number; targets: FocusTarget[] }[] = [];
   function visit(element: Node): void {
-    if (!(element instanceof HTMLElement) || element.hasAttribute('inert')) return;
+    if (!(element instanceof Element) || element.hasAttribute('inert')) return;
     if (element === dialog || element.matches(':modal, [data-focus-boundary]')) return;
     const shadow = element.shadowRoot;
     const slot = element instanceof HTMLSlotElement ? element : undefined;
     const ownsScope = shadow ?? slot;
-    if (ownsScope && element.hasAttribute('tabindex') && element.tabIndex < 0) return;
+    const canFocus = element instanceof HTMLElement || isSvgElement(element);
+    const tabIndex = canFocus ? element.tabIndex : -1;
+    if (ownsScope && element.hasAttribute('tabindex') && tabIndex < 0) return;
 
-    const targets = [];
+    const targets: FocusTarget[] = [];
     if (
+      canFocus &&
       !shadow?.delegatesFocus &&
       !isUnavailable(element) &&
       isNativeFocusable(element) &&
@@ -62,7 +71,7 @@ function focusScope(nodes: Iterable<Node>, dialog: HTMLDialogElement): HTMLEleme
     }
     if (targets.length) {
       entries.push({
-        priority: element.tabIndex > 0 ? element.tabIndex : Number.POSITIVE_INFINITY,
+        priority: tabIndex > 0 ? tabIndex : Number.POSITIVE_INFINITY,
         targets,
       });
     }
@@ -86,7 +95,7 @@ export function resolveDialogFocusTarget(
     : null;
 }
 
-function isDialogFocusTarget(control: HTMLElement, dialog: HTMLDialogElement): boolean {
+function isDialogFocusTarget(control: FocusTarget, dialog: HTMLDialogElement): boolean {
   const rendered = control.localName === 'area' ? imageForArea(control) : control;
   return (
     rendered !== null &&
@@ -100,7 +109,7 @@ function isDialogFocusTarget(control: HTMLElement, dialog: HTMLDialogElement): b
   );
 }
 
-function imageForArea(area: HTMLElement): HTMLImageElement | null {
+function imageForArea(area: Element): HTMLImageElement | null {
   const name = area.closest('map')?.name;
   if (!name) return null;
   const tree = area.getRootNode() as Document | ShadowRoot;
@@ -154,7 +163,7 @@ function hasAutofocus(element: Element): boolean {
   return element.hasAttribute('autofocus') || autofocus === true;
 }
 
-function isUnavailable(element: HTMLElement): boolean {
+function isUnavailable(element: FocusTarget): boolean {
   return [
     element.getAttribute('aria-hidden') === 'true',
     element.hasAttribute('tabindex') && element.tabIndex < 0,
@@ -163,8 +172,16 @@ function isUnavailable(element: HTMLElement): boolean {
   ].some((flag) => flag);
 }
 
-function isNativeFocusable(element: HTMLElement): boolean {
+function isNativeFocusable(element: FocusTarget): boolean {
   const name = element.localName;
+  if (isSvgElement(element)) {
+    if (element.hasAttribute('tabindex')) return element.tabIndex >= 0;
+    return (
+      name === 'a' &&
+      (element.hasAttribute('href') ||
+        element.hasAttributeNS('http://www.w3.org/1999/xlink', 'href'))
+    );
+  }
   if (name === 'input') {
     // A hidden input matches the native-focusable selector but cannot receive
     // focus; treating it as a target would send entry focus to a no-op and
