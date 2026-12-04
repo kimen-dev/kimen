@@ -22,26 +22,27 @@ import {
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 
 test('@spec:018-project-integrity-hardening S8 compiles every exported llms snippet from tarballs and renders a themed ki-button', async (t) => {
-  const fixture = await createConsumerFixture(t);
+  const packages = ['@kimen/elements', '@kimen/tokens'];
+  const installCommands = [`pnpm add ${packages.join(' ')}`, `npm i ${packages.join(' ')}`];
+  const fixture = await createConsumerFixture(t, { installCommands });
 
   const result = runConsumerContract(fixture);
 
   assert.equal(result.status, 0, diagnostic(result));
   const report = JSON.parse(await readFile(fixture.report, 'utf8'));
   assert.equal(report.schemaVersion, 1);
-  assert.deepEqual(report.installationExamples, [
-    {
-      command: 'pnpm add @kimen/elements @kimen/tokens',
-      packages: ['@kimen/elements', '@kimen/tokens'],
-    },
-  ]);
-  assert.deepEqual(report.installationRuns, [
-    {
-      command: 'pnpm add @kimen/elements @kimen/tokens',
-      manager: 'pnpm',
+  assert.deepEqual(
+    report.installationExamples,
+    installCommands.map((command) => ({ command, packages })),
+  );
+  assert.deepEqual(
+    report.installationRuns,
+    installCommands.map((command) => ({
+      command,
+      manager: command.split(' ')[0],
       status: 'passed',
-    },
-  ]);
+    })),
+  );
   assert.deepEqual(
     report.packages.map(({ name, source, workspaceLinked }) => ({
       name,

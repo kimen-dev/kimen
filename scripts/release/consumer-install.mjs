@@ -77,7 +77,7 @@ function assertDependencyRange({ owner, field, name, range, target, overrides })
 
 // Walk the installed edges, including the workspace's pinned overrides and
 // required peers. Optional peers are installed only when another edge needs them.
-async function lockedDependencies(tarballs, frameworks, importer, root) {
+async function lockedDependencies(tarballs, requestedPackages, frameworks, importer, root) {
   const packages = new Map();
   const candidateIds = new Map();
   const edges = new Map();
@@ -91,6 +91,7 @@ async function lockedDependencies(tarballs, frameworks, importer, root) {
   const overrides = parseYaml(workspace)?.overrides ?? {};
   async function visit(name, from, { optional = false, exact } = {}) {
     if (candidateIds.has(name)) return candidateIds.get(name);
+    if (tarballs.has(name)) return visitCandidate(name);
     if (name.startsWith('@kimen/'))
       throw new Error(`candidate has no dependency tarball for ${name}`);
     const directory = await installedDependency(name, from, root, optional);
@@ -139,7 +140,8 @@ async function lockedDependencies(tarballs, frameworks, importer, root) {
       }
     }
   }
-  for (const [name, tarball] of tarballs) {
+  async function visitCandidate(name) {
+    const tarball = tarballs.get(name);
     const source = releasePackages.get(name);
     if (!source) throw new Error(`no workspace importer for ${name}`);
     const manifest = JSON.parse((await readPackedManifest(tarball)).toString('utf8'));
@@ -147,28 +149,32 @@ async function lockedDependencies(tarballs, frameworks, importer, root) {
       throw new Error(`candidate tarball for ${name} contains ${manifest.name}`);
     const id = `${name}@${manifest.version}`;
     const from = resolve(root, dirname(source));
-    packages.set(id, { name, version: manifest.version, archive: tarball, manifest, from });
+    packages.set(id, { name, version: manifest.version, archive: tarball });
     candidateIds.set(name, id);
-    direct.push(id);
-  }
-  for (const id of candidateIds.values()) {
-    const { manifest, from } = packages.get(id);
     await visitManifest(manifest, from, id);
+    return id;
   }
-  const directPackages = new Map(direct.map((id) => [packages.get(id).name, packages.get(id)]));
-  for (const peer of optionalPeers) {
-    let target = directPackages.get(peer.name);
-    if (!target) {
-      const path = await installedDependency(peer.name, peer.from, root, true);
-      target = [...packages.values()].find(({ directory }) => directory === path);
-    }
-    if (target) assertDependencyRange({ ...peer, target, overrides });
+  for (const name of requestedPackages) {
+    if (!tarballs.has(name)) throw new Error(`no candidate tarball for ${name}`);
+    direct.push(await visit(name, importer));
   }
   for (const specifier of frameworks) {
     const divider = specifier.lastIndexOf('@');
     direct.push(
       await visit(specifier.slice(0, divider), importer, { exact: specifier.slice(divider + 1) }),
     );
+  }
+  const directPackages = new Map(direct.map((id) => [packages.get(id).name, packages.get(id)]));
+  for (const peer of optionalPeers) {
+    let target = directPackages.get(peer.name);
+    if (!target) {
+      target = packages.get(candidateIds.get(peer.name));
+      if (!target) {
+        const path = await installedDependency(peer.name, peer.from, root, true);
+        target = [...packages.values()].find(({ directory }) => directory === path);
+      }
+    }
+    if (target) assertDependencyRange({ ...peer, target, overrides });
   }
   return { packages, edges, direct };
 }
@@ -201,6 +207,8 @@ export async function installLockedConsumer({
   root,
   tarballs,
   managers,
+  requestedPackages = [...tarballs.keys()],
+  action,
   frameworks = [],
   importer = workspaceRoot,
   repositoryRoot = workspaceRoot,
@@ -210,10 +218,12 @@ export async function installLockedConsumer({
 }) {
   const graph = await lockedDependencies(
     tarballs,
+    requestedPackages,
     frameworks,
     importer,
     await realpath(repositoryRoot),
   );
+  const archived = [...graph.packages.values()].flatMap(({ archive }) => archive ?? []);
   const archiveDirectory = join(root, 'tarballs');
   const config = join(root, '.npmrc');
   const globalConfig = join(root, '.npmrc-global');
@@ -293,9 +303,8 @@ export async function installLockedConsumer({
   for (const manager of managers) {
     await rm(join(root, 'node_modules'), { recursive: true, force: true });
     if (manager === 'npm') {
-      await run('npm', ['cache', 'add', '--offline', ...tarballs.values(), ...files.values()]);
+      await run('npm', ['cache', 'add', '--offline', ...archived, ...files.values()]);
       await run('npm', ['install', '--package-lock-only', '--offline', '--ignore-scripts']);
-      await run('npm', ['ci', '--offline', '--ignore-scripts']);
     } else {
       await writeFile(
         join(root, 'pnpm-workspace.yaml'),
@@ -308,7 +317,24 @@ export async function installLockedConsumer({
         '--offline',
         '--ignore-scripts',
       ]);
-      await run('pnpm', ['install', '--frozen-lockfile', '--offline', '--ignore-scripts']);
+    }
+    const frozenInstall =
+      manager === 'npm'
+        ? ['ci', '--offline', '--ignore-scripts']
+        : ['install', '--frozen-lockfile', '--offline', '--ignore-scripts'];
+    if (action === undefined) {
+      await run(manager, frozenInstall);
+      continue;
+    }
+    const arguments_ = requestedPackages.map((name) => {
+      const path = resolutions.dependencies[name].slice('file:'.length);
+      return `./${path}`;
+    });
+    const lockfile = join(root, manager === 'npm' ? 'package-lock.json' : 'pnpm-lock.yaml');
+    const before = await readFile(lockfile);
+    await run(manager, [action, ...frozenInstall.slice(1), ...arguments_]);
+    if (!before.equals(await readFile(lockfile))) {
+      throw new Error(`offline consumer ${manager} ${action} changed its prepared lockfile`);
     }
   }
 }

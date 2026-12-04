@@ -165,10 +165,11 @@ Use `--offline` on a built workspace to run the Chromium-only tarball check.
 Each clean consumer generates an install lockfile from the verified Kimen
 tarballs and third-party packages materialized by the frozen workspace
 install in pnpm's virtual store. The Node smoke seeds stock npm's cache
-from those files and runs `npm ci --offline`. The browser contract uses
-the same files and selects the frozen installer for each documented
-manager. Both checks can start with empty consumer caches. Prepare
-Playwright binaries separately with:
+from those files and runs `npm ci --offline`. For each documented install
+example, the browser contract prepares a separate lockfile, runs the
+documented command with candidate tarball paths, then compiles and renders
+the quickstart in that project. Both checks can start with empty consumer
+caches. Prepare Playwright binaries separately with:
 
 ```sh
 bash scripts/gates/cache-env.sh -- pnpm --filter @kimen/elements exec playwright install chromium firefox webkit
