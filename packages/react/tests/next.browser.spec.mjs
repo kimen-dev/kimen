@@ -37,6 +37,7 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
   assert.match(html, /<template shadowrootmode="open"/u);
   assert.match(html, /<ki-icon\b/u);
   assert.match(html, /slot="actions"/u);
+  assert.match(html, /<ki-alert\b[^>]*style="[^"]*padding-top:12px;opacity:0\.8/u);
 
   const engine = { chromium, firefox, webkit }[process.env.KIMEN_BROWSER_ENGINE ?? 'chromium'];
   assert.ok(engine, 'Select chromium, firefox or webkit');

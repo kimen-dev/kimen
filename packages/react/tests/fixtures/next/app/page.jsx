@@ -15,6 +15,7 @@ export default async function Page() {
         heading="Notice"
         className="fixture"
         data-revision={revision}
+        style={style}
       >
         Check the settings.
         <span hidden data-response={revision} />
