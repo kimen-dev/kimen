@@ -64,10 +64,11 @@ surrounding fieldset, form and anchor are authored as ordinary React markup.
 The first delivery covers the spec 309 fixtures. Component-specific script-free
 interactions and fallbacks are tracked in the subsequent pattern contracts.
 
-
-The local Next browser smoke installs the same pinned fixture versions as CI
-from the npm cache. Populate an empty cache in a connected shell with:
+The frozen workspace install provisions the same pinned Next fixture as CI.
+With the dependencies already in the pnpm store, install them and run the
+Chromium browser gate from the workspace root.
 
 ```sh
-bash scripts/gates/cache-env.sh -- node packages/react/scripts/test-next-browser.mjs --prepare-dependencies
+pnpm install --offline --frozen-lockfile
+bash scripts/gates/gates-browser.sh chromium
 ```
