@@ -52,7 +52,9 @@ it.each([
   ['en-GB-u-rg-uszzzz', 'Sunday'],
   ['en-GB-u-rg-usca', 'Sunday'],
   ['en-US-u-rg-zzzzzz', 'Sunday'],
+  ['en-US-u-rg-gbfoo', 'Monday'],
   ['en-US-u-rg-419zzzz', 'Sunday'],
+  ['en-u-sd-gbfoo', 'Monday'],
   ['en-GB-u-rg-cn71', 'Sunday'],
   ['en-US-u-rg-gbzzzz', 'Monday'],
   ['en-US-u-fw-sat-rg-gbzzzz', 'Saturday'],
@@ -103,6 +105,21 @@ it.each(['en_US', 'zz-AF-u-fw-sat'])(
     }
   },
 );
+
+it('S2 keeps prefix validation when the opt-in entry is imported without registration', async () => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
+  Reflect.deleteProperty(Intl, 'Locale');
+  try {
+    await import('@kimen/react-native/locale-subdivisions');
+    await renderData(<KiCalendar date="2026-11-18" view="week" locale="en-US-u-rg-gbfoo" />, [
+      calendar,
+    ]);
+    const headings = hosts('Text').filter(({ props }) => props.role === 'columnheader');
+    expect(first(headings).props.accessibilityLabel).toBe('Monday');
+  } finally {
+    if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
+  }
+});
 
 it.each(['modern week info', 'legacy constructor', 'missing constructor'] as const)(
   'S2 honors fw and an explicit weekday override with %s',

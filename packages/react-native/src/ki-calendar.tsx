@@ -291,11 +291,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   const mode = calendarView(shownView);
   const supported = supportedCalendarLocale(locale);
   const language = supported ?? calendarLocale();
-  const first = firstWeekday(
-    language,
-    firstDayOfWeek,
-    supported ? (locale ?? supported) : language,
-  );
+  const first = firstWeekday(language, firstDayOfWeek, supported && locale);
   const formats = calendarFormats(language);
   const time = new Intl.DateTimeFormat(language, { timeStyle: 'short' });
   const number = new Intl.NumberFormat(language);

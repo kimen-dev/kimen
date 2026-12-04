@@ -38,8 +38,12 @@ for (const subpath of Object.keys(pkg.exports).filter((entry) => entry.startsWit
 }
 for (const file of glyphNames) entries[`icons/${file.slice(0, -3)}`] = join(webIcons, file);
 for (const [alias, file] of Object.entries(sharedAliases)) {
+  // The subdivision validator belongs to the opt-in entry.
+  if (alias === '#kimen-shared/ki-date-picker-subdivisions') continue;
   entries[alias.replaceAll('#kimen-shared/', 'shared/')] = file;
 }
+// Append optional data after the existing entries to preserve their chunk layout.
+entries['locale-subdivisions'] = join(nativeRoot, 'src/locale-subdivisions.ts');
 // Keep tsc declarations and remove stale entries and chunks from earlier builds.
 await mkdir(dist, { recursive: true });
 for (const name of await readdir(dist)) {

@@ -11,9 +11,9 @@ from the select option and segment, with the time-slot picker gap and selection 
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3 | The web matrices trace date, time and appointment commitments. |
+| Core behavior | S1, S2, S3, S4 | The web matrices trace date, time and appointment commitments. |
 | Keyboard path | S1 | Platform traversal is verified on device. |
-| Assistive-tech outcome | S2, S3 | |
+| Assistive-tech outcome | S2, S3, S4 | |
 | Form participation | | The web matrices trace canonical submission, validation and reset through KiForm. |
 | Theming | | The web matrices trace the reused token scenarios. |
 
@@ -41,6 +41,13 @@ Feature: Native date and time composites
     Given a grid offering an available appointment on 1 December 2026
     When the person activates the appointment using assistive technology
     Then the app receives one choice with the appointment's original ISO start
+
+  # S4
+  Scenario: Exact subdivision validation preserves the locale's week start
+    Given the app enables exact subdivision validation on a device without locale week data
+    And the Departure field uses an English locale with an invalid subdivision override
+    When the person opens the calendar
+    Then the first weekday heading has the accessible name "Sunday"
 ```
 
 ## Native applicability
@@ -61,7 +68,7 @@ Feature: Native date and time composites
 | S8 | Adapted | Platform activation commits the focused day. |
 | S9 | Adapted | Android Back or Escape, or iOS Cancel, scrim or Accessibility Escape, closes the modal and restores screen-reader focus. Hardware focus restoration belongs to the platform. |
 | S10 | Adapted | An expanded trigger opens a named modal. The month is announced and the selected date exposes its name and state. Enabled days are separate focus targets. |
-| S11 | Applies | The locale and explicit week start order accessible weekday headings. |
+| S11 | Applies | The locale and explicit week start order accessible weekday headings. Exact subdivision validation applies with `registerLocaleSubdivisions()`. The default fallback uses the territory prefix on devices without locale week data. |
 | S12 | Adapted | KiForm receives one ISO range under the declared field name. |
 | S13 | Adapted | KiForm checks the typed ISO constraints and exposes the field's error. |
 | S14 | Adapted | KiForm restores the field's initial uncontrolled value. A controlled value remains host-owned. |

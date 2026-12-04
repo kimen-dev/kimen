@@ -644,6 +644,9 @@ it('S10 S11 uses the device week for an unsupported locale and honors an explici
 it.each([
   ['en-840', 'Sunday'],
   ['en-GB-u-rg-uszzzz', 'Sunday'],
+  ['en-US-u-rg-gbfoo', 'Monday'],
+  ['en-US-u-rg-419zzzz', 'Sunday'],
+  ['en-u-sd-gbfoo', 'Monday'],
   ['en-US-u-fw-thu-rg-afzzzz', 'Thursday'],
   ['en', 'Sunday'],
 ])('S11 honors %s without Intl.Locale', async (locale, firstWeekday) => {

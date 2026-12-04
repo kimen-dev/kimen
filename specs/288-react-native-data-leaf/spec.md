@@ -56,7 +56,7 @@ The pinned Hermes release documents `Intl.getCanonicalLocales` for iOS and Andro
 
 ## Weekday lookup and web parity
 
-The existing Elements CLDR country lists are byte-identical to `c91c5521`. They retain main’s web behavior for engines that expose `Intl.Locale` without week info. The new Hermes tag parser and deprecated region alias map are native-only. The web output was byte-identical across 209,952 comparisons with `c91c5521`, covering weekday order, month grids and Home/End destinations across 5,832 locale tags, 12 overrides and three `Intl.Locale` implementations.
+Calendar shares the CLDR 49 week-start resolver with Elements and native Date Picker. In an engine without locale week data it uses the territory prefix of a subdivision by default. Exact subdivision validation applies with `registerLocaleSubdivisions()`, called at app startup.
 
 ## Native applicability
 
@@ -217,7 +217,7 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | Period navigation reports the new exclusive interval after rendering. |
-| S2 | Adapted | One accepted locale supplies both date formatting and the week start. Rejected tags use the device default for both. An explicit override takes precedence. When `Intl.Locale` is absent or supplies no week info, CLDR 48 uses the canonical alpha region with aliases carried by the native resolver. The first-day keyword comes from the accepted canonical tag. Regionless tags, numeric M49 regions and canonical `rg` region overrides use the world default Monday unless an accepted `fw` value overrides them. The original tag is used only to detect numeric M49 regions. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual cells. Activation selects the date. |
+| S2 | Adapted | One accepted locale supplies both date formatting and the week start. Rejected tags use the device default for both. An explicit weekday override takes precedence. Exact subdivision validation applies with `registerLocaleSubdivisions()`. The default fallback uses the territory prefix on devices without locale week data. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual cells. Activation selects the date. |
 | S3 | Applies | The event button name includes localized timing. |
 | S4 | Adapted | Overflow opens inline and its events remain actionable. Android registers explicit Expand and Collapse actions. |
 | S5 | Applies | Today is identified as the current date and underlined in the calendar’s today ink or, when selected, the selected ink. The underline remains separate from the focus strokes and keeps at least 3:1 contrast through focus and press. The calendar tint and date picker’s filled selection tokens distinguish today and selection. The selected ink and fill stay paired under the pressed state layer. Event and overflow controls use their own ink. A surface gap separates the date picker’s offset focus ring from the selected fill. The focus indicator keeps at least 3:1 contrast against the surface and against resting or pressed selection. Where one stroke cannot serve both surfaces, the offset outer stroke meets the gap and a contrasting inner stroke meets the fill. Pressed category marks also keep at least 3:1. |
