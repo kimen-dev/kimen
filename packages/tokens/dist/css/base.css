@@ -8,6 +8,37 @@
   display: block;
 }
 
+:where(ki-avatar:is(:not(:defined), :not(.hydrated)):not([hidden], ki-avatar-group > ki-avatar)) {
+  display: inline-flex;
+  inline-size: var(--ki-avatar-md-size);
+  block-size: var(--ki-avatar-md-size);
+}
+
+:where(ki-avatar:is(:not(:defined), :not(.hydrated)):not([hidden], ki-avatar-group > ki-avatar)[size="xxs"]) {
+  inline-size: var(--ki-avatar-xxs-size);
+  block-size: var(--ki-avatar-xxs-size);
+}
+
+:where(ki-avatar:is(:not(:defined), :not(.hydrated)):not([hidden], ki-avatar-group > ki-avatar)[size="xs"]) {
+  inline-size: var(--ki-avatar-xs-size);
+  block-size: var(--ki-avatar-xs-size);
+}
+
+:where(ki-avatar:is(:not(:defined), :not(.hydrated)):not([hidden], ki-avatar-group > ki-avatar)[size="sm"]) {
+  inline-size: var(--ki-avatar-sm-size);
+  block-size: var(--ki-avatar-sm-size);
+}
+
+:where(ki-avatar:is(:not(:defined), :not(.hydrated)):not([hidden], ki-avatar-group > ki-avatar)[size="lg"]) {
+  inline-size: var(--ki-avatar-lg-size);
+  block-size: var(--ki-avatar-lg-size);
+}
+
+:where(ki-avatar:is(:not(:defined), :not(.hydrated)):not([hidden], ki-avatar-group > ki-avatar)[size="xl"]) {
+  inline-size: var(--ki-avatar-xl-size);
+  block-size: var(--ki-avatar-xl-size);
+}
+
 :where(ki-link:not(:defined) > a[href]) {
   color: var(--ki-link-fg, var(--ki-text-primary-high-em));
   text-decoration-thickness: var(--ki-link-underline-thickness);

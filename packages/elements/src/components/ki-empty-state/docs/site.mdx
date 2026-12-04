@@ -41,6 +41,61 @@ stay outside that region and retain their usual keyboard behavior.
   <ki-button slot="actions" variant="secondary">Clear filters</ki-button>
 </ki-empty-state>`} />
 
+## Keep the results layout stable during registration
+
+Put a sizing copy of the translated message in the same grid cell as
+`ki-empty-state`. Keep that copy in flow across registration and hide it
+visually and from assistive technology. Its text can wrap, and the region
+grows if the registered content needs more space. A neighboring native
+form button keeps the same localized label and box throughout.
+
+```html
+<form action="/reports">
+  <div class="empty-region">
+    <div class="empty-reservation" aria-hidden="true">
+      <div class="empty-reservation-heading">No reports found</div>
+      <div class="empty-reservation-copy">Try a different search or clear your filters.</div>
+    </div>
+    <ki-empty-state size="sm" heading="No reports found">
+      <p>Try a different search or clear your filters.</p>
+    </ki-empty-state>
+  </div>
+  <button type="submit">Clear filters</button>
+</form>
+```
+
+```css
+.empty-region { display: grid; }
+.empty-region > * { grid-area: 1 / 1; }
+.empty-reservation {
+  visibility: hidden;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--ki-empty-state-max-width);
+  justify-self: center;
+  padding: var(--ki-empty-state-padding);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.empty-reservation-heading {
+  font-family: var(--ki-empty-state-heading-font-family);
+  font-size: var(--ki-empty-state-heading-size-sm);
+  font-weight: var(--ki-empty-state-heading-weight);
+  line-height: var(--ki-empty-state-heading-line-height-sm);
+}
+.empty-reservation-copy {
+  font-size: var(--ki-empty-state-description-size);
+  line-height: var(--ki-empty-state-description-line-height);
+}
+```
+
+Use the same translation strings for the sizing copy and the component.
+The example follows the inset and type tokens for `size="sm"` and the
+default `surface="none"`. For a card surface, match its card inset and
+border width. If you add media or an action row, reserve their space too.
+Set the illustration's aspect ratio and use the actual translated action
+labels so the reservation accounts for wrapping.
+
 ## API reference
 
 <CemApi tag="ki-empty-state" />

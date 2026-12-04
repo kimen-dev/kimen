@@ -352,6 +352,16 @@ const PRE_REGISTRATION_BLOCKS = [
   'ki-sidebar-item',
   'ki-mobile-nav-item',
 ];
+// Registration can precede Stencil's first render. Keep the reservation
+// until the hydrated component takes over the same token-sized box.
+const pendingAvatar =
+  'ki-avatar:is(:not(:defined), :not(.hydrated)):not([hidden], ki-avatar-group > ki-avatar)';
+const avatarSizeFallbacks = ['xxs', 'xs', 'sm', 'lg', 'xl'].map(
+  (size) => `:where(${pendingAvatar}[size="${size}"]) {
+  inline-size: var(--ki-avatar-${size}-size);
+  block-size: var(--ki-avatar-${size}-size);
+}`,
+);
 const pageContractCss = `:root {
   background-color: var(--ki-surface-base);
   color: var(--ki-text-high-em);
@@ -361,6 +371,14 @@ const pageContractCss = `:root {
 :where(${PRE_REGISTRATION_BLOCKS.join(', ')}):where(:not(:defined)) {
   display: block;
 }
+
+:where(${pendingAvatar}) {
+  display: inline-flex;
+  inline-size: var(--ki-avatar-md-size);
+  block-size: var(--ki-avatar-md-size);
+}
+
+${avatarSizeFallbacks.join('\n\n')}
 
 :where(ki-link:not(:defined) > a[href]) {
   color: var(--ki-link-fg, var(--ki-text-primary-high-em));

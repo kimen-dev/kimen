@@ -103,3 +103,11 @@ Feature: ki-empty-state explains an empty view
     Given an empty projects page in either theme
     When the application selects the card surface for its empty state
     Then the message keeps the same distance from the card edge as card content
+
+  # S15
+  Scenario: A localized empty region and its neighboring action keep their positions
+    Given a narrow or wide page reserves its empty region using the translated message
+    And a neighboring button is present in the initial HTML
+    When the empty state registers
+    Then the localized region and the neighboring button keep their initial boxes
+    And the region can grow with the message

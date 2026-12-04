@@ -167,6 +167,7 @@ behind the default-off imperative-focus flag.
 | S12 | Applies | Embedded content leaves the surrounding surface visible. |
 | S13 | Applies | Card surface uses the themed fill. |
 | S14 | Applies | Card surface uses the card inset. |
+| S15 | Not applicable | Native EmptyState lays out translated content when it mounts, without a pre-registration HTML phase. |
 
 ### ki-image
 

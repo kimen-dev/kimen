@@ -820,9 +820,15 @@ function contextDeclarations({ base, baseModes, densities = new Map(), overrides
 // registers.
 const PRE_REGISTRATION =
   /^:where\(ki-[a-z0-9]+(?:-[a-z0-9]+)*(?:,ki-[a-z0-9]+(?:-[a-z0-9]+)*)*\):where\(:not\(:defined\)\)$/u;
+const PENDING_AVATAR =
+  ':where(ki-avatar:is(:not(:defined),:not(.hydrated)):not([hidden],ki-avatar-group>ki-avatar))';
 
 function isPreRegistrationLayout(rule, property, value) {
-  return PRE_REGISTRATION.test(rule.selector) && property === 'display' && value === 'block';
+  return (
+    property === 'display' &&
+    ((PRE_REGISTRATION.test(rule.selector) && value === 'block') ||
+      (rule.selector === PENDING_AVATAR && value === 'inline-flex'))
+  );
 }
 
 /**

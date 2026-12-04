@@ -493,6 +493,16 @@ const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
   mcpServer: { raw: 806, brotli: 322 },
 };
 
+// The standalone avatar reservation measures 520 B Brotli in base.css and
+// 34,665 B / 60,997 B on the full-sheet fixture pages. MCP embeds the same
+// CSS: 1,988,888 B raw in Apps and 4,431,715 B in startup. Keep 64 B headroom.
+const INITIAL_HTML_GEOMETRY_SHARED_DELTAS = {
+  tokenStylesheets: { base: 184 },
+  fullSheetPages: { button: 149, tenComponents: 113 },
+  mcpApps: { raw: 1062 },
+  mcpServer: { raw: 1112 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -536,6 +546,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_NAVIGATION_B_SHARED_DELTAS,
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
+    INITIAL_HTML_GEOMETRY_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
