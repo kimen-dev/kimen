@@ -289,10 +289,9 @@ it('generates the Display link and Data call shapes together from the landed man
   ).toEqual([]);
 });
 
-it('records the retained legacy weekday lists and the native parser boundary', () => {
+it('records the shared weekday resolver and opt-in native validation', () => {
   const spec = read('specs/288-react-native-data-leaf/spec.md');
   const decision = spec.match(/## Weekday lookup and web parity\n([\s\S]*?)(?=\n## )/u)?.[1];
-  expect(decision).toContain('byte-identical to `c91c5521`');
-  expect(decision).toContain('native-only');
-  expect(decision).toContain('209,952');
+  expect(decision).toContain('CLDR 49');
+  expect(decision).toContain('registerLocaleSubdivisions()');
 });
