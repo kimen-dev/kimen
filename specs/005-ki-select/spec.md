@@ -494,7 +494,9 @@ Feature: Select
   still determine the first selection while the component loads. This applies to
   the per-tag modules, npm loader, and site's lazy bundle. The authored attribute
   supplies the reset value. Omission leaves the placeholder and no submitted form
-  entry (S34).
+  entry (S34). Editing an option's label, language, or direction preserves the
+  selection and submitted value, including when the field is unselected or
+  when the selected option originally used its label as its value (S24, S25, S33).
 - **FR-005**: A user commit MUST dispatch composed `input` and `change`
   events that cross the shadow boundary, with native-select parity;
   no component-specific `ki-` events are introduced in v1. Only user

@@ -61,7 +61,9 @@ app that wants a pre-selected option sets the SELECT's `value`.
 
 An option's HTML `lang` and `dir` apply to its popup row and selected label.
 Updates and removals are mirrored silently. Absent attributes inherit from
-the surrounding select (S33).
+the surrounding select (S33). Editing the label or its language or direction
+preserves the selection and submitted value. For an option without an explicit
+value, its current label supplies the value when that option is selected.
 
 An explicit `value=""` attribute or an empty property write selects the
 first empty-valued option once it is available, even when the live property

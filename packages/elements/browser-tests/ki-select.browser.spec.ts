@@ -467,6 +467,58 @@ describe('ki-select in a real browser', () => {
     expect(events).not.toHaveBeenCalled();
   });
 
+  it('S24 S25 S33 keeps the placeholder and omits the entry when remaining options are localized', async () => {
+    const { el, form } = await mountForm('value="fr"');
+    const events = vi.fn();
+    el.addEventListener('input', events);
+    el.addEventListener('change', events);
+    trigger(el).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(trigger(el)).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{Home}{Enter}');
+    await expect.poll(() => valueText(el)).toBe('Spain');
+    expect(new FormData(form).get('country')).toBe('es');
+    events.mockClear();
+
+    const spain = el.querySelector('ki-option[value="es"]');
+    const france = el.querySelector('ki-option[value="fr"]');
+    if (!spain || !france) throw new Error('missing localization options');
+    spain.remove();
+    await expect.poll(() => valueText(el)).toBe('Choose a country');
+    expect(new FormData(form).has('country')).toBe(false);
+
+    france.setAttribute('lang', 'fr');
+    await expect.poll(() => rowAt(el, 0).lang).toBe('fr');
+    expect(valueText(el)).toBe('Choose a country');
+    expect(new FormData(form).has('country')).toBe(false);
+
+    france.setAttribute('dir', 'ltr');
+    france.textContent = 'France métropolitaine';
+    await expect.poll(() => rowAt(el, 0).textContent).toBe('France métropolitaine');
+    expect(rowAt(el, 0).querySelector('span')?.dir).toBe('ltr');
+    expect(valueText(el)).toBe('Choose a country');
+    expect(el.value).toBe('');
+    expect(new FormData(form).has('country')).toBe(false);
+    expect(events).not.toHaveBeenCalled();
+  });
+
+  it('S24 S25 S33 updates a selected label without changing its implicit submitted value', async () => {
+    const { el, form } = await mountForm('value="France"', '<ki-option>France</ki-option>');
+    const events = vi.fn();
+    el.addEventListener('input', events);
+    el.addEventListener('change', events);
+    expect(new FormData(form).get('country')).toBe('France');
+    const option = el.querySelector('ki-option');
+    if (!option) throw new Error('missing localized option');
+    option.textContent = 'Frankreich';
+    option.setAttribute('lang', 'de');
+
+    await expect.poll(() => valueText(el)).toBe('Frankreich');
+    expect(el.value).toBe('France');
+    expect(new FormData(form).get('country')).toBe('France');
+    expect(events).not.toHaveBeenCalled();
+  });
+
   it('S11 resolves a value assigned as a property before options are slotted (framework path)', async () => {
     // Frameworks (React/Vue/Angular) set the `value` PROPERTY after the host
     // connects and often before child <ki-option>s upgrade. The requested value
