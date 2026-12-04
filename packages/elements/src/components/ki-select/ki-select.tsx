@@ -345,7 +345,10 @@ export class KiSelect {
     next: string | null | undefined,
     previous: string | undefined,
   ): void {
-    if (this.projecting || previous === undefined) return;
+    // Stencil wires the default into its setter during host registration,
+    // before it attaches internals. Later writes can follow an undefined prop.
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Stencil calls the hook during construction
+    if (!this.internals || this.projecting) return;
     if (!this.listboxElement) {
       this.pendingValue = next ?? undefined;
     } else if (next === '' && next === previous) {
