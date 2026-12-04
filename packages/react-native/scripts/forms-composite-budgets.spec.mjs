@@ -3,8 +3,14 @@ import { expect, it } from 'vitest';
 import budgets from '../size-budgets.json' with { type: 'json' };
 import { bundleNativeEntry } from './size.mjs';
 
-it('enforces the KiForm consumer cap', () => {
-  expect(budgets['./ki-form']).toBe(13_256);
+it.each([
+  ['./ki-form', 12_373],
+  ['./ki-wizard', 15_751],
+  ['./ki-wizard-step', 12_944],
+  ['./ki-calendar', 10_394],
+  ['./ki-date-picker', 13_482],
+])('enforces the %s consumer cap', (entry, cap) => {
+  expect(budgets[entry]).toBe(cap);
 });
 
 it('keeps decorated number formats out of the KiForm consumer bundle', () => {
