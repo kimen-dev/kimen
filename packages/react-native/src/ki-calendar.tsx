@@ -25,7 +25,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Control } from './control.js';
 import { useDisclosurePresentation } from './disclosure-presentation.js';
-import { formComposite, formContrast, formInk } from './form-contrast.js';
+import { formBackdrop, formComposite, formContrast, formInk } from './form-contrast.js';
 import { resolveKiCalendarEventProps } from './generated/ki-calendar-event.js';
 import type { KiCalendarEventProps } from './generated/ki-calendar-event.js';
 import { resolveKiCalendarProps } from './generated/ki-calendar.js';
@@ -65,26 +65,23 @@ const calendarAction = {
 } as const;
 
 function eventMarkPaint(tokens: NativeTokens, mark: string, fill: string) {
-  const surface = tokens['ki-calendar-bg'];
-  const page = tokens['ki-surface-s0'];
-  const backdrop = formComposite(fill, formComposite(surface, page));
-  if (formContrast(mark, backdrop, page) >= 3) return { color: mark, keylines: [] };
+  const backdrop = formBackdrop(
+    tokens['ki-surface-base'],
+    tokens['ki-surface-s0'],
+    tokens['ki-calendar-bg'],
+    fill,
+  );
+  if (backdrop.contrast(mark) >= 3) return { color: mark, keylines: [] };
 
-  const outer = formInk(tokens, surface, backdrop);
-  if (formContrast(mark, outer, backdrop) >= 3) return { color: mark, keylines: [outer] };
-
+  // The farther opaque endpoint from the row always clears 3:1.
   const light = tokens['ki-surface-white'];
   const dark = tokens['ki-surface-black'];
-  const keyline = formComposite(outer, backdrop);
-  const score = (ink: string) =>
-    Math.min(formContrast(ink, outer, backdrop), formContrast(mark, ink, keyline));
-  const darkRatio = score(dark);
-  const lightRatio = score(light);
-  if (Math.max(darkRatio, lightRatio) < 3) {
-    // The row already contrasts with the outer keyline as it is painted here.
-    return { color: backdrop, keylines: [outer] };
-  }
-  return { color: mark, keylines: [outer, darkRatio >= lightRatio ? dark : light] };
+  const [keyline, opposite] =
+    backdrop.contrast(dark) >= backdrop.contrast(light) ? [dark, light] : [light, dark];
+  if (formContrast(mark, keyline, keyline) >= 3) return { color: mark, keylines: [keyline] };
+  if (formContrast(mark, opposite, opposite) >= 3)
+    return { color: mark, keylines: [keyline, opposite] };
+  return { color: backdrop.color, keylines: [keyline] };
 }
 
 function CalendarEventMark({

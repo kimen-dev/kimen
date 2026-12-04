@@ -1,13 +1,34 @@
 // @native:ki-calendar
 // @spec:234-ki-calendar
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
 import { KiCalendar } from '@kimen/react-native/ki-calendar';
 import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, processColor } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { first, state, styles } from './support.js';
 import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
+
+// Reuse Catalog's pinned property-test library in the workspace.
+const catalogTestTools = createRequire(resolve(__dirname, '../../catalog/package.json'));
+
+interface Arbitrary<Value> {
+  map<Output>(transform: (value: Value) => Output): Arbitrary<Output>;
+}
+
+interface PropertyTools {
+  integer(bounds: { min: number; max: number }): Arbitrary<number>;
+  constant(value: number): Arbitrary<number>;
+  oneof(...values: Arbitrary<number>[]): Arbitrary<number>;
+  tuple(...values: Arbitrary<number>[]): Arbitrary<number[]>;
+  record<Fields>(fields: { [Key in keyof Fields]: Arbitrary<Fields[Key]> }): Arbitrary<Fields>;
+  asyncProperty<Value>(value: Arbitrary<Value>, check: (value: Value) => Promise<void>): object;
+  assert(property: object, settings: { numRuns: number; seed: number }): Promise<void>;
+}
+
+const fc = catalogTestTools('fast-check') as PropertyTools;
 
 it('S5 distinguishes today from the selected date and keeps its underline when selected', async () => {
   jest.useFakeTimers({ now: new Date(2026, 10, 19, 12) });
@@ -312,6 +333,7 @@ it.each([
   { fill: '#ffffff', surface: '#ffffff' },
   { fill: '#8a8a8a', surface: '#00000089' },
   { fill: '#8a8a8a80', surface: '#00000089' },
+  { fill: '#b7b7b7f1', surface: '#00000076' },
 ])(
   'S5 keeps a translucent event mark visible over $fill and $surface',
   async ({ fill, surface }) => {
@@ -344,9 +366,55 @@ it.each([
     expect(result.fill).toEqual(painted(fill, calendarBackdrop));
     expect(Math.min(...result.ratios)).toBeGreaterThanOrEqual(3);
     expect(result.colors.length).toBeGreaterThan(1);
-    expect(paintColor(result.colors.at(-1)).opacity).toBe(1);
+    expect(result.colors.every((ink) => paintColor(ink).opacity === 1)).toBe(true);
   },
 );
+
+it('S5 meets non-text contrast across varied alpha stacks', async () => {
+  const toHex = (channels: number[]) =>
+    `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+  const byte = fc.integer({ min: 0, max: 255 });
+  const alpha = fc.oneof(fc.constant(0), fc.constant(255), byte);
+  const rgba = fc.tuple(byte, byte, byte, alpha).map(toHex);
+  const rgb = fc.tuple(byte, byte, byte).map(toHex);
+  const stacks = fc.record({ mark: rgba, fill: rgba, surface: rgba, page: rgba, canvas: rgb });
+  const date = '2026-11-18';
+  const component = (
+    <KiCalendar
+      date={date}
+      view="day"
+      locale="en-US"
+      events={[{ id: 'release', title: 'Review', start: date, calendar: 'D' }]}
+    />
+  );
+  const view = await render(dataView(component, [calendar], { scheme: 'light' }));
+  const event = () => screen.getByRole('button', { name: 'Review, All day, D' });
+  await fireEvent(event(), 'pressIn');
+  const size = calendar.select({ scheme: 'light' })['ki-calendar-event-mark-size'];
+
+  await fc.assert(
+    fc.asyncProperty(stacks, async ({ mark, fill, surface, page, canvas }) => {
+      await view.rerender(
+        dataView(component, [calendar], {
+          scheme: 'light',
+          tokens: {
+            'ki-calendar-series-1': mark,
+            'ki-button-quaternary-neutral-active-bg': fill,
+            'ki-calendar-bg': surface,
+            'ki-surface-s0': page,
+            'ki-surface-base': canvas,
+          },
+        }),
+      );
+      const calendarBackdrop = painted(surface, painted(page, paintColor(canvas).rgb));
+      const result = eventMarkPaint(event(), size, calendarBackdrop);
+      expect(result.fill).toEqual(painted(fill, calendarBackdrop));
+      expect(result.ratios.length).toBeGreaterThan(0);
+      expect(Math.min(...result.ratios)).toBeGreaterThanOrEqual(3);
+    }),
+    { numRuns: 2_000, seed: 234_005 },
+  );
+}, 60_000);
 
 it.each(profiles)(
   'S5 keeps a distinct current-day cue through focus and press in %s',

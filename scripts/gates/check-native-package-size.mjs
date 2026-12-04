@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 
 import { nativeThemeExports } from '../../packages/react-native/scripts/tokens/theme-entries.mjs';
 
-// The Calendar backdrop fix measures 698,616 B packed with bundled zlib and 3,261,197 B unpacked.
-const limits = { size: 698_631, unpackedSize: 3_261_261 };
+// The Calendar opaque-keyline fix measures 699,526 B packed with bundled zlib and 3,261,783 B unpacked.
+const limits = { size: 699_590, unpackedSize: 3_261_847 };
 const [pack] = JSON.parse(
   execFileSync(
     'npm',
