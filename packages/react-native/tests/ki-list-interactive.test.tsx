@@ -584,7 +584,6 @@ it.each([
     title: 'importantForAccessibility no-hide-descendants',
     props: { importantForAccessibility: 'no-hide-descendants' },
   },
-  { title: 'importantForAccessibility no', props: { importantForAccessibility: 'no' } },
   { title: 'aria-hidden', props: { 'aria-hidden': true } },
 ] as const)('S9 uses the row name when trailing content is hidden by $title', async ({ props }) => {
   await renderThemed(

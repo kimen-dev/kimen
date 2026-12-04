@@ -25,6 +25,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ViewProps, ViewStyle } from 'react-native';
 
+import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
 import {
   countAuthoredControls,
   hasAuthoredName,
@@ -51,16 +52,6 @@ function hasTextOrContent(content: ReactNode): boolean {
   return overlayTextRuns(content).some((entry) => typeof entry !== 'string' || entry.trim() !== '');
 }
 
-function hiddenFromAccessibility(props: ViewProps): boolean {
-  return (
-    StyleSheet.flatten(props.style)?.display === 'none' ||
-    props.accessibilityElementsHidden === true ||
-    props['aria-hidden'] === true ||
-    props.importantForAccessibility === 'no-hide-descendants' ||
-    props.importantForAccessibility === 'no'
-  );
-}
-
 function rowText(content: ReactNode, separator = ' ', forTrailingControl = false): string {
   return overlayTextRuns(content)
     .map((entry) => {
@@ -70,10 +61,10 @@ function rowText(content: ReactNode, separator = ' ', forTrailingControl = false
       const props = node.props;
       if (isAuthoredControl(node)) return '';
       const hidden = forTrailingControl
-        ? hiddenFromAccessibility(props)
+        ? isAccessibilitySubtreeHidden(props)
         : StyleSheet.flatten(props.style)?.display === 'none';
       if (hidden) return '';
-      if (forTrailingControl) {
+      if (forTrailingControl && props.importantForAccessibility !== 'no') {
         const name = props['aria-label'] ?? props.accessibilityLabel;
         if (name !== undefined) return name;
         if (isAccessibilityIcon(node.type) && getIcon(props.name))
@@ -94,7 +85,8 @@ function hasExposedContent(content: ReactNode): boolean {
     if (!isValidElement<ViewProps & Pick<KiIconProps, 'label' | 'name'>>(node))
       return typeof node === 'number' || typeof node === 'bigint';
     const props = node.props;
-    if (hiddenFromAccessibility(props)) return false;
+    if (isAccessibilitySubtreeHidden(props)) return false;
+    if (props.importantForAccessibility === 'no') return hasExposedContent(props.children);
     if (isAccessibilityIcon(node.type))
       return iconAccessibilityLabel(props.label) !== undefined && Boolean(getIcon(props.name));
     // Opaque components can expose content through their own rendering.

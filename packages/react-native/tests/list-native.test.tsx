@@ -119,15 +119,22 @@ it('S5 clears authored multiple choices with an explicit empty array on the same
 it.each([
   { name: 'Remove', text: 'Remove', explicit: undefined, wrapped: true },
   { name: 'Remove', text: 'Remove', explicit: undefined, wrapped: true, passive: true },
+  { name: 'Remove', text: 'Remove', explicit: undefined, skipWrapper: true },
   { name: 'North', text: undefined, explicit: undefined },
   { name: 'Remove region', text: 'Remove', explicit: 'Remove region' },
 ])(
   'S10 keeps nested and hidden text out of the trailing name $name',
-  async ({ name, text, explicit, wrapped, passive }) => {
+  async ({ name, text, explicit, wrapped, passive, skipWrapper }) => {
     const remove = jest.fn();
     const button = (
       <Pressable key="remove" role="button" accessibilityLabel={explicit} onPress={remove}>
-        <View role="none">{text && <Text>{text}</Text>}</View>
+        <View
+          role="none"
+          importantForAccessibility={skipWrapper ? 'no' : undefined}
+          accessibilityLabel={skipWrapper ? 'Decorative wrapper' : undefined}
+        >
+          {text && <Text>{text}</Text>}
+        </View>
         <View accessibilityElementsHidden accessibilityLabel="Decorative preview" />
         <View>
           <Text accessibilityRole="link" onPress={jest.fn()}>
