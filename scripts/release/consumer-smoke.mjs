@@ -568,11 +568,26 @@ export async function withCandidateTarballs(
 export function smokeCandidate(options) {
   return withCandidateTarballs(options, async ({ manifest, tarballs }) => {
     const inputs = { tarballs, version: manifest.version, cache: options.cache };
-    const generative = await smokeGenerativeConsumer(inputs);
+    const outcomes = [];
+    let failed = false;
+    async function probe(label, runProbe) {
+      try {
+        const report = await runProbe();
+        outcomes.push(`${label}: passed`);
+        return report;
+      } catch (error) {
+        failed = true;
+        outcomes.push(`${label}: failed: ${error.message}`);
+      }
+    }
+    const generative = await probe('GenUI', () => smokeGenerativeConsumer(inputs));
     const wrappers = {};
     for (const consumer of WRAPPER_CONSUMERS) {
-      wrappers[consumer.name] = await smokeWrapperConsumer({ ...inputs, consumer });
+      wrappers[consumer.name] = await probe(consumer.name, () =>
+        smokeWrapperConsumer({ ...inputs, consumer }),
+      );
     }
+    if (failed) fail(outcomes.join('\n'));
     return { version: manifest.version, generative, wrappers };
   });
 }

@@ -13,12 +13,33 @@ import {
   probeGenerativeModules,
   probeWrapperConsumer,
   runGenerativeProbe,
+  smokeCandidate,
   smokeGenerativeConsumer,
   verifyInstalledPackages,
   WRAPPER_CONSUMERS,
 } from '../release/consumer-smoke.mjs';
 
 const version = '1.2.3';
+
+test('a candidate smoke reports GenUI and all wrapper failures in one run', async (t) => {
+  const root = await temporaryDirectory(t, 'kimen-multiple-consumer-failures-');
+  const archivePath = join(root, 'candidate.tar');
+  const fixture = spawnSync('tar', ['-cf', archivePath, '-C', root, '.'], { encoding: 'utf8' });
+  assert.equal(fixture.status, 0, fixture.stderr);
+  await assert.rejects(
+    smokeCandidate({
+      archivePath,
+      verify: async () => ({ manifest: { version, packages: [] } }),
+    }),
+    (error) => {
+      assert.match(error.message, /GenUI: failed.*no tarball for @kimen\/elements/u);
+      assert.match(error.message, /@kimen\/react: failed.*no tarball for @kimen\/react/u);
+      assert.match(error.message, /@kimen\/vue: failed.*no tarball for @kimen\/vue/u);
+      assert.match(error.message, /@kimen\/angular: failed.*no tarball for @kimen\/angular/u);
+      return true;
+    },
+  );
+});
 
 async function temporaryDirectory(t, prefix) {
   const directory = await realpath(await mkdtemp(join(tmpdir(), prefix)));
