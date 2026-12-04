@@ -19,12 +19,16 @@ import {
   useState,
 } from 'react';
 import type { ReactNode } from 'react';
-import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 import { passiveAccessibility } from './ai-passive-focus.js';
 import { CompositeAction } from './composite-action.js';
-import { ConversationTranscript, conversationMessageReader } from './conversation-context.js';
+import {
+  ConversationTranscript,
+  conversationMessage,
+  conversationReader,
+} from './conversation-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { announceFeedback } from './feedback-announcement.js';
 import { resolveKiConversationProps } from './generated/ki-conversation.js';
@@ -33,37 +37,11 @@ import type { KiConversationProps } from './generated/ki-conversation.js';
 import { nativeContent } from './native-content.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
-import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiConversationProps } from './generated/ki-conversation.js';
 
 type TranscriptItem = ReturnType<typeof Children.toArray>[number];
-const transcriptContainers: ReadonlySet<ReturnType<typeof cloneElement>['type']> = new Set([
-  Text,
-  View,
-  ScrollView,
-  Pressable,
-]);
-
-function transcriptText(children: ReactNode, inline = false): string {
-  const runs = overlayTextRuns(children).map((run) => {
-    if (typeof run === 'string') return run;
-    if (
-      isValidElement<{ children?: ReactNode }>(run.node) &&
-      transcriptContainers.has(run.node.type)
-    )
-      return transcriptText(run.node.props.children, run.node.type === Text);
-    return '';
-  });
-  return inline
-    ? runs.join('')
-    : runs
-        .map((run) => run.trim())
-        .filter(Boolean)
-        .join(' ');
-}
-
 function transcriptItems(children: ReactNode, scope = ''): TranscriptItem[] {
   return Children.toArray(children).flatMap((node) => {
     if (!isValidElement<{ children?: ReactNode }>(node)) return [node];
@@ -76,7 +54,7 @@ function transcriptItems(children: ReactNode, scope = ''): TranscriptItem[] {
 
 function transcriptMessage(item: TranscriptItem) {
   if (!isValidElement<KiMessageProps>(item)) return undefined;
-  const read = conversationMessageReader(item.type);
+  const read = conversationReader(item.type, conversationMessage);
   return read ? { props: item.props, read } : undefined;
 }
 
@@ -100,8 +78,7 @@ function useTranscriptAnnouncements(items: readonly TranscriptItem[]) {
       committed.set(key, streaming);
       if (previous && !streaming && previous.get(key) !== false) {
         const name = messageAuthor(props.messageRole ?? 'assistant', props.author);
-        const body =
-          props.announcementText ?? read(props.children) ?? transcriptText(props.children);
+        const body = props.announcementText ?? read(props.children);
         announceFeedback(body ? `${name}. ${body}` : name, false);
       }
     });

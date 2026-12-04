@@ -18,11 +18,13 @@ import type { TextProps, TextStyle } from 'react-native';
 import { plainText } from './ai-content.js';
 import { DisclosureAction } from './ai-disclosure.js';
 import { passiveAccessibility } from './ai-passive-focus.js';
+import { conversationMarkdown } from './conversation-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiMarkdownProps } from './generated/ki-markdown.js';
 import type { KiMarkdownProps } from './generated/ki-markdown.js';
 import { KiDivider } from './ki-divider.js';
 import { KiNote } from './ki-note.js';
+import { markdownAnnouncement } from './markdown-announcement.js';
 import { MarkdownCode } from './markdown-code.js';
 import { navigateNative } from './navigation.js';
 import { separatorBoundary } from './separator-paint.js';
@@ -474,3 +476,5 @@ export function KiMarkdown(props: KiMarkdownProps) {
     </View>
   );
 }
+
+Object.defineProperty(KiMarkdown, conversationMarkdown, { value: markdownAnnouncement });

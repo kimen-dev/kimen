@@ -17,17 +17,13 @@ import type { ViewStyle } from 'react-native';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { passiveAccessibility } from './ai-passive-focus.js';
 import { CompositeAction } from './composite-action.js';
+import { transcriptText } from './conversation-content.js';
 import { ConversationTranscript, conversationMessage } from './conversation-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { announceFeedback } from './feedback-announcement.js';
 import { formInk } from './form-contrast.js';
 import { resolveKiMessageProps } from './generated/ki-message.js';
 import type { KiMessageProps } from './generated/ki-message.js';
-import {
-  MessageMarkdown,
-  messageMarkdownAnnouncement,
-  messageMarkdownSource,
-} from './message-markdown.js';
 import { nativeContent } from './native-content.js';
 import { separatorBoundary } from './separator-paint.js';
 import { useOverlayValue } from './overlay-value.js';
@@ -65,7 +61,6 @@ export function KiMessage(props: KiMessageProps) {
   const [selected, setSelected] = useOverlayValue(feedback, Object.hasOwn(props, 'feedback'));
   const [pendingFeedback, setPendingFeedback] = useState<KiMessageProps['feedback']>();
   const name = messageAuthor(role, author);
-  const markdown = messageMarkdownSource(children);
   const assistant = role === 'assistant';
   const event = role === 'event';
   const toolbar = assistant && actionsLabel?.trim();
@@ -219,11 +214,7 @@ export function KiMessage(props: KiMessageProps) {
           }}
         >
           {event && !!iconName && glyph(iconName, ink)}
-          {markdown ? (
-            <MessageMarkdown source={markdown} streaming={streaming} body={body} />
-          ) : (
-            nativeContent(children, { ...body, flexShrink: 1 })
-          )}
+          {nativeContent(children, { ...body, flexShrink: 1 })}
           {streaming && (
             <View
               testID="kimen-message-caret"
@@ -322,6 +313,6 @@ export function KiMessage(props: KiMessageProps) {
   );
 }
 
-Object.defineProperty(KiMessage, conversationMessage, { value: messageMarkdownAnnouncement });
+Object.defineProperty(KiMessage, conversationMessage, { value: transcriptText });
 
 canonicalGenUiViews.set(KiMessage, 'ki-message');

@@ -130,6 +130,18 @@ visibility state when the overlay has its own action.
 
 See [spec 286](../../specs/286-react-native-ai-leaves/spec.md) for native behavior
 and the inherited web scenarios.
+## Conversation messages
+
+Compose Markdown explicitly, as on the web. Plain strings in a `KiMessage` body stay literal for every role. Supply `KiMarkdown` as a child to format a reply.
+
+```tsx
+<KiMessage streaming={streaming}>
+  <KiMarkdown streaming={streaming} srcText={reply} />
+</KiMessage>
+```
+
+In a guarded GenUI spec, compose a registered `ki-markdown` node inside `ki-message`. Its destinations use the surface's `allowedUrlOrigins` policy.
+
 ## Overlays and feedback
 
 Import the component and the matching theme group by tag. Supply the alert's
