@@ -125,6 +125,10 @@ Select retains the choice on the reconciled React row. Unkeyed arrays
 reconcile by position. Give `KiOption` rows stable keys when inserting,
 removing or reordering them.
 
+For an option rendered by your own component, supply `KiOption label` for collapsed text and typeahead and `accessibilityLabel` for the spoken name. The picker preserves your component in the row. Give custom `KiListItem` trailing actions their own accessible name.
+
+For custom `KiChip` content, supply `label` or `accessibilityLabel` to name its actions. Use `removeAriaLabel` to supply the full removal action name.
+
 [Form composites and applicability](../../specs/281-react-native-form-composites/spec.md)
 
 ## AI leaf views
@@ -187,6 +191,8 @@ Compose Markdown explicitly, as on the web. Plain strings in a `KiMessage` body 
 ```
 
 In a guarded GenUI spec, compose a registered `ki-markdown` node inside `ki-message`. Its destinations use the surface's `allowedUrlOrigins` policy.
+
+Completion speech comes from plain authored text or the source of a directly composed `KiMarkdown`. When a custom component supplies the reply body, pass the full spoken reply as `KiMessage announcement`. Keep `streaming` enabled until that announcement is ready. `KiConversation replyAnnouncementLabel` localizes the generic “Assistant replied” notice for a reply with no declared speech source. Existing `announcementText` supplies the spoken body after the author name.
 
 When a native conversation announces a completed reply, it includes the state of Markdown tasks. Pass `taskCheckedLabel` and `taskUncheckedLabel` to `KiMarkdown` to localize the spoken states. The defaults are “Checked” and “Unchecked”.
 

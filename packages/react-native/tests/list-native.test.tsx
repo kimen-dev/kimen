@@ -13,6 +13,31 @@ import { renderThemed, state, themed } from './support.js';
 const theme = { groups: [tokens, item] };
 const option = (name: string) => screen.getByLabelText(name);
 
+it('S11 keeps an accessibility-hidden trailing action touchable beside a link', async () => {
+  const remove = jest.fn();
+  const onNavigate = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        href="/north"
+        end={
+          <Pressable testID="remove" aria-hidden onPress={remove}>
+            <Text>Remove</Text>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    { ...theme, onNavigate },
+  );
+  await fireEvent.press(screen.getByTestId('remove', { includeHiddenElements: true }));
+  expect(remove).toHaveBeenCalledTimes(1);
+  expect(onNavigate).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('link', { name: 'North' }));
+  expect(onNavigate.mock.calls).toEqual([['/north']]);
+});
+
 it('S5 S6 projects host changes silently on the mounted list and never selects on focus', async () => {
   const onKiChange = jest.fn();
   const entries = [
@@ -129,14 +154,23 @@ it.each([
     const remove = jest.fn();
     const LabelWrapper = scroll ? ScrollView : View;
     const button = (
-      <Pressable key="remove" role="button" accessibilityLabel={explicit} onPress={remove}>
-        <LabelWrapper
-          role="none"
-          importantForAccessibility={skipWrapper ? 'no' : undefined}
-          accessibilityLabel={skipWrapper ? 'Decorative wrapper' : undefined}
-        >
-          {text && <Text>{text}</Text>}
-        </LabelWrapper>
+      <Pressable
+        key="remove"
+        role="button"
+        accessibilityLabel={explicit ?? (skipWrapper || scroll ? text : undefined)}
+        onPress={remove}
+      >
+        {skipWrapper || scroll ? (
+          <LabelWrapper
+            role="none"
+            importantForAccessibility={skipWrapper ? 'no' : undefined}
+            accessibilityLabel={skipWrapper ? 'Decorative wrapper' : undefined}
+          >
+            {text && <Text>{text}</Text>}
+          </LabelWrapper>
+        ) : (
+          text && <Text>{text}</Text>
+        )}
         <View accessibilityElementsHidden accessibilityLabel="Decorative preview" />
         <View>
           <Text accessibilityRole="link" onPress={jest.fn()}>

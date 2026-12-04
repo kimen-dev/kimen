@@ -12,7 +12,6 @@ import {
   cloneElement,
   Fragment,
   isValidElement,
-  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -25,11 +24,9 @@ import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 import { passiveAccessibility } from './passive-focus.js';
 import { CompositeAction } from './composite-action.js';
-import {
-  ConversationTranscript,
-  conversationMessage,
-  conversationReader,
-} from './conversation-context.js';
+import { ConversationTranscript } from './conversation-context.js';
+import { conversationMessage, hasConversationMarker } from './conversation-markers.js';
+import { messageSourceText } from './conversation-content.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { announceFeedback } from './feedback-announcement.js';
 import { resolveKiConversationProps } from './generated/ki-conversation.js';
@@ -55,97 +52,48 @@ function transcriptItems(children: ReactNode, scope = ''): TranscriptItem[] {
 
 function transcriptMessage(item: TranscriptItem) {
   if (!isValidElement<KiMessageProps>(item)) return undefined;
-  const read = conversationReader(item.type, conversationMessage);
-  return read ? { props: item.props, read } : undefined;
+  return hasConversationMarker(item.type, conversationMessage) ? item.props : undefined;
 }
 
 function itemKey(item: TranscriptItem, index: number): string {
   return isValidElement(item) && item.key !== null ? item.key : String(index);
 }
 
-function useTranscriptAnnouncements(items: readonly TranscriptItem[]) {
+function useTranscriptAnnouncements(
+  items: readonly TranscriptItem[],
+  replyAnnouncementLabel: string,
+) {
   const prior = useRef<ReadonlyMap<string, boolean> | undefined>(undefined);
-  const mounted = useRef(new Map<string, () => string | undefined>());
-  const pending = useRef(
-    new Map<
-      string,
-      {
-        message: NonNullable<ReturnType<typeof transcriptMessage>>;
-        requiresMounted: boolean;
-      }
-    >(),
-  );
-  const flush = useCallback(() => {
-    for (const [
-      key,
-      {
-        message: { props, read },
-        requiresMounted,
-      },
-    ] of pending.current) {
-      const readMounted = mounted.current.get(key);
-      if (requiresMounted && !readMounted && props.announcementText === undefined) continue;
-      const body =
-        props.announcementText ?? (readMounted ? readMounted() : (read(props.children) ?? ''));
-      if (body === undefined) continue;
-      pending.current.delete(key);
-      const name = messageAuthor(props.messageRole ?? 'assistant', props.author);
-      announceFeedback(body ? `${name}. ${body}` : name, false);
-    }
-  }, []);
-
-  const speech = useMemo(() => {
-    const changed = () => {
-      if (pending.current.size) void Promise.resolve().then(flush);
-    };
-    return {
-      changed,
-      register(key: string, read: () => string | undefined) {
-        mounted.current.set(key, read);
-        changed();
-        return () => {
-          mounted.current.delete(key);
-        };
-      },
-    };
-  }, [flush]);
-
   useEffect(() => {
     const previous = prior.current;
     const committed = new Map<string, boolean>();
     prior.current = committed;
     items.forEach((item, index) => {
-      const message = transcriptMessage(item);
-      if (!message) return;
-      const { props } = message;
+      const props = transcriptMessage(item);
+      if (!props) return;
       const key = itemKey(item, index);
       const streaming = props.streaming === true;
       committed.set(key, streaming);
-      const waiting = pending.current.get(key);
-      if (!streaming && (waiting || (previous && previous.get(key) !== false))) {
-        pending.current.set(key, {
-          message,
-          requiresMounted: waiting?.requiresMounted ?? mounted.current.has(key),
-        });
+      if (!previous || streaming || previous.get(key) === false) return;
+      const explicit = props.announcement?.trim();
+      if (explicit) {
+        announceFeedback(explicit, false);
+        return;
       }
+      const role = props.messageRole ?? 'assistant';
+      const name = messageAuthor(role, props.author);
+      const body = props.announcementText ?? messageSourceText(props.children);
+      announceFeedback(
+        body ? `${name}. ${body}` : isAssistantReplyRole(role) ? replyAnnouncementLabel : name,
+        false,
+      );
     });
-    for (const key of pending.current.keys()) {
-      if (committed.get(key) !== false) pending.current.delete(key);
-    }
-    flush();
-  }, [items, flush]);
-
-  useEffect(() => {
-    const queued = pending.current;
-    return () => {
-      queued.clear();
-    };
-  }, []);
-  return speech;
+  }, [items, replyAnnouncementLabel]);
 }
 
 export function KiConversation(props: KiConversationProps) {
-  const { children, jumpLabel, label, stickToBottom } = resolveKiConversationProps(props);
+  const { children, jumpLabel, label, replyAnnouncementLabel, stickToBottom } =
+    resolveKiConversationProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-conversation', 'ki-button');
   const list = useRef<FlatList<TranscriptItem>>(null);
   const heading = useRef<OverlayFocusTarget>(null);
@@ -162,10 +110,10 @@ export function KiConversation(props: KiConversationProps) {
   });
   const [away, setAway] = useState(false);
   const items = useMemo(() => transcriptItems(children), [children]);
-  const speech = useTranscriptAnnouncements(items);
+  useTranscriptAnnouncements(items, replyAnnouncementLabel);
   let latest = -1;
   items.forEach((item, index) => {
-    const message = transcriptMessage(item)?.props;
+    const message = transcriptMessage(item);
     if (message && isAssistantReplyRole(message.messageRole)) latest = index;
   });
 
@@ -258,9 +206,7 @@ export function KiConversation(props: KiConversationProps) {
         data={items}
         keyExtractor={itemKey}
         renderItem={({ item, index }) => (
-          <ConversationTranscript.Provider
-            value={{ earlier: index < latest, key: itemKey(item, index), speech }}
-          >
+          <ConversationTranscript.Provider value={index < latest}>
             {nativeContent(item)}
           </ConversationTranscript.Provider>
         )}

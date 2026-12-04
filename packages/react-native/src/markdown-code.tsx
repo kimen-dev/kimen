@@ -9,11 +9,9 @@ import { passiveAccessibility } from './passive-focus.js';
 import { codeTextStyle, useCodeScroll } from './code-frame.js';
 import { useCopyFeedback } from './copy-feedback.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
-import { resolveKiCodeBlockProps } from './generated/ki-code-block.js';
+import { KiCodeBlockDefaults as defaults } from './generated/ki-code-block.js';
 import type { KiMarkdownProps } from './generated/ki-markdown.js';
 import { useComponentTheme } from './theme-context.js';
-
-const defaults = resolveKiCodeBlockProps({});
 
 interface MarkdownCodeProps {
   language: string;

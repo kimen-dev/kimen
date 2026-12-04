@@ -10,10 +10,9 @@ interface NameOptions {
   readonly exclude?: (node: ReactElement<ViewProps>) => boolean;
   readonly iconName?: (node: ReactElement<ViewProps>) => string | undefined;
   readonly textOnly?: boolean;
-  readonly inline?: boolean;
 }
 
-/** Read slot labels and flag opaque content that can supply a name at the native host. */
+/** Read native caption primitives and leave opaque labels to the native host. */
 export function readAccessibleContent(
   children: ReactNode,
   options?: NameOptions,
@@ -36,9 +35,9 @@ export function readAccessibleContent(
           if (props['aria-labelledby'] != null || props.accessibilityLabelledBy != null)
             hasNativeName = true;
         }
-        if (type !== Text && type !== View && type !== ScrollView && !skipName) {
-          if (options?.textOnly) return '';
-          hasNativeName = true;
+        if (type !== Text && type !== View && type !== ScrollView) {
+          if (!options?.textOnly && !skipName) hasNativeName = true;
+          return '';
         }
         return read(props.children, inline || type === Text);
       })
@@ -46,6 +45,6 @@ export function readAccessibleContent(
       .join(inline ? '' : ' ');
   }
 
-  const text = read(children, options?.inline).trim();
+  const text = read(children).trim();
   return { text, hasNativeName };
 }

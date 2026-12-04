@@ -32,3 +32,9 @@ Feature: Native conversation and composition
     Given the host supplies localized labels for checked and unchecked Markdown tasks in a streaming reply
     When the assistant reply completes
     Then one announcement reads both tasks with their localized checked and unchecked labels
+
+  # S6
+  Scenario: A composed reply announces its host-supplied message
+    Given the host supplies an announcement for a streaming composed reply
+    When the assistant reply completes
+    Then the reader receives the supplied announcement once

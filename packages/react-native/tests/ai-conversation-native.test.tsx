@@ -16,6 +16,21 @@ import { announce } from './support.js';
 
 const MemoMessage = memo(KiMessage);
 
+it('S6 speaks the complete host-supplied announcement for a composed reply once', async () => {
+  const spoken = announce();
+  const chat = (streaming: boolean) => (
+    <KiConversation>
+      <KiMessage streaming={streaming} announcement="Revenue rose by 12%">
+        <View />
+      </KiMessage>
+    </KiConversation>
+  );
+  const view = await renderNavigation(chat(true), messageGroups);
+  expect(spoken).not.toHaveBeenCalled();
+  await view.rerender(navigationThemed(chat(false), messageGroups));
+  expect(spoken.mock.calls).toEqual([['Revenue rose by 12%', { queue: true }]]);
+});
+
 it('S5 announces the localized checked and unchecked task labels together on completion', async () => {
   const spoken = announce();
   const chat = (streaming: boolean) => (

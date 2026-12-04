@@ -9,3 +9,5 @@
 - Keep the prompt composer width stable as the draft wraps.
 - Keep ordinary message text literal. Compose Markdown explicitly and announce its readable text when replies finish.
 - Localize spoken task states in Markdown with `taskCheckedLabel` and `taskUncheckedLabel`.
+- Use `KiMessage announcement` for custom reply content and `KiConversation replyAnnouncementLabel` to localize the generic reply notice.
+- Name custom `KiChip` and `KiOption` content with `label` or `accessibilityLabel`.

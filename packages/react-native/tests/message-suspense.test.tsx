@@ -27,53 +27,74 @@ jest.mock('react-native/Libraries/Text/Text', () => ({
     .mockFabricHost('Text'),
 }));
 
-it.each([false, true])(
-  'S10 announces the complete rendered reply once with a pending branch of %s',
-  async (pending) => {
+it('S10 announces the supplied source once while a custom Suspense fallback is visible', async () => {
+  const spoken = announce();
+  let resolve!: (value: string) => void;
+  const promise = new Promise<string>((done) => {
+    resolve = done;
+  });
+
+  function ResolvedMarkdown() {
+    return <KiMarkdown srcText={use(promise)} />;
+  }
+
+  function CustomReply() {
+    return (
+      <Suspense fallback={<Text>Loading draft</Text>}>
+        <ResolvedMarkdown />
+      </Suspense>
+    );
+  }
+
+  const reply = (streaming: boolean) => (
+    <KiConversation>
+      <KiMessage streaming={streaming} announcement="Build ready">
+        <CustomReply />
+      </KiMessage>
+    </KiConversation>
+  );
+  const view = await renderNavigation(reply(true), markdownGroups);
+  expect(screen.getByText('Loading draft')).toBeOnTheScreen();
+  expect(spoken).not.toHaveBeenCalled();
+  await view.rerender(navigationThemed(reply(false), markdownGroups));
+  await act(async () => {
+    resolve('**Build ready**');
+    await promise;
+  });
+  expect(screen.getByText('Build ready')).toBeOnTheScreen();
+  expect(spoken.mock.calls).toEqual([['Build ready', { queue: true }]]);
+});
+
+it.each([undefined, 'Build ready'])(
+  'S10 uses only host-supplied speech or the localized notice for an opaque reply %s',
+  async (announcement) => {
     const spoken = announce();
-    let resolve!: (value: string) => void;
-    const promise = new Promise<string>((done) => {
-      resolve = done;
-    });
-    if (!pending) {
-      resolve('**Build ready**\n\n- [x] Ship');
-      await promise;
+    function CustomReply() {
+      return (
+        <View>
+          <Text>Build ready</Text>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Text>Internal note</Text>
+          </View>
+        </View>
+      );
     }
-
-    function ResolvedMarkdown() {
-      return <KiMarkdown srcText={use(promise)} />;
-    }
-
     const reply = (streaming: boolean) => (
-      <KiConversation>
-        <KiMessage streaming={streaming}>
-          <Text>Summary</Text>
-          <Suspense fallback={<Text>Loading draft</Text>}>
-            <ResolvedMarkdown />
-            <View accessibilityElementsHidden>
-              <KiMarkdown srcText="Internal checklist" />
-            </View>
-          </Suspense>
-          <Text>Review next</Text>
+      <KiConversation replyAnnouncementLabel="Réponse de l’assistant">
+        <KiMessage
+          streaming={streaming}
+          {...(announcement === undefined ? {} : { announcement, announcementText: 'Old summary' })}
+        >
+          <CustomReply />
         </KiMessage>
       </KiConversation>
     );
     const view = await renderNavigation(reply(true), markdownGroups);
-    expect(screen.getByText(pending ? 'Loading draft' : 'Build ready')).toBeOnTheScreen();
-    expect(spoken).not.toHaveBeenCalled();
-    await view.rerender(navigationThemed(reply(false), markdownGroups));
-    if (pending) {
-      expect(spoken).not.toHaveBeenCalled();
-      await act(async () => {
-        resolve('**Build ready**\n\n- [x] Ship');
-        await promise;
-      });
-    }
-    expect(screen.queryByText('Loading draft')).toBeNull();
     expect(screen.getByText('Build ready')).toBeOnTheScreen();
-    expect(screen.getByRole('checkbox', { name: 'Ship', checked: true })).toBeOnTheScreen();
+    expect(screen.queryByText('Internal note')).toBeNull();
+    await view.rerender(navigationThemed(reply(false), markdownGroups));
     expect(spoken.mock.calls).toEqual([
-      ['Assistant said. Summary Build ready Checked. Ship Review next', { queue: true }],
+      [announcement ?? 'Réponse de l’assistant', { queue: true }],
     ]);
   },
 );

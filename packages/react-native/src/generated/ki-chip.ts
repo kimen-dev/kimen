@@ -92,6 +92,18 @@ export interface KiChipProps {
    * replaces it when selected. Do not slot controls.
    */
   start?: ReactNode;
+  /**
+   * Plain label for custom native content.
+   *
+   * Supply a plain label for custom chip content.
+   */
+  label?: string;
+  /**
+   * Accessible name for the control.
+   *
+   * Supply the spoken chip name used by activation, removal and reorder actions.
+   */
+  accessibilityLabel?: string;
 }
 
 const KiChipDefaults = {
