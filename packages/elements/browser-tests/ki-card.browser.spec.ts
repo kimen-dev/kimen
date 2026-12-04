@@ -58,7 +58,7 @@ async function nextFrame(): Promise<void> {
   await new Promise((resolve) => requestAnimationFrame(resolve));
 }
 
-/** The gated entrance animation (opacity/translate) and the hover-exit
+/** The gated entrance animation (translate) and the hover-exit
  * transitions (box-shadow, media scale) run in this non-reduced instance:
  * wait them out so geometry and axe contrast reads are end-state
  * deterministic. NOT `document.body.getAnimations({subtree: true})`:

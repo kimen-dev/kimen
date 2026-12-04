@@ -304,6 +304,14 @@ Feature: Card
     Given an outlined card whose presentation is styled by the page
     When the application selects the filled surface
     Then the host's variant attribute reports "filled"
+
+  # S17
+  Scenario: Card content and focus stay visible throughout entry
+    Given an outlined card with a header link and an independent footer action
+    When the reader tabs through its controls during entry
+    Then each control is reachable once with a visible focus indicator
+    And text contrast is at least 4.5:1 and focus indicator contrast is at least 3:1
+    And reduced motion shows the same contrast without an entrance animation
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -311,10 +319,10 @@ Feature: Card
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
 | Core behavior | S1, S2, S3, S8, S10, S14, S15 | |
-| Keyboard path | S4, S11 | |
+| Keyboard path | S4, S11, S17 | |
 | Assistive-tech outcome | S5, S12 | |
 | Form participation | | The passive card holds no form value. See CardVariants S7 for activation inside a form. |
-| Theming | S6, S7, S13, S16 | |
+| Theming | S6, S7, S13, S16, S17 | |
 
 ## Requirements *(mandatory)*
 

@@ -108,3 +108,11 @@ Feature: Card
     Given an outlined card whose presentation is styled by the page
     When the application selects the filled surface
     Then the host's variant attribute reports "filled"
+
+  # S17
+  Scenario: Card content and focus stay visible throughout entry
+    Given an outlined card with a header link and an independent footer action
+    When the reader tabs through its controls during entry
+    Then each control is reachable once with a visible focus indicator
+    And text contrast is at least 4.5:1 and focus indicator contrast is at least 3:1
+    And reduced motion shows the same contrast without an entrance animation

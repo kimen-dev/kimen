@@ -45,6 +45,7 @@ Place separate actions in the `footer` slot.
 
 `default` uses the theme's card. The `elevated`, `filled` and `outlined`
 variants select a raised, tinted or bordered treatment.
+The host's `variant` attribute reflects the selected variant.
 
 ```html
 <ki-card variant="outlined" href="/incidents/42">
@@ -79,6 +80,18 @@ Per-region padding is available through
 `::part(body)` and `::part(footer)` (region wrappers). Customize the primary
 control with `::part(trigger)`. The variant colour pairs use
 `--ki-card-{elevated|filled|outlined}-{bg|fg}`.
+
+| Outlined token | Controls |
+| --- | --- |
+| `--ki-card-outlined-bg` | Surface background |
+| `--ki-card-outlined-fg` | Text and inherited foreground |
+| `--ki-card-outlined-border` | Border color |
+| `--ki-card-outlined-border-width` | Border width |
+
+Card enters with a short translation while its contents stay opaque.
+The entry is skipped when the user requests reduced motion. To opt out
+for one card, set `style="animation: none"` on its host or pass
+`style={{ animation: 'none' }}` to `KiCard` in React.
 
 ## Accessibility
 
