@@ -493,6 +493,16 @@ const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
   mcpServer: { raw: 806, brotli: 322 },
 };
 
+// Lot I8. Measured from the complete bundles with bundled zlib. Each
+// delta raises an exceeded limit to measured bytes plus 64.
+const CONTROL_STATE_SHARED_DELTAS = {
+  mcpApps: { raw: 2562, brotli: 378 },
+  mcpAppsForm: { raw: 438 },
+  mcpServer: { raw: 2600, brotli: 361 },
+  pages: { button: 362, tenComponents: 284 },
+  fullSheetPages: { button: 492, tenComponents: 494 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -536,6 +546,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_NAVIGATION_B_SHARED_DELTAS,
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
+    CONTROL_STATE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
