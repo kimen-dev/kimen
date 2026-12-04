@@ -45,6 +45,18 @@ it('S2 S10 preserves a host draft through the Android text filter', async () => 
   expect(editor).toHaveProp('accessibilityHint', 'Shorten the text to fit the character limit.');
 });
 
+it('S5 shows and announces the host error for a soft edit beyond the maximum', async () => {
+  const message = 'Reduce el texto a tres caracteres.';
+  await renderFields(<KiTextarea label="Notes" maxlength={3} errorText={`  ${message}  `} />, [
+    tokens,
+  ]);
+  const editor = () => screen.getByLabelText('Notes');
+  await fireEvent.changeText(editor(), 'ABCD');
+  expect(editor()).toHaveProp('value', 'ABCD');
+  expect(screen.getByText(message)).toBeOnTheScreen();
+  expect(editor()).toHaveProp('accessibilityHint', message);
+});
+
 it.each(['android', 'ios'] as const)(
   'S8 S9 S10 limits native replacement edits in a host-supplied draft on %s',
   async (os) => {
