@@ -1,3 +1,9 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { expect, it } from 'vitest';
 
 it('rejects native evidence when all marked cases are skipped or the file is focused', async () => {
@@ -50,7 +56,8 @@ it('keeps test evidence when local helpers or parameters shadow Jest names', asy
       jestCases.describe.skip('local helper');
     }
     caseTest('S1 fits', () => fit(3, 5));
-    xit(() => it('S2 registered by a local helper', () => null));
+    xit(() => null);
+    it('S2 registered outside the local helper', () => null);
     {
       const caseTest = (label, run) => run();
       caseTest('S9 local helper', () => null);
@@ -105,4 +112,123 @@ it('requires suite callbacks inline so skipped aliases cannot lend coverage', as
       omit('skipped suite', register);
     `),
   ).toThrow('inline');
+});
+
+function circusEvidence(source) {
+  const rootDir = realpathSync(mkdtempSync(join(tmpdir(), 'kimen-circus-')));
+  const path = join(rootDir, 'scenarios.test.js');
+  const jest = fileURLToPath(new URL('../node_modules/jest/bin/jest.js', import.meta.url));
+  try {
+    writeFileSync(path, source);
+    const json = execFileSync(
+      process.execPath,
+      [
+        jest,
+        '--runInBand',
+        '--json',
+        '--runTestsByPath',
+        path,
+        '--config',
+        JSON.stringify({ rootDir, testRunner: 'jest-circus/runner', transform: {} }),
+      ],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+    );
+    return JSON.parse(json)
+      .testResults[0].assertionResults.filter(({ status }) => status === 'passed')
+      .map(({ title }) => title.split(' ')[0]);
+  } finally {
+    rmSync(rootDir, { recursive: true, force: true });
+  }
+}
+
+it.each([
+  [
+    'object-held skip',
+    'const suites = { off: describe.skip };',
+    "suites.off('off', () => test('S1 skipped', () => {}));",
+  ],
+  [
+    'destructured skip',
+    'const suites = { off: describe.skip }; const { off } = suites;',
+    "off('off', () => test('S1 skipped', () => {}));",
+  ],
+  [
+    'reassigned skip',
+    'const suites = { off: describe.skip }; let suite = describe; suite = suites.off;',
+    "suite('off', () => test('S1 skipped', () => {}));",
+  ],
+  [
+    'spread-argument wrapper',
+    'const omit = (...args) => describe.skip(...args);',
+    "omit('off', () => test('S1 skipped', () => {}));",
+  ],
+  [
+    'suite callback wrapper',
+    "const omit = (register) => describe.skip('off', () => register());",
+    "omit(() => test('S1 skipped', () => {}));",
+  ],
+  [
+    'parenthesized realm alias',
+    'const store = { realm: (globalThis) };',
+    "store.realm.describe.skip('off', () => test('S1 skipped', () => {}));",
+  ],
+  [
+    'dynamic descriptor key',
+    "const key = ['describe'].join(''); const skip = Object.getOwnPropertyDescriptor(globalThis, key).value.skip;",
+    "skip('off', () => test('S1 skipped', () => {}));",
+  ],
+])('rejects %s when Circus skips the marked case', async (_name, alias, register) => {
+  const { testEvidence } = await import('./native-traceability.mjs');
+  const source = `
+    ${alias}
+    ${register}
+    test('S2 runs', () => {});
+  `;
+  expect(circusEvidence(source)).toEqual(['S2']);
+  expect(() => testEvidence(source)).toThrow(/Jest (registration alias|suite callback)/u);
+});
+
+it.each([
+  ['an object property', 'const cases = { focus: test.only }; const focus = cases.focus;'],
+  [
+    'a dynamic descriptor key',
+    "const key = ['test'].join(''); const focus = Object.getOwnPropertyDescriptor(globalThis, key).value.only;",
+  ],
+])(
+  'rejects a focused registrar from %s when Circus filters ordinary evidence',
+  async (_name, alias) => {
+    const { testEvidence } = await import('./native-traceability.mjs');
+    const source = `
+    ${alias}
+    test('S1 filtered', () => {});
+    focus('S2 focused', () => {});
+  `;
+    expect(circusEvidence(source)).toEqual(['S2']);
+    expect(() => testEvidence(source)).toThrow('Jest registration alias');
+  },
+);
+
+it('credits tests when Circus never invokes the focused each builder', async () => {
+  const { testEvidence } = await import('./native-traceability.mjs');
+  const source = `
+    const unused = test.only.each([1]);
+    test('S1 runs', () => {});
+  `;
+  expect(circusEvidence(source)).toEqual(['S1']);
+  expect(testEvidence(source).ids).toEqual(new Set(['S1']));
+});
+
+it('rejects opaque registration functions and non-module access to Jest globals', async () => {
+  const { testEvidence } = await import('./native-traceability.mjs');
+  for (const source of [
+    'const { test } = require("@jest/globals");',
+    'const name = "@jest/globals"; const cases = require(name);',
+    'const { describe } = globalThis;',
+    'const cases = { describe };',
+    'const fn = (...args) => it; fn().skip("off", () => test("S1 skipped", () => {}));',
+    'const [skip] = [describe.skip];',
+    'describe("a dynamically named suite".trim(), registerCases);',
+  ]) {
+    expect(() => testEvidence(source), source).toThrow(/Jest (registration alias|suite callback)/u);
+  }
 });

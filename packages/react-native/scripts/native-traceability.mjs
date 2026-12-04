@@ -8,6 +8,26 @@ import { nativeRoot, workspace } from './shared-logic.mjs';
 const skippedNames = new Set(['xdescribe', 'xit', 'xtest']);
 const focusedNames = new Set(['fdescribe', 'fit']);
 const jestNames = new Set(['describe', 'it', 'test', ...skippedNames, ...focusedNames]);
+const suiteNames = new Set(['describe', 'xdescribe', 'fdescribe']);
+const globalNamespaces = new Set(['global', 'globalThis']);
+const jestMembers = new Set(['each', 'skip', 'only', 'todo', 'concurrent', 'failing']);
+
+const wraps = (node) =>
+  ts.isParenthesizedExpression(node) ||
+  ts.isAsExpression(node) ||
+  ts.isSatisfiesExpression(node) ||
+  ts.isTypeAssertionExpression(node) ||
+  ts.isNonNullExpression(node);
+
+function staticBinding(name) {
+  return (
+    ts.isIdentifier(name) ||
+    (ts.isObjectBindingPattern(name) &&
+      name.elements.every(
+        (binding) => !binding.dotDotDotToken && !binding.initializer && staticBinding(binding.name),
+      ))
+  );
+}
 
 function jestCalls(source) {
   const options = { noLib: true, noResolve: true, types: [] };
@@ -32,56 +52,73 @@ function jestCalls(source) {
       }
     }
   }
-  function memberName(expression) {
-    if (ts.isStringLiteralLike(expression)) return expression.text;
-    if (!ts.isIdentifier(expression)) return undefined;
+  function constantInitializer(expression) {
+    if (!expression || !ts.isIdentifier(expression)) return undefined;
     const declaration = checker.getSymbolAtLocation(expression)?.declarations?.[0];
     if (
       declaration &&
       ts.isVariableDeclaration(declaration) &&
-      declaration.parent.flags & ts.NodeFlags.Const &&
-      declaration.initializer &&
-      ts.isStringLiteralLike(declaration.initializer)
+      declaration.parent.flags & ts.NodeFlags.Const
     )
-      return declaration.initializer.text;
+      return declaration.initializer;
     return undefined;
   }
 
-  function resolve(expression, members = [], seen = new Set()) {
-    if (
-      ts.isCallExpression(expression) ||
-      ts.isParenthesizedExpression(expression) ||
-      ts.isAsExpression(expression) ||
-      ts.isSatisfiesExpression(expression) ||
-      ts.isTypeAssertionExpression(expression) ||
-      ts.isNonNullExpression(expression)
-    )
-      return resolve(expression.expression, members, seen);
-    if (ts.isTaggedTemplateExpression(expression)) return resolve(expression.tag, members, seen);
+  function memberName(expression) {
+    const value = constantInitializer(expression) ?? expression;
+    return value && ts.isStringLiteralLike(value) ? value.text : undefined;
+  }
+
+  function safeGlobalKey(expression) {
+    const member = memberName(expression);
+    if (member !== undefined) return !jestNames.has(member);
+    const value = constantInitializer(expression);
+    if (!value || !ts.isCallExpression(value) || !ts.isPropertyAccessExpression(value.expression))
+      return false;
+    const { expression: owner, name } = value.expression;
+    return (
+      ts.isIdentifier(owner) &&
+      owner.text === 'Symbol' &&
+      name.text === 'for' &&
+      !checker.getSymbolAtLocation(owner)?.declarations?.length
+    );
+  }
+
+  function resolve(expression, members = [], seen = new Set(), calls = 0) {
+    if (wraps(expression)) return resolve(expression.expression, members, seen, calls);
+    if (ts.isCallExpression(expression))
+      return resolve(expression.expression, members, seen, calls + 1);
+    if (ts.isTaggedTemplateExpression(expression))
+      return resolve(expression.tag, members, seen, calls + 1);
     if (ts.isPropertyAccessExpression(expression))
-      return resolve(expression.expression, [expression.name.text, ...members], seen);
+      return resolve(expression.expression, [expression.name.text, ...members], seen, calls);
     if (ts.isElementAccessExpression(expression)) {
       const member = memberName(expression.argumentExpression);
-      return resolve(expression.expression, [member, ...members], seen);
+      return resolve(expression.expression, [member, ...members], seen, calls);
     }
     if (!ts.isIdentifier(expression)) return null;
 
-    const symbol = checker.getSymbolAtLocation(expression);
+    const symbol = ts.isShorthandPropertyAssignment(expression.parent)
+      ? checker.getShorthandAssignmentValueSymbol(expression.parent)
+      : checker.getSymbolAtLocation(expression);
     const declaration = symbol?.declarations?.[0];
-    if (!symbol) return { name: expression.text, members };
-    if (namespaces.has(declaration))
+    const global = !declaration && globalNamespaces.has(expression.text);
+    if (global || namespaces.has(declaration))
       return {
         name: members[0],
         members: members.slice(1),
         namespace: true,
+        global,
         unresolved: members.length > 0 && members[0] === undefined,
+        calls,
       };
-    if (imports.has(declaration)) return { name: imports.get(declaration), members };
+    if (!symbol) return { name: expression.text, members, calls };
+    if (imports.has(declaration)) return { name: imports.get(declaration), members, calls };
     if (!declaration || seen.has(declaration)) return null;
     seen.add(declaration);
 
     if (ts.isVariableDeclaration(declaration) && declaration.initializer)
-      return resolve(declaration.initializer, members, seen);
+      return resolve(declaration.initializer, members, seen, calls);
     if (
       ts.isBindingElement(declaration) &&
       !declaration.dotDotDotToken &&
@@ -99,7 +136,7 @@ function jestCalls(source) {
         binding = owner;
       }
       if (ts.isVariableDeclaration(owner) && owner.initializer)
-        return resolve(owner.initializer, members, seen);
+        return resolve(owner.initializer, members, seen, calls);
     }
     return null;
   }
@@ -110,10 +147,73 @@ function jestCalls(source) {
     const dynamic = call.unresolved || call.members.includes(undefined);
     if (dynamic && (call.namespace || jestNames.has(call.name)))
       throw new Error(`${source.fileName}: use a static Jest registration member`);
-    return jestNames.has(call.name) ? call : null;
+    if (!jestNames.has(call.name)) return null;
+    if (call.members.some((member) => !jestMembers.has(member)))
+      throw new Error(`${source.fileName}: unsupported Jest registration alias member`);
+    return call;
   }
 
-  return identify;
+  function checkReference(node) {
+    const parent = node.parent;
+    if (
+      !ts.isIdentifier(node) ||
+      (!(ts.isShorthandPropertyAssignment(parent) && parent.name === node) &&
+        !ts.isInExpressionContext(node)) ||
+      (ts.isPropertyAccessExpression(parent) && parent.name === node)
+    )
+      return;
+
+    const reference = resolve(node);
+    if (!reference || !(reference.namespace || jestNames.has(reference.name))) return;
+
+    let expression = node;
+    while (
+      expression.parent.expression === expression &&
+      (wraps(expression.parent) ||
+        ts.isPropertyAccessExpression(expression.parent) ||
+        ts.isElementAccessExpression(expression.parent))
+    )
+      expression = expression.parent;
+
+    const use = expression.parent;
+    const call = identify(expression);
+    if (!call && reference.global && resolve(expression)?.name !== undefined) return;
+    if (
+      !call &&
+      reference.global &&
+      ts.isCallExpression(use) &&
+      ts.isPropertyAccessExpression(use.expression) &&
+      [
+        'jest.spyOn',
+        'Object.getOwnPropertyDescriptor',
+        'Object.defineProperty',
+        'Reflect.deleteProperty',
+      ].includes(`${use.expression.expression.getText(source)}.${use.expression.name.text}`) &&
+      use.arguments[0] === expression &&
+      safeGlobalKey(use.arguments[1])
+    )
+      return;
+
+    if (
+      call &&
+      ((ts.isCallExpression(use) && use.expression === expression) ||
+        (ts.isTaggedTemplateExpression(use) && use.tag === expression))
+    )
+      return;
+    if (
+      !reference.global &&
+      ts.isVariableDeclaration(use) &&
+      use.initializer === expression &&
+      use.parent.flags & ts.NodeFlags.Const &&
+      staticBinding(use.name)
+    )
+      return;
+    throw new Error(
+      `${source.fileName}: use a direct call or a const declaration for a Jest registration alias`,
+    );
+  }
+
+  return { identify, checkReference, memberName };
 }
 
 export function testEvidence(text, file = 'test.tsx') {
@@ -127,44 +227,65 @@ export function testEvidence(text, file = 'test.tsx') {
     if (marker?.[1] === 'native' && marker[2].startsWith('ki-')) tags.push(marker[2]);
   }
   const ids = new Set();
-  const identify = jestCalls(source);
+  const { identify, checkReference, memberName } = jestCalls(source);
   let focused = false;
-  function visit(node) {
-    if (
-      ts.isBinaryExpression(node) &&
-      node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
-      node.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
-      (identify(node.left) || identify(node.right))
-    ) {
-      throw new Error(`${file}: use a declaration for a Jest registration alias`);
+
+  function registration(node) {
+    if (!ts.isCallExpression(node)) return null;
+    const call = identify(node.expression);
+    // Calling .each with its rows builds a registrar. Only calling that registrar registers a case.
+    return call && (!call.members.includes('each') || call.calls > 0) ? call : null;
+  }
+
+  function lint(node, insideOpaqueCallback = false) {
+    if (ts.isCallExpression(node) || ts.isExternalModuleReference(node)) {
+      const module = ts.isCallExpression(node) ? node.arguments[0] : node.expression;
+      if (
+        memberName(module) === '@jest/globals' &&
+        (ts.isExternalModuleReference(node) ||
+          node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+          (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
+      )
+        throw new Error(`${file}: use an ES import for a Jest registration alias`);
     }
-    if (ts.isCallExpression(node)) {
-      const call = identify(node.expression);
-      if (call) {
-        const { name, members } = call;
-        const [title, run] = node.arguments;
-        if (
-          (name === 'describe' || name === 'xdescribe' || name === 'fdescribe') &&
-          run &&
-          title &&
-          ts.isStringLiteralLike(title) &&
-          !ts.isArrowFunction(run) &&
-          !ts.isFunctionExpression(run)
-        )
-          throw new Error(`${file}: use an inline Jest suite callback for traceability`);
-        if (skippedNames.has(name) || members.includes('skip') || members.includes('todo')) return;
-        if (focusedNames.has(name) || members.includes('only')) {
-          focused = true;
-          return;
-        }
-        if ((name === 'it' || name === 'test') && run && title && ts.isStringLiteralLike(title)) {
-          const prefix = /^(?:S\d+(?:\s+|$))+/u.exec(title.text)?.[0] ?? '';
-          for (const id of prefix.matchAll(/\bS\d+\b/gu)) ids.add(id[0]);
-        }
+    checkReference(node);
+
+    const call = registration(node);
+    const suiteCallback = call && suiteNames.has(call.name) ? node.arguments[1] : undefined;
+    if (
+      call &&
+      suiteNames.has(call.name) &&
+      (!suiteCallback ||
+        !(ts.isArrowFunction(suiteCallback) || ts.isFunctionExpression(suiteCallback)))
+    )
+      throw new Error(`${file}: use an inline Jest suite callback for traceability`);
+    if (call && insideOpaqueCallback)
+      throw new Error(
+        `${file}: place registrations at file scope or inside an inline Jest suite callback`,
+      );
+    ts.forEachChild(node, (child) => {
+      lint(child, insideOpaqueCallback || (ts.isFunctionLike(child) && child !== suiteCallback));
+    });
+  }
+
+  function visit(node) {
+    const call = registration(node);
+    if (call) {
+      const { name, members } = call;
+      const [title, run] = node.arguments;
+      if (skippedNames.has(name) || members.includes('skip') || members.includes('todo')) return;
+      if (focusedNames.has(name) || members.includes('only')) {
+        focused = true;
+        return;
+      }
+      if ((name === 'it' || name === 'test') && run && title && ts.isStringLiteralLike(title)) {
+        const prefix = /^(?:S\d+(?:\s+|$))+/u.exec(title.text)?.[0] ?? '';
+        for (const id of prefix.matchAll(/\bS\d+\b/gu)) ids.add(id[0]);
       }
     }
     ts.forEachChild(node, visit);
   }
+  lint(source);
   visit(source);
   return { spec, tags, ids: focused ? new Set() : ids };
 }
