@@ -8,12 +8,14 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { bundleLoaderApplications, runLoaderBundleSmoke } from '../consumer-loader-bundles.mjs';
+import { runPackedConsumer } from '../release/packed-consumer.mjs';
 import {
   animatedElementsModule,
   createConsumerFixture,
   diagnostic,
   elementsModule,
   fixtureVersion,
+  packConsumerCandidate,
   runConsumerContract,
 } from './fixtures/consumer-contract.mjs';
 
@@ -219,4 +221,23 @@ test('S3: esbuild and Vite request only the displayed button component', async (
       { bundler: 'vite', componentChunkLoaded: true, shadowButtonRendered: true },
     ],
   );
+});
+
+test('S3: the packed consumer rejects a loader that requests an undisplayed component in esbuild and Vite', async (t) => {
+  const fixture = await createConsumerFixture(t, { preloadDialog: true });
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  await assert.rejects(runPackedConsumer(options, { verify }), (error) => {
+    const diagnostics = error.message.split('\n');
+    for (const bundler of ['esbuild', 'vite']) {
+      const line = diagnostics.find((entry) => entry.includes(`the ${bundler} bundle`));
+      assert.ok(line, error.message);
+      const evidence = JSON.parse(line.slice(line.indexOf('{')));
+      assert.equal(evidence.componentChunkLoaded, true);
+      assert.equal(evidence.shadowButtonRendered, true);
+      assert.deepEqual(evidence.pageErrors, []);
+      assert.equal(evidence.otherComponentChunks.length, 1);
+      assert.match(evidence.otherComponentChunks[0], /(?:^|\/)ki-dialog[^/]*\.js$/u);
+    }
+    return true;
+  });
 });

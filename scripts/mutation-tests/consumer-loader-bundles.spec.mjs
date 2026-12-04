@@ -299,6 +299,24 @@ describe('the loader bundle browser check', () => {
     ],
   ];
 
+  it('reports an undisplayed component requested by both application bundles', async () => {
+    const list = await bundles();
+    const scripts = await Promise.all(
+      list.map(async ({ bundler, directory }, index) => {
+        const path = bundler === 'vite' ? 'assets/ki-dialog-b.js' : 'ki-dialog-a.js';
+        await put(directory, path, 'undisplayed dialog');
+        return [...working[index], `${origin}/${path}`];
+      }),
+    );
+    const fake = fakePlaywright({ observation: hydrated, scripts });
+    await expect(
+      runLoaderBundleSmoke({ bundles: list, engine: 'chromium' }, { playwright: fake.playwright }),
+    ).rejects.toThrowError(
+      /the esbuild bundle.*"otherComponentChunks":\["ki-dialog-a\.js"\][\s\S]*the vite bundle.*"otherComponentChunks":\["assets\/ki-dialog-b\.js"\]/u,
+    );
+    expect(fake.state.closedContexts).toBe(2);
+  });
+
   it('opens each bundle alone, at the root of the loader origin, and returns its evidence', async () => {
     const list = await bundles();
     const fake = fakePlaywright({ observation: hydrated, scripts: working });

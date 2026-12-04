@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url));
@@ -63,6 +64,15 @@ const elementsDeclaration = `export declare function defineCustomElement(): void
 const elementsLoader = `
 export function defineCustomElements() {
   return import('../dist/ki-button.js').then(({ defineCustomElement }) => defineCustomElement());
+}
+`;
+
+const eagerDialogLoader = `
+export async function defineCustomElements() {
+  const dialog = await import('../dist/ki-dialog.js');
+  dialog.defineCustomElement();
+  const button = await import('../dist/ki-button.js');
+  button.defineCustomElement();
 }
 `;
 
@@ -145,6 +155,7 @@ export async function createConsumerFixture(
     ].join('\n'),
     packedLlms = true,
     pageContractStyles = null,
+    preloadDialog = false,
     tokenStyles = tokensCss,
   } = {},
 ) {
@@ -222,7 +233,20 @@ export async function createConsumerFixture(
       }),
     ),
     writeFixtureFile(fixture.elementsPackage, 'dist/ki-button.js', buttonModule),
-    writeFixtureFile(fixture.elementsPackage, 'loader/index.js', elementsLoader),
+    writeFixtureFile(
+      fixture.elementsPackage,
+      'loader/index.js',
+      preloadDialog ? eagerDialogLoader : elementsLoader,
+    ),
+    ...(preloadDialog
+      ? [
+          writeFixtureFile(
+            fixture.elementsPackage,
+            'dist/ki-dialog.js',
+            "export function defineCustomElement() { customElements.define('ki-dialog', class extends HTMLElement {}); }\n",
+          ),
+        ]
+      : []),
     writeFixtureFile(fixture.elementsPackage, 'dist/ki-button.d.ts', elementsDeclaration),
     ...(includeRuntime
       ? [writeFixtureFile(fixture.elementsPackage, 'dist/runtime.js', elementsRuntime)]
@@ -256,6 +280,35 @@ export async function createConsumerFixture(
   fixture.elementsTarball = packLocalPackage(fixture, fixture.elementsPackage);
   fixture.tokensTarball = packLocalPackage(fixture, fixture.tokensPackage);
   return fixture;
+}
+
+// Consumer fixtures use real npm tarballs and exercise the candidate runner
+// after its production verifier, which requires all eleven release packages.
+export async function packConsumerCandidate(fixture) {
+  const packages = [
+    { name: '@kimen/elements', file: basename(fixture.elementsTarball) },
+    { name: '@kimen/tokens', file: basename(fixture.tokensTarball) },
+  ];
+  const archivePath = join(fixture.root, 'candidate.tar');
+  const tar = spawnSync(
+    'tar',
+    ['-cf', archivePath, '-C', fixture.tarballs, ...packages.map(({ file }) => file)],
+    { encoding: 'utf8' },
+  );
+  assert.equal(tar.status, 0, tar.stderr);
+  const expectedSha256 = createHash('sha256')
+    .update(await readFile(archivePath))
+    .digest('hex');
+  return {
+    archivePath,
+    expectedSha256,
+    cacheDirectory: join(fixture.root, 'packed-consumer-cache'),
+    verify: async (options) => {
+      assert.equal(options.archivePath, archivePath);
+      assert.equal(options.expectedSha256, expectedSha256);
+      return { manifest: { packages } };
+    },
+  };
 }
 
 export function runConsumerContract(fixture, environment = {}) {
