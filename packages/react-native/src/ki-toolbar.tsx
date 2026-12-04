@@ -329,7 +329,11 @@ export function KiToolbar(props: KiToolbarProps) {
           scrollEnabled={!vertical}
           focusable={false}
           keyboardShouldPersistTaps="handled"
-          style={{ flexGrow: docked ? 1 : zero, flexShrink: vertical ? zero : 1 }}
+          style={{
+            flexGrow: docked ? 1 : zero,
+            flexShrink: vertical ? zero : 1,
+            overflow: vertical ? 'visible' : 'scroll',
+          }}
           contentContainerStyle={{
             direction,
             flexDirection,
