@@ -2,14 +2,12 @@
 // @spec:234-ki-calendar
 import { expect, it, jest } from '@jest/globals';
 import { KiCalendar } from '@kimen/react-native/ki-calendar';
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as materialCalendar } from '@kimen/react-native/theme/material3/ki-calendar';
-import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, processColor } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { first, state, styles } from './support.js';
+import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
 it('S5 distinguishes today from the selected date and keeps its underline when selected', async () => {
   jest.useFakeTimers({ now: new Date(2026, 10, 19, 12) });
@@ -61,12 +59,17 @@ function contrast(ink: unknown, background: number[]) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-const appearances = [
-  ['onmars light', selectNativeTheme, calendar, 'light'],
-  ['onmars dark', selectNativeTheme, calendar, 'dark'],
-  ['material3 light', material, materialCalendar, 'light'],
-  ['material3 dark', material, materialCalendar, 'dark'],
-] as const;
+const appearances = nativeThemeNames.flatMap((name) =>
+  (['light', 'dark'] as const).map(
+    (scheme) =>
+      [
+        `${name} ${scheme}`,
+        themeSelector(name),
+        first(themeGroups(name, 'ki-calendar')),
+        scheme,
+      ] as const,
+  ),
+);
 
 it.each(appearances)(
   'S5 keeps selected-day text and event labels readable in %s',
@@ -141,12 +144,7 @@ it.each(profiles)(
     await fireEvent(day(), 'focus');
     const indicator = styles(day());
     expect(state(day()).selected).toBe(true);
-    expect(contrast(indicator.outlineColor ?? indicator.borderColor, fill)).toBeGreaterThanOrEqual(
-      3,
-    );
-    expect(
-      contrast(indicator.outlineColor ?? indicator.borderColor, surface),
-    ).toBeGreaterThanOrEqual(3);
+    const restingStroke = indicator.outlineColor ?? indicator.borderColor;
     expect(indicator.outlineWidth).toBe(
       theme({ scheme, increasedContrast }).tokens['ki-focus-ring-width'],
     );
@@ -171,9 +169,14 @@ it.each(profiles)(
     // The inner border meets the fill in a two-stroke treatment.
     const fillStroke =
       focused.borderWidth === focused.outlineWidth ? focused.borderColor : focused.outlineColor;
-    expect(contrast(focused.outlineColor, surface)).toBeGreaterThanOrEqual(3);
-    expect(contrast(fillStroke, fill)).toBeGreaterThanOrEqual(3);
-    expect(contrast(fillStroke, pressed)).toBeGreaterThanOrEqual(3);
+    const pairs = [
+      ['resting focus ring / selected fill', contrast(restingStroke, fill)],
+      ['resting focus ring / calendar surface', contrast(restingStroke, surface)],
+      ['pressed outer focus ring / calendar surface', contrast(focused.outlineColor, surface)],
+      ['pressed inner focus stroke / selected fill', contrast(fillStroke, fill)],
+      ['pressed inner focus stroke / pressed selected fill', contrast(fillStroke, pressed)],
+    ] as const;
+    expect(pairs.filter(([, ratio]) => ratio < 3)).toEqual([]);
   },
 );
 
@@ -204,6 +207,7 @@ it.each(profiles)(
     );
     const tokenValues = group.select({ scheme, increasedContrast });
     const surface = paintColor(tokenValues['ki-calendar-bg']).rgb;
+    const pairs: [string, number][] = [];
     for (const [index, category] of categories.entries()) {
       const event = () => screen.getByRole('button', { name: `Review, All day, ${category}` });
       await fireEvent(event(), 'pressIn');
@@ -214,9 +218,13 @@ it.each(profiles)(
       const token = first(series.slice(index));
       expect(styles(mark).backgroundColor).toBe(tokenValues[token]);
       const pressed = painted(styles(first(views)).backgroundColor, surface);
-      expect(contrast(styles(mark).backgroundColor, pressed)).toBeGreaterThanOrEqual(3);
+      pairs.push([
+        `${token} / pressed event fill`,
+        contrast(styles(mark).backgroundColor, pressed),
+      ]);
       await fireEvent(event(), 'pressOut');
     }
+    expect(pairs.filter(([, ratio]) => ratio < 3)).toEqual([]);
   },
 );
 

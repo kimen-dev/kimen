@@ -42,7 +42,7 @@ export function overlayTests(...pairs: readonly (readonly [NativeTokenGroup, Nat
       <KimenThemeProvider
         {...props}
         theme={(settings) => selector({ ...settings, reducedMotion: !motion })}
-        groups={groups}
+        groups={props.groups ?? groups}
       >
         {node}
       </KimenThemeProvider>
