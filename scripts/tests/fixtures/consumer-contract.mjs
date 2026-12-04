@@ -67,6 +67,19 @@ export function defineCustomElements() {
 }
 `;
 
+const eagerButtonLoader = `
+import { defineCustomElement } from '../dist/ki-button2.js';
+globalThis.installedButtonImplementation = defineCustomElement;
+${elementsLoader}
+`;
+
+const buttonRegistration = `
+import { defineCustomElement as register } from './ki-button2.js';
+export function defineCustomElement() {
+  register();
+}
+`;
+
 const eagerDialogLoader = `
 export async function defineCustomElements() {
   const dialog = await import('../dist/ki-dialog.js');
@@ -165,6 +178,7 @@ export async function createConsumerFixture(
     packedLlms = true,
     pageContractStyles = null,
     preloadDialog = false,
+    preloadButton = false,
     tokenDependencies,
     tokenStyles = tokensCss,
   } = {},
@@ -242,15 +256,24 @@ export async function createConsumerFixture(
         },
       }),
     ),
-    writeFixtureFile(fixture.elementsPackage, 'dist/ki-button.js', buttonModule),
+    writeFixtureFile(
+      fixture.elementsPackage,
+      'dist/ki-button.js',
+      preloadButton ? buttonRegistration : buttonModule,
+    ),
+    ...(preloadButton
+      ? [writeFixtureFile(fixture.elementsPackage, 'dist/ki-button2.js', buttonModule)]
+      : []),
     writeFixtureFile(
       fixture.elementsPackage,
       'loader/index.js',
-      preloadDialog === 'inline'
-        ? inlineDialogLoader
-        : preloadDialog
-          ? eagerDialogLoader
-          : elementsLoader,
+      preloadButton
+        ? eagerButtonLoader
+        : preloadDialog === 'inline'
+          ? inlineDialogLoader
+          : preloadDialog
+            ? eagerDialogLoader
+            : elementsLoader,
     ),
     ...(preloadDialog
       ? [
