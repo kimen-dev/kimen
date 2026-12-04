@@ -27,12 +27,21 @@ export function KeyedOverlayModal({
     ? focus.retained
     : [...focus.retained, presentationId];
   return retained.map((id) => {
+    const show = () => {
+      focus.show(id);
+    };
     const dismiss = () => {
       focus.dismiss(id);
     };
     if (id !== presentationId || !present)
       return (
-        <OverlayModalWindow key={id} visible={false} entry={focus.target} onDismiss={dismiss} />
+        <OverlayModalWindow
+          key={id}
+          visible={false}
+          entry={focus.target}
+          onShow={show}
+          onDismiss={dismiss}
+        />
       );
 
     return (
@@ -41,7 +50,7 @@ export function KeyedOverlayModal({
         key={id}
         visible
         entry={focus.target}
-        onShow={focus.onShow}
+        onShow={show}
         onDismiss={dismiss}
       />
     );

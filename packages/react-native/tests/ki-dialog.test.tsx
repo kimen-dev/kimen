@@ -41,6 +41,7 @@ it.each(['Confirm', 'Close', 'Escape'] as const)(
       />
     );
     const view = await renderOverlay(dialog(true, 'Decision A', savedA));
+    await fireEvent(modal(), 'show');
     const queued = (
       queuedAction === 'Escape'
         ? modal().props.onRequestClose
@@ -53,6 +54,7 @@ it.each(['Confirm', 'Close', 'Escape'] as const)(
     expect(savedA).not.toHaveBeenCalled();
     expect(onKiRequestClose).not.toHaveBeenCalled();
     expect(screen.getByText('Decision B')).toBeOnTheScreen();
+    await fireEvent(modal(), 'show');
     await fireEvent.press(action('Confirm'));
     expect(savedB).toHaveBeenCalledTimes(1);
   },
@@ -127,6 +129,7 @@ it('S2 S15 reports a single application close and leaves confirm and footer acti
     </KiDialog>,
   );
   expect(screen.getByText('Legal notice')).toBeOnTheScreen();
+  await fireEvent(modal(), 'show');
   await fireEvent.press(action('Delete'));
   expect(confirm).toHaveBeenCalledTimes(1);
   expect(close).not.toHaveBeenCalled();
@@ -161,6 +164,7 @@ it('S8 restores focus after Android Back or hardware Escape uses the native clos
   const close = jest.fn();
   const restore = jest.fn();
   await renderOverlay(<KiDialog heading={heading} open onKiClose={close} restoreFocus={restore} />);
+  await fireEvent(modal(), 'show');
   await fireEvent(modal(), 'requestClose');
   await act(() => jest.advanceTimersByTimeAsync(17));
   expect(restore).toHaveBeenCalledTimes(1);
@@ -219,6 +223,7 @@ it('S2 S15 ignores a queued Send funds activation from the dismissed opening', a
     />,
     { motion: true },
   );
+  await fireEvent(modal(), 'show');
   const queued = action('Send funds').props.onAccessibilityTap as () => void;
 
   const dismiss = action('Close').props.onAccessibilityTap as () => void;

@@ -51,6 +51,7 @@ it('S1 S4 S10 S11 moves Save across the compact breakpoint and keeps authored co
     0,
   );
   expect(styles(panel())).toMatchObject({ flex: 1, transform: undefined });
+  await fireEvent(modal(), 'show');
   await fireEvent.press(action('Save'));
   expect(confirm).toHaveBeenCalledTimes(1);
   expect(modal().props.visible).toBe(true);

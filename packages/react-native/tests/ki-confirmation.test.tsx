@@ -77,6 +77,7 @@ it('S1 S2 S4 S7 S17 S22 S23 shows context and reports an explicit preference exa
       .indexOf('Delete report'),
   );
   expect(styles(action('Delete report')).minHeight).toBeGreaterThanOrEqual(44);
+  await fireEvent(modal(), 'show');
   await fireEvent(screen.getByRole('checkbox'), 'accessibilityTap');
   expect(state(screen.getByRole('checkbox')).checked).toBe(true);
   expect(approve).not.toHaveBeenCalled();
@@ -91,6 +92,7 @@ it('S1 S2 S4 S7 S17 S22 S23 shows context and reports an explicit preference exa
 it('S3 S5 S6 handles refusal, summarizes the result and resets a replacement request', async () => {
   const deny = jest.fn();
   const view = await renderOverlay(<KiConfirmation {...request} remember onKiDeny={deny} />);
+  await fireEvent(modal(), 'show');
   await fireEvent.press(screen.getByRole('checkbox'));
   await fireEvent.press(action('Keep report'));
   expect(deny).toHaveBeenCalledTimes(1);

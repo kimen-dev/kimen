@@ -50,13 +50,14 @@ export function KiDrawer(props: KiDrawerProps) {
   } = resolveKiDrawerProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-drawer');
   const { height, width } = useWindowDimensions();
-  const { close, open, openingId, restoration, isCurrent } =
-    useOverlayDismissal<KiDrawerCloseReason>(
-      requested,
-      (reason) => onKiClose?.({ reason }),
-      'method',
-      restoreFocus,
-    );
+  const { close, open, attempt, restoration, isCurrent } = useOverlayDismissal<KiDrawerCloseReason>(
+    requested,
+    (reason, _fromProp, closingAttempt) => {
+      if (!modal || closingAttempt.openingId !== undefined) return onKiClose?.({ reason });
+    },
+    'method',
+    restoreFocus,
+  );
   const {
     present,
     opacity: progress,
@@ -68,6 +69,10 @@ export function KiDrawer(props: KiDrawerProps) {
     tokens['ki-motion-easing-standard'],
     true,
   );
+  const isPresented = () => isCurrent() && (!modal || attempt.openingId !== undefined);
+  const dismiss = (reason: KiDrawerCloseReason) => {
+    if (isPresented()) close(reason);
+  };
   const gesture = useRef<{ openingId: number; identifier: number; x: number; y: number } | null>(
     null,
   );
@@ -120,9 +125,9 @@ export function KiDrawer(props: KiDrawerProps) {
           <View
             testID="kimen-drawer-handle"
             onTouchStart={({ nativeEvent }) => {
-              if (!isCurrent()) return;
+              if (!isPresented()) return;
               gesture.current = {
-                openingId,
+                openingId: attempt.id,
                 identifier: nativeEvent.identifier,
                 x: nativeEvent.pageX,
                 y: nativeEvent.pageY,
@@ -131,8 +136,8 @@ export function KiDrawer(props: KiDrawerProps) {
             onTouchCancel={({ nativeEvent }) => {
               const start = gesture.current;
               if (
-                isCurrent() &&
-                start?.openingId === openingId &&
+                isPresented() &&
+                start?.openingId === attempt.id &&
                 start.identifier === nativeEvent.identifier
               ) {
                 gesture.current = null;
@@ -141,8 +146,8 @@ export function KiDrawer(props: KiDrawerProps) {
             onTouchEnd={({ nativeEvent }) => {
               const start = gesture.current;
               if (
-                !isCurrent() ||
-                start?.openingId !== openingId ||
+                !isPresented() ||
+                start?.openingId !== attempt.id ||
                 start.identifier !== nativeEvent.identifier
               )
                 return;
@@ -199,7 +204,7 @@ export function KiDrawer(props: KiDrawerProps) {
             <OverlayAction
               label={closeLabel}
               onPress={() => {
-                close('button');
+                dismiss('button');
               }}
               color={ink}
               size={tokens['ki-drawer-close-size']}
@@ -236,17 +241,20 @@ export function KiDrawer(props: KiDrawerProps) {
     return (
       <KeyedOverlayModal
         present={present}
-        presentationId={openingId}
+        presentationId={attempt.id}
+        onShow={() => {
+          attempt.openingId = attempt.id;
+        }}
         interactive={open}
         focusReady={open}
         label={heading}
         onEscape={() => {
-          close('escape');
+          dismiss('escape');
         }}
         onScrim={
           closeOnBackdrop
             ? () => {
-                close('backdrop');
+                dismiss('backdrop');
               }
             : undefined
         }

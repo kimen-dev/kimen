@@ -21,7 +21,6 @@ export interface OverlayFocusRestoration {
 
 export interface OverlayFocusOptions {
   present: boolean;
-  presentationId?: number;
   moveFocus: boolean;
   ready?: boolean;
   openerRef?: OverlayOpenerRef | undefined;
@@ -36,11 +35,11 @@ export interface OverlayFocusOptions {
 }
 
 interface Presentation {
-  id: number | undefined;
+  id: number;
   openerRef: OverlayOpenerRef | undefined;
   opener: OverlayFocusTarget | null | undefined;
   phase: 'presenting' | 'shown' | 'entered';
-  enter: () => void;
+  onShow: OverlayFocusOptions['onShow'];
 }
 
 interface Dismissal {
@@ -62,15 +61,14 @@ export function useOverlayFocus({
   onShow,
   onClosed,
   onDismissed,
-}: OverlayFocusOptions): {
+}: OverlayFocusOptions & { presentationId: number }): {
   target: OverlayOpenerRef;
-  onShow: () => void;
-  dismiss: (id: number | undefined) => void;
+  show: (id: number) => void;
+  dismiss: (id: number) => void;
   retained: readonly number[];
 } {
   const target = useRef<OverlayFocusTarget>(null);
   const active = useRef<Presentation | null>(null);
-  const presentations = useRef(new Map<number | undefined, Presentation>());
   const [retained, setRetained] = useState<readonly number[]>([]);
   const latest = useRef<Presentation | null>(null);
   const pending = useRef<Dismissal[]>([]);
@@ -88,12 +86,11 @@ export function useOverlayFocus({
   }, []);
 
   const finishOnFrame = useCallback(
-    (dismissal: Dismissal, canceled = false) => {
+    (dismissal: Dismissal) => {
       const scheduled = frames.current;
       const frame = requestAnimationFrame(() => {
         scheduled.delete(frame);
-        if (canceled) dismissal.onDismissed?.();
-        else finish(dismissal);
+        finish(dismissal);
       });
       scheduled.add(frame);
     },
@@ -110,8 +107,8 @@ export function useOverlayFocus({
     [moveFocus, ready, initialFocus],
   );
 
-  const release = useCallback((id: number | undefined) => {
-    if (id !== undefined) setRetained((ids) => ids.filter((entry) => entry !== id));
+  const release = useCallback((id: number) => {
+    setRetained((ids) => ids.filter((entry) => entry !== id));
   }, []);
 
   useLayoutEffect(() => {
@@ -120,45 +117,41 @@ export function useOverlayFocus({
       const dismissal = {
         presentation: previous,
         restoreFocus:
-          restoration && restoration.openingId === previous.id
-            ? restoration.restoreFocus
-            : restoreFocus,
+          restoration?.openingId === previous.id ? restoration.restoreFocus : restoreFocus,
         onClosed,
         onDismissed,
       };
-      presentations.current.delete(previous.id);
       active.current = null;
-      if (Platform.OS === 'ios' && (previous.id === undefined || previous.phase !== 'presenting')) {
+      if (Platform.OS === 'ios') {
         pending.current.push(dismissal);
-      } else {
-        release(previous.id);
-        finishOnFrame(dismissal, Platform.OS === 'ios');
+      } else if (previous.phase !== 'presenting') {
+        finishOnFrame(dismissal);
       }
     }
     if (!present) return;
     if (!active.current) {
+      // Keep at most one canceled attempt awaiting late evidence. When a
+      // successor takes ownership, only confirmed presentations still owe a close.
+      const prior = latest.current;
+      if (prior?.phase === 'presenting') {
+        pending.current = pending.current.filter(({ presentation }) => presentation !== prior);
+        release(prior.id);
+      }
       const opener = moveFocus ? openerRef : undefined;
       const presentation: Presentation = {
         id: presentationId,
         openerRef: opener,
         opener: opener?.current,
         phase: 'presenting',
-        enter: () => {
-          enter(presentation);
-        },
+        onShow,
       };
       latest.current = active.current = presentation;
-      presentations.current.set(presentationId, presentation);
-      // The keyed iOS Modal must survive the render that hides it while its
-      // native dismissal is still pending.
-      if (Platform.OS === 'ios' && presentationId !== undefined)
+      if (Platform.OS === 'ios')
         setRetained((ids) => (ids.includes(presentationId) ? ids : [...ids, presentationId]));
     }
     const presentation = active.current;
-    presentation.enter = () => {
-      enter(presentation);
-    };
-    presentation.enter();
+    presentation.onShow = onShow;
+    enter(presentation);
   }, [
     present,
     presentationId,
@@ -166,6 +159,7 @@ export function useOverlayFocus({
     openerRef,
     restoreFocus,
     restoration,
+    onShow,
     onClosed,
     onDismissed,
     enter,
@@ -174,14 +168,11 @@ export function useOverlayFocus({
   ]);
 
   useLayoutEffect(() => {
-    const queued = pending.current;
     const scheduled = frames.current;
-    const records = presentations.current;
     return () => {
       for (const frame of scheduled) cancelAnimationFrame(frame);
       scheduled.clear();
-      queued.length = 0;
-      records.clear();
+      pending.current.length = 0;
       active.current = null;
       latest.current = null;
     };
@@ -190,19 +181,21 @@ export function useOverlayFocus({
   return {
     target,
     retained,
-    onShow: () => {
-      const presentation = presentations.current.get(presentationId);
-      if (presentation?.phase !== 'presenting') return;
+    show: (id) => {
+      const presentation = latest.current;
+      if (presentation?.id !== id || presentation.phase !== 'presenting') return;
       presentation.phase = 'shown';
-      onShow?.();
-      if (presentations.current.get(presentationId) === presentation) presentation.enter();
+      presentation.onShow?.();
+      if (active.current === presentation) enter(presentation);
     },
     dismiss: (id) => {
       const index = pending.current.findIndex(({ presentation }) => presentation.id === id);
       if (index < 0) return;
       const [dismissal] = pending.current.splice(index, 1);
       release(id);
-      if (dismissal) finish(dismissal);
+      if (!dismissal) return;
+      if (dismissal.presentation.phase !== 'presenting') finish(dismissal);
+      else if (latest.current === dismissal.presentation) latest.current = null;
     },
   };
 }
