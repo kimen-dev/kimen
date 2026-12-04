@@ -126,7 +126,9 @@ export const packageContentRules = Object.freeze({
     // 5,568,025 B unpacked. Keep 64 B above the measurements.
     // The third Dialog review and I8 measure 1,374,059 B packed and
     // 5,572,194 B unpacked. Keep 64 B above each measurement.
-    budget: Object.freeze({ packed: 1_374_123, unpacked: 5_572_258 }),
+    // Confirmed modal presentations and interior media traversal measure
+    // 1,374,389 B packed and 5,573,646 B unpacked. Keep 64 B of headroom.
+    budget: Object.freeze({ packed: 1_374_453, unpacked: 5_573_710 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
