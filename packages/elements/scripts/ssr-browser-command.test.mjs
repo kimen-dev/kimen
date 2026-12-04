@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
+
+import { ssrBadgePilot } from './ssr-browser-command.ts';
+
+test('the delayed pilot rejects registration that happens during the native click', async () => {
+  let registered = false;
+  let sentinel = 'Awaiting enhancement';
+  let destination = '';
+  const fixtureUrl = 'http://localhost/__kimen_ssr__/badge';
+  const badge = { hasAttribute: () => !registered };
+  const locator = {
+    ariaSnapshot: async () => 'Ready',
+    elementHandle: async () => badge,
+    evaluate: async (callback, previous) =>
+      runInNewContext(`(${callback})(badge, previous)`, {
+        badge,
+        previous,
+        getComputedStyle: () => ({
+          display: 'flex',
+          backgroundColor: 'green',
+          color: 'white',
+          fontSize: '12px',
+          blockSize: '20px',
+        }),
+      }),
+    getAttribute: async () => (registered ? null : '1'),
+    textContent: async () => sentinel,
+    waitFor: async () => {},
+  };
+  const fixture = {
+    evaluate: async (callback) =>
+      runInNewContext(`(${callback})()`, {
+        customElements: { get: () => (registered ? class {} : undefined) },
+        document: {
+          getElementById: () => ({ textContent: sentinel }),
+          querySelector: () => badge,
+        },
+      }),
+    getByRole: () => ({
+      click: async () => {
+        sentinel = 'Enhanced';
+        registered = true;
+        destination = '#details';
+      },
+    }),
+    goto: async () => ({ ok: () => true }),
+    locator: () => locator,
+    on: () => {},
+    route: async () => {},
+    url: () => fixtureUrl + destination,
+    waitForFunction: async () => {},
+    waitForURL: async () => {},
+  };
+  const page = {
+    url: () => 'http://localhost',
+    context: () => ({
+      browser: () => ({
+        newContext: async () => ({
+          newPage: async () => fixture,
+          close: async () => {},
+        }),
+      }),
+    }),
+  };
+
+  await assert.rejects(ssrBadgePilot({ page }, 'delayed'), /after the native action/u);
+});

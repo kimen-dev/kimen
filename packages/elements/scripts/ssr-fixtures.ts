@@ -30,5 +30,7 @@ export const badgeDocument = `<!doctype html>
 </html>`;
 
 export const badgeRegistration = `import { defineCustomElement } from '@kimen/elements/ki-badge';
+const host = document.querySelector('ki-badge[s-id]');
+globalThis.__kimenSsrBadgeNodes = { host, part: host?.shadowRoot?.querySelector('[part="badge"]') };
 defineCustomElement();
 document.getElementById('script-sentinel').textContent = ${JSON.stringify(SENTINEL_ENHANCED)};`;
