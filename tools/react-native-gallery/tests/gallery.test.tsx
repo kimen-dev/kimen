@@ -1,8 +1,7 @@
 // @spec:295-react-native-expo-gallery
 import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
-import { useKimenTheme } from '@kimen/react-native/theme';
-import { I18nManager, Platform, Text } from 'react-native';
+import { Dimensions, I18nManager, Platform, StyleSheet } from 'react-native';
 import type * as ReactNative from 'react-native';
 import manifest from '../../../packages/react-native/native-components.json';
 import { components, themes } from '../generated/registry';
@@ -73,18 +72,26 @@ const combinations = pages.flatMap((page) =>
 );
 
 it.each(combinations)(
-  'S1 renders $tag with $themeId $scheme without diagnostics',
+  'S1 renders every $tag state with $themeId $scheme without diagnostics',
   async ({ theme, scheme, page }) => {
     await render(
       <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme }}>
         <ComponentPage page={page} />
       </Presentation>,
     );
-    await act(async () => {
-      await jest.runOnlyPendingTimersAsync();
-    });
     expect(screen.getByRole('header', { name: page.tag })).toBeVisible();
-    expect(screen.getByTestId(`example:${page.tag}`)).toBeOnTheScreen();
+    const total = page.examples.length;
+    for (let state = 0; state < total; state += 1) {
+      await act(async () => {
+        await jest.runOnlyPendingTimersAsync();
+      });
+      expect(screen.getByTestId(`example:${page.tag}`)).toBeOnTheScreen();
+      if (total === 1) continue;
+      const last = state === total - 1;
+      expect(screen.getByText(copy.state(state, total))).toBeVisible();
+      const next = screen.getByRole('button', { name: copy.next, disabled: last });
+      if (!last) await fireEvent.press(next);
+    }
   },
 );
 
@@ -129,32 +136,54 @@ it('S2 searches the inventory and S1 opens an example page', async () => {
   expect(screen.getByText(/^State 2 of /u)).toBeVisible();
 });
 
-function ThemeProbe() {
-  const { theme, scheme, density, fontScale, reducedMotion, increasedContrast } = useKimenTheme();
-  return (
-    <Text>{[theme, scheme, density, fontScale, reducedMotion, increasedContrast].join(' ')}</Text>
-  );
-}
+it('S3 updates the example when appearance controls change on its open page', async () => {
+  const dimensions = Dimensions.get('window');
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...dimensions, fontScale: 1 });
+  await render(<Gallery />);
+  await openComponent('ki-button');
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
 
-it('S3 applies selected scheme, density, text scale, motion and contrast', async () => {
-  const theme = themes[0];
-  if (!theme) throw new Error('Missing native theme');
-  await render(
-    <Presentation
-      theme={theme}
-      settings={{
-        ...initialAppearance(theme.id),
-        scheme: 'dark',
-        density: 'touch',
-        largeText: true,
-        reducedMotion: true,
-        increasedContrast: true,
-      }}
-    >
-      <ThemeProbe />
-    </Presentation>,
+  const choose = (name: string) => fireEvent.press(screen.getByRole('radio', { name }));
+  const toggle = (name: string) => fireEvent.press(screen.getByRole('checkbox', { name }));
+  const button = () => screen.getByRole('button', { name: 'secondary' });
+  const label = () => screen.getByText('secondary');
+  const paint = () => {
+    const [surface] = button().queryAll(
+      (node) => typeof StyleSheet.flatten(node.props['style'])?.borderWidth === 'number',
+    );
+    if (!surface) throw new Error('Missing button surface');
+    return StyleSheet.flatten(surface.props['style']);
+  };
+  const light = paint().backgroundColor;
+  await choose('dark');
+  expect(paint().backgroundColor).not.toBe(light);
+
+  for (const { id } of themes) expect(screen.getByRole('radio', { name: id })).toBeOnTheScreen();
+  const nextTheme = themes.find(({ id }) =>
+    screen.queryByRole('radio', { name: id, checked: false }),
   );
-  expect(screen.getByText(`${theme.id} dark touch 2 true true`)).toBeVisible();
+  if (!nextTheme) throw new Error('Expected another registered theme');
+  const dark = paint().backgroundColor;
+  await choose(nextTheme.id);
+  expect(paint().backgroundColor).not.toBe(dark);
+
+  const defaultHeight = paint().minHeight;
+  await choose('touch');
+  expect(paint().minHeight).toBeGreaterThan(defaultHeight);
+
+  const fontSize = StyleSheet.flatten(label().props['style']).fontSize;
+  await toggle(copy.largeText);
+  expect(StyleSheet.flatten(label().props['style']).fontSize).toBe(fontSize * 2);
+
+  const defaultContrast = paint().backgroundColor;
+  await toggle(copy.contrast);
+  expect(paint().backgroundColor).not.toBe(defaultContrast);
+
+  await fireEvent(button(), 'pressIn');
+  expect(paint().transform).toEqual([{ scale: expect.any(Number) }]);
+  await toggle(copy.motion);
+  expect(paint().transform).toBeUndefined();
 });
 
 it.each([

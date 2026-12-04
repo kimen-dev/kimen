@@ -17,10 +17,16 @@ function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps)
   // The generator projects only values and slots admitted by this tag's contract.
   const Component = components[node.tag as NativeComponentTag] as ComponentType<FixtureProps>;
   const slots = Object.fromEntries(
-    Object.entries(node.slots).map(([name, content]) => [
-      name,
-      content.length === 1 ? content.map(paint)[0] : content.map(paint),
-    ]),
+    Object.entries(node.slots).map(([name, content]) => {
+      const rendered = content.map((item, index) =>
+        node.tag === 'ki-button' && typeof item === 'string' ? (
+          <GalleryText key={index}>{item}</GalleryText>
+        ) : (
+          paint(item, index)
+        ),
+      );
+      return [name, rendered.length === 1 ? rendered[0] : rendered];
+    }),
   );
   return createElement(
     Component,
@@ -103,6 +109,13 @@ function Media({ node }: { readonly node: FixtureNode }) {
   }
   const paths = node.props['paths'] as readonly GlyphPath[];
   const ink = tokens['ki-text-high-em'];
+  function color(value: string) {
+    const [, name] = /^var\(--(ki-[\w-]+)\)$/u.exec(value) ?? [];
+    if (!name) return value;
+    const token = tokens[name as keyof typeof tokens];
+    return typeof token === 'string' ? token : ink;
+  }
+
   return (
     <Svg
       accessible={false}
@@ -110,14 +123,14 @@ function Media({ node }: { readonly node: FixtureNode }) {
       height={size}
       color={ink}
       viewBox={String(node.props['viewBox'] ?? '')}
-      fill={String(node.props['fill'] ?? 'currentColor')}
+      fill={color(String(node.props['fill'] ?? 'currentColor'))}
     >
       {paths.map((path, index) => (
         <Path
           key={index}
           d={path.d}
-          {...(path.fill ? { fill: path.fill } : {})}
-          {...(path.stroke ? { stroke: path.stroke } : {})}
+          {...(path.fill ? { fill: color(path.fill) } : {})}
+          {...(path.stroke ? { stroke: color(path.stroke) } : {})}
           {...(path['stroke-width'] ? { strokeWidth: path['stroke-width'] } : {})}
         />
       ))}
