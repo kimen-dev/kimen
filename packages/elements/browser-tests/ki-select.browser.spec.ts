@@ -890,6 +890,47 @@ describe('ki-select in a real browser', () => {
     }
   });
 
+  it('S32 matches the visual width and gap of a scaled trigger in a managed list', async () => {
+    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+    try {
+      const el = await mountSelect(
+        'style="position:fixed;inset:100px auto auto 90px;inline-size:160px"',
+      );
+      const control = trigger(el);
+      const popup = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+      if (!popup) throw new Error('missing listbox');
+
+      control.focus({ preventScroll: true });
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.poll(() => control.getAttribute('aria-expanded')).toBe('true');
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const initial = control.getBoundingClientRect();
+      const gap = popup.getBoundingClientRect().top - initial.bottom;
+      expect(gap).toBeGreaterThan(0);
+
+      control.style.transformOrigin = 'left top';
+      control.style.transform = 'scaleX(1.12)';
+      const scaled = control.getBoundingClientRect();
+      expect(scaled.x).toBe(initial.x);
+      expect(scaled.y).toBe(initial.y);
+      expect(scaled.width).toBeCloseTo(initial.width * 1.12, 1);
+      expect(control.offsetWidth).toBeCloseTo(initial.width, 0);
+
+      await expect
+        .poll(() => {
+          const placed = popup.getBoundingClientRect();
+          return Math.max(
+            Math.abs(placed.width - scaled.width),
+            Math.abs(placed.top - scaled.bottom - gap),
+          );
+        })
+        .toBeLessThan(1);
+    } finally {
+      supports.mockRestore();
+      cleanup();
+    }
+  });
+
   it.each([
     'immediately',
     'during a transition',

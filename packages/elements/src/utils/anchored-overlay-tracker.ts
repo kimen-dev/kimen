@@ -9,6 +9,15 @@ function addAncestors(element: Element, nodes: Set<Node>): void {
   }
 }
 
+function boundsChanged(bounds: DOMRectReadOnly, previous?: DOMRectReadOnly): boolean {
+  return (
+    bounds.x !== previous?.x ||
+    bounds.y !== previous.y ||
+    bounds.width !== previous.width ||
+    bounds.height !== previous.height
+  );
+}
+
 /** Watch the two ancestor chains so moving an external trigger also repositions the popup. */
 export function trackOverlayPosition(
   popup: HTMLElement,
@@ -62,8 +71,7 @@ export function trackOverlayPosition(
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry || observer !== movement) return;
-        const { x, y } = entry.boundingClientRect;
-        if (x !== bounds.x || y !== bounds.y) {
+        if (boundsChanged(entry.boundingClientRect, bounds)) {
           schedule();
         } else if (threshold === 0 && entry.intersectionRatio > 0) {
           watchMovement();
@@ -98,13 +106,7 @@ export function trackOverlayPosition(
         return;
       }
       const bounds = trigger.getBoundingClientRect();
-      if (
-        needsUpdate ||
-        bounds.x !== previousBounds?.x ||
-        bounds.y !== previousBounds.y ||
-        bounds.width !== previousBounds.width ||
-        bounds.height !== previousBounds.height
-      ) {
+      if (needsUpdate || boundsChanged(bounds, previousBounds)) {
         needsUpdate = false;
         watchMovement(bounds);
         update(bounds);
