@@ -241,3 +241,22 @@ test('S3: the packed consumer rejects a loader that requests an undisplayed comp
     return true;
   });
 });
+
+test('S3: the packed consumer rejects code for an undisplayed component in both initial bundles', async (t) => {
+  const fixture = await createConsumerFixture(t, { preloadDialog: 'inline' });
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  await assert.rejects(runPackedConsumer(options, { verify }), (error) => {
+    for (const bundler of ['esbuild', 'vite']) {
+      const line = error.message
+        .split('\n')
+        .find((entry) => entry.includes(`the ${bundler} bundle`));
+      assert.ok(line, error.message);
+      const evidence = JSON.parse(line.slice(line.indexOf('{')));
+      assert.equal(evidence.componentChunkLoaded, true);
+      assert.equal(evidence.shadowButtonRendered, true);
+      assert.deepEqual(evidence.otherComponentChunks, []);
+      assert.deepEqual(evidence.otherComponents, ['ki-dialog']);
+    }
+    return true;
+  });
+});

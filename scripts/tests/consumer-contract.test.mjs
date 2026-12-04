@@ -2,7 +2,16 @@
 // @spec:167-loader-on-component-modules
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -11,12 +20,14 @@ import { fileURLToPath } from 'node:url';
 import {
   browserSnippetContract,
   createBrowserModuleGraph,
+  executeConsumerContract,
   executableBrowserSnippets,
   extractExecutableSnippets,
   extractInstallExamples,
   moduleSpecifiers,
   readPackedLlmsFromTarball,
 } from '../consumer-contract.mjs';
+import { loaderBundleEvidence } from '../consumer-loader-bundles.mjs';
 import {
   createConsumerFixture,
   diagnostic,
@@ -367,6 +378,7 @@ test('@spec:018-project-integrity-hardening S8 rejects one bare package name res
 test('@spec:018-project-integrity-hardening S8 executes every documented pnpm and npm install after replacing package names with tarballs', async (t) => {
   const fixture = await createConsumerFixture(t, {
     importPath: hiddenImport,
+    tokenDependencies: { '@csstools/css-tokenizer': '4.0.3' },
     installCommands: [
       'pnpm add @kimen/elements @kimen/tokens',
       'npm install @kimen/elements @kimen/tokens',
@@ -377,10 +389,15 @@ test('@spec:018-project-integrity-hardening S8 executes every documented pnpm an
 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /non-exported|not exported/iu);
-  await Promise.all([
+  const [pnpmLock, npmLock] = await Promise.all([
     readFile(join(fixture.consumer, 'pnpm-lock.yaml'), 'utf8'),
     readFile(join(fixture.consumer, 'package-lock.json'), 'utf8'),
   ]);
+  assert.match(pnpmLock, /tarball: file:.*csstools-css-tokenizer-4\.0\.3\.tgz/u);
+  assert.match(
+    JSON.parse(npmLock).packages['node_modules/@csstools/css-tokenizer'].resolved,
+    /^file:.*csstools-css-tokenizer-4\.0\.3\.tgz$/u,
+  );
 });
 
 test('@spec:018-project-integrity-hardening S8 rejects a physically packed llms import that is absent from package exports', async (t) => {
@@ -464,6 +481,87 @@ test('@spec:018-project-integrity-hardening S8 the PR candidate runner rejects a
   await assert.rejects(
     runPackedConsumer(options, { verify }),
     /must include a registration call to the imported defineCustomElement/u,
+  );
+});
+
+test('S8 both release and PR reject Yarn in otherwise complete packed consumer evidence', async (t) => {
+  const fixture = await createConsumerFixture(t);
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  const evidence = (manager) => {
+    const packages = ['@kimen/elements', '@kimen/tokens'];
+    const command = `${manager} ${manager === 'npm' ? 'install' : 'add'} ${packages.join(' ')}`;
+    return {
+      schemaVersion: 1,
+      installationExamples: [{ command, packages }],
+      installationRuns: [{ command, manager, status: 'passed' }],
+      packages: packages.map((name) => ({ name, source: 'tarball', workspaceLinked: false })),
+      snippets: [{ language: 'ts', status: 'passed' }],
+      browser: {
+        engine: 'chromium',
+        tagName: 'ki-button',
+        customElementDefined: true,
+        shadowButtonRendered: true,
+        executedSnippetCount: 1,
+        httpRequestPolicyEnforced: true,
+        networkPolicyScope: ['http(s)-requests', 'websocket'],
+        themeCustomPropertiesResolved: true,
+        themeResolved: true,
+        themeTokenOverrideResolved: true,
+        webSocketPolicyEnforced: true,
+      },
+    };
+  };
+  assert.deepEqual(
+    await runPackedConsumer(options, { verify, runContract: async () => evidence('npm') }),
+    evidence('npm'),
+  );
+  await assert.rejects(
+    runPackedConsumer(options, { verify, runContract: async () => evidence('yarn') }),
+    /unsupported installation manager: yarn/u,
+  );
+  assert.throws(
+    () => extractInstallExamples('`yarn add @kimen/elements @kimen/tokens`'),
+    /unsupported installation command: yarn/u,
+  );
+});
+
+test('S3 both bundlers detect an undisplayed dialog in the initial packed loader output', async (t) => {
+  const fixture = await createConsumerFixture(t, { preloadDialog: 'inline' });
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  await runPackedConsumer(options, {
+    verify,
+    runContract: async (inputs) => {
+      await executeConsumerContract(inputs, {
+        runBrowserSmoke: async () => ({}),
+        async runLoaderBundleSmoke({ bundles, engine }) {
+          for (const { bundler, directory, componentsByOutput } of bundles) {
+            const files = await readdir(directory, { recursive: true });
+            const main = files.find((path) => /(?:^|\/)(?:main|index[^/]*)\.js$/u.test(path));
+            const button = files.find((path) => /(?:^|\/)ki-button[.-][^/]*\.js$/u.test(path));
+            assert.ok(main && button, `${bundler}: ${files.join(', ')}`);
+            assert.throws(
+              () =>
+                loaderBundleEvidence({
+                  bundler,
+                  engine,
+                  componentsByOutput,
+                  observation: { hydrated: true, shadowButtonRendered: true },
+                  requested: ['index.html', main, button],
+                  blocked: [],
+                  errors: [],
+                }),
+              /"otherComponents":\["ki-dialog"\]/u,
+            );
+          }
+          throw new Error('inlined dialog rejected by both bundlers');
+        },
+      });
+    },
+  }).then(
+    () => assert.fail('loader should reject the inlined dialog'),
+    (error) => assert.match(error.message, /^inlined dialog rejected by both bundlers$/u),
   );
 });
 

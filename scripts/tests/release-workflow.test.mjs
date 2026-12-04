@@ -17,31 +17,6 @@ const releaseWorkflow = await readFile(
   'utf8',
 );
 
-test('release primes pnpm metadata in the cache used by the offline packed consumer', () => {
-  assert.match(
-    releaseWorkflow,
-    /XDG_CACHE_HOME="\$consumer_cache\/xdg" pnpm --dir "\$consumer_cache\/pnpm-prime"/u,
-  );
-});
-// The offline consumer installs the packed @kimen/elements and @kimen/tokens:
-// the primed installer stores must hold every runtime dependency they
-// declare, at its exact version, or the prerelease install breaks. Today
-// there is none (elements compiles Stencil's runtime into its modules).
-const consumerDependencies = (
-  await Promise.all(
-    ['elements', 'tokens'].map(async (directory) =>
-      Object.entries(
-        JSON.parse(
-          await readFile(
-            new URL(`../../packages/${directory}/package.json`, import.meta.url),
-            'utf8',
-          ),
-        ).dependencies ?? {},
-      ).map(([name, version]) => `${name}@${version}`),
-    ),
-  )
-).flat();
-
 function readJob(source, jobName) {
   const heading = [...source.matchAll(/^ {2}([\w-]+):[ \t]*$/gmu)].find(
     ([, name]) => name === jobName,
@@ -179,7 +154,7 @@ test('@spec:018-project-integrity-hardening S6 prerelease runs the full browser 
   const installEngine =
     'pnpm --filter @kimen/elements exec playwright install --with-deps "${{ matrix.engine }}"';
   const browserGate = 'bash scripts/gates/gates-browser.sh "${{ matrix.engine }}"';
-  const candidateConsumer = 'node scripts/consumer-contract.mjs';
+  const candidateConsumer = 'node scripts/release/packed-consumer.mjs';
   const gateStep =
     /^ {6}- name: [^\n]+\n {8}env:\n {10}KIMEN_BROWSER_SHARD: [^\n]+\n {10}KIMEN_REQUIRE_ANIMATION_BASELINES: 1\n {8}run: ([^\n]+)$/mu;
 
@@ -525,29 +500,6 @@ test('@spec:018-project-integrity-hardening S6 publication reaches the registry 
   );
 });
 
-test('@spec:018-project-integrity-hardening S8 prerelease primes both documented offline installer stores with exactly the consumer dependencies before the consumer runs', () => {
-  const browserJob = readJob(releaseWorkflow, 'browser');
-  const consumer = 'node scripts/consumer-contract.mjs';
-
-  assert.match(
-    browserJob,
-    /mkdir -p .*"\$consumer_cache\/npm".*"\$consumer_cache\/pnpm-store".*"\$consumer_cache\/xdg"/u,
-  );
-  const primed = (pattern) =>
-    [...browserJob.matchAll(pattern)].map((match) => ({ spec: match[1], at: match.index }));
-  const npmPrimed = primed(/npm cache add --cache "\$consumer_cache\/npm" (\S+)/gu);
-  const pnpmPrimed = primed(
-    /pnpm --dir "\$consumer_cache\/pnpm-prime" --store-dir "\$consumer_cache\/pnpm-store" add --ignore-scripts --save-exact (\S+)/gu,
-  );
-  for (const stores of [npmPrimed, pnpmPrimed]) {
-    assert.deepEqual(
-      stores.map(({ spec }) => spec),
-      consumerDependencies,
-    );
-    for (const { at } of stores) assert.ok(at < browserJob.indexOf(consumer));
-  }
-});
-
 test('@spec:018-project-integrity-hardening S6 each candidate verifier binds the immutable digest exactly once', () => {
   const digestArgument = '--sha256 "${{ needs.validate-core.outputs.candidate-sha256 }}"';
 
@@ -555,33 +507,11 @@ test('@spec:018-project-integrity-hardening S6 each candidate verifier binds the
   assert.equal(occurrenceCount(readJob(releaseWorkflow, 'verify-candidate'), digestArgument), 1);
 });
 
-test('@spec:018-project-integrity-hardening S8 terminal consumer fence validates the complete report', () => {
-  const browserJob = readJob(releaseWorkflow, 'browser');
-  const consumer = 'node scripts/consumer-contract.mjs';
-  const terminalFence = 'const report = JSON.parse(readFileSync(process.argv[1], "utf8"));';
-  const requiredEvidence = [
-    'report.browser',
-    'report.installationExamples',
-    'report.installationRuns',
-    'report.packages',
-    'report.snippets',
-    'browser.customElementDefined',
-    'browser.executedSnippetCount',
-    'browser.httpRequestPolicyEnforced',
-    'browser.networkPolicyScope',
-    'browser.shadowButtonRendered',
-    'browser.tagName',
-    'browser.themeCustomPropertiesResolved',
-    'browser.themeResolved',
-    'browser.themeTokenOverrideResolved',
-    'browser.webSocketPolicyEnforced',
-    'source !== "tarball"',
-    'workspaceLinked !== false',
-  ];
-
-  assert.ok(browserJob.indexOf(terminalFence) > browserJob.indexOf(consumer));
-  for (const evidence of requiredEvidence) {
-    assert.ok(browserJob.includes(evidence), `terminal consumer fence must validate ${evidence}`);
+test('@spec:018-project-integrity-hardening S8 PR and release use the same packed consumer fence', async () => {
+  const ci = await readFile(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  for (const job of [readJob(ci, 'packed-consumer'), readJob(releaseWorkflow, 'browser')]) {
+    assert.match(job, /node scripts\/release\/packed-consumer\.mjs/u);
+    assert.doesNotMatch(job, /node scripts\/consumer-contract\.mjs/u);
   }
 });
 
@@ -590,7 +520,7 @@ test('@spec:018-project-integrity-hardening S8 exact candidate consumer receives
 
   assert.match(
     browserJob,
-    /NPM_CONFIG_OFFLINE=true npm_config_offline=true\s+node scripts\/consumer-contract\.mjs/u,
+    /NPM_CONFIG_OFFLINE=true npm_config_offline=true\s+node scripts\/release\/packed-consumer\.mjs/u,
   );
   assert.match(browserJob, /--cache-dir "\$consumer_cache"/u);
 });
@@ -598,14 +528,9 @@ test('@spec:018-project-integrity-hardening S8 exact candidate consumer receives
 test('S7 each release fence expects its canonical packages and checks the installed MCP server', async () => {
   const { releasePackages } = await import('../release/release-plan.mjs');
   const list = (names) => `[${names.map((name) => `"${name}"`).join(', ')}]`;
-  // The browser consumer contract stays on the packages it installs in a page.
-  const consumerScope = list(['@kimen/elements', '@kimen/tokens', '@kimen/mcp-server']);
-  const browser = readJob(releaseWorkflow, 'browser');
   const independent = readJob(releaseWorkflow, 'verify-candidate');
   const publish = readJob(releaseWorkflow, 'publish');
 
-  assert.ok(browser.includes(`const expectedPackages = ${consumerScope};`));
-  assert.ok(browser.includes('[...report.packages, verification.mcpServer]'));
   assert.ok(publish.includes(`const expected = ${list([...releasePackages.keys()])};`));
   assert.match(publish, /manifest\.packages\.length !== expected\.length/u);
   assert.match(independent, /node-version: 26/u);

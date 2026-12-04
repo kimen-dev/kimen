@@ -825,7 +825,7 @@ describe('packed consumer mutation boundary', () => {
     );
   });
 
-  it('S8 installs every documented tarball command into an empty external consumer with isolated offline caches', async () => {
+  it('S8 installs each documented manager through the locked consumer entry point', async () => {
     const root = await temporaryRoot();
     const options = {
       'cache-dir': join(root, 'cache'),
@@ -839,9 +839,8 @@ describe('packed consumer mutation boundary', () => {
     const installCalls = [];
 
     const result = await consumerContractModule.installTarballs(options, examples, {
-      runCommand: (command, arguments_, { cwd, env }) => {
-        installCalls.push({ arguments_, command, cwd, env });
-        return { status: 0 };
+      installLockedConsumer: async (inputs) => {
+        installCalls.push(inputs);
       },
     });
 
@@ -860,48 +859,17 @@ describe('packed consumer mutation boundary', () => {
         },
       ],
     });
-    expect(installCalls.map(({ command }) => command)).toEqual(['pnpm', 'npm']);
-    expect(installCalls[0].arguments_).toEqual([
-      'add',
-      options['elements-tarball'],
-      options['tokens-tarball'],
+    expect(installCalls).toEqual([
+      {
+        root: result.consumerDirectory,
+        cacheDirectory: await realpath(options['cache-dir']),
+        managers: new Set(['pnpm', 'npm']),
+        tarballs: new Map([
+          ['@kimen/elements', options['elements-tarball']],
+          ['@kimen/tokens', options['tokens-tarball']],
+        ]),
+      },
     ]);
-    expect(installCalls[1].arguments_).toEqual([
-      'install',
-      options['elements-tarball'],
-      options['tokens-tarball'],
-    ]);
-    expect(installCalls.every(({ cwd }) => cwd === result.consumerDirectory)).toBe(true);
-    expect(installCalls.every(({ env }) => env.npm_config_offline === 'true')).toBe(true);
-    expect(installCalls.every(({ env }) => env.npm_config_ignore_scripts === 'true')).toBe(true);
-    expect(
-      installCalls.every(
-        ({ env }) =>
-          env.NPM_CONFIG_CACHE === join(options['cache-dir'], 'npm') &&
-          env.npm_config_cache === join(options['cache-dir'], 'npm'),
-      ),
-    ).toBe(true);
-    expect(
-      installCalls.every(
-        ({ env }) =>
-          env.NPM_CONFIG_STORE_DIR === join(options['cache-dir'], 'pnpm-store') &&
-          env.npm_config_store_dir === join(options['cache-dir'], 'pnpm-store') &&
-          // pnpm (since 11) reads only its own spellings, and an inherited one wins.
-          env.PNPM_CONFIG_STORE_DIR === join(options['cache-dir'], 'pnpm-store') &&
-          env.pnpm_config_store_dir === join(options['cache-dir'], 'pnpm-store'),
-      ),
-    ).toBe(true);
-    expect(
-      installCalls.every(
-        ({ env }) =>
-          env.NPM_CONFIG_OFFLINE === 'true' &&
-          env.NPM_CONFIG_IGNORE_SCRIPTS === 'true' &&
-          env.XDG_CACHE_HOME === join(options['cache-dir'], 'xdg'),
-      ),
-    ).toBe(true);
-    expect(
-      JSON.parse(await readFile(join(result.consumerDirectory, 'package.json'), 'utf8')),
-    ).toEqual({ name: 'kimen-clean-consumer', private: true, type: 'module' });
   });
 
   it('S8 installation rejects dirty, symlinked, nested-cache, and workspace-resolving consumers', async () => {
@@ -1160,6 +1128,8 @@ describe('packed consumer mutation boundary', () => {
     'npm add @kimen/elements @kimen/tokens',
     'yarn install @kimen/elements @kimen/tokens',
     'bun install @kimen/elements @kimen/tokens',
+    'yarn add @kimen/elements @kimen/tokens',
+    'bun add @kimen/elements @kimen/tokens',
   ])('S8 rejects unsupported package-manager guidance %s', (command) => {
     expect(() => extractInstallExamples(`Run \`${command}\`.`)).toThrow(
       /unsupported installation command/iu,
@@ -1176,16 +1146,6 @@ describe('packed consumer mutation boundary', () => {
       'npm install @kimen/elements @kimen/tokens',
       'npm',
       ['install', '/candidate/elements.tgz', '/candidate/tokens.tgz'],
-    ],
-    [
-      'yarn add @kimen/elements @kimen/tokens',
-      'yarn',
-      ['add', '/candidate/elements.tgz', '/candidate/tokens.tgz'],
-    ],
-    [
-      'bun add @kimen/elements @kimen/tokens',
-      'bun',
-      ['add', '/candidate/elements.tgz', '/candidate/tokens.tgz'],
     ],
   ])(
     'S8 substitutes tarball paths into documented command %s',

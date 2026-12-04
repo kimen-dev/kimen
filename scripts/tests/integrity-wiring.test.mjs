@@ -105,3 +105,23 @@ test('required CI smokes and publishes the core candidate for one packed Chromiu
   assert.ok(Number(retention) >= 30, 'retain the tarballs for the failed-job rerun window');
   assert.match(workflow, /^ {4}needs: \[core, browser, packed-consumer\]$/mu);
 });
+
+test('required PR and release consumers have no registry-backed install path', async () => {
+  const [ci, release, cli, nodeSmoke, installer] = await Promise.all([
+    read('.github/workflows/ci.yml'),
+    read('.github/workflows/release.yml'),
+    read('scripts/release/candidate-cli.mjs'),
+    read('scripts/release/consumer-smoke.mjs'),
+    read('scripts/release/consumer-install.mjs'),
+  ]);
+  for (const workflow of [ci, release]) {
+    assert.match(workflow, /node scripts\/release\/candidate-cli\.mjs smoke/u);
+    assert.match(workflow, /node scripts\/release\/packed-consumer\.mjs/u);
+    assert.doesNotMatch(workflow, /npm cache add|pnpm-prime|prime-smoke-cache/u);
+  }
+  assert.doesNotMatch(cli, /prime-smoke-cache/u);
+  assert.match(nodeSmoke, /await installLockedConsumer\(/u);
+  assert.doesNotMatch(nodeSmoke, /--package-lock=false|registry\.npmjs\.org/u);
+  assert.match(installer, /'ci', '--offline', '--ignore-scripts'/u);
+  assert.match(installer, /'--frozen-lockfile', '--offline', '--ignore-scripts'/u);
+});

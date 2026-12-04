@@ -57,6 +57,7 @@ describe('consumer loader bundles', () => {
       build: async (options) => {
         calls.push([name, options]);
         expect(await readFile(join(application, 'main.js'), 'utf8')).toBe(LOADER_APPLICATION);
+        return { metafile: { outputs: {} } };
       },
     });
 
@@ -76,8 +77,12 @@ describe('consumer loader bundles', () => {
     expect(LOADER_PAGE.startsWith('<!doctype html>\n<html lang="en">\n')).toBe(true);
     expect(LOADER_PAGE.endsWith('</html>\n')).toBe(true);
     expect(bundles).toEqual([
-      { bundler: 'esbuild', directory: join(application, 'dist/esbuild') },
-      { bundler: 'vite', directory: join(application, 'dist/vite') },
+      {
+        bundler: 'esbuild',
+        directory: join(application, 'dist/esbuild'),
+        componentsByOutput: new Map(),
+      },
+      { bundler: 'vite', directory: join(application, 'dist/vite'), componentsByOutput: new Map() },
     ]);
     expect(calls).toEqual([
       [
@@ -88,6 +93,7 @@ describe('consumer loader bundles', () => {
           entryPoints: ['main.js'],
           format: 'esm',
           logLevel: 'silent',
+          metafile: true,
           minify: true,
           outdir: join(application, 'dist/esbuild'),
           platform: 'browser',
@@ -103,6 +109,9 @@ describe('consumer loader bundles', () => {
           configFile: false,
           envDir: false,
           logLevel: 'silent',
+          plugins: [
+            { name: 'kimen-consumer-component-modules', generateBundle: expect.any(Function) },
+          ],
           root: application,
         },
       ],

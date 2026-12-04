@@ -35,6 +35,15 @@ export const LOADER_PAGE = [
 // Both bundlers retain the component name before the hash.
 const COMPONENT_CHUNK = /(?:^|\/)ki-[^/]+\.js$/u;
 const BUTTON_CHUNK = /(?:^|\/)ki-button(?:2)?[.-][^/]*\.js$/u;
+const COMPONENT_MODULE =
+  /(?:^|\/)@kimen\/elements\/(?:loader\/register|dist(?:\/components)?)\/(ki-[a-z][a-z0-9]*(?:-[a-z0-9]+)*)\.js$/u;
+
+function componentModules(inputs) {
+  return inputs.flatMap((id) => {
+    const tag = COMPONENT_MODULE.exec(id)?.[1];
+    return tag === undefined ? [] : [tag];
+  });
+}
 
 function fail(message) {
   throw new Error(`consumer-loader: ${message}`);
@@ -55,12 +64,13 @@ export function workspaceBundlers(root = repositoryRoot) {
 
 const builders = {
   async esbuild(esbuild, application, output) {
-    await esbuild.build({
+    const { metafile } = await esbuild.build({
       absWorkingDir: application,
       bundle: true,
       entryPoints: ['main.js'],
       format: 'esm',
       logLevel: 'silent',
+      metafile: true,
       minify: true,
       outdir: output,
       platform: 'browser',
@@ -68,16 +78,42 @@ const builders = {
       target: 'es2022',
     });
     await writeFile(join(output, 'index.html'), LOADER_PAGE);
+    return new Map(
+      Object.entries(metafile.outputs).map(([path, chunk]) => [
+        relative(output, resolve(application, path)),
+        componentModules(
+          Object.keys(chunk.inputs).filter((input) => chunk.inputs[input].bytesInOutput > 0),
+        ),
+      ]),
+    );
   },
   async vite(vite, application, output) {
+    const componentsByOutput = new Map();
     await vite.build({
       build: { emptyOutDir: true, outDir: output },
       cacheDir: join(application, '.vite'),
       configFile: false,
       envDir: false,
       logLevel: 'silent',
+      plugins: [
+        {
+          name: 'kimen-consumer-component-modules',
+          generateBundle(_options, bundle) {
+            for (const [file, chunk] of Object.entries(bundle)) {
+              if (chunk.type !== 'chunk') continue;
+              componentsByOutput.set(
+                file,
+                componentModules(
+                  Object.keys(chunk.modules).filter((id) => chunk.modules[id].renderedLength > 0),
+                ),
+              );
+            }
+          },
+        },
+      ],
       root: application,
     });
+    return componentsByOutput;
   },
 };
 
@@ -101,11 +137,15 @@ export async function bundleLoaderApplications(
     const output = join(application, 'dist', bundler);
     await mkdir(output, { recursive: true });
     try {
-      await builders[bundler](await bundlers[bundler](), application, output);
+      const componentsByOutput = await builders[bundler](
+        await bundlers[bundler](),
+        application,
+        output,
+      );
+      bundles.push({ bundler, directory: await realpath(output), componentsByOutput });
     } catch (error) {
       fail(`${bundler} could not bundle @kimen/elements/loader: ${error.message}`);
     }
-    bundles.push({ bundler, directory: await realpath(output) });
   }
   return bundles;
 }
@@ -143,10 +183,23 @@ export async function bundleFile(directory, url) {
 }
 
 /** The evidence of one bundle; refuses anything short of a rendered button loaded from its chunk. */
-export function loaderBundleEvidence({ bundler, engine, observation, requested, blocked, errors }) {
+export function loaderBundleEvidence({
+  bundler,
+  engine,
+  observation,
+  requested,
+  blocked,
+  errors,
+  componentsByOutput = new Map(),
+}) {
   const otherComponentChunks = requested.filter(
     (path) => COMPONENT_CHUNK.test(path) && !BUTTON_CHUNK.test(path),
   );
+  const otherComponents = [
+    ...new Set(requested.flatMap((file) => componentsByOutput.get(file) ?? [])),
+  ]
+    .filter((name) => name !== 'ki-button' && name !== 'ki-button2')
+    .sort();
   const evidence = {
     bundler,
     engine,
@@ -161,11 +214,12 @@ export function loaderBundleEvidence({ bundler, engine, observation, requested, 
     !evidence.shadowButtonRendered ||
     !evidence.hydrated ||
     otherComponentChunks.length > 0 ||
+    otherComponents.length > 0 ||
     evidence.blockedRequests.length > 0 ||
     evidence.pageErrors.length > 0
   ) {
     fail(
-      `the ${bundler} bundle did not render ki-button from its chunk: ${JSON.stringify({ ...evidence, otherComponentChunks })}`,
+      `the ${bundler} bundle did not render ki-button from its chunk: ${JSON.stringify({ ...evidence, otherComponentChunks, otherComponents })}`,
     );
   }
   return evidence;
@@ -195,7 +249,7 @@ export async function runLoaderBundleSmoke(
   try {
     const evidence = [];
     const failures = [];
-    for (const { bundler, directory } of bundles) {
+    for (const { bundler, directory, componentsByOutput } of bundles) {
       const context = await browser.newContext({ serviceWorkers: 'block' });
       const requested = [];
       const blocked = new Set();
@@ -244,7 +298,15 @@ export async function runLoaderBundleSmoke(
       await context.close();
       try {
         evidence.push(
-          loaderBundleEvidence({ bundler, engine, observation, requested, blocked, errors }),
+          loaderBundleEvidence({
+            bundler,
+            engine,
+            observation,
+            requested,
+            blocked,
+            errors,
+            componentsByOutput,
+          }),
         );
       } catch (error) {
         failures.push(error.message);
