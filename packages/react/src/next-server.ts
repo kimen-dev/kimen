@@ -31,6 +31,25 @@ const nativeAliases = {
   defaultChecked: 'checked',
   defaultValue: 'value',
 };
+// Numeric CSS properties that React serializes without a length unit.
+const unitlessStyles = new Set(
+  `
+animationIterationCount aspectRatio borderImageOutset borderImageSlice borderImageWidth
+boxFlex boxFlexGroup boxOrdinalGroup columnCount columns flex flexGrow flexPositive
+flexShrink flexNegative flexOrder gridArea gridRow gridRowEnd gridRowSpan gridRowStart
+gridColumn gridColumnEnd gridColumnSpan gridColumnStart fontWeight lineClamp lineHeight
+opacity order orphans scale tabSize widows zIndex zoom fillOpacity floodOpacity
+stopOpacity strokeDasharray strokeDashoffset strokeMiterlimit strokeOpacity strokeWidth
+MozAnimationIterationCount MozBoxFlex MozBoxFlexGroup MozLineClamp
+msAnimationIterationCount msFlex msZoom msFlexGrow msFlexNegative msFlexOrder
+msFlexPositive msFlexShrink msGridColumn msGridColumnSpan msGridRow msGridRowSpan
+WebkitAnimationIterationCount WebkitBoxFlex WebKitBoxFlexGroup WebkitBoxOrdinalGroup
+WebkitColumnCount WebkitColumns WebkitFlex WebkitFlexGrow WebkitFlexPositive
+WebkitFlexShrink WebkitLineClamp
+`
+    .trim()
+    .split(/\s+/u),
+);
 const cssName = (name: string) =>
   name.startsWith('--')
     ? name
@@ -43,10 +62,14 @@ function setAttribute(node: HTMLElement, name: string, value: unknown) {
   }
   if (name === 'style' && typeof value === 'object') {
     for (const [property, declaration] of Object.entries(value)) {
-      if (typeof declaration === 'string') node.style.setProperty(cssName(property), declaration);
+      if (typeof declaration === 'string')
+        node.style.setProperty(cssName(property), declaration.trim());
       else if (typeof declaration === 'number') {
-        // React applies its CSS number rules to the original host style.
-        node.style.setProperty(cssName(property), String(declaration));
+        const unit =
+          declaration === 0 || property.startsWith('--') || unitlessStyles.has(property)
+            ? ''
+            : 'px';
+        node.style.setProperty(cssName(property), String(declaration) + unit);
       }
     }
     return;

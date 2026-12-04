@@ -1,4 +1,4 @@
-/* global document, window */
+/* global document, getComputedStyle, window */
 // @spec:309-web-ssr-progressive-enhancement
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -60,6 +60,15 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
       await page.goto(url, { waitUntil: 'commit' });
       const link = page.getByRole('link', { name: 'Read details' });
       await link.waitFor({ state: 'visible' });
+      for (const locator of [page.locator('#status'), link]) {
+        assert.deepEqual(
+          await locator.evaluate((node) => {
+            const { paddingTop, opacity } = getComputedStyle(node);
+            return { paddingTop, opacity };
+          }),
+          { paddingTop: '12px', opacity: '0.8' },
+        );
+      }
       await checkFormDefaults(page);
       await page.evaluate(() => {
         const host = document.querySelector('#status');

@@ -6,6 +6,7 @@ import { Interaction } from './interaction';
 export default async function Page() {
   await connection();
   const revision = crypto.randomUUID();
+  const style = { paddingTop: 12, opacity: 0.8 };
   return (
     <main>
       <KiAlert
@@ -29,7 +30,7 @@ export default async function Page() {
           </label>
           <label><input name="updates" type="checkbox" defaultChecked value="yes" /> Updates</label>
         </form>
-        <a slot="actions" href="#details">
+        <a slot="actions" href="#details" style={style}>
           Read details
         </a>
       </KiAlert>
