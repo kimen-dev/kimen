@@ -1,8 +1,9 @@
 // @spec:295-react-native-expo-gallery
 import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
 import { useKimenTheme } from '@kimen/react-native/theme';
 import { I18nManager, Text } from 'react-native';
+import type * as ReactNative from 'react-native';
 import manifest from '../../../packages/react-native/native-components.json';
 import { components, themes } from '../generated/registry';
 import { ComponentPage, Gallery, pages } from '../src/Gallery';
@@ -11,9 +12,23 @@ import { copy } from '../src/copy';
 import type { Fixture } from '../src/model';
 import { initialAppearance, schemes } from '../src/model';
 
+jest.mock('react-native', () => {
+  const native = jest.requireActual<typeof ReactNative>('react-native');
+  // The Jest renderer has no window insets. Keep the compatibility view as a host
+  // View in this environment while exercising Kimen's real overlay components.
+  return Object.defineProperties(
+    {},
+    {
+      ...Object.getOwnPropertyDescriptors(native),
+      SafeAreaView: { value: native.View },
+    },
+  );
+});
+
 let warning: jest.SpiedFunction<typeof console.warn>;
 let error: jest.SpiedFunction<typeof console.error>;
 beforeEach(() => {
+  jest.useFakeTimers();
   warning = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
   error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
 });
@@ -23,6 +38,7 @@ afterEach(async () => {
     expect(warning.mock.calls).toEqual([]);
     expect(error.mock.calls).toEqual([]);
   } finally {
+    jest.useRealTimers();
     jest.restoreAllMocks();
   }
 });
@@ -64,6 +80,9 @@ it.each(combinations)(
         <ComponentPage page={page} />
       </Presentation>,
     );
+    await act(async () => {
+      await jest.runOnlyPendingTimersAsync();
+    });
     expect(screen.getByRole('header', { name: page.tag })).toBeVisible();
     expect(screen.getByTestId(`example:${page.tag}`)).toBeOnTheScreen();
   },
