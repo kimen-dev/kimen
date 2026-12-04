@@ -194,6 +194,13 @@ Feature: Select
     When the user submits the form
     Then the submitted form data contains no entry for "country"
 
+  # S34
+  Scenario: An explicit empty value selects the matching option
+    Given a form with a select named "country" and an empty-valued option labeled "All"
+    When the application requests an empty value
+    Then the select silently shows "All" once that option is available
+    And the form includes "country" with an empty value
+
   # Family: theming
   # S17
   Scenario: A second theme restyles the select through tokens alone

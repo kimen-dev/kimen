@@ -407,6 +407,13 @@ Feature: Select
     When the user submits the form
     Then the submitted form data contains no entry for "country"
 
+  # S34
+  Scenario: An explicit empty value selects the matching option
+    Given a form with a select named "country" and an empty-valued option labeled "All"
+    When the application requests an empty value
+    Then the select silently shows "All" once that option is available
+    And the form includes "country" with an empty value
+
   # Family: theming
   # S17
   Scenario: A second theme restyles the select through tokens alone
@@ -454,7 +461,7 @@ Feature: Select
 | Core behavior | S1, S2, S3, S4, S5, S20, S25, S28, S32 | |
 | Keyboard path | S6, S7, S8, S9, S10, S21, S22, S23, S27 | |
 | Assistive-tech outcome | S11, S12, S33 | |
-| Form participation | S13, S14, S15, S16, S24 | |
+| Form participation | S13, S14, S15, S16, S24, S34 | |
 | Theming | S17, S18, S19, S29, S30, S31 | |
 
 ## Requirements *(mandatory)*
@@ -478,7 +485,9 @@ Feature: Select
   option — whether declared, written programmatically, or left dangling
   after `ki-option` children change — MUST fall back to no selection (the
   placeholder state) without breaking rendering; after the fallback,
-  reading `value` returns the empty string.
+  reading `value` returns the empty string. An explicit empty HTML value or
+  React wrapper value selects the matching option once available. Omission
+  leaves the placeholder and no submitted form entry (S34).
 - **FR-005**: A user commit MUST dispatch composed `input` and `change`
   events that cross the shadow boundary, with native-select parity;
   no component-specific `ki-` events are introduced in v1. Only user

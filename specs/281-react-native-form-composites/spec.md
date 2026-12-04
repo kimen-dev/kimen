@@ -255,6 +255,7 @@ Feature: Native form composites expose mobile actions
 | S31 | Adapted | A native token controls trigger minimum width. |
 | S32 | Not applicable | A native modal lays out the picker without browser anchors or overflow clipping. |
 | S33 | Not applicable | The native option contract has no per-option language or direction props. The platform supplies language and direction for the picker. |
+| S34 | Adapted | The native controlled `value` distinguishes an explicit empty string from an omitted prop. Native select has no HTML form data. |
 
 ### ki-option
 
@@ -292,6 +293,9 @@ Feature: Native form composites expose mobile actions
 | S29 | Not applicable | The companion `ki-select` covers this scenario. |
 | S30 | Not applicable | The companion `ki-select` covers this scenario. |
 | S31 | Not applicable | The companion `ki-select` covers this scenario. |
+| S32 | Not applicable | Native rows are inside the select modal and use its layout. |
+| S33 | Not applicable | The native option contract has no per-option language or direction props. |
+| S34 | Not applicable | The companion `ki-select` resolves the value and exposes the selected label. |
 
 ### ki-combobox
 

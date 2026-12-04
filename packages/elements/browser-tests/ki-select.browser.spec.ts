@@ -137,6 +137,35 @@ describe('ki-select in a real browser', () => {
     expect(el.shadowRoot?.querySelector('[part="listbox"]')?.hasAttribute('hidden')).toBe(true);
   });
 
+  it.each([false, true])(
+    'S34 accepts an empty HTML value set after mount (late options: %s)',
+    async (late) => {
+      const options = '<ki-option value="">All</ki-option><ki-option value="fr">France</ki-option>';
+      const { el, form } = await mountForm('', late ? '' : options);
+      const changed = vi.fn();
+      form.addEventListener('change', changed);
+      form.addEventListener('input', changed);
+      expect(valueText(el)).toBe('Choose a country');
+      expect(new FormData(form).has('country')).toBe(false);
+      el.setAttribute('value', '');
+      if (late) {
+        el.append(propertyOption('fr', 'France'));
+        await expect.poll(() => rows(el).length).toBe(1);
+        expect(valueText(el)).toBe('Choose a country');
+        el.prepend(propertyOption('', 'All'));
+      }
+      await expect.poll(() => valueText(el)).toBe('All');
+      expect(new FormData(form).get('country')).toBe('');
+
+      el.value = 'fr';
+      await expect.poll(() => valueText(el)).toBe('France');
+      el.value = '';
+      await expect.poll(() => valueText(el)).toBe('All');
+      expect(new FormData(form).get('country')).toBe('');
+      expect(changed).not.toHaveBeenCalled();
+    },
+  );
+
   it('S1 selects France by pointer and emits composed input before change', async () => {
     const el = await mountSelect();
     const events: string[] = [];

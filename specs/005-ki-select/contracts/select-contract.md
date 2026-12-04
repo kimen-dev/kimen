@@ -63,6 +63,11 @@ An option's HTML `lang` and `dir` apply to its popup row and selected label.
 Updates and removals are mirrored silently. Absent attributes inherit from
 the surrounding select (S33).
 
+An explicit `value=""` attribute or React wrapper `value=""` selects the
+first empty-valued option once it is available. The attribute establishes
+the reset value. With no reset declaration, reset restores the placeholder
+and omits the select from form data (S34).
+
 No named slots in v1. The dropdown indicator is component-rendered (a
 part), not a slot (spec assumption; `start`/`end` trigger slots are
 post-v1 additive).

@@ -1,4 +1,5 @@
 import {
+  AttrDeserialize,
   AttachInternals,
   Component,
   Element,
@@ -240,11 +241,9 @@ export class KiSelect {
   // yet. `value` reads '' meanwhile (FR-004), and the request is honoured when
   // an option carrying it arrives, loads or takes that value: frameworks and
   // streamed generated UI set the value before the options exist, and nobody
-  // sets it again. Another value, the user's choice or a form reset replaces
-  // it. Writing '' does not: `value` already reads '' while it waits, so that
-  // write is no change and reaches no watcher (ki-radio-group shares the
-  // limit).
-  private pendingValue = '';
+  // sets it again. Undefined means there is no request waiting. An empty
+  // string can wait for an explicitly requested empty-valued option.
+  private pendingValue: string | undefined;
   // True while `value` is written to project the selection, so the watch does
   // not take the projection for a new request and drop the pending one.
   private projecting = false;
@@ -344,6 +343,7 @@ export class KiSelect {
 
   componentDidLoad(): void {
     this.reconcileRoster();
+    this.applyReactEmptyValue();
     this.syncValidity();
   }
 
@@ -360,6 +360,21 @@ export class KiSelect {
       return;
     }
     this.selectByValue(nextValue);
+  }
+
+  @AttrDeserialize('value')
+  private readValueAttribute(value: string | null): string | null {
+    // Stencil otherwise drops an attribute write equal to the current prop.
+    // Before the first render, roster initialization reads the declaration.
+    if (value === '' && value === this.value && this.listboxElement) this.selectByValue(value);
+    return value;
+  }
+
+  @Watch('data-ki-select-empty-value')
+  private applyReactEmptyValue(): void {
+    if (!this.listboxElement || !this.host.hasAttribute('data-ki-select-empty-value')) return;
+    this.host.removeAttribute('data-ki-select-empty-value');
+    this.selectByValue('');
   }
 
   @Watch('errorText')
@@ -390,7 +405,7 @@ export class KiSelect {
   formResetCallback(): void {
     this.customErrorWithdrawn = true;
     this.userInvalid = false;
-    this.selectByValue(this.host.getAttribute('value') ?? '');
+    this.selectByValue(this.host.getAttribute('value'));
   }
 
   formDisabledCallback(disabled: boolean): void {
@@ -545,29 +560,18 @@ export class KiSelect {
         this.value = current.value;
         this.syncValidity();
       }
-    } else if (this.pendingValue !== '' || this.value !== '' || this.host.hasAttribute('value')) {
+    } else {
       // In order: a request still waiting for its option; the value itself,
       // set before any option could carry it or left by an option that has
       // just gone and that another one may carry too; the declared attribute.
-      const declaredValue =
-        this.pendingValue !== ''
-          ? this.pendingValue
-          : this.value !== ''
-            ? this.value
-            : (this.host.getAttribute('value') ?? '');
-      this.selectByValue(declaredValue);
+      const currentValue =
+        selectedElement || this.value !== '' ? this.value : this.host.getAttribute('value');
+      this.selectByValue(this.pendingValue ?? currentValue);
       if (selectedElement) {
         // The selected option left and no other carries its value: the
         // selection is gone, not waiting to come back (FR-004).
-        this.pendingValue = '';
+        this.pendingValue = undefined;
       }
-    } else {
-      // No declared default: an option carrying value="" must NOT be
-      // auto-selected — show the placeholder and submit nothing (S2/S24,
-      // codex review).
-      this.selectedIndex = -1;
-      this.value = '';
-      this.syncValidity();
     }
 
     if (this.open) {
@@ -575,17 +579,17 @@ export class KiSelect {
     }
   }
 
-  private selectByValue(value: string): void {
-    const selected = resolveSelection(this.roster, value);
+  private selectByValue(value: string | null | undefined): void {
+    const selected = value == null ? null : resolveSelection(this.roster, value);
     this.selectedIndex = selected ? this.roster.indexOf(selected) : -1;
-    this.pendingValue = selected ? '' : value;
+    this.pendingValue = selected ? undefined : (value ?? undefined);
     // Clear an unmatched value once options exist OR ever existed. A roster
     // that is empty and never had options means the children have not upgraded
     // yet (a framework assigning the `value` property before its <ki-option>s
     // connect); the request is retained so reconcileRoster resolves it when they
     // arrive. But once options have appeared, an unmatched value clears to ''
     // even if the roster was later emptied — the selection is gone (FR-004).
-    if (selected || this.roster.length > 0 || this.sawOptions) {
+    if (!value || selected || this.roster.length > 0 || this.sawOptions) {
       this.projecting = true;
       this.value = selected?.value ?? '';
       this.projecting = false;
@@ -614,7 +618,7 @@ export class KiSelect {
     this.triggerElement?.removeAttribute('aria-activedescendant');
     this.selectedIndex = index;
     // The user's choice settles any request that was still waiting.
-    this.pendingValue = '';
+    this.pendingValue = undefined;
     this.customErrorWithdrawn = true;
     this.value = option.value;
     this.userInvalid = false;
