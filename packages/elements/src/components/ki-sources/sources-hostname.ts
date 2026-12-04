@@ -18,11 +18,7 @@ export function hasHttpDestination(value: string): boolean {
       .normalize('NFKC')
       .replaceAll(/[。．｡]/gu, '.')
       .toLowerCase();
-    return (
-      !!domain &&
-      !domain.split('.').some((label) => forbiddenHost.test(label)) &&
-      parseIpv4OrDomain(domain) !== undefined
-    );
+    return !!domain && !forbiddenHost.test(domain) && parseIpv4OrDomain(domain) !== undefined;
   } catch {
     return false;
   }
@@ -259,7 +255,7 @@ function decodeLabel(input: string): string | undefined {
   return points.map((value) => String.fromCodePoint(value)).join('');
 }
 
-const forbiddenHost = /[\p{Cc} #%./:<>?@[\\\]^|]/u;
+const forbiddenHost = /[\p{Cc} #%/:<>?@[\\\]^|]/u;
 
 // In the Hebrew and Arabic blocks, letters have bidi classes R and AL.
 const rtlLetter = /(?=[\u0590-\u06ff])\p{L}/u;
@@ -309,7 +305,7 @@ export function domainHostname(host: string): string | undefined {
   // Only the four WHATWG separators may divide labels.
   for (const raw of decoded.split(/[.。．｡]/u)) {
     let label = normalizeLabel(raw);
-    if (label === undefined || forbiddenHost.test(label)) return undefined;
+    if (label === undefined || label.includes('.') || forbiddenHost.test(label)) return undefined;
     const international = /\P{ASCII}/u.test(label);
     if (label.startsWith('xn--')) {
       if (international) return undefined;
