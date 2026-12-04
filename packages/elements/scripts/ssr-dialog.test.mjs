@@ -61,3 +61,20 @@ test('S16: initially open native disclosures deliver an open details element', a
     assert.ok(host?.querySelector('template')?.content.querySelector('details[open]'), tag);
   }
 });
+
+test('S16: initially open menu and notification panels are readable without the top layer', async () => {
+  const { html } = await renderToString(
+    `<ki-user-menu open name="Account settings"></ki-user-menu>
+     <ki-notification-center open heading="Activity"><ki-notification notification-id="job" title="Update complete"></ki-notification></ki-notification-center>`,
+    { fullDocument: false, removeUnusedStyles: false },
+  );
+  for (const [tag, label] of [
+    ['ki-user-menu', 'Account settings'],
+    ['ki-notification-center', 'Activity'],
+  ]) {
+    const host = createFragment(html).querySelector(tag);
+    const panel = host?.querySelector('template')?.content.querySelector('[part="panel"]');
+    assert.ok(panel && !panel.hasAttribute('popover'), tag);
+    assert.ok(panel.textContent.includes(label), tag);
+  }
+});
