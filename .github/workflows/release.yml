@@ -106,6 +106,9 @@ jobs:
       - name: Validate packaging contract
         run: pnpm run packaging
 
+      - name: Verify paired SSR release builds
+        run: node --test --test-name-pattern 'paired release measurements' packages/elements/scripts/ssr-probe.test.mjs
+
       # The core half of the current-run evidence the capability binding
       # reads; the browser shards add theirs (see capability-claims).
       - name: Keep the core gate evidence
