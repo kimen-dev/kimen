@@ -79,6 +79,15 @@ test('consumer harness changes select the Elements Chromium shard', () => {
   }
 });
 
+for (const path of [
+  'scripts/release/consumer-install.mjs',
+  'scripts/release/packed-consumer.mjs',
+]) {
+  test(`S8 changing ${path} selects the Chromium consumer fixtures`, () => {
+    assert.deepEqual(select([path]).projects, ['@kimen/elements']);
+  });
+}
+
 test('a component change takes the projects Nx reports and lints their roots', () => {
   const selection = select(
     ['packages/elements/src/components/ki-card/ki-card.tsx', 'llms-full.txt'],
