@@ -1,7 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import { canonicalJson, canonicalJsonSha256 } from './canonical-json.mjs';
-import { hasCompatibleElementsNamespaceAddition } from './public-api-namespaces.mjs';
+import {
+  hasCompatibleElementsClassAddition,
+  hasCompatibleElementsNamespaceAddition,
+} from './public-api-namespaces.mjs';
 
 const RELEASE_RANK = Object.freeze({ patch: 0, minor: 1, major: 2 });
 const SNAPSHOT_SCHEMA_VERSION = 1;
@@ -547,7 +550,10 @@ function compareRootSymbols(before, after, path, packageName, addChange, removal
 
 function namespaceRelease(symbol, before, after) {
   if (isDeepStrictEqual(before, after)) return 'patch';
-  return before && after && hasCompatibleElementsNamespaceAddition(symbol, before, after)
+  return before &&
+    after &&
+    (hasCompatibleElementsNamespaceAddition(symbol, before, after) ||
+      hasCompatibleElementsClassAddition(before, after))
     ? 'minor'
     : 'major';
 }
@@ -568,7 +574,9 @@ function compareModules(
   const subpaths = new Set([
     ...Object.keys(beforeModules),
     ...Object.keys(afterModules),
-    ...Object.keys(published ?? {}),
+    ...Object.keys(published ?? {}).filter(
+      (subpath) => subpath !== '.' || subpath in beforeModules || subpath in afterModules,
+    ),
   ]);
   for (const subpath of subpaths) {
     const modulePath = [...path, subpath];
@@ -645,13 +653,21 @@ function compareModules(
           packageName === ELEMENTS_PACKAGE &&
           (subpath === './loader' || subpath === './components') &&
           (symbol === 'Components' || symbol === 'JSX');
+        const additiveRootClass =
+          packageName === ELEMENTS_PACKAGE &&
+          subpath === '.' &&
+          hasCompatibleElementsClassAddition(beforeSymbols[symbol], afterSymbols[symbol]);
         const release =
           released ??
-          (generatedNamespace && !historical
-            ? namespaceRelease(symbol, beforeSymbols[symbol], afterSymbols[symbol])
-            : 'major');
+          (additiveRootClass
+            ? 'minor'
+            : generatedNamespace && !historical
+              ? namespaceRelease(symbol, beforeSymbols[symbol], afterSymbols[symbol])
+              : 'major');
         // Keep the historical ledger's fingerprint after a candidate ships.
-        const bindingRelease = generatedNamespace && historical ? 'major' : undefined;
+        const publishedRootClass = subpath === '.' && publishedChanges.has(symbol);
+        const bindingRelease =
+          (generatedNamespace || publishedRootClass) && historical ? 'major' : undefined;
         addChange(release, symbolPath, 'signature', packageName, { bindingRelease });
       }
     }

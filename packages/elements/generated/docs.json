@@ -1,7 +1,7 @@
 {
   "compiler": {
     "name": "@stencil/core",
-    "version": "4.45.5",
+    "version": "4.45.6",
     "typescriptVersion": "5.8.3"
   },
   "components": [
@@ -7173,6 +7173,73 @@
           "setter": false
         },
         {
+          "name": "controlled",
+          "type": "boolean | undefined",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "controlled",
+          "reflectToAttr": true,
+          "docs": "With `toggle`, let the application commit user proposals by writing `selected`.",
+          "docsTags": [
+            {
+              "name": "catalogExclude",
+              "text": "Controlled activation requires an application event handler."
+            },
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "controls",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "aria-controls",
+          "reflectToAttr": true,
+          "docs": "Space-separated IDs of panels in the button host's document or shadow tree.",
+          "docsTags": [
+            {
+              "name": "catalogExclude",
+              "text": "ID references belong to the application that owns the panel."
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "current",
           "type": "boolean",
           "complexType": {
@@ -7245,6 +7312,42 @@
           "docsTags": [],
           "values": [
             {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "expanded",
+          "type": "\"false\" | \"true\" | undefined",
+          "complexType": {
+            "original": "'true' | 'false'",
+            "resolved": "\"false\" | \"true\" | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "aria-expanded",
+          "reflectToAttr": true,
+          "docs": "Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.",
+          "docsTags": [
+            {
+              "name": "catalogExclude",
+              "text": "Disclosure visibility is owned by the application."
+            }
+          ],
+          "values": [
+            {
+              "value": "false",
+              "type": "string"
+            },
+            {
+              "value": "true",
               "type": "string"
             },
             {
@@ -7515,7 +7618,7 @@
           "mutable": false,
           "attr": "toggle",
           "reflectToAttr": true,
-          "docs": "Enables persistent press state for an action such as Bold. The native\nbutton exposes `aria-pressed` and each activation switches `selected`.\nUse the same label in both states. A toggle does not submit or reset a form.",
+          "docs": "Enables persistent press state for an action such as Bold. The native\nbutton exposes `aria-pressed` and in default mode activation switches `selected`.\nUse the same label in both states. A toggle does not submit or reset a form.",
           "docsTags": [
             {
               "name": "default",
@@ -7711,6 +7814,20 @@
       "methods": [],
       "events": [
         {
+          "event": "ki-activate",
+          "detail": "{ current: boolean; proposed: boolean; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ current: boolean; proposed: boolean }",
+            "resolved": "{ current: boolean; proposed: boolean; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the committed and proposed selection on every enabled toggle activation,\nbefore any automatic commit. Programmatic writes are silent.",
+          "docsTags": []
+        },
+        {
           "event": "ki-change",
           "detail": "{ selected: boolean; }",
           "bubbles": true,
@@ -7721,7 +7838,7 @@
           },
           "cancelable": false,
           "composed": true,
-          "docs": "Emitted after toggle activation with the new selected state.",
+          "docs": "Emitted after a toggle commits its new selected state in default mode.",
           "docsTags": []
         }
       ],
@@ -15237,6 +15354,42 @@
           "setter": false
         },
         {
+          "name": "controlled",
+          "type": "boolean | undefined",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "controlled",
+          "reflectToAttr": true,
+          "docs": "Let the application commit user proposals by writing `checked`. The app also\nowns `indeterminate` in this mode. Use this when committing after a save.",
+          "docsTags": [
+            {
+              "name": "catalogExclude",
+              "text": "Controlled activation requires an application event handler."
+            },
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "customError",
           "type": "string | undefined",
           "complexType": {
@@ -15354,7 +15507,7 @@
           "mutable": true,
           "attr": "indeterminate",
           "reflectToAttr": true,
-          "docs": "Presentation-only mixed state. It renders the dash mark, is forwarded to\nthe internal native input for mixed assistive-technology exposure, and\nnever changes the submitted value. Any user toggle clears it and removes\nthe reflected attribute.\nWhen NOT to use: do not submit or persist `indeterminate` as a third\nvalue; model data remains binary through `checked`.",
+          "docs": "Presentation-only mixed state. It renders the dash mark, is forwarded to\nthe internal native input for mixed assistive-technology exposure, and\nnever changes the submitted value. A user toggle clears it and removes the\nreflected attribute in default mode.\nWhen NOT to use: do not submit or persist `indeterminate` as a third\nvalue; model data remains binary through `checked`.",
           "docsTags": [
             {
               "name": "default",
@@ -15525,7 +15678,22 @@
         }
       ],
       "methods": [],
-      "events": [],
+      "events": [
+        {
+          "event": "ki-activate",
+          "detail": "{ current: boolean; proposed: boolean; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ current: boolean; proposed: boolean }",
+            "resolved": "{ current: boolean; proposed: boolean; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the committed and proposed checked values before a user toggle.\nIn controlled mode the app can accept the proposal by writing `checked`.\nProgrammatic writes and form resets are silent.",
+          "docsTags": []
+        }
+      ],
       "listeners": [
         {
           "event": "invalid",
@@ -61896,6 +62064,42 @@
       },
       "props": [
         {
+          "name": "controlled",
+          "type": "boolean | undefined",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "controlled",
+          "reflectToAttr": true,
+          "docs": "Let the application commit user proposals by writing `value`, for example after saving.",
+          "docsTags": [
+            {
+              "name": "catalogExclude",
+              "text": "Controlled activation requires an application event handler."
+            },
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "disabled",
           "type": "boolean",
           "complexType": {
@@ -62351,6 +62555,20 @@
       ],
       "methods": [],
       "events": [
+        {
+          "event": "ki-activate",
+          "detail": "{ current: number; proposed: number; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ current: number; proposed: number }",
+            "resolved": "{ current: number; proposed: number; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the committed and proposed scores on every user activation, including repeats.\nUse a repeat to request clearing, then write zero when accepted. Fires before any\nautomatic commit. Programmatic writes and form resets are silent.",
+          "docsTags": []
+        },
         {
           "event": "ki-change",
           "detail": "{ value: number; }",

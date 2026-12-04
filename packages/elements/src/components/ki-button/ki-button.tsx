@@ -10,7 +10,13 @@ import {
   Watch,
 } from '@stencil/core';
 import { normalizeKiButtonType } from './ki-button.form';
-import { syncButtonAria } from '../../utils/button-aria';
+import {
+  buttonDisclosureRefresh,
+  buttonPopupOwners,
+  supportsAriaControls,
+  syncButtonAria,
+  syncButtonControls,
+} from '../../utils/button-aria';
 import type { KiDialogCommand } from '../../utils/dialog-invoker';
 import {
   endKeyboardPress,
@@ -104,12 +110,30 @@ export class KiButton {
 
   /**
    * Enables persistent press state for an action such as Bold. The native
-   * button exposes `aria-pressed` and each activation switches `selected`.
+   * button exposes `aria-pressed` and in default mode activation switches `selected`.
    * Use the same label in both states. A toggle does not submit or reset a form.
    *
    * @default false
    */
   @Prop({ reflect: true }) toggle = false;
+
+  /**
+   * With `toggle`, let the application commit user proposals by writing `selected`.
+   * @catalogExclude Controlled activation requires an application event handler.
+   */
+  @Prop({ reflect: true }) controlled?: boolean = false;
+
+  /**
+   * Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.
+   * @catalogExclude Disclosure visibility is owned by the application.
+   */
+  @Prop({ attribute: 'aria-expanded', reflect: true }) expanded?: 'true' | 'false';
+
+  /**
+   * Space-separated IDs of panels in the button host's document or shadow tree.
+   * @catalogExclude ID references belong to the application that owns the panel.
+   */
+  @Prop({ attribute: 'aria-controls', reflect: true }) controls?: string;
 
   /**
    * Current press state in toggle mode. Set this to initialize or synchronize
@@ -119,7 +143,14 @@ export class KiButton {
    */
   @Prop({ mutable: true, reflect: true }) selected = false;
 
-  /** Emitted after toggle activation with the new selected state. */
+  /**
+   * Reports the committed and proposed selection on every enabled toggle activation,
+   * before any automatic commit. Programmatic writes are silent.
+   */
+  @Event({ eventName: 'ki-activate', bubbles: true, composed: true, cancelable: false })
+  private readonly kiActivate!: EventEmitter<{ current: boolean; proposed: boolean }>;
+
+  /** Emitted after a toggle commits its new selected state in default mode. */
   @Event({ eventName: 'ki-change', bubbles: true, composed: true, cancelable: false })
   change!: EventEmitter<{ selected: boolean }>;
 
@@ -229,6 +260,10 @@ export class KiButton {
   @State() private formDisabled = false;
   private button: HTMLElement | undefined;
   #ariaTarget: HTMLElement | undefined;
+  #controlsTree: Document | ShadowRoot | undefined;
+  #controlsObserver: MutationObserver | undefined;
+  #forwardedExpanded = false;
+  #forwardedControls = false;
 
   get #effectiveDisabled(): boolean {
     return this.disabled || this.formDisabled;
@@ -236,6 +271,15 @@ export class KiButton {
 
   componentWillLoad(): void {
     this.warnDeprecatedVariant(this.variant);
+  }
+
+  private connectedCallback(): void {
+    this.refreshDisclosureControls();
+  }
+
+  private disconnectedCallback(): void {
+    this.#controlsObserver?.disconnect();
+    if (this.#ariaTarget) buttonDisclosureRefresh.delete(this.#ariaTarget);
   }
 
   @Watch('variant')
@@ -253,8 +297,12 @@ export class KiButton {
   // (a dialog opener's aria-haspopup).
   componentDidRender(): void {
     if (this.button !== this.#ariaTarget) {
+      if (this.#ariaTarget) buttonDisclosureRefresh.delete(this.#ariaTarget);
       this.#ariaTarget = this.button;
+      this.#forwardedExpanded = false;
+      this.#forwardedControls = false;
       this.forwardButtonAria();
+      this.refreshDisclosureControls();
     }
   }
 
@@ -263,6 +311,58 @@ export class KiButton {
   @Watch('aria-haspopup')
   protected forwardButtonAria(): void {
     syncButtonAria(this.host, this.button, this.host.ariaLabel);
+  }
+
+  @Watch('controls')
+  private refreshDisclosureControls(): void {
+    this.#controlsObserver?.disconnect();
+    const button = this.#ariaTarget;
+    if (!(button instanceof HTMLButtonElement) || !this.host.isConnected) return;
+    buttonDisclosureRefresh.set(button, (hadControls) => {
+      // Reconcile the popup's fields directly with the latest host values.
+      this.#forwardedExpanded = true;
+      this.#forwardedControls ||= hadControls;
+      this.forwardButtonAria();
+      this.syncDisclosure();
+    });
+    const tree = this.host.getRootNode();
+    this.#controlsTree = tree instanceof Document || tree instanceof ShadowRoot ? tree : undefined;
+    if (this.controls && this.#controlsTree && supportsAriaControls(button)) {
+      this.#controlsObserver ??= new MutationObserver(() => {
+        this.syncDisclosure();
+      });
+      this.#controlsObserver.observe(this.#controlsTree, {
+        childList: true,
+        subtree: true,
+        attributeFilter: ['id'],
+      });
+    }
+    this.syncDisclosure();
+  }
+
+  @Watch('expanded')
+  private syncDisclosure(): void {
+    const button = this.#ariaTarget;
+    if (!(button instanceof HTMLButtonElement) || buttonPopupOwners.has(button)) return;
+    const expanded = this.expanded ?? null;
+    if (expanded !== null || this.#forwardedExpanded) {
+      if (button.ariaExpanded !== expanded) button.ariaExpanded = expanded;
+      this.#forwardedExpanded = expanded !== null;
+    }
+
+    const ids = this.controls;
+    if ((ids == null && !this.#forwardedControls) || !supportsAriaControls(button)) return;
+    // Resolve IDREFs in the host tree; raw IDs on the inner button would stop
+    // at its shadow boundary. Observe changes only while the host has IDREFs.
+    const targets: Element[] | null = ids == null ? null : [];
+    if (targets) {
+      for (const id of new Set(ids?.match(/[^ \t\n\f\r]+/gu))) {
+        const element = this.#controlsTree?.getElementById(id);
+        if (element) targets.push(element);
+      }
+    }
+    syncButtonControls(button, targets);
+    this.#forwardedControls = ids != null;
   }
 
   // A disabled native button never dispatches a real click, but an
@@ -282,7 +382,11 @@ export class KiButton {
     }
 
     if (this.toggle) {
-      this.selected = !this.selected;
+      const { selected: current, controlled } = this;
+      const proposed = !current;
+      this.kiActivate.emit({ current, proposed });
+      if (controlled) return;
+      this.selected = proposed;
       this.change.emit({ selected: this.selected });
     } else {
       this.activateFormAction();

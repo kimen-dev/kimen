@@ -16,6 +16,6 @@
     }
   },
   "dependencies": {
-    "@nx/devkit": "24.0.7"
+    "@nx/devkit": "24.1.0"
   }
 }

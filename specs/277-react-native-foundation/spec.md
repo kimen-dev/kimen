@@ -146,6 +146,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S12 | Not applicable | Native views have no browser form reset. |
 | S13 | Adapted | Position content with native start/end semantics. |
 | S14 | Adapted | Expose the supplied accessibilityHint. |
+| S40 | Adapted | Pass the app’s expanded value to native accessibility state. HTML IDREF relations and panel lifecycle are web-only. |
 | S15 | Adapted | Theme keeps the smallest text at least 12 dp before scaling. |
 | S16 | Applies | Tertiary keeps its onmars alias. |
 | S17 | Applies | Development warns for the deprecated enum. |
@@ -170,6 +171,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S36 | Applies | Pressed paint follows variant and tone. |
 | S37 | Applies | Disabled paint follows tone. |
 | S38 | Adapted | Test compact layout at 200% font scaling. |
+| S39 | Adapted | After a rejected activation, the next proposal still starts at the same checked state. The host can accept it by writing selected. Native toggles have no HTML form owner. |
 
 ### ki-icon-button
 
