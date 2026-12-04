@@ -17,30 +17,24 @@ import {
   type UiSpec,
 } from '../src/index.js';
 
+import {
+  allowedUrlOrigins,
+  avatar,
+  executableUrls,
+  hostileMarkup,
+  hostileTextSpec,
+  payAction,
+  payButton,
+  payVariant,
+  streamChunk,
+} from './fixtures/guarded-specs.js';
+
 let surface: HTMLElement;
 
 beforeEach(() => {
   document.body.replaceChildren();
   surface = document.createElement('div');
   document.body.appendChild(surface);
-});
-
-const payButton = (): UiSpec => ({
-  version: 1,
-  actions: ['submit-order'],
-  root: {
-    component: 'ki-card',
-    slots: {
-      '': [
-        {
-          component: 'ki-button',
-          props: { variant: 'primary' },
-          action: 'submit-order',
-          slots: { '': ['Pay now'] },
-        },
-      ],
-    },
-  },
 });
 
 describe('renderUiSpec — only catalog components render', () => {
@@ -50,7 +44,7 @@ describe('renderUiSpec — only catalog components render', () => {
     const card = surface.querySelector('ki-card');
     const button = card?.querySelector('ki-button');
     expect(card).not.toBeNull();
-    expect(button?.getAttribute('variant')).toBe('primary');
+    expect(button?.getAttribute('variant')).toBe(payVariant);
     expect(button?.textContent).toBe('Pay now');
   });
 
@@ -136,8 +130,7 @@ describe('renderUiSpec — only declared props and actions pass', () => {
     button?.dispatchEvent(new Event('click', { bubbles: true }));
     expect(onAction).toHaveBeenCalledTimes(1);
     const event = onAction.mock.calls[0]?.[0];
-    expect(event?.action).toBe('submit-order');
-    expect(event?.data).toEqual({ variant: 'primary' });
+    expect(event).toEqual(payAction);
   });
 
   it('S4 dispatches only the innermost action when action-bound nodes nest', () => {
@@ -206,26 +199,17 @@ describe('renderUiSpec — only declared props and actions pass', () => {
 
 describe('renderUiSpec — no code-execution path from spec data', () => {
   it('S6 renders markup inside spec text as inert text', () => {
-    const result = renderUiSpec(
-      {
-        version: 1,
-        root: { component: 'ki-alert', slots: { '': ['<img src=x onerror=alert(1)>'] } },
-      },
-      { surface },
-    );
+    const result = renderUiSpec(hostileTextSpec, { surface });
     expect(result.ok).toBe(true);
     const alert = surface.querySelector('ki-alert');
     expect(alert?.querySelector('img')).toBeNull();
-    expect(alert?.textContent).toBe('<img src=x onerror=alert(1)>');
+    expect(alert?.textContent).toBe(hostileMarkup);
   });
 
-  it.each(['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>'])(
+  it.each(executableUrls)(
     'S7 rejects the executable URL value "%s" naming the prop and scheme',
     (value) => {
-      const result = renderUiSpec(
-        { version: 1, root: { component: 'ki-avatar', props: { src: value, label: 'A' } } },
-        { surface },
-      );
+      const result = renderUiSpec({ version: 1, root: avatar(value) }, { surface });
       expect(result.ok).toBe(false);
       expect(surface.childNodes).toHaveLength(0);
       const diagnostic = result.diagnostics[0];
@@ -462,7 +446,7 @@ describe('createStreamingRenderer — progressive rendering without weakening th
   });
 
   it('S15 halts fail-closed when the accumulated stream trips the payload budget', () => {
-    const chunk = { component: 'ki-card', slots: { '': ['padding text for the chunk'] } };
+    const chunk = streamChunk;
     const bytes = new TextEncoder().encode(JSON.stringify(chunk)).length;
     const stream = createStreamingRenderer({ surface, budgets: { maxBytes: bytes + 5 } });
     expect(stream.push(chunk).ok).toBe(true);
@@ -553,9 +537,6 @@ describe('renderUiSpec — declared prop constraints bound every render', () => 
 });
 
 describe('renderUiSpec — the host may restrict URL props to declared origins', () => {
-  const allowedUrlOrigins = ['https://cdn.example.com'];
-  const avatar = (src: string) => ({ component: 'ki-avatar', props: { label: 'Ana García', src } });
-
   it.each(['https://tracker.example.net/p.gif', '/avatars/ana.png', '//tracker.example.net/p.gif'])(
     'S23 never renders the URL %j outside the allowed origins',
     (src) => {

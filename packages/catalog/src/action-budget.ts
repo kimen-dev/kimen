@@ -9,7 +9,7 @@
  * discarded when its turn comes. The first hold is diagnosed once. Nothing is
  * scheduled while nothing is held.
  */
-import type { RenderBudgets, RenderDiagnostic } from './render.js';
+import type { RenderBudgets, RenderDiagnostic } from './prepare.js';
 
 /** The package default burst: a person's quickest bursts fit in it. */
 export const DEFAULT_ACTION_BURST = 10;

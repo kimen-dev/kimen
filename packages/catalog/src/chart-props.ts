@@ -1,3 +1,4 @@
+import { clonePlain } from './plain-clone.js';
 import type { CatalogEntry } from './validate.js';
 import {
   chartContracts,
@@ -231,7 +232,7 @@ const shapes: Record<ChartPropKind, ChartPropShape> = {
 };
 
 export function chartPropSchema(kind: ChartPropKind): ChartPropShape {
-  return structuredClone(shapes[kind]);
+  return clonePlain(shapes[kind]);
 }
 
 function accepts(data: unknown, shape: ChartPropShape): boolean {
@@ -331,7 +332,7 @@ function eligiblePlot(
 }
 
 export function chartPlotContracts(props?: CatalogEntry['props']): [string, ChartPlotContract][] {
-  return structuredClone(
+  return clonePlain(
     Object.entries(contracts).filter(
       ([type, plot]) => props === undefined || eligiblePlot(type, plot, props),
     ),
@@ -378,7 +379,7 @@ export function chartPlotProfile(profile: ChartPlotProfile): ChartPropShape {
     case 'orientation':
     case 'bin-count':
     case 'positive-number':
-      return structuredClone(chartOptions[profile]);
+      return clonePlain(chartOptions[profile]);
     default:
       return chartPropSchema(profile);
   }
