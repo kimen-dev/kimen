@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-import { ssrBadgePilot } from './ssr-browser-command.ts';
-import { readBadgeArtifact } from './ssr-fixture-inputs.ts';
+import { ssrBadgePilot, ssrFixturePlugin } from './ssr-browser-command.ts';
+import { badgeInputHash, readBadgeArtifact } from './ssr-fixture-inputs.ts';
+import { SSR_ARTIFACT } from './ssr-fixtures.ts';
 
 test('the delayed pilot rejects registration that happens during the native click', async () => {
   const ignored = () => undefined;
@@ -80,4 +84,46 @@ test('fixture artifacts require the current source hash', () => {
     /Stale SSR badge fixture/u,
   );
   assert.deepEqual(readBadgeArtifact(encoded, 'old-inputs'), page);
+});
+
+test('a prepared fixture survives generated changes and expires on a source edit', (context) => {
+  const workspace = mkdtempSync(join(tmpdir(), 'kimen-ssr-fixture-inputs-'));
+  context.after(() => rmSync(workspace, { recursive: true, force: true }));
+  const write = (file, contents) => {
+    const target = join(workspace, file);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, contents);
+  };
+  const badgeSource = 'packages/elements/src/components/ki-badge/ki-badge.css';
+  const badgeTokens = 'packages/tokens/dist/css/ki-badge.css';
+  write('package.json', '{}');
+  write('packages/elements/package.json', '{}');
+  write('tsconfig.base.json', '{}');
+  write('pnpm-lock.yaml', 'lockfileVersion: "9.0"');
+  write('packages/elements/src/components.d.ts', '// generated declarations');
+  write('packages/tokens/dist/css/core.css', '/* generated tokens */');
+  write(badgeTokens, '/* generated badge CSS */');
+  write(badgeSource, ':host { display: inline-flex; }');
+  write(
+    SSR_ARTIFACT,
+    JSON.stringify({
+      html: '<ki-badge>Ready</ki-badge>',
+      script: 'fixture script',
+      inputHash: badgeInputHash(workspace),
+    }),
+  );
+
+  assert.doesNotThrow(() => ssrFixturePlugin(workspace));
+  write(
+    'pnpm-lock.yaml',
+    'lockfileVersion: "9.0"\npackageManagerDependencies: { "@pnpm/exe": "12.24.0" }',
+  );
+  assert.doesNotThrow(() => ssrFixturePlugin(workspace));
+  write('packages/elements/src/components.d.ts', '// regenerated declarations');
+  write(badgeTokens, '/* regenerated badge CSS */');
+  write('reports/cache/example', 'cache content');
+  assert.doesNotThrow(() => ssrFixturePlugin(workspace));
+
+  write(badgeSource, ':host { display: block; }');
+  assert.throws(() => ssrFixturePlugin(workspace), /Stale SSR badge fixture/u);
 });

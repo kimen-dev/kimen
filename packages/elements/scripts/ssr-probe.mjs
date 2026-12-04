@@ -19,13 +19,12 @@ import { promisify } from 'node:util';
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
 import { generateIconModules } from './generate-icons.mjs';
 import { PAGES, compressedSizes, measureScript, sizeGateEsbuild } from './page-weight.mjs';
-import { badgeInputHash } from './ssr-fixture-inputs.ts';
+import { SSR_WORKSPACE_ROOT as workspaceRoot, badgeInputHash } from './ssr-fixture-inputs.ts';
 import { BADGE_HTML, SSR_ARTIFACT, badgeDocument, badgeRegistration } from './ssr-fixtures.ts';
 import { buildReleaseVariants } from './ssr-release-build.mjs';
 
 const exec = promisify(execFile);
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
-const workspaceRoot = resolve(packageRoot, '../..');
 const require = createRequire(import.meta.url);
 const stencilRoot = resolve(require.resolve('@stencil/core/cli'), '../..');
 const stencilCli = join(stencilRoot, 'bin/stencil');
@@ -234,7 +233,7 @@ async function prepareBadge(hydrateReady, renderToString, inputHash) {
     write: false,
   });
   const script = outputFiles[0].text;
-  if (badgeInputHash() !== inputHash) {
+  if (badgeInputHash(workspaceRoot) !== inputHash) {
     throw new Error('SSR badge inputs changed during preparation. Run the command again.');
   }
   const output = join(workspaceRoot, SSR_ARTIFACT);
@@ -260,7 +259,7 @@ async function runProbe({ prepareBrowser, releaseBuild }) {
   let inputHash;
   if (prepareBrowser) {
     await rm(join(workspaceRoot, SSR_ARTIFACT), { force: true });
-    inputHash = badgeInputHash();
+    inputHash = badgeInputHash(workspaceRoot);
   }
   const scratch = await realpath(await mkdtemp(join(tmpdir(), 'kimen-ssr-probe-')));
   try {

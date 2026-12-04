@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 import { defineBrowserCommand } from '@vitest/browser-playwright';
 import type { BrowserContextOptions, Page } from 'playwright';
 import type { Plugin } from 'vitest/config';
 
-import { badgeInputHash, readBadgeArtifact } from './ssr-fixture-inputs.ts';
+import { SSR_WORKSPACE_ROOT, badgeInputHash, readBadgeArtifact } from './ssr-fixture-inputs.ts';
 import {
   SENTINEL_INERT,
   SSR_ARTIFACT,
@@ -13,9 +14,6 @@ import {
   SSR_SCRIPT_PATH,
   type SsrMode,
 } from './ssr-fixtures.ts';
-
-const fixtureUrl = new URL(`../../../${SSR_ARTIFACT}`, import.meta.url);
-const tokenCss = new URL('../../tokens/dist/css/', import.meta.url);
 
 export async function withIsolatedPage<T>(
   page: Page,
@@ -32,30 +30,31 @@ export async function withIsolatedPage<T>(
   }
 }
 
-export function ssrFixturePlugin(): Plugin {
+export function ssrFixturePlugin(workspace = SSR_WORKSPACE_ROOT): Plugin {
+  const tokenCss = join(workspace, 'packages/tokens/dist/css');
   let serialized: string;
   try {
-    serialized = readFileSync(fixtureUrl, 'utf8');
+    serialized = readFileSync(join(workspace, SSR_ARTIFACT), 'utf8');
   } catch (error) {
     throw new Error('Run ssr-probe.mjs --prepare-browser before enabling the SSR pilot', {
       cause: error,
     });
   }
-  const artifact = readBadgeArtifact(serialized, badgeInputHash());
+  const artifact = readBadgeArtifact(serialized, badgeInputHash(workspace));
   const assets = new Map([
     [SSR_FIXTURE_PATH, { body: artifact.html, mime: 'text/html' }],
     [SSR_SCRIPT_PATH, { body: artifact.script, mime: 'text/javascript' }],
     [
       '/__kimen_ssr__/core.css',
       {
-        body: readFileSync(new URL('core.css', tokenCss), 'utf8'),
+        body: readFileSync(join(tokenCss, 'core.css'), 'utf8'),
         mime: 'text/css',
       },
     ],
     [
       '/__kimen_ssr__/badge.css',
       {
-        body: readFileSync(new URL('ki-badge.css', tokenCss), 'utf8'),
+        body: readFileSync(join(tokenCss, 'ki-badge.css'), 'utf8'),
         mime: 'text/css',
       },
     ],
