@@ -709,6 +709,7 @@ describe('ki-input in a real browser', () => {
     {
       description: 'hidden fields named like form members',
       fields: [
+        ['input', { type: 'hidden', name: 'getRootNode' }],
         ['input', { type: 'hidden', name: 'requestSubmit' }],
         ['input', { type: 'hidden', name: 'elements' }],
       ],

@@ -21,7 +21,7 @@ function ownedControls(form: HTMLFormElement): HTMLFormControlsCollection {
 }
 
 function defaultSubmitter(form: HTMLFormElement): HTMLElement | null {
-  const root = form.getRootNode() as ParentNode;
+  const root = Node.prototype.getRootNode.call(form) as ParentNode;
   // Controls with a form attribute can precede the form itself. The first
   // owned submit action in tree order wins, including disabled actions.
   for (const candidate of root.querySelectorAll(
