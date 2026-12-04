@@ -205,6 +205,10 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
     if (tag === 'ki-tree-item')
       props.itemKey ??= attributes['data-key'] ?? attributes.value ?? textOf(node);
     if (tag === 'ki-citation') props.citationRef ??= attributes.ref ?? textOf(node);
+    if (tag === 'ki-source') {
+      props.sourceId ??= attributes.id;
+      props.sourceTitle ??= attributes.title;
+    }
     if (tag === 'ki-mobile-nav-item') props.iconName ??= attributes.icon ?? 'circle';
     if (tag === 'ki-stat' && props.label === 'Active surfaces')
       props.deltaFormat = { style: 'percent' };

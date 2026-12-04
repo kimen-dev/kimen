@@ -458,3 +458,11 @@ it('S1 copies the exact authored text and announces success or the missing sourc
   expect(announce).toHaveBeenLastCalledWith("Couldn't copy", { queue: true });
   expect(nativeWrite).toHaveBeenCalledTimes(1);
 });
+
+it('S1 renders the linked titles from the authored sources list', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-sources');
+  expect(screen.getByRole('button', { name: '2 sources', expanded: true })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Findings' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Study design' })).toBeVisible();
+});
