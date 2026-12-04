@@ -88,3 +88,16 @@ test('S16: transcript SSR displays loading and inline cues without fetching', as
   assert.match(remotePanel.querySelector('[role="status"]').textContent, /Loading transcript/u);
   assert.match(inline.querySelector('template').content.textContent, /Inline cue/u);
 });
+
+test('S14: declarative Filter Bar choices render without the browser registry', async () => {
+  const { html, diagnostics, components } = await renderToString(
+    `<ki-filter-bar label="Filter runs"
+      filters='[{"key":"owner","label":"Owner","options":[{"value":"editor","label":"Editor"}]}]'
+      time-ranges='[{"value":"all","label":"Any time"},{"value":"week","label":"Last 7 days"}]'
+      value='{"owner":"editor"}' results="24"></ki-filter-bar>`,
+    options,
+  );
+  assert.deepEqual(diagnostics, []);
+  assert.ok(components.some(({ tag }) => tag === 'ki-segmented-control'));
+  assert.match(html, /24 results/u);
+});
