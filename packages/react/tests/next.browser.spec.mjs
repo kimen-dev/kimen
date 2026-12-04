@@ -41,6 +41,23 @@ async function checkFormDefaults(page) {
   assert.deepEqual(await submission(), initial);
 }
 
+async function checkFirstPaintContext(page) {
+  const disabled = page.getByRole('textbox', { name: 'Disabled topic' });
+  const legend = page.getByRole('textbox', { name: 'Legend topic' });
+  assert.notEqual(await disabled.getAttribute('disabled'), null);
+  assert.equal(await disabled.getAttribute('aria-invalid'), 'false');
+  assert.equal(await page.getByText('Hidden topic error', { exact: true }).count(), 0);
+  assert.equal(await legend.isEnabled(), true);
+  assert.equal(await legend.getAttribute('aria-invalid'), 'true');
+  await page.getByText('Correct the legend topic', { exact: true }).waitFor({ state: 'visible' });
+  const form = page.locator('#preferences');
+  assert.equal(await form.count(), 1);
+  assert.deepEqual(await form.evaluate((node) => [...new FormData(node)]), [['region', 'eu']]);
+  await page.getByText('Edit entry', { exact: true }).waitFor({ state: 'visible' });
+  await page.getByRole('link', { name: 'Read entry' }).waitFor({ state: 'visible' });
+  for (const id of ['options', 'more']) assert.equal(await page.locator(`#${id}`).count(), 1);
+}
+
 test('S18: the App Router hydrates React and upgrades the original Stencil host and nested root', async () => {
   const url = process.env.KIMEN_NEXT_URL;
   assert.ok(url, 'Set KIMEN_NEXT_URL to the running App Router fixture');
@@ -58,6 +75,10 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
   assert.ok(engine, 'Select chromium, firefox or webkit');
   const browser = await engine.launch(browserLaunchOptions(engineName));
   try {
+    const firstPaint = await browser.newPage({ javaScriptEnabled: false });
+    await firstPaint.goto(url);
+    await checkFirstPaintContext(firstPaint);
+    await firstPaint.close();
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -112,7 +133,8 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
         true,
       );
       await checkFormDefaults(page);
-      const topic = page.getByRole('textbox', { name: 'Topic' });
+      const topic = page.locator('#native-form').getByRole('textbox', { name: 'Topic' });
+      assert.equal(await topic.count(), 1);
       await topic.fill('Unsaved');
       const originalTopic = await topic.elementHandle();
       await topic.evaluate((input) => input.setSelectionRange(1, 4));

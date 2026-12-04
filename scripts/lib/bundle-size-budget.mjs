@@ -978,6 +978,15 @@ const SELECT_STENCIL_4456_MERGE_SHARED_DELTAS = {
   mcpServer: { brotli: 95 },
 };
 
+// With Stencil 4.45.6 and spec 309's saved draft and scoped examples, the
+// full MCP Apps resource measures 2,007,550 B raw and 482,661 B gzip.
+// MCP startup measures 4,450,183 B raw and 1,055,264 B gzip. Allow 64 B
+// above the measured overruns with bundled zlib.
+const SSR_SCOPED_EXAMPLES_MERGE_SHARED_DELTAS = {
+  mcpApps: { raw: 359, gzip: 125 },
+  mcpServer: { raw: 359, gzip: 82 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1074,6 +1083,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SSR_FORM_AND_OVERLAY_SHARED_DELTAS,
     DIALOG_DEFERRED_RENDER_SHARED_DELTAS,
     SELECT_STENCIL_4456_MERGE_SHARED_DELTAS,
+    SSR_SCOPED_EXAMPLES_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

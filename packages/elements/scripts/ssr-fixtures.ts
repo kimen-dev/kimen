@@ -146,6 +146,13 @@ export const browserFixtures = {
     ),
     registration: lazyRegistration,
   },
+  'prompt-input': {
+    document: fixtureDocument(
+      'prompt-input',
+      '<form><ki-prompt-input label="Notes" name="notes" value="Original notes"></ki-prompt-input><ki-prompt-input label="Whitespace" value="&#10;&#9; "></ki-prompt-input></form>',
+    ),
+    registration: lazyRegistration,
+  },
   transcript: {
     document: fixtureDocument('transcript', '<ki-transcript src="/demo.vtt"></ki-transcript>'),
     registration: lazyRegistration,

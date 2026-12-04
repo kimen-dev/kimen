@@ -236,7 +236,10 @@ it.each([
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
-    ssrTextarea: (mode: 'disabled' | 'delayed') => Promise<{
+    ssrTextarea: (
+      mode: 'disabled' | 'delayed',
+      name: 'textarea' | 'prompt-input',
+    ) => Promise<{
       initial: string[];
       edited: {
         sameNode: boolean;
@@ -250,25 +253,27 @@ declare module 'vitest/browser' {
   }
 }
 
-it.each(['disabled', 'delayed'] as const)(
-  'S17: a saved textarea value remains editable in %s mode',
-  async (mode) => {
-    expect(await commands.ssrTextarea(mode)).toEqual({
-      initial: ['Original notes', '\n\t '],
-      edited:
-        mode === 'delayed'
-          ? {
-              sameNode: true,
-              focused: true,
-              value: 'Early edit',
-              selection: [1, 5],
-              submitted: 'Early edit',
-            }
-          : null,
-      errors: [],
-    });
-  },
-);
+it.each([
+  ['textarea', 'disabled'],
+  ['textarea', 'delayed'],
+  ['prompt-input', 'disabled'],
+  ['prompt-input', 'delayed'],
+] as const)('S17: a saved %s value remains editable in %s mode', async (name, mode) => {
+  expect(await commands.ssrTextarea(mode, name)).toEqual({
+    initial: ['Original notes', '\n\t '],
+    edited:
+      mode === 'delayed'
+        ? {
+            sameNode: true,
+            focused: true,
+            value: 'Early edit',
+            selection: [1, 5],
+            submitted: 'Early edit',
+          }
+        : null,
+    errors: [],
+  });
+});
 
 declare module 'vitest/browser' {
   interface BrowserCommands {

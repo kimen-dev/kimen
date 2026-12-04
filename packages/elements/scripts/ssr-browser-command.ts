@@ -590,34 +590,35 @@ export const ssrOpenDrawer = defineBrowserCommand(
     ),
 );
 
-export const ssrTextarea = defineBrowserCommand(async ({ page }, mode: 'disabled' | 'delayed') =>
-  withSsrFixture(page, mode, 'textarea', async ({ fixture, errors, release }) => {
-    const host = fixture.locator('ki-textarea[name="notes"]');
-    const notes = host.getByRole('textbox', { name: 'Notes' });
-    const initial = [
-      await notes.inputValue(),
-      await fixture.getByRole('textbox', { name: 'Whitespace' }).inputValue(),
-    ];
-    if (mode === 'disabled') return { initial, edited: null, errors };
-    const original = await notes.elementHandle();
-    await notes.fill('Early edit');
-    await notes.evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(1, 5));
-    release();
-    await fixture.waitForFunction(() =>
-      new FormData(document.querySelector('form') ?? undefined).has('notes'),
-    );
-    const edited = await notes.evaluate(
-      (field: HTMLTextAreaElement, before) => ({
-        sameNode: field === before,
-        focused: (field.getRootNode() as ShadowRoot).activeElement === field,
-        value: field.value,
-        selection: [field.selectionStart, field.selectionEnd],
-        submitted: new FormData(document.querySelector('form') ?? undefined).get('notes'),
-      }),
-      original,
-    );
-    return { initial, edited, errors };
-  }),
+export const ssrTextarea = defineBrowserCommand(
+  async ({ page }, mode: 'disabled' | 'delayed', name: 'textarea' | 'prompt-input') =>
+    withSsrFixture(page, mode, name, async ({ fixture, errors, release }) => {
+      const host = fixture.locator(`ki-${name}[name="notes"]`);
+      const notes = host.getByRole('textbox', { name: 'Notes' });
+      const initial = [
+        await notes.inputValue(),
+        await fixture.getByRole('textbox', { name: 'Whitespace' }).inputValue(),
+      ];
+      if (mode === 'disabled') return { initial, edited: null, errors };
+      const original = await notes.elementHandle();
+      await notes.fill('Early edit');
+      await notes.evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(1, 5));
+      release();
+      await fixture.waitForFunction(() =>
+        new FormData(document.querySelector('form') ?? undefined).has('notes'),
+      );
+      const edited = await notes.evaluate(
+        (field: HTMLTextAreaElement, before) => ({
+          sameNode: field === before,
+          focused: (field.getRootNode() as ShadowRoot).activeElement === field,
+          value: field.value,
+          selection: [field.selectionStart, field.selectionEnd],
+          submitted: new FormData(document.querySelector('form') ?? undefined).get('notes'),
+        }),
+        original,
+      );
+      return { initial, edited, errors };
+    }),
 );
 
 export const ssrAnchoredOverlays = defineBrowserCommand(

@@ -13,7 +13,7 @@ import { HydratedHost } from './next-client.js';
 
 interface ServerComponentOptions {
   tagName: string;
-  properties: Record<string, string>;
+  propertiesByTag: Record<string, Record<string, string>>;
   hydrateModule: {
     renderToString: typeof renderToString;
     serializeProperty: (value: unknown) => string | number | boolean;
@@ -21,10 +21,19 @@ interface ServerComponentOptions {
   serializeShadowRoot: 'declarative-shadow-dom';
 }
 
+interface ServerRenderContext {
+  /** Position inside a disabled fieldset in the surrounding HTML. */
+  fieldset?: 'disabled' | 'first-legend';
+  /** ID of the authored anchor outside this isolated overlay. */
+  anchorId?: string;
+  /** Surrounding native form. Include its ID when slots reference it by ID. */
+  form?: { id?: string };
+}
+
 type ServerProps<Props, ClientOnly extends PropertyKey> = Omit<
   Props,
   Extract<keyof Props, `on${string}`> | 'ref' | 'dangerouslySetInnerHTML' | ClientOnly
->;
+> & { ssrContext?: ServerRenderContext };
 export type ServerComponent<Props, ClientOnly extends PropertyKey = never> = (
   props: ServerProps<Props, ClientOnly>,
 ) => Promise<ReactElement>;
@@ -158,6 +167,7 @@ function setAttribute(node: HTMLElement | SVGElement, name: string, value: unkno
 function appendSlots(
   host: HTMLElement | SVGElement,
   children: ReactNode,
+  applyAttribute: typeof setAttribute,
   selected?: ReadonlySet<string>,
 ) {
   Children.forEach(children, (child) => {
@@ -166,7 +176,7 @@ function appendSlots(
     } else if (isValidElement<Record<string, unknown>>(child)) {
       const { children: content, ...props } = child.props;
       if (child.type === Fragment) {
-        appendSlots(host, content as ReactNode, selected);
+        appendSlots(host, content as ReactNode, applyAttribute, selected);
         return;
       }
       if (typeof child.type !== 'string') {
@@ -189,7 +199,7 @@ function appendSlots(
         props['value'] = initialValue;
       }
       if (tag === 'option' && selected) delete props['selected'];
-      for (const [name, value] of Object.entries(props)) setAttribute(node, name, value);
+      for (const [name, value] of Object.entries(props)) applyAttribute(node, name, value);
       if (tag === 'textarea') {
         const text = initialValue ?? content;
         if (text != null) {
@@ -210,7 +220,7 @@ function appendSlots(
           tag === 'select' && initialValue != null
             ? new Set((Array.isArray(initialValue) ? initialValue : [initialValue]).map(String))
             : selected;
-        appendSlots(node, content as ReactNode, options);
+        appendSlots(node, content as ReactNode, applyAttribute, options);
       }
       if (tag === 'option') {
         const explicitValue = node.getAttribute('value');
@@ -259,21 +269,69 @@ function reactStyle(cssText: string): Map<string, string> {
   return values;
 }
 
+function attachRenderContext(host: HTMLElement, context: ServerRenderContext) {
+  const document = host.ownerDocument;
+  const form = context.form ? document.createElement('form') : undefined;
+  const fieldset = context.fieldset ? document.createElement('fieldset') : undefined;
+  const anchor = context.anchorId ? document.createElement('button') : undefined;
+  if (form) {
+    if (context.form?.id) form.id = context.form.id;
+    document.body.appendChild(form);
+    form.appendChild(host);
+  }
+  if (fieldset) {
+    fieldset.setAttribute('disabled', '');
+    (form ?? document.body).appendChild(fieldset);
+    const parent =
+      context.fieldset === 'first-legend'
+        ? fieldset.appendChild(document.createElement('legend'))
+        : fieldset;
+    parent.appendChild(host);
+  }
+  if (anchor && context.anchorId) {
+    anchor.id = context.anchorId;
+    anchor.setAttribute('type', 'button');
+    document.body.appendChild(anchor);
+  }
+  return () => {
+    if (form || fieldset) document.body.appendChild(host);
+    (form ?? fieldset)?.remove();
+    anchor?.remove();
+  };
+}
+
 /** Generates a server component over the existing wrapper props and Stencil attribute metadata. */
 export function createServerComponent<
   Props extends object,
   ClientOnly extends PropertyKey = never,
 >({
   tagName,
-  properties,
+  propertiesByTag,
   hydrateModule,
   serializeShadowRoot,
 }: ServerComponentOptions): ServerComponent<Props, ClientOnly> {
-  return async (props) => {
+  const applyAttribute: typeof setAttribute = (node, name, value) => {
+    const properties =
+      node.namespaceURI !== svgNamespace && Object.hasOwn(propertiesByTag, node.localName)
+        ? propertiesByTag[node.localName]
+        : undefined;
+    if (value != null && properties) {
+      const attribute = Object.hasOwn(properties, name)
+        ? properties[name]
+        : Object.values(properties).find((attribute) => attribute === name);
+      if (attribute !== undefined) {
+        node.setAttribute(attribute, String(hydrateModule.serializeProperty(value)));
+        return;
+      }
+    }
+    setAttribute(node, name, value);
+  };
+  return async ({ ssrContext, ...props }) => {
     const attributes: Record<string, string> = {};
     const authoredStyle = (props as { style?: CSSProperties }).style;
     let initialStyle: Map<string, string> | undefined;
     let style: CSSProperties | undefined = authoredStyle;
+    let detachContext: (() => void) | undefined;
     const { html } = await hydrateModule.renderToString(`<${tagName}></${tagName}>`, {
       fullDocument: false,
       serializeShadowRoot,
@@ -282,14 +340,11 @@ export function createServerComponent<
         const host = document.querySelector<HTMLElement>(tagName);
         if (!host) throw new Error(`SSR render returned no ${tagName} host`);
         for (const [name, value] of Object.entries(props)) {
-          if (name === 'children') appendSlots(host, value as ReactNode);
-          else if (value != null && Object.hasOwn(properties, name)) {
-            const attribute = properties[name];
-            if (attribute !== undefined)
-              host.setAttribute(attribute, String(hydrateModule.serializeProperty(value)));
-          } else setAttribute(host, name, value);
+          if (name === 'children') appendSlots(host, value as ReactNode, applyAttribute);
+          else applyAttribute(host, name, value);
         }
         if (authoredStyle) initialStyle = reactStyle(host.style.cssText);
+        if (ssrContext) detachContext = attachRenderContext(host, ssrContext);
       },
       afterHydrate(document: Document) {
         const host = document.querySelector<HTMLElement>(tagName);
@@ -303,6 +358,7 @@ export function createServerComponent<
           style = { ...authoredStyle, ...stencilStyle };
         }
         delete attributes['style'];
+        detachContext?.();
       },
     });
     const openingTag = /^\s*<[^\s>]+(?:\s+[^\s=>]+(?:="[^"]*")?)*>/u.exec(html)?.[0];

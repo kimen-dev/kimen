@@ -33,13 +33,14 @@ test('S14: published guide and plugin HTML examples enter the SSR sweep', async 
   );
 });
 
-test('S14: every documented example renders as a document and fragment', (t) => {
+test('S14: every documented example renders cleanly in all shadow and delivery modes', (t) => {
   const script = fileURLToPath(new URL('ssr-example-acceptance.mjs', import.meta.url));
   const counts = execFileSync(process.execPath, ['--unhandled-rejections=strict', script], {
-    timeout: 60_000,
+    timeout: 120_000,
     encoding: 'utf8',
     stdio: 'pipe',
   });
+  assert.match(counts, /clean DSD, scoped and mixed document and fragment renders/u);
   t.diagnostic(counts.trim());
 });
 

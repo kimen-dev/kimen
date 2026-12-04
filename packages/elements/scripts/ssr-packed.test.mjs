@@ -16,6 +16,9 @@ const { packageContentViolation } = await import(
 const { packedTarballSize } = await import(
   new URL('../../../scripts/lib/packed-tarball-size.mjs', import.meta.url).href
 );
+const { stageReleasePackage } = await import(
+  new URL('../../../scripts/release/stage-package.mjs', import.meta.url).href
+);
 const workspace = fileURLToPath(new URL('../../../', import.meta.url));
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 
@@ -24,10 +27,17 @@ test('S3: an isolated packed ESM consumer typechecks and renders, with zero hydr
   const run = (binary, args) =>
     execFileSync(binary, args, { cwd, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
   try {
+    const manifest = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
+    const staged = await stageReleasePackage(
+      packageRoot,
+      join(cwd, 'staged-elements'),
+      manifest,
+      manifest.version,
+    );
     const [pack] = JSON.parse(
       run('npm', [
         'pack',
-        packageRoot,
+        staged,
         '--json',
         '--ignore-scripts',
         '--offline',

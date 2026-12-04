@@ -53,6 +53,7 @@ const firstPaintScenarios = [
   'drawer-nonmodal',
   'validation',
   'textarea',
+  'prompt-input',
   'transcript',
 ].map((name) => ({ name: `SSR fixture ${name}`, markup: browserFixtures[name].document }));
 

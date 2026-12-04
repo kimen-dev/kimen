@@ -17,6 +17,7 @@ import {
 import { fieldCountAnnouncement, normalizeLengthLimit } from '../../utils/field-count';
 import { fieldInvalid, fieldText, fieldValidationMessage } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
+import { pendingTextareaEdit, setTextareaServerDefault } from '../../utils/textarea-initial-value';
 import {
   defaultMaxlengthErrorText,
   normalizeKiTextareaNewlines,
@@ -391,23 +392,16 @@ export class KiTextarea {
 
   private componentWillLoad(): void {
     if (!Build.isBrowser) return;
-    const field = this.host.shadowRoot?.querySelector('textarea');
-    // A pending edit belongs to the existing native node. A newer explicit
-    // value still takes precedence over the default from the server.
-    if (
-      field?.defaultValue === normalizeKiTextareaNewlines(this.value) &&
-      field.value !== field.defaultValue
-    ) {
+    const edit = pendingTextareaEdit(this.host.shadowRoot?.querySelector('textarea'), this.value);
+    if (edit !== undefined) {
       this.customErrorWithdrawn = true;
-      this.value = field.value;
+      this.value = edit;
     }
   }
 
   componentDidLoad(): void {
     if (!Build.isBrowser) {
-      // The HTML parser consumes one LF after the opening textarea tag.
-      const value = normalizeKiTextareaNewlines(this.value);
-      if (this.textarea) this.textarea.textContent = value.startsWith('\n') ? '\n' + value : value;
+      setTextareaServerDefault(this.textarea, this.value);
       return;
     }
     this.syncTextareaValue();

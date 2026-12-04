@@ -489,6 +489,19 @@ test('S6 the affected scope plans only the suites of affected projects', async (
   assert.equal(plan('@kimen/vue', '4/4'), 'suites=wrappers\n');
 });
 
+test('S6: a fixture-only change selects the Next smoke on the final shard', async (t) => {
+  const fixture = await browserFixture(t);
+  const affected = {
+    KIMEN_GATE_SCOPE: 'affected',
+    KIMEN_AFFECTED_PROJECTS: '@kimen/next-browser-fixture',
+  };
+  assert.equal(planBrowserGate(fixture, { ...affected, KIMEN_BROWSER_SHARD: '1/2' }), 'suites=\n');
+  assert.equal(
+    planBrowserGate(fixture, { ...affected, KIMEN_BROWSER_SHARD: '2/2' }),
+    'suites=next-ssr\n',
+  );
+});
+
 test('S6 an affected shard with no suite passes without touching a browser', async (t) => {
   const fixture = await browserFixture(t);
   const result = runBrowserGate(fixture, 'chromium', {

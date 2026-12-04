@@ -3,7 +3,7 @@ import { Fragment, createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 
-import { KiAlert } from '../src/next.js';
+import { KiAlert, KiToast } from '../src/next.js';
 
 it('S18: static native slots encode defaults as resettable HTML', async () => {
   const view = await KiAlert({
@@ -74,6 +74,23 @@ it('S18: static slots keep the string values of enumerated booleans', async () =
   const html = renderToStaticMarkup(page);
   expect(html).toMatch(/<span draggable="true">Drag label<\/span>/u);
   expect(html).toMatch(/<input spellcheck="false" disabled="">/iu);
+});
+
+it('S18: a default-on Kimen boolean keeps explicit false in a static slot', async () => {
+  const nested = renderToStaticMarkup(
+    await KiAlert({
+      children: [
+        h('ki-toast', { key: 'toast', dismissible: false }, 'Saved'),
+        h('input', { key: 'input', disabled: false, name: 'topic' }),
+      ],
+    }),
+  );
+  const standalone = renderToStaticMarkup(await KiToast({ dismissible: false, children: 'Saved' }));
+  for (const html of [nested, standalone]) {
+    expect(html).toMatch(/<ki-toast\b[^>]*\bdismissible="false"/u);
+    expect(html).not.toMatch(/<ki-icon-button\b[^>]*\bpart="dismiss"/u);
+  }
+  expect(nested).toContain('<input name="topic">');
 });
 
 it('S18: static SVG slots preserve intrinsic spelling and presentation', async () => {

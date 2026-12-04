@@ -17,7 +17,7 @@
     "gzip": 499000,
     "brotli": 369156
   },
-  "clientWithoutHydrateBrotli": 38406,
+  "clientWithoutHydrateBrotli": 38431,
   "html": {
     "ki-button": {
       "raw": 29565,
