@@ -203,16 +203,16 @@ export class KiDialog {
   private mediaNeighbor: HTMLSpanElement | undefined;
   private renderingInputs = '';
   private renderedInputs = '';
-  private deferredOpen: { commit: () => void; cancel: () => void } | undefined;
+  private deferredOpen:
+    | { until: 'render' | Dismissal; commit: () => void; cancel: () => void }
+    | undefined;
   private disconnectInvokers: (() => void) | undefined;
 
   @Watch('open')
   protected handleOpenChange(): void {
     if (this.writingOpen) return;
     if (this.open) {
-      this.presentationQueue().run(() => {
-        void this.present();
-      });
+      void this.enqueueOpen();
     } else {
       void this.enqueueClose('method');
     }
@@ -260,7 +260,7 @@ export class KiDialog {
   private componentDidRender(): void {
     this.renderedInputs = this.renderingInputs;
     const deferred = this.deferredOpen;
-    if (!deferred || this.renderedInputs !== this.modalInputs()) return;
+    if (deferred?.until !== 'render' || this.renderedInputs !== this.modalInputs()) return;
     this.deferredOpen = undefined;
     deferred.commit();
   }
@@ -301,7 +301,7 @@ export class KiDialog {
    */
   @Method()
   show(): Promise<void> {
-    return this.enqueueRequest(() => this.present());
+    return this.enqueueOpen();
   }
 
   /**
@@ -345,9 +345,17 @@ export class KiDialog {
     ) {
       return;
     }
-    this.presentationQueue().run(() => {
-      void this.present(source instanceof HTMLElement ? source : undefined);
-    });
+    void this.enqueueOpen(source instanceof HTMLElement ? source : undefined);
+  }
+
+  private nativeClosingDismissal(): Dismissal | undefined {
+    return !this.opening && this.dialog?.matches(':modal') ? this.dismissals.at(-1) : undefined;
+  }
+
+  private enqueueOpen(invoker?: HTMLElement): Promise<void> {
+    const reopening = this.nativeClosingDismissal();
+    if (reopening) this.setHostOpen(false);
+    return this.enqueueRequest(() => this.present(invoker, reopening));
   }
 
   private enqueueClose(reason: KiDialogCloseReason): Promise<void> {
@@ -489,14 +497,25 @@ export class KiDialog {
     const dismissal =
       this.dismissals.shift() ??
       (this.dialog.open ? undefined : this.acceptClose('method', 'received'));
-    if (dismissal) this.finishDismissal(dismissal);
+    if (!dismissal) return;
+    this.finishDismissal(dismissal);
+    const deferred = this.deferredOpen;
+    if (deferred?.until === dismissal) {
+      this.deferredOpen = undefined;
+      deferred.commit();
+    }
   };
 
   private finishDismissal(dismissal: Dismissal): void {
     const { opening, reason, reported } = dismissal;
 
     setTimeout(() => {
-      if (this.lastOpeningId === opening.id && !this.open && this.host.isConnected) {
+      if (
+        this.lastOpeningId === opening.id &&
+        !this.open &&
+        !this.deferredOpen &&
+        this.host.isConnected
+      ) {
         if (opening.invoker?.isConnected) focusThroughShadow(opening.invoker);
         else this.moveHostFallbackFocusToBody();
       }
@@ -748,16 +767,28 @@ export class KiDialog {
     }
   }
 
-  private present(invoker?: HTMLElement): void | Promise<void> {
-    this.setHostOpen(true);
+  private present(invoker?: HTMLElement, reopening?: Dismissal): void | Promise<void> {
     const dialog = this.dialog;
-    if (!dialog || !this.host.isConnected || dialog.matches(':modal')) return;
-    if (this.renderedInputs !== this.modalInputs()) {
+    const modal = dialog?.matches(':modal');
+    const closing =
+      !this.opening && reopening && this.dismissals.includes(reopening)
+        ? reopening
+        : this.nativeClosingDismissal();
+    if (!dialog || !this.host.isConnected || (modal && !closing)) {
+      this.setHostOpen(true);
+      return;
+    }
+    if (closing || this.renderedInputs !== this.modalInputs()) {
+      // The old native dialog can still be modal inside closing beforetoggle.
+      // Keep the host closed through both its completion and any new render.
+      const dismissal = closing ?? reopening;
+      this.setHostOpen(dismissal === undefined);
       const resume = this.presentationQueue().hold();
       return new Promise((resolve) => {
         this.deferredOpen = {
+          until: closing ?? 'render',
           commit: () => {
-            resolve(this.enqueueRequest(() => this.present(invoker), resume));
+            resolve(this.enqueueRequest(() => this.present(invoker, dismissal), resume));
           },
           cancel: () => {
             resume(() => {
@@ -768,6 +799,7 @@ export class KiDialog {
       });
     }
 
+    this.setHostOpen(true);
     // Removing a modal from the document leaves a stale native open
     // attribute. Re-present it with its existing opening ID on reattachment.
     dialog.removeAttribute('open');
