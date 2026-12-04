@@ -13,7 +13,11 @@ const position: OverlayPositioner = (popup, trigger, view, onMove, onDisconnect)
       const offset = readGap();
       const { clientWidth: width, clientHeight: height } = popup.ownerDocument.documentElement;
       const room = Math.max(0, Math.max(triggerRect.top, height - triggerRect.bottom) - offset);
-      popup.style.inlineSize = `${String(triggerRect.width)}px`;
+      popup.style.setProperty(
+        '--_ki-select-managed-anchor-width',
+        `${String(Math.min(triggerRect.width, width))}px`,
+      );
+      popup.style.maxInlineSize = `${String(width)}px`;
       popup.style.maxBlockSize = `min(var(--ki-select-listbox-max-block-size), ${String(room)}px)`;
       const { x, y } = resolveOverlayPosition({
         placement: 'bottom-start',
@@ -29,7 +33,13 @@ const position: OverlayPositioner = (popup, trigger, view, onMove, onDisconnect)
     cleanup() {
       stop();
       popup.removeAttribute('data-managed-position');
-      for (const property of ['inline-size', 'max-block-size', 'left', 'top']) {
+      for (const property of [
+        '--_ki-select-managed-anchor-width',
+        'max-inline-size',
+        'max-block-size',
+        'left',
+        'top',
+      ]) {
         popup.style.removeProperty(property);
       }
     },

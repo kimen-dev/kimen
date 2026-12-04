@@ -39,6 +39,7 @@ export type KiSelectSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 type RosterOption = SelectOptionRecord & {
   element: HTMLElement;
   id: string;
+  declaredValue: string | null;
   language: { lang?: string; dir?: string };
 };
 
@@ -517,7 +518,7 @@ export class KiSelect {
     this.close();
   };
 
-  private reconcileRoster(): void {
+  private reconcileRoster(resolvePending = true): void {
     const assigned = Build.isBrowser
       ? this.host.shadowRoot?.querySelector('slot')?.assignedElements({ flatten: true })
       : Array.from(this.host.children);
@@ -525,19 +526,25 @@ export class KiSelect {
     const options = assigned.filter(
       (element) => element.localName === 'ki-option',
     ) as HTMLElement[];
-    const selectedElement = this.selectedOption?.element;
+    const selected = this.selectedOption;
     const activeElement = this.roster[this.highlightedIndex]?.element;
+    const hadOptions = this.sawOptions;
 
     if (Build.isBrowser) {
       this.mutationObserver?.disconnect();
-      this.mutationObserver = new MutationObserver(() => {
-        this.reconcileRoster();
+      this.mutationObserver = new MutationObserver((records) => {
+        this.reconcileRoster(
+          records.some(
+            ({ attributeName }) => attributeName === 'value' || attributeName === 'disabled',
+          ),
+        );
       });
     }
 
     this.roster = options.map((element, index) => {
       const text = optionLabelText(element);
       const label = text.trim();
+      const declaredValue = childValue(element);
       const lang = element.getAttribute('lang');
       const dir = element.getAttribute('dir');
       this.mutationObserver?.observe(element, {
@@ -551,11 +558,12 @@ export class KiSelect {
         element,
         id: `option-${String(index)}`,
         label,
+        declaredValue,
         language: {
           ...(lang === null ? {} : { lang }),
           ...(dir === null ? {} : { dir }),
         },
-        value: optionValue(childValue(element), text),
+        value: optionValue(declaredValue, text),
         disabled: childDisabled(element),
       };
     });
@@ -564,28 +572,25 @@ export class KiSelect {
       this.sawOptions = true;
     }
 
-    if (selectedElement && this.roster.some((option) => option.element === selectedElement)) {
-      this.selectedIndex = this.roster.findIndex((option) => option.element === selectedElement);
-      // The selected option survived reconciliation, but its `value` attribute
-      // may have changed (the observer watches it); mirror it so the property
-      // and submitted form value are not stale (codex review). Silent — a
-      // programmatic mutation is not a user-driven change.
-      const current = this.roster[this.selectedIndex];
-      if (current && current.value !== this.value) {
+    const selectedIndex = selected
+      ? this.roster.findIndex((option) => option.element === selected.element)
+      : -1;
+    const current = this.roster[selectedIndex];
+    if (current && selected) {
+      this.selectedIndex = selectedIndex;
+      // The explicit value may change in place. Label edits preserve the
+      // submitted value even when the selection originally used the label.
+      if (current.declaredValue !== selected.declaredValue) {
         this.projectValue(current.value);
         this.syncValidity();
       }
-    } else {
-      // In order: a request still waiting for its option; the value itself,
-      // set before any option could carry it or left by an option that has
-      // just gone and that another one may carry too; the declared attribute.
-      const currentValue = this.value !== '' ? this.value : this.host.getAttribute('value');
-      this.selectByValue(this.pendingValue ?? currentValue);
-      if (selectedElement) {
-        // The selected option left and no other carries its value: the
-        // selection is gone, not waiting to come back (FR-004).
-        this.pendingValue = undefined;
-      }
+    } else if (resolvePending || selected) {
+      // The authored default is only an initial request. After a selection
+      // disappears, only a replacement matching its live nonempty value can
+      // carry the selection forward.
+      const initialValue = hadOptions ? null : this.host.getAttribute('value');
+      this.selectByValue(this.pendingValue ?? (this.value || initialValue));
+      if (selected) this.pendingValue = undefined;
     }
 
     if (this.navigating) {
@@ -609,7 +614,7 @@ export class KiSelect {
     // arrive. But once options have appeared, an unmatched value clears to ''
     // even if the roster was later emptied — the selection is gone (FR-004).
     if (!value || selected || this.roster.length > 0 || this.sawOptions) {
-      this.projectValue(selected?.value ?? '');
+      this.projectValue(selectFormValue(selected) ?? '');
     }
     this.syncValidity();
   }
@@ -750,7 +755,7 @@ export class KiSelect {
       return;
     }
 
-    const submittedValue = selectFormValue(this.selectedOption);
+    const submittedValue = this.selectedOption ? this.value : null;
     this.internals.setFormValue(submittedValue);
 
     // `required` is read from the property, never from the host attribute:

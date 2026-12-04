@@ -507,6 +507,41 @@ it('S1 S7: positions the spotlight on each target before entry focus', async () 
   }
 });
 
+it('S1 S7: brings a shared target back into view on Next and Back', async () => {
+  const tour = mount();
+  const target = fixture.querySelector<HTMLButtonElement>('#create');
+  if (!target) throw new Error('Missing fixture target.');
+  const pane = document.createElement('div');
+  pane.style.cssText = 'block-size:96px;overflow:auto;overflow-anchor:none';
+  const track = document.createElement('div');
+  track.style.cssText = 'box-sizing:border-box;block-size:280px;padding-block-start:48px';
+  target.style.blockSize = '40px';
+  target.before(pane);
+  pane.append(track);
+  track.append(target);
+  tour.steps = [
+    { target: 'create', heading: 'Create a run', body: 'Start a new run.' },
+    { target: 'create', heading: 'Name the run', body: 'Give it a name.' },
+  ];
+  tour.open = true;
+  await expectFocused(page.getByRole('dialog', { name: 'Create a run' }));
+
+  for (const [action, heading] of [
+    ['Next', 'Name the run'],
+    ['Back', 'Create a run'],
+  ] as const) {
+    pane.scrollTop = 68;
+    const gap = () => target.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    expect(gap()).toBeCloseTo(-20);
+    const button = page.getByRole('button', { name: action });
+    (button.element() as HTMLElement).focus({ preventScroll: true });
+    await userEvent.keyboard('{Enter}');
+    await expectFocused(page.getByRole('dialog', { name: heading }));
+    expect(gap()).toBeGreaterThanOrEqual(-0.5);
+    expectSpotlight(tour, target);
+  }
+});
+
 it('S12 S13: synchronous removal during entry focus releases every target observation', async () => {
   const tour = mount();
   const target = fixture.querySelector('#create');

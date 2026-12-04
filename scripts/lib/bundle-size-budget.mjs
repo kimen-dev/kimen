@@ -987,6 +987,15 @@ const SSR_SCOPED_EXAMPLES_MERGE_SHARED_DELTAS = {
   mcpServer: { raw: 359, gzip: 82 },
 };
 
+// Select localization and managed layout measure 359,447 B for MCP Apps
+// Brotli, 397,210 B for the form document raw, and 761,013 B for MCP startup
+// Brotli with bundled zlib. Each exceeded cap gets 64 B above its measure.
+const SELECT_LOCALIZATION_AND_LAYOUT_SHARED_DELTAS = {
+  mcpApps: { brotli: 90 },
+  mcpAppsForm: { raw: 140 },
+  mcpServer: { brotli: 397 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1084,6 +1093,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DIALOG_DEFERRED_RENDER_SHARED_DELTAS,
     SELECT_STENCIL_4456_MERGE_SHARED_DELTAS,
     SSR_SCOPED_EXAMPLES_MERGE_SHARED_DELTAS,
+    SELECT_LOCALIZATION_AND_LAYOUT_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

@@ -483,7 +483,7 @@ Feature: Select
   the trigger while no option is selected. There are no hardcoded
   user-visible strings; label and placeholder are application-provided.
 - **FR-004**: The select MUST expose a `value` attribute/property: reading
-  returns the selected option's value, or the empty string when there is no
+  returns the current choice's submitted value, or the empty string when there is no
   selection; writing selects the first matching option. A value matching no
   option — whether declared, written programmatically, or left dangling
   after `ki-option` children change — MUST fall back to no selection (the
@@ -495,7 +495,9 @@ Feature: Select
   still determine the first selection while the component loads. This applies to
   the per-tag modules, npm loader, and site's lazy bundle. The authored attribute
   supplies the reset value. Omission leaves the placeholder and no submitted form
-  entry (S34).
+  entry (S34). Editing an option's label, language, or direction preserves the
+  selection and submitted value, including when the field is unselected or
+  when the selected option originally used its label as its value (S24, S25, S33).
 - **FR-005**: A user commit MUST dispatch composed `input` and `change`
   events that cross the shadow boundary, with native-select parity;
   no component-specific `ki-` events are introduced in v1. Only user
@@ -677,7 +679,9 @@ Feature: Select
   additive (Art. VII — no scenario needs them).
 - The popup opens in the top layer and stays anchored when a containing
   region scrolls. It can flip near a viewport edge. Browsers without the
-  required CSS use the internal managed positioner (S32, research D4).
+  required CSS use the internal managed positioner. The managed list stays
+  within the usable viewport width and wraps labels that would overflow it
+  (S32, research D4).
 - Printable-character type-ahead (jump to the option that starts with what
   was typed) was first read as part of the charter's "NO typeahead"
   exclusion and left out; the founder later included it, as the APG lists it
