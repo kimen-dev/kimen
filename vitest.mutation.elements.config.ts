@@ -23,7 +23,7 @@ export default defineConfig(async () => ({
       {
         ...browserConfig,
         // The SSR acceptance specs are outside the component mutation projects.
-        plugins: browserConfig.plugins?.filter((plugin) => plugin !== ssrFixtures),
+        plugins: (browserConfig.plugins ?? []).filter((plugin) => plugin !== ssrFixtures),
         root,
         cacheDir: '../../reports/cache/vite/mutation-elements-browser',
         test: {
