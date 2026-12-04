@@ -343,7 +343,6 @@ export class KiSelect {
 
   componentDidLoad(): void {
     this.reconcileRoster();
-    this.applyEmptyValueRequest();
     this.syncValidity();
   }
 
@@ -382,13 +381,6 @@ export class KiSelect {
     // Before the first render, roster initialization reads the declaration.
     if (value === '' && value === this.value && this.listboxElement) this.selectByValue(value);
     return value;
-  }
-
-  @Watch('data-ki-select-empty-value')
-  private applyEmptyValueRequest(): void {
-    if (!this.listboxElement || !this.host.hasAttribute('data-ki-select-empty-value')) return;
-    this.host.removeAttribute('data-ki-select-empty-value');
-    this.selectByValue('');
   }
 
   @Watch('errorText')

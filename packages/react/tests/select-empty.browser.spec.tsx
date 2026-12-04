@@ -1,7 +1,7 @@
 // @spec:005-ki-select
 import type { Components } from '@kimen/elements/components';
 import { KiSelect as SelectElement } from '@kimen/elements/components/ki-select.js';
-import { createElement, version } from 'react';
+import { createElement, useLayoutEffect, useRef, version } from 'react';
 import { flushSync, version as domVersion } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -34,6 +34,30 @@ const options = [
 ];
 let form: HTMLFormElement | undefined;
 let root: ReturnType<typeof createRoot> | undefined;
+
+function ParentLayoutWrite({ Select }: { Select: typeof BeforeUpgradeSelect }) {
+  const field = useRef<SelectElement | null>(null);
+  useLayoutEffect(() => {
+    if (!field.current) throw new Error('missing parent layout-effect fixture');
+    field.current.value = 'fr';
+  }, []);
+
+  return (
+    <Select
+      data-select-fixture-name="country"
+      label="Country"
+      name="country"
+      placeholder={placeholder}
+      value=""
+      ref={(node) => {
+        field.current = node;
+        authorBeforeUpgrade(node);
+      }}
+    >
+      {options}
+    </Select>
+  );
+}
 
 function renderSelects(
   Select: typeof BeforeUpgradeSelect,
@@ -86,6 +110,7 @@ function renderSelects(
             value=""
           />
         )}
+        {includeLate && <ParentLayoutWrite Select={Select} />}
       </>,
     ),
   );
@@ -122,7 +147,7 @@ afterEach(() => {
   form = undefined;
 });
 
-it(`S34 preserves the React ${version} property through custom element upgrade`, async () => {
+it(`S34 preserves ordered React ${version} properties through custom element upgrade`, async () => {
   expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
   expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
   expect(customElements.get('ki-select')).toBeUndefined();
@@ -130,13 +155,15 @@ it(`S34 preserves the React ${version} property through custom element upgrade`,
   const property = form.querySelector('ki-select[name="property"]');
   if (!property) throw new Error('missing unregistered property fixture');
   expect(property.shadowRoot).toBeNull();
+  expect(form.querySelector<SelectElement>('ki-select[name="country"]')?.value).toBe('fr');
 
   await import('../src/ki-select');
-  await expect.poll(() => labels(form)).toEqual(['All', placeholder, 'All', placeholder]);
+  await expect.poll(() => labels(form)).toEqual(['All', placeholder, 'All', placeholder, 'France']);
   expect(new FormData(form).get('property')).toBe('');
   expect(new FormData(form).has('omitted')).toBe(false);
   expect(new FormData(form).get('attribute')).toBe('');
   expect(property.hasAttribute('value')).toBe(false);
+  expect(new FormData(form).get('country')).toBe('fr');
 
   const late = form.querySelector('ki-select[name="late"]');
   expect(new FormData(form).has('late')).toBe(false);
@@ -144,8 +171,17 @@ it(`S34 preserves the React ${version} property through custom element upgrade`,
   option.setAttribute('value', '');
   option.textContent = 'All';
   late?.append(option);
-  await expect.poll(() => labels(form)).toEqual(['All', placeholder, 'All', 'All']);
+  await expect.poll(() => labels(form)).toEqual(['All', placeholder, 'All', 'All', 'France']);
   expect(new FormData(form).get('late')).toBe('');
+});
+
+it(`S15 S34 keeps the parent's newer React ${version} layout-effect write`, async () => {
+  const { KiSelect } = await import('../src/ki-select');
+  const form = renderSelects(KiSelect, true, true, true);
+  const country = form.querySelector<SelectElement>('ki-select[name="country"]');
+  expect(country?.value).toBe('fr');
+  await expect.poll(() => labels(form).at(-1)).toBe('France');
+  expect(new FormData(form).get('country')).toBe('fr');
 });
 
 it.each([false, true])(

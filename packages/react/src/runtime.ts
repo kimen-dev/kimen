@@ -27,7 +27,6 @@ export type StencilReactComponent<
 
 const useCommitEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const reactOnly = new Set(['children', 'localName', 'style']);
-const selectEmptyValue = 'data-ki-select-empty-value';
 const classTokens = (value: string): string[] => value.match(/\S+/gu) ?? [];
 
 export function createComponent<
@@ -89,15 +88,6 @@ export function createComponent<
             listeners.current.delete(event);
           }
         } else {
-          if (tagName === 'ki-select' && key === 'value') {
-            // Stencil skips equal writes. Carry the explicit empty request
-            // through upgrade without changing the HTML reset declaration.
-            if (value === '') {
-              node.setAttribute(selectEmptyValue, '');
-              continue;
-            }
-            node.removeAttribute(selectEmptyValue);
-          }
           properties[key] = value;
           if (value == null && key in HTMLElement.prototype) node.removeAttribute(key);
         }
