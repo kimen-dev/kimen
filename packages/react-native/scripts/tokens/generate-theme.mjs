@@ -3,17 +3,15 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 import {
-  darkConfig,
-  lightConfig,
-  material3DarkConfig,
-  material3LightConfig,
   resolvedColorMix,
   sharedConfig,
+  themeRegistry,
   withDensity,
 } from '../../../tokens/style-dictionary.config.mjs';
 import { componentSourceOf } from '../../../tokens/scripts/component-sheets.mjs';
 import { DENSITIES, MODES } from '../../../tokens/scripts/theme-stylesheet.mjs';
 import { resolveNativeComposition } from './native-values.mjs';
+import { nativeThemeExports } from './theme-entries.mjs';
 
 const tokensRoot = new URL('../../../tokens/', import.meta.url);
 // These breakpoints are consumed only by measured native layouts.
@@ -21,10 +19,6 @@ const navigationTokens = fileURLToPath(new URL('tokens/native/navigation.tokens.
 const require = createRequire(new URL('package.json', tokensRoot));
 const StyleDictionary = require('style-dictionary').default;
 const output = new URL('../../src/generated/tokens/', import.meta.url);
-const themes = {
-  onmars: { light: lightConfig, dark: darkConfig },
-  material3: { light: material3LightConfig, dark: material3DarkConfig },
-};
 async function dictionary(config) {
   const relativePaths = Object.fromEntries(
     ['include', 'source']
@@ -157,7 +151,7 @@ const textareaAppearance = components.includes('ki-textarea')
 const included = new Set([...owners.keys(), ...textareaAppearance.values()]);
 for (const name of textareaAppearance.keys()) owners.set(name, 'ki-textarea');
 const datasets = {};
-for (const [theme, schemes] of Object.entries(themes)) {
+for (const [theme, schemes] of Object.entries(themeRegistry)) {
   const variants = {};
   for (const [scheme, config] of Object.entries(schemes)) {
     for (const density of densities) {
@@ -191,7 +185,7 @@ for (const profile of all) {
     Object.entries(profile.tokens).filter(([name]) => owners.has(name) && !unsupported.has(name)),
   );
 }
-const declarations = `export type NativeThemeName = ${Object.keys(themes)
+const declarations = `export type NativeThemeName = ${Object.keys(themeRegistry)
   .map((theme) => JSON.stringify(theme))
   .join(' | ')};
 export type NativeScheme = "light" | "dark";
@@ -315,6 +309,21 @@ for (const file of await readdir(output, { recursive: true, withFileTypes: true 
   const key = relative ? `${relative}/${file.name}` : file.name;
   if (!expected.has(key)) await rm(new URL(key, output));
 }
+
+const packagePath = new URL('../../package.json', import.meta.url);
+const packageSource = await readFile(packagePath, 'utf8');
+const pkg = JSON.parse(packageSource);
+// Component, provider and icon exports are maintained with their source.
+const handWrittenExports = Object.entries(pkg.exports).filter(
+  ([key]) => !key.startsWith('./theme/'),
+);
+pkg.exports = {
+  ...Object.fromEntries(handWrittenExports),
+  ...nativeThemeExports(Object.keys(manifest)),
+};
+const packageJson = `${JSON.stringify(pkg, null, 2)}\n`;
+if (packageJson !== packageSource) await writeFile(packagePath, packageJson);
+
 console.log(
   `✔ native token sources (${Object.keys(all[0].tokens).length} native tokens across ${components.length} component groups)`,
 );

@@ -22,13 +22,15 @@ const entries = Object.fromEntries(
   ),
 );
 entries.theme = join(nativeRoot, 'src/theme.tsx');
-for (const subpath of Object.keys(pkg.exports).filter((entry) => entry.startsWith('./theme/'))) {
-  const name = subpath.slice('./theme/'.length);
-  entries[`theme/${name}`] = join(nativeRoot, 'src/generated/tokens', `${name}.ts`);
-}
 for (const file of glyphNames) entries[`icons/${file.slice(0, -3)}`] = join(webIcons, file);
 for (const [alias, file] of Object.entries(sharedAliases)) {
   entries[alias.replaceAll('#kimen-shared/', 'shared/')] = file;
+}
+// Place independent theme data after runtime entries so theme discovery does
+// not move the runtime entries in the bundler's input order.
+for (const subpath of Object.keys(pkg.exports).filter((entry) => entry.startsWith('./theme/'))) {
+  const name = subpath.slice('./theme/'.length);
+  entries[`theme/${name}`] = join(nativeRoot, 'src/generated/tokens', `${name}.ts`);
 }
 // Keep tsc declarations and remove stale entries and chunks from earlier builds.
 await mkdir(dist, { recursive: true });

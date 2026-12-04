@@ -217,6 +217,13 @@ export const orbitDarkConfig = {
   source: ['tokens/modes/orbit.dark.tokens.json'],
 };
 
+// Scheme compositions shared by the CSS build and the native projection.
+export const themeRegistry = {
+  onmars: { light: lightConfig, dark: darkConfig },
+  material3: { light: material3LightConfig, dark: material3DarkConfig },
+  orbit: { light: orbitLightConfig, dark: orbitDarkConfig },
+};
+
 // Modes (specs 043/044) need no composition of their own: the value a token
 // takes under a mode is a token of every composition, `ki.<mode>.<path>`
 // (`--ki-contrast-more-outline-control`), defined next to the token it

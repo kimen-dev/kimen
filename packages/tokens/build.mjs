@@ -53,16 +53,7 @@ import {
   renderThemeStylesheet,
   themeOverrides,
 } from './scripts/theme-stylesheet.mjs';
-import {
-  darkConfig,
-  lightConfig,
-  material3DarkConfig,
-  material3LightConfig,
-  orbitDarkConfig,
-  orbitLightConfig,
-  sharedConfig,
-  withDensity,
-} from './style-dictionary.config.mjs';
+import { sharedConfig, themeRegistry, withDensity } from './style-dictionary.config.mjs';
 
 const dist = new URL('./dist/css/', import.meta.url);
 
@@ -92,15 +83,9 @@ assertNoDeprecationDue(deprecations, version);
 
 await mkdir(dist, { recursive: true });
 
-const themes = {
-  onmars: { light: lightConfig, dark: darkConfig },
-  material3: { light: material3LightConfig, dark: material3DarkConfig },
-  orbit: { light: orbitLightConfig, dark: orbitDarkConfig },
-};
 // One theme's two schemes merged into one expression per token, optionally
 // varied (a density level) in both.
-async function theme(name, variant = (config) => config) {
-  const { light, dark } = themes[name];
+async function theme({ light, dark }, variant = (config) => config) {
   const declarations = combineSchemes({
     light: await composition(variant(light)),
     dark: await composition(variant(dark)),
@@ -110,10 +95,11 @@ async function theme(name, variant = (config) => config) {
   );
 }
 
-const onmars = await theme('onmars');
+const { onmars: defaultTheme, ...optInConfigs } = themeRegistry;
+const onmars = await theme(defaultTheme);
 const optInThemes = await Promise.all(
-  ['material3', 'orbit'].map(async (name) => {
-    const declarations = await theme(name);
+  Object.entries(optInConfigs).map(async ([name, config]) => {
+    const declarations = await theme(config);
     return { name, declarations, overrides: themeOverrides({ base: onmars, theme: declarations }) };
   }),
 );
@@ -127,7 +113,7 @@ for (const { declarations } of optInThemes) modeReassignments(declarations, depr
 
 // Density (spec 045): the document-inherited tokens, declared on :root alone,
 // and one rule per level that reassigns them on any element.
-const lightComposition = await composition(lightConfig);
+const lightComposition = await composition(defaultTheme.light);
 const inherited = new Set(
   [...lightComposition].filter(([, token]) => token.inherited).map(([name]) => name),
 );
@@ -146,7 +132,7 @@ for (const { mode, declarations } of baseModes) {
 const levels = [];
 for (const level of DENSITIES) {
   const declarations = layeredOverrides({
-    target: await theme('onmars', (config) => withDensity(config, level)),
+    target: await theme(defaultTheme, (config) => withDensity(config, level)),
     layers: [onmars],
   });
   for (const name of declarations.keys()) {

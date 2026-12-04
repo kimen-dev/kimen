@@ -4,6 +4,7 @@ import { relative } from 'node:path';
 
 import { generateContract } from './native-contract.mjs';
 import { sharedAliases } from './shared-logic.mjs';
+import { nativeThemeEntries } from './tokens/theme-entries.mjs';
 
 const read = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const [cem, docs, manifest] = await Promise.all([
@@ -21,27 +22,10 @@ const paths = Object.fromEntries(
   ]),
 );
 paths['#kimen-glyph/*'] = ['../../../elements/icons/*.js'];
-const packagePath = new URL('../package.json', import.meta.url);
-const pkg = await read('../package.json');
-pkg.exports = Object.fromEntries(
-  Object.entries(pkg.exports).filter(([name]) => !name.startsWith('./theme/')),
-);
-const themes = ['onmars', 'material3'];
-for (const theme of themes) {
-  const register = (subpath) => {
-    paths[`@kimen/react-native/theme/${subpath}`] = [`./tokens/${subpath}.ts`];
-    pkg.exports[`./theme/${subpath}`] = {
-      types: `./dist/types/react-native/src/generated/tokens/${subpath}.d.ts`,
-      import: `./dist/theme/${subpath}.js`,
-    };
-  };
-  register(theme);
-  for (const tag of Object.keys(manifest)) {
-    register(`${theme}/${tag}`);
-  }
+for (const subpath of nativeThemeEntries(Object.keys(manifest))) {
+  paths[`@kimen/react-native/theme/${subpath}`] = [`./tokens/${subpath}.ts`];
 }
 await Promise.all([
-  writeFile(packagePath, JSON.stringify(pkg, null, 2) + '\n'),
   ...Object.entries(contracts).map(([tag, source]) =>
     writeFile(new URL(`${tag}.ts`, generated), source),
   ),
@@ -50,6 +34,11 @@ await Promise.all([
     JSON.stringify({ compilerOptions: { paths } }, null, 2) + '\n',
   ),
 ]);
+// The following tsc step emits all theme declarations from the current sources.
+await rm(new URL('../dist/types/react-native/src/generated/tokens/', import.meta.url), {
+  recursive: true,
+  force: true,
+});
 for (const file of await readdir(generated)) {
   if (
     file.endsWith('.ts') &&
