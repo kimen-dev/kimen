@@ -79,6 +79,14 @@ it('S1: loads the Vite client without HMR errors and reports the example error',
   ]);
 });
 
+it('S1: runs the authored setup module before auditing the rendered example', async () => {
+  const issues = await commands.auditDocExample(
+    '<button id="action" type="button"></button>',
+    "document.querySelector('#action').textContent = 'Save';",
+  );
+  expect(issues).toEqual([]);
+});
+
 it('S1: reports an error after an inline module awaits setup', async () => {
   const issues = await commands.auditDocExample(`
     <p>Example content</p>

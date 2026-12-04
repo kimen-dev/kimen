@@ -187,7 +187,8 @@ export const auditDocExample = defineBrowserCommand(
             <script src="${startupPath}"></script>
             <script>
               // The standalone document needs native imports, without the Vitest runner's mocks.
-              globalThis.__vitest_browser_runner__ = { wrapDynamicImport: load => load() };
+              // Vitest passes computed specifiers separately from their import callbacks.
+              globalThis.__vitest_browser_runner__ = { wrapDynamicImport: (load, specifier) => load(specifier) };
             </script>
             <script type="importmap">
               ${JSON.stringify({

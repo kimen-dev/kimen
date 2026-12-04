@@ -770,6 +770,23 @@ const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
   mcpServer: { gzip: 77 },
 };
 
+// Batched dev-dependency update (#789): the Stencil 4.45.6 runtime adds 33 B
+// Brotli to the ten-component page with either sheet; 64 B of headroom.
+const STENCIL_4456_RUNTIME_SHARED_DELTAS = {
+  pages: { tenComponents: 97 },
+  fullSheetPages: { tenComponents: 97 },
+};
+
+// The batch merged with I8 (#777): MCP Apps measures 358,051 B Brotli, MCP
+// startup 1,050,696 B gzip and the button page 19,957 / 35,085 B Brotli
+// (core and tag sheets / full sheet). 64 B above each measurement.
+const STENCIL_4456_CONTROL_STATE_SHARED_DELTAS = {
+  mcpApps: { brotli: 130 },
+  mcpServer: { gzip: 95 },
+  pages: { button: 77 },
+  fullSheetPages: { button: 77 },
+};
+
 // Lot I8 merged with the native GenUI renderer (#774), using bundled zlib.
 // MCP Apps measures 478,509 B gzip and 357,921 B Brotli; 64 B above each.
 const CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS = {
@@ -1011,6 +1028,8 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_LOCALE_SUBDIVISIONS_SHARED_DELTAS,
     IMPLICIT_ENTRY_AND_WEEK_DATA_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
+    STENCIL_4456_RUNTIME_SHARED_DELTAS,
+    STENCIL_4456_CONTROL_STATE_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
     INITIAL_HTML_GEOMETRY_MERGE_SHARED_DELTAS,
     INITIAL_HTML_GENUI_MERGE_SHARED_DELTAS,
