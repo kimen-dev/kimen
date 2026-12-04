@@ -1,7 +1,7 @@
 /* eslint-disable */
 /* tslint:disable */
 /* auto-generated vue proxies */
-import { defineContainer, type StencilVueComponent } from '@stencil/vue-output-target/runtime';
+import { defineContainer, type StencilVueComponent } from './dialog-container.js';
 
 import type { JSX } from '@kimen/elements/components';
 

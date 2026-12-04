@@ -27,6 +27,7 @@ it('S19 a nested popover and dialog keep their events with their own wrappers', 
   const parentOpened = vi.fn();
   const parentClosed = vi.fn();
   const childOpened = vi.fn();
+  const childClosed = vi.fn<(event: Event) => void>();
   flushSync(() => {
     root.render(
       <KiDialog
@@ -40,7 +41,12 @@ it('S19 a nested popover and dialog keep their events with their own wrappers', 
           Help
         </button>
         <KiPopover for="dialog-popover-anchor">Review help</KiPopover>
-        <KiDialog ref={inner} heading="Inner decision" onKiOpen={childOpened} />
+        <KiDialog
+          ref={inner}
+          heading="Inner decision"
+          onKiOpen={childOpened}
+          onKiClose={childClosed}
+        />
       </KiDialog>,
     );
   });
@@ -53,6 +59,7 @@ it('S19 a nested popover and dialog keep their events with their own wrappers', 
   await expect.poll(() => child.shadowRoot?.querySelector('dialog')).toBeTruthy();
   const bubbled = vi.fn<(event: Event) => void>();
   host.addEventListener('ki-open', bubbled);
+  host.addEventListener('ki-close', bubbled);
   fixture.querySelector('button')?.click();
   await expect.poll(() => bubbled.mock.calls[0]?.[0].target).toBe(popover);
 
@@ -64,6 +71,8 @@ it('S19 a nested popover and dialog keep their events with their own wrappers', 
   });
   await child.close();
   await closed;
+  expect(childClosed.mock.calls[0]?.[0].target).toBe(child);
+  expect(bubbled.mock.calls[2]?.[0].target).toBe(child);
   expect(parentOpened).toHaveBeenCalledTimes(1);
   expect(parentClosed).not.toHaveBeenCalled();
   expect(host.open).toBe(true);
