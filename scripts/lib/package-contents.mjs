@@ -120,9 +120,9 @@ export const packageContentRules = Object.freeze({
     // 5,568,025 B unpacked. Keep 64 B above the measurements.
     // The hydration-ready browser runtime is embedded in the Spec 309 candidate.
     // With bundled zlib it packs to 1,374,661 B and unpacks to 5,573,056 B.
-    // The merged spec 309 candidate unpacks to 5,580,028 B in the release
+    // The spec 309 first-paint fixes bring the tarball to 5,580,481 B in the release
     // build. Allow 64 B above the measurement.
-    budget: Object.freeze({ packed: 1_377_086, unpacked: 5_580_092 }),
+    budget: Object.freeze({ packed: 1_377_086, unpacked: 5_580_545 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -183,7 +183,9 @@ export const packageContentRules = Object.freeze({
     // Shared shadow styles bring this to 485,007 / 2,207,127 B, with
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
-    budget: Object.freeze({ packed: 697_500, unpacked: 2_884_010 }),
+    // The full and subset documents with spec 309's form and overlay styles
+    // pack to 712,703 B and unpack to 2,939,048 B with bundled zlib.
+    budget: Object.freeze({ packed: 712_767, unpacked: 2_939_112 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,

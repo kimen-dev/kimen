@@ -664,6 +664,14 @@ const SSR_DOCUMENTED_EXAMPLES_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 91 },
 };
 
+// Spec 309's form and overlay styles bring MCP startup to 4,449,824 B raw
+// and 762,868 B Brotli. Allow 64 B above the bundled-zlib overruns.
+const SSR_FORM_AND_OVERLAY_SHARED_DELTAS = {
+  // The full MCP Apps resource measures 2,007,191 / 482,536 / 361,280 B.
+  mcpApps: { raw: 845, gzip: 127, brotli: 126 },
+  mcpServer: { raw: 508, brotli: 199 },
+};
+
 // Lot I8 merged with the native GenUI renderer (#774), using bundled zlib.
 // MCP Apps measures 478,509 B gzip and 357,921 B Brotli; 64 B above each.
 const CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS = {
@@ -734,6 +742,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SSR_REVIEW_MERGE_SHARED_DELTAS,
     SSR_REVIEW_FOLLOWUP_SHARED_DELTAS,
     SSR_DOCUMENTED_EXAMPLES_SHARED_DELTAS,
+    SSR_FORM_AND_OVERLAY_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
