@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
 import { useKimenTheme } from '@kimen/react-native/theme';
-import { I18nManager, Text } from 'react-native';
+import { I18nManager, Platform, Text } from 'react-native';
 import type * as ReactNative from 'react-native';
 import manifest from '../../../packages/react-native/native-components.json';
 import { components, themes } from '../generated/registry';
@@ -126,18 +126,21 @@ it('S3 applies selected scheme, density, text scale, motion and contrast', async
   expect(screen.getByText(`${theme.id} dark touch 2 true true`)).toBeVisible();
 });
 
-it('S3 offers registered themes and asks for a full restart when direction changes', async () => {
-  const force = jest.spyOn(I18nManager, 'forceRTL').mockImplementation(() => undefined);
-  jest.spyOn(I18nManager, 'allowRTL').mockImplementation(() => undefined);
+it.each([
+  ['ios', false, 'm9 18 6-6-6-6'],
+  ['ios', true, 'm15 18-6-6 6-6'],
+  ['android', false, 'm9 18 6-6-6-6'],
+  ['android', true, 'm15 18-6-6 6-6'],
+] as const)('S3 mirrors the breadcrumb on %s with RTL=%s', async (platform, rtl, glyph) => {
+  jest.replaceProperty(Platform, 'OS', platform);
+  jest.replaceProperty(I18nManager, 'isRTL', rtl);
   await render(<Gallery />);
+  await fireEvent.changeText(screen.getByLabelText(copy.search), 'ki-breadcrumb');
+  await fireEvent.press(screen.getByRole('button', { name: 'ki-breadcrumb' }));
+  const example = screen.getByTestId('example:ki-breadcrumb');
+  expect(example.queryAll((node) => node.props['d'] === glyph).length).toBeGreaterThan(0);
   await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
-  for (const theme of themes)
-    expect(screen.getByRole('radio', { name: theme.id })).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('radio', { name: 'dark' }));
-  expect(screen.getByRole('radio', { name: 'dark', checked: true })).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('checkbox', { name: copy.rtl }));
-  expect(force).toHaveBeenCalledWith(!I18nManager.isRTL);
-  expect(screen.getByText(copy.restart)).toBeVisible();
+  expect(screen.getByText(copy.layoutDirection(rtl ? 'rtl' : 'ltr'))).toBeVisible();
 });
 
 it('S4 exposes the device checks and S5 keeps completion local to each component', async () => {

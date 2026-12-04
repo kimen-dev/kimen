@@ -1,14 +1,6 @@
 import { useKimenTheme } from '@kimen/react-native/theme';
 import { useEffect, useState } from 'react';
-import {
-  BackHandler,
-  FlatList,
-  I18nManager,
-  Platform,
-  StatusBar,
-  TextInput,
-  View,
-} from 'react-native';
+import { BackHandler, FlatList, Platform, StatusBar, TextInput, View } from 'react-native';
 import generatedPages from '../generated/pages.json';
 import { themes } from '../generated/registry';
 import { Example } from './Example';
@@ -121,12 +113,11 @@ function GalleryRoutes({
   readonly settings: Appearance;
   readonly update: (next: Partial<Appearance>) => void;
 }) {
-  const { tokens, typography } = useKimenTheme();
+  const { direction, tokens, typography } = useKimenTheme();
   const [query, setQuery] = useState('');
   const [page, setPage] = useState<Page>();
   const [checklist, setChecklist] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const [rtl, setRtl] = useState(I18nManager.isRTL);
   const [completion, setCompletion] = useState<ReadonlyMap<Page['tag'], ReadonlySet<string>>>(
     () => new Map(),
   );
@@ -181,20 +172,7 @@ function GalleryRoutes({
           />
         )}
       </View>
-      {showSettings && (
-        <AppearanceControls
-          themes={themes}
-          settings={settings}
-          update={update}
-          rtl={rtl}
-          appliedRtl={I18nManager.isRTL}
-          setRtl={(next) => {
-            I18nManager.allowRTL(next);
-            I18nManager.forceRTL(next);
-            setRtl(next);
-          }}
-        />
-      )}
+      {showSettings && <AppearanceControls themes={themes} settings={settings} update={update} />}
     </View>
   );
 
@@ -202,6 +180,7 @@ function GalleryRoutes({
     <View
       style={{
         flex: 1,
+        direction,
         backgroundColor: tokens['ki-surface-base'],
         paddingBlockStart:
           Platform.OS === 'ios' ? tokens['ki-layout-spacing-21xl'] : StatusBar.currentHeight,

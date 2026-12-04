@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node scripts/generate.mjs",
     "start": "node scripts/generate.mjs && expo start",
-    "test": "node scripts/generate.mjs && jest --runInBand",
+    "test": "node --test tests/*.test.mjs && node scripts/generate.mjs && jest --runInBand",
     "typecheck": "node scripts/generate.mjs && tsc --noEmit"
   },
   "dependencies": {

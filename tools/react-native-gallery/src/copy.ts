@@ -7,8 +7,8 @@ export const copy = {
   theme: 'Theme',
   scheme: 'Scheme',
   density: 'Density',
-  rtl: 'Right to left',
-  restart: 'Fully quit and reopen Expo Go to apply layout direction.',
+  layoutDirection: (direction: 'ltr' | 'rtl') =>
+    direction === 'rtl' ? 'Layout direction is right to left' : 'Layout direction is left to right',
   largeText: 'Preview 200% text',
   motion: 'Reduce motion',
   contrast: 'More contrast',

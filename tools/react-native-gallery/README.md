@@ -16,14 +16,24 @@ This private Nx project lives in `tools/`, the workspace location for internal t
 
    ```sh
    cd tools/react-native-gallery
-   npx expo start
+   npx expo start --go
    ```
 
 4. On iOS scan the QR code with Camera. On Android use the QR scanner in Expo Go. Open a component from the list or use search.
 
-Open **Appearance** to change theme, light or dark scheme, density, direction, text size, reduced motion and more contrast. After changing **Right to left**, fully quit and reopen Expo Go to apply the native layout direction. Use **Previous state** and **Next state** to browse the examples for a component. The 200% preview enlarges the gallery's theme typography. Use system text scaling for device verification, including where the platform uses nonlinear scaling or a component reads the actual system scale.
+Open **Appearance** to change theme, light or dark scheme, density, text size, reduced motion and more contrast. It also shows the current layout direction. Use **Previous state** and **Next state** to browse the examples for a component. The 200% preview enlarges the gallery's theme typography. Use system text scaling for device verification, including where the platform uses nonlinear scaling or a component reads the actual system scale.
 
 Open **Device checklist** and mark a check only after observing the result on your phone. The checklist includes the platform screen reader, hardware keyboard and 200% text. Scenario references come from the component's native applicability matrix. Marks stay in memory while navigating and clear on reload. Record both iOS and Android observations in the review.
+
+## Review right-to-left layout
+
+By default, the gallery follows the phone's language direction. To check both directions on the same phone, leave the project in Expo Go and stop Metro. From the gallery directory start it again with the direction you want, then scan the new QR code.
+
+```sh
+KIMEN_GALLERY_DIRECTION=rtl npx expo start --go
+```
+
+Search for `ki-breadcrumb`. The items should begin on the right, and their separators should point left. To compare, leave the project and restart Metro with `KIMEN_GALLERY_DIRECTION=ltr npx expo start --go`. The items should begin on the left and their separators should point right. Repeat on iOS and Android.
 
 ## Update the gallery
 

@@ -4,7 +4,7 @@
 
 Use Expo Go on a physical iOS or Android device to exercise the workspace's native components. The gallery lives under `tools/`, the workspace location for private tooling. It builds its index and routes from the native manifest and discovers themes and groups from the native package's exported registry entries. New landed tags require a usable example before generation succeeds. The native package owns component behavior, rendering and tokens.
 
-The review has a component index, a page of example states for every component and a device checklist for each page. The checklist combines the component's applicable matrix outcomes with the baseline checks for the current platform. Completion belongs to the current session on that device. The layout preview supplements the actual 200 percent accessibility setting, which is the device acceptance check. For RTL the control uses React Native's native direction setting, which takes effect after a full restart of Expo Go.
+The review has a component index, a page of example states for every component and a device checklist for each page. The checklist combines the component's applicable matrix outcomes with the baseline checks for the current platform. Completion belongs to the current session on that device. The layout preview supplements the actual 200 percent accessibility setting, which is the device acceptance check. Appearance displays the current native layout direction. Expo Go reads the layout direction from the project manifest on launch. Reviewers can use the phone language or start the project with an explicit direction.
 
 ## Derived from
 

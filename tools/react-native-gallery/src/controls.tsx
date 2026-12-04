@@ -141,18 +141,12 @@ export function AppearanceControls({
   themes,
   settings,
   update,
-  rtl,
-  setRtl,
-  appliedRtl,
 }: {
   readonly themes: readonly ThemeEntry[];
   readonly settings: Appearance;
   readonly update: (next: Partial<Appearance>) => void;
-  readonly rtl: boolean;
-  readonly appliedRtl: boolean;
-  readonly setRtl: (value: boolean) => void;
 }) {
-  const { tokens } = useKimenTheme();
+  const { direction, tokens } = useKimenTheme();
   return (
     <View style={{ gap: tokens['ki-layout-spacing-md'] }}>
       <OptionGroup
@@ -174,7 +168,6 @@ export function AppearanceControls({
         onChange={(density) => update({ density })}
       />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-sm'] }}>
-        <Action role="checkbox" label={copy.rtl} checked={rtl} onPress={() => setRtl(!rtl)} />
         <Action
           role="checkbox"
           label={copy.largeText}
@@ -194,7 +187,7 @@ export function AppearanceControls({
           onPress={() => update({ increasedContrast: !settings.increasedContrast })}
         />
       </View>
-      {rtl !== appliedRtl && <GalleryText>{copy.restart}</GalleryText>}
+      <GalleryText>{copy.layoutDirection(direction)}</GalleryText>
     </View>
   );
 }
