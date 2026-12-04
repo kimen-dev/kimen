@@ -391,6 +391,17 @@ it('S1 a projected popover anchor preserves its press action', async () => {
   ).toBeOnTheScreen();
 });
 
+it('S1 paints the Rename pencil using the authored SVG stroke', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-menu');
+  await fireEvent.press(screen.getByRole('button', { name: 'Actions' }));
+  const rename = screen.getByRole('menuitem', { name: 'Rename', includeHiddenElements: true });
+  const [pencil] = rename.queryAll((node) => String(node.type).startsWith('RNSVGPath'));
+  expect(pencil).toBeOnTheScreen();
+  expect(pencil?.parent).toHaveProp('stroke', { type: 2 }); // currentColor brush
+  expect(Number(pencil?.parent?.props['strokeWidth'])).toBe(2);
+});
+
 it.each(['Cancel', 'Confirm'])(
   'S1 closes the dialog through its authored %s action',
   async (name) => {

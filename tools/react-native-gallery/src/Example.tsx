@@ -180,6 +180,10 @@ function Media({ node }: { readonly node: FixtureNode }) {
       color={ink}
       viewBox={String(node.props['viewBox'] ?? '')}
       fill={color(String(node.props['fill'] ?? 'currentColor'))}
+      stroke={typeof node.props['stroke'] === 'string' ? color(node.props['stroke']) : undefined}
+      strokeWidth={
+        typeof node.props['strokeWidth'] === 'string' ? node.props['strokeWidth'] : undefined
+      }
     >
       {paths.map((path, index) => (
         <Path

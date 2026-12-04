@@ -170,7 +170,13 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
         return paths.length
           ? {
               tag: 'svg',
-              props: { viewBox: attributes.viewBox, fill: attributes.fill, paths },
+              props: {
+                viewBox: attributes.viewBox,
+                fill: attributes.fill,
+                stroke: attributes.stroke,
+                strokeWidth: attributes['stroke-width'],
+                paths,
+              },
               children: [],
               slots: {},
             }
