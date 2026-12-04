@@ -54,6 +54,13 @@ callback props. Include the same token sheets in the initial response. The serve
 wrappers deliver declarative shadow roots and use React's commit to start
 Stencil registration of the rendered hosts and their nested components.
 
+When a server wrapper depends on surrounding HTML, pass its context through
+`ssrContext`. Use `fieldset: 'disabled'` below a disabled fieldset and
+`fieldset: 'first-legend'` inside its exempt first legend. Use `anchorId`
+for the ID of an existing sibling anchor on an initially open menu or
+popover, and `form: { id }` for a surrounding form with that ID. The
+surrounding fieldset, form and anchor are authored as ordinary React markup.
+
 The first delivery covers the spec 309 fixtures. Component-specific script-free
 interactions and fallbacks are tracked in the subsequent pattern contracts.
 

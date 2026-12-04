@@ -21,10 +21,19 @@ interface ServerComponentOptions {
   serializeShadowRoot: 'declarative-shadow-dom';
 }
 
+interface ServerRenderContext {
+  /** Position inside a disabled fieldset in the surrounding HTML. */
+  fieldset?: 'disabled' | 'first-legend';
+  /** ID of the authored anchor outside this isolated overlay. */
+  anchorId?: string;
+  /** Surrounding native form. Include its ID when slots reference it by ID. */
+  form?: { id?: string };
+}
+
 type ServerProps<Props, ClientOnly extends PropertyKey> = Omit<
   Props,
   Extract<keyof Props, `on${string}`> | 'ref' | 'dangerouslySetInnerHTML' | ClientOnly
->;
+> & { ssrContext?: ServerRenderContext };
 export type ServerComponent<Props, ClientOnly extends PropertyKey = never> = (
   props: ServerProps<Props, ClientOnly>,
 ) => Promise<ReactElement>;
@@ -259,6 +268,37 @@ function reactStyle(cssText: string): Map<string, string> {
   return values;
 }
 
+function attachRenderContext(host: HTMLElement, context: ServerRenderContext) {
+  const document = host.ownerDocument;
+  const form = context.form ? document.createElement('form') : undefined;
+  const fieldset = context.fieldset ? document.createElement('fieldset') : undefined;
+  const anchor = context.anchorId ? document.createElement('button') : undefined;
+  if (form) {
+    if (context.form?.id) form.id = context.form.id;
+    document.body.appendChild(form);
+    form.appendChild(host);
+  }
+  if (fieldset) {
+    fieldset.setAttribute('disabled', '');
+    (form ?? document.body).appendChild(fieldset);
+    const parent =
+      context.fieldset === 'first-legend'
+        ? fieldset.appendChild(document.createElement('legend'))
+        : fieldset;
+    parent.appendChild(host);
+  }
+  if (anchor && context.anchorId) {
+    anchor.id = context.anchorId;
+    anchor.setAttribute('type', 'button');
+    document.body.appendChild(anchor);
+  }
+  return () => {
+    if (form || fieldset) document.body.appendChild(host);
+    (form ?? fieldset)?.remove();
+    anchor?.remove();
+  };
+}
+
 /** Generates a server component over the existing wrapper props and Stencil attribute metadata. */
 export function createServerComponent<
   Props extends object,
@@ -269,11 +309,12 @@ export function createServerComponent<
   hydrateModule,
   serializeShadowRoot,
 }: ServerComponentOptions): ServerComponent<Props, ClientOnly> {
-  return async (props) => {
+  return async ({ ssrContext, ...props }) => {
     const attributes: Record<string, string> = {};
     const authoredStyle = (props as { style?: CSSProperties }).style;
     let initialStyle: Map<string, string> | undefined;
     let style: CSSProperties | undefined = authoredStyle;
+    let detachContext: (() => void) | undefined;
     const { html } = await hydrateModule.renderToString(`<${tagName}></${tagName}>`, {
       fullDocument: false,
       serializeShadowRoot,
@@ -290,6 +331,7 @@ export function createServerComponent<
           } else setAttribute(host, name, value);
         }
         if (authoredStyle) initialStyle = reactStyle(host.style.cssText);
+        if (ssrContext) detachContext = attachRenderContext(host, ssrContext);
       },
       afterHydrate(document: Document) {
         const host = document.querySelector<HTMLElement>(tagName);
@@ -303,6 +345,7 @@ export function createServerComponent<
           style = { ...authoredStyle, ...stencilStyle };
         }
         delete attributes['style'];
+        detachContext?.();
       },
     });
     const openingTag = /^\s*<[^\s>]+(?:\s+[^\s=>]+(?:="[^"]*")?)*>/u.exec(html)?.[0];

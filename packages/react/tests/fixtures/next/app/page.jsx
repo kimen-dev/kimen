@@ -1,5 +1,5 @@
 import { connection } from 'next/server';
-import { KiAlert } from '@kimen/react/next';
+import { KiAlert, KiInput, KiMenu, KiPopover } from '@kimen/react/next';
 
 import { Interaction } from './interaction';
 
@@ -46,6 +46,33 @@ export default async function Page() {
       </KiAlert>
       <Interaction />
       <h1 id="details">Details</h1>
+      <form id="preferences">
+        <fieldset disabled>
+          <legend>
+            <KiInput
+              label="Legend topic"
+              customError="Correct the legend topic"
+              ssrContext={{ form: { id: 'preferences' }, fieldset: 'first-legend' }}
+            />
+            <KiAlert ssrContext={{ form: { id: 'preferences' }, fieldset: 'first-legend' }}>
+              <input aria-label="Region code" name="region" defaultValue="eu" form="preferences" />
+            </KiAlert>
+          </legend>
+          <KiInput
+            label="Disabled topic"
+            customError="Hidden topic error"
+            ssrContext={{ form: { id: 'preferences' }, fieldset: 'disabled' }}
+          />
+        </fieldset>
+      </form>
+      <button id="options" type="button">Options</button>
+      <KiMenu anchor="options" open ssrContext={{ anchorId: 'options' }}>
+        <ki-menu-item value="edit">Edit entry</ki-menu-item>
+      </KiMenu>
+      <button id="more" type="button">More</button>
+      <KiPopover for="more" open ssrContext={{ anchorId: 'more' }}>
+        <a href="#details">Read entry</a>
+      </KiPopover>
     </main>
   );
 }
