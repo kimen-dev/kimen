@@ -65,11 +65,15 @@ export default async function Page() {
           />
         </fieldset>
       </form>
-      <button id="options" type="button">Options</button>
+      <button id="options" type="button">
+        Options
+      </button>
       <KiMenu anchor="options" open ssrContext={{ anchorId: 'options' }}>
         <ki-menu-item value="edit">Edit entry</ki-menu-item>
       </KiMenu>
-      <button id="more" type="button">More</button>
+      <button id="more" type="button">
+        More
+      </button>
       <KiPopover for="more" open ssrContext={{ anchorId: 'more' }}>
         <a href="#details">Read entry</a>
       </KiPopover>
