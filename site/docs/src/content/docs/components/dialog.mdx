@@ -88,7 +88,14 @@ uses the centered layout. The header stays visible while the body scrolls.
     confirm-label="Save" close-label="Discard and close">
   <ki-input label="Title" value="Design review"></ki-input>
   <ki-input label="Date" value="24 Nov 2026"></ki-input>
-</ki-dialog>`}
+</ki-dialog>
+
+<script type="module">
+  const demo = document.querySelector('#event-dialog');
+  demo.addEventListener('ki-confirm', (event) => {
+    if (event.target === demo) void demo.close();
+  });
+</script>`}
 />
 
 `confirm-label` puts a ghost button in the fullscreen header and a primary
@@ -103,12 +110,19 @@ open, for example when the draft has unsaved changes. The button reports
 
 ```ts
 const dialog = document.querySelector('ki-dialog#event-dialog');
+let activeOpening;
 
+dialog?.addEventListener('ki-open', (event) => {
+  if (event.target === dialog) activeOpening = event.detail.openingId;
+});
 dialog?.addEventListener('ki-close', (event) => {
   if (event.target === dialog && event.cancelable && hasUnsavedChanges()) event.preventDefault();
 });
-dialog?.addEventListener('ki-confirm', async () => {
-  if (event.target === dialog && await saveEvent()) await dialog.close();
+dialog?.addEventListener('ki-confirm', async (event) => {
+  if (event.target !== dialog || !dialog.open || activeOpening === undefined) return;
+  const openingId = activeOpening;
+  const saved = await saveEvent();
+  if (saved && dialog.open && openingId === activeOpening) await dialog.close();
 });
 ```
 
@@ -132,11 +146,3 @@ it from the control that should receive focus again. Non-blocking feedback belon
 ## Workshop
 
 [Open ki-dialog in Storybook](/storybook/?path=/docs/docs-components-ki-dialog--docs)
-
-
-<script>
-  const dialog = document.querySelector('ki-dialog#event-dialog');
-  dialog?.addEventListener('ki-confirm', (event) => {
-    if (event.target === dialog) void dialog.close();
-  });
-</script>
