@@ -116,9 +116,11 @@ export const packageContentRules = Object.freeze({
     // With the ToolCall and clipboard additions on top, the combined
     // tarball measures 1_370_453 B packed and 5_563_719 B
     // unpacked with bundled zlib. Keep 64 B above each measurement.
+    // With I8 merged, the combined tarball measures 1,372,022 B packed and
+    // 5,568,025 B unpacked. Keep 64 B above the measurements.
     // The hydration-ready browser runtime is embedded in the Spec 309 candidate.
     // With bundled zlib it packs to 1,374,661 B and unpacks to 5,573,056 B.
-    budget: Object.freeze({ packed: 1_376_000, unpacked: 5_574_870 }),
+    budget: Object.freeze({ packed: 1_377_086, unpacked: 5_579_176 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

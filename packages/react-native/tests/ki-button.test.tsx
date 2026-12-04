@@ -277,3 +277,38 @@ it('S36 S37 uses active paint and shadow, and applies the disabled tone palette'
   );
   expect(painted().backgroundColor).toBe('#334455');
 });
+
+it('S39 leaves a controlled toggle unselected until the host accepts a retry', async () => {
+  const activateToggle = jest.fn();
+  const change = jest.fn();
+  const click = jest.fn();
+  const example = (selected: boolean) => (
+    <KiButton
+      toggle
+      controlled
+      selected={selected}
+      onKiActivate={activateToggle}
+      onKiChange={change}
+      onClick={click}
+    >
+      {name}
+    </KiButton>
+  );
+  const view = await renderThemed(example(false));
+  const toggle = () => screen.getByRole('togglebutton', { name });
+
+  await fireEvent.press(toggle());
+  expect(state(toggle()).checked).toBe(false);
+  await view.rerender(themed(example(false)));
+  await activate(toggle());
+  expect(state(toggle()).checked).toBe(false);
+
+  await view.rerender(themed(example(true)));
+  expect(state(toggle()).checked).toBe(true);
+  expect(activateToggle.mock.calls).toEqual([
+    [{ current: false, proposed: true }],
+    [{ current: false, proposed: true }],
+  ]);
+  expect(change).not.toHaveBeenCalled();
+  expect(click).toHaveBeenCalledTimes(2);
+});

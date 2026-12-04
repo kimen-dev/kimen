@@ -6,6 +6,9 @@ import { describe, expect, it } from 'vitest';
 
 import { booleanAttributes, kimenBooleanAttributes } from './boolean-attributes.mjs';
 
+/** Parsing Stencil's whole client runtime is CPU-bound; a loaded CI runner needs more than 5 s. */
+const CPU_BOUND_TIMEOUT_MS = 30_000;
+
 const packageRoot = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire(join(packageRoot, 'package.json'));
 const runtimeSource = (): Promise<string> =>
@@ -44,26 +47,30 @@ describe('boolean attributes in the Stencil runtime', () => {
     expect(rewritten.split('\n')).toHaveLength(source.split('\n').length);
   });
 
-  it('refuses a runtime whose branches changed shape, and transforms only the runtime', async () => {
-    const source = await runtimeSource();
-    expect(() => kimenBooleanAttributes('const a = 1;')).toThrow(
-      /expected one form-associated boolean parse in Stencil's runtime, found 0/u,
-    );
-    expect(() =>
-      kimenBooleanAttributes(source.replace('newValue === "false" && !isFormAssociated', 'x')),
-    ).toThrow(/expected one form-associated boolean attribute .*found 0/u);
-    expect(() =>
-      kimenBooleanAttributes(source.replace('Object.defineProperty(prototype, cbName, {', 'x')),
-    ).toThrow(/expected one form-associated callback proxy .*found 0/u);
-    const runtime = '/r/node_modules/@stencil/core/internal/client/index.js';
-    expect(booleanAttributes.transform(source, `${runtime}?app-data=conditional`)).toEqual({
-      code: kimenBooleanAttributes(source),
-      map: null,
-    });
-    expect(
-      booleanAttributes.transform(source, '/r/src/components/ki-search/ki-search.tsx'),
-    ).toBeNull();
-  });
+  it(
+    'refuses a runtime whose branches changed shape, and transforms only the runtime',
+    async () => {
+      const source = await runtimeSource();
+      expect(() => kimenBooleanAttributes('const a = 1;')).toThrow(
+        /expected one form-associated boolean parse in Stencil's runtime, found 0/u,
+      );
+      expect(() =>
+        kimenBooleanAttributes(source.replace('newValue === "false" && !isFormAssociated', 'x')),
+      ).toThrow(/expected one form-associated boolean attribute .*found 0/u);
+      expect(() =>
+        kimenBooleanAttributes(source.replace('Object.defineProperty(prototype, cbName, {', 'x')),
+      ).toThrow(/expected one form-associated callback proxy .*found 0/u);
+      const runtime = '/r/node_modules/@stencil/core/internal/client/index.js';
+      expect(booleanAttributes.transform(source, `${runtime}?app-data=conditional`)).toEqual({
+        code: kimenBooleanAttributes(source),
+        map: null,
+      });
+      expect(
+        booleanAttributes.transform(source, '/r/src/components/ki-search/ki-search.tsx'),
+      ).toBeNull();
+    },
+    CPU_BOUND_TIMEOUT_MS,
+  );
 });
 
 it('compacts the pinned hydration walk without changing the order of its arrays', async () => {

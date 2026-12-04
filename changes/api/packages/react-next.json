@@ -128,7 +128,7 @@
   "KiButton": {
     "signatures": [
       {
-        "effectiveProps": "2ccd3d96075fa48e703f1d585d2a14887c912713cfa10397d25db9e9118d82f1",
+        "effectiveProps": "dafb89c376ccc0f08934625188b99c1234cdf106528d6646892c0e5652dfc7e1",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
@@ -200,7 +200,7 @@
   "KiCheckbox": {
     "signatures": [
       {
-        "effectiveProps": "0f5173e67852f8dc4ba32c2f8efc58ff584d39b040a0321a12b13033fc126e4a",
+        "effectiveProps": "360b88e2dc09632577d516ac31a5a0b166824d13264eac17c9fc34c174746c57",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
@@ -884,7 +884,7 @@
   "KiRating": {
     "signatures": [
       {
-        "effectiveProps": "e566dab8f6ecdb064aeccf8313b5a7a00eae79e7c5cc7143a37a61a0975f0a59",
+        "effectiveProps": "563735b7cad38c388982c0cd70adb3c748bcea41a4cf93266b0274a58231db8f",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],

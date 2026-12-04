@@ -4,7 +4,7 @@
 import '../icons/bookmark.js';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiButton } from '../dist/components/ki-button.js';
 import { defineCustomElement as defineKiIcon } from '../dist/components/ki-icon.js';
@@ -645,4 +645,91 @@ it('S35 the inline-size token fills a grid cell for both button and link', async
       expect(control.getBoundingClientRect().width).toBeCloseTo(cellWidth / 2);
     }
   });
+});
+
+it('S39 keeps a controlled toggle app-owned and out of form data through retry', async () => {
+  const form = document.createElement('form');
+  fixture().append(form);
+  const { host, control } = await mount(
+    'ki-button',
+    'toggle controlled name="bookmark" value="yes"',
+    form,
+  );
+  const commits = changeEvents();
+  const proposals: { current: boolean; proposed: boolean }[] = [];
+  let respond: ((accepted: boolean) => void) | undefined;
+  let submissions = 0;
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submissions += 1;
+  });
+  form.addEventListener('ki-activate', (event) => {
+    const { detail } = event as CustomEvent<{ current: boolean; proposed: boolean }>;
+    proposals.push(detail);
+    respond = (accepted) => {
+      if (accepted) host.selected = detail.proposed;
+    };
+  });
+
+  await page.getByRole('button', { name: 'Bookmark' }).click();
+  await expectSelection(host, control, false);
+  expect(respond).toBeDefined();
+  respond?.(false);
+  await expectSelection(host, control, false);
+
+  control.focus();
+  await userEvent.keyboard('{Enter}');
+  await expectSelection(host, control, false);
+  respond?.(true);
+  await expectSelection(host, control, true);
+  expect(new FormData(form).has('bookmark')).toBe(false);
+
+  expect(submissions).toBe(0);
+  expect(proposals).toEqual([
+    { current: false, proposed: true },
+    { current: false, proposed: true },
+  ]);
+  expect(commits).toEqual([]);
+});
+
+it('S13 leaves the app-owned button toggle selected on form reset without events', async () => {
+  const form = document.createElement('form');
+  fixture().append(form);
+  const { host, control } = await mount(
+    'ki-button',
+    'toggle controlled name="bookmark" value="yes"',
+    form,
+  );
+  const commits = changeEvents();
+  const activated = vi.fn();
+  host.addEventListener('ki-activate', activated);
+  host.selected = true;
+  await expectSelection(host, control, true);
+
+  form.reset();
+
+  await expectSelection(host, control, true);
+  expect(new FormData(form).has('bookmark')).toBe(false);
+  expect(activated).not.toHaveBeenCalled();
+  expect(commits).toEqual([]);
+});
+
+it('S39 emits default toggle activation before its commit and keeps programmatic writes silent', async () => {
+  const { host, control } = await mount('ki-button');
+  const events: unknown[] = [];
+  host.addEventListener('ki-activate', (event) => {
+    events.push([(event as CustomEvent<unknown>).detail, host.selected]);
+  });
+  host.addEventListener('ki-change', (event) => {
+    events.push([(event as CustomEvent<unknown>).detail, host.selected]);
+  });
+  control.focus();
+  await userEvent.keyboard(' ');
+  await expectSelection(host, control, true);
+  host.selected = false;
+  await expectSelection(host, control, false);
+  expect(events).toEqual([
+    [{ current: false, proposed: true }, false],
+    [{ selected: true }, true],
+  ]);
 });

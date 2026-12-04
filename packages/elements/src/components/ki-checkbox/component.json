@@ -6,6 +6,7 @@
     "hoverWitness": false
   },
   "catalog": true,
+  "catalogAction": "change",
   "formBinding": "boolean",
   "sizeBudget": {
     "mcpApps": {
