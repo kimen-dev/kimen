@@ -2,6 +2,7 @@ import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exampleCodeBlocks } from '../browser-tests/doc-example-markdown.ts';
+import { browserFixtures } from './ssr-fixtures.ts';
 
 const workspace = fileURLToPath(new URL('../../../', import.meta.url));
 const documentation = [
@@ -34,4 +35,13 @@ const nativeExample = {
     <tbody><tr><td>Topic</td></tr></tbody></table></main>`,
 };
 
-export const exampleFixtures = [...documentedExamples, nativeExample];
+const firstPaintScenarios = [
+  'dialog',
+  'drawer-modal',
+  'drawer-nonmodal',
+  'validation',
+  'textarea',
+  'transcript',
+].map((name) => ({ name: `SSR fixture ${name}`, markup: browserFixtures[name].document }));
+
+export const exampleFixtures = [...documentedExamples, nativeExample, ...firstPaintScenarios];

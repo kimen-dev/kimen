@@ -58,7 +58,9 @@ contract extends [172](../172-anchor-button-classes/spec.md) for native navigati
   controlled state from the live edit and reserve overwrites for an explicit
   subsequent write. Reject unexpected duplicate actions.
 - Render every documented HTML example for catalog tags and published Elements
-  as a document and a fragment. Reject any render diagnostics for a release
+  as a document and a fragment. Verify authored validation, initial field
+  values and open surfaces in the returned HTML. Defer network requests until
+  browser enhancement. Reject any render diagnostics for a release
   fixture even if HTML is returned.
   Treat framework hydration recovery, browser errors and loss of user state as
   failures. Keep observer, layout and browser-only validity work in enhancement
