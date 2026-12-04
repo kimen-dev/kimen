@@ -151,3 +151,11 @@ test('S16: a segmented control exposes the authored selection in the initial res
   );
   assert.ok(buttons.every((button) => !button.hasAttribute('disabled')));
 });
+
+test('S14: an authored writing suggestion renders beside its textarea without a browser registry', async () => {
+  const { html } = await renderToString(
+    '<ki-textarea id="draft" value="Original"></ki-textarea><ki-writing-assistant for="draft" suggestion="Revised text"></ki-writing-assistant>',
+    { fullDocument: false, removeUnusedStyles: false },
+  );
+  assert.match(html, /Revised text/u);
+});
