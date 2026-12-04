@@ -8,7 +8,7 @@ import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, processColor, View } from 'react-native';
 import { dataView, renderData } from './data-support.js';
-import { first, state, styles } from './support.js';
+import { first, hosts, state, styles } from './support.js';
 import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
 // Reuse Catalog's pinned property-test library in the workspace.
@@ -521,6 +521,43 @@ it('S5 keeps weekday contrast with a translucent Calendar background over a whit
     Math.min(...weekdays.map((day) => contrast(styles(day).color, paintedBackdrop(day)))),
   ).toBeGreaterThanOrEqual(4.5);
 });
+
+it.each([
+  { scheme: 'light', background: '#777777', base: '#ffffff' },
+  { scheme: 'dark', background: '#777777', base: '#000000' },
+  { scheme: 'light', background: '#0000008b', base: '#ffffff' },
+  { scheme: 'dark', background: '#ffffff75', base: '#000000' },
+] as const)(
+  'S5 keeps all Calendar text legible in $scheme on $background with branded neutral inks',
+  async ({ scheme, background, base }) => {
+    const date = '2026-11-18';
+    await renderData(
+      <KiCalendar
+        date={date}
+        view="week"
+        locale="en-US"
+        events={[{ id: 'release', title: 'Review', start: date }]}
+      />,
+      [calendar],
+      {
+        scheme,
+        tokens: {
+          'ki-calendar-bg': background,
+          'ki-surface-base': base,
+          'ki-surface-black': '#111111',
+          'ki-surface-white': '#eeeeee',
+        },
+      },
+    );
+    const heading = screen.getByRole('header');
+    expect(contrast(styles(heading).color, paintedBackdrop(heading))).toBeGreaterThanOrEqual(4.5);
+    const unreadable = hosts('Text').flatMap((node) => {
+      const ratio = contrast(styles(node).color, paintedBackdrop(node));
+      return ratio < 4.5 ? [{ text: node.children, ratio }] : [];
+    });
+    expect(unreadable).toEqual([]);
+  },
+);
 
 it.each(profiles)(
   'S5 keeps a distinct current-day cue through focus and press in %s',

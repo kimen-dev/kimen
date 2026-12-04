@@ -86,6 +86,23 @@ export function formInk(
   return score(dark) >= score(light) ? dark : light;
 }
 
+/** Resolve readable text on an opaque backing and an optional translucent fill. */
+export function formTextInk(
+  tokens: NativeTokens,
+  preferred: string,
+  surface: string,
+  fill?: string,
+): string {
+  const backdrop = fill === undefined ? surface : formComposite(fill, surface);
+  const ink = formInk(tokens, preferred, backdrop, 4.5);
+  const contrast = (color: string) => formContrast(color, backdrop, backdrop);
+  if (contrast(ink) >= 4.5) return ink;
+  // For a single opaque backdrop, one absolute endpoint always reaches 4.5:1.
+  const black = formOpaqueBase('transparent', 'dark');
+  const white = formOpaqueBase('transparent', 'light');
+  return contrast(black) >= contrast(white) ? black : white;
+}
+
 /** Contrast between two fills painted over the same underlying surface. */
 export function formFillContrast(first: string, second: string, surface: string): number {
   const underlay = channels(surface);

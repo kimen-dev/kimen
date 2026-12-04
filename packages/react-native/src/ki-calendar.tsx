@@ -25,7 +25,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Control } from './control.js';
 import { useDisclosurePresentation } from './disclosure-presentation.js';
-import { formComposite, formContrast, formInk, formOpaqueBase } from './form-contrast.js';
+import {
+  formComposite,
+  formContrast,
+  formInk,
+  formOpaqueBase,
+  formTextInk,
+} from './form-contrast.js';
 import { resolveKiCalendarEventProps } from './generated/ki-calendar-event.js';
 import type { KiCalendarEventProps } from './generated/ki-calendar-event.js';
 import { resolveKiCalendarProps } from './generated/ki-calendar.js';
@@ -175,6 +181,7 @@ function CalendarDay({
   const ringWidth = tokens['ki-focus-ring-width'];
   const ringOffset = tokens['ki-focus-ring-offset'];
   const pressLayer = tokens['ki-state-layer-pressed'];
+  const pressedFill = tokens['ki-button-quaternary-neutral-active-bg'];
   const moreCount = month ? Math.max(0, events.length - monthEventLimit) : 0;
   const visible = moreCount ? events.slice(0, monthEventLimit) : events;
   const overflow = expanded && moreCount ? events.slice(monthEventLimit) : [];
@@ -210,7 +217,15 @@ function CalendarDay({
               fill={eventFill}
               surface={surface}
             />
-            <Text style={{ ...text, color, flexShrink: 1 }}>{label}</Text>
+            <Text
+              style={{
+                ...text,
+                color: formTextInk(tokens, color, surface, eventFill),
+                flexShrink: 1,
+              }}
+            >
+              {label}
+            </Text>
           </>
         )}
       </Control>
@@ -243,8 +258,7 @@ function CalendarDay({
         }}
         style={({ pressed }) => ({
           direction,
-          backgroundColor:
-            pressed && !selected ? tokens['ki-button-quaternary-neutral-active-bg'] : fill,
+          backgroundColor: pressed && !selected ? pressedFill : fill,
           minHeight: tokens['ki-control-size-touch'],
           margin: ringWidth + ringOffset,
           justifyContent: 'center',
@@ -259,15 +273,10 @@ function CalendarDay({
         {({ pressed }) => {
           // Each band meets its own background. The inner band overlays the
           // press paint without adding a border to the day control's layout.
-          let innerBand;
-          if (focused && selected) {
-            const restingFill = formComposite(fill, surface);
-            innerBand = formInk(
-              tokens,
-              ink,
-              pressed ? formComposite(pressLayer, restingFill) : restingFill,
-            );
-          }
+          const paintedFill = formComposite(pressed && !selected ? pressedFill : fill, surface);
+          const backdrop =
+            pressed && selected ? formComposite(pressLayer, paintedFill) : paintedFill;
+          const innerBand = focused && selected ? formInk(tokens, ink, backdrop) : undefined;
           return (
             <>
               {pressed && selected && (
@@ -286,7 +295,11 @@ function CalendarDay({
                 />
               )}
               <Text
-                style={{ ...text, color: ink, textDecorationLine: today ? 'underline' : undefined }}
+                style={{
+                  ...text,
+                  color: formTextInk(tokens, ink, backdrop),
+                  textDecorationLine: today ? 'underline' : undefined,
+                }}
               >
                 {formats.day.format(date)}
               </Text>
@@ -305,7 +318,17 @@ function CalendarDay({
               setExpanded((open) => !open);
             }}
           >
-            {(color) => <Text style={{ ...text, color, flexShrink: 1 }}>{more}</Text>}
+            {(color, background) => (
+              <Text
+                style={{
+                  ...text,
+                  color: formTextInk(tokens, color, surface, background),
+                  flexShrink: 1,
+                }}
+              >
+                {more}
+              </Text>
+            )}
           </Control>
         </GroupedControl.Provider>
       )}
@@ -384,7 +407,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   // The title, weekday headers, and calendar rows share an opaque backing.
   const base = formOpaqueBase(tokens['ki-surface-base'], scheme);
   const surface = formComposite(tokens['ki-calendar-bg'], base);
-  const color = formInk(tokens, tokens['ki-calendar-fg'], surface, 4.5);
+  const color = formTextInk(tokens, tokens['ki-calendar-fg'], surface);
   const text = { ...typography['body-1'], color };
 
   return (
@@ -424,7 +447,13 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
               select(day);
             }}
           >
-            {(ink) => <Text style={{ ...text, color: ink, flexShrink: 1 }}>{label}</Text>}
+            {(ink, fill) => (
+              <Text
+                style={{ ...text, color: formTextInk(tokens, ink, surface, fill), flexShrink: 1 }}
+              >
+                {label}
+              </Text>
+            )}
           </Control>
         ))}
       </View>
@@ -444,8 +473,12 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
               select(anchor, option);
             }}
           >
-            {(ink) => (
-              <Text style={{ ...text, color: ink, flexShrink: 1 }}>{viewLabels[option]}</Text>
+            {(ink, fill) => (
+              <Text
+                style={{ ...text, color: formTextInk(tokens, ink, surface, fill), flexShrink: 1 }}
+              >
+                {viewLabels[option]}
+              </Text>
             )}
           </Control>
         ))}
