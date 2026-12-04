@@ -127,7 +127,7 @@ export function trackOverlayPosition(
   }
 
   const sizes = new ResizeObserver(schedule);
-  sizes.observe(popup);
+  sizes.observe(popup, { box: 'border-box' });
   view.addEventListener('resize', schedule);
 
   let ancestors = new Set<Node>();

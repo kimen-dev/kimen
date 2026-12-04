@@ -266,6 +266,30 @@ it('S9 repositions an open popover when its gap changes', async () => {
   expect(popup.getBoundingClientRect().height).toBeCloseTo(before.height);
 });
 
+it('S8/S9 keeps the gap above the trigger when only the painted border grows', async () => {
+  const { popover, trigger } = await mount();
+  const anchor = required(fixture, '#filters');
+  anchor.style.cssText = 'position:fixed;inset-block-end:0;inset-inline-start:48px';
+  popover.style.setProperty('--ki-popover-gap', '8px');
+  popover.style.setProperty('--ki-popover-border-width', '1px');
+  await trigger.click();
+  await expect.element(dialog()).toBeVisible();
+  const popup = surface();
+  const anchorTop = anchor.getBoundingClientRect().top;
+  const gap = () => anchorTop - popup.getBoundingClientRect().bottom;
+  await expect.poll(() => popup.getAttribute('data-side')).toBe('top');
+  await expect.poll(gap).toBeCloseTo(8);
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const before = popup.getBoundingClientRect();
+  const contentHeight = popup.clientHeight;
+
+  popover.style.setProperty('--ki-popover-border-width', '7px');
+  expect(popup.clientHeight).toBe(contentHeight);
+  expect(popup.getBoundingClientRect().height).toBeCloseTo(before.height + 12);
+  expect(anchor.getBoundingClientRect().top).toBeCloseTo(anchorTop);
+  await expect.poll(gap).toBeCloseTo(8);
+});
+
 it('S9 follows an override of the semantic surface', async () => {
   document.documentElement.style.setProperty('--ki-surface-raised', 'rgb(240, 246, 252)');
   const { trigger } = await mount();
