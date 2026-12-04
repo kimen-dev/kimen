@@ -40,7 +40,7 @@ export function absoluteHttpInput(value: string): string | undefined {
 }
 
 /** An unambiguous absolute HTTP(S) URL parsed by the browser. */
-export function absoluteHttpUrl(value: string): URL | null {
+function absoluteHttpUrl(value: string): URL | null {
   const input = absoluteHttpInput(value);
   if (!input) return null;
   try {
