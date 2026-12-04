@@ -37,14 +37,49 @@ export { settleEntryMotion } from './axe-motion';
 const UNDECIDABLE: Readonly<Record<string, string>> = {
   'color-contrast/bgGradient':
     'ki-button hover states only. axe gives up on any `background-image: linear-gradient(...)`, but this gradient is DEGENERATE — the button surface sheet (ki-button.surface.css, shared with ki-icon-button) builds it as linear-gradient(var(--_ki-button-overlay), var(--_ki-button-overlay)), two stops of one custom property, i.e. a flat hover wash over a solid background-color. There is no gradation to sample. What IS measured: check-contrast.mjs holds every `-hover-fg` against its `-hover-bg` at 4.5:1. What is NOT, and this allowance exists to say so out loud: nobody composites the wash on top. The token carrying it is keyed per variant+state (--ki-button-secondary-hover-overlay) while the fill is keyed per variant+tone+state, so no sibling lookup reaches it. A one-off derivation was run over all four theme x scheme combos and found TWO cells, each painted by ki-button and ki-icon-button alike, that fall under AA once the wash is composited: --ki-button-secondary-danger-hover at 4.80 -> 4.49 (onmars light, 3% black wash), and --ki-button-secondary-success-hover at 5.36 -> 4.49 (material3 dark, 8% #e6e0e9 wash). It is NOT wired in, because every lever that fixes it is founder-gated: the hover label is the shared semantic role ki.text.<tone>-high-em, and the audit already holds an open decision to move tone text from 700 to 600 — which measures 3.49 on the same washed tint, worse. See the audit tone-ramp decision.',
-  'color-contrast/bgOverlap':
-    'ki-tooltip triggers only. axe refuses when another element overlaps the text; here it is the tooltip bubble, which sits at visibility: hidden over its own trigger in the rest state and therefore paints nothing at all. The trigger is a plain <button> on the page surface, and bare-page.browser.spec.ts measures exactly that pair by reading computed colour and compositing up the flat tree rather than inferring from geometry.',
 };
 
 interface IncompleteDetail {
   key: string;
   target: string;
   allowed: boolean;
+  trigger?: HTMLButtonElement;
+}
+
+async function hasVerifiedTooltipOverlap(trigger: HTMLButtonElement): Promise<boolean> {
+  const slot = trigger.assignedSlot;
+  const root = slot?.getRootNode();
+  if (
+    !(root instanceof ShadowRoot) ||
+    root.host.localName !== 'ki-tooltip' ||
+    slot?.assignedElements()[0] !== trigger
+  )
+    return false;
+  const bubble = root.querySelector<HTMLElement>('[part="tooltip"]');
+  if (!bubble || getComputedStyle(bubble).visibility !== 'hidden') return false;
+  const rect = bubble.getBoundingClientRect();
+  const button = trigger.getBoundingClientRect();
+  if (
+    rect.width === 0 ||
+    rect.height === 0 ||
+    rect.right <= button.left ||
+    rect.left >= button.right ||
+    rect.bottom <= button.top ||
+    rect.top >= button.bottom
+  )
+    return false;
+
+  // Remove only the tooltip's hidden box. The trigger must actually pass with
+  // all other paint in place, including overlays that axe cannot name.
+  const display = bubble.style.getPropertyValue('display');
+  const priority = bubble.style.getPropertyPriority('display');
+  bubble.style.setProperty('display', 'none', 'important');
+  try {
+    const { passes } = await axe.run(trigger, { runOnly: ['color-contrast'], elementRef: true });
+    return passes.some((rule) => rule.nodes.some((node) => node.element === trigger));
+  } finally {
+    bubble.style.setProperty('display', display, priority);
+  }
 }
 
 function hasVerifiedMenuPopup(control: HTMLElement | undefined): boolean {
@@ -124,6 +159,9 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
             ? String((check.data as { messageKey?: unknown }).messageKey)
             : 'unspecified';
         const key = `${finding.id}/${messageKey}`;
+        if (key === 'color-contrast/bgOverlap' && node.element instanceof HTMLButtonElement) {
+          return { key, target: String(node.target), allowed: false, trigger: node.element };
+        }
         // Axe asks for manual review whenever an invoker has both popup and
         // controls semantics, even when the reference is valid. Verify the
         // actual menu reference and expanded state on the reported control.
@@ -288,7 +326,12 @@ export async function expectAccessible(
   const results = await axe.run(context, { elementRef: true });
   expect(results.violations).toEqual([]);
 
-  const untriaged = detailsOf(results).filter((detail) => !detail.allowed);
+  const untriaged: Pick<IncompleteDetail, 'key' | 'target'>[] = [];
+  for (const { allowed, key, target, trigger } of detailsOf(results)) {
+    if (!allowed && !(trigger && (await hasVerifiedTooltipOverlap(trigger)))) {
+      untriaged.push({ key, target });
+    }
+  }
   expect(
     untriaged,
     `Unverified axe findings: ${untriaged
