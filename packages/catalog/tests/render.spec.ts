@@ -24,6 +24,8 @@ import {
   executableUrls,
   hostileMarkup,
   hostileTextSpec,
+  internationalAvatarUrls,
+  internationalOrigin,
   payAction,
   payButton,
   payVariant,
@@ -575,6 +577,19 @@ describe('renderUiSpec — the host may restrict URL props to declared origins',
     );
     expect(surface.querySelector('ki-avatar')?.getAttribute('src')).toBe(src);
     expect(createStreamingRenderer({ allowedUrlOrigins, surface }).push(avatar(src)).ok).toBe(true);
+  });
+
+  it.each(internationalAvatarUrls)('S23 compares %s with the ASCII origin', (src, ok) => {
+    const options = { allowedUrlOrigins: [internationalOrigin], surface };
+    const result = renderUiSpec({ version: 1, root: avatar(src) }, options);
+    expect(result.ok).toBe(ok);
+    expect(surface.querySelector('ki-avatar')?.getAttribute('src')).toBe(ok ? src : undefined);
+    const push = createStreamingRenderer(options).push(avatar(src));
+    expect(push.ok).toBe(ok);
+    if (!ok) {
+      expect(result.diagnostics[0]?.rule).toBe('url-origin');
+      expect(push.diagnostics[0]?.rule).toBe('url-origin');
+    }
   });
 
   it('S23 holds every live batch to the allowed origins, inserts and updates alike', () => {

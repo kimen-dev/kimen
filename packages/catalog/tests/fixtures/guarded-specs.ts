@@ -61,6 +61,14 @@ export const hostileTextSpec = {
 };
 export const executableUrls = ['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>'];
 export const allowedUrlOrigins = ['https://cdn.example.com'];
+export const internationalOrigin = 'https://xn--bcher-kva.example';
+export const internationalAvatarUrls = [
+  ['https://bücher.example?size=2', true],
+  ['https://xn--bcher-kva.example?size=2', true],
+  ['https://b%C3%BCcher.example?size=2', true],
+  ['https://bücher.example.other?size=2', false],
+  ['https://xn--bcher-kva.example@other.example?size=2', false],
+] as const;
 export const avatar = (src: string): UiSpecNode => ({
   component: 'ki-avatar',
   props: { label: 'Avatar', src },

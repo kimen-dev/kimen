@@ -28,6 +28,8 @@ import {
   executableUrls,
   hostileMarkup,
   hostileTextSpec,
+  internationalAvatarUrls,
+  internationalOrigin,
   payAction,
   payButton,
   streamChunk,
@@ -349,6 +351,7 @@ it.each([
   ['HTTPS://user@CDN.example.com:0443?size=2', true],
   ['https://cdn.example.com@tracker.example.net?size=2', false],
   ['https://cdn.example.com:65536?size=2', false],
+  ...internationalAvatarUrls,
 ] as const)(
   'S23 applies the origin allowlist to %s with the native URL runtime',
   async (source, allowed) => {
@@ -365,7 +368,7 @@ it.each([
       await renderThemed(
         <KiGenUiView
           spec={{ version: 1, root: avatar(source) }}
-          options={{ allowedUrlOrigins }}
+          options={{ allowedUrlOrigins: [...allowedUrlOrigins, internationalOrigin] }}
           onDiagnostic={onDiagnostic}
         />,
         { groups },
