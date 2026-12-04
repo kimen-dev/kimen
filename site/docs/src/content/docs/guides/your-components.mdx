@@ -5,8 +5,17 @@ description: Ship your own web component with Kimen tokens and offer it through 
 
 Keep the component, its styles and its GenUI definition in your app’s
 repository. Choose a prefix you own and reserve `ki-` for Kimen. The examples
-use `example-` as a placeholder. Use lowercase, hyphenated tag names so
-that the same name is accepted by the browser and the catalog.
+use `example-` as a placeholder.
+
+A catalog tag starts with a lowercase ASCII letter (`a`–`z`). Its name uses
+only lowercase ASCII letters and digits (`0`–`9`) in two or more non-empty
+segments separated by single hyphens. `example-disclosure` and `example-2`
+are valid. `example-café` is invalid because `é` falls outside ASCII.
+
+SVG and MathML reserve eight names that the catalog rejects even though
+they match this spelling rule. They are `annotation-xml`, `color-profile`,
+`font-face`, `font-face-format`, `font-face-name`, `font-face-src`,
+`font-face-uri` and `missing-glyph`.
 
 ## Build and register the element
 
