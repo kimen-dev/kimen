@@ -61,7 +61,7 @@ export const packageContentRules = Object.freeze({
     // The combined 0.7.2 styles and theme-checker inventory need 7,407 B unpacked.
     // Spec 264 measures 2,618,490 B unpacked with the separate scene sheet.
     // The integration train uses the pinned gzip measurement and 64 B over each overrun.
-    budget: Object.freeze({ packed: 349_570, unpacked: 2_684_694 }),
+    budget: Object.freeze({ packed: 349_648, unpacked: 2_684_938 }),
   }),
   '@kimen/animation': Object.freeze({
     mapsEveryModule: false,
