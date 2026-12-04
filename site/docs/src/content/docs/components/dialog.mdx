@@ -111,6 +111,18 @@ open, for example when the draft has unsaved changes. The button reports
 ```ts
 const dialog = document.querySelector<HTMLKiDialogElement>('ki-dialog#event-dialog');
 let activeOpening: number | undefined;
+let decision = 0;
+
+// Call this when the app requests a new decision.
+async function openDecision(heading: string) {
+  if (!dialog) return;
+  const requestedDecision = ++decision;
+  activeOpening = undefined;
+  if (dialog.open) await dialog.close();
+  if (requestedDecision !== decision) return;
+  dialog.heading = heading;
+  await dialog.show();
+}
 
 dialog?.addEventListener('ki-open', (event) => {
   if (event.target === dialog) activeOpening = event.detail.openingId;
@@ -121,8 +133,11 @@ dialog?.addEventListener('ki-close', (event) => {
 dialog?.addEventListener('ki-confirm', async (event) => {
   if (event.target !== dialog || !dialog.open || activeOpening === undefined) return;
   const openingId = activeOpening;
+  const savingDecision = decision;
   const saved = await saveEvent();
-  if (saved && dialog.open && openingId === activeOpening) await dialog.close();
+  if (saved && savingDecision === decision && dialog.open && openingId === activeOpening) {
+    await dialog.close();
+  }
 });
 ```
 
