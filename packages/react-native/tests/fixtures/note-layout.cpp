@@ -124,6 +124,8 @@ void applyStyle(YGNodeRef node, const std::string& property, const std::string& 
     else style.points(node, length(value));
   } else if (auto gap = gaps.find(property); gap != gaps.end()) {
     (percent ? YGNodeStyleSetGapPercent : YGNodeStyleSetGap)(node, gap->second, length(value));
+  } else if (property == "borderWidth") {
+    YGNodeStyleSetBorder(node, YGEdgeAll, length(value));
   } else if (property.starts_with("padding")) {
     (percent ? YGNodeStyleSetPaddingPercent : YGNodeStyleSetPadding)(
       node, edges.at(property.substr(7)), length(value));

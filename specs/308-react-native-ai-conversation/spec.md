@@ -162,7 +162,7 @@ Feature: Native conversation and composition
 | S19 | Adapted | Increased contrast keeps the editor enclosure focus ring discernible. |
 | S20 | Applies | Stop and writing status appear without animation. |
 | S21 | Adapted | Native editor focus paints the composer ring. |
-| S22 | Adapted | Wrapping content does not resize the composer in its containing row. |
+| S22 | Adapted | The composer fills available row width and retains its content height in a bounded column. Draft growth preserves the allocated width. |
 | S23 | Adapted | Native content height grows until the themed maximum before enabling internal scroll. |
 | S24 | Adapted | Native attachment, send and stop controls paint their own focus rings. |
 | S25 | Adapted | The onmars composer uses the shared large corner and minimum control height tokens. |
