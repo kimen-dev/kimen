@@ -44,6 +44,12 @@ test('the generated explainer data does not ship a duplicate copy in a source ma
   assert.ok(packageContentRules['@kimen/catalog'].unmappedModules.includes(module));
 });
 
+test('the release guide points to the source-map rules and explains the explainer exception', async () => {
+  const guide = await readFile(join(workspaceRoot, 'docs/releasing.md'), 'utf8');
+  assert.match(guide, /\[`unmappedModules`\]\(\.\.\/scripts\/lib\/package-contents\.mjs\)/u);
+  assert.match(guide, /explainer[^.]*map[^.]*duplicate/su);
+});
+
 test('S1: packaging invokes publint once per publishable package and checks every component in one ATTW batch', async () => {
   const calls = [];
   await checkPackaging({
