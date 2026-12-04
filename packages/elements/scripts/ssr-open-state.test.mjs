@@ -40,3 +40,14 @@ test('S16: initially open Search exposes suggestions in both presentations', asy
     }
   }
 });
+
+test('S16: an open dialog includes its authored footer before upgrade', async () => {
+  for (const mode of modes) {
+    const page = await firstPaint(
+      '<ki-dialog heading="Confirm" open><p>Confirm changes</p><a slot="footer" href="/help">Help</a></ki-dialog>',
+      mode,
+    );
+    visible(surface(page.querySelector('ki-dialog')).querySelector('[part="footer"]'));
+    visible(page.querySelector('a[href="/help"]'));
+  }
+});
