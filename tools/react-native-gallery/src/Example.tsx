@@ -194,8 +194,6 @@ function Media({ node }: { readonly node: FixtureNode }) {
   );
 }
 
-const modalExamples = new Set(['ki-dialog', 'ki-drawer']);
-
 type ValueEvent = 'onChange' | 'onInput' | 'onKiChange';
 type ValueEvents = {
   [Tag in keyof typeof components]?: Extract<
@@ -302,24 +300,62 @@ function ValueExample({ node, event }: { readonly node: FixtureNode; readonly ev
   );
 }
 
-export function Example({ node }: { readonly node: FixtureNode }) {
+function OverlayExample({ node }: { readonly node: FixtureNode }) {
   const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState<string>();
   const openerRef = useRef<ComponentRef<typeof Pressable>>(null);
-  if (modalExamples.has(node.tag)) {
-    const close = () => setOpen(false);
-    return (
-      <>
-        <Action label={copy.open} onPress={() => setOpen(true)} ref={openerRef} />
-        {nativeExample(node, 0, {
-          ...(node.tag === 'ki-dialog' ? dialogFooter(node, close) : {}),
-          open,
-          openerRef,
-          onKiClose: close,
-          onKiConfirm: close,
-        })}
-      </>
-    );
-  }
+  const close = () => setOpen(false);
+  const finish = (message: string) => {
+    setStatus(message);
+    close();
+  };
+  const drawerActions: Record<string, () => void> = {
+    Cancel: close,
+    Save: close,
+    Email: () => finish(copy.drawerEmail),
+    'Copy link': () => {
+      void writeClipboard(copy.drawerDemoLink).then(
+        () => finish(copy.drawerLinkCopied),
+        () => finish(copy.drawerLinkFailed),
+      );
+    },
+  };
+  const footer = node.slots['footer']?.map((item, index) => {
+    if (typeof item !== 'string' && item.tag === 'ki-button') {
+      const action =
+        drawerActions[item.children.filter((text) => typeof text === 'string').join(' ')];
+      if (action) return nativeExample(item, index, { onClick: action });
+    }
+    return paint(item, index);
+  });
+  return (
+    <>
+      <Action
+        label={copy.open}
+        onPress={() => {
+          setStatus(undefined);
+          setOpen(true);
+        }}
+        ref={openerRef}
+      />
+      {status && (
+        <View accessibilityLiveRegion="polite">
+          <GalleryText>{status}</GalleryText>
+        </View>
+      )}
+      {nativeExample(node, 0, {
+        ...(node.tag === 'ki-dialog' ? dialogFooter(node, close) : { footer }),
+        open,
+        openerRef,
+        onKiClose: close,
+        onKiConfirm: close,
+      })}
+    </>
+  );
+}
+
+export function Example({ node }: { readonly node: FixtureNode }) {
+  if (node.tag === 'ki-dialog' || node.tag === 'ki-drawer') return <OverlayExample node={node} />;
   if (node.tag === 'ki-popover' || node.tag === 'ki-menu') {
     const slot = node.tag === 'ki-menu' ? 'anchor' : 'for';
     const props = { ...node.props };

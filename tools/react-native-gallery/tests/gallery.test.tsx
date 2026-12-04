@@ -593,3 +593,43 @@ it('S1 follows authored pagination links within the gallery', async () => {
   expect(screen.getByRole('link', { name: '3', selected: true })).toBeVisible();
   expect(screen.getByRole('link', { name: '2', selected: false })).toBeVisible();
 });
+
+it.each(['Cancel', 'Save'])('S1 the drawer %s action closes the edit fixture', async (name) => {
+  await render(<Gallery />);
+  await openComponent('ki-drawer');
+  await advanceExamples(1);
+  await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+  await fireEvent.press(screen.getByRole('button', { name }));
+  await act(async () => {
+    await jest.runAllTimersAsync();
+  });
+  expect(screen.queryByText('Edit incident')).toBeNull();
+});
+
+it('S1 the drawer Email action presents a local demo result', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-drawer');
+  await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Email' }));
+  await act(async () => {
+    await jest.runAllTimersAsync();
+  });
+  expect(screen.getByText('Email demo prepared for this incident.')).toBeVisible();
+  expect(screen.queryByText('Share incident')).toBeNull();
+});
+
+it('S1 the drawer Copy link action writes the demo destination', async () => {
+  const write = jest
+    .fn<(text: string, options: Record<string, never>) => Promise<boolean>>()
+    .mockResolvedValue(true);
+  jest.mocked(requireNativeModule).mockReturnValueOnce({ setStringAsync: write });
+  await render(<Gallery />);
+  await openComponent('ki-drawer');
+  await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy link' }));
+  await act(async () => {
+    await jest.runAllTimersAsync();
+  });
+  expect(write).toHaveBeenCalledWith('https://example.com/incidents/demo', {});
+  expect(screen.getByText('Incident link copied.')).toBeVisible();
+});
