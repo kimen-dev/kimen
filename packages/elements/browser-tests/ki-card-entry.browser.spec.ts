@@ -182,7 +182,8 @@ it.each(cases)(
       await expect.poll(() => footerHost.shadowRoot?.querySelector('[part="button"]')).toBeTruthy();
 
       const panel = surface();
-      const button = footerHost.shadowRoot?.querySelector('[part="button"]');
+      const button =
+        footerHost.shadowRoot?.querySelector<HTMLButtonElement>('button[part="button"]');
       const before = scene.querySelector('button');
       const after = page.getByRole('button', { name: 'After' });
       assert.exists(panel);
@@ -201,6 +202,13 @@ it.each(cases)(
         await Promise.all(animations.map((animation) => animation.ready));
       }
 
+      // Stencil creates the controls before it reveals their populated slots.
+      // In reduced motion there is no animation readiness wait before Tab.
+      await expect.element(link).toBeVisible();
+      await expect.element(button).toBeVisible();
+      // Give the test iframe focus before anchoring the keyboard sequence.
+      await userEvent.click(before);
+
       for (const fraction of motion === 'no-preference' ? [0, 0.5] : [0]) {
         for (const animation of animations) {
           const timing = animation.effect?.getComputedTiming();
@@ -213,6 +221,8 @@ it.each(cases)(
         if (motion === 'no-preference') expect(getComputedStyle(card).translate).not.toBe('none');
 
         before.focus();
+        expect(document.hasFocus(), 'the test document has keyboard focus').toBe(true);
+        expect(document.activeElement, 'Tab starts at the Before button').toBe(before);
         await userEvent.tab();
         await expect.element(link).toHaveFocus();
         await expect.poll(() => getComputedStyle(panel).outlineStyle).toBe('solid');
