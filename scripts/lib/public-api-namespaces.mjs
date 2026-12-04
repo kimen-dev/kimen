@@ -28,6 +28,19 @@ function omitSpans(source, spans) {
   return source;
 }
 
+function optionalAdditions(previous, current, isOptional) {
+  const existing = new Set(previous.map(nameOf));
+  const additions = [];
+  for (const member of current) {
+    const key = nameOf(member);
+    if (key && !existing.has(key) && isOptional(member)) {
+      additions.push([member.getFullStart(), member.getEnd()]);
+      existing.add(key);
+    }
+  }
+  return additions;
+}
+
 function addsOnlyOptionalMembers(before, after, namespaceName) {
   const { signature: previous, ...oldMetadata } = before;
   const { signature: current, ...newMetadata } = after;
@@ -45,14 +58,13 @@ function addsOnlyOptionalMembers(before, after, namespaceName) {
   for (const [name, declaration] of interfaces(current, namespaceName)) {
     const old = oldInterfaces.get(name);
     if (!old) continue;
-    const existing = new Set(old.members.map(nameOf));
-    for (const member of declaration.members) {
-      const key = nameOf(member);
-      if (key && !existing.has(key) && ts.isPropertySignature(member) && member.questionToken) {
-        additions.push([member.getFullStart(), member.getEnd()]);
-        existing.add(key);
-      }
-    }
+    additions.push(
+      ...optionalAdditions(
+        old.members,
+        declaration.members,
+        (member) => ts.isPropertySignature(member) && member.questionToken,
+      ),
+    );
   }
   // Comparing the rest verbatim keeps removals, type changes and other
   // namespace edits under the usual conservative signature policy.
@@ -63,6 +75,41 @@ function addsOnlyOptionalMembers(before, after, namespaceName) {
 export function hasCompatibleElementsNamespaceAddition(name, before, after) {
   const namespace = name === 'Components' ? 'Components' : name === 'JSX' ? 'LocalJSX' : undefined;
   return Boolean(namespace && addsOnlyOptionalMembers(before, after, namespace));
+}
+
+/** Recognize an optional public instance field on a published legacy component class. */
+export function hasCompatibleLegacyClassAddition(before, after) {
+  if (!before || !after) return false;
+  const { signature: previous, ...oldMetadata } = before;
+  const { signature: current, ...newMetadata } = after;
+  if (
+    !isDeepStrictEqual(oldMetadata, newMetadata) ||
+    !isDeepStrictEqual(oldMetadata.kinds, ['type', 'value'])
+  )
+    return false;
+
+  const classMembers = (source) => {
+    const file = ts.createSourceFile('legacy.d.ts', source, ts.ScriptTarget.Latest, true);
+    const [declaration] = file.statements;
+    return file.statements.length === 1 && ts.isClassDeclaration(declaration)
+      ? declaration.members
+      : undefined;
+  };
+  const old = classMembers(previous);
+  const next = classMembers(current);
+  if (!old || !next) return false;
+  const additions = optionalAdditions(
+    old,
+    next,
+    (member) =>
+      ts.isPropertyDeclaration(member) &&
+      member.questionToken &&
+      (member.modifiers ?? []).every(
+        ({ kind }) =>
+          kind === ts.SyntaxKind.PublicKeyword || kind === ts.SyntaxKind.ReadonlyKeyword,
+      ),
+  );
+  return additions.length > 0 && omitSpans(current, additions) === previous;
 }
 
 /** Keep newly shipped optional JSX attributes optional in the exported attribute maps. */

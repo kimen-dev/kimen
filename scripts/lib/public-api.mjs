@@ -1,7 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import { canonicalJson, canonicalJsonSha256 } from './canonical-json.mjs';
-import { hasCompatibleElementsNamespaceAddition } from './public-api-namespaces.mjs';
+import {
+  hasCompatibleElementsNamespaceAddition,
+  hasCompatibleLegacyClassAddition,
+} from './public-api-namespaces.mjs';
 
 const RELEASE_RANK = Object.freeze({ patch: 0, minor: 1, major: 2 });
 const SNAPSHOT_SCHEMA_VERSION = 1;
@@ -568,12 +571,12 @@ function compareModules(
   const subpaths = new Set([
     ...Object.keys(beforeModules),
     ...Object.keys(afterModules),
-    ...Object.keys(published ?? {}),
+    ...Object.keys(published ?? {}).filter((subpath) => subpath !== '.'),
   ]);
   for (const subpath of subpaths) {
     const modulePath = [...path, subpath];
     const publishedChanges = new Map(
-      Object.entries(published?.[subpath] ?? {}).map(([symbol, entry]) => [
+      Object.entries(subpath === '.' ? {} : (published?.[subpath] ?? {})).map(([symbol, entry]) => [
         symbol,
         namespaceRelease(symbol, entry, afterModules[subpath]?.symbols?.[symbol]),
       ]),
@@ -645,13 +648,20 @@ function compareModules(
           packageName === ELEMENTS_PACKAGE &&
           (subpath === './loader' || subpath === './components') &&
           (symbol === 'Components' || symbol === 'JSX');
-        const release =
-          released ??
-          (generatedNamespace && !historical
-            ? namespaceRelease(symbol, beforeSymbols[symbol], afterSymbols[symbol])
-            : 'major');
+        const publishedClass = subpath === '.' ? published?.['.']?.[symbol] : undefined;
+        const beforeSymbol = beforeSymbols[symbol];
+        const afterSymbol = afterSymbols[symbol];
+        let release = released ?? 'major';
+        if (generatedNamespace && !historical) {
+          release = namespaceRelease(symbol, beforeSymbol, afterSymbol);
+        }
+        if (publishedClass) {
+          if (isDeepStrictEqual(publishedClass, afterSymbol)) release = 'patch';
+          else if (hasCompatibleLegacyClassAddition(publishedClass, afterSymbol)) release = 'minor';
+        }
         // Keep the historical ledger's fingerprint after a candidate ships.
-        const bindingRelease = generatedNamespace && historical ? 'major' : undefined;
+        const bindingRelease =
+          (generatedNamespace && historical) || publishedClass ? 'major' : undefined;
         addChange(release, symbolPath, 'signature', packageName, { bindingRelease });
       }
     }

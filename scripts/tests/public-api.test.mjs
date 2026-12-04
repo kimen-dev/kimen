@@ -792,3 +792,40 @@ test('[S10] bootstrap classifies namespace edits against the latest published si
   // Losing Git release metadata gives a conservative verdict.
   assert.equal(classifyPublicApiChange({ baseline, candidate }).release, 'major');
 });
+
+test('[S10] bootstrap classifies optional instance fields against the released elements class', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface({ elementsVersion: '0.0.0' });
+  const elements = surface.packages[elementsPackage];
+  const signature = (members) => `export declare class KiButton {\n${members}\n}`;
+  const button = { kinds: ['type', 'value'], signature: signature('    label: string;') };
+  elements.modules = {
+    '.': {
+      target: elements.exports['.'].target,
+      declaration: './dist/index.d.ts',
+      symbols: { KiButton: button },
+    },
+  };
+  const baseline = createPublicApiSnapshot(surface);
+  const shipped = '    label: string;\n    focus(): void;';
+  const releasedNamespaces = { '.': { KiButton: { ...button, signature: signature(shipped) } } };
+  for (const [member, release] of [
+    ['    extra?: string;', 'minor'],
+    ['    extra: string;', 'major'],
+    ['    protected extra?: string;', 'major'],
+    ['    static extra?: string;', 'major'],
+  ]) {
+    button.signature = signature(`${shipped}\n${member}`);
+    const candidate = createPublicApiSnapshot(surface);
+    assert.equal(
+      classifyPublicApiChange({ baseline, candidate, releasedNamespaces }).release,
+      release,
+    );
+  }
+  button.signature = signature('    label: string;\n    focus(): number;\n    extra?: string;');
+  const candidate = createPublicApiSnapshot(surface);
+  assert.equal(
+    classifyPublicApiChange({ baseline, candidate, releasedNamespaces }).release,
+    'major',
+  );
+});
