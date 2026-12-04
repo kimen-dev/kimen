@@ -336,6 +336,18 @@ jobs:
           KIMEN_BROWSER_SHARD: ${{ matrix.shard }}/4
         run: bash scripts/gates/gates-browser.sh chromium
 
+      - name: React 18 wrapper and hydration coverage
+        if: contains(steps.plan.outputs.suites, 'wrappers')
+        env:
+          KIMEN_BROWSER_ENGINE: chromium
+        run: |
+          react_fixture="$(mktemp -d)"
+          trap 'rm -rf "$react_fixture"' EXIT
+          npm install --prefix "$react_fixture" --no-save --ignore-scripts --no-audit --no-fund \
+            react@18.3.1 react-dom@18.3.1 scheduler@0.23.2 loose-envify@1.4.0 js-tokens@4.0.0
+          export KIMEN_REACT_TEST_PEER_ROOT="$react_fixture"
+          pnpm --filter @kimen/react run test-browser-wrapper
+
   # The one required result. It waits for every part and is green only when
   # each of them is; a part that was cancelled or skipped is not a pass. A
   # part with nothing to verify for a change still runs, and succeeds.

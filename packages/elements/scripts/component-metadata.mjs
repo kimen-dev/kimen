@@ -24,8 +24,8 @@ const budgetFields = {
   // core and tag sheets (`pages`) and with the full sheet (`fullSheetPages`).
   pages: ['button', 'tenComponents'],
   fullSheetPages: ['button', 'tenComponents'],
-  // Reviewed per-component ceilings of run-size-limit.mjs, in Brotli bytes.
-  marginal: ['brotli'],
+  // Reviewed per-component ceilings of run-size-limit.mjs.
+  marginal: ['brotli', 'gzip'],
   worstCase: ['brotli'],
 };
 

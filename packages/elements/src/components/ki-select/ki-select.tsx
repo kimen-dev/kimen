@@ -1,4 +1,5 @@
 import {
+  AttrDeserialize,
   AttachInternals,
   Component,
   Element,
@@ -9,7 +10,6 @@ import {
   State,
   Watch,
 } from '@stencil/core';
-import { isOutsideOverlay, setOverlayOpen } from '../../utils/anchored-overlay';
 import { childDisabled, childValue } from '../../utils/child-props';
 import {
   FieldMessage,
@@ -19,7 +19,9 @@ import {
   fieldValidationMessage,
 } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
+import { isOutsideOverlay, setOverlayOpen } from '../../utils/overlay-popover';
 import { extendTypeahead, typeaheadIndex } from '../../utils/typeahead';
+import type { createManagedListbox } from './ki-select-managed-position';
 import {
   optionLabelText,
   optionValue,
@@ -36,6 +38,7 @@ export type KiSelectSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 type RosterOption = SelectOptionRecord & {
   element: HTMLElement;
   id: string;
+  language: { lang?: string; dir?: string };
 };
 
 /**
@@ -126,6 +129,13 @@ export class KiSelect {
    */
   @Prop({ reflect: true }) name?: string;
 
+  // Keep a request until its option arrives. During custom element upgrade
+  // this reads the application's own property before the value field below
+  // initializes and Stencil installs its setter.
+  private pendingValue = Object.getOwnPropertyDescriptor(this, 'value')?.value as
+    | string
+    | undefined;
+
   /**
    * Live projection of the selected option value, or `""` when unselected.
    * Assigning it selects the first matching option silently; the attribute is
@@ -201,21 +211,13 @@ export class KiSelect {
   private mutationObserver: MutationObserver | undefined;
   private triggerElement?: HTMLButtonElement;
   private listboxElement?: HTMLElement;
+  private listboxOverlay?: ReturnType<typeof createManagedListbox>;
   private donorElement?: HTMLSelectElement;
   // Distinguishes "options never slotted yet" (retain a pending value for the
   // framework property-before-children path) from "options were present and
   // then emptied" (clear the value, per FR-004: the value reads '' once the
   // selected option disappears).
   private sawOptions = false;
-  // A value requested by attribute, property or reset that no option carries
-  // yet. `value` reads '' meanwhile (FR-004), and the request is honoured when
-  // an option carrying it arrives, loads or takes that value: frameworks and
-  // streamed generated UI set the value before the options exist, and nobody
-  // sets it again. Another value, the user's choice or a form reset replaces
-  // it. Writing '' does not: `value` already reads '' while it waits, so that
-  // write is no change and reaches no watcher (ki-radio-group shares the
-  // limit).
-  private pendingValue = '';
   // True while `value` is written to project the selection, so the watch does
   // not take the projection for a new request and drop the pending one.
   private projecting = false;
@@ -304,7 +306,7 @@ export class KiSelect {
     this.host.addEventListener('focusout', this.handleFocusOut);
     // Removal from the document hides a popover; a select moved while open
     // shows its list again where it lands. Only an explicit opening arms outside-pointer dismiss.
-    setOverlayOpen(this.listboxElement, this.open);
+    if (this.open) this.showListbox();
     // disconnectedCallback released the options observer, and the options may
     // have changed while the select was out of the document: a select that is
     // moved (a keyed reorder, a drag between lists) connects again without
@@ -322,6 +324,7 @@ export class KiSelect {
     this.host.removeEventListener('focusout', this.handleFocusOut);
     document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
     this.mutationObserver?.disconnect();
+    this.listboxOverlay?.hide();
   }
 
   @Watch('value')
@@ -330,6 +333,28 @@ export class KiSelect {
       return;
     }
     this.selectByValue(nextValue);
+  }
+
+  // The client runtime calls this before Stencil drops equal writes. Before
+  // the first render, keep only the latest request and leave internals alone.
+  private captureSelectValueRequest(
+    next: string | null | undefined,
+    previous: string | undefined,
+  ): void {
+    if (this.projecting || previous === undefined) return;
+    if (!this.listboxElement) {
+      this.pendingValue = next ?? undefined;
+    } else if (next === '' && next === previous) {
+      this.valueChanged(next);
+    }
+  }
+
+  @AttrDeserialize('value')
+  private readValueAttribute(value: string | null): string | null {
+    // Stencil otherwise drops an attribute write equal to the current prop.
+    // Before the first render, roster initialization reads the declaration.
+    if (value === '' && value === this.value && this.listboxElement) this.selectByValue(value);
+    return value;
   }
 
   @Watch('errorText')
@@ -360,7 +385,9 @@ export class KiSelect {
   formResetCallback(): void {
     this.customErrorWithdrawn = true;
     this.userInvalid = false;
-    this.selectByValue(this.host.getAttribute('value') ?? '');
+    const declaredValue = this.host.getAttribute('value');
+    this.selectByValue(declaredValue ?? '');
+    if (declaredValue === null) this.pendingValue = undefined;
   }
 
   formDisabledCallback(disabled: boolean): void {
@@ -469,6 +496,7 @@ export class KiSelect {
       (element) => element.localName === 'ki-option',
     ) as HTMLElement[];
     const selectedElement = this.selectedOption?.element;
+    const activeElement = this.roster[this.highlightedIndex]?.element;
 
     this.mutationObserver?.disconnect();
     this.mutationObserver = new MutationObserver(() => {
@@ -478,8 +506,10 @@ export class KiSelect {
     this.roster = options.map((element, index) => {
       const text = optionLabelText(element);
       const label = text.trim();
+      const lang = element.getAttribute('lang');
+      const dir = element.getAttribute('dir');
       this.mutationObserver?.observe(element, {
-        attributeFilter: ['value', 'disabled'],
+        attributeFilter: ['value', 'disabled', 'lang', 'dir'],
         attributes: true,
         characterData: true,
         childList: true,
@@ -489,6 +519,10 @@ export class KiSelect {
         element,
         id: `option-${String(index)}`,
         label,
+        language: {
+          ...(lang === null ? {} : { lang }),
+          ...(dir === null ? {} : { dir }),
+        },
         value: optionValue(childValue(element), text),
         disabled: childDisabled(element),
       };
@@ -506,55 +540,53 @@ export class KiSelect {
       // programmatic mutation is not a user-driven change.
       const current = this.roster[this.selectedIndex];
       if (current && current.value !== this.value) {
-        this.value = current.value;
+        this.projectValue(current.value);
         this.syncValidity();
       }
-    } else if (this.pendingValue !== '' || this.value !== '' || this.host.hasAttribute('value')) {
+    } else {
       // In order: a request still waiting for its option; the value itself,
       // set before any option could carry it or left by an option that has
       // just gone and that another one may carry too; the declared attribute.
-      const declaredValue =
-        this.pendingValue !== ''
-          ? this.pendingValue
-          : this.value !== ''
-            ? this.value
-            : (this.host.getAttribute('value') ?? '');
-      this.selectByValue(declaredValue);
+      const currentValue = this.value !== '' ? this.value : this.host.getAttribute('value');
+      this.selectByValue(this.pendingValue ?? currentValue);
       if (selectedElement) {
         // The selected option left and no other carries its value: the
         // selection is gone, not waiting to come back (FR-004).
-        this.pendingValue = '';
+        this.pendingValue = undefined;
       }
-    } else {
-      // No declared default: an option carrying value="" must NOT be
-      // auto-selected — show the placeholder and submit nothing (S2/S24,
-      // codex review).
-      this.selectedIndex = -1;
-      this.value = '';
-      this.syncValidity();
     }
 
     if (this.open) {
-      this.highlight(openHighlight(this.roster, this.selectedIndex));
+      const activeIndex = this.roster.findIndex(
+        (option) => option.element === activeElement && !option.disabled,
+      );
+      this.highlight(
+        activeIndex < 0 ? openHighlight(this.roster, this.selectedIndex) : activeIndex,
+      );
     }
   }
 
-  private selectByValue(value: string): void {
-    const selected = resolveSelection(this.roster, value);
+  private selectByValue(value: string | null | undefined): void {
+    const selected = value == null ? null : resolveSelection(this.roster, value);
     this.selectedIndex = selected ? this.roster.indexOf(selected) : -1;
-    this.pendingValue = selected ? '' : value;
+    this.pendingValue = selected ? undefined : (value ?? undefined);
     // Clear an unmatched value once options exist OR ever existed. A roster
     // that is empty and never had options means the children have not upgraded
     // yet (a framework assigning the `value` property before its <ki-option>s
     // connect); the request is retained so reconcileRoster resolves it when they
     // arrive. But once options have appeared, an unmatched value clears to ''
     // even if the roster was later emptied — the selection is gone (FR-004).
-    if (selected || this.roster.length > 0 || this.sawOptions) {
-      this.projecting = true;
-      this.value = selected?.value ?? '';
-      this.projecting = false;
+    if (!value || selected || this.roster.length > 0 || this.sawOptions) {
+      this.projectValue(selected?.value ?? '');
     }
     this.syncValidity();
+  }
+
+  private projectValue(value: string): void {
+    if (this.value === value) return;
+    this.projecting = true;
+    this.value = value;
+    this.projecting = false;
   }
 
   private commit(index: number): void {
@@ -578,9 +610,9 @@ export class KiSelect {
     this.triggerElement?.removeAttribute('aria-activedescendant');
     this.selectedIndex = index;
     // The user's choice settles any request that was still waiting.
-    this.pendingValue = '';
+    this.pendingValue = undefined;
     this.customErrorWithdrawn = true;
-    this.value = option.value;
+    this.projectValue(option.value);
     this.userInvalid = false;
     this.syncValidity();
     this.host.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
@@ -609,13 +641,41 @@ export class KiSelect {
 
   private openWithHighlight(index: number): void {
     this.open = true;
-    setOverlayOpen(this.listboxElement, this.open);
+    this.showListbox();
     this.highlight(index);
     document.addEventListener('pointerdown', this.handleOutsidePointerDown);
   }
 
+  private showListbox(): void {
+    const popup = this.listboxElement;
+    const trigger = this.triggerElement;
+    if (!popup || !trigger) return;
+    if (
+      CSS.supports('inline-size', 'anchor-size(inline)') &&
+      CSS.supports('position-anchor', '--ki-select-trigger') &&
+      CSS.supports('position-area', 'block-end span-inline-end')
+    ) {
+      setOverlayOpen(popup, true);
+    } else if (this.listboxOverlay) {
+      this.listboxOverlay.show(popup, trigger);
+    } else {
+      void import('./ki-select-managed-position').then(
+        ({ createManagedListbox }) => {
+          if (!this.open || !this.host.isConnected) return;
+          this.listboxOverlay ??= createManagedListbox();
+          this.listboxOverlay.show(popup, trigger);
+          this.scrollHighlightedIntoView();
+        },
+        () => {
+          if (this.open && this.host.isConnected) this.close();
+        },
+      );
+    }
+  }
+
   private close(): void {
     this.open = false;
+    this.listboxOverlay?.hide();
     setOverlayOpen(this.listboxElement, this.open);
     this.highlightedIndex = -1;
     document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
@@ -686,6 +746,7 @@ export class KiSelect {
 
   private renderOption(option: RosterOption, index: number) {
     const highlighted = this.open && this.highlightedIndex === index;
+    const { lang, dir } = option.language;
     return (
       // Options are activated by pointer; all keyboard interaction lives on the
       // combobox trigger via aria-activedescendant (APG select-only), so these
@@ -695,6 +756,7 @@ export class KiSelect {
         id={option.id}
         part="option"
         role="option"
+        {...(lang === undefined ? {} : { lang })}
         aria-selected={this.selectedIndex === index ? 'true' : 'false'}
         aria-disabled={option.disabled ? 'true' : null}
         data-highlighted={highlighted ? 'true' : null}
@@ -703,7 +765,7 @@ export class KiSelect {
           this.commit(index);
         }}
       >
-        {option.label}
+        <span {...(dir === undefined ? {} : { dir })}>{option.label}</span>
       </div>
     );
   }
@@ -755,7 +817,12 @@ export class KiSelect {
           onClick={this.handleTriggerClick}
           onKeyDown={this.handleKeyDown}
         >
-          <span key="value" part="value" data-placeholder={selected ? null : 'true'}>
+          <span
+            key="value"
+            part="value"
+            {...selected?.language}
+            data-placeholder={selected ? null : 'true'}
+          >
             {displayValue}
           </span>
           <span key="indicator" part="indicator" aria-hidden="true" />

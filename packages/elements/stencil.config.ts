@@ -11,6 +11,7 @@ import { componentChunkNames } from './scripts/component-chunk-names.mjs';
 import { readComponentFormBindings } from './scripts/component-metadata.mjs';
 import { glyphChunks } from './scripts/glyph-chunks';
 import { optionalComponentImports } from './scripts/optional-component-imports';
+import { selectValueWrites } from './scripts/select-value-writes.mjs';
 import { shareShadowStyles } from './scripts/share-shadow-styles';
 import { shortVdomKeys } from './scripts/short-vdom-keys.mjs';
 
@@ -45,6 +46,7 @@ export const config: Config = {
       // form-associated or not, and the per-component build keeps readable
       // chunk names, its runtime's among them, for the glyph prefix to wrap.
       booleanAttributes,
+      selectValueWrites,
       componentChunkNames,
       optionalComponentImports,
       ...(watch || (dev && !prod) ? [] : [shareShadowStyles(resolve(__dirname, 'src'))]),

@@ -40,8 +40,9 @@ const peerViteConfig =
         },
       }
     : {};
-const peerCacheKey = peer ? 'peer' : 'workspace';
-const cacheDir = cacheRoot ? join(cacheRoot, 'vite/react-wrapper', peerCacheKey) : undefined;
+const reactMajor = peer ? '18' : '19';
+const define = { __KIMEN_EXPECTED_REACT_MAJOR__: JSON.stringify(reactMajor) };
+const cacheDir = cacheRoot ? join(cacheRoot, 'vite', `react-wrapper-${reactMajor}`) : undefined;
 const hydrationFixture = fileURLToPath(
   new URL('./tests/fixtures/render-hydration.mjs', import.meta.url),
 );
@@ -55,12 +56,16 @@ if (engine !== 'chromium' && engine !== 'firefox' && engine !== 'webkit') {
 export default defineConfig({
   ...(cacheDir ? { cacheDir } : {}),
   ...peerViteConfig,
+  define,
   optimizeDeps: {
-    include: ['@stencil/core/internal/client', 'react', 'react-dom/client'],
+    include: ['@stencil/core/internal/client', 'react', 'react-dom', 'react-dom/client'],
   },
   test: {
     projects: [
       {
+        ...(cacheDir ? { cacheDir } : {}),
+        ...peerViteConfig,
+        define,
         test: {
           name: 'react-wrapper-browser',
           include: ['tests/**/*.browser.spec.{ts,tsx}'],
@@ -87,7 +92,8 @@ export default defineConfig({
       {
         extends: './tests/examples/vitest-browser.config.ts',
         ...peerViteConfig,
-        cacheDir: join(cacheRoot ?? tmpdir(), 'vite', 'react-guide', peerCacheKey, randomUUID()),
+        define,
+        cacheDir: join(cacheRoot ?? tmpdir(), 'vite', 'react-guide', reactMajor, randomUUID()),
         test: {
           name: 'react-guide-cold-cache-browser',
           include: [coldCacheExample],

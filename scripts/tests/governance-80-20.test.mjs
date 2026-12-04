@@ -23,6 +23,18 @@ test('PR quality is one required result without mutation or containment', async 
   assert.deepEqual(requiredChecks, ['quality']);
 });
 
+test('PR Chromium wrapper coverage runs the complete wrapper suite with pinned React 18', async () => {
+  const workflow = await readRepositoryFile('.github/workflows/ci.yml');
+  const step =
+    workflow.split('- name: React 18 wrapper and hydration coverage')[1]?.split('\n      - ')[0] ??
+    '';
+
+  assert.match(step, /contains\(steps\.plan\.outputs\.suites, 'wrappers'\)/u);
+  assert.match(step, /react@18\.3\.1 react-dom@18\.3\.1/u);
+  assert.match(step, /export KIMEN_REACT_TEST_PEER_ROOT="\$react_fixture"/u);
+  assert.match(step, /^          pnpm --filter @kimen\/react run test-browser-wrapper$/mu);
+});
+
 // The complete suite runs as parallel jobs, and `quality` is the result that
 // the ruleset requires. It has to be green only when every part is, and the
 // parts together have to be exactly `gates-suite.sh`: the core gates, and the
@@ -33,9 +45,10 @@ test('the required result is green only when the core job and every browser shar
     readRepositoryFile('scripts/gates/gates-suite.sh'),
   ]);
   const job = (name) => {
-    const start = workflow.search(new RegExp(`^ {2}${name}:$`, 'mu'));
+    const heading = `\n  ${name}:\n`;
+    const start = workflow.indexOf(heading);
     assert.notEqual(start, -1, `ci.yml must declare jobs.${name}`);
-    const rest = workflow.slice(start + 1);
+    const rest = workflow.slice(start + heading.length);
     const end = rest.search(/^ {2}\S[^\n]*:$/mu);
     return end === -1 ? rest : rest.slice(0, end);
   };

@@ -3,7 +3,10 @@ import {
   type OverlayDismissalReason,
   watchOverlayDismissal,
 } from './overlay-dismissal';
+import { setOverlayOpen } from './overlay-popover';
 import { focusThroughShadow } from './shadow-focus';
+
+export { isOutsideOverlay, setOverlayOpen } from './overlay-popover';
 
 type DismissReason = OverlayDismissalReason | 'disconnect';
 
@@ -44,26 +47,6 @@ function showOverlayPopover(popup: HTMLElement, source: HTMLElement): void {
   (popup as HTMLElement & { showPopover(options: { source: HTMLElement }): void }).showPopover({
     source,
   });
-}
-
-/** Mirror component state into a connected manual popover. */
-export function setOverlayOpen(popup: HTMLElement | undefined, open: boolean): void {
-  if (
-    !popup?.isConnected ||
-    typeof popup.showPopover !== 'function' ||
-    popup.matches(':popover-open') === open
-  ) {
-    return;
-  }
-  if (open) {
-    popup.showPopover();
-    return;
-  }
-  popup.hidePopover();
-}
-
-export function isOutsideOverlay(event: PointerEvent, boundary: Element): boolean {
-  return !event.composedPath().includes(boundary);
 }
 
 interface ActiveOverlay {

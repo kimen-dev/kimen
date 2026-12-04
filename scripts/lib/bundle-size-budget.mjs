@@ -552,6 +552,30 @@ const DIALOG_LIFECYCLE_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 193 },
 };
 
+// Select's managed positioning is bundled into the full and form surfaces.
+// Bundled zlib measurements plus 64 B give the ceilings below. The same
+// positioner reaches the standalone Select and its Wizard, Filter Bar, Form
+// and Time Slot Picker consumers. Their component ceilings use the same headroom.
+const SELECT_COMPATIBILITY_SHARED_DELTAS = {
+  mcpApps: { raw: 1833, gzip: 500, brotli: 403 },
+  mcpAppsForm: { raw: 7595, gzip: 2433, brotli: 1979 },
+  mcpServer: { raw: 1831, gzip: 401, brotli: 253 },
+  pages: { tenComponents: 2310 },
+  fullSheetPages: { tenComponents: 2310 },
+};
+
+// Select's equal-write bridge ships in the shared Stencil client. Managed
+// overlays also share position tracking. Rebase the affected component and
+// surface ceilings to the bundled-zlib measurements plus 64 bytes. Combined
+// MCP startup gzip measured 1,050,151 bytes before the allowance.
+const SELECT_REVIEW_SHARED_DELTAS = {
+  mcpApps: { raw: 917, gzip: 365, brotli: 103 },
+  mcpAppsForm: { raw: 935, gzip: 552, brotli: 303 },
+  mcpServer: { raw: 918, gzip: 431, brotli: 587 },
+  pages: { tenComponents: 301 },
+  fullSheetPages: { tenComponents: 301 },
+};
+
 // Spec 294 shares the URL origin boundary with native. With bundled zlib,
 // startup measures 757_279 Brotli bytes. Keep 64 B above that measurement.
 const NATIVE_GENUI_ORIGIN_SHARED_DELTAS = {
@@ -712,6 +736,30 @@ const DIALOG_SECOND_REVIEW_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 329 },
 };
 
+// Select lot merged with the native GenUI renderer (#774), using bundled zlib.
+// MCP Apps measures 478,133 B gzip and 357,552 B Brotli; 64 B above each.
+const SELECT_GENUI_MERGE_SHARED_DELTAS = {
+  mcpApps: { gzip: 81, brotli: 81 },
+};
+
+// Stencil replay handling and clipped-anchor tracking share code across
+// components. Keep 64 B above the bundled-zlib measurements for each overrun,
+// including MCP startup at 1,050,460 B gzip and 759,107 B Brotli.
+const SELECT_REPLAY_AND_CLIPPING_SHARED_DELTAS = {
+  mcpApps: { raw: 399, gzip: 193, brotli: 121 },
+  mcpAppsForm: { raw: 447, gzip: 498, brotli: 383 },
+  mcpServer: { gzip: 232, brotli: 282 },
+  pages: { tenComponents: 227 },
+  fullSheetPages: { tenComponents: 227 },
+};
+
+// MCP Apps embeds the fallback in its self-contained document. Keep 64 B
+// above the measured raw and compressed overruns with bundled zlib.
+const SELECT_LAZY_POSITION_SHARED_DELTAS = {
+  mcpApps: { raw: 392, gzip: 205, brotli: 89 },
+  mcpServer: { raw: 447, gzip: 191 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -761,6 +809,8 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_NAVIGATION_C_SHARED_DELTAS,
     NATIVE_AI_COMPOSITES_SHARED_DELTAS,
     DIALOG_LIFECYCLE_SHARED_DELTAS,
+    SELECT_COMPATIBILITY_SHARED_DELTAS,
+    SELECT_REVIEW_SHARED_DELTAS,
     NATIVE_GENUI_ORIGIN_SHARED_DELTAS,
     TOOL_CALL_AND_CLIPBOARD_SHARED_DELTAS,
     TOOL_CALL_DISCLOSURE_SHARED_DELTAS,
@@ -779,6 +829,9 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DIALOG_TOOL_CALL_MERGE_SHARED_DELTAS,
     DIALOG_REVIEW_SHARED_DELTAS,
     DIALOG_SECOND_REVIEW_SHARED_DELTAS,
+    SELECT_GENUI_MERGE_SHARED_DELTAS,
+    SELECT_REPLAY_AND_CLIPPING_SHARED_DELTAS,
+    SELECT_LAZY_POSITION_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

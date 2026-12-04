@@ -573,7 +573,7 @@ export default defineConfig({
         // itself instead of reading what the engine exposes across shadow
         // roots (spec 042). CDP exists on Chromium alone: elsewhere this
         // returns null so a spec can report the engine it could not measure.
-        accessibilityTree: defineBrowserCommand(async ({ page }) => {
+        accessibilityTree: defineBrowserCommand(async ({ page }, languageNames: string[] = []) => {
           if (browser !== 'chromium') {
             return null;
           }
@@ -605,6 +605,9 @@ export default defineConfig({
                 ignored: boolean;
                 role?: { value?: string };
                 name?: { value?: string };
+                value?: { value?: unknown };
+                language?: { value?: unknown } | string;
+                backendDOMNodeId?: number;
                 description?: { value?: string };
                 properties?: { name: string; value?: { value?: unknown } }[];
               }[];
@@ -618,34 +621,99 @@ export default defineConfig({
                     .filter((child) => child !== undefined)
                     .map(textOf)
                     .join('');
-            return nodes
-              .filter((node) => !node.ignored)
-              .map((node) => {
-                const property = (name: string): unknown =>
-                  node.properties?.find((entry) => entry.name === name)?.value?.value;
-                const live = property('live') ?? null;
-                const parent = node.parentId === undefined ? undefined : byId.get(node.parentId);
-                return {
-                  role: node.role?.value ?? '',
-                  name: node.name?.value ?? '',
-                  parentRole: parent?.role?.value ?? '',
-                  parentName: parent?.name?.value ?? '',
-                  description: node.description?.value ?? '',
-                  invalid: property('invalid') ?? 'false',
-                  live,
-                  text: live === null ? '' : textOf(node),
-                  focused: property('focused') === true,
-                  // Unavailable and still reachable: what a pending button
-                  // exposes through aria-disabled (spec 046).
-                  disabled: property('disabled') === true,
-                  focusable: property('focusable') === true,
-                  // A disclosure control's state, read from the engine rather
-                  // than from the attribute the component may or may not set.
-                  expanded: property('expanded') ?? null,
-                };
+            const domLanguage = async (backendNodeId: number) => {
+              const { object } = await session.send('DOM.resolveNode', { backendNodeId });
+              if (!object.objectId) return null;
+              const { result } = await session.send('Runtime.callFunctionOn', {
+                objectId: object.objectId,
+                returnByValue: true,
+                functionDeclaration: `function () {
+                  let element = this instanceof Element ? this : this.parentElement;
+                  while (element) {
+                    const language = element.closest('[lang]');
+                    if (language) return language.getAttribute('lang');
+                    const root = element.getRootNode();
+                    element = root instanceof ShadowRoot ? root.host : null;
+                  }
+                  return null;
+                }`,
               });
+              return result.value as unknown;
+            };
+            return await Promise.all(
+              nodes
+                .filter((node) => !node.ignored)
+                .map(async (node) => {
+                  const property = (name: string): unknown =>
+                    node.properties?.find((entry) => entry.name === name)?.value?.value;
+                  const live = property('live') ?? null;
+                  const parent = node.parentId === undefined ? undefined : byId.get(node.parentId);
+                  const name = node.name?.value ?? '';
+                  const language =
+                    typeof node.language === 'string'
+                      ? node.language
+                      : (node.language?.value ?? property('language') ?? null);
+                  return {
+                    role: node.role?.value ?? '',
+                    name,
+                    ...(languageNames.includes(name)
+                      ? {
+                          language,
+                          value: node.value?.value ?? null,
+                          domLanguage:
+                            node.backendDOMNodeId === undefined
+                              ? null
+                              : await domLanguage(node.backendDOMNodeId),
+                        }
+                      : {}),
+                    parentRole: parent?.role?.value ?? '',
+                    parentName: parent?.name?.value ?? '',
+                    description: node.description?.value ?? '',
+                    invalid: property('invalid') ?? 'false',
+                    live,
+                    text: live === null ? '' : textOf(node),
+                    focused: property('focused') === true,
+                    // Unavailable and still reachable: what a pending button
+                    // exposes through aria-disabled (spec 046).
+                    disabled: property('disabled') === true,
+                    focusable: property('focusable') === true,
+                    // A disclosure control's state, read from the engine rather
+                    // than from the attribute the component may or may not set.
+                    expanded: property('expanded') ?? null,
+                  };
+                }),
+            );
           } finally {
             await session.detach();
+          }
+        }),
+        // The Linux formatter queries ATK text runs, including their language.
+        // CDP's AXNode schema does not expose that platform attribute.
+        linuxAccessibilityTree: defineBrowserCommand(async ({ page }) => {
+          if (browser !== 'chromium' || process.platform !== 'linux') {
+            throw new Error('The Linux accessibility inspector requires Chromium on Linux');
+          }
+          const inspector = await page.context().newPage();
+          try {
+            await inspector.goto('chrome://accessibility/');
+            const api = inspector.locator('#apiType');
+            if ((await api.inputValue()) !== 'linux') {
+              await Promise.all([inspector.waitForNavigation(), api.selectOption('linux')]);
+            }
+            await inspector.locator('#filter-allow').fill('*');
+            // The inspector abbreviates long target URLs to 100 characters.
+            const url = page.url();
+            const displayUrl = url.length > 100 ? `${url.slice(0, 100)}…` : url;
+            const row = inspector.locator('#pages .row').filter({
+              has: inspector.getByText(displayUrl, { exact: true }),
+            });
+            await row.locator('button[id$="-showOrRefreshTree"]').click({ timeout: 3000 });
+            const output = row.locator('pre[id$="-tree"]');
+            await output.waitFor({ timeout: 3000 });
+            return await output.locator('div').allTextContents();
+          } finally {
+            await inspector.close();
+            await page.bringToFront();
           }
         }),
         // Resolving the role and name reads the same getter as the snapshot.

@@ -277,6 +277,14 @@ Feature: Select
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
 
+  # S32
+  Scenario: The open list follows the trigger without browser anchor positioning
+    Given a select in a browser without CSS anchor positioning
+    When the user opens the list with the keyboard
+    Then the list aligns with its trigger even outside a clipping container
+    And it stays aligned as the container scrolls or room runs out below the trigger
+    And the highlighted option can be committed from the keyboard
+
   # Family: keyboard path
   # S6
   Scenario: The keyboard reaches the select with visible focus
@@ -302,7 +310,7 @@ Feature: Select
     Given the open "Country" select where "Spain" is selected and "France" is highlighted
     When the user presses Escape
     Then the options close and "Spain" remains selected
-    And an enclosing Kimen menu stays open and can be dismissed by the next Escape
+    And successive Escape presses dismiss the enclosing Kimen menu and dialog one at a time
 
   # S10
   Scenario Outline: Home and End jump the highlight to the ends of the list
@@ -361,6 +369,13 @@ Feature: Select
     Then it exposes an expanded combobox and a listbox where "France" is marked selected
 
   # Family: form participation
+  # S33
+  Scenario: An option keeps its language and text direction
+    Given a Spanish select with an English option whose text direction is left to right
+    When the user chooses the English option
+    Then the option and its selected label expose English and left-to-right text
+    And the field label remains Spanish
+
   # S13
   Scenario: The select submits its value with the form
     Given a form containing a select named "country"
@@ -391,6 +406,13 @@ Feature: Select
     Given a form containing a select named "country" with no selection
     When the user submits the form
     Then the submitted form data contains no entry for "country"
+
+  # S34
+  Scenario: An explicit empty value selects the matching option
+    Given a form with a select named "country" and an empty-valued option labeled "All"
+    When the application requests an empty value
+    Then the select silently shows "All" once that option is available
+    And the form includes "country" with an empty value
 
   # Family: theming
   # S17
@@ -436,10 +458,10 @@ Feature: Select
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S20, S25, S28 | |
+| Core behavior | S1, S2, S3, S4, S5, S20, S25, S28, S32 | |
 | Keyboard path | S6, S7, S8, S9, S10, S21, S22, S23, S27 | |
-| Assistive-tech outcome | S11, S12 | |
-| Form participation | S13, S14, S15, S16, S24 | |
+| Assistive-tech outcome | S11, S12, S33 | |
+| Form participation | S13, S14, S15, S16, S24, S34 | |
 | Theming | S17, S18, S19, S29, S30, S31 | |
 
 ## Requirements *(mandatory)*
@@ -463,7 +485,10 @@ Feature: Select
   option — whether declared, written programmatically, or left dangling
   after `ki-option` children change — MUST fall back to no selection (the
   placeholder state) without breaking rendering; after the fallback,
-  reading `value` returns the empty string.
+  reading `value` returns the empty string. An explicit empty HTML value or
+  property write selects the matching option once available, including
+  when the property already reads the empty string. Omission
+  leaves the placeholder and no submitted form entry (S34).
 - **FR-005**: A user commit MUST dispatch composed `input` and `change`
   events that cross the shadow boundary, with native-select parity;
   no component-specific `ki-` events are introduced in v1. Only user
@@ -503,7 +528,8 @@ Feature: Select
   selection the select contributes NO entry to the submitted data, and a
   disabled select (directly or via an ancestor disabled fieldset or form)
   submits nothing (native parity, 003 precedent); form reset restores the
-  initially declared selection; `required` validity is evaluated on the
+  declared selection or matches an empty-valued option present at reset
+  when the declaration is omitted; `required` validity is evaluated on the
   value the select would submit: the control is invalid and blocks
   submission via constraint validation when that value is empty — whether
   because no option is selected or because the selected option carries an
@@ -560,8 +586,8 @@ Feature: Select
   Catalog and llms.txt regenerate with both entries.
 - **Bundle budget** (Art. IV): single-digit KB gzipped marginal cost,
   expected at the upper end of the form-control batch (popup + highlight
-  machinery); no new runtime dependency ("none" — positioning stays CSS-only
-  in v1, see Assumptions).
+  machinery). The managed placement fallback reuses the internal overlay
+  tracker and loads separately on engines that need it.
 - **Accessibility** (Art. V): APG combobox pattern, select-only variant with
   listbox popup. NEW interaction pattern in the repo → manual APG
   walkthrough REQUIRED and documented in the PR (charter flags select's
@@ -616,8 +642,9 @@ Feature: Select
 - **SC-004**: zero accessibility violations across closed, open, disabled
   and invalid states in automated auditing, plus a documented manual
   walkthrough of the combobox pattern.
-- **SC-005**: the component pair's marginal cost stays in single-digit KB
-  (gzipped) and within the declared budget gate.
+- **SC-005**: the initial component pair and its static imports stay within
+  9,000 bytes gzipped, excluding Stencil. The managed positioner loads only
+  when the browser lacks the required CSS anchor positioning.
 - **SC-006**: keyboard-only operation covers 100% of the behavior available
   to pointer users.
 
@@ -641,9 +668,9 @@ Feature: Select
 - The dropdown indicator is component-rendered (a part, themable via
   tokens), not a slot; `start`/`end` trigger slots for icons are post-v1
   additive (Art. VII — no scenario needs them).
-- Popup placement in v1 is below the trigger with CSS-only positioning;
-  viewport collision handling (flipping) is a post-v1 concern, keeping the
-  bundle free of positioning dependencies.
+- The popup opens in the top layer and stays anchored when a containing
+  region scrolls. It can flip near a viewport edge. Browsers without the
+  required CSS use the internal managed positioner (S32, research D4).
 - Printable-character type-ahead (jump to the option that starts with what
   was typed) was first read as part of the charter's "NO typeahead"
   exclusion and left out; the founder later included it, as the APG lists it

@@ -80,6 +80,27 @@ it('S3 S5 S25 reconciles the roster and a silent controlled update on one mount'
   expect(change).not.toHaveBeenCalled();
 });
 
+it('S34 distinguishes an explicit empty value from an omitted value', async () => {
+  const roster = <KiOption value="">All</KiOption>;
+  await renderThemed(
+    <>
+      <KiSelect label="Explicit" placeholder="Choose" value="">
+        {roster}
+      </KiSelect>
+      <KiSelect label="Omitted" placeholder="Choose">
+        {roster}
+      </KiSelect>
+    </>,
+    { groups },
+  );
+  expect(screen.getByRole('combobox', { name: 'Explicit' }).props.accessibilityValue).toMatchObject(
+    { text: 'All' },
+  );
+  expect(screen.getByRole('combobox', { name: 'Omitted' }).props.accessibilityValue).toMatchObject({
+    text: 'Choose',
+  });
+});
+
 it('S9 S20 S27 discards on scrim, Back, accessibility escape and explicit close', async () => {
   const change = jest.fn();
   await renderThemed(

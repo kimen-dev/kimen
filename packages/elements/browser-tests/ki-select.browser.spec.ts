@@ -5,8 +5,9 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 // Real-browser tests consume the BUILT custom-elements output (what ships is
 // what is asserted), never internals (Art. III).
 import tokensCss from '@kimen/tokens/css?raw';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
+import { defineCustomElement as defineKiDialog } from '../dist/components/ki-dialog.js';
 import { defineCustomElement as defineKiInput } from '../dist/components/ki-input.js';
 import { defineCustomElement as defineKiMenu } from '../dist/components/ki-menu.js';
 import { defineCustomElement as defineKiOption } from '../dist/components/ki-option.js';
@@ -25,6 +26,18 @@ type KiSelectElement = HTMLElement & {
 };
 
 const browserCommands = commands as unknown as {
+  ariaSnapshot: (selector: string) => Promise<string>;
+  linuxAccessibilityTree: () => Promise<string[]>;
+  accessibilityTree: (languageNames: string[]) => Promise<
+    | {
+        role: string;
+        name: string;
+        value: unknown;
+        language: unknown;
+        domLanguage?: unknown;
+      }[]
+    | null
+  >;
   emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
   installClock: () => Promise<void>;
   pauseClock: () => Promise<void>;
@@ -37,6 +50,7 @@ beforeAll(() => {
   defineKiOption();
   defineKiInput();
   defineKiMenu();
+  defineKiDialog();
 });
 
 function cleanup(): void {
@@ -126,6 +140,13 @@ function propertyOption(value: string, label: string): HTMLElement {
   return Object.assign(document.createElement('ki-option'), { value, textContent: label });
 }
 
+function localizedText(tree: string[], label: string): string[] {
+  const languages = tree
+    .filter((node) => node.includes(`text='${label}'`))
+    .flatMap((node) => [...node.matchAll(/\blanguage=([^\s]+)/gu)].map((match) => match[1] ?? ''));
+  return [...new Set(languages)];
+}
+
 describe('ki-select in a real browser', () => {
   it('S2 renders closed with the placeholder and hidden options', async () => {
     const el = await mountSelect();
@@ -135,6 +156,148 @@ describe('ki-select in a real browser', () => {
     expect(valueText(el)).toBe('Choose a country');
     expect(el.shadowRoot?.querySelector('[part="listbox"]')?.hasAttribute('hidden')).toBe(true);
   });
+
+  it('S15 S24 resets an omitted declaration to the empty-valued option', async () => {
+    const { el, form } = await mountForm('', '<ki-option value="">All</ki-option>');
+    expect(el.hasAttribute('value')).toBe(false);
+    expect(valueText(el)).toBe('Choose a country');
+    expect(new FormData(form).has('country')).toBe(false);
+    const input = vi.fn();
+    const change = vi.fn();
+    el.addEventListener('input', input);
+    el.addEventListener('change', change);
+
+    form.reset();
+
+    await expect.poll(() => valueText(el)).toBe('All');
+    expect(new FormData(form).get('country')).toBe('');
+    expect(input).not.toHaveBeenCalled();
+    expect(change).not.toHaveBeenCalled();
+  });
+
+  it('S15 S24 leaves a select unselected when reset precedes the undeclared options', async () => {
+    const { el, form } = await mountForm('', '');
+    const declared = el.cloneNode() as KiSelectElement;
+    declared.setAttribute('name', 'declared');
+    declared.setAttribute('value', '');
+    form.append(declared);
+    await expect.poll(() => valueText(declared)).toBe('Choose a country');
+
+    form.reset();
+    expect([...new FormData(form)]).toEqual([]);
+    el.append(propertyOption('', 'All'));
+    declared.append(propertyOption('', 'All'));
+
+    await expect.poll(() => rows(el).length).toBe(1);
+    await expect.poll(() => valueText(declared)).toBe('All');
+    expect(valueText(el)).toBe('Choose a country');
+    expect([...new FormData(form)]).toEqual([['declared', '']]);
+  });
+
+  it.each([false, true])(
+    'S34 submits empty only for authored requests on first connection (late options: %s)',
+    async (late) => {
+      cleanup();
+      const form = document.createElement('form');
+      form.innerHTML = `
+        <ki-select name="omitted" label="Country" placeholder="Choose a country"></ki-select>
+        <ki-select name="property" label="Country" placeholder="Choose a country"></ki-select>
+        <ki-select name="attribute" label="Country" placeholder="Choose a country" value=""></ki-select>
+      `;
+      const selects = [...form.querySelectorAll<KiSelectElement>('ki-select')];
+      const property = selects.find((select) => select.getAttribute('name') === 'property');
+      if (!property) throw new Error('missing property fixture');
+      property.value = '';
+      const addOptions = () => {
+        for (const select of selects) select.append(propertyOption('', 'All'));
+      };
+      if (!late) addOptions();
+      document.body.append(form);
+      if (late) {
+        await expect
+          .poll(() => selects.map(valueText))
+          .toEqual(['Choose a country', 'Choose a country', 'Choose a country']);
+        expect([...new FormData(form)]).toEqual([]);
+        addOptions();
+      }
+
+      await expect.poll(() => selects.map((select) => rows(select).length)).toEqual([1, 1, 1]);
+      expect(selects.map(valueText)).toEqual(['Choose a country', 'All', 'All']);
+      expect([...new FormData(form)]).toEqual([
+        ['property', ''],
+        ['attribute', ''],
+      ]);
+    },
+  );
+
+  it.each([false, true])(
+    'S34 treats a same-empty bare property write as a request (late options: %s)',
+    async (late) => {
+      const { el, form } = await mountForm('', late ? '' : '<ki-option value="">All</ki-option>');
+      const changed = vi.fn();
+      el.addEventListener('change', changed);
+      el.addEventListener('input', changed);
+      expect(el.value).toBe('');
+      expect(valueText(el)).toBe('Choose a country');
+      expect(new FormData(form).has('country')).toBe(false);
+
+      el.value = '';
+      if (late) el.append(propertyOption('', 'All'));
+
+      await expect.poll(() => valueText(el)).toBe('All');
+      expect(new FormData(form).get('country')).toBe('');
+      expect(el.hasAttribute('value')).toBe(false);
+      expect(changed).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([false, true])(
+    'S34 accepts an empty HTML value set after mount (late options: %s)',
+    async (late) => {
+      const options = '<ki-option value="">All</ki-option><ki-option value="fr">France</ki-option>';
+      const { el, form } = await mountForm('', late ? '' : options);
+      const changed = vi.fn();
+      form.addEventListener('change', changed);
+      form.addEventListener('input', changed);
+      expect(valueText(el)).toBe('Choose a country');
+      expect(new FormData(form).has('country')).toBe(false);
+      el.setAttribute('value', '');
+      if (late) {
+        el.append(propertyOption('fr', 'France'));
+        await expect.poll(() => rows(el).length).toBe(1);
+        expect(valueText(el)).toBe('Choose a country');
+        el.prepend(propertyOption('', 'All'));
+      }
+      await expect.poll(() => valueText(el)).toBe('All');
+      expect(new FormData(form).get('country')).toBe('');
+
+      el.value = 'fr';
+      await expect.poll(() => valueText(el)).toBe('France');
+      el.value = '';
+      await expect.poll(() => valueText(el)).toBe('All');
+      expect(new FormData(form).get('country')).toBe('');
+      expect(changed).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    { earlier: '', latest: 'fr', label: 'France' },
+    { earlier: 'fr', latest: '', label: 'All' },
+  ])(
+    'S34 honors the latest bare property request before first render ($label)',
+    async ({ earlier, latest, label }) => {
+      cleanup();
+      const el = document.createElement('ki-select');
+      el.setAttribute('label', 'Country');
+      el.value = earlier;
+      el.value = latest;
+      el.append(propertyOption('', 'All'), propertyOption('fr', 'France'));
+      document.body.append(el);
+
+      await expect.poll(() => valueText(el)).toBe(label);
+      expect(el.value).toBe(latest);
+    },
+  );
 
   it('S1 selects France by pointer and emits composed input before change', async () => {
     const el = await mountSelect();
@@ -248,6 +411,28 @@ describe('ki-select in a real browser', () => {
     expect(el.value).toBe('');
     expect(valueText(el)).toBe('Choose a country');
     expect(changes).toHaveLength(0);
+  });
+
+  it('S24 S25 clears a committed empty selection when its option is replaced', async () => {
+    const { el, form } = await mountForm('', '<ki-option value="">All</ki-option>');
+    const events = vi.fn();
+    el.addEventListener('input', events);
+    el.addEventListener('change', events);
+    trigger(el).focus();
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await expect.poll(() => valueText(el)).toBe('All');
+    expect(new FormData(form).get('country')).toBe('');
+    expect(el.hasAttribute('value')).toBe(false);
+    expect(events).toHaveBeenCalledTimes(2);
+    events.mockClear();
+
+    el.replaceChildren(propertyOption('', 'Every country'));
+
+    await expect.poll(() => rowAt(el, 0).textContent).toBe('Every country');
+    expect(valueText(el)).toBe('Choose a country');
+    expect(el.value).toBe('');
+    expect(new FormData(form).has('country')).toBe(false);
+    expect(events).not.toHaveBeenCalled();
   });
 
   it('S11 resolves a value assigned as a property before options are slotted (framework path)', async () => {
@@ -545,6 +730,179 @@ describe('ki-select in a real browser', () => {
     }
   });
 
+  it.each(['scroll pane', 'viewport edge'])(
+    'S32 positions the top-layer list without CSS anchors at a %s',
+    async (location) => {
+      await page.viewport(480, 520);
+      const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+      try {
+        const el = await mountSelect('style="--ki-select-listbox-offset: 0.75rem"');
+        const control = trigger(el);
+        const listbox = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+        if (!listbox) throw new Error('missing listbox');
+        // Disable CSS placement on anchor-capable test engines as well.
+        listbox.style.setProperty('position-anchor', 'auto');
+        listbox.style.setProperty('position-area', 'none');
+
+        const pane = document.createElement('div');
+        const above = location === 'viewport edge';
+        pane.style.cssText = `position: fixed; inset-inline-start: 96px; inline-size: 192px;
+          ${above ? 'inset-block-end: 8px' : 'inset-block-start: 112px; block-size: 112px'};
+          overflow: auto`;
+        el.before(pane);
+        pane.append(el);
+        if (!above) {
+          const spacer = document.createElement('div');
+          spacer.style.blockSize = '80px';
+          el.before(spacer);
+          el.after(spacer.cloneNode());
+          pane.scrollTop = 64;
+        }
+
+        control.focus({ preventScroll: true });
+        await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+        const gap = 0.75 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const checkPlacement = () =>
+          expect
+            .poll(() => {
+              const anchor = control.getBoundingClientRect();
+              const popup = listbox.getBoundingClientRect();
+              return {
+                topLayer: listbox.matches(':popover-open'),
+                start: Math.abs(popup.left - anchor.left) < 1,
+                width: Math.abs(popup.width - anchor.width) < 1,
+                gap:
+                  Math.abs((above ? anchor.top - popup.bottom : popup.top - anchor.bottom) - gap) <
+                  1,
+                onScreen: popup.top >= 0 && popup.bottom <= window.innerHeight,
+              };
+            })
+            .toEqual({ topLayer: true, start: true, width: true, gap: true, onScreen: true });
+
+        await checkPlacement();
+        if (!above) {
+          const oldTop = listbox.getBoundingClientRect().top;
+          pane.scrollTop += 32;
+          await expect
+            .poll(() => Math.abs(listbox.getBoundingClientRect().top - oldTop + 32))
+            .toBeLessThan(1);
+          await checkPlacement();
+          const last = rowAt(el, 2);
+          const box = last.getBoundingClientRect();
+          expect(box.bottom).toBeGreaterThan(pane.getBoundingClientRect().bottom);
+          const hit = el.shadowRoot?.elementFromPoint(
+            box.left + box.width / 2,
+            box.top + box.height / 2,
+          );
+          expect(hit).toBe(last);
+        }
+        await userEvent.keyboard('{Enter}');
+        await expect.poll(() => valueText(el)).toBe('France');
+        expect(el.value).toBe('fr');
+        expect(listbox.matches(':popover-open')).toBe(false);
+      } finally {
+        supports.mockRestore();
+        cleanup();
+        await page.viewport(414, 896);
+      }
+    },
+  );
+
+  it('S32 flips an open managed list after a sibling expands without scrolling', async () => {
+    await page.viewport(480, 520);
+    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+    try {
+      const el = await mountSelect('value="es"');
+      const control = trigger(el);
+      const popup = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+      if (!popup) throw new Error('missing listbox');
+      popup.style.setProperty('position-anchor', 'auto');
+      popup.style.setProperty('position-area', 'none');
+      const pane = document.createElement('section');
+      pane.style.cssText = 'position:fixed;inset:24px 96px 0;overflow:hidden';
+      const banner = document.createElement('div');
+      banner.style.blockSize = '24px';
+      el.before(pane);
+      pane.append(banner, el);
+
+      control.focus({ preventScroll: true });
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      const initial = control.getBoundingClientRect();
+      await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(initial.bottom);
+      // Let the initial size observation finish before the position-only shift.
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const shift = window.innerHeight - initial.bottom - 12;
+      banner.style.blockSize = `${String(24 + shift)}px`;
+      const moved = control.getBoundingClientRect();
+      expect(moved.top - initial.top).toBeCloseTo(shift);
+      expect(moved.width).toBe(initial.width);
+      expect(moved.height).toBe(initial.height);
+      expect(pane.scrollTop).toBe(0);
+
+      await expect
+        .poll(() => {
+          const box = popup.getBoundingClientRect();
+          return popup.matches(':popover-open') && box.bottom < moved.top && box.top >= 0;
+        })
+        .toBe(true);
+      await userEvent.keyboard('{Enter}');
+      expect(el.value).toBe('fr');
+    } finally {
+      supports.mockRestore();
+      cleanup();
+      await page.viewport(414, 896);
+    }
+  });
+
+  it('S32 follows a clipped trigger that moves without changing its visible area', async () => {
+    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+    try {
+      const el = await mountSelect('value="es"');
+      const control = trigger(el);
+      const popup = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+      if (!popup) throw new Error('missing listbox');
+      const pane = document.createElement('section');
+      pane.style.cssText =
+        'position:fixed;inset-block-start:112px;inset-inline-start:120px;inline-size:70px;block-size:120px;overflow:clip';
+      el.style.cssText =
+        'min-inline-size:0;inline-size:100px;position:relative;inset-inline-start:-20px';
+      el.before(pane);
+      pane.append(el);
+
+      const visibleRatio = () => {
+        const anchor = control.getBoundingClientRect();
+        const clip = pane.getBoundingClientRect();
+        return (
+          (Math.min(anchor.right, clip.right) - Math.max(anchor.left, clip.left)) / anchor.width
+        );
+      };
+      control.focus({ preventScroll: true });
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      const initial = control.getBoundingClientRect();
+      expect(visibleRatio()).toBeCloseTo(0.7);
+      await expect
+        .poll(() => Math.abs(popup.getBoundingClientRect().left - initial.left))
+        .toBeLessThan(1);
+      // Let the trigger-sized observer switch to its clipped threshold.
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+      el.style.insetInlineStart = '-8px';
+      const moved = control.getBoundingClientRect();
+      expect(moved.left - initial.left).toBeCloseTo(12);
+      expect(moved.top).toBe(initial.top);
+      expect(visibleRatio()).toBeCloseTo(0.7);
+      expect(pane.scrollLeft).toBe(0);
+      await expect
+        .poll(() => Math.abs(popup.getBoundingClientRect().left - moved.left))
+        .toBeLessThan(1);
+      await userEvent.keyboard('{Enter}');
+      expect(el.value).toBe('fr');
+    } finally {
+      supports.mockRestore();
+      cleanup();
+    }
+  });
+
   it('S11 S12 exposes combobox and listbox roles in the real accessibility path', async () => {
     const el = await mountSelect('value="fr"');
 
@@ -565,6 +923,173 @@ describe('ki-select in a real browser', () => {
 
     await mountSelect('disabled');
     await expectAccessible(main());
+  });
+
+  it('S33 exposes localized option text and keeps its metadata on the committed value', async () => {
+    const root = document.documentElement;
+    const oldLanguage = root.lang;
+    root.lang = 'es';
+    try {
+      const el = await mountSelect(
+        '',
+        '<ki-option value="all" lang="en" dir="ltr">All countries</ki-option>' +
+          '<ki-option value="other" lang="" dir="auto">العربية / Spanish</ki-option>',
+      );
+      el.setAttribute('label', 'País');
+      trigger(el).focus();
+      await userEvent.keyboard('{ArrowDown}');
+      await expect
+        .poll(() => browserCommands.ariaSnapshot('ki-select'))
+        .toContain('option "All countries"');
+      const option = rowAt(el, 0);
+      const mixed = rowAt(el, 1);
+      const mixedText = mixed.querySelector('span');
+      if (!mixedText) throw new Error('missing mixed-direction label');
+      expect(option.lang).toBe('en');
+      expect(option.querySelector('span')?.dir).toBe('ltr');
+      expect(mixed.getAttribute('lang')).toBe('');
+      expect(mixedText.dir).toBe('auto');
+      expect(getComputedStyle(mixedText).direction).toBe('rtl');
+
+      const optionTree = await browserCommands.accessibilityTree(['All countries']);
+      expect(optionTree !== null).toBe(navigator.userAgent.includes('Chrome/'));
+      if (optionTree) {
+        const row = optionTree.find(
+          ({ role, name }) => role === 'option' && name === 'All countries',
+        );
+        expect(row?.domLanguage).toBe('en');
+        expect([null, 'en']).toContain(row?.language);
+      }
+
+      const linuxChromium = navigator.userAgent.includes('Linux') && optionTree !== null;
+      if (linuxChromium) {
+        await expect
+          .poll(async () =>
+            localizedText(await browserCommands.linuxAccessibilityTree(), 'All countries'),
+          )
+          .toEqual(['en']);
+      }
+
+      await userEvent.keyboard('{Enter}');
+      await expect.poll(() => valueText(el)).toBe('All countries');
+      expect(await browserCommands.ariaSnapshot('ki-select')).toContain('combobox "País"');
+      const label = el.shadowRoot?.querySelector('[part="value"]');
+      expect(label?.getAttribute('lang')).toBe('en');
+      expect(label?.getAttribute('dir')).toBe('ltr');
+      expect(trigger(el).hasAttribute('lang')).toBe(false);
+
+      const fieldTree = await browserCommands.accessibilityTree(['País', 'All countries']);
+      expect(fieldTree !== null).toBe(optionTree !== null);
+      if (fieldTree) {
+        const field = fieldTree.find(({ role, name }) => role === 'combobox' && name === 'País');
+        expect(field?.domLanguage).toBe('es');
+        expect([null, 'es']).toContain(field?.language);
+        const selectedText = fieldTree.find(
+          ({ role, name }) => role === 'StaticText' && name === 'All countries',
+        );
+        if (selectedText) {
+          expect(selectedText.domLanguage).toBe('en');
+          expect([null, 'en']).toContain(selectedText.language);
+        }
+        console.info('S33 Chromium language fields', {
+          option: optionTree?.find(
+            ({ role, name }) => role === 'option' && name === 'All countries',
+          )?.language,
+          field: field?.language,
+          selectedText: selectedText ? selectedText.language : 'no separate AX text node',
+          fieldValue: field?.value,
+        });
+      } else {
+        console.info(
+          'S33 language evidence uses DOM metadata and role/name snapshots on this engine',
+        );
+      }
+
+      if (linuxChromium) {
+        await expect
+          .poll(async () => {
+            const tree = await browserCommands.linuxAccessibilityTree();
+            return {
+              fieldLabel: localizedText(tree, 'País'),
+              committed: localizedText(tree, 'All countries'),
+            };
+          })
+          .toEqual({ fieldLabel: ['es'], committed: ['en'] });
+      }
+
+      const authored = el.querySelector('ki-option[value="all"]');
+      if (!authored || !label) throw new Error('missing selected label');
+      authored.setAttribute('lang', 'ar');
+      authored.setAttribute('dir', 'rtl');
+      await expect.poll(() => label.getAttribute('lang')).toBe('ar');
+      expect(getComputedStyle(label).direction).toBe('rtl');
+      expect(rowAt(el, 0).lang).toBe('ar');
+      authored.removeAttribute('lang');
+      authored.removeAttribute('dir');
+      await expect.poll(() => label.hasAttribute('lang')).toBe(false);
+      expect(label.hasAttribute('dir')).toBe(false);
+      expect(getComputedStyle(label).direction).toBe('ltr');
+      expect(rowAt(el, 0).hasAttribute('lang')).toBe(false);
+      expect(rowAt(el, 0).querySelector('span')?.hasAttribute('dir')).toBe(false);
+      expect(el.value).toBe('all');
+    } finally {
+      if (oldLanguage) root.lang = oldLanguage;
+      else root.removeAttribute('lang');
+      cleanup();
+    }
+  });
+
+  it('S33 keeps the selected mark at the trailing edge of an RTL list with LTR text', async () => {
+    const el = await mountSelect(
+      'dir="rtl" value="en"',
+      '<ki-option value="en" lang="en" dir="ltr">UK</ki-option>',
+    );
+    trigger(el).focus();
+    await userEvent.keyboard('{ArrowDown}');
+
+    const row = rowAt(el, 0);
+    await expect.element(row).toBeVisible();
+    expect(row.getAttribute('aria-selected')).toBe('true');
+    expect(getComputedStyle(row).direction).toBe('rtl');
+    const text = row.querySelector('span');
+    if (!text) throw new Error('missing directional option text');
+    expect(getComputedStyle(text).direction).toBe('ltr');
+    const mark = getComputedStyle(row, '::after');
+    expect(mark.content).toBe('""');
+    expect(Number.parseFloat(mark.inlineSize)).toBeGreaterThan(0);
+
+    // The label and generated mark are the two flex items. In an RTL row
+    // the label is at the right and the generated mark is at the left.
+    const rowBounds = row.getBoundingClientRect();
+    const labelBounds = text.getBoundingClientRect();
+    expect(rowBounds.right - labelBounds.right).toBeCloseTo(
+      Number.parseFloat(getComputedStyle(row).paddingInlineStart),
+      0,
+    );
+    expect(labelBounds.left - rowBounds.left).toBeGreaterThan(
+      Number.parseFloat(getComputedStyle(row).paddingInlineEnd) +
+        Number.parseFloat(mark.inlineSize),
+    );
+  });
+
+  it('S7 S8 S33 keeps the active option through a localization update', async () => {
+    const el = await mountSelect(
+      '',
+      '<ki-option value="">All</ki-option><ki-option value="fr">France</ki-option>',
+    );
+    const control = trigger(el);
+    control.focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    const france = rowAt(el, 1);
+    await expect.element(control).toHaveAttribute('aria-activedescendant', france.id);
+
+    const all = el.querySelector('ki-option[value=""]');
+    if (!all) throw new Error('missing All option');
+    all.setAttribute('lang', 'en');
+    await expect.poll(() => rowAt(el, 0).lang).toBe('en');
+    await expect.element(control).toHaveAttribute('aria-activedescendant', france.id);
+    await userEvent.keyboard('{Enter}');
+    expect(el.value).toBe('fr');
   });
 
   it('S6 S7 opens from keyboard with aria-activedescendant in the same shadow scope', async () => {
@@ -661,7 +1186,7 @@ describe('ki-select in a real browser', () => {
     await userEvent.keyboard('{ArrowDown}{ArrowDown}');
     await expect.element(button).toHaveAttribute('aria-activedescendant', rowAt(el, 1).id);
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(listbox?.matches(':popover-open')).toBe(true);
+    await expect.poll(() => listbox?.matches(':popover-open')).toBe(true);
     await userEvent.keyboard('{Enter}');
 
     const committed = {
@@ -723,7 +1248,7 @@ describe('ki-select in a real browser', () => {
     trigger(el).focus();
     await userEvent.keyboard('{ArrowDown}{ArrowDown}');
     const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
-    expect(listbox?.matches(':popover-open')).toBe(true);
+    await expect.poll(() => listbox?.matches(':popover-open')).toBe(true);
     await userEvent.keyboard('{Escape}');
     expect(listbox?.matches(':popover-open')).toBe(false);
     expect(el.value).toBe('es');
@@ -732,6 +1257,53 @@ describe('ki-select in a real browser', () => {
 
     await userEvent.keyboard('{Escape}');
     await expect.poll(() => menu.hasAttribute('open')).toBe(false);
+  });
+
+  it('S9 dismisses Select, Menu and Dialog one layer per Escape', async () => {
+    const el = await mountSelect('value="es"');
+    const dialog = document.createElement('ki-dialog');
+    dialog.setAttribute('heading', 'Preferences');
+    const opener = Object.assign(document.createElement('button'), {
+      id: 'preferences-menu',
+      textContent: 'Settings',
+    });
+    const menu = document.createElement('ki-menu');
+    menu.setAttribute('anchor', opener.id);
+    const header = document.createElement('div');
+    header.slot = 'header';
+    header.append(el);
+    menu.append(header);
+    dialog.append(opener, menu);
+    main().append(dialog);
+    const closed = vi.fn();
+    dialog.addEventListener('ki-close', closed);
+    dialog.setAttribute('open', '');
+    const modalOpen = () => dialog.shadowRoot?.querySelector('dialog')?.matches(':modal');
+    await expect.poll(modalOpen).toBe(true);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect.poll(() => menu.hasAttribute('open')).toBe(true);
+    trigger(el).focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    const listOpen = () =>
+      el.shadowRoot?.querySelector('[role="listbox"]')?.matches(':popover-open');
+    await expect.poll(listOpen).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+    expect(listOpen()).toBe(false);
+    expect(menu.hasAttribute('open')).toBe(true);
+    expect(modalOpen()).toBe(true);
+    expect(el.value).toBe('es');
+    expect(closed).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => menu.hasAttribute('open')).toBe(false);
+    expect(modalOpen()).toBe(true);
+    expect(closed).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(modalOpen).toBe(false);
+    await expect.poll(() => closed.mock.calls.length).toBe(1);
+    expect(closed).toHaveBeenCalledWith(expect.objectContaining({ detail: { reason: 'escape' } }));
   });
 
   it.each([true, false])(
@@ -753,7 +1325,7 @@ describe('ki-select in a real browser', () => {
       trigger(el).focus();
       await userEvent.keyboard('{ArrowDown}{ArrowDown}');
       const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
-      expect(listbox?.matches(':popover-open')).toBe(true);
+      await expect.poll(() => listbox?.matches(':popover-open')).toBe(true);
       await userEvent.keyboard('{Escape}');
       expect(listbox?.matches(':popover-open')).toBe(false);
       expect(el.value).toBe('es');

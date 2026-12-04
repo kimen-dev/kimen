@@ -249,52 +249,21 @@ on children) — keeps rich content but mutates consumer-owned attributes
 and adds distribution machinery no scenario needs; rejected for v1
 (recorded as the additive path to rich option content, D1 consequence 3).
 
-## D4 — Popup positioning: CSS-only anchoring inside the component; popover/top-layer and positioning libraries rejected for v1
+## D4 — Top-layer popup with CSS anchors and a managed fallback
 
-**Decision**: the listbox positions with pure CSS inside the component's
-own box: `:host { position: relative }` (shadow-internal wrapper), listbox
-`position: absolute; inset-block-start: calc(100% +
-var(--_ki-select-listbox-offset)); inset-inline-start: 0;
-min-inline-size: 100%; max-block-size:
-var(--_ki-select-listbox-max-block-size)` with block-axis scrolling, all
-logical properties (S19/FR-014). Elevation, radius, padding and background
-come from the `--ki-select-listbox-*` tokens (D8). Opening never moves
-DOM focus (the activedescendant model, D5); the highlighted row is kept
-visible with `scrollIntoView({ block: 'nearest' })` using instant
-behavior (no smooth scrolling to suppress under reduced motion — FR-015
-holds by construction).
+The manual popover keeps the listbox above ancestor stacking contexts and
+outside overflow clipping. CSS matches the trigger width, places the popup
+at its inline start and tries alternate sides when space is limited. The
+managed path uses the shared overlay layout for viewport coordinates on
+engines that lack `anchor-size()`, `position-anchor` or `position-area`.
+It follows scroll and resize while open. Both paths use the themed gap and
+limit the listbox height so the options can scroll (S32).
 
-**Alternatives considered, with the written justification Art. IV
-demands**:
-
-(a) **floating-ui or any positioning dependency** — a new runtime
-dependency for viewport collision handling that the spec explicitly
-deferred ("Popup placement in v1 is below the trigger with CSS-only
-positioning; viewport collision handling (flipping) is a post-v1
-concern"); rejected — the dependency line in plan.md stays "none".
-
-(b) **`popover` attribute + top layer** — solves the ONE real limitation
-of in-component absolute positioning (an ancestor with clipping overflow
-can cut the open popup off) and brings built-in light dismiss. But a
-top-layer element positions against the viewport, so anchoring it to the
-trigger requires either CSS anchor positioning — NOT baseline across the
-evergreen target (no Firefox support as of this plan) — or hand-rolled
-`getBoundingClientRect` repositioning on open/scroll/resize, i.e. the
-positioning engine (a) just rejected, written by hand. Its light dismiss
-also closes on outside interaction through its own event model, which
-would duplicate and race the S20 handler. Rejected for v1; RECORDED
-upgrade path: when CSS anchor positioning is baseline across
-current + previous evergreen engines, `popover` + anchor is the additive
-route out of ancestor clipping — a rendering implementation detail with
-zero public API impact (Art. IX-safe).
-
-(c) **Portal/teleport to `document.body`** — breaks shadow encapsulation,
-part/token scoping and accessibility containment; rejected.
-
-**Documented v1 limitation** (from the spec assumption, surfaced in JSDoc
-and quickstart): an ancestor that clips overflow can clip the open popup,
-and the popup does not flip at the viewport edge. Closed state is
-`hidden` (display none) — S2's "options are hidden" is literal.
+The manual popover preserves Select's outside dismissal (S20). Focus stays
+with the combobox trigger (D5), and highlight navigation scrolls the active
+row into view. The popup remains in the shadow root for part and token
+scoping and same-root ARIA references. This uses the existing internal
+positioner with zero runtime dependencies.
 
 ## D5 — Open/close and highlight: one state machine, APG select-only keyboard transcribed to the approved contract
 

@@ -156,6 +156,39 @@ it('rebinds a missing trigger when its ID appears in the same tree', async () =>
   );
 });
 
+it('S4 leaves a stationary, partially clipped anchor idle between updates', async () => {
+  mount(`
+    <div style="position: fixed; inset: 80px auto auto 120px;
+      inline-size: 70px; block-size: 80px; overflow: clip">
+      <button id="clipped-anchor" type="button" style="position: relative;
+        inset-inline-start: -20px; inline-size: 100px">Inbox</button>
+    </div>
+    <ki-counter for="clipped-anchor" value="3"></ki-counter>
+  `);
+  const anchor = host('#clipped-anchor');
+  const counter = host('ki-counter');
+  const read = vi.spyOn(anchor, 'getBoundingClientRect');
+  const nextFrame = window.requestAnimationFrame.bind(window);
+  const frames = async () => {
+    for (let frame = 0; frame < 8; frame += 1) await new Promise(nextFrame);
+  };
+  try {
+    await expect.poll(() => counter.hasAttribute('data-anchor-positioned')).toBe(true);
+    await frames();
+    read.mockClear();
+    await frames();
+    expect(read).not.toHaveBeenCalled();
+
+    const inline = counter.style.getPropertyValue('--_counter-anchor-inline');
+    anchor.style.insetInlineStart = '-8px';
+    await expect
+      .poll(() => counter.style.getPropertyValue('--_counter-anchor-inline'))
+      .not.toBe(inline);
+  } finally {
+    read.mockRestore();
+  }
+});
+
 // Regression: a zero outset for dots once made the anchored inset invalid,
 // so a dot named by `for` stayed at its static position.
 it('anchors a dot to the top-end corner of the trigger named by its ID', async () => {
