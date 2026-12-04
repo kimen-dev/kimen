@@ -129,7 +129,8 @@ export const packageContentRules = Object.freeze({
     // Confirmed modal presentations and interior media traversal measure
     // 1,374,389 B packed and 5,573,646 B unpacked. Keep 64 B of headroom.
     // The modal presentation queue measures 1,374,487 B packed. Keep 64 B above it.
-    budget: Object.freeze({ packed: 1_374_551, unpacked: 5_573_710 }),
+    // The deferred dialog render measures 5,573,767 B unpacked. Keep 64 B above it.
+    budget: Object.freeze({ packed: 1_374_551, unpacked: 5_573_831 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

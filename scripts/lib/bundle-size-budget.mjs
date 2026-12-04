@@ -701,6 +701,13 @@ const DIALOG_PRESENTATION_QUEUE_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 107 },
 };
 
+// Waiting for the dialog render measures 2,001,680 B for MCP Apps and
+// 4,444,611 B for MCP startup. Keep 64 B above the raw measurements.
+const DIALOG_DEFERRED_RENDER_SHARED_DELTAS = {
+  mcpApps: { raw: 121 },
+  mcpServer: { raw: 121 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -767,6 +774,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DIALOG_PRESENTATION_REVIEW_SHARED_DELTAS,
     DIALOG_CONFIRMED_PRESENTATION_SHARED_DELTAS,
     DIALOG_PRESENTATION_QUEUE_SHARED_DELTAS,
+    DIALOG_DEFERRED_RENDER_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
