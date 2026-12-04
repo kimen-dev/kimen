@@ -622,7 +622,8 @@ export class KiDialog {
       return;
     }
 
-    if (this.dialog && this.host.isConnected && !this.dialog.matches(':modal')) {
+    const dialog = this.dialog;
+    if (dialog && this.host.isConnected && !dialog.matches(':modal')) {
       const newOpening = !this.opening;
       const opening = (this.opening ??= { id: ++this.lastOpeningId, invoker: this.commandInvoker });
       this.commandInvoker = undefined;
@@ -631,15 +632,28 @@ export class KiDialog {
       // the page flow, open and not modal, with the page behind it live.
       // `showModal()` throws on such a dialog, and `close()` would report a
       // close that never happened, so the stale attribute is dropped first.
-      this.dialog.removeAttribute('open');
+      dialog.removeAttribute('open');
       this.syncFooterVisibility();
+      this.releaseModal?.();
+      const release = registerOverlayModal(dialog);
+      this.releaseModal = release;
       // showModal can synchronously focus an authored target that dismisses
       // or reopens the dialog. Announce both openings in creation order.
       if (newOpening) this.openingAnnouncements.push(opening.id);
-      this.dialog.showModal();
+      try {
+        dialog.showModal();
+      } catch (error) {
+        release();
+        if (this.opening === opening) {
+          this.releaseModal = undefined;
+          this.opening = undefined;
+          this.open = false;
+        }
+        const index = this.openingAnnouncements.indexOf(opening.id);
+        if (index >= 0) this.openingAnnouncements.splice(index, 1);
+        throw error;
+      }
       if (this.opening === opening) {
-        this.releaseModal?.();
-        this.releaseModal = registerOverlayModal(this.dialog);
         this.observeBody();
         if (!this.host.hasAttribute('open')) this.host.setAttribute('open', '');
       }

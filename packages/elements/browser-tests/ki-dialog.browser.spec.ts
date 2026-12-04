@@ -969,6 +969,25 @@ describe('ki-dialog in a real browser', () => {
     await expect.poll(() => activeElementDeep()).toBe(target);
   }
 
+  it('S7 wraps both ways in a dialog opened during another modal’s autofocus', async () => {
+    cleanup();
+    const outer = await mountDialog({}, document.body, '<button autofocus>Open details</button>');
+    const inner = await mountDialog(
+      {},
+      outer,
+      '<button tabindex="0">First</button><button tabindex="0">Last</button>',
+    );
+    requireEl(outer, 'button').addEventListener('focus', () => void inner.show(), { once: true });
+
+    await outer.show();
+    await expect.poll(() => internalDialog(inner).matches(':modal')).toBe(true);
+    const first = requireEl(inner, 'button:first-child');
+    const last = requireEl(inner, 'button:last-child');
+    last.focus();
+    await tabTo(first);
+    await tabTo(last, true);
+  });
+
   it.each([true, false])(
     'S7 wraps across an inline SVG link (link first: %s)',
     async (linkFirst) => {
