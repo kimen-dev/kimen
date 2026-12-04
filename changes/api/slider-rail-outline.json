@@ -1,7 +1,7 @@
 {
-  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
   "baselineVersions": {
-    "@kimen/elements": "0.0.0"
+    "@kimen/elements": "0.9.0"
   },
   "deltas": {
     "/packages/@kimen~1elements/components/ki-slider/cssProperties/--ki-control-border-width": "350f73814bb9595220b9cafb2e9c1a25f257328a6849aae90345ba8552d06f65",

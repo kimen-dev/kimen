@@ -1,11 +1,11 @@
 {
-  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
   "baselineVersions": {
-    "@kimen/elements": "0.0.0"
+    "@kimen/elements": "0.9.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-card/attributes/variant": "c807f3d4dc3512388a721da30fb83f727d7fb2b89da839e44272c8f23492c103",
-    "/packages/@kimen~1elements/components/ki-card/properties/variant": "c807f3d4dc3512388a721da30fb83f727d7fb2b89da839e44272c8f23492c103"
+    "/packages/@kimen~1elements/components/ki-card/attributes/variant/description": "16021fce776ddadb24a7d169d1b990c3d652a5ee688efc1f3be2b6540c4587ce",
+    "/packages/@kimen~1elements/components/ki-card/properties/variant/description": "16021fce776ddadb24a7d169d1b990c3d652a5ee688efc1f3be2b6540c4587ce"
   },
   "packages": [
     "@kimen/elements"
