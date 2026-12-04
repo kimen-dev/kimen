@@ -431,6 +431,12 @@ const CATALOG_HOST_OPTIONS_SHARED_DELTAS = {
   mcpServer: { raw: 1_580 },
 };
 
+// Root catalog provenance puts MCP startup at 4,434,718 B raw and 757,905 B
+// Brotli with bundled zlib. Keep 64 B above each measurement.
+const ROOT_CATALOG_PROVENANCE_SHARED_DELTAS = {
+  mcpServer: { raw: 170, brotli: 85 },
+};
+
 // Native data leaves. Their shared Elements behaviour modules (button group
 // and pagination paint, timeline announcements) combined with the 0.9.0 focus
 // fixes bring the MCP Apps document to 1_981_472 raw bytes and kimen-mcp
@@ -840,6 +846,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_OVERLAY_COMPOSITES_SHARED_DELTAS,
     NATIVE_FORM_COMPOSITES_SHARED_DELTAS,
     CATALOG_HOST_OPTIONS_SHARED_DELTAS,
+    ROOT_CATALOG_PROVENANCE_SHARED_DELTAS,
     NATIVE_NAVIGATION_B_SHARED_DELTAS,
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
