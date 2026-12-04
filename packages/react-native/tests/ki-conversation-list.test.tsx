@@ -7,7 +7,7 @@ import { tokens as menu } from '@kimen/react-native/theme/onmars/ki-menu';
 import { tokens as item } from '@kimen/react-native/theme/onmars/ki-menu-item';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { AccessibilityInfo, Linking, Platform } from 'react-native';
 import { state } from './support.js';
 import {
   action,
@@ -177,6 +177,24 @@ it('S8 marks the current native link and routes it independently of button reque
   expect(open).not.toHaveBeenCalled();
   await fireEvent.press(action('Chart review'));
   expect(open.mock.calls).toEqual([[{ id: 'chart' }]]);
+});
+
+it('S8 opens a validated absolute destination through Linking', async () => {
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  const route = jest.fn();
+  const openConversation = jest.fn();
+  await renderNavigation(
+    <KiConversationList
+      items={[{ ...items[0], href: 'HTTPS://example.org:8443/help' }]}
+      onKiOpenConversation={openConversation}
+    />,
+    groups,
+    { onNavigate: route },
+  );
+  await fireEvent.press(screen.getByRole('link', { name: 'Release notes' }));
+  expect(open).toHaveBeenCalledWith('https://example.org:8443/help');
+  expect(route).not.toHaveBeenCalled();
+  expect(openConversation).not.toHaveBeenCalled();
 });
 
 it('S8 does not route declarative or unsupported destinations', async () => {

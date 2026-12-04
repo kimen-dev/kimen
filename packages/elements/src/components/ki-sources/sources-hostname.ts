@@ -12,7 +12,7 @@ export function hasHttpDestination(value: string): boolean {
       value,
     ) ?? [];
   if (!host || /[\p{Cc} \\]/u.test(value) || !validHttpPort(+(port ?? ''))) return false;
-  if (host.startsWith('[')) return ipv6Hostname(host.slice(1, -1)) !== undefined;
+  if (host.startsWith('[')) return ipv6Ranges(host.slice(1, -1)) !== undefined;
   try {
     const domain = decodeURIComponent(host)
       .normalize('NFKC')
@@ -21,7 +21,7 @@ export function hasHttpDestination(value: string): boolean {
     return (
       !!domain &&
       !domain.split('.').some((label) => forbiddenHost.test(label)) &&
-      ipv4OrDomain(domain) !== undefined
+      parseIpv4OrDomain(domain) !== undefined
     );
   } catch {
     return false;
@@ -102,7 +102,7 @@ function ipv4Number(part: string): number | undefined {
   return undefined;
 }
 
-function ipv4OrDomain(domain: string): string | undefined {
+function parseIpv4OrDomain(domain: string): string | number | undefined {
   const parts = domain.split('.');
   if (parts.length > 1 && parts.at(-1) === '') parts.pop();
   const last = parts.at(-1) ?? '';
@@ -118,10 +118,17 @@ function ipv4OrDomain(domain: string): string | undefined {
     if (number === undefined || number > 255) return undefined;
     address += number * 256 ** (3 - index);
   }
-  return [24, 16, 8, 0].map((shift) => (address >>> shift) & 255).join('.');
+  return address;
 }
 
-function ipv6Hostname(address: string): string | undefined {
+function ipv4OrDomain(domain: string): string | undefined {
+  const parsed = parseIpv4OrDomain(domain);
+  return typeof parsed === 'number'
+    ? [24, 16, 8, 0].map((shift) => (parsed >>> shift) & 255).join('.')
+    : parsed;
+}
+
+function ipv6Ranges(address: string): { ranges: string[]; parts: string[] } | undefined {
   if (address.includes('.')) {
     const lastColon = address.lastIndexOf(':');
     const octets = address.slice(lastColon + 1).split('.');
@@ -139,16 +146,21 @@ function ipv6Hostname(address: string): string | undefined {
   if (ranges.length > 2) return undefined;
   const parts = ranges.flatMap((range) => (range ? range.split(':') : []));
   if (parts.some((part) => !/^[\da-f]{1,4}$/iu.test(part))) return undefined;
+  if (ranges.length === 2 ? parts.length >= 8 : parts.length !== 8) return undefined;
+  return { ranges, parts };
+}
+
+function ipv6Hostname(address: string): string | undefined {
+  const parsed = ipv6Ranges(address);
+  if (!parsed) return undefined;
+  const { ranges, parts } = parsed;
   const pieces = parts.map((part) => Number.parseInt(part, 16).toString(16));
   if (ranges.length === 2) {
-    if (pieces.length >= 8) return undefined;
     pieces.splice(
       ranges[0] ? ranges[0].split(':').length : 0,
       0,
       ...Array<string>(8 - pieces.length).fill('0'),
     );
-  } else if (pieces.length !== 8) {
-    return undefined;
   }
 
   // Compress the first longest run of two or more zero pieces.

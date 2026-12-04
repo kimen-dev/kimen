@@ -21,7 +21,8 @@ import { CompositeSheet } from './composite-sheet.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import type { KiConversationListProps } from './generated/ki-conversation-list.js';
 import { resolveKiConversationListProps } from './generated/ki-conversation-list.js';
-import { navigateNative } from './navigation.js';
+import type { KiMenuSelectDetail } from './generated/ki-menu.js';
+import { dispatchNativeLink } from './navigation.js';
 import { SimpleActionMenu } from './simple-action-menu.js';
 import type { SimpleMenuAction } from './simple-action-menu.js';
 import { focusOverlayTarget } from './overlay-focus.js';
@@ -38,7 +39,7 @@ interface HistoryOptionsProps {
   ink: string;
   items: readonly SimpleMenuAction[];
   closeLabel: string;
-  onSelect: (value: string) => void;
+  onSelect: (detail: KiMenuSelectDetail) => void;
 }
 
 function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptionsProps) {
@@ -79,9 +80,7 @@ function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptio
       }
       closeLabel={closeLabel}
       placement="bottom-end"
-      onSelect={({ value }) => {
-        onSelect(value);
-      }}
+      onSelect={onSelect}
       actions={items}
     />
   );
@@ -125,7 +124,7 @@ export function KiConversationList(props: KiConversationListProps) {
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<{ id: string; draft: string }>();
   const [deleting, setDeleting] = useState<KiConversationHistoryItem>();
-  const [deleteReport, setDeleteReport] = useState<{ id: string }>();
+  const [deleteReport, setDeleteReport] = useState<string>();
   const rowTargets = useRef(new Map<string, OverlayFocusTarget>());
   const newChat = useRef<OverlayFocusTarget>(null);
   const renameTarget = useRef<string | undefined>(undefined);
@@ -136,12 +135,12 @@ export function KiConversationList(props: KiConversationListProps) {
     new Date(),
     locale,
   );
-  const headings = new Map([
-    ['pinned', pinnedLabel],
-    ['today', todayLabel],
-    ['yesterday', yesterdayLabel],
-    ['recent', recentLabel],
-  ]);
+  const headings: Record<string, string> = {
+    pinned: pinnedLabel,
+    today: todayLabel,
+    yesterday: yesterdayLabel,
+    recent: recentLabel,
+  };
   const fill = tokens['ki-conversation-list-bg'];
   const ink = tokens['ki-conversation-list-fg'];
   const gap = tokens['ki-layout-spacing-sm'];
@@ -171,9 +170,9 @@ export function KiConversationList(props: KiConversationListProps) {
   }, [editing]);
 
   useLayoutEffect(() => {
-    if (!deleteReport) return;
+    if (deleteReport === undefined) return;
     setDeleteReport(undefined);
-    onKiDelete?.(deleteReport);
+    onKiDelete?.({ id: deleteReport });
   }, [deleteReport, onKiDelete]);
 
   function manage(value: string, item: KiConversationHistoryItem) {
@@ -265,7 +264,7 @@ export function KiConversationList(props: KiConversationListProps) {
                 fontSize: tokens['ki-typography-size-caption-2'],
               }}
             >
-              {group.month ?? headings.get(group.key)}
+              {group.month ?? headings[group.key]}
             </Text>
             {group.items.map((item) => {
               const selected = isCurrentConversation(item, current);
@@ -340,8 +339,15 @@ export function KiConversationList(props: KiConversationListProps) {
                           borderStartColor: selected ? rowInk : tokens['ki-surface-transparent'],
                         }}
                         onActivate={() => {
-                          if (href) navigateNative(href, route);
-                          else onKiOpenConversation?.({ id: item.id });
+                          if (!href) {
+                            onKiOpenConversation?.({ id: item.id });
+                            return;
+                          }
+                          const scheme = /^https?:/iu.exec(href)?.[0];
+                          const destination = scheme
+                            ? scheme.toLowerCase() + href.slice(scheme.length)
+                            : href;
+                          dispatchNativeLink(destination, scheme !== undefined, route);
                         }}
                       >
                         {(color) => (
@@ -386,7 +392,7 @@ export function KiConversationList(props: KiConversationListProps) {
                             },
                             { value: 'delete', label: deleteLabel, tone: 'danger' },
                           ]}
-                          onSelect={(value) => {
+                          onSelect={({ value }) => {
                             manage(value, item);
                           }}
                         />
@@ -438,7 +444,7 @@ export function KiConversationList(props: KiConversationListProps) {
                   deleting.id,
                 );
                 close();
-                setDeleteReport({ id: deleting.id });
+                setDeleteReport(deleting.id);
               }}
             >
               {(color) => <Text style={{ color }}>{deleteLabel}</Text>}
