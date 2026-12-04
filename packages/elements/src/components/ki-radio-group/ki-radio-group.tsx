@@ -1,4 +1,5 @@
 import {
+  Build,
   AttachInternals,
   Component,
   Element,
@@ -603,6 +604,7 @@ export class KiRadioGroup {
   }
 
   private syncValidity(): void {
+    if (!Build.isBrowser) return;
     if (this.roster.length === 0) {
       return;
     }
@@ -734,7 +736,13 @@ export class KiRadioGroup {
   render() {
     const messages = {
       help: fieldText(this.helpText),
-      error: this.userInvalid ? this.message : '',
+      error: Build.isBrowser
+        ? this.userInvalid
+          ? this.message
+          : ''
+        : this.effectiveDisabled
+          ? ''
+          : fieldText(this.customError),
     };
     const labelText = fieldText(this.label);
     const hint = fieldText(this.labelHint);

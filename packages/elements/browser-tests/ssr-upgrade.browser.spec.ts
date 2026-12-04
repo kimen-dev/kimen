@@ -162,6 +162,8 @@ interface ValidationPaint {
   inputPaint: boolean;
   checkboxPaint: boolean;
   groupPaint: boolean;
+  textareaPaint: boolean;
+  selectPaint: boolean;
 }
 
 declare module 'vitest/browser' {
@@ -178,10 +180,20 @@ it.each(['disabled', 'delayed'] as const)(
   'S16: authored validation is visible and described in %s mode',
   async (mode) => {
     const validPresentation = {
-      corrections: ['Correct topic', 'Accept updates', 'Select an option'],
+      corrections: [
+        'Correct topic',
+        'Accept updates',
+        'Select an option',
+        'Correct the notes',
+        'Check this setting',
+        'Choose another country',
+        'Change your plan',
+      ],
       inputPaint: true,
       checkboxPaint: true,
       groupPaint: true,
+      textareaPaint: true,
+      selectPaint: true,
     };
     expect(await commands.ssrValidation(mode)).toEqual({
       first: validPresentation,

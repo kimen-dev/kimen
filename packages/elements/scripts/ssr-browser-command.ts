@@ -408,6 +408,10 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
         ['topic', 'textbox', 'Topic', 'Correct topic'],
         ['updates', 'checkbox', 'Updates', 'Accept updates'],
         ['regions', 'group', 'Regions', 'Select an option'],
+        ['notes', 'textbox', 'Notes', 'Correct the notes'],
+        ['enabled', 'switch', 'Enabled', 'Check this setting'],
+        ['country', 'combobox', 'Country', 'Choose another country'],
+        ['plan', 'radiogroup', 'Plan', 'Change your plan'],
       ] as const) {
         const host = fixture.locator(`#${id}`);
         await host.getByText(correction, { exact: true }).waitFor({ state: 'visible' });
@@ -432,6 +436,11 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
         checkboxPaint:
           (await border('#updates [part="control"]')) !==
           (await border('#valid-updates [part="control"]')),
+        textareaPaint:
+          (await border('#notes [part="field"]')) !== (await border('#valid-notes [part="field"]')),
+        selectPaint:
+          (await border('#country [part="trigger"]')) !==
+          (await border('#valid-country [part="trigger"]')),
         groupPaint: await fixture.locator('#regions [part="error"]').evaluate((error) => {
           const root = error.getRootNode();
           const label = root instanceof ShadowRoot ? root.querySelector('legend') : null;
@@ -442,7 +451,15 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
     const first = await read();
     if (mode === 'disabled') return { first, upgraded: null, errors };
     release();
-    await waitForUpgrade(fixture, ['ki-input', 'ki-checkbox', 'ki-checkbox-group']);
+    await waitForUpgrade(fixture, [
+      'ki-input',
+      'ki-checkbox',
+      'ki-checkbox-group',
+      'ki-textarea',
+      'ki-switch',
+      'ki-select',
+      'ki-radio-group',
+    ]);
     const upgraded = await read();
     return { first, upgraded, errors };
   }),

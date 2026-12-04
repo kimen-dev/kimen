@@ -640,6 +640,7 @@ export class KiSelect {
   }
 
   private syncValidity(): void {
+    if (!Build.isBrowser) return;
     // Disabled controls are barred from constraint validation, so a disabled
     // required-but-empty select must not stay value-missing / user-invalid
     // (codex review).
@@ -730,7 +731,13 @@ export class KiSelect {
         : this.setTriggerRef;
     const messages = {
       help: fieldText(this.helpText),
-      error: this.userInvalid ? this.message : '',
+      error: Build.isBrowser
+        ? this.userInvalid
+          ? this.message
+          : ''
+        : this.effectiveDisabled
+          ? ''
+          : fieldText(this.customError),
     };
 
     // Fixed nodes use stable keys to avoid shipping Stencil's generated hashes.

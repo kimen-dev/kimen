@@ -61,3 +61,31 @@ test('S16: authored invalid styling and a checkbox group description are present
     }
   }
 });
+
+test('S16: a textarea, switch, select and radio group announce authored errors on first paint', async () => {
+  const cases = [
+    ['ki-textarea', '<ki-textarea label="Notes" custom-error="Correct the notes"></ki-textarea>'],
+    ['ki-switch', '<ki-switch custom-error="Check this setting">Enabled</ki-switch>'],
+    [
+      'ki-select',
+      '<ki-select label="Region" custom-error="Choose another region"><ki-option value="eu">Europe</ki-option></ki-select>',
+    ],
+    [
+      'ki-radio-group',
+      '<ki-radio-group label="Plan" custom-error="Change your plan"><ki-radio value="standard">Standard</ki-radio></ki-radio-group>',
+    ],
+  ];
+  for (const [tag, markup] of cases) {
+    const authored = createFragment(markup).querySelector(tag).getAttribute('custom-error');
+    const { html } = await renderToString(markup, {
+      fullDocument: false,
+      removeUnusedStyles: false,
+    });
+    const shadow = createFragment(html).querySelector(tag).querySelector('template').content;
+    const field = shadow.querySelector('[aria-invalid="true"]');
+    const message = shadow.querySelector('[part="error"]:not([hidden])');
+    assert.ok(field, tag);
+    assert.equal(message?.textContent?.trim(), authored, tag);
+    assert.ok(field.getAttribute('aria-describedby')?.split(/\s+/u).includes(message.id), tag);
+  }
+});

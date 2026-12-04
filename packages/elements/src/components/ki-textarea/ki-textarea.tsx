@@ -1,4 +1,14 @@
-import { AttachInternals, Component, Element, Listen, Prop, State, Watch, h } from '@stencil/core';
+import {
+  Build,
+  AttachInternals,
+  Component,
+  Element,
+  Listen,
+  Prop,
+  State,
+  Watch,
+  h,
+} from '@stencil/core';
 import {
   applyFieldLengthLimit,
   CountedFieldMessage,
@@ -451,6 +461,7 @@ export class KiTextarea {
   }
 
   private syncValidity(): void {
+    if (!Build.isBrowser) return;
     if (!this.textarea?.validity) {
       return;
     }
@@ -536,7 +547,13 @@ export class KiTextarea {
     const length = this.withNativeNewlines(this.value).length;
     const messages = {
       help: fieldText(this.helpText),
-      error: this.userInvalid && !this.effectiveDisabled ? this.message : '',
+      error: Build.isBrowser
+        ? this.userInvalid && !this.effectiveDisabled
+          ? this.message
+          : ''
+        : this.effectiveDisabled
+          ? ''
+          : fieldText(this.customError),
     };
     const optionalTextareaAttributes = {
       ...(this.placeholder === undefined ? {} : { placeholder: this.placeholder }),
@@ -544,7 +561,7 @@ export class KiTextarea {
     };
 
     return (
-      <div class="root">
+      <div class="root" data-user-invalid={messages.error ? '' : undefined}>
         <label part="label" htmlFor={this.controlId}>
           {this.label}
           <LabelHint hint={fieldText(this.labelHint)} />

@@ -138,7 +138,13 @@ export const browserFixtures = {
       <ki-checkbox id="valid-updates">Valid updates</ki-checkbox>
       <ki-checkbox-group id="regions" label="Regions" custom-error="Select an option">
         <ki-checkbox value="eu">Europe</ki-checkbox>
-      </ki-checkbox-group>`,
+      </ki-checkbox-group>
+      <ki-textarea id="notes" label="Notes" custom-error="Correct the notes"></ki-textarea>
+      <ki-textarea id="valid-notes" label="Valid notes"></ki-textarea>
+      <ki-switch id="enabled" custom-error="Check this setting">Enabled</ki-switch>
+      <ki-select id="country" label="Country" value="es" custom-error="Choose another country"><ki-option value="es">Spain</ki-option></ki-select>
+      <ki-select id="valid-country" label="Valid country"><ki-option value="es">Spain</ki-option></ki-select>
+      <ki-radio-group id="plan" label="Plan" custom-error="Change your plan"><ki-radio value="standard">Standard</ki-radio></ki-radio-group>`,
     ),
     registration: lazyRegistration,
   },

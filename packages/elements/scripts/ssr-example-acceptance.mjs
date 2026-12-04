@@ -17,6 +17,27 @@ function documentHtml(markup) {
     : `<!doctype html><html lang="en"><head><title>Example</title></head><body>${markup}</body></html>`;
 }
 
+function assertAuthoredErrors(authored, output) {
+  for (const [index, control] of authored.querySelectorAll('[custom-error]').entries()) {
+    const expected = control.getAttribute('custom-error')?.trim();
+    if (
+      !expected ||
+      (control.hasAttribute('disabled') && control.getAttribute('disabled') !== 'false')
+    )
+      continue;
+    const host = output.querySelectorAll('[custom-error]')[index];
+    const shadow = host?.querySelector('template')?.content;
+    const field = shadow?.querySelector('[aria-invalid="true"]');
+    const message = shadow?.querySelector('[part="error"]:not([hidden])');
+    assert.ok(field, `${control.localName} must announce the authored error`);
+    assert.equal(message?.textContent?.trim(), expected, control.localName);
+    assert.ok(
+      field.getAttribute('aria-describedby')?.split(/\s+/u).includes(message.id),
+      control.localName,
+    );
+  }
+}
+
 for (const { name, markup } of exampleFixtures) {
   const tags = new Set(
     Array.from(createFragment(markup).querySelectorAll('*'), (node) => node.localName),
@@ -28,6 +49,7 @@ for (const { name, markup } of exampleFixtures) {
       const result = await renderToString(input, { ...options, fullDocument });
       assert.deepEqual(result.diagnostics, []);
       const output = createFragment(result.html);
+      assertAuthoredErrors(authored, output);
       for (const tag of tags) {
         if (tag.startsWith('ki-')) {
           assert.ok(
