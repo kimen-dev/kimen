@@ -13,7 +13,7 @@ import { HydratedHost } from './next-client.js';
 
 interface ServerComponentOptions {
   tagName: string;
-  properties: Record<string, string>;
+  propertiesByTag: Record<string, Record<string, string>>;
   hydrateModule: {
     renderToString: typeof renderToString;
     serializeProperty: (value: unknown) => string | number | boolean;
@@ -167,6 +167,7 @@ function setAttribute(node: HTMLElement | SVGElement, name: string, value: unkno
 function appendSlots(
   host: HTMLElement | SVGElement,
   children: ReactNode,
+  applyAttribute: typeof setAttribute,
   selected?: ReadonlySet<string>,
 ) {
   Children.forEach(children, (child) => {
@@ -175,7 +176,7 @@ function appendSlots(
     } else if (isValidElement<Record<string, unknown>>(child)) {
       const { children: content, ...props } = child.props;
       if (child.type === Fragment) {
-        appendSlots(host, content as ReactNode, selected);
+        appendSlots(host, content as ReactNode, applyAttribute, selected);
         return;
       }
       if (typeof child.type !== 'string') {
@@ -198,7 +199,7 @@ function appendSlots(
         props['value'] = initialValue;
       }
       if (tag === 'option' && selected) delete props['selected'];
-      for (const [name, value] of Object.entries(props)) setAttribute(node, name, value);
+      for (const [name, value] of Object.entries(props)) applyAttribute(node, name, value);
       if (tag === 'textarea') {
         const text = initialValue ?? content;
         if (text != null) {
@@ -219,7 +220,7 @@ function appendSlots(
           tag === 'select' && initialValue != null
             ? new Set((Array.isArray(initialValue) ? initialValue : [initialValue]).map(String))
             : selected;
-        appendSlots(node, content as ReactNode, options);
+        appendSlots(node, content as ReactNode, applyAttribute, options);
       }
       if (tag === 'option') {
         const explicitValue = node.getAttribute('value');
@@ -305,10 +306,26 @@ export function createServerComponent<
   ClientOnly extends PropertyKey = never,
 >({
   tagName,
-  properties,
+  propertiesByTag,
   hydrateModule,
   serializeShadowRoot,
 }: ServerComponentOptions): ServerComponent<Props, ClientOnly> {
+  const applyAttribute: typeof setAttribute = (node, name, value) => {
+    const properties =
+      node.namespaceURI !== svgNamespace && Object.hasOwn(propertiesByTag, node.localName)
+        ? propertiesByTag[node.localName]
+        : undefined;
+    if (value != null && properties) {
+      const attribute = Object.hasOwn(properties, name)
+        ? properties[name]
+        : Object.values(properties).find((attribute) => attribute === name);
+      if (attribute !== undefined) {
+        node.setAttribute(attribute, String(hydrateModule.serializeProperty(value)));
+        return;
+      }
+    }
+    setAttribute(node, name, value);
+  };
   return async ({ ssrContext, ...props }) => {
     const attributes: Record<string, string> = {};
     const authoredStyle = (props as { style?: CSSProperties }).style;
@@ -323,12 +340,8 @@ export function createServerComponent<
         const host = document.querySelector<HTMLElement>(tagName);
         if (!host) throw new Error(`SSR render returned no ${tagName} host`);
         for (const [name, value] of Object.entries(props)) {
-          if (name === 'children') appendSlots(host, value as ReactNode);
-          else if (value != null && Object.hasOwn(properties, name)) {
-            const attribute = properties[name];
-            if (attribute !== undefined)
-              host.setAttribute(attribute, String(hydrateModule.serializeProperty(value)));
-          } else setAttribute(host, name, value);
+          if (name === 'children') appendSlots(host, value as ReactNode, applyAttribute);
+          else applyAttribute(host, name, value);
         }
         if (authoredStyle) initialStyle = reactStyle(host.style.cssText);
         if (ssrContext) detachContext = attachRenderContext(host, ssrContext);
