@@ -490,9 +490,11 @@ Feature: Select
   reading `value` returns the empty string. An explicit empty HTML value or
   property write selects the matching option once available, including
   when the property already reads the empty string. A property written before
-  definition determines the live selection on upgrade. The authored attribute
-  supplies the reset value. Omission leaves the placeholder and no submitted
-  form entry (S34).
+  definition determines the live selection on upgrade, and a later write can
+  still determine the first selection while the component loads. This applies to
+  the per-tag modules, npm loader, and site's lazy bundle. The authored attribute
+  supplies the reset value. Omission leaves the placeholder and no submitted form
+  entry (S34).
 - **FR-005**: A user commit MUST dispatch composed `input` and `change`
   events that cross the shadow boundary, with native-select parity;
   no component-specific `ki-` events are introduced in v1. Only user
