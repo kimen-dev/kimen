@@ -1,7 +1,7 @@
 {
-  "revision": "db7d86656a48228a2d482ef6677080c51798ee4b",
+  "revision": "786d6eb5db6b6a561504f4ee12009418335317b1",
   "sha256": {
-    "base.css": "2530aca9815abb61a51f584bc472dcee31f3affccdc82326a2b7df05d940d26c",
+    "base.css": "ae6c78d66c3ef12c7d6489924899dea29339971f927c62fb7868b2ab3879fc5b",
     "core.css": "bf7208923ae793d2cd21ff914d3a91e82ce8b763d650a87d6fde090002a0138b",
     "ki-accordion.css": "536a75e08b67d6deca57bd21b9cf9c3871a7d097f1f5c24773dff77bb5f4134a",
     "ki-ai-label.css": "97ff41d9e6e5d9d54817fed9c42d0d739408caca39cbbf9c69db52dfb824098a",
