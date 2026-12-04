@@ -790,7 +790,7 @@ describe('ki-dialog in a real browser', () => {
   });
 
   it.each([false, true])(
-    'S1 S19 drains requests made during beforetoggle (veto: %s)',
+    'S1 S19 S25 drains requests made during beforetoggle (veto: %s)',
     async (veto) => {
       cleanup();
       const el = await mountDialog();
@@ -1088,7 +1088,7 @@ describe('ki-dialog in a real browser', () => {
   }
 
   it.each(['autofocus', 'beforetoggle'] as const)(
-    'S7 presents a dialog requested during another modal’s %s on top and wraps both ways',
+    'S7 S25 presents a dialog requested during another modal’s %s on top and wraps both ways',
     async (reentry) => {
       cleanup();
       const outer = await mountDialog(

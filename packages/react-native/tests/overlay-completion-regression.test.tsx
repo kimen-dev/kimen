@@ -48,25 +48,46 @@ it('S19 does not announce a native dialog until it receives onShow', async () =>
   expect(confirm).toHaveBeenCalledTimes(1);
 });
 
-it('S19 finishes announcing an opening before draining actions from onShow', async () => {
-  const events: string[] = [];
-  await renderOverlay(
-    <KiDialog
-      heading="Archive"
-      open
-      confirmLabel="Apply"
-      onKiOpen={() => {
-        events.push('open');
-        confirm();
-        events.push('announced');
-      }}
-      onKiConfirm={() => events.push('confirm')}
-    />,
-  );
-  const confirm = action('Apply').props.onAccessibilityTap as () => void;
-  await fireEvent(modal(), 'show');
-  expect(events).toEqual(['open', 'announced', 'confirm']);
-});
+it.each(['confirm then close', 'close then confirm'] as const)(
+  'S19 S25 queues %s requested from the native opening callback',
+  async (order) => {
+    jest.useFakeTimers();
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const events: string[] = [];
+    const initialFocus = jest.fn();
+    await renderOverlay(
+      <KiDialog
+        heading="Archive"
+        open
+        confirmLabel="Apply"
+        initialFocus={initialFocus}
+        onKiOpen={() => {
+          events.push('open');
+          if (order === 'close then confirm') {
+            close();
+            confirm();
+          } else {
+            confirm();
+            close();
+          }
+          events.push('announced');
+        }}
+        onKiConfirm={() => events.push('confirm')}
+        onKiClose={() => events.push('close')}
+      />,
+    );
+    const confirm = action('Apply').props.onAccessibilityTap as () => void;
+    const close = action('Close').props.onAccessibilityTap as () => void;
+    await fireEvent(modal(), 'show');
+    await act(() => jest.runOnlyPendingTimersAsync());
+    expect(events).toEqual(
+      order === 'close then confirm'
+        ? ['open', 'announced', 'close']
+        : ['open', 'announced', 'confirm', 'close'],
+    );
+    expect(initialFocus).not.toHaveBeenCalled();
+  },
+);
 
 it.each([false, true])(
   'S8 restores a lone iOS opening without entering an exiting modal (motion: %s)',

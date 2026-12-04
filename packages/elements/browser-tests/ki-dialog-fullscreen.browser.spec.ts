@@ -216,7 +216,7 @@ it.each([
   },
 );
 
-it('S19 announces the opening before processing Confirm from autofocus', async () => {
+it('S19 S25 announces the opening before processing Confirm from autofocus', async () => {
   const dialog = mount('always', 'Save');
   const field = dialog.querySelector('input');
   if (!field) throw new Error('Missing autofocus field');
@@ -241,6 +241,44 @@ it('S19 announces the opening before processing Confirm from autofocus', async (
   expect(events).toEqual(['open', 'confirm']);
   expect(save.mock.calls).toEqual([[openingId]]);
 });
+
+it.each([
+  ['confirm then close', false, ['open', 'confirm', 'close']],
+  ['close then confirm', false, ['open', 'close']],
+  ['confirm then close', true, []],
+  ['close then confirm', true, []],
+] as const)(
+  'S25 handles %s during opening beforetoggle (veto: %s)',
+  async (order, veto, expected) => {
+    const dialog = mount('always', 'Save');
+    await expect.poll(() => dialog.shadowRoot?.querySelector('[data-confirm]')).toBeTruthy();
+    const modal = part(dialog, 'dialog');
+    const events: string[] = [];
+    dialog.addEventListener('ki-open', () => events.push('open'));
+    dialog.addEventListener('ki-confirm', () => events.push('confirm'));
+    dialog.addEventListener('ki-close', () => events.push('close'));
+    modal.addEventListener(
+      'beforetoggle',
+      (event) => {
+        if (veto) event.preventDefault();
+        const confirm = () =>
+          dialog.shadowRoot?.querySelector<HTMLElement>('[data-confirm]')?.click();
+        if (order === 'close then confirm') {
+          void dialog.close();
+          confirm();
+        } else {
+          confirm();
+          void dialog.close();
+        }
+      },
+      { once: true },
+    );
+
+    await dialog.show();
+    expect(modal.matches(':modal')).toBe(false);
+    await expect.poll(() => events).toEqual(expected);
+  },
+);
 
 it.each([false, true])(
   'S7 S19 announces the opening before the autofocus close request (veto: %s)',
