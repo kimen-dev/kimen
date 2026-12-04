@@ -16,6 +16,15 @@ const themes = entries.filter((entry) => /^\.\/theme\/[^/]+$/u.test(entry));
 if (!tags.length || !themes.length) throw new Error('Expected native components and theme entries');
 
 const examples = await collectFixtures(manifest, native, elements);
+const drawerExamples = examples['ki-drawer'];
+const editDrawerIndex = drawerExamples.findIndex(({ props }) => props.heading === 'Edit incident');
+if (editDrawerIndex < 0) throw new Error('Missing Edit incident drawer fixture');
+const editDrawer = drawerExamples[editDrawerIndex];
+// Keep Next state available as the screen-reader focus target when this opens.
+drawerExamples.splice(editDrawerIndex, 0, {
+  ...editDrawer,
+  props: { ...editDrawer.props, heading: 'Non-modal drawer', modal: false, open: true },
+});
 const pages = tags.map((tag) => ({
   tag,
   examples: examples[tag],

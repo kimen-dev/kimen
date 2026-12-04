@@ -41,6 +41,10 @@ Leave the gallery in Expo Go and stop Metro. Launch again in LTR mode and scan t
 KIMEN_GALLERY_DIRECTION=ltr npx expo start --go
 ```
 
+## Review non-modal drawer focus
+
+On iOS with VoiceOver and Android with TalkBack, open `ki-drawer` on its first state. Focus and activate **Next state**. The **Non-modal drawer** should already be open, with screen-reader focus still on **Next state**. Move to **Page action** and activate it. The action should become selected while the drawer stays open. Record each result under `103-ki-drawer S19` in the device checklist.
+
 ## Review image fixtures
 
 On iOS and Android, open `ki-image`. **Square crop** fills its square with the hills image. **Whole image** shows the entire wide image inside the square. **Source refused** shows the fallback. Expo Go loads the hills PNG from the Metro server used for the QR code.

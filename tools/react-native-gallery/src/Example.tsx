@@ -301,7 +301,8 @@ function ValueExample({ node, event }: { readonly node: FixtureNode; readonly ev
 }
 
 function OverlayExample({ node }: { readonly node: FixtureNode }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(node.props['open'] === true);
+  const [pageSelected, setPageSelected] = useState(false);
   const [status, setStatus] = useState<string>();
   const openerRef = useRef<ComponentRef<typeof Pressable>>(null);
   const close = () => setOpen(false);
@@ -330,6 +331,13 @@ function OverlayExample({ node }: { readonly node: FixtureNode }) {
   });
   return (
     <>
+      {node.tag === 'ki-drawer' && node.props['modal'] === false && (
+        <Action
+          label={copy.drawerPageAction}
+          selected={pageSelected}
+          onPress={() => setPageSelected((selected) => !selected)}
+        />
+      )}
       <Action
         label={copy.open}
         onPress={() => {

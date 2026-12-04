@@ -597,13 +597,34 @@ it('S1 follows authored pagination links within the gallery', async () => {
 it.each(['Cancel', 'Save'])('S1 the drawer %s action closes the edit fixture', async (name) => {
   await render(<Gallery />);
   await openComponent('ki-drawer');
-  await advanceExamples(1);
+  await advanceExamples(2);
   await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+  await act(async () => {
+    await jest.runAllTimersAsync();
+  });
+  expect(screen.getByText('Edit incident')).toBeVisible();
   await fireEvent.press(screen.getByRole('button', { name }));
   await act(async () => {
     await jest.runAllTimersAsync();
   });
   expect(screen.queryByText('Edit incident')).toBeNull();
+});
+
+it('S4 exposes the initially open non-modal drawer for the S19 focus check', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-drawer');
+  await advanceExamples(1);
+  await act(async () => {
+    await jest.runAllTimersAsync();
+  });
+  expect(screen.getByText('Non-modal drawer')).toBeVisible();
+  const pageAction = screen.getByRole('button', { name: 'Page action', selected: false });
+  expect(pageAction).toHaveProp('focusable', true);
+  await fireEvent.press(pageAction);
+  expect(screen.getByRole('button', { name: 'Page action', selected: true })).toBeVisible();
+  expect(screen.getByText('Non-modal drawer')).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+  expect(screen.getByRole('checkbox', { name: /^103-ki-drawer S19\./u })).toBeVisible();
 });
 
 it('S1 the drawer Email action presents a local demo result', async () => {
