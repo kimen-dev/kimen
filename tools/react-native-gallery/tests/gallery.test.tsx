@@ -556,29 +556,49 @@ it('S1 follows authored pagination links within the gallery', async () => {
   expect(screen.getByRole('link', { name: '2', selected: false })).toBeVisible();
 });
 
-it.each(['Cancel', 'Save'])('S1 the drawer %s action closes the edit fixture', async (name) => {
+it('S1 animates the drawer to full opacity and removes it after closing', async () => {
+  // Frame timers may be virtual even when the host still supplies a real Date.
+  jest.useFakeTimers({ doNotFake: ['Date'] });
   await render(<Gallery />);
   await openComponent('ki-drawer');
   await advanceExamples(2);
+  const drawer = () =>
+    screen.getByTestId('example:ki-drawer').queryAll((node) => node.props['role'] === 'dialog')[0];
   await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+  expect(drawer()).toHaveStyle({ opacity: 0 });
   await act(async () => {
-    await jest.runAllTimersAsync();
+    await jest.advanceTimersByTimeAsync(500);
   });
+  expect(drawer()).toHaveStyle({ opacity: 1 });
+  expect(screen.getByText('Edit incident')).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(500);
+  });
+  expect(screen.queryByText('Edit incident', { includeHiddenElements: true })).toBeNull();
+});
+
+async function showDrawerWithReducedMotion() {
+  await render(<Gallery />);
+  await openComponent('ki-drawer');
+  const appearance = () => screen.getByRole('button', { name: copy.settings });
+  await fireEvent.press(appearance());
+  await fireEvent.press(screen.getByRole('checkbox', { name: copy.motion, checked: false }));
+  await fireEvent.press(appearance());
+}
+
+it.each(['Cancel', 'Save'])('S1 the drawer %s action closes the edit fixture', async (name) => {
+  await showDrawerWithReducedMotion();
+  await advanceExamples(2);
+  await fireEvent.press(screen.getByRole('button', { name: copy.open }));
   expect(screen.getByText('Edit incident')).toBeVisible();
   await fireEvent.press(screen.getByRole('button', { name }));
-  await act(async () => {
-    await jest.runAllTimersAsync();
-  });
   expect(screen.queryByText('Edit incident')).toBeNull();
 });
 
 it('S4 exposes the initially open non-modal drawer for the S19 focus check', async () => {
-  await render(<Gallery />);
-  await openComponent('ki-drawer');
+  await showDrawerWithReducedMotion();
   await advanceExamples(1);
-  await act(async () => {
-    await jest.runAllTimersAsync();
-  });
   expect(screen.getByText('Non-modal drawer')).toBeVisible();
   const pageAction = screen.getByRole('button', { name: 'Page action', selected: false });
   expect(pageAction).toHaveProp('focusable', true);
