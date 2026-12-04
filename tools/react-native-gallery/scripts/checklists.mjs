@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+const explicitDeviceCheck = /^\*\*Device check\.\*\*\s+/u;
 const deviceOutcome =
   /\b(?:device|hardware|voiceover|talkback|screen.reader|full keyboard|d-pad|actual speech|(?:font|text)[ -]scal(?:e|ing))\b|\b200\s*%/iu;
 
@@ -14,9 +15,10 @@ export function deviceChecks(tag, traceability, workspace) {
     for (const [, scenario, outcome] of section.matchAll(
       /^\| (S\d+) \| (?:Adapted|Applies) \| (.+) \|$/gmu,
     )) {
-      if (!deviceOutcome.test(outcome)) continue;
+      if (!explicitDeviceCheck.test(outcome) && !deviceOutcome.test(outcome)) continue;
       const id = `${spec} ${scenario}`;
-      checks.set(id, { id, outcome: outcome.replaceAll('`', '') });
+      const instruction = outcome.replace(explicitDeviceCheck, '').replaceAll('`', '');
+      checks.set(id, { id, outcome: instruction });
     }
   }
   return [...checks.values()];

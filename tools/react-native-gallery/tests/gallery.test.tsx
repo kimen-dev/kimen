@@ -277,3 +277,17 @@ it('S5 returns from the device checklist to the same example state', async () =>
   expect(screen.getByText(/^State 2 of /u)).toBeVisible();
   expect(screen.getByRole('button', { name: 'secondary' })).toBeVisible();
 });
+
+it('S4 lists the drawer handle and scrim gesture outcomes', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-drawer');
+  await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+  for (const name of [
+    '103-ki-drawer S5. Swipe down from the handle. The bottom drawer closes.',
+    '103-ki-drawer S6. Try a short or sideways gesture on the handle. The bottom drawer stays open.',
+    '103-ki-drawer S16. Start a press in the drawer and release it on the scrim. The drawer stays open.',
+  ]) {
+    await fireEvent.press(screen.getByRole('checkbox', { name, checked: false }));
+    expect(screen.getByRole('checkbox', { name, checked: true })).toBeVisible();
+  }
+});
