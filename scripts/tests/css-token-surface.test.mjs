@@ -1,8 +1,12 @@
 // @spec:018-project-integrity-hardening#S10
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
+import { lightConfig } from '../../packages/tokens/style-dictionary.config.mjs';
 import { buildPublicStylesheetSurface } from '../lib/css-token-surface.mjs';
+import { loadOrderedTokenInventory } from '../lib/token-inventory.mjs';
 
 const publicExport = (target) => ({ target, deprecatedSince: null, replacement: null });
 
@@ -361,6 +365,57 @@ test('the anchor button sheet consumes public button tokens on scoped links', ()
     /unsupported button token/u,
   );
   assert.throws(() => build(rule.replace('background-color', token)), /must not publish token/u);
+});
+
+test('native control sheets record only opted-in selectors and read public tokens', () => {
+  const subpath = './css/native-chip';
+  const target = './css/native-chip.css';
+  const token = '--ki-chip-bg';
+  const rule = `input:is([type="checkbox"], [type="radio"]):checked
+    + label[data-ki-chip="filter"][data-ki-size="sm"] { background-color: var(${token}); }`;
+  const build = (css) =>
+    buildPublicStylesheetSurface({
+      packageExports: { [subpath]: publicExport(target) },
+      publicTokenNames: [token],
+      stylesheetSources: { [subpath]: css },
+    });
+
+  const wrapper = 'span[data-ki-chip-filter] { position: relative; }';
+  assert.deepEqual(build(`${rule} ${wrapper}`)[subpath], {
+    target,
+    nativeControls: true,
+    attributeValues: {
+      'data-ki-chip': ['filter'],
+      'data-ki-chip-filter': [],
+      'data-ki-size': ['sm'],
+    },
+  });
+  assert.throws(() => build(rule.replace('] {', '], label {')), /unscoped selector/u);
+  assert.throws(() => build(rule.replace(token, '--ki-unknown')), /reads unknown token/u);
+  assert.throws(() => build(rule.replace('background-color', token)), /must not publish token/u);
+});
+
+test('the published native choices stylesheet reads only public tokens', async () => {
+  const subpath = './css/native-choices';
+  const target = './css/native-choices.css';
+  const tokenPackage = new URL('../../packages/tokens/', import.meta.url);
+  const [inventory, css] = await Promise.all([
+    loadOrderedTokenInventory({
+      workspaceRoot: fileURLToPath(new URL('../../', import.meta.url)),
+      tokenPackageRoot: fileURLToPath(tokenPackage),
+      configurations: [
+        { id: 'onmars-light', theme: 'onmars', scheme: 'light', config: lightConfig },
+      ],
+    }),
+    readFile(new URL(target, tokenPackage), 'utf8'),
+  ]);
+
+  const surface = buildPublicStylesheetSurface({
+    packageExports: { [subpath]: publicExport(target) },
+    publicTokenNames: inventory.publicTokens.map(({ cssName }) => cssName),
+    stylesheetSources: { [subpath]: css },
+  });
+  assert.equal(surface[subpath].nativeControls, true);
 });
 
 test('[S10] the page contract may only consume public tokens', () => {

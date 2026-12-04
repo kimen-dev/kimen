@@ -654,6 +654,52 @@ test('chroma separates neutral inks and surfaces from brand and tone colours', (
 // a named failure of that mode, and only of that mode.
 const built = (name) => readFileSync(new URL(`../dist/css/${name}`, import.meta.url), 'utf8');
 
+test('native invalid borders clear the control floor across the surface scale', () => {
+  const edgeTokens = new Set();
+  for (const [sheet, expectedEdges] of [
+    ['native-fields', 3],
+    ['native-chip', 1],
+    ['native-choices', 1],
+  ]) {
+    const css = readFileSync(new URL(`../css/${sheet}.css`, import.meta.url), 'utf8');
+    const invalidEdges = [
+      ...css.matchAll(
+        /[^{}]*:user-invalid[^{}]*\{[^{}]*?(?:--_ki-native-field-border|border-color): var\((--ki-[a-z-]+)\)/gu,
+      ),
+    ];
+    assert.equal(invalidEdges.length, expectedEdges, sheet);
+    for (const [, token] of invalidEdges) edgeTokens.add(token);
+  }
+
+  const base = built('tokens.css');
+  for (const [theme, css] of [
+    ['onmars', base],
+    ['material3', `${base}\n${built('tokens.material3.css')}`],
+    ['orbit', `${base}\n${built('tokens.orbit.css')}`],
+  ]) {
+    for (const { name, activation } of CONTEXTS) {
+      const floor = name === 'contrast-more' ? 4.5 : 3;
+      for (const [scheme, declarations] of Object.entries(
+        collectSchemeDeclarations(css, activation),
+      )) {
+        for (const token of edgeTokens) {
+          const border = resolveColour(token, declarations);
+          for (const surface of ['base', 's0', 's1', 's2', 's3']) {
+            const ratio = contrastRatio(
+              border,
+              resolveColour(`--ki-surface-${surface}`, declarations),
+            );
+            assert.ok(
+              ratio >= floor,
+              `${theme}/${scheme}/${name}: ${token} on ${surface} is ${ratio.toFixed(2)}:1, expected ${floor}:1`,
+            );
+          }
+        }
+      }
+    }
+  }
+});
+
 test('S30: the built onmars select listbox matches the opaque combobox surface in both schemes', () => {
   const schemes = collectSchemeDeclarations(built('tokens.css'));
   for (const [scheme, declarations] of Object.entries(schemes)) {

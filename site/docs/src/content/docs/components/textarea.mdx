@@ -72,6 +72,27 @@ localize the default length error.
 
 `help-text` supplies the accessible description for both fields.
 
+## Without JavaScript
+
+Load `@kimen/tokens/css/native-fields` with `css/core` and
+`css/ki-textarea`, or with the full token sheet. Place the initial value
+between the tags. The browser restores that value on form reset.
+
+```html
+<div data-ki-field>
+  <label for="notes">Notes</label>
+  <textarea data-ki-textarea id="notes" name="notes" rows="3"
+    aria-invalid="true" aria-describedby="notes-hint notes-error">Office</textarea>
+  <p data-ki-description id="notes-hint">Include an address for the visit.</p>
+  <p data-ki-error id="notes-error">Add the street and number.</p>
+</div>
+```
+
+Set `data-ki-size` from `xs` through `xl` for typography and spacing.
+`rows` controls the starting height, and the browser provides a resize
+handle where supported. Validate a soft length limit on the server and
+return the authored error. HTML `maxlength` enforces a hard limit.
+
 ## API reference
 
 <CemApi tag="ki-textarea" />

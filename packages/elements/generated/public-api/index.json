@@ -4061,6 +4061,36 @@
             "replacement": null,
             "target": "./dist/css/tokens.material3.css"
           },
+          "./css/native-chip": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./css/native-chip.css"
+          },
+          "./css/native-chip.css": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./css/native-chip.css"
+          },
+          "./css/native-choices": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./css/native-choices.css"
+          },
+          "./css/native-choices.css": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./css/native-choices.css"
+          },
+          "./css/native-fields": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./css/native-fields.css"
+          },
+          "./css/native-fields.css": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./css/native-fields.css"
+          },
           "./css/onmars-fonts.css": {
             "deprecatedSince": null,
             "replacement": null,
@@ -4246,6 +4276,78 @@
               }
             },
             "target": "./dist/css/tokens.material3.css"
+          },
+          "./css/native-chip": {
+            "declaration": "./css/css.d.ts",
+            "symbols": {
+              "default": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "declare const stylesheet: string;"
+              }
+            },
+            "target": "./css/native-chip.css"
+          },
+          "./css/native-chip.css": {
+            "declaration": "./css/css.d.ts",
+            "symbols": {
+              "default": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "declare const stylesheet: string;"
+              }
+            },
+            "target": "./css/native-chip.css"
+          },
+          "./css/native-choices": {
+            "declaration": "./css/css.d.ts",
+            "symbols": {
+              "default": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "declare const stylesheet: string;"
+              }
+            },
+            "target": "./css/native-choices.css"
+          },
+          "./css/native-choices.css": {
+            "declaration": "./css/css.d.ts",
+            "symbols": {
+              "default": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "declare const stylesheet: string;"
+              }
+            },
+            "target": "./css/native-choices.css"
+          },
+          "./css/native-fields": {
+            "declaration": "./css/css.d.ts",
+            "symbols": {
+              "default": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "declare const stylesheet: string;"
+              }
+            },
+            "target": "./css/native-fields.css"
+          },
+          "./css/native-fields.css": {
+            "declaration": "./css/css.d.ts",
+            "symbols": {
+              "default": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "declare const stylesheet: string;"
+              }
+            },
+            "target": "./css/native-fields.css"
           },
           "./css/onmars-fonts.css": {
             "declaration": "./css/css.d.ts",
@@ -113775,6 +113877,54 @@
               }
             },
             "target": "./dist/css/tokens.material3.css"
+          },
+          "./css/native-chip": {
+            "attributeValues": {
+              "data-ki-chip": [
+                "filter"
+              ],
+              "data-ki-chip-filter": [],
+              "data-ki-size": [
+                "sm"
+              ]
+            },
+            "nativeControls": true,
+            "target": "./css/native-chip.css"
+          },
+          "./css/native-choices": {
+            "attributeValues": {
+              "data-ki-choice": [
+                "checkbox",
+                "radio",
+                "switch"
+              ],
+              "data-ki-indicator": [],
+              "data-ki-size": [
+                "lg",
+                "sm",
+                "xl"
+              ]
+            },
+            "nativeControls": true,
+            "target": "./css/native-choices.css"
+          },
+          "./css/native-fields": {
+            "attributeValues": {
+              "data-ki-description": [],
+              "data-ki-error": [],
+              "data-ki-field": [],
+              "data-ki-input": [],
+              "data-ki-select": [],
+              "data-ki-size": [
+                "lg",
+                "sm",
+                "xl",
+                "xs"
+              ],
+              "data-ki-textarea": []
+            },
+            "nativeControls": true,
+            "target": "./css/native-fields.css"
           }
         },
         "tokens": {
@@ -143881,5 +144031,5 @@
       }
     }
   },
-  "surfaceSha256": "b065e2f8d02a9223d62a7f75d074d6370c51962a4db45a0e130934bab4965b38"
+  "surfaceSha256": "67469f246b964c43254b2fdf1051d04754fce6655084fed9603bcf65228068d5"
 }

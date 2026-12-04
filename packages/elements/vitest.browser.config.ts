@@ -12,6 +12,10 @@ import { auditDocExample } from './scripts/doc-example-browser-command.ts';
 import { followDocPagination } from './scripts/doc-pagination-browser-command.ts';
 import { loaderBrowserPlugin } from './scripts/loader-browser-plugin.mjs';
 import { measureThemeFonts } from './scripts/measure-theme-fonts.ts';
+import {
+  type NativeControlProbe,
+  nativeControlsWithoutJavaScript,
+} from './scripts/native-controls-browser-command.ts';
 import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
 import {
   ssrBadgePilot,
@@ -792,6 +796,10 @@ export default defineConfig({
         resetPointer: defineBrowserCommand(async ({ page }) => {
           await page.mouse.move(0, 0);
         }),
+        nativeControlsWithoutJavaScript: defineBrowserCommand(
+          ({ page }, css: string, markup: string, probe: NativeControlProbe) =>
+            nativeControlsWithoutJavaScript(page, css, markup, probe),
+        ),
         nativeAnchorWithoutJavaScript: defineBrowserCommand(async ({ page }, css: string) => {
           return withIsolatedPage(
             page,

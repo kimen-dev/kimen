@@ -24,7 +24,7 @@ const harnessPath = join(browserTestsDirectory, 'visual/harness.ts');
 const readmePath = join(browserTestsDirectory, 'README.md');
 const screenshotsDirectory = join(browserTestsDirectory, '__screenshots__');
 
-const VISUAL_SPEC = /^ki-[a-z0-9-]+\.visual(?:\.dark)?\.browser\.spec\.ts$/u;
+const VISUAL_SPEC = /^(?:ki-[a-z0-9-]+|native-controls)\.visual(?:\.dark)?\.browser\.spec\.ts$/u;
 // The release matrix runs the whole browser suite, visual specs included, on
 // all three engines, and a capture compares only against the baseline of its
 // own engine: every engine needs its own committed set. The release workflow
@@ -127,6 +127,24 @@ test('the code block gallery requires both themes in both schemes', () => {
     'ki-code-block-onmars-dark-gallery-chromium-linux.png',
     'ki-code-block-material3-dark-gallery-chromium-linux.png',
   ]);
+});
+
+test('the native controls audit discovers all twelve Linux comparisons', async () => {
+  const specs = specsFor('native-controls');
+  const discovered = await visualSpecFiles();
+  assert.deepEqual(
+    discovered.filter((spec) => specs.includes(spec)),
+    specs.toSorted(),
+  );
+
+  const expected = ['chromium', 'firefox', 'webkit'].flatMap((engine) =>
+    ['light', 'dark'].flatMap((scheme, index) =>
+      ['onmars', 'material3'].map(
+        (theme) => `${specs[index]}/native-controls-${theme}-${scheme}-gallery-${engine}-linux.png`,
+      ),
+    ),
+  );
+  assert.deepEqual(missingLinuxBaselines(specs, new Map()), expected);
 });
 
 test('a deleted linux baseline is detected by the armed audit', () => {
