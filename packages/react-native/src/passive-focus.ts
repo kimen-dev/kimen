@@ -9,12 +9,18 @@ export type PassiveFocusProps = Pick<
 const passive = { focusable: false } as const;
 
 // Android sets hardware focus through accessible. TalkBack uses a separate flag.
+// Static literals let entry bundles drop reader paths they never use.
 const androidReader = {
-  ...passive,
+  focusable: false,
   screenReaderFocusable: true,
   importantForAccessibility: 'yes',
 } as const;
-const androidNamed = { ...androidReader, accessible: false } as const;
+const androidNamed = {
+  focusable: false,
+  screenReaderFocusable: true,
+  importantForAccessibility: 'yes',
+  accessible: false,
+} as const;
 
 export function namedPassiveFocus(platform: string): PassiveFocusProps {
   return platform === 'android' ? androidNamed : { ...passive, accessible: true };
