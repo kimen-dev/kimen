@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 
 import { nativeThemeExports } from '../../packages/react-native/scripts/tokens/theme-entries.mjs';
 
-// The GenUI merge measures 876,797 B packed with bundled zlib and
-// 4,101,673 B unpacked.
-const limits = { size: 876_861, unpackedSize: 4_101_737 };
+// The GenUI merge and Calendar contrast fix measure 876,721 B packed with
+// bundled zlib and 4,101,888 B unpacked.
+const limits = { size: 876_785, unpackedSize: 4_101_952 };
 const [pack] = JSON.parse(
   execFileSync(
     'npm',
