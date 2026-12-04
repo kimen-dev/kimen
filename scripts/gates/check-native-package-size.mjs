@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs';
 
 import { nativeThemeExports } from '../../packages/react-native/scripts/tokens/theme-entries.mjs';
 
-// The Calendar opaque-keyline fix measures 699,526 B packed with bundled zlib and 3,261,783 B unpacked.
-const limits = { size: 699_590, unpackedSize: 3_261_847 };
+// The conversation and navigation waves with all registered themes measure
+// 747,937 B packed with bundled zlib and 3,477,070 B unpacked.
+const limits = { size: 748_001, unpackedSize: 3_477_134 };
 const [pack] = JSON.parse(
   execFileSync(
     'npm',

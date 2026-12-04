@@ -37,6 +37,12 @@ interface NativeFormContext {
 
 export const NativeForm = createContext<NativeFormContext | null>(null);
 
+/** A composite can own submission for a specific form controller without changing validation. */
+export const FormSubmitRequest = createContext<{
+  readonly target: NonNullable<KiFormProps['formRef']>;
+  readonly submit: () => void;
+} | null>(null);
+
 /** Register an authored native field, including file descriptors from a host picker. */
 export function useKiFormField(field: KiNativeFormField): {
   error: string | undefined;

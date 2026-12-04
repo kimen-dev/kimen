@@ -158,7 +158,7 @@ export function Control({
     if (!blocked) onActivate();
   }
 
-  return (
+  const control = (
     <Pressable
       accessibilityRole={role}
       accessibilityLabel={label}
@@ -303,5 +303,13 @@ export function Control({
       {/* Android hit-tests descendants of disabled views. Cover the entire touch surface. */}
       {blocked && <View collapsable={false} style={{ position: 'absolute', inset: 0 }} />}
     </Pressable>
+  );
+  return (
+    group?.decorate?.(control, {
+      activate,
+      checked: state?.checked,
+      pressed: interacting,
+      radius,
+    }) ?? control
   );
 }

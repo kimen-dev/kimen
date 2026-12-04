@@ -15,9 +15,8 @@ import type { ComponentRef, ReactNode, Ref } from 'react';
 import { AccessibilityInfo, Text, TextInput, View, findNodeHandle } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
-import { CompositeSheet } from './composite-sheet.js';
 import { feedbackText } from './feedback-announcement.js';
-import type { KiMenuProps, KiMenuSelectDetail } from './generated/ki-menu.js';
+import type { KiMenuProps } from './generated/ki-menu.js';
 import { resolveKiMenuProps } from './generated/ki-menu.js';
 import type { KiMenuGroupProps } from './generated/ki-menu-group.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
@@ -26,7 +25,8 @@ import { KiMenuItem } from './ki-menu-item.js';
 import type { MenuRowState, RegisterMenuRow } from './menu-row-owner.js';
 import { MenuRowOwner } from './menu-row-owner.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
-import { MenuActions, MenuEntry, MenuGroupedContent, MenuRow } from './menu-selection.js';
+import { MenuEntry, MenuGroupedContent, MenuRow } from './menu-selection.js';
+import { MenuSurface } from './menu-surface.js';
 import { OverlayContent } from './overlay-content.js';
 import { useOverlayValue } from './overlay-value.js';
 import { useComponentTheme } from './theme-context.js';
@@ -164,7 +164,6 @@ export function KiMenu(props: KiMenuProps) {
       });
     };
   }, []);
-  const [notification, setNotification] = useState<KiMenuSelectDetail>();
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const actions = menuContent(children, query, undefined, register);
   const ink = tokens['ki-menu-fg'];
@@ -186,13 +185,6 @@ export function KiMenu(props: KiMenuProps) {
     }
   }, [open]);
 
-  useLayoutEffect(() => {
-    if (notification) {
-      setNotification(undefined);
-      onKiSelect?.(notification);
-    }
-  }, [notification, onKiSelect]);
-
   function updateQuery(value: string) {
     setQuery(value);
     const count = menuContent(children, value).count;
@@ -212,31 +204,17 @@ export function KiMenu(props: KiMenuProps) {
   return (
     <>
       {actions.owners}
-      <CompositeSheet
+      <MenuSurface
         label={label?.trim() ? label : accessibilityLabel}
         open={open}
         setOpen={updateOpen}
-        trigger={anchor}
-        role="menu"
+        anchor={anchor}
         placement={placement}
         closeLabel={closeLabel}
-        scrim={!anchor}
-        ink={ink}
         initialFocus={filterLabel ? focusFilter : undefined}
-        childEntry={!filterLabel && actions.first !== -1}
-        surface={{
-          backgroundColor: tokens['ki-menu-bg'],
-          maxWidth: tokens['ki-menu-max-inline-size'],
-          maxHeight: tokens['ki-menu-max-block-size'],
-          minWidth: tokens['ki-menu-min-inline-size'],
-          borderColor: tokens['ki-menu-border'],
-          borderWidth: tokens['ki-menu-border-width'],
-          borderRadius: tokens['ki-menu-radius'],
-          boxShadow: [...tokens['ki-menu-shadow']],
-          padding: tokens['ki-menu-padding'],
-        }}
-      >
-        {(entry, closeSheet, closing) => (
+        firstAction={!filterLabel && actions.first !== -1}
+        onSelect={onKiSelect}
+        header={(closing) => (
           <>
             <OverlayContent style={text}>{header}</OverlayContent>
             {!!filterLabel && (
@@ -289,19 +267,15 @@ export function KiMenu(props: KiMenuProps) {
                 )}
               </View>
             )}
-            <MenuActions.Provider
-              value={(detail, close) => {
-                if (close) closeSheet();
-                setNotification(detail);
-              }}
-            >
-              <OverlayContent style={text}>
-                {menuContent(children, query, { entry, rows }).nodes}
-              </OverlayContent>
-            </MenuActions.Provider>
           </>
         )}
-      </CompositeSheet>
+      >
+        {(entry) => (
+          <OverlayContent style={text}>
+            {menuContent(children, query, { entry, rows }).nodes}
+          </OverlayContent>
+        )}
+      </MenuSurface>
     </>
   );
 }
