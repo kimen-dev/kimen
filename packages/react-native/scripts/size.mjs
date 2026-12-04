@@ -24,13 +24,17 @@ const shared = {
   define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"' },
 };
 const gzip = (contents) => gzipSync(contents, { level: 9 }).length;
-export function bundleNativeEntry(entry, { metafile = false } = {}) {
-  const subpath = pkg.name + entry.slice(1);
+export function bundleNativeConsumer(contents, { metafile = false } = {}) {
   return buildSync({
     ...shared,
     metafile,
-    stdin: { contents: `export * from ${JSON.stringify(subpath)};`, resolveDir: nativeRoot },
+    stdin: { contents, resolveDir: nativeRoot },
   });
+}
+
+export function bundleNativeEntry(entry, options) {
+  const subpath = pkg.name + entry.slice(1);
+  return bundleNativeConsumer(`export * from ${JSON.stringify(subpath)};`, options);
 }
 
 function measureSizes() {

@@ -1,7 +1,8 @@
 // @spec:279-react-native-display-content
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { Fragment } from 'react';
+import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
 
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
@@ -114,3 +115,48 @@ it('S5 clears authored multiple choices with an explicit empty array on the same
   expect(state(option('North')).checked).toBe(false);
   expect(change).not.toHaveBeenCalled();
 });
+
+it.each([
+  { name: 'Remove', text: 'Remove', explicit: undefined, wrapped: true },
+  { name: 'Remove', text: 'Remove', explicit: undefined, wrapped: true, passive: true },
+  { name: 'Remove', text: 'Remove', explicit: undefined, skipWrapper: true },
+  { name: 'North', text: undefined, explicit: undefined },
+  { name: 'Remove region', text: 'Remove', explicit: 'Remove region' },
+])(
+  'S10 keeps nested and hidden text out of the trailing name $name',
+  async ({ name, text, explicit, wrapped, passive, skipWrapper }) => {
+    const remove = jest.fn();
+    const button = (
+      <Pressable key="remove" role="button" accessibilityLabel={explicit} onPress={remove}>
+        <View
+          role="none"
+          importantForAccessibility={skipWrapper ? 'no' : undefined}
+          accessibilityLabel={skipWrapper ? 'Decorative wrapper' : undefined}
+        >
+          {text && <Text>{text}</Text>}
+        </View>
+        <View accessibilityElementsHidden accessibilityLabel="Decorative preview" />
+        <View>
+          <Text accessibilityRole="link" onPress={jest.fn()}>
+            Preview
+          </Text>
+        </View>
+      </Pressable>
+    );
+    const trailing = passive ? <View testID="trailing-layout">{button}</View> : button;
+    await renderThemed(
+      <KiList>
+        <KiListItem
+          end={wrapped ? <>{[null, <Fragment key="trailing">{trailing}</Fragment>]}</> : trailing}
+        >
+          North
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    if (passive) expect(screen.getByTestId('trailing-layout')).toBeOnTheScreen();
+    const control = screen.getByRole('button', { name });
+    await fireEvent.press(control);
+    expect(remove).toHaveBeenCalledTimes(1);
+  },
+);

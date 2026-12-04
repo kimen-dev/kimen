@@ -1,11 +1,14 @@
 // @native:ki-message
 // @native:ki-conversation
-// @native:ki-conversation
 // @spec:115-ki-conversation
 import { KiConversation } from '@kimen/react-native/ki-conversation';
+import { KiMarkdown } from '@kimen/react-native/ki-markdown';
+import { tokens as checkbox } from '@kimen/react-native/theme/onmars/ki-checkbox';
+import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
+import { tokens as markdown } from '@kimen/react-native/theme/onmars/ki-markdown';
 import { KiMessage } from '@kimen/react-native/ki-message';
 import { expect, it, jest } from '@jest/globals';
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, I18nManager, Text, View } from 'react-native';
 import { messageGroups } from './message-support.js';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
@@ -42,6 +45,19 @@ it('S1 S2 S9 S11 S12 S14 renders role-specific content, author and custom action
   expect(screen.getByText('Copy')).toBeOnTheScreen();
 });
 
+it('S1 keeps the role-specific typography for message bodies', async () => {
+  await renderNavigation(
+    <KiConversation>
+      <KiMessage messageRole="user">Build status?</KiMessage>
+      <KiMessage messageRole="event">Searched</KiMessage>
+    </KiConversation>,
+    messageGroups,
+    { tokens: { 'ki-typography-size-body': 17, 'ki-typography-size-caption-2': 11 } },
+  );
+  expect(screen.getByText('Build status?')).toHaveStyle({ fontSize: 17 });
+  expect(screen.getByText('Searched')).toHaveStyle({ fontSize: 11, textAlign: 'center' });
+});
+
 it('S10 S13 streams a static caret and queues one full reply on completion', async () => {
   const spoken = announce();
   const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
@@ -64,3 +80,82 @@ it('S10 S13 streams a static caret and queues one full reply on completion', asy
   expect(spoken).toHaveBeenCalledWith('Assistant said. Build ready', { queue: true });
   expect(focus).not.toHaveBeenCalled();
 });
+
+it.each(['user', 'event', 'assistant'] as const)(
+  'S20 preserves ordinary Markdown punctuation as literal %s text',
+  async (role) => {
+    const source = 'Show **exactly** as typed';
+    await renderNavigation(<KiMessage messageRole={role}>{source}</KiMessage>, messageGroups);
+    expect(screen.getByText(source)).toBeOnTheScreen();
+  },
+);
+
+const markdownGroups = [...messageGroups, markdown, checkbox, link];
+
+it('S20 renders an explicit Markdown child with its own link policy', async () => {
+  const onNavigate = jest.fn();
+  const source = '# Release ready\n\n[Read the guide](/guide)\n\n[Blocked](javascript&colon;alert)';
+  await renderNavigation(
+    <KiMessage>
+      <KiMarkdown>{source}</KiMarkdown>
+    </KiMessage>,
+    markdownGroups,
+    { onNavigate },
+  );
+  expect(screen.getByRole('header', { name: 'Release ready' })).toBeOnTheScreen();
+  expect(screen.getByText('Blocked')).toBeOnTheScreen();
+  expect(screen.queryByRole('link', { name: 'Blocked' })).toBeNull();
+  await fireEvent.press(screen.getByRole('link', { name: 'Read the guide' }));
+  expect(onNavigate.mock.calls).toEqual([['/guide']]);
+});
+
+it('S10 announces the readable explicit Markdown once when a reply completes', async () => {
+  const spoken = announce();
+  const reply = (streaming: boolean, source: string) => (
+    <KiConversation>
+      <KiMessage streaming={streaming}>
+        <KiMarkdown streaming={streaming} srcText={source} />
+      </KiMessage>
+    </KiConversation>
+  );
+  const view = await renderNavigation(reply(true, '## Status'), markdownGroups);
+  expect(spoken).not.toHaveBeenCalled();
+  await view.rerender(
+    navigationThemed(reply(false, '## Status\n\n[Read the guide](/guide)'), markdownGroups),
+  );
+  expect(spoken.mock.calls).toEqual([['Assistant said. Status Read the guide', { queue: true }]]);
+});
+
+it.each([undefined, 'Release confirmed'])(
+  'S10 omits hidden Markdown on completion with override %s',
+  async (override) => {
+    const spoken = announce();
+    const reply = (streaming: boolean) => (
+      <KiConversation>
+        <KiMessage
+          streaming={streaming}
+          {...(override === undefined ? {} : { announcementText: override })}
+        >
+          <View importantForAccessibility="no">
+            <KiMarkdown srcText="Build ready" />
+          </View>
+          <View style={[{ padding: 8 }, { display: 'none' }]}>
+            <KiMarkdown srcText="Hidden draft" />
+          </View>
+          <View aria-hidden>
+            <KiMarkdown srcText="Internal checklist" />
+          </View>
+          <View importantForAccessibility="no-hide-descendants">
+            <KiMarkdown srcText="Private note" />
+          </View>
+        </KiMessage>
+      </KiConversation>
+    );
+    const view = await renderNavigation(reply(true), markdownGroups);
+    expect(spoken).not.toHaveBeenCalled();
+    await view.rerender(navigationThemed(reply(false), markdownGroups));
+    expect(spoken.mock.calls).toEqual([
+      [`Assistant said. ${override ?? 'Build ready'}`, { queue: true }],
+    ]);
+  },
+);

@@ -411,6 +411,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
   const ink = tokens['ki-prompt-input-fg'];
   const zero = tokens['ki-layout-spacing-zero'];
   const gap = tokens['ki-prompt-input-action-gap'];
+  const padding = tokens['ki-prompt-input-padding'];
   const radius = tokens['ki-prompt-input-radius'];
   const textStyle = { ...typography['body-1'], color: ink };
   const editorPad = tokens['ki-prompt-input-editor-padding-block'];
@@ -419,6 +420,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
     textStyle.lineHeight * fontScale + 2 * editorPad,
   );
   const maximum = Math.max(minimum, tokens['ki-prompt-input-max-height']);
+  const editorHeight = Math.max(minimum, Math.min(maximum, contentHeight));
   const ring = focused
     ? separatorPaint(
         zero,
@@ -471,7 +473,9 @@ export function KiPromptInput(props: KiPromptInputProps) {
         borderWidth: tokens['ki-prompt-input-border-width'],
         borderRadius: radius,
         boxShadow: ring?.boxShadow,
-        padding: tokens['ki-prompt-input-padding'],
+        padding,
+        flexBasis: tokens['ki-layout-touch-target'] + 2 * padding,
+        flexGrow: 1,
         flexShrink: 1,
         minWidth: zero,
         gap,
@@ -506,47 +510,54 @@ export function KiPromptInput(props: KiPromptInputProps) {
           {nativeContent(attachments, textStyle)}
         </View>
       )}
-      <TextInput
-        ref={input}
-        accessibilityLabel={label}
-        accessibilityState={{ disabled, expanded: Boolean(results) }}
-        placeholder={placeholder}
-        placeholderTextColor={tokens['ki-prompt-input-placeholder-fg']}
-        multiline
-        editable={!disabled}
-        value={text}
-        selection={selection}
-        scrollEnabled={contentHeight > maximum}
-        submitBehavior={keyboardSend ? 'submit' : 'newline'}
-        onChangeText={edit}
-        onSelectionChange={({ nativeEvent }) => {
-          const { start, end } = nativeEvent.selection;
-          nativeSelection.current = { text, start, end };
-          if (selection) setSelection(undefined);
-          const pending = request.current;
-          if (pending && (start !== end || end !== pending.caret)) closeResults();
-        }}
-        onFocus={() => {
-          setFocused(true);
-        }}
-        onBlur={() => {
-          setFocused(false);
-        }}
-        onSubmitEditing={() => {
-          if (keyboardSend && !results) send();
-        }}
-        onContentSizeChange={({ nativeEvent }) => {
-          setContentHeight(nativeEvent.contentSize.height);
-        }}
-        style={{
-          ...textStyle,
-          minWidth: zero,
-          height: Math.max(minimum, Math.min(maximum, contentHeight)),
-          paddingHorizontal: tokens['ki-prompt-input-editor-padding-inline'],
-          paddingVertical: editorPad,
-          textAlignVertical: 'top',
-        }}
-      />
+      {/* Reserve the editor's height without letting draft text set the flex line's width. */}
+      <View style={{ height: editorHeight }}>
+        <TextInput
+          ref={input}
+          accessibilityLabel={label}
+          accessibilityState={{ disabled, expanded: Boolean(results) }}
+          placeholder={placeholder}
+          placeholderTextColor={tokens['ki-prompt-input-placeholder-fg']}
+          multiline
+          editable={!disabled}
+          value={text}
+          selection={selection}
+          scrollEnabled={contentHeight > maximum}
+          submitBehavior={keyboardSend ? 'submit' : 'newline'}
+          onChangeText={edit}
+          onSelectionChange={({ nativeEvent }) => {
+            const { start, end } = nativeEvent.selection;
+            nativeSelection.current = { text, start, end };
+            if (selection) setSelection(undefined);
+            const pending = request.current;
+            if (pending && (start !== end || end !== pending.caret)) closeResults();
+          }}
+          onFocus={() => {
+            setFocused(true);
+          }}
+          onBlur={() => {
+            setFocused(false);
+          }}
+          onSubmitEditing={() => {
+            if (keyboardSend && !results) send();
+          }}
+          onContentSizeChange={({ nativeEvent }) => {
+            setContentHeight(nativeEvent.contentSize.height);
+          }}
+          style={{
+            ...textStyle,
+            minWidth: zero,
+            height: editorHeight,
+            position: 'absolute',
+            top: zero,
+            start: zero,
+            end: zero,
+            paddingHorizontal: tokens['ki-prompt-input-editor-padding-inline'],
+            paddingVertical: editorPad,
+            textAlignVertical: 'top',
+          }}
+        />
+      </View>
       {results && (
         <View role="list" onAccessibilityEscape={dismiss} style={{ gap }}>
           <NavigationName label={results.request.label} role="group" />

@@ -130,6 +130,18 @@ visibility state when the overlay has its own action.
 
 See [spec 286](../../specs/286-react-native-ai-leaves/spec.md) for native behavior
 and the inherited web scenarios.
+## Conversation messages
+
+Compose Markdown explicitly, as on the web. Plain strings in a `KiMessage` body stay literal for every role. Supply `KiMarkdown` as a child to format a reply.
+
+```tsx
+<KiMessage streaming={streaming}>
+  <KiMarkdown streaming={streaming} srcText={reply} />
+</KiMessage>
+```
+
+In a guarded GenUI spec, compose a registered `ki-markdown` node inside `ki-message`. Its destinations use the surface's `allowedUrlOrigins` policy.
+
 ## Overlays and feedback
 
 When reusing a `KiDialog`, remember the `openingId` from `onKiOpen` and
@@ -255,13 +267,11 @@ Use `KiMeter` with `variant="bullet"` and a `target` to show a measurement again
 
 Give each `KiTimelineItem` a stable React key. Keep the keys of its enclosing groups stable so React can preserve each row when groups move. Disclosure belongs to the mounted row. React reconciles the supplied tree as it would in a plain `View`. Sort your data before rendering rows to control chronology. The native `order` prop is accepted for contract parity. Connectors use registration order, then measured positions for rows in the shared vertical stack. Without stable keys, React reuses rows by position. Replacing the content at a reused position can retain its expanded details. Suspense and Activity can hide or reveal retained rows without resetting their details.
 
-Timeline keeps initial history silent, including when a pending summary resolves. New rows enter a 200 ms batch at registration. At delivery, each surviving row contributes the visible text of its committed summary. The batch reads the visible Suspense branch, including direct thenables, thenables in child arrays and fragments, and nested boundaries. Put Suspense around the row to announce the resolved content when the row mounts. Put Suspense around a summary paragraph to give its branches independent visibility. The reader skips hidden Activity content and uses pre-transform layout size to identify fully clipped views and authored Text paragraphs. It follows descendants of `display: 'contents'` views and supports plain text and rich summaries. Write inline spans inside a Text paragraph. Paragraphs receive the Timeline summary tokens as defaults, and explicit Text styles take precedence. Portals, custom native hosts and other unusual compositions are outside this support and remain follow-up work. Later edits stay silent.
+Timeline keeps initial history silent, including when a pending summary resolves. New rows enter a 200 ms batch at registration. At delivery, each surviving row contributes the visible text of its committed summary. The batch reads the visible Suspense branch, including direct thenables, thenables in child arrays and fragments, and nested boundaries. Put Suspense around the row to announce the resolved content when the row mounts. Put Suspense around a summary paragraph to give its branches independent visibility. The reader skips hidden Activity content and uses pre-transform layout size to identify fully clipped views and authored Text paragraphs. It follows descendants of `display: 'contents'` views and supports plain text and rich summaries. Write inline spans inside a Text paragraph. Paragraphs receive the Timeline summary tokens as defaults, and explicit Text styles take precedence. Later edits stay silent.
 
 The marker and details slots accept strings, numbers, and fragments containing text. Native wraps inline text for you. Collections of null, undefined, and boolean entries leave the slot empty.
 
 Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation.
-
-An authored pagination slot counts as present when it contains a React element, even if that element’s component returns `null`. Put the condition at the slot boundary (`{show && <Authored />}`) so generated actions can appear while the authored action is absent.
 
 Calendar emits the visible interval with an exclusive end. In month view, additional events expand in the day cell. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual actions. Selecting a day or page requires activation.
 

@@ -22,9 +22,10 @@ import {
   useState,
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ViewProps, ViewStyle } from 'react-native';
 
+import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
 import {
   countAuthoredControls,
   hasAuthoredName,
@@ -51,23 +52,29 @@ function hasTextOrContent(content: ReactNode): boolean {
   return overlayTextRuns(content).some((entry) => typeof entry !== 'string' || entry.trim() !== '');
 }
 
-function rowText(content: ReactNode, separator = ' '): string {
+function rowText(content: ReactNode, separator = ' ', forTrailingControl = false): string {
   return overlayTextRuns(content)
     .map((entry) => {
       if (typeof entry === 'string') return entry;
       const { node } = entry;
-      if (!isValidElement<ViewProps>(node) || (node.type !== Text && node.type !== View)) return '';
+      if (!isValidElement<ViewProps & Pick<KiIconProps, 'label' | 'name'>>(node)) return '';
       const props = node.props;
+      if (isAuthoredControl(node)) return '';
+      const hidden = forTrailingControl
+        ? isAccessibilitySubtreeHidden(props)
+        : StyleSheet.flatten(props.style)?.display === 'none';
+      if (hidden) return '';
+      if (forTrailingControl && props.importantForAccessibility !== 'no') {
+        const name = props['aria-label'] ?? props.accessibilityLabel;
+        if (name !== undefined) return name;
+        if (isAccessibilityIcon(node.type) && getIcon(props.name))
+          return iconAccessibilityLabel(props.label) ?? '';
+      }
+      if (node.type !== Text && node.type !== View) return '';
       const role = props.role ?? props.accessibilityRole;
       const semanticRole = role !== undefined && role !== 'none' && props.role !== 'presentation';
-      if (
-        StyleSheet.flatten(props.style)?.display === 'none' ||
-        isAuthoredControl(node) ||
-        hasAuthoredName(props) ||
-        semanticRole
-      )
-        return '';
-      return rowText(props.children, node.type === Text ? '' : ' ');
+      if (!forTrailingControl && (hasAuthoredName(props) || semanticRole)) return '';
+      return rowText(props.children, node.type === Text ? '' : ' ', forTrailingControl);
     })
     .join(separator);
 }
@@ -78,14 +85,8 @@ function hasExposedContent(content: ReactNode): boolean {
     if (!isValidElement<ViewProps & Pick<KiIconProps, 'label' | 'name'>>(node))
       return typeof node === 'number' || typeof node === 'bigint';
     const props = node.props;
-    if (
-      StyleSheet.flatten(props.style)?.display === 'none' ||
-      props.accessibilityElementsHidden ||
-      props.importantForAccessibility === 'no-hide-descendants' ||
-      props.importantForAccessibility === 'no' ||
-      props['aria-hidden']
-    )
-      return false;
+    if (isAccessibilitySubtreeHidden(props)) return false;
+    if (props.importantForAccessibility === 'no') return hasExposedContent(props.children);
     if (isAccessibilityIcon(node.type))
       return iconAccessibilityLabel(props.label) !== undefined && Boolean(getIcon(props.name));
     // Opaque components can expose content through their own rendering.
@@ -95,6 +96,29 @@ function hasExposedContent(content: ReactNode): boolean {
       hasExposedContent(props.children)
     );
   });
+}
+
+function nameTrailingControl(content: ReactNode, rowLabel: string): ReactNode {
+  if (Array.isArray(content))
+    return content.map((child: ReactNode) => nameTrailingControl(child, rowLabel));
+  if (
+    isValidElement<ViewProps>(content) &&
+    (content.type === Fragment ||
+      ((content.type === View || content.type === ScrollView) && !isAuthoredControl(content)))
+  ) {
+    return cloneElement(content, undefined, nameTrailingControl(content.props.children, rowLabel));
+  }
+  if (!isAuthoredControl(content) || content.type === KiLink || hasAuthoredName(content.props))
+    return content;
+
+  const { children } = content.props;
+  if (countAuthoredControls(children) > 0) {
+    const name = normalizeListItemText(rowText(children, ' ', true));
+    return cloneElement(content, { accessibilityLabel: name || rowLabel });
+  }
+  return hasExposedContent(children)
+    ? content
+    : cloneElement(content, { accessibilityLabel: rowLabel });
 }
 
 /** Composes a passive, navigational or selectable native list row. */
@@ -163,15 +187,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     else if (destination) navigateNative(destination, route);
   }
 
-  const trailing =
-    !option &&
-    endControls === 1 &&
-    isAuthoredControl(end) &&
-    end.type !== KiLink &&
-    !hasAuthoredName(end.props) &&
-    !hasExposedContent(end.props.children)
-      ? cloneElement(end, { accessibilityLabel: label })
-      : end;
+  const trailing = !option && endControls === 1 ? nameTrailingControl(end, label) : end;
   const step = size === 'sm' || size === 'lg' || size === 'xl' ? (`${size}-` as const) : '';
   const multiLine = hasTextOrContent(secondary);
   const primarySize = tokens[`ki-list-item-${step}primary-font-size`];

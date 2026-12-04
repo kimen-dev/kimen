@@ -5,17 +5,30 @@ import { join } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiButtonGroup } from '@kimen/react-native/ki-button-group';
+import { KiLink } from '@kimen/react-native/ki-link';
 import { KiPagination } from '@kimen/react-native/ki-pagination';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialButtonGroup } from '@kimen/react-native/theme/material3/ki-button-group';
 import { tokens as materialPagination } from '@kimen/react-native/theme/material3/ki-pagination';
 import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
 import { tokens as buttonGroup } from '@kimen/react-native/theme/onmars/ki-button-group';
+import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
 import { tokens as pagination } from '@kimen/react-native/theme/onmars/ki-pagination';
-import { fireEvent, screen } from '@testing-library/react-native';
-import { Dimensions, I18nManager, Linking } from 'react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { useLayoutEffect, useState } from 'react';
+import { Dimensions, I18nManager, Linking, View } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
+import { fabricChildListReads } from './timeline-host-mock.js';
+
+import type * as MockNativeHost from './timeline-host-mock.js';
+
+jest.mock('react-native/Libraries/Components/View/View', () => ({
+  __esModule: true,
+  default: jest
+    .requireActual<typeof MockNativeHost>('./timeline-host-mock.js')
+    .mockFabricHost('View'),
+}));
 
 type PageRequest = NonNullable<Parameters<typeof KiPagination>[0]['onKiPageChange']>;
 
@@ -272,7 +285,7 @@ it('S19 matches resting and pressed paint for authored and generated actions in 
   }
 });
 
-it('S16 treats a mounted slot component as present and restores generated actions when omitted', async () => {
+it('S16 S21 replaces generated actions only while a slot commits content', async () => {
   function Authored({ show }: { show: boolean }) {
     return show ? <KiButton href="?page=6">Authored next</KiButton> : null;
   }
@@ -292,7 +305,7 @@ it('S16 treats a mounted slot component as present and restores generated action
     ),
   );
   expect(screen.queryByRole('link')).toBeNull();
-  expect(screen.queryByRole('button')).toBeNull();
+  expect(next()).toBeOnTheScreen();
   const conditionalSlot = (show: boolean) => (
     <KiPagination {...page}>{show && <Authored show />}</KiPagination>
   );
@@ -371,3 +384,95 @@ it('S19 keeps pagination paint tokens and flags out of shared controls', () => {
     expect(source).not.toMatch(/ki-pagination|paginationPaint/u);
   }
 });
+
+it('S21 restores generated actions as an authored slot renders null and reappears', async () => {
+  function Authored({ shown }: { shown: boolean }) {
+    return shown ? <KiButton href="?page=6">Next results</KiButton> : null;
+  }
+
+  const request = jest.fn<PageRequest>();
+  const viewOf = (shown: boolean) => (
+    <KiPagination {...page} next={<Authored shown={shown} />} onKiPageChange={request} />
+  );
+  const view = await renderData(viewOf(true), groups);
+  const authoredLayout = (height: number) =>
+    fireEvent(first(nav().children.filter((child) => typeof child !== 'string')), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 640, height } },
+    });
+  await authoredLayout(44);
+  expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+
+  await view.rerender(dataView(viewOf(false), groups));
+  await authoredLayout(0);
+  expect(previous()).toBeOnTheScreen();
+  await fireEvent.press(next());
+  expect(request).toHaveBeenCalledWith({ page: 6 });
+
+  await view.rerender(dataView(viewOf(true), groups));
+  await authoredLayout(44);
+  expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+});
+
+it('S16 does not resample committed authored controls while the slot is idle', async () => {
+  jest.useFakeTimers();
+  try {
+    await renderData(
+      <KiPagination {...page} next={<KiButton href="?page=6">Next results</KiButton>} />,
+      groups,
+    );
+    expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
+    const reads = fabricChildListReads();
+    await act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(fabricChildListReads()).toBe(reads);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it.each([KiButton, KiLink])(
+  'S16 S21 tracks an out-of-flow %p at unchanged layout',
+  async (Action) => {
+    jest.useFakeTimers();
+    let setVisible: (next: boolean) => void = () => {
+      throw new Error('Expected the authored slot to mount');
+    };
+    function Authored() {
+      const [visible, setShown] = useState(false);
+      useLayoutEffect(() => {
+        setVisible = setShown;
+      }, []);
+      return visible ? (
+        <View style={{ position: 'absolute', top: 0, start: 0 }}>
+          <Action href="?page=6">Next results</Action>
+        </View>
+      ) : null;
+    }
+
+    try {
+      await renderData(<KiPagination {...page} next={<Authored />} />, [...groups, link]);
+      const authoredRow = first(nav().children.filter((child) => typeof child !== 'string'));
+      await fireEvent(authoredRow, 'layout', {
+        nativeEvent: { layout: { x: 0, y: 0, width: 640, height: 0 } },
+      });
+      expect(next()).toBeOnTheScreen();
+
+      await act(() => {
+        setVisible(true);
+      });
+      expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+
+      await act(() => {
+        setVisible(false);
+      });
+      expect(next()).toBeOnTheScreen();
+      expect(screen.queryByRole('link', { name: 'Next results' })).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  },
+);

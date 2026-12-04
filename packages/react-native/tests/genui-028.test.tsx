@@ -1,7 +1,7 @@
 // @spec:028-guarded-renderer
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { Linking, Text } from 'react-native';
 
 import { KiGenUiStreamView } from '@kimen/react-native/genui';
 import {
@@ -38,6 +38,13 @@ import {
   toggleSpec,
 } from '../../catalog/tests/fixtures/guarded-specs.js';
 import { hosts, paint, renderThemed, state, styles, themed as themedView } from './support.js';
+
+import { messageGroups } from './message-support.js';
+import { tokens as markdownCode } from '@kimen/react-native/theme/onmars/ki-code-block';
+import { tokens as markdownCopy } from '@kimen/react-native/theme/onmars/ki-copy-button';
+import { tokens as markdownDivider } from '@kimen/react-native/theme/onmars/ki-divider';
+import { tokens as markdownNote } from '@kimen/react-native/theme/onmars/ki-note';
+import { tokens as markdown } from '@kimen/react-native/theme/onmars/ki-markdown';
 
 const groups = [
   alert,
@@ -387,3 +394,53 @@ it.each([
     }
   },
 );
+
+it('S23 scopes explicitly composed Message Markdown and keeps sibling slot text literal', async () => {
+  const allowedOrigin = 'https://docs.example';
+  const refused = 'https://outside.example/guide';
+  const raw = `[Literal destination](${refused})`;
+  const source = `[Approved guide](${allowedOrigin}/guide) [Outside guide](${refused})`;
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  const onNavigate = jest.fn();
+  const options = { allowedUrlOrigins: [allowedOrigin] };
+  const themedOptions = {
+    groups: [
+      ...messageGroups,
+      markdown,
+      checkbox,
+      link,
+      markdownCode,
+      markdownCopy,
+      markdownDivider,
+      markdownNote,
+    ],
+    onNavigate,
+  };
+  const reply = (content: string | { component: string; slots: { '': string[] } }) => ({
+    version: 1,
+    root: { component: 'ki-message', slots: { '': [content] } },
+  });
+  const view = await renderThemed(
+    <KiGenUiView spec={reply(raw)} options={options} />,
+    themedOptions,
+  );
+  expect(screen.getByText(raw)).toBeOnTheScreen();
+  expect(screen.queryByRole('link')).toBeNull();
+
+  const formatted = (text: string) => reply({ component: 'ki-markdown', slots: { '': [text] } });
+  await view.rerender(
+    themedView(<KiGenUiView spec={formatted(source)} options={options} />, themedOptions),
+  );
+  expect(screen.getByText('Outside guide')).toBeOnTheScreen();
+  expect(screen.queryByRole('link', { name: 'Outside guide' })).toBeNull();
+  await fireEvent.press(screen.getByRole('link', { name: 'Approved guide' }));
+  expect(open.mock.calls).toEqual([[allowedOrigin + '/guide']]);
+  expect(onNavigate).not.toHaveBeenCalled();
+
+  await view.rerender(
+    themedView(<KiGenUiView spec={formatted('[Local guide](/guide)')} />, themedOptions),
+  );
+  await fireEvent.press(screen.getByRole('link', { name: 'Local guide' }));
+  expect(onNavigate.mock.calls).toEqual([['/guide']]);
+  expect(open).toHaveBeenCalledTimes(1);
+});

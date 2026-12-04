@@ -101,6 +101,14 @@ void applyStyle(YGNodeRef node, const std::string& property, const std::string& 
     YGNodeStyleSetDirection(node, directions.at(value));
   } else if (property == "flexDirection") {
     YGNodeStyleSetFlexDirection(node, flow.at(value));
+  } else if (property == "flexWrap") {
+    YGNodeStyleSetFlexWrap(node, value == "wrap" ? YGWrapWrap : YGWrapNoWrap);
+  } else if (property == "position") {
+    if (value == "absolute") YGNodeStyleSetPositionType(node, YGPositionTypeAbsolute);
+  } else if (property == "start" || property == "end" || property == "top" || property == "bottom") {
+    const auto edge = property == "start" ? YGEdgeStart : property == "end" ? YGEdgeEnd
+      : property == "top" ? YGEdgeTop : YGEdgeBottom;
+    YGNodeStyleSetPosition(node, edge, length(value));
   } else if (property == "alignItems") {
     YGNodeStyleSetAlignItems(node, alignment.at(value));
   } else if (property == "alignSelf") {

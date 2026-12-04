@@ -7,10 +7,20 @@ import {
   paginationState,
 } from '#kimen-shared/ki-pagination-model';
 import { offendingScheme } from '#kimen-shared/url-scheme';
-import { Children, Fragment, isValidElement, use, useEffect, useRef, useState } from 'react';
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  use,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Text, View, useWindowDimensions } from 'react-native';
-import type { AccessibilityRole, AccessibilityState } from 'react-native';
+import type { AccessibilityRole, AccessibilityState, ViewInstance } from 'react-native';
 
 import '../../elements/icons/chevron-left.js';
 import '../../elements/icons/chevron-right.js';
@@ -19,7 +29,7 @@ import { Control } from './control.js';
 import { resolveKiPaginationProps } from './generated/ki-pagination.js';
 import type { KiPaginationProps } from './generated/ki-pagination.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
-import { GroupedControl } from './grouped-control.js';
+import { GroupedControl, useControlMountNotification } from './grouped-control.js';
 import type { ControlPaint } from './grouped-control.js';
 import { KiButton } from './ki-button.js';
 import { KiIcon } from './ki-icon.js';
@@ -30,7 +40,26 @@ import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 export type { KiPaginationProps } from './generated/ki-pagination.js';
 
 const compactBelow = 480;
+
+type ChildListObserver = new (
+  callback: () => void,
+) => {
+  observe: (host: ViewInstance, options: { childList: true }) => void;
+  disconnect: () => void;
+};
+
 const currentPagePaint = 'ki-pagination-current' satisfies ControlPaint;
+
+function PaginationSlotControl({
+  children,
+  onMountChange,
+}: {
+  children: ReactElement;
+  onMountChange: () => void;
+}): ReactElement {
+  useControlMountNotification(onMountChange);
+  return children;
+}
 
 function authoredPagePaint(
   role: AccessibilityRole,
@@ -117,9 +146,32 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
   const { tokens, typography, direction, boldText } = theme;
   const { width: deviceWidth } = useWindowDimensions();
   const [available, setAvailable] = useState<number>();
+  const [emptySlot, setEmptySlot] = useState(false);
+  const authoredHost = useRef<ViewInstance>(null);
   const { page, pages } = paginationState(resolved.page, resolved.pages);
   const authored = hasSlot(children) || hasSlot(previous) || hasSlot(next);
+  const readSlot = useCallback(() => {
+    const host = authoredHost.current;
+    if (host?.hasChildNodes) setEmptySlot(!host.hasChildNodes());
+  }, []);
+  useLayoutEffect(readSlot);
+  const readAfterControlCommit = useCallback(() => {
+    // Child layout cleanups run before Fabric finishes removing their hosts.
+    void Promise.resolve().then(readSlot);
+  }, [readSlot]);
+  const Observer = (globalThis as { MutationObserver?: ChildListObserver }).MutationObserver;
+  useEffect(() => {
+    const host = authoredHost.current;
+    if (!authored || !host || !Observer) return;
+    const observer = new Observer(readSlot);
+    observer.observe(host, { childList: true });
+    return () => {
+      observer.disconnect();
+    };
+  }, [Observer, authored, readSlot]);
+  const showGenerated = !authored || emptySlot;
   const more = variant === 'load-more';
+  const empty = showGenerated && !more && !pages;
   if (!authored && !more && !pages) return null;
   const compact = variant === 'compact' || (available ?? deviceWidth) < compactBelow;
   const text = {
@@ -193,19 +245,39 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
 
   return (
     <View
-      role="navigation"
-      importantForAccessibility="yes"
-      accessibilityLabel={label}
+      role={empty ? undefined : 'navigation'}
+      importantForAccessibility={empty ? 'no' : 'yes'}
+      accessibilityLabel={empty ? undefined : label}
       onLayout={(event) => {
         setAvailable(event.nativeEvent.layout.width);
+        readSlot();
       }}
       style={{ direction, alignSelf: 'stretch' }}
     >
-      {authored ? (
-        <GroupedControl.Provider value={{ ...inheritedControl, paint: authoredPagePaint }}>
+      {authored && (
+        <GroupedControl.Provider
+          value={{
+            ...inheritedControl,
+            paint: authoredPagePaint,
+            onControlMountChange: Observer ? undefined : readAfterControlCommit,
+            ...(!Observer && {
+              decorate: (control, state) => (
+                <PaginationSlotControl onMountChange={readAfterControlCommit}>
+                  {inheritedControl?.decorate?.(control, state) ?? control}
+                </PaginationSlotControl>
+              ),
+            }),
+          }}
+        >
           <Theme.Provider value={buttonTheme}>
             <View
+              ref={authoredHost}
+              onLayout={readSlot}
+              accessibilityElementsHidden={emptySlot}
+              importantForAccessibility={emptySlot ? 'no-hide-descendants' : undefined}
+              pointerEvents={emptySlot ? 'none' : undefined}
               style={{
+                opacity: emptySlot ? tokens['ki-layout-spacing-zero'] : undefined,
                 flexDirection: 'row',
                 flexWrap: 'wrap',
                 alignItems: 'center',
@@ -218,45 +290,47 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
             </View>
           </Theme.Provider>
         </GroupedControl.Provider>
-      ) : more ? (
-        <PaginationMore {...resolved} />
-      ) : (
-        <Theme.Provider value={buttonTheme}>
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              gap: tokens[compact ? 'ki-pagination-compact-gap' : 'ki-pagination-gap'],
-            }}
-          >
-            {pageAction(page - 1, 'previous')}
-            {compact ? (
-              <Text style={{ ...text, fontVariant: ['tabular-nums'] }}>
-                {compactLabel
-                  .replaceAll('{page}', String(page))
-                  .replaceAll('{pages}', String(pages))}
-              </Text>
-            ) : (
-              pageItems(page, pages, siblings, boundaries).map((item, index) =>
-                item === 'gap' ? (
-                  <Text
-                    key={`gap-${String(index)}`}
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants"
-                    style={text}
-                  >
-                    {paginationGap}
-                  </Text>
-                ) : (
-                  pageAction(item, 'page')
-                ),
-              )
-            )}
-            {pageAction(page + 1, 'next')}
-          </View>
-        </Theme.Provider>
       )}
+      {showGenerated &&
+        (more ? (
+          <PaginationMore {...resolved} />
+        ) : pages > 0 ? (
+          <Theme.Provider value={buttonTheme}>
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: tokens[compact ? 'ki-pagination-compact-gap' : 'ki-pagination-gap'],
+              }}
+            >
+              {pageAction(page - 1, 'previous')}
+              {compact ? (
+                <Text style={{ ...text, fontVariant: ['tabular-nums'] }}>
+                  {compactLabel
+                    .replaceAll('{page}', String(page))
+                    .replaceAll('{pages}', String(pages))}
+                </Text>
+              ) : (
+                pageItems(page, pages, siblings, boundaries).map((item, index) =>
+                  item === 'gap' ? (
+                    <Text
+                      key={`gap-${String(index)}`}
+                      accessibilityElementsHidden
+                      importantForAccessibility="no-hide-descendants"
+                      style={text}
+                    >
+                      {paginationGap}
+                    </Text>
+                  ) : (
+                    pageAction(item, 'page')
+                  ),
+                )
+              )}
+              {pageAction(page + 1, 'next')}
+            </View>
+          </Theme.Provider>
+        ) : null)}
     </View>
   );
 }

@@ -16,6 +16,7 @@ interface RendererHost {
 }
 
 interface FabricNode {
+  hasChildNodes(): boolean;
   readonly nodeType: number;
   readonly nodeName: string;
   readonly childNodes: readonly FabricNode[];
@@ -26,6 +27,11 @@ interface FabricNode {
 }
 
 const publicHosts = new WeakMap<RendererHost, FabricNode>();
+let childListReads = 0;
+
+export function fabricChildListReads(): number {
+  return childListReads;
+}
 
 // Fabric exposes the hidden host in childNodes and textContent but reports an empty rect.
 function publicNode(
@@ -35,6 +41,7 @@ function publicNode(
 ): FabricNode {
   const raw = typeof node === 'string';
   const text = !raw && node.type === 'Text';
+  const custom = !raw && node.type === 'CustomTimelineHost';
   const virtual = text && inline;
   const cached = raw || virtual ? undefined : publicHosts.get(node);
   if (cached) return cached;
@@ -50,12 +57,18 @@ function publicNode(
   };
   const host: FabricNode = {
     nodeType: raw ? 3 : 1,
-    nodeName: virtual ? 'RN:Text' : text ? 'RN:Paragraph' : 'RN:View',
+    nodeName: virtual
+      ? 'RN:Text'
+      : text
+        ? 'RN:Paragraph'
+        : custom
+          ? 'RN:CustomTimelineHost'
+          : 'RN:View',
     get offsetParent() {
-      return hidden() ? null : {};
+      return hidden() || custom ? null : {};
     },
     getBoundingClientRect() {
-      const { height, width } = layoutSize();
+      const { height, width } = custom ? { height: 0, width: 0 } : layoutSize();
       const transform = style()?.transform;
       if (
         typeof transform !== 'string' &&
@@ -72,6 +85,10 @@ function publicNode(
     },
     get childNodes() {
       return raw ? [] : node.children.map((child) => publicNode(child, text, hidden()));
+    },
+    hasChildNodes() {
+      childListReads += 1;
+      return this.childNodes.length > 0;
     },
     get textContent(): string {
       return raw ? node : this.childNodes.map((child) => child.textContent).join('');

@@ -74,6 +74,7 @@ Feature: Native conversation and composition
 | S17 | Adapted | Native scrolling animates until arrival without transferring hardware focus. |
 | S18 | Adapted | Reduced motion jumps immediately and requests screen-reader focus on the transcript name. |
 | S19 | Adapted | Native jump offset and shadow tokens set the floating placement. |
+| S20 | Not applicable | Message content is composed by the host. |
 
 ### ki-conversation-list
 
@@ -99,7 +100,7 @@ Feature: Native conversation and composition
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | The user bubble trails, events center and assistant replies lead with their avatar. |
-| S2 | Adapted | The avatar, native text or authored native content and actions follow reading order. |
+| S2 | Adapted | The avatar, literal text or explicitly composed native content and actions follow reading order. |
 | S3 | Not applicable | The transcript owns follow behavior. |
 | S4 | Not applicable | The transcript owns follow behavior. |
 | S5 | Not applicable | The transcript owns scrollback. |
@@ -107,7 +108,7 @@ Feature: Native conversation and composition
 | S7 | Not applicable | The transcript owns scrollback. |
 | S8 | Not applicable | The transcript owns the jump action and its focus. |
 | S9 | Adapted | Each message exposes a passive author name and separates body and controls for traversal. |
-| S10 | Adapted | The caret disappears when streaming completes. The transcript announces the complete native text with its authored inline spacing and keeps the current focus. Opaque native content can supply explicit announcement text. |
+| S10 | Adapted | The caret disappears when streaming completes. The transcript announces the complete native text with its authored inline spacing and keeps the current focus. Explicitly composed Markdown contributes its readable text. Opaque native content can supply explicit announcement text. |
 | S11 | Adapted | Native theme overrides paint the bubble. Browser backdrop filters are unavailable. |
 | S12 | Applies | The layout follows the logical reading direction. |
 | S13 | Adapted | The caret is static in native. |
@@ -117,6 +118,7 @@ Feature: Native conversation and composition
 | S17 | Not applicable | The transcript owns animated scrolling. |
 | S18 | Not applicable | The transcript owns reduced-motion scrolling. |
 | S19 | Not applicable | The transcript owns jump tokens. |
+| S20 | Adapted | As on the web, the host explicitly composes a Markdown child to supply the heading and approved link action. Ordinary slot text stays literal. |
 
 ### ki-message actions
 

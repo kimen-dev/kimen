@@ -17,6 +17,7 @@ import type { ViewStyle } from 'react-native';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { passiveAccessibility } from './ai-passive-focus.js';
 import { CompositeAction } from './composite-action.js';
+import { transcriptText } from './conversation-content.js';
 import { ConversationTranscript, conversationMessage } from './conversation-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { announceFeedback } from './feedback-announcement.js';
@@ -92,6 +93,7 @@ export function KiMessage(props: KiMessageProps) {
     ? tokens['ki-typography-size-caption-2']
     : tokens['ki-typography-size-body'];
   const text = { color: ink, fontSize, fontFamily: tokens['ki-typography-family-body'] };
+  const body = { ...text, textAlign: event ? 'center' : 'auto' } as const;
   const pressedInk = formInk(tokens, ink, surface);
 
   function glyph(glyphName: string, glyphInk: string) {
@@ -212,11 +214,7 @@ export function KiMessage(props: KiMessageProps) {
           }}
         >
           {event && !!iconName && glyph(iconName, ink)}
-          {nativeContent(children, {
-            ...text,
-            flexShrink: 1,
-            textAlign: event ? 'center' : 'auto',
-          })}
+          {nativeContent(children, { ...body, flexShrink: 1 })}
           {streaming && (
             <View
               testID="kimen-message-caret"
@@ -315,6 +313,6 @@ export function KiMessage(props: KiMessageProps) {
   );
 }
 
-Object.defineProperty(KiMessage, conversationMessage, { value: true });
+Object.defineProperty(KiMessage, conversationMessage, { value: transcriptText });
 
 canonicalGenUiViews.set(KiMessage, 'ki-message');

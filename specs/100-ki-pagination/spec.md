@@ -153,13 +153,19 @@ Feature: ki-pagination navigates paged results
     Given pagination with authored previous, numbered and next links
     When the page loads without JavaScript
     Then the link is readable and available to follow
+
+  # S21
+  Scenario: Generated controls return when authored controls disappear
+    Given a pagination showing an authored Next results link
+    When the app removes the authored link
+    Then the generated Previous page and Next page controls are available
 ```
 
 ## Scenario family coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1–S5, S11, S12, S16, S20 | |
+| Core behavior | S1–S5, S11, S12, S16, S20, S21 | |
 | Keyboard path | S6, S8, S17 | |
 | Assistive-tech outcome | S4, S7, S8, S13, S18 | |
 | Form participation | N/A | Pagination navigates results and carries no form value. Its controls do not submit a form. |

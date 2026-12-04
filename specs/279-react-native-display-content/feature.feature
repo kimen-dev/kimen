@@ -54,3 +54,9 @@ Feature: Native display composites
     Given a native latency stat reads "12 ms" and is down "3 ms" from last week
     When the reader reaches the metric
     Then one accessible summary includes "down 3 ms" and the comparison period
+
+  # S10
+  Scenario: A trailing button takes its name from its own visible text
+    Given a Remove button at the end of the North row contains a separate Preview control
+    When assistive technology reads the trailing button
+    Then the trailing button is named Remove
