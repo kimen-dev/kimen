@@ -81,7 +81,7 @@ Feature: Input
       | a submit button in a disabled fieldset         | the form stays unsubmitted           |
       | a disabled Kimen submit button on its own      | the form stays unsubmitted           |
       | no submit button and no other text-entry field | the form submits without a submitter |
-      | no submit button and a second text-entry field | the form submits without a submitter |
+      | no submit button and a second text-entry field | the form stays unsubmitted           |
 
   # S22
   Scenario: The keyboard reaches a readonly field with visible focus
