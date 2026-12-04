@@ -1,4 +1,5 @@
 // @spec:309-web-ssr-progressive-enhancement
+import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -15,7 +16,31 @@ const tags = new Set([
 ]);
 const renderer = new URL('../dist/hydrate/index.mjs', import.meta.url).href;
 
-test('S14: every component has an SSR request boundary and the process continues after a failed request', () => {
+const examples = inventory.components.flatMap((component) =>
+  Object.values(component.usage).flatMap((usage) =>
+    [...usage.matchAll(/```html[^\n]*\n([\s\S]*?)```/giu)].map((match) => [
+      component.tag,
+      match[1],
+    ]),
+  ),
+);
+const native = `<main><h1>Settings</h1><nav aria-label="Settings"><ol><li>Account</li></ol></nav>
+  <article><h2>Account</h2><section><h3>Preferences</h3><div><h4>Language</h4>
+  <p><strong>English</strong> is the <em>default</em>.</p><img src="/status.svg" alt="Enabled"></div>
+  </section></article><aside>Changes are saved automatically.</aside>
+  <table><caption>Preferences</caption><thead><tr><th>Label</th></tr></thead>
+  <tbody><tr><td>Topic</td></tr></tbody></table></main>`;
+const fixtures = [...tags].map((tag) => {
+  const opening = new RegExp(`<${tag}(?=[\\s>/])`, 'u');
+  const authored = examples.find(([owner, html]) => owner === tag && opening.test(html));
+  const shared = authored ?? examples.find(([, html]) => opening.test(html));
+  const markup = tag.startsWith('ki-') ? shared?.[1] : native;
+  if (!markup || !opening.test(markup))
+    throw new Error(`Missing a realistic SSR example for ${tag}`);
+  return [tag, markup];
+});
+
+test('S14: every catalog and published element example renders as a document and fragment', () => {
   execFileSync(
     process.execPath,
     [
@@ -24,30 +49,26 @@ test('S14: every component has an SSR request boundary and the process continues
       '-e',
       `
     import assert from 'node:assert/strict';
+    import { readFileSync } from 'node:fs';
     import { renderToString } from ${JSON.stringify(renderer)};
-    const options = { fullDocument: false, removeUnusedStyles: false, timeout: 500 };
-    const fixtures = new Map([
-      ['ki-tooltip', '<ki-tooltip label="Help"><button>Help</button></ki-tooltip>'],
-      ['ki-popover', '<ki-popover for="trigger" label="Details"><p>Details</p></ki-popover>'],
-      ['ki-button-group', '<ki-button-group label="Actions"><ki-button>Save</ki-button></ki-button-group>'],
-      ['img', '<img alt="Status">'],
-      ['li', '<ol><li>Settings</li></ol>'],
-    ]);
-    const table = '<table><caption>Settings</caption><thead><tr><th>Label</th></tr></thead><tbody><tr><td>Topic</td></tr></tbody></table>';
-    for (const tag of ['caption', 'table', 'tbody', 'td', 'th', 'thead', 'tr']) fixtures.set(tag, table);
-    for (const tag of ${JSON.stringify([...tags])}) {
-      const markup = fixtures.get(tag) ?? '<' + tag + '></' + tag + '>';
-      const custom = tag.startsWith('ki-');
-      try {
-        const result = await renderToString(markup, options);
-        if (custom) assert.ok(result.components.some((component) => component.tag === tag), tag);
-        else assert.match(result.html, new RegExp('<' + tag + '(?:[ >])', 'u'), tag);
-      } catch (error) {
-        if (!custom || fixtures.has(tag)) throw error;
-        // Pattern lots own the remaining first-render diagnostics.
-        assert.ok(error instanceof AggregateError && error.errors.length > 0, tag);
+    const options = { fullDocument: false, serializeShadowRoot: 'declarative-shadow-dom', removeUnusedStyles: false, timeout: 500 };
+    const fixtures = JSON.parse(readFileSync(0, 'utf8'));
+    const failures = [];
+    for (const [tag, markup] of fixtures) {
+      for (const fullDocument of [true, false]) {
+        const input = fullDocument ? '<!doctype html><html lang="en"><head><title>Settings</title></head><body>' + markup + '</body></html>' : markup;
+        try {
+          const result = await renderToString(input, { ...options, fullDocument });
+          assert.deepEqual(result.diagnostics, []);
+          assert.match(result.html, new RegExp('<' + tag + '(?:[ >])', 'u'), tag);
+          if (tag.startsWith('ki-')) assert.ok(result.components.some((component) => component.tag === tag), tag);
+        } catch (error) {
+          const reasons = error.errors?.map(({ messageText }) => messageText.split('\\n')[0]) ?? [error.message];
+          failures.push(tag + (fullDocument ? ' document: ' : ' fragment: ') + [...new Set(reasons)].join(' | '));
+        }
       }
     }
+    assert.equal(failures.join('\\n'), '', 'Every documented example must render without diagnostics');
     await assert.rejects(renderToString('<ki-badge>Fail</ki-badge>', {
       ...options,
       beforeHydrate(document) {
@@ -62,8 +83,27 @@ test('S14: every component has an SSR request boundary and the process continues
     assert.match((await renderToString('<ki-badge>Still serving</ki-badge>', options)).html, /Still serving/u);
   `,
     ],
-    { timeout: 45_000, stdio: 'pipe' },
+    { timeout: 45_000, stdio: 'pipe', input: JSON.stringify(fixtures) },
   );
+});
+
+test('S14: a scoped authored query keeps nested links and existing attributes distinct', async () => {
+  const { renderToString } = await import(renderer);
+  const { html } = await renderToString(
+    '<ki-link data-ki-ssr-scope="authored"><a href="/docs">Docs</a><span><a href="/nested">Nested</a></span></ki-link>',
+    {
+      fullDocument: false,
+      beforeHydrate(document) {
+        const host = document.querySelector('ki-link');
+        assert.equal(host.querySelector(':scope > a').getAttribute('href'), '/docs');
+        assert.equal(host.querySelectorAll(':scope > a').length, 1);
+        assert.equal(host.querySelector(':scope > a[href="/nested"]'), null);
+        assert.equal(host.getAttribute('data-ki-ssr-scope'), 'authored');
+      },
+    },
+  );
+  assert.match(html, /href="\/docs">Docs<\/a>/u);
+  assert.doesNotMatch(html, /data-ki-ssr-scope-x/u);
 });
 
 test('S14: the published renderer leaves process state and listeners untouched across requests', () => {

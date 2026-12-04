@@ -1,4 +1,5 @@
 import { copyFile, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { patchHydrateDom } from './patch-hydrate-dom.mjs';
 
 const dist = new URL('../dist/hydrate/', import.meta.url);
 if (process.env.KIMEN_SSR_CLIENT_ONLY !== '1') {
@@ -38,7 +39,7 @@ if (process.env.KIMEN_SSR_CLIENT_ONLY !== '1') {
       (_match, prefix, tag, blank) => `${prefix}${tag}!=="textarea"&&${blank}`,
     );
   await Promise.all([
-    writeFile(new URL('renderer.mjs', dist), patchedRenderer),
+    writeFile(new URL('renderer.mjs', dist), patchHydrateDom(patchedRenderer)),
     rename(new URL('index.d.ts', dist), new URL('renderer.d.mts', dist)),
     rm(new URL('index.js', dist), { force: true }),
     writeFile(
@@ -48,6 +49,7 @@ if (process.env.KIMEN_SSR_CLIENT_ONLY !== '1') {
   ]);
   await Promise.all([
     copyFile(new URL('hydrate-entry.mjs.txt', import.meta.url), new URL('index.mjs', dist)),
+    copyFile(new URL('ssr-dom.mjs', import.meta.url), new URL('dom.mjs', dist)),
     copyFile(new URL('hydrate-entry.d.mts.txt', import.meta.url), new URL('index.d.mts', dist)),
   ]);
 }

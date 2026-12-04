@@ -6,6 +6,8 @@ export const guardStencilHydrate = {
     if (!isStencilHydrateRuntime(id)) return null;
     // Keep diagnostics scoped to Stencil's current render window. A process
     // listener would swallow unrelated failures in concurrent requests.
+    // When hydrating an authored property, custom deserializers and accessors
+    // need the initialized component instance rather than its prototype or host.
     const patches = [
       [
         'var scheduleUpdate = (hostRef, isInitialLoad) => {',
@@ -40,6 +42,58 @@ export const guardStencilHydrate = {
       [
         'try {\n          new Cstr(hostRef);\n        } catch (e) {\n          consoleError(e, elm);\n        }',
         'new Cstr(hostRef);',
+      ],
+      [
+        `        if (attrValue != null) {
+          if ((_a2 = cmpMeta.$deserializers$) == null ? void 0 : _a2[memberName]) {
+            for (const deserializer of cmpMeta.$deserializers$[memberName]) {
+              const [[methodName]] = Object.entries(deserializer);
+              attrPropVal = cstr.prototype[methodName](attrValue, memberName);
+            }
+          } else {
+            attrPropVal = parsePropertyValue(attrValue, memberFlags, !!(cmpMeta.$flags$ & 64 /* formAssociated */));
+          }
+        }
+        if (propValue !== void 0) {
+          attrPropVal = propValue;
+          delete elm[memberName];
+        }
+        if (attrPropVal !== void 0) {
+          if (origSetter) {
+            origSetter.apply(elm, [attrPropVal]);
+            attrPropVal = origGetter ? origGetter.apply(elm) : attrPropVal;
+          }
+          (_b = hostRef == null ? void 0 : hostRef.$instanceValues$) == null ? void 0 : _b.set(memberName, attrPropVal);
+        }`,
+        `        const deserializers = attrValue != null && cmpMeta.$deserializers$?.[memberName];
+        if (attrValue != null && !deserializers) {
+          attrPropVal = parsePropertyValue(attrValue, memberFlags, !!(cmpMeta.$flags$ & 64 /* formAssociated */));
+        }
+        if (propValue !== void 0) {
+          attrPropVal = propValue;
+          delete elm[memberName];
+        }
+        if (attrPropVal !== void 0 && !origSetter) {
+          hostRef?.$instanceValues$.set(memberName, attrPropVal);
+        }`,
+      ],
+      [
+        `        hostRef.$fetchedCbList$.push(() => {
+          var _a3;
+          if (!((_a3 = hostRef == null ? void 0 : hostRef.$instanceValues$) == null ? void 0 : _a3.has(memberName))) {`,
+        `        hostRef.$fetchedCbList$.push(() => {
+          const instance = hostRef.$lazyInstance$;
+          if (deserializers && propValue === void 0) {
+            for (const deserializer of deserializers) {
+              const [[methodName]] = Object.entries(deserializer);
+              attrPropVal = instance[methodName](attrValue, memberName);
+            }
+          }
+          if (origSetter && attrPropVal !== void 0) {
+            origSetter.call(instance, attrPropVal);
+            attrPropVal = origGetter ? origGetter.call(instance) : attrPropVal;
+          }
+          if (((deserializers || origSetter) && attrPropVal !== void 0) || !hostRef.$instanceValues$.has(memberName)) {`,
       ],
     ];
     for (const [source, replacement] of patches) {

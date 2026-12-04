@@ -57,7 +57,9 @@ contract extends [172](../172-anchor-button-classes/spec.md) for native navigati
   selection, dirty value, changed checked state and live FormData. Initialize
   controlled state from the live edit and reserve overwrites for an explicit
   subsequent write. Reject unexpected duplicate actions.
-- Reject any render diagnostics for a release fixture even if HTML is returned.
+- Render a documented example for every catalog tag and published Element as
+  a document and a fragment. Reject any render diagnostics for a release
+  fixture even if HTML is returned.
   Treat framework hydration recovery, browser errors and loss of user state as
   failures. Keep observer, layout and browser-only validity work in enhancement
   and test Kimen boolean prop parity independently of native HTML booleans.

@@ -24,6 +24,8 @@ const fixtureBuildScripts = [
   'hydrate-entry.mjs.txt',
   'guard-stencil-hydrate.mjs',
   'hydrate-entry.d.mts.txt',
+  'patch-hydrate-dom.mjs',
+  'ssr-dom.mjs',
   'write-hydrate-entry.mjs',
   'stencil-client-runtime.mjs',
 ].map((file) => `packages/elements/scripts/${file}`);
