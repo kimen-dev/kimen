@@ -124,35 +124,24 @@ export function trackOverlayPosition(
   view: Window,
   update: () => void,
   detached: () => void,
+  observeClippedLayout = false,
 ): () => void {
   let frame: number | undefined;
   let movement: IntersectionObserver | undefined;
   let visibility: IntersectionObserver | undefined;
-  let clippedFrame: number | undefined;
-  let observedBounds: DOMRect;
-
-  function stopClippedCheck(): void {
-    if (clippedFrame !== undefined) view.cancelAnimationFrame(clippedFrame);
-    clippedFrame = undefined;
-  }
-
-  function checkClippedPosition(): void {
-    const { x, y } = trigger.getBoundingClientRect();
-    if (x !== observedBounds.x || y !== observedBounds.y) schedule();
-    clippedFrame = view.requestAnimationFrame(checkClippedPosition);
-  }
+  let clipped = false;
 
   function watchVisibility(): void {
-    if (visibility) return;
-    // The fitted observer can miss movement along a clipping edge. Read
-    // the anchor rectangle only while the real viewport sees part of it.
+    if (!observeClippedLayout || visibility) return;
+    // The fitted observer can miss position changes at a constant clipped
+    // ratio. Open overlays also listen for layout mutations in that state.
     visibility = new IntersectionObserver(
       ([entry]) => {
         if (!entry || !visibility) return;
-        if (entry.intersectionRatio > 0 && entry.intersectionRatio < 1) {
-          clippedFrame ??= view.requestAnimationFrame(checkClippedPosition);
-        } else {
-          stopClippedCheck();
+        const partlyVisible = entry.intersectionRatio > 0 && entry.intersectionRatio < 1;
+        if (partlyVisible !== clipped) {
+          clipped = partlyVisible;
+          watchAncestors();
         }
       },
       { root: trigger.ownerDocument, threshold: [Number.EPSILON, 1] },
@@ -163,7 +152,6 @@ export function trackOverlayPosition(
   // A root fitted to the trigger turns motion into an intersection change,
   // including reflow that leaves the trigger, panel and viewport sizes intact.
   function watchMovement(bounds = trigger.getBoundingClientRect(), threshold = 1): void {
-    observedBounds = bounds;
     movement?.disconnect();
     const root = trigger.ownerDocument;
     const { clientWidth, clientHeight } = root.documentElement;
@@ -217,6 +205,7 @@ export function trackOverlayPosition(
       Array.from(record.removedNodes).some((node) => ancestors.has(node)),
     );
     if (!moved) {
+      if (clipped && records.some(({ target }) => !popup.contains(target))) schedule();
       return;
     }
     if (
@@ -251,7 +240,12 @@ export function trackOverlayPosition(
       if (node instanceof ShadowRoot) {
         node.addEventListener('scroll', schedule, { capture: true, passive: true });
       }
-      tree.observe(node, { childList: true });
+      tree.observe(
+        node,
+        clipped && (node instanceof Document || node instanceof ShadowRoot)
+          ? { subtree: true, attributes: true, characterData: true, childList: true }
+          : { childList: true },
+      );
     }
   }
 
@@ -263,7 +257,6 @@ export function trackOverlayPosition(
     movement = undefined;
     visibility?.disconnect();
     visibility = undefined;
-    stopClippedCheck();
     sizes.disconnect();
     view.removeEventListener('resize', schedule);
     view.removeEventListener('scroll', schedule, true);
@@ -278,7 +271,7 @@ export function anchoredOverlayPosition(options: OverlayPositionOptions): Overla
   return (popup, trigger, view, onMove, onDisconnect) => {
     const originalLeft = popup.style.left;
     const originalTop = popup.style.top;
-    const stop = trackOverlayPosition(popup, trigger, view, onMove, onDisconnect);
+    const stop = trackOverlayPosition(popup, trigger, view, onMove, onDisconnect, true);
     return {
       update() {
         movePopup(popup, trigger, view, options);
