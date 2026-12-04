@@ -51,7 +51,7 @@ const touch = {
   nativeEvent: { pageX: 1, pageY: 1 },
 };
 
-it.each(profiles)('S29 S14 S19 S8 S7 state boundaries and pressed fills in %o', async (profile) => {
+it.each(profiles)('S16 S29 S14 S19 S8 S7 state contrast in %o', async (profile) => {
   const groups = profile.theme === material ? materialGroups : baseGroups;
   const theme = () => profile.theme(profile);
   const tokens = Object.assign(

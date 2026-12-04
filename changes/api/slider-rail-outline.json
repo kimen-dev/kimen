@@ -1,0 +1,16 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-slider/cssProperties/--ki-control-border-width": "350f73814bb9595220b9cafb2e9c1a25f257328a6849aae90345ba8552d06f65",
+    "/packages/@kimen~1elements/components/ki-slider/cssProperties/--ki-outline-control": "f2be43a177c6ca43156b0644d9e01d2c2eebb8e91d1cf0d1efc93f7d40503d34"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Expose the existing control outline color and width on the slider rail.",
+  "release": "minor",
+  "schemaVersion": 2
+}

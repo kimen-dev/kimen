@@ -88,6 +88,7 @@
   block-size: var(--ki-slider-track-height);
   border-radius: var(--ki-slider-radius);
   background-color: var(--ki-slider-track-bg);
+  outline: var(--ki-control-border-width) solid var(--ki-outline-control);
   background-image: var(--ki-slider-track-bg-image);
   backdrop-filter: var(--ki-slider-track-backdrop-filter);
 }

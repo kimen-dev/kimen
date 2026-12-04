@@ -1,5 +1,6 @@
 // @spec:102-ki-slider
 import material3Css from '@kimen/tokens/css/material3?raw';
+import orbitCss from '@kimen/tokens/css/orbit?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -20,7 +21,7 @@ beforeAll(() => {
   defineCustomElement();
   defineSwitch();
   const style = document.createElement('style');
-  style.textContent = tokensCss + material3Css;
+  style.textContent = tokensCss + material3Css + orbitCss;
   document.head.append(style);
   fixture = document.createElement('div');
   document.body.append(fixture);
@@ -376,3 +377,24 @@ it.each(['light', 'dark'] as const)(
     }
   },
 );
+
+describe.each(['onmars', 'material3', 'orbit'])('inactive rail in %s', (theme) => {
+  it.each(['light', 'dark'] as const)('S16 has a 3:1 boundary in %s', async (scheme) => {
+    await media.emulateColorScheme(scheme);
+    try {
+      fixture.dataset.kiTheme = theme;
+      fixture.style.backgroundColor = 'var(--ki-surface-base)';
+      const host = await mount('<ki-slider label="Volume" value="60"></ki-slider>');
+      const rail = getComputedStyle(part(host, 'track'));
+      const background = getComputedStyle(fixture).backgroundColor;
+      const paint =
+        rail.outlineStyle === 'solid' && Number.parseFloat(rail.outlineWidth) > 0
+          ? rail.outlineColor
+          : rail.backgroundColor;
+      expect(paintContrast(paint, background)).toBeGreaterThanOrEqual(3);
+    } finally {
+      fixture.style.removeProperty('background-color');
+      await media.emulateColorScheme('light');
+    }
+  });
+});

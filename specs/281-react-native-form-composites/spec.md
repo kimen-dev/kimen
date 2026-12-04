@@ -216,6 +216,7 @@ Feature: Native form composites expose mobile actions
 | S13 | Not applicable | React boolean props replace markup attribute coercion. |
 | S14 | Adapted | The generated native theme styles each grip independently of the track. |
 | S15 | Adapted | The theme supplies disabled thumb paint. |
+| S16 | Applies | The track or its outline contrasts against the adjoining surfaces by at least 3:1. |
 
 ### ki-select
 

@@ -6393,10 +6393,12 @@
       },
       {
         "members": [
+          "css:--ki-control-border-width",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
+          "css:--ki-outline-control",
           "css:--ki-slider-coarse-target",
           "css:--ki-slider-fill-backdrop-filter",
           "css:--ki-slider-fill-bg",
