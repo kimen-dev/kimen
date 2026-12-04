@@ -10,7 +10,7 @@ The conversation and message reuse [115-ki-conversation](../115-ki-conversation/
 | --- | --- | --- |
 | Core behavior | S3, S4 | |
 | Keyboard path | | The reused behavior contracts cover native activation and platform traversal. Hardware traversal is verified on device. |
-| Assistive-tech outcome | S1, S2 | |
+| Assistive-tech outcome | S1, S2, S5 | |
 | Form participation | | The composer matrix traces text collection and reset through KiForm. |
 | Theming | | The reused behavior contracts cover theme overrides. |
 
@@ -45,6 +45,12 @@ Feature: Native conversation and composition
     When the host picker returns a 10-byte file and an 11-byte file
     Then only the 10-byte file is available to send
     And the composer reports that the 11-byte file exceeds the limit
+
+  # S5
+  Scenario: Reply completion announces localized Markdown task states
+    Given the host supplies localized labels for checked and unchecked Markdown tasks in a streaming reply
+    When the assistant reply completes
+    Then one announcement reads both tasks with their localized checked and unchecked labels
 ```
 
 ## Native applicability

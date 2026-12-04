@@ -3,14 +3,11 @@
 // @spec:115-ki-conversation
 import { KiConversation } from '@kimen/react-native/ki-conversation';
 import { KiMarkdown } from '@kimen/react-native/ki-markdown';
-import { tokens as checkbox } from '@kimen/react-native/theme/onmars/ki-checkbox';
-import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
-import { tokens as markdown } from '@kimen/react-native/theme/onmars/ki-markdown';
 import { KiMessage } from '@kimen/react-native/ki-message';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, I18nManager, Text, View } from 'react-native';
-import { messageGroups } from './message-support.js';
+import { markdownGroups, messageGroups } from './message-support.js';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { announce, state } from './support.js';
 
@@ -92,8 +89,6 @@ it.each(['user', 'event', 'assistant'] as const)(
   },
 );
 
-const markdownGroups = [...messageGroups, markdown, checkbox, link];
-
 it('S20 renders an explicit Markdown child with its own link policy', async () => {
   const onNavigate = jest.fn();
   const source = '# Release ready\n\n[Read the guide](/guide)\n\n[Blocked](javascript&colon;alert)';
@@ -145,28 +140,16 @@ it('S10 uses the Markdown child streaming mode when a reply completes', async ()
 });
 
 it.each([
-  { mark: 'x', checked: true, description: 'Checked', labels: {} },
-  { mark: ' ', checked: false, description: 'Unchecked', labels: {} },
-  {
-    mark: 'x',
-    checked: true,
-    description: 'Terminée',
-    labels: { taskCheckedLabel: 'Terminée', taskUncheckedLabel: 'À faire' },
-  },
-  {
-    mark: ' ',
-    checked: false,
-    description: 'À faire',
-    labels: { taskCheckedLabel: 'Terminée', taskUncheckedLabel: 'À faire' },
-  },
+  { mark: 'x', checked: true, description: 'Checked' },
+  { mark: ' ', checked: false, description: 'Unchecked' },
 ])(
   'S10 announces the rendered task state as $description once',
-  async ({ mark, checked, description, labels }) => {
+  async ({ mark, checked, description }) => {
     const spoken = announce();
     const reply = (streaming: boolean) => (
       <KiConversation>
         <KiMessage streaming={streaming}>
-          <KiMarkdown srcText={`- [${mark}] Ship\n- Review`} {...labels} />
+          <KiMarkdown srcText={`- [${mark}] Ship\n- Review`} />
         </KiMessage>
       </KiConversation>
     );
