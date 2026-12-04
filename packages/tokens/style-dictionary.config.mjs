@@ -202,21 +202,6 @@ export const material3DarkConfig = {
   platforms: { css: cssPlatform },
 };
 
-const ORBIT_FOUNDATION = 'tokens/primitive/orbit.tokens.json';
-const ORBIT_OVERRIDES = ['tokens/themes/orbit.tokens.json', 'tokens/semantic/orbit.tokens.json'];
-
-export const orbitLightConfig = {
-  ...lightConfig,
-  include: [ORBIT_FOUNDATION, ...LAYERS, ...ONMARS_OVERRIDES],
-  source: ORBIT_OVERRIDES,
-};
-
-export const orbitDarkConfig = {
-  ...darkConfig,
-  include: [...orbitLightConfig.include, ...darkConfig.source, ...ORBIT_OVERRIDES],
-  source: ['tokens/modes/orbit.dark.tokens.json'],
-};
-
 // Modes (specs 043/044) need no composition of their own: the value a token
 // takes under a mode is a token of every composition, `ki.<mode>.<path>`
 // (`--ki-contrast-more-outline-control`), defined next to the token it

@@ -1,6 +1,6 @@
 ---
 title: Themes & color schemes
-description: How Kimen theming works — token layers, the onmars, material3 and orbit themes, color schemes, and the page contract.
+description: How Kimen theming works — token layers, the Onmars and Material 3 themes, color schemes, and the page contract.
 ---
 
 import Demo from '../../../components/Demo.astro';
@@ -48,22 +48,6 @@ component:
 
 An unknown `data-ki-theme` value simply matches no selector: the document
 stays on the default theme.
-
-### Orbit
-
-Orbit uses a violet accent, compact controls and separate light and dark
-palettes. Load its stylesheet after the standard Kimen token sheets.
-
-```ts
-import '@kimen/tokens/css/core';
-import '@kimen/tokens/css/ki-button';
-import '@kimen/tokens/css/orbit';
-```
-
-Set `data-ki-theme="orbit"` on the document or on the region to theme.
-Kimen follows the system appearance. The host can pin either scheme with
-`data-ki-color-scheme`. Serve Inter Variable and JetBrains Mono from your
-application as `Inter` and `JetBrains Mono`.
 
 ### Onmars v2 (Calma)
 
