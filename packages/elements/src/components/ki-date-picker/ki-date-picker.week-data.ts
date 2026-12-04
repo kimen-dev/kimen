@@ -1,3 +1,9 @@
+import {
+  subdivisionRanges,
+  subdivisionTerritories,
+  validRegions,
+} from './ki-date-picker.region-data.js';
+
 // Week starts, territory aliases, likely subtags and formatting locales from CLDR 49.0.0.
 // https://github.com/unicode-org/cldr-json/tree/49.0.0/cldr-json/cldr-core
 const sundayRegions = /*#__PURE__*/ (
@@ -74,6 +80,28 @@ function canonicalTag(tag: string): string {
   }
 }
 
+function overrideTerritory(value: string): string | undefined {
+  const [, region, subdivision] = /^([a-z]{2}|\d{3})([a-z0-9]+)$/u.exec(value) ?? [];
+  if (!region || !subdivision) return undefined;
+  if (subdivision === 'zzzz') return validRegions.split(' ').includes(region) ? region : undefined;
+  const alias = subdivisionTerritories[value];
+  if (alias) return alias;
+  const ranges = subdivisionRanges[region]?.split(' ') ?? [];
+  for (const range of ranges) {
+    const [start = '', last] = range.split('~');
+    if (
+      subdivision === start ||
+      (last &&
+        subdivision.slice(0, -1) === start.slice(0, -1) &&
+        subdivision >= start &&
+        subdivision <= start.slice(0, -1) + last)
+    ) {
+      return region;
+    }
+  }
+  return undefined;
+}
+
 function weekStartFromTag(source: string, language?: { maximize?(): Intl.Locale }): number {
   const tag = canonicalTag(source).toLowerCase().split('-x-')[0] ?? '';
   const unicode = /-u((?:-[a-z0-9]{2,8})+)/u.exec(tag)?.[1] ?? '';
@@ -84,14 +112,14 @@ function weekStartFromTag(source: string, language?: { maximize?(): Intl.Locale 
   const firstDay = weekdays.indexOf(keywords.get('fw') ?? '');
   if (firstDay !== -1) return firstDay;
 
-  const regionOverride = /^([a-z]{2}|\d{3})zzzz$/u.exec(keywords.get('rg') ?? '')?.[1];
+  const regionOverride = overrideTerritory(keywords.get('rg') ?? '');
   if (regionOverride) return regionWeekday(regionOverride);
   if (keywords.get('ca') === 'iso8601') return 1;
 
   const [, primary = '', script, region] = baseTag.exec(tag) ?? [];
   if (region) return regionWeekday(region);
 
-  const subdivision = /^([a-z]{2}|\d{3})[a-z0-9]{1,6}$/u.exec(keywords.get('sd') ?? '')?.[1];
+  const subdivision = overrideTerritory(keywords.get('sd') ?? '');
   if (subdivision) return regionWeekday(subdivision);
 
   const likely = language?.maximize?.().region?.toLowerCase();

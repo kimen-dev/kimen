@@ -50,6 +50,8 @@ it.each([
   ['en-004', 'Saturday'],
   ['en-462', 'Friday'],
   ['en-GB-u-rg-uszzzz', 'Sunday'],
+  ['en-GB-u-rg-usca', 'Sunday'],
+  ['en-US-u-rg-zzzzzz', 'Sunday'],
   ['en-US-u-rg-gbzzzz', 'Monday'],
   ['en-US-u-fw-sat-rg-gbzzzz', 'Saturday'],
 ])('S2 resolves weekday fallback for %s', async (locale, weekday) => {
