@@ -151,38 +151,57 @@ it('S4 S13 S14 keeps the heading and localized actions readable at 200 percent',
   expect(confirm).toHaveBeenCalledTimes(1);
 });
 
-it('S4 pins the fullscreen header at 200 percent until the measured body would be too short', async () => {
-  resize(320, 2);
-  await renderOverlay(
-    <KiDialog open heading={heading} fullscreen="always" confirmLabel="Save">
-      {Array.from({ length: 20 }, (_, line) => (
-        <Text key={line}>Event form field {line + 1}</Text>
-      ))}
-    </KiDialog>,
-  );
-  const scroll = () => first(hosts('RCTScrollView'));
-  const headerFrame = header().parent;
-  const viewport = headerFrame?.parent;
-  if (!headerFrame || !viewport) throw new Error('Missing fullscreen layout');
-  await fireEvent(headerFrame, 'layout', layout(320, 176));
-  await fireEvent(viewport, 'layout', layout(320, 680));
-  await fireEvent.scroll(scroll(), { nativeEvent: { contentOffset: { x: 0, y: 460 } } });
-  expect(
-    scroll().queryAll((node) => node === screen.getByText('Event form field 20')),
-  ).toHaveLength(1);
-  expect(
-    scroll().queryAll((node) => node === action('Close') || node === action('Save')),
-  ).toHaveLength(0);
+it.each([1, 1.9, 2])(
+  'S4 S14 pins the measured fullscreen header whenever it fits at font scale %s',
+  async (fontScale) => {
+    resize(320, fontScale);
+    const dismiss = jest.fn<(detail: KiDialogCloseDetail) => false>(() => false);
+    const confirm = jest.fn();
+    await renderOverlay(
+      <KiDialog
+        open
+        heading={heading}
+        fullscreen="always"
+        confirmLabel="Save"
+        onKiRequestClose={dismiss}
+        onKiConfirm={confirm}
+      >
+        {Array.from({ length: 20 }, (_, line) => (
+          <Text key={line}>Event form field {line + 1}</Text>
+        ))}
+      </KiDialog>,
+    );
+    await fireEvent(modal(), 'show');
+    const scroll = () => first(hosts('RCTScrollView'));
+    const headerFrame = header().parent;
+    const viewport = headerFrame?.parent;
+    if (!headerFrame || !viewport) throw new Error('Missing fullscreen layout');
+    await fireEvent(headerFrame, 'layout', layout(320, 176));
+    await fireEvent(viewport, 'layout', layout(320, 680));
+    await fireEvent.scroll(scroll(), { nativeEvent: { contentOffset: { x: 0, y: 460 } } });
+    expect(
+      scroll().queryAll((node) => node === screen.getByText('Event form field 20')),
+    ).toHaveLength(1);
+    expect(
+      scroll().queryAll((node) => node === action('Close') || node === action('Save')),
+    ).toHaveLength(0);
 
-  await fireEvent(viewport, 'layout', layout(320, 200));
-  expect(scroll().queryAll((node) => node === header())).toHaveLength(1);
-  expect(
-    scroll().queryAll((node) => node === action('Close') || node === action('Save')),
-  ).toHaveLength(2);
+    await fireEvent(viewport, 'layout', layout(320, 300));
+    expect(scroll().queryAll((node) => node === header())).toHaveLength(1);
+    expect(
+      scroll().queryAll((node) => node === action('Close') || node === action('Save')),
+    ).toHaveLength(2);
 
-  await fireEvent(viewport, 'layout', layout(320, 680));
-  expect(scroll().queryAll((node) => node === header())).toHaveLength(0);
-});
+    await fireEvent.scroll(scroll(), { nativeEvent: { contentOffset: { x: 0, y: 0 } } });
+    await fireEvent.press(action('Save'));
+    await fireEvent.press(action('Close'));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(dismiss).toHaveBeenCalledWith({ reason: 'method', openingId: 1 });
+
+    await fireEvent(viewport, 'layout', layout(320, 440));
+    expect(scroll().queryAll((node) => node === header())).toHaveLength(0);
+  },
+);
 
 it.each(['always', 'never'] as const)(
   'S7 omits blank Confirm and names Close in %s layout',
