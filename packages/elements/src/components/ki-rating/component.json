@@ -9,6 +9,7 @@
     "material3Dark": true
   },
   "catalog": true,
+  "catalogAction": "ki-change",
   "sizeBudget": {
     "mcpApps": {
       "raw": 12277,

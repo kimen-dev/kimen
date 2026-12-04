@@ -28,6 +28,7 @@ declare module 'vitest/browser' {
       setup?: string,
       expectedGlyph?: ExpectedExampleGlyph,
       location?: ExampleLocation,
+      mode?: 'standalone',
     ): Promise<string[]>;
   }
 }
