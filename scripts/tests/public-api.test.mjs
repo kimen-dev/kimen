@@ -917,3 +917,28 @@ test('[S10] an earlier major declaration cannot authorize removal from the lates
     'passed',
   );
 });
+
+test('[S10] a versioned release baseline classifies an optional legacy instance field as minor', async () => {
+  const {
+    classifyPublicApiChange,
+    createPublicApiDeclaration,
+    createPublicApiSnapshot,
+    evaluatePublicApiChange,
+  } = await loadSubject();
+  const baseline = createPublicApiSnapshot(legacyClassSurface('1.2.0', ['    label: string;']));
+  const candidate = createPublicApiSnapshot(
+    legacyClassSurface('1.3.0', ['    label: string;', '    hint?: string;']),
+  );
+  assert.equal(classifyPublicApiChange({ baseline, candidate }).release, 'minor');
+
+  const declaration = createPublicApiDeclaration({
+    baseline,
+    candidate,
+    release: 'minor',
+    reason: 'Add an optional hint field.',
+  });
+  assert.equal(
+    evaluatePublicApiChange({ baseline, candidate, declarations: [declaration] }).decision,
+    'passed',
+  );
+});

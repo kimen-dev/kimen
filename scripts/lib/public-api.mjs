@@ -548,11 +548,13 @@ function compareRootSymbols(before, after, path, packageName, addChange, removal
   }
 }
 
-function namespaceRelease(symbol, before, after) {
+function elementsModuleRelease(subpath, symbol, before, after) {
   if (isDeepStrictEqual(before, after)) return 'patch';
-  return before && after && hasCompatibleElementsNamespaceAddition(symbol, before, after)
-    ? 'minor'
-    : 'major';
+  const compatible =
+    subpath === '.'
+      ? hasCompatibleLegacyClassAddition(before, after)
+      : before && after && hasCompatibleElementsNamespaceAddition(symbol, before, after);
+  return compatible ? 'minor' : 'major';
 }
 
 function compareModules(
@@ -562,8 +564,7 @@ function compareModules(
   packageName,
   addChange,
   removals,
-  historical,
-  releasedNamespaces,
+  { historical, releasedNamespaces, legacyRootSymbols },
 ) {
   const beforeModules = assertRecord(before ?? {}, `${path.join('.')} baseline`);
   const afterModules = assertRecord(after ?? {}, `${path.join('.')} candidate`);
@@ -579,9 +580,7 @@ function compareModules(
     const publishedChanges = new Map(
       Object.entries(publishedSymbols).map(([symbol, entry]) => {
         const candidate = afterModules[subpath]?.symbols?.[symbol];
-        if (subpath !== '.') return [symbol, namespaceRelease(symbol, entry, candidate)];
-        if (isDeepStrictEqual(entry, candidate)) return [symbol, 'patch'];
-        return [symbol, hasCompatibleLegacyClassAddition(entry, candidate) ? 'minor' : 'major'];
+        return [symbol, elementsModuleRelease(subpath, symbol, entry, candidate)];
       }),
     );
     if (!Object.hasOwn(afterModules, subpath)) {
@@ -657,10 +656,15 @@ function compareModules(
           packageName === ELEMENTS_PACKAGE &&
           (subpath === './loader' || subpath === './components') &&
           (symbol === 'Components' || symbol === 'JSX');
+        const legacyClass =
+          packageName === ELEMENTS_PACKAGE &&
+          subpath === '.' &&
+          Object.hasOwn(legacyRootSymbols, symbol);
+        const versionedReference = !historical && (generatedNamespace || legacyClass);
         const release =
           released ??
-          (generatedNamespace && !historical
-            ? namespaceRelease(symbol, beforeSymbols[symbol], afterSymbols[symbol])
+          (versionedReference
+            ? elementsModuleRelease(subpath, symbol, beforeSymbols[symbol], afterSymbols[symbol])
             : 'major');
         // Keep the historical ledger's fingerprint for compatible changes.
         const bindingRelease =
@@ -878,8 +882,11 @@ function comparePackage(
     packageName,
     addChange,
     removals,
-    before.version === '0.0.0',
-    releasedNamespaces,
+    {
+      historical: before.version === '0.0.0',
+      releasedNamespaces,
+      legacyRootSymbols: before.rootSymbols ?? {},
+    },
   );
   compareEntryMap(
     before.tokens,
