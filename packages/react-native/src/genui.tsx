@@ -13,6 +13,7 @@ import {
   useEffect,
   useEffectEvent,
   useInsertionEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -215,7 +216,7 @@ interface Edit {
 }
 
 interface Frame {
-  readonly keys: Set<string>;
+  readonly authored: Map<string, Scalar | undefined>;
   readonly bindings: Map<string, Readonly<Record<string, string>>>;
 }
 
@@ -238,7 +239,7 @@ function Surface({
     channels: ActionChannels;
     identities: Map<string, object>;
   } | null>(null);
-  const frame: Frame = { keys: new Set(), bindings: new Map() };
+  const frame: Frame = { authored: new Map(), bindings: new Map() };
   const gate = useMemo(
     () =>
       createActionGate({ maxActionBurst, actionRefillMs }, (diagnostic) => {
@@ -250,7 +251,7 @@ function Surface({
   useInsertionEffect(() => {
     const identities = committed.current?.identities ?? new Map<string, object>();
     for (const key of identities.keys()) {
-      if (!frame.keys.has(key)) identities.delete(key);
+      if (!frame.authored.has(key)) identities.delete(key);
     }
     committed.current = { frame, channels, gate, identities };
   });
@@ -260,9 +261,11 @@ function Surface({
     },
     [],
   );
-  useEffect(() => {
-    if ([...edits.keys()].some((key) => !frame.keys.has(key))) {
-      setEdits((previous) => new Map([...previous].filter(([key]) => frame.keys.has(key))));
+  useLayoutEffect(() => {
+    const currentDraft = ([key, edit]: [string, Edit]): boolean =>
+      frame.authored.has(key) && Object.is(frame.authored.get(key), edit.authored);
+    if (![...edits].every(currentDraft)) {
+      setEdits((previous) => new Map([...previous].filter(currentDraft)));
     }
   });
 
@@ -276,7 +279,6 @@ function Surface({
     const native = nativeEntry(node.component);
     const entry = catalog.components[node.component];
     if (!native || !entry) throw new Error('Native GenUI requires a prepared node.');
-    frame.keys.add(key);
     const props = node.props ?? {};
     const mapped: Record<string, unknown> = {};
     for (const [name, value] of Object.entries(props)) {
@@ -292,6 +294,7 @@ function Surface({
     }
     const field = controlledFields[node.component];
     const authored = field === undefined ? undefined : props[field];
+    frame.authored.set(key, authored);
     const edit = edits.get(key);
     if (field !== undefined && edit && Object.is(edit.authored, authored)) {
       mapped[field] = edit.value;
