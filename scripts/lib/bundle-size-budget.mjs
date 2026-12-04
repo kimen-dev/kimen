@@ -611,6 +611,17 @@ const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
   mcpServer: { gzip: 77 },
 };
 
+// With the second Dialog review fixes, bundled zlib measures MCP Apps at
+// 1,994,783 raw / 478,416 gzip / 357,856 Brotli, MCP startup at 4,437,675
+// raw / 1,050,619 gzip / 759,102 Brotli, and ten-component pages at 50,445
+// split / 62,303 full Brotli bytes. Allow 64 B above those measurements.
+const DIALOG_SECOND_REVIEW_SHARED_DELTAS = {
+  mcpApps: { raw: 874, gzip: 411, brotli: 289 },
+  mcpServer: { raw: 530, gzip: 372, brotli: 403 },
+  pages: { tenComponents: 329 },
+  fullSheetPages: { tenComponents: 329 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -667,6 +678,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DIALOG_TOOL_CALL_MERGE_SHARED_DELTAS,
     DIALOG_REVIEW_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
+    DIALOG_SECOND_REVIEW_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

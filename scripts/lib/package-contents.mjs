@@ -122,7 +122,9 @@ export const packageContentRules = Object.freeze({
     // 5_566_301 B unpacked with bundled zlib. Keep 64 B above each measurement.
     // With native GenUI merged, the packed tarball measures 1_371_784 B.
     // Keep 64 B above that measurement.
-    budget: Object.freeze({ packed: 1_371_848, unpacked: 5_566_365 }),
+    // The second Dialog review measures 1_372_251 B packed and 5_566_831 B
+    // unpacked with bundled zlib. Keep 64 B above each measurement.
+    budget: Object.freeze({ packed: 1_372_315, unpacked: 5_566_895 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
