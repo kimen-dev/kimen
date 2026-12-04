@@ -115,9 +115,10 @@ export const packageContentRules = Object.freeze({
     // With the ToolCall and clipboard additions on top, the combined
     // tarball measures 1_370_453 B packed and 5_563_719 B
     // unpacked with bundled zlib. Keep 64 B above each measurement.
-    // Retain the greater measured bound for each metric when merging I8
-    // with Textarea, Conversation List and File Card.
-    budget: Object.freeze({ packed: 1_372_415, unpacked: 5_568_089 }),
+    // The merged Apps surface grows the startup bundle. The release-stage
+    // archive measures 1,413,718 B with pinned fflate and 5,569,790 B unpacked.
+    // Both Node versions agree. Reserve 64 B for the fixed build and pack.
+    budget: Object.freeze({ packed: 1_413_782, unpacked: 5_569_854 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

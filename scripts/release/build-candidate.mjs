@@ -18,6 +18,7 @@ import { gunzipSync } from 'node:zlib';
 
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { packageContentViolation } from '../lib/package-contents.mjs';
+import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 import {
   MCP_BINARY,
   MCP_PACKAGE,
@@ -658,18 +659,17 @@ function entryMap(entries, label) {
   return files;
 }
 
-function packedEntries(bytes, expected) {
-  let packageTar;
+function unpackTarball(bytes, expected) {
   try {
-    packageTar = gunzipSync(bytes);
+    return gunzipSync(bytes);
   } catch {
     fail(`${expected.name} tarball is not valid gzip data`);
   }
-  return parseTar(packageTar);
 }
 
 function verifyPackedFiles(bytes, expected) {
-  const entries = packedEntries(bytes, expected);
+  const tar = unpackTarball(bytes, expected);
+  const entries = parseTar(tar);
   for (const file of REQUIRED_LEGAL_FILES) {
     const entry = entries.find(({ name, type }) => name === `package/${file}` && type === '0');
     if (entry === undefined || entry.bytes.length === 0) {
@@ -681,7 +681,8 @@ function verifyPackedFiles(bytes, expected) {
   // Only what a consumer uses: no build cache, test or story artefact, no
   // absolute build path, no map without its sources, nothing no entry point
   // reaches, and within the package's size budget.
-  const violation = packageContentViolation(expected.name, entries, bytes.length);
+  const packedSize = expected.name === MCP_PACKAGE ? packedTarballSize(tar) : bytes.length;
+  const violation = packageContentViolation(expected.name, entries, packedSize);
   if (violation !== undefined) fail(violation);
 }
 
@@ -709,7 +710,7 @@ function verifyPackedDependencies(manifest, expected, version) {
 }
 
 function verifyPackedManifest(bytes, expected, candidateManifest) {
-  const entries = packedEntries(bytes, expected);
+  const entries = parseTar(unpackTarball(bytes, expected));
   const packageJson = entries.find(
     (entry) => entry.name === 'package/package.json' && entry.type === '0',
   );
