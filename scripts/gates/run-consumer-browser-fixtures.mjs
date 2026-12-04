@@ -13,16 +13,21 @@ export async function runBrowserFixtures(file = browserFixtures) {
   const tests = run({ files: [file] });
   let summary;
   let passed = 0;
+  let skippedOrTodo = 0;
   tests.on('data', ({ type, data }) => {
     if (type !== 'test:summary') return;
     // Node reports an empty file itself as a passing test in the outer summary.
     // Only the child runner's summary counts tests declared in the file.
     if (data.file === undefined) summary = data;
-    else passed += data.counts.passed;
+    else {
+      passed += data.counts.passed;
+      skippedOrTodo += data.counts.skipped + data.counts.todo;
+    }
   });
   await pipeline(tests.compose(spec), process.stdout, { end: false });
   if (!summary?.success) throw new Error('consumer browser fixtures failed');
   if (passed === 0) throw new Error('no consumer browser fixture passed');
+  if (skippedOrTodo > 0) throw new Error('consumer browser fixtures contain skipped or todo tests');
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
