@@ -7,6 +7,23 @@ import { fileURLToPath } from 'node:url';
 
 const renderer = new URL('../dist/hydrate/index.mjs', import.meta.url).href;
 
+test('S14: published guide and plugin HTML examples enter the SSR sweep', async () => {
+  const { documentedExamples } = await import('./ssr-example-fixtures.mjs');
+  assert.ok(
+    documentedExamples.some(
+      ({ name, markup }) =>
+        name.includes('/guides/react.mdx') &&
+        markup.includes('<ki-input name="code"') &&
+        markup.includes('<ki-textarea name="note"'),
+    ),
+  );
+  assert.ok(
+    documentedExamples.some(
+      ({ name, markup }) => name.startsWith('plugins/kimen/') && /<ki-[a-z]/u.test(markup),
+    ),
+  );
+});
+
 test('S14: every documented example renders as a document and fragment', (t) => {
   const script = fileURLToPath(new URL('ssr-example-acceptance.mjs', import.meta.url));
   const counts = execFileSync(process.execPath, ['--unhandled-rejections=strict', script], {
