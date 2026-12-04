@@ -1,46 +1,22 @@
 // @spec:309-web-ssr-progressive-enhancement
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
-const inventory = JSON.parse(
-  readFileSync(new URL('../generated/docs.json', import.meta.url), 'utf8'),
-);
-// Read the committed catalog inventory without depending on a downstream build.
-const catalogSource = new URL('../../catalog/src/generated/catalog-structure.ts', import.meta.url);
-const { catalogStructure } = await import(catalogSource.href);
-const tags = new Set([
-  ...inventory.components.map(({ tag }) => tag),
-  ...Object.keys(catalogStructure.components),
-]);
 const renderer = new URL('../dist/hydrate/index.mjs', import.meta.url).href;
 
-const examples = inventory.components.flatMap((component) =>
-  Object.values(component.usage).flatMap((usage) =>
-    [...usage.matchAll(/```html[^\n]*\n([\s\S]*?)```/giu)].map((match) => [
-      component.tag,
-      match[1],
-    ]),
-  ),
-);
-const native = `<main><h1>Settings</h1><nav aria-label="Settings"><ol><li>Account</li></ol></nav>
-  <article><h2>Account</h2><section><h3>Preferences</h3><div><h4>Language</h4>
-  <p><strong>English</strong> is the <em>default</em>.</p><img src="/status.svg" alt="Enabled"></div>
-  </section></article><aside>Changes are saved automatically.</aside>
-  <table><caption>Preferences</caption><thead><tr><th>Label</th></tr></thead>
-  <tbody><tr><td>Topic</td></tr></tbody></table></main>`;
-const fixtures = [...tags].map((tag) => {
-  const opening = new RegExp(`<${tag}(?=[\\s>/])`, 'u');
-  const authored = examples.find(([owner, html]) => owner === tag && opening.test(html));
-  const shared = authored ?? examples.find(([, html]) => opening.test(html));
-  const markup = tag.startsWith('ki-') ? shared?.[1] : native;
-  if (!markup || !opening.test(markup))
-    throw new Error(`Missing a realistic SSR example for ${tag}`);
-  return [tag, markup];
+test('S14: every documented example renders as a document and fragment', (t) => {
+  const script = fileURLToPath(new URL('ssr-example-acceptance.mjs', import.meta.url));
+  const counts = execFileSync(process.execPath, ['--unhandled-rejections=strict', script], {
+    timeout: 60_000,
+    encoding: 'utf8',
+    stdio: 'pipe',
+  });
+  t.diagnostic(counts.trim());
 });
 
-test('S14: every catalog and published element example renders as a document and fragment', () => {
+test('S14: the SSR subprocess serves another request after a scheduled render failure', () => {
   execFileSync(
     process.execPath,
     [
@@ -49,26 +25,8 @@ test('S14: every catalog and published element example renders as a document and
       '-e',
       `
     import assert from 'node:assert/strict';
-    import { readFileSync } from 'node:fs';
     import { renderToString } from ${JSON.stringify(renderer)};
-    const options = { fullDocument: false, serializeShadowRoot: 'declarative-shadow-dom', removeUnusedStyles: false, timeout: 500 };
-    const fixtures = JSON.parse(readFileSync(0, 'utf8'));
-    const failures = [];
-    for (const [tag, markup] of fixtures) {
-      for (const fullDocument of [true, false]) {
-        const input = fullDocument ? '<!doctype html><html lang="en"><head><title>Settings</title></head><body>' + markup + '</body></html>' : markup;
-        try {
-          const result = await renderToString(input, { ...options, fullDocument });
-          assert.deepEqual(result.diagnostics, []);
-          assert.match(result.html, new RegExp('<' + tag + '(?:[ >])', 'u'), tag);
-          if (tag.startsWith('ki-')) assert.ok(result.components.some((component) => component.tag === tag), tag);
-        } catch (error) {
-          const reasons = error.errors?.map(({ messageText }) => messageText.split('\\n')[0]) ?? [error.message];
-          failures.push(tag + (fullDocument ? ' document: ' : ' fragment: ') + [...new Set(reasons)].join(' | '));
-        }
-      }
-    }
-    assert.equal(failures.join('\\n'), '', 'Every documented example must render without diagnostics');
+    const options = { fullDocument: false, serializeShadowRoot: 'declarative-shadow-dom', removeUnusedStyles: false };
     await assert.rejects(renderToString('<ki-badge>Fail</ki-badge>', {
       ...options,
       beforeHydrate(document) {
@@ -83,7 +41,7 @@ test('S14: every catalog and published element example renders as a document and
     assert.match((await renderToString('<ki-badge>Still serving</ki-badge>', options)).html, /Still serving/u);
   `,
     ],
-    { timeout: 45_000, stdio: 'pipe', input: JSON.stringify(fixtures) },
+    { timeout: 10_000, stdio: 'pipe' },
   );
 });
 
