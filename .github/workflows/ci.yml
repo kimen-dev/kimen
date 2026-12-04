@@ -170,18 +170,6 @@ jobs:
         run: pnpm --filter @kimen/elements exec playwright install --with-deps chromium
 
       # The dependency gate runs the unsharded Chromium suite, including MCP.
-      - name: React 18 Select upgrade
-        if: contains(steps.plan.outputs.suites, 'wrappers')
-        env:
-          KIMEN_BROWSER_ENGINE: chromium
-          KIMEN_REACT_TEST_MAJOR: '18'
-        run: |
-          pnpm exec nx run @kimen/react:build
-          react_fixture="$(mktemp -d)"
-          npm install --prefix "$react_fixture" --no-save --ignore-scripts --no-audit --no-fund \
-            react@18.3.1 react-dom@18.3.1 scheduler@0.23.2 loose-envify@1.4.0 js-tokens@4.0.0
-          export KIMEN_REACT_TEST_NODE_MODULES="$react_fixture/node_modules"
-          pnpm --filter @kimen/react run test-browser-wrapper tests/select-empty.browser.spec.tsx
       - name: Allow sandboxed Chromium for MCP export
         if: runner.os == 'Linux' && steps.browser-impact.outputs.needed == 'true'
         run: bash scripts/gates/allow-chromium-userns.sh
@@ -337,6 +325,19 @@ jobs:
       - name: Install Chromium
         if: steps.plan.outputs.suites != ''
         run: pnpm --filter @kimen/elements exec playwright install --with-deps chromium
+
+      - name: React 18 Select upgrade
+        if: contains(steps.plan.outputs.suites, 'wrappers')
+        env:
+          KIMEN_BROWSER_ENGINE: chromium
+          KIMEN_REACT_TEST_MAJOR: '18'
+        run: |
+          pnpm exec nx run @kimen/react:build
+          react_fixture="$(mktemp -d)"
+          npm install --prefix "$react_fixture" --no-save --ignore-scripts --no-audit --no-fund \
+            react@18.3.1 react-dom@18.3.1 scheduler@0.23.2 loose-envify@1.4.0 js-tokens@4.0.0
+          export KIMEN_REACT_TEST_NODE_MODULES="$react_fixture/node_modules"
+          pnpm --filter @kimen/react run test-browser-wrapper tests/select-empty.browser.spec.tsx
 
       - name: Allow sandboxed Chromium for MCP export
         if: runner.os == 'Linux' && contains(steps.plan.outputs.suites, 'mcp-server')
