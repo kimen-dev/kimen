@@ -564,6 +564,18 @@ const TOOL_CALL_FORMS_MERGE_SHARED_DELTAS = {
   mcpServer: { gzip: 383, brotli: 154 },
 };
 
+// The shared week-start resolver and form interactions raise the MCP Apps
+// resource to 1_994_488 B raw, 478_695 B gzip and 357_812 B Brotli. MCP startup
+// measures 4_437_430 B raw, 1_051_024 B gzip and 758_851 B Brotli with bundled
+// zlib. The ten-component page measures 49_572 B with tag sheets and
+// 61_430 B with the full sheet. Each increase leaves 64 B of headroom.
+const WEB_COMPONENT_FIXES_SHARED_DELTAS = {
+  mcpApps: { raw: 2_872, gzip: 1_508, brotli: 996 },
+  mcpServer: { raw: 2_882, gzip: 1_705, brotli: 1_031 },
+  pages: { tenComponents: 159 },
+  fullSheetPages: { tenComponents: 159 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -615,6 +627,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS,
     TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
+    WEB_COMPONENT_FIXES_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

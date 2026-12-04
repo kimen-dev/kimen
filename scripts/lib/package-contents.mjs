@@ -117,7 +117,9 @@ export const packageContentRules = Object.freeze({
     // With the ToolCall and clipboard additions on top, the combined
     // tarball measures 1_370_453 B packed and 5_563_719 B
     // unpacked with bundled zlib. Keep 64 B above each measurement.
-    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_563_783 }),
+    // The web component fixes measure 1_372_360 B packed and 5_566_586 B
+    // unpacked with bundled zlib. Each cap adds 64 B.
+    budget: Object.freeze({ packed: 1_372_424, unpacked: 5_566_650 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
