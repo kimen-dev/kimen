@@ -1,5 +1,6 @@
 // @native:ki-select
 // @spec:005-ki-select
+// @spec:281-react-native-form-composites
 
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, within } from '@testing-library/react-native';
@@ -187,6 +188,37 @@ it.each([
     typed,
   }).toEqual({ row: 'ACME', trigger: 'ACME', typed: 'AC' });
 });
+
+it.each([false, true])(
+  'S1 S7 S8 S27 preserves an authored option component with explicit labels %s',
+  async (named) => {
+    const change = jest.fn();
+    function CompanyLabel() {
+      return <Text>Acme Corporation</Text>;
+    }
+    await renderThemed(
+      <KiSelect label="Company" onChange={change}>
+        <KiOption
+          value="company-001"
+          {...(named ? { label: 'Acme', accessibilityLabel: 'Acme headquarters' } : {})}
+        >
+          <CompanyLabel />
+        </KiOption>
+      </KiSelect>,
+      { groups },
+    );
+    const trigger = () => screen.getByRole('combobox', { name: 'Company' });
+    await fireEvent.press(trigger());
+    const row = named
+      ? screen.getByRole('option', { name: 'Acme headquarters' })
+      : screen.getByRole('option');
+    expect(within(row).getByText('Acme Corporation')).toBeOnTheScreen();
+    await fireEvent.press(row);
+    expect(change).toHaveBeenCalledWith({ value: 'company-001' });
+    expect(within(trigger()).getByText(named ? 'Acme' : 'Acme Corporation')).toBeOnTheScreen();
+    if (named) expect(trigger()).toHaveAccessibilityValue({ text: 'Acme headquarters' });
+  },
+);
 
 it('S9 S20 S27 discards on scrim, Back, accessibility escape and explicit close', async () => {
   const change = jest.fn();

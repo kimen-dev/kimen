@@ -1782,7 +1782,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiOptionProps {\n    description?: string | undefined;\n    disabled?: boolean;\n    value?: string | undefined;\n    children?: ReactNode;\n    start?: ReactNode;\n}"
+          "signature": "interface KiOptionProps {\n    description?: string | undefined;\n    disabled?: boolean;\n    value?: string | undefined;\n    children?: ReactNode;\n    start?: ReactNode;\n    label?: string;\n    accessibilityLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-option.js"

@@ -79,6 +79,8 @@ Select retains the choice on the reconciled React row. Unkeyed arrays
 reconcile by position. Give `KiOption` rows stable keys when inserting,
 removing or reordering them.
 
+For an option rendered by your own component, supply `KiOption label` for collapsed text and typeahead and `accessibilityLabel` for the spoken name. The picker preserves your component in the row. Give custom `KiListItem` trailing actions their own accessible name.
+
 [Form composites and applicability](../../specs/281-react-native-form-composites/spec.md)
 
 ## AI leaf views

@@ -23,7 +23,6 @@ import { focusOverlayTarget } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
 import { useComponentTheme } from './theme-context.js';
-import { plainSlotText } from './overlay-text.js';
 
 export type { KiSelectProps } from './generated/ki-select.js';
 
@@ -31,7 +30,7 @@ interface OptionRow {
   child: ReactElement<KiOptionProps>;
   identity: string;
   label: string;
-  accessibleLabel: string;
+  accessibleLabel: string | undefined;
   content: ReactNode;
   value: string;
   disabled: boolean;
@@ -64,14 +63,14 @@ export function KiSelect(props: KiSelectProps): ReactElement {
     if (!isValidElement<KiOptionProps>(child) || child.type !== KiOption || child.key === null)
       continue;
     const option = resolveKiOptionProps(child.props);
-    const text = optionContent(option.children, option.value);
+    const text = optionContent(option);
     roster.push({
       child,
       identity: child.key,
       label: text.display,
       accessibleLabel: text.label,
       content: text.children,
-      value: optionValue(option.value, plainSlotText(option.children)),
+      value: optionValue(option.value, text.visible),
       disabled: option.disabled,
     });
   }
@@ -86,7 +85,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   const highlight = match < 0 ? first : match;
   const presented = open && !options.disabled;
   const presentation = usePickerPresentation(presented);
-  const text = selected?.label ?? options.placeholder;
+  const text = selected ? selected.label || selected.content : options.placeholder;
   const error = options.disabled ? undefined : custom.error;
   const name = fieldName(
     options.label,
@@ -181,7 +180,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
         accessibilityLabel={name}
         accessibilityHint={fieldHint(error ?? options.helpText)}
         accessibilityState={{ disabled: options.disabled, expanded: presented }}
-        accessibilityValue={{ text: selected?.accessibleLabel ?? options.placeholder }}
+        accessibilityValue={{ text: selected ? selected.accessibleLabel : options.placeholder }}
         onFocus={() => {
           setFocused(true);
         }}

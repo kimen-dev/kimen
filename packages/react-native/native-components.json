@@ -5057,6 +5057,10 @@
   "ki-option": {
     "status": "landed",
     "exclusions": [],
+    "hostMembers": {
+      "label": "Supply the collapsed label and typeahead text when the row renders custom native content.",
+      "accessibilityLabel": "Supply the spoken row name and selected value without changing the visible text."
+    },
     "traceability": [
       {
         "matrix": "281-react-native-form-composites",
