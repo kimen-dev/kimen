@@ -15,6 +15,7 @@ const REPOSITORY_WIDE = [
   /pnpm run typecheck$/u,
   /pnpm run deadcode$/u,
   /pnpm run check:api$/u,
+  /pnpm run packaging$/u,
   /check-generated-sync\.mjs \w+$/u,
   /check-design-provenance\.mjs$/u,
 ];

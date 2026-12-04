@@ -220,9 +220,8 @@ async function packageImports(path, readText = (file) => readFile(file, 'utf8'),
   return packages;
 }
 
-// The workflow scope installs nothing: what it runs must load from Node's
-// builtins and the checkout alone. A package import would pass every suite
-// that installs and break the next workflow-only pull request instead.
+// The workflow policy harness can run directly from a checkout. Package
+// installation in CI also serves the separate tarball validation step.
 test('the workflow tests load on a bare checkout, with no package installed', async () => {
   const packages = [];
   for (const file of await workflowTests()) {

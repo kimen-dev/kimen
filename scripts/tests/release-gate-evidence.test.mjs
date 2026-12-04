@@ -37,7 +37,10 @@ function shardEvidence(engine, index, count = SHARDS) {
     ['browser', `browser-executable:${engine}`, 'green'],
     ['browser', `test-browser:${engine}:${String(index)}/${String(count)}`, 'green'],
     ...(engine === 'chromium' && index === count
-      ? [['browser', 'test-browser-wrappers:chromium', 'green']]
+      ? [
+          ['browser', 'consumer-contract-browser', 'green'],
+          ['browser', 'test-browser-wrappers:chromium', 'green'],
+        ]
       : []),
     ...(index === count ? [['browser', `test-browser-animation:${engine}`, 'green']] : []),
   ];

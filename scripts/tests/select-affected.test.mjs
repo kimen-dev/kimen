@@ -69,6 +69,16 @@ test('a change to repository scripts outside the gates lints their tree', () => 
   assert.deepEqual(select(['scripts/tests/ci-scope.test.mjs']).lintPaths, ['scripts']);
 });
 
+test('consumer harness changes select the Elements Chromium shard', () => {
+  for (const path of [
+    'scripts/consumer-contract.mjs',
+    'scripts/consumer-loader-bundles.mjs',
+    'scripts/tests/consumer-contract.test.mjs',
+  ]) {
+    assert.deepEqual(select([path]).projects, ['@kimen/elements'], path);
+  }
+});
+
 test('a component change takes the projects Nx reports and lints their roots', () => {
   const selection = select(
     ['packages/elements/src/components/ki-card/ki-card.tsx', 'llms-full.txt'],

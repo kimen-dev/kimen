@@ -395,6 +395,7 @@ test('S6 the last browser shard also runs the Chromium-only suites, once', async
   assert.deepEqual(commands, [
     'chromium|exec tsc -p packages/elements/scripts/tsconfig.json --noEmit --pretty false',
     'chromium|exec nx run @kimen/elements:test-browser --skipNxCache -- --shard=2/2',
+    'chromium|exec node --test --test-name-pattern=^browser:  scripts/tests/consumer-contract.test.mjs',
     'chromium|exec nx run-many -t test-browser-wrapper --skipNxCache',
     'chromium|exec nx run @kimen/animation:test-browser --skipNxCache',
     'chromium|exec nx run @kimen/catalog:test-browser --skipNxCache',

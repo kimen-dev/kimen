@@ -3,9 +3,9 @@
 # mode, and build-candidate verifies that it points at protected main.
 #
 # The nightly schedule is that same dry run on main. PR and merge-queue CI
-# test Chromium only (ci.yml), so a change that breaks Firefox, WebKit,
-# packaging or the consumer contract turns the next night red, not the
-# release tag that would have shipped it. This workflow is not a required
+# test Chromium and validate tarballs (ci.yml). The nightly run also
+# exercises Firefox, WebKit and the exact candidate in clean consumers.
+# This workflow is not a required
 # check: a red night blocks no pull request and no merge group. GitHub runs a
 # schedule on the default branch, never on a tag, so validate-core builds a
 # dry-run candidate and publish, which also requires a tag ref, never starts.
@@ -98,13 +98,6 @@ jobs:
       # gate of the suite runs in the browser shards below, in every engine.
       - name: Validate deterministic core
         run: bash scripts/gates/gates-core.sh
-
-      # Release verification adds packaging (constitution Art. III): publint
-      # over every workspace package plus attw --profile esm-only, so type and
-      # export resolution is proven before a candidate is built. Deliberately
-      # absent from the gate suite (see scripts/tests/integrity-wiring.test.mjs).
-      - name: Validate packaging contract
-        run: pnpm run packaging
 
       # The core half of the current-run evidence the capability binding
       # reads; the browser shards add theirs (see capability-claims).
