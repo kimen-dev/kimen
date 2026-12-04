@@ -1,38 +1,88 @@
 // @spec:304-elements-internal-dependencies
+import coreCss from '@kimen/tokens/css/core?raw';
+import numberInputCss from '@kimen/tokens/css/ki-number-input?raw';
 import tokensCss from '@kimen/tokens/css?raw';
-import { expect, it } from 'vitest';
-import { page } from 'vitest/browser';
+import { assert, expect, it } from 'vitest';
 
-import { defineWithDependencies } from '../loader/with-dependencies.js';
+const registrations = {
+  'per-tag registration': `
+    import { defineCustomElement } from '/kimen-loader-fixture/dist/components/ki-number-input.js';
+    defineCustomElement();
+  `,
+  defineWithDependencies: `
+    import { defineWithDependencies } from '/kimen-loader-fixture/loader/with-dependencies.js';
+    await defineWithDependencies(['ki-number-input']);
+  `,
+};
 
-it('S1: paints both stepper glyphs with only the number input selected', async () => {
-  expect(customElements.get('ki-icon')).toBeUndefined();
-  await defineWithDependencies(['ki-number-input']);
+type FixtureWindow = Window & { finishRegistration: () => void };
 
-  const styles = document.createElement('style');
-  styles.textContent = tokensCss;
-  document.head.append(styles);
-  const input = document.createElement('ki-number-input');
-  input.label = 'Seats';
-  input.value = 3;
-  input.steppers = true;
-  document.body.append(input);
-
-  try {
-    for (const name of ['Increase Seats', 'Decrease Seats']) {
-      const button = page.getByRole('button', { name, exact: true });
-      await expect.element(button).toBeVisible();
-      await expect
-        .poll(() => {
-          const svg = button.element().querySelector('ki-icon')?.shadowRoot?.querySelector('svg');
-          const bounds = svg?.getBoundingClientRect();
-          return Boolean(bounds?.width && bounds.height && svg?.querySelector('path[d]'));
-        })
-        .toBe(true);
+function register(realm: FixtureWindow, source: string): Promise<void> {
+  const script = realm.document.createElement('script');
+  script.type = 'module';
+  script.textContent = `${source}\nwindow.finishRegistration();`;
+  return new Promise((resolve, reject) => {
+    realm.finishRegistration = resolve;
+    function onError() {
+      reject(new Error('Could not load registration'));
     }
-    expect(customElements.get('ki-dialog')).toBeUndefined();
-  } finally {
-    input.remove();
-    styles.remove();
-  }
-});
+    script.addEventListener('error', onError, { once: true });
+    realm.document.head.append(script);
+  });
+}
+
+function readGlyph(realm: Window, input: HTMLElement, label: string) {
+  const button = input.shadowRoot?.querySelector(`button[aria-label="${label}"]`);
+  const svg = button?.querySelector('ki-icon')?.shadowRoot?.querySelector('svg');
+  const path = svg?.querySelector('path[d]');
+  if (!svg || !path) return undefined;
+
+  const { width, height } = svg.getBoundingClientRect();
+  const { stroke, strokeWidth, strokeOpacity, visibility } = realm.getComputedStyle(path);
+  return { width, height, stroke, strokeWidth, strokeOpacity, visibility };
+}
+
+it.each(Object.entries(registrations))(
+  'S1: paints both stepper glyphs with split CSS and %s',
+  async (_name, source) => {
+    // Every registration path starts with an empty registry and its own styles.
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    try {
+      const realm = frame.contentWindow as FixtureWindow;
+      expect(realm.customElements.get('ki-icon')).toBeUndefined();
+      const styles = realm.document.createElement('style');
+      styles.textContent = `${coreCss}\n${numberInputCss}`;
+      realm.document.head.append(styles);
+      await register(realm, source);
+
+      const input = realm.document.createElement('ki-number-input');
+      input.label = 'Seats';
+      input.value = 3;
+      input.steppers = true;
+      realm.document.body.append(input);
+
+      const labels = ['Increase Seats', 'Decrease Seats'];
+      const splitGlyphs = [];
+      for (const label of labels) {
+        const glyph = () => readGlyph(realm, input, label);
+        await expect.poll(glyph).toBeDefined();
+        const paint = glyph();
+        assert.isDefined(paint, label);
+        expect(paint.width, label).toBeGreaterThan(0);
+        expect(paint.height, label).toBeGreaterThan(0);
+        expect(paint.stroke, label).not.toMatch(/^(?:none|transparent|rgba\([^)]*, 0\))$/u);
+        expect(Number.parseFloat(paint.strokeWidth), label).toBeGreaterThan(0);
+        expect(Number(paint.strokeOpacity), label).toBeGreaterThan(0);
+        expect(paint.visibility, label).toBe('visible');
+        splitGlyphs.push(paint);
+      }
+
+      styles.textContent = tokensCss;
+      expect(labels.map((label) => readGlyph(realm, input, label))).toEqual(splitGlyphs);
+      expect(realm.customElements.get('ki-dialog')).toBeUndefined();
+    } finally {
+      frame.remove();
+    }
+  },
+);
