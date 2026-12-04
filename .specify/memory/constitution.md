@@ -10,8 +10,8 @@ Sync Impact Report
 - Synchronized: digest and master at v2.2.0, AGENTS.md regenerated from
   .specify/templates/agents-template.md, CLAUDE.md, the Constitution Check in
   .specify/templates/overrides/plan-template.md.
-- Pending sync: frontend-best-practices, frontend-qa and gherkin-use-cases.
-  The phase 0 handoff provides the patch for the protected skills directory.
+- Synchronized in f0aea53f: frontend-best-practices, frontend-qa and
+  gherkin-use-cases.
 - Follow-up: spec 309 stages the server export, first-response CSS, browser
   evidence and component rollout. The pilot ceilings require founder approval.
 -->
