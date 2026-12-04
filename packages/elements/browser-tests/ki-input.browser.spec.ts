@@ -702,6 +702,30 @@ describe('ki-input in a real browser', () => {
     expect(submissions).toBe(1);
   });
 
+  it.each(['text', 'number'])(
+    'S8 Enter from the %s field in a mixed buttonless form commits the number without submitting',
+    async (source) => {
+      cleanup();
+      const form = document.createElement('form');
+      form.innerHTML = `
+        <ki-input label="Email" name="email"></ki-input>
+        <ki-number-input label="Amount" name="amount" value="10" max="40"></ki-number-input>`;
+      document.body.append(form);
+      let submissions = 0;
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        submissions += 1;
+      });
+
+      await page.getByRole('spinbutton', { name: 'Amount' }).fill('42');
+      if (source === 'text') await page.getByRole('textbox', { name: 'Email' }).click();
+      await userEvent.keyboard('{Enter}');
+
+      await expect.poll(() => new FormData(form).get('amount')).toBe('40');
+      expect(submissions).toBe(0);
+    },
+  );
+
   it.each<{
     description: string;
     fields: [string, Record<string, string>][];
