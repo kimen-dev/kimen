@@ -25,6 +25,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Control } from './control.js';
 import { useDisclosurePresentation } from './disclosure-presentation.js';
+import { formComposite, formInk } from './form-contrast.js';
 import { resolveKiCalendarEventProps } from './generated/ki-calendar-event.js';
 import type { KiCalendarEventProps } from './generated/ki-calendar-event.js';
 import { resolveKiCalendarProps } from './generated/ki-calendar.js';
@@ -88,7 +89,7 @@ function CalendarDay({
   select,
 }: DayProps) {
   const themeContext = useThemeContext();
-  const { tokens, typography, direction, boldText, theme, scheme, increasedContrast } =
+  const { tokens, typography, direction, boldText, theme, scheme } =
     useComponentTheme('ki-calendar');
   const [expanded, setExpanded] = useState(false);
   const disclosure = useDisclosurePresentation(expanded, setExpanded);
@@ -113,15 +114,8 @@ function CalendarDay({
   const hairline = tokens['ki-control-border-width'];
   const ringWidth = tokens['ki-focus-ring-width'];
   const ringOffset = tokens['ki-focus-ring-offset'];
-  // The outer stroke meets the gap and the inner stroke meets the fill where
-  // the primary palette cannot separate both surfaces with one color.
-  const innerFocus =
-    focused && selected && scheme === 'light' && (theme === 'material3' || increasedContrast);
-  const ringColor = !selected
-    ? tokens['ki-focus-ring-color']
-    : theme === 'material3'
-      ? tokens[scheme === 'dark' ? 'ki-surface-warning-low-em' : 'ki-outline-black']
-      : tokens[scheme === 'light' && !increasedContrast ? 'ki-outline-control' : 'ki-surface-tint'];
+  const surface = tokens['ki-calendar-bg'];
+  const pressLayer = tokens['ki-state-layer-pressed'];
   const eventTheme =
     theme === 'material3' && scheme === 'dark'
       ? {
@@ -215,32 +209,50 @@ function CalendarDay({
           margin: ringWidth + ringOffset,
           justifyContent: 'center',
           alignItems: 'center',
-          ...(innerFocus && { borderWidth: ringWidth, borderColor: ink }),
           ...(focused && {
             outlineWidth: ringWidth,
             outlineOffset: ringOffset,
-            outlineColor: ringColor,
+            outlineColor: formInk(tokens, tokens['ki-focus-ring-color'], surface),
           }),
         })}
       >
-        {({ pressed }) => (
-          <>
-            {pressed && selected && (
-              <View
-                pointerEvents="none"
-                style={[
-                  StyleSheet.absoluteFill,
-                  { backgroundColor: tokens['ki-state-layer-pressed'] },
-                ]}
-              />
-            )}
-            <Text
-              style={{ ...text, color: ink, textDecorationLine: today ? 'underline' : undefined }}
-            >
-              {formats.day.format(date)}
-            </Text>
-          </>
-        )}
+        {({ pressed }) => {
+          // Each band meets its own background. The inner band overlays the
+          // press paint without adding a border to the day control's layout.
+          let innerBand;
+          if (focused && selected) {
+            const restingFill = formComposite(fill, surface);
+            innerBand = formInk(
+              tokens,
+              ink,
+              pressed ? formComposite(pressLayer, restingFill) : restingFill,
+            );
+          }
+          return (
+            <>
+              {pressed && selected && (
+                <View
+                  pointerEvents="none"
+                  style={[StyleSheet.absoluteFill, { backgroundColor: pressLayer }]}
+                />
+              )}
+              {innerBand && (
+                <View
+                  pointerEvents="none"
+                  style={[
+                    StyleSheet.absoluteFill,
+                    { borderWidth: ringWidth, borderColor: innerBand },
+                  ]}
+                />
+              )}
+              <Text
+                style={{ ...text, color: ink, textDecorationLine: today ? 'underline' : undefined }}
+              >
+                {formats.day.format(date)}
+              </Text>
+            </>
+          );
+        }}
       </Pressable>
       {visible.map(renderEvent)}
       {!!moreCount && (

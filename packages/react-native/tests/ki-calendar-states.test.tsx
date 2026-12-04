@@ -131,52 +131,73 @@ const profiles = appearances.flatMap(([label, theme, group, scheme]) =>
   ),
 );
 
-it.each(profiles)(
-  'S5 separates the focused selection from its ring in %s',
-  async (_label, theme, group, scheme, increasedContrast) => {
-    jest
-      .spyOn(AccessibilityInfo, 'isDarkerSystemColorsEnabled')
-      .mockResolvedValue(increasedContrast);
+const focusProfiles = appearances.flatMap(([label, select, group, scheme]) =>
+  [
+    { mode: 'standard', increasedContrast: false, reducedTransparency: false },
+    { mode: 'increased contrast', increasedContrast: true, reducedTransparency: true },
+    { mode: 'reduced transparency', increasedContrast: false, reducedTransparency: true },
+  ].map(({ mode, ...settings }) => ({
+    label: `${label} (${mode})`,
+    theme: (input?: Parameters<typeof select>[0]) => select({ ...input, scheme, ...settings }),
+    group,
+    scheme,
+    settings,
+  })),
+);
+
+it.each(focusProfiles)(
+  'S5 separates the focused selection from its ring in $label',
+  async ({ theme, group, scheme, settings }) => {
     await renderData(<KiCalendar date="2026-11-18" locale="en-US" />, [group], { theme, scheme });
     const day = () => screen.getByRole('button', { name: /^November 18, 2026/u });
-    const surface = paintColor(group.select({ scheme, increasedContrast })['ki-calendar-bg']).rgb;
-    const fill = painted(styles(day()).backgroundColor, surface);
+    const surface = paintColor(group.select({ scheme, ...settings })['ki-calendar-bg']).rgb;
+    const unfocused = styles(day());
+    const fill = painted(unfocused.backgroundColor, surface);
+    const innerBand = () =>
+      day().queryAll((node) => {
+        const style = styles(node);
+        return (
+          node.props.pointerEvents === 'none' &&
+          style.position === 'absolute' &&
+          Number(style.borderWidth) > 0
+        );
+      })[0];
+    const visibleBands = (background: number[]) => {
+      const indicator = styles(day());
+      const inner = innerBand();
+      const innerColor = inner
+        ? styles(inner).borderColor
+        : (indicator.borderColor ?? indicator.outlineColor);
+      return [
+        ['inner band / selected fill', contrast(innerColor, background)],
+        ['outer band / calendar surface', contrast(indicator.outlineColor, surface)],
+      ] as const;
+    };
+
     await fireEvent(day(), 'focus');
     const indicator = styles(day());
     expect(state(day()).selected).toBe(true);
-    const restingStroke = indicator.outlineColor ?? indicator.borderColor;
-    expect(indicator.outlineWidth).toBe(
-      theme({ scheme, increasedContrast }).tokens['ki-focus-ring-width'],
-    );
-    const offset = theme({ scheme, increasedContrast }).tokens['ki-focus-ring-offset'];
-    expect(indicator.outlineOffset).toBe(offset);
-    expect(indicator.margin).toBe(
-      offset + theme({ scheme, increasedContrast }).tokens['ki-focus-ring-width'],
-    );
+    const tokens = theme().tokens;
+    expect(indicator.outlineWidth).toBe(tokens['ki-focus-ring-width']);
+    expect(indicator.outlineOffset).toBe(tokens['ki-focus-ring-offset']);
+    expect(indicator.margin).toBe(unfocused.margin);
+    expect(indicator.minHeight).toBe(unfocused.minHeight);
+    expect(indicator.borderWidth).toBe(unfocused.borderWidth);
+    const resting = visibleBands(fill);
+
     await fireEvent(day(), 'responderGrant', {
       nativeEvent: { pageX: 0, pageY: 0 },
       persist: jest.fn(),
     });
     const layer = first(
-      day().queryAll(
-        (node) =>
-          styles(node).backgroundColor ===
-          theme({ scheme, increasedContrast }).tokens['ki-state-layer-pressed'],
-      ),
+      day().queryAll((node) => styles(node).backgroundColor === tokens['ki-state-layer-pressed']),
     );
-    const focused = styles(day());
     const pressed = painted(styles(layer).backgroundColor, fill);
-    // The inner border meets the fill in a two-stroke treatment.
-    const fillStroke =
-      focused.borderWidth === focused.outlineWidth ? focused.borderColor : focused.outlineColor;
-    const pairs = [
-      ['resting focus ring / selected fill', contrast(restingStroke, fill)],
-      ['resting focus ring / calendar surface', contrast(restingStroke, surface)],
-      ['pressed outer focus ring / calendar surface', contrast(focused.outlineColor, surface)],
-      ['pressed inner focus stroke / selected fill', contrast(fillStroke, fill)],
-      ['pressed inner focus stroke / pressed selected fill', contrast(fillStroke, pressed)],
-    ] as const;
+    const pairs = [...resting, ...visibleBands(pressed)];
     expect(pairs.filter(([, ratio]) => ratio < 3)).toEqual([]);
+    expect(innerBand()).toBeDefined();
+    await fireEvent(day(), 'blur');
+    expect(innerBand()).toBeUndefined();
   },
 );
 

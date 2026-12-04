@@ -24,6 +24,16 @@ function over(foreground: Channels, background: Channels): Channels {
   };
 }
 
+function rgb({ red, green, blue }: Channels): string {
+  return `rgb(${String(Math.round(red))}, ${String(Math.round(green))}, ${String(Math.round(blue))})`;
+}
+
+export function formComposite(ink: string, surface: string): string {
+  const foreground = channels(ink);
+  const background = channels(surface);
+  return foreground && background ? rgb(over(foreground, background)) : ink;
+}
+
 function linear(channel: number): number {
   const s = channel / 255;
   return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
@@ -98,9 +108,9 @@ export function formPressed(
   const normalPaint = over(layer, base);
   const inversePaint = over(inverse, base);
   const from = luminance(base);
-  const { red, green, blue } =
+  const paint =
     Math.abs(luminance(normalPaint) - from) >= Math.abs(luminance(inversePaint) - from)
       ? normalPaint
       : inversePaint;
-  return `rgb(${String(Math.round(red))}, ${String(Math.round(green))}, ${String(Math.round(blue))})`;
+  return rgb(paint);
 }
