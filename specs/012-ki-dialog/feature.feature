@@ -93,6 +93,13 @@ Feature: Dialog
     When the accessibility tree is queried
     Then it exposes a modal dialog whose accessible name is "Delete account?"
 
+  # S20
+  Scenario: A short description is exposed alongside the dialog name
+    Given a dialog named "Delete account?" with description "This permanently removes the account."
+    When the dialog opens
+    Then the visible description is associated with the dialog
+    And clearing the description leaves the accessible name intact
+
   # S10
   Scenario: Content behind the open dialog is hidden from assistive technology
     Given an open dialog over a page with a "Settings" navigation link

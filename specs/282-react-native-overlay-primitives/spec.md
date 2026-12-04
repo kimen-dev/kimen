@@ -154,6 +154,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S7 | Adapted | The native modal owns traversal. Verify forward and backward hardware traversal on device. |
 | S8 | Adapted | Android Back and Escape, or iOS VoiceOver escape and the close action, dismiss the modal. Restore screen-reader focus to the explicit opener and check hardware return on device. iOS hardware Escape falls outside the pure-JavaScript baseline. |
 | S9 | Adapted | Use a native Modal, move focus into its container and isolate the accessible modal subtree. |
+| S20 | Adapted | Render the description as visible text and expose it as an accessibility hint on the dialog and its initial header target. Preserve the heading as the name. |
 | S10 | Adapted | Use a native Modal, move focus into its container and isolate the accessible modal subtree. |
 | S11 | Applies | A second theme restyles the dialog through tokens alone. |
 | S12 | Applies | The dialog honors a forced dark scheme. |

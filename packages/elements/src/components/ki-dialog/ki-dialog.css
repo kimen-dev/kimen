@@ -149,6 +149,10 @@
   text-align: center;
 }
 
+[id="description"] {
+  margin-block: 0 var(--_ki-dialog-gap);
+}
+
 /* The body is a Tab stop only while its content overflows (WCAG 2.1.1). It
  * runs edge to edge between the dividers, and the surface clips its
  * overflow, so the opaque indicator is drawn inside the body's own box. */

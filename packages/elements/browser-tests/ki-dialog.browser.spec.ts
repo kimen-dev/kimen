@@ -22,6 +22,7 @@ type KiCloseEvent = CustomEvent<{ reason: CloseReason; openingId: number }>;
 type KiDialogElement = HTMLElement & {
   close: () => Promise<void>;
   closeOnBackdrop: boolean;
+  description?: string;
   heading: string;
   open: boolean;
   show: () => Promise<void>;
@@ -1094,6 +1095,29 @@ describe('ki-dialog in a real browser', () => {
         { reason: 'method', openingId: opened[1] },
       ]);
       expect(document.activeElement).toBe(openerB);
+    },
+  );
+
+  it.each(['never', 'always'])(
+    'S20 exposes a visible description for a %s fullscreen policy and clears it independently',
+    async (fullscreen) => {
+      cleanup();
+      const description = 'This permanently removes the account.';
+      const el = await mountDialog({ description, fullscreen });
+      await openDialog(el);
+      const modal = page.getByRole('dialog', { name: el.heading });
+
+      await expect.element(modal).toHaveAccessibleDescription(description);
+      await expect.element(page.getByText(description, { exact: true })).toBeVisible();
+      el.description = '  ';
+      await expect.element(modal).not.toHaveAttribute('aria-describedby');
+      await expect.element(modal).toHaveAccessibleName(el.heading);
+      await expect.element(page.getByText(description, { exact: true })).not.toBeInTheDocument();
+
+      el.description = description;
+      await expect.element(modal).toHaveAccessibleDescription(description);
+      el.removeAttribute('description');
+      await expect.element(modal).not.toHaveAttribute('aria-describedby');
     },
   );
 

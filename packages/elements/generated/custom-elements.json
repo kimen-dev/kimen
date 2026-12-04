@@ -24607,6 +24607,14 @@
               "description": "Label for the optional confirmation button. Use an action verb such as\n\"Save\". The button is in the fullscreen header or the centered footer."
             },
             {
+              "name": "description",
+              "fieldName": "description",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Short visible text that gives assistive technology additional context.\nUse a brief sentence that complements the heading. Blank values clear it."
+            },
+            {
               "name": "fullscreen",
               "fieldName": "fullscreen",
               "type": {
@@ -24668,6 +24676,17 @@
               },
               "description": "Label for the optional confirmation button. Use an action verb such as\n\"Save\". The button is in the fullscreen header or the centered footer.",
               "attribute": "confirm-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "description",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Short visible text that gives assistive technology additional context.\nUse a brief sentence that complements the heading. Blank values clear it.",
+              "attribute": "description",
               "reflects": true
             },
             {

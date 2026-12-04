@@ -61,6 +61,22 @@ it('S1 S6 S7 S9 S10 presents an isolated named modal and uses native focus entry
   expect(initialFocus).toHaveBeenCalledTimes(1);
 });
 
+it('S20 exposes a visible dialog description as a hint and clears it independently', async () => {
+  const description = 'This permanently removes the account.';
+  const view = await renderOverlay(<KiDialog heading={heading} open description={description} />);
+  const header = () => screen.getByRole('header', { name: heading });
+  const surface = () => first(hosts('View').filter((node) => node.props.role === 'dialog'));
+  expect(screen.getByText(description)).toBeOnTheScreen();
+  expect(header().props.accessibilityHint).toBe(description);
+  expect(surface().props.accessibilityHint).toBe(description);
+
+  await view.rerender(overlayTheme(<KiDialog heading={heading} open description="   " />));
+  expect(screen.queryByText(description)).toBeNull();
+  expect(header().props.accessibilityHint).toBeUndefined();
+  expect(surface().props.accessibilityHint).toBeUndefined();
+  expect(surface().props.accessibilityLabel).toBe(heading);
+});
+
 it('S2 S15 reports a single application close and leaves confirm and footer actions authored', async () => {
   const close = jest.fn();
   const confirm = jest.fn();

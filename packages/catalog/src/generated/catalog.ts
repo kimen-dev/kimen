@@ -3398,6 +3398,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Label for the optional confirmation button. Use an action verb such as\n\"Save\". The button is in the fullscreen header or the centered footer.";
         };
+        readonly description: {
+          readonly type: "string";
+          readonly description: "Short visible text that gives assistive technology additional context.\nUse a brief sentence that complements the heading. Blank values clear it.";
+        };
         readonly fullscreen: {
           readonly type: "enum";
           readonly values: readonly ["always", "compact", "never"];

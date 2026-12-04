@@ -3112,6 +3112,10 @@ export namespace Components {
          */
         "confirmLabel"?: string;
         /**
+          * Short visible text that gives assistive technology additional context. Use a brief sentence that complements the heading. Blank values clear it.
+         */
+        "description"?: string;
+        /**
           * Layout for the native modal. Use `compact` to fill windows narrower than 600 CSS pixels, or `always` to fill any window. Use `never` for a centered dialog at every width.
           * @default 'never'
          */
@@ -15893,6 +15897,10 @@ declare namespace LocalJSX {
          */
         "confirmLabel"?: string;
         /**
+          * Short visible text that gives assistive technology additional context. Use a brief sentence that complements the heading. Blank values clear it.
+         */
+        "description"?: string;
+        /**
           * Layout for the native modal. Use `compact` to fill windows narrower than 600 CSS pixels, or `always` to fill any window. Use `never` for a centered dialog at every width.
           * @default 'never'
          */
@@ -22913,6 +22921,7 @@ declare namespace LocalJSX {
     interface KiDialogAttributes {
         "open": boolean;
         "heading": string;
+        "description"?: string;
         "closeOnBackdrop": boolean;
         "fullscreen": 'never' | 'compact' | 'always';
         "confirmLabel": string;

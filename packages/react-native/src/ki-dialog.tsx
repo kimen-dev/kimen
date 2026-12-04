@@ -27,6 +27,7 @@ export function KiDialog(props: KiDialogProps) {
     closeLabel,
     closeOnBackdrop,
     confirmLabel,
+    description: descriptionProp,
     footer,
     fullscreen,
     heading,
@@ -39,6 +40,8 @@ export function KiDialog(props: KiDialogProps) {
     open: requested,
     restoreFocus,
   } = resolveKiDialogProps(props);
+  const trimmedDescription = descriptionProp?.trim();
+  const description = trimmedDescription === '' ? undefined : trimmedDescription;
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-dialog');
   const { width } = useWindowDimensions();
   const full = usesFullscreen(fullscreen, width < compactWidth);
@@ -81,6 +84,7 @@ export function KiDialog(props: KiDialogProps) {
   const ink = tokens[full ? 'ki-dialog-fullscreen-fg' : 'ki-dialog-fg'];
   const border = tokens['ki-dialog-border'];
   const padding = full ? tokens['ki-layout-spacing-zero'] : tokens['ki-dialog-padding'];
+  const bodyText = { color: ink, fontSize: tokens['ki-typography-size-body'] };
   const translateY = progress.interpolate({
     inputRange: [0, 1],
     outputRange: [tokens['ki-motion-distance-md'], tokens['ki-layout-spacing-zero']],
@@ -120,6 +124,7 @@ export function KiDialog(props: KiDialogProps) {
               collapsable={false}
               role="dialog"
               accessibilityLabel={heading}
+              accessibilityHint={description}
               style={{
                 transform: reducedMotion ? undefined : [{ translateY }],
                 direction,
@@ -153,6 +158,7 @@ export function KiDialog(props: KiDialogProps) {
                   importantForAccessibility="yes"
                   accessibilityRole="header"
                   accessibilityLabel={heading}
+                  accessibilityHint={description}
                   style={{ flex: 1 }}
                 >
                   <Text
@@ -185,9 +191,12 @@ export function KiDialog(props: KiDialogProps) {
                   paddingBottom: tokens['ki-dialog-body-padding-block-end'],
                 }}
               >
-                <OverlayContent style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>
-                  {children}
-                </OverlayContent>
+                {description && (
+                  <Text style={{ ...bodyText, marginBottom: tokens['ki-dialog-gap'] }}>
+                    {description}
+                  </Text>
+                )}
+                <OverlayContent style={bodyText}>{children}</OverlayContent>
               </ScrollView>
               {(footer != null || confirmLabel) && (
                 <View

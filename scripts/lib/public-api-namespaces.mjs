@@ -33,7 +33,18 @@ function optionalAdditions(old, declaration) {
   const additions = [];
   for (const member of declaration.members) {
     const key = nameOf(member);
-    if (key && !existing.has(key) && ts.isPropertySignature(member) && member.questionToken) {
+    const publicProperty =
+      ts.isPropertySignature(member) ||
+      (ts.isPropertyDeclaration(member) &&
+        !member.modifiers?.some(({ kind }) =>
+          [
+            ts.SyntaxKind.PrivateKeyword,
+            ts.SyntaxKind.ProtectedKeyword,
+            ts.SyntaxKind.StaticKeyword,
+            ts.SyntaxKind.AbstractKeyword,
+          ].includes(kind),
+        ));
+    if (key && !existing.has(key) && publicProperty && member.questionToken) {
       additions.push([member.getFullStart(), member.getEnd()]);
       existing.add(key);
     }
@@ -73,12 +84,17 @@ export function hasCompatibleElementsNamespaceAddition(name, before, after) {
 
 /** An exported interface can gain optional fields without requiring changes from its callers. */
 export function hasCompatibleInterfaceAddition(before, after) {
+  return addsOnlyOptionalProperties(before, after, ['type'], ts.isInterfaceDeclaration);
+}
+
+export function hasCompatibleClassAddition(before, after) {
+  return addsOnlyOptionalProperties(before, after, ['type', 'value'], ts.isClassDeclaration);
+}
+
+function addsOnlyOptionalProperties(before, after, kinds, isDeclaration) {
   const { signature: previous, ...oldMetadata } = before;
   const { signature: current, ...newMetadata } = after;
-  if (
-    !isDeepStrictEqual(oldMetadata, newMetadata) ||
-    !isDeepStrictEqual(oldMetadata.kinds, ['type'])
-  )
+  if (!isDeepStrictEqual(oldMetadata, newMetadata) || !isDeepStrictEqual(oldMetadata.kinds, kinds))
     return false;
   const parse = (source) =>
     ts.createSourceFile('detail.d.ts', source, ts.ScriptTarget.Latest, true).statements;
@@ -89,8 +105,8 @@ export function hasCompatibleInterfaceAddition(before, after) {
     !declaration ||
     oldRest.length ||
     rest.length ||
-    !ts.isInterfaceDeclaration(old) ||
-    !ts.isInterfaceDeclaration(declaration)
+    !isDeclaration(old) ||
+    !isDeclaration(declaration)
   )
     return false;
   const additions = optionalAdditions(old, declaration);

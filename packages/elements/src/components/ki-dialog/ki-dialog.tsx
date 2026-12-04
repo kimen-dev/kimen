@@ -105,6 +105,12 @@ export class KiDialog {
   @Prop({ reflect: true }) heading!: string;
 
   /**
+   * Short visible text that gives assistive technology additional context.
+   * Use a brief sentence that complements the heading. Blank values clear it.
+   */
+  @Prop({ reflect: true }) description?: string;
+
+  /**
    * Opts into backdrop light-dismiss. Omit this attribute for critical
    * confirmations.
    * When to use: low-risk dialogs where an outside click may safely dismiss.
@@ -679,6 +685,7 @@ export class KiDialog {
     // Required by contract (catalog, typed wrappers), yet hand-written HTML can
     // still omit it: the dialog then renders unnamed instead of throwing.
     const heading = (this.heading as string | undefined)?.trim();
+    const description = this.description?.trim();
     const fullscreen = usesFullscreen(this.fullscreen, this.compactViewport);
     const confirm = this.confirmLabel?.trim();
     const closeLabel = ((this.closeLabel as string | undefined) ?? '').trim();
@@ -722,6 +729,7 @@ export class KiDialog {
         data-fullscreen={fullscreen ? '' : undefined}
         ref={this.setDialogRef}
         aria-labelledby={heading ? 'heading' : undefined}
+        aria-describedby={description ? 'description' : undefined}
         onCancel={this.handleCancel}
         onClose={this.handleNativeClose}
         onPointerDown={this.handlePointerDown}
@@ -746,6 +754,7 @@ export class KiDialog {
           title
         )}
         <div part="body" key="body" ref={this.setBodyRef}>
+          {description && <p id="description">{description}</p>}
           <slot onSlotchange={this.handleBodySlotChange} />
         </div>
         <div

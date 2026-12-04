@@ -1284,7 +1284,7 @@ export declare interface KiDiagram extends Components.KiDiagram {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiDialog,
-  inputs: ['closeLabel', 'closeOnBackdrop', 'confirmLabel', 'fullscreen', 'heading', 'open'],
+  inputs: ['closeLabel', 'closeOnBackdrop', 'confirmLabel', 'description', 'fullscreen', 'heading', 'open'],
   methods: ['show', 'close']
 })
 @Component({
@@ -1292,7 +1292,7 @@ export declare interface KiDiagram extends Components.KiDiagram {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['closeLabel', 'closeOnBackdrop', 'confirmLabel', 'fullscreen', { name: 'heading', required: true }, 'open'],
+  inputs: ['closeLabel', 'closeOnBackdrop', 'confirmLabel', 'description', 'fullscreen', { name: 'heading', required: true }, 'open'],
 })
 export class KiDialog {
   protected el: HTMLKiDialogElement;

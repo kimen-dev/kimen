@@ -12,6 +12,7 @@ import { defineCustomElement as defineKiDialog } from '@kimen/elements/component
 export const KiDialog: StencilVueComponent<JSX.KiDialog> = /*@__PURE__*/ defineContainer<JSX.KiDialog>('ki-dialog', defineKiDialog, [
   'open',
   'heading',
+  'description',
   'closeOnBackdrop',
   'fullscreen',
   'confirmLabel',

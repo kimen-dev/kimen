@@ -738,6 +738,35 @@ test('[S10] optional fields on exported event detail interfaces are additive', a
   }
 });
 
+test('[S10] bootstrap compares additive legacy class fields with their published signature', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface({ elementsVersion: '0.0.0' });
+  const signature = (members) => `export declare class KiDialog {\n    ${members}\n}`;
+  const entry = { kinds: ['type', 'value'], signature: signature('heading?: string;') };
+  surface.packages[elementsPackage].modules = {
+    '.': {
+      target: './dist/index.js',
+      declaration: './dist/index.d.ts',
+      symbols: { KiDialog: entry },
+    },
+  };
+  const baseline = createPublicApiSnapshot(surface);
+  const published = { ...entry, signature: signature('heading: string;') };
+  const releasedNamespaces = { '.': { KiDialog: published } };
+  for (const [member, release] of [
+    ['description?: string;', 'minor'],
+    ['description: string;', 'major'],
+    ['protected description?: string;', 'major'],
+  ]) {
+    entry.signature = signature(`heading: string;\n    ${member}`);
+    const candidate = createPublicApiSnapshot(surface);
+    assert.equal(
+      classifyPublicApiChange({ baseline, candidate, releasedNamespaces }).release,
+      release,
+    );
+  }
+});
+
 test('[S10] bootstrap classifies namespace edits against the latest published signature', async () => {
   const {
     classifyPublicApiChange,

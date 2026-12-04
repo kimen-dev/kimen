@@ -48,6 +48,11 @@ export interface KiDialogProps {
    */
   confirmLabel?: string | undefined;
   /**
+   * Short visible text that gives assistive technology additional context.
+   * Use a brief sentence that complements the heading. Blank values clear it.
+   */
+  description?: string | undefined;
+  /**
    * Layout for the native modal. Use `compact` to fill windows narrower than
    * 600 CSS pixels, or `always` to fill any window. Use `never` for a centered
    * dialog at every width.

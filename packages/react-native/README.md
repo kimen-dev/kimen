@@ -134,6 +134,11 @@ Both callbacks receive their detail object directly. In fullscreen,
 `onKiRequestClose` receives the same ID and can return `false` to veto the
 dismissal.
 
+Use `description` for a short visible summary. The dialog also exposes it
+through `accessibilityHint` on the dialog and its initial header target.
+VoiceOver speaks the hint when hints are enabled, and the summary remains
+available in the dialog content.
+
 Import the component and the matching theme group by tag. Supply the alert's
 and toast's glyph theme with `ki-icon`. A dismissible toast composes the pilot
 quaternary button, so also supply `ki-button`, `ki-icon-button` and

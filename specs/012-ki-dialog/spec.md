@@ -301,6 +301,13 @@ Feature: Dialog
     When the accessibility tree is queried
     Then it exposes a modal dialog whose accessible name is "Delete account?"
 
+  # S20
+  Scenario: A short description is exposed alongside the dialog name
+    Given a dialog named "Delete account?" with description "This permanently removes the account."
+    When the dialog opens
+    Then the visible description is associated with the dialog
+    And clearing the description leaves the accessible name intact
+
   # S10
   Scenario: Content behind the open dialog is hidden from assistive technology
     Given an open dialog over a page with a "Settings" navigation link
@@ -346,7 +353,7 @@ Feature: Dialog
 |---|---|---|
 | Core behavior | S1, S2, S3, S4, S5, S15, S17, S19 | |
 | Keyboard path | S6, S7, S8 | |
-| Assistive-tech outcome | S9, S10 | |
+| Assistive-tech outcome | S9, S10, S20 | |
 | Form participation | | N/A — ki-dialog is not a form control and carries no name/value; the charter's form-associated set for this batch is input, textarea, select, checkbox, radio-group and switch. Forms compose inside the dialog's slots and keep their native behavior untouched. |
 | Theming | S11, S12, S13, S14, S18 | |
 
@@ -384,7 +391,8 @@ Feature: Dialog
   `close-on-backdrop` boolean attribute opts in to backdrop dismissal.
 - **FR-008**: A `heading` attribute MUST render the dialog title and provide
   its accessible name; the dialog exposes the dialog role and its modal state
-  per the APG dialog (modal) pattern.
+  per the APG dialog (modal) pattern. A nonblank `description` MUST display
+  a summary and provide its accessible description independently of the name.
 - **FR-009**: Content MUST compose through slots: default slot for the body,
   `footer` slot for the actions. Slotted footer actions do NOT close the
   dialog by themselves: the application wires them to `close()`, which

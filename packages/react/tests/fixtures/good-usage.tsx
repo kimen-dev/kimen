@@ -15,7 +15,10 @@ export const GoodEvent = () => (
 export const DialogEvents = (onOpening: (id: number) => void) => (
   <KiDialog
     heading="Review changes"
-    onKiOpen={({ detail }) => { onOpening(detail.openingId); }}
+    description="Check the draft before sharing."
+    onKiOpen={({ detail }) => {
+      onOpening(detail.openingId);
+    }}
     onKiClose={({ detail }) => {
       if (detail.openingId !== undefined) onOpening(detail.openingId);
     }}
