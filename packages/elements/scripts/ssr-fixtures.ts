@@ -25,6 +25,7 @@ export interface FormFixtureResult {
 export interface BooleanFixtureResult {
   disabled: boolean[];
   dismissible: boolean[];
+  accessibleDismiss: number;
   errors: string[];
 }
 

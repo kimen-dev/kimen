@@ -316,7 +316,9 @@ export const ssrBooleans = defineBrowserCommand(async ({ page }, mode: SsrMode) 
       .evaluateAll((hosts) =>
         hosts.map((host) => Boolean(host.shadowRoot?.querySelector('ki-icon-button'))),
       );
-    return { disabled, dismissible, errors };
+    const dismiss = fixture.getByRole('button', { name: 'Dismiss', exact: true });
+    if (mode === 'normal') await dismiss.waitFor({ state: 'visible' });
+    return { disabled, dismissible, accessibleDismiss: await dismiss.count(), errors };
   }),
 );
 

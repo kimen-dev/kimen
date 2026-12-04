@@ -245,6 +245,8 @@ export class KiToast {
   }
 
   componentDidLoad(): void {
+    if (Build.isBrowser)
+      this.host.shadowRoot?.querySelector('[part="dismiss"]')?.removeAttribute('inert');
     this.#loaded = true;
     this.#restart();
   }
@@ -448,6 +450,7 @@ export class KiToast {
         {this.dismissible ? (
           <ki-icon-button
             part="dismiss"
+            {...(!Build.isBrowser && { inert: true })}
             size="xs"
             variant="quaternary"
             label={this.dismissLabel}
