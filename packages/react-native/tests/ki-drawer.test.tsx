@@ -105,6 +105,22 @@ it('S7 keeps a canceled drawer presentation from consuming the next iOS dismissa
   expect(restoreFocus).toHaveBeenCalledTimes(1);
 });
 
+it('S4 S7 ignores an earlier drawer opening’s queued Escape and Close', async () => {
+  const close = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>();
+  const view = await renderOverlay(drawer());
+  const escapeA = modal().props.onRequestClose as () => void;
+  const closeA = action('Close').props.onAccessibilityTap as () => void;
+  await view.rerender(overlayTheme(drawer({ open: false })));
+  await view.rerender(overlayTheme(drawer({ onKiClose: close })));
+
+  await act(escapeA);
+  await act(closeA);
+  expect(close).not.toHaveBeenCalled();
+  expect(screen.getByText(heading)).toBeOnTheScreen();
+  await fireEvent(modal(), 'requestClose');
+  expect(close.mock.calls).toEqual([[{ reason: 'escape' }]]);
+});
+
 it('S4 S5 S6 S16 S17 distinguishes swipe, aborted gesture and disabled scrim', async () => {
   const close = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>().mockReturnValue(false);
   const view = await renderOverlay(

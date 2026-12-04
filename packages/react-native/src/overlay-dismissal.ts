@@ -22,43 +22,41 @@ export function useOverlayDismissal<Reason>(
     open: requestedOpen,
     openingId: requestedOpen ? 1 : 0,
   });
-  const showing = useRef(requestedOpen);
+  const { openingId } = presentation;
+  const active = useRef(requestedOpen ? openingId : undefined);
   const requesting = useRef(false);
   const previous = useRef(requestedOpen);
 
   const close = useCallback(
     (reason: Reason, fromProp = false) => {
-      if (!showing.current || requesting.current) return;
+      if (active.current !== openingId || requesting.current) return;
       requesting.current = true;
       try {
         if (onClose(reason, fromProp) === false) return;
-        showing.current = false;
-        setPresentation(({ openingId }) => ({
-          open: false,
-          openingId,
-          restoration: { openingId, restoreFocus },
-        }));
+        if (active.current !== openingId) return;
+        active.current = undefined;
+        setPresentation({ open: false, openingId, restoration: { openingId, restoreFocus } });
       } finally {
         requesting.current = false;
       }
     },
-    [onClose, restoreFocus],
+    [openingId, onClose, restoreFocus],
   );
 
   useLayoutEffect(() => {
     if (previous.current === requestedOpen) return;
     previous.current = requestedOpen;
     if (requestedOpen) {
-      showing.current = true;
+      active.current = openingId + 1;
       setPresentation((previous) => ({
         ...previous,
         open: true,
-        openingId: previous.openingId + 1,
+        openingId: openingId + 1,
       }));
     } else {
       close(programmatic, true);
     }
-  }, [requestedOpen, close, programmatic]);
+  }, [requestedOpen, openingId, close, programmatic]);
 
   return { ...presentation, close };
 }
