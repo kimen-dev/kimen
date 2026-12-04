@@ -152,6 +152,19 @@ export default tseslint.config(
     },
   },
   {
+    // These copyable consumer examples exercise the published React entry points.
+    files: ['packages/react/tests/examples/**/*.tsx'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [...moduleBoundaries.allow, '^@kimen/react/ki-[a-z0-9]+(?:-[a-z0-9]+)*$'],
+        },
+      ],
+    },
+  },
+  {
     // The native build admits only generated glyph geometry and binds its own registry.
     files: ['packages/react-native/src/**/*.{ts,tsx}'],
     rules: {

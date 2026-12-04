@@ -21,6 +21,13 @@ export interface KiCheckboxProps {
    */
   checked?: boolean;
   /**
+   * Let the application commit user proposals by writing `checked`. The app also
+   * owns `indeterminate` in this mode. Use this when committing after a save.
+   *
+   * @defaultValue false
+   */
+  controlled?: boolean | undefined;
+  /**
    * An error of the application's own, such as a server-side verdict on the
    * submitted answer ("This plan needs a signed contract"). While it holds
    * text the checkbox is invalid, blocks its form, shows the text in place of
@@ -65,8 +72,8 @@ export interface KiCheckboxProps {
   /**
    * Presentation-only mixed state. It renders the dash mark, is forwarded to
    * the internal native input for mixed assistive-technology exposure, and
-   * never changes the submitted value. Any user toggle clears it and removes
-   * the reflected attribute.
+   * never changes the submitted value. A user toggle clears it and removes the
+   * reflected attribute in default mode.
    * When NOT to use: do not submit or persist `indeterminate` as a third
    * value; model data remains binary through `checked`.
    *
@@ -114,6 +121,12 @@ export interface KiCheckboxProps {
    */
   value?: string | undefined;
   /**
+   * Reports the committed and proposed checked values before a user toggle.
+   * In controlled mode the app can accept the proposal by writing `checked`.
+   * Programmatic writes and form resets are silent.
+   */
+  onKiActivate?: (detail: { current: boolean; proposed: boolean }) => void;
+  /**
    * Visible label content. This is the accessible name source and a
    * native activation surface.
    */
@@ -132,6 +145,7 @@ export interface KiCheckboxProps {
 
 const KiCheckboxDefaults = {
   checked: false,
+  controlled: false,
   disabled: false,
   indeterminate: false,
   required: false,

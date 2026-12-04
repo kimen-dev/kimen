@@ -11,6 +11,12 @@ import { resolvePropDefaults } from "../resolve-prop-defaults.js";
  */
 export interface KiButtonProps {
   /**
+   * With `toggle`, let the application commit user proposals by writing `selected`.
+   *
+   * @defaultValue false
+   */
+  controlled?: boolean | undefined;
+  /**
    * Marks a link as the current navigation destination and exposes that state to assistive technology.
    *
    * @defaultValue false
@@ -22,6 +28,10 @@ export interface KiButtonProps {
    * @defaultValue false
    */
   disabled?: boolean;
+  /**
+   * Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.
+   */
+  expanded?: "false" | "true" | undefined;
   /**
    * Nonblank destinations expose link semantics. `href` takes precedence over `toggle`. Activating the link leaves `selected` unchanged and does not emit `onKiChange`. Absolute HTTP(S) opens through React Native Linking. The theme provider’s `onNavigate` receives relative paths, queries and fragments.
    */
@@ -78,7 +88,12 @@ export interface KiButtonProps {
    */
   variant?: "ghost" | "outline" | "primary" | "quaternary" | "secondary" | "tertiary";
   /**
-   * Emitted after toggle activation with the new selected state.
+   * Reports the committed and proposed selection on every enabled toggle activation,
+   * before any automatic commit. Programmatic writes are silent.
+   */
+  onKiActivate?: (detail: { current: boolean; proposed: boolean }) => void;
+  /**
+   * Emitted after a toggle commits its new selected state in default mode.
    */
   onKiChange?: (detail: { selected: boolean }) => void;
   /**
@@ -108,6 +123,7 @@ export interface KiButtonProps {
 }
 
 const KiButtonDefaults = {
+  controlled: false,
   current: false,
   disabled: false,
   loading: false,

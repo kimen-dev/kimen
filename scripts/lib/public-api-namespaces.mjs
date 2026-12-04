@@ -65,6 +65,46 @@ export function hasCompatibleElementsNamespaceAddition(name, before, after) {
   return Boolean(namespace && addsOnlyOptionalMembers(before, after, namespace));
 }
 
+/** Allow optional instance properties on existing legacy element classes. */
+export function hasCompatibleElementsClassAddition(before, after) {
+  const { signature: previous, ...oldMetadata } = before;
+  const { signature: current, ...newMetadata } = after;
+  if (
+    !isDeepStrictEqual(oldMetadata, newMetadata) ||
+    !isDeepStrictEqual(oldMetadata.kinds, ['type', 'value'])
+  ) {
+    return false;
+  }
+  const oldClass = ts.createSourceFile('component.d.ts', previous, ts.ScriptTarget.Latest, true)
+    .statements[0];
+  const newClass = ts.createSourceFile('component.d.ts', current, ts.ScriptTarget.Latest, true)
+    .statements[0];
+  if (
+    !oldClass ||
+    !newClass ||
+    !ts.isClassDeclaration(oldClass) ||
+    !ts.isClassDeclaration(newClass)
+  ) {
+    return false;
+  }
+  const existing = new Set(oldClass.members.map(nameOf));
+  const additions = [];
+  for (const member of newClass.members) {
+    const key = nameOf(member);
+    if (
+      key &&
+      !existing.has(key) &&
+      ts.isPropertyDeclaration(member) &&
+      member.questionToken &&
+      !member.modifiers?.length
+    ) {
+      additions.push([member.getFullStart(), member.getEnd()]);
+      existing.add(key);
+    }
+  }
+  return additions.length > 0 && omitSpans(current, additions) === previous;
+}
+
 /** Keep newly shipped optional JSX attributes optional in the exported attribute maps. */
 export function normalizeNewJsxAttributes(source) {
   // Retain the required keys that shipped before the normalizer existed.

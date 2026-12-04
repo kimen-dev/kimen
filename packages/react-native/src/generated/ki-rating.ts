@@ -12,6 +12,12 @@ import { resolvePropDefaults } from "../resolve-prop-defaults.js";
  */
 export interface KiRatingProps {
   /**
+   * Let the application commit user proposals by writing `value`, for example after saving.
+   *
+   * @defaultValue false
+   */
+  controlled?: boolean | undefined;
+  /**
    * Makes an editable rating unavailable and excludes it from form submission.
    *
    * @defaultValue false
@@ -101,12 +107,19 @@ export interface KiRatingProps {
    */
   value?: number;
   /**
+   * Reports the committed and proposed scores on every user activation, including repeats.
+   * Use a repeat to request clearing, then write zero when accepted. Fires before any
+   * automatic commit. Programmatic writes and form resets are silent.
+   */
+  onKiActivate?: (detail: { current: number; proposed: number }) => void;
+  /**
    * Fires once when a person changes the selection. The detail contains the numeric value.
    */
   onKiChange?: (detail: { value: number }) => void;
 }
 
 const KiRatingDefaults = {
+  controlled: false,
   disabled: false,
   iconName: "star",
   max: 5,
