@@ -12,6 +12,7 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 import orbitCss from '@kimen/tokens/css/orbit?raw';
 import { afterEach, expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
+import { defineCustomElement as defineCheckbox } from '../dist/components/ki-checkbox.js';
 import { defineCustomElement as defineChip } from '../dist/components/ki-chip.js';
 import { defineCustomElement as defineInput } from '../dist/components/ki-input.js';
 import { defineCustomElement as defineOption } from '../dist/components/ki-option.js';
@@ -310,6 +311,45 @@ it('S3 paints checked choices and honors a disabled fieldset', () => {
   restricted.click();
   expect(restricted.checked).toBe(true);
 });
+
+it.each(themeCases.filter(({ contrast }) => contrast === 'default'))(
+  'S3 $theme $scheme matches the registered disabled choice labels',
+  async ({ theme, scheme }) => {
+    defineCheckbox();
+    defineRadio();
+    defineSwitch();
+    const kinds = ['checkbox', 'radio', 'switch'] as const;
+    const region = mount(
+      kinds
+        .map((kind) => {
+          const type = kind === 'radio' ? 'radio' : 'checkbox';
+          const role = kind === 'switch' ? 'role="switch"' : '';
+          const choice = (disabled: string) => `<label data-ki-choice="${kind}">
+        <input type="${type}" ${role} ${disabled}>
+        <span data-ki-indicator aria-hidden="true"></span> Disabled
+      </label>`;
+          return `<ki-${kind} disabled>Disabled</ki-${kind}>
+        ${choice('disabled')}<fieldset disabled><legend>Group</legend>${choice('')}</fieldset>`;
+        })
+        .join(''),
+    );
+    setContrastContext(region, theme, scheme, 'default');
+
+    for (const kind of kinds) {
+      const component = select(region, `ki-${kind}`);
+      await expect
+        .poll(() => Boolean(component.shadowRoot?.querySelector('[part="label"]')))
+        .toBe(true);
+      const shadow = component.shadowRoot;
+      if (!shadow) throw new Error(`Expected the registered ${kind}`);
+      const reference = getComputedStyle(select(shadow, '[part="label"]')).color;
+      for (const label of region.querySelectorAll(`label[data-ki-choice="${kind}"]`)) {
+        expect(selectInput(label, 'input')).toBeDisabled();
+        expect(getComputedStyle(label).color).toBe(reference);
+      }
+    }
+  },
+);
 
 it.each(['checkbox', 'radio', 'switch'] as const)(
   'S3 centers the %s options and spaces adjacent labels without whitespace',
@@ -812,6 +852,14 @@ it('S9 preserves a forced-palette boundary, mark and visible focus', async (cont
         getComputedStyle(radio).backgroundColor,
       ),
     ).toBeGreaterThanOrEqual(3);
+
+    systemInk.style.color = 'GrayText';
+    for (const selector of ['input[name="restricted"]', '#grid', '#alerts']) {
+      const control = selectInput(region, selector);
+      control.disabled = true;
+      const label = select(region, `label[data-ki-choice]:has(> ${selector})`);
+      expect(getComputedStyle(label).color).toBe(getComputedStyle(systemInk).color);
+    }
   } finally {
     await browserCommands.emulateForcedColors(null);
   }
