@@ -59,9 +59,10 @@ export function readPublishedElementsNamespaces(root = workspace) {
   const paths = git('ls-tree', '-r', '--name-only', tag, '--', componentDirectory)
     .split('\n')
     .filter((path) => path.endsWith('.json'));
-  if (paths.length)
-    Object.assign(published, readComponentSymbols(root, tag, paths, componentDirectory));
-  return { ...published, '.': elements.modules?.['.']?.symbols ?? {} };
+  const componentSymbols = paths.length
+    ? readComponentSymbols(root, tag, paths, componentDirectory)
+    : {};
+  return { ...published, ...componentSymbols, '.': elements.modules?.['.']?.symbols ?? {} };
 }
 
 function readComponentSymbols(root, tag, paths, directory) {
