@@ -19,7 +19,11 @@ const confirm = () => page.getByRole('button', { name: 'Save' });
 const dismiss = () => page.getByRole('button', { name: 'Discard and close' });
 const trigger = () => page.getByRole('button', { name: 'Add event' });
 
-type TestDialog = HTMLElement & { open: boolean; show: () => Promise<void> };
+type TestDialog = HTMLElement & {
+  open: boolean;
+  show: () => Promise<void>;
+  close: () => Promise<void>;
+};
 
 beforeAll(() => {
   defineKiButton();

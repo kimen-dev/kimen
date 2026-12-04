@@ -105,7 +105,7 @@ it('S4 S13 S14 keeps the heading and localized actions readable at 200 percent',
   const shared = 'جميع التغييرات التي أجريتها على هذا الموعد في التقويم المشترك';
   const close = `${shared} — تجاهل`;
   const save = `${shared} — احفظ`;
-  const dismiss = jest.fn(() => false as const);
+  const dismiss = jest.fn<(detail: KiDialogCloseDetail) => false>(() => false);
   const confirm = jest.fn();
   await renderOverlay(
     <KiDialog
