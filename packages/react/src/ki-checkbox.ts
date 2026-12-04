@@ -14,14 +14,14 @@ import type { KiCheckboxCustomEvent } from '@kimen/elements/components';
 import type { StencilReactComponent, EventName } from './runtime.js';
 
 export type KiCheckboxEvents = {
-  onKiActivate: EventName<KiCheckboxCustomEvent<{ current: boolean; proposed: boolean }>>
+  onKiActivate?: EventName<KiCheckboxCustomEvent<{ current: boolean; proposed: boolean }>>
 };
 
-export const KiCheckbox: StencilReactComponent<KiCheckboxElement, KiCheckboxEvents, Components.KiCheckbox> = /*@__PURE__*/ createComponent<KiCheckboxElement, KiCheckboxEvents, Components.KiCheckbox>({
+export const KiCheckbox: StencilReactComponent<KiCheckboxElement, Required<KiCheckboxEvents>, Components.KiCheckbox> = /*@__PURE__*/ createComponent<KiCheckboxElement, Required<KiCheckboxEvents>, Components.KiCheckbox>({
     tagName: 'ki-checkbox',
     elementClass: KiCheckboxElement,
     events: {
       onKiActivate: 'ki-activate'
-    } as KiCheckboxEvents,
+    } as Required<KiCheckboxEvents>,
     defineCustomElement: defineKiCheckbox,
 });
