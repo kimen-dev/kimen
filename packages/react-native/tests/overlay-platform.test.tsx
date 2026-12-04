@@ -22,6 +22,7 @@ import { KiPopover } from '@kimen/react-native/ki-popover';
 import { KiToast } from '@kimen/react-native/ki-toast';
 import { KiToaster } from '@kimen/react-native/ki-toaster';
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
+import type { NativeSafeAreaInsets } from '@kimen/react-native/theme';
 import { anchorPosition } from '../src/overlay-anchor.js';
 import {
   action,
@@ -207,9 +208,11 @@ it('S4 applies updated host safe-area insets to the iOS modal content view', asy
     paddingStart: 5,
     paddingEnd: 9,
   });
-  await rerender(overlayTheme(dialog, { safeAreaInsets: { start: 48, end: 30 } }));
+  await rerender(
+    overlayTheme(dialog, { safeAreaInsets: { top: 0, bottom: 20, start: 48, end: 30 } }),
+  );
   expect(styles(safeArea())).toMatchObject({ paddingStart: 48, paddingEnd: 30 });
-  expect(styles(safeArea()).paddingTop).toBeUndefined();
+  expect(styles(safeArea()).paddingTop).toBe(0);
 });
 
 it('S9 keeps default iOS modal content inside the system safe area', async () => {
@@ -270,14 +273,17 @@ it.each(['native', 'host'] as const)(
         Filter options
       </KiPopover>
     );
-    const dimensions = { width: 320, height: 600, fontScale: 1, scale: 1 };
+    const portrait = { width: 320, height: 600, fontScale: 1, scale: 1 };
+    const rotated = { ...portrait, width: 600, height: 320 };
+    const portraitInsets: NativeSafeAreaInsets = { top: 24, bottom: 34, start: 0, end: 0 };
+    const rotatedInsets: NativeSafeAreaInsets = { top: 0, bottom: 20, start: 48, end: 48 };
     const previous = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
-    Dimensions.set({ window: dimensions, screen: dimensions });
+    Dimensions.set({ window: portrait, screen: portrait });
     try {
       const measure = measureFrames([40, 510, 44, 44]);
       const { rerender } = await renderOverlay(
         popover,
-        source === 'host' ? { safeAreaInsets: { top: 24, bottom: 34 } } : undefined,
+        source === 'host' ? { safeAreaInsets: portraitInsets } : undefined,
       );
       const panel = () =>
         first(hosts('View').filter((node) => styles(node).boxShadow !== undefined));
@@ -285,46 +291,69 @@ it.each(['native', 'host'] as const)(
         screen.getByTestId('kimen-inline-overlay-viewport', { includeHiddenElements: true });
       const area = () => first([viewport().parent].filter((node) => node !== null));
 
+      async function layoutSafeArea(size: typeof portrait, insets: Required<NativeSafeAreaInsets>) {
+        const rendered = styles(area());
+        expect(rendered).toMatchObject({ width: size.width, height: size.height });
+        const systemPadding = {
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom,
+          paddingStart: insets.start,
+          paddingEnd: insets.end,
+        };
+        // The native test renderer omits UIKit's padding on the core SafeAreaView.
+        // For the host path the padding comes entirely from the rendered component.
+        const padding = source === 'native' ? systemPadding : rendered;
+        if (source === 'host') expect(padding).toMatchObject(systemPadding);
+        const probe = process.env.KIMEN_NOTE_YOGA;
+        const expected = {
+          x: insets.start,
+          y: insets.top,
+          width: size.width - insets.start - insets.end,
+          height: size.height - insets.top - insets.bottom,
+        };
+        const frame = probe
+          ? first(
+              measureYoga(probe, size.width, size.height, [
+                yogaNode(-1, { ...rendered, ...padding }),
+                yogaNode(0, styles(viewport())),
+              ]).slice(1),
+            )
+          : expected;
+        expect(frame).toEqual(expected);
+        measure.mockImplementationOnce((callback) => {
+          callback(frame.x, frame.y, frame.width, frame.height);
+        });
+        await fireEvent(viewport(), 'layout', layout(frame.width, frame.height));
+        return frame;
+      }
+
       expect(area().type).toBe(source === 'native' ? 'SafeAreaView' : 'View');
-      if (source === 'host')
-        expect(styles(area())).toMatchObject({ paddingTop: 24, paddingBottom: 34 });
-      measure.mockImplementationOnce((callback) => {
-        callback(0, 24, 320, 542);
-      });
-      await fireEvent(viewport(), 'layout', layout(320, 542));
+      const available = await layoutSafeArea(portrait, portraitInsets);
       await fireEvent(panel(), 'layout', layout(100, 40));
       expect(styles(panel())).toMatchObject({ opacity: 1, start: 0 });
-      expect(Number(styles(panel()).top) + 510 + 40).toBeLessThanOrEqual(566);
+      expect(Number(styles(panel()).top) + 510 + 40).toBeLessThanOrEqual(
+        available.y + available.height,
+      );
 
-      const rotated = { ...dimensions, width: 600, height: 320 };
-      measure
-        .mockImplementationOnce((callback) => {
-          callback(40, 220, 44, 44);
-        })
-        .mockImplementationOnce((callback) => {
-          callback(48, 0, 504, 300);
-        });
+      measure.mockImplementationOnce((callback) => {
+        callback(40, 220, 44, 44);
+      });
       await act(() => {
         Dimensions.set({ window: rotated, screen: rotated });
       });
       await rerender(
-        overlayTheme(
-          popover,
-          source === 'host' ? { safeAreaInsets: { start: 48, end: 48, bottom: 20 } } : undefined,
-        ),
+        overlayTheme(popover, source === 'host' ? { safeAreaInsets: rotatedInsets } : undefined),
       );
-      expect(styles(area())).toMatchObject({ width: 600, height: 320 });
-      if (source === 'host')
-        expect(styles(area())).toMatchObject({
-          paddingStart: 48,
-          paddingEnd: 48,
-          paddingBottom: 20,
-        });
-      measure.mockImplementationOnce((callback) => {
-        callback(48, 0, 504, 300);
+      const landscape = await layoutSafeArea(rotated, rotatedInsets);
+      const placed = styles(panel());
+      expect(placed).toMatchObject({
+        opacity: 1,
+        start: landscape.x - 40,
+        maxHeight: landscape.height,
       });
-      await fireEvent(viewport(), 'layout', layout(504, 300));
-      expect(styles(panel())).toMatchObject({ opacity: 1, start: 8, maxHeight: 300 });
+      const top = Number(placed.top) + 220;
+      expect(top).toBeGreaterThanOrEqual(landscape.y);
+      expect(top + 40).toBeLessThanOrEqual(landscape.y + landscape.height);
     } finally {
       await act(() => {
         Dimensions.set(previous);

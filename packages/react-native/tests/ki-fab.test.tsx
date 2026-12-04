@@ -97,7 +97,7 @@ it.each(['ltr', 'rtl'] as const)(
   async (direction) => {
     await renderOverlay(<KiFab label="Compose" position="fixed" bottomInset={20} />, {
       direction,
-      safeAreaInsets: { bottom: 34, start: 5, end: 44 },
+      safeAreaInsets: { top: 0, bottom: 34, start: 5, end: 44 },
     });
     const positioned = styles(
       first(hosts('View').filter((view) => styles(view).position === 'absolute')),

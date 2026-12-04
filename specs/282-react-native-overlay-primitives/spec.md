@@ -104,8 +104,8 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 - `ki-toaster` reuses [049-ki-toast](../049-ki-toast/feature.feature).
 - `ki-tooltip` reuses [013-ki-tooltip](../013-ki-tooltip/feature.feature).
 
-Modal and fixed overlays use logical window insets from the host’s theme
-provider when supplied. iOS otherwise uses the core safe-area view. With host
+Modal and fixed overlays use a complete window snapshot from the host’s theme
+provider when supplied. All four edges are required, with logical inline edges. iOS otherwise uses the core safe-area view. With host
 insets, Android modals extend behind the system bars and inset their content
 inside that window. Without host insets, Android uses the system window defaults. Anchored panels continue
 to measure and clamp to the resulting content area.

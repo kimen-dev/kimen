@@ -32,7 +32,7 @@ export interface KimenThemeProviderProps {
   readonly tokens?: Partial<NativeTokens>;
   readonly groups?: readonly NativeTokenGroup[];
   readonly onNavigate?: (href: string) => void;
-  /** Window safe-area insets in dp from the app's safe-area provider. Use logical inline edges. */
+  /** Full-window safe-area insets in dp. Pass all four edges, using logical inline edges. */
   readonly safeAreaInsets?: NativeSafeAreaInsets;
   readonly typography?: Partial<NativeTypography>;
   readonly children?: ReactNode;

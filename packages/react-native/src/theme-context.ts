@@ -13,10 +13,10 @@ export interface KimenTheme extends NativeTheme {
 }
 
 export interface NativeSafeAreaInsets {
-  readonly top?: number;
-  readonly bottom?: number;
-  readonly start?: number;
-  readonly end?: number;
+  readonly top: number;
+  readonly bottom: number;
+  readonly start: number;
+  readonly end: number;
 }
 
 interface Context {

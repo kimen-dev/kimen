@@ -42,7 +42,9 @@ const { isRTL } = I18nManager;
 </KimenThemeProvider>
 ```
 
-Nested Kimen theme providers inherit these insets. On iOS, overlays use React
+Pass all four edges from the same window snapshot. Use zero for an unobstructed
+edge. Nested Kimen theme providers inherit the whole snapshot unless they supply
+a complete replacement. On iOS, overlays use React
 Native’s core `SafeAreaView` by default. Passing `safeAreaInsets` uses the host
 insets and avoids that deprecated view. On Android, supplying insets presents
 modal windows edge to edge and pads their content within the system bars. Use
