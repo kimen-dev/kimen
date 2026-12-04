@@ -291,18 +291,24 @@ it.each(['checkbox', 'radio', 'switch'] as const)(
 );
 
 it.each(themeCases.filter(({ contrast }) => contrast === 'default'))(
-  'S3 $theme $scheme centers the registered check on the native switch thumb',
+  'S3 $theme $scheme matches the registered switch track, thumb, well and check',
   async ({ theme, scheme }) => {
     defineSwitch();
+    const variants = [
+      { size: 'sm', state: 'checked' },
+      { size: 'md', state: '' },
+      { size: 'lg', state: 'checked disabled' },
+      { size: 'xl', state: 'disabled' },
+    ];
     const region = mount(
-      ['', 'disabled']
+      variants
         .map(
-          (state) => `
-        <label data-ki-choice="switch">
-          <input type="checkbox" role="switch" checked ${state}>
+          ({ size, state }) => `
+        <label data-ki-choice="switch" data-ki-size="${size}">
+          <input type="checkbox" role="switch" ${state}>
           <span data-ki-indicator aria-hidden="true"></span> Alerts
         </label>
-        <ki-switch checked ${state}>Alerts</ki-switch>`,
+        <ki-switch size="${size}" ${state}>Alerts</ki-switch>`,
         )
         .join(''),
     );
@@ -315,8 +321,40 @@ it.each(themeCases.filter(({ contrast }) => contrast === 'default'))(
       const label = component.previousElementSibling;
       if (!shadow || !label) throw new Error('Expected paired switches');
       const indicator = select(label, '[data-ki-indicator]');
+      const track = getComputedStyle(indicator);
       const thumb = getComputedStyle(indicator, '::before');
+      const componentTrack = select(shadow, '[part="track"]');
+      const componentThumb = select(shadow, '[part="thumb"]');
+      const control = getComputedStyle(componentTrack);
+      const thumbPaint = getComputedStyle(componentThumb);
+      for (const property of [
+        'inlineSize',
+        'blockSize',
+        'borderStartStartRadius',
+        'borderBlockStartWidth',
+        'borderBlockStartColor',
+        'backgroundColor',
+      ] as const) {
+        expect(track[property], `track ${property}`).toBe(control[property]);
+        expect(thumb[property], `thumb ${property}`).toBe(thumbPaint[property]);
+      }
+      const well = getComputedStyle(label, '::before');
+      const componentWell = getComputedStyle(componentTrack, '::before');
+      expect(well.backgroundImage).toBe(componentWell.backgroundImage);
+      expect(well.borderStartStartRadius).toBe(componentWell.borderStartStartRadius);
+      expect(well.blockSize).toBe(componentWell.blockSize);
+      const trackBox = componentTrack.getBoundingClientRect();
+      const thumbBox = componentThumb.getBoundingClientRect();
+      const thumbStart =
+        Number.parseFloat(track.borderInlineStartWidth) + Number.parseFloat(thumb.insetInlineStart);
+      expect(Math.abs(thumbStart - (thumbBox.left - trackBox.left))).toBeLessThanOrEqual(1);
+
       const check = getComputedStyle(indicator, '::after');
+      if (!component.hasAttribute('checked')) {
+        expect(check.maskImage).toBe('none');
+        expect(check.backgroundColor).toBe(getComputedStyle(select(shadow, '.glyph-dash')).color);
+        continue;
+      }
       const reference = shadow.querySelector('.glyph-check');
       if (!reference) throw new Error('Expected a registered switch check');
       const referencePaint = getComputedStyle(reference);
@@ -537,19 +575,19 @@ it.each(themeCases)(
       const mark = getComputedStyle(indicator, '::before');
       const choice = indicator.parentElement?.dataset.kiChoice;
       if (mark.content === 'none') continue;
-      const markInk =
-        choice === 'checkbox' || (choice === 'switch' && mark.borderBlockEndStyle === 'solid')
-          ? mark.borderBlockEndColor
-          : mark.backgroundColor;
-      expect(paintContrast(markInk, paint.backgroundColor), choice).toBeGreaterThanOrEqual(3);
       if (choice === 'switch') {
         const glyph = getComputedStyle(indicator, '::after');
+        // The off state has a contrasting track boundary. Its unmarked thumb
+        // is decorative. Check the on-state mark against the thumb it paints on.
         if (alphaOf(glyph.backgroundColor) > 0) {
           expect(paintContrast(glyph.backgroundColor, mark.backgroundColor)).toBeGreaterThanOrEqual(
             3,
           );
         }
+        continue;
       }
+      const markInk = choice === 'checkbox' ? mark.borderBlockEndColor : mark.backgroundColor;
+      expect(paintContrast(markInk, paint.backgroundColor), choice).toBeGreaterThanOrEqual(3);
     }
     const query = select(region, '#query');
     query.focus({ focusVisible: true });
@@ -571,6 +609,9 @@ it.each(themeCases)(
     const switchPaint = getComputedStyle(switchTrack);
     expect(switchPaint.borderBlockStartStyle).toBe('dashed');
     expect(switchPaint.backgroundClip).toBe('padding-box');
+    expect(getComputedStyle(select(region, 'label:has(> #alerts)'), '::before').content).toBe(
+      'none',
+    );
 
     const invalidPaint = [
       ...region.querySelectorAll(

@@ -65,6 +65,8 @@ label[data-ki-choice="radio"][data-ki-size="sm"] {
 }
 
 label[data-ki-choice="switch"] {
+  isolation: isolate;
+
   --_ki-native-choice-width: var(--ki-switch-track-width);
   --_ki-native-choice-height: var(--ki-switch-track-height);
   --_ki-native-choice-radius: var(--ki-switch-track-radius);
@@ -73,10 +75,14 @@ label[data-ki-choice="switch"] {
   --_ki-native-choice-thumb-radius: var(--ki-switch-thumb-radius);
   --_ki-native-choice-thumb-inset: var(--ki-switch-thumb-inset);
   --_ki-native-choice-switch-footprint: var(--ki-switch-control-height);
+  --_ki-native-choice-switch-control-width: var(--ki-switch-control-width);
+  --_ki-native-choice-switch-well-radius: var(--ki-switch-well-radius);
+  --_ki-native-choice-switch-well-pad: calc((var(--_ki-native-choice-switch-footprint) - var(--_ki-native-choice-height)) / 2);
   --_ki-native-choice-target: var(--ki-switch-min-target);
   --_ki-native-choice-gap: var(--ki-switch-gap);
   --_ki-native-choice-label-size: var(--ki-switch-label-font-size);
   --_ki-native-choice-label-line: var(--ki-switch-label-line-height);
+  --_ki-native-choice-label-weight: var(--ki-typography-weight-body-normal);
   --_ki-native-choice-focus-width: var(--ki-switch-focus-ring-width);
   --_ki-native-choice-focus-offset: var(--ki-switch-focus-ring-offset);
   --_ki-native-choice-focus-color: var(--ki-switch-focus-ring-color);
@@ -98,6 +104,8 @@ label[data-ki-choice="switch"][data-ki-size="sm"] {
   --_ki-native-choice-thumb-radius: var(--ki-switch-sm-thumb-radius);
   --_ki-native-choice-thumb-inset: var(--ki-switch-sm-thumb-inset);
   --_ki-native-choice-switch-footprint: var(--ki-switch-sm-control-height);
+  --_ki-native-choice-switch-control-width: var(--ki-switch-sm-control-width);
+  --_ki-native-choice-switch-well-radius: var(--ki-switch-sm-well-radius);
   --_ki-native-choice-target: var(--ki-switch-sm-min-target);
   --_ki-native-choice-gap: var(--ki-switch-sm-gap);
   --_ki-native-choice-label-size: var(--ki-switch-sm-label-font-size);
@@ -113,6 +121,8 @@ label[data-ki-choice="switch"][data-ki-size="lg"] {
   --_ki-native-choice-thumb-radius: var(--ki-switch-lg-thumb-radius);
   --_ki-native-choice-thumb-inset: var(--ki-switch-lg-thumb-inset);
   --_ki-native-choice-switch-footprint: var(--ki-switch-lg-control-height);
+  --_ki-native-choice-switch-control-width: var(--ki-switch-lg-control-width);
+  --_ki-native-choice-switch-well-radius: var(--ki-switch-lg-well-radius);
   --_ki-native-choice-target: var(--ki-switch-lg-min-target);
   --_ki-native-choice-label-size: var(--ki-switch-lg-label-font-size);
   --_ki-native-choice-label-line: var(--ki-switch-lg-label-line-height);
@@ -127,6 +137,8 @@ label[data-ki-choice="switch"][data-ki-size="xl"] {
   --_ki-native-choice-thumb-radius: var(--ki-switch-xl-thumb-radius);
   --_ki-native-choice-thumb-inset: var(--ki-switch-xl-thumb-inset);
   --_ki-native-choice-switch-footprint: var(--ki-switch-xl-control-height);
+  --_ki-native-choice-switch-control-width: var(--ki-switch-xl-control-width);
+  --_ki-native-choice-switch-well-radius: var(--ki-switch-xl-well-radius);
   --_ki-native-choice-target: var(--ki-switch-xl-min-target);
   --_ki-native-choice-label-size: var(--ki-switch-xl-label-font-size);
   --_ki-native-choice-label-line: var(--ki-switch-xl-label-line-height);
@@ -185,6 +197,23 @@ label[data-ki-choice] > [data-ki-indicator] {
 
 label[data-ki-choice="switch"] > [data-ki-indicator] {
   --_ki-native-choice-thumb-start: calc(var(--_ki-native-choice-thumb-inset) - var(--_ki-native-choice-border-width));
+
+  margin-inline: calc((var(--_ki-native-choice-switch-control-width) - var(--_ki-native-choice-width)) / 2);
+}
+
+label[data-ki-choice="switch"]:not(:has(> input:enabled:is([aria-invalid="true"], :user-invalid)))::before {
+  /* The well occupies the control footprint behind the track. An invalid
+     track leaves it out so the dashed edge opens onto the page surface. */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inline-size: calc(var(--_ki-native-choice-width) + 2 * var(--_ki-native-choice-switch-well-pad));
+  block-size: var(--_ki-native-choice-switch-footprint);
+  inset-inline-start: calc((var(--_ki-native-choice-switch-control-width) - var(--_ki-native-choice-width)) / 2 - var(--_ki-native-choice-switch-well-pad));
+  inset-block-start: calc((100% - var(--_ki-native-choice-switch-footprint)) / 2);
+  border-radius: var(--_ki-native-choice-switch-well-radius);
+  background-image: linear-gradient(180deg, var(--ki-switch-well-bg-start), var(--ki-switch-well-bg-end));
 }
 
 label[data-ki-choice="switch"] > [data-ki-indicator]::before {
@@ -240,10 +269,6 @@ label[data-ki-choice="switch"]:has(> input:checked) > [data-ki-indicator] {
 label[data-ki-choice="switch"]:has(> input:checked) > [data-ki-indicator]::after {
   /* The same check path as ki-switch, with its size and ink supplied by tokens. */
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9.2 7.5'%3E%3Cpath d='M8.84 1.71 3.98 6.82c-.17.18-.4.28-.63.28-.24 0-.47-.1-.63-.28L.36 4.34c-.35-.37-.35-.97 0-1.33.35-.37.92-.37 1.27 0l1.72 1.82L7.57.38c.35-.37.92-.37 1.27 0 .35.37.35.96 0 1.33Z'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-label[data-ki-choice="switch"]:has(> input:enabled:not(:checked)) > [data-ki-indicator]::before {
-  border: var(--_ki-native-choice-border-width) solid var(--ki-text-high-em);
 }
 
 label[data-ki-choice="checkbox"]:has(> input:checked) {
@@ -452,9 +477,5 @@ label[data-ki-choice="checkbox"]:has(> input:enabled:is([aria-invalid="true"], :
   label[data-ki-choice]:has(> input:enabled:is([aria-invalid="true"], :user-invalid)) > [data-ki-indicator] {
     border-color: CanvasText;
     border-style: dashed;
-  }
-
-  label[data-ki-choice="switch"]:has(> input:enabled:not(:checked)) > [data-ki-indicator]::before {
-    border-color: CanvasText;
   }
 }
