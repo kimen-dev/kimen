@@ -88,6 +88,12 @@ test('S1: packaging invokes publint once per publishable package and checks ever
         args.join(' ') === 'scripts/gates/check-packed-manifest.mjs --animation',
     ),
   );
+  assert.ok(
+    calls.some(
+      ({ args }) => args[1] === 'attw' && args[3] === 'packages/react' && args.includes('./next'),
+    ),
+  );
+  assert.ok(calls.some(({ args }) => args.includes('scripts/tests/react-packed.test.mjs')));
   // Each wrapper is checked as it packs, at its root and one per-component subpath.
   for (const directory of ['packages/react', 'packages/vue']) {
     assert.ok(

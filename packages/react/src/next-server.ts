@@ -25,6 +25,8 @@ type ServerProps<Props> = Omit<
   Props,
   Extract<keyof Props, `on${string}`> | 'ref' | 'dangerouslySetInnerHTML'
 >;
+export type ServerComponent<Props> = (props: ServerProps<Props>) => Promise<ReactElement>;
+
 const nativeAliases = {
   className: 'class',
   htmlFor: 'for',
@@ -180,7 +182,7 @@ export function createServerComponent<Props extends object>({
   properties,
   hydrateModule,
   serializeShadowRoot,
-}: ServerComponentOptions): (props: ServerProps<Props>) => Promise<ReactElement> {
+}: ServerComponentOptions): ServerComponent<Props> {
   return async (props) => {
     const attributes: Record<string, string> = {};
     let style: CSSProperties | undefined;

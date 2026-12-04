@@ -8,7 +8,7 @@ const lines = [
   'import * as hydrateModule from "@kimen/elements/hydrate";',
   'import type { ComponentProps } from "react";',
   'import type * as Client from "./components.js";',
-  'import { createServerComponent } from "./next-server.js";',
+  'import { createServerComponent, type ServerComponent } from "./next-server.js";',
   '',
   'const serializeShadowRoot = "declarative-shadow-dom";',
   '',
@@ -22,7 +22,7 @@ for (const { tag, props } of components) {
     props.filter(({ attr }) => attr).map(({ name, attr }) => [name, attr]),
   );
   lines.push(
-    `export const ${name} = /* @__PURE__ */ createServerComponent<ComponentProps<typeof Client.${name}>>({ tagName: ${JSON.stringify(tag)}, properties: ${JSON.stringify(properties)}, hydrateModule, serializeShadowRoot });`,
+    `export const ${name}: ServerComponent<ComponentProps<typeof Client.${name}>> = /* @__PURE__ */ createServerComponent<ComponentProps<typeof Client.${name}>>({ tagName: ${JSON.stringify(tag)}, properties: ${JSON.stringify(properties)}, hydrateModule, serializeShadowRoot });`,
   );
 }
 await writeFile(new URL('../../react/src/next.ts', import.meta.url), lines.join('\n') + '\n');

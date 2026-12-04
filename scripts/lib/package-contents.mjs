@@ -183,7 +183,8 @@ export const packageContentRules = Object.freeze({
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
-    unmappedModules: Object.freeze([]),
+    unmappedModules: Object.freeze(['dist/components.js', 'dist/next.js']),
+    unmappedGeneratedWrappers: /^dist\/ki-[a-z0-9]+(?:-[a-z0-9]+)*\.js$/u,
     assets: Object.freeze([]),
     // Local runtime: release tarball of 45,584 B and 335,811 B unpacked,
     // plus 3 % headroom.
@@ -546,6 +547,14 @@ export function reachablePaths(files, manifest, assets) {
  * `entries` are the parsed tar entries (names under `package/`), `packedSize`
  * the gzip tarball length.
  */
+/** Modules whose sources are entirely generated, so their maps repeat the shipped glue. */
+export function generatedModulesWithoutMaps(rules, paths) {
+  return [
+    ...rules.unmappedModules,
+    ...paths.filter((path) => rules.unmappedGeneratedWrappers?.test(path)),
+  ];
+}
+
 export function packageContentViolation(name, entries, packedSize) {
   const rules = packageContentRules[name];
   if (rules === undefined) return `${name} has no package content rules`;
@@ -606,8 +615,8 @@ export function packageContentViolation(name, entries, packedSize) {
       'publish the map, or drop the sourceMappingURL comment with it',
     );
   }
-  const unmapped = new Set(rules.unmappedModules);
-  const mappedAnyway = rules.unmappedModules.filter(
+  const unmapped = new Set(generatedModulesWithoutMaps(rules, paths));
+  const mappedAnyway = [...unmapped].filter(
     (module) =>
       files.has(`${module}.map`) ||
       (files.has(module) && sourceMapTargets(module, files.get(module)).length > 0),
