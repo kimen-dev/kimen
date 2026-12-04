@@ -43,6 +43,7 @@ function themeFixture(entry, composition) {
     `${native}/native-components.json`,
     `${native}/package.json`,
     `${native}/scripts/tokens`,
+    'scripts/gates/check-tokens.mjs',
   ];
   for (const file of files) cpSync(worktree(file), join(root, file), { recursive: true });
   for (const file of [
@@ -168,26 +169,39 @@ function consumerThemeFixture() {
     'fixture',
     `{
       light: { ...lightConfig, include: [...lightConfig.include, ...lightConfig.source], source: ['tokens/fixture.light.tokens.json'] },
-      dark: { ...darkConfig, include: [...darkConfig.include, ...darkConfig.source], source: ['tokens/fixture.dark.tokens.json'] },
+      dark: { ...darkConfig, include: [...darkConfig.include, ...darkConfig.source], source: ['tokens/fixture.dark.tokens.json', 'tokens/component/button.fixture.tokens.json'] },
     }`,
   );
   const palettes = {
-    light: { color: '#e8eef4', button: '#234567' },
-    dark: { color: '#17283a', button: '#cde4f2' },
+    light: {
+      color: '{ki.color.info.100}',
+      button: '{ki.color.success.800}',
+    },
+    dark: {
+      color: '{ki.color.info.800}',
+      button: '{ki.color.success.100}',
+    },
   };
   for (const [scheme, { color, button }] of Object.entries(palettes)) {
+    const component = {
+      md: { height: { $type: 'dimension', $value: '{ki.space.13xl}' } },
+      primary: { neutral: { rest: { bg: { $type: 'color', $value: button } } } },
+    };
     writeFileSync(
       join(root, tokens, `tokens/fixture.${scheme}.tokens.json`),
       JSON.stringify({
         ki: {
           surface: { base: { $type: 'color', $value: color } },
-          button: {
-            md: { height: { $type: 'dimension', $value: { value: 47, unit: 'px' } } },
-            primary: { neutral: { rest: { bg: { $type: 'color', $value: button } } } },
-          },
+          ...(scheme === 'light' ? { button: component } : {}),
         },
       }),
     );
+    if (scheme === 'dark') {
+      writeFileSync(
+        join(root, tokens, 'tokens/component/button.fixture.tokens.json'),
+        JSON.stringify({ ki: { button: component } }),
+      );
+    }
   }
   return root;
 }
@@ -253,6 +267,8 @@ it('S1 adding a theme preserves the fixed web stylesheet reference', async () =>
 
 it('S2 S4 builds an added registry theme and resolves its JS and types from a consumer', () => {
   const root = consumerThemeFixture();
+  run(join(root, tokens), 'build.mjs');
+  expect(run(root, 'scripts/gates/check-tokens.mjs')).toMatch(/PASS tokens: \d+ compositions/u);
   const cwd = join(root, native);
   for (const file of [
     'tsconfig.json',
@@ -343,11 +359,11 @@ it('S2 S4 builds an added registry theme and resolves its JS and types from a co
   expect(actual).toMatchObject({
     themes: ['fixture', 'fixture', 'fixture', 'fixture'],
     component: 'ki-button',
-    light: '#e8eef4',
-    dark: '#17283a',
+    light: '#dff3ff',
+    dark: '#085268',
     button: [
-      [47, '#234567'],
-      [47, '#cde4f2'],
+      [44, '#265526'],
+      [44, '#e3f6e2'],
     ],
   });
 

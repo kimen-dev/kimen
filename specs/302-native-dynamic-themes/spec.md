@@ -7,6 +7,8 @@ Desktop integration feedback, item 11, and the token projection in the
 The [web theming contract](../001-tokens-theming/feature.feature) supplies the
 reference palettes. Apps can supply their own theme through the native provider.
 The token build and native generator share one registry of scheme compositions.
+Each registered theme can declare its own scheme files and component overlays.
+An overlay follows the component base and inherits its token contract.
 The native contrast guarantee covers registered themes whose tokens pass the
 build gate. Apps are responsible for contrast when they override component
 tokens. The registry checks that `ki-surface-base` resolves to an opaque color
