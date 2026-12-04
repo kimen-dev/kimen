@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { build } from 'esbuild';
 import ts from 'typescript';
 import { expect, it } from 'vitest';
 
@@ -83,14 +84,26 @@ it('generates and typechecks all 118 wave contracts without browser types', () =
   expect(sources.size).toBe(tags.length);
 }, 15_000);
 
+async function loadContract(source) {
+  const {
+    outputFiles: [file],
+  } = await build({
+    stdin: {
+      contents: source,
+      resolveDir: join(nativeRoot, 'src/generated'),
+      loader: 'ts',
+    },
+    bundle: true,
+    format: 'esm',
+    write: false,
+  });
+  return import(`data:text/javascript;base64,${Buffer.from(file.contents).toString('base64')}`);
+}
+
 it('resolves fresh omitted checkbox selections and keeps caller-owned selections', async () => {
   const tag = 'ki-checkbox-group';
   const contracts = generateContract(cem, docs, { [tag]: auditEntry(tag) });
-  const emitted = ts.transpileModule(contracts[tag], {
-    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-  });
-  const source = `data:text/javascript;base64,${Buffer.from(emitted.outputText).toString('base64')}`;
-  const { resolveKiCheckboxGroupProps } = await import(source);
+  const { resolveKiCheckboxGroupProps } = await loadContract(contracts[tag]);
   const props = { label: 'Options' };
   const initial = resolveKiCheckboxGroupProps(props).value;
   expect(initial).toEqual([]);
@@ -103,14 +116,11 @@ it('resolves fresh omitted checkbox selections and keeps caller-owned selections
 it('preserves the toast reset signal in the generated resolver', async () => {
   const tag = 'ki-toast';
   const contracts = generateContract(cem, docs, { [tag]: auditEntry(tag) });
-  const emitted = ts.transpileModule(contracts[tag], {
-    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-  });
-  const source = `data:text/javascript;base64,${Buffer.from(emitted.outputText).toString('base64')}`;
-  const { resolveKiToastProps } = await import(source);
+  const { resolveKiToastProps } = await loadContract(contracts[tag]);
   expect(resolveKiToastProps({}).dismissed).toBeUndefined();
   expect(resolveKiToastProps({ dismissed: false }).dismissed).toBe(false);
   expect(resolveKiToastProps({}).dismissible).toBe(true);
+  expect(resolveKiToastProps({ dismissible: false }).dismissible).toBe(false);
   expect(contracts[tag]).toMatch(/@defaultValue false\s+\*\/\s+dismissed\?: boolean/u);
 });
 

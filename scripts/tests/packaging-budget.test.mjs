@@ -490,6 +490,55 @@ test('Spec 005 caps the Select composite startup in gzip and counts its static i
   assert.deepEqual(gzip?.ignore, ['./stencil-client.js']);
 });
 
+test('number-input Brotli limits reject both audited regression sizes', () => {
+  const [marginal, standalone] = createSizeLimitConfig({
+    components: [{ tag: 'ki-number-input', budgetGroup: 'default' }],
+    groups: [],
+  });
+  assert.ok(Number.parseInt(marginal.limit, 10) < 5_835);
+  assert.ok(Number.parseInt(standalone.limit, 10) < 12_192);
+});
+
+test('calendar consumer caps reserve 64 bytes above the split weekday-data measurements', async () => {
+  const measurements = {
+    'ki-calendar': [24_229, 30_574],
+    'ki-date-picker': [13_951, 20_433],
+    'ki-form': [39_485, 45_787],
+    'ki-wizard': [40_159, 46_498],
+  };
+  const groups = [{ id: 'ki-calendar', members: ['ki-calendar', 'ki-calendar-event'] }];
+  const tags = [...Object.keys(measurements), 'ki-calendar-event'];
+  const metadataByTag = new Map(
+    await Promise.all(
+      tags.map(async (tag) => [
+        tag,
+        JSON.parse(
+          await readFile(
+            join(workspaceRoot, 'packages/elements/src/components', tag, 'component.json'),
+            'utf8',
+          ),
+        ),
+      ]),
+    ),
+  );
+  const componentsWithCalendar = tags.map((tag) => ({
+    tag,
+    budgetGroup: groups[0].members.includes(tag) ? 'ki-calendar' : 'default',
+  }));
+  for (const [onlyTag, bytes] of Object.entries(measurements)) {
+    const config = createSizeLimitConfig({
+      components: componentsWithCalendar,
+      groups,
+      onlyTag,
+      metadataByTag,
+    });
+    assert.deepEqual(
+      config.map(({ limit }) => limit),
+      bytes.map((size) => `${size + 64} B`),
+    );
+  }
+});
+
 test('each exported token and opt-in styling sheet has one size budget', async () => {
   const tokens = new URL('../../packages/tokens/', import.meta.url);
   const manifest = JSON.parse(await readFile(new URL('package.json', tokens), 'utf8'));

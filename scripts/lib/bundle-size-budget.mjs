@@ -720,6 +720,18 @@ const CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS = {
   genuiHost: { raw: 135 },
 };
 
+// The shared week-start resolver and form interactions raise the MCP Apps
+// resource to 1_994_488 B raw, 478_695 B gzip and 357_812 B Brotli. MCP startup
+// measures 4_437_430 B raw, 1_051_024 B gzip and 758_851 B Brotli with bundled
+// zlib. The ten-component page measures 49_572 B with tag sheets and
+// 61_430 B with the full sheet. Each increase leaves 64 B of headroom.
+const WEB_COMPONENT_FIXES_SHARED_DELTAS = {
+  mcpApps: { raw: 2_872, gzip: 1_508, brotli: 996 },
+  mcpServer: { raw: 2_882, gzip: 1_705, brotli: 1_031 },
+  pages: { tenComponents: 159 },
+  fullSheetPages: { tenComponents: 159 },
+};
+
 // Spec 294 merged with I6a (#770), using bundled zlib. MCP Apps measures
 // 356,965 B Brotli, and MCP startup measures 1,049,396 B gzip.
 // Add room only for those overruns, with 64 B above each measurement.
@@ -777,6 +789,15 @@ const SELECT_REPLAY_AND_CLIPPING_SHARED_DELTAS = {
 const SELECT_LAZY_POSITION_SHARED_DELTAS = {
   mcpApps: { raw: 392, gzip: 205, brotli: 89 },
   mcpServer: { raw: 447, gzip: 191 },
+};
+
+// The standalone MCP Apps document embeds the deferred CLDR validator. It
+// measures 2_009_830 B raw, 487_367 B gzip, and 364_636 B Brotli. MCP startup
+// measures 4_452_427 B raw, 1_060_379 B gzip, and 765_426 B Brotli with bundled
+// zlib. Keep 64 B above each measurement.
+const CLDR_VALIDITY_SHARED_DELTAS = {
+  mcpApps: { raw: 15_342, gzip: 8_672, brotli: 6_675 },
+  mcpServer: { raw: 14_997, gzip: 9_278, brotli: 6_410 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
@@ -843,6 +864,8 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     CONTROL_STATE_MAIN_MERGE_SHARED_DELTAS,
     TEXTAREA_CONVERSATION_FILE_SHARED_DELTAS,
     CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS,
+    WEB_COMPONENT_FIXES_SHARED_DELTAS,
+    CLDR_VALIDITY_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
     INITIAL_HTML_GEOMETRY_MERGE_SHARED_DELTAS,

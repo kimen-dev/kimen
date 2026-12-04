@@ -94,10 +94,11 @@ Feature: Select
 
   # S9
   Scenario: Escape closes the list without changing the selection
-    Given the open "Country" select where "Spain" is selected and "France" is highlighted
+    Given the open "Country" select is inside an overlay that dismisses on Escape
+    And "Spain" is selected and "France" is highlighted
     When the user presses Escape
     Then the options close and "Spain" remains selected
-    And successive Escape presses dismiss the enclosing Kimen menu and dialog one at a time
+    And the enclosing overlays stay open until further Escape presses dismiss them one at a time
 
   # S10
   Scenario Outline: Home and End jump the highlight to the ends of the list

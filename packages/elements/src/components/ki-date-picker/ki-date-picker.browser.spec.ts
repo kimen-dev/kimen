@@ -196,6 +196,27 @@ it('S10 names the controls, announces the month and exposes one tab stop', async
   await expectAccessible({ include: ['ki-date-picker'] });
 });
 
+it.each([
+  ['en-840', 'Sunday'],
+  ['en-GB-u-rg-uszzzz', 'Sunday'],
+  ['en-GB-u-rg-usca', 'Sunday'],
+  ['en-US-u-rg-gbfoo', 'Sunday'],
+  ['en-US-u-rg-419zzzz', 'Sunday'],
+  ['en-u-sd-gbfoo', 'Sunday'],
+  ['en-US-u-fw-thu-rg-afzzzz', 'Thursday'],
+  ['en', 'Sunday'],
+] as const)('S11 places %s weekdays in locale order without Intl.Locale', async (locale, first) => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
+  Reflect.deleteProperty(Intl, 'Locale');
+  try {
+    mount(`${savedDate} locale="${locale}"`);
+    await trigger().click();
+    await expect.element(dialog().getByRole('columnheader').first()).toHaveAccessibleName(first);
+  } finally {
+    if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
+  }
+});
+
 it('S11 uses full weekday names in the requested weekday order', async () => {
   mount(`${savedDate} first-day-of-week="0"`);
   await openCalendar();

@@ -11,12 +11,12 @@ import {
 import {
   calendarFormats,
   calendarLocale,
-  firstWeekday,
   fromIso,
   moveDate,
   todayDate,
   weekdayDates,
 } from '../ki-date-picker/ki-date-picker.dates';
+import { prepareWeekData, webFirstWeekday } from '../ki-date-picker/ki-date-picker.week-data.web';
 import {
   calendarAnchor,
   calendarEventSeries,
@@ -145,6 +145,10 @@ export class KiCalendar {
     this.declarationsObserver?.disconnect();
   }
 
+  componentWillRender(): Promise<void> | undefined {
+    return prepareWeekData(this.language, this.firstDayOfWeek);
+  }
+
   componentDidRender(): void {
     const { range } = calendarPeriod(this.anchor, this.#mode, this.weekStart);
     if (this.lastRange?.start !== range.start || this.lastRange.end !== range.end) {
@@ -185,7 +189,7 @@ export class KiCalendar {
   }
 
   private get weekStart(): number {
-    return firstWeekday(this.language, this.firstDayOfWeek);
+    return webFirstWeekday(this.language, this.firstDayOfWeek);
   }
 
   private changePeriod = (direction: number): void => {

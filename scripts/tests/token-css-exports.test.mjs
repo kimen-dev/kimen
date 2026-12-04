@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,6 +9,18 @@ import { fileURLToPath } from 'node:url';
 
 const tokensRoot = fileURLToPath(new URL('../../packages/tokens/', import.meta.url));
 const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc');
+
+test('resolves the token stylesheets imported by the Slider browser suite', async () => {
+  const suite = new URL(
+    '../../packages/elements/src/components/ki-slider/ki-slider.browser.spec.ts',
+    import.meta.url,
+  );
+  const source = await readFile(suite, 'utf8');
+  const resolve = createRequire(suite).resolve;
+  const imports = [...source.matchAll(/from ['"](@kimen\/tokens\/css[^?'"]*)\?raw['"]/gu)];
+  assert.ok(imports.length > 0);
+  for (const [, specifier] of imports) assert.doesNotThrow(() => resolve(specifier), specifier);
+});
 
 test('token stylesheet exports resolve in TypeScript 6 and at runtime', async (t) => {
   const consumer = await mkdtemp(join(tmpdir(), 'kimen-token-css-'));

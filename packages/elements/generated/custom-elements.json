@@ -55055,6 +55055,11 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-control-border-width",
+              "description": "Stroke width of the boundary of a compact control.",
+              "default": "var(--ki-size-border-hairline)"
+            },
+            {
               "name": "--ki-density-target-min",
               "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
               "default": "var(--ki-size-target-min)"
@@ -55074,6 +55079,12 @@
               "name": "--ki-focus-ring-width",
               "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
               "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-outline-control",
+              "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
+              "default": "light-dark(#86827b,#7f7c77)",
+              "material3Default": "light-dark(#79747e,#938f99)"
             },
             {
               "name": "--ki-slider-coarse-target",

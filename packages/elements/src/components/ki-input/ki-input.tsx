@@ -15,8 +15,13 @@ import { normalizeKiInputType } from './ki-input.form';
 const aiLabelTag = ['ki', 'ai', 'label'].join('-');
 const aiSuggestionId = 'ai-suggestion';
 
+function ownedControls(form: HTMLFormElement): HTMLFormControlsCollection {
+  // A control named "elements" shadows the form's getter.
+  return Reflect.get<HTMLFormElement, 'elements'>(HTMLFormElement.prototype, 'elements', form);
+}
+
 function defaultSubmitter(form: HTMLFormElement): HTMLElement | null {
-  const root = form.getRootNode() as ParentNode;
+  const root = Node.prototype.getRootNode.call(form) as ParentNode;
   // Controls with a form attribute can precede the form itself. The first
   // owned submit action in tree order wins, including disabled actions.
   for (const candidate of root.querySelectorAll(
@@ -37,13 +42,42 @@ function defaultSubmitter(form: HTMLFormElement): HTMLElement | null {
         !button.href?.trim() &&
         !button.toggle &&
         !invokesDialog &&
-        Array.from(form.elements).includes(button)
+        Array.from(ownedControls(form)).includes(button)
       ) {
         return button;
       }
     }
   }
   return null;
+}
+
+// HTML lists these input states as blockers even if the field is disabled or readonly.
+const blockingInputTypes = new Set([
+  'text',
+  'search',
+  'tel',
+  'url',
+  'email',
+  'password',
+  'date',
+  'month',
+  'week',
+  'time',
+  'datetime-local',
+  'number',
+]);
+
+function hasMultipleBlockingFields(form: HTMLFormElement): boolean {
+  let blockers = 0;
+  for (const field of ownedControls(form)) {
+    if (
+      field.localName === 'ki-input' ||
+      (field instanceof HTMLInputElement && blockingInputTypes.has(field.type))
+    ) {
+      if (++blockers === 2) return true;
+    }
+  }
+  return false;
 }
 
 export type KiInputSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -485,7 +519,7 @@ export class KiInput {
     event.preventDefault();
     const submitter = defaultSubmitter(form);
     if (!submitter) {
-      form.requestSubmit();
+      if (!hasMultipleBlockingFields(form)) HTMLFormElement.prototype.requestSubmit.call(form);
     } else if (!submitter.matches(':disabled')) {
       // Use the real control for a Kimen action too, so its click handler
       // applies its disabled/loading state and native submitter proxy.

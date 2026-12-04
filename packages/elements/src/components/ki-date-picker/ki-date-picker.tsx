@@ -20,7 +20,6 @@ import {
   clampDate,
   type DatePickerMode,
   daysForMonth,
-  firstWeekday,
   fromIso,
   formatValue,
   inBounds,
@@ -31,6 +30,7 @@ import {
   todayDate,
   weekdayDates,
 } from './ki-date-picker.dates';
+import { prepareWeekData, webFirstWeekday } from './ki-date-picker.week-data.web';
 import { calendarDraft, completedDateDraft, pickDate } from './ki-date-picker.selection';
 
 /** ISO date or date range committed by the user. */
@@ -171,7 +171,11 @@ export class KiDatePicker {
   }
 
   get #weekStart(): number {
-    return firstWeekday(this.#resolvedLocale, this.firstDayOfWeek);
+    return webFirstWeekday(this.#resolvedLocale, this.firstDayOfWeek);
+  }
+
+  componentWillRender(): Promise<void> | undefined {
+    return prepareWeekData(this.#resolvedLocale, this.firstDayOfWeek);
   }
 
   componentDidLoad(): void {

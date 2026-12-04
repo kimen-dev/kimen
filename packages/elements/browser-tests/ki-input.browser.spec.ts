@@ -689,19 +689,74 @@ describe('ki-input in a real browser', () => {
     expect(submissions).toBe(1);
   });
 
-  it.each([true, false])(
-    'S8 preserves the no-button path with a second text-entry field (native: %s)',
-    async (native) => {
+  it.each<{
+    description: string;
+    fields: [string, Record<string, string>][];
+    external?: boolean;
+    submits: boolean;
+  }>([
+    { description: 'email', fields: [['input', { type: 'email' }]], submits: false },
+    {
+      description: 'disabled number',
+      fields: [['input', { type: 'number', disabled: '' }]],
+      submits: false,
+    },
+    {
+      description: 'readonly password',
+      fields: [['input', { type: 'password', readonly: '' }]],
+      submits: false,
+    },
+    { description: 'invalid type', fields: [['input', { type: 'invalid' }]], submits: false },
+    {
+      description: 'externally associated search field',
+      fields: [['input', { type: 'search', form: 'implicit-owner' }]],
+      external: true,
+      submits: false,
+    },
+    {
+      description: 'second Kimen input',
+      fields: [['ki-input', { label: 'Backup email' }]],
+      submits: false,
+    },
+    {
+      description: 'field owned by another form',
+      fields: [['input', { type: 'text', form: 'different-owner' }]],
+      submits: true,
+    },
+    {
+      description: 'checkbox, range and textarea',
+      fields: [
+        ['input', { type: 'checkbox' }],
+        ['input', { type: 'range' }],
+        ['textarea', {}],
+      ],
+      submits: true,
+    },
+    {
+      description: 'hidden fields named like form members',
+      fields: [
+        ['input', { type: 'hidden', name: 'getRootNode' }],
+        ['input', { type: 'hidden', name: 'requestSubmit' }],
+        ['input', { type: 'hidden', name: 'elements' }],
+      ],
+      submits: true,
+    },
+  ])(
+    'S8 counts only owned blocking fields without a submit button: $description',
+    async (scenario) => {
       cleanup();
       const form = document.createElement('form');
-      document.body.append(form);
-      const input = native
-        ? form.appendChild(document.createElement('input'))
-        : requireInput(await mount({ label: 'Email', name: 'email' }, form));
-      const email = document.createElement('input');
-      email.type = 'email';
-      email.setAttribute('aria-label', 'Backup email');
-      form.append(email);
+      form.id = 'implicit-owner';
+      const otherForm = document.createElement('form');
+      otherForm.id = 'different-owner';
+      document.body.append(form, otherForm);
+      const input = requireInput(await mount({ label: 'Email' }, form));
+      for (const [tag, attributes] of scenario.fields) {
+        const field = document.createElement(tag);
+        for (const [name, value] of Object.entries(attributes)) field.setAttribute(name, value);
+        if (scenario.external) form.before(field);
+        else form.append(field);
+      }
 
       const submitters: (HTMLElement | null)[] = [];
       form.addEventListener('submit', (event) => {
@@ -710,8 +765,7 @@ describe('ki-input in a real browser', () => {
       });
       input.focus();
       await userEvent.keyboard('{Enter}');
-
-      expect(submitters).toEqual(native ? [] : [null]);
+      expect(submitters).toEqual(scenario.submits ? [null] : []);
     },
   );
 
