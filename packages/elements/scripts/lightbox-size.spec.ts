@@ -7,6 +7,7 @@ import sizeLimit from 'size-limit';
 import type { PluginCheck } from 'size-limit';
 import { expect, it } from 'vitest';
 
+import lightbox from '../src/components/ki-lightbox/component.json';
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
 import { renderCompositeEntry } from './run-size-limit.mjs';
 
@@ -35,8 +36,7 @@ it('keeps the lightbox marginal bundle within its budget after sharing image log
       },
     };
     await sizeLimit([smallLib], { checks: [check] });
-    // Dialog's rendered-target checks bring the composite to 13,300 B Brotli.
-    expect(check.size).toBeLessThanOrEqual(13_364);
+    expect(check.size).toBeLessThanOrEqual(lightbox.sizeBudget.marginal.brotli);
   } finally {
     await rm(scratch, { recursive: true, force: true });
   }

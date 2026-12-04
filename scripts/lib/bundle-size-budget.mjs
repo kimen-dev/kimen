@@ -525,6 +525,17 @@ const NATIVE_AI_COMPOSITES_SHARED_DELTAS = {
   mcpServer: { raw: 283 },
 };
 
+// Dialog lifecycle and description change the surface markup and shared client.
+// Bundled zlib measured Apps 1,990,760 raw / 476,967 gzip, MCP startup
+// 4,433,843 raw / 1,049,150 gzip / 757,735 Brotli, and ten-component pages
+// 49,606 split / 61,464 full Brotli. Keep 64 B above the changed measurements.
+const DIALOG_LIFECYCLE_SHARED_DELTAS = {
+  mcpApps: { raw: 675, gzip: 209 },
+  mcpServer: { raw: 980, gzip: 214, brotli: 156 },
+  pages: { tenComponents: 193 },
+  fullSheetPages: { tenComponents: 193 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -571,6 +582,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     FORMS_DIALOG_SELECT_SHARED_DELTAS,
     NATIVE_NAVIGATION_C_SHARED_DELTAS,
     NATIVE_AI_COMPOSITES_SHARED_DELTAS,
+    DIALOG_LIFECYCLE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
