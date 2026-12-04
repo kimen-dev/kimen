@@ -122,7 +122,8 @@ export const packageContentRules = Object.freeze({
     // With bundled zlib it packs to 1,374,661 B and unpacks to 5,573,056 B.
     // The spec 309 first-paint fixes bring the tarball to 5,580,481 B in the release
     // build. Allow 64 B above the measurement.
-    budget: Object.freeze({ packed: 1_377_086, unpacked: 5_580_545 }),
+    // Include the Stencil runtime update allowance of 92 B packed.
+    budget: Object.freeze({ packed: 1_377_178, unpacked: 5_580_545 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

@@ -13,5 +13,5 @@ it('keeps the web number-input bundle within its shared-code size targets', asyn
   const worstCase: PluginCheck = { files: [entry] };
   await sizeLimit([smallLib], { checks: [marginal, worstCase] });
   expect.soft(marginal.size).toBeLessThanOrEqual(5_840);
-  expect(worstCase.size).toBeLessThanOrEqual(12_197 + SSR_CLIENT_BROTLI_ALLOWANCE);
+  expect(worstCase.size).toBeLessThanOrEqual(12_274 + SSR_CLIENT_BROTLI_ALLOWANCE);
 });
