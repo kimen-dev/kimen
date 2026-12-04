@@ -22,6 +22,7 @@ import { Presentation } from '../src/Presentation';
 import { copy } from '../src/copy';
 import type { Fixture, FixtureNode, Page } from '../src/model';
 import { initialAppearance, schemes } from '../src/model';
+import { expectNoDiagnostics } from './diagnostics';
 
 jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
 
@@ -48,10 +49,7 @@ beforeEach(() => {
 afterEach(async () => {
   try {
     await cleanup();
-    expect({ warnings: warning.mock.calls, errors: error.mock.calls }).toEqual({
-      warnings: [],
-      errors: [],
-    });
+    expectNoDiagnostics(warning.mock.calls, error.mock.calls);
   } finally {
     jest.useRealTimers();
     jest.restoreAllMocks();
@@ -521,4 +519,10 @@ it('S1 resolves citation buttons against the authored source roster', async () =
   expect(
     screen.getByRole('link', { name: 'Sample', includeHiddenElements: true }),
   ).toBeOnTheScreen();
+});
+
+it('S1 reports both diagnostic channels when an example emits a warning and an error', () => {
+  expect(() => expectNoDiagnostics([['fixture warning']], [['fixture error']])).toThrow(
+    /(?=[\s\S]*fixture warning)(?=[\s\S]*fixture error)/u,
+  );
 });
