@@ -105,17 +105,16 @@ before and after values, the package, the change kind and the minimum release
 class. A newly published collection has a presence marker and fingerprints
 for its members. This lets another declaration add a sibling without changing
 the first declaration's digest. Each declaration's package list matches its
-deltas and its package versions match the protected baseline.
+deltas and its package versions match the verified baseline it names.
 
 Every public delta requires a matching fingerprint from a declaration whose
 release class meets its minimum. The highest matching class sets the release
-class for the combined candidate. Exact records present at the protected
-release tag are history. The next comparison uses that release's public
-surface and requires declarations for the new deltas. A later declaration can cover an updated
-value at the same path while older fingerprints at that path lose their
-authority. A declaration for a path that no longer differs from the protected
-baseline must be retired. Unknown unowned deltas and new frozen-root symbols
-always fail.
+class for the combined candidate. A verified publication retires each delta
+whose target signature shipped. A declaration can still cover another member
+when the fingerprint recomputed against the latest published signature
+matches. A later declaration can cover an updated value at the same path.
+Remove a pending declaration when its change is withdrawn. Unknown unowned
+deltas and new frozen-root symbols always fail.
 
 The one-time `pre-067.json` record rehydrates the already accepted deltas
 from a frozen snapshot and its archived cumulative declaration. The accepted

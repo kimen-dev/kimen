@@ -59,7 +59,7 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
   if (dirname(path) !== directory || !path.endsWith('.json')) {
     throw new Error('Declare a JSON file directly in changes/api');
   }
-  const { baseline, publishedDeclarations } = readPublishedApiRelease(root);
+  const { baseline, publishedDeclarations, previousPublications } = readPublishedApiRelease(root);
   const candidate = await readPublicApiCandidate(candidatePath);
   const declarations = await readPublicApiDeclarations(directory, {
     baseline,
@@ -70,6 +70,7 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
     baseline,
     candidate,
     declarations,
+    previousPublications,
     release: releaseOrRef,
     reason,
   };
@@ -85,6 +86,7 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
     baseline,
     candidate,
     declarations: [...declarations, declaration],
+    previousPublications,
     publishedTokens: await readPublishedTokenDeprecations(directory),
   });
   if (result.decision === 'blocked') throw new Error(result.reasons.join('\n'));

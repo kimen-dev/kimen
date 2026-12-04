@@ -532,7 +532,7 @@ function assertInventory(before, after, prefix, declaredPaths) {
 }
 
 test('[S10] repository inventories agree with the protected baseline and active API declarations', async () => {
-  const { baseline, publishedDeclarations } = readPublishedApiRelease();
+  const { baseline, publishedDeclarations, previousPublications } = readPublishedApiRelease();
   const candidate = await readPublicApiCandidate(
     fileURLToPath(new URL('../../packages/elements/generated/public-api', import.meta.url)),
   );
@@ -541,7 +541,12 @@ test('[S10] repository inventories agree with the protected baseline and active 
     baseline,
     publishedDeclarations,
   });
-  const result = evaluatePublicApiChange({ baseline, candidate, declarations });
+  const result = evaluatePublicApiChange({
+    baseline,
+    candidate,
+    declarations,
+    previousPublications,
+  });
 
   assert.equal(result.decision, 'passed', result.reasons.join('\n'));
   assert.deepEqual(result.newRootSymbols, []);

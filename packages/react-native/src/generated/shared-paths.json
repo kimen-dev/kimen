@@ -361,7 +361,7 @@
       "#kimen-shared/tabs-selection": [
         "../../../elements/src/components/ki-tabs/ki-tabs.selection.ts"
       ],
-      "#kimen-shared/textarea-rows": [
+      "#kimen-shared/textarea-form": [
         "../../../elements/src/components/ki-textarea/ki-textarea.form.ts"
       ],
       "#kimen-shared/typeahead": [

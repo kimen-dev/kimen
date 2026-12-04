@@ -61,7 +61,9 @@ Supply the form token group. In schema mode, the controller validates and reads 
 `KiTextarea` uses the same soft default on web and native. On native, set
 `maxlengthMode="hard"` to cap typing and pasting. Both modes preserve a
 host-supplied draft and expose a length error when it exceeds the maximum.
-A nonblank `errorText` takes precedence over `maxlengthErrorText`.
+The length error uses nonblank `errorText`, then nonblank
+`maxlengthErrorText`, then the shared default message.
+The textarea normalizes CRLF and CR to LF before counting UTF-16 units.
 In hard mode, the user can delete text from an over-limit draft. Text typed
 or pasted into a selection fits within the space left by the unselected text.
 The app owns submission.

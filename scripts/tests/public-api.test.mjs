@@ -955,7 +955,7 @@ test('[S10] classifies namespace edits against the latest published signature', 
       baseline: candidate,
       candidate,
       declarations: [declaration],
-      publishedDeclarations: [declaration],
+      previousPublications: [baseline],
     }).decision,
     'passed',
   );
@@ -1060,7 +1060,7 @@ test('[S10] an earlier major declaration cannot authorize removal from the lates
     baseline,
     candidate,
     declarations: [oldDeclaration],
-    publishedDeclarations: [oldDeclaration],
+    previousPublications: [candidate, firstBaseline],
   };
   const reversal = evaluatePublicApiChange(options);
   assert.equal(reversal.release, 'major');
@@ -1132,7 +1132,7 @@ test('[S10] consecutive releases retire both exact declaration bindings', async 
       baseline: firstRelease,
       candidate: firstRelease,
       declarations: [first],
-      publishedDeclarations: [first],
+      previousPublications: [previous],
     }).decision,
     'passed',
   );
@@ -1141,7 +1141,7 @@ test('[S10] consecutive releases retire both exact declaration bindings', async 
     baseline: firstRelease,
     candidate: secondRelease,
     declarations: [first],
-    publishedDeclarations: [first],
+    previousPublications: [previous],
   };
   const second = createPublicApiDeclaration({
     ...secondOptions,
@@ -1159,7 +1159,7 @@ test('[S10] consecutive releases retire both exact declaration bindings', async 
   const after = {
     baseline: secondRelease,
     declarations: [first, second],
-    publishedDeclarations: [first, second],
+    previousPublications: [firstRelease, previous],
   };
   assert.equal(evaluatePublicApiChange({ ...after, candidate: secondRelease }).decision, 'passed');
   const undeclared = evaluatePublicApiChange({ ...after, candidate: firstRelease });

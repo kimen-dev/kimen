@@ -10,7 +10,7 @@ const elementsDirectory = 'packages/elements/generated/public-api';
 const animationDirectory = 'packages/animation/generated/public-api';
 const publicationMarkerScript = 'scripts/release/record-publication.mjs';
 
-function publishedRelease(git) {
+function publishedReleases(git) {
   const refs = git(
     'for-each-ref',
     '--format=%(refname)',
@@ -30,20 +30,28 @@ function publishedRelease(git) {
       '--format=%(refname)',
       `refs/tags/${prefix}v*`,
     ).split('\n');
-  const confirmed = tags('published/').find((ref) =>
+  const confirmed = tags('published/').filter((ref) =>
     /^refs\/tags\/published\/v\d+\.\d+\.\d+$/u.test(ref),
   );
-  if (confirmed) return confirmed;
+  const stable = tags('');
 
-  // Releases predating the marker protocol used their stable tag as evidence.
-  // A candidate with the new publisher must earn its marker, including the first one.
-  const tag = tags('').find(
-    (ref) =>
-      /^refs\/tags\/v\d+\.\d+\.\d+$/u.test(ref) &&
-      !git('ls-tree', ref, '--', publicationMarkerScript),
-  );
-  if (!tag) throw new Error('Public API comparison requires a stable release on protected main');
-  return tag;
+  const marked = new Set(confirmed.map((ref) => ref.replaceAll('/published/', '/')));
+  return {
+    *[Symbol.iterator]() {
+      yield* confirmed;
+      // Earlier releases used the stable tag as evidence. Candidates with
+      // the new publisher must earn their publication marker.
+      for (const ref of stable) {
+        if (
+          /^refs\/tags\/v\d+\.\d+\.\d+$/u.test(ref) &&
+          !marked.has(ref) &&
+          !git('ls-tree', ref, '--', publicationMarkerScript)
+        ) {
+          yield ref;
+        }
+      }
+    },
+  };
 }
 
 function readReleaseFiles(root, tag, paths, execute) {
@@ -77,11 +85,7 @@ function packageSnapshot(files, directory, name) {
   return assemblePublicApiSnapshot(index, shards, name);
 }
 
-/** Load the verified index and shards, with the declarations shipped at the same protected tag. */
-export function readPublishedApiRelease(root = workspace, execute = execFileSync) {
-  const git = (...args) =>
-    execute('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
-  const tag = publishedRelease(git);
+function readRelease(git, readFiles, tag, { historical = false } = {}) {
   const paths = git(
     'ls-tree',
     '-r',
@@ -91,7 +95,7 @@ export function readPublishedApiRelease(root = workspace, execute = execFileSync
     '--',
     elementsDirectory,
     animationDirectory,
-    'changes/api/',
+    ...(historical ? [] : ['changes/api/']),
   )
     .split('\0')
     .filter(
@@ -100,7 +104,14 @@ export function readPublishedApiRelease(root = workspace, execute = execFileSync
         path.startsWith(`${animationDirectory}/`) ||
         /^changes\/api\/[^/]+\.json$/u.test(path),
     );
-  const files = readReleaseFiles(root, tag, paths, execute);
+  if (
+    historical &&
+    !tag.startsWith('refs/tags/published/') &&
+    !paths.includes(`${elementsDirectory}/index.json`)
+  ) {
+    return undefined;
+  }
+  const files = readFiles(tag, paths);
   const snapshot = packageSnapshot(files, elementsDirectory, elements);
   const version = tag.slice(tag.lastIndexOf('/') + 2);
   if (snapshot.surface.packages[elements].version !== version) {
@@ -121,6 +132,28 @@ export function readPublishedApiRelease(root = workspace, execute = execFileSync
   return {
     baseline: createPublicApiSnapshot({ ...snapshot.surface, packages }),
     publishedDeclarations,
+  };
+}
+
+/** Load the latest complete API snapshot and make earlier verified releases available on demand. */
+export function readPublishedApiRelease(root = workspace, execute = execFileSync) {
+  const git = (...args) =>
+    execute('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+  const readFiles = (tag, paths) => readReleaseFiles(root, tag, paths, execute);
+  const releases = publishedReleases(git);
+  const [tag] = releases;
+  if (!tag) throw new Error('Public API comparison requires a stable release on protected main');
+  return {
+    ...readRelease(git, readFiles, tag),
+    previousPublications: {
+      *[Symbol.iterator]() {
+        for (const previous of releases) {
+          if (previous === tag) continue;
+          const release = readRelease(git, readFiles, previous, { historical: true });
+          if (release) yield release.baseline;
+        }
+      },
+    },
   };
 }
 

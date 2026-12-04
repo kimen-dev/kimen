@@ -65,9 +65,10 @@ When two branches change the same public member, resolve the source and
 regenerate it. Declare the resulting value if its fingerprint has changed.
 When reverting an unreleased delta to the protected baseline, retire the
 obsolete entry from the active declaration and archive the file if it has no
-remaining deltas. An exact declaration already present at the protected
-release tag becomes history. Later edits need declarations against the new
-published baseline.
+remaining deltas. A published signature retires the matching delta for that
+member. Other deltas in the same declaration can still cover exact jumps from
+the latest published signatures. Review a new declaration against the latest
+published baseline when a member's signature changes in the meantime.
 
 ## Migrate a cumulative declaration
 
@@ -84,8 +85,8 @@ pnpm check:api
 The commit argument defaults to `ORIG_HEAD` after a merge. Use the explicit
 pre-merge branch tip after rebasing or amending. The command checks the legacy
 declaration against its sealed candidate and the current published baseline.
-Its output covers only matching deltas. If a release advanced the baseline
-or source conflicts changed a declared delta, review the new transition,
+Its output covers only matching deltas. If an intervening release or source
+conflict changed a declared delta, review the new transition,
 retire the cumulative file to the archive and author a fresh declaration
 with `pnpm api:declare`.
 

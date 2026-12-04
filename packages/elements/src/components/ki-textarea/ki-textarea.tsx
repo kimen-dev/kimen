@@ -17,9 +17,11 @@ import {
 import { fieldCountAnnouncement, normalizeLengthLimit } from '../../utils/field-count';
 import { fieldInvalid, fieldText, fieldValidationMessage } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
-import { normalizeKiTextareaRows } from './ki-textarea.form';
-
-const defaultMaxlengthErrorText = 'Shorten the text to fit the character limit.';
+import {
+  defaultMaxlengthErrorText,
+  normalizeKiTextareaNewlines,
+  normalizeKiTextareaRows,
+} from './ki-textarea.form';
 
 export type KiTextareaSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -393,7 +395,7 @@ export class KiTextarea {
     // A pending edit belongs to the existing native node. A newer explicit
     // value still takes precedence over the default from the server.
     if (
-      field?.defaultValue === this.withNativeNewlines(this.value) &&
+      field?.defaultValue === normalizeKiTextareaNewlines(this.value) &&
       field.value !== field.defaultValue
     ) {
       this.customErrorWithdrawn = true;
@@ -404,7 +406,7 @@ export class KiTextarea {
   componentDidLoad(): void {
     if (!Build.isBrowser) {
       // The HTML parser consumes one LF after the opening textarea tag.
-      const value = this.withNativeNewlines(this.value);
+      const value = normalizeKiTextareaNewlines(this.value);
       if (this.textarea) this.textarea.textContent = value.startsWith('\n') ? '\n' + value : value;
       return;
     }
@@ -470,7 +472,7 @@ export class KiTextarea {
   };
 
   private syncTextareaValue(): void {
-    const value = this.withNativeNewlines(this.value);
+    const value = normalizeKiTextareaNewlines(this.value);
     if (this.textarea && this.textarea.value !== value) {
       this.textarea.value = value;
     }
@@ -558,10 +560,6 @@ export class KiTextarea {
     return this.showCount ? normalizeLengthLimit(this.maxlength) : undefined;
   }
 
-  private withNativeNewlines(value: string | null | undefined): string {
-    return (value ?? '').replace(/\r\n?/gu, '\n');
-  }
-
   private isOverLimit(length: number): boolean {
     const maximum = normalizeLengthLimit(this.maxlength);
     return maximum !== undefined && length > maximum && !this.effectiveDisabled && !this.readonly;
@@ -569,8 +567,8 @@ export class KiTextarea {
 
   private announcementFor(previous: string, value: string): string | undefined {
     return fieldCountAnnouncement(
-      this.withNativeNewlines(previous).length,
-      this.withNativeNewlines(value).length,
+      normalizeKiTextareaNewlines(previous).length,
+      normalizeKiTextareaNewlines(value).length,
       this.countLimit,
     );
   }
@@ -578,7 +576,7 @@ export class KiTextarea {
   render() {
     const minimum = normalizeLengthLimit(this.minlength);
     const maximum = this.nativeMaximum;
-    const length = this.withNativeNewlines(this.value).length;
+    const length = normalizeKiTextareaNewlines(this.value).length;
     const messages = {
       help: fieldText(this.helpText),
       error: Build.isBrowser
