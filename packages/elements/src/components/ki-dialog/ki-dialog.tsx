@@ -183,6 +183,7 @@ export class KiDialog {
   private opening: Opening | undefined;
   private readonly openingAnnouncements: number[] = [];
   private announcingOpenings = false;
+  private fullscreenCloseRequest?: { opening: Opening; reason: KiDialogCloseReason } | undefined;
   private readonly dismissals: Dismissal[] = [];
   private requestingCommandClose = false;
   private dialog: HTMLDialogElement | undefined;
@@ -386,10 +387,22 @@ export class KiDialog {
 
   private requestFullscreenClose(reason: KiDialogCloseReason): void {
     const opening = this.opening;
-    if (!this.dialog?.open || !opening || opening.reportingClose) {
+    if (
+      !this.dialog?.open ||
+      !opening ||
+      opening.reportingClose ||
+      this.fullscreenCloseRequest?.opening === opening
+    ) {
       return;
     }
+    this.fullscreenCloseRequest = { opening, reason };
+    this.announceOpenings();
+  }
 
+  private reportFullscreenClose({
+    opening,
+    reason,
+  }: NonNullable<KiDialog['fullscreenCloseRequest']>): void {
     opening.reportingClose = true;
     try {
       if (
@@ -636,6 +649,11 @@ export class KiDialog {
       this.openingAnnouncements.length = 0;
     } finally {
       this.announcingOpenings = false;
+    }
+    const request = this.fullscreenCloseRequest;
+    this.fullscreenCloseRequest = undefined;
+    if (request && this.opening === request.opening && this.dialog?.open) {
+      this.reportFullscreenClose(request);
     }
   }
 

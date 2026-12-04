@@ -216,6 +216,40 @@ it.each([
   },
 );
 
+it.each([false, true])(
+  'S7 S19 announces the opening before the autofocus close request (veto: %s)',
+  async (veto) => {
+    const dialog = mount('always');
+    const field = dialog.querySelector('input');
+    if (!field) throw new Error('Missing autofocus field');
+    field.autofocus = true;
+    const closeButton = () => dialog.shadowRoot?.querySelector<HTMLButtonElement>('[data-close]');
+    await expect.poll(closeButton).toBeTruthy();
+    field.addEventListener('focus', () => closeButton()?.click(), { once: true });
+
+    let activeOpening: number | undefined;
+    const opened: number[] = [];
+    const requests: number[] = [];
+    dialog.addEventListener('ki-open', (event) => {
+      activeOpening = (event as CustomEvent<{ openingId: number }>).detail.openingId;
+      opened.push(activeOpening);
+    });
+    dialog.addEventListener('ki-close', (event) => {
+      const { openingId } = (event as CustomEvent<{ openingId: number }>).detail;
+      if (openingId === activeOpening && event.cancelable) {
+        requests.push(openingId);
+        if (veto) event.preventDefault();
+      }
+    });
+
+    await dialog.show();
+    expect(opened).toHaveLength(1);
+    expect(requests).toEqual(opened);
+    expect(part(dialog, 'dialog').matches(':modal')).toBe(veto);
+    expect(dialog.open).toBe(veto);
+  },
+);
+
 it.each([
   ['Escape', async () => userEvent.keyboard('{Escape}')],
   [
