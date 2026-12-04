@@ -29,11 +29,16 @@ div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"])
   --_ki-native-field-label-fg: var(--ki-input-rest-label-fg);
   --_ki-native-field-placeholder-fg: var(--ki-input-rest-placeholder-fg);
   --_ki-native-field-font-size-touch: var(--ki-input-font-size-touch);
-  --_ki-native-field-inline-inset: calc(var(--_ki-native-field-padding-inline) + var(--_ki-native-field-text-inset));
+  --_ki-native-field-inline-inset: calc(
+    var(--_ki-native-field-padding-inline) +
+    var(--_ki-native-field-text-inset)
+  );
 }
 
 input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="xs"],
-div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="xs"])) {
+div[data-ki-field]:has(
+  > :where(input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="xs"])
+) {
   --_ki-native-field-radius: var(--ki-input-xs-radius);
   --_ki-native-field-padding-inline: var(--ki-input-xs-padding-inline);
   --_ki-native-field-font-size: var(--ki-input-xs-font-size);
@@ -45,7 +50,9 @@ div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"])
 }
 
 input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="sm"],
-div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="sm"])) {
+div[data-ki-field]:has(
+  > :where(input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="sm"])
+) {
   --_ki-native-field-radius: var(--ki-input-sm-radius);
   --_ki-native-field-padding-inline: var(--ki-input-sm-padding-inline);
   --_ki-native-field-font-size: var(--ki-input-sm-font-size);
@@ -57,7 +64,9 @@ div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"])
 }
 
 input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="lg"],
-div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="lg"])) {
+div[data-ki-field]:has(
+  > :where(input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="lg"])
+) {
   --_ki-native-field-radius: var(--ki-input-lg-radius);
   --_ki-native-field-padding-inline: var(--ki-input-lg-padding-inline);
   --_ki-native-field-font-size: var(--ki-input-lg-font-size);
@@ -71,7 +80,9 @@ div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"])
 }
 
 input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="xl"],
-div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="xl"])) {
+div[data-ki-field]:has(
+  > :where(input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="xl"])
+) {
   --_ki-native-field-radius: var(--ki-input-xl-radius);
   --_ki-native-field-padding-inline: var(--ki-input-xl-padding-inline);
   --_ki-native-field-font-size: var(--ki-input-xl-font-size);
@@ -299,19 +310,32 @@ select[data-ki-select]:where(:not([hidden])) {
 }
 
 input[data-ki-input]:where(:not([type="hidden"])) {
-  min-block-size: max(var(--ki-density-target-min), var(--_ki-native-field-min-target), calc(var(--_ki-native-field-height) + var(--ki-density-control-offset)));
+  min-block-size: max(
+    var(--ki-density-target-min),
+    var(--_ki-native-field-min-target),
+    calc(var(--_ki-native-field-height) + var(--ki-density-control-offset))
+  );
   padding-block: 0;
 }
 
 textarea[data-ki-textarea] {
-  min-block-size: max(var(--ki-density-target-min), calc(var(--_ki-native-field-min-target) + var(--ki-density-control-offset)));
+  min-block-size: max(
+    var(--ki-density-target-min),
+    calc(var(--_ki-native-field-min-target) + var(--ki-density-control-offset))
+  );
   padding-block: var(--_ki-native-field-padding-block);
   resize: block;
 }
 
 select[data-ki-select] {
   appearance: auto;
-  min-block-size: max(var(--ki-density-target-min), calc(max(var(--_ki-native-field-height), var(--_ki-native-field-min-target)) + var(--ki-density-control-offset)));
+  min-block-size: max(
+    var(--ki-density-target-min),
+    calc(
+      max(var(--_ki-native-field-height), var(--_ki-native-field-min-target)) +
+      var(--ki-density-control-offset)
+    )
+  );
   cursor: pointer;
 }
 
@@ -335,7 +359,9 @@ textarea[data-ki-textarea]::placeholder {
 
 @media (hover: hover) {
   input[data-ki-input]:where(:not([type="hidden"])):where(:hover:enabled),
-  div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"])):hover:enabled)) {
+  div[data-ki-field]:has(
+    > :where(input[data-ki-input]:where(:not([type="hidden"])):hover:enabled)
+  ) {
     --_ki-native-field-bg: var(--ki-input-hover-bg);
     --_ki-native-field-fg: var(--ki-input-hover-fg);
     --_ki-native-field-border: var(--ki-input-hover-border);
@@ -378,7 +404,9 @@ div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"])
 }
 
 input[data-ki-input]:where(:not([type="hidden"])):where([readonly]:enabled),
-div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"]))[readonly]:enabled)) {
+div[data-ki-field]:has(
+  > :where(input[data-ki-input]:where(:not([type="hidden"]))[readonly]:enabled)
+) {
   --_ki-native-field-bg: var(--ki-input-readonly-bg);
   --_ki-native-field-fg: var(--ki-input-readonly-fg);
   --_ki-native-field-border: var(--ki-input-readonly-border);
@@ -386,8 +414,17 @@ div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"])
   --_ki-native-field-placeholder-fg: var(--ki-input-readonly-placeholder-fg);
 }
 
-input[data-ki-input]:where(:not([type="hidden"])):where(:is([aria-invalid="true"], :user-invalid):enabled),
-div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"])):is([aria-invalid="true"], :user-invalid):enabled)) {
+input[data-ki-input]:where(:not([type="hidden"])):where(
+  :is([aria-invalid="true"], :user-invalid):enabled
+),
+div[data-ki-field]:has(
+  > :where(
+      input[data-ki-input]:where(:not([type="hidden"])):is(
+        [aria-invalid="true"],
+        :user-invalid
+      ):enabled
+    )
+) {
   --_ki-native-field-bg: var(--ki-input-invalid-bg);
   --_ki-native-field-fg: var(--ki-input-invalid-fg);
   --_ki-native-field-border: var(--ki-text-danger-high-em);
@@ -430,7 +467,9 @@ div[data-ki-field]:has(> :where(textarea[data-ki-textarea][readonly]:enabled)) {
 }
 
 textarea[data-ki-textarea]:where(:is([aria-invalid="true"], :user-invalid):enabled),
-div[data-ki-field]:has(> :where(textarea[data-ki-textarea]:is([aria-invalid="true"], :user-invalid):enabled)) {
+div[data-ki-field]:has(
+  > :where(textarea[data-ki-textarea]:is([aria-invalid="true"], :user-invalid):enabled)
+) {
   --_ki-native-field-bg: var(--ki-textarea-invalid-bg);
   --_ki-native-field-fg: var(--ki-textarea-invalid-fg);
   --_ki-native-field-border: var(--ki-text-danger-high-em);
@@ -480,7 +519,9 @@ select[data-ki-select]:where(:focus-visible) {
   --_ki-native-field-shadow: var(--_ki-native-field-focus-ring-shadow);
 }
 
-input[data-ki-input]:where(:not([type="hidden"])):where(:is([aria-invalid="true"], :user-invalid):enabled) {
+input[data-ki-input]:where(:not([type="hidden"])):where(
+  :is([aria-invalid="true"], :user-invalid):enabled
+) {
   --_ki-native-field-shadow: var(--ki-input-invalid-ring);
 }
 
@@ -529,7 +570,9 @@ select[data-ki-select]:where(:disabled) {
     border-color: FieldText;
   }
 
-  input[data-ki-input]:where(:not([type="hidden"])):where(:is([aria-invalid="true"], :user-invalid):enabled),
+  input[data-ki-input]:where(:not([type="hidden"])):where(
+    :is([aria-invalid="true"], :user-invalid):enabled
+  ),
   textarea[data-ki-textarea]:where(:is([aria-invalid="true"], :user-invalid):enabled),
   select[data-ki-select]:where(:is([aria-invalid="true"], :user-invalid):enabled) {
     border-style: dashed;

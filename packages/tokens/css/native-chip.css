@@ -85,7 +85,8 @@ span[data-ki-chip-filter]:where(:not([hidden])) {
   vertical-align: middle;
 }
 
-span[data-ki-chip-filter] > input:is([type="checkbox"], [type="radio"]):has(+ label[data-ki-chip="filter"]:not([hidden])) {
+span[data-ki-chip-filter]
+  > input:is([type="checkbox"], [type="radio"]):has(+ label[data-ki-chip="filter"]:not([hidden])) {
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
@@ -97,7 +98,8 @@ span[data-ki-chip-filter] > input:is([type="checkbox"], [type="radio"]):has(+ la
 
 @media (hover: hover) {
   a[href][data-ki-chip]:hover,
-  input:is([type="checkbox"], [type="radio"]):where(:enabled:not(:checked)) + label[data-ki-chip="filter"]:hover {
+  input:is([type="checkbox"], [type="radio"]):where(:enabled:not(:checked))
+    + label[data-ki-chip="filter"]:hover {
     background-color: var(--ki-chip-hover-bg);
     color: var(--ki-chip-hover-fg);
   }
@@ -123,7 +125,8 @@ input:is([type="checkbox"], [type="radio"]):checked + label[data-ki-chip="filter
 }
 
 /* The mark has physical orientation, independent of the reading direction. */
-input:is([type="checkbox"], [type="radio"]):checked + label[data-ki-chip="filter"]:dir(rtl)::before {
+input:is([type="checkbox"], [type="radio"]):checked
+  + label[data-ki-chip="filter"]:dir(rtl)::before {
   transform: rotate(45deg);
 }
 
@@ -178,7 +181,8 @@ input:is([type="checkbox"], [type="radio"]):focus-visible + label[data-ki-chip="
     color: LinkText;
   }
 
-  input:is([type="checkbox"], [type="radio"]):where(:enabled):checked + label[data-ki-chip="filter"] {
+  input:is([type="checkbox"], [type="radio"]):where(:enabled):checked
+    + label[data-ki-chip="filter"] {
     forced-color-adjust: none;
     background-color: Highlight;
     border-color: Highlight;
@@ -195,7 +199,10 @@ input:is([type="checkbox"], [type="radio"]):focus-visible + label[data-ki-chip="
     outline-color: Highlight;
   }
 
-  input:is([type="checkbox"], [type="radio"]):where(:enabled):is([aria-invalid="true"], :user-invalid)
+  input:is([type="checkbox"], [type="radio"]):where(:enabled):is(
+      [aria-invalid="true"],
+      :user-invalid
+    )
     + label[data-ki-chip="filter"] {
     border-color: CanvasText;
     border-style: dashed;
