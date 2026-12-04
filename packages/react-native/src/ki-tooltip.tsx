@@ -1,7 +1,17 @@
 import { parseDelay } from '#kimen-shared/ki-tooltip-delay';
 import { normalizePlacement } from '#kimen-shared/ki-tooltip-position';
 import { readRichTooltipText } from '#kimen-shared/ki-tooltip-rich-text';
-import { Children, cloneElement, use, useEffect, useRef, useState } from 'react';
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  use,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactElement } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 import { Animated, BackHandler, Text, View, useWindowDimensions } from 'react-native';
@@ -14,6 +24,7 @@ import { OverlayArrow } from './overlay-arrow.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { GroupedOverlayTrigger } from './grouped-overlay-trigger.js';
 import { isOverlayPressDisabled } from './overlay-activation.js';
+import { isOverlayControl } from './overlay-control.js';
 import type { TriggerProps } from './overlay-trigger.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -24,7 +35,13 @@ export function KiTooltip(props: KiTooltipProps) {
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-tooltip');
   const { width, height } = useWindowDimensions();
   const group = use(GroupedAnchorPresentation);
-  const joined = group && group.anchor === (external ?? children) && group.presentation.joined;
+  const candidate = external ?? children;
+  const trigger = isValidElement<TriggerProps & { loading?: boolean }>(candidate)
+    ? candidate
+    : undefined;
+  const triggerType = trigger?.type;
+  const triggerKey = trigger?.key;
+  const joined = group && group.anchor === candidate && group.presentation.joined;
   const [held, setHeld] = useState(false);
   const [focused, setFocused] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -40,7 +57,22 @@ export function KiTooltip(props: KiTooltipProps) {
       )
     : label.trim();
   const hint = rich ? title && [title, text].filter(Boolean).join(' ') : text;
-  const open = Boolean(hint && (focused || held));
+  const eligible =
+    Boolean(hint) &&
+    trigger !== undefined &&
+    !isOverlayPressDisabled(trigger.props) &&
+    !(isOverlayControl(triggerType) && trigger.props.loading === true);
+  const cancelHide = useCallback(() => {
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+  }, []);
+  useLayoutEffect(() => {
+    setHeld(false);
+    setFocused(false);
+    return cancelHide;
+  }, [triggerType, triggerKey, eligible, cancelHide]);
+
+  const open = eligible && (focused || held);
   const { present, opacity } = useOverlayMotion(
     open,
     reducedMotion,
@@ -69,12 +101,6 @@ export function KiTooltip(props: KiTooltipProps) {
   const maxHeight = height;
   const bg = tokens[rich ? 'ki-tooltip-rich-bg' : 'ki-tooltip-bg'];
 
-  function cancelHide() {
-    if (timer.current !== null) clearTimeout(timer.current);
-    timer.current = null;
-  }
-
-  useEffect(() => cancelHide, []);
   useEffect(() => {
     if (!open) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -86,7 +112,7 @@ export function KiTooltip(props: KiTooltipProps) {
     return () => {
       back.remove();
     };
-  }, [open]);
+  }, [open, cancelHide]);
 
   function prepareTrigger(trigger: ReactElement<TriggerProps>, pilot: boolean) {
     const original = trigger.props;
@@ -121,6 +147,7 @@ export function KiTooltip(props: KiTooltipProps) {
               cancelHide();
               timer.current = setTimeout(
                 () => {
+                  timer.current = null;
                   setHeld(false);
                 },
                 parseDelay(`${String(tokens['ki-tooltip-hide-delay'])}ms`),
@@ -145,7 +172,7 @@ export function KiTooltip(props: KiTooltipProps) {
         onLayout={anchor.measure}
         prepare={prepareTrigger}
       >
-        {external ?? children}
+        {candidate}
       </GroupedOverlayTrigger>
       {present && (
         <Animated.View
