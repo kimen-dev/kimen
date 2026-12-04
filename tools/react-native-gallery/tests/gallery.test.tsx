@@ -35,8 +35,10 @@ beforeEach(() => {
 afterEach(async () => {
   try {
     await cleanup();
-    expect(warning.mock.calls).toEqual([]);
-    expect(error.mock.calls).toEqual([]);
+    expect({ warnings: warning.mock.calls, errors: error.mock.calls }).toEqual({
+      warnings: [],
+      errors: [],
+    });
   } finally {
     jest.useRealTimers();
     jest.restoreAllMocks();
