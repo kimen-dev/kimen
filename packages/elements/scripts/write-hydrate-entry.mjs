@@ -16,8 +16,16 @@ if (process.env.KIMEN_SSR_CLIENT_ONLY !== '1') {
       { sheet: css.has(`${tag}.css`), children: [...dependencies].sort() },
     ]),
   );
+  const renderer = await readFile(new URL('index.mjs', dist), 'utf8');
+  // Stencil's runner catches render failures per request. Its process listener
+  // would also change rejection handling for promises the renderer does not own.
+  const globalRejectionHandler =
+    /if\("process"in globalThis&&typeof process\.on==="function"&&!process\.__stencilErrors\)\{process\.__stencilErrors=true;process\.on\("unhandledRejection",\(([\w$]+)=>\{console\.log\("unhandledRejection",\1\)\}\)\)\}/gu;
+  if (renderer.match(globalRejectionHandler)?.length !== 1) {
+    throw new Error('Review Stencil hydrate runner rejection handling before publishing');
+  }
   await Promise.all([
-    rename(new URL('index.mjs', dist), new URL('renderer.mjs', dist)),
+    writeFile(new URL('renderer.mjs', dist), renderer.replaceAll(globalRejectionHandler, '')),
     rename(new URL('index.d.ts', dist), new URL('renderer.d.mts', dist)),
     rm(new URL('index.js', dist), { force: true }),
     writeFile(

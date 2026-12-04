@@ -65,3 +65,35 @@ test('S14: every component has an SSR request boundary and the process continues
     { timeout: 45_000, stdio: 'pipe' },
   );
 });
+
+test('S14: the published renderer leaves process state and listeners untouched across requests', () => {
+  execFileSync(
+    process.execPath,
+    [
+      '--unhandled-rejections=strict',
+      '--input-type=module',
+      '-e',
+      `
+      import assert from 'node:assert/strict';
+      const state = () => ({
+        globals: Reflect.ownKeys(globalThis),
+        processKeys: Reflect.ownKeys(process),
+        listeners: Object.fromEntries(process.eventNames().map((name) => [name, process.rawListeners(name)])),
+        rejectionCount: process.listenerCount('unhandledRejection'),
+      });
+      const before = state();
+      const { renderToString } = await import(${JSON.stringify(renderer)});
+      await renderToString('<ki-badge>Ready</ki-badge>');
+      const afterSuccess = state();
+      assert.equal(afterSuccess.rejectionCount, before.rejectionCount);
+      assert.deepEqual(afterSuccess, before);
+      await assert.rejects(renderToString('<ki-badge>Fail</ki-badge>', {
+        beforeHydrate() { throw new Error('Rejected request'); },
+      }), /Rejected request/u);
+      assert.match((await renderToString('<ki-badge>Still serving</ki-badge>')).html, /Still serving/u);
+      assert.deepEqual(state(), before);
+    `,
+    ],
+    { timeout: 10_000, stdio: 'pipe' },
+  );
+});
