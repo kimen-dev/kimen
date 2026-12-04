@@ -102,8 +102,9 @@ export function conversationHref(
 ): string | undefined {
   if (!hostItems || typeof item.href !== 'string') return undefined;
   const href = item.href.trim();
-  if (!href || href.startsWith('//') || href.includes('\\') || /[\t\n\r]/u.test(href)) return;
-  if (/^[^/?#]*:/u.test(href) && !hasHttpDestination(href)) return;
+  if (!href || /^\/\/|[\\\t\n\r]/u.test(href)) return;
+  const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(href.replaceAll(/[\p{Cc} ]/gu, ''));
+  if (hasScheme && !hasHttpDestination(href)) return;
   return href;
 }
 

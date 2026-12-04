@@ -82,3 +82,10 @@ it('S8 recognizes HTTP destinations with valid authorities', () => {
     expect(conversationHref({ ...item, href }, true)).toBeUndefined();
   }
 });
+
+it('S8 preserves literal paths and the last authority separator in valid destinations', () => {
+  const item = { id: 'release', title: 'Release notes', updated: 0 };
+  for (const href of ['123:release', 'draft%20notes:release', 'https://a@b@example.com/release']) {
+    expect(conversationHref({ ...item, href }, true)).toBe(href);
+  }
+});

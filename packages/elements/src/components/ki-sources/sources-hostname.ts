@@ -8,7 +8,7 @@ export function cleanUrlInput(value: string): string {
 /** Decide whether a destination has a usable HTTP(S) authority on either platform. */
 export function hasHttpDestination(value: string): boolean {
   const [, host, port] =
-    /^https?:\/\/(?:[^/?#@\s]*@)?(\[[\da-f:.]+\]|[^/?#:@[\]\s]+)(?::(\d*))?(?=[/?#]|$)/iu.exec(
+    /^https?:\/\/(?:[^/?#\s]*@)?(\[[\da-f:.]+\]|[^/?#:@[\]\s]+)(?::(\d*))?(?=[/?#]|$)/i.exec(
       value,
     ) ?? [];
   if (!host || /[\p{Cc} \\]/u.test(value) || !validHttpPort(+(port ?? ''))) return false;
