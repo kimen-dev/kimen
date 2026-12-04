@@ -163,17 +163,38 @@ function appendSlots(host: HTMLElement, children: ReactNode, selected?: Readonly
   });
 }
 
-function reactStyle(style: string): CSSProperties {
-  return Object.fromEntries(
-    [...style.matchAll(/([\w-]+):\s*([^;]+);/gu)].map(([, name = '', value]) => [
-      name.startsWith('--')
-        ? name
-        : name
+function reactStyle(cssText: string): Map<string, string> {
+  const values = new Map<string, string>();
+  let start = 0;
+  let quote = '';
+  let nested = 0;
+  for (let index = 0; index < cssText.length; index += 1) {
+    const char = cssText[index];
+    if (char === '\\') {
+      index += 1;
+    } else if (quote) {
+      if (char === quote) quote = '';
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if ('([{'.includes(char ?? '')) {
+      nested += 1;
+    } else if (')]}'.includes(char ?? '')) {
+      nested -= 1;
+    } else if (char === ';' && nested === 0) {
+      const rule = cssText.slice(start, index);
+      start = index + 1;
+      const colon = rule.indexOf(':');
+      if (colon < 0) continue;
+      const property = rule.slice(0, colon).trim();
+      const name = property.startsWith('--')
+        ? property
+        : property
             .replace(/-([a-z])/gu, (_, letter: string) => letter.toUpperCase())
-            .replace(/^Ms/u, 'ms'),
-      value,
-    ]),
-  );
+            .replace(/^Ms/u, 'ms');
+      values.set(name, rule.slice(colon + 1).trim());
+    }
+  }
+  return values;
 }
 
 /** Generates a server component over the existing wrapper props and Stencil attribute metadata. */
@@ -185,7 +206,9 @@ export function createServerComponent<Props extends object>({
 }: ServerComponentOptions): ServerComponent<Props> {
   return async (props) => {
     const attributes: Record<string, string> = {};
-    let style: CSSProperties | undefined;
+    const authoredStyle = (props as { style?: CSSProperties }).style;
+    let initialStyle: Map<string, string> | undefined;
+    let style: CSSProperties | undefined = authoredStyle;
     const { html } = await hydrateModule.renderToString(`<${tagName}></${tagName}>`, {
       fullDocument: false,
       serializeShadowRoot,
@@ -201,12 +224,19 @@ export function createServerComponent<Props extends object>({
               host.setAttribute(attribute, String(hydrateModule.serializeProperty(value)));
           } else setAttribute(host, name, value);
         }
+        if (authoredStyle) initialStyle = reactStyle(host.style.cssText);
       },
       afterHydrate(document: Document) {
         const host = document.querySelector<HTMLElement>(tagName);
         if (!host) throw new Error(`SSR render returned no ${tagName} host`);
         for (const { name, value } of Array.from(host.attributes)) attributes[name] = value;
-        if (host.style.cssText) style = reactStyle(host.style.cssText);
+        if (host.style.cssText) {
+          const declarations = reactStyle(host.style.cssText);
+          const stencilStyle = Object.fromEntries(
+            [...declarations].filter(([name, value]) => initialStyle?.get(name) !== value),
+          );
+          style = { ...authoredStyle, ...stencilStyle };
+        }
         delete attributes['style'];
       },
     });

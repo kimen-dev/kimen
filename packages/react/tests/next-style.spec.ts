@@ -20,3 +20,16 @@ it('S18: first paint adds CSS units to lengths on hosts and static slots', async
     expect(styles).toMatch(/--fixture-size:\s*2(?:;|$)/u);
   }
 });
+
+it('S18: the host retains quoted and URL values containing semicolons', async () => {
+  const style = {
+    paddingTop: 12,
+    '--label': '"a;b"',
+    backgroundImage: 'url(data:image/svg+xml;base64,PHN2Zy8+)',
+  };
+  const page = await KiAlert({ style });
+  const attribute = /<ki-alert\b[^>]*style="([^"]+)"/u.exec(renderToStaticMarkup(page))?.[1];
+  expect(attribute).toContain('padding-top:12px');
+  expect(attribute).toContain('--label:&quot;a;b&quot;');
+  expect(attribute).toContain('background-image:url(data:image/svg+xml;base64,PHN2Zy8+)');
+});
