@@ -507,6 +507,21 @@ it('S5 keeps title contrast with a translucent Calendar background override', as
   expect(contrast(styles(heading).color, backing)).toBeGreaterThanOrEqual(4.5);
 });
 
+it('S5 keeps weekday contrast with a translucent Calendar background over a white host', async () => {
+  await renderData(
+    <View style={{ backgroundColor: '#ffffff' }}>
+      <KiCalendar date="2026-11-18" view="week" locale="en-US" />
+    </View>,
+    [calendar],
+    { scheme: 'light', tokens: { 'ki-calendar-bg': '#00000080' } },
+  );
+  const weekdays = screen.getAllByRole('columnheader');
+  expect(weekdays).toHaveLength(7);
+  expect(
+    Math.min(...weekdays.map((day) => contrast(styles(day).color, paintedBackdrop(day)))),
+  ).toBeGreaterThanOrEqual(4.5);
+});
+
 it.each(profiles)(
   'S5 keeps a distinct current-day cue through focus and press in %s',
   async (_label, theme, group, scheme, increasedContrast) => {

@@ -376,15 +376,16 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   const select = (day: string, view = mode) => {
     setPeriod({ ...input, date: day, view });
   };
-  const text = { ...typography['body-1'], color: tokens['ki-calendar-fg'] };
   const gap = tokens['ki-layout-spacing-xs'];
   const dayWidth = tokens['ki-calendar-cell-min-block'];
   const borderColor = tokens['ki-calendar-line-color'];
   const borderWidth = tokens['ki-control-border-width'];
   const gridWidth = (mode === 'day' ? 1 : 7) * dayWidth;
-  // Every event row, including overflow rows, has this opaque backing.
+  // The title, weekday headers, and calendar rows share an opaque backing.
   const base = formOpaqueBase(tokens['ki-surface-base'], scheme);
   const surface = formComposite(tokens['ki-calendar-bg'], base);
+  const color = formInk(tokens, tokens['ki-calendar-fg'], surface, 4.5);
+  const text = { ...typography['body-1'], color };
 
   return (
     <View
@@ -398,10 +399,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
         borderWidth,
       }}
     >
-      <Text
-        accessibilityRole="header"
-        style={{ ...typography['title-1'], color: formInk(tokens, text.color, surface, 4.5) }}
-      >
+      <Text accessibilityRole="header" style={{ ...typography['title-1'], color }}>
         {title}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
