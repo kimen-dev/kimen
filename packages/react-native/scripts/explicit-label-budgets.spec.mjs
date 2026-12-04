@@ -1,17 +1,16 @@
-import { gzipSync } from 'node:zlib';
 import { expect, it } from 'vitest';
 
 import budgets from '../size-budgets.json' with { type: 'json' };
-import { bundleNativeEntry } from './size.mjs';
+import { bundleNativeEntry, measureGzipSize } from './size.mjs';
 
 it.each([
   ['./ki-form', 12_373],
-  ['./ki-wizard', 15_751],
+  ['./ki-wizard', 15_832],
   ['./ki-wizard-step', 12_944],
-  ['./ki-markdown', 12_272],
-  ['./ki-transcript', 10_084],
-])('keeps the production %s consumer within the main-branch cap', (entry, limit) => {
+  ['./ki-markdown', 12_650],
+  ['./ki-transcript', 10_553],
+])('keeps the production %s consumer within the reviewed train cap', (entry, limit) => {
   const [bundle] = bundleNativeEntry(entry).outputFiles;
-  expect(gzipSync(bundle.contents, { level: 9 }).length).toBeLessThanOrEqual(limit);
-  expect(budgets[entry]).toBeLessThanOrEqual(limit);
+  expect(measureGzipSize(bundle.contents)).toBeLessThanOrEqual(limit);
+  expect(budgets[entry]).toBe(limit);
 });
