@@ -19,9 +19,11 @@ const { renderOverlay, overlayTheme } = overlayTests(
 );
 
 it('S19 reports A by opening ID and saves B once when reopened during motion', async () => {
+  jest.useFakeTimers();
   jest.replaceProperty(Platform, 'OS', 'ios');
+  const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
   jest.spyOn(Animated, 'timing').mockReturnValue({
-    start: jest.fn(),
+    start,
     stop: jest.fn(),
     reset: jest.fn(),
   });
@@ -29,6 +31,7 @@ it('S19 reports A by opening ID and saves B once when reopened during motion', a
   const closed: KiDialogCloseDetail[] = [];
   const saves: string[] = [];
   const restore = jest.fn();
+  const focus = jest.fn();
   let current: string | undefined;
   const sample = (open: boolean, decision: string) => (
     <KiDialog
@@ -36,6 +39,7 @@ it('S19 reports A by opening ID and saves B once when reopened during motion', a
       open={open}
       confirmLabel="Confirm"
       restoreFocus={restore}
+      initialFocus={() => focus(decision)}
       onKiOpen={({ openingId }) => {
         opened.push(openingId);
         current = decision;
@@ -51,20 +55,32 @@ it('S19 reports A by opening ID and saves B once when reopened during motion', a
   );
   const motion = { motion: true };
   const view = await renderOverlay(sample(true, 'A'), motion);
-  const finishA = modal().props.onDismiss as () => void;
+  await act(modal().props.onShow as () => void);
   await fireEvent(modalContainer(), 'accessibilityEscape');
+  expect(modal().props.visible).toBe(true);
+  expect(modalContainer().props.accessibilityElementsHidden).toBe(true);
+  expect(closed).toEqual([]);
+  const finishA = start.mock.lastCall?.[0];
   await view.rerender(overlayTheme(sample(false, 'A'), motion));
   await view.rerender(overlayTheme(sample(true, 'B'), motion));
-  await act(finishA);
+  await act(() => {
+    finishA?.({ finished: true });
+  });
+  await act(() => jest.advanceTimersByTimeAsync(17));
   expect(opened).toHaveLength(2);
   expect(opened[0]).not.toBe(opened[1]);
   expect(closed).toEqual([{ reason: 'escape', openingId: opened[0] }]);
   expect(restore).not.toHaveBeenCalled();
+  expect(focus.mock.calls).toEqual([['A'], ['B']]);
   expect(screen.getByText('Decision B')).toBeOnTheScreen();
   await fireEvent.press(action('Confirm'));
   expect(saves).toEqual(['B']);
   const finishB = modal().props.onDismiss as () => void;
   await view.rerender(overlayTheme(sample(false, 'B'), motion));
+  expect(modal().props.visible).toBe(true);
+  await act(() => {
+    start.mock.lastCall?.[0]?.({ finished: true });
+  });
   await act(finishB);
   expect(closed).toEqual([
     { reason: 'escape', openingId: opened[0] },

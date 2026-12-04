@@ -11,7 +11,7 @@ import { tokens as checkboxMd } from '@kimen/react-native/theme/material3/ki-che
 import { tokens as dialogBase } from '@kimen/react-native/theme/onmars/ki-dialog';
 import { tokens as dialogMd } from '@kimen/react-native/theme/material3/ki-dialog';
 import { compositeTests } from './composite-support.js';
-import { action } from './overlay-support.js';
+import { action, modal, modalContainer } from './overlay-support.js';
 
 import { Animated, Platform } from 'react-native';
 
@@ -22,7 +22,7 @@ const { renderOverlay } = compositeTests(
 );
 
 it.each(['android', 'ios'] as const)(
-  'S8 closes immediately and rejects a queued decision on %s',
+  'S8 plays the exit and rejects a queued decision on %s',
   async (os) => {
     jest.replaceProperty(Platform, 'OS', os);
     const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
@@ -48,6 +48,14 @@ it.each(['android', 'ios'] as const)(
     await act(queued);
 
     expect(approve).not.toHaveBeenCalled();
+    expect(modal().props.visible).toBe(true);
+    expect(modalContainer().props).toMatchObject({
+      pointerEvents: 'none',
+      accessibilityElementsHidden: true,
+    });
+    await act(() => {
+      start.mock.lastCall?.[0]?.({ finished: true });
+    });
     expect(screen.queryByText('Delete?', { includeHiddenElements: true })).toBeNull();
   },
 );

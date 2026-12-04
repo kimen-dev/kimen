@@ -78,7 +78,7 @@ export function KiDialog(props: KiDialogProps) {
   const closeOpening = (reason: KiDialogCloseReason) => {
     if (isCurrent()) close(reason);
   };
-  const { opacity: progress } = useOverlayMotion(
+  const { opacity: progress, present } = useOverlayMotion(
     open,
     reducedMotion,
     tokens['ki-dialog-motion-duration'],
@@ -95,9 +95,8 @@ export function KiDialog(props: KiDialogProps) {
 
   return (
     <OverlayModal
-      // Hide this native presentation as soon as dismissal is accepted.
-      // The next opening gets its own onShow and dismissal completion.
-      present={open}
+      present={present}
+      presentationId={openingId}
       interactive={open}
       focusReady={open}
       label={heading}
@@ -129,6 +128,7 @@ export function KiDialog(props: KiDialogProps) {
               accessibilityLabel={heading}
               accessibilityHint={description}
               style={{
+                opacity: open || reducedMotion ? undefined : progress,
                 transform: reducedMotion ? undefined : [{ translateY }],
                 direction,
                 flex: full ? 1 : undefined,

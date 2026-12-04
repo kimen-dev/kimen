@@ -225,7 +225,8 @@ it('S2 S15 ignores a queued Send funds activation from the dismissed opening', a
   });
   await act(queued);
 
-  expect(screen.queryByText('Transfer?')).toBeNull();
+  expect(modal().props.visible).toBe(true);
+  expect(modalContainer().props.accessibilityElementsHidden).toBe(true);
   expect(timing).toHaveBeenLastCalledWith(
     expect.anything(),
     expect.objectContaining({ toValue: 0 }),
