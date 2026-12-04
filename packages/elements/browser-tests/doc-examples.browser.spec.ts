@@ -15,10 +15,16 @@ const files = {
     import: 'default',
     eager: true,
   }),
-  ...import.meta.glob<string>(
-    '../../../site/docs/src/content/docs/guides/{your-theme,your-components}.mdx',
-    { query: '?raw', import: 'default', eager: true },
-  ),
+  ...import.meta.glob<string>('../../../site/docs/src/content/docs/guides/your-theme.mdx', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+  ...import.meta.glob<string>('../../../site/docs/src/content/docs/guides/your-components.mdx', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
 };
 const examples = Object.entries(files)
   .sort(([first], [second]) => first.localeCompare(second))
