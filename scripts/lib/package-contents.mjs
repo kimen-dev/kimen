@@ -44,10 +44,9 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
     // The 0.6.0 batch measures +58,259 B packed and +618,552 B unpacked.
-    // The merged build unpacks to 13,014,401 B with the component code,
-    // debugger sources, declarations, and consumer metadata. Allow 64 B
-    // for the version and manifest changes made when cutting the release.
-    budget: Object.freeze({ packed: 2_958_682, unpacked: 13_014_465 }),
+    // Controlled inputs and disclosure activation bring the merged build to
+    // 13,052,727 B unpacked. Reserve 64 B for release metadata changes.
+    budget: Object.freeze({ packed: 2_958_682, unpacked: 13_052_791 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -182,9 +181,9 @@ export const packageContentRules = Object.freeze({
     // Shared shadow styles bring this to 485,007 / 2,207,127 B, with
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
-    // The merged full, data, and form surfaces measure 700,140 B packed
-    // with bundled zlib and 2,900,772 B unpacked. Reserve 64 B in each cap.
-    budget: Object.freeze({ packed: 700_204, unpacked: 2_900_836 }),
+    // The merged full, data, and form surfaces measure 701,960 B packed
+    // with bundled zlib and 2,907,375 B unpacked. Reserve 64 B in each cap.
+    budget: Object.freeze({ packed: 702_024, unpacked: 2_907_439 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
@@ -192,16 +191,17 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // Local runtime: release tarball of 45,584 B and 335,811 B unpacked,
     // plus 3 % headroom.
-    budget: Object.freeze({ packed: 65_571, unpacked: 494_916 }),
+    // Regenerated controlled-input wrappers unpack to 495,776 B plus 64 B for release metadata.
+    budget: Object.freeze({ packed: 65_571, unpacked: 495_840 }),
   }),
   '@kimen/vue': Object.freeze({
     mapsEveryModule: true,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +13 B packed and +49 B unpacked.
-    // Regenerated component wrappers, types and maps unpack to 357,145 B.
+    // Regenerated component wrappers, types and maps unpack to 357,645 B.
     // Reserve 64 B for versioned release metadata.
-    budget: Object.freeze({ packed: 55_595, unpacked: 357_209 }),
+    budget: Object.freeze({ packed: 55_595, unpacked: 357_709 }),
   }),
   '@kimen/angular': Object.freeze({
     mapsEveryModule: true,
@@ -209,13 +209,17 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +46 B packed and +213 B unpacked.
     // The APF bundle, declarations and debugger sources unpack to
-    // 1,000,994 B. Reserve 64 B for versioned release metadata.
-    budget: Object.freeze({ packed: 89_558, unpacked: 1_001_058 }),
+    // 1,001,941 B. Reserve 64 B for versioned release metadata.
+    budget: Object.freeze({ packed: 89_558, unpacked: 1_002_005 }),
   }),
 });
 
 for (const [name, { budget }] of Object.entries(packageContentRules)) {
   validateSizeBudget(`${name} size budget`, budget, ['packed', 'unpacked']);
+}
+
+export function packageContentBudget(name) {
+  return animationTarballBudget(name, packageContentRules[name].budget);
 }
 
 // Every tarball carries these; npm adds the first, a release requires the rest.
@@ -664,7 +668,7 @@ export function packageContentViolation(name, entries, packedSize) {
   }
 
   const unpackedSize = [...files.values()].reduce((total, bytes) => total + bytes.length, 0);
-  const budget = animationTarballBudget(name, rules.budget);
+  const budget = packageContentBudget(name);
   if (packedSize > budget.packed) {
     return `${name} tarball is ${packedSize} B, over its ${budget.packed} B budget; raising it needs the founder's approval`;
   }

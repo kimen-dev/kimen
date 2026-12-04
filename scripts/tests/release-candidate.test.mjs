@@ -929,6 +929,33 @@ test('refuses a tarball that unpacks over its budget', async (t) => {
   );
 });
 
+test('measurement reports every staged tarball and proposed caps even when a budget is exceeded', async (t) => {
+  const fixture = await createRepositoryFixture(t);
+  const { unpacked } = packageContentRules['@kimen/emitter'].budget;
+  await writeInPackage(
+    fixture,
+    '@kimen/emitter',
+    'dist/index.js',
+    mappedModule(`// ${'a'.repeat(unpacked + 1)}`, 'index.js'),
+  );
+
+  const { runCandidateCli } = await import('../release/candidate-cli.mjs');
+  const report = await runCandidateCli({
+    arguments_: ['measure', '--repository-root', fixture.root],
+    stdout: { write() {} },
+  });
+  assert.deepEqual(
+    report.packages.map(({ name }) => name),
+    packageNames,
+  );
+  const emitter = report.packages.find(({ name }) => name === '@kimen/emitter');
+  assert.ok(emitter.unpacked > emitter.budget.unpacked);
+  assert.match(emitter.violation, /unpacks to .* over its .* budget/u);
+  assert.equal(emitter.measuredPlus64.unpacked, emitter.unpacked + 64);
+  assert.equal(emitter.measuredPlus64.packed, emitter.packed + 64);
+  await assert.rejects(buildFixture(t, fixture), /@kimen\/emitter unpacks to/u);
+});
+
 test('S7 independent verification refuses a candidate whose tarball ships a file nothing reaches', async (t) => {
   const fixture = await createRepositoryFixture(t);
   const built = await buildFixture(t, fixture);
