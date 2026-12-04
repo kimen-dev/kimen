@@ -89,3 +89,15 @@ test('S16: a toaster exposes only its active queue on first paint', async () => 
     visible(saved);
   }
 });
+
+test('S16: an open FAB Menu uses a CSS inset before geometry is available', async () => {
+  for (const mode of modes) {
+    const page = await firstPaint(
+      '<ki-fab-menu open label="Actions"><ki-fab-menu-item>First</ki-fab-menu-item><ki-fab-menu-item>Second</ki-fab-menu-item></ki-fab-menu>',
+      mode,
+    );
+    const menu = surface(page.querySelector('ki-fab-menu')).querySelector('[part="menu"]');
+    visible(menu);
+    assert.doesNotMatch(menu.getAttribute('style') ?? '', /NaN|undefined|Infinity|null/u);
+  }
+});
