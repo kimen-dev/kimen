@@ -88,6 +88,37 @@ it.each(combinations)(
   },
 );
 
+it('S1 preserves code lines, highlights, indentation and literal markup', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-code-block');
+  expect(screen.getByText('const size = load(3);')).toBeVisible();
+  expect(screen.getByLabelText('TypeScript · main.ts').props['accessibilityHint']).toMatch(/: 3$/u);
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByLabelText('json · settings.json').props['accessibilityValue'].text).toContain(
+    '\n  "enabled": true\n',
+  );
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByText('This is literal <text>.')).toBeVisible();
+});
+
+it('S1 keeps the authored combobox selections interactive', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-combobox');
+  expect(screen.queryByText('bug')).toBeVisible();
+  expect(screen.queryByText('search')).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByRole('combobox').props['value']).toBe('Ana Ruiz');
+  await fireEvent.changeText(screen.getByRole('combobox'), 'Juan');
+  await fireEvent.press(screen.getByRole('option', { name: 'Juan Anton' }));
+  expect(screen.getByRole('combobox').props['value']).toBe('Juan Anton');
+});
+
+async function openComponent(tag: string) {
+  await fireEvent.changeText(screen.getByLabelText(copy.search), tag);
+  await fireEvent.press(screen.getByRole('button', { name: tag }));
+}
+
 it('S2 searches the inventory and S1 opens an example page', async () => {
   await render(<Gallery />);
   await fireEvent.changeText(screen.getByLabelText(copy.search), 'icon button');

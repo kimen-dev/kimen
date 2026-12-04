@@ -72,6 +72,14 @@ function literal(type, value) {
   }
   if (ts.isLiteralTypeNode(type) && ts.isStringLiteral(type.literal) && type.literal.text === value)
     return value;
+  if (ts.isArrayTypeNode(type) && type.elementType.kind === ts.SyntaxKind.StringKeyword) {
+    try {
+      const items = JSON.parse(value);
+      if (Array.isArray(items) && items.every((item) => typeof item === 'string')) return items;
+    } catch {
+      return undefined;
+    }
+  }
   if (type.kind === ts.SyntaxKind.StringKeyword) return value;
   if (type.kind === ts.SyntaxKind.BooleanKeyword && ['', 'true', 'false'].includes(value))
     return value !== 'false';
@@ -183,13 +191,12 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
         props,
         chartData.chartExamples[attributes['data-example']] ?? chartData.advancedCharts[props.type],
       );
-    if (tag === 'ki-markdown' || tag === 'ki-code-block') {
+    if (tag === 'ki-markdown') {
       const source = children(node)
         .map((child) => child.value ?? '')
         .join('')
         .trim();
-      if (source && contract.has('srcText')) props.srcText ??= source;
-      if (source && contract.has('code')) props.code ??= source;
+      if (source) props.srcText ??= source;
     }
     if (tag === 'ki-tree-item')
       props.itemKey ??= attributes['data-key'] ?? attributes.value ?? textOf(node);
@@ -208,7 +215,8 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
     const slots = {};
     const content = [];
     for (const child of children(node)) {
-      const entry = project(child);
+      const entry =
+        tag === 'ki-code-block' && child.nodeName === '#text' ? child.value : project(child);
       if (entry === null) continue;
       const slot = attr(child).slot;
       if (!slot) content.push(entry);

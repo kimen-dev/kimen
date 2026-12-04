@@ -127,6 +127,36 @@ function Media({ node }: { readonly node: FixtureNode }) {
 
 const modalExamples = new Set(['ki-dialog', 'ki-drawer']);
 
+// Echo the native value event for fixtures whose authored state is controlled.
+const valueEvents: Readonly<Partial<Record<string, string>>> = {
+  'ki-combobox': 'onChange',
+  'ki-date-picker': 'onInput',
+  'ki-input': 'onInput',
+  'ki-number-input': 'onChange',
+  'ki-prompt-input': 'onInput',
+  'ki-radio-group': 'onChange',
+  'ki-rating': 'onKiChange',
+  'ki-segmented-control': 'onKiChange',
+  'ki-select': 'onChange',
+  'ki-slider': 'onInput',
+  'ki-tabs': 'onKiChange',
+  'ki-textarea': 'onInput',
+  'ki-time-input': 'onInput',
+  'ki-time-slot-picker': 'onKiChange',
+};
+
+function ValueExample({ node, event }: { readonly node: FixtureNode; readonly event: string }) {
+  const [value, setValue] = useState(node.props['value']);
+  return (
+    <>
+      {nativeExample(node, 0, {
+        value,
+        [event]: (detail: { readonly value: unknown }) => setValue(detail.value),
+      })}
+    </>
+  );
+}
+
 export function Example({ node }: { readonly node: FixtureNode }) {
   const [open, setOpen] = useState(false);
   const openerRef = useRef<ComponentRef<typeof Pressable>>(null);
@@ -149,5 +179,8 @@ export function Example({ node }: { readonly node: FixtureNode }) {
       node.slots[slot] ? {} : { [slot]: trigger(copy.open) },
     );
   }
+  const valueEvent = valueEvents[node.tag];
+  if (valueEvent && (Object.hasOwn(node.props, 'value') || node.tag === 'ki-radio-group'))
+    return <ValueExample node={node} event={valueEvent} />;
   return <>{nativeExample(node, 0)}</>;
 }
