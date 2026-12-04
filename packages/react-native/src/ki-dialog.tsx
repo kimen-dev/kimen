@@ -1,7 +1,8 @@
 import { COMPACT_VIEWPORT, usesFullscreen } from '#kimen-shared/ki-dialog-fullscreen';
 import { useRef, useState } from 'react';
-import { Animated, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
+import { DialogHeading } from './dialog-heading.js';
 import type { KiDialogCloseReason, KiDialogProps } from './generated/ki-dialog.js';
 import { resolveKiDialogProps } from './generated/ki-dialog.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
@@ -174,29 +175,13 @@ export function KiDialog(props: KiDialogProps) {
             }}
           >
             {full && !stackActions && closeAction}
-            <View
-              ref={entry}
-              accessible={Platform.OS !== 'android'}
-              focusable={false}
-              importantForAccessibility="yes"
-              accessibilityRole="header"
-              accessibilityLabel={heading}
-              accessibilityHint={description}
-              style={{ flex: stackActions ? undefined : 1 }}
-            >
-              <Text
-                style={{
-                  color: ink,
-                  fontFamily: tokens['ki-dialog-heading-font-family'],
-                  fontSize: tokens['ki-dialog-heading-font-size'],
-                  fontWeight: tokens['ki-dialog-heading-font-weight'],
-                  lineHeight: tokens['ki-dialog-heading-line-height'],
-                  letterSpacing: tokens['ki-dialog-heading-letter-spacing'],
-                }}
-              >
-                {heading}
-              </Text>
-            </View>
+            <DialogHeading
+              entry={entry}
+              heading={heading}
+              description={description}
+              color={ink}
+              grow={!stackActions}
+            />
             {stackActions && (
               <View
                 style={{
