@@ -161,6 +161,7 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | S12 | Not applicable | This scenario covers another view in the web feature. |
 | S13 | Not applicable | This scenario covers another view in the web feature. |
 | S14 | Not applicable | This scenario covers another view in the web feature. |
+| S15 | Adapted | The shared native announcement delivers the committed summary from the dialog surface. |
 
 ### ki-timeline-item
 
@@ -182,6 +183,7 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | S12 | Applies | The details action itself meets the 44 dp target. |
 | S13 | Applies | Toned events use a visible token-backed dot. |
 | S14 | Not applicable | Native disclosure has no browser mouse double-click or selection behavior. |
+| S15 | Not applicable | The timeline owns batch announcements. |
 
 ### ki-pagination
 

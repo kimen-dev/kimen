@@ -10,6 +10,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import {
   Activity,
   Children,
+  createElement,
   Fragment,
   StrictMode,
   Suspense,
@@ -19,7 +20,7 @@ import {
   useState,
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import type { TextInstance, ViewInstance } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
@@ -1341,3 +1342,39 @@ it('S7 batches plain and boxless fallbacks at the original deadline after a forw
   await advanceWindow(1);
   expect(spoken.mock.calls).toEqual([['Loading audit\nLoading review', { queue: true }]]);
 });
+
+it.each([
+  { name: 'a host view', Surface: View },
+  { name: 'a modal surface', Surface: Modal },
+])(
+  'S15 announces a committed summary through a boxless native host inside $name',
+  async ({ Surface }) => {
+    const spoken = announce();
+    const feed = (arrived: boolean) => (
+      <Surface>
+        <KiTimeline>
+          <KiTimelineItem key="initial">Initial review</KiTimelineItem>
+          {arrived && (
+            <KiTimelineItem key="release">
+              {createElement(
+                'CustomTimelineHost',
+                {},
+                <View style={{ display: 'none' }}>
+                  <Text>Hidden draft</Text>
+                </View>,
+                <Text>Release shipped</Text>,
+              )}
+            </KiTimelineItem>
+          )}
+        </KiTimeline>
+      </Surface>
+    );
+    const view = await renderData(feed(false), [timeline]);
+    await advanceWindow();
+    expect(spoken).not.toHaveBeenCalled();
+    await view.rerender(dataView(feed(true), [timeline]));
+    await advanceWindow();
+    await advanceWindow();
+    expect(spoken.mock.calls).toEqual([['Release shipped', { queue: true }]]);
+  },
+);

@@ -35,6 +35,7 @@ function publicNode(
 ): FabricNode {
   const raw = typeof node === 'string';
   const text = !raw && node.type === 'Text';
+  const custom = !raw && node.type === 'CustomTimelineHost';
   const virtual = text && inline;
   const cached = raw || virtual ? undefined : publicHosts.get(node);
   if (cached) return cached;
@@ -50,12 +51,18 @@ function publicNode(
   };
   const host: FabricNode = {
     nodeType: raw ? 3 : 1,
-    nodeName: virtual ? 'RN:Text' : text ? 'RN:Paragraph' : 'RN:View',
+    nodeName: virtual
+      ? 'RN:Text'
+      : text
+        ? 'RN:Paragraph'
+        : custom
+          ? 'RN:CustomTimelineHost'
+          : 'RN:View',
     get offsetParent() {
-      return hidden() ? null : {};
+      return hidden() || custom ? null : {};
     },
     getBoundingClientRect() {
-      const { height, width } = layoutSize();
+      const { height, width } = custom ? { height: 0, width: 0 } : layoutSize();
       const transform = style()?.transform;
       if (
         typeof transform !== 'string' &&
