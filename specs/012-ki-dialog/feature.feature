@@ -51,7 +51,7 @@ Feature: Dialog
     Given a dialog is being presented
     When a presentation callback requests Confirm, Close, or another modal
     Then the original dialog announces its opening once if the platform presented it
-    And requests run in order, discarding actions for a closing or unpresented opening
+    And requests keep their order through a render or cancellation, discarding actions for a closing or unpresented opening
     And another modal opens above it and owns its keyboard cycle
 
   # S17

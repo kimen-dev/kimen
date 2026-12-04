@@ -1123,6 +1123,53 @@ describe('ki-dialog in a real browser', () => {
     await expect.poll(() => activeElementDeep()).toBe(target);
   }
 
+  it.each(['render', 'cancel'] as const)(
+    'S7 S25 keeps later dialogs behind a deferred presentation until %s',
+    async (settlement) => {
+      cleanup();
+      const a = await mountDialog();
+      const b = await mountDialog();
+      const c = await mountDialog(
+        {},
+        document.body,
+        '<button tabindex="0">First</button><button tabindex="0">Last</button>',
+      );
+      const order: string[] = [];
+      const duringB: boolean[] = [];
+      a.addEventListener('ki-open', () => {
+        order.push('A');
+        b.heading = 'Updated decision B';
+        void b.show();
+        void c.show();
+        if (settlement === 'cancel') {
+          queueMicrotask(() => {
+            duringB.push(b.open, internalDialog(b).open, internalDialog(c).open);
+            void b.close();
+          });
+        }
+      });
+      b.addEventListener('ki-open', () => {
+        order.push('B');
+        expect(internalDialog(b).querySelector('h2')?.textContent).toBe('Updated decision B');
+      });
+      c.addEventListener('ki-open', () => order.push('C'));
+
+      await a.show();
+      await expect
+        .poll(() => order)
+        .toEqual(settlement === 'render' ? ['A', 'B', 'C'] : ['A', 'C']);
+      if (settlement === 'cancel') {
+        expect(duringB).toEqual([true, false, false]);
+        expect(b.open).toBe(false);
+      }
+      const first = requireEl(c, 'button:first-child');
+      const last = requireEl(c, 'button:last-child');
+      last.focus();
+      await tabTo(first);
+      await tabTo(last, true);
+    },
+  );
+
   it.each(['autofocus', 'beforetoggle'] as const)(
     'S7 S25 presents a dialog requested during another modal’s %s on top and wraps both ways',
     async (reentry) => {
