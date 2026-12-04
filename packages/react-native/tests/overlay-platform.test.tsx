@@ -43,6 +43,7 @@ it('S1 presents Android Back and hardware Escape as one dismissal request and re
   await renderOverlay(
     <KiDialog heading="Archive report" open onKiClose={close} restoreFocus={restore} />,
   );
+  await fireEvent(modal(), 'show');
   const nativeClose = modal().props.onRequestClose as () => void;
   await act(() => {
     nativeClose();
@@ -79,6 +80,7 @@ it('S3 calls the veto synchronously while a drawer is still presented', async ()
     return false;
   });
   await renderOverlay(<KiDrawer heading="Edit details" open onKiClose={close} />);
+  await fireEvent(modal(), 'show');
   await fireEvent.press(action('Close'));
   expect(close).toHaveBeenCalledTimes(1);
   expect(close).toHaveBeenCalledWith({ reason: 'button' });

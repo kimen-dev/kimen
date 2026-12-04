@@ -13,10 +13,10 @@ import { action, first, hosts, material, modal, overlayTests, styles } from './o
 const { renderOverlay } = overlayTests([baseDialog, materialDialog]);
 const dimensions = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
 
-function resize(width: number) {
+function resize(width: number, fontScale = dimensions.window.fontScale) {
   Dimensions.set({
-    window: { ...dimensions.window, width },
-    screen: { ...dimensions.screen, width },
+    window: { ...dimensions.window, width, fontScale },
+    screen: { ...dimensions.screen, width, fontScale },
   });
 }
 
@@ -51,6 +51,7 @@ it('S1 S4 S10 S11 moves Save across the compact breakpoint and keeps authored co
     0,
   );
   expect(styles(panel())).toMatchObject({ flex: 1, transform: undefined });
+  await fireEvent(modal(), 'show');
   await fireEvent.press(action('Save'));
   expect(confirm).toHaveBeenCalledTimes(1);
   expect(modal().props.visible).toBe(true);
@@ -66,6 +67,7 @@ it('S1 S4 S10 S11 moves Save across the compact breakpoint and keeps authored co
 });
 
 it('S13 S14 orders Close, heading and Save from inline start in RTL', async () => {
+  resize(720, 1);
   jest.replaceProperty(I18nManager, 'isRTL', true);
   await renderOverlay(<KiDialog open heading={heading} fullscreen="always" confirmLabel="Save" />);
   const children = header().parent?.children;
@@ -94,6 +96,49 @@ it.each([
     expect(styles(panel()).flex === 1).toBe(full);
     expect(styles(panel()).backgroundColor).toBe(full ? '#1d1b20' : '#2b2930');
     expect(screen.getByText('Close')).toHaveStyle({ color: '#e6e0e9' });
+  },
+);
+
+it('S4 S13 S14 keeps the heading and localized actions readable at 200 percent', async () => {
+  resize(280, 2);
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const close = 'تجاهل جميع التغييرات وأغلق نافذة تحرير الموعد';
+  const save = 'احفظ تغييرات الموعد في التقويم المشترك';
+  await renderOverlay(
+    <KiDialog open heading={heading} fullscreen="always" closeLabel={close} confirmLabel={save} />,
+  );
+
+  const titleAndActions = header().parent;
+  const actionRow = action(close).parent;
+  expect(styles(panel()).direction).toBe('rtl');
+  expect(titleAndActions && styles(titleAndActions).flexDirection).toBe('column');
+  expect(titleAndActions?.children).toEqual([header(), actionRow]);
+  expect(actionRow?.children).toEqual([action(close), action(save)]);
+  expect(actionRow && styles(actionRow).flexWrap).toBe('wrap');
+  for (const label of [close, save]) {
+    const { maxWidth, minHeight, minWidth } = styles(action(label));
+    expect(maxWidth).toBeLessThan(140);
+    expect(minHeight).toBeGreaterThanOrEqual(44);
+    expect(minWidth).toBeGreaterThanOrEqual(44);
+    expect(screen.getByText(label).props.numberOfLines).toBe(2);
+  }
+  expect(screen.getByText(heading)).toBeOnTheScreen();
+});
+
+it.each(['always', 'never'] as const)(
+  'S7 omits blank Confirm and names Close in %s layout',
+  async (fullscreen) => {
+    await renderOverlay(
+      <KiDialog
+        open
+        heading={heading}
+        fullscreen={fullscreen}
+        closeLabel="   "
+        confirmLabel="   "
+      />,
+    );
+    expect(action('Close')).toBeOnTheScreen();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
   },
 );
 

@@ -44,35 +44,65 @@ test('the fullscreen Save example type-checks against the Elements declarations'
   );
 });
 
-test('the fullscreen Save example only dismisses the opening that it saved', async () => {
-  const handlers = new Map();
-  const dialog = {
-    open: true,
-    addEventListener(name, handler) {
-      handlers.set(name, handler);
-    },
-    async close() {
-      this.open = false;
-    },
-  };
-  const save = Promise.withResolvers();
-  runInNewContext(ts.transpileModule(snippet, {}).outputText, {
-    document: { querySelector: () => dialog },
-    saveEvent: () => save.promise,
+for (const [scenario, closeFirst, announced] of [
+  ['B has announced', true, true],
+  ['B is waiting for its render', true, false],
+  ['A is still open when B is requested', false, false],
+]) {
+  test(`the fullscreen Save example protects B when ${scenario}`, async () => {
+    const handlers = new Map();
+    const shown = Promise.withResolvers();
+    const opens = [];
+    const dialog = {
+      open: true,
+      addEventListener(name, handler) {
+        handlers.set(name, handler);
+      },
+      show() {
+        opens.push(this.open);
+        this.open = true;
+        return shown.promise;
+      },
+      async close() {
+        this.open = false;
+      },
+    };
+    const save = Promise.withResolvers();
+    const openDecision = runInNewContext(
+      ts.transpileModule(
+        `${snippet}
+typeof openDecision === 'function' ? openDecision : undefined;`,
+        {},
+      ).outputText,
+      {
+        document: { querySelector: () => dialog },
+        saveEvent: () => save.promise,
+      },
+    );
+    const announce = (openingId) =>
+      handlers.get('ki-open')?.({ target: dialog, detail: { openingId } });
+    const confirm = () => handlers.get('ki-confirm')({ target: dialog });
+
+    announce(1);
+    const saving = confirm();
+    if (closeFirst) await dialog.close();
+    const openingB = openDecision ? openDecision('Decision B') : dialog.show();
+    await Promise.resolve();
+    if (announced) {
+      announce(2);
+      shown.resolve();
+    }
+    save.resolve(true);
+    await saving;
+    assert.equal(dialog.open, true);
+
+    assert.deepEqual(opens, [false]);
+    if (!announced) {
+      announce(2);
+      shown.resolve();
+    }
+    await openingB;
+    await confirm();
+    assert.equal(dialog.open, false);
   });
-  const announce = (openingId) =>
-    handlers.get('ki-open')?.({ target: dialog, detail: { openingId } });
-  const confirm = () => handlers.get('ki-confirm')({ target: dialog });
-
-  announce(1);
-  const saving = confirm();
-  await dialog.close();
-  dialog.open = true;
-  announce(2);
-  save.resolve(true);
-  await saving;
-  assert.equal(dialog.open, true);
-
-  await confirm();
-  assert.equal(dialog.open, false);
-});
+}

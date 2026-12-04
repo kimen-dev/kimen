@@ -2,15 +2,7 @@
 // @spec:103-ki-drawer
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import {
-  AccessibilityInfo,
-  Animated,
-  I18nManager,
-  Platform,
-  Pressable,
-  Text,
-  View,
-} from 'react-native';
+import { AccessibilityInfo, I18nManager, Platform, Pressable, Text, View } from 'react-native';
 
 import { KiDrawer } from '@kimen/react-native/ki-drawer';
 import type { KiDrawerProps } from '@kimen/react-native/ki-drawer';
@@ -19,6 +11,7 @@ import {
   first,
   hosts,
   measurePanel,
+  mockJavaScriptAnimations,
   modal,
   modalContainer,
   overlayTests,
@@ -44,6 +37,7 @@ async function swipe(x: number, y: number) {
 it('S1 S4 S8 S14 S15 synchronously guards the button, scrim and programmatic close', async () => {
   const close = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>().mockReturnValue(false);
   const view = await renderOverlay(drawer({ onKiClose: close, closeLabel: 'Dismiss sheet' }));
+  await fireEvent(modal(), 'show');
   measurePanel(50, 50, 200, 300);
   await fireEvent.press(action('Dismiss sheet'));
   await fireEvent.press(scrim(), { nativeEvent: { locationX: 25, locationY: 110 } });
@@ -67,6 +61,7 @@ it('S4 S7 requests dismissal through the same gate for Android back and iOS acce
   jest.useFakeTimers();
   jest.replaceProperty(Platform, 'OS', 'android');
   await renderOverlay(drawer({ onKiClose: close, restoreFocus: restore }));
+  await fireEvent(modal(), 'show');
   await fireEvent(modal(), 'requestClose');
   expect(close).toHaveBeenNthCalledWith(1, { reason: 'escape' });
   expect(restore).not.toHaveBeenCalled();
@@ -106,10 +101,12 @@ it('S7 keeps a canceled drawer presentation from consuming the next iOS dismissa
 it('S4 S7 ignores an earlier drawer opening’s queued Escape and Close', async () => {
   const close = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>();
   const view = await renderOverlay(drawer());
+  await fireEvent(modal(), 'show');
   const escapeA = modal().props.onRequestClose as () => void;
   const closeA = action('Close').props.onAccessibilityTap as () => void;
   await view.rerender(overlayTheme(drawer({ open: false })));
   await view.rerender(overlayTheme(drawer({ onKiClose: close })));
+  await fireEvent(modal(), 'show');
 
   await act(escapeA);
   await act(closeA);
@@ -126,11 +123,12 @@ it('S4 S5 S6 S16 S17 distinguishes swipe, aborted gesture and disabled scrim', a
   );
   expect(screen.queryByTestId('kimen-overlay-scrim', { includeHiddenElements: true })).toBeNull();
   expect(modal().props.allowSwipeDismissal).toBe(false);
+  await fireEvent(modal(), 'show');
   await swipe(60, 50);
   await swipe(1, 25);
   const handle = screen.getByTestId('kimen-drawer-handle');
   await fireEvent(handle, 'touchStart', { nativeEvent: { pageX: 0, pageY: 0, identifier: 0 } });
-  await fireEvent(handle, 'touchCancel');
+  await fireEvent(handle, 'touchCancel', { nativeEvent: { identifier: 0 } });
   await fireEvent(handle, 'touchEnd', { nativeEvent: { pageX: 0, pageY: 80, identifier: 0 } });
   expect(close).not.toHaveBeenCalled();
   await swipe(2, 60);
@@ -143,42 +141,64 @@ it('S4 S5 S6 S16 S17 distinguishes swipe, aborted gesture and disabled scrim', a
   expect(screen.queryByText(heading)).toBeNull();
 });
 
+it('S5 S6 S16 discards touch events across an animated inline Drawer reopen', async () => {
+  mockJavaScriptAnimations();
+  const closeB = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>();
+  const motion = { motion: true };
+  const sample = (open: boolean, onKiClose?: KiDrawerProps['onKiClose']) =>
+    drawer({ open, modal: false, placement: 'bottom', ...(onKiClose && { onKiClose }) });
+  const view = await renderOverlay(sample(true), motion);
+  const handle = () => screen.getByTestId('kimen-drawer-handle');
+  const start = { nativeEvent: { identifier: 0, pageX: 0, pageY: 0 } };
+  const end = { nativeEvent: { identifier: 0, pageX: 0, pageY: 80 } };
+
+  await fireEvent(handle(), 'touchStart', start);
+  const cancelA = handle().props.onTouchCancel as (event: typeof start) => void;
+  await view.rerender(overlayTheme(sample(false), motion));
+  await view.rerender(overlayTheme(sample(true, closeB), motion));
+  await fireEvent(handle(), 'touchEnd', end);
+  expect(closeB).not.toHaveBeenCalled();
+
+  await fireEvent(handle(), 'touchStart', start);
+  await act(() => {
+    cancelA(start);
+  });
+  await fireEvent(handle(), 'touchEnd', end);
+  expect(closeB.mock.calls).toEqual([[{ reason: 'swipe' }]]);
+});
+
 it('S9 S11 keeps the drawer panel opaque during its entrance slide', async () => {
+  const timing = mockJavaScriptAnimations();
   await renderOverlay(<KiDrawer heading="Edit incident" open />, { motion: true });
-  const panel = first(hosts('View').filter((node) => node.props.role === 'dialog'));
-  expect(styles(panel).opacity ?? 1).toBe(1);
-  expect(styles(panel).transform).toBeDefined();
+  const duration = timing.mock.lastCall?.[1].duration;
+  if (!duration) throw new Error('Missing drawer entrance duration');
+  const panel = () => first(hosts('View').filter((node) => node.props.role === 'dialog'));
+  expect(styles(panel()).opacity ?? 1).toBe(1);
+  expect(styles(panel()).transform).toBeDefined();
+  await act(() => jest.advanceTimersByTimeAsync(Math.floor(duration / 2)));
+  expect(styles(panel()).opacity ?? 1).toBe(1);
 });
 
 it('S11 fades from full opacity when a close interrupts drawer entry', async () => {
-  const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
-  const timing = jest.spyOn(Animated, 'timing').mockReturnValue({
-    start,
-    stop: jest.fn(),
-    reset: jest.fn(),
-  });
+  const timing = mockJavaScriptAnimations();
   const panel = () => first(hosts('View').filter((node) => node.props.role === 'dialog'));
   await renderOverlay(drawer(), { motion: true });
-  const progress = timing.mock.lastCall?.[0];
-  if (!(progress instanceof Animated.Value)) throw new Error('Missing drawer motion value');
-  await act(() => {
-    progress.setValue(0.5);
-  });
+  const duration = timing.mock.lastCall?.[1].duration;
+  if (!duration) throw new Error('Missing drawer entrance duration');
+  await act(() => jest.advanceTimersByTimeAsync(Math.floor(duration / 2)));
   expect(styles(panel()).opacity ?? 1).toBe(1);
 
+  await fireEvent(modal(), 'show');
   await fireEvent.press(action('Close'));
   expect(modal().props.visible).toBe(true);
   expect(styles(panel()).opacity).toBe(1);
-  const fade = timing.mock.calls.at(-2)?.[0];
-  if (!(fade instanceof Animated.Value)) throw new Error('Missing drawer exit fade');
-  expect(fade).not.toBe(progress);
-  expect(timing).toHaveBeenLastCalledWith(progress, expect.objectContaining({ toValue: 0 }));
-  await act(() => {
-    fade.setValue(0.5);
-  });
-  expect(styles(panel()).opacity).toBe(0.5);
 
-  await act(() => start.mock.lastCall?.[0]?.({ finished: true }));
+  await act(() => jest.advanceTimersByTimeAsync(Math.floor(duration / 2)));
+  expect(modal().props.visible).toBe(true);
+  expect(styles(panel()).opacity).toBeGreaterThan(0);
+  expect(styles(panel()).opacity).toBeLessThan(1);
+
+  await act(() => jest.advanceTimersByTimeAsync(duration));
   expect(screen.queryByText(heading, { includeHiddenElements: true })).toBeNull();
 });
 
@@ -246,6 +266,7 @@ it('S16 a scrim touch that ends inside the measured drawer never reaches the clo
   const close = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>();
   measurePanel(50, 50, 200, 300);
   await renderOverlay(drawer({ onKiClose: close }));
+  await fireEvent(modal(), 'show');
   await fireEvent.press(scrim(), { nativeEvent: { locationX: 51, locationY: 110 } });
   expect(close).not.toHaveBeenCalled();
   await fireEvent.press(scrim(), { nativeEvent: { locationX: 25, locationY: 110 } });

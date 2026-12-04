@@ -3,7 +3,8 @@ import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
-const snapshot = 'packages/elements/generated/public-api/index.json';
+const directory = 'packages/elements/generated/public-api';
+const snapshot = `${directory}/index.json`;
 
 export function readPublishedElementsNamespaces(root = workspace) {
   return readPublishedElementsSignatures(root).releasedNamespaces;
@@ -45,10 +46,17 @@ export function readPublishedElementsSignatures(root = workspace) {
     if (elements?.version !== version) {
       throw new Error(`The elements API snapshot at ${tag} does not match release ${version}`);
     }
-    return elements;
+    const componentDirectory = `${directory}/components/`;
+    const paths = git('ls-tree', '-r', '--name-only', tag, '--', componentDirectory)
+      .split('\n')
+      .filter((path) => path.endsWith('.json'));
+    const componentSymbols = paths.length
+      ? readComponentSymbols(root, tag, paths, componentDirectory)
+      : {};
+    return { elements, componentSymbols };
   }
 
-  const elements = readRelease(latestTag);
+  const { elements, componentSymbols } = readRelease(latestTag);
   const releasedNamespaces = {};
   for (const [entry, module] of Object.entries(elements.modules ?? {})) {
     const interfaces = Object.entries(module.symbols ?? {}).filter(([, symbol]) =>
@@ -65,10 +73,8 @@ export function readPublishedElementsSignatures(root = workspace) {
     }
     releasedNamespaces[entry] = { ...releasedNamespaces[entry], Components, JSX };
   }
-  const classes = Object.entries(elements.modules?.['.']?.symbols ?? {}).filter(([, symbol]) =>
-    symbol.signature.startsWith('export declare class '),
-  );
-  releasedNamespaces['.'] = { ...releasedNamespaces['.'], ...Object.fromEntries(classes) };
+  Object.assign(releasedNamespaces, componentSymbols);
+  releasedNamespaces['.'] = elements.modules?.['.']?.symbols ?? {};
   const releases = new Map();
   function previousPublishedSignature(subpath, symbol) {
     const current = releasedNamespaces[subpath]?.[symbol];
@@ -78,10 +84,36 @@ export function readPublishedElementsSignatures(root = workspace) {
         const published = git('ls-tree', tag, '--', snapshot).length > 0;
         releases.set(tag, published ? readRelease(tag) : undefined);
       }
-      const previous = releases.get(tag)?.modules?.[subpath]?.symbols?.[symbol];
+      const release = releases.get(tag);
+      const previous =
+        release?.componentSymbols[subpath]?.[symbol] ??
+        release?.elements.modules?.[subpath]?.symbols?.[symbol];
       if (!isDeepStrictEqual(previous, current)) return previous;
     }
     return undefined;
   }
   return { releasedNamespaces, previousPublishedSignature };
+}
+
+function readComponentSymbols(root, tag, paths, directory) {
+  const output = execFileSync('git', ['cat-file', '--batch'], {
+    cwd: root,
+    input: paths.map((path) => `${tag}:${path}\n`).join(''),
+    maxBuffer: 32 * 1024 * 1024,
+  });
+  const published = {};
+  let offset = 0;
+  for (const path of paths) {
+    const headerEnd = output.indexOf(10, offset);
+    const header = /^\w+ blob (\d+)$/u.exec(output.toString('utf8', offset, headerEnd));
+    if (!header) throw new Error(`The elements API snapshot at ${tag} is missing ${path}`);
+    const start = headerEnd + 1;
+    const end = start + Number(header[1]);
+    const { modules } = JSON.parse(output.toString('utf8', start, end));
+    if (modules?.symbols) {
+      published[`./${path.slice(directory.length, -'.json'.length)}`] = modules.symbols;
+    }
+    offset = end + 1;
+  }
+  return published;
 }

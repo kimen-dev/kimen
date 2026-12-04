@@ -755,33 +755,103 @@ describe('ki-dialog in a real browser', () => {
     await expect.poll(() => dismissals).toEqual(openings);
   });
 
-  it('S19 announces both openings when native autofocus closes A and reopens B', async () => {
+  it('S1 S19 discards a beforetoggle veto and closes the next presentation with its own ID', async () => {
     cleanup();
-    const el = await mountDialog({}, document.body, '<button autofocus>Stay</button>');
-    const button = requireEl(el, 'button');
-    const events: [string, number][] = [];
+    const el = await mountDialog();
+    const dialog = internalDialog(el);
+    const opened: number[] = [];
+    const closed: number[] = [];
     el.addEventListener('ki-open', (event) => {
-      events.push(['open', (event as KiOpenEvent).detail.openingId]);
+      opened.push((event as KiOpenEvent).detail.openingId);
     });
     el.addEventListener('ki-close', (event) => {
-      events.push(['close', (event as KiCloseEvent).detail.openingId]);
+      closed.push((event as KiCloseEvent).detail.openingId);
     });
-    button.addEventListener(
-      'focus',
-      () => {
-        el.open = false;
-        el.open = true;
+    dialog.addEventListener(
+      'beforetoggle',
+      (event) => {
+        event.preventDefault();
       },
       { once: true },
     );
 
     await el.show();
+    expect(dialog.open).toBe(false);
+    expect(dialog.matches(':modal')).toBe(false);
+    expect(el.open).toBe(false);
+    expect(opened).toEqual([]);
 
-    await expect.poll(() => events.map(([type]) => type)).toEqual(['open', 'open', 'close']);
-    expect(events[0]?.[1]).toBe(events[2]?.[1]);
-    expect(events[1]?.[1]).not.toBe(events[0]?.[1]);
+    await el.close();
+    await openDialog(el);
+    expect(opened).toEqual([1]);
+    await el.close();
+    await expect.poll(() => closed).toEqual([1]);
+  });
+
+  it.each(['host', 'native'] as const)(
+    'S19 announces both openings when autofocus closes A through %s',
+    async (path) => {
+      cleanup();
+      const el = await mountDialog({}, document.body, '<button autofocus>Stay</button>');
+      const button = requireEl(el, 'button');
+      const events: [string, number][] = [];
+      el.addEventListener('ki-open', (event) => {
+        events.push(['open', (event as KiOpenEvent).detail.openingId]);
+      });
+      el.addEventListener('ki-close', (event) => {
+        events.push(['close', (event as KiCloseEvent).detail.openingId]);
+      });
+      button.addEventListener(
+        'focus',
+        () => {
+          if (path === 'native') internalDialog(el).close();
+          else el.open = false;
+          el.open = true;
+        },
+        { once: true },
+      );
+
+      await el.show();
+
+      await expect.poll(() => events.map(([type]) => type)).toEqual(['open', 'open', 'close']);
+      expect(events[0]?.[1]).toBe(events[2]?.[1]);
+      expect(events[1]?.[1]).not.toBe(events[0]?.[1]);
+      expect(internalDialog(el).matches(':modal')).toBe(true);
+      expect(activeElementDeep()).toBe(button);
+    },
+  );
+
+  it('S8 S19 discards the invoker of a command canceled before its render', async () => {
+    cleanup();
+    const el = await mountDialog();
+    const a = document.createElement('button');
+    a.textContent = 'Open A';
+    const b = document.createElement('button');
+    b.textContent = 'Open B';
+    document.body.prepend(a, b);
+
+    a.focus();
+    el.heading = 'Decision A';
+    const command = Object.assign(new Event('command', { cancelable: true }), {
+      command: 'show-modal',
+      source: a,
+    });
+    el.dispatchEvent(command);
+    expect(el.open).toBe(true);
+    expect(internalDialog(el).open).toBe(false);
+    const canceled = el.close();
+
+    b.focus();
+    el.heading = 'Decision B';
+    const shown = el.show();
+    await Promise.all([canceled, shown]);
     expect(internalDialog(el).matches(':modal')).toBe(true);
-    expect(activeElementDeep()).toBe(button);
+    const closed = new Promise((resolve) => {
+      el.addEventListener('ki-close', resolve, { once: true });
+    });
+    await el.close();
+    await closed;
+    expect(activeElementDeep()).toBe(b);
   });
 
   it('S15 a dialog closed while out of the document is closed when it returns and reports it once', async () => {
@@ -1115,6 +1185,45 @@ describe('ki-dialog in a real browser', () => {
       }
     },
   );
+
+  it('S23 S24 traverses an interior player beside a separated image-map link', async () => {
+    cleanup();
+    const source = new URL('../src/components/ki-audio/fixtures/three-tones.wav', import.meta.url);
+    const el = await mountDialog(
+      {},
+      document.body,
+      `
+      <button tabindex="0">Start</button>
+      <img alt="Venue map" width="64" height="64" usemap="#venue"
+        src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJklEQVR42mNIKFmBFblFtGBFDKMaaKKhZ84RrMjEKQUrGtVAEw0AykRZEK3RLr0AAAAASUVORK5CYII=">
+      <audio src="${source.href}" controls tabindex="0"></audio>
+      <button tabindex="0">End</button>
+      <map name="venue">
+        <area alt="Hall" shape="rect" coords="0,0,64,64" href="#hall" tabindex="0">
+      </map>`,
+    );
+    const player = el.querySelector('audio');
+    if (!player) throw new Error('Missing native player');
+    const start = requireEl(el, 'button:first-child');
+    const end = requireEl(el, 'button:nth-of-type(2)');
+    const area = requireEl(el, 'area');
+    await el.querySelector('img')?.decode();
+    await openDialog(el);
+    await waitFor(() => player.readyState >= HTMLMediaElement.HAVE_METADATA, 'player has loaded');
+
+    for (const backward of [false, true]) {
+      (backward ? end : start).focus();
+      if (!backward) await tabTo(area);
+      await tabTo(player, backward);
+      await tabTo(player, backward);
+      for (let step = 0; step < 20 && activeElementDeep() === player; step++) {
+        await userEvent.tab({ shift: backward });
+      }
+      expect(activeElementDeep()).toBe(backward ? area : end);
+      if (backward) await tabTo(start, true);
+    }
+    await el.close();
+  });
 
   it('S24 visits an image-map link before the button between its image and map', async () => {
     cleanup();

@@ -855,6 +855,42 @@ test('[S10] reads event detail signatures from the protected release', () => {
   );
 });
 
+test('[S10] uses the published component shard when only a direct import changes', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface({ elementsVersion: '0.0.0' });
+  const subpath = './ki-dialog';
+  const module = {
+    target: './dist/components/ki-dialog.js',
+    declaration: './dist/components/ki-dialog.d.ts',
+    symbols: {},
+  };
+  surface.packages[elementsPackage].modules = { [subpath]: module };
+  const baseline = createPublicApiSnapshot(surface);
+  const releasedNamespaces = readPublishedElementsNamespaces();
+
+  Object.assign(module.symbols, releasedNamespaces[subpath]);
+  for (const [type, expected] of [
+    ['KiDialogCloseReason', 'minor'],
+    ['string', 'major'],
+  ]) {
+    module.symbols.KiDialogCloseDetail = {
+      kinds: ['type'],
+      signature: `interface KiDialogCloseDetail {
+    reason: ${type};
+    openingId?: number;
+}`,
+    };
+    const publishedDialogOnly = { [subpath]: releasedNamespaces[subpath] };
+    const candidate = createPublicApiSnapshot(surface);
+    assert.equal(
+      classifyPublicApiChange({ baseline, candidate, releasedNamespaces: publishedDialogOnly })
+        .release,
+      expected,
+      type,
+    );
+  }
+});
+
 test('[S10] bootstrap classifies namespace edits against the latest published signature', async () => {
   const {
     classifyPublicApiChange,

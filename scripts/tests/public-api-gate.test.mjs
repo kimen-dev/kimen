@@ -256,6 +256,12 @@ for (const [name, member, release, undersized] of publishedComponentsCases) {
         symbols: releasedNamespaces['./loader'],
       },
     };
+    for (const [subpath, symbols] of Object.entries(releasedNamespaces)) {
+      if (!subpath.startsWith('./ki-')) continue;
+      const componentTarget = `./dist/components/${subpath.slice(2)}.js`;
+      elements.exports[subpath] = publicExport(componentTarget);
+      elements.modules[subpath] = { target: componentTarget, declaration: null, symbols };
+    }
     const baseline = createPublicApiSnapshot(surface);
     const published = releasedNamespaces['./components'];
     const start = 'interface KiMenuAttributes {\n';

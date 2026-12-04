@@ -1,7 +1,7 @@
 // @native:ki-confirmation
 // @spec:098-ki-confirmation
 import { expect, it, jest } from '@jest/globals';
-import { act, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { KiConfirmation } from '@kimen/react-native/ki-confirmation';
 import { compositeTests } from './composite-support.js';
@@ -38,6 +38,9 @@ it.each(['android', 'ios'] as const)(
     const surface = () => first(hosts('View').filter((node) => node.props.role === 'dialog'));
     expect(styles(surface()).opacity ?? 1).toBe(1);
     const queued = action('Delete report').props.onAccessibilityTap as () => void;
+    await act(queued);
+    expect(approve).not.toHaveBeenCalled();
+    await fireEvent(modal(), 'show');
     const dismiss = action('Close').props.onAccessibilityTap as () => void;
 
     await act(() => {

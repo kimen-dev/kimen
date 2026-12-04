@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, jest } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
-import { AccessibilityInfo, AppState, View } from 'react-native';
+import { AccessibilityInfo, Animated, AppState, View } from 'react-native';
 
 import { KimenThemeProvider } from '@kimen/react-native/theme';
 import type { KimenThemeProviderProps, NativeComponentTag } from '@kimen/react-native/theme';
@@ -47,6 +47,14 @@ export function overlayTests(...tags: readonly NativeComponentTag[]) {
     renderOverlay: (node: ReactElement, settings?: Settings) =>
       render(overlayTheme(node, settings)),
   };
+}
+
+export function mockJavaScriptAnimations() {
+  jest.useFakeTimers();
+  const timing = Animated.timing;
+  return jest
+    .spyOn(Animated, 'timing')
+    .mockImplementation((value, options) => timing(value, { ...options, useNativeDriver: false }));
 }
 
 export function modal() {

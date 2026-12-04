@@ -912,6 +912,15 @@ const SSR_DOCUMENTED_EXAMPLES_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 91 },
 };
 
+// Confirmed Dialog presentations and interior media traversal increase the
+// combined bundles. Each exceeded cap gets 64 B above the bundled-zlib size.
+const DIALOG_CONFIRMED_PRESENTATION_SHARED_DELTAS = {
+  mcpApps: { raw: 1452, gzip: 330, brotli: 204 },
+  mcpServer: { raw: 1452, gzip: 319 },
+  pages: { tenComponents: 297 },
+  fullSheetPages: { tenComponents: 297 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1000,6 +1009,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DIALOG_PRESENTATION_REVIEW_SHARED_DELTAS,
     SELECT_CONTROL_STATE_MERGE_SHARED_DELTAS,
     SSR_DOCUMENTED_EXAMPLES_SHARED_DELTAS,
+    DIALOG_CONFIRMED_PRESENTATION_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
