@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["examples/**/*.tsx", "react-guide.browser.spec.tsx"]
+}

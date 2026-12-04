@@ -3,12 +3,20 @@ title: React integration
 description: Integrate Kimen web components with React forms, state, focus, overlays and split token stylesheets.
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import profileForm from '../../../../../../packages/react/tests/examples/profile-form.tsx?raw';
+import notifications from '../../../../../../packages/react/tests/examples/notifications.tsx?raw';
+import filters from '../../../../../../packages/react/tests/examples/filters.tsx?raw';
+import countryPicker from '../../../../../../packages/react/tests/examples/country-picker.tsx?raw';
+import archiveNotice from '../../../../../../packages/react/tests/examples/archive-notice.tsx?raw';
+
 This guide uses the client-side `@kimen/react` wrappers. Install
 `@kimen/react` and `@kimen/tokens` at the same version. Install
 `@kimen/elements` at that version too if you import its registration helpers,
 element types or individual glyphs directly. See
 [Framework integration](/docs/guides/frameworks/#react-wrapper) for React
-peers and TypeScript setup.
+peers and TypeScript setup. Load the core and the token sheets for the
+components each example renders, or import the full stylesheet.
 
 ## Submit forms with KiButton
 
@@ -38,48 +46,13 @@ that button to `requestSubmit()`.
 [HTML button types](https://html.spec.whatwg.org/multipage/form-elements.html#attr-button-type)
 
 This form accepts Enter from the name field, blocks an empty name and
-resets to its initial value. The Save button contributes `intent=save`.
-The icon action takes the same submit handler without the button intent.
+resets to its initial value. Starting with the release that includes the
+default-submitter fix (spec 003 S8), Enter activates the first submit button
+owned by the form, including a `KiButton`. With this layout both Enter and Save
+contribute `intent=save`. The icon action calls `requestSubmit()` without
+a submitter and uses the same handler without the button intent.
 
-```tsx
-import { type FormEvent, useRef, useState } from 'react';
-import { KiButton } from '@kimen/react/ki-button';
-import { KiIcon } from '@kimen/react/ki-icon';
-import { KiIconButton } from '@kimen/react/ki-icon-button';
-import { KiInput } from '@kimen/react/ki-input';
-import '@kimen/elements/icons/save';
-import '@kimen/tokens/css/core';
-import '@kimen/tokens/css/ki-button';
-import '@kimen/tokens/css/ki-icon';
-import '@kimen/tokens/css/ki-icon-button';
-import '@kimen/tokens/css/ki-input';
-
-export function ProfileForm() {
-  const form = useRef<HTMLFormElement>(null);
-  const [submission, setSubmission] = useState('');
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const submitter = (event.nativeEvent as SubmitEvent).submitter;
-    const data = new FormData(event.currentTarget, submitter);
-    const name = String(data.get('name') ?? '');
-    const intent = String(data.get('intent') ?? 'No submitter intent');
-    setSubmission(`${name} (${intent})`);
-  }
-
-  return (
-    <form ref={form} onSubmit={onSubmit} onReset={() => setSubmission('')}>
-      <KiInput name="name" label="Name" required />
-      <KiButton type="submit" name="intent" value="save">Save</KiButton>
-      <KiIconButton label="Save profile" onClick={() => form.current?.requestSubmit()}>
-        <KiIcon name="save" />
-      </KiIconButton>
-      <button type="reset">Reset</button>
-      <output>{submission}</output>
-    </form>
-  );
-}
-```
+<Code code={profileForm} lang="tsx" />
 
 ## Control KiSwitch from React state
 
@@ -102,21 +75,7 @@ the previous value to hold until approval, ask for approval before
 offering the toggle. For a commit listener, use the native event through
 the host ref. [Form events by control](https://github.com/kimen-dev/kimen/blob/main/packages/react/docs/form-events.md)
 
-```tsx
-import { useState } from 'react';
-import { KiSwitch } from '@kimen/react/ki-switch';
-import '@kimen/tokens/css/core';
-import '@kimen/tokens/css/ki-switch';
-
-export function Notifications() {
-  const [enabled, setEnabled] = useState(false);
-  return (
-    <KiSwitch checked={enabled} onInput={(event) => setEnabled(event.currentTarget.checked)}>
-      Email notifications
-    </KiSwitch>
-  );
-}
-```
+<Code code={notifications} lang="tsx" />
 
 ## Keep KiPopover state in sync
 
@@ -127,33 +86,7 @@ dismissal with `onKiClose={() => setOpen(false)}` so a later React commit
 does not reapply stale state. Mirror `onKiOpen` when the trigger can also
 open the popover.
 
-```tsx
-import { useId, useState } from 'react';
-import { KiInput } from '@kimen/react/ki-input';
-import { KiPopover } from '@kimen/react/ki-popover';
-import '@kimen/tokens/css/core';
-import '@kimen/tokens/css/ki-input';
-import '@kimen/tokens/css/ki-popover';
-
-export function Filters() {
-  const triggerId = useId();
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button id={triggerId} type="button">Filters</button>
-      <KiPopover
-        for={triggerId}
-        label="Incident filters"
-        open={open}
-        onKiOpen={() => setOpen(true)}
-        onKiClose={() => setOpen(false)}
-      >
-        <KiInput label="Owner" />
-      </KiPopover>
-    </>
-  );
-}
-```
+<Code code={filters} lang="tsx" />
 
 ## Navigate KiTabs
 
@@ -218,29 +151,7 @@ the enabled combobox button, which stays collapsed. Use the host
 method from your focus management code and test the result by role.
 See spec 005 S6 and [HTML focus delegation](https://html.spec.whatwg.org/multipage/interaction.html#focus-delegate).
 
-```tsx
-import { type ComponentRef, useRef } from 'react';
-import { KiOption } from '@kimen/react/ki-option';
-import { KiSelect } from '@kimen/react/ki-select';
-import '@kimen/tokens/css/core';
-import '@kimen/tokens/css/ki-option';
-import '@kimen/tokens/css/ki-select';
-
-export function CountryPicker() {
-  const select = useRef<ComponentRef<typeof KiSelect>>(null);
-  return (
-    <>
-      <button type="button" onClick={() => select.current?.focus({ preventScroll: true })}>
-        Focus country picker
-      </button>
-      <KiSelect label="Country">
-        <KiOption value="es">Spain</KiOption>
-        <KiOption value="fr">France</KiOption>
-      </KiSelect>
-    </>
-  );
-}
-```
+<Code code={countryPicker} lang="tsx" />
 
 ## Measure the open KiSelect listbox
 
@@ -262,6 +173,14 @@ toast when they activate it. Keep business deadlines such as Undo
 expiry in the host. At expiry, remove or disable the action as
 appropriate, or set `dismissed` to hide the toast. Programmatic
 dismissal via `dismissed` does not emit `ki-dismiss`.
+
+Mirror `onKiDismiss` into React state or remove the toast from your list
+when the user dismisses it. This keeps the next wrapper commit from
+reapplying `dismissed={false}`. Give each notice a stable key when
+rendering a list. Check the deadline again when the action runs to
+cover a timer that fires late.
+
+<Code code={archiveNotice} lang="tsx" />
 
 Passive toasts normally time out and pause while hovered or focused or
 while the document is hidden. To own the display lifetime of a passive
@@ -295,7 +214,7 @@ user flows before and after the change.
 
 | Existing pattern | Kimen pattern |
 | --- | --- |
-| React `onChange` drives a form value | Read live edits with `onInput`. For committed edits, use the control's composed `change` via its host ref, or its typed `onKi*` callback when the control defines one. |
+| React `onChange` drives a form value | Match the listener to the control. Use `onInput` for live edits from `KiInput` or `KiTextarea`, `onKiInput` for a `KiCombobox` query, and a native `change` listener on the host for committed edits where supported. [Form events by control](https://github.com/kimen-dev/kimen/blob/main/packages/react/docs/form-events.md) |
 | React state controls a field | Pass `value` or `checked` and update state when you accept the event. Include form reset in the state flow when React owns the value. |
 | A ref points to an inner input or button | Type the ref as the host, for example `ComponentRef<typeof KiInput>`. Read `ref.current?.value` for field data and use the host's public focus method after render. |
 | Application state drives overlay visibility | Pass `open` and mirror component-driven dismissal back into state. Check Escape and return focus. |
