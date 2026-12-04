@@ -9,12 +9,12 @@ import {
 } from '../../elements/src/components/ki-chart/chart-model.js';
 import { donutParts } from '../../elements/src/components/ki-chart/chart-donut.js';
 import {
-  drawBarList,
   drawPlot,
   plotContext,
   plotHeight,
   type PlotOptions,
 } from '../../elements/src/components/ki-chart/chart-plot.js';
+import { drawBarList } from '../../elements/src/components/ki-chart/chart-static-ranking.js';
 import { isSvgNode, svg, type SvgChild } from '../../elements/src/components/ki-chart/chart-svg.js';
 import type {
   ChartData,

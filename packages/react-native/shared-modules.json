@@ -103,5 +103,20 @@
   "tabs-selection": "packages/elements/src/components/ki-tabs/ki-tabs.selection.ts",
   "textarea-rows": "packages/elements/src/components/ki-textarea/ki-textarea.form.ts",
   "typeahead": "packages/elements/src/utils/typeahead.ts",
-  "url-scheme": "packages/elements/src/utils/url-scheme.ts"
+  "url-scheme": "packages/elements/src/utils/url-scheme.ts",
+  "chart-bar-list": "packages/elements/src/components/ki-chart/chart-bar-list.ts",
+  "chart-data": "packages/elements/src/components/ki-chart/chart-data.ts",
+  "chart-donut": "packages/elements/src/components/ki-chart/chart-donut.ts",
+  "chart-format": "packages/elements/src/components/ki-chart/chart-format.ts",
+  "chart-grid": "packages/elements/src/components/ki-chart/chart-grid.ts",
+  "chart-layout": "packages/elements/src/components/ki-chart/chart-layout.ts",
+  "chart-math": "packages/elements/src/components/ki-chart/chart-math.ts",
+  "chart-model": "packages/elements/src/components/ki-chart/chart-model.ts",
+  "chart-plot": "packages/elements/src/components/ki-chart/chart-plot.ts",
+  "chart-reading": "packages/elements/src/components/ki-chart/chart-reading.ts",
+  "chart-selection": "packages/elements/src/components/ki-chart/chart-selection.ts",
+  "chart-svg": "packages/elements/src/components/ki-chart/chart-svg.ts",
+  "chart-types": "packages/elements/src/components/ki-chart/chart-types.ts",
+  "table-selection": "packages/elements/src/components/ki-table/ki-table.selection.ts",
+  "table-sort": "packages/elements/src/components/ki-table/ki-table.sort.ts"
 }

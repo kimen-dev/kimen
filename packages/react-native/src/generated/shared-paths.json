@@ -316,6 +316,51 @@
       "#kimen-shared/url-scheme": [
         "../../../elements/src/utils/url-scheme.ts"
       ],
+      "#kimen-shared/chart-bar-list": [
+        "../../../elements/src/components/ki-chart/chart-bar-list.ts"
+      ],
+      "#kimen-shared/chart-data": [
+        "../../../elements/src/components/ki-chart/chart-data.ts"
+      ],
+      "#kimen-shared/chart-donut": [
+        "../../../elements/src/components/ki-chart/chart-donut.ts"
+      ],
+      "#kimen-shared/chart-format": [
+        "../../../elements/src/components/ki-chart/chart-format.ts"
+      ],
+      "#kimen-shared/chart-grid": [
+        "../../../elements/src/components/ki-chart/chart-grid.ts"
+      ],
+      "#kimen-shared/chart-layout": [
+        "../../../elements/src/components/ki-chart/chart-layout.ts"
+      ],
+      "#kimen-shared/chart-math": [
+        "../../../elements/src/components/ki-chart/chart-math.ts"
+      ],
+      "#kimen-shared/chart-model": [
+        "../../../elements/src/components/ki-chart/chart-model.ts"
+      ],
+      "#kimen-shared/chart-plot": [
+        "../../../elements/src/components/ki-chart/chart-plot.ts"
+      ],
+      "#kimen-shared/chart-reading": [
+        "../../../elements/src/components/ki-chart/chart-reading.ts"
+      ],
+      "#kimen-shared/chart-selection": [
+        "../../../elements/src/components/ki-chart/chart-selection.ts"
+      ],
+      "#kimen-shared/chart-svg": [
+        "../../../elements/src/components/ki-chart/chart-svg.ts"
+      ],
+      "#kimen-shared/chart-types": [
+        "../../../elements/src/components/ki-chart/chart-types.ts"
+      ],
+      "#kimen-shared/table-selection": [
+        "../../../elements/src/components/ki-table/ki-table.selection.ts"
+      ],
+      "#kimen-shared/table-sort": [
+        "../../../elements/src/components/ki-table/ki-table.sort.ts"
+      ],
       "#kimen-glyph/*": [
         "../../../elements/icons/*.js"
       ],
@@ -363,6 +408,9 @@
       ],
       "@kimen/react-native/theme/onmars/ki-carousel-item": [
         "./tokens/onmars/ki-carousel-item.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-chart": [
+        "./tokens/onmars/ki-chart.ts"
       ],
       "@kimen/react-native/theme/onmars/ki-checkbox": [
         "./tokens/onmars/ki-checkbox.ts"
@@ -604,6 +652,9 @@
       "@kimen/react-native/theme/onmars/ki-tab-panel": [
         "./tokens/onmars/ki-tab-panel.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-table": [
+        "./tokens/onmars/ki-table.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-tabs": [
         "./tokens/onmars/ki-tabs.ts"
       ],
@@ -699,6 +750,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-carousel-item": [
         "./tokens/material3/ki-carousel-item.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-chart": [
+        "./tokens/material3/ki-chart.ts"
       ],
       "@kimen/react-native/theme/material3/ki-checkbox": [
         "./tokens/material3/ki-checkbox.ts"
@@ -939,6 +993,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-tab-panel": [
         "./tokens/material3/ki-tab-panel.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-table": [
+        "./tokens/material3/ki-table.ts"
       ],
       "@kimen/react-native/theme/material3/ki-tabs": [
         "./tokens/material3/ki-tabs.ts"
