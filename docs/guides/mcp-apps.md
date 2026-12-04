@@ -320,9 +320,11 @@ looks the same as the full document. The full document is unchanged.
 
 ## Inside the surface: the bridge
 
-The bundled document wires itself. Reach for `createSurfaceBridge` when you
-build a **custom** surface document — for example one that renders another
-theme or your own registered catalog — and need the same guarantees:
+The bundled document wires itself. Use `createSurfaceBridge` to wire the
+MCP Apps lifecycle in a document you build with your own stylesheet.
+The bridge validates and renders against Kimen’s built-in catalog.
+For a registered consumer catalog in a regular web surface, see
+[Your components with Kimen](https://kimen.dev/docs/guides/your-components/).
 
 ```ts
 import { createSurfaceBridge } from '@kimen/adapter-mcp-apps';
