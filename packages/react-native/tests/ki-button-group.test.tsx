@@ -2,7 +2,7 @@
 // @spec:083-ki-button-group
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, within } from '@testing-library/react-native';
-import { View } from 'react-native';
+import { Animated, View } from 'react-native';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiButtonGroup } from '@kimen/react-native/ki-button-group';
 import { KiIcon } from '@kimen/react-native/ki-icon';
@@ -13,11 +13,15 @@ import { KiMenu } from '@kimen/react-native/ki-menu';
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
 import { tokens as menu } from '@kimen/react-native/theme/onmars/ki-menu';
+import { tokens as menuMaterial } from '@kimen/react-native/theme/material3/ki-menu';
 import { tokens as menuItem } from '@kimen/react-native/theme/onmars/ki-menu-item';
+import { tokens as menuItemMaterial } from '@kimen/react-native/theme/material3/ki-menu-item';
 import { tokens as tooltip } from '@kimen/react-native/theme/onmars/ki-tooltip';
+import { tokens as tooltipMaterial } from '@kimen/react-native/theme/material3/ki-tooltip';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-button-group';
+import { tokens as tokensMaterial } from '@kimen/react-native/theme/material3/ki-button-group';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
-import { layout, measureFrames } from './overlay-support.js';
+import { layout, measureFrames, overlayTests } from './overlay-support.js';
 import { first, hosts, state, styles } from './support.js';
 
 const groups = [tokens];
@@ -101,9 +105,15 @@ it('S5 S6 S7 S8 S9 S11 leaves platform focus to individually named actions', asy
 });
 
 it('S4 joins the menu anchor to Save and activates only the requested action', async () => {
+  const { renderOverlay } = overlayTests(
+    [tokens, tokensMaterial],
+    [menu, menuMaterial],
+    [menuItem, menuItemMaterial],
+  );
+  const animation = jest.spyOn(Animated, 'timing');
   const save = jest.fn();
   const select = jest.fn();
-  await renderNavigation(
+  await renderOverlay(
     <KiButtonGroup label="Saving" attached size="lg">
       <KiButton variant="primary" onClick={save}>
         Save
@@ -119,7 +129,6 @@ it('S4 joins the menu anchor to Save and activates only the requested action', a
         <KiMenuItem value="copy">Save a copy</KiMenuItem>
       </KiMenu>
     </KiButtonGroup>,
-    [...groups, menu, menuItem],
   );
   const primary = () => screen.getByRole('button', { name: 'Save' });
   const trigger = () => screen.getByRole('button', { name: 'More save options' });
@@ -147,12 +156,14 @@ it('S4 joins the menu anchor to Save and activates only the requested action', a
   expect(state(trigger()).expanded).toBe(false);
   await fireEvent.press(primary());
   expect(save).toHaveBeenCalledTimes(1);
+  expect(animation).not.toHaveBeenCalled();
 });
 
 it('S10 shows the tooltip on focus while keeping the toggle named and pressed', async () => {
+  const { renderOverlay } = overlayTests([tokens, tokensMaterial], [tooltip, tooltipMaterial]);
   measureFrames([50, 180, 44, 44]);
   const change = jest.fn();
-  await renderNavigation(
+  await renderOverlay(
     <KiButtonGroup label="Formatting" toolbar>
       <KiTooltip label="Bold">
         <KiIconButton label="Bold" toggle selected onKiChange={change}>
@@ -160,13 +171,16 @@ it('S10 shows the tooltip on focus while keeping the toggle named and pressed', 
         </KiIconButton>
       </KiTooltip>
     </KiButtonGroup>,
-    [...groups, tooltip],
   );
   const bold = screen.getByRole('togglebutton', { name: 'Bold' });
   expect(state(bold).checked).toBe(true);
   await fireEvent(bold, 'focus');
-  const preview = screen.getByTestId('kimen-tooltip-preview', { includeHiddenElements: true });
-  await fireEvent(preview, 'layout', layout(60, 30));
-  expect(within(preview).getByText('Bold', { includeHiddenElements: true })).toBeOnTheScreen();
+  const preview = () =>
+    screen.getByTestId('kimen-tooltip-preview', { includeHiddenElements: true });
+  await fireEvent(preview(), 'layout', layout(60, 30));
+  expect(styles(preview()).opacity).toBe(1);
+  expect(within(preview()).getByText('Bold', { includeHiddenElements: true })).toBeOnTheScreen();
   expect(change).not.toHaveBeenCalled();
+  await fireEvent(bold, 'blur');
+  expect(screen.queryByTestId('kimen-tooltip-preview', { includeHiddenElements: true })).toBeNull();
 });
