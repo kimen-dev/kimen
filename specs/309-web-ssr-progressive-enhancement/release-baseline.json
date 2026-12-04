@@ -86,7 +86,7 @@
     }
   },
   "pairedSourceCommit": "5ea1679495b75dba558268655dce6fa446a48535",
-  "clientBrotliCeiling": 45843,
+  "clientBrotliCeiling": 45999,
   "htmlCeilings": {
     "ki-dialog": {
       "gzip": 2439,

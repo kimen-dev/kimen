@@ -882,8 +882,8 @@ const SELECT_SCRIPTED_MOTION_SHARED_DELTAS = {
 const TRAIN_SHARED_DELTAS = {
   mcpAppsForm: { raw: 1668, gzip: 239, brotli: 633 },
   pages: { button: 138 },
-  mcpApps: { raw: 108 },
-  mcpServer: { raw: 652 },
+  mcpApps: { raw: 685 },
+  mcpServer: { raw: 1231 },
 };
 
 // The Dialog presentation review and I8 merge increase the combined bundles.

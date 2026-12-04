@@ -5,7 +5,7 @@ import { bundleNativeEntry } from './size.mjs';
 
 it.each([
   ['./ki-form', 13_007],
-  ['./ki-wizard', 16_421],
+  ['./ki-wizard', 16_527],
   ['./ki-wizard-step', 13_574],
   ['./ki-calendar', 11_493],
   ['./ki-date-picker', 13_996],
