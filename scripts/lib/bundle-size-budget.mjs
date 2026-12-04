@@ -494,16 +494,15 @@ const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
 };
 
 // Form default activation, Dialog focus and Select ARIA run in the shared web
-// bundles. With rendered focus checks and bundled zlib, MCP Apps measures
-// 1,989,258 B raw and 356,176 B Brotli. MCP startup measures 4,432,034 B raw
-// and 757,216 B Brotli. The ten-component page measures 49,307 B Brotli
-// with split tokens and 61,165 B with the full sheet. Keep 64 B above each
-// of these measurements and above the exceeded per-component Brotli caps.
+// bundles. With bundled zlib, MCP Apps now measures 1,989,495 B raw and MCP
+// startup measures 4,432,271 B raw and 757,579 B Brotli. The ten-component
+// page measures 49,413 B Brotli with split tokens and 61,271 B with the full
+// sheet. Keep 64 B above these measurements and each exceeded component cap.
 const FORMS_DIALOG_SELECT_SHARED_DELTAS = {
-  mcpApps: { raw: 1432, brotli: 103 },
-  mcpServer: { raw: 1431, brotli: 102 },
-  pages: { tenComponents: 71 },
-  fullSheetPages: { tenComponents: 281 },
+  mcpApps: { raw: 1669, brotli: 103 },
+  mcpServer: { raw: 1668, brotli: 465 },
+  pages: { tenComponents: 177 },
+  fullSheetPages: { tenComponents: 387 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
