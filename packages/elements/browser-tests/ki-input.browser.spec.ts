@@ -8,11 +8,17 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiButton } from '../dist/components/ki-button.js';
+import { defineCustomElement as defineKiCodeInput } from '../dist/components/ki-code-input.js';
+import { defineCustomElement as defineKiCombobox } from '../dist/components/ki-combobox.js';
+import { defineCustomElement as defineKiDatePicker } from '../dist/components/ki-date-picker.js';
 import { defineCustomElement as defineKiIcon } from '../dist/components/ki-icon.js';
 import { defineCustomElement } from '../dist/components/ki-input.js';
+import { defineCustomElement as defineKiNumberInput } from '../dist/components/ki-number-input.js';
 import { defineCustomElement as defineKiOption } from '../dist/components/ki-option.js';
+import { defineCustomElement as defineKiSearch } from '../dist/components/ki-search.js';
 import { defineCustomElement as defineKiSelect } from '../dist/components/ki-select.js';
 import { defineCustomElement as defineKiTextarea } from '../dist/components/ki-textarea.js';
+import { defineCustomElement as defineKiTimeInput } from '../dist/components/ki-time-input.js';
 import { expectAccessible, parkPointer } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { reactGuideExample, recordGuideSubmissions } from './doc-react-guide';
@@ -34,6 +40,13 @@ beforeAll(() => {
   defineCustomElement();
   defineKiIcon();
   defineKiButton();
+  defineKiCodeInput();
+  defineKiCombobox();
+  defineKiDatePicker();
+  defineKiNumberInput();
+  defineKiSearch();
+  defineKiTextarea();
+  defineKiTimeInput();
 });
 
 function ensureTokens(): void {
@@ -718,17 +731,41 @@ describe('ki-input in a real browser', () => {
       fields: [['ki-input', { label: 'Backup email' }]],
       submits: false,
     },
+    ...[
+      'ki-code-input',
+      'ki-combobox',
+      'ki-date-picker',
+      'ki-number-input',
+      'ki-search',
+      'ki-time-input',
+    ].map((tag) => ({
+      description: tag,
+      fields: [[tag, { label: 'Second field' }]] satisfies [string, Record<string, string>][],
+      submits: false,
+    })),
+    {
+      description: 'externally associated Kimen number input',
+      fields: [['ki-number-input', { form: 'implicit-owner' }]],
+      external: true,
+      submits: false,
+    },
     {
       description: 'field owned by another form',
       fields: [['input', { type: 'text', form: 'different-owner' }]],
       submits: true,
     },
     {
-      description: 'checkbox, range and textarea',
+      description: 'Kimen number input owned by another form',
+      fields: [['ki-number-input', { form: 'different-owner' }]],
+      submits: true,
+    },
+    {
+      description: 'checkbox, range and multiline fields',
       fields: [
         ['input', { type: 'checkbox' }],
         ['input', { type: 'range' }],
         ['textarea', {}],
+        ['ki-textarea', {}],
       ],
       submits: true,
     },
@@ -1081,7 +1118,6 @@ describe('narrow form columns (#348)', () => {
   beforeAll(() => {
     defineKiOption();
     defineKiSelect();
-    defineKiTextarea();
     ensureTokens();
     ensureMaterial3Tokens();
   });

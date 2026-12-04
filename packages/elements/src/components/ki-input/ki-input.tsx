@@ -16,7 +16,7 @@ import {
 } from '../../utils/counted-field-message';
 import { fieldCountAnnouncement, normalizeLengthLimit } from '../../utils/field-count';
 import { fieldInvalid, fieldText, fieldValidationMessage } from '../../utils/field-message';
-import { implicitSubmitHandlers } from '../../utils/implicit-submit';
+import { blocksImplicitSubmission, implicitSubmitHandlers } from '../../utils/implicit-submit';
 import { LabelHint } from '../../utils/label-hint';
 import { normalizeKiButtonType } from '../ki-button/ki-button.form';
 import { normalizeKiInputType } from './ki-input.form';
@@ -61,31 +61,10 @@ function defaultSubmitter(form: HTMLFormElement): HTMLElement | null {
   return null;
 }
 
-// HTML lists these input states as blockers even if the field is disabled or readonly.
-const blockingInputTypes = new Set([
-  'text',
-  'search',
-  'tel',
-  'url',
-  'email',
-  'password',
-  'date',
-  'month',
-  'week',
-  'time',
-  'datetime-local',
-  'number',
-]);
-
 function hasMultipleBlockingFields(form: HTMLFormElement): boolean {
   let blockers = 0;
   for (const field of ownedControls(form)) {
-    if (
-      field.localName === 'ki-input' ||
-      (field instanceof HTMLInputElement && blockingInputTypes.has(field.type))
-    ) {
-      if (++blockers === 2) return true;
-    }
+    if (blocksImplicitSubmission(field) && ++blockers === 2) return true;
   }
   return false;
 }

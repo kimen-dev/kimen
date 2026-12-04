@@ -57,36 +57,56 @@ it('S2: the locale supplies week order and arrows move the day focus', async () 
   );
 });
 
-it('S2 resolves subdivision aliases and ignores invalid overrides in rendered headings', async () => {
-  const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
-  Reflect.deleteProperty(Intl, 'Locale');
-  const canonicalize = vi
-    .spyOn(Intl, 'getCanonicalLocales')
-    .mockImplementation((tag) => [String(tag)]);
-  const supported = vi
-    .spyOn(Intl.DateTimeFormat, 'supportedLocalesOf')
-    .mockImplementation((tag) => [String(tag)]);
-  try {
-    const element = calendar('view="week"');
-    const heading = page.getByRole('columnheader').first();
-    await expect.element(heading).toHaveAccessibleName('Monday');
-    for (const locale of [
-      'en-GB-u-rg-cn71',
-      'en-US-u-rg-gbfoo',
-      'en-US-u-rg-419zzzz',
-      'en-u-sd-gbfoo',
-    ]) {
-      element.setAttribute('locale', 'en-GB');
-      await expect.element(heading).toHaveAccessibleName('Monday');
-      element.setAttribute('locale', locale);
-      await expect.element(heading).toHaveAccessibleName('Sunday');
+it.each(['absent', 'getWeekInfo', 'weekInfo'] as const)(
+  'S2 resolves subdivision aliases and ignores invalid overrides with week info %s',
+  async (api) => {
+    const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
+    class LocaleWithMethod {
+      getWeekInfo() {
+        return { firstDay: 1 };
+      }
     }
-  } finally {
-    canonicalize.mockRestore();
-    supported.mockRestore();
-    if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
-  }
-});
+    class LocaleWithGetter {
+      get weekInfo() {
+        return { firstDay: 1 };
+      }
+    }
+    if (api === 'absent') Reflect.deleteProperty(Intl, 'Locale');
+    else {
+      Object.defineProperty(Intl, 'Locale', {
+        ...descriptor,
+        value: api === 'getWeekInfo' ? LocaleWithMethod : LocaleWithGetter,
+      });
+    }
+    const canonicalize = vi
+      .spyOn(Intl, 'getCanonicalLocales')
+      .mockImplementation((tag) => [String(tag)]);
+    const supported = vi
+      .spyOn(Intl.DateTimeFormat, 'supportedLocalesOf')
+      .mockImplementation((tag) => [String(tag)]);
+    try {
+      const element = calendar('view="week"');
+      const heading = page.getByRole('columnheader').first();
+      await expect.element(heading).toHaveAccessibleName('Monday');
+      for (const locale of [
+        'en-GB-u-rg-cn71',
+        'en-US-u-rg-gbfoo',
+        'en-US-u-rg-419zzzz',
+        'en-u-sd-gbfoo',
+      ]) {
+        element.setAttribute('locale', 'en-GB');
+        await expect.element(heading).toHaveAccessibleName('Monday');
+        element.setAttribute('locale', locale);
+        await expect.element(heading).toHaveAccessibleName('Sunday');
+      }
+    } finally {
+      canonicalize.mockRestore();
+      supported.mockRestore();
+      if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
+      else Reflect.deleteProperty(Intl, 'Locale');
+    }
+  },
+);
 
 it('S3: an event button exposes its title and time', async () => {
   calendar();

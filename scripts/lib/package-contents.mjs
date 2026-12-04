@@ -122,6 +122,12 @@ export const packageContentRules = Object.freeze({
     // unpacked with bundled zlib. Keep 64 B above each measurement.
     // With I8 merged, the combined tarball measures 1,372,022 B packed and
     // 5,568,025 B unpacked. Keep 64 B above the measurements.
+    // The web component fixes measure 1_372_360 B packed and 5_566_586 B
+    // unpacked with bundled zlib. Each cap adds 64 B.
+    // The compact CLDR validity data and rail styles bring the tarball to
+    // 1_381_136 B packed and 5_581_583 B unpacked. Keep 64 B above each.
+    // The form and week-data fixes bring it to 1_381_270 B packed and
+    // 5_581_953 B unpacked with bundled zlib. Each cap adds 64 B.
     // The integration train uses the pinned gzip measurement and 64 B over each overrun.
     budget: Object.freeze({ packed: 1_430_380, unpacked: 5_607_980 }),
   }),

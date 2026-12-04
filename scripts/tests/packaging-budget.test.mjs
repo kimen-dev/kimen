@@ -564,10 +564,10 @@ test('number-input Brotli limits reject both audited regression sizes', () => {
   assert.ok(standaloneBytes - SSR_CLIENT_BROTLI_ALLOWANCE < 12_192);
 });
 
-test('calendar consumer caps keep the reviewed Brotli headroom', async () => {
+test('calendar and form consumer caps reserve 64 bytes above their reviewed Brotli measurements', async () => {
   const measurements = {
     'ki-calendar': [25_176, 34_494],
-    'ki-date-picker': [13_951, 20_433 + SSR_CLIENT_BROTLI_ALLOWANCE],
+    'ki-date-picker': [14_021, 20_613 + SSR_CLIENT_BROTLI_ALLOWANCE],
     'ki-form': [43_260, 52_448],
     'ki-wizard': [44_015, 53_202],
   };

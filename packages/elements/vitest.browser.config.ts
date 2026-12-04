@@ -49,6 +49,12 @@ if (!supportedBrowsers.some((browser) => browser === configuredBrowser)) {
 }
 
 const browser = configuredBrowser as SupportedBrowser;
+const subdivisionChunk = /\/ki-date-picker\.subdivisions\.js(?:\?|$)/u;
+interface SubdivisionChunkHold {
+  requested: boolean;
+  release?: () => void;
+}
+const subdivisionChunkHolds = new WeakMap<Page, SubdivisionChunkHold>();
 const pointerCapabilitySpec = 'browser-tests/pointer-capability.browser.spec.ts';
 const overlayArrowSpec = 'browser-tests/overlay-arrow-seam.browser.spec.ts';
 const browserSpecPatterns = (suffix: string): string[] =>
@@ -323,6 +329,26 @@ export default defineConfig({
               origin: new URL(page.url()).origin,
             });
           }
+        }),
+        holdDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }) => {
+          const hold: SubdivisionChunkHold = { requested: false };
+          const held = new Promise<void>((release) => {
+            hold.release = release;
+          });
+          subdivisionChunkHolds.set(page, hold);
+          await page.route(subdivisionChunk, async (route) => {
+            hold.requested = true;
+            await held;
+            await route.continue();
+          });
+        }),
+        datePickerSubdivisionChunkRequested: defineBrowserCommand(({ page }) => {
+          return subdivisionChunkHolds.get(page)?.requested ?? false;
+        }),
+        releaseDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }) => {
+          subdivisionChunkHolds.get(page)?.release?.();
+          subdivisionChunkHolds.delete(page);
+          await page.unroute(subdivisionChunk);
         }),
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {
           const button = iframe.getByRole('button', { name, exact: true });

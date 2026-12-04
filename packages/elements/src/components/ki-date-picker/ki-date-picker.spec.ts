@@ -140,16 +140,16 @@ describe('localized entry', () => {
     class LegacyWeekInfo {
       weekInfo = { firstDay: 6 };
     }
-    const tag = 'en-GB-u-rg-usca';
     const canon = Intl.getCanonicalLocales;
     try {
       vi.stubGlobal('Intl', { getCanonicalLocales: canon, Locale: ModernLocale });
-      expect(prepareWeekData(tag)).toBeUndefined();
-      expect(webFirstWeekday(tag)).toBe(5);
+      expect(prepareWeekData('en-GB')).toBeUndefined();
+      expect(webFirstWeekday('en-GB')).toBe(5);
       vi.stubGlobal('Intl', { getCanonicalLocales: canon, Locale: LegacyWeekInfo });
-      expect(prepareWeekData(tag)).toBeUndefined();
-      expect(webFirstWeekday(tag)).toBe(6);
+      expect(prepareWeekData('en-GB')).toBeUndefined();
+      expect(webFirstWeekday('en-GB')).toBe(6);
       vi.stubGlobal('Intl', { getCanonicalLocales: canon, Locale: undefined });
+      const tag = 'en-GB-u-rg-usca';
       expect(prepareWeekData('en-GB')).toBeUndefined();
       expect(prepareWeekData('en-GB-u-rg-uszzzz')).toBeUndefined();
       expect(prepareWeekData('en-GB-x-u-rg-usca')).toBeUndefined();
@@ -164,6 +164,40 @@ describe('localized entry', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it.each(['getWeekInfo', 'weekInfo'] as const)(
+    'S11 validates explicit subdivision overrides even when Intl.Locale exposes %s',
+    async (api) => {
+      vi.resetModules();
+      const { prepareWeekData, webFirstWeekday } = await import('./ki-date-picker.week-data.web');
+      class ModernLocale {
+        getWeekInfo() {
+          return { firstDay: 1 };
+        }
+      }
+      class LegacyLocale {
+        get weekInfo() {
+          return { firstDay: 1 };
+        }
+      }
+      vi.stubGlobal('Intl', {
+        getCanonicalLocales: Intl.getCanonicalLocales,
+        Locale: api === 'getWeekInfo' ? ModernLocale : LegacyLocale,
+      });
+      try {
+        const request = prepareWeekData('en-US-u-rg-gbfoo');
+        expect(request).toBeInstanceOf(Promise);
+        expect(prepareWeekData('en-u-sd-gbfoo')).toBe(request);
+        await request;
+        expect(webFirstWeekday('en-US-u-rg-gbfoo')).toBe(0);
+        expect(webFirstWeekday('en-US-u-rg-419zzzz')).toBe(0);
+        expect(webFirstWeekday('en-u-sd-gbfoo')).toBe(0);
+        expect(webFirstWeekday('en-GB-u-rg-usca')).toBe(0);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    },
+  );
 
   it('rejects ambiguous short years and invalid calendar dates', () => {
     expect(parseEntry('20/11/26', 'single', 'en-GB')).toBeUndefined();
