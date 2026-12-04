@@ -19,8 +19,12 @@ export default async function Page() {
         Check the settings.
         <span hidden data-response={revision} />
         <form id="native-form">
-          <label>Topic <input name="topic" defaultValue="Original" /></label>
-          <label>Notes <textarea name="notes" defaultValue="Initial notes" /></label>
+          <label>
+            Topic <input name="topic" defaultValue="Original" />
+          </label>
+          <label>
+            Notes <textarea name="notes" defaultValue="Initial notes" />
+          </label>
           <label>
             Region
             <select name="region" defaultValue="eu">
@@ -28,7 +32,9 @@ export default async function Page() {
               <option value="eu">Europe</option>
             </select>
           </label>
-          <label><input name="updates" type="checkbox" defaultChecked value="yes" /> Updates</label>
+          <label>
+            <input name="updates" type="checkbox" defaultChecked value="yes" /> Updates
+          </label>
         </form>
         <a slot="actions" href="#details" style={style}>
           Read details
