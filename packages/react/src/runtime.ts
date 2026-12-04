@@ -3,6 +3,9 @@ import type { FunctionComponent, HTMLAttributes, RefAttributes } from 'react';
 
 export type EventName<T extends Event = Event> = string & { __eventType: T };
 type EventNames = Record<string, string>;
+interface Registration extends EventListenerObject {
+  callback: EventListener;
+}
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type, @typescript-eslint/consistent-type-definitions -- preserve the generated default event type
 type NoEvents = {};
 type StencilProps<I extends HTMLElement, E extends EventNames, C, R extends keyof C> = Omit<
@@ -55,7 +58,7 @@ export function createComponent<
   const Component = forwardRef<I, StencilProps<I, E, C, R>>((props, ref) => {
     const host = useRef<I | null>(null);
     const previous = useRef<Record<string, unknown>>({});
-    const listeners = useRef(new Map<string, EventListenerObject>());
+    const listeners = useRef(new Map<string, Registration>());
     const previousClass = useRef('');
     const { className, class: legacyClass, ...rest } = props as Record<string, unknown>;
     const desired = classTokens((className ?? legacyClass ?? '') as string);
@@ -83,38 +86,46 @@ export function createComponent<
       if (!node) return;
       const properties = node as unknown as Record<string, unknown>;
       const old = previous.current;
-      for (const key of new Set([...Object.keys(elementProps), ...Object.keys(old)])) {
-        const value = elementProps[key];
+      const keys = new Set([...Object.keys(elementProps), ...Object.keys(old)]);
+      const commitDialogOpen = tagName === 'ki-dialog' && keys.delete('open');
+      // Property setters can dispatch synchronously during this commit.
+      for (const key of keys) {
         const event = eventName(key);
-        if (event) {
-          const listener = listeners.current.get(event);
-          if (typeof value === 'function') {
-            // Keep the wrapper's registration separate from native listeners
-            // that might use the same callback, and preserve listener order.
-            if (listener) listener.handleEvent = value as EventListener;
-            else {
-              const registration = { handleEvent: value as EventListener };
-              listeners.current.set(event, registration);
-              node.addEventListener(event, registration);
-            }
-          } else if (listener) {
-            node.removeEventListener(event, listener);
-            listeners.current.delete(event);
+        if (!event) continue;
+        const value = elementProps[key];
+        const listener = listeners.current.get(event);
+        if (typeof value === 'function') {
+          // Keep the wrapper's registration separate from native listeners
+          // that might use the same callback, and preserve listener order.
+          if (listener) listener.callback = value as EventListener;
+          else {
+            const registration: Registration = {
+              callback: value as EventListener,
+              handleEvent(event) {
+                if (tagName !== 'ki-dialog' || event.target === node) this.callback(event);
+              },
+            };
+            listeners.current.set(event, registration);
+            node.addEventListener(event, registration);
           }
-        } else {
-          properties[key] = value;
-          if (value == null) {
-            const attribute = Object.hasOwn(initialAttributes, key)
-              ? initialAttributes[key]
-              : undefined;
-            if (attribute !== undefined || key in HTMLElement.prototype) {
-              node.removeAttribute(attribute ?? key);
-            }
+        } else if (listener) {
+          node.removeEventListener(event, listener);
+          listeners.current.delete(event);
+        }
+      }
+      for (const key of keys) {
+        if (eventName(key)) continue;
+        const value = elementProps[key];
+        properties[key] = value;
+        if (value == null) {
+          const attribute = Object.hasOwn(initialAttributes, key)
+            ? initialAttributes[key]
+            : undefined;
+          if (attribute !== undefined || key in HTMLElement.prototype) {
+            node.removeAttribute(attribute ?? key);
           }
         }
       }
-      previous.current = elementProps;
-
       // Stencil also owns classes on the host, including hydration and scope markers.
       if (previousClass.current !== nextClass) {
         for (const token of classTokens(previousClass.current)) {
@@ -123,6 +134,9 @@ export function createComponent<
         node.classList.add(...desired);
         previousClass.current = nextClass;
       }
+      // Opening can focus content and synchronously announce the decision.
+      if (commitDialogOpen) properties['open'] = elementProps['open'];
+      previous.current = elementProps;
     });
 
     useCommitEffect(() => {

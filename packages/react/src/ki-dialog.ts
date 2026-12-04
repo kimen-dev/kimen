@@ -10,20 +10,22 @@
 import { createComponent } from './runtime.js';
 import type { Components } from '@kimen/elements/components';
 import { KiDialog as KiDialogElement, defineCustomElement as defineKiDialog } from '@kimen/elements/components/ki-dialog.js';
-import type { KiDialogCloseDetail, KiDialogCustomEvent } from '@kimen/elements/components';
+import type { KiDialogOpenDetail, KiDialogCloseDetail, KiDialogCustomEvent } from '@kimen/elements/components';
 import type { StencilReactComponent, EventName } from './runtime.js';
 
 export type KiDialogEvents = {
+  onKiOpen?: EventName<KiDialogCustomEvent<KiDialogOpenDetail>>,
   onKiClose: EventName<KiDialogCustomEvent<KiDialogCloseDetail>>,
   onKiConfirm: EventName<KiDialogCustomEvent<void>>
 };
 
-export const KiDialog: StencilReactComponent<KiDialogElement, KiDialogEvents, Components.KiDialog, 'heading'> = /*@__PURE__*/ createComponent<KiDialogElement, KiDialogEvents, Components.KiDialog, 'heading'>({
+export const KiDialog: StencilReactComponent<KiDialogElement, Required<KiDialogEvents>, Components.KiDialog, 'heading'> = /*@__PURE__*/ createComponent<KiDialogElement, Required<KiDialogEvents>, Components.KiDialog, 'heading'>({
     tagName: 'ki-dialog',
     elementClass: KiDialogElement,
     events: {
+      onKiOpen: 'ki-open',
       onKiClose: 'ki-close',
       onKiConfirm: 'ki-confirm'
-    } as KiDialogEvents,
+    } as Required<KiDialogEvents>,
     defineCustomElement: defineKiDialog,
 });

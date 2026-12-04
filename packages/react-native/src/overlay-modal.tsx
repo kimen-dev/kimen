@@ -11,6 +11,7 @@ import { useThemeContext } from './theme-context.js';
 
 interface OverlayModalProps {
   present: boolean;
+  presentationId?: number;
   interactive?: boolean;
   onEscape: () => void;
   onScrim?: (() => void) | undefined;

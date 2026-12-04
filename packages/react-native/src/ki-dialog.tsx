@@ -1,5 +1,5 @@
 import { COMPACT_VIEWPORT, usesFullscreen } from '#kimen-shared/ki-dialog-fullscreen';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Animated, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
 import type { KiDialogCloseReason, KiDialogProps } from './generated/ki-dialog.js';
@@ -14,6 +14,7 @@ import { useComponentTheme } from './theme-context.js';
 export type {
   KiDialogCloseDetail,
   KiDialogCloseReason,
+  KiDialogOpenDetail,
   KiDialogProps,
 } from './generated/ki-dialog.js';
 
@@ -26,38 +27,60 @@ export function KiDialog(props: KiDialogProps) {
     closeLabel,
     closeOnBackdrop,
     confirmLabel,
+    description: descriptionProp,
     footer,
     fullscreen,
     heading,
     initialFocus,
     onKiClose,
+    onKiOpen,
     onKiRequestClose,
     openerRef,
     onKiConfirm,
     open: requested,
     restoreFocus,
   } = resolveKiDialogProps(props);
+  const trimmedDescription = descriptionProp?.trim();
+  const description = trimmedDescription === '' ? undefined : trimmedDescription;
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-dialog');
   const { width } = useWindowDimensions();
   const full = usesFullscreen(fullscreen, width < compactWidth);
-  const [reason, setReason] = useState<KiDialogCloseReason | null>(null);
-  const { close, open } = useOverlayDismissal<KiDialogCloseReason>(
+  const [dismissed, setDismissed] = useState<(() => void) | undefined>();
+  const activeOpening = useRef<number | undefined>(undefined);
+  const announcedOpening = useRef(0);
+  const { close, open, openingId } = useOverlayDismissal<KiDialogCloseReason>(
     requested,
     (reason, fromProp) => {
+      const openingId = activeOpening.current;
+      if (openingId === undefined) return false;
       if (
         full &&
         !fromProp &&
         (reason === 'escape' || reason === 'method') &&
-        onKiRequestClose?.({ reason }) === false
+        onKiRequestClose?.({ reason, openingId }) === false
       )
         return false;
+      activeOpening.current = undefined;
       closing.current = true;
-      setReason(reason);
+      setDismissed(() => () => onKiClose?.({ reason, openingId }));
     },
     'method',
   );
+  useLayoutEffect(() => {
+    if (!open) {
+      activeOpening.current = undefined;
+    } else if (announcedOpening.current !== openingId) {
+      announcedOpening.current = openingId;
+      activeOpening.current = openingId;
+      onKiOpen?.({ openingId });
+    }
+  }, [open, openingId, onKiOpen]);
   const closing = useOverlayClosing(open);
-  const { present, opacity } = useOverlayMotion(
+  const isCurrent = () => activeOpening.current === openingId && !closing.current;
+  const closeOpening = (reason: KiDialogCloseReason) => {
+    if (isCurrent()) close(reason);
+  };
+  const { opacity: progress, present } = useOverlayMotion(
     open,
     reducedMotion,
     tokens['ki-dialog-motion-duration'],
@@ -66,27 +89,31 @@ export function KiDialog(props: KiDialogProps) {
   const ink = tokens[full ? 'ki-dialog-fullscreen-fg' : 'ki-dialog-fg'];
   const border = tokens['ki-dialog-border'];
   const padding = full ? tokens['ki-layout-spacing-zero'] : tokens['ki-dialog-padding'];
+  const bodyText = { color: ink, fontSize: tokens['ki-typography-size-body'] };
+  const translateY = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [tokens['ki-motion-distance-md'], tokens['ki-layout-spacing-zero']],
+  });
 
   return (
     <OverlayModal
       present={present}
+      presentationId={openingId}
       interactive={open}
       focusReady={open}
       label={heading}
       onEscape={() => {
-        close('escape');
+        closeOpening('escape');
       }}
       onScrim={
         closeOnBackdrop
           ? () => {
-              close('backdrop');
+              closeOpening('backdrop');
             }
           : undefined
       }
       openerRef={openerRef}
-      onDismissed={() => {
-        if (reason !== null) onKiClose?.({ reason });
-      }}
+      onDismissed={dismissed}
       initialFocus={initialFocus}
       restoreFocus={restoreFocus}
     >
@@ -101,8 +128,10 @@ export function KiDialog(props: KiDialogProps) {
               collapsable={false}
               role="dialog"
               accessibilityLabel={heading}
+              accessibilityHint={description}
               style={{
-                opacity,
+                opacity: open || reducedMotion ? undefined : progress,
+                transform: reducedMotion ? undefined : [{ translateY }],
                 direction,
                 flex: full ? 1 : undefined,
                 flexShrink: 1,
@@ -134,6 +163,7 @@ export function KiDialog(props: KiDialogProps) {
                   importantForAccessibility="yes"
                   accessibilityRole="header"
                   accessibilityLabel={heading}
+                  accessibilityHint={description}
                   style={{ flex: 1 }}
                 >
                   <Text
@@ -153,7 +183,7 @@ export function KiDialog(props: KiDialogProps) {
                   label={closeLabel}
                   color={ink}
                   onPress={() => {
-                    close('method');
+                    closeOpening('method');
                   }}
                 />
               </View>
@@ -166,9 +196,12 @@ export function KiDialog(props: KiDialogProps) {
                   paddingBottom: tokens['ki-dialog-body-padding-block-end'],
                 }}
               >
-                <OverlayContent style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>
-                  {children}
-                </OverlayContent>
+                {description && (
+                  <Text style={{ ...bodyText, marginBottom: tokens['ki-dialog-gap'] }}>
+                    {description}
+                  </Text>
+                )}
+                <OverlayContent style={bodyText}>{children}</OverlayContent>
               </ScrollView>
               {(footer != null || confirmLabel) && (
                 <View
@@ -190,7 +223,7 @@ export function KiDialog(props: KiDialogProps) {
                       label={confirmLabel}
                       color={ink}
                       onPress={() => {
-                        if (!closing.current) onKiConfirm?.();
+                        if (isCurrent()) onKiConfirm?.();
                       }}
                     />
                   )}

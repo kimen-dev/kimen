@@ -167,16 +167,6 @@ documented defaults (closed, default appearance).
    **When** the page renders, **Then** the dialog renders closed with its
    default appearance.
 
-### Known limits
-
-The focus wrap follows DOM order for ordinary Tab stops. Positive `tabindex`
-ordering is outside this contract. The wrap can use a slotted host or one
-control in its open shadow root. The browser handles navigation within closed
-shadow roots and native media controls.
-
-An image-map link participates in the wrap when its named map and matching
-image are in the same DOM tree and inside the dialog.
-
 ### Edge Cases
 
 - `show()` on an already-open dialog and `close()` on an already-closed one
@@ -247,6 +237,13 @@ Feature: Dialog
     When the application closes it programmatically
     Then the dialog closes and exactly one ki-close event reports a programmatic dismissal
 
+  # S19
+  Scenario: An Escape dismissal belongs to the opening that accepted it
+    Given decision B is opened immediately after Escape dismisses decision A in the same dialog
+    When the user confirms decision B once
+    Then only decision B is saved, exactly once
+    And the Escape notification carries the ID announced when decision A opened
+
   # S17
   Scenario Outline: Boolean attributes read consistently from markup and script
     Given a dialog
@@ -281,6 +278,31 @@ Feature: Dialog
       | Tab       | "Delete" | "Close"     |
       | Shift+Tab | "Close"  | "Delete"    |
 
+  # S21
+  Scenario: The dialog wraps in sequential tabindex order
+    Given actions whose positive tabindex values place them in a different order than their markup
+    When the user tabs through the open dialog in either direction
+    Then focus follows the sequential tabindex order and wraps between its ends
+
+  # S22
+  Scenario: Open shadow roots contribute each available action
+    Given actions inside nested open shadow roots in the dialog
+    When the user tabs through the open dialog in either direction
+    Then focus reaches every available action and wraps between the outermost stops
+
+  # S23
+  Scenario: Native player controls are included in the cycle
+    Given a native audio or video player at either edge of the dialog's focus order
+    When the user tabs through the player in either direction
+    Then the player handles traversal of its own controls
+    And focus continues inside the dialog after its last stop in that direction
+
+  # S24
+  Scenario: An image-map link is included in the cycle
+    Given a visible mapped image and its linked area inside the same open shadow root in the dialog
+    When the user tabs through the open dialog in either direction
+    Then focus reaches the linked area and wraps at the ends of the focus order
+
   # S8
   Scenario: Escape closes the dialog and returns focus to the opener
     Given a dialog opened from the "Delete account" button
@@ -293,6 +315,13 @@ Feature: Dialog
     Given an open dialog with heading "Delete account?"
     When the accessibility tree is queried
     Then it exposes a modal dialog whose accessible name is "Delete account?"
+
+  # S20
+  Scenario: A short description is exposed alongside the dialog name
+    Given a dialog named "Delete account?" with description "This permanently removes the account."
+    When the dialog opens
+    Then the visible description is associated with the dialog
+    And clearing the description leaves the accessible name intact
 
   # S10
   Scenario: Content behind the open dialog is hidden from assistive technology
@@ -337,9 +366,9 @@ Feature: Dialog
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S15, S17 | |
-| Keyboard path | S6, S7, S8 | |
-| Assistive-tech outcome | S9, S10 | |
+| Core behavior | S1, S2, S3, S4, S5, S15, S17, S19 | |
+| Keyboard path | S6, S7, S8, S21, S22, S23, S24 | |
+| Assistive-tech outcome | S9, S10, S20 | |
 | Form participation | | N/A — ki-dialog is not a form control and carries no name/value; the charter's form-associated set for this batch is input, textarea, select, checkbox, radio-group and switch. Forms compose inside the dialog's slots and keep their native behavior untouched. |
 | Theming | S11, S12, S13, S14, S18 | |
 
@@ -353,10 +382,12 @@ Feature: Dialog
 - **FR-002**: The dialog MUST expose `show()` and `close()` methods with the
   same observable results as adding/removing `open`; redundant calls
   (`show()` while open, `close()` while closed) are no-ops.
-- **FR-003**: Closing through any path — programmatic (`close()` / removing
-  `open`), Escape, or opt-in backdrop click — MUST emit exactly one
-  `ki-close` event (bubbling, composed) whose detail documents the close
-  reason (`method`, `escape`, `backdrop`).
+- **FR-003**: Each accepted dismissal MUST synchronize the host's open
+  state and report one `ki-close` notice. The detail carries the reason
+  (`method`, `escape`, `backdrop`, or `command`) and the ID announced
+  by `ki-open` for that opening. A notification from an earlier opening
+  MUST leave the new modal and its focus intact. Fullscreen Escape and
+  the header close button retain the veto defined in spec 126.
 - **FR-004**: While the dialog is open, all page content outside it MUST be
   inert: unreachable by pointer, by keyboard, and by assistive technology.
 - **FR-005**: Focus MUST move inside the dialog when it opens: to the
@@ -375,7 +406,8 @@ Feature: Dialog
   `close-on-backdrop` boolean attribute opts in to backdrop dismissal.
 - **FR-008**: A `heading` attribute MUST render the dialog title and provide
   its accessible name; the dialog exposes the dialog role and its modal state
-  per the APG dialog (modal) pattern.
+  per the APG dialog (modal) pattern. A nonblank `description` MUST display
+  a summary and provide its accessible description independently of the name.
 - **FR-009**: Content MUST compose through slots: default slot for the body,
   `footer` slot for the actions. Slotted footer actions do NOT close the
   dialog by themselves: the application wires them to `close()`, which
@@ -386,7 +418,8 @@ Feature: Dialog
   tokens layered over the semantic token layer; zero hardcoded visual
   values; both shipped themes (onmars, material3) resolve the full set.
 - **FR-011**: Any open/close motion a theme defines MUST be suppressed under
-  `prefers-reduced-motion`.
+  `prefers-reduced-motion`. On entry the panel MUST be opaque from the
+  first frame so keyboard focus and content contrast remain visible.
 - **FR-012**: Unrecognized attributes or attribute values MUST NOT break
   rendering: the dialog ignores them and keeps its documented defaults
   (agent-generated markup is not trusted to be valid). Boolean attributes

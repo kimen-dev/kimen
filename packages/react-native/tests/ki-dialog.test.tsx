@@ -24,6 +24,58 @@ const { overlayTheme, renderOverlay } = overlayTests([baseDialog, dialogMaterial
 
 const heading = 'Delete account';
 
+it.each(['Confirm', 'Close', 'Escape'] as const)(
+  'S19 ignores a queued %s from A after B has opened',
+  async (queuedAction) => {
+    const savedA = jest.fn();
+    const savedB = jest.fn();
+    const onKiRequestClose = jest.fn<() => void>();
+    const dialog = (open: boolean, decision: string, onKiConfirm: () => void) => (
+      <KiDialog
+        open={open}
+        fullscreen="always"
+        heading={decision}
+        confirmLabel="Confirm"
+        onKiConfirm={onKiConfirm}
+        onKiRequestClose={onKiRequestClose}
+      />
+    );
+    const view = await renderOverlay(dialog(true, 'Decision A', savedA));
+    const queued = (
+      queuedAction === 'Escape'
+        ? modal().props.onRequestClose
+        : action(queuedAction).props.onAccessibilityTap
+    ) as () => void;
+    await view.rerender(overlayTheme(dialog(false, 'Decision A', savedA)));
+    await view.rerender(overlayTheme(dialog(true, 'Decision B', savedB)));
+    await act(queued);
+
+    expect(savedA).not.toHaveBeenCalled();
+    expect(onKiRequestClose).not.toHaveBeenCalled();
+    expect(screen.getByText('Decision B')).toBeOnTheScreen();
+    await fireEvent.press(action('Confirm'));
+    expect(savedB).toHaveBeenCalledTimes(1);
+  },
+);
+
+it('S6 S14 keeps the panel opaque when native focus enters during motion', async () => {
+  const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
+  const timing = jest.spyOn(Animated, 'timing').mockReturnValue({
+    start,
+    stop: jest.fn(),
+    reset: jest.fn(),
+  });
+  const initialFocus = jest.fn();
+  await renderOverlay(<KiDialog heading={heading} open initialFocus={initialFocus} />, {
+    motion: true,
+  });
+  const surface = first(hosts('View').filter((node) => node.props.role === 'dialog'));
+  expect(styles(surface).opacity ?? 1).toBe(1);
+  expect(timing).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ toValue: 1 }));
+  await fireEvent(modal(), 'show');
+  expect(initialFocus).toHaveBeenCalledTimes(1);
+});
+
 it('S1 S6 S7 S9 S10 presents an isolated named modal and uses native focus entry', async () => {
   const initialFocus = jest.fn();
   await renderOverlay(
@@ -41,6 +93,22 @@ it('S1 S6 S7 S9 S10 presents an isolated named modal and uses native focus entry
   expect(action('Close')).toBeEnabled();
   await fireEvent(modal(), 'show');
   expect(initialFocus).toHaveBeenCalledTimes(1);
+});
+
+it('S20 exposes a visible dialog description as a hint and clears it independently', async () => {
+  const description = 'This permanently removes the account.';
+  const view = await renderOverlay(<KiDialog heading={heading} open description={description} />);
+  const header = () => screen.getByRole('header', { name: heading });
+  const surface = () => first(hosts('View').filter((node) => node.props.role === 'dialog'));
+  expect(screen.getByText(description)).toBeOnTheScreen();
+  expect(header().props.accessibilityHint).toBe(description);
+  expect(surface().props.accessibilityHint).toBe(description);
+
+  await view.rerender(overlayTheme(<KiDialog heading={heading} open description="   " />));
+  expect(screen.queryByText(description)).toBeNull();
+  expect(header().props.accessibilityHint).toBeUndefined();
+  expect(surface().props.accessibilityHint).toBeUndefined();
+  expect(surface().props.accessibilityLabel).toBe(heading);
 });
 
 it('S2 S15 reports a single application close and leaves confirm and footer actions authored', async () => {
@@ -62,12 +130,13 @@ it('S2 S15 reports a single application close and leaves confirm and footer acti
   await fireEvent.press(action('Delete'));
   expect(confirm).toHaveBeenCalledTimes(1);
   expect(close).not.toHaveBeenCalled();
+  await act(modal().props.onShow as () => void);
   const complete = modal().props.onDismiss as () => void;
   await view.rerender(overlayTheme(<KiDialog heading={heading} open={false} onKiClose={close} />));
   await act(complete);
   expect(screen.queryByText(heading)).toBeNull();
   expect(close).toHaveBeenCalledTimes(1);
-  expect(close).toHaveBeenCalledWith({ reason: 'method' });
+  expect(close).toHaveBeenCalledWith({ reason: 'method', openingId: 1 });
 });
 
 it('S3 S4 only allows scrim dismissal when enabled', async () => {
@@ -78,10 +147,11 @@ it('S3 S4 only allows scrim dismissal when enabled', async () => {
     overlayTheme(<KiDialog heading={heading} open closeOnBackdrop onKiClose={close} />),
   );
   measurePanel(50, 50, 200, 300);
+  await act(modal().props.onShow as () => void);
   const complete = modal().props.onDismiss as () => void;
   await fireEvent.press(scrim(), { nativeEvent: { locationX: 25, locationY: 110 } });
   await act(complete);
-  expect(close).toHaveBeenCalledWith({ reason: 'backdrop' });
+  expect(close).toHaveBeenCalledWith({ reason: 'backdrop', openingId: 1 });
   expect(screen.queryByText(heading)).toBeNull();
 });
 
@@ -94,17 +164,18 @@ it('S8 restores focus after Android Back or hardware Escape uses the native clos
   await fireEvent(modal(), 'requestClose');
   await act(() => jest.advanceTimersByTimeAsync(17));
   expect(restore).toHaveBeenCalledTimes(1);
-  expect(close).toHaveBeenCalledWith({ reason: 'escape' });
+  expect(close).toHaveBeenCalledWith({ reason: 'escape', openingId: 1 });
   expect(screen.queryByText(heading)).toBeNull();
 });
 
 it('S8 uses accessibility escape on iOS', async () => {
   const close = jest.fn();
   await renderOverlay(<KiDialog heading={heading} open onKiClose={close} />);
+  await act(modal().props.onShow as () => void);
   const complete = modal().props.onDismiss as () => void;
   await fireEvent(modalContainer(), 'accessibilityEscape');
   await act(complete);
-  expect(close).toHaveBeenCalledWith({ reason: 'escape' });
+  expect(close).toHaveBeenCalledWith({ reason: 'escape', openingId: 1 });
 });
 
 it('S5 S11 S12 S13 S14 S18 uses token-backed scheme, reading direction and a wrapping footer', async () => {
@@ -113,7 +184,8 @@ it('S5 S11 S12 S13 S14 S18 uses token-backed scheme, reading direction and a wra
   const view = await renderOverlay(
     <KiDialog heading={heading} open confirmLabel="Delete" fullscreen={'bogus' as 'never'} />,
   );
-  expect(surface()).toMatchObject({ direction: 'rtl', opacity: 1 });
+  expect(surface().direction).toBe('rtl');
+  expect(surface().opacity ?? 1).toBe(1);
   const firstPaint = surface().backgroundColor;
   await view.rerender(
     overlayTheme(<KiDialog heading={heading} open confirmLabel="Delete" />, {
@@ -128,7 +200,7 @@ it('S5 S11 S12 S13 S14 S18 uses token-backed scheme, reading direction and a wra
   expect(modal().props.animationType).toBe('none');
 });
 
-it('S2 S15 ignores a queued Send funds activation after Close while the dialog fades', async () => {
+it('S2 S15 ignores a queued Send funds activation from the dismissed opening', async () => {
   const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
   const timing = jest.spyOn(Animated, 'timing').mockReturnValue({
     start,
@@ -157,6 +229,7 @@ it('S2 S15 ignores a queued Send funds activation after Close while the dialog f
   await act(queued);
 
   expect(modal().props.visible).toBe(true);
+  expect(modalContainer().props.accessibilityElementsHidden).toBe(true);
   expect(timing).toHaveBeenLastCalledWith(
     expect.anything(),
     expect.objectContaining({ toValue: 0 }),

@@ -216,6 +216,40 @@ it.each([
   },
 );
 
+it.each([false, true])(
+  'S7 S19 announces the opening before the autofocus close request (veto: %s)',
+  async (veto) => {
+    const dialog = mount('always');
+    const field = dialog.querySelector('input');
+    if (!field) throw new Error('Missing autofocus field');
+    field.autofocus = true;
+    const closeButton = () => dialog.shadowRoot?.querySelector<HTMLButtonElement>('[data-close]');
+    await expect.poll(closeButton).toBeTruthy();
+    field.addEventListener('focus', () => closeButton()?.click(), { once: true });
+
+    let activeOpening: number | undefined;
+    const opened: number[] = [];
+    const requests: number[] = [];
+    dialog.addEventListener('ki-open', (event) => {
+      activeOpening = (event as CustomEvent<{ openingId: number }>).detail.openingId;
+      opened.push(activeOpening);
+    });
+    dialog.addEventListener('ki-close', (event) => {
+      const { openingId } = (event as CustomEvent<{ openingId: number }>).detail;
+      if (openingId === activeOpening && event.cancelable) {
+        requests.push(openingId);
+        if (veto) event.preventDefault();
+      }
+    });
+
+    await dialog.show();
+    expect(opened).toHaveLength(1);
+    expect(requests).toEqual(opened);
+    expect(part(dialog, 'dialog').matches(':modal')).toBe(veto);
+    expect(dialog.open).toBe(veto);
+  },
+);
+
 it.each([
   ['Escape', async () => userEvent.keyboard('{Escape}')],
   [
@@ -382,7 +416,7 @@ it('S7 S9 reaches a visible shadow button inside a hidden focusable host', async
   expect(hasShadowFocus(button)).toBe(true);
 });
 
-it('S7 S9 reaches an image-map link and wraps in both directions', async () => {
+it('S7 S9 S16 reaches an image-map link and wraps in both directions', async () => {
   const dialog = mount('always');
   const diagram = document.createElement('div');
   diagram.innerHTML = `
@@ -403,6 +437,42 @@ it('S7 S9 reaches an image-map link and wraps in both directions', async () => {
   expect(hasShadowFocus(dismiss().element())).toBe(true);
   await userEvent.tab({ shift: true });
   expect(document.activeElement).toBe(hall);
+});
+
+it('S16 follows the final tabindex in a shadow scope when wrapping to and from the header', async () => {
+  const dialog = mount('always');
+  const host = document.createElement('div');
+  const root = host.attachShadow({ mode: 'open' });
+  const firstInScope = Object.assign(document.createElement('button'), {
+    tabIndex: 1,
+    textContent: 'First in scope',
+  });
+  const secondInScope = Object.assign(document.createElement('button'), {
+    tabIndex: 2,
+    textContent: 'Second in scope',
+  });
+  const lastInScope = Object.assign(document.createElement('button'), {
+    tabIndex: 0,
+    textContent: 'Last in scope',
+  });
+  root.append(secondInScope, lastInScope, firstInScope);
+  dialog.append(host);
+  await openDialog();
+  const close = dismiss().element() as HTMLElement;
+  close.focus();
+
+  await userEvent.tab({ shift: true });
+  expect(hasShadowFocus(lastInScope)).toBe(true);
+  await userEvent.tab({ shift: true });
+  expect(hasShadowFocus(secondInScope)).toBe(true);
+  await userEvent.tab({ shift: true });
+  expect(hasShadowFocus(firstInScope)).toBe(true);
+  await userEvent.tab();
+  expect(hasShadowFocus(secondInScope)).toBe(true);
+  await userEvent.tab();
+  expect(hasShadowFocus(lastInScope)).toBe(true);
+  await userEvent.tab();
+  expect(hasShadowFocus(close)).toBe(true);
 });
 
 it('S7 S9 Shift+Tab skips an action that loses its slot inside a footer layout', async () => {

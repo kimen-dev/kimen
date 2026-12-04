@@ -39,6 +39,13 @@ Feature: Dialog
     When the application closes it programmatically
     Then the dialog closes and exactly one ki-close event reports a programmatic dismissal
 
+  # S19
+  Scenario: An Escape dismissal belongs to the opening that accepted it
+    Given decision B is opened immediately after Escape dismisses decision A in the same dialog
+    When the user confirms decision B once
+    Then only decision B is saved, exactly once
+    And the Escape notification carries the ID announced when decision A opened
+
   # S17
   Scenario Outline: Boolean attributes read consistently from markup and script
     Given a dialog
@@ -73,6 +80,31 @@ Feature: Dialog
       | Tab       | "Delete" | "Close"     |
       | Shift+Tab | "Close"  | "Delete"    |
 
+  # S21
+  Scenario: The dialog wraps in sequential tabindex order
+    Given actions whose positive tabindex values place them in a different order than their markup
+    When the user tabs through the open dialog in either direction
+    Then focus follows the sequential tabindex order and wraps between its ends
+
+  # S22
+  Scenario: Open shadow roots contribute each available action
+    Given actions inside nested open shadow roots in the dialog
+    When the user tabs through the open dialog in either direction
+    Then focus reaches every available action and wraps between the outermost stops
+
+  # S23
+  Scenario: Native player controls are included in the cycle
+    Given a native audio or video player at either edge of the dialog's focus order
+    When the user tabs through the player in either direction
+    Then the player handles traversal of its own controls
+    And focus continues inside the dialog after its last stop in that direction
+
+  # S24
+  Scenario: An image-map link is included in the cycle
+    Given a visible mapped image and its linked area inside the same open shadow root in the dialog
+    When the user tabs through the open dialog in either direction
+    Then focus reaches the linked area and wraps at the ends of the focus order
+
   # S8
   Scenario: Escape closes the dialog and returns focus to the opener
     Given a dialog opened from the "Delete account" button
@@ -85,6 +117,13 @@ Feature: Dialog
     Given an open dialog with heading "Delete account?"
     When the accessibility tree is queried
     Then it exposes a modal dialog whose accessible name is "Delete account?"
+
+  # S20
+  Scenario: A short description is exposed alongside the dialog name
+    Given a dialog named "Delete account?" with description "This permanently removes the account."
+    When the dialog opens
+    Then the visible description is associated with the dialog
+    And clearing the description leaves the accessible name intact
 
   # S10
   Scenario: Content behind the open dialog is hidden from assistive technology

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
 const snapshot = 'packages/elements/generated/public-api/index.json';
 
-/** Read the generated namespaces and legacy classes from the newest stable release on main. */
+/** Read the Elements signatures used to classify changes against the newest stable release. */
 export function readPublishedElementsNamespaces(root = workspace) {
   const git = (...args) =>
     execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
@@ -38,17 +38,19 @@ export function readPublishedElementsNamespaces(root = workspace) {
   if (elements?.version !== version) {
     throw new Error(`The elements API snapshot at ${tag} does not match release ${version}`);
   }
-  const namespaces = Object.fromEntries(
-    ['./loader', './components'].map((entry) => {
-      const { Components, JSX } = elements.modules?.[entry]?.symbols ?? {};
-      if (!Components?.signature || !JSX?.signature) {
-        throw new Error(`The elements API snapshot at ${tag} is missing the ${entry} namespaces`);
-      }
-      return [entry, { Components, JSX }];
-    }),
-  );
-  const rootClasses = Object.entries(elements.modules?.['.']?.symbols ?? {}).filter(([, symbol]) =>
-    symbol.signature.startsWith('export declare class '),
-  );
-  return { ...namespaces, '.': Object.fromEntries(rootClasses) };
+  const published = {};
+  for (const [entry, module] of Object.entries(elements.modules ?? {})) {
+    const interfaces = Object.entries(module.symbols ?? {}).filter(([, symbol]) =>
+      /^(?:export )?(?:declare )?interface\s/u.test(symbol.signature),
+    );
+    if (interfaces.length) published[entry] = Object.fromEntries(interfaces);
+  }
+  for (const entry of ['./loader', './components']) {
+    const { Components, JSX } = elements.modules?.[entry]?.symbols ?? {};
+    if (!Components?.signature || !JSX?.signature) {
+      throw new Error(`The elements API snapshot at ${tag} is missing the ${entry} namespaces`);
+    }
+    published[entry] = { ...published[entry], Components, JSX };
+  }
+  return { ...published, '.': elements.modules?.['.']?.symbols ?? {} };
 }

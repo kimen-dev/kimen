@@ -55,7 +55,7 @@ export function KiDrawer(props: KiDrawerProps) {
     (reason) => onKiClose?.({ reason }),
     'method',
   );
-  const { present, opacity } = useOverlayMotion(
+  const { present, opacity: progress } = useOverlayMotion(
     open,
     reducedMotion,
     tokens['ki-motion-duration-medium-2'],
@@ -70,7 +70,7 @@ export function KiDrawer(props: KiDrawerProps) {
 
   const towardStart = (placement === 'start') === (direction === 'ltr');
   const distance = tokens['ki-motion-distance-md'];
-  const translation = opacity.interpolate({
+  const translation = progress.interpolate({
     inputRange: [0, 1],
     outputRange: [bottom || !towardStart ? distance : -distance, zero],
   });
@@ -90,7 +90,7 @@ export function KiDrawer(props: KiDrawerProps) {
         role="dialog"
         accessibilityLabel={heading}
         style={{
-          opacity,
+          opacity: open || reducedMotion ? undefined : progress,
           transform: reducedMotion
             ? undefined
             : bottom

@@ -1,0 +1,25 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-dialog/events/ki-close/description": "d6e4c8ab639bc06dc339a4babed1092d1230e0db5f35798e40c18d5141dd1730",
+    "/packages/@kimen~1elements/components/ki-dialog/events/ki-open": "3c317b3b57390f507d419ee81e006e26949f0e175a8c24a8f4ab1f98be049f6c",
+    "/packages/@kimen~1elements/modules/./symbols/KiDialogCloseDetail": "5f4c5f77a19f7ed20b0d360b073b59a5b4466b032db7eaa3a85824940114afdc",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "d22d26bed96e30ce2e88d9c71c682402ad16dcb475b859e446911a6a81230034",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/KiDialogCloseDetail": "d03390cb6e1f4e8c327cbc5ed8605dc5809621ea41987751af1315d84a6c3fa1",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/KiDialogOpenDetail": "3d1377ffe978b3ee55f2d581e6fddea1a21a66401ed53bc35e2ff8c6982f1b0e",
+    "/packages/@kimen~1elements/modules/.~1ki-dialog/symbols/KiDialogCloseDetail": "d03390cb6e1f4e8c327cbc5ed8605dc5809621ea41987751af1315d84a6c3fa1",
+    "/packages/@kimen~1elements/modules/.~1ki-dialog/symbols/KiDialogOpenDetail": "3d1377ffe978b3ee55f2d581e6fddea1a21a66401ed53bc35e2ff8c6982f1b0e",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "8b7ff3545e91a48a82b1383d37072d5056424f762f503a05d27e7efa16e2090a",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiDialogCloseDetail": "5f4c5f77a19f7ed20b0d360b073b59a5b4466b032db7eaa3a85824940114afdc",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiDialogOpenDetail": "3d1377ffe978b3ee55f2d581e6fddea1a21a66401ed53bc35e2ff8c6982f1b0e"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Identify each dialog opening in ki-open and ki-close",
+  "release": "minor",
+  "schemaVersion": 2
+}

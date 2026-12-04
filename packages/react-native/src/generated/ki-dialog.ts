@@ -5,9 +5,16 @@ import type { View } from "react-native";
 export interface KiDialogCloseDetail {
     /** Dismissal path: programmatic, Escape, opt-in backdrop, or an invoker command. The fullscreen close button uses `method`. */
     reason: KiDialogCloseReason;
+    /** ID supplied by the dialog for this opening. Optional for authored legacy events. */
+    openingId?: number;
 }
 
 export type KiDialogCloseReason = 'method' | 'escape' | 'backdrop' | 'command';
+
+export interface KiDialogOpenDetail {
+    /** Identifies this opening of the dialog instance. Compare with the ID on `ki-close`. */
+    openingId: number;
+}
 
 /**
  * Present focused content in a native modal.
@@ -41,6 +48,11 @@ export interface KiDialogProps {
    */
   confirmLabel?: string | undefined;
   /**
+   * Short visible text that gives assistive technology additional context.
+   * Use a brief sentence that complements the heading. Blank values clear it.
+   */
+  description?: string | undefined;
+  /**
    * Layout for the native modal. Use `compact` to fill windows narrower than
    * 600 CSS pixels, or `always` to fill any window. Use `never` for a centered
    * dialog at every width.
@@ -63,7 +75,7 @@ export interface KiDialogProps {
    */
   open?: boolean;
   /**
-   * Reports the dismissal reason after the native modal closes and focus restoration runs.
+   * Reports the dismissal reason and opening ID after the native modal closes and any applicable focus restoration runs.
    */
   onKiClose?: (detail: KiDialogCloseDetail) => void;
   /**
@@ -75,6 +87,11 @@ export interface KiDialogProps {
    * and dismissal in the application.
    */
   onKiConfirm?: () => void;
+  /**
+   * Announces the opening ID when the dialog becomes modal. Keep the ID of
+   * the active decision to correlate a later `ki-close` with that decision.
+   */
+  onKiOpen?: (detail: KiDialogOpenDetail) => void;
   /**
    * Dialog body content.
    */

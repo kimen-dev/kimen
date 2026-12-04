@@ -1,12 +1,25 @@
 import { overlayParent } from '../../utils/overlay-dismissal';
 import { shadowFocusTarget } from '../../utils/shadow-focus';
 
+type FocusTarget = HTMLElement | SVGElement;
+
+function isSvgElement(element: Element): element is SVGElement {
+  return element.namespaceURI === 'http://www.w3.org/2000/svg';
+}
+
 export function resolveEntryFocusTarget(
   host: HTMLElement,
   dialog: HTMLDialogElement,
   bodyFirst = false,
-): HTMLElement | null {
-  const focusable = resolveFocusableTargets(host, dialog, bodyFirst);
+): FocusTarget | null {
+  const children = [...host.children];
+  const isFooter = (element: Element) => element.getAttribute('slot') === 'footer';
+  const focusable = bodyFirst
+    ? focusScope(
+        children.filter((element) => !isFooter(element)),
+        dialog,
+      ).concat(focusScope(children.filter(isFooter), dialog))
+    : focusScope(children, dialog);
   return (
     focusable.find((target) => {
       const root = target.getRootNode();
@@ -20,29 +33,74 @@ export function resolveEntryFocusTarget(
   );
 }
 
-/**
- * Every focusable action inside the dialog, in document order — walking the
- * whole light-DOM subtree (not just direct children) so container-wrapped
- * actions are found. A focusable host is a target itself. Other hosts can
- * contribute their actual shadow control (e.g. `ki-button`, `ki-alert`).
- * Native `<dialog>` traps Tab across these; this set is what the
- * boundary-wrap and the entry assist operate on.
- */
-export function resolveFocusableTargets(
-  host: HTMLElement,
-  dialog: HTMLDialogElement,
-  bodyFirst = false,
-): HTMLElement[] {
-  const targets: HTMLElement[] = [];
-  const footer: HTMLElement[] = [];
-  for (const el of host.querySelectorAll<HTMLElement>('*')) {
-    const control = resolveDialogFocusTarget(el, dialog);
-    if (control) {
-      const inFooter = bodyFirst && el.closest('[slot="footer"]')?.parentElement === host;
-      (inFooter ? footer : targets).push(control);
+/** Flat keyboard order of the native dialog, including its internal actions. */
+export function resolveFocusableTargets(dialog: HTMLDialogElement): FocusTarget[] {
+  return focusScope(dialog.children, dialog);
+}
+
+function focusScope(nodes: Iterable<Node>, dialog: HTMLDialogElement): FocusTarget[] {
+  const entries: { priority: number; targets: FocusTarget[] }[] = [];
+  function visit(element: Node): void {
+    if (!(element instanceof Element) || element.hasAttribute('inert')) return;
+    if (element === dialog || element.matches(':modal, [data-focus-boundary]')) return;
+    if (element instanceof HTMLAreaElement) return;
+    const shadow = element.shadowRoot;
+    const slot = element instanceof HTMLSlotElement ? element : undefined;
+    const ownsScope = shadow ?? slot;
+    const canFocus = element instanceof HTMLElement || isSvgElement(element);
+    const tabIndex = canFocus ? element.tabIndex : -1;
+    if (ownsScope && element.hasAttribute('tabindex') && tabIndex < 0) return;
+
+    const targets: FocusTarget[] = [];
+    if (
+      canFocus &&
+      !shadow?.delegatesFocus &&
+      !isUnavailable(element) &&
+      isNativeFocusable(element) &&
+      isDialogFocusTarget(element, dialog)
+    ) {
+      targets.push(element);
     }
+
+    // Positive tabindex is ordered within each scope. A slot or shadow host
+    // keeps its scope together at its own position in the containing scope.
+    const assigned = slot?.assignedNodes();
+    if (ownsScope) {
+      targets.push(
+        ...focusScope(assigned?.length ? assigned : (shadow ?? element).children, dialog),
+      );
+    }
+    if (targets.length) {
+      entries.push({
+        priority: tabIndex > 0 ? tabIndex : Number.POSITIVE_INFINITY,
+        targets,
+      });
+    }
+    if (element instanceof HTMLImageElement && element.useMap.startsWith('#')) {
+      const name = element.useMap.slice(1);
+      const tree = element.getRootNode() as Document | ShadowRoot;
+      const map = tree.querySelector<HTMLMapElement>(`map[name="${CSS.escape(name)}"]`);
+      // The image anchors the map's focusable shapes in this scope.
+      for (const area of map?.areas ?? []) {
+        if (
+          area instanceof HTMLAreaElement &&
+          !isUnavailable(area) &&
+          isNativeFocusable(area) &&
+          imageForArea(area) === element &&
+          isDialogFocusTarget(area, dialog)
+        ) {
+          entries.push({
+            priority: area.tabIndex > 0 ? area.tabIndex : Number.POSITIVE_INFINITY,
+            targets: [area],
+          });
+        }
+      }
+    }
+    if (!ownsScope) for (const child of element.children) visit(child);
   }
-  return targets.concat(footer);
+
+  for (const node of nodes) visit(node);
+  return entries.sort((a, b) => a.priority - b.priority).flatMap(({ targets }) => targets);
 }
 
 export function resolveDialogFocusTarget(
@@ -58,7 +116,7 @@ export function resolveDialogFocusTarget(
     : null;
 }
 
-function isDialogFocusTarget(control: HTMLElement, dialog: HTMLDialogElement): boolean {
+function isDialogFocusTarget(control: FocusTarget, dialog: HTMLDialogElement): boolean {
   const rendered = control.localName === 'area' ? imageForArea(control) : control;
   return (
     rendered !== null &&
@@ -72,7 +130,7 @@ function isDialogFocusTarget(control: HTMLElement, dialog: HTMLDialogElement): b
   );
 }
 
-function imageForArea(area: HTMLElement): HTMLImageElement | null {
+function imageForArea(area: Element): HTMLImageElement | null {
   const name = area.closest('map')?.name;
   if (!name) return null;
   const tree = area.getRootNode() as Document | ShadowRoot;
@@ -126,7 +184,7 @@ function hasAutofocus(element: Element): boolean {
   return element.hasAttribute('autofocus') || autofocus === true;
 }
 
-function isUnavailable(element: HTMLElement): boolean {
+function isUnavailable(element: FocusTarget): boolean {
   return [
     element.getAttribute('aria-hidden') === 'true',
     element.hasAttribute('tabindex') && element.tabIndex < 0,
@@ -135,14 +193,23 @@ function isUnavailable(element: HTMLElement): boolean {
   ].some((flag) => flag);
 }
 
-function isNativeFocusable(element: HTMLElement): boolean {
+function isNativeFocusable(element: FocusTarget): boolean {
   const name = element.localName;
+  if (isSvgElement(element)) {
+    if (element.hasAttribute('tabindex')) return element.tabIndex >= 0;
+    return (
+      name === 'a' &&
+      (element.hasAttribute('href') ||
+        element.hasAttributeNS('http://www.w3.org/1999/xlink', 'href'))
+    );
+  }
   if (name === 'input') {
     // A hidden input matches the native-focusable selector but cannot receive
     // focus; treating it as a target would send entry focus to a no-op and
     // strand the dialog (codex review).
     return element.getAttribute('type') !== 'hidden';
   }
+  if (element.hasAttribute('tabindex')) return element.tabIndex >= 0;
   if (name === 'button' || name === 'select' || name === 'textarea') {
     return true;
   }

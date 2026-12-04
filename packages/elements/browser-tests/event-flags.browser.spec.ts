@@ -951,6 +951,15 @@ const emitters: readonly EventCase[] = [
   },
   {
     tag: 'ki-dialog',
+    type: 'ki-open',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-dialog heading="Review changes"></ki-dialog>');
+      await modal('ki-dialog').show();
+    },
+  },
+  {
+    tag: 'ki-dialog',
     type: 'ki-close',
     flags: cancelableNotice,
     trigger: async () => {

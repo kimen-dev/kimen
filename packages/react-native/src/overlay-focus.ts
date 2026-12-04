@@ -16,6 +16,7 @@ export function focusOverlayTarget(target: OverlayFocusTarget | null | undefined
 
 interface OverlayFocusOptions {
   present: boolean;
+  presentationId?: number;
   moveFocus: boolean;
   ready?: boolean;
   openerRef?: OverlayOpenerRef | undefined;
@@ -29,6 +30,7 @@ interface OverlayFocusOptions {
 }
 
 interface Presentation {
+  id: number | undefined;
   openerRef: OverlayOpenerRef | undefined;
   opener: OverlayFocusTarget | null | undefined;
   shown?: boolean;
@@ -44,6 +46,7 @@ interface Dismissal {
 
 export function useOverlayFocus({
   present,
+  presentationId,
   moveFocus,
   ready = true,
   openerRef,
@@ -74,29 +77,62 @@ export function useOverlayFocus({
     onDismissed?.();
   }, []);
 
+  const finishOnFrame = useCallback(
+    (dismissal: Dismissal, canceled = false) => {
+      const scheduled = frames.current;
+      const frame = requestAnimationFrame(() => {
+        scheduled.delete(frame);
+        if (canceled) dismissal.onDismissed?.();
+        else finish(dismissal);
+      });
+      scheduled.add(frame);
+    },
+    [finish],
+  );
+
   useLayoutEffect(() => {
+    const previous = active.current;
     if (present) {
-      if (!active.current) {
+      if (!previous || previous.id !== presentationId) {
         const opener = moveFocus ? openerRef : undefined;
-        latest.current = active.current = { openerRef: opener, opener: opener?.current };
+        latest.current = active.current = {
+          id: presentationId,
+          openerRef: opener,
+          opener: opener?.current,
+          shown: previous?.shown === true,
+        };
+        // A new opening can take over a window that was still animating out.
+        // The OS will have no dismissal to report for that handoff.
+        if (previous)
+          finishOnFrame({ presentation: previous, onDismissed, restoreFocus, onClosed });
       }
       return;
     }
-    if (!active.current) return;
-    const dismissal = { presentation: active.current, restoreFocus, onClosed, onDismissed };
+    if (!previous) return;
+    const dismissal = { presentation: previous, restoreFocus, onClosed, onDismissed };
     active.current = null;
     if (Platform.OS === 'ios') {
+      // An identified opening canceled before onShow may receive no native
+      // dismissal at all. It never took focus and cannot reserve a queue slot.
+      if (previous.id !== undefined && !previous.shown) {
+        finishOnFrame(dismissal, true);
+        return;
+      }
       // The native Modal reports dismissals in order even if it is visible again.
       pending.current.push(dismissal);
       return;
     }
-    const scheduled = frames.current;
-    const frame = requestAnimationFrame(() => {
-      scheduled.delete(frame);
-      finish(dismissal);
-    });
-    scheduled.add(frame);
-  }, [present, moveFocus, openerRef, restoreFocus, onClosed, onDismissed, finish]);
+    finishOnFrame(dismissal);
+  }, [
+    present,
+    presentationId,
+    moveFocus,
+    openerRef,
+    restoreFocus,
+    onClosed,
+    onDismissed,
+    finishOnFrame,
+  ]);
 
   useLayoutEffect(() => {
     const queued = pending.current;

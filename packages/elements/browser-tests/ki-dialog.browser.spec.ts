@@ -14,13 +14,16 @@ import { defineCustomElement as defineKiVideo } from '../dist/components/ki-vide
 import { expectAccessible, settleEntryMotion } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { whileKeyHeld } from './keyboard';
+import { contrast, over, parseColor, surfaceOf, textRatio } from './modes';
 import { moveToNewParent } from './reconnect';
 
-type CloseReason = 'method' | 'escape' | 'backdrop';
-type KiCloseEvent = CustomEvent<{ reason: CloseReason }>;
+type CloseReason = 'method' | 'escape' | 'backdrop' | 'command';
+type KiCloseEvent = CustomEvent<{ reason: CloseReason; openingId: number }>;
+type KiOpenEvent = CustomEvent<{ openingId: number }>;
 type KiDialogElement = HTMLElement & {
   close: () => Promise<void>;
   closeOnBackdrop: boolean;
+  description?: string;
   heading: string;
   open: boolean;
   show: () => Promise<void>;
@@ -174,13 +177,106 @@ function footerButton(el: KiDialogElement, label: string): HTMLButtonElement {
 async function openDialog(el: KiDialogElement): Promise<void> {
   await el.show();
   await waitFor(() => el.open && internalDialog(el).open, 'dialog opened modally');
-  // The enter fade/rise runs under no-preference; geometry and axe scans must
-  // observe the settled surface, never a mid-transition frame. Opacity is one
-  // of the transitioned properties, not the motion itself: wait until no
-  // animation runs, then check where it left the surface.
+  // Geometry and whole-dialog axe scans use the settled surface.
   await settleEntryMotion();
   expect(getComputedStyle(internalDialog(el)).opacity, 'dialog enter settled').toBe('1');
 }
+
+describe('S6 S14 focus and contrast during modal entry', () => {
+  const cases = (['onmars', 'material3'] as const).flatMap((theme) =>
+    (['light', 'dark'] as const).flatMap((scheme) =>
+      ([false, true] as const).flatMap((reduced) =>
+        (['never', 'always'] as const).map((fullscreen) => ({
+          theme,
+          scheme,
+          reduced,
+          fullscreen,
+        })),
+      ),
+    ),
+  );
+
+  it.each(cases)(
+    '$theme $scheme, reduced motion $reduced, fullscreen $fullscreen',
+    async ({ theme, scheme, reduced, fullscreen }) => {
+      cleanup();
+      await browserCommands.emulateReducedMotion(reduced ? 'reduce' : null);
+      try {
+        ensureMaterial3Tokens();
+        document.documentElement.dataset.kiTheme = theme;
+        document.documentElement.dataset.kiColorScheme = scheme;
+        const opener = document.createElement('button');
+        opener.textContent = 'Review';
+        document.body.append(opener);
+        const el = await mountDialog(
+          { fullscreen },
+          document.body,
+          '<p>Review the decision.</p><ki-button slot="footer" variant="quaternary" autofocus>Cancel</ki-button>',
+        );
+        const dialog = internalDialog(el);
+        const button = requireEl(el, 'ki-button');
+        await waitFor(() => Boolean(button.shadowRoot?.querySelector('button')), 'action rendered');
+        const shadow = button.shadowRoot;
+        if (!shadow) throw new Error('Cancel action did not render');
+        const action = requireEl(shadow, 'button');
+        let opacityAtFocus: string | undefined;
+        action.addEventListener(
+          'focus',
+          () => {
+            opacityAtFocus = getComputedStyle(dialog).opacity;
+          },
+          { once: true },
+        );
+
+        const frames = new Promise<Animation[]>((resolve) => {
+          opener.addEventListener(
+            'click',
+            () => {
+              void el.show();
+              requestAnimationFrame(() => {
+                const animations = dialog.getAnimations();
+                for (const animation of animations) animation.pause();
+                resolve(animations);
+              });
+            },
+            { once: true },
+          );
+        });
+        opener.focus();
+        await userEvent.keyboard('{Enter}');
+        const animations = await frames;
+
+        expect(opacityAtFocus, 'opacity when the action first receives focus').toBe('1');
+        for (const progress of [0, 0.5]) {
+          for (const animation of animations) {
+            animation.currentTime = Number(animation.effect?.getTiming().duration) * progress;
+          }
+          expect(activeElementDeep(), 'focused action').toBe(action);
+          expect(getComputedStyle(dialog).opacity, 'panel opacity').toBe('1');
+          expect(textRatio(action), 'action text contrast').toBeGreaterThanOrEqual(4.5);
+          const outline = getComputedStyle(action);
+          expect(outline.outlineStyle).toBe('solid');
+          expect(parseFloat(outline.outlineWidth)).toBeGreaterThan(0);
+          const surface = surfaceOf(dialog);
+          expect(
+            contrast(over(parseColor(outline.outlineColor), surface), surface),
+          ).toBeGreaterThanOrEqual(3);
+          expect(getComputedStyle(dialog).translate === 'none').toBe(reduced);
+          expect(getComputedStyle(dialog).scale === 'none').toBe(reduced);
+        }
+
+        for (const animation of animations) animation.finish();
+        const closed = nextClose(el);
+        await userEvent.keyboard('{Escape}');
+        await closed;
+        await expect.poll(() => document.activeElement).toBe(opener);
+      } finally {
+        cleanup();
+        await browserCommands.emulateReducedMotion(null);
+      }
+    },
+  );
+});
 
 function nextClose(el: KiDialogElement): Promise<KiCloseEvent> {
   return new Promise((resolve) => {
@@ -604,6 +700,10 @@ describe('ki-dialog in a real browser', () => {
   it('S1 a dialog moved to another parent while open stays modal and closes once', async () => {
     cleanup();
     const el = await mountDialog();
+    const openings: number[] = [];
+    el.addEventListener('ki-open', (event) => {
+      openings.push((event as KiOpenEvent).detail.openingId);
+    });
     const events: CloseReason[] = [];
     el.addEventListener('ki-close', (event) => {
       events.push((event as KiCloseEvent).detail.reason);
@@ -618,12 +718,70 @@ describe('ki-dialog in a real browser', () => {
     expect(el.open).toBe(true);
     expect(el.hasAttribute('open')).toBe(true);
     expect(events).toEqual([]);
+    expect(openings).toHaveLength(1);
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => events.length === 1, 'moved dialog reported its close');
     expect(events).toEqual(['escape']);
     expect(el.open).toBe(false);
     expect(internalDialog(el).open).toBe(false);
+  });
+
+  it('S15 S19 retires A on detached close and announces B when reattached', async () => {
+    cleanup();
+    const el = await mountDialog();
+    const openings: number[] = [];
+    const dismissals: number[] = [];
+    el.addEventListener('ki-open', (event) => {
+      openings.push((event as KiOpenEvent).detail.openingId);
+    });
+    el.addEventListener('ki-close', (event) => {
+      dismissals.push((event as KiCloseEvent).detail.openingId);
+    });
+    await openDialog(el);
+
+    el.remove();
+    await el.close();
+    await el.show();
+    document.body.append(el);
+
+    await waitFor(() => internalDialog(el).matches(':modal'), 'B becomes modal');
+    await expect.poll(() => dismissals).toEqual([openings[0]]);
+    expect(openings).toHaveLength(2);
+    expect(openings[1]).not.toBe(openings[0]);
+    expect(el.open).toBe(true);
+
+    await el.close();
+    await expect.poll(() => dismissals).toEqual(openings);
+  });
+
+  it('S19 announces both openings when native autofocus closes A and reopens B', async () => {
+    cleanup();
+    const el = await mountDialog({}, document.body, '<button autofocus>Stay</button>');
+    const button = requireEl(el, 'button');
+    const events: [string, number][] = [];
+    el.addEventListener('ki-open', (event) => {
+      events.push(['open', (event as KiOpenEvent).detail.openingId]);
+    });
+    el.addEventListener('ki-close', (event) => {
+      events.push(['close', (event as KiCloseEvent).detail.openingId]);
+    });
+    button.addEventListener(
+      'focus',
+      () => {
+        el.open = false;
+        el.open = true;
+      },
+      { once: true },
+    );
+
+    await el.show();
+
+    await expect.poll(() => events.map(([type]) => type)).toEqual(['open', 'open', 'close']);
+    expect(events[0]?.[1]).toBe(events[2]?.[1]);
+    expect(events[1]?.[1]).not.toBe(events[0]?.[1]);
+    expect(internalDialog(el).matches(':modal')).toBe(true);
+    expect(activeElementDeep()).toBe(button);
   });
 
   it('S15 a dialog closed while out of the document is closed when it returns and reports it once', async () => {
@@ -642,6 +800,24 @@ describe('ki-dialog in a real browser', () => {
     await waitFor(() => !internalDialog(el).open, 'dialog closed while detached is not shown');
     await waitFor(() => events.length === 1, 'close while detached reported once');
     expect(events).toEqual(['method']);
+    expect(el.open).toBe(false);
+  });
+
+  it('S15 reports one native close after the dialog is removed before delivery', async () => {
+    cleanup();
+    const el = await mountDialog();
+    const notices: CloseReason[] = [];
+    el.addEventListener('ki-close', (event) => {
+      notices.push((event as KiCloseEvent).detail.reason);
+    });
+    await openDialog(el);
+
+    internalDialog(el).close();
+    el.remove();
+
+    await waitFor(() => notices.length > 0, 'detached native close reported');
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    expect(notices).toEqual(['method']);
     expect(el.open).toBe(false);
   });
 
@@ -788,6 +964,165 @@ describe('ki-dialog in a real browser', () => {
     await el.close();
   });
 
+  async function tabTo(target: Element, backward = false): Promise<void> {
+    await userEvent.tab({ shift: backward });
+    await expect.poll(() => activeElementDeep()).toBe(target);
+  }
+
+  it.each([true, false])(
+    'S7 wraps across an inline SVG link (link first: %s)',
+    async (linkFirst) => {
+      cleanup();
+      const diagram = `<svg viewBox="0 0 80 20" width="80" height="20">
+      <a href="#details" tabindex="0"><text x="0" y="15">Details</text></a>
+    </svg>`;
+      const action = '<button tabindex="0">Continue</button>';
+      const el = await mountDialog(
+        {},
+        document.body,
+        linkFirst ? diagram + action : action + diagram,
+      );
+      const link = el.querySelector<SVGAElement>('svg a');
+      if (!link) throw new Error('Missing SVG link');
+      const button = requireEl(el, 'button');
+      const [first, last] = linkFirst ? [link, button] : [button, link];
+      await openDialog(el);
+
+      last.focus();
+      await tabTo(first);
+      await tabTo(last);
+      await tabTo(first);
+      await tabTo(last, true);
+      await tabTo(first, true);
+      await tabTo(last, true);
+    },
+  );
+
+  it('S21 wraps around the tabindex order in both directions', async () => {
+    cleanup();
+    const el = await mountDialog(
+      {},
+      document.body,
+      `
+      <button id="last" tabindex="0">Last</button>
+      <button id="second" tabindex="2">Second</button>
+      <button id="first" tabindex="1">First</button>
+    `,
+    );
+    const first = requireEl(el, '#first');
+    const second = requireEl(el, '#second');
+    const last = requireEl(el, '#last');
+    await openDialog(el);
+    last.focus();
+    await tabTo(first);
+    await tabTo(second);
+    await tabTo(last);
+    await tabTo(first);
+    await tabTo(last, true);
+    await tabTo(second, true);
+    await tabTo(first, true);
+    await tabTo(last, true);
+  });
+
+  it('S22 visits all controls across nested open shadow roots in both directions', async () => {
+    cleanup();
+    const el = await mountDialog({}, document.body, '<div id="outer"></div>');
+    const outer = requireEl(el, '#outer').attachShadow({ mode: 'open' });
+    outer.innerHTML = '<button tabindex="0">First</button><div id="inner"></div>';
+    const inner = requireEl(outer, '#inner').attachShadow({ mode: 'open' });
+    inner.innerHTML = '<button tabindex="0">Middle</button><button tabindex="0">Last</button>';
+    const first = requireEl(outer, 'button');
+    const middle = requireEl(inner, 'button:first-child');
+    const last = requireEl(inner, 'button:last-child');
+    await openDialog(el);
+    last.focus();
+    await tabTo(first);
+    await tabTo(middle);
+    await tabTo(last);
+    await tabTo(first);
+    await tabTo(last, true);
+    await tabTo(middle, true);
+    await tabTo(first, true);
+    await tabTo(last, true);
+  });
+
+  it.each(['audio', 'video'] as const)(
+    'S23 traverses native %s controls on either edge in both directions',
+    async (tag) => {
+      const source = new URL(
+        '../src/components/ki-audio/fixtures/three-tones.wav',
+        import.meta.url,
+      );
+      for (const leading of [true, false]) {
+        cleanup();
+        const playerMarkup = `<${tag} src="${source.href}" controls tabindex="0" style="width: 320px"></${tag}>`;
+        const actionMarkup = '<button tabindex="0">Details</button>';
+        const el = await mountDialog(
+          {},
+          document.body,
+          leading ? playerMarkup + actionMarkup : actionMarkup + playerMarkup,
+        );
+        const player = requireEl(el, tag);
+        const action = requireEl(el, 'button');
+        await openDialog(el);
+        await waitFor(
+          () => (player as HTMLMediaElement).readyState >= HTMLMediaElement.HAVE_METADATA,
+          'native media controls have loaded',
+        );
+
+        for (const backward of [false, true]) {
+          action.focus();
+          await tabTo(player, backward);
+          if (leading === backward) {
+            // This direction enters the player through native sequential
+            // focus and wraps when it leaves. A second real Tab must reach a
+            // control in the same UA shadow tree before the dialog can wrap.
+            await tabTo(player, backward);
+          }
+          // Engines expose different numbers of internal stops. None may
+          // send focus to the page or browser chrome before reaching Details.
+          for (let step = 0; step < 20 && activeElementDeep() === player; step++) {
+            await userEvent.tab({ shift: backward });
+          }
+          expect(activeElementDeep()).toBe(action);
+        }
+        await el.close();
+      }
+    },
+  );
+
+  it('S24 visits an image-map link before the button between its image and map', async () => {
+    cleanup();
+    const el = await mountDialog(
+      {},
+      document.body,
+      '<button tabindex="0">Venue</button><div id="map-host"></div>',
+    );
+    const outer = requireEl(el, '#map-host').attachShadow({ mode: 'open' });
+    const mapHost = document.createElement('div');
+    outer.append(mapHost);
+    const root = mapHost.attachShadow({ mode: 'open' });
+    root.innerHTML = `
+      <img alt="Venue map" width="64" height="64" usemap="#venue"
+        src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJklEQVR42mNIKFmBFblFtGBFDKMaaKKhZ84RrMjEKQUrGtVAEw0AykRZEK3RLr0AAAAASUVORK5CYII=">
+      <button tabindex="0">Open venue details</button>
+      <map name="venue">
+        <area alt="Hall" shape="rect" coords="0,0,64,64" href="#hall" tabindex="0">
+      </map>`;
+    await root.querySelector('img')?.decode();
+    const area = requireEl(root, 'area');
+    const button = requireEl(el, 'button');
+    const details = requireEl(root, 'button');
+    await openDialog(el);
+    button.focus();
+    await tabTo(area);
+    await tabTo(details);
+    await tabTo(button);
+    await tabTo(details, true);
+    await tabTo(area, true);
+    await tabTo(button, true);
+  });
+
   // ki-video keeps its play button mounted after it yields to the native
   // player (the button fades out and hides). The trap went on counting that
   // hidden button as the video's focus stop: a wrap onto it focused nothing,
@@ -910,13 +1245,123 @@ describe('ki-dialog in a real browser', () => {
     await userEvent.keyboard('{Enter}');
     await waitFor(() => el.open, 'dialog opened from keyboard');
     const closed = nextClose(el);
+    let openOnCancel: boolean | undefined;
+    internalDialog(el).addEventListener(
+      'cancel',
+      () => {
+        openOnCancel = el.open || el.hasAttribute('open');
+      },
+      { once: true },
+    );
     await userEvent.keyboard('{Escape}');
     const event = await closed;
 
+    expect(openOnCancel, 'the accepted Escape synchronizes the host').toBe(false);
     expect(el.open).toBe(false);
     expect(event.detail.reason).toBe('escape');
     expect(document.activeElement).toBe(opener);
   });
+
+  it.each(['keyboard', 'native close callback'] as const)(
+    'S19 saves the reopened decision once after Escape via %s',
+    async (reopen) => {
+      cleanup();
+      const el = await mountDialog(
+        {},
+        document.body,
+        '<button autofocus slot="footer">Confirm</button>',
+      );
+      const dialog = internalDialog(el);
+      function openerFor(decision: string) {
+        const button = document.createElement('button');
+        button.textContent = `Open decision ${decision}`;
+        document.body.prepend(button);
+        button.addEventListener('click', () => {
+          el.heading = decision;
+          void el.show();
+        });
+        return button;
+      }
+      const openerA = openerFor('A');
+      const openerB = openerFor('B');
+      const opened: number[] = [];
+      const closed: KiCloseEvent['detail'][] = [];
+      const saves: string[] = [];
+      let currentDecision: string | undefined;
+      el.addEventListener('ki-open', (event) => {
+        if (event.target !== el) return;
+        opened.push((event as CustomEvent<{ openingId: number }>).detail.openingId);
+        currentDecision = el.heading;
+      });
+      el.addEventListener('ki-close', (event) => {
+        if (event.target !== el) return;
+        const detail = (event as KiCloseEvent).detail;
+        closed.push(detail);
+        if (detail.openingId === opened.at(-1)) currentDecision = undefined;
+      });
+      const confirm = footerButton(el, 'Confirm');
+      confirm.addEventListener('click', () => {
+        if (currentDecision) saves.push(currentDecision);
+        void el.close();
+      });
+      const reopenFromB = () => {
+        openerB.focus();
+        openerB.click();
+      };
+
+      openerA.focus();
+      await userEvent.keyboard('{Enter}');
+      expect(dialog.matches(':modal')).toBe(true);
+      if (reopen === 'native close callback') {
+        dialog.addEventListener('close', reopenFromB, { once: true });
+      }
+      const firstClosed = nextClose(el);
+      await userEvent.keyboard('{Escape}');
+      if (reopen === 'keyboard') {
+        openerB.focus();
+        await userEvent.keyboard('{Enter}');
+      }
+      await firstClosed;
+
+      expect(opened).toHaveLength(2);
+      expect(opened[0]).not.toBe(opened[1]);
+      expect(closed).toEqual([{ reason: 'escape', openingId: opened[0] }]);
+      expect(el.open && dialog.matches(':modal')).toBe(true);
+      expect(activeElementDeep()).toBe(confirm);
+      const secondClosed = nextClose(el);
+      await userEvent.keyboard('{Enter}');
+      await secondClosed;
+      expect(saves).toEqual(['B']);
+      expect(closed).toEqual([
+        { reason: 'escape', openingId: opened[0] },
+        { reason: 'method', openingId: opened[1] },
+      ]);
+      expect(document.activeElement).toBe(openerB);
+    },
+  );
+
+  it.each(['never', 'always'])(
+    'S20 exposes a visible description for a %s fullscreen policy and clears it independently',
+    async (fullscreen) => {
+      cleanup();
+      const description = 'This permanently removes the account.';
+      const el = await mountDialog({ description, fullscreen });
+      await openDialog(el);
+      const modal = page.getByRole('dialog', { name: el.heading });
+
+      await expect.element(modal).toHaveAccessibleDescription(description);
+      await expect.element(page.getByText(description, { exact: true })).toBeVisible();
+      el.description = '  ';
+      await expect.element(modal).not.toHaveAttribute('aria-describedby');
+      await expect.element(modal).toHaveAccessibleName(el.heading);
+      await expect.element(page.getByText(description, { exact: true })).not.toBeInTheDocument();
+
+      el.description = description;
+      await expect.element(modal).toHaveAccessibleDescription(description);
+      el.removeAttribute('description');
+      await expect.element(modal).not.toHaveAttribute('aria-describedby');
+    },
+  );
 
   it('S9 exposes the open dialog as a named modal dialog with zero axe violations', async () => {
     cleanup();

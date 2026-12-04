@@ -31797,6 +31797,32 @@
           "setter": false
         },
         {
+          "name": "description",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "description",
+          "reflectToAttr": true,
+          "docs": "Short visible text that gives assistive technology additional context.\nUse a brief sentence that complements the heading. Blank values clear it.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "fullscreen",
           "type": "\"always\" | \"compact\" | \"never\"",
           "complexType": {
@@ -31951,7 +31977,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and focus restoration. A veto has\nno effect there, and the event can fire without a gesture.",
+          "docs": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and any applicable focus restoration.\nA veto has no effect there, and the event can fire without a gesture.\nCompare its opening ID with the one from `ki-open` before updating the\nactive decision.",
           "docsTags": []
         },
         {
@@ -31966,6 +31992,26 @@
           "cancelable": false,
           "composed": true,
           "docs": "The user activated the confirmation button. Handle validation, submission\nand dismissal in the application.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-open",
+          "detail": "KiDialogOpenDetail",
+          "bubbles": true,
+          "complexType": {
+            "original": "KiDialogOpenDetail",
+            "resolved": "KiDialogOpenDetail",
+            "references": {
+              "KiDialogOpenDetail": {
+                "location": "local",
+                "path": "src/components/ki-dialog/ki-dialog.tsx",
+                "id": "src/components/ki-dialog/ki-dialog.tsx::KiDialogOpenDetail"
+              }
+            }
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Announces the opening ID when the dialog becomes modal. Keep the ID of\nthe active decision to correlate a later `ki-close` with that decision.",
           "docsTags": []
         }
       ],
@@ -96371,8 +96417,13 @@
       "path": "src/components/ki-diagram/ki-diagram.tsx"
     },
     "src/components/ki-dialog/ki-dialog.tsx::KiDialogCloseDetail": {
-      "declaration": "export interface KiDialogCloseDetail {\n  /** Dismissal path: programmatic, Escape, opt-in backdrop, or an invoker command. The fullscreen close button uses `method`. */\n  reason: KiDialogCloseReason;\n}",
+      "declaration": "export interface KiDialogCloseDetail {\n  /** Dismissal path: programmatic, Escape, opt-in backdrop, or an invoker command. The fullscreen close button uses `method`. */\n  reason: KiDialogCloseReason;\n  /** ID supplied by the dialog for this opening. Optional for authored legacy events. */\n  openingId?: number;\n}",
       "docstring": "Event payload for `ki-close`.",
+      "path": "src/components/ki-dialog/ki-dialog.tsx"
+    },
+    "src/components/ki-dialog/ki-dialog.tsx::KiDialogOpenDetail": {
+      "declaration": "export interface KiDialogOpenDetail {\n  /** Identifies this opening of the dialog instance. Compare with the ID on `ki-close`. */\n  openingId: number;\n}",
+      "docstring": "Event payload for `ki-open`.",
       "path": "src/components/ki-dialog/ki-dialog.tsx"
     },
     "src/components/ki-diff/ki-diff.tsx::KiDiffLayout": {
