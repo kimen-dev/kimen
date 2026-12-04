@@ -152,6 +152,10 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S17 | Not applicable | Native uses JavaScript booleans. There is no markup attribute reflection. |
 | S6 | Adapted | Request screen-reader focus on modal entry while the panel is fully opaque. Hardware traversal remains platform-owned and is checked on device. |
 | S7 | Adapted | The native modal owns traversal. Verify forward and backward hardware traversal on device. |
+| S21 | Not applicable | HTML tabindex does not apply to native views. The OS owns traversal as in S7. |
+| S22 | Not applicable | Native views have no shadow roots or HTML slots. |
+| S23 | Not applicable | HTML audio and video controls are browser-owned. Native media components are excluded by spec 277. |
+| S24 | Not applicable | HTML image-map links have no native view equivalent. |
 | S8 | Adapted | Android Back and Escape, or iOS VoiceOver escape and the close action, dismiss the modal. Restore screen-reader focus to the explicit opener and check hardware return on device. iOS hardware Escape falls outside the pure-JavaScript baseline. |
 | S9 | Adapted | Use a native Modal, move focus into its container and isolate the accessible modal subtree. |
 | S20 | Adapted | Render the description as visible text and expose it as an accessibility hint on the dialog and its initial header target. Preserve the heading as the name. |

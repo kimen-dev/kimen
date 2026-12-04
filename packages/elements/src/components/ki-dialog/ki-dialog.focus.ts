@@ -6,7 +6,14 @@ export function resolveEntryFocusTarget(
   dialog: HTMLDialogElement,
   bodyFirst = false,
 ): HTMLElement | null {
-  const focusable = resolveFocusableTargets(host, dialog, bodyFirst);
+  const children = [...host.children];
+  const isFooter = (element: Element) => element.getAttribute('slot') === 'footer';
+  const focusable = bodyFirst
+    ? focusScope(
+        children.filter((element) => !isFooter(element)),
+        dialog,
+      ).concat(focusScope(children.filter(isFooter), dialog))
+    : focusScope(children, dialog);
   return (
     focusable.find((target) => {
       const root = target.getRootNode();
@@ -20,29 +27,50 @@ export function resolveEntryFocusTarget(
   );
 }
 
-/**
- * Every focusable action inside the dialog, in document order — walking the
- * whole light-DOM subtree (not just direct children) so container-wrapped
- * actions are found. A focusable host is a target itself. Other hosts can
- * contribute their actual shadow control (e.g. `ki-button`, `ki-alert`).
- * Native `<dialog>` traps Tab across these; this set is what the
- * boundary-wrap and the entry assist operate on.
- */
-export function resolveFocusableTargets(
-  host: HTMLElement,
-  dialog: HTMLDialogElement,
-  bodyFirst = false,
-): HTMLElement[] {
-  const targets: HTMLElement[] = [];
-  const footer: HTMLElement[] = [];
-  for (const el of host.querySelectorAll<HTMLElement>('*')) {
-    const control = resolveDialogFocusTarget(el, dialog);
-    if (control) {
-      const inFooter = bodyFirst && el.closest('[slot="footer"]')?.parentElement === host;
-      (inFooter ? footer : targets).push(control);
+/** Flat keyboard order of the native dialog, including its internal actions. */
+export function resolveFocusableTargets(dialog: HTMLDialogElement): HTMLElement[] {
+  return focusScope(dialog.children, dialog);
+}
+
+function focusScope(nodes: Iterable<Node>, dialog: HTMLDialogElement): HTMLElement[] {
+  const entries: { priority: number; targets: HTMLElement[] }[] = [];
+  function visit(element: Node): void {
+    if (!(element instanceof HTMLElement) || element.hasAttribute('inert')) return;
+    if (element === dialog || element.matches(':modal, [data-focus-boundary]')) return;
+    const shadow = element.shadowRoot;
+    const slot = element instanceof HTMLSlotElement ? element : undefined;
+    const ownsScope = shadow ?? slot;
+    if (ownsScope && element.hasAttribute('tabindex') && element.tabIndex < 0) return;
+
+    const targets = [];
+    if (
+      !shadow?.delegatesFocus &&
+      !isUnavailable(element) &&
+      isNativeFocusable(element) &&
+      isDialogFocusTarget(element, dialog)
+    ) {
+      targets.push(element);
     }
+
+    // Positive tabindex is ordered within each scope. A slot or shadow host
+    // keeps its scope together at its own position in the containing scope.
+    const assigned = slot?.assignedNodes();
+    if (ownsScope) {
+      targets.push(
+        ...focusScope(assigned?.length ? assigned : (shadow ?? element).children, dialog),
+      );
+    }
+    if (targets.length) {
+      entries.push({
+        priority: element.tabIndex > 0 ? element.tabIndex : Number.POSITIVE_INFINITY,
+        targets,
+      });
+    }
+    if (!ownsScope) for (const child of element.children) visit(child);
   }
-  return targets.concat(footer);
+
+  for (const node of nodes) visit(node);
+  return entries.sort((a, b) => a.priority - b.priority).flatMap(({ targets }) => targets);
 }
 
 export function resolveDialogFocusTarget(
@@ -143,6 +171,7 @@ function isNativeFocusable(element: HTMLElement): boolean {
     // strand the dialog (codex review).
     return element.getAttribute('type') !== 'hidden';
   }
+  if (element.hasAttribute('tabindex')) return element.tabIndex >= 0;
   if (name === 'button' || name === 'select' || name === 'textarea') {
     return true;
   }

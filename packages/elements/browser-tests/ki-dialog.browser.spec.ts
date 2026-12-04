@@ -946,6 +946,126 @@ describe('ki-dialog in a real browser', () => {
     await el.close();
   });
 
+  async function tabTo(target: Element, backward = false): Promise<void> {
+    await userEvent.tab({ shift: backward });
+    await expect.poll(() => activeElementDeep()).toBe(target);
+  }
+
+  it('S21 wraps around the tabindex order in both directions', async () => {
+    cleanup();
+    const el = await mountDialog(
+      {},
+      document.body,
+      `
+      <button id="last" tabindex="0">Last</button>
+      <button id="second" tabindex="2">Second</button>
+      <button id="first" tabindex="1">First</button>
+    `,
+    );
+    const first = requireEl(el, '#first');
+    const second = requireEl(el, '#second');
+    const last = requireEl(el, '#last');
+    await openDialog(el);
+    last.focus();
+    await tabTo(first);
+    await tabTo(second);
+    await tabTo(last);
+    await tabTo(first);
+    await tabTo(last, true);
+    await tabTo(second, true);
+    await tabTo(first, true);
+    await tabTo(last, true);
+  });
+
+  it('S22 visits all controls across nested open shadow roots in both directions', async () => {
+    cleanup();
+    const el = await mountDialog({}, document.body, '<div id="outer"></div>');
+    const outer = requireEl(el, '#outer').attachShadow({ mode: 'open' });
+    outer.innerHTML = '<button tabindex="0">First</button><div id="inner"></div>';
+    const inner = requireEl(outer, '#inner').attachShadow({ mode: 'open' });
+    inner.innerHTML = '<button tabindex="0">Middle</button><button tabindex="0">Last</button>';
+    const first = requireEl(outer, 'button');
+    const middle = requireEl(inner, 'button:first-child');
+    const last = requireEl(inner, 'button:last-child');
+    await openDialog(el);
+    last.focus();
+    await tabTo(first);
+    await tabTo(middle);
+    await tabTo(last);
+    await tabTo(first);
+    await tabTo(last, true);
+    await tabTo(middle, true);
+    await tabTo(first, true);
+    await tabTo(last, true);
+  });
+
+  it.each(['audio', 'video'] as const)(
+    'S23 traverses native %s controls on either edge in both directions',
+    async (tag) => {
+      const source = new URL(
+        '../src/components/ki-audio/fixtures/three-tones.wav',
+        import.meta.url,
+      );
+      for (const leading of [true, false]) {
+        cleanup();
+        const playerMarkup = `<${tag} src="${source.href}" controls tabindex="0" style="width: 320px"></${tag}>`;
+        const actionMarkup = '<button tabindex="0">Details</button>';
+        const el = await mountDialog(
+          {},
+          document.body,
+          leading ? playerMarkup + actionMarkup : actionMarkup + playerMarkup,
+        );
+        const player = requireEl(el, tag);
+        const action = requireEl(el, 'button');
+        await openDialog(el);
+        await waitFor(
+          () => (player as HTMLMediaElement).readyState >= HTMLMediaElement.HAVE_METADATA,
+          'native media controls have loaded',
+        );
+
+        for (const backward of [false, true]) {
+          action.focus();
+          await tabTo(player, backward);
+          // Engines expose different numbers of internal stops. None may
+          // send focus to the page or browser chrome before reaching Details.
+          for (let step = 0; step < 20 && activeElementDeep() === player; step++) {
+            await userEvent.tab({ shift: backward });
+          }
+          expect(activeElementDeep()).toBe(action);
+        }
+        await el.close();
+      }
+    },
+  );
+
+  it('S24 cycles to and from an image-map link inside an open shadow root', async () => {
+    cleanup();
+    const el = await mountDialog(
+      {},
+      document.body,
+      '<button tabindex="0">Venue</button><div id="map-host"></div>',
+    );
+    const outer = requireEl(el, '#map-host').attachShadow({ mode: 'open' });
+    const mapHost = document.createElement('div');
+    outer.append(mapHost);
+    const root = mapHost.attachShadow({ mode: 'open' });
+    root.innerHTML = `
+      <img alt="Venue map" width="64" height="64" usemap="#venue"
+        src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJklEQVR42mNIKFmBFblFtGBFDKMaaKKhZ84RrMjEKQUrGtVAEw0AykRZEK3RLr0AAAAASUVORK5CYII=">
+      <map name="venue">
+        <area alt="Hall" shape="rect" coords="0,0,64,64" href="#hall" tabindex="0">
+      </map>`;
+    await root.querySelector('img')?.decode();
+    const area = requireEl(root, 'area');
+    const button = requireEl(el, 'button');
+    await openDialog(el);
+    button.focus();
+    await tabTo(area, true);
+    await tabTo(button);
+    await tabTo(area);
+    await tabTo(button, true);
+  });
+
   // ki-video keeps its play button mounted after it yields to the native
   // player (the button fades out and hides). The trap went on counting that
   // hidden button as the video's focus stop: a wrap onto it focused nothing,

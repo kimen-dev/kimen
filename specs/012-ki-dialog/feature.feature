@@ -80,6 +80,31 @@ Feature: Dialog
       | Tab       | "Delete" | "Close"     |
       | Shift+Tab | "Close"  | "Delete"    |
 
+  # S21
+  Scenario: The dialog wraps in sequential tabindex order
+    Given actions whose positive tabindex values place them in a different order than their markup
+    When the user tabs through the open dialog in either direction
+    Then focus follows the sequential tabindex order and wraps between its ends
+
+  # S22
+  Scenario: Open shadow roots contribute each available action
+    Given actions inside nested open shadow roots in the dialog
+    When the user tabs through the open dialog in either direction
+    Then focus reaches every available action and wraps between the outermost stops
+
+  # S23
+  Scenario: Native player controls are included in the cycle
+    Given a native audio or video player at either edge of the dialog's focus order
+    When the user tabs through the player in either direction
+    Then the player handles traversal of its own controls
+    And focus continues inside the dialog after its last stop in that direction
+
+  # S24
+  Scenario: An image-map link is included in the cycle
+    Given a visible mapped image and its linked area inside the same open shadow root in the dialog
+    When the user tabs through the open dialog in either direction
+    Then focus reaches the linked area and wraps at the ends of the focus order
+
   # S8
   Scenario: Escape closes the dialog and returns focus to the opener
     Given a dialog opened from the "Delete account" button

@@ -6,7 +6,11 @@ import {
   hasDialogAncestor,
   isDialogCommand,
 } from '../../utils/dialog-invoker';
-import { isWithinOverlay, registerOverlayModal } from '../../utils/overlay-dismissal';
+import {
+  isWithinOverlay,
+  registerOverlayModal,
+  topOverlayModal,
+} from '../../utils/overlay-dismissal';
 import { activeElementThroughShadow, focusThroughShadow } from '../../utils/shadow-focus';
 import { isOutsideRect } from './ki-dialog.backdrop';
 import {
@@ -186,6 +190,7 @@ export class KiDialog {
   private body: HTMLDivElement | undefined;
   private footer: HTMLDivElement | undefined;
   private bodyObserver?: ResizeObserver;
+  private armedFocusGuard: HTMLElement | undefined;
   private backdropArmed = false;
   private commandInvoker: HTMLElement | undefined;
   private disconnectInvokers: (() => void) | undefined;
@@ -241,6 +246,7 @@ export class KiDialog {
     this.disconnectInvokers?.();
     this.disconnectInvokers = undefined;
     this.backdropArmed = false;
+    this.disarmFocusGuard();
     this.bodyObserver?.disconnect();
     document.removeEventListener('keydown', this.handleKeyDown, { capture: true });
   }
@@ -411,6 +417,7 @@ export class KiDialog {
     if (!nativeEventReceived && !detached) this.dismissals.push(dismissal);
     this.opening = undefined;
     this.backdropArmed = false;
+    this.disarmFocusGuard();
     this.releaseModal?.();
     this.releaseModal = undefined;
     this.open = false;
@@ -502,53 +509,60 @@ export class KiDialog {
   };
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.key !== 'Tab' || !this.dialog?.open) {
+    const dialog = this.dialog;
+    if (event.key !== 'Tab' || event.defaultPrevented || !dialog?.open) {
       return;
     }
+    const top = topOverlayModal(dialog.ownerDocument);
+    if (top && dialog !== top) return;
 
-    const close = resolveDialogFocusTarget(
-      this.dialog.querySelector('button[data-close]'),
-      this.dialog,
-    );
-    const confirm = resolveDialogFocusTarget(
-      this.dialog.querySelector('[data-confirm]:defined'),
-      this.dialog,
-    );
-    const targets = resolveFocusableTargets(this.host, this.dialog, Boolean(close ?? confirm));
     // Measure before the browser resolves the next stop for this keystroke.
-    if (this.body && this.syncBodyTabStop()) {
-      const body = resolveDialogFocusTarget(this.body, this.dialog);
-      if (body) targets.unshift(body);
-    }
-    if (close) {
-      targets.unshift(close, ...(confirm ? [confirm] : []));
-    } else if (confirm) {
-      targets.push(confirm);
-    }
-    if (targets.length === 0) {
-      event.preventDefault();
-      this.dialog.focus();
-      return;
-    }
-
-    const active = activeElementThroughShadow(this.host.ownerDocument);
+    this.syncBodyTabStop();
+    this.disarmFocusGuard();
+    const targets = resolveFocusableTargets(dialog);
     const first = targets[0];
-    const last = targets[targets.length - 1];
+    const last = targets.at(-1);
     if (!first || !last) {
+      event.preventDefault();
+      dialog.focus();
       return;
     }
 
-    // Focus on a native player may be on any of its own controls: wrapping
-    // from it would skip them, so leaving it is the browser's modal trap's
-    // call. The player is still a destination of the wraps below.
+    const active = activeElementThroughShadow(dialog.ownerDocument);
     const boundary = event.shiftKey ? first : last;
-    if (active !== boundary || isNativePlayer(boundary)) return;
+    if (active !== boundary) return;
+
+    if (isNativePlayer(boundary)) {
+      // The media controls live in a closed UA shadow tree. Let the browser
+      // finish traversing them, then catch the first stop outside the player.
+      const edge = event.shiftKey ? 'start' : 'end';
+      const guard = dialog.querySelector<HTMLElement>(`[data-focus-boundary="${edge}"]`);
+      if (guard) {
+        guard.tabIndex = 0;
+        this.armedFocusGuard = guard;
+      }
+      return;
+    }
 
     const target = event.shiftKey ? last : first;
     target.focus();
-    if (target === active || activeElementThroughShadow(this.host.ownerDocument) !== active) {
+    if (target === active || activeElementThroughShadow(dialog.ownerDocument) !== active) {
       event.preventDefault();
     }
+  };
+
+  private disarmFocusGuard(): void {
+    if (this.armedFocusGuard) this.armedFocusGuard.tabIndex = -1;
+    this.armedFocusGuard = undefined;
+  }
+
+  private readonly wrapMediaFocus = (): void => {
+    const { dialog, armedFocusGuard } = this;
+    if (!dialog || !armedFocusGuard) return;
+    const backward = armedFocusGuard.dataset.focusBoundary === 'start';
+    this.disarmFocusGuard();
+    const targets = resolveFocusableTargets(dialog);
+    (targets.at(backward ? -1 : 0) ?? dialog).focus();
   };
 
   private readonly syncFooterVisibility = (): void => {
@@ -761,6 +775,7 @@ export class KiDialog {
         onClick={this.handleClick}
         onKeyDown={this.handleKeyDown}
       >
+        <span data-focus-boundary="start" tabindex="-1" onFocus={this.wrapMediaFocus} />
         {fullscreen ? (
           <div part="header" key="fullscreen-header">
             <button
@@ -791,6 +806,7 @@ export class KiDialog {
           <slot name="footer" onSlotchange={this.syncFooterVisibility} />
           {!fullscreen && confirmActions}
         </div>
+        <span data-focus-boundary="end" tabindex="-1" onFocus={this.wrapMediaFocus} />
       </dialog>
     );
   }

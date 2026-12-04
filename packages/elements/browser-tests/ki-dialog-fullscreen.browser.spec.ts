@@ -382,7 +382,7 @@ it('S7 S9 reaches a visible shadow button inside a hidden focusable host', async
   expect(hasShadowFocus(button)).toBe(true);
 });
 
-it('S7 S9 reaches an image-map link and wraps in both directions', async () => {
+it('S7 S9 S16 reaches an image-map link and wraps in both directions', async () => {
   const dialog = mount('always');
   const diagram = document.createElement('div');
   diagram.innerHTML = `
@@ -403,6 +403,34 @@ it('S7 S9 reaches an image-map link and wraps in both directions', async () => {
   expect(hasShadowFocus(dismiss().element())).toBe(true);
   await userEvent.tab({ shift: true });
   expect(document.activeElement).toBe(hall);
+});
+
+it('S16 follows the final tabindex in a shadow scope when wrapping to and from the header', async () => {
+  const dialog = mount('always');
+  const host = document.createElement('div');
+  const root = host.attachShadow({ mode: 'open' });
+  const firstInScope = Object.assign(document.createElement('button'), {
+    tabIndex: 1,
+    textContent: 'First in scope',
+  });
+  const lastInScope = Object.assign(document.createElement('button'), {
+    tabIndex: 0,
+    textContent: 'Last in scope',
+  });
+  root.append(lastInScope, firstInScope);
+  dialog.append(host);
+  await openDialog();
+  const close = dismiss().element() as HTMLElement;
+  close.focus();
+
+  await userEvent.tab({ shift: true });
+  expect(hasShadowFocus(lastInScope)).toBe(true);
+  await userEvent.tab({ shift: true });
+  expect(hasShadowFocus(firstInScope)).toBe(true);
+  await userEvent.tab();
+  expect(hasShadowFocus(lastInScope)).toBe(true);
+  await userEvent.tab();
+  expect(hasShadowFocus(close)).toBe(true);
 });
 
 it('S7 S9 Shift+Tab skips an action that loses its slot inside a footer layout', async () => {
