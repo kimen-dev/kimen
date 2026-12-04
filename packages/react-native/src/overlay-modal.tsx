@@ -21,6 +21,7 @@ interface OverlayModalProps {
   openerRef?: OverlayOpenerRef | undefined;
   onShow?: (() => void) | undefined;
   onClosed?: (() => void) | undefined;
+  onDismissed?: (() => void) | undefined;
   initialFocus?: (() => void) | undefined;
   restoreFocus?: (() => void) | undefined;
   children: (
@@ -39,22 +40,15 @@ export function OverlayModal({
   moveFocus = true,
   focusReady = true,
   label,
-  openerRef,
-  onShow,
-  onClosed,
-  initialFocus,
-  restoreFocus,
   children,
+  ...focusOptions
 }: OverlayModalProps) {
   const { direction, tokens } = useThemeContext().value;
   const focus = useOverlayFocus({
     present,
     moveFocus,
     ready: focusReady,
-    openerRef,
-    initialFocus,
-    restoreFocus,
-    onClosed,
+    ...focusOptions,
   });
   const root = useRef<OverlayFocusTarget>(null);
   const panel = useRef<OverlayFocusTarget>(null);
@@ -88,10 +82,7 @@ export function OverlayModal({
       animationType="none"
       presentationStyle="overFullScreen"
       allowSwipeDismissal={false}
-      onShow={() => {
-        onShow?.();
-        focus.onShow();
-      }}
+      onShow={focus.onShow}
       onDismiss={focus.onDismiss}
       onRequestClose={onEscape}
     >

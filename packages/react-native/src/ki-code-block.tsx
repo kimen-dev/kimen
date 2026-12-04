@@ -1,10 +1,10 @@
 import { resolveHighlights } from '#kimen-shared/ki-code-block-behavior';
-import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Platform, ScrollView, Text, View } from 'react-native';
 
 import { plainText } from './ai-content.js';
 import { passiveAccessibility } from './ai-passive-focus.js';
+import { codeTextStyle, useCodeScroll } from './code-frame.js';
 import { resolveKiCodeBlockProps } from './generated/ki-code-block.js';
 import type { KiCodeBlockProps } from './generated/ki-code-block.js';
 import { KiCopyButton } from './ki-copy-button.js';
@@ -17,24 +17,18 @@ const defaults = resolveKiCodeBlockProps({});
 export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
   const resolved = resolveKiCodeBlockProps(props);
   const { tokens, typography, direction } = useComponentTheme('ki-code-block');
-  const [focused, setFocused] = useState(false);
+  const scroll = useCodeScroll(tokens);
   const source = plainText(resolved.children);
-  const lines = source.replaceAll(/\r\n?/gu, '\n').split('\n');
+  const lines = source.split(/\r\n?|\n/u);
   const metadata = [resolved.language?.trim(), resolved.filename?.trim()]
     .filter(Boolean)
     .join(' · ');
-  const fallback = resolved.label?.trim() ?? '';
-  const caption = metadata || (fallback === '' ? defaults.label : fallback);
+  const caption = [metadata, resolved.label?.trim(), defaults.label].find(Boolean);
   const ranges = resolveHighlights(resolved.highlight, lines.length);
-  const highlights = ranges.map(({ start, end }) =>
-    start === end ? String(start) : [start, end].join('–'),
-  );
-  const codeStyle = {
-    fontFamily: tokens['ki-code-font-family'],
-    fontSize: tokens['ki-code-font-size'],
-    lineHeight: tokens['ki-code-line-height'],
-    color: tokens['ki-code-fg'],
-  };
+  const highlights = ranges
+    .map(({ start, end }) => (start === end ? start : [start, end].join('–')))
+    .join(', ');
+  const codeStyle = codeTextStyle(tokens);
   const padding = tokens['ki-code-padding'];
   let rangeIndex = 0;
   let range = ranges[rangeIndex];
@@ -87,28 +81,12 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
           )}
         </View>
       )}
-      <ScrollView
-        horizontal={!resolved.wrap}
-        focusable
-        onFocus={() => {
-          setFocused(true);
-        }}
-        onBlur={() => {
-          setFocused(false);
-        }}
-        style={{
-          direction: 'ltr',
-          outlineColor: focused ? tokens['ki-code-focus-color'] : undefined,
-          outlineWidth: focused ? tokens['ki-code-focus-width'] : undefined,
-        }}
-      >
+      <ScrollView {...scroll} horizontal={!resolved.wrap}>
         <View
           {...passiveAccessibility()}
           accessibilityRole="text"
           accessibilityLabel={caption}
-          accessibilityHint={
-            highlights.length ? `${resolved.highlightLabel}: ${highlights.join(', ')}` : undefined
-          }
+          accessibilityHint={highlights ? `${resolved.highlightLabel}: ${highlights}` : undefined}
           accessibilityValue={{ text: source }}
           style={{ paddingVertical: padding }}
         >
@@ -121,8 +99,7 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
                 key={number}
                 style={{
                   flexDirection: 'row',
-                  paddingStart: padding,
-                  paddingEnd: padding,
+                  paddingHorizontal: padding,
                   gap: padding,
                   backgroundColor: highlighted ? tokens['ki-code-highlight-bg'] : undefined,
                   borderStartWidth: tokens['ki-code-highlight-marker-width'],
