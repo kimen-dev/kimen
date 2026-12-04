@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { readFileSync } from 'node:fs';
+import { themeRegistry } from '../style-dictionary.config.mjs';
 
 import {
   CONTEXTS,
@@ -672,11 +673,8 @@ test('native invalid borders clear the control floor across the surface scale', 
   }
 
   const base = built('tokens.css');
-  for (const [theme, css] of [
-    ['onmars', base],
-    ['material3', `${base}\n${built('tokens.material3.css')}`],
-    ['orbit', `${base}\n${built('tokens.orbit.css')}`],
-  ]) {
+  for (const theme of Object.keys(themeRegistry)) {
+    const css = theme === 'onmars' ? base : `${base}\n${built(`tokens.${theme}.css`)}`;
     for (const { name, activation } of CONTEXTS) {
       const floor = name === 'contrast-more' ? 4.5 : 3;
       for (const [scheme, declarations] of Object.entries(

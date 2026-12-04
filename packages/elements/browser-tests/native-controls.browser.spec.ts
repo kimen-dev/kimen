@@ -8,8 +8,6 @@ import radioTokens from '@kimen/tokens/css/ki-radio?raw';
 import selectTokens from '@kimen/tokens/css/ki-select?raw';
 import switchTokens from '@kimen/tokens/css/ki-switch?raw';
 import textareaTokens from '@kimen/tokens/css/ki-textarea?raw';
-import material3Css from '@kimen/tokens/css/material3?raw';
-import orbitCss from '@kimen/tokens/css/orbit?raw';
 import { afterEach, expect, it } from 'vitest';
 import { commands, server } from 'vitest/browser';
 import { defineCustomElement as defineCheckbox } from '../dist/components/ki-checkbox.js';
@@ -54,9 +52,20 @@ const staticCss = [
   textareaTokens,
   nativeControlCss,
 ].join('\n');
+const themeOverlays = Object.entries(
+  import.meta.glob<string>('../../tokens/dist/css/tokens.*.css', {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+  }),
+).map(([file, css]) => ({
+  theme: file.slice(file.lastIndexOf('/tokens.') + '/tokens.'.length, -'.css'.length),
+  css,
+}));
+const themes = ['onmars', ...themeOverlays.map(({ theme }) => theme)];
 const stylesheet = document.createElement('style');
-stylesheet.textContent = [staticCss, material3Css, orbitCss].join('\n');
-const themeCases = ['onmars', 'material3', 'orbit'].flatMap((theme) =>
+stylesheet.textContent = [staticCss, ...themeOverlays.map(({ css }) => css)].join('\n');
+const themeCases = themes.flatMap((theme) =>
   ['light', 'dark'].flatMap((scheme) =>
     ['default', 'reduce-transparency', 'more'].map((contrast) => ({ theme, scheme, contrast })),
   ),
@@ -131,7 +140,7 @@ it.each([
   { theme: 'onmars', scheme: 'light', size: 'lg' },
   { theme: 'material3', scheme: 'light', size: 'lg' },
   { theme: 'material3', scheme: 'dark', size: 'lg' },
-  { theme: 'orbit', scheme: 'light', size: 'md' },
+  ...themes.map((theme) => ({ theme, scheme: 'light', size: 'md' })),
 ])(
   'S1 $theme $scheme $size matches registered field paint and type',
   async ({ theme, scheme, size }) => {
@@ -188,7 +197,9 @@ it.each([
         );
       }
       if (nativeSelector === 'select:not([multiple])') {
-        if (theme === 'material3') expect(hasVisibleShadow(componentPaint.boxShadow)).toBe(true);
+        if (theme === 'material3' && size === 'lg') {
+          expect(hasVisibleShadow(componentPaint.boxShadow)).toBe(true);
+        }
         expect(nativePaint.boxShadow).toBe(componentPaint.boxShadow);
         if (server.browser !== 'webkit') {
           const properties = [
