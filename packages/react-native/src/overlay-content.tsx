@@ -25,6 +25,7 @@ interface OverlayActionProps {
   onPress: () => void;
   color: string;
   size?: number | undefined;
+  maxWidth?: number | undefined;
   children?: ReactNode;
 }
 
@@ -34,6 +35,7 @@ export function OverlayAction({
   onPress,
   color,
   size,
+  maxWidth,
   children,
 }: OverlayActionProps) {
   const { tokens } = useThemeContext().value;
@@ -57,6 +59,7 @@ export function OverlayAction({
         outlineWidth: focused ? tokens['ki-focus-ring-width'] : undefined,
         outlineOffset: focused ? tokens['ki-focus-ring-offset'] : undefined,
         minWidth: target,
+        maxWidth,
         minHeight: target,
         paddingHorizontal: tokens['ki-layout-spacing-xs'],
         justifyContent: 'center',
@@ -66,7 +69,16 @@ export function OverlayAction({
       })}
     >
       {children ?? (
-        <Text style={{ color, fontSize: tokens['ki-typography-size-body'] }}>{label}</Text>
+        <Text
+          numberOfLines={maxWidth === undefined ? undefined : 2}
+          style={{
+            color,
+            fontSize: tokens['ki-typography-size-body'],
+            textAlign: maxWidth === undefined ? undefined : 'center',
+          }}
+        >
+          {label}
+        </Text>
       )}
     </Pressable>
   );

@@ -45,7 +45,7 @@ export function KiDialog(props: KiDialogProps) {
   const trimmedDescription = descriptionProp?.trim();
   const description = trimmedDescription === '' ? undefined : trimmedDescription;
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-dialog');
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const full = usesFullscreen(fullscreen, width < compactWidth);
   const [dismissed, setDismissed] = useState<(() => void) | undefined>();
   const activeOpening = useRef<number | undefined>(undefined);
@@ -103,10 +103,22 @@ export function KiDialog(props: KiDialogProps) {
     outputRange: [tokens['ki-motion-distance-md'], tokens['ki-layout-spacing-zero']],
   });
 
+  const headerPadding = tokens['ki-dialog-heading-padding-inline'];
+  const headerGap = tokens['ki-dialog-gap'];
+  const stackActions = full && (width < tokens['ki-dialog-max-width'] || fontScale >= 2);
+  const maxActionWidth = full
+    ? Math.max(
+        tokens['ki-layout-touch-target'],
+        (width - 2 * headerPadding - (stackActions ? headerGap : 2 * headerGap)) /
+          (stackActions ? 2 : 3),
+      )
+    : undefined;
+
   const closeAction = (
     <OverlayAction
       label={closeLabel}
       color={ink}
+      maxWidth={maxActionWidth}
       onPress={() => {
         closeOpening('method');
       }}
@@ -116,6 +128,7 @@ export function KiDialog(props: KiDialogProps) {
     <OverlayAction
       label={confirmLabel}
       color={ink}
+      maxWidth={maxActionWidth}
       onPress={() => {
         if (isCurrent()) onKiConfirm?.();
       }}
@@ -175,15 +188,15 @@ export function KiDialog(props: KiDialogProps) {
             >
               <View
                 style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: tokens['ki-dialog-gap'],
-                  paddingHorizontal: tokens['ki-dialog-heading-padding-inline'],
+                  flexDirection: stackActions ? 'column' : 'row',
+                  alignItems: stackActions ? 'stretch' : 'center',
+                  gap: headerGap,
+                  paddingHorizontal: headerPadding,
                   paddingTop: tokens['ki-dialog-heading-padding-block-start'],
                   paddingBottom: tokens['ki-dialog-heading-padding-block-end'],
                 }}
               >
-                {full && closeAction}
+                {full && !stackActions && closeAction}
                 <View
                   ref={entry}
                   accessible={Platform.OS !== 'android'}
@@ -192,7 +205,7 @@ export function KiDialog(props: KiDialogProps) {
                   accessibilityRole="header"
                   accessibilityLabel={heading}
                   accessibilityHint={description}
-                  style={{ flex: 1 }}
+                  style={{ flex: stackActions ? undefined : 1 }}
                 >
                   <Text
                     style={{
@@ -207,7 +220,20 @@ export function KiDialog(props: KiDialogProps) {
                     {heading}
                   </Text>
                 </View>
-                {full ? confirmAction : closeAction}
+                {stackActions && (
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: headerGap,
+                    }}
+                  >
+                    {closeAction}
+                    {confirmAction}
+                  </View>
+                )}
+                {!stackActions && (full ? confirmAction : closeAction)}
               </View>
               <ScrollView
                 keyboardShouldPersistTaps="handled"
