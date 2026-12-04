@@ -61,6 +61,13 @@ events it may use. A slot keyed by `''` is the default slot. This example
 offers no action events. An app that exposes actions must declare the event
 contract and decide which dispatches its host will handle.
 
+Declare every URL-bearing prop as a string with `format: 'url'`. A custom
+name such as `destination` with a plain string constraint skips the URL
+policy. Pass the same `allowedUrlOrigins` list to `preflightUiSpec` and
+`renderUiSpec`. With that list present, a URL must be absolute HTTP(S) and
+its origin must match a list entry exactly. List origins without paths or
+trailing slashes, and include a port if the origin uses one.
+
 Install `@kimen/catalog` and `@kimen/emitter` and run the following as a
 browser module once the example’s markup is in the document.
 `{ extend: catalogData }` keeps the built-ins and rejects collisions. Omit
@@ -76,8 +83,11 @@ import { restrictCatalog, uiSpecTool as restrictedTool } from '@kimen/emitter/co
 import { catalogPrompt as restrictedPrompt } from '@kimen/emitter/prompt';
 
 const tag = 'example-disclosure';
+const allowedUrlOrigins = ['https://docs.example'];
 
 class ExampleDisclosure extends HTMLElement {
+  static observedAttributes = ['destination'];
+
   constructor() {
     super();
     this.attachShadow({ mode: 'open' }).innerHTML = `
@@ -91,7 +101,7 @@ class ExampleDisclosure extends HTMLElement {
           min-block-size: var(--ki-density-target-min);
           font-weight: var(--ki-typography-weight-body-semibold);
         }
-        summary:focus-visible {
+        summary:focus-visible, a:focus-visible {
           outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
           outline-offset: var(--ki-focus-ring-offset);
         }
@@ -103,7 +113,22 @@ class ExampleDisclosure extends HTMLElement {
       <details>
         <summary><slot name="label"></slot></summary>
         <slot></slot>
+        <a hidden>Read the delivery policy</a>
       </details>`;
+  }
+
+  attributeChangedCallback() {
+    const link = this.shadowRoot?.querySelector('a');
+    if (!link) return;
+    const url = URL.parse(this.getAttribute('destination') ?? '');
+    // Apply the app's navigation rules to markup authored outside GenUI too.
+    if (url?.protocol === 'https:' && allowedUrlOrigins.includes(url.origin)) {
+      link.href = url.href;
+      link.hidden = false;
+    } else {
+      link.removeAttribute('href');
+      link.hidden = true;
+    }
   }
 }
 
@@ -120,6 +145,7 @@ const entry = {
   whenNotToUse,
   props: {
     emphasis: { type: 'enum', values: ['quiet', 'strong'], description: 'Background emphasis.' },
+    destination: { type: 'string', format: 'url', description: 'Optional delivery policy link.' },
   },
   slots: { label: 'The visible disclosure label.', '': 'The supplementary content.' },
   events: {},
@@ -142,25 +168,39 @@ const spec = {
   version: 1,
   root: {
     component: tag,
-    props: { emphasis: 'strong' },
+    props: { emphasis: 'strong', destination: 'https://docs.example/delivery' },
     slots: { label: ['Delivery window'], '': ['Orders leave on business days.'] },
   },
 };
 const standardSurface = document.getElementById('standard-surface');
 if (!standardSurface) throw new Error('Missing standard surface.');
-const standard = renderUiSpec(spec, { catalog, surface: standardSurface });
+const standardOptions = { catalog, allowedUrlOrigins };
+const standardVerdict = preflightUiSpec(spec, standardOptions);
+if (!standardVerdict.ok) throw new Error(JSON.stringify(standardVerdict.diagnostics));
+const standard = renderUiSpec(spec, { ...standardOptions, surface: standardSurface });
 if (!standard.ok) throw new Error(JSON.stringify(standard.diagnostics));
+
+const outsideOrigin = {
+  ...spec,
+  root: { ...spec.root, props: { ...spec.root.props, destination: 'https://outside.example/delivery' } },
+};
+const denied = preflightUiSpec(outsideOrigin, standardOptions);
+if (denied.ok || !denied.diagnostics.some(({ rule }) => rule === 'url-origin')) {
+  throw new Error('Expected the origin policy to refuse the destination.');
+}
 
 // Remove the styling prop and offer only literal catalog tags and slot text.
 const registeredEntry = catalog.components[tag];
 if (!registeredEntry) throw new Error('Missing registered entry.');
-const restricted = restrictCatalog(catalog, { [tag]: { ...registeredEntry, props: {} } });
+const restricted = restrictCatalog(catalog, {
+  [tag]: { ...registeredEntry, props: { destination: entry.props.destination } },
+});
 const policy = { closedTree: true };
 const narrowPrompt = restrictedPrompt(restricted, policy);
 const narrowTool = restrictedTool(restricted, policy);
 if (!narrowPrompt.ok || !narrowTool.ok) throw new Error('Could not derive the restricted offer.');
 
-const options = { catalog: restricted, ...policy };
+const options = { catalog: restricted, allowedUrlOrigins, ...policy };
 const restrictedSpec = {
   version: 1,
   root: {
