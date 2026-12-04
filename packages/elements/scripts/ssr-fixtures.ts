@@ -6,7 +6,7 @@ export type SsrMode = 'disabled' | 'delayed' | 'normal';
 
 export interface FormFixture {
   name: string;
-  tags: string[];
+  ready: string;
   nested?: string;
   form: string;
   text: string;
@@ -78,6 +78,26 @@ const lazyRegistration = `import { defineCustomElements } from '@kimen/elements/
 await defineCustomElements();
 document.getElementById('script-sentinel').textContent = 'Enhanced';`;
 
+const formReady = `
+const card = document.querySelector('ki-card');
+const alert = document.querySelector('ki-alert');
+const icon = alert.shadowRoot.querySelector('ki-icon');
+await Promise.all([card, alert, icon].map(async (node) => {
+  await customElements.whenDefined(node.localName);
+  await node.componentOnReady?.();
+  while (node.hasAttribute('s-id')) await new Promise(requestAnimationFrame);
+}));
+await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+`;
+const markFormReady = `
+const sentinel = document.getElementById('script-sentinel');
+sentinel.textContent = 'Enhanced';
+sentinel.setAttribute('data-ready', '');
+`;
+const registerForm = `import { defineCustomElements } from '@kimen/elements/loader';
+await defineCustomElements();
+${formReady}`;
+
 const twentyButtons = '<ki-button>Save</ki-button>'.repeat(20);
 const registerButtons = `import { defineCustomElement } from '@kimen/elements/ki-button';
 defineCustomElement();
@@ -101,7 +121,16 @@ export const browserFixtures = {
   },
   form: {
     document: fixtureDocument('form', nativeForm),
-    registration: lazyRegistration,
+    registration: registerForm + markFormReady,
+  },
+  'form-late-overwrite': {
+    document: fixtureDocument('form-late-overwrite', nativeForm),
+    registration:
+      registerForm +
+      `
+document.querySelector('[data-ssr-text]').value = 'Late overwrite';
+` +
+      markFormReady,
   },
   'form-direct': {
     document: fixtureDocument('form-direct', nativeForm),
@@ -111,7 +140,8 @@ import { defineCustomElement as defineIcon } from '@kimen/elements/ki-icon';
 defineIcon();
 defineCard();
 defineAlert();
-document.getElementById('script-sentinel').textContent = 'Enhanced';`,
+${formReady}
+${markFormReady}`,
   },
   inline: { document: fixtureDocument('inline', twentyButtons), registration: registerButtons },
   linked: { document: fixtureDocument('linked', twentyButtons), registration: registerButtons },

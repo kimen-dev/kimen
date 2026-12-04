@@ -257,7 +257,7 @@ export const ssrForm = defineBrowserCommand(
     withSsrFixture(page, mode, contract.name, async ({ fixture, errors, release }) => {
       const text = fixture.locator(contract.text);
       const check = fixture.locator(contract.check);
-      if (mode === 'normal') await waitForUpgrade(fixture, contract.tags);
+      if (mode === 'normal') await fixture.locator(contract.ready).waitFor({ state: 'attached' });
       const originalNested = contract.nested
         ? await fixture.locator(contract.nested).elementHandle()
         : null;
@@ -271,7 +271,16 @@ export const ssrForm = defineBrowserCommand(
         if (inert !== SENTINEL_INERT)
           throw new Error('Enhancement ran before the native field edits');
         release();
-        await waitForUpgrade(fixture, contract.tags);
+        await fixture.locator(contract.ready).waitFor({ state: 'attached' });
+      }
+      let sameNested = true;
+      if (contract.nested && mode !== 'disabled') {
+        const nested = fixture.locator(contract.nested);
+        await nested.and(fixture.locator(':not([s-id])')).waitFor({ state: 'attached' });
+        sameNested = await nested.evaluate(
+          (node, original) => node === original && !node.hasAttribute('s-id'),
+          originalNested,
+        );
       }
       const field = await text.evaluate(
         (node: HTMLInputElement, original) => ({
@@ -292,15 +301,6 @@ export const ssrForm = defineBrowserCommand(
       const values = await fixture
         .locator(contract.form)
         .evaluate((form: HTMLFormElement) => Array.from(new FormData(form).entries()));
-      let sameNested = true;
-      if (contract.nested && mode !== 'disabled') {
-        const nested = fixture.locator(contract.nested);
-        await nested.and(fixture.locator(':not([s-id])')).waitFor({ state: 'attached' });
-        sameNested = await nested.evaluate(
-          (node, original) => node === original && !node.hasAttribute('s-id'),
-          originalNested,
-        );
-      }
       return { field, checkbox, values, inert, errors, sameNested };
     }),
 );

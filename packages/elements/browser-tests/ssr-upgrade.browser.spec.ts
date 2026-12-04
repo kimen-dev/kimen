@@ -16,20 +16,21 @@ declare module 'vitest/browser' {
   }
 }
 
+const formFixture = {
+  ready: '#script-sentinel[data-ready]',
+  nested: 'ki-alert ki-icon',
+  form: '#native-form',
+  text: '[data-ssr-text]',
+  check: '[data-ssr-check]',
+};
+
 it.each([
   ['disabled', 'form'],
   ['delayed', 'form'],
   ['normal', 'form'],
   ['delayed', 'form-direct'],
 ] as const)('S17: native form state in %s mode (%s)', async (mode, name) => {
-  const result = await commands.ssrForm(mode, {
-    name,
-    tags: ['ki-card', 'ki-alert'],
-    nested: 'ki-alert ki-icon',
-    form: '#native-form',
-    text: '[data-ssr-text]',
-    check: '[data-ssr-check]',
-  });
+  const result = await commands.ssrForm(mode, { name, ...formFixture });
   expect(result.field).toEqual({
     sameNode: true,
     focused: true,
@@ -43,6 +44,13 @@ it.each([
   ]);
   expect(result.inert).toBe(mode === 'normal' ? 'Enhanced' : 'Awaiting enhancement');
   expect(result.sameNested).toBe(true);
+  expect(result.errors).toEqual([]);
+});
+
+it('S17: the delayed harness detects an intentional late overwrite', async () => {
+  const result = await commands.ssrForm('delayed', { name: 'form-late-overwrite', ...formFixture });
+  expect(result.field.value).toBe('Late overwrite');
+  expect(result.values).toContainEqual(['topic', 'Late overwrite']);
   expect(result.errors).toEqual([]);
 });
 

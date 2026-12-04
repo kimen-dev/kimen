@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 
 import { createFragment } from '@stencil/core/mock-doc';
 
-import { ssrBadgePilot, ssrFixturePlugin } from './ssr-browser-command.ts';
+import { ssrBadgePilot, ssrFixturePlugin, ssrForm } from './ssr-browser-command.ts';
 import { badgeInputHash, readBadgeArtifact } from './ssr-fixture-inputs.ts';
 import { SSR_ARTIFACT, badgeDocument } from './ssr-fixtures.ts';
 
@@ -144,4 +144,78 @@ test('the SSR badge is between explicit tab stops and its native link stays outs
   const link = main.querySelector('a[href="#details"]');
   assert.ok(link);
   assert.equal(link.getAttribute('tabindex'), '-1');
+});
+
+test('S17: a late enhancement overwrite is still observable in the form sample', async () => {
+  const field = { value: 'Original', selectionStart: 0, selectionEnd: 0 };
+  const check = { checked: false };
+  const nested = { hasAttribute: () => false };
+  const waitForLateEffect = async () => {
+    await Promise.resolve();
+    field.value = 'Late overwrite';
+  };
+  const run = (node) => async (callback, original) =>
+    runInNewContext(`(${callback})(node, original)`, {
+      node,
+      original,
+      document: { activeElement: field },
+      FormData: class {
+        entries() {
+          return [['topic', field.value]];
+        }
+      },
+    });
+  const locators = {
+    '#ready': { waitFor: waitForLateEffect },
+    '#field': {
+      elementHandle: async () => field,
+      fill: async (value) => {
+        field.value = value;
+      },
+      evaluate: run(field),
+    },
+    '#check': {
+      elementHandle: async () => check,
+      click: async () => {
+        check.checked = true;
+      },
+      evaluate: run(check),
+    },
+    '#form': { evaluate: run({}) },
+    '#nested': {
+      elementHandle: async () => nested,
+      and: () => ({ waitFor: waitForLateEffect }),
+      evaluate: run(nested),
+    },
+    '#script-sentinel': { textContent: async () => 'Awaiting enhancement' },
+  };
+  field.setSelectionRange = (start, end) => {
+    field.selectionStart = start;
+    field.selectionEnd = end;
+  };
+  const fixture = {
+    goto: async () => ({ ok: () => true }),
+    locator: (selector) => locators[selector],
+    on() {},
+    async route() {},
+    async waitForFunction() {},
+  };
+  const page = {
+    url: () => 'http://localhost',
+    context: () => ({
+      browser: () => ({
+        newContext: async () => ({ newPage: async () => fixture, async close() {} }),
+      }),
+    }),
+  };
+  const result = await ssrForm({ page }, 'delayed', {
+    name: 'form',
+    ready: '#ready',
+    nested: '#nested',
+    form: '#form',
+    text: '#field',
+    check: '#check',
+  });
+  assert.equal(result.field.value, 'Late overwrite');
+  assert.equal(result.values[0][1], 'Late overwrite');
 });
