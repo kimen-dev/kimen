@@ -722,35 +722,63 @@ export default defineConfig({
             await session.detach();
           }
         }),
-        // The Linux formatter queries ATK text runs, including their language.
-        // CDP's AXNode schema does not expose that platform attribute.
-        linuxAccessibilityTree: defineBrowserCommand(async ({ page }) => {
-          if (browser !== 'chromium' || process.platform !== 'linux') {
-            throw new Error('The Linux accessibility inspector requires Chromium on Linux');
-          }
-          const inspector = await page.context().newPage();
-          try {
-            await inspector.goto('chrome://accessibility/');
-            const api = inspector.locator('#apiType');
-            if ((await api.inputValue()) !== 'linux') {
-              await Promise.all([inspector.waitForNavigation(), api.selectOption('linux')]);
+        // CDP omits language. The Blink dump includes effective AX language,
+        // and the Linux dump shows the text and runs exported through ATK.
+        inspectChromiumAccessibility: defineBrowserCommand(
+          async ({ page }, format: 'blink' | 'linux') => {
+            if (browser !== 'chromium' || process.platform !== 'linux') {
+              throw new Error('The Linux accessibility inspector requires Chromium on Linux');
             }
-            await inspector.locator('#filter-allow').fill('*');
-            // The inspector abbreviates long target URLs to 100 characters.
-            const url = page.url();
-            const displayUrl = url.length > 100 ? `${url.slice(0, 100)}…` : url;
-            const row = inspector.locator('#pages .row').filter({
-              has: inspector.getByText(displayUrl, { exact: true }),
-            });
-            await row.locator('button[id$="-showOrRefreshTree"]').click({ timeout: 3000 });
-            const output = row.locator('pre[id$="-tree"]');
-            await output.waitFor({ timeout: 3000 });
-            return await output.locator('div').allTextContents();
-          } finally {
-            await inspector.close();
-            await page.bringToFront();
-          }
-        }),
+            const context = page.context();
+            const pageSession = await context.newCDPSession(page);
+            const { targetInfo } = await pageSession.send('Target.getTargetInfo');
+            await pageSession.detach();
+            const inspectorSession = await context.browser()?.newBrowserCDPSession();
+            if (!inspectorSession) throw new Error('Chromium has no browser CDP session');
+            // Opening the inspector must leave focus in the combobox.
+            const [inspector] = await Promise.all([
+              context.waitForEvent('page'),
+              inspectorSession.send('Target.createTarget', {
+                url: 'about:blank',
+                background: true,
+                ...(targetInfo.browserContextId
+                  ? { browserContextId: targetInfo.browserContextId }
+                  : {}),
+              }),
+            ]).finally(() => inspectorSession.detach());
+            try {
+              await inspector.goto('chrome://accessibility/');
+              const api = inspector.locator('#apiType');
+              if ((await api.inputValue()) !== format) {
+                await Promise.all([inspector.waitForNavigation(), api.selectOption(format)]);
+              }
+              await inspector.locator('#filter-allow').fill('*');
+              // The inspector abbreviates long target URLs to 100 characters.
+              const url = page.url();
+              const displayUrl = url.length > 100 ? `${url.slice(0, 100)}…` : url;
+              const row = inspector.locator('#pages .row').filter({
+                has: inspector.getByText(displayUrl, { exact: true }),
+              });
+              const refresh = row.locator('button[id$="-showOrRefreshTree"]');
+              const output = row.locator('pre[id$="-tree"]');
+              // The first request enables complete accessibility mode. Keep
+              // that mode active when asking the inspector for an updated tree.
+              await refresh.evaluate((button: HTMLButtonElement) => button.click(), undefined, {
+                timeout: 3000,
+              });
+              const first = await output.elementHandle({ timeout: 3000 });
+              await refresh.evaluate((button: HTMLButtonElement) => button.click(), undefined, {
+                timeout: 3000,
+              });
+              await inspector.waitForFunction((node) => !node.isConnected, first, {
+                timeout: 3000,
+              });
+              return await output.locator('div').allTextContents();
+            } finally {
+              await inspector.close();
+            }
+          },
+        ),
         // Resolving the role and name reads the same getter as the snapshot.
         ariaSnapshotByRole: defineBrowserCommand(
           async ({ page }, role: Parameters<typeof page.getByRole>[0], name?: string) =>
