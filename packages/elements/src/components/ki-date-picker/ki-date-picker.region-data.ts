@@ -1,207 +1,681 @@
 // Generated from Unicode CLDR 49 validity and alias data by generate-week-data.mjs.
 export const validRegions =
   '004 008 010 012 016 020 024 028 031 032 036 040 044 048 050 051 052 056 060 064 068 070 072 074 076 084 086 090 092 096 100 104 108 112 116 120 124 132 136 140 144 148 152 156 158 162 166 170 172 174 175 178 180 184 188 191 192 196 200 203 204 208 212 214 218 222 226 230 231 232 233 234 238 239 242 246 248 249 250 254 258 260 262 266 268 270 275 276 278 280 288 292 296 300 304 308 312 316 320 324 328 332 334 336 340 344 348 352 356 360 364 368 372 376 380 384 388 392 398 400 404 408 410 414 417 418 422 426 428 430 434 438 440 442 446 450 454 458 462 466 470 474 478 480 484 492 496 498 499 500 504 508 512 516 520 524 528 530 531 532 533 534 535 536 540 548 554 558 562 566 570 574 578 580 581 582 583 584 585 586 591 598 600 604 608 612 616 620 624 626 630 634 638 642 643 646 652 654 659 660 662 663 666 670 674 678 682 686 688 690 694 702 703 704 705 706 710 716 720 724 728 729 732 736 740 744 748 752 756 760 762 764 768 772 776 780 784 788 792 795 796 798 800 804 807 810 818 826 830 831 832 833 834 840 850 854 858 860 862 876 882 886 887 890 891 894 983 ac ad ae af ag ai al am an ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bu bv bw by bz ca cc cd cf cg ch ci ck cl cm cn co cp cq cr cs ct cu cv cw cx cy cz dd de dg dj dk dm do dy dz ea ec ee eg eh er es et fi fj fk fm fo fq fr fx ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu hv ic id ie il im in io iq ir is it je jm jo jp jt ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mi mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng nh ni nl no np nq nr nt nu nz om pa pc pe pf pg ph pk pl pm pn pr ps pt pu pw py pz qa re rh ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st su sv sx sy sz ta tc td tf tg th tj tk tl tm tn to tp tr tt tv tw tz ua ug uk um us uy uz va vc vd ve vg vi vn vu wf wk ws xk yd ye yt yu za zm zr zw';
-export const subdivisionRanges: Readonly<Record<string, string>> = {
-  ad: '02~8',
-  ae: 'aj az du fu rk sh uq',
-  af: 'bal~m bdg bds bgl day fra fyb gha gho hel her jow kab kan kap kdz kho knr lag log nan nim nur pan par pia pka sam sar tak uru war zab',
-  ag: '03~8 10~1',
-  al: '01~9 10~2',
-  am: 'ag ar av er gr kt lo sh su tv vd',
-  ao: 'bgo bgu bie cab ccu cnn~o cus hua hui lno lsu lua mal mox nam uig zai',
-  ar: 'a~h j~n p~z',
-  at: '1~9',
-  au: 'act nsw nt qld sa tas vic wa',
-  az: 'abs aga agc agm ags agu ast ba bab bal bar bey bil cab cal cul das fuz ga gad gor goy gyg hac imi ism kal kan kur la lac lan ler mas mi na nef nv nx ogu ord qab qax qaz qba qbi qob qus sa sab sad sah sak~l sar sat sbn siy skr sm smi smx sr sus tar tov uca xa xac xci xiz xvd yar ye yev zan zaq~r',
-  ba: 'bih brc srp',
-  bb: '01~9 10~1',
-  bd: '01~9 10~9 20~9 30~9 40~9 50~9 60~4 a~h',
-  be: 'bru van vbr vlg vli vov vwv wal wbr wht wlg wlx wna',
-  bf: '01~9 10~3 bal~n baz bgr blg blk com gan gna gou hou iob kad ken kmd kmp kop kos~t kow ler lor mou nam nao nay nou oub oud pas pon sen sis smt sng som sor tap tui yag yat zir zon zou',
-  bg: '01~9 10~9 20~8',
-  bh: '13~5 17',
-  bi: 'bb bl~m br ca ci gi ki kr ky ma mu mw my ng rm rt ry',
-  bj: 'ak~l aq bo co do ko li mo ou pl zo',
-  bn: 'be bm te tu',
-  bo: 'b~c h l n~p s~t',
-  bq: 'bo sa se',
-  br: 'ac al~m ap ba ce df es go ma mg ms~t pa~b pe pi pr rj rn~o rr~s sc se sp to',
-  bs: 'ak bi bp by ce ci ck co cs eg ex fp gc hi ht in li mc mg mi ne no~p ns rc ri sa se so ss sw wg',
-  bt: '11~5 21~4 31~4 41~5 ga ty',
-  bw: 'ce ch fr ga gh jw kg kl kw lo ne nw se so~p st',
-  by: 'br hm ho hr ma mi vi',
-  bz: 'bz cy czl ow sc tol',
-  ca: 'ab bc mb nb nl ns~u on pe qc sk yt',
-  cd: 'bc bu eq hk~l hu it kc ke kg kl kn ks lo lu ma mn~o nk nu sa sk su ta to tu',
-  cf: 'ac bb bgf bk hk hm hs kb kg lb mb mp nm op se uk vk',
-  cg: '11~6 2 5 7~9 bzv',
-  ch: 'ag ai ar be bl bs fr ge gl gr ju lu ne nw ow sg~h so sz tg ti ur vd vs zg~h',
-  ci: 'ab bs cm dn gd lc lg mg sm sv vb wr ym zz',
-  cl: 'ai an ap ar at bi co li ll lr ma ml nb rm ta vs',
-  cm: 'ad ce en es lt no nw ou su sw',
-  cn: 'ah bj cq fj gd gs gx gz ha~b he hi hk~l hn jl js jx ln mo nm nx qh sc~d sh sn sx tj tw xj xz yn zj 11 12 13 14 15 21 22 23 31 32 33 34 35 36 37 41 42 43 44 45 46 50 51 52 53 54 61 62 63 64 65',
-  co: 'ama ant ara atl bol boy cal caq cas cau ces cho cor cun dc gua guv hui lag mag met nar nsa put qui ris san sap suc tol vac vau vid',
-  cr: 'a c g~h l p sj',
-  cu: '01 03~9 10~6 99',
-  cv: 'b br bv ca cf cr ma mo pa pn pr rb rg rs s sd sf sl~m so ss sv ta ts',
-  cy: '01~6',
-  cz: '10 20 201~9 20a~c 31 311~7 32 321~7 41 411~3 42 421~7 51 511~4 52 521~5 53 531~4 63 631~5 64 641~7 71 711~5 72 721~4 80 801~6 10a 10b 10c 10d 10e 10f 611 612 613 614 615 621 622 623 624 626 627 jc jm ka kr li mo ol pa pl pr st us vy zl',
-  de: 'bb be bw by hb he hh mv ni nw rp sh sl sn st th',
-  dj: 'ar~s di~j ob ta',
-  dk: '81~5',
-  dm: '02~9 10~1',
-  do: '01~9 10~9 20~9 30~9 40~2',
-  dz: '01~9 10~9 20~9 30~9 40~9 50~8',
-  ec: 'a~i l~p r~s sd~e t~u w~z',
-  ee: '130 141~2 171 184 191 198 205 214 245 247 251 255 272 283~4 291 293 296 303 305 317 321 338 353 37 39 424 430~2 441~2 446 45 478 480 486 50 503 511 514 52 528 557 56 567 586 60 615 618 622 624 638 64 651 653 661 663 668 68 689 698 708 71 712 714 719 726 732 735 74 784 79 792~3 796 803 809 81 824 834 84 855 87 890 897 899 901 903 907 917 919 928',
-  eg: 'alx asn ast ba bh bns c dk dt fym gh gz is js kb kfs kn lx mn mnf mt pts shg shr sin suz wad',
-  er: 'an dk du gb ma sk',
-  es: 'a ab al an ar~s av b ba bi bu c ca~c ce cl~o cr~u ex ga gc gi gr gu h hu ib j l le lo lu m ma mc~d ml mu na nc o or p pm po pv ri s sa se sg so ss t te~f to v va vc vi z za',
-  et: 'aa af am be dd ga ha or si sn~o sw ti',
-  fi: '02~9 10~9',
-  fj: '01~9 10~4 c e n r w',
-  fm: 'ksa pni trk yap',
-  fr: '01~9 10~9 20r 21~9 2a~b 30~9 40~9 50~9 60~9 69m 6ae 70~4 75c 76~9 80~9 90~5 971~4 976 ara bfc bre cvl ges hdf idf naq nor occ pac pdl a b c d e f g h i j k l m n o p q r s t u v',
-  ga: '1~9',
-  gb: 'abc~e agb agy and ann ans bas bbd bcp bdf~g ben bex bfs bge bgw bir bkm bne bnh bns bol bpl brc~d bry bst bur cam cay cbf ccg cgn che chw cld clk cma cmd cmn con cov crf cry cwy dal dby den der dev dgy dnc~d dor drs dud dur eal eay edh edu eln els enf~g erw ery ess esx fal fif fln fmo gat glg gls gre gwn hal~m hav hck hef hil hld hmf hns hpl hrt hrw hry ios iow isl ivc kec ken khl kir ktt kwl lan lbc lbh lce lds lec lew lin liv lnd lut man mdb mdw mea mik mln mon mrt mry mty mul nay nbl nel net nfk ngm nir nlk nln nmd nnh nsm ntl ntt nty nwm nwp nyk old ork oxf pem pkn ply por pow pte rcc rch rct rdb rdg rfw ric rot rut saw say scb sct sfk sft sgc shf shn shr skp slf~g slk snd sol~m sos sry ste stg~h stn sts~t sty swa swd swk tam tfw thr tob tof trf twh vgl war wbk wdu wft wgn wil wkf wll wln wls wlv wnd wnh wnm wok wor wrl wrt wrx wsm wsx yor zet',
-  gd: '01~6 10',
-  ge: 'ab aj gu im ka kk mm rl sj~k sz tb',
-  gh: 'aa af ah be bo cp ep ne np ot sv tv ue uw wn wp',
-  gl: 'av ku qe qt sm',
-  gm: 'b l~n u w',
-  gn: 'b be~f bk c co d db di dl du f fa fo fr ga gu k ka~b kd~e kn~o ks l la le lo m mc~d ml~m n nz pi si te to yo',
-  gq: 'an bn bs c cs dj i kn li wn',
-  gr: '69 a~m',
-  gt: '01~9 10~9 20~2',
-  gw: 'ba bl~m bs ca ga l n oi qu s to',
-  gy: 'ba cu de eb es ma pm pt ud ut',
-  hn: 'at ch cl~m cp cr ep fm gd ib in le lp oc ol sb va yo',
-  hr: '01~9 10~9 20~1',
-  ht: 'ar ce ga nd~e ni no ou sd~e',
-  hu: 'ba bc be bk bu bz cs de du eg er fe gs gy hb he hv jn ke km kv mi nk no ny pe ps sd sf sh sk sn~o ss~t sz tb to va ve vm za ze',
-  id: 'ac ba~b be bt go ja~b ji jk jt jw ka~b ki kr~u la ma ml mu nb nt~u pa~b pd~e pp ps~t ri sa~b sg sl~n sr~u yo',
-  ie: 'c ce cn~o cw d dl g ke kk ky l ld lh lk lm ls m mh mn~o oy rn so ta u wd wh ww~x',
-  il: 'd ha jm m ta z',
-  in: 'an ap ar~s br cg~h dh dl ga gj hp hr jh jk ka kl la ld mh ml mn mp mz nl od pb py rj sk tn tr~s uk up wb',
-  iq: 'an ar ba~b bg da di dq ka ki kr ma mu na ni qa sd su wa',
-  ir: '00~9 10~9 20~9 30',
-  is: '1~8 akn aku arn asa bla bog bol dab dav eom eyf fjd fjl fla flr gar gog grn gru gry haf hrg hru hug huv hva hve isa kal kjo kop lan mos mul myr nor rge rgy rhh rkn rkv sbt sdn sdv sel sfa shf skf~g sko skr snf sog sol sss str sty svg tal thg tjo vem ver vop',
-  it: '21 23 25 32 34 36 42 45 52 55 57 62 65 67 72 75 77~8 82 88 ag al an ap~r at av ba bg bi bl bn~o br~t bz ca~b ce ch cl cn~o cr~t cz en fc fe fg fi fm fr ge go gr im is kr lc le li lo lt~u mb~c me mi mn~o ms~t na no nu or pa pc~e pg pi pn~o pr pt~v pz ra rc re rg ri rm~o sa si so~p sr~s su~v ta te tn~p tr~s tv ud va~c ve vi vr vt vv',
-  jm: '01~9 10~4',
-  jo: 'aj am aq at az ba ir ja ka ma md mn',
-  jp: '01~9 10~9 20~9 30~9 40~7',
-  ke: '01~9 10~9 20~9 30~9 40~7',
-  kg: 'b~c gb go j n~o t y',
-  kh: '1 10~9 2 20~5 3~9',
-  ki: 'g l p',
-  km: 'a g m',
-  kn: '01~9 10~3 15 k n',
-  kp: '01~9 10 13~5',
-  kr: '11 26~9 30~1 41~9 50',
-  kw: 'ah fa ha ja ku mu',
-  kz: '10~1 15 19 23 27 31 33 35 39 43 47 55 59 61~3 71 75 79',
-  la: 'at bk~l ch ho kh lm lp ou ph sl sv vi vt xa xe xi xs xn',
-  lb: 'ak as ba bh~i ja jl na',
-  lc: '01~3 05~8 10~2',
-  li: '01~9 10~1',
-  lk: '1 11~3 2 21~3 3 31~3 4 41~5 5 51~3 6 61~2 7 71~2 8 81~2 9 91~2',
-  lr: 'bg bm cm gb gg gk gp lo mg mo my ni rg ri si',
-  ls: 'a~h j~k',
-  lt: '01~9 10~9 20~9 30~9 40~9 50~9 60 al kl ku mr pn sa ta te ut vl',
-  lu: 'ca cl di ec es gr lu me rd rm vd wi d g l',
-  lv: '002 007 011 015~6 022 026 033 041~2 047 050 052 054 056 058~9 062 067~8 073 077 080 087~9 091 094 097 099 101~2 106 111~3 dgv jel jur lpx rez rix ven',
-  ly: 'ba bu dr gt ja jg ji ju kf mb mi~j mq nl nq sb sr tb wa wd ws za',
-  ma: '01~9 10~2 agd aou asz azi bem ber~s bod bom brr cas che chi cht dri err esi esm fah fes fig fqh gue~f haj hao hoc ifr ine jdi jra ken kes khe khn~o laa lar mar mdf med mek mid moh mou nad nou oua oud ouj ouz rab reh saf sal sef set sib sif sik~l skh taf tai tao tar tat taz tet tin tiz tng tnt yus zag',
-  mc: 'cl co fo ga je la ma mc mg mo mu ph sd so~p sr vr',
-  md: 'an ba bd br~s ca cl~m cr~u do dr du ed fa fl ga gl hi ia le ni oc or re ri sd si sn~o st sv ta te un',
-  me: '01~9 10~9 20~5',
-  mg: 'a d f m t~u',
-  mh: 'alk~l arn aur ebo eni jab jal kil kwa l lae lib lik maj mal mej mil nmk nmu ron t uja uti wth wtj',
-  mk: '101~9 201~9 210~1 301 303~4 307~8 310~3 401~9 410 501~9 601~9 701~6 801~9 810~7',
-  ml: '1 10 2~9 bko',
-  mm: '01~7 11~8',
-  mn: '035 037 039 041 043 046~7 049 051 053 055 057 059 061 063~5 067 069 071 073 1',
-  mr: '01~9 10~5 nkc',
-  mt: '01~9 10~9 20~9 30~9 40~9 50~9 60~8',
-  mu: 'ag bl cc fl gp mo pa pl pw ro rr sa',
-  mv: '00~5 07~8 12~4 17 20 23~9 mle',
-  mw: 'ba bl c ck cr ct de do kr~s li lk mc mg~h mu mw mz n nb ne ni nk ns nu ph ru s sa th zo',
-  mx: 'agu bcn bcs cam chh chp cmx coa col dur gro gua hid jal mex mic mor nay nle oax pue que roo sin slp son tab tam tla ver yuc zac',
-  my: '01~9 10~6',
-  mz: 'a~b g i l mpm n p~q s~t',
-  na: 'ca er ha ka ke kh ku kw od oh on os~t ow',
-  ne: '1~8',
-  ng: 'ab ad ak an ba be bo by cr de eb ed ek en fc go im ji kd~e kn~o kt kw la na ni og on os oy pl ri so ta yo za',
-  ni: 'an as bo ca ci co es gr ji le md mn ms~t ns ri sj',
-  nl: 'bq1~3 dr fl fr ge gr li nb nh ov ut ze zh',
-  no: '03 11 15 18 21~2 30 34 38 42 46 50 54 23',
-  np: 'p1~7',
-  nr: '01~9 10~4',
-  nz: 'auk bop can cit gis hkb mbh mwt nsn ntl ota stl tas tki wgn wko wtc n s',
-  om: 'bj bs bu da ma mu sj ss wu za zu ba sh',
-  pa: '1 10 2~9 em ky nb nt',
-  pe: 'ama anc apu are aya caj cal cus huc huv ica jun lal~m lim lma lor mdd moq pas piu pun sam tac tum uca',
-  pg: 'cpk cpm ebr ehg epw esw gpk hla jwk mba mpl~m mrl ncd nik npp nsb san shm wbk whm wpd',
-  ph: '00~3 05~9 10~5 40~1 abr agn ags akl alb ant apa aur ban bas ben bil boh btg btn buk~l cag cam~n cap cas~t cav ceb com dao das dav din dvo eas gui ifu ili iln ils isa kal lag lan las ley lun mad mas mdc mdr mgn mgs mou msc msr nco nec ner nsa nue nuv pam~n plw que qui riz rom sar sco sig sle slu sor suk sun sur tar taw wsa zan zas zmb zsi',
-  pk: 'ba gb is jk kp pb sd',
-  pl: '02 04 06 08 10 12 14 16 18 20 22 24 26 28 30 32 ds kp lb ld lu ma mz op pd pk pm sk sl wn wp zp',
-  ps: 'bth deb gza hbn jem~n jrh kys nbs ngz qqa rbh rfh slt tbs tkm',
-  pt: '01~9 10~8 20 30',
-  pw: '002 004 010 050 100 150 212 214 218 222 224 226~8 350 370',
-  py: '1 10~6 19 2~9 asu',
-  qa: 'da kh ms ra sh us wa za',
-  ro: 'ab ag ar b bc bh bn br bt bv bz cj cl cs~t cv db dj gj gl gr hd hr if il is mh mm ms nt ot ph sb sj sm sv tl~m tr vl vn vs',
-  rs: '00~9 10~9 20~9 km vo',
-  ru: 'ad al alt amu ark ast ba bel bry bu ce che chu cu da in irk iva kam kb~c kda kem kgd kgn kha khm kir kk~l klu ko kos kr krs kya len lip mag me mo mos mow mur nen ngr niz nvs oms ore orl per pnz pri psk ros rya sa sak sam sar se smo spe sta sve ta tam tom tul tve ty tyu ud uly vgg vla vlg vor yan yar yev zab',
-  rw: '01~5',
-  sa: '01~9 10~2 14',
-  sb: 'ce ch ct gu is mk~l rb te we',
-  sc: '01~9 10~9 20~7',
-  sd: 'dc de dn ds dw gd gk gz ka kh kn ks nb no nr nw rs si',
-  se: 'ab~c bd c~i k m~o s~u w~z',
-  sg: '01~5',
-  sh: 'ac hl',
-  si: '001~9 010~9 020~9 030~9 040~9 050~9 060~9 070~9 080~9 090~9 100~9 110~9 120~9 130~9 140~4 146~9 150~9 160~9 170~9 180~9 190~9 200~9 210~3',
-  sk: 'bc bl ki ni pv ta tc zi',
-  sl: 'e n nw s w',
-  sm: '01~9',
-  sn: 'db dk fk ka kd~e kl lg mt se sl tc th zg',
-  so: 'aw bk bn br by ga ge hi jd jh mu nu sa sd sh so to wo',
-  sr: 'br cm cr ma ni pm pr sa si wa',
-  ss: 'bn bw ec ee ew jg lk nu uy wr',
-  st: '01~6 p',
-  sv: 'ah ca ch cu li mo pa sa sm so ss sv un us',
-  sy: 'di dr dy ha hi hl~m id la qu ra rd su ta',
-  sz: 'hh lu ma sh',
-  td: 'ba bg bo cb ee eo gr hl ka lc lo lr ma mc me mo nd od sa si ta ti wf',
-  tg: 'c k m p s',
-  th: '10~9 20~7 30~9 40~9 50~8 60~7 70~7 80~6 90~6 s',
-  tj: 'du gb kt ra su',
-  tl: 'al an ba bo co di er la li mf mt oe vi',
-  tm: 'a~b d l~m s',
-  tn: '11~4 21~3 31~4 41~3 51~3 61 71~3 81~3',
-  to: '01~5',
-  tr: '01~9 10~9 20~9 30~9 40~9 50~9 60~9 70~9 80~1',
-  tt: 'ari cha ctt dmn mrc ped pos prt ptf sfo sge sip sjl tob tup eto rcm wto',
-  tv: 'fun nit nkf nkl nma nmg nui vai',
-  tw: 'cha cyi cyq hsq hsz hua ila kee khh kin lie mia nan nwt pen pif tao tnn tpe ttt txg yun khq tnq tpq txq',
-  tz: '01~9 10~9 20~9 30~1',
-  ua: '05 07 09 12 14 18 21 23 26 30 32 35 40 43 46 48 51 53 56 59 61 63 65 68 71 74 77',
-  ug: '101~9 110~9 120~6 201~9 210~9 220~9 230~7 301~9 310~9 320~9 330~7 401~9 410~9 420~9 430~5 c e n w',
-  um: '67 71 76 79 81 84 86 89 95',
-  us: 'ak~l ar az ca co ct dc de fl ga hi ia id il in ks ky la ma md~e mi mn~o ms~t nc~e nh nj nm nv ny oh ok or pa ri sc~d tn tx ut va vt wa wi wv wy',
-  uy: 'ar ca cl co du fd fs la ma mo pa rn~o rv sa sj so ta tt',
-  uz: 'an bu fa ji ng nw qa qr sa si su tk to xo',
-  vc: '01~6',
-  ve: 'a~p r~z',
-  vn: '01~7 09 13~4 18 20~9 30~7 39 40~1 43~7 49 50~9 61 63 66~9 70~3 ct dn hn hp sg',
-  vu: 'map pam sam see tae tob',
-  wf: 'al sg uv',
-  ws: 'aa al at fa ge gi pa sa tu vf vs',
-  ye: 'ab ad am ba da dh hd hj hu ib ja la ma mr mw ra sa sd sh sn su ta',
-  za: 'ec fs gp kzn lp mp nc nw wc',
-  zm: '01~9 10',
-  zw: 'bu ha ma mc me mi mn ms mv~w',
+export const subdivisionCodes: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  ad: {
+    '00': 'CBBBBBB',
+  },
+  ae: {
+    aa: 'JQpC0BuJX9B',
+  },
+  af: {
+    aaa: 'vVBoCMnC5lBq3B3FpHOzSGxyBjJMC4C9C/EnKsLjfvG9J8ZE/F0B03BF9UojBrc8+B',
+  },
+  ag: {
+    '00': 'DBBBBBCB',
+  },
+  al: {
+    '00': 'BBBBBBBBBBBB',
+  },
+  am: {
+    aa: 'GLEkD0BqDVvFNbiB',
+  },
+  ao: {
+    aaa: 'uaGkBxOnC3IB6FipDIgvCoEgBnF4LtJm6EmjD',
+  },
+  ar: {
+    a: 'ABBBBBBBCBBBBCBBBBBBBBBB',
+  },
+  at: {
+    '0': 'BBBBBBBBB',
+  },
+  au: {
+    aa: 'lLvDoD',
+    aaa: 'nC3/Ij5B92BowB',
+  },
+  az: {
+    aa: 'aiEiEiBSVCrDMFxDe',
+    aaa: 'sBwDCKGC3J+FKGvD7CqOKoQjF36BmE6LHyHwBifgFzbCsQtELsD9R/XnXtIscWCBIrKtFvZCEDBGCUhGtBrBPrG7EwL3K69B6BtF8JwEsD0RDB',
+  },
+  ba: {
+    aaa: '7blHxnL',
+  },
+  bb: {
+    '00': 'BBBBBBBBBBB',
+  },
+  bd: {
+    '00': 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+    a: 'ABBBBBBB',
+  },
+  be: {
+    aaa: 'yjBv4Me5HC7CwG+CgB+E7CRd',
+  },
+  bf: {
+    '00': 'BBBBBBBBBBBBB',
+    aaa: 'vVBBM0E3DE0XlpClKuBkVxU+eyDmGM0BDBD7MkInVwJCKoLtZCrFnLo3BtDpDNgBF2JhQq5CNyb4EH',
+  },
+  bg: {
+    '00': 'BBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  },
+  bh: {
+    '00': 'NBBC',
+  },
+  bi: {
+    aa: 'bKBFJIoDoDJHcUCCIuDHF',
+  },
+  bj: {
+    aa: 'KBFYaa2FUgB6BRnI',
+  },
+  bn: {
+    aa: 'eIsOQ',
+  },
+  bo: {
+    a: 'BBFECBBDB',
+  },
+  bq: {
+    aa: 'oBsNE',
+  },
+  br: {
+    aa: 'CJBDLebnBwBuEGMB7BBDEJsBEBDBKCLZ',
+  },
+  bs: {
+    aa: 'KYHJGECEEoBRSNgBLUpCUECWKBD4CGSEKEE4C',
+  },
+  bt: {
+    '00': 'LBBBBGBBBHBBBHBBBB',
+    aa: '8EqL',
+  },
+  bw: {
+    aa: '4BD4CJH9CKFLSqBSwDKBE',
+  },
+  by: {
+    aa: 'rB3ECDxDIqH',
+  },
+  bz: {
+    aa: 'zBZ2J0C',
+    aaa: '9+Bm+K',
+  },
+  ca: {
+    aa: 'Bb9IaKHBBTRY8BlF',
+  },
+  cd: {
+    aa: 'cSqCoCBJZjBCCFCFWGGNBWKuDKKGOG',
+  },
+  cf: {
+    aa: 'CZJ8ECG9BFVaOXd9C6Ba',
+    aaa: 'la',
+  },
+  cg: {
+    '0': 'CDCBB',
+    '00': 'LBBBBB',
+    aaa: 'jqB',
+  },
+  ch: {
+    aa: 'GCJNHHnDNHGxC0BkBSa4CBHLHCjBMP8CB',
+  },
+  ci: {
+    aa: 'BrBUbkChEEaiFJ6BqBvBnB',
+  },
+  cl: {
+    aa: 'IFCCCPgBkHDGJLQzDoBmC',
+  },
+  cm: {
+    aa: 'D1B9BF3FvBIYoDC',
+  },
+  cn: {
+    '00': 'LBBBBGBBIBBBBBBEBBBBBEBBBBHBBBB',
+    aa: 'HchBnCUPFCBBDECBCyBHFqBbYL+BvBBEGKMN7CQOW',
+  },
+  co: {
+    aa: 'wC',
+    aaa: '4JtB1C/BiRNrJFCCmDqC5F4Ej0CV3UmkCkV1D6RjOvsB5U2LvOC7PxQzeS/F',
+  },
+  cr: {
+    a: 'ACEBEE',
+    aa: '9O',
+  },
+  cu: {
+    '00': 'BCBBBBBBBBBBBBBzC',
+  },
+  cv: {
+    a: 'BR',
+    aa: 'rBEFFMzHOgCNEkBFMLCGBCEDFS',
+  },
+  cy: {
+    '00': 'BBBBBB',
+  },
+  cz: {
+    '00': 'KKLBJBJBBKBHBI',
+    '000':
+      'pGBBBBBBBBmDBBBBBBEBBBBBB0CBBIBBBBBB0CBBBHBBBBGBBBtCBBBBGBBBCBEBBBBGBBBBBBgCBBBBGBBBtCBBBBB',
+    '00a': 'kIBBBBB/HBB',
+    aa: 'sHKORRgBxBPLGwCzBgB7C',
+  },
+  de: {
+    aa: 'bDSClEDDwENOhDSECGO',
+  },
+  dj: {
+    aa: 'RBkCB2IhE',
+  },
+  dk: {
+    '00': 'xCBBBB',
+  },
+  dm: {
+    '00': 'CBBBBBBBBB',
+  },
+  do: {
+    '00': 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  },
+  dz: {
+    '00': 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  },
+  ec: {
+    a: 'ABBBBBBBBDBBBBCBBBCBBB',
+    aa: '3OB',
+  },
+  ee: {
+    '00': 'lBCGFCEEEEDDFCDD',
+    '000': 'iELBdNHHHJfCEERLBHCDHCMERPnCGBBJBEgBCGRIDOdKTdDECONCICFVJKECFHGDxBIBDHGPKVjBHCCCEKCJ',
+  },
+  eg: {
+    a: 'C',
+    aa: 'aH3BJiCStBaJMkBQG',
+    aaa: '1JsFGhRo9Cs6CrwB1kCo1BLWkKyjC',
+  },
+  er: {
+    aa: 'NrCK7B7EmF',
+  },
+  es: {
+    a: 'ABBFCCBCBDBCE',
+    aa: 'BKCEBDFIMGBBCHBBBDBBB3BdCGJDaHxCKGGCBIJGCpBVCHnBSECIEMBJmBCGgD',
+  },
+  et: {
+    aa: 'AFHSzBrCanG/CFBIM',
+  },
+  fi: {
+    '00': 'CBBBBBBBBBBBBBBBBB',
+  },
+  fj: {
+    '00': 'BBBBBBBBBBBBBB',
+    a: 'CCJEF',
+  },
+  fm: {
+    aaa: '8hH6lD63C/7C',
+  },
+  fr: {
+    '00': 'BBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBB',
+    '000': 'reBBBC',
+    '00a': '5Q1nByE',
+    '0a': '0BB',
+    '0aa': '8+D',
+    a: 'ABBBBBBBBBBBBBBBBBBBBB',
+    aaa: '6NuL6JzY9mC9TkVxnDtL9KwT3C',
+  },
+  ga: {
+    '0': 'BBBBBBBBB',
+  },
+  gb: {
+    aaa: 'cBB/DXhFKFyKLmBQBhBKVMSvBvBmCDLTarBBVVyB3EMHbvDRS1CHQDK0BI+BTiE7CnBjCEE3BgFBoBvC/BO2EN9BNpGFnBB4DCUFkGqG2CbxLxIMuErEmDBJpBvBuDmCcnBtB8BDCwSE9ClCucLsCgBgJmCqDPFXoBKU/CIwDmG2EiCVEyDxCuC0CF0BNpFNuCIRc5BnCDQenEZIFiCDvBrKjF3E9F9ElBnCFwDscFMIFkC6BtF8E/ECdSlCJJdIEsCQBEtBiBBG0CgBCBGFBF2BDHqDsEvBmFEuCkEsduQT+BzBUyBuBgBCFDiBEFYHoCIEPL6mBiN',
+  },
+  gd: {
+    '00': 'BBBBBBE',
+  },
+  ge: {
+    aa: 'BInFsBoBK2BhEYBPC',
+  },
+  gh: {
+    aa: 'AFCXKb0B/GLeqDaJSrBC',
+  },
+  gl: {
+    aa: 'VjIsEPtB',
+  },
+  gm: {
+    a: 'BKBBHC',
+  },
+  gn: {
+    a: 'BBBCFBBB',
+    aa: 'eBFeNHDJgBODJU0CBCBJBEIEKOBIBnBjBuCWKiE',
+  },
+  gq: {
+    a: 'CG',
+    aa: 'NaFaR6FVjJ',
+  },
+  gr: {
+    '00': 'lC',
+    a: 'ABBBBBBBBBBBB',
+  },
+  gt: {
+    '00': 'BBBBBBBBBBBBBBBBBBBBBB',
+  },
+  gw: {
+    a: 'LCF',
+    aa: 'aLBGIoD4GgCoC',
+  },
+  gy: {
+    aa: 'auBKXR+F6CHyDQ',
+  },
+  hn: {
+    aa: 'ToBEBDCyBXRyBMlCLhCJ+CtC8C',
+  },
+  hr: {
+    '00': 'BBBBBBBBBBBBBBBBBBBBB',
+  },
+  ht: {
+    aa: 'RnBkD5FBEGgB3CB',
+  },
+  hu: {
+    aa: 'aCCGKFTMQMLNoBGDDRsBRIJnBcEKgBO/BCCDDBEBGCNmBEI8CE',
+  },
+  id: {
+    aa: 'CYBDP9DgCBHCJDEBHJBBBGaLJHSBgBBCBLDBpBSBFFBBEBBB2E',
+  },
+  ie: {
+    a: 'CBDFBI',
+    aa: '4BJBIPvFGOFEDCGPGB+BjCbMxCEPB',
+  },
+  il: {
+    a: 'DJN',
+    aa: '2FgC4H',
+  },
+  in: {
+    aa: 'NCCBZPBaEjCJgBCqBDQLPDeECCKMSYXlBbdEBSFmB',
+  },
+  iq: {
+    aa: 'NEJBFuBIImFIJjBUGImC3BR0C',
+  },
+  ir: {
+    '00': 'ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  },
+  is: {
+    '0': 'BBBBBBBB',
+    aaa: 'xIHvFNuP0CFyeUngB9H8IIpBRmMhL1CHE3G7NOgCPFEyS/btHjE2J1gB1EuDgNztCUJ0CI4NuBIQP5BuCBIDiCbFvDZHiBnExF8BkmBFiI',
+  },
+  it: {
+    '00': 'VCCHCCGDHDCFDCFDCBEG',
+    aa: 'GFCCBBCCFGCDCBDBBGBBDDECBDBBGoBPCCCEFNKDvBGzBLCEGFBHBCEFBEBHOGXJCBBCCFBDCBBEbCCCCEBBMIGBCBCBFEJBBCBDIXBBCEJCC',
+  },
+  jm: {
+    '00': 'BBBBBBBBBBBBBB',
+  },
+  jo: {
+    aa: 'JDEDGBnGJa0BDK',
+  },
+  jp: {
+    '00': 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  },
+  ke: {
+    '00': 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  },
+  kg: {
+    a: 'BBHEBFF',
+    aa: '9EN',
+  },
+  kh: {
+    '0': 'BBBBBBBBB',
+    '00': 'KBBBBBBBBBBBBBBB',
+  },
+  ki: {
+    a: 'GFE',
+  },
+  km: {
+    a: 'AGG',
+  },
+  kn: {
+    '00': 'BBBBBBBBBBBBBC',
+    a: 'KD',
+  },
+  kp: {
+    '00': 'BBBBBBBBBBDBB',
+  },
+  kr: {
+    '00': 'LPBBBBBKBBBBBBBBB',
+  },
+  kw: {
+    aa: 'H7D0B0BuB0B',
+  },
+  kz: {
+    '00': 'KBEEEEECCEEEIECBBIEE',
+  },
+  la: {
+    aa: 'TRBWpEnCfDzCNyCKhCLhBEEFF',
+  },
+  lb: {
+    aa: 'KIIHBoGL9C',
+  },
+  lc: {
+    '00': 'BBBCBBBCBB',
+  },
+  li: {
+    '00': 'BBBBBBBBBBB',
+  },
+  lk: {
+    '0': 'BBBBBBBBB',
+    '00': 'LBBIBBIBBIBBBBGBBIBJBJBJB',
+  },
+  lr: {
+    aa: 'gBGa9CFEFhESIKKmDCa',
+  },
+  ls: {
+    a: 'ABBBBBBBCB',
+  },
+  lt: {
+    '00': 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+    aa: 'LkIJxBqChCaEpBS',
+  },
+  lu: {
+    a: 'DDF',
+    aa: '0BLXUQzBlEKhEJ/Cf',
+  },
+  lv: {
+    '000': 'CFEEBGEHIBFDCCCCBDFBFEDHBBCDDCCBEFBB',
+    aaa: '9kC68DmNsmB81DmD+wC',
+  },
+  ly: {
+    aa: 'aUxBwC7BGCMLwBHBHVFzDQKtCDP8B',
+  },
+  ma: {
+    '00': 'BBBBBBBBBBBB',
+    aaa: '/EhHtDlFmEFB1HJzCrHoFEL9ctVRErGzD8CxGpYBgFFgLpOjGkNkL/KFgCJBgPRkViCYHhDgFNnJ9LsZDGQsuBuD6RGiDO2CEFBwB+MDGDCGiDiDMvDNpvDwE',
+  },
+  mc: {
+    aa: '/BDuCMyCwBaCEIGhCqCLBCuC',
+  },
+  md: {
+    aa: 'NNDOBILBFBBBUDDJXLPLXSyC4BUPhCEVFFBFCFEjB',
+  },
+  me: {
+    '00': 'BBBBBBBBBBBBBBBBBBBBBBBBB',
+  },
+  mg: {
+    a: 'ADCHHB',
+  },
+  mh: {
+    a: 'LI',
+    aaa: 'oJB+EyC/kCyJ7+CK0bhLsDtGJzOCmDqDrYK91C96BsInqBC',
+  },
+  mk: {
+    '000':
+      'lDBBBBBBBB8CBBBBBBBBBB6CCBDBCBBB4CBBBBBBBBB7CBBBBBBBB8CBBBBBBBB8CBBBBB/CBBBBBBBBBBBBBBBB',
+  },
+  ml: {
+    '0': 'BBBBBBBBB',
+    '00': 'K',
+    aaa: '2d',
+  },
+  mm: {
+    '00': 'BBBBBBBEBBBBBBB',
+  },
+  mn: {
+    '0': 'B',
+    '000': 'jBCCCCDBCCCCCCCCBBCCCC',
+  },
+  mr: {
+    '00': 'BBBBBBBBBBBBBBB',
+    aaa: '66I',
+  },
+  mt: {
+    '00': 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  },
+  mu: {
+    aa: 'GfR3Ce7EgCLLsBDJ',
+  },
+  mv: {
+    '00': 'ABBBBBCBEBBDDDBBBBBB',
+    aaa: 'ymI',
+  },
+  mw: {
+    a: 'CLF',
+    aa: 'aLZHCLK5FBQCSEBNCDCDECICnBhCGhBjF',
+  },
+  mx: {
+    aaa: 'wF1RFqTxFIqEdLma78BgCvLgkBgjCzCrF/JqI5M5kBkVyQnQwCsCsJLyIjlB9rC8E',
+  },
+  my: {
+    '00': 'BBBBBBBBBBBBBBBB',
+  },
+  mz: {
+    a: 'ABFCDCCBCB',
+    aaa: 'iqI',
+  },
+  na: {
+    aa: '0BlC9BuCEDNC1CEGFBD',
+  },
+  ne: {
+    '0': 'BBBBBBBB',
+  },
+  ng: {
+    aa: 'BCHDNEKKTNXCHDPmByBWVBJBFDE0BIYHFGNxBgBMwEM',
+  },
+  ni: {
+    aa: 'NFWMIG4BzBlCwBZKFBZ+Cb',
+  },
+  nl: {
+    aa: '/CuBGNN5DtBGoB6EzDD',
+    aa0: 'lNBB',
+  },
+  no: {
+    '00': 'DIEDDBBHEEEEEE',
+  },
+  np: {
+    a0: '3EBBBBBB',
+  },
+  nr: {
+    '00': 'BBBBBBBBBBBBBB',
+  },
+  nz: {
+    a: 'NF',
+    aaa: 'yQtQ2J2Gv0CnWwiDuR2RY5U70C9F6Hp8BpD+G',
+  },
+  om: {
+    aa: 'aJJCgBqHUvECJqD6BU',
+  },
+  pa: {
+    '0': 'BBBBBBBBB',
+    '00': 'K',
+    aa: '0DoF3BS',
+  },
+  pe: {
+    aaa: '4JcmCkByFhXCvQkpDT7FlkB+ZBwG8ClC4LrJi0ByGxJjvB6UyQkG',
+  },
+  pg: {
+    aaa: '42BChfxEgHuCunByRwzBguB3LBzB2IjF7FgCs7C1FyvC+EnG',
+  },
+  ph: {
+    '00': 'ABBBCBBBBBBBBBBZB',
+    aaa: 'rB+DFhDQmChBzE4EFjDmD4EhEHXB3EGBCDBC0CvI6JEDoGzKmEm6BuewEFFkF/b/UHFuD1MyEP+BPqCFyG2CPhIoBP7K4BR3ZBnJ8bE9LvE9JxB0EsCQrC1EDE8EFqtClxBFnJjF',
+  },
+  pk: {
+    aa: 'ajElCSf0DwC',
+  },
+  pl: {
+    '00': 'CCCCCCCCCCCCCCCC',
+    aa: 'gDzFMCRGZqBOHCsCBqDCuC',
+  },
+  ps: {
+    aaa: '5kB8dtwChC1sBBsKlb2sBpE3mClJoDsa/MkH',
+  },
+  pt: {
+    '00': 'BBBBBBBBBBBBBBBBBBCK',
+  },
+  pw: {
+    '000': 'CCGoByByB+BCEECCBB6DU',
+  },
+  py: {
+    '0': 'BBBBBBBBB',
+    '00': 'KBBBBBBD',
+    aaa: 'oP',
+  },
+  qa: {
+    aa: 'uC9F/BwDhB/BiBuC',
+  },
+  ro: {
+    a: 'B',
+    aa: 'BFLLFGECCEKCHBCGIuCCGMOOGH9CFGbaOoCIDJQBFuBCF',
+  },
+  rs: {
+    '00': 'ABBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+    aa: 'wIgJ',
+  },
+  ru: {
+    aa: 'DIPUKQGvEoBBIBDDnBKuEEWYF',
+    aaa: 'xJb4DjBwJ/KsMQymE+CyZiCmBrBKNMfxCsCuCkFpFqDrO4LE3EgI4B8BrK6N0DH4KyH3CconByH+BCF1JkCkD4BqEsL7ET+C2KwQ8DG5C8zBEsDoR',
+  },
+  rw: {
+    '00': 'BBBBB',
+  },
+  sa: {
+    '00': 'BBBBBBBBBBBBC',
+  },
+  sb: {
+    aa: '4BDMpDyBgDB4D3BuC',
+  },
+  sc: {
+    '00': 'BBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  },
+  sd: {
+    aa: 'wCCJFE7BHPvCHGF9BNDFkDQ',
+  },
+  se: {
+    a: 'CBBBBBBCCBBEBBCBBB',
+    aa: 'BBb',
+  },
+  sg: {
+    '00': 'BBBBB',
+  },
+  sh: {
+    aa: 'C/F',
+  },
+  si: {
+    '000':
+      'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  },
+  sk: {
+    aa: 'cJnHuChCzCCiF',
+  },
+  sl: {
+    a: 'EJFE',
+    aa: 'oL',
+  },
+  sm: {
+    '00': 'BBBBBBBBB',
+  },
+  sn: {
+    aa: 'vCJ0B4DDBHVnBtEHRF7E',
+  },
+  so: {
+    aa: 'WODEHqDEevBE7CauDDEHauC',
+  },
+  sr: {
+    aa: 'rBVFzHiB4BF9BIgD',
+  },
+  ss: {
+    aa: 'nBJ6BCSyD4B+B6FtB',
+  },
+  st: {
+    '00': 'BBBBBB',
+    a: 'P',
+  },
+  sv: {
+    aa: 'HtBHN+GgBgCuCMCEDsBF',
+  },
+  sy: {
+    aa: '2CJHwCIDBRrC2EGDrBG',
+  },
+  sz: {
+    aa: '9F1DGjF',
+  },
+  td: {
+    aa: 'aGIN3BK3BUjCcMDJCCKPalDISIrC',
+  },
+  tg: {
+    a: 'CICDD',
+  },
+  th: {
+    '00': 'KBBBBBBBBBBBBBBBBBDBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBDBBBBBBBDBBBBBBEBBBBBB',
+    a: 'S',
+  },
+  tj: {
+    aa: 'iD7B6DjFuB',
+  },
+  tl: {
+    aa: 'LCNOaUjBlFIXOlB6F',
+  },
+  tm: {
+    a: 'ABCIBG',
+  },
+  tn: {
+    '00': 'LBBBHBBIBBBHBBIBBIKBBIBB',
+  },
+  to: {
+    '00': 'BBBBB',
+  },
+  tr: {
+    '00': 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  },
+  tt: {
+    aaa: 'iO8hBrKoP7agnF70BzIvCmB1c0XQ/BW8YqFx+B',
+  },
+  tv: {
+    aaa: 'p6Du/EmBGpBGyG44E',
+  },
+  tw: {
+    aaa: '+vBiOI4kDJb6N2kBxCJX7UgVhPiSubgDpuCxKDoBMrD7CKjnD',
+  },
+  tz: {
+    '00': 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  },
+  ua: {
+    '00': 'FCCDCEDCDECDFDDCDCDDCCCDDDD',
+  },
+  ug: {
+    '000':
+      'lDBBBBBBBBBBBBBBBBBBBBBBBBBrCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBgCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBgCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+    a: 'CCJJ',
+  },
+  um: {
+    '00': 'jCEFDCDCDG',
+  },
+  us: {
+    aa: 'KBGIbOFJC7BPiBSDIC5BGCaDBEFBEBJBBDCDJDJDHJ8BUBkBKWHTHIND',
+  },
+  uy: {
+    aa: 'RjBLDgBjBPqEaOgChCBHFJFMT',
+  },
+  uz: {
+    aa: 'NhB0CwDmDQ4BRjBIMQEoD',
+  },
+  vc: {
+    '00': 'BBBBBB',
+  },
+  ve: {
+    a: 'ABBBBBBBBBBBBBBBCBBBBBBBB',
+  },
+  vn: {
+    '00': 'BBBBBBBCEBECBBBBBBBBBBBBBBBBBCBBCBBBBCBBBBBBBBBBCCDBBBBBBB',
+    aa: 'nCUoDC1I',
+  },
+  vu: {
+    aaa: '/9Hp/Bs/BgD8RpL',
+  },
+  wf: {
+    aa: 'LvOjC',
+  },
+  ws: {
+    aa: 'ALIvDeEiHuCuBlBN',
+  },
+  ye: {
+    aa: 'BCJO0BHkDGLHZ0BaRFsDaDEGHG',
+  },
+  za: {
+    aa: 'qDqBXiEaNU2G',
+    aaa: '/nH',
+  },
+  zm: {
+    '00': 'BBBBBBBBBB',
+  },
+  zw: {
+    aa: 'uBoEiECCEFFDB',
+  },
 };
 export const subdivisionTerritories: Readonly<Record<string, string>> = {
   cn71: 'tw',

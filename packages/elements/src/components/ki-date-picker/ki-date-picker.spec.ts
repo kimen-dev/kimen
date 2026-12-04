@@ -84,6 +84,9 @@ describe('localized entry', () => {
     ['en-US-u-ca-iso8601', 1],
     ['en-u-sd-gbeng', 1],
     ['en', 0],
+    ['ars', 0],
+    ['en-536', 0],
+    ['ckb-536', 6],
     ['fa', 6],
     ['dv', 5],
     ['zh-Hant', 0],
@@ -94,6 +97,23 @@ describe('localized entry', () => {
     try {
       expect(firstWeekday(locale)).toBe(weekday);
       expect(firstWeekday(locale, 3)).toBe(3);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each([
+    ['ars', 0],
+    ['en-536', 0],
+    ['ckb-536', 6],
+    ['ckb-u-rg-536zzzz', 6],
+  ] as const)('resolves %s when canonicalization preserves the source', (locale, expected) => {
+    vi.stubGlobal('Intl', {
+      getCanonicalLocales: (value: string) => [value],
+      Locale: undefined,
+    });
+    try {
+      expect(firstWeekday(locale)).toBe(expected);
     } finally {
       vi.unstubAllGlobals();
     }
