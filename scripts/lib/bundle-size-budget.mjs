@@ -602,6 +602,12 @@ const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
   mcpServer: { gzip: 77 },
 };
 
+// Select lot merged with the native GenUI renderer (#774), using bundled zlib.
+// MCP Apps measures 478,133 B gzip and 357,552 B Brotli; 64 B above each.
+const SELECT_GENUI_MERGE_SHARED_DELTAS = {
+  mcpApps: { gzip: 81, brotli: 81 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -657,6 +663,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
+    SELECT_GENUI_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
