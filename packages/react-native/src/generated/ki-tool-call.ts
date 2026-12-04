@@ -66,6 +66,12 @@ export interface KiToolCallProps {
    */
   outputLabel?: string;
   /**
+   * Show a static status row when there is no eligible payload or Retry action. Defaults to false.
+   *
+   * @defaultValue false
+   */
+  passive?: boolean | undefined;
+  /**
    * Status text for a call waiting to run.
    *
    * @defaultValue 'Pending'
@@ -108,6 +114,10 @@ export interface KiToolCallProps {
    */
   onKiToolStatusChange?: (detail: { name: string; status: string; label: string }) => void;
   /**
+   * Reports the resulting open state after reader activation. Host writes and automatic expansion are silent.
+   */
+  onKiToolToggle?: (detail: { open: boolean }) => void;
+  /**
    * A failure message or a consumer-owned retry control, visible on failed calls.
    */
   error?: ReactNode;
@@ -129,6 +139,7 @@ const KiToolCallDefaults = {
   inputLabel: "Input",
   locale: "en",
   outputLabel: "Output",
+  passive: false,
   pendingLabel: "Pending",
   retryLabel: "Retry",
   retryable: false,
@@ -146,6 +157,7 @@ export function resolveKiToolCallProps(props: KiToolCallProps): KiToolCallProps 
     inputLabel: props.inputLabel === undefined ? KiToolCallDefaults.inputLabel : props.inputLabel,
     locale: props.locale === undefined ? KiToolCallDefaults.locale : props.locale,
     outputLabel: props.outputLabel === undefined ? KiToolCallDefaults.outputLabel : props.outputLabel,
+    passive: props.passive === undefined ? KiToolCallDefaults.passive : props.passive,
     pendingLabel: props.pendingLabel === undefined ? KiToolCallDefaults.pendingLabel : props.pendingLabel,
     retryLabel: props.retryLabel === undefined ? KiToolCallDefaults.retryLabel : props.retryLabel,
     retryable: props.retryable === undefined ? KiToolCallDefaults.retryable : props.retryable,

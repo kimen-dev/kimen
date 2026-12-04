@@ -8616,6 +8616,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Caption for the output slot.";
           readonly default: "Output";
         };
+        readonly passive: {
+          readonly type: "boolean";
+          readonly description: "Show a static status row when there is no eligible payload or Retry action. Defaults to false.";
+          readonly default: false;
+        };
         readonly "pending-label": {
           readonly type: "string";
           readonly description: "Status text for a call waiting to run.";

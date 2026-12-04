@@ -2994,6 +2994,7 @@ export const catalogGuidance: CatalogGuidance = {
       "name": "Tool identifier, such as search_docs, displayed in monospace.",
       "open": "Override the disclosure state. Without an override, failed calls are open\nand other calls are closed. Set open=\"false\" for an explicit collapse.\nUsing the summary sets the property to the reader's choice.",
       "output-label": "Caption for the output slot.",
+      "passive": "Show a static status row when there is no eligible payload or Retry action. Defaults to false.",
       "pending-label": "Status text for a call waiting to run.",
       "retry-label": "Visible and accessible label for the built-in retry control.",
       "retryable": "Offer the built-in Retry button when the call fails.",

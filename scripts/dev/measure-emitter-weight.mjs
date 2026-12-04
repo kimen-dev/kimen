@@ -11,17 +11,20 @@ const animation = fileURLToPath(new URL('packages/animation', workspace));
 // with bundled zlib. The root includes its catalog diagnostic and the
 // subpaths carry restricted derivation. Measure each with Catalog bundled
 // and external.
+// The ToolCall and clipboard merge brings the Catalog-bundled entries to
+// 72,608 B, 72,160 B, and 59,144 B gzip.
+// Adding the Dialog lot brings each Catalog-bundled entry up by 4 B gzip.
 const entries = [
-  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_664, 9_630] },
+  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_676, 9_630] },
   {
     entry: './prompt',
     file: 'prop-aware-prompt',
-    limits: [72_217, 8_713],
+    limits: [72_228, 8_713],
   },
   {
     entry: './compact',
     file: 'compact',
-    limits: [59_201, 5_743],
+    limits: [59_212, 5_743],
   },
 ];
 const checkReserve = process.argv.includes('--check-reserve');

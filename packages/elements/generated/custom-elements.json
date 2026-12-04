@@ -14549,6 +14549,16 @@
               "description": "Soft-wrap long lines within the available width.",
               "attribute": "wrap",
               "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "writeClipboard",
+              "privacy": "public",
+              "type": {
+                "text": "((value: string) => void | Promise<void>) | undefined"
+              },
+              "description": "Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.",
+              "reflects": false
             }
           ],
           "events": [
@@ -19718,6 +19728,16 @@
               "description": "Button emphasis. Quaternary is the default for tool actions. Choose ghost for a link-like appearance.",
               "attribute": "variant",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "writeClipboard",
+              "privacy": "public",
+              "type": {
+                "text": "((value: string) => void | Promise<void>) | undefined"
+              },
+              "description": "Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.",
+              "reflects": false
             }
           ],
           "events": [
@@ -66345,6 +66365,15 @@
               "description": "Caption for the output slot."
             },
             {
+              "name": "passive",
+              "fieldName": "passive",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "Show a static status row when there is no eligible payload or Retry action. Defaults to false."
+            },
+            {
               "name": "pending-label",
               "fieldName": "pendingLabel",
               "type": {
@@ -66520,6 +66549,18 @@
             },
             {
               "kind": "field",
+              "name": "passive",
+              "privacy": "public",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "Show a static status row when there is no eligible payload or Retry action. Defaults to false.",
+              "attribute": "passive",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "pendingLabel",
               "privacy": "public",
               "type": {
@@ -66604,6 +66645,13 @@
                 "text": "CustomEvent<{ name: string; status: string; label: string }>"
               },
               "description": "Once per status transition after initialization. Append one entry to the conversation log."
+            },
+            {
+              "name": "ki-tool-toggle",
+              "type": {
+                "text": "CustomEvent<{ open: boolean }>"
+              },
+              "description": "Reports the resulting open state after reader activation. Host writes and automatic expansion are silent."
             }
           ],
           "slots": [
@@ -66627,7 +66675,7 @@
             },
             {
               "name": "disclosure",
-              "description": "Native details surface."
+              "description": "Surface around the call."
             },
             {
               "name": "error",
@@ -66659,7 +66707,7 @@
             },
             {
               "name": "summary",
-              "description": "Native disclosure control and its status row."
+              "description": "Disclosure control or passive status row."
             }
           ],
           "cssProperties": [

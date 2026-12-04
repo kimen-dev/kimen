@@ -534,7 +534,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiCodeBlockProps {\n    copiedLabel?: string;\n    copyErrorLabel?: string;\n    copyLabel?: string;\n    copyable?: boolean;\n    filename?: string | undefined;\n    headerHidden?: boolean;\n    highlight?: string | undefined;\n    highlightLabel?: string;\n    label?: string | undefined;\n    language?: string | undefined;\n    lineNumbers?: boolean;\n    wrap?: boolean;\n    onKiCopy?: (detail: {\n        value: string;\n    }) => void;\n    onKiCopyError?: () => void;\n    children?: ReactNode;\n    writeClipboard?: (value: string) => void | Promise<void>;\n}"
+          "signature": "interface KiCodeBlockProps {\n    copiedLabel?: string;\n    copyErrorLabel?: string;\n    copyLabel?: string;\n    copyable?: boolean;\n    filename?: string | undefined;\n    headerHidden?: boolean;\n    highlight?: string | undefined;\n    highlightLabel?: string;\n    label?: string | undefined;\n    language?: string | undefined;\n    lineNumbers?: boolean;\n    wrap?: boolean;\n    writeClipboard?: ((value: string) => void | Promise<void>) | undefined;\n    onKiCopy?: (detail: {\n        value: string;\n    }) => void;\n    onKiCopyError?: () => void;\n    children?: ReactNode;\n}"
         }
       },
       "target": "./dist/ki-code-block.js"
@@ -654,7 +654,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiCopyButtonProps {\n    copiedLabel?: string;\n    copyErrorLabel?: string;\n    feedbackDuration?: number;\n    iconName?: string | undefined;\n    label?: string;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    value?: string | undefined;\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\";\n    onKiCopy?: (detail: {\n        value: string;\n    }) => void;\n    onKiCopyError?: () => void;\n    children?: ReactNode;\n    writeClipboard?: (value: string) => void | Promise<void>;\n}"
+          "signature": "interface KiCopyButtonProps {\n    copiedLabel?: string;\n    copyErrorLabel?: string;\n    feedbackDuration?: number;\n    iconName?: string | undefined;\n    label?: string;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    value?: string | undefined;\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\";\n    writeClipboard?: ((value: string) => void | Promise<void>) | undefined;\n    onKiCopy?: (detail: {\n        value: string;\n    }) => void;\n    onKiCopyError?: () => void;\n    children?: ReactNode;\n}"
         }
       },
       "target": "./dist/ki-copy-button.js"
@@ -2526,7 +2526,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiToolCallProps {\n    approvalLabel?: string;\n    doneLabel?: string;\n    duration?: number | undefined;\n    errorLabel?: string;\n    failedLabel?: string;\n    inputLabel?: string;\n    locale?: string;\n    name: string;\n    open?: boolean | undefined;\n    outputLabel?: string;\n    pendingLabel?: string;\n    retryLabel?: string;\n    retryable?: boolean;\n    runningLabel?: string;\n    status?: \"approval\" | \"done\" | \"failed\" | \"pending\" | \"running\";\n    toolTitle?: string | undefined;\n    onKiToolRetry?: (detail: {\n        name: string;\n    }) => void;\n    onKiToolStatusChange?: (detail: {\n        name: string;\n        status: string;\n        label: string;\n    }) => void;\n    error?: ReactNode;\n    input?: ReactNode;\n    output?: ReactNode;\n}"
+          "signature": "interface KiToolCallProps {\n    approvalLabel?: string;\n    doneLabel?: string;\n    duration?: number | undefined;\n    errorLabel?: string;\n    failedLabel?: string;\n    inputLabel?: string;\n    locale?: string;\n    name: string;\n    open?: boolean | undefined;\n    outputLabel?: string;\n    passive?: boolean | undefined;\n    pendingLabel?: string;\n    retryLabel?: string;\n    retryable?: boolean;\n    runningLabel?: string;\n    status?: \"approval\" | \"done\" | \"failed\" | \"pending\" | \"running\";\n    toolTitle?: string | undefined;\n    onKiToolRetry?: (detail: {\n        name: string;\n    }) => void;\n    onKiToolStatusChange?: (detail: {\n        name: string;\n        status: string;\n        label: string;\n    }) => void;\n    onKiToolToggle?: (detail: {\n        open: boolean;\n    }) => void;\n    error?: ReactNode;\n    input?: ReactNode;\n    output?: ReactNode;\n}"
         }
       },
       "target": "./dist/ki-tool-call.js"
