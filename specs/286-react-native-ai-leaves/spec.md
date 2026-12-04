@@ -97,6 +97,8 @@ host-owned trigger controls the overlay.
 | S10 | Not applicable | Native guarded catalog dispatch is future work. |
 | S11 | Adapted | Quaternary rest and press paint carry over. Pointer hover is a web interaction. Material 3 outset shadows supplied by the action tokens are unavailable on Android API 24–27. Verify the control and focus indicator on a device running one of those versions. |
 | S12 | Applies | A registered resting glyph is replaced by the success check after a copy. |
+| S13 | Applies | The application callback receives the exact value and the copy control confirms success. |
+| S14 | Adapted | A throwing or rejecting application callback reports failure. The browser clipboard is unavailable on native. |
 
 ### ki-code-block
 
@@ -123,6 +125,8 @@ host-owned trigger controls the overlay.
 | S19 | Adapted | The native scroll surface keeps the name and the copy action remains independently accessible. |
 | S20 | Not applicable | Native renders plain monospaced text without syntax-specific weight. |
 | S21 | Adapted | Quaternary rest and press paint carry over. Pointer hover is a web interaction. Material 3 outset shadows supplied by the action tokens are unavailable on Android API 24–27. Verify the control and focus indicator on a device running one of those versions. |
+| S22 | Applies | The generated `writeClipboard` prop receives the original source through the native copy control. |
+| S23 | Adapted | A rejected application write announces the failure and calls `onKiCopyError` without a platform fallback. |
 
 ### ki-context-meter
 

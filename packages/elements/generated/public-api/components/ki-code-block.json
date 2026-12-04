@@ -466,6 +466,14 @@
         "replacement": null,
         "required": false,
         "type": "boolean"
+      },
+      "writeClipboard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.",
+        "replacement": null,
+        "required": false,
+        "type": "((value: string) => void | Promise<void>) | undefined"
       }
     },
     "slots": {

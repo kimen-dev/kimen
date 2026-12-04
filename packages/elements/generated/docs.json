@@ -18669,6 +18669,39 @@
           "required": false,
           "getter": false,
           "setter": false
+        },
+        {
+          "name": "writeClipboard",
+          "type": "((value: string) => void | Promise<void>) | undefined",
+          "complexType": {
+            "original": "(value: string) => void | Promise<void>",
+            "resolved": "((value: string) => void | Promise<void>) | undefined",
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((value: string) => void"
+            },
+            {
+              "type": "Promise<void>)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
         }
       ],
       "methods": [],
@@ -25415,6 +25448,39 @@
             }
           ],
           "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "writeClipboard",
+          "type": "((value: string) => void | Promise<void>) | undefined",
+          "complexType": {
+            "original": "(value: string) => void | Promise<void>",
+            "resolved": "((value: string) => void | Promise<void>) | undefined",
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "((value: string) => void"
+            },
+            {
+              "type": "Promise<void>)"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
           "required": false,
           "getter": false,
           "setter": false

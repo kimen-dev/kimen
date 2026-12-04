@@ -12,7 +12,7 @@
 
 | Family | Scenarios | Notes |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S12, S13, S14, S17, S18 | Code, copy, presentation, guarded action and the Gherkin grammar |
+| Core behavior | S1, S2, S3, S4, S12, S13, S14, S17, S18, S22, S23 | Code, copy, presentation, guarded action and the Gherkin grammar |
 | Keyboard path | S5, S6, S19 | Native scrolling and copy activation |
 | Assistive-tech outcome | S7, S15, S19 | Named figure, highlighted lines, hidden numbers and unchanged colored source |
 | Form participation | N/A | The figure displays text and its copy button is a non-submit action. There is no field value or validity. |
@@ -25,7 +25,8 @@
 - **Line highlighting** (agent's choice, pending founder confirmation). Lines are one-based. Omit malformed and reversed ranges, intersect valid ranges with the displayed lines, and combine overlaps. A visible rule and a localized accessible description identify selected lines. The code and its gutter read left to right inside either interface direction.
 - **Labels and clipboard** (agent's choice, pending founder confirmation). Use a localized fallback figure name when metadata is missing and forward localizable button labels to CopyButton. Publish successful and failed copy events on the code block. Guarded surfaces can bind a declared action to successful copies.
 - **Contrast** (agent's choice, pending founder confirmation). Use supporting text for comments and line numbers so the same inks remain legible in both themes, including on highlighted lines. Declare the `code` token namespace in the component inventory to keep the proposed `--ki-code-*` names.
-- **API declaration** (agent's choice, pending founder confirmation). Declare the change as major to match the API gate's classification of the regenerated loader `Components` and `JSX` namespaces.
+- **Original API declaration** (agent's choice, pending founder confirmation). Declare the component introduction as major to match the API gate's classification of the regenerated loader `Components` and `JSX` namespaces.
+- **Application clipboard.** Set `writeClipboard` as a JavaScript property or React prop. The copy control passes the whole source through the supplied writer and waits for it to settle. Omitting the writer uses the browser clipboard on web.
 
 ## Gherkin
 
@@ -170,4 +171,18 @@ Feature: ki-code-block presents a source snippet with syntax and copy controls
     Given a copyable code block beside a quaternary button
     When the person compares the controls at rest and while hovering each one
     Then both controls use the same foreground, fill, border and shadow at each state
+
+  # S22
+  Scenario: Copy source through the application clipboard writer
+    Given a numbered snippet with an application-supplied clipboard writer
+    When the reader activates Copy code
+    Then the writer receives the exact source once
+    And the copy control confirms success once
+
+  # S23
+  Scenario: Report a rejected application clipboard write
+    Given a snippet whose application clipboard writer rejects the write
+    When the reader activates Copy code
+    Then the control announces the failure and reports it once
+    And the browser clipboard receives no write
 ```

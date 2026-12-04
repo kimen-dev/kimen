@@ -554,3 +554,43 @@ it('S20 changes Gherkin keyword weight and keeps the default inherited weight', 
     await browser.emulateReducedMotion(null);
   }
 });
+
+it('S22 sends the current source with exact whitespace to the host writer once', async () => {
+  const host = await mount('line-numbers highlight="2" header-hidden');
+  const currentSource = '  hello\r\n\tworld\r\n';
+  const writeClipboard = vi.fn<(value: string) => Promise<void>>().mockResolvedValue(undefined);
+  const copied = vi.fn();
+  host.addEventListener('ki-copy', copied);
+  Object.assign(host, { writeClipboard });
+  host.textContent = currentSource;
+  await expect.element(part(host, 'code')).toHaveTextContent('world');
+
+  await page.getByRole('button', { name: 'Copy code' }).click();
+
+  await expect.element(page.getByRole('status')).toHaveTextContent('Copied');
+  expect(writeClipboard.mock.calls).toEqual([[currentSource]]);
+  expect(writeText).not.toHaveBeenCalled();
+  expect(copied.mock.calls).toEqual([
+    [expect.objectContaining({ detail: { value: currentSource }, target: host })],
+  ]);
+});
+
+it('S23 announces a rejected host write through the code block without falling back', async () => {
+  const host = await mount('copy-error-label="Host clipboard unavailable"');
+  const failure = vi.fn();
+  const success = vi.fn();
+  host.addEventListener('ki-copy-error', failure);
+  host.addEventListener('ki-copy', success);
+  const writeClipboard = vi
+    .fn<(value: string) => Promise<void>>()
+    .mockRejectedValue(new Error('Denied'));
+  Object.assign(host, { writeClipboard });
+
+  await page.getByRole('button', { name: 'Copy code' }).click();
+
+  await expect.element(page.getByRole('status')).toHaveTextContent('Host clipboard unavailable');
+  expect(writeClipboard.mock.calls).toEqual([[source]]);
+  expect(writeText).not.toHaveBeenCalled();
+  expect(success).not.toHaveBeenCalled();
+  expect(failure.mock.calls).toEqual([[expect.objectContaining({ detail: null, target: host })]]);
+});

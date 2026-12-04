@@ -346,10 +346,6 @@ function generateComponent(tag, definition, stencil, entry) {
       'Called once when the app or assistive technology activates the control.',
     ],
     accessibilityHint: ['string', 'Additional accessibility information for the control.'],
-    writeClipboard: [
-      '(value: string) => void | Promise<void>',
-      'Application-owned clipboard write. Throw or reject to report a failed copy.',
-    ],
     openerRef: [
       'RefObject<ComponentRef<typeof View> | null>',
       'Ref to the native control that opened the modal.',

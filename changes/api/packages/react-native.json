@@ -498,7 +498,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiCodeBlockProps {\n    copiedLabel?: string;\n    copyErrorLabel?: string;\n    copyLabel?: string;\n    copyable?: boolean;\n    filename?: string | undefined;\n    headerHidden?: boolean;\n    highlight?: string | undefined;\n    highlightLabel?: string;\n    label?: string | undefined;\n    language?: string | undefined;\n    lineNumbers?: boolean;\n    wrap?: boolean;\n    onKiCopy?: (detail: {\n        value: string;\n    }) => void;\n    onKiCopyError?: () => void;\n    children?: ReactNode;\n    writeClipboard?: (value: string) => void | Promise<void>;\n}"
+          "signature": "interface KiCodeBlockProps {\n    copiedLabel?: string;\n    copyErrorLabel?: string;\n    copyLabel?: string;\n    copyable?: boolean;\n    filename?: string | undefined;\n    headerHidden?: boolean;\n    highlight?: string | undefined;\n    highlightLabel?: string;\n    label?: string | undefined;\n    language?: string | undefined;\n    lineNumbers?: boolean;\n    wrap?: boolean;\n    writeClipboard?: ((value: string) => void | Promise<void>) | undefined;\n    onKiCopy?: (detail: {\n        value: string;\n    }) => void;\n    onKiCopyError?: () => void;\n    children?: ReactNode;\n}"
         }
       },
       "target": "./dist/ki-code-block.js"
@@ -618,7 +618,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiCopyButtonProps {\n    copiedLabel?: string;\n    copyErrorLabel?: string;\n    feedbackDuration?: number;\n    iconName?: string | undefined;\n    label?: string;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    value?: string | undefined;\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\";\n    onKiCopy?: (detail: {\n        value: string;\n    }) => void;\n    onKiCopyError?: () => void;\n    children?: ReactNode;\n    writeClipboard?: (value: string) => void | Promise<void>;\n}"
+          "signature": "interface KiCopyButtonProps {\n    copiedLabel?: string;\n    copyErrorLabel?: string;\n    feedbackDuration?: number;\n    iconName?: string | undefined;\n    label?: string;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    value?: string | undefined;\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\";\n    writeClipboard?: ((value: string) => void | Promise<void>) | undefined;\n    onKiCopy?: (detail: {\n        value: string;\n    }) => void;\n    onKiCopyError?: () => void;\n    children?: ReactNode;\n}"
         }
       },
       "target": "./dist/ki-copy-button.js"

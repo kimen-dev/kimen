@@ -14549,6 +14549,16 @@
               "description": "Soft-wrap long lines within the available width.",
               "attribute": "wrap",
               "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "writeClipboard",
+              "privacy": "public",
+              "type": {
+                "text": "((value: string) => void | Promise<void>) | undefined"
+              },
+              "description": "Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.",
+              "reflects": false
             }
           ],
           "events": [
@@ -19718,6 +19728,16 @@
               "description": "Button emphasis. Quaternary is the default for tool actions. Choose ghost for a link-like appearance.",
               "attribute": "variant",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "writeClipboard",
+              "privacy": "public",
+              "type": {
+                "text": "((value: string) => void | Promise<void>) | undefined"
+              },
+              "description": "Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.",
+              "reflects": false
             }
           ],
           "events": [

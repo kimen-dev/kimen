@@ -17,6 +17,7 @@ export const KiCodeBlock: StencilVueComponent<JSX.KiCodeBlock> = /*@__PURE__*/ d
   'highlight',
   'wrap',
   'copyable',
+  'writeClipboard',
   'label',
   'highlightLabel',
   'copyLabel',

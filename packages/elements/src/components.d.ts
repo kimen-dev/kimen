@@ -1863,6 +1863,10 @@ export namespace Components {
           * @default false
          */
         "wrap": boolean;
+        /**
+          * Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.
+         */
+        "writeClipboard"?: (value: string) => void | Promise<void>;
     }
     /**
      * A form-associated verification field with one native text input and a visual box per character.
@@ -2581,6 +2585,10 @@ export namespace Components {
           * @default 'quaternary'
          */
         "variant": KiCopyButtonVariant;
+        /**
+          * Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.
+         */
+        "writeClipboard"?: (value: string) => void | Promise<void>;
     }
     /**
      * A decorative count or dot over a trigger or avatar.
@@ -14557,6 +14565,10 @@ declare namespace LocalJSX {
           * @default false
          */
         "wrap"?: boolean;
+        /**
+          * Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.
+         */
+        "writeClipboard"?: (value: string) => void | Promise<void>;
     }
     /**
      * A form-associated verification field with one native text input and a visual box per character.
@@ -15339,6 +15351,10 @@ declare namespace LocalJSX {
           * @default 'quaternary'
          */
         "variant"?: KiCopyButtonVariant;
+        /**
+          * Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.
+         */
+        "writeClipboard"?: (value: string) => void | Promise<void>;
     }
     /**
      * A decorative count or dot over a trigger or avatar.
