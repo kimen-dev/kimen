@@ -9,17 +9,19 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSync } from 'esbuild';
 import { expect, it, onTestFinished } from 'vitest';
 
 import { themeRegistry } from '../../../tokens/style-dictionary.config.mjs';
+import { bundleNativePackage } from '../build.mjs';
 import { bundleNativeEntry } from '../size.mjs';
 import cssReference from './fixtures/css-reference.json' with { type: 'json' };
 
@@ -241,8 +243,23 @@ it('S5 bundles a semantic selector and component groups without unrelated theme 
   }
 });
 
-function bundleThemeConsumer(theme, extra = '') {
-  const directory = worktree(native);
+async function buildConsumerPackage(plugins = []) {
+  const directory = realpathSync(mkdtempSync(join(tmpdir(), 'kimen-theme-consumer-')));
+  onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
+  cpSync(worktree(native, 'package.json'), join(directory, 'package.json'));
+  const { metafile } = await bundleNativePackage({ outdir: join(directory, 'dist'), plugins });
+  return {
+    directory,
+    outputs: new Map(
+      Object.entries(metafile.outputs).map(([file, output]) => [
+        relative(directory, resolve(worktree(native), file)),
+        output,
+      ]),
+    ),
+  };
+}
+
+function bundleThemeConsumer(directory, theme, extra = '') {
   const pkg = read(join(directory, 'package.json'));
   return buildSync({
     absWorkingDir: directory,
@@ -250,12 +267,15 @@ function bundleThemeConsumer(theme, extra = '') {
     minify: true,
     write: false,
     format: 'esm',
+    splitting: true,
+    outdir: 'consumer',
     platform: 'neutral',
     jsx: 'automatic',
     tsconfigRaw: {},
     external: Object.keys(pkg.peerDependencies),
     metafile: true,
     stdin: {
+      sourcefile: 'app.tsx',
       loader: 'tsx',
       resolveDir: directory,
       contents: `
@@ -275,37 +295,99 @@ function bundleThemeConsumer(theme, extra = '') {
   });
 }
 
-function assertConsumerTheme({ metafile }, theme) {
-  const actual = Object.values(metafile.outputs)
-    .flatMap(({ inputs }) =>
-      Object.entries(inputs)
-        .filter(([file, { bytesInOutput }]) => file.startsWith('dist/theme/') && bytesInOutput > 0)
-        .map(([file]) => file),
-    )
-    .sort();
+function reachedInputs(metafile) {
+  const entry = Object.keys(metafile.outputs).find(
+    (file) => metafile.outputs[file].entryPoint === 'app.tsx',
+  );
+  if (!entry) throw new Error('Missing theme consumer entry in the esbuild metafile');
+
+  const outputs = new Set([entry]);
+  const files = new Set();
+  for (const file of outputs) {
+    const { imports, inputs } = metafile.outputs[file];
+    for (const dependency of imports) {
+      if (!dependency.external) outputs.add(dependency.path);
+    }
+    for (const [input, { bytesInOutput }] of Object.entries(inputs)) {
+      if (bytesInOutput > 0) files.add(input);
+    }
+  }
+  return files;
+}
+
+function assertConsumerTheme({ metafile }, theme, packageOutputs) {
+  const prefix = 'src/generated/tokens/';
+  const sources = new Set();
+  // The consumer sees package entries and chunks. Their build metadata names the sources.
+  for (const file of reachedInputs(metafile)) {
+    for (const [source, { bytesInOutput }] of Object.entries(
+      packageOutputs.get(file)?.inputs ?? {},
+    )) {
+      if (source.startsWith(prefix) && bytesInOutput > 0) sources.add(source);
+    }
+  }
+  const actual = [...sources].sort();
   const expected = [
-    `dist/theme/${theme}.js`,
-    `dist/theme/${theme}/ki-button.js`,
-    `dist/theme/${theme}/ki-spinner.js`,
+    `${prefix}${theme}.ts`,
+    `${prefix}${theme}/ki-button.ts`,
+    `${prefix}${theme}/ki-spinner.ts`,
   ].sort();
   if (actual.join('\n') !== expected.join('\n')) {
     throw new Error(`Expected only the ${theme} consumer palette, got ${actual.join(', ')}`);
   }
 }
 
-it.each(Object.keys(themeRegistry))(
-  'S5 a provider and button consumer bundle emits only its %s palette',
-  (theme) => {
-    assertConsumerTheme(bundleThemeConsumer(theme), theme);
-  },
-);
+it('S5 a provider and button consumer bundle emits only its selected palette', async () => {
+  const { directory, outputs } = await buildConsumerPackage();
+  for (const theme of Object.keys(themeRegistry)) {
+    assertConsumerTheme(bundleThemeConsumer(directory, theme), theme, outputs);
+  }
+});
 
-it('S5 the consumer probe detects a second live palette', () => {
+it('S5 the consumer probe detects a second live palette', async () => {
+  const { directory, outputs } = await buildConsumerPackage();
   const [theme, other] = Object.keys(themeRegistry);
   const leaked = bundleThemeConsumer(
+    directory,
     theme,
     `import { selectNativeTheme as alternate } from '@kimen/react-native/theme/${other}';
      export const secondPalette = alternate();`,
   );
-  expect(() => assertConsumerTheme(leaked, theme)).toThrow(`dist/theme/${other}.js`);
+  expect(() => assertConsumerTheme(leaked, theme, outputs)).toThrow(
+    `src/generated/tokens/${other}.ts`,
+  );
+});
+
+it('S5 detects a foreign provider fallback in a shared chunk', async () => {
+  const fallback = 'src/generated/tokens/material3.ts';
+  const providerFallback = {
+    name: 'provider-fallback',
+    setup(builder) {
+      builder.onLoad({ filter: /\/src\/theme\.tsx$/ }, ({ path }) => ({
+        loader: 'tsx',
+        resolveDir: dirname(path),
+        contents: `import { selectNativeTheme as fallback } from './generated/tokens/material3.js';\n${readFileSync(
+          path,
+          'utf8',
+        ).replaceAll('  theme,\n  scheme,', '  theme = fallback,\n  scheme,')}`,
+      }));
+    },
+  };
+  const { directory, outputs } = await buildConsumerPackage([providerFallback]);
+  const app = bundleThemeConsumer(
+    directory,
+    'onmars',
+    `
+    export const loadProvider = () => import('@kimen/react-native/theme');
+  `,
+  );
+  const inputs = reachedInputs(app.metafile);
+  expect(inputs.has('dist/theme/material3.js')).toBe(false);
+  expect(
+    [...inputs].some(
+      (file) =>
+        file.startsWith('dist/chunks/') && outputs.get(file)?.inputs[fallback]?.bytesInOutput > 0,
+    ),
+  ).toBe(true);
+  expect(() => assertConsumerTheme(app, 'onmars', outputs)).toThrow(fallback);
 });

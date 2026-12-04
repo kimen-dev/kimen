@@ -1,6 +1,7 @@
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { build } from 'esbuild';
 import { nativeRoot, sharedAliases, checkSharedLogic, workspace } from './shared-logic.mjs';
@@ -32,15 +33,9 @@ for (const subpath of Object.keys(pkg.exports).filter((entry) => entry.startsWit
   const name = subpath.slice('./theme/'.length);
   entries[`theme/${name}`] = join(nativeRoot, 'src/generated/tokens', `${name}.ts`);
 }
-// Keep tsc declarations and remove stale entries and chunks from earlier builds.
-await mkdir(dist, { recursive: true });
-for (const name of await readdir(dist)) {
-  if (name !== 'types') await rm(join(dist, name), { recursive: true, force: true });
-}
-await build({
+const buildOptions = {
   absWorkingDir: nativeRoot,
   entryPoints: entries,
-  outdir: dist,
   bundle: true,
   format: 'esm',
   platform: 'neutral',
@@ -92,6 +87,23 @@ await build({
     },
   ],
   alias: sharedAliases,
-});
-await mkdir(join(nativeRoot, 'dist/icons'), { recursive: true });
-await writeFile(join(nativeRoot, 'dist/icons/_glyph.d.ts'), 'export {};\n');
+};
+
+export function bundleNativePackage({ outdir = dist, plugins = [] } = {}) {
+  return build({
+    ...buildOptions,
+    outdir,
+    metafile: true,
+    plugins: [...plugins, ...buildOptions.plugins],
+  });
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // Keep tsc declarations and remove stale entries and chunks from earlier builds.
+  await mkdir(dist, { recursive: true });
+  for (const name of await readdir(dist)) {
+    if (name !== 'types') await rm(join(dist, name), { recursive: true, force: true });
+  }
+  await bundleNativePackage();
+  await writeFile(join(dist, 'icons/_glyph.d.ts'), 'export {};\n');
+}
