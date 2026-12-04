@@ -11,7 +11,7 @@ import { tokens as checkboxMd } from '@kimen/react-native/theme/material3/ki-che
 import { tokens as dialogBase } from '@kimen/react-native/theme/onmars/ki-dialog';
 import { tokens as dialogMd } from '@kimen/react-native/theme/material3/ki-dialog';
 import { compositeTests } from './composite-support.js';
-import { action, modal, modalContainer } from './overlay-support.js';
+import { action, first, hosts, modal, modalContainer, styles } from './overlay-support.js';
 
 import { Animated, Platform } from 'react-native';
 
@@ -26,7 +26,9 @@ it.each(['android', 'ios'] as const)(
   async (os) => {
     jest.replaceProperty(Platform, 'OS', os);
     const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
-    jest.spyOn(Animated, 'timing').mockReturnValue({ start, stop: jest.fn(), reset: jest.fn() });
+    const timing = jest
+      .spyOn(Animated, 'timing')
+      .mockReturnValue({ start, stop: jest.fn(), reset: jest.fn() });
     const approve = jest.fn();
     await renderOverlay(
       <KiConfirmation
@@ -38,6 +40,13 @@ it.each(['android', 'ios'] as const)(
       />,
       { motion: true },
     );
+    const progress = timing.mock.lastCall?.[0];
+    if (!(progress instanceof Animated.Value)) throw new Error('Missing confirmation entry');
+    await act(() => {
+      progress.setValue(0.5);
+    });
+    const surface = () => first(hosts('View').filter((node) => node.props.role === 'dialog'));
+    expect(styles(surface()).opacity ?? 1).toBe(1);
     const queued = action('Delete report').props.onAccessibilityTap as () => void;
     const dismiss = action('Close').props.onAccessibilityTap as () => void;
 
@@ -49,6 +58,7 @@ it.each(['android', 'ios'] as const)(
 
     expect(approve).not.toHaveBeenCalled();
     expect(modal().props.visible).toBe(true);
+    expect(styles(surface()).opacity).toBe(1);
     expect(modalContainer().props).toMatchObject({
       pointerEvents: 'none',
       accessibilityElementsHidden: true,

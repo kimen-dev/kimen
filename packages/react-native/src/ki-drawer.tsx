@@ -56,11 +56,16 @@ export function KiDrawer(props: KiDrawerProps) {
     'method',
     restoreFocus,
   );
-  const { present, opacity: progress } = useOverlayMotion(
+  const {
+    present,
+    opacity: progress,
+    exitOpacity,
+  } = useOverlayMotion(
     open,
     reducedMotion,
     tokens['ki-motion-duration-medium-2'],
     tokens['ki-motion-easing-standard'],
+    true,
   );
   const gesture = useRef<{ identifier: number; x: number; y: number } | null>(null);
   const bottom = placement === 'bottom';
@@ -91,7 +96,7 @@ export function KiDrawer(props: KiDrawerProps) {
         role="dialog"
         accessibilityLabel={heading}
         style={{
-          opacity: open || reducedMotion ? undefined : progress,
+          opacity: exitOpacity,
           transform: reducedMotion
             ? undefined
             : bottom

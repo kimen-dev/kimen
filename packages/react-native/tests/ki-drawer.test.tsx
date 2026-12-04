@@ -136,7 +136,7 @@ it('S9 S11 keeps the drawer panel opaque during its entrance slide', async () =>
   expect(styles(panel).transform).toBeDefined();
 });
 
-it('S11 keeps the outgoing drawer visible while its opacity fades', async () => {
+it('S11 fades from full opacity when a close interrupts drawer entry', async () => {
   const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
   const timing = jest.spyOn(Animated, 'timing').mockReturnValue({
     start,
@@ -151,15 +151,16 @@ it('S11 keeps the outgoing drawer visible while its opacity fades', async () => 
     progress.setValue(0.5);
   });
   expect(styles(panel()).opacity ?? 1).toBe(1);
-  await act(() => {
-    progress.setValue(1);
-  });
 
   await fireEvent.press(action('Close'));
   expect(modal().props.visible).toBe(true);
+  expect(styles(panel()).opacity).toBe(1);
+  const fade = timing.mock.calls.at(-2)?.[0];
+  if (!(fade instanceof Animated.Value)) throw new Error('Missing drawer exit fade');
+  expect(fade).not.toBe(progress);
   expect(timing).toHaveBeenLastCalledWith(progress, expect.objectContaining({ toValue: 0 }));
   await act(() => {
-    progress.setValue(0.5);
+    fade.setValue(0.5);
   });
   expect(styles(panel()).opacity).toBe(0.5);
 

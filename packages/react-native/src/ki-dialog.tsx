@@ -81,11 +81,16 @@ export function KiDialog(props: KiDialogProps) {
   const closeOpening = (reason: KiDialogCloseReason) => {
     if (isCurrent()) close(reason);
   };
-  const { opacity: progress, present } = useOverlayMotion(
+  const {
+    opacity: progress,
+    present,
+    exitOpacity,
+  } = useOverlayMotion(
     open,
     reducedMotion,
     tokens['ki-dialog-motion-duration'],
     tokens['ki-dialog-motion-easing'],
+    true,
   );
   const ink = tokens[full ? 'ki-dialog-fullscreen-fg' : 'ki-dialog-fg'];
   const border = tokens['ki-dialog-border'];
@@ -150,7 +155,7 @@ export function KiDialog(props: KiDialogProps) {
               accessibilityLabel={heading}
               accessibilityHint={description}
               style={{
-                opacity: open || reducedMotion ? undefined : progress,
+                opacity: exitOpacity,
                 transform: reducedMotion ? undefined : [{ translateY }],
                 direction,
                 flex: full ? 1 : undefined,
