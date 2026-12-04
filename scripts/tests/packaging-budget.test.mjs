@@ -490,7 +490,7 @@ test('a gzip ceiling declared outside Select produces an enforced check', () => 
   );
 });
 
-test('Spec 005 caps the Select composite startup in gzip and counts its static imports', () => {
+test('Spec 005 caps the startup pair and managed-position entry independently', () => {
   const groups = [{ id: 'ki-select', members: ['ki-select', 'ki-option'] }];
   const components = groups[0].members.map((tag) => ({ tag, budgetGroup: 'ki-select' }));
   const config = createSizeLimitConfig({
@@ -498,15 +498,36 @@ test('Spec 005 caps the Select composite startup in gzip and counts its static i
     groups,
     compositeEntries: { 'ki-select': '/tmp/ki-select-composite.ts' },
     metadataByTag: new Map([
-      ['ki-select', { sizeBudget: { marginal: { brotli: 6_200, gzip: 9_500 } } }],
+      [
+        'ki-select',
+        {
+          sizeBudget: {
+            marginal: { brotli: 6_200, gzip: 9_500, managedPositionFallbackGzip: 3_240 },
+          },
+        },
+      ],
     ]),
   });
 
   assert.equal(config[0].limit, '6200 B');
-  assert.ok(config.every(({ entry }) => entry?.join() === 'ki-select-composite'));
-  const gzip = config.find((check) => check.gzip);
-  assert.equal(gzip?.limit, '9000 B');
-  assert.deepEqual(gzip?.ignore, ['./stencil-client.js']);
+  const gzip = config.filter((check) => check.gzip);
+  assert.deepEqual(
+    gzip.map(({ path, entry, ignore, limit }) => ({ path, entry, ignore, limit })),
+    [
+      {
+        path: '/tmp/ki-select-composite.ts',
+        entry: ['ki-select-composite'],
+        ignore: ['./stencil-client.js'],
+        limit: '9000 B',
+      },
+      {
+        path: '/tmp/ki-select-composite.ts',
+        entry: ['ki-select-managed-position'],
+        ignore: ['./stencil-client.js'],
+        limit: '3240 B',
+      },
+    ],
+  );
 });
 
 test('each exported token and opt-in styling sheet has one size budget', async () => {

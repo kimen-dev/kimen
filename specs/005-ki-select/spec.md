@@ -643,9 +643,9 @@ Feature: Select
 - **SC-004**: zero accessibility violations across closed, open, disabled
   and invalid states in automated auditing, plus a documented manual
   walkthrough of the combobox pattern.
-- **SC-005**: the initial component pair and its static imports stay within
-  9,000 bytes gzipped, excluding Stencil. The managed positioner loads only
-  when the browser lacks the required CSS anchor positioning.
+- **SC-005** has two gzip gates on the same bundled Select and Option pair, with Stencil excluded.
+  - **Startup** includes the initial entry and its static imports and stays within 9,000 bytes.
+  - **Managed placement** covers the lazy entry and its static imports, including the small helper shared with startup. The positioner loads only when the browser lacks the required CSS anchors. Its measured 3,176 bytes plus 64 bytes set the 3,240-byte cap in the Select size metadata.
 - **SC-006**: keyboard-only operation covers 100% of the behavior available
   to pointer users.
 

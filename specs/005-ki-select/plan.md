@@ -74,9 +74,11 @@ research D8).
 **Performance Goals**: size-limit measures the initial composite entry
 (`dist/components/ki-select.js` + `dist/components/ki-option.js` and their
 static imports). Its marginal cost is at most 9,000 bytes gzipped with
-Stencil excluded (SC-005). The pair with Stencil stays within 25 KB, and
-token stylesheets keep their existing 9 KB caps. Browsers without CSS
-anchors load the managed positioner when the list opens.
+Stencil excluded (SC-005). A second gzip check measures the lazy managed
+positioning entry and its static imports in the same composite. Its cap
+is 3,240 bytes, the measured 3,176 bytes plus 64. Browsers without CSS
+anchors load it when the list opens. The initial pair with Stencil stays
+within 25 KB, and token stylesheets keep their existing 9 KB caps.
 
 **Constraints**: tokens-only CSS (stylelint allowlist), CSS logical
 properties only, no hardcoded user-visible strings (label/placeholder are
@@ -135,7 +137,7 @@ purely additive.
   construction (research D1/D2); no positioning dependency (CSS anchors
   and the shared internal positioner, research D4); logical properties only (per-side border-width
   tokens are logical, research D8); budgets as in Technical Context —
-  pair marginal ≤ 9 KB gzipped; `formAssociated` + ElementInternals per
+  startup pair marginal ≤ 9 KB gzipped and a separate managed positioning cap; `formAssociated` + ElementInternals per
   constitution; no hardcoded strings (the required message is sourced
   from a native select donor — research D7). **PASS**
 - **Art. V — Accessibility WCAG 2.2 AA + EN 301 549 (NON-NEGOTIABLE)**:
