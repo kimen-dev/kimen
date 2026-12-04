@@ -50,7 +50,7 @@ export function KiDrawer(props: KiDrawerProps) {
   } = resolveKiDrawerProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-drawer');
   const { height, width } = useWindowDimensions();
-  const { close, open } = useOverlayDismissal<KiDrawerCloseReason>(
+  const { close, open, openingId } = useOverlayDismissal<KiDrawerCloseReason>(
     requested,
     (reason) => onKiClose?.({ reason }),
     'method',
@@ -215,6 +215,9 @@ export function KiDrawer(props: KiDrawerProps) {
     return (
       <OverlayModal
         present={present}
+        presentationId={openingId}
+        interactive={open}
+        focusReady={open}
         label={heading}
         onEscape={() => {
           close('escape');

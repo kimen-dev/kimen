@@ -34,6 +34,7 @@ interface OverlayModalProps {
 /** Present on an OS modal window, with the scrim and safe content as siblings. */
 export function OverlayModal({
   present,
+  presentationId,
   interactive = true,
   onEscape,
   onScrim,
@@ -47,6 +48,7 @@ export function OverlayModal({
   const { direction, tokens } = useThemeContext().value;
   const focus = useOverlayFocus({
     present,
+    ...(presentationId !== undefined && { presentationId }),
     moveFocus,
     ready: focusReady,
     ...focusOptions,
@@ -76,46 +78,56 @@ export function OverlayModal({
     });
   }
 
-  return (
-    <Modal
-      visible={present}
-      transparent
-      animationType="none"
-      presentationStyle="overFullScreen"
-      allowSwipeDismissal={false}
-      onShow={focus.onShow}
-      onDismiss={focus.onDismiss}
-      onRequestClose={onEscape}
-    >
-      <View
-        ref={root}
-        collapsable={false}
-        accessibilityViewIsModal
-        accessibilityLabel={label}
-        pointerEvents={interactive ? undefined : 'none'}
-        accessibilityElementsHidden={!interactive}
-        importantForAccessibility={interactive ? 'yes' : 'no-hide-descendants'}
-        onAccessibilityEscape={onEscape}
-        style={{
-          flex: 1,
-          direction,
-          backgroundColor: scrim ? tokens['ki-overlay-med-em'] : undefined,
-        }}
+  const ids =
+    presentationId !== undefined && focus.retained.includes(presentationId)
+      ? focus.retained
+      : [...focus.retained, presentationId];
+  return ids.map((id) => {
+    const current = id === presentationId;
+    return (
+      <Modal
+        key={id ?? 'overlay'}
+        visible={current && present}
+        transparent
+        animationType="none"
+        presentationStyle="overFullScreen"
+        allowSwipeDismissal={false}
+        onShow={current ? focus.onShow : undefined}
+        onDismiss={() => { focus.dismiss(id); }}
+        onRequestClose={current ? onEscape : undefined}
       >
-        {onScrim && (
-          <Pressable
-            testID="kimen-overlay-scrim"
-            accessible={false}
-            focusable={false}
-            importantForAccessibility="no-hide-descendants"
-            onPress={dismissFromScrim}
-            style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
-          />
+        {current && (present || presentationId === undefined) && (
+          <View
+            ref={root}
+            collapsable={false}
+            accessibilityViewIsModal
+            accessibilityLabel={label}
+            pointerEvents={interactive ? undefined : 'none'}
+            accessibilityElementsHidden={!interactive}
+            importantForAccessibility={interactive ? 'yes' : 'no-hide-descendants'}
+            onAccessibilityEscape={onEscape}
+            style={{
+              flex: 1,
+              direction,
+              backgroundColor: scrim ? tokens['ki-overlay-med-em'] : undefined,
+            }}
+          >
+            {onScrim && (
+              <Pressable
+                testID="kimen-overlay-scrim"
+                accessible={false}
+                focusable={false}
+                importantForAccessibility="no-hide-descendants"
+                onPress={dismissFromScrim}
+                style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
+              />
+            )}
+            <OverlaySafeArea pointerEvents="box-none" style={{ flex: 1 }}>
+              {children(focus.target, panel)}
+            </OverlaySafeArea>
+          </View>
         )}
-        <OverlaySafeArea pointerEvents="box-none" style={{ flex: 1 }}>
-          {children(focus.target, panel)}
-        </OverlaySafeArea>
-      </View>
-    </Modal>
-  );
+      </Modal>
+    );
+  });
 }

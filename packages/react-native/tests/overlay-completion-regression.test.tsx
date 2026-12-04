@@ -18,41 +18,55 @@ const { renderOverlay, overlayTheme } = overlayTests(
   [dialog, dialogMaterial],
 );
 
-it('S15 S19 completes an unpresented opening without taking the next iOS dismissal', async () => {
-  jest.useFakeTimers();
-  jest.replaceProperty(Platform, 'OS', 'ios');
-  const opened: number[] = [];
-  const closed: KiDialogCloseDetail[] = [];
-  const restore = jest.fn();
-  const onKiOpen = ({ openingId }: { openingId: number }) => opened.push(openingId);
-  const sample = (open: boolean) => (
-    <KiDialog
-      heading="Archive report"
-      open={open}
-      restoreFocus={restore}
-      onKiOpen={onKiOpen}
-      onKiClose={(detail) => closed.push(detail)}
-    />
-  );
-  const view = await renderOverlay(sample(true));
-  // iOS never presents A and therefore never calls either platform callback.
-  await view.rerender(overlayTheme(sample(false)));
-  await view.rerender(overlayTheme(sample(true)));
-  await act(modal().props.onShow as () => void);
-  await act(() => jest.advanceTimersByTimeAsync(17));
-  expect(opened).toEqual([1, 2]);
-  expect(closed).toEqual([{ reason: 'method', openingId: 1 }]);
-  expect(restore).not.toHaveBeenCalled();
+it.each(['none', 'show', 'dismiss', 'both'] as const)(
+  'S15 S19 completes an unshown opening without taking the next iOS dismissal (late callbacks: %s)',
+  async (lateCallbacks) => {
+    jest.useFakeTimers();
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const opened: number[] = [];
+    const closed: KiDialogCloseDetail[] = [];
+    const restore = jest.fn();
+    const initialFocus = jest.fn();
+    const onKiOpen = ({ openingId }: { openingId: number }) => opened.push(openingId);
+    const sample = (open: boolean) => (
+      <KiDialog
+        heading="Archive report"
+        open={open}
+        restoreFocus={restore}
+        initialFocus={initialFocus}
+        onKiOpen={onKiOpen}
+        onKiClose={(detail) => closed.push(detail)}
+      />
+    );
+    const view = await renderOverlay(sample(true));
+    const showA = modal().props.onShow as () => void;
+    const dismissA = modal().props.onDismiss as () => void;
+    // A is hidden before JS hears whether iOS presented it.
+    await view.rerender(overlayTheme(sample(false)));
+    await view.rerender(overlayTheme(sample(true)));
+    if (lateCallbacks === 'show') await act(showA);
+    expect(initialFocus).not.toHaveBeenCalled();
+    await act(modal().props.onShow as () => void);
+    expect(initialFocus).toHaveBeenCalledTimes(1);
+    await act(() => jest.advanceTimersByTimeAsync(17));
+    expect(opened).toEqual([1, 2]);
+    expect(closed).toEqual([{ reason: 'method', openingId: 1 }]);
+    expect(restore).not.toHaveBeenCalled();
 
-  const nativeFinish = modal().props.onDismiss as () => void;
-  await fireEvent(modalContainer(), 'accessibilityEscape');
-  await act(nativeFinish);
-  expect(closed).toEqual([
-    { reason: 'method', openingId: 1 },
-    { reason: 'escape', openingId: 2 },
-  ]);
-  expect(restore).toHaveBeenCalledTimes(1);
-});
+    const nativeFinish = modal().props.onDismiss as () => void;
+    await fireEvent(modalContainer(), 'accessibilityEscape');
+    if (lateCallbacks === 'both') await act(showA);
+    if (lateCallbacks === 'dismiss' || lateCallbacks === 'both') await act(dismissA);
+    expect(closed).toEqual([{ reason: 'method', openingId: 1 }]);
+    expect(restore).not.toHaveBeenCalled();
+    await act(nativeFinish);
+    expect(closed).toEqual([
+      { reason: 'method', openingId: 1 },
+      { reason: 'escape', openingId: 2 },
+    ]);
+    expect(restore).toHaveBeenCalledTimes(1);
+  },
+);
 
 it('S19 does not announce a closing dialog again when the host changes its callback', async () => {
   const first = jest.fn();
@@ -108,6 +122,7 @@ it('S19 reports A by opening ID and saves B once when reopened during motion', a
   const motion = { motion: true };
   const view = await renderOverlay(sample(true, 'A'), motion);
   await act(modal().props.onShow as () => void);
+  const dismissA = modal().props.onDismiss as () => void;
   await fireEvent(modalContainer(), 'accessibilityEscape');
   expect(modal().props.visible).toBe(true);
   expect(modalContainer().props.accessibilityElementsHidden).toBe(true);
@@ -118,7 +133,8 @@ it('S19 reports A by opening ID and saves B once when reopened during motion', a
   await act(() => {
     finishA?.({ finished: true });
   });
-  await act(() => jest.advanceTimersByTimeAsync(17));
+  await act(modal().props.onShow as () => void);
+  await act(dismissA);
   expect(opened).toHaveLength(2);
   expect(opened[0]).not.toBe(opened[1]);
   expect(closed).toEqual([{ reason: 'escape', openingId: opened[0] }]);

@@ -84,6 +84,27 @@ it('S4 S7 requests dismissal through the same gate for Android back and iOS acce
   expect(restore).toHaveBeenCalledTimes(1);
 });
 
+it('S7 keeps a canceled drawer presentation from consuming the next iOS dismissal', async () => {
+  jest.useFakeTimers();
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const initialFocus = jest.fn();
+  const restoreFocus = jest.fn();
+  const sample = (open: boolean) => drawer({ open, initialFocus, restoreFocus });
+  const view = await renderOverlay(sample(true));
+  const dismissA = modal().props.onDismiss as () => void;
+  await view.rerender(overlayTheme(sample(false)));
+  await view.rerender(overlayTheme(sample(true)));
+  await act(modal().props.onShow as () => void);
+  await act(() => jest.advanceTimersByTimeAsync(17));
+  expect(initialFocus).toHaveBeenCalledTimes(1);
+  const dismissB = modal().props.onDismiss as () => void;
+  await fireEvent(modalContainer(), 'accessibilityEscape');
+  await act(dismissA);
+  expect(restoreFocus).not.toHaveBeenCalled();
+  await act(dismissB);
+  expect(restoreFocus).toHaveBeenCalledTimes(1);
+});
+
 it('S4 S5 S6 S16 S17 distinguishes swipe, aborted gesture and disabled scrim', async () => {
   const close = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>().mockReturnValue(false);
   const view = await renderOverlay(
