@@ -137,8 +137,7 @@
   gap: var(--ki-input-label-gap);
 }
 
-:host(:state(user-invalid)),
-.root:has(input[aria-invalid="true"]) {
+.root:has([aria-invalid="true"]) {
   --_ki-field-bg: var(--ki-input-invalid-bg);
   --_ki-field-fg: var(--ki-input-invalid-fg);
   --_ki-field-border: var(--ki-input-invalid-border);
@@ -196,8 +195,7 @@
 
 /* Keep the invalid glow after the focus rule so it wins when both states apply. The outline still
  * marks keyboard focus. */
-:host(:state(user-invalid)) [part="field"],
-.root:has(input[aria-invalid="true"]) [part="field"] {
+.root:has([aria-invalid="true"]) [part="field"] {
   box-shadow: var(--ki-input-invalid-ring);
 }
 
