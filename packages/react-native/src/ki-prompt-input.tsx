@@ -411,6 +411,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
   const ink = tokens['ki-prompt-input-fg'];
   const zero = tokens['ki-layout-spacing-zero'];
   const gap = tokens['ki-prompt-input-action-gap'];
+  const padding = tokens['ki-prompt-input-padding'];
   const radius = tokens['ki-prompt-input-radius'];
   const textStyle = { ...typography['body-1'], color: ink };
   const editorPad = tokens['ki-prompt-input-editor-padding-block'];
@@ -472,7 +473,9 @@ export function KiPromptInput(props: KiPromptInputProps) {
         borderWidth: tokens['ki-prompt-input-border-width'],
         borderRadius: radius,
         boxShadow: ring?.boxShadow,
-        padding: tokens['ki-prompt-input-padding'],
+        padding,
+        flexBasis: tokens['ki-layout-touch-target'] + 2 * padding,
+        flexGrow: 1,
         flexShrink: 1,
         minWidth: zero,
         gap,

@@ -273,93 +273,112 @@ it('S19 S21 paints one enclosure focus indicator with an older Android contrast 
   expect(ringsWithin(composer())).toHaveLength(0);
 });
 
-it('S22 grows the editor without changing its measured width beside its sibling in a narrow wrapping row', async () => {
-  const fixture = process.env.KIMEN_NOTE_YOGA;
-  if (!fixture) throw new Error('Run test-native to provide the required Yoga geometry fixture.');
-  const probe = fixture;
-  const maxWidth = 240;
-  await renderNavigation(
-    <View
-      testID="composer-row"
-      style={{ maxWidth, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start' }}
-    >
-      <Text style={{ width: 48 }}>Label</Text>
-      <KiPromptInput label={label} />
-    </View>,
-    groups,
-  );
+it.each([1, 2])(
+  'S22 fills the wrapping row and keeps the editor width at %sx font scale',
+  async (fontScale) => {
+    const fixture = process.env.KIMEN_NOTE_YOGA;
+    if (!fixture) throw new Error('Run test-native to provide the required Yoga geometry fixture.');
+    const probe = fixture;
+    const maxWidth = 240;
+    const labelWidth = 48;
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale });
+    await renderNavigation(
+      <View
+        testID="composer-row"
+        style={{
+          width: maxWidth,
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'flex-start',
+        }}
+      >
+        <Text style={{ width: labelWidth }}>Label</Text>
+        <KiPromptInput label={label} />
+      </View>,
+      groups,
+    );
 
-  function measure(draft: string) {
-    type Host = ReturnType<typeof composer>;
-    function row(parent: number, kind: string, style: ReturnType<typeof styles>) {
-      const fields = Object.entries(style).flatMap(([name, value]) =>
-        typeof value === 'string' || typeof value === 'number'
-          ? [`${name} ${JSON.stringify(String(value))}`]
-          : [],
-      );
-      return [parent, kind, fields.length, ...fields].join(' ');
+    function measure(draft: string) {
+      type Host = ReturnType<typeof composer>;
+      function row(parent: number, kind: string, style: ReturnType<typeof styles>) {
+        const fields = Object.entries(style).flatMap(([name, value]) =>
+          typeof value === 'string' || typeof value === 'number'
+            ? [`${name} ${JSON.stringify(String(value))}`]
+            : [],
+        );
+        return [parent, kind, fields.length, ...fields].join(' ');
+      }
+      const box = composer();
+      const editor = field();
+      const toolbar = action('Send').parent;
+      const editorFrame = editor.parent;
+      if (!toolbar || !editorFrame)
+        throw new Error('Expected the editor and toolbar inside the composer');
+      const editorStyle = styles(editor);
+      const fixtures: [number, string, Host][] = [
+        [-1, 'view', screen.getByTestId('composer-row')],
+        [0, 'view', screen.getByText('Label')],
+        [0, 'note', box],
+        [2, 'view', editorFrame],
+        [3, 'text', editor],
+        [2, 'body', toolbar],
+        [5, 'glyph', action('Send')],
+      ];
+      // Yoga measures the committed styles. The fixture supplies deterministic text metrics.
+      const bounds = execFileSync(
+        probe,
+        [
+          draft,
+          maxWidth,
+          Number(editorStyle.fontSize) * fontScale,
+          Number(editorStyle.lineHeight) * fontScale,
+        ].map(String),
+        {
+          encoding: 'utf8',
+          input: fixtures.map(([parent, kind, host]) => row(parent, kind, styles(host))).join('\n'),
+        },
+      )
+        .trim()
+        .split('\n')
+        .map((line) => line.split(' ').map(Number));
+      const [x = NaN, y = NaN, right = NaN, bottom = NaN] = bounds[0] ?? [];
+      const [left = NaN, top = NaN, inlineEnd = NaN, end = NaN] = bounds[3] ?? [];
+      return {
+        x,
+        y,
+        width: right - x,
+        height: bottom - y,
+        editorWidth: inlineEnd - left,
+        editorHeight: end - top,
+      };
     }
-    const box = composer();
-    const editor = field();
-    const toolbar = action('Send').parent;
-    const editorFrame = editor.parent;
-    if (!toolbar || !editorFrame)
-      throw new Error('Expected the editor and toolbar inside the composer');
-    const editorStyle = styles(editor);
-    const fixtures: [number, string, Host][] = [
-      [-1, 'view', screen.getByTestId('composer-row')],
-      [0, 'view', screen.getByText('Label')],
-      [0, 'note', box],
-      [2, 'view', editorFrame],
-      [3, 'text', editor],
-      [2, 'body', toolbar],
-      [5, 'glyph', action('Send')],
-    ];
-    // Yoga measures the committed styles. The fixture supplies deterministic text metrics.
-    const bounds = execFileSync(
-      probe,
-      [draft, maxWidth, Number(editorStyle.fontSize), Number(editorStyle.lineHeight)].map(String),
-      {
-        encoding: 'utf8',
-        input: fixtures.map(([parent, kind, host]) => row(parent, kind, styles(host))).join('\n'),
-      },
-    )
-      .trim()
-      .split('\n')
-      .map((line) => line.split(' ').map(Number));
-    const [x = NaN, y = NaN, right = NaN, bottom = NaN] = bounds[0] ?? [];
-    const [left = NaN, top = NaN, inlineEnd = NaN, end = NaN] = bounds[3] ?? [];
-    return {
-      x,
-      y,
-      width: right - x,
-      height: bottom - y,
-      editorWidth: inlineEnd - left,
-      editorHeight: end - top,
-    };
-  }
 
-  const before = measure('');
-  await fireEvent(composer(), 'layout', { nativeEvent: { layout: before } });
-  const draft = 'A draft that wraps inside its allocated space';
-  await fireEvent.changeText(field(), draft);
-  await fireEvent(field(), 'contentSizeChange', {
-    nativeEvent: { contentSize: { width: before.width, height: 94 } },
-  });
-  const after = measure(draft);
-  await fireEvent(composer(), 'layout', { nativeEvent: { layout: after } });
-  expect(before.width).toBeGreaterThan(0);
-  expect(before.x).toBe(48);
-  expect(before.y).toBe(0);
-  expect(after.x).toBe(before.x);
-  expect(after.y).toBe(before.y);
-  expect(after.x + after.width).toBeLessThanOrEqual(maxWidth);
-  expect(after.width).toBe(before.width);
-  expect(before.editorWidth).toBeGreaterThan(0);
-  expect(after.editorWidth).toBe(before.editorWidth);
-  expect(after.editorHeight).toBeGreaterThan(before.editorHeight);
-  expect(after.height).toBeGreaterThan(before.height);
-});
+    const before = measure('');
+    await fireEvent(composer(), 'layout', { nativeEvent: { layout: before } });
+    const draft =
+      'A draft with enough words to wrap across several lines inside its allocated space';
+    await fireEvent.changeText(field(), draft);
+    await fireEvent(field(), 'contentSizeChange', {
+      nativeEvent: { contentSize: { width: before.width, height: 94 } },
+    });
+    const after = measure(draft);
+    await fireEvent(composer(), 'layout', { nativeEvent: { layout: after } });
+    expect(before.width).toBe(maxWidth - labelWidth);
+    expect(before.x).toBe(labelWidth);
+    expect(before.y).toBe(0);
+    expect(after.x).toBe(before.x);
+    expect(after.y).toBe(before.y);
+    expect(after.x + after.width).toBeLessThanOrEqual(maxWidth);
+    expect(after.width).toBe(before.width);
+    expect(before.editorWidth).toBeGreaterThanOrEqual(160);
+    expect(before.editorHeight).toBeGreaterThanOrEqual(
+      Number(styles(field()).lineHeight) * fontScale,
+    );
+    expect(after.editorWidth).toBe(before.editorWidth);
+    expect(after.editorHeight).toBeGreaterThan(before.editorHeight);
+    expect(after.height).toBeGreaterThan(before.height);
+  },
+);
 
 it('S24 paints independent focus rings on Attach, Send and Stop', async () => {
   const viewOf = (streaming: boolean) => (
