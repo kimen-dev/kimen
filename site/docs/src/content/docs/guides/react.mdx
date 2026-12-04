@@ -286,3 +286,50 @@ all component sheets.
   `defineWithDependencies(['ki-number-input'])` (spec 304 S1). Load the
   same core and number-input sheet. When your own markup contains a
   `ki-icon`, include its component sheet and register the glyph you use.
+
+## Migrate an existing React app
+
+Budget time for form behavior, forwarded refs and tests that touch the
+DOM. Migrate one form or overlay at a time so you can verify the same
+user flows before and after the change.
+
+| Existing pattern | Kimen pattern |
+| --- | --- |
+| React `onChange` drives a form value | Read live edits with `onInput`. For committed edits, use the control's composed `change` via its host ref, or its typed `onKi*` callback when the control defines one. |
+| React state controls a field | Pass `value` or `checked` and update state when you accept the event. Include form reset in the state flow when React owns the value. |
+| A ref points to an inner input or button | Type the ref as the host, for example `ComponentRef<typeof KiInput>`. Read `ref.current?.value` for field data and use the host's public focus method after render. |
+| Application state drives overlay visibility | Pass `open` and mirror component-driven dismissal back into state. Check Escape and return focus. |
+| A toast callback and timer manage Undo | Use a slotted toast action for Undo, keep the deadline in the app, and drive expiry or dismissal from that deadline. |
+| Native form submission or reset | Keep the HTML form. Use `name`, `required`, `FormData` and a reset button or `form.reset()`. Consult the submitter contract when migrating submit intents. |
+
+### Migration checklist
+
+- [ ] Register the tags and load the token sheets for one screen. Include
+      the tags your app supplies through slots.
+- [ ] Exercise click and Enter submission, required-field validation,
+      reset and the submitted `FormData`. Verify submit intent in the
+      form handler while the submitter is attached.
+- [ ] Test live changes, rejected changes and a subsequent React commit
+      when a field is controlled. Check both the rendered state and the
+      form value.
+- [ ] Test tab order, keyboard activation, Escape and focus return by
+      role and accessible name. Test overlay geometry at rest.
+- [ ] Exercise toast activation, expiry and programmatic dismissal against
+      the app's deadline.
+
+### Common pitfalls
+
+- A wrapper ref is a custom-element host. Its `textContent` omits
+  shadow contents, and an inner input's current text lives in `.value`.
+  Query the host or use the control's public properties. In browser
+  tests, Playwright role locators can reach controls in open shadow
+  roots. [Playwright locators](https://playwright.dev/docs/locators#locate-in-shadow-dom)
+- `closest()` on an element inside a shadow root stops at that root.
+  For an enclosing application form, use the wrapper host or an explicit
+  form ref. [DOM `closest()`](https://dom.spec.whatwg.org/#dom-element-closest)
+- A composed `change` event and `ki-change` are different
+  notifications. Check [the event table](https://github.com/kimen-dev/kimen/blob/main/packages/react/docs/form-events.md)
+  before replacing a listener or assuming it fires on repeat activation.
+- The HTML form still owns validation, reset and submission. A wrapper
+  click handler runs too late to cancel a `KiButton` submit. An
+  icon-button needs an explicit submit action.
