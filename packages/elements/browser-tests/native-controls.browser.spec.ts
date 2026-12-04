@@ -432,12 +432,22 @@ it.each(themeCases)(
   ({ theme, scheme, contrast }) => {
     const region = mount();
     setContrastContext(region, theme, scheme, contrast);
-    for (const control of region.querySelectorAll(`${fields}, #available, #tag-local`)) {
+    const switchInput = selectInput(region, '#alerts');
+    expect(switchInput.checked).toBe(true);
+    for (const control of region.querySelectorAll(`${fields}, #available, #tag-local, #alerts`)) {
       control.setAttribute('aria-invalid', 'true');
     }
-    const invalidPaint = region.querySelectorAll(
-      `${fields}, #available + [data-ki-indicator], label[for="tag-local"]`,
-    );
+    const switchTrack = select(region, '#alerts + [data-ki-indicator]');
+    const switchPaint = getComputedStyle(switchTrack);
+    expect(switchPaint.borderBlockStartStyle).toBe('dashed');
+    expect(switchPaint.backgroundClip).toBe('padding-box');
+
+    const invalidPaint = [
+      ...region.querySelectorAll(
+        `${fields}, #available + [data-ki-indicator], label[for="tag-local"]`,
+      ),
+      switchTrack,
+    ];
     const floor = contrast === 'more' ? 4.5 : 3;
     for (const surfaceName of controlSurfaces) {
       region.style.backgroundColor = `var(--ki-surface-${surfaceName})`;
