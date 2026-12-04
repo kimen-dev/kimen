@@ -102,22 +102,24 @@ test('S14: declarative Filter Bar choices render without the browser registry', 
   assert.match(html, /24 results/u);
 });
 
-test('S16: a textarea initializes from text, including whitespace and a leading newline', async () => {
-  for (const [attribute, expected] of [
-    ['Original notes', 'Original notes'],
-    ['&#10;&#9; ', '\n\t '],
-  ]) {
-    const { html } = await renderToString(
-      `<ki-textarea label="Notes" value="${attribute}"></ki-textarea>`,
-      options,
-    );
-    const field = createFragment(html)
-      .querySelector('ki-textarea template')
-      .content.querySelector('textarea');
-    assert.equal(field.textContent, expected);
-    assert.ok(!field.hasAttribute('value'));
-  }
-});
+for (const tag of ['ki-textarea', 'ki-prompt-input']) {
+  test(`S16: ${tag} initializes from text, including whitespace and a leading newline`, async () => {
+    for (const [attribute, expected] of [
+      ['Original notes', 'Original notes'],
+      ['&#10;&#9; ', '\n\t '],
+    ]) {
+      const { html } = await renderToString(
+        `<${tag} label="Notes" value="${attribute}"></${tag}>`,
+        options,
+      );
+      const field = createFragment(html)
+        .querySelector(`${tag} template`)
+        .content.querySelector('textarea');
+      assert.equal(field.textContent, expected);
+      assert.ok(!field.hasAttribute('value'));
+    }
+  });
+}
 
 test('S16: an open sources list shows its authored and relative destinations', async () => {
   const { html } = await renderToString(

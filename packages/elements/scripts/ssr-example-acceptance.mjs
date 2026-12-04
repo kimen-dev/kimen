@@ -84,6 +84,7 @@ function assertAuthoredErrors(authored, output) {
 const nativeValueFields = {
   'ki-input': 'input',
   'ki-textarea': 'textarea',
+  'ki-prompt-input': 'textarea',
   'ki-code-input': 'input',
   'ki-switch': 'input',
   'ki-checkbox': 'input',

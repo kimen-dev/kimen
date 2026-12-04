@@ -23,6 +23,7 @@ import {
 } from '../../utils/keyboard-press';
 import { getVerticalKeyboardIntent, isCompositionKey } from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
+import { pendingTextareaEdit, setTextareaServerDefault } from '../../utils/textarea-initial-value';
 import {
   changedRange,
   expandMentionRange,
@@ -229,7 +230,10 @@ export class KiPromptInput {
   }
 
   componentWillLoad(): void {
-    if (!Build.isBrowser) {
+    if (Build.isBrowser) {
+      const edit = pendingTextareaEdit(this.host.shadowRoot?.querySelector('textarea'), this.value);
+      if (edit !== undefined) this.value = edit;
+    } else {
       this.hasAttachmentSlot = Array.from(this.host.children).some(
         (child) => child.getAttribute('slot') === 'attachments',
       );
@@ -242,6 +246,10 @@ export class KiPromptInput {
   }
 
   componentDidRender(): void {
+    if (!Build.isBrowser) {
+      setTextareaServerDefault(this.textarea, this.value);
+      return;
+    }
     setOverlayOpen(this.popup, this.suggestions.length > 0);
     this.syncMirrorScroll();
   }
@@ -859,7 +867,7 @@ export class KiPromptInput {
             }
             placeholder={this.placeholder ?? ''}
             disabled={disabled}
-            value={text}
+            {...(Build.isBrowser && { value: text })}
             rows={1}
             ref={(el) => {
               this.textarea = el;
