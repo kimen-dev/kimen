@@ -45,7 +45,8 @@ export function committedFeedbackText(root: HostInstance, clippingViews: WeakSet
         if (layout.clipped) return '';
       }
     }
-    return Array.from(node.childNodes, read).join('');
+    const text = Array.from(node.childNodes, read).join('');
+    return text && node.nodeName === 'RN:Paragraph' ? ` ${text} ` : text;
   }
   return read(root);
 }

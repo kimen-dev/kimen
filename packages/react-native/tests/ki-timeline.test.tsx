@@ -19,8 +19,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode, ReactPortal } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
+import { createRoot } from 'test-renderer';
 import type { TextInstance, ViewInstance } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
@@ -38,6 +39,13 @@ jest.mock('react-native/Libraries/Components/View/View', () => ({
     .requireActual<typeof MockNativeHost>('./timeline-host-mock.js')
     .mockFabricHost('View'),
 }));
+
+jest.mock('react-native/react-private-interface', () => {
+  const native = jest.requireActual<object>('react-native/react-private-interface');
+  return Object.create(native, {
+    fabricUIManager: { value: { registerEventHandler: () => undefined } },
+  });
+});
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -1378,3 +1386,48 @@ it.each([
     expect(spoken.mock.calls).toEqual([['Release shipped', { queue: true }]]);
   },
 );
+
+it('S7 S15 announces two portalled paragraphs and keeps inline text together', async () => {
+  const fabric = jest.requireActual<{
+    createPortal: (content: ReactNode, container: object) => ReactPortal;
+  }>('react-native/Libraries/Renderer/implementations/ReactFabric-dev');
+  const root = createRoot({ textComponentTypes: ['Text'] });
+  // The Fabric portal factory uses a native tag on device. The reconciler in
+  // Jest targets the separate test-renderer root's container instead.
+  const target = Reflect.get(root.container, 'instance') as object;
+  const spoken = announce();
+  const feed = (arrived: boolean) => (
+    <>
+      {fabric.createPortal(
+        <KiTimeline>
+          <KiTimelineItem key="initial">Initial review</KiTimelineItem>
+          {arrived && (
+            <KiTimelineItem key="release">
+              {createElement(
+                'CustomTimelineHost',
+                {},
+                <Text>
+                  Re<Text>lease</Text> shipped
+                </Text>,
+                <Text>Review next</Text>,
+              )}
+            </KiTimelineItem>
+          )}
+        </KiTimeline>,
+        target,
+      )}
+    </>
+  );
+  const view = await renderData(feed(false), [timeline]);
+  expect(root.container.children.length).toBeGreaterThan(0);
+  expect(screen.queryByText('Initial review')).toBeNull();
+  await advanceWindow();
+  expect(spoken).not.toHaveBeenCalled();
+  await view.rerender(dataView(feed(true), [timeline]));
+  await advanceWindow();
+  await advanceWindow();
+  expect(spoken.mock.calls).toEqual([['Release shipped Review next', { queue: true }]]);
+  await view.unmount();
+  expect(root.container.children).toHaveLength(0);
+  await act(() => { root.unmount(); });
+});
