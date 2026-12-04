@@ -5,8 +5,11 @@ export function useOverlayDismissal<Reason>(
   requestedOpen: boolean,
   onClose: (reason: Reason, fromProp: boolean) => unknown,
   programmatic: Reason,
-): { open: boolean; close: (reason: Reason) => void } {
-  const [open, setOpen] = useState(requestedOpen);
+): { open: boolean; openingId: number; close: (reason: Reason) => void } {
+  const [presentation, setPresentation] = useState({
+    open: requestedOpen,
+    openingId: requestedOpen ? 1 : 0,
+  });
   const showing = useRef(requestedOpen);
   const requesting = useRef(false);
   const previous = useRef(requestedOpen);
@@ -18,7 +21,7 @@ export function useOverlayDismissal<Reason>(
       try {
         if (onClose(reason, fromProp) === false) return;
         showing.current = false;
-        setOpen(false);
+        setPresentation(({ openingId }) => ({ open: false, openingId }));
       } finally {
         requesting.current = false;
       }
@@ -31,11 +34,11 @@ export function useOverlayDismissal<Reason>(
     previous.current = requestedOpen;
     if (requestedOpen) {
       showing.current = true;
-      setOpen(true);
+      setPresentation(({ openingId }) => ({ open: true, openingId: openingId + 1 }));
     } else {
       close(programmatic, true);
     }
   }, [requestedOpen, close, programmatic]);
 
-  return { open, close };
+  return { ...presentation, close };
 }

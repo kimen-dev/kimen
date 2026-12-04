@@ -24,6 +24,40 @@ const { overlayTheme, renderOverlay } = overlayTests([baseDialog, dialogMaterial
 
 const heading = 'Delete account';
 
+it.each(['Confirm', 'Close', 'Escape'] as const)(
+  'S19 ignores a queued %s from A after B has opened',
+  async (queuedAction) => {
+    const savedA = jest.fn();
+    const savedB = jest.fn();
+    const onKiRequestClose = jest.fn<() => void>();
+    const dialog = (open: boolean, decision: string, onKiConfirm: () => void) => (
+      <KiDialog
+        open={open}
+        fullscreen="always"
+        heading={decision}
+        confirmLabel="Confirm"
+        onKiConfirm={onKiConfirm}
+        onKiRequestClose={onKiRequestClose}
+      />
+    );
+    const view = await renderOverlay(dialog(true, 'Decision A', savedA));
+    const queued = (
+      queuedAction === 'Escape'
+        ? modal().props.onRequestClose
+        : action(queuedAction).props.onAccessibilityTap
+    ) as () => void;
+    await view.rerender(overlayTheme(dialog(false, 'Decision A', savedA)));
+    await view.rerender(overlayTheme(dialog(true, 'Decision B', savedB)));
+    await act(queued);
+
+    expect(savedA).not.toHaveBeenCalled();
+    expect(onKiRequestClose).not.toHaveBeenCalled();
+    expect(screen.getByText('Decision B')).toBeOnTheScreen();
+    await fireEvent.press(action('Confirm'));
+    expect(savedB).toHaveBeenCalledTimes(1);
+  },
+);
+
 it('S6 S14 keeps the panel opaque when native focus enters during motion', async () => {
   const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
   const timing = jest.spyOn(Animated, 'timing').mockReturnValue({
