@@ -134,3 +134,20 @@ test('S16: an open sources list shows its authored and relative destinations', a
   assert.ok(list.querySelector('a[href="/methods"]'));
   assert.ok(list.querySelector('slot[name="source-report"]'));
 });
+
+test('S16: a segmented control exposes the authored selection in the initial response', async () => {
+  const { html } = await renderToString(
+    `<ki-segmented-control label="Time range" value="week">
+       <ki-segment value="day">Day</ki-segment><ki-segment value="week">Week</ki-segment>
+     </ki-segmented-control>`,
+    options,
+  );
+  const buttons = Array.from(createFragment(html).querySelectorAll('ki-segment'), (segment) =>
+    segment.querySelector('template').content.querySelector('[role="radio"]'),
+  );
+  assert.deepEqual(
+    buttons.map((button) => button.getAttribute('aria-checked')),
+    ['false', 'true'],
+  );
+  assert.ok(buttons.every((button) => !button.hasAttribute('disabled')));
+});
