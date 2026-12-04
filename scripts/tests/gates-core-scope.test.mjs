@@ -127,8 +127,7 @@ const repositoryWide = [
   'pnpm run check:tokens',
   'pnpm run check:component-inventory',
 ];
-const consumerFixtures =
-  'pnpm exec node --test --test-skip-pattern=^browser:  scripts/tests/consumer-contract.test.mjs';
+const consumerFixtures = 'pnpm exec node --test scripts/tests/consumer-contract.test.mjs';
 
 test('with no scope the core gate is complete', async (t) => {
   const core = await fixture(t);

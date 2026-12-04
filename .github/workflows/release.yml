@@ -3,8 +3,8 @@
 # mode, and build-candidate verifies that it points at protected main.
 #
 # The nightly schedule is that same dry run on main. PR and merge-queue CI
-# test Chromium and validate tarballs (ci.yml). The nightly run also
-# exercises Firefox, WebKit and the exact candidate in clean consumers.
+# test Chromium and the exact candidate in clean consumers (ci.yml).
+# The nightly run also exercises Firefox and WebKit.
 # This workflow is not a required
 # check: a red night blocks no pull request and no merge group. GitHub runs a
 # schedule on the default branch, never on a tag, so validate-core builds a
@@ -79,8 +79,11 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 26
+          node-version-file: packages/mcp-server/.node-version
           cache: pnpm
+
+      - name: Check release toolchain
+        run: bash scripts/gates/check-release-toolchain.sh
 
       - name: Install frozen dependencies
         run: pnpm install --frozen-lockfile
@@ -98,17 +101,6 @@ jobs:
       # gate of the suite runs in the browser shards below, in every engine.
       - name: Validate deterministic core
         run: bash scripts/gates/gates-core.sh
-
-      # The core half of the current-run evidence the capability binding
-      # reads; the browser shards add theirs (see capability-claims).
-      - name: Keep the core gate evidence
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: gate-evidence-core
-          path: ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv
-          if-no-files-found: error
-          overwrite: false
-          retention-days: 7
 
       - name: Build exact immutable candidate
         id: candidate
@@ -132,6 +124,19 @@ jobs:
           candidate_sha="$(node -e "const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync(process.argv[1],'utf8')).candidateSha256)" "$result")"
           printf 'candidate-sha256=%s\nmode=%s\nsource-sha=%s\n' \
             "$candidate_sha" "$mode" "$GITHUB_SHA" >>"$GITHUB_OUTPUT"
+
+          printf 'core\trelease-tarballs\tgreen\n' >>"$KIMEN_CACHE_ROOT/gate-evidence/current-run.tsv"
+
+      # The core half of the current-run evidence the capability binding
+      # reads; the browser shards add theirs (see capability-claims).
+      - name: Keep the core gate evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gate-evidence-core
+          path: ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 7
 
       # The generative UI packages name one another through workspace ranges
       # the candidate rewrote to its exact version. A fresh npm project
@@ -218,7 +223,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 26
+          node-version-file: packages/mcp-server/.node-version
           cache: pnpm
 
       - name: Install frozen validation harness
@@ -275,7 +280,7 @@ jobs:
           # Prime the token checker's parser for both offline installers.
           npm cache add --cache "$consumer_cache/npm" @csstools/css-tokenizer@4.0.3
           printf '%s\n' '{"private": true}' >"$consumer_cache/pnpm-prime/package.json"
-          pnpm --dir "$consumer_cache/pnpm-prime" --store-dir "$consumer_cache/pnpm-store" add --ignore-scripts --save-exact @csstools/css-tokenizer@4.0.3
+          XDG_CACHE_HOME="$consumer_cache/xdg" pnpm --dir "$consumer_cache/pnpm-prime" --store-dir "$consumer_cache/pnpm-store" add --ignore-scripts --save-exact @csstools/css-tokenizer@4.0.3
           NPM_CONFIG_OFFLINE=true npm_config_offline=true node scripts/consumer-contract.mjs \
             --elements-tarball "$content/kimen-elements-$version.tgz" \
             --tokens-tarball "$content/kimen-tokens-$version.tgz" \

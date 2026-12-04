@@ -17,7 +17,7 @@ import { promisify } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 
 import { canonicalJson } from '../lib/canonical-json.mjs';
-import { packageContentViolation } from '../lib/package-contents.mjs';
+import { packageContentBudget, packageContentViolation } from '../lib/package-contents.mjs';
 import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 import {
   MCP_BINARY,
@@ -491,29 +491,7 @@ function checksumDocument(files) {
     .join('\n')}\n`;
 }
 
-export async function buildCandidate(options) {
-  const {
-    mode,
-    repositoryRoot,
-    outputDirectory,
-    sourceSha,
-    tag,
-    protectedMainRef = 'refs/heads/main',
-    packageDirectories,
-  } = assertPlainObject(options, 'buildCandidate options');
-
-  if (mode !== 'release' && mode !== 'dry-run') {
-    fail('Candidate mode must be release or dry-run');
-  }
-  if (typeof sourceSha !== 'string' || !SOURCE_SHA_PATTERN.test(sourceSha)) {
-    fail('Candidate sourceSha must be a lowercase 40-character Git SHA');
-  }
-  if (mode === 'release' && (typeof tag !== 'string' || tag.length === 0)) {
-    fail('Release mode requires a tag');
-  }
-  if (mode === 'dry-run' && tag !== null) {
-    fail('A dry-run candidate tag must be null');
-  }
+async function readPackageInputs({ mode, repositoryRoot, packageDirectories }) {
   if (
     !Array.isArray(packageDirectories) ||
     packageDirectories.length !== REQUIRED_PACKAGES.length
@@ -552,11 +530,99 @@ export async function buildCandidate(options) {
   if (typeof version !== 'string' || !VERSION_PATTERN.test(version)) {
     fail('Candidate package version must be an exact X.Y.Z version');
   }
-  if (mode === 'release' && tag !== `v${version}`) {
-    fail(`Release tag ${tag} does not match package version ${version}`);
-  }
   for (const input of packageInputs) {
     validateSourcePackageManifest(input.manifest, input.expected, { mode, version });
+  }
+  return { packageInputs, version };
+}
+
+async function packCandidatePackage(input, temporaryRoot, staging, version) {
+  const expectedFile = expectedPackageFile(input.expected, version);
+  const isolatedHome = join(temporaryRoot, `home-${input.expected.directory}`);
+  await mkdir(isolatedHome, { recursive: true, mode: 0o700 });
+  const packageStaging = join(temporaryRoot, `package-${input.expected.directory}`);
+  let directory = input.directory;
+  if (input.expected.name === MCP_PACKAGE) {
+    directory = await stageMcpPackage(input.directory, packageStaging, input.manifest);
+  } else if (Object.hasOwn(builtPackageOutputs, input.expected.name)) {
+    directory = await stageBuiltPackage(input.directory, packageStaging, input.manifest, version);
+  } else if (needsStaging(input.manifest)) {
+    directory = await stageReleasePackage(input.directory, packageStaging, input.manifest, version);
+  }
+  const packedPath = await packPackage({
+    directory,
+    destination: staging,
+    isolatedHome,
+    expectedFile,
+  });
+  return readFile(packedPath);
+}
+
+/** Measure the same staged npm archives as the candidate build, without producing a candidate. */
+export async function measureCandidatePackages({ repositoryRoot, packageDirectories }) {
+  const { packageInputs, version } = await readPackageInputs({
+    mode: 'dry-run',
+    repositoryRoot,
+    packageDirectories,
+  });
+  const temporaryRoot = await mkdtemp(join(tmpdir(), 'kimen-measure-candidate-'));
+  try {
+    const packages = [];
+    for (const input of packageInputs) {
+      const { name } = input.expected;
+      const bytes = await packCandidatePackage(input, temporaryRoot, temporaryRoot, version);
+      const entries = packedEntries(bytes, input.expected);
+      const packed = bytes.length;
+      const unpacked = entries.reduce(
+        (size, entry) =>
+          size + (entry.type === '0' && entry.name.startsWith('package/') ? entry.bytes.length : 0),
+        0,
+      );
+      packages.push({
+        name,
+        packed,
+        unpacked,
+        budget: packageContentBudget(name),
+        measuredPlus64: { packed: packed + 64, unpacked: unpacked + 64 },
+        violation: packageContentViolation(name, entries, packed) ?? null,
+      });
+    }
+    return { version, node: process.version, zlib: process.versions.zlib, packages };
+  } finally {
+    await rm(temporaryRoot, { force: true, recursive: true });
+  }
+}
+
+export async function buildCandidate(options) {
+  const {
+    mode,
+    repositoryRoot,
+    outputDirectory,
+    sourceSha,
+    tag,
+    protectedMainRef = 'refs/heads/main',
+    packageDirectories,
+  } = assertPlainObject(options, 'buildCandidate options');
+
+  if (mode !== 'release' && mode !== 'dry-run') {
+    fail('Candidate mode must be release or dry-run');
+  }
+  if (typeof sourceSha !== 'string' || !SOURCE_SHA_PATTERN.test(sourceSha)) {
+    fail('Candidate sourceSha must be a lowercase 40-character Git SHA');
+  }
+  if (mode === 'release' && (typeof tag !== 'string' || tag.length === 0)) {
+    fail('Release mode requires a tag');
+  }
+  if (mode === 'dry-run' && tag !== null) {
+    fail('A dry-run candidate tag must be null');
+  }
+  const { packageInputs, version } = await readPackageInputs({
+    mode,
+    repositoryRoot,
+    packageDirectories,
+  });
+  if (mode === 'release' && tag !== `v${version}`) {
+    fail(`Release tag ${tag} does not match package version ${version}`);
   }
   await validateGitBinding({ mode, protectedMainRef, repositoryRoot, sourceSha, tag });
 
@@ -569,38 +635,10 @@ export async function buildCandidate(options) {
     const packageFiles = new Map();
     for (const input of packageInputs) {
       const expectedFile = expectedPackageFile(input.expected, version);
-      const isolatedHome = join(temporaryRoot, `home-${input.expected.directory}`);
-      await mkdir(isolatedHome, { recursive: true, mode: 0o700 });
-      const isMcp = input.expected.name === MCP_PACKAGE;
-      const packageStaging = join(temporaryRoot, `package-${input.expected.directory}`);
-      let directory = input.directory;
-      if (isMcp) {
-        directory = await stageMcpPackage(input.directory, packageStaging, input.manifest);
-      } else if (Object.hasOwn(builtPackageOutputs, input.expected.name)) {
-        directory = await stageBuiltPackage(
-          input.directory,
-          packageStaging,
-          input.manifest,
-          version,
-        );
-      } else if (needsStaging(input.manifest)) {
-        directory = await stageReleasePackage(
-          input.directory,
-          packageStaging,
-          input.manifest,
-          version,
-        );
-      }
-      const packedPath = await packPackage({
-        directory,
-        destination: staging,
-        isolatedHome,
-        expectedFile,
-      });
-      const bytes = await readFile(packedPath);
+      const bytes = await packCandidatePackage(input, temporaryRoot, staging, version);
       verifyPackedFiles(bytes, input.expected);
       verifyPackedManifest(bytes, input.expected, { mode, version });
-      if (isMcp) await verifyMcpTarball(bytes, version);
+      if (input.expected.name === MCP_PACKAGE) await verifyMcpTarball(bytes, version);
       packageFiles.set(expectedFile, bytes);
       records.push(packageRecordFromBytes(input.expected, version, bytes));
     }

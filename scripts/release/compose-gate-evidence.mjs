@@ -81,6 +81,13 @@ function browserShard(rows, label) {
   } else if (mcpRows.length > 0) {
     fail(`${label} records the MCP server suite outside the final Chromium shard`);
   }
+  const consumerRows = rows.filter(({ id }) => id === 'consumer-contract-browser');
+  if (last && engine === 'chromium') {
+    if (consumerRows.length !== 1)
+      fail(`${label} must record exactly one Chromium consumer fixture suite`);
+  } else if (consumerRows.length > 0) {
+    fail(`${label} records consumer fixtures outside the final Chromium shard`);
+  }
   return { count: Number(count), engine, index: Number(index) };
 }
 

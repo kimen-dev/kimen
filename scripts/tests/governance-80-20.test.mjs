@@ -86,14 +86,16 @@ test('the required result is green only when the core job and every browser shar
     return end === -1 ? rest : rest.slice(0, end);
   };
 
-  // The suite is its two gates and nothing else...
   assert.deepEqual(
     [...suite.matchAll(/^run_gate (\S+) (.+)$/gmu)].map((match) => match[2]),
-    ['bash scripts/gates/gates-core.sh', 'bash scripts/gates/gates-browser.sh chromium'],
+    [
+      'bash scripts/gates/gates-core.sh',
+      'bash scripts/gates/gates-tarballs.sh',
+      'bash scripts/gates/gates-browser.sh chromium',
+    ],
   );
-  // ...the core job runs the first...
   assert.match(job('core'), /^ {8}run: bash scripts\/gates\/gates-core\.sh$/mu);
-  // ...and the browser shards the second, one share of the files each.
+  assert.match(job('core'), /^ {8}run: bash scripts\/gates\/gates-tarballs\.sh /mu);
   const browser = job('browser');
   assert.match(browser, /^ {8}run: bash scripts\/gates\/gates-browser\.sh chromium$/mu);
   const shards = /^ {8}shard: \[([^\]]+)\]$/mu.exec(browser)?.[1].split(',').map(Number);
@@ -107,16 +109,17 @@ test('the required result is green only when the core job and every browser shar
   );
   assert.match(browser, /^ {6}fail-fast: false$/mu);
 
-  // The required result waits for both, also when one fails, and passes only
+  // The required result waits for every job, also when one fails, and passes only
   // when each succeeded.
   const quality = job('quality');
-  assert.match(quality, /^ {4}needs: \[core, browser\]$/mu);
+  assert.match(quality, /^ {4}needs: \[core, browser, packed-consumer\]$/mu);
   assert.match(quality, /^ {4}if: always\(\)$/mu);
   assert.match(quality, /CORE_RESULT: \$\{\{ needs\.core\.result \}\}/u);
   assert.match(quality, /BROWSER_RESULT: \$\{\{ needs\.browser\.result \}\}/u);
+  assert.match(quality, /PACKED_CONSUMER_RESULT: \$\{\{ needs\.packed-consumer\.result \}\}/u);
   assert.match(
     quality,
-    /\[ "\$CORE_RESULT" = 'success' \] && \[ "\$BROWSER_RESULT" = 'success' \]/u,
+    /\[ "\$CORE_RESULT" = 'success' \] && \[ "\$BROWSER_RESULT" = 'success' \] && \[ "\$PACKED_CONSUMER_RESULT" = 'success' \]/u,
   );
 });
 

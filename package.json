@@ -20,7 +20,7 @@
     "packaging": "bash scripts/gates/cache-env.sh -- node scripts/gates/check-packaging.mjs",
     "test:infra": "node scripts/run-infra-tests.mjs",
     "test:consumer-contract:unit": "bash scripts/gates/cache-env.sh -- node --test scripts/tests/consumer-contract.test.mjs",
-    "test:consumer-contract:isolated": "node --test scripts/tests/consumer-contract.test.mjs && node scripts/tests/consumer-contract-real-smoke.mjs",
+    "test:consumer-contract:isolated": "node --test scripts/tests/consumer-contract.test.mjs && node scripts/gates/run-consumer-browser-fixtures.mjs && node scripts/tests/consumer-contract-real-smoke.mjs",
     "test:consumer-contract": "bash scripts/gates/cache-env.sh -- pnpm run test:consumer-contract:isolated",
     "test:generator-smoke": "node scripts/generator-smoke.mjs",
     "test:generator-contract": "pnpm exec nx run @kimen/nx-plugin:test --skipNxCache",

@@ -194,6 +194,7 @@ export async function runLoaderBundleSmoke(
   }
   try {
     const evidence = [];
+    const failures = [];
     for (const { bundler, directory } of bundles) {
       const context = await browser.newContext({ serviceWorkers: 'block' });
       const requested = [];
@@ -241,10 +242,15 @@ export async function runLoaderBundleSmoke(
         };
       });
       await context.close();
-      evidence.push(
-        loaderBundleEvidence({ bundler, engine, observation, requested, blocked, errors }),
-      );
+      try {
+        evidence.push(
+          loaderBundleEvidence({ bundler, engine, observation, requested, blocked, errors }),
+        );
+      } catch (error) {
+        failures.push(error.message);
+      }
     }
+    if (failures.length > 0) throw new Error(failures.join('\n'));
     return evidence;
   } finally {
     await browser.close();

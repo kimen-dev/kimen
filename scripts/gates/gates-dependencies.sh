@@ -79,7 +79,7 @@ run_dependency_gate typecheck pnpm run typecheck
 run_dependency_gate deadcode pnpm run deadcode
 run_dependency_gate contrast pnpm --filter @kimen/tokens contrast
 run_dependency_gate infra-tests pnpm run test:infra
-run_dependency_gate consumer-contract pnpm exec node --test --test-skip-pattern='^browser: ' scripts/tests/consumer-contract.test.mjs
+run_dependency_gate consumer-contract pnpm exec node --test scripts/tests/consumer-contract.test.mjs
 run_dependency_gate capabilities pnpm run check:capabilities
 run_dependency_gate test pnpm exec nx affected -t test --base="$BASE_SHA" --head="$HEAD_SHA" --nxBail=true
 run_dependency_gate size pnpm exec nx affected -t size --base="$BASE_SHA" --head="$HEAD_SHA" --nxBail=true

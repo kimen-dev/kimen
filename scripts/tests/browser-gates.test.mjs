@@ -397,7 +397,7 @@ test('S6 the last browser shard also runs the Chromium-only suites, once', async
     'chromium|exec tsc -p packages/elements/scripts/tsconfig.json --noEmit --pretty false',
     'chromium|exec nx run @kimen/elements:test-browser --skipNxCache -- --shard=2/2',
     'chromium|exec nx run @kimen/react:test-next-browser --skipNxCache',
-    'chromium|exec node --test --test-name-pattern=^browser:  scripts/tests/consumer-contract.test.mjs',
+    'chromium|exec node scripts/gates/run-consumer-browser-fixtures.mjs',
     'chromium|exec nx run-many -t test-browser-wrapper --skipNxCache',
     'chromium|exec nx run @kimen/animation:test-browser --skipNxCache',
     'chromium|exec nx run @kimen/catalog:test-browser --skipNxCache',
