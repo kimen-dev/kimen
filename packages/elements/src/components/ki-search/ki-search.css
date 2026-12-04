@@ -168,6 +168,11 @@ ki-icon {
   box-shadow: var(--ki-search-view-shadow);
 }
 
+.dock[data-ssr-view]:not([popover]) {
+  position: static;
+  inline-size: auto;
+}
+
 .modal {
   --_ki-search-active-bg: var(--ki-search-modal-option-active-bg);
 
