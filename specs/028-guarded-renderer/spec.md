@@ -612,5 +612,6 @@ governed by its own approved contract (specs `002`–`016`).
 - URL allowlist v1 is `https`, `http` and relative references. A host that
   must also bound WHERE a URL may point passes its allowed origins
   (FR-004, S23); without them any `https` host is accepted, as before.
-- Rendering is client-side for v1; SSR/Declarative Shadow DOM stays deferred
-  per the declared bets. Zod (v4 line) is used at this boundary only.
+- The renderer is client-side in this phase. A later phase of
+  [spec 309](../309-web-ssr-progressive-enhancement/spec.md) covers guarded
+  server snapshots and client adoption. Zod (v4 line) is used at this boundary only.

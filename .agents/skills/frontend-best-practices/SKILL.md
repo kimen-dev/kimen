@@ -46,9 +46,10 @@ contracts rather than restating them, so most changes need nothing there.
 - **[Always]** No barrel files; direct imports only (Art. IV, enforced by Nx
   boundaries + knip). Shared code is extracted on the third occurrence, not
   the first, into an explicit internal module.
-- **[Default]** `shadow: true` for leaf/visual and form components (with
-  `formAssociated`); `scoped` when consumer content must be referenced by
-  ARIA id or styled by page CSS. Document the choice above `@Component`
+- **[Default]** `shadow: true` for leaf/visual and FACE components. In native
+  form mode, the named field stays in light DOM and can project through a
+  shadow slot. Use `scoped` when consumer content must be referenced by ARIA id
+  or styled by page CSS. Document the choice above `@Component`
   (decision matrix in `references/stencil-kimen.md`).
 - **[Default]** Events: `ki` prefix + domain verb, typed payload, never
   colliding with native names. `composed: true` only when crossing the
@@ -149,16 +150,26 @@ export class KiTag {
 </button>
 ```
 
+## Progressive enhancement (Art. IV)
+
+- **[Always]** Deliver meaningful content, component CSS and accessible HTML
+  before registration. Use DSD for shadow delivery and verify the declared
+  script-free path or fallback on the supported browser matrix.
+- **[Default]** Use native disclosure, same-tree invokers and CSS motion where
+  they preserve the visual and accessibility contract. Keep a reduced-motion
+  state. Defer observers and layout reads to browser enhancement.
+- **[Always]** Preserve the initial DOM, focus and user-entered state on upgrade.
+
 ## 4. Form components
 
-- **[Always]** Every form control uses `formAssociated: true` +
-  `@AttachInternals()` (Stencil ≥ 4.5). A pretty input that doesn't submit,
-  validate, or reset with its form is a bug, not a component (Art. IV).
-  ElementInternals is Baseline Widely Available — a foundation, not a
-  progressive enhancement.
-- **[Always]** Implement the full lifecycle: `setFormValue` on change,
-  `setValidity` with message + anchor element, `formResetCallback`,
-  `formDisabledCallback`. Full recipe in `references/stencil-kimen.md`.
+- **[Always]** Choose a single owner for each submitted value. In native mode,
+  a real named field in light DOM owns submission, defaults, reset and native
+  validity. Keep it in place, including when projected through a slot, and read
+  its live state on upgrade. Suppress the host's form value in this mode.
+- **[Always]** In FACE mode use `formAssociated: true` and
+  `@AttachInternals()` (Stencil ≥ 4.5). Implement `setFormValue`,
+  `setValidity` with message and anchor, `formResetCallback` and
+  `formDisabledCallback`. See `references/stencil-kimen.md` for the FACE recipe.
 - **[Default]** Mirror native conventions: `disabled`, `value`, `name`,
   `required` behave exactly like their native counterparts. Humans and
   agents already know these contracts.

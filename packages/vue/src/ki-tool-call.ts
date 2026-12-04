@@ -15,6 +15,7 @@ export const KiToolCall: StencilVueComponent<JSX.KiToolCall> = /*@__PURE__*/ def
   'status',
   'duration',
   'open',
+  'passive',
   'locale',
   'retryable',
   'pendingLabel',
@@ -27,9 +28,11 @@ export const KiToolCall: StencilVueComponent<JSX.KiToolCall> = /*@__PURE__*/ def
   'errorLabel',
   'retryLabel',
   'ki-tool-status-change',
-  'ki-tool-retry'
+  'ki-tool-retry',
+  'ki-tool-toggle'
 ], [
   'ki-tool-status-change',
-  'ki-tool-retry'
+  'ki-tool-retry',
+  'ki-tool-toggle'
 ]);
 

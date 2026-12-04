@@ -1,0 +1,23 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-tool-call/attributes/passive": "d5c1e32b3bb8a6ed15dde335708f0fe5c23b5675ea16b48c594dbe7f80d2c64e",
+    "/packages/@kimen~1elements/components/ki-tool-call/events/ki-tool-toggle": "de61beef80331f4f84739938511996155fd4dabe075e5ebde2aa4514843f67b3",
+    "/packages/@kimen~1elements/components/ki-tool-call/parts/disclosure": "93ff7d6bfb44de635af116d53edca3203492667bb3a441d7c9a8e3ba6dbf86c9",
+    "/packages/@kimen~1elements/components/ki-tool-call/parts/summary": "2538c2aca3424a70dab6a5ca4281938b1a9e24b349e74d955c933f5914c80df4",
+    "/packages/@kimen~1elements/components/ki-tool-call/properties/passive": "d5c1e32b3bb8a6ed15dde335708f0fe5c23b5675ea16b48c594dbe7f80d2c64e",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "3c6880cc04dfd6c3fd3f1e1f23d161ca11faefd8ca424f0570713028a546de85",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "45e0d63ba3b43a02bba516318a598e869f4c77434402704fcf65605a681f852a",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "7e50fd71b1d9846e1607467f7dca550cd6af09dbd17386a1d6a045d5db396ed1",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "b2bf3df9bf4ad4885504305d79bd6a65e45d72b7394a51e3e86df68fa7116c42"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Expose a passive status row and reader-driven tool-call disclosure notifications.",
+  "release": "minor",
+  "schemaVersion": 2
+}

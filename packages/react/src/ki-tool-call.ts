@@ -15,7 +15,8 @@ import type { StencilReactComponent, EventName } from './runtime.js';
 
 export type KiToolCallEvents = {
   onKiToolStatusChange: EventName<KiToolCallCustomEvent<{ name: string; status: string; label: string }>>,
-  onKiToolRetry: EventName<KiToolCallCustomEvent<{ name: string }>>
+  onKiToolRetry: EventName<KiToolCallCustomEvent<{ name: string }>>,
+  onKiToolToggle: EventName<KiToolCallCustomEvent<{ open: boolean }>>
 };
 
 export const KiToolCall: StencilReactComponent<KiToolCallElement, KiToolCallEvents, Components.KiToolCall, 'name'> = /*@__PURE__*/ createComponent<KiToolCallElement, KiToolCallEvents, Components.KiToolCall, 'name'>({
@@ -23,7 +24,8 @@ export const KiToolCall: StencilReactComponent<KiToolCallElement, KiToolCallEven
     elementClass: KiToolCallElement,
     events: {
       onKiToolStatusChange: 'ki-tool-status-change',
-      onKiToolRetry: 'ki-tool-retry'
+      onKiToolRetry: 'ki-tool-retry',
+      onKiToolToggle: 'ki-tool-toggle'
     } as KiToolCallEvents,
     defineCustomElement: defineKiToolCall,
 });

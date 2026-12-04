@@ -23,9 +23,10 @@ Form controls inside shadow DOM do not participate in form submission,
 validation, or reset, and label/IDREF association breaks at the boundary.
 ElementInternals fixes participation and is Baseline Widely Available
 (Chrome 77, Firefox 98, Safari 16.4; the form-associated feature set reached
-Widely Available in September 2025) — hence Art. IV treats it as a
-foundation, not an enhancement, and every Kimen form control is
-`formAssociated`. Stencil ships first-class support since v4.5.0
+Widely Available in September 2025). Article IV uses this API for
+the enhanced FACE path. A named native control in light DOM can also own
+form participation, including before upgrade. Stencil ships first-class
+FACE support since v4.5.0
 (`formAssociated` + `@AttachInternals`).
 
 - Stencil form-associated docs: https://stenciljs.com/docs/form-associated

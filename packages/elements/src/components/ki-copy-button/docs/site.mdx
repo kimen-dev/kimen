@@ -39,8 +39,12 @@ import '@kimen/elements/icons/route';
 <ki-copy-button value="/status" label="Copy path" icon-name="route"></ki-copy-button>
 ```
 
-Copying requires the browser Clipboard API and permission to write. Listen
-for `ki-copy` to receive the exact copied string in `detail.value`, or
+Copy uses the browser Clipboard API by default. Supply `writeClipboard` as a
+JavaScript property or React prop to use the app's clipboard service. The
+writer receives the text resolved from `value` or `from`. A successful return
+or resolution confirms the copy. A throw or rejection reports a failed write.
+
+Listen for `ki-copy` to receive the exact copied string in `detail.value`, or
 `ki-copy-error` to respond to a failed copy. Guarded surfaces can bind a
 declared action to successful copies.
 
