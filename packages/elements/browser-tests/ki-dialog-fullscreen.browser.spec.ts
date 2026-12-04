@@ -1,4 +1,5 @@
 // @spec:126-fullscreen-dialog
+// @spec:012-ki-dialog
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -260,6 +261,55 @@ it('S9 reaches the header and wraps Tab in both directions', async () => {
   await userEvent.tab({ shift: true });
   await expect.poll(() => hasShadowFocus(confirmButton)).toBe(true);
 });
+
+it('S6 S7 S9 the first Shift+Tab reaches a footer action added as the dialog opens', async () => {
+  const dialog = mount('always');
+  await expect
+    .poll(() => dialog.shadowRoot?.querySelector<HTMLElement>('[part="footer"]')?.hidden)
+    .toBe(true);
+  const footer = part(dialog, 'footer');
+  const record = Object.assign(document.createElement('button'), {
+    slot: 'footer',
+    tabIndex: 0,
+    textContent: 'Record',
+  });
+  const heldFrames: FrameRequestCallback[] = [];
+  const frame = vi
+    .spyOn(window, 'requestAnimationFrame')
+    .mockImplementation((callback) => heldFrames.push(callback));
+  try {
+    dialog.append(record);
+    dialog.open = true;
+
+    expect(part(dialog, 'dialog').matches(':modal')).toBe(true);
+    expect.soft(footer.hidden).toBe(false);
+    const close = dismiss().element() as HTMLElement;
+    close.focus();
+    expect(hasShadowFocus(close)).toBe(true);
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement).toBe(record);
+  } finally {
+    frame.mockRestore();
+    for (const callback of heldFrames) requestAnimationFrame(callback);
+  }
+});
+
+it.each(['hidden', 'inert'])(
+  'S7 S9 Shift+Tab skips a footer action under a %s ancestor',
+  async (attribute) => {
+    const dialog = mount('always');
+    const footer = document.createElement('div');
+    footer.slot = 'footer';
+    footer.innerHTML = `<button tabindex="0">Record</button><div ${attribute}><button tabindex="0">Unavailable</button></div>`;
+    dialog.append(footer);
+    await openDialog();
+    const close = dismiss().element() as HTMLElement;
+    close.focus();
+    expect(hasShadowFocus(close)).toBe(true);
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement).toBe(footer.querySelector('button'));
+  },
+);
 
 it.each(['never', 'always'] as const)(
   'S10 confirmation in %s signals without submitting or closing',

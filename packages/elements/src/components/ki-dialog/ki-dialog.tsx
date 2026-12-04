@@ -144,6 +144,7 @@ export class KiDialog {
   private dialog: HTMLDialogElement | undefined;
   private releaseModal: (() => void) | undefined;
   private body: HTMLDivElement | undefined;
+  private footer: HTMLDivElement | undefined;
   private bodyObserver?: ResizeObserver;
   private backdropArmed = false;
   private pendingReason: KiDialogCloseReason = 'method';
@@ -212,7 +213,7 @@ export class KiDialog {
    */
   private arm(): void {
     document.addEventListener('keydown', this.handleKeyDown, { capture: true });
-    this.updateFooterState();
+    this.syncFooterVisibility();
     this.syncDialogToHost();
   }
 
@@ -315,6 +316,10 @@ export class KiDialog {
 
   private readonly setBodyRef = (body?: HTMLDivElement): void => {
     this.body = body;
+  };
+
+  private readonly setFooterRef = (footer?: HTMLDivElement): void => {
+    this.footer = footer;
   };
 
   private readonly handleCancel = (event: Event): void => {
@@ -425,10 +430,6 @@ export class KiDialog {
     dialog.close();
   };
 
-  private readonly handleFooterSlotChange = (): void => {
-    this.updateFooterState();
-  };
-
   private readonly handleBodySlotChange = (): void => {
     this.observeBody();
   };
@@ -506,9 +507,12 @@ export class KiDialog {
     }
   };
 
-  private updateFooterState(): void {
-    this.footerHasContent = Boolean(this.host.querySelector('[slot="footer"]'));
-  }
+  private readonly syncFooterVisibility = (): void => {
+    const footer = this.footer;
+    if (!footer) return;
+    this.footerHasContent = Boolean(footer.querySelector('slot')?.assignedElements().length);
+    footer.hidden = !this.footerHasContent && !footer.querySelector('[data-confirm]');
+  };
 
   /**
    * Overflow observation only (the ki-scroller mechanism): while the dialog
@@ -544,6 +548,7 @@ export class KiDialog {
       // `showModal()` throws on such a dialog, and `close()` would report a
       // close that never happened, so the stale attribute is dropped first.
       this.dialog.removeAttribute('open');
+      this.syncFooterVisibility();
       this.dialog.showModal();
       this.releaseModal?.();
       this.releaseModal = registerOverlayModal(this.dialog);
@@ -570,13 +575,8 @@ export class KiDialog {
     // focus settles asynchronously, so the corrective focus is deferred to
     // win over it (FR-005 / S6: entry focus reaches the action).
     //
-    // Deferred over a BOUNDED run of frames, not one: focus() is a silent
-    // no-op while the action is not rendered, and a dialog opened within a
-    // few frames of mounting hits exactly that window — the footer region
-    // unhides one @State re-render after the slot assignment is observed, so
-    // the target exists in the tree while its box is still display:none. One
-    // retry frame lost that race deterministically; the run keeps correcting
-    // until the target actually holds focus or the budget ends.
+    // Retry across a bounded run of frames because slotted custom controls
+    // can still be rendering their focus targets when the dialog opens.
     const apply = (allowInternalFallback = false): boolean => {
       if (!dialog.open) {
         return true;
@@ -713,8 +713,13 @@ export class KiDialog {
         <div part="body" key="body" ref={this.setBodyRef}>
           <slot onSlotchange={this.handleBodySlotChange} />
         </div>
-        <div part="footer" key="footer" hidden={!this.footerHasContent && (fullscreen || !confirm)}>
-          <slot name="footer" onSlotchange={this.handleFooterSlotChange} />
+        <div
+          part="footer"
+          key="footer"
+          ref={this.setFooterRef}
+          hidden={!this.footerHasContent && (fullscreen || !confirm)}
+        >
+          <slot name="footer" onSlotchange={this.syncFooterVisibility} />
           {!fullscreen && confirmActions}
         </div>
       </dialog>

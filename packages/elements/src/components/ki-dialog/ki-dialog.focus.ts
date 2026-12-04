@@ -1,3 +1,4 @@
+import { overlayParent } from '../../utils/overlay-dismissal';
 import { shadowFocusTarget } from '../../utils/shadow-focus';
 
 export function resolveEntryFocusTarget(host: HTMLElement, bodyFirst = false): HTMLElement | null {
@@ -28,12 +29,20 @@ export function resolveFocusableTargets(host: HTMLElement, bodyFirst = false): H
     if (isDisabledOrHidden(el)) {
       continue;
     }
-    if (isNativeFocusable(el) || shadowFocusTarget(el) !== null) {
+    const control = isNativeFocusable(el) ? el : shadowFocusTarget(el);
+    if (control && !hasHiddenOrInertAncestor(control, host)) {
       const inFooter = bodyFirst && el.closest('[slot="footer"]')?.parentElement === host;
       (inFooter ? footer : targets).push(el);
     }
   }
   return targets.concat(footer);
+}
+
+function hasHiddenOrInertAncestor(element: Element, host: HTMLElement): boolean {
+  for (let node: Element | null = element; node && node !== host; node = overlayParent(node)) {
+    if (node.matches('[hidden], [inert]')) return true;
+  }
+  return false;
 }
 
 /** Focus stops rendered through a slot, including content forwarded by another component. */

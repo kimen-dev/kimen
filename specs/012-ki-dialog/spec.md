@@ -261,10 +261,15 @@ Feature: Dialog
     Then focus lands inside the dialog with visible focus indication
 
   # S7
-  Scenario: Tab keeps focus inside the open dialog
-    Given an open dialog whose last focusable action is "Delete"
-    When the user presses Tab from "Delete"
-    Then focus stays inside the dialog and never reaches the page behind
+  Scenario Outline: Tab wraps between available actions inside the open dialog
+    Given an open dialog with "Close" first and "Delete" last among available actions
+    When the user presses <key> from <start>
+    Then focus moves to <destination> inside the dialog
+
+    Examples:
+      | key       | start    | destination |
+      | Tab       | "Delete" | "Close"     |
+      | Shift+Tab | "Close"  | "Delete"    |
 
   # S8
   Scenario: Escape closes the dialog and returns focus to the opener
