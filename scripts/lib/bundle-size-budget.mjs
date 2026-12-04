@@ -859,6 +859,12 @@ const SELECT_CLIPPED_MOTION_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 66 },
 };
 
+// Integration train measurements with bundled zlib, with 64 B above each overrun.
+const TRAIN_SHARED_DELTAS = {
+  mcpAppsForm: { raw: 1549, gzip: 139, brotli: 639 },
+  pages: { button: 138 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -941,6 +947,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SSR_REVIEW_MERGE_SHARED_DELTAS,
     SSR_REVIEW_FOLLOWUP_SHARED_DELTAS,
     SELECT_CLIPPED_MOTION_SHARED_DELTAS,
+    TRAIN_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

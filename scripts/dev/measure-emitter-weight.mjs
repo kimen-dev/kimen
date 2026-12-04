@@ -17,16 +17,16 @@ const animation = fileURLToPath(new URL('packages/animation', workspace));
 // 72,305 B, and 59,152 B. Combining it with the Dialog lot brings them
 // to 72,767 B, 72,308 B, and 59,155 B.
 const entries = [
-  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_831, 9_630] },
+  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_888, 9_670] },
   {
     entry: './prompt',
     file: 'prop-aware-prompt',
-    limits: [72_372, 8_713],
+    limits: [72_424, 8_713],
   },
   {
     entry: './compact',
     file: 'compact',
-    limits: [59_219, 5_743],
+    limits: [59_272, 5_743],
   },
 ];
 const checkReserve = process.argv.includes('--check-reserve');

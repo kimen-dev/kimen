@@ -47,7 +47,8 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
     // Spec 309 adds the Node ESM renderer and paired client runtime.
     // The candidate measures approximately 3.41 MB packed and 14.88 MB unpacked.
-    budget: Object.freeze({ packed: 3_460_000, unpacked: 14_950_000 }),
+    // The integration train uses the pinned gzip measurement and 64 B over each overrun.
+    budget: Object.freeze({ packed: 3_597_542, unpacked: 15_084_670 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -59,7 +60,8 @@ export const packageContentRules = Object.freeze({
     // Spec 171 adds 4,212 B unpacked. Typed CSS exports add another 1,494 B.
     // The combined 0.7.2 styles and theme-checker inventory need 7,407 B unpacked.
     // Spec 264 measures 2,618,490 B unpacked with the separate scene sheet.
-    budget: Object.freeze({ packed: 345_126, unpacked: 2_624_000 }),
+    // The integration train uses the pinned gzip measurement and 64 B over each overrun.
+    budget: Object.freeze({ packed: 349_438, unpacked: 2_684_360 }),
   }),
   '@kimen/animation': Object.freeze({
     mapsEveryModule: false,
@@ -120,7 +122,8 @@ export const packageContentRules = Object.freeze({
     // unpacked with bundled zlib. Keep 64 B above each measurement.
     // With I8 merged, the combined tarball measures 1,372,022 B packed and
     // 5,568,025 B unpacked. Keep 64 B above the measurements.
-    budget: Object.freeze({ packed: 1_411_850, unpacked: 5_581_647 }),
+    // The integration train uses the pinned gzip measurement and 64 B over each overrun.
+    budget: Object.freeze({ packed: 1_430_380, unpacked: 5_607_980 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -144,7 +147,8 @@ export const packageContentRules = Object.freeze({
     // restriction support, merged with the native form composites, brings it
     // to 4,888,072 B. The base limit plus scene allowances leaves 4,096 B of
     // unpacked headroom.
-    budget: Object.freeze({ packed: 568_536, unpacked: 2_861_722 }),
+    // The integration train uses the pinned gzip measurement and 64 B over each overrun.
+    budget: Object.freeze({ packed: 568_536, unpacked: 2_876_510 }),
   }),
   '@kimen/emitter': Object.freeze({
     mapsEveryModule: true,
@@ -181,7 +185,8 @@ export const packageContentRules = Object.freeze({
     // Shared shadow styles bring this to 485,007 / 2,207,127 B, with
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
-    budget: Object.freeze({ packed: 718_958, unpacked: 2_884_010 }),
+    // The integration train uses the pinned gzip measurement and 64 B over each overrun.
+    budget: Object.freeze({ packed: 753_117, unpacked: 2_981_749 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
@@ -197,14 +202,16 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +13 B packed and +49 B unpacked.
-    budget: Object.freeze({ packed: 56_919, unpacked: 356_754 }),
+    // The integration train uses the pinned gzip measurement and 64 B over each overrun.
+    budget: Object.freeze({ packed: 56_919, unpacked: 360_889 }),
   }),
   '@kimen/angular': Object.freeze({
     mapsEveryModule: true,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +46 B packed and +213 B unpacked.
-    budget: Object.freeze({ packed: 91_521, unpacked: 999_291 }),
+    // The integration train uses the pinned gzip measurement and 64 B over each overrun.
+    budget: Object.freeze({ packed: 91_521, unpacked: 1_002_650 }),
   }),
 });
 

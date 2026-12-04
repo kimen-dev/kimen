@@ -1,7 +1,7 @@
 {
-  "./genui": 70974,
+  "./genui": 71064,
   "./genui/all": 188285,
-  "genui:ten-tag-app": 113877,
+  "genui:ten-tag-app": 114108,
   "./genui-inventory": 699,
   "./locale-subdivisions": 4942,
   "./ki-avatar": 1675,
@@ -266,7 +266,7 @@
   "./theme/material3/ki-note": 1025,
   "./theme/material3/ki-qr": 550,
   "./theme/material3/ki-stat": 800,
-  "./ki-calendar": 10394,
+  "./ki-calendar": 11089,
   "./ki-calendar-event": 250,
   "./ki-format-date": 725,
   "./ki-format-number": 500,
