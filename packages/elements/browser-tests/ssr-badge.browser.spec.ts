@@ -15,7 +15,7 @@ interface PilotResult {
   accessibleText: boolean;
   sentinel: string | null;
   errors: string[];
-  skippedBadgeOnTab?: boolean;
+  skippedBadgeOnTab: boolean;
   sameHost: boolean;
   samePart: boolean;
   sameAppearance?: boolean;
@@ -36,13 +36,13 @@ it('S1, S4, S13: the static badge remains styled and readable through all three 
   for (const result of [disabled, delayed, normal]) {
     expect(result.sameHost).toBe(true);
     expect(result.samePart).toBe(true);
+    expect(result.skippedBadgeOnTab).toBe(true);
   }
 
   expect(disabled.sentinel).toBe('Awaiting enhancement');
   expect(disabled.appearance.display).toBe('flex');
   expect(disabled.appearance.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
   expect(disabled.accessibleText).toBe(true);
-  expect(disabled.skippedBadgeOnTab).toBe(true);
   expect(disabled.errors).toEqual([]);
 
   expect(delayed.sentinel).toBe('Enhanced');
@@ -54,6 +54,5 @@ it('S1, S4, S13: the static badge remains styled and readable through all three 
   expect(normal.sentinel).toBe('Enhanced');
   expect(normal.appearance).toEqual(disabled.appearance);
   expect(normal.accessibleText).toBe(true);
-  expect(normal.skippedBadgeOnTab).toBe(true);
   expect(normal.errors).toEqual([]);
 });

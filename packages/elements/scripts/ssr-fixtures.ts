@@ -7,6 +7,7 @@ export const BADGE_HTML = '<ki-badge tone="success">Ready</ki-badge>';
 export const SENTINEL_INERT = 'Awaiting enhancement';
 const SENTINEL_ENHANCED = 'Enhanced';
 
+// macOS WebKit can omit native buttons without an explicit sequential tab stop.
 export const badgeDocument = `<!doctype html>
 <html lang="en" data-ki-theme="onmars" data-ki-color-scheme="light">
 <head>
@@ -20,10 +21,10 @@ export const badgeDocument = `<!doctype html>
 <body>
   <main>
     <p id="script-sentinel">${SENTINEL_INERT}</p>
-    <button type="button">Previous control</button>
+    <button type="button" tabindex="0">Previous control</button>
     ${BADGE_HTML}
-    <button type="button">Next control</button>
-    <a href="#details">Read details</a>
+    <button type="button" tabindex="0">Next control</button>
+    <a href="#details" tabindex="-1">Read details</a>
     <h1 id="details">Details</h1>
   </main>
 </body>

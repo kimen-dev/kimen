@@ -5,9 +5,11 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
+import { createFragment } from '@stencil/core/mock-doc';
+
 import { ssrBadgePilot, ssrFixturePlugin } from './ssr-browser-command.ts';
 import { badgeInputHash, readBadgeArtifact } from './ssr-fixture-inputs.ts';
-import { SSR_ARTIFACT } from './ssr-fixtures.ts';
+import { SSR_ARTIFACT, badgeDocument } from './ssr-fixtures.ts';
 
 test('the delayed pilot rejects registration that happens during the native click', async () => {
   const ignored = () => undefined;
@@ -126,4 +128,20 @@ test('a prepared fixture survives generated changes and expires on a source edit
 
   write(badgeSource, ':host { display: block; }');
   assert.throws(() => ssrFixturePlugin(workspace), /Stale SSR badge fixture/u);
+});
+
+test('the SSR badge is between explicit tab stops and its native link stays outside them', () => {
+  const main = createFragment(badgeDocument).querySelector('main');
+  assert.ok(main);
+  const badge = main.querySelector('ki-badge');
+  assert.ok(badge);
+  const previous = badge.previousElementSibling;
+  const next = badge.nextElementSibling;
+  assert.equal(previous?.tagName, 'BUTTON');
+  assert.equal(previous.getAttribute('tabindex'), '0');
+  assert.equal(next?.tagName, 'BUTTON');
+  assert.equal(next.getAttribute('tabindex'), '0');
+  const link = main.querySelector('a[href="#details"]');
+  assert.ok(link);
+  assert.equal(link.getAttribute('tabindex'), '-1');
 });
