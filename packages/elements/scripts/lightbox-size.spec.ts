@@ -7,19 +7,16 @@ import sizeLimit from 'size-limit';
 import type { PluginCheck } from 'size-limit';
 import { expect, it } from 'vitest';
 
-import lightbox from '../src/components/ki-lightbox/component.json';
+import lightbox from '../src/components/ki-lightbox/component.json' with { type: 'json' };
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
 import { renderCompositeEntry } from './run-size-limit.mjs';
 
-it('keeps the lightbox marginal bundle within its budget after sharing image logic', async () => {
+it('keeps the lightbox marginal bundle within its regression cap', async () => {
   const project = fileURLToPath(new URL('../', import.meta.url));
   const scratch = await mkdtemp(join(tmpdir(), 'kimen-lightbox-size-'));
   try {
     const entry = join(scratch, 'ki-lightbox-composite.ts');
-    await writeFile(
-      entry,
-      renderCompositeEntry({ members: ['ki-lightbox', 'ki-lightbox-item'] }, project),
-    );
+    await writeFile(entry, renderCompositeEntry(lightbox.budgetGroup, project));
     const check: PluginCheck = {
       files: [entry],
       ignore: [`./${RUNTIME_CHUNK}`],

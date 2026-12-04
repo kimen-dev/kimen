@@ -916,3 +916,33 @@ test('[S10] bootstrap classifies namespace edits against the latest published si
   // Losing Git release metadata gives a conservative verdict.
   assert.equal(classifyPublicApiChange({ baseline, candidate }).release, 'major');
 });
+
+test('optional instance properties on existing elements root classes are minor additions', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface();
+  const button = {
+    kinds: ['type', 'value'],
+    signature: 'export declare class KiButton {\n    toggle: boolean;\n}',
+  };
+  surface.packages[elementsPackage].modules = {
+    '.': {
+      target: './dist/index.js',
+      declaration: './dist/types/index.d.ts',
+      symbols: { KiButton: button },
+    },
+  };
+  const baseline = createPublicApiSnapshot(surface);
+
+  for (const [member, release] of [
+    ['controlled?: boolean;', 'minor'],
+    ['controlled: boolean;', 'major'],
+    ['static controlled?: boolean;', 'major'],
+    ['protected controlled?: boolean;', 'major'],
+  ]) {
+    const next = clone(surface);
+    next.packages[elementsPackage].modules['.'].symbols.KiButton.signature =
+      button.signature.replace('\n}', `\n    ${member}\n}`);
+    const changed = classifyPublicApiChange({ baseline, candidate: createPublicApiSnapshot(next) });
+    assert.equal(changed.release, release, member);
+  }
+});

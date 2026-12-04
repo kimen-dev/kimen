@@ -504,14 +504,14 @@ export declare interface KiBreadcrumbItem extends Components.KiBreadcrumbItem {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiButton,
-  inputs: ['command', 'commandfor', 'current', 'disabled', 'download', 'href', 'loading', 'loadingLabel', 'name', 'rel', 'selected', 'size', 'target', 'toggle', 'tone', 'type', 'value', 'variant']
+  inputs: ['command', 'commandfor', 'controlled', 'controls', 'current', 'disabled', 'download', 'expanded', 'href', 'loading', 'loadingLabel', 'name', 'rel', 'selected', 'size', 'target', 'toggle', 'tone', 'type', 'value', 'variant']
 })
 @Component({
   selector: 'ki-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['command', 'commandfor', 'current', 'disabled', 'download', 'href', 'loading', 'loadingLabel', 'name', 'rel', 'selected', 'size', 'target', 'toggle', 'tone', 'type', 'value', 'variant'],
+  inputs: ['command', 'commandfor', 'controlled', 'controls', 'current', 'disabled', 'download', 'expanded', 'href', 'loading', 'loadingLabel', 'name', 'rel', 'selected', 'size', 'target', 'toggle', 'tone', 'type', 'value', 'variant'],
 })
 export class KiButton {
   protected el: HTMLKiButtonElement;
@@ -698,14 +698,14 @@ export declare interface KiChart extends Components.KiChart {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiCheckbox,
-  inputs: ['checked', 'customError', 'disabled', 'errorText', 'helpText', 'indeterminate', 'labelHint', 'name', 'required', 'size', 'value']
+  inputs: ['checked', 'controlled', 'customError', 'disabled', 'errorText', 'helpText', 'indeterminate', 'labelHint', 'name', 'required', 'size', 'value']
 })
 @Component({
   selector: 'ki-checkbox',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['checked', 'customError', 'disabled', 'errorText', 'helpText', 'indeterminate', 'labelHint', 'name', 'required', 'size', 'value'],
+  inputs: ['checked', 'controlled', 'customError', 'disabled', 'errorText', 'helpText', 'indeterminate', 'labelHint', 'name', 'required', 'size', 'value'],
 })
 export class KiCheckbox {
   protected el: HTMLKiCheckboxElement;
@@ -716,7 +716,9 @@ export class KiCheckbox {
 }
 
 
-export declare interface KiCheckbox extends Components.KiCheckbox {}
+
+export declare interface KiCheckbox extends Components.KiCheckbox {
+}
 
 
 @ProxyCmp({
@@ -2526,14 +2528,14 @@ export declare interface KiRadioGroup extends Components.KiRadioGroup {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiRating,
-  inputs: ['disabled', 'iconName', 'label', 'max', 'name', 'optionLabel', 'optionSingularLabel', 'precision', 'ratedLabel', 'readonly', 'required', 'requiredMessage', 'scoreLabel', 'tone', 'value']
+  inputs: ['controlled', 'disabled', 'iconName', 'label', 'max', 'name', 'optionLabel', 'optionSingularLabel', 'precision', 'ratedLabel', 'readonly', 'required', 'requiredMessage', 'scoreLabel', 'tone', 'value']
 })
 @Component({
   selector: 'ki-rating',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['disabled', 'iconName', { name: 'label', required: true }, 'max', 'name', 'optionLabel', 'optionSingularLabel', 'precision', 'ratedLabel', 'readonly', 'required', 'requiredMessage', 'scoreLabel', 'tone', 'value'],
+  inputs: ['controlled', 'disabled', 'iconName', { name: 'label', required: true }, 'max', 'name', 'optionLabel', 'optionSingularLabel', 'precision', 'ratedLabel', 'readonly', 'required', 'requiredMessage', 'scoreLabel', 'tone', 'value'],
 })
 export class KiRating {
   protected el: HTMLKiRatingElement;

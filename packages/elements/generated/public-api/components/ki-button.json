@@ -1,6 +1,22 @@
 {
   "component": {
     "attributes": {
+      "aria-controls": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space-separated IDs of panels in the button host's document or shadow tree.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "aria-expanded": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.",
+        "replacement": null,
+        "required": false,
+        "type": "\"false\" | \"true\" | undefined"
+      },
       "command": {
         "default": null,
         "deprecatedSince": null,
@@ -16,6 +32,14 @@
         "replacement": null,
         "required": false,
         "type": "string | undefined"
+      },
+      "controlled": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "With `toggle`, let the application commit user proposals by writing `selected`.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
       },
       "current": {
         "default": "false",
@@ -108,7 +132,7 @@
       "toggle": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Enables persistent press state for an action such as Bold. The native\nbutton exposes `aria-pressed` and each activation switches `selected`.\nUse the same label in both states. A toggle does not submit or reset a form.",
+        "description": "Enables persistent press state for an action such as Bold. The native\nbutton exposes `aria-pressed` and in default mode activation switches `selected`.\nUse the same label in both states. A toggle does not submit or reset a form.",
         "replacement": null,
         "required": false,
         "type": "boolean"
@@ -2550,10 +2574,18 @@
     },
     "description": "A token-styled action button with native button semantics.",
     "events": {
+      "ki-activate": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports the committed and proposed selection on every enabled toggle activation,\nbefore any automatic commit. Programmatic writes are silent.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ current: boolean; proposed: boolean }>"
+      },
       "ki-change": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Emitted after toggle activation with the new selected state.",
+        "description": "Emitted after a toggle commits its new selected state in default mode.",
         "replacement": null,
         "required": false,
         "type": "CustomEvent<{ selected: boolean }>"
@@ -2603,6 +2635,22 @@
         "required": false,
         "type": "string | undefined"
       },
+      "controlled": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "With `toggle`, let the application commit user proposals by writing `selected`.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
+      },
+      "controls": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space-separated IDs of panels in the button host's document or shadow tree.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "current": {
         "default": "false",
         "deprecatedSince": null,
@@ -2626,6 +2674,14 @@
         "replacement": null,
         "required": false,
         "type": "string | undefined"
+      },
+      "expanded": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.",
+        "replacement": null,
+        "required": false,
+        "type": "\"false\" | \"true\" | undefined"
       },
       "href": {
         "default": null,
@@ -2694,7 +2750,7 @@
       "toggle": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Enables persistent press state for an action such as Bold. The native\nbutton exposes `aria-pressed` and each activation switches `selected`.\nUse the same label in both states. A toggle does not submit or reset a form.",
+        "description": "Enables persistent press state for an action such as Bold. The native\nbutton exposes `aria-pressed` and in default mode activation switches `selected`.\nUse the same label in both states. A toggle does not submit or reset a form.",
         "replacement": null,
         "required": false,
         "type": "boolean"

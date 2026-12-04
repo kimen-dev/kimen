@@ -1,0 +1,18 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "61e5ed305c4c771ff54a831679abc91951d807134cea22ce7a3e9fafc8c0aa88",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "92c5b734019f6db92e32b1c7db8a8bcc050e27e43f90e61a61697248b1f109dc",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "746074376576393717c3d90fe00b528ef1db6ae6f5bccb63e4f36399c337f1ea",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "09b98284adb0da1b0bab6753efe3bae3dedf833c2d13923c6582caf162ed5751"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Bind the generated Elements namespaces after merging Dialog and I8 controlled controls.",
+  "release": "minor",
+  "schemaVersion": 2
+}

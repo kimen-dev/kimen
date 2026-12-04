@@ -5511,6 +5511,25 @@
               "description": "ID of a ki-dialog in the same document or shadow tree as this button.\nSet it together with `command` to connect a dialog declaratively."
             },
             {
+              "name": "controlled",
+              "fieldName": "controlled",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "With `toggle`, let the application commit user proposals by writing `selected`.",
+              "catalogExclude": true
+            },
+            {
+              "name": "aria-controls",
+              "fieldName": "controls",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Space-separated IDs of panels in the button host's document or shadow tree.",
+              "catalogExclude": true
+            },
+            {
               "name": "current",
               "fieldName": "current",
               "type": {
@@ -5535,6 +5554,15 @@
                 "text": "string | undefined"
               },
               "description": "File name to download `href` as; empty lets the browser choose."
+            },
+            {
+              "name": "aria-expanded",
+              "fieldName": "expanded",
+              "type": {
+                "text": "\"false\" | \"true\" | undefined"
+              },
+              "description": "Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.",
+              "catalogExclude": true
             },
             {
               "name": "href",
@@ -5612,7 +5640,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Enables persistent press state for an action such as Bold. The native\nbutton exposes `aria-pressed` and each activation switches `selected`.\nUse the same label in both states. A toggle does not submit or reset a form."
+              "description": "Enables persistent press state for an action such as Bold. The native\nbutton exposes `aria-pressed` and in default mode activation switches `selected`.\nUse the same label in both states. A toggle does not submit or reset a form."
             },
             {
               "name": "tone",
@@ -5678,6 +5706,29 @@
             },
             {
               "kind": "field",
+              "name": "controlled",
+              "privacy": "public",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "With `toggle`, let the application commit user proposals by writing `selected`.",
+              "attribute": "controlled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "controls",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Space-separated IDs of panels in the button host's document or shadow tree.",
+              "attribute": "aria-controls",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "current",
               "privacy": "public",
               "type": {
@@ -5710,6 +5761,17 @@
               "description": "File name to download `href` as; empty lets the browser choose.",
               "attribute": "download",
               "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "expanded",
+              "privacy": "public",
+              "type": {
+                "text": "\"false\" | \"true\" | undefined"
+              },
+              "description": "Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.",
+              "attribute": "aria-expanded",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -5812,7 +5874,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Enables persistent press state for an action such as Bold. The native\nbutton exposes `aria-pressed` and each activation switches `selected`.\nUse the same label in both states. A toggle does not submit or reset a form.",
+              "description": "Enables persistent press state for an action such as Bold. The native\nbutton exposes `aria-pressed` and in default mode activation switches `selected`.\nUse the same label in both states. A toggle does not submit or reset a form.",
               "attribute": "toggle",
               "reflects": true
             },
@@ -5869,11 +5931,18 @@
           ],
           "events": [
             {
+              "name": "ki-activate",
+              "type": {
+                "text": "CustomEvent<{ current: boolean; proposed: boolean }>"
+              },
+              "description": "Reports the committed and proposed selection on every enabled toggle activation,\nbefore any automatic commit. Programmatic writes are silent."
+            },
+            {
               "name": "ki-change",
               "type": {
                 "text": "CustomEvent<{ selected: boolean }>"
               },
-              "description": "Emitted after toggle activation with the new selected state."
+              "description": "Emitted after a toggle commits its new selected state in default mode."
             }
           ],
           "slots": [
@@ -11831,6 +11900,16 @@
               "description": "Live binary selection state. User activation by pointer, slotted label or\nSpace toggles it with native checkbox parity and emits composed `input`\nbefore composed `change`. Programmatic assignment is silent.\nWhen NOT to use: do not treat this reflected attribute as a native\n`defaultChecked`; reset uses the baseline captured at form association."
             },
             {
+              "name": "controlled",
+              "fieldName": "controlled",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "Let the application commit user proposals by writing `checked`. The app also\nowns `indeterminate` in this mode. Use this when committing after a save.",
+              "catalogExclude": true
+            },
+            {
               "name": "custom-error",
               "fieldName": "customError",
               "type": {
@@ -11870,7 +11949,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Presentation-only mixed state. It renders the dash mark, is forwarded to\nthe internal native input for mixed assistive-technology exposure, and\nnever changes the submitted value. Any user toggle clears it and removes\nthe reflected attribute.\nWhen NOT to use: do not submit or persist `indeterminate` as a third\nvalue; model data remains binary through `checked`."
+              "description": "Presentation-only mixed state. It renders the dash mark, is forwarded to\nthe internal native input for mixed assistive-technology exposure, and\nnever changes the submitted value. A user toggle clears it and removes the\nreflected attribute in default mode.\nWhen NOT to use: do not submit or persist `indeterminate` as a third\nvalue; model data remains binary through `checked`."
             },
             {
               "name": "label-hint",
@@ -11930,6 +12009,18 @@
             },
             {
               "kind": "field",
+              "name": "controlled",
+              "privacy": "public",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "Let the application commit user proposals by writing `checked`. The app also\nowns `indeterminate` in this mode. Use this when committing after a save.",
+              "attribute": "controlled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "customError",
               "privacy": "public",
               "type": {
@@ -11981,7 +12072,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Presentation-only mixed state. It renders the dash mark, is forwarded to\nthe internal native input for mixed assistive-technology exposure, and\nnever changes the submitted value. Any user toggle clears it and removes\nthe reflected attribute.\nWhen NOT to use: do not submit or persist `indeterminate` as a third\nvalue; model data remains binary through `checked`.",
+              "description": "Presentation-only mixed state. It renders the dash mark, is forwarded to\nthe internal native input for mixed assistive-technology exposure, and\nnever changes the submitted value. A user toggle clears it and removes the\nreflected attribute in default mode.\nWhen NOT to use: do not submit or persist `indeterminate` as a third\nvalue; model data remains binary through `checked`.",
               "attribute": "indeterminate",
               "reflects": true
             },
@@ -12044,6 +12135,13 @@
             }
           ],
           "events": [
+            {
+              "name": "ki-activate",
+              "type": {
+                "text": "CustomEvent<{ current: boolean; proposed: boolean }>"
+              },
+              "description": "Reports the committed and proposed checked values before a user toggle.\nIn controlled mode the app can accept the proposal by writing `checked`.\nProgrammatic writes and form resets are silent."
+            },
             {
               "name": "change",
               "type": {
@@ -48064,6 +48162,16 @@
           "whenNotToUse": "Use message actions for yes/no feedback and a slider for a\ncontinuous or large numeric range.",
           "attributes": [
             {
+              "name": "controlled",
+              "fieldName": "controlled",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "Let the application commit user proposals by writing `value`, for example after saving.",
+              "catalogExclude": true
+            },
+            {
               "name": "disabled",
               "fieldName": "disabled",
               "type": {
@@ -48203,6 +48311,18 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "controlled",
+              "privacy": "public",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "Let the application commit user proposals by writing `value`, for example after saving.",
+              "attribute": "controlled",
+              "reflects": true
+            },
             {
               "kind": "field",
               "name": "disabled",
@@ -48388,6 +48508,13 @@
             }
           ],
           "events": [
+            {
+              "name": "ki-activate",
+              "type": {
+                "text": "CustomEvent<{ current: number; proposed: number }>"
+              },
+              "description": "Reports the committed and proposed scores on every user activation, including repeats.\nUse a repeat to request clearing, then write zero when accepted. Fires before any\nautomatic commit. Programmatic writes and form resets are silent."
+            },
             {
               "name": "ki-change",
               "type": {
