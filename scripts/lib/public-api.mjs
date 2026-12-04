@@ -1120,7 +1120,7 @@ function validateFirstReleaseDeclaration(declaration, candidate) {
   return record;
 }
 
-function validateAdditiveDeclaration(declaration, baseline, deltas) {
+function validateAdditiveDeclaration(declaration, baseline, deltas, shipped = new Map()) {
   const { record, packages } = validateDeclarationCommon(declaration, DECLARATION_SCHEMA_VERSION);
   const fields = new Set([
     'baselineSha256',
@@ -1150,13 +1150,14 @@ function validateAdditiveDeclaration(declaration, baseline, deltas) {
     if (typeof sha256 !== 'string' || !SHA256_PATTERN.test(sha256)) {
       throw new TypeError(`API change declaration delta digest is invalid at ${pointer}`);
     }
-    const delta = deltas.get(pointer);
+    const published = shipped.get(pointer)?.get(sha256);
+    const delta = published ?? deltas.get(pointer);
     if (accepted && !delta) return false;
     if (!delta?.packageName) {
       throw new Error(`API change declaration delta is stale at ${pointer}`);
     }
     affectedPackages.add(delta.packageName);
-    return true;
+    return published === undefined;
   });
   if (
     !accepted &&
@@ -1174,17 +1175,72 @@ function highestRelease(left, right) {
   return RELEASE_RANK[right] > RELEASE_RANK[left] ? right : left;
 }
 
-/** Exclude declarations whose exact records were already in the protected release. */
-export function activePublicApiDeclarations(declarations, publishedDeclarations = []) {
-  const history = new Set(publishedDeclarations.map(canonicalJsonSha256));
+/** Preserve the archive for bootstrap declarations that predate verified releases. */
+export function withoutPublishedBootstrapDeclarations(declarations, publishedDeclarations = []) {
+  const history = new Set(
+    publishedDeclarations
+      .filter((record) =>
+        Object.values(record.baselineVersions ?? {}).every(
+          (version) => version === null || version === '0.0.0',
+        ),
+      )
+      .map(canonicalJsonSha256),
+  );
   return declarations.filter((record) => !history.has(canonicalJsonSha256(record)));
 }
 
-function declarationCoverage(declarations, baseline, deltas, publishedDeclarations) {
+function publishedReferences(baseline, previousPublications) {
+  const snapshots = [baseline];
+  const positions = new Map([[baseline.surfaceSha256, 0]]);
+  const references = new Map([[baseline.surfaceSha256, { baseline }]]);
+  const earlier = previousPublications[Symbol.iterator]();
+  return (digest) => {
+    while (!positions.has(digest)) {
+      const { value, done } = earlier.next();
+      if (done) throw new Error('API change declaration baseline digest is stale');
+      const previous = validateSnapshot(value, 'previous published baseline');
+      positions.set(previous.surfaceSha256, snapshots.length);
+      snapshots.push(previous);
+    }
+    if (!references.has(digest)) {
+      const position = positions.get(digest);
+      const anchor = snapshots[position];
+      const shipped = new Map();
+      // Reconstruct each member's exact jump from the anchor. A published
+      // record alone cannot prove that the declared value shipped.
+      for (const published of snapshots.slice(0, position)) {
+        const { deltas } = classifySnapshots(anchor, published, { bind: true });
+        for (const [pointer, delta] of deltas) {
+          if (!shipped.has(pointer)) shipped.set(pointer, new Map());
+          shipped.get(pointer).set(delta.sha256, delta);
+        }
+      }
+      references.set(digest, { baseline: anchor, shipped });
+    }
+    return references.get(digest);
+  };
+}
+
+function declarationCoverage(
+  declarations,
+  baseline,
+  deltas,
+  { previousPublications = [], publishedDeclarations },
+) {
   const coverage = new Map();
   const stale = new Set();
-  for (const declaration of activePublicApiDeclarations(declarations, publishedDeclarations)) {
-    const { entries, release } = validateAdditiveDeclaration(declaration, baseline, deltas);
+  const reference = publishedReferences(baseline, previousPublications);
+  for (const declaration of withoutPublishedBootstrapDeclarations(
+    declarations,
+    publishedDeclarations,
+  )) {
+    const published = reference(declaration.baselineSha256);
+    const { entries, release } = validateAdditiveDeclaration(
+      declaration,
+      published.baseline,
+      deltas,
+      published.shipped,
+    );
     for (const [pointer, sha256] of entries) {
       if (deltas.get(pointer).sha256 === sha256) {
         coverage.set(pointer, highestRelease(coverage.get(pointer) ?? 'patch', release));
@@ -1260,6 +1316,7 @@ export function createPublicApiDeclaration({
   reason,
   legacy,
   publishedDeclarations,
+  previousPublications,
 }) {
   const validBaseline = validateSnapshot(baseline, 'baseline');
   const validCandidate = validateSnapshot(candidate, 'candidate');
@@ -1267,12 +1324,10 @@ export function createPublicApiDeclaration({
     bind: true,
   });
   const { deltas } = classification;
-  const { coverage } = declarationCoverage(
-    declarations,
-    validBaseline,
-    deltas,
+  const { coverage } = declarationCoverage(declarations, validBaseline, deltas, {
     publishedDeclarations,
-  );
+    previousPublications,
+  });
   const uncovered = [...deltas].filter(([path]) => !coverage.has(path));
   if (uncovered.length === 0) throw new Error('No undeclared public API deltas');
 
@@ -1333,6 +1388,7 @@ export function evaluatePublicApiChange({
   declarations,
   publishedTokens,
   publishedDeclarations,
+  previousPublications,
 }) {
   if (declaration !== undefined && declarations !== undefined) {
     throw new TypeError('Pass either a fixture declaration or active declarations');
@@ -1356,12 +1412,10 @@ export function evaluatePublicApiChange({
   const reasons = [];
   let release = classification.release;
   if (declarations !== undefined) {
-    const { coverage, stale } = declarationCoverage(
-      declarations,
-      validBaseline,
-      deltas,
+    const { coverage, stale } = declarationCoverage(declarations, validBaseline, deltas, {
       publishedDeclarations,
-    );
+      previousPublications,
+    });
     for (const [pointer, delta] of deltas) {
       const declared = coverage.get(pointer);
       if (!declared) {

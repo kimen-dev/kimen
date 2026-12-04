@@ -235,7 +235,7 @@ test('[S10] the gate has no implicit repository candidate or declaration', async
   assert.match(output(result), /explicit --baseline, --candidate, and --declaration/u);
 });
 
-test('[S10] published comparison retires only exact released declaration records', async (t) => {
+test('[S10] published comparison retires the shipped jump even if its rationale changes', async (t) => {
   const root = await createFixture(t);
   const declarations = join(root, 'declarations');
   const candidatePath = join(root, 'candidate.json');
@@ -264,16 +264,99 @@ test('[S10] published comparison retires only exact released declaration records
         '--declarations',
         declarations,
       ],
-      readPublication: () => ({ baseline: published, publishedDeclarations: [declaration] }),
+      readPublication: () => ({ baseline: published, previousPublications: [original] }),
     });
   assert.equal((await run()).decision, 'passed');
   await writeCanonicalJsonFile(candidatePath, original);
   assert.equal((await run()).decision, 'blocked');
   await writeCanonicalJsonFile(declarationPath, {
     ...declaration,
-    reason: 'An unreleased edit to the record.',
+    reason: 'Update the rationale for the historical declaration.',
   });
-  await assert.rejects(run, /baseline digest is stale/u);
+  assert.equal((await run()).decision, 'blocked');
+});
+
+test('[S10] publishing Button leaves a Textarea declaration from the same baseline active', async (t) => {
+  const root = await createFixture(t);
+  const declarations = join(root, 'declarations');
+  const candidatePath = join(root, 'candidate.json');
+  const snapshot = (version, button, textarea) => {
+    const surface = aSurface(version);
+    const { components } = surface.packages[elementsPackage];
+    components['ki-textarea'] = { ...components['ki-button'], description: textarea };
+    components['ki-button'].description = button;
+    return createPublicApiSnapshot(surface);
+  };
+  const original = snapshot('1.2.0', 'Button', 'Textarea');
+  const buttonRelease = snapshot('1.3.0', 'Action button', 'Textarea');
+  const textareaChange = snapshot('1.2.0', 'Button', 'Multiline field');
+  const both = snapshot('1.4.0', 'Action button', 'Multiline field');
+  const buttonDeclaration = createPublicApiDeclaration({
+    baseline: original,
+    candidate: buttonRelease,
+    release: 'patch',
+    reason: 'Explain what activating the button does.',
+  });
+  const textareaDeclaration = createPublicApiDeclaration({
+    baseline: original,
+    candidate: textareaChange,
+    release: 'patch',
+    reason: 'Describe the multiline field.',
+  });
+  await Promise.all([
+    writeCanonicalJsonFile(candidatePath, both),
+    writeCanonicalJsonFile(join(declarations, 'button.json'), buttonDeclaration),
+    writeCanonicalJsonFile(join(declarations, 'textarea.json'), textareaDeclaration),
+  ]);
+  const run = (baseline, previousPublications = [], publishedDeclarations = []) =>
+    checkPublicApi({
+      arguments_: [
+        '--baseline',
+        'published',
+        '--candidate',
+        candidatePath,
+        '--declarations',
+        declarations,
+      ],
+      readPublication: () => ({ baseline, previousPublications, publishedDeclarations }),
+    });
+
+  assert.equal((await run(original)).decision, 'passed');
+  const taggedDeclarations = [buttonDeclaration, textareaDeclaration];
+  assert.equal((await run(buttonRelease, [original], taggedDeclarations)).decision, 'passed');
+  assert.deepEqual((await run(both, [buttonRelease, original], taggedDeclarations)).changes, []);
+  const combinedDeclaration = createPublicApiDeclaration({
+    baseline: original,
+    candidate: both,
+    release: 'patch',
+    reason: 'Describe both controls.',
+  });
+  assert.equal(
+    evaluatePublicApiChange({
+      baseline: buttonRelease,
+      candidate: both,
+      declarations: [combinedDeclaration],
+      previousPublications: [original],
+    }).decision,
+    'passed',
+  );
+
+  const intervening = snapshot('1.3.0', 'Action button', 'Notes field');
+  const afterIntervening = await run(intervening, [original], taggedDeclarations);
+  assert.equal(afterIntervening.decision, 'blocked');
+  assert.match(afterIntervening.reasons.join('\n'), /Stale declaration for.*ki-textarea/u);
+
+  const reversal = snapshot('1.5.0', 'Action button', 'Textarea');
+  await writeCanonicalJsonFile(candidatePath, reversal);
+  assert.equal(
+    (await run(both, [buttonRelease, original], taggedDeclarations)).decision,
+    'blocked',
+  );
+
+  await writeCanonicalJsonFile(candidatePath, both);
+  const replay = await run(reversal, [both, buttonRelease, original], taggedDeclarations);
+  assert.equal(replay.decision, 'blocked');
+  assert.match(replay.reasons.join('\n'), /Undeclared.*ki-textarea/u);
 });
 
 test('[S10] candidate tags leave the API declaration pending until confirmed publication', () => {

@@ -9,10 +9,10 @@ import { canonicalJson, canonicalJsonSha256 } from '../lib/canonical-json.mjs';
 import { readDirectoryPublicApiSnapshot } from '../lib/public-api-storage.mjs';
 import { readPublishedApiRelease } from '../lib/published-elements-namespaces.mjs';
 import {
-  activePublicApiDeclarations,
   createAcceptedPublicApiDeclaration,
   createPublicApiSnapshot,
   evaluatePublicApiChange,
+  withoutPublishedBootstrapDeclarations,
 } from '../lib/public-api.mjs';
 
 const OPTIONS = Object.freeze(['--baseline', '--candidate', '--declarations', '--declaration']);
@@ -131,7 +131,7 @@ export async function readPublicApiDeclarations(
       .map(async (path) => {
         const record = await readCanonicalJson('declaration', path, { readText });
         if (path !== resolve(absolute, 'pre-067.json')) return record;
-        if (activePublicApiDeclarations([record], publishedDeclarations).length === 0)
+        if (withoutPublishedBootstrapDeclarations([record], publishedDeclarations).length === 0)
           return record;
 
         const { acceptedSnapshot, legacyDeclaration } = record;
@@ -162,7 +162,7 @@ export async function readPublicApiDeclarations(
         return createAcceptedPublicApiDeclaration({ baseline, candidate, declaration });
       }),
   );
-  return activePublicApiDeclarations(declarations, publishedDeclarations);
+  return withoutPublishedBootstrapDeclarations(declarations, publishedDeclarations);
 }
 
 export async function checkPublicApi({
@@ -188,7 +188,13 @@ export async function checkPublicApi({
       }),
       readPublishedTokenDeprecations(directory),
     ]);
-    return evaluate({ baseline, candidate, declarations, publishedTokens });
+    return evaluate({
+      baseline,
+      candidate,
+      declarations,
+      publishedTokens,
+      previousPublications: publication?.previousPublications,
+    });
   }
   const declaration = await optionalContract('declaration', options.get('--declaration'), readText);
   return evaluate({ baseline, candidate, declaration });
