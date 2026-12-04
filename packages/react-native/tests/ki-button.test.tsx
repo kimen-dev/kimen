@@ -292,6 +292,38 @@ it.each([24, 27])('S36 retains Material 3 control depth on Android API %i', asyn
   expect(painted().elevation).toBeUndefined();
 });
 
+it.each(['transparent', '#62440000', 'rgba(0, 0, 0, 0)'])(
+  'S36 skips the %s shadow layer when deriving Android elevation',
+  async (color) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(27);
+    const transparent = {
+      offsetX: 0,
+      offsetY: 3,
+      blurRadius: 6,
+      spreadDistance: 0,
+      color,
+      inset: false,
+    };
+    await renderThemed(<KiButton variant="primary">{name}</KiButton>, {
+      theme: material,
+      tokens: {
+        'ki-button-primary-rest-shadow': [
+          transparent,
+          { ...transparent, color: '#000000', blurRadius: 16, inset: true },
+        ],
+        'ki-button-primary-active-shadow': [
+          transparent,
+          { ...transparent, color: '#00000080', offsetY: -4, blurRadius: 2 },
+        ],
+      },
+    });
+    expect(painted().elevation).toBeUndefined();
+    await fireEvent(button(), 'pressIn');
+    expect(painted().elevation).toBe(4);
+  },
+);
+
 it('S36 keeps the Material 3 box shadow from Android API 28', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   jest.spyOn(Platform, 'Version', 'get').mockReturnValue(28);
