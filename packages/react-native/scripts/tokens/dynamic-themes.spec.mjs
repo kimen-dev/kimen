@@ -113,6 +113,22 @@ const translucentSurfaces = [
       'contrast-more': { outline: { control: { $type: 'color', $value: '#00000080' } } },
     },
   },
+  {
+    scheme: 'light',
+    config: 'lightConfig',
+    mode: 'reduced-transparency',
+    value: '#ffffff40',
+    overrides: {
+      surface: {
+        base: { $type: 'color', $value: '{ki.outline.control}' },
+        'info-tint': { $type: 'color', $value: '#ffffff' },
+      },
+      outline: { control: { $type: 'color', $value: '{ki.surface.info-tint}' } },
+      'reduced-transparency': { surface: { 'info-tint': { $type: 'color', $value: '#ffffff40' } } },
+      // More contrast also activates reduced transparency. Replace the alias in that mode.
+      'contrast-more': { outline: { control: { $type: 'color', $value: '#ffffff' } } },
+    },
+  },
 ];
 
 it.each(
