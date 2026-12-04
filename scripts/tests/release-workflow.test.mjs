@@ -16,6 +16,13 @@ const releaseWorkflow = await readFile(
   new URL('../../.github/workflows/release.yml', import.meta.url),
   'utf8',
 );
+
+test('release primes pnpm metadata in the cache used by the offline packed consumer', () => {
+  assert.match(
+    releaseWorkflow,
+    /XDG_CACHE_HOME="\$consumer_cache\/xdg" pnpm --dir "\$consumer_cache\/pnpm-prime"/u,
+  );
+});
 // The offline consumer installs the packed @kimen/elements and @kimen/tokens:
 // the primed installer stores must hold every runtime dependency they
 // declare, at its exact version, or the prerelease install breaks. Today

@@ -277,7 +277,7 @@ jobs:
           # Prime the token checker's parser for both offline installers.
           npm cache add --cache "$consumer_cache/npm" @csstools/css-tokenizer@4.0.3
           printf '%s\n' '{"private": true}' >"$consumer_cache/pnpm-prime/package.json"
-          pnpm --dir "$consumer_cache/pnpm-prime" --store-dir "$consumer_cache/pnpm-store" add --ignore-scripts --save-exact @csstools/css-tokenizer@4.0.3
+          XDG_CACHE_HOME="$consumer_cache/xdg" pnpm --dir "$consumer_cache/pnpm-prime" --store-dir "$consumer_cache/pnpm-store" add --ignore-scripts --save-exact @csstools/css-tokenizer@4.0.3
           NPM_CONFIG_OFFLINE=true npm_config_offline=true node scripts/consumer-contract.mjs \
             --elements-tarball "$content/kimen-elements-$version.tgz" \
             --tokens-tarball "$content/kimen-tokens-$version.tgz" \
