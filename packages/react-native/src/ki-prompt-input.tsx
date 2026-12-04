@@ -11,7 +11,6 @@ import {
   shouldSubmit,
 } from '#kimen-shared/ki-prompt-input-files';
 import {
-  changedRange,
   expandMentionRange,
   findMention,
   isMentionTrigger,
@@ -33,6 +32,8 @@ import type { KiPromptInputProps, KiPromptMentionSuggestion } from './generated/
 import { NavigationName } from './navigation-accessibility.js';
 import { nativeContent } from './native-content.js';
 import { separatorPaint } from './separator-paint.js';
+import { editedRange } from './text-edits.js';
+import type { DraftSelection } from './text-edits.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type {
@@ -56,10 +57,6 @@ interface Selection {
   end: number;
 }
 
-interface DraftSelection extends Selection {
-  text: string;
-}
-
 interface MentionRequest {
   query: MentionQuery;
   label: string;
@@ -70,36 +67,6 @@ interface MentionRequest {
 interface MentionResults {
   request: MentionRequest;
   items: readonly KiPromptMentionSuggestion[];
-}
-
-function editedRange(previous: string, next: string, selection: DraftSelection | undefined) {
-  if (selection?.text !== previous) return changedRange(previous, next);
-
-  function replacement(start: number, end: number) {
-    const insertedLength = next.length - previous.length + end - start;
-    if (
-      start >= 0 &&
-      end <= previous.length &&
-      insertedLength >= 0 &&
-      previous.slice(0, start) === next.slice(0, start) &&
-      previous.slice(end) === next.slice(start + insertedLength)
-    )
-      return { start, end, insertedLength };
-    return undefined;
-  }
-
-  const { start, end } = selection;
-  const removed = previous.length - next.length;
-  // Deletion at a collapsed selection can run backwards or forwards. Prefer
-  // Backspace when the two edits have the same visible result.
-  if (start === end && removed > 0) {
-    return (
-      replacement(start - removed, end) ??
-      replacement(start, end + removed) ??
-      changedRange(previous, next)
-    );
-  }
-  return replacement(start, end) ?? changedRange(previous, next);
 }
 
 const emptyAttachments: { files: readonly PromptFile[]; feedback: string } = {

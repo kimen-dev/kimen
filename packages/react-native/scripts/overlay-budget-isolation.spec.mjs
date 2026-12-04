@@ -18,6 +18,7 @@ it.each([
   ['./ki-indicator', 1_200],
   // Pagination observes links created by independently committed slots. 2,383 B gzip + 64 B.
   ['./ki-link', 2_447],
+  ['./ki-markdown', 12_445],
   ['./ki-skeleton', 1_625],
   // The merged source entries measure 3,964 B and 5,461 B, with 64 B reserve.
   ['./ki-source', 4_028],

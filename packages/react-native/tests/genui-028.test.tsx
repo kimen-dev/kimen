@@ -369,7 +369,7 @@ it.each([
       'https://cdn.example.com?size=2',
     );
     const original = Object.getOwnPropertyDescriptor(globalThis, 'URL');
-    Object.defineProperty(globalThis, 'URL', { ...original, value: NativeURL });
+    Object.defineProperty(globalThis, 'URL', { configurable: true, value: NativeURL });
     try {
       const onDiagnostic = jest.fn();
       await renderThemed(
@@ -391,6 +391,7 @@ it.each([
       }
     } finally {
       if (original) Object.defineProperty(globalThis, 'URL', original);
+      else Reflect.deleteProperty(globalThis, 'URL');
     }
   },
 );

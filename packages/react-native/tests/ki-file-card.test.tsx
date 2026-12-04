@@ -5,6 +5,7 @@ import { KiFileCard } from '@kimen/react-native/ki-file-card';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-file-card';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { Blob as NodeBlob, Buffer } from 'node:buffer';
 import { Platform } from 'react-native';
 import { announce, first, hosts, renderThemed, styles, themed } from './support.js';
 import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
@@ -138,18 +139,23 @@ it('S6 S7 reads a host Blob for native Image and drops failed and stale previews
       }
     },
   });
-  const firstBlob = new Blob(['first'], { type: 'image/png', lastModified: 0 });
-  const secondBlob = new Blob(['second'], { type: 'image/png', lastModified: 0 });
+  const png =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMQbzzyHwAEawJc7p8AbQAAAABJRU5ErkJggg==';
+  const bytes = Uint8Array.from(Buffer.from(png, 'base64'));
+  const firstBlob = new NodeBlob([bytes], { type: 'image/png' });
+  const secondBlob = new NodeBlob([bytes], { type: 'IMAGE/PNG' });
+  // The Jest Blob lowercases MIME types. React Native's Blob preserves them.
+  Object.defineProperty(secondBlob, 'type', { value: 'IMAGE/PNG' });
   try {
     const view = await renderThemed(<KiFileCard {...file} thumbnailBlob={firstBlob} />, options);
     expect(read).toHaveBeenLastCalledWith(firstBlob);
     const previousLoad = readers[0]?.onload;
     await view.rerender(themed(<KiFileCard {...file} thumbnailBlob={secondBlob} />, options));
     expect(readers[0]?.abort).toHaveBeenCalledTimes(1);
-    expect(read).toHaveBeenLastCalledWith(secondBlob);
+    expect(read.mock.calls.at(-1)?.[0]).toBe(secondBlob);
     const [previous, active] = readers;
     if (!previous || !active) throw new Error('Missing native image reads');
-    const uri = 'data:image/png;base64,c2Vjb25k';
+    const uri = `data:image/png;base64,${png}`;
     await act(() => {
       active.result = uri;
       active.onload?.();

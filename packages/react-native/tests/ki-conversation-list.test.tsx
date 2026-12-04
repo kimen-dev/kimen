@@ -179,22 +179,37 @@ it('S8 marks the current native link and routes it independently of button reque
   expect(open.mock.calls).toEqual([[{ id: 'chart' }]]);
 });
 
-it('S8 opens a validated absolute destination through Linking', async () => {
-  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-  const route = jest.fn();
-  const openConversation = jest.fn();
-  await renderNavigation(
-    <KiConversationList
-      items={[{ ...items[0], href: 'HTTPS://example.org:8443/help' }]}
-      onKiOpenConversation={openConversation}
-    />,
-    groups,
-    { onNavigate: route },
+async function withNativeURL(run: () => Promise<void>): Promise<void> {
+  const { URL: NativeURL } = jest.requireActual<{ URL: typeof URL }>(
+    'react-native/Libraries/Blob/URL',
   );
-  await fireEvent.press(screen.getByRole('link', { name: 'Release notes' }));
-  expect(open).toHaveBeenCalledWith('https://example.org:8443/help');
-  expect(route).not.toHaveBeenCalled();
-  expect(openConversation).not.toHaveBeenCalled();
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'URL');
+  Object.defineProperty(globalThis, 'URL', { configurable: true, value: NativeURL });
+  try {
+    await run();
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'URL', descriptor);
+  }
+}
+
+it('S8 opens a normalized absolute destination through Linking', async () => {
+  await withNativeURL(async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const route = jest.fn();
+    const openConversation = jest.fn();
+    await renderNavigation(
+      <KiConversationList
+        items={[{ ...items[0], href: 'HTTPS://example.org:8443/Draft notes' }]}
+        onKiOpenConversation={openConversation}
+      />,
+      groups,
+      { onNavigate: route },
+    );
+    await fireEvent.press(screen.getByRole('link', { name: 'Release notes' }));
+    expect(open).toHaveBeenCalledWith('https://example.org:8443/Draft%20notes');
+    expect(route).not.toHaveBeenCalled();
+    expect(openConversation).not.toHaveBeenCalled();
+  });
 });
 
 it('S8 does not route declarative or unsupported destinations', async () => {
@@ -225,29 +240,23 @@ it('S8 does not route declarative or unsupported destinations', async () => {
   expect(open.mock.calls).toEqual([[{ id: 'release' }], [{ id: 'release' }]]);
 });
 
-it('S8 keeps a malformed HTTP destination on the native open action', async () => {
-  const { URL: NativeURL } = jest.requireActual<{ URL: typeof URL }>(
-    'react-native/Libraries/Blob/URL',
-  );
-  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'URL');
-  const href = 'https://example.com:99999/help';
-  expect(new NativeURL(href).origin).toBe('https://example.com:99999');
-  Object.defineProperty(globalThis, 'URL', { configurable: true, value: NativeURL });
-  try {
-    const open = jest.fn();
-    const route = jest.fn();
-    await renderNavigation(
-      <KiConversationList items={[{ ...items[0], href }]} onKiOpenConversation={open} />,
-      groups,
-      { onNavigate: route },
-    );
-    await fireEvent.press(action('Release notes'));
-    expect(open.mock.calls).toEqual([[{ id: 'release' }]]);
-    expect(route).not.toHaveBeenCalled();
-  } finally {
-    if (descriptor) Object.defineProperty(globalThis, 'URL', descriptor);
-  }
-});
+it.each(['https://example.com:99999/help', 'https://xn--a.example/help'])(
+  'S8 keeps the malformed destination %s on the native open action',
+  async (href) => {
+    await withNativeURL(async () => {
+      const open = jest.fn();
+      const route = jest.fn();
+      await renderNavigation(
+        <KiConversationList items={[{ ...items[0], href }]} onKiOpenConversation={open} />,
+        groups,
+        { onNavigate: route },
+      );
+      await fireEvent.press(action('Release notes'));
+      expect(open.mock.calls).toEqual([[{ id: 'release' }]]);
+      expect(route).not.toHaveBeenCalled();
+    });
+  },
+);
 
 it('S9 includes metadata in the native name independently of VoiceOver hints', async () => {
   await renderNavigation(

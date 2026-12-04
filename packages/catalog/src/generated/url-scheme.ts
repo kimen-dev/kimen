@@ -34,31 +34,18 @@ export function offendingScheme(value: string): string | null {
   return SUPPORTED_SCHEMES.has(scheme) ? null : scheme;
 }
 
-/**
- * An unambiguous absolute HTTP(S) URL, or null. An absolute
- * URL must start with http:// or https:// and cannot contain inner whitespace
- * or control characters. The browser's URL parser resolves its origin.
- */
+/** Require an explicit HTTP(S) URL without embedded spaces or controls. */
+export function absoluteHttpInput(value: string): string | undefined {
+  if (/[\u007f-\u009f]/u.test(value)) return;
+  return /^[\p{Cc} ]*(https?:\/\/[^\p{Cc} ]*)[\p{Cc} ]*$/iu.exec(value)?.[1];
+}
+
+/** An unambiguous absolute HTTP(S) URL parsed by the browser. */
 export function absoluteHttpUrl(value: string): URL | null {
-  let start = 0;
-  let end = value.length;
-  while (start < end && value.charCodeAt(start) <= 0x20) {
-    start += 1;
-  }
-  while (end > start && value.charCodeAt(end - 1) <= 0x20) {
-    end -= 1;
-  }
-  const trimmed = value.slice(start, end);
-  for (const character of trimmed) {
-    if (isControlOrSpace(character.codePointAt(0) ?? 0)) {
-      return null;
-    }
-  }
-  if (!/^https?:\/\//iu.test(trimmed)) {
-    return null;
-  }
+  const input = absoluteHttpInput(value);
+  if (!input) return null;
   try {
-    return new URL(trimmed);
+    return new URL(input);
   } catch {
     return null;
   }
@@ -67,6 +54,17 @@ export function absoluteHttpUrl(value: string): URL | null {
 /** Origin of an absolute HTTP(S) resource. */
 export function absoluteHttpOrigin(value: string): string | null {
   return absoluteHttpUrl(value)?.origin ?? null;
+}
+
+/** Quote spaces in the tail of a single navigation URL before policy validation. */
+export function escapeHttpPathSpaces(value: string): string {
+  const authority = /^https?:\/\/[^/\\?#]*/iu.exec(value)?.[0];
+  return authority ? authority + value.slice(authority.length).replaceAll(' ', '%20') : value;
+}
+
+/** Serialize one absolute HTTP(S) destination for a link. */
+export function absoluteHttpDestination(value: string): string | undefined {
+  return absoluteHttpUrl(escapeHttpPathSpaces(value))?.href;
 }
 
 /** Absolute, credential-free HTTPS URL for a sandboxed artifact preview. */

@@ -73,6 +73,10 @@ interface TextFieldProps {
   readonly customError?: string | undefined;
   readonly maxlength?: number | undefined;
   readonly maxlengthMode?: 'soft' | 'hard' | undefined;
+  readonly limitEdit?: ((draft: string, input: string) => string) | undefined;
+  readonly rememberSelection?:
+    | ((text: string, range: { start: number; end: number }) => void)
+    | undefined;
   readonly minlength?: number | undefined;
   readonly maxlengthErrorText?: string | undefined;
   readonly showCount: boolean;
@@ -115,13 +119,14 @@ export function TextField(options: TextFieldProps): ReactElement {
   const editable = !disabled && !options.readonly;
   const multiline = options.rows !== undefined;
   const max = normalizeLengthLimit(options.maxlength);
-  // Android applies the same filter to host writes. Give existing drafts room
-  // to display, and lower the cap as the draft shrinks back to the maximum.
+  const hardLimit = tag === 'ki-textarea' && options.maxlengthMode === 'hard' ? max : undefined;
+  // Android also filters controlled value writes. Suspend its length filter
+  // for an over-limit draft and enforce the configured limit on edits below.
   const nativeMax =
     tag !== 'ki-textarea'
       ? max
-      : options.maxlengthMode === 'hard' && max !== undefined
-        ? Math.max(max, draft.length)
+      : hardLimit !== undefined && draft.length <= hardLimit
+        ? hardLimit
         : undefined;
   const min = normalizeLengthLimit(options.minlength);
   const over = max !== undefined && draft.length > max;
@@ -196,7 +201,8 @@ export function TextField(options: TextFieldProps): ReactElement {
   const readOnlyValue =
     androidReadonly && options.secureTextEntry ? '•'.repeat(draft.length) : draft;
 
-  function edit(next: string): void {
+  function edit(input: string): void {
+    const next = options.limitEdit?.(draft, input) ?? input;
     if (!editable || next === draft) return;
     custom.withdraw();
     setEditSession({ start: editSession?.start ?? settled, text: next });
@@ -286,6 +292,12 @@ export function TextField(options: TextFieldProps): ReactElement {
             multiline={multiline}
             submitBehavior={multiline ? 'newline' : 'blurAndSubmit'}
             onChangeText={edit}
+            onSelectionChange={
+              options.rememberSelection &&
+              (({ nativeEvent }) => {
+                options.rememberSelection?.(draft, nativeEvent.selection);
+              })
+            }
             onFocus={() => {
               setFocused(true);
             }}

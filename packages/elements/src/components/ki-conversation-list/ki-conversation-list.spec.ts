@@ -69,8 +69,9 @@ it('S8 recognizes HTTP destinations with valid authorities', () => {
     'https://[::1]:8080/help',
     'https://münich.example/help',
     'https://%65xample.com/help',
+    'https://example.com/Draft notes',
   ]) {
-    expect(conversationHref({ ...item, href }, true)).toBe(href);
+    expect(conversationHref({ ...item, href }, true)).toBe(new URL(href).href);
   }
   for (const href of [
     'https://example.com:99999/help',
@@ -78,6 +79,7 @@ it('S8 recognizes HTTP destinations with valid authorities', () => {
     'https://[::22222]/help',
     'https://999.0.0.1/help',
     'https://:443/help',
+    'https://xn--a.example/help',
   ]) {
     expect(conversationHref({ ...item, href }, true)).toBeUndefined();
   }
@@ -85,7 +87,10 @@ it('S8 recognizes HTTP destinations with valid authorities', () => {
 
 it('S8 preserves literal paths and the last authority separator in valid destinations', () => {
   const item = { id: 'release', title: 'Release notes', updated: 0 };
-  for (const href of ['123:release', 'draft%20notes:release', 'https://a@b@example.com/release']) {
+  for (const href of ['123:release', 'draft%20notes:release']) {
     expect(conversationHref({ ...item, href }, true)).toBe(href);
   }
+  expect(conversationHref({ ...item, href: 'https://a@b@example.com/release' }, true)).toBe(
+    'https://a%40b@example.com/release',
+  );
 });

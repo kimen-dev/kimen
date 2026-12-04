@@ -212,11 +212,27 @@ it('S8: leaves JSON destinations and unsupported typed destinations as open butt
     ['Script destination', ' java\tscript:invalid'],
     ['Protocol-relative destination', '//example.org/chart'],
     ['Out-of-range port', 'https://example.com:99999/help'],
+    ['Invalid hostname label', 'https://xn--a.example/help'],
   ] as const) {
     history.items = [{ ...chart, title, href }];
     await expect.element(page.getByRole('button', { name: title, exact: true })).toBeVisible();
     expect(history.shadowRoot?.querySelector('a')).toBeNull();
   }
+});
+
+it('S8: uses the normalized address of a typed link', async () => {
+  const history = mount();
+  history.items = [
+    {
+      id: 'release',
+      title: 'Release notes',
+      updated: Date.now(),
+      href: 'https://example.com/Draft notes',
+    },
+  ];
+  await expect
+    .element(page.getByRole('link', { name: 'Release notes', exact: true }))
+    .toHaveAttribute('href', 'https://example.com/Draft%20notes');
 });
 
 it('S9: shows plain metadata and describes the title without renaming it', async () => {
