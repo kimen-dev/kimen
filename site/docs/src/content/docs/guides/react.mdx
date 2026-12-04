@@ -321,11 +321,12 @@ React, use the corresponding camel-case props.
 ## Explain hard and soft length limits
 
 `KiInput` forwards `maxlength` to its native input, which limits
-typing and pasting. `KiTextarea` preserves an over-limit draft and
-blocks form submission until the text fits. Set `help-text` on both
-to tell users the limit before they edit. The help is associated with
-the field as its description. A displayed validation error can take
-its place.
+typing and pasting. By default, `KiTextarea` preserves an over-limit draft and
+blocks form submission until the text fits. Set `maxlength-mode="hard"` in HTML
+or `maxlengthMode="hard"` on the React wrapper to cap textarea typing and
+pasting. Set `help-text` on both fields to tell users the limit before they
+edit. The help is associated with the field as its description. A displayed
+validation error can take its place.
 
 ```html
 <form>
