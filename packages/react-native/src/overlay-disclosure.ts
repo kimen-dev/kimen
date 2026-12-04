@@ -11,14 +11,14 @@ export function prepareOverlayDisclosure(
   element: ReactElement<TriggerProps>,
   pilot: boolean,
   expanded: boolean,
-  activate: () => void,
+  requestOpen: (open: boolean) => void,
 ): ReactElement<TriggerProps> {
   const original = element.props;
   const loading = pilot && original.accessibilityState?.busy === true;
   const unavailable = loading || isOverlayPressDisabled(original);
   const clearExpanded = unavailable && Platform.OS === 'android';
   const disclosure = disclosureActions(expanded, unavailable, (requested) => {
-    if (requested !== expanded) activate();
+    if (requested !== expanded) requestOpen(requested);
   });
   const extraActions =
     disclosure &&

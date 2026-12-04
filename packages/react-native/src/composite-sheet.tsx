@@ -133,9 +133,9 @@ export function CompositeSheet({
     closing.current = true;
     setOpen(false);
   };
-  const toggle = () => {
-    if (open) close();
-    else setOpen(true);
+  const requestOpen = (next: boolean) => {
+    if (next) setOpen(true);
+    else close();
   };
   const name = label ?? (external ? trigger.props.accessibilityLabel : undefined);
 
@@ -146,8 +146,10 @@ export function CompositeSheet({
           anchorRef={anchor.ref}
           triggerRef={ownRef}
           onLayout={anchor.measure}
-          prepare={(control, pilot) => prepareOverlayDisclosure(control, pilot, open, toggle)}
-          onActivate={toggle}
+          prepare={(control, pilot) => prepareOverlayDisclosure(control, pilot, open, requestOpen)}
+          onActivate={() => {
+            requestOpen(!open);
+          }}
         >
           {trigger}
         </Trigger>

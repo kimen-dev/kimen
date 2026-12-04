@@ -5,6 +5,7 @@ import { tokens as popoverMaterial } from '@kimen/react-native/theme/material3/k
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform, Pressable, Text, TextInput } from 'react-native';
+import type { AccessibilityActionEvent } from 'react-native';
 
 import { KiPopover } from '@kimen/react-native/ki-popover';
 import type { KiPopoverProps } from '@kimen/react-native/ki-popover';
@@ -58,6 +59,21 @@ it('S1 S2 S6 composes trigger activation and closes once from the outside', asyn
   await act(complete);
   expect(close).toHaveBeenCalledTimes(1);
   expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: false });
+});
+
+it('S1 S2 applies repeated Android Expand requests made before the next render', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await renderOverlay(popover());
+  const handler = action('Filters').props.onAccessibilityAction as (
+    event: AccessibilityActionEvent,
+  ) => void;
+  const event = { nativeEvent: { actionName: 'expand' } } as AccessibilityActionEvent;
+  await act(() => {
+    handler(event);
+    handler(event);
+  });
+  expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: true });
+  expect(modalContainer().props.accessibilityLabel).toBe(label);
 });
 
 it('S2 emits a completion for each iOS dismissal across a rapid reopen', async () => {
