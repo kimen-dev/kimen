@@ -79,6 +79,19 @@ it('S2 emits a completion for each iOS dismissal across a rapid reopen', async (
   expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: false });
 });
 
+it('S2 only calls the public close callback when a host spreads overlay props', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const hostProps = { onClosed: jest.fn(), onKiClose: jest.fn() };
+  await renderOverlay(<KiPopover for={trigger()} {...hostProps} />);
+  await fireEvent.press(action('Filters'));
+  const complete = modal().props.onDismiss as () => void;
+  await fireEvent(modalContainer(), 'accessibilityEscape');
+  expect(hostProps.onKiClose).not.toHaveBeenCalled();
+  await act(complete);
+  expect(hostProps.onKiClose).toHaveBeenCalledTimes(1);
+  expect(hostProps.onClosed).not.toHaveBeenCalled();
+});
+
 it('S3 S4 S11 exposes focus entry on presentation and closes from native escape', async () => {
   const close = jest.fn();
   const open = jest.fn();

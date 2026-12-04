@@ -7,7 +7,7 @@ import { DisclosureAction } from './ai-disclosure.js';
 import { sourceFields } from './ai-source.js';
 import { resolveKiCitationProps } from './generated/ki-citation.js';
 import type { KiCitationProps } from './generated/ki-citation.js';
-import { DisclosurePopover } from './popover-disclosure.js';
+import { DisclosurePopover } from './popover-view.js';
 import { navigateNative } from './navigation.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 

@@ -7,7 +7,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiAiLabelProps } from './generated/ki-ai-label.js';
 import type { KiAiLabelProps } from './generated/ki-ai-label.js';
-import { DisclosurePopover } from './popover-disclosure.js';
+import { DisclosurePopover } from './popover-view.js';
 import { OverlayAction } from './overlay-content.js';
 import { useComponentTheme } from './theme-context.js';
 
