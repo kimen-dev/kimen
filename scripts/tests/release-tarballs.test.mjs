@@ -1,4 +1,5 @@
 // @spec:018-project-integrity-hardening#S8
+// @spec:018-project-integrity-hardening#S6
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -8,7 +9,7 @@ import test from 'node:test';
 
 const root = new URL('../../', import.meta.url);
 
-test('S8 the local suite checks both offline consumers and CI can validate tarballs on its own', async (t) => {
+test('S6 and S8 the local dry run checks both consumers in the required release engines', async (t) => {
   const checkout = await mkdtemp(join(tmpdir(), 'kimen-tarball-gate-'));
   t.after(() => rm(checkout, { recursive: true, force: true }));
   const workflow = await readFile(new URL('.github/workflows/ci.yml', root), 'utf8');
@@ -92,7 +93,9 @@ test('S8 the local suite checks both offline consumers and CI can validate tarba
   await writeFile(
     join(release, 'packed-consumer.mjs'),
     `import { appendFileSync } from 'node:fs';
-      appendFileSync(${JSON.stringify(calls)}, JSON.stringify(['chromium', ...process.argv.slice(2)]) + '\\n');`,
+      const engine = process.env.KIMEN_BROWSER_ENGINE;
+      appendFileSync(${JSON.stringify(calls)}, JSON.stringify([engine, ...process.argv.slice(2)]) + '\\n');
+      if (engine === 'firefox') process.exitCode = 9;`,
   );
   const cache = options.env.KIMEN_CONSUMER_CACHE_DIR;
   const offline = spawnSync('bash', ['scripts/gates/gates-suite.sh'], options);
@@ -119,4 +122,29 @@ test('S8 the local suite checks both offline consumers and CI can validate tarba
     cache,
   ]);
   assert.doesNotMatch(offline.stdout, /── GATE test-browser/u);
+
+  // S6 checks the same immutable archive even after the Firefox probe fails.
+  await writeFile(calls, '');
+  const releaseCandidate = join(checkout, 'release-candidate');
+  const releaseMode = spawnSync(
+    'bash',
+    ['scripts/gates/gates-tarballs.sh', '--release', releaseCandidate, cache],
+    options,
+  );
+  assert.equal(releaseMode.status, 9, releaseMode.stderr);
+  const workflowRelease = await readFile(new URL('.github/workflows/release.yml', root), 'utf8');
+  const engines = /engine: \[([^\]]+)\]/u.exec(workflowRelease)[1].split(', ');
+  assert.deepEqual(
+    (await readFile(calls, 'utf8')).trim().split('\n').map(JSON.parse).slice(1),
+    engines.map((engine) => [
+      engine,
+      '--archive',
+      join(releaseCandidate, 'candidate.tar'),
+      '--sha256',
+      'digest',
+      '--cache-dir',
+      cache,
+    ]),
+  );
+  assert.match(releaseMode.stdout, /chromium.*exit 0[\s\S]*firefox.*exit 9[\s\S]*webkit.*exit 0/u);
 });
