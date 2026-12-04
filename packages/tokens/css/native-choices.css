@@ -134,6 +134,7 @@ label[data-ki-choice]:where(:not([hidden])) {
   position: relative;
   display: inline-flex;
   align-items: center;
+  vertical-align: middle;
   box-sizing: border-box;
   max-inline-size: 100%;
   overflow-wrap: anywhere;
@@ -148,12 +149,19 @@ label[data-ki-choice]:where(:not([hidden])) {
   font-weight: var(--_ki-native-choice-label-weight, var(--ki-typography-weight-body-medium));
 }
 
+/* Adjacent choices keep a gap even when their labels have no separating text node. */
+label[data-ki-choice]:has(+ :where(label[data-ki-choice]:not([hidden]))) {
+  margin-inline-end: var(--ki-space-md);
+}
+
 label[data-ki-choice="checkbox"] > input[type="checkbox"]:has(+ [data-ki-indicator]),
 label[data-ki-choice="radio"] > input[type="radio"]:has(+ [data-ki-indicator]),
 label[data-ki-choice="switch"] > input[type="checkbox"][role="switch"]:has(+ [data-ki-indicator]) {
   position: absolute;
+  box-sizing: border-box;
   inline-size: var(--ki-density-target-min);
   block-size: var(--ki-density-target-min);
+  inset-block-start: calc((100% - var(--ki-density-target-min)) / 2);
   inset-inline-start: 0;
   margin: 0;
   opacity: 0;

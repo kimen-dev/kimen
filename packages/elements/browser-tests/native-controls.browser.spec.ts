@@ -219,6 +219,38 @@ it('S3 paints checked choices and honors a disabled fieldset', () => {
   expect(restricted.checked).toBe(true);
 });
 
+it.each(['checkbox', 'radio', 'switch'] as const)(
+  'S3 centers the %s options and spaces adjacent labels without whitespace',
+  (kind) => {
+    const type = kind === 'radio' ? 'radio' : 'checkbox';
+    const role = kind === 'switch' ? 'role="switch"' : '';
+    const option = (size: 'sm' | 'md', state: string, label: string) =>
+      `<label data-ki-choice="${kind}" data-ki-size="${size}"><input type="${type}" name="choice" ${role} ${state}><span data-ki-indicator aria-hidden="true"></span>${label}</label>`;
+    const region = mount(option('sm', 'checked', 'First') + option('md', 'disabled', 'Second'));
+    const first = select(region, 'label:first-child');
+    const second = select(region, 'label:last-child');
+    const center = (rect: DOMRect) => rect.top + rect.height / 2;
+    const firstBox = first.getBoundingClientRect();
+    const secondBox = second.getBoundingClientRect();
+    expect(Math.abs(center(firstBox) - center(secondBox))).toBeLessThanOrEqual(1);
+    expect(secondBox.left - firstBox.right).toBeGreaterThanOrEqual(7.5);
+
+    for (const label of [first, second]) {
+      const text = label.lastChild;
+      if (!(text instanceof Text)) throw new TypeError('Expected bare choice label text');
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const textCenter = center(range.getBoundingClientRect());
+      for (const selector of ['input', '[data-ki-indicator]']) {
+        const control = select(label, selector);
+        expect(Math.abs(center(control.getBoundingClientRect()) - textCenter)).toBeLessThanOrEqual(
+          2,
+        );
+      }
+    }
+  },
+);
+
 it('S3 pressed choices and filters use their active palette while the pointer hovers', async () => {
   const region = mount();
   await browserCommands.emulateReducedMotion('reduce');
