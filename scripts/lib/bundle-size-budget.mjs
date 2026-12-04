@@ -493,6 +493,17 @@ const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
   mcpServer: { raw: 806, brotli: 322 },
 };
 
+// Form default activation, dialog focus and Select ARIA run in the shared web
+// bundles. Measured with bundled zlib, MCP Apps is 1,988,861 B raw, MCP startup
+// is 4,431,637 B raw and the full-sheet ten-component page is 61,066 B Brotli.
+// These deltas leave 64 B above each measurement. The per-component Brotli
+// exceptions in component.json use the same headroom for affected bundles.
+const FORMS_DIALOG_SELECT_SHARED_DELTAS = {
+  mcpApps: { raw: 1035 },
+  mcpServer: { raw: 1034 },
+  fullSheetPages: { tenComponents: 182 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -536,6 +547,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_NAVIGATION_B_SHARED_DELTAS,
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
+    FORMS_DIALOG_SELECT_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
