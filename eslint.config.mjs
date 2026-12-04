@@ -156,19 +156,6 @@ export default tseslint.config(
     },
   },
   {
-    // The native build admits only generated glyph geometry and binds its own registry.
-    files: ['packages/react-native/src/**/*.{ts,tsx}'],
-    rules: {
-      '@nx/enforce-module-boundaries': [
-        'error',
-        {
-          ...moduleBoundaries,
-          allow: [...moduleBoundaries.allow, '^\\.\\./\\.\\./elements/icons/[a-z][a-z0-9-]*\\.js$'],
-        },
-      ],
-    },
-  },
-  {
     // Build-time access to the web token compiler. Native view sources keep the regular boundaries.
     files: ['packages/react-native/scripts/tokens/*.mjs'],
     rules: {
@@ -180,22 +167,6 @@ export default tseslint.config(
             ...moduleBoundaries.allow,
             '^\\.\\./\\.\\./\\.\\./tokens/(?:style-dictionary\\.config|scripts/(?:component-sheets|theme-stylesheet))\\.mjs$',
           ],
-        },
-      ],
-    },
-  },
-  {
-    // By-name glyph registrations go through the native build's reviewed source boundary.
-    files: [
-      'packages/react-native/src/ki-meter.tsx',
-      'packages/react-native/src/ki-pagination.tsx',
-    ],
-    rules: {
-      '@nx/enforce-module-boundaries': [
-        'error',
-        {
-          ...moduleBoundaries,
-          allow: [...moduleBoundaries.allow, '^\\.\\./\\.\\./elements/icons/[a-z][a-z0-9-]*\\.js$'],
         },
       ],
     },

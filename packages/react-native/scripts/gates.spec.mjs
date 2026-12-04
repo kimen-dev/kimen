@@ -7,16 +7,26 @@ import ts from 'typescript';
 import { afterEach, expect, it } from 'vitest';
 import budgets from '../size-budgets.json' with { type: 'json' };
 
-it('resolves registered glyph imports to their declaration in the native typecheck', () => {
-  const config = fileURLToPath(new URL('../tsconfig.json', import.meta.url));
-  const { options } = ts.getParsedCommandLineOfConfigFile(config, {}, ts.sys);
-  const importer = fileURLToPath(new URL('../src/ki-checkbox.tsx', import.meta.url));
-  const { resolvedModule } = ts.resolveModuleName('#kimen-glyph/check', importer, options, ts.sys);
+it.each(['ki-checkbox', 'ki-meter', 'ki-pagination'])(
+  'resolves registered glyph imports in %s to their declaration in the native typecheck',
+  (tag) => {
+    const config = fileURLToPath(new URL('../tsconfig.json', import.meta.url));
+    const { options } = ts.getParsedCommandLineOfConfigFile(config, {}, ts.sys);
+    const importer = fileURLToPath(new URL(`../src/${tag}.tsx`, import.meta.url));
+    const imports = ts.preProcessFile(readFileSync(importer, 'utf8'), true).importedFiles;
+    const glyphs = imports.filter(({ fileName }) =>
+      /(?:^#kimen-glyph\/|\/elements\/icons\/)/u.test(fileName),
+    );
 
-  expect(resolvedModule?.resolvedFileName).toBe(
-    fileURLToPath(new URL('../../elements/icons/_glyph.d.ts', import.meta.url)),
-  );
-});
+    expect(glyphs.length).toBeGreaterThan(0);
+    for (const { fileName } of glyphs) {
+      const { resolvedModule } = ts.resolveModuleName(fileName, importer, options, ts.sys);
+      expect(resolvedModule?.resolvedFileName).toBe(
+        fileURLToPath(new URL('../../elements/icons/_glyph.d.ts', import.meta.url)),
+      );
+    }
+  },
+);
 
 const roots = [];
 afterEach(() => {
