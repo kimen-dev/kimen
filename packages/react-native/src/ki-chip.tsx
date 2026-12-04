@@ -7,6 +7,7 @@ import type { ReactElement } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { ChipGroupItemContext } from './chip-group-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { FormFocusRing } from './form-focus-ring.js';
@@ -258,3 +259,5 @@ export function KiChip(props: KiChipProps): ReactElement | null {
     </View>
   );
 }
+
+canonicalGenUiViews.set(KiChip, 'ki-chip');

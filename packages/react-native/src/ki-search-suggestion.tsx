@@ -6,6 +6,7 @@ import { use, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { ChoiceRow } from './choice-row.js';
 import { formPressed } from './form-contrast.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
@@ -109,3 +110,5 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
     </View>
   );
 }
+
+canonicalGenUiViews.set(KiSearchSuggestion, 'ki-search-suggestion');
