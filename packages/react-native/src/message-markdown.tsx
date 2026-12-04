@@ -67,14 +67,15 @@ const defaults = {
 export function MessageMarkdown({
   source,
   streaming,
-  ink,
+  body,
 }: {
   source: string;
   streaming: boolean | undefined;
-  ink: string;
+  body: { color: string; fontFamily: string; fontSize: number; textAlign: 'center' | 'auto' };
 }) {
   const context = useThemeContext();
   const { value } = context;
+  const { color, ...text } = body;
   const groups = new Map(context.groups);
   const componentTokens = {};
   // Keep the existing Message theme setup valid and preserve authored overrides.
@@ -91,7 +92,11 @@ export function MessageMarkdown({
         groups,
         value: {
           ...value,
-          tokens: { ...componentTokens, 'ki-markdown-fg': ink, ...value.tokens },
+          tokens: { ...componentTokens, 'ki-markdown-fg': color, ...value.tokens },
+          typography: {
+            ...value.typography,
+            'body-2': { ...value.typography['body-2'], ...text },
+          },
         },
       }}
     >

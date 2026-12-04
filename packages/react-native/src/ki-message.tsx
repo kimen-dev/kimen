@@ -97,6 +97,7 @@ export function KiMessage(props: KiMessageProps) {
     ? tokens['ki-typography-size-caption-2']
     : tokens['ki-typography-size-body'];
   const text = { color: ink, fontSize, fontFamily: tokens['ki-typography-family-body'] };
+  const body = { ...text, textAlign: event ? 'center' : 'auto' } as const;
   const pressedInk = formInk(tokens, ink, surface);
 
   function glyph(glyphName: string, glyphInk: string) {
@@ -218,13 +219,9 @@ export function KiMessage(props: KiMessageProps) {
         >
           {event && !!iconName && glyph(iconName, ink)}
           {markdown ? (
-            <MessageMarkdown source={markdown} streaming={streaming} ink={ink} />
+            <MessageMarkdown source={markdown} streaming={streaming} body={body} />
           ) : (
-            nativeContent(children, {
-              ...text,
-              flexShrink: 1,
-              textAlign: event ? 'center' : 'auto',
-            })
+            nativeContent(children, { ...body, flexShrink: 1 })
           )}
           {streaming && (
             <View

@@ -42,6 +42,19 @@ it('S1 S2 S9 S11 S12 S14 renders role-specific content, author and custom action
   expect(screen.getByText('Copy')).toBeOnTheScreen();
 });
 
+it('S1 keeps the role-specific typography for message bodies', async () => {
+  await renderNavigation(
+    <KiConversation>
+      <KiMessage messageRole="user">Build status?</KiMessage>
+      <KiMessage messageRole="event">Searched</KiMessage>
+    </KiConversation>,
+    messageGroups,
+    { tokens: { 'ki-typography-size-body': 17, 'ki-typography-size-caption-2': 11 } },
+  );
+  expect(screen.getByText('Build status?')).toHaveStyle({ fontSize: 17 });
+  expect(screen.getByText('Searched')).toHaveStyle({ fontSize: 11, textAlign: 'center' });
+});
+
 it('S10 S13 streams a static caret and queues one full reply on completion', async () => {
   const spoken = announce();
   const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
