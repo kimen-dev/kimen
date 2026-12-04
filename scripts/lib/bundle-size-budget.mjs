@@ -493,6 +493,14 @@ const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
   mcpServer: { raw: 806, brotli: 322 },
 };
 
+// ToolCall disclosure and CodeBlock clipboard changes carry into the MCP bundles.
+// With bundled zlib, MCP Apps measures 1,988,413 B raw and MCP startup measures
+// 4,431,342 B raw and 757,201 B Brotli. Allow 64 B above each overrun.
+const TOOL_CALL_AND_CLIPBOARD_SHARED_DELTAS = {
+  mcpApps: { raw: 587 },
+  mcpServer: { raw: 739, brotli: 87 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -536,6 +544,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_NAVIGATION_B_SHARED_DELTAS,
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
+    TOOL_CALL_AND_CLIPBOARD_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

@@ -107,8 +107,10 @@ export const packageContentRules = Object.freeze({
     // With bundled zlib the tarball measures 1_367_152 B packed and 5_555_080 B unpacked.
     // F3 and spec 308 together measure 1_368_638 B packed and 5_559_557 B
     // unpacked. With spec 305, the merged candidate measures 1_368_734 B
-    // packed and 5_559_774 B unpacked. Keep 64 B above the unpacked size.
-    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_559_838 }),
+    // packed and 5_559_774 B unpacked. ToolCall and clipboard additions bring
+    // it to 1_369_029 B packed with bundled zlib and 5_560_498 B unpacked.
+    // Keep 64 B above the measured unpacked size.
+    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_560_562 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
