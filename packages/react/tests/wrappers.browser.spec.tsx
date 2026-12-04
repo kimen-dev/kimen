@@ -216,6 +216,22 @@ describe('react wrapper', () => {
     expect(card.variant).toBe('default');
   });
 
+  it('S13 removes the class tokens supplied with non-breaking whitespace', async () => {
+    const element = createRef<ComponentRef<typeof KiCard>>();
+    mountOnce(
+      <KiCard ref={element} className={'tile\u00A0selected'}>
+        Report
+      </KiCard>,
+    );
+    await expect.poll(() => element.current?.classList.contains('hydrated')).toBe(true);
+    const card = element.current;
+    assert.exists(card);
+    card.classList.add('app-owned');
+
+    flushSync(() => root?.render(<KiCard>Report</KiCard>));
+    expect([...card.classList].sort()).toEqual(['app-owned', 'hydrated']);
+  });
+
   it('S13 hydrates initial presentation and preserves independent host classes', async () => {
     const activate = vi.fn();
     const error = vi.spyOn(console, 'error');

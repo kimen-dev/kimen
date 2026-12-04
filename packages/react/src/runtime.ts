@@ -58,7 +58,8 @@ export function createComponent<
     const listeners = useRef(new Map<string, EventListenerObject>());
     const previousClass = useRef('');
     const { className, class: legacyClass, ...rest } = props as Record<string, unknown>;
-    const nextClass = (className ?? legacyClass ?? '') as string;
+    const desired = classTokens((className ?? legacyClass ?? '') as string);
+    const nextClass = desired.join(' ');
     // Keep React's initial host values stable across renders. After the
     // first render the wrapper owns class tokens and Stencil reflects props.
     const initialHostProps = useRef<Record<string, string | undefined> | null>(null);
@@ -116,7 +117,6 @@ export function createComponent<
 
       // Stencil also owns classes on the host, including hydration and scope markers.
       if (previousClass.current !== nextClass) {
-        const desired = classTokens(nextClass);
         for (const token of classTokens(previousClass.current)) {
           if (!desired.includes(token)) node.classList.remove(token);
         }

@@ -56,4 +56,9 @@ describe('React wrapper server rendering', () => {
         '<ki-card class="legacy"></ki-card></main>',
     );
   });
+
+  it('S13 serializes the same class tokens the wrapper owns after mounting', () => {
+    const markup = renderToString(createElement(KiCard, { className: 'tile\u00A0selected' }));
+    expect(markup).toBe('<ki-card class="tile selected"></ki-card>');
+  });
 });
