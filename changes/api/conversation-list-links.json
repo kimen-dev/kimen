@@ -1,12 +1,12 @@
 {
-  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
   "baselineVersions": {
-    "@kimen/elements": "0.0.0"
+    "@kimen/elements": "0.9.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-conversation-list/properties/items": "965ffdcc02dd8a62bb4bf67c1c73d1902237ac479536744e60906d1e377cd8e8",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/KiConversationHistoryItem": "37da435bc0eaf1d25dff6397808333c625fac7dbc2a77043e067e9fe5d57b306",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiConversationHistoryItem": "37da435bc0eaf1d25dff6397808333c625fac7dbc2a77043e067e9fe5d57b306"
+    "/packages/@kimen~1elements/components/ki-conversation-list/properties/items/description": "3b36adfb5818e51629136caa4e9d9a7b9a624ed868fd70b47e5fa7850b726abb",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/KiConversationHistoryItem": "33a85202f44736177740b2ab01e6d3ceac50ce743243340b93b5ec22b236e43a",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiConversationHistoryItem": "33a85202f44736177740b2ab01e6d3ceac50ce743243340b93b5ec22b236e43a"
   },
   "packages": [
     "@kimen/elements"

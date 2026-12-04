@@ -69,11 +69,11 @@ anything else fails the gate. Internal DTCG type/default representation
 changes — and changes in how the stylesheets carry the same effective values —
 do not override this published CSS contract.
 
-Previous-release baselines live at
-`changes/api/baselines/<version>.json`, are committed from a protected release
-tag and retain their digest. In a shallow/offline checkout the checked-in
-baseline is authoritative. A missing baseline is allowed only for an explicit
-first-release declaration; it never silently becomes PATCH/N/A.
+The production gate reads the newest stable tag on protected main and verifies
+the snapshot digest across its index and component shards. The local Git
+repository must contain that release. Explicit historical baselines can use
+`changes/api/baselines/<version>.json`. A missing baseline is allowed only for
+an explicit first-release declaration.
 
 ## Active change declarations
 
@@ -87,7 +87,7 @@ directory level.
 {
   "schemaVersion": 2,
   "packages": ["@kimen/elements"],
-  "baselineVersions": { "@kimen/elements": "0.0.0" },
+  "baselineVersions": { "@kimen/elements": "0.9.0" },
   "baselineSha256": "<64-hex>",
   "deltas": {
     "/packages/@kimen~1elements/components/ki-button/properties/legacy": "<64-hex>"
@@ -106,7 +106,9 @@ deltas and its package versions match the protected baseline.
 
 Every public delta requires a matching fingerprint from a declaration whose
 release class meets its minimum. The highest matching class sets the release
-class for the combined candidate. A later declaration can cover an updated
+class for the combined candidate. Exact records present at the protected
+release tag are history. The next comparison uses that release's public
+surface and requires declarations for the new deltas. A later declaration can cover an updated
 value at the same path while older fingerprints at that path lose their
 authority. A declaration for a path that no longer differs from the protected
 baseline must be retired. Unknown unowned deltas and new frozen-root symbols

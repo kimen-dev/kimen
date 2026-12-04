@@ -1,15 +1,15 @@
 {
-  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
   "baselineVersions": {
-    "@kimen/elements": "0.0.0"
+    "@kimen/elements": "0.9.0"
   },
   "deltas": {
     "/packages/@kimen~1elements/components/ki-code-block/properties/writeClipboard": "9d56f1f42e6baeb4293d13321b60d7ef0312c98228926892538ff6e8bfdb32e9",
     "/packages/@kimen~1elements/components/ki-copy-button/properties/writeClipboard": "9d56f1f42e6baeb4293d13321b60d7ef0312c98228926892538ff6e8bfdb32e9",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "72eb5acfae259b065652e3594648321504d66e1be4f362a0b8e4804aa7e706c9",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "fca583559f6fa271bd9de2346a2b9df6b129925c9117d07ed2ada7b7915e4649",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "86f6ef111ffbb025ad01baf946b3e261c74fae0dcb37d41306cccaa2e79605ea",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "154c9683d88a827007ce1adbb4489219790e363de58be806cb39ce488c866550"
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5"
   },
   "packages": [
     "@kimen/elements"

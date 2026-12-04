@@ -6,9 +6,10 @@ The normative schema is
 
 ## Layout
 
-- `baselines/<version>.json` is the canonical snapshot of a protected release.
-  It is authoritative in shallow and offline checkouts and must never be
-  regenerated from a later worktree.
+- The production baseline comes from the newest stable tag on protected main.
+  The gate verifies its index and component shards together. A local run needs
+  that tag and its Git objects. `baselines/<version>.json` holds frozen snapshots
+  for explicit historical comparisons.
 - `<feature>.json` declares one public change. It records the protected
   baseline, affected packages, release class, rationale and exact delta
   fingerprints. The gate reads every declaration at this directory level.
@@ -61,8 +62,9 @@ When two branches change the same public member, resolve the source and
 regenerate it. Declare the resulting value if its fingerprint has changed.
 When reverting an unreleased delta to the protected baseline, retire the
 obsolete entry from the active declaration and archive the file if it has no
-remaining deltas. Archive completed declarations when advancing the protected
-release baseline.
+remaining deltas. An exact declaration already present at the protected
+release tag becomes history. Later edits need declarations against the new
+published baseline.
 
 ## Migrate a cumulative declaration
 
@@ -78,11 +80,11 @@ pnpm check:api
 
 The commit argument defaults to `ORIG_HEAD` after a merge. Use the explicit
 pre-merge branch tip after rebasing or amending. The command checks the legacy
-declaration against its original sealed candidate and copies its rationale
-and release class. Its output covers only missing deltas that match the
-original declaration. If source conflicts changed a declared delta during
-the merge, review the new behavior, retire the cumulative file to the
-archive and author a fresh declaration with `pnpm api:declare`.
+declaration against its sealed candidate and the current published baseline.
+Its output covers only matching deltas. If a release advanced the baseline
+or source conflicts changed a declared delta, review the new transition,
+retire the cumulative file to the archive and author a fresh declaration
+with `pnpm api:declare`.
 
 ## Bootstrap baseline 0.0.0
 

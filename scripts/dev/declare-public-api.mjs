@@ -12,11 +12,10 @@ import {
 } from '../gates/check-public-api.mjs';
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { createPublicApiDeclaration, evaluatePublicApiChange } from '../lib/public-api.mjs';
-import { readPublishedElementsSignatures } from '../lib/published-elements-namespaces.mjs';
+import { readPublishedApiRelease } from '../lib/published-elements-namespaces.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const directory = join(root, 'changes/api');
-const baselinePath = join(directory, 'baselines/0.0.0.json');
 const legacyCandidatePath = 'packages/elements/generated/public-api.json';
 const candidatePath = join(root, 'packages/elements/generated/public-api');
 
@@ -60,22 +59,19 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
   if (dirname(path) !== directory || !path.endsWith('.json')) {
     throw new Error('Declare a JSON file directly in changes/api');
   }
-  const [baseline, candidate] = await Promise.all([
-    readCanonicalJson('baseline', baselinePath),
-    readPublicApiCandidate(candidatePath),
-  ]);
+  const { baseline, publishedDeclarations } = readPublishedApiRelease(root);
+  const candidate = await readPublicApiCandidate(candidatePath);
   const declarations = await readPublicApiDeclarations(directory, {
     baseline,
+    publishedDeclarations,
     except: mode === 'migrate' ? path : undefined,
   });
-  const published = readPublishedElementsSignatures();
   const options = {
     baseline,
     candidate,
     declarations,
     release: releaseOrRef,
     reason,
-    ...published,
   };
   if (mode === 'migrate') {
     const declaration = await readCanonicalJson('legacy declaration', path);
@@ -89,7 +85,6 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
     baseline,
     candidate,
     declarations: [...declarations, declaration],
-    ...published,
     publishedTokens: await readPublishedTokenDeprecations(directory),
   });
   if (result.decision === 'blocked') throw new Error(result.reasons.join('\n'));
