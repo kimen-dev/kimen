@@ -7,7 +7,7 @@ import { KiMarkdown } from '@kimen/react-native/ki-markdown';
 import { KiMessage } from '@kimen/react-native/ki-message';
 import { act, screen } from '@testing-library/react-native';
 import { Suspense, use } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { markdownGroups } from './message-support.js';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { announce } from './support.js';
@@ -64,3 +64,37 @@ it('S10 announces the supplied source once while a custom Suspense fallback is v
   expect(screen.getByText('Build ready')).toBeOnTheScreen();
   expect(spoken.mock.calls).toEqual([['Build ready', { queue: true }]]);
 });
+
+it.each([undefined, 'Build ready'])(
+  'S10 uses only host-supplied speech or the localized notice for an opaque reply %s',
+  async (announcement) => {
+    const spoken = announce();
+    function CustomReply() {
+      return (
+        <View>
+          <Text>Build ready</Text>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Text>Internal note</Text>
+          </View>
+        </View>
+      );
+    }
+    const reply = (streaming: boolean) => (
+      <KiConversation replyAnnouncementLabel="Réponse de l’assistant">
+        <KiMessage
+          streaming={streaming}
+          {...(announcement === undefined ? {} : { announcement, announcementText: 'Old summary' })}
+        >
+          <CustomReply />
+        </KiMessage>
+      </KiConversation>
+    );
+    const view = await renderNavigation(reply(true), markdownGroups);
+    expect(screen.getByText('Build ready')).toBeOnTheScreen();
+    expect(screen.queryByText('Internal note')).toBeNull();
+    await view.rerender(navigationThemed(reply(false), markdownGroups));
+    expect(spoken.mock.calls).toEqual([
+      [announcement ?? 'Réponse de l’assistant', { queue: true }],
+    ]);
+  },
+);
