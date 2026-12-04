@@ -627,3 +627,34 @@ export const ssrAnchoredOverlays = defineBrowserCommand(
       return errors;
     }),
 );
+
+export const ssrFieldsets = defineBrowserCommand(async ({ page }, mode: 'disabled' | 'delayed') =>
+  withSsrFixture(page, mode, 'fieldsets', async ({ fixture, errors, release }) => {
+    const read = async () => {
+      const current = [];
+      for (const id of [
+        'disabled-input',
+        'disabled-checkbox',
+        'nested-input',
+        'later-input',
+        'legend-input',
+        'legend-checkbox',
+      ]) {
+        const host = fixture.locator(`#${id}`);
+        const field = host.locator('input');
+        const message = host.locator('[part="error"]');
+        current.push({
+          disabled: (await field.getAttribute('disabled')) !== null,
+          invalid: await field.getAttribute('aria-invalid'),
+          correction: (await message.isVisible()) ? await message.textContent() : null,
+        });
+      }
+      return current;
+    };
+    const first = await read();
+    if (mode === 'disabled') return { first, upgraded: null, errors };
+    release();
+    await waitForUpgrade(fixture, ['ki-input', 'ki-checkbox']);
+    return { first, upgraded: await read(), errors };
+  }),
+);

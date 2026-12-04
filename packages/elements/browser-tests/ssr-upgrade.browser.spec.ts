@@ -280,3 +280,29 @@ it.each(['disabled', 'delayed'] as const)(
     expect(await commands.ssrAnchoredOverlays(mode)).toEqual([]);
   },
 );
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrFieldsets: (mode: 'disabled' | 'delayed') => Promise<{
+      first: { disabled: boolean; invalid: string | null; correction: string | null }[];
+      upgraded: { disabled: boolean; invalid: string | null; correction: string | null }[] | null;
+      errors: string[];
+    }>;
+  }
+}
+
+it.each(['disabled', 'delayed'] as const)(
+  'S16: native fieldset rules govern shadow inputs in %s mode',
+  async (mode) => {
+    const expected = [
+      ...Array.from({ length: 4 }, () => ({ disabled: true, invalid: 'false', correction: null })),
+      { disabled: false, invalid: 'true', correction: 'Correct legend input' },
+      { disabled: false, invalid: 'true', correction: 'Correct legend checkbox' },
+    ];
+    expect(await commands.ssrFieldsets(mode)).toEqual({
+      first: expected,
+      upgraded: mode === 'delayed' ? expected : null,
+      errors: [],
+    });
+  },
+);

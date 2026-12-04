@@ -104,6 +104,21 @@ defineCustomElement();
 document.getElementById('script-sentinel').textContent = 'Enhanced';`;
 
 export const browserFixtures = {
+  fieldsets: {
+    document: fixtureDocument(
+      'fieldsets',
+      `<fieldset disabled="false">
+         <legend><ki-input id="legend-input" label="Legend input" custom-error="Correct legend input"></ki-input>
+           <ki-checkbox id="legend-checkbox" custom-error="Correct legend checkbox">Legend checkbox</ki-checkbox>
+           <fieldset disabled><ki-input id="nested-input" label="Nested input" custom-error="Hidden nested error"></ki-input></fieldset>
+         </legend>
+         <legend><ki-input id="later-input" label="Later legend" custom-error="Hidden later error"></ki-input></legend>
+         <ki-input id="disabled-input" label="Disabled input" custom-error="Hidden input error"></ki-input>
+         <ki-checkbox id="disabled-checkbox" custom-error="Hidden checkbox error">Disabled checkbox</ki-checkbox>
+       </fieldset>`,
+    ),
+    registration: lazyRegistration,
+  },
   'anchored-overlays': {
     document: fixtureDocument(
       'anchored-overlays',

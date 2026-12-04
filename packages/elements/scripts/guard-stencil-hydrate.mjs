@@ -33,6 +33,28 @@ export const guardStencilHydrate = {
       ],
       ['style = expandPartSelectors(style);', 'style = scopedStyleFor(style, scopeId2, false);'],
       [
+        'var computeMode = (elm) =>',
+        `var inheritsDisabledFieldset = (element) => {
+          for (let child = element, parent; (parent = child.parentElement); child = parent) {
+            if (parent.localName !== 'fieldset' || !parent.hasAttribute('disabled')) continue;
+            const firstLegend = Array.from(parent.children).find((sibling) => sibling.localName === 'legend');
+            if (child !== firstLegend) return true;
+          }
+          return false;
+        };
+        var computeMode = (elm) =>`,
+      ],
+      [
+        'endNewInstance();',
+        `endNewInstance();
+        // Server DOM has no formDisabledCallback. Initialize the same FACE
+        // state before connection, without invoking browser validity APIs.
+        if (cmpMeta.$flags$ & 64 && inheritsDisabledFieldset(elm)) {
+          const instance = hostRef.$lazyInstance$;
+          if ('formDisabled' in instance) instance.formDisabled = true;
+        }`,
+      ],
+      [
         'var scheduleUpdate = (hostRef, isInitialLoad) => {',
         `var failHydrateUpdate = (hostRef, error) => {
           const elm = hostRef.$hostElement$;

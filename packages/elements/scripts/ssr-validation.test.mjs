@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createFragment } from '@stencil/core/mock-doc';
 import { renderToString } from '../dist/hydrate/index.mjs';
+import { browserFixtures } from './ssr-fixtures.ts';
 
 test('S16: first-render input and checkbox expose the authored validation correction', async () => {
   for (const tag of ['ki-input', 'ki-checkbox']) {
@@ -87,5 +88,32 @@ test('S16: a textarea, switch, select and radio group announce authored errors o
     assert.ok(field, tag);
     assert.equal(message?.textContent?.trim(), authored, tag);
     assert.ok(field.getAttribute('aria-describedby')?.split(/\s+/u).includes(message.id), tag);
+  }
+});
+
+test('S16: disabled fieldsets suppress native editing and errors except in the first legend', async () => {
+  const { html } = await renderToString(browserFixtures.fieldsets.document, {
+    fullDocument: false,
+    removeUnusedStyles: false,
+  });
+  const output = createFragment(html);
+  for (const [id, disabled] of [
+    ['disabled-input', true],
+    ['disabled-checkbox', true],
+    ['nested-input', true],
+    ['later-input', true],
+    ['legend-input', false],
+    ['legend-checkbox', false],
+  ]) {
+    const shadow = output.querySelector(`#${id} > template`)?.content;
+    const field = shadow?.querySelector('input');
+    assert.ok(field, id);
+    assert.equal(field.hasAttribute('disabled'), disabled, id);
+    assert.equal(field.getAttribute('aria-invalid'), String(!disabled), id);
+    assert.equal(
+      Boolean(shadow.querySelector('[part="error"]')?.textContent?.trim()),
+      !disabled,
+      id,
+    );
   }
 });
