@@ -85,9 +85,7 @@ export interface KiTextareaProps {
    */
   labelHint?: string | undefined;
   /**
-   * Soft maximum in UTF-16 code units. Longer user edits and assigned values
-   * are preserved and fail form validation with `validity.tooLong`.
-   * When to use: let people revise an over-limit draft without losing text.
+   * Maximum length in UTF-16 code units. Longer values are kept and exposed as a length error. The application owns submission.
    */
   maxlength?: number | undefined;
   /**
@@ -98,6 +96,13 @@ export interface KiTextareaProps {
    * @defaultValue 'Shorten the text to fit the character limit.'
    */
   maxlengthErrorText?: string | undefined;
+  /**
+   * Controls how the maximum applies to user edits. Use `hard` to cap
+   * typing and pasting, or `soft` to let users revise longer text.
+   *
+   * @defaultValue 'soft'
+   */
+  maxlengthMode?: "hard" | "soft" | undefined;
   /**
    * Native minimum length in UTF-16 code units for a nonempty user edit.
    * When to use: require a minimum number of characters in an answer.
@@ -174,6 +179,7 @@ const KiTextareaDefaults = {
   appearance: "default",
   disabled: false,
   maxlengthErrorText: "Shorten the text to fit the character limit.",
+  maxlengthMode: "soft",
   readonly: false,
   required: false,
   rows: 2,
@@ -188,6 +194,7 @@ export function resolveKiTextareaProps(props: KiTextareaProps): KiTextareaProps 
     appearance: props.appearance === undefined ? KiTextareaDefaults.appearance : props.appearance,
     disabled: props.disabled === undefined ? KiTextareaDefaults.disabled : props.disabled,
     maxlengthErrorText: props.maxlengthErrorText === undefined ? KiTextareaDefaults.maxlengthErrorText : props.maxlengthErrorText,
+    maxlengthMode: props.maxlengthMode === undefined ? KiTextareaDefaults.maxlengthMode : props.maxlengthMode,
     readonly: props.readonly === undefined ? KiTextareaDefaults.readonly : props.readonly,
     required: props.required === undefined ? KiTextareaDefaults.required : props.required,
     rows: props.rows === undefined ? KiTextareaDefaults.rows : props.rows,

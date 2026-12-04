@@ -24168,7 +24168,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-conversation-list\n\nFind and manage previous assistant conversations.\n\nSet `current` to the open conversation ID and replace the `items` array when the application changes history. Dates use the local calendar. Search matches conversation titles. Press Enter to save an inline title change or Escape to cancel. Deletion requires a second, explicit choice.\n\n```html\n<ki-conversation-list label=\"Chats\" current=\"release\" searchable items='[{\"id\":\"release\",\"title\":\"Release notes\",\"updated\":\"2026-11-30T12:00:00Z\",\"pinned\":true},{\"id\":\"chart\",\"title\":\"Chart review\",\"updated\":\"2026-11-29T12:00:00Z\",\"running\":true}]'></ki-conversation-list>\n```\n"
+        "examples": "# Using ki-conversation-list\n\nFind and manage previous assistant conversations.\n\nSet `current` to the open conversation ID and replace the `items` array when the application changes history. Dates use the local calendar. Search matches conversation titles. Press Enter to save an inline title change or Escape to cancel. Deletion requires a second, explicit choice.\n\n```html\n<ki-conversation-list label=\"Chats\" current=\"release\" searchable items='[{\"id\":\"release\",\"title\":\"Release notes\",\"updated\":\"2026-11-30T12:00:00Z\",\"pinned\":true},{\"id\":\"chart\",\"title\":\"Chart review\",\"updated\":\"2026-11-29T12:00:00Z\",\"running\":true}]'></ki-conversation-list>\n```\n\nSet `href` on a typed item to make the row a link. Use `metadata` for optional plain text such as a date and author. Host code can merge another page by ID into the array. Search covers the loaded rows.\n\n```ts\nhistory.items = [\n  {\n    id: 'release',\n    title: 'Release notes',\n    updated: '2026-12-04T12:00:00Z',\n    href: '/chats/release',\n    metadata: '4 Dec · Ada',\n  },\n];\nhistory.current = 'release';\nhistory.readOnly = true;\n```\n\nA link follows its destination. Rows without a supported destination emit `ki-open-conversation`. Use the JavaScript `items` property for destinations. HTML and GenUI JSON items use open buttons.\n"
       },
       "props": [
         {
@@ -80024,7 +80024,7 @@
           "mutable": false,
           "attr": "maxlength",
           "reflectToAttr": true,
-          "docs": "Soft maximum in UTF-16 code units. Longer user edits and assigned values\nare preserved and fail form validation with `validity.tooLong`.\nWhen to use: let people revise an over-limit draft without losing text.",
+          "docs": "Maximum length in UTF-16 code units. In soft mode, longer edits are kept\nand fail form validation with `validity.tooLong`. Assigned values are\npreserved and validated in both modes.",
           "docsTags": [
             {
               "name": "minimum",
@@ -80069,6 +80069,43 @@
           "default": "'Shorten the text to fit the character limit.'",
           "values": [
             {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "maxlengthMode",
+          "type": "\"hard\" | \"soft\" | undefined",
+          "complexType": {
+            "original": "'soft' | 'hard'",
+            "resolved": "\"hard\" | \"soft\" | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "maxlength-mode",
+          "reflectToAttr": true,
+          "docs": "Controls how the maximum applies to user edits. Use `hard` to cap\ntyping and pasting, or `soft` to let users revise longer text.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'soft'"
+            }
+          ],
+          "default": "'soft'",
+          "values": [
+            {
+              "value": "hard",
+              "type": "string"
+            },
+            {
+              "value": "soft",
               "type": "string"
             },
             {

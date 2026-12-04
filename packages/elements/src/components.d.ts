@@ -7653,7 +7653,7 @@ export namespace Components {
          */
         "labelHint"?: string;
         /**
-          * Soft maximum in UTF-16 code units. Longer user edits and assigned values are preserved and fail form validation with `validity.tooLong`. When to use: let people revise an over-limit draft without losing text.
+          * Maximum length in UTF-16 code units. In soft mode, longer edits are kept and fail form validation with `validity.tooLong`. Assigned values are preserved and validated in both modes.
           * @minimum 0
           * @maximum 2147483647
          */
@@ -7663,6 +7663,11 @@ export namespace Components {
           * @default 'Shorten the text to fit the character limit.'
          */
         "maxlengthErrorText"?: string;
+        /**
+          * Controls how the maximum applies to user edits. Use `hard` to cap typing and pasting, or `soft` to let users revise longer text.
+          * @default 'soft'
+         */
+        "maxlengthMode"?: 'soft' | 'hard';
         /**
           * Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
           * @minimum 0
@@ -20685,7 +20690,7 @@ declare namespace LocalJSX {
          */
         "labelHint"?: string;
         /**
-          * Soft maximum in UTF-16 code units. Longer user edits and assigned values are preserved and fail form validation with `validity.tooLong`. When to use: let people revise an over-limit draft without losing text.
+          * Maximum length in UTF-16 code units. In soft mode, longer edits are kept and fail form validation with `validity.tooLong`. Assigned values are preserved and validated in both modes.
           * @minimum 0
           * @maximum 2147483647
          */
@@ -20695,6 +20700,11 @@ declare namespace LocalJSX {
           * @default 'Shorten the text to fit the character limit.'
          */
         "maxlengthErrorText"?: string;
+        /**
+          * Controls how the maximum applies to user edits. Use `hard` to cap typing and pasting, or `soft` to let users revise longer text.
+          * @default 'soft'
+         */
+        "maxlengthMode"?: 'soft' | 'hard';
         /**
           * Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
           * @minimum 0
@@ -23838,6 +23848,7 @@ declare namespace LocalJSX {
     interface KiTextareaAttributes {
         "appearance": 'default' | 'outlined' | 'filled';
         "maxlength": number;
+        "maxlengthMode"?: 'soft' | 'hard';
         "minlength": number;
         "showCount": boolean;
         "maxlengthErrorText": string;

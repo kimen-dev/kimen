@@ -7568,9 +7568,18 @@
         "matrix": "280-react-native-forms",
         "heading": "ki-textarea",
         "spec": "004-ki-textarea"
+      },
+      {
+        "matrix": "280-react-native-forms",
+        "heading": "ki-textarea length modes",
+        "spec": "112-input-variants"
       }
     ],
     "memberGuidance": {
+      "prop:maxlength": {
+        "text": "Maximum length in UTF-16 code units. Longer values are kept and exposed as a length error. The application owns submission.",
+        "reason": "Describe validation on the native platform."
+      },
       "prop:required": {
         "text": "Adds the localized labelHint to the accessible name. The English fallback is \u201c(required)\u201d.",
         "reason": "Describe the native required instruction without a platform-specific trait."

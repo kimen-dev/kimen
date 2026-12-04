@@ -54,3 +54,12 @@ function Attachment({ file }: { file: KiNativeFormFile | undefined }) {
 ```
 
 Supply the form token group. In schema mode, the controller validates and reads schema values while editors are loading. Choice fields also need the select token group. Schema dates use a text editor. Authored date and attachment fields can use the host's picker and register its value with the same controller.
+
+
+## Multiline character limits
+
+`KiTextarea` defaults to `maxlengthMode="soft"`. Set `maxlengthMode="hard"`
+to give the native multiline editor a typing and paste limit. This opts into
+the native cap that earlier versions applied whenever `maxlength` was set.
+Both modes preserve a host-supplied draft and expose a length error when it
+exceeds the maximum. The app owns submission.

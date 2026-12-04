@@ -3,6 +3,7 @@ import { KiAlert } from '../../src/ki-alert';
 import { KiButton } from '../../src/ki-button';
 import { KiCodeBlock } from '../../src/ki-code-block';
 import { KiCopyButton } from '../../src/ki-copy-button';
+import { KiTextarea } from '../../src/ki-textarea';
 
 export const Good = () => <KiButton variant="primary">Save</KiButton>;
 export const GoodEvent = () => (
@@ -23,3 +24,5 @@ export const GoodClipboard = ({
     <KiCopyButton writeClipboard={writeClipboard} value="source" />
   </>
 );
+
+export const HardTextarea = () => <KiTextarea label="Notes" maxlength={3} maxlengthMode="hard" />;

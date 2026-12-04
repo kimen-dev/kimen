@@ -459,6 +459,87 @@ it('S5 validates assigned textarea values in the same task, using native newline
   expect(form.checkValidity()).toBe(true);
 });
 
+async function pasteText(fixture: HTMLElement, target: HTMLTextAreaElement, value: string) {
+  const { selectionStart, selectionEnd } = target;
+  const source = document.createElement('textarea');
+  source.value = value;
+  fixture.append(source);
+  const modifier = navigator.platform.includes('Mac') ? 'Meta' : 'Control';
+  try {
+    source.focus();
+    source.select();
+    await userEvent.keyboard(`{${modifier}>}c{/${modifier}}`);
+    target.focus();
+    target.setSelectionRange(selectionStart, selectionEnd);
+    const events: ClipboardEvent[] = [];
+    target.addEventListener('paste', (event) => events.push(event), { once: true });
+    await userEvent.keyboard(`{${modifier}>}v{/${modifier}}`);
+    expect(events[0]?.isTrusted).toBe(true);
+    expect(events[0]?.clipboardData?.getData('text/plain')).toBe(value);
+  } finally {
+    source.remove();
+  }
+}
+
+it.for(['typing', 'pasting'] as const)(
+  'S5 S8 keeps soft edits and caps hard edits by %s',
+  async (method) => {
+    const fixture = await mount(`
+    <form><ki-textarea name="soft" label="Soft" maxlength="3"></ki-textarea></form>
+    <form>
+      <ki-textarea name="hard" label="Hard" maxlength="3" maxlength-mode="hard"
+        help-text="Keep it short"></ki-textarea>
+    </form>
+  `);
+    for (const [label, expected] of [
+      ['Soft', 'ABCD'],
+      ['Hard', 'ABC'],
+    ] as const) {
+      const textbox = page.getByRole('textbox', { name: label });
+      await textbox.click();
+      const control = textbox.element() as HTMLTextAreaElement;
+      if (method === 'typing') await userEvent.keyboard('ABCD');
+      else await pasteText(fixture, control, 'ABCD');
+      await expect.element(textbox).toHaveValue(expected);
+      const form = fixture.querySelector(`form:has(ki-textarea[label="${label}"])`);
+      if (!(form instanceof HTMLFormElement)) throw new Error('Missing textarea form');
+      expect(form.checkValidity()).toBe(label === 'Hard');
+    }
+    await expect
+      .element(page.getByRole('textbox', { name: 'Hard' }))
+      .toHaveAccessibleDescription('Keep it short');
+  },
+);
+
+it('S9 replaces a selection and counts a supplementary character as two UTF-16 units', async () => {
+  const fixture = await mount(`
+    <ki-textarea label="Code" maxlength="3" maxlength-mode="hard" value="Axy"></ki-textarea>
+  `);
+  const textbox = page.getByRole('textbox', { name: 'Code' });
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  control.setSelectionRange(1, 3);
+  await pasteText(fixture, control, '😀B');
+  await expect.element(textbox).toHaveValue('A😀');
+  expect(control.validity.valid).toBe(true);
+});
+
+it('S10 preserves an assigned over-limit draft and removes the native cap when switched to soft', async () => {
+  const fixture = await mount(`
+    <ki-textarea name="draft" label="Draft" maxlength="3" maxlength-mode="hard"></ki-textarea>
+  `);
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!host) throw new Error('Missing textarea');
+  const textbox = page.getByRole('textbox', { name: 'Draft' });
+  await expect.element(textbox).toHaveAttribute('maxlength', '3');
+  host.value = 'ABCD';
+  await expect.element(textbox).toHaveValue('ABCD');
+  expect(host.validity.tooLong).toBe(true);
+  host.setAttribute('maxlength-mode', 'soft');
+  await expect.element(textbox).not.toHaveAttribute('maxlength');
+  expect(host.validity.tooLong).toBe(true);
+});
+
 it.for(tags)('S6 forwards the native minimum length on %s', async (tag) => {
   const fixture = await mount(`
     <form><${tag} label="Code" name="code" minlength="3"></${tag}></form>

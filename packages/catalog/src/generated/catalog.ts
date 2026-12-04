@@ -8187,7 +8187,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly maxlength: {
           readonly type: "number";
-          readonly description: "Soft maximum in UTF-16 code units. Longer user edits and assigned values\nare preserved and fail form validation with `validity.tooLong`.\nWhen to use: let people revise an over-limit draft without losing text.";
+          readonly description: "Maximum length in UTF-16 code units. In soft mode, longer edits are kept\nand fail form validation with `validity.tooLong`. Assigned values are\npreserved and validated in both modes.";
           readonly minimum: 0;
           readonly maximum: 2147483647;
         };
@@ -8195,6 +8195,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Localized message for an over-limit value. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the soft maximum message for the page language.";
           readonly default: "Shorten the text to fit the character limit.";
+        };
+        readonly "maxlength-mode": {
+          readonly type: "enum";
+          readonly values: readonly ["hard", "soft"];
+          readonly description: "Controls how the maximum applies to user edits. Use `hard` to cap\ntyping and pasting, or `soft` to let users revise longer text.";
+          readonly default: "soft";
         };
         readonly minlength: {
           readonly type: "number";
