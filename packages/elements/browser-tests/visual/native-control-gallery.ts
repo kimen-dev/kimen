@@ -85,7 +85,9 @@ const gallery = {
     style.textContent = `${nativeControlCss}
       .comparison-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ki-space-xl); }
       .comparison-row > div { min-inline-size: 0; }
-      .comparison-row :is(ki-input, ki-select) { display: block; }
+      .comparison-row ki-input { display: block; }
+      /* Stretch the select to the column while keeping its label gap. */
+      .comparison-row ki-select { display: grid; }
     `;
     wrapper.prepend(style);
     await document.fonts.ready;

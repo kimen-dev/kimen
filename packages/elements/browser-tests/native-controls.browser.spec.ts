@@ -117,6 +117,7 @@ it('S1 uses the field sizes on both kinds of select and on text editors', () => 
 
 it.each([
   { theme: 'onmars', scheme: 'light', size: 'sm' },
+  { theme: 'onmars', scheme: 'light', size: 'lg' },
   { theme: 'material3', scheme: 'dark', size: 'lg' },
   { theme: 'orbit', scheme: 'light', size: 'md' },
 ])(
@@ -147,8 +148,8 @@ it.each([
     for (const [nativeSelector, componentTag, textPart, paintPart] of [
       ['input', 'ki-input', 'input', 'field'],
       ['textarea', 'ki-textarea', 'textarea', 'field'],
-      ['select:not([multiple])', 'ki-select', 'trigger', 'trigger'],
-      ['select[multiple]', 'ki-select', 'trigger', 'trigger'],
+      ['select:not([multiple])', 'ki-select', 'value', 'trigger'],
+      ['select[multiple]', 'ki-select', 'value', 'trigger'],
     ] as const) {
       const host = select(region, componentTag);
       await expect
@@ -159,7 +160,7 @@ it.each([
       const nativePaint = getComputedStyle(select(region, nativeSelector));
       const componentText = getComputedStyle(select(shadow, `[part="${textPart}"]`));
       const componentPaint = getComputedStyle(select(shadow, `[part="${paintPart}"]`));
-      for (const property of ['font-family', 'font-size', 'font-weight', 'color']) {
+      for (const property of ['font-family', 'font-size', 'font-weight', 'line-height', 'color']) {
         expect(nativePaint.getPropertyValue(property), `${nativeSelector} ${property}`).toBe(
           componentText.getPropertyValue(property),
         );
