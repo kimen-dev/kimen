@@ -406,7 +406,13 @@ export class KiSelect {
   };
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
-    if (this.effectiveDisabled || event.altKey || event.metaKey || event.ctrlKey) {
+    if (
+      event.defaultPrevented ||
+      this.effectiveDisabled ||
+      event.altKey ||
+      event.metaKey ||
+      event.ctrlKey
+    ) {
       return;
     }
 
@@ -423,6 +429,8 @@ export class KiSelect {
       this.typeahead(event.key);
       return;
     }
+    // Keep an Escape handled by this list from dismissing an enclosing overlay.
+    if (intent === 'close') event.stopPropagation();
     if (intent === 'close' || intent === 'tab') {
       this.close();
       return;

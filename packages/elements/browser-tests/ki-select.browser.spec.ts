@@ -727,7 +727,7 @@ describe('ki-select in a real browser', () => {
     await userEvent.keyboard('{Escape}');
     expect(listbox?.matches(':popover-open')).toBe(false);
     expect(el.value).toBe('es');
-    expect(cancelled).toEqual([true]);
+    expect(cancelled).toEqual([]);
     expect(menu.hasAttribute('open')).toBe(true);
 
     await userEvent.keyboard('{Escape}');
@@ -735,7 +735,7 @@ describe('ki-select in a real browser', () => {
   });
 
   it.each([true, false])(
-    'S9 Escape in a host overlay respecting cancellation: %s',
+    'S9 closes only the select on the first Escape (host observes cancellation: %s)',
     async (respectCancellation) => {
       const el = await mountSelect('value="es"');
       const overlay = document.createElement('div');
@@ -757,16 +757,32 @@ describe('ki-select in a real browser', () => {
       await userEvent.keyboard('{Escape}');
       expect(listbox?.matches(':popover-open')).toBe(false);
       expect(el.value).toBe('es');
-      expect(cancelled).toEqual([true]);
-      expect(overlay.matches(':popover-open')).toBe(respectCancellation);
+      expect(cancelled).toEqual([]);
+      expect(overlay.matches(':popover-open')).toBe(true);
 
-      if (respectCancellation) {
-        await userEvent.keyboard('{Escape}');
-        expect(cancelled).toEqual([true, false]);
-        expect(overlay.matches(':popover-open')).toBe(false);
-      }
+      await userEvent.keyboard('{Escape}');
+      expect(cancelled).toEqual([false]);
+      expect(overlay.matches(':popover-open')).toBe(false);
     },
   );
+
+  it('S9 leaves the list open when the host cancels Escape during capture', async () => {
+    const el = await mountSelect('value="es"');
+    trigger(el).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    el.addEventListener(
+      'keydown',
+      (event) => {
+        event.preventDefault();
+      },
+      { capture: true, once: true },
+    );
+
+    await userEvent.keyboard('{Escape}');
+
+    await expect.element(trigger(el)).toHaveAttribute('aria-expanded', 'true');
+    expect(el.value).toBe('es');
+  });
 
   // The active option is what assistive technology announces: it must never
   // point at an option that stopped being available while the list is open.
