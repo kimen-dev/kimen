@@ -56,3 +56,11 @@ Stencil registration of the rendered hosts and their nested components.
 
 The first delivery covers the spec 309 fixtures. Component-specific script-free
 interactions and fallbacks are tracked in the subsequent pattern contracts.
+
+
+The local Next browser smoke installs the same pinned fixture versions as CI
+from the npm cache. Populate an empty cache in a connected shell with:
+
+```sh
+bash scripts/gates/cache-env.sh -- node packages/react/scripts/test-next-browser.mjs --prepare-dependencies
+```
