@@ -35,7 +35,8 @@ one possible.
 | Situation | Choice | Why |
 |---|---|---|
 | Leaf visual component (button, badge, tag) | `shadow: true` | Encapsulation pays; no cross-root ARIA needed |
-| Form control (input, select, checkbox, radio) | `shadow: true` + `formAssociated: true` | ElementInternals restores form participation |
+| Enhanced FACE control | `shadow: true` + `formAssociated: true` | ElementInternals owns form participation |
+| Native form-control mode | Real named control in light DOM, optionally projected through a shadow slot | The same field owns form participation before and after upgrade |
 | Needs `aria-labelledby`/`aria-describedby`/`for` pointing at consumer content | `scoped` (light DOM) | ARIA id references cannot cross shadow boundaries |
 | Heavy slotted content styled by page CSS (cards, lists) | `scoped`, or shadow with generous slots | Slotted nodes stay in light DOM and keep page styles |
 | Overlay primitives (dialog, drawer, tooltip) | `shadow: true` + native `<dialog>`/popover top layer | Native top layer beats z-index wars |
@@ -57,12 +58,19 @@ candidate). Labeling strategies must work today without it:
 If Reference Target ships cross-engine later, it becomes an additive
 enhancement — adopting it must not change any public API (Art. IX).
 
-## ElementInternals recipe (form components)
+## Native form-control mode
+
+Put the name, label, default and native constraints on the same real field
+that belongs to the form. On upgrade, preserve the field and adopt its live
+value and selection. Leave submission and validity with the field, and
+suppress the host contribution. Verify the one-owner contract in spec 309.
+
+## ElementInternals recipe (enhanced FACE mode)
 
 Stencil supports form-associated custom elements natively since v4.5.0:
 `formAssociated: true` on `@Component` plus the `@AttachInternals()`
 decorator. ElementInternals is Baseline Widely Available (all evergreen
-engines) — no polyfill, no fallback needed within the Art. IV baseline.
+engines) for the enhanced path within the Article IV browser baseline.
 
 ```tsx
 @Component({ tag: 'ki-input', styleUrl: 'ki-input.css', shadow: true, formAssociated: true })
