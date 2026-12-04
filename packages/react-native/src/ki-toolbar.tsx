@@ -167,6 +167,7 @@ export function KiToolbar(props: KiToolbarProps) {
   const docked = variant === 'docked';
   const floating = variant === 'floating';
   const vertical = !docked && orientation === 'vertical';
+  const flexDirection = vertical ? 'column' : 'row';
   const companion = hasToolbarCompanion(variant) && fab != null;
   const target = tokens['ki-layout-touch-target'];
   const gap = tokens['ki-toolbar-gap'];
@@ -290,7 +291,7 @@ export function KiToolbar(props: KiToolbarProps) {
       pointerEvents={hidden ? 'none' : undefined}
       style={{
         direction,
-        flexDirection: vertical ? 'column' : 'row',
+        flexDirection,
         alignItems: 'center',
         gap: fabGap,
         opacity: animatedScroll ? opacity : undefined,
@@ -301,7 +302,7 @@ export function KiToolbar(props: KiToolbarProps) {
         testID="kimen-toolbar-surface"
         style={{
           direction,
-          flexDirection: vertical ? 'column' : 'row',
+          flexDirection,
           flexShrink: 1,
           flexGrow: docked ? 1 : undefined,
           alignItems: 'center',
@@ -321,26 +322,25 @@ export function KiToolbar(props: KiToolbarProps) {
         }}
       >
         <NavigationName label={label} role="toolbar" />
-        {vertical ? (
-          controls
-        ) : (
-          <ScrollView
-            testID="kimen-toolbar-scroll"
-            horizontal
-            focusable={false}
-            keyboardShouldPersistTaps="handled"
-            style={{ flexGrow: docked ? 1 : zero }}
-            contentContainerStyle={{
-              direction,
-              alignItems: 'center',
-              gap,
-              flexGrow: docked ? 1 : undefined,
-              justifyContent: docked ? 'space-around' : undefined,
-            }}
-          >
-            {controls}
-          </ScrollView>
-        )}
+        {/* Changing the scroll axis swaps native hosts and remounts their children. */}
+        <ScrollView
+          testID="kimen-toolbar-scroll"
+          horizontal
+          scrollEnabled={!vertical}
+          focusable={false}
+          keyboardShouldPersistTaps="handled"
+          style={{ flexGrow: docked ? 1 : zero, flexShrink: vertical ? zero : 1 }}
+          contentContainerStyle={{
+            direction,
+            flexDirection,
+            alignItems: 'center',
+            gap,
+            flexGrow: docked ? 1 : undefined,
+            justifyContent: docked ? 'space-around' : undefined,
+          }}
+        >
+          {controls}
+        </ScrollView>
         {hasOverflow && (
           <MenuHostChecked.Provider value>
             <KiMenu

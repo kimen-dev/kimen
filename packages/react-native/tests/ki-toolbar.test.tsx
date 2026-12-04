@@ -1,7 +1,8 @@
 // @native:ki-toolbar
 // @spec:111-ki-toolbar
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { useEffect, useState } from 'react';
 import { Animated, I18nManager, Platform, Pressable, Text } from 'react-native';
 import { KiToolbar } from '@kimen/react-native/ki-toolbar';
 import { KiButton } from '@kimen/react-native/ki-button';
@@ -39,19 +40,41 @@ it('S1 S3 S20 pairs a raised horizontal toolbar with an independent FAB', async 
   expect(styles(surface()).boxShadow).toBeUndefined();
 });
 
-it('S2 S17 docks horizontally with the host safe area and leaves the FAB out', async () => {
-  await renderOverlay(
+it('S2 S17 docks horizontally and preserves the loaded label of a vertical action', async () => {
+  let loadTitle: (() => void) | undefined;
+  function ReportLabel() {
+    const [loaded, setLoaded] = useState(false);
+    useEffect(() => {
+      loadTitle = () => {
+        setLoaded(true);
+      };
+      return () => {
+        loadTitle = undefined;
+      };
+    }, []);
+    return <Text>{loaded ? 'Review quarterly report' : 'Loading report'}</Text>;
+  }
+  const toolbar = (variant: 'inline' | 'docked') => (
     <KiToolbar
-      label="Formatting"
-      variant="docked"
+      label="Reports"
+      variant={variant}
       orientation="vertical"
       safeAreaInsets={{ bottom: 24, start: 17 }}
       fab={<Text>Reply</Text>}
     >
-      <KiButton>Bold</KiButton>
-    </KiToolbar>,
+      <KiButton>
+        <ReportLabel />
+      </KiButton>
+    </KiToolbar>
   );
+  const view = await renderOverlay(toolbar('inline'));
+  expect(styles(surface()).flexDirection).toBe('column');
+  await act(() => loadTitle?.());
+  expect(screen.getByRole('button', { name: 'Review quarterly report' })).toBeOnTheScreen();
+  await view.rerender(overlayTheme(toolbar('docked')));
+  expect(screen.getByRole('button', { name: 'Review quarterly report' })).toBeOnTheScreen();
   expect(styles(surface()).flexDirection).toBe('row');
+  expect(screen.getByTestId('kimen-toolbar-scroll').props.scrollEnabled).toBe(true);
   expect(Number(styles(surface()).paddingBottom)).toBeGreaterThanOrEqual(24);
   expect(Number(styles(surface()).paddingStart)).toBeGreaterThan(17);
   expect(screen.queryByText('Reply')).toBeNull();
@@ -94,6 +117,36 @@ it('S6 S7 S8 S9 S18 S19 exposes each action in its own reading stop in a vertica
   expect(
     disabled.some((node) => node.props.accessible === false && node.props.focusable === false),
   ).toBe(true);
+});
+
+it('S7 S11 keeps an uncontrolled Italicize toggle checked when the actions turn vertical', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const toolbar = (orientation: 'horizontal' | 'vertical') => (
+    <KiToolbar label="Formatting" orientation={orientation}>
+      <KiButton toggle>Italicize</KiButton>
+      <KiButton>Undo</KiButton>
+    </KiToolbar>
+  );
+  const toggle = () => screen.getByRole('togglebutton', { name: 'Italicize' });
+  const view = await renderOverlay(toolbar('horizontal'));
+  await fireEvent.press(toggle());
+  expect(state(toggle()).checked).toBe(true);
+
+  await view.rerender(overlayTheme(toolbar('vertical')));
+  expect(state(toggle()).checked).toBe(true);
+  expect(toggle().props.focusable).toBe(true);
+  expect(screen.getByLabelText('Formatting')).toBeOnTheScreen();
+  const strip = screen.getByTestId('kimen-toolbar-scroll');
+  expect(strip.props).toMatchObject({ horizontal: true, scrollEnabled: false });
+  expect(styles({ props: { style: strip.props.contentContainerStyle } }).flexDirection).toBe(
+    'column',
+  );
+
+  await view.rerender(overlayTheme(toolbar('horizontal')));
+  expect(state(toggle()).checked).toBe(true);
+  expect(screen.getByTestId('kimen-toolbar-scroll').props.scrollEnabled).toBe(true);
+  await fireEvent.press(toggle());
+  expect(state(toggle()).checked).toBe(false);
 });
 
 it('S11 S13 S16 keeps an RTL toolbar toggle named and guarded through accessibility activation', async () => {
