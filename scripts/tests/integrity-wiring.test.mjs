@@ -73,5 +73,11 @@ test('required CI smokes and publishes the core candidate for one packed Chromiu
   const core = workflow.split(/^ {2}browser:/mu)[0];
   assert.ok(core.indexOf('candidate-cli.mjs smoke') > core.indexOf('gates-tarballs.sh'));
   assert.match(core, /path: \$\{\{ runner\.temp \}\}\/release-candidate\/candidate\.tar/u);
+  const upload = /\n {6}- name: Upload the checked tarballs\n([\s\S]+?)(?=\n {6}- |$)/u.exec(
+    core,
+  )?.[1];
+  assert.ok(upload);
+  const retention = /^ {10}retention-days: (\d+)$/mu.exec(upload)?.[1];
+  assert.ok(Number(retention) >= 30, 'retain the tarballs for the failed-job rerun window');
   assert.match(workflow, /^ {4}needs: \[core, browser, packed-consumer\]$/mu);
 });

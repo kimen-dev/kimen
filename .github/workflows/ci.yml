@@ -221,7 +221,8 @@ jobs:
           path: ${{ runner.temp }}/release-candidate/candidate.tar
           if-no-files-found: error
           compression-level: 0
-          retention-days: 1
+          # A failed-job rerun reuses this artifact for up to 30 days.
+          retention-days: 30
 
   # The browser gate of the suite, its elements files split in four: each
   # shard runs a quarter of them, and the last one also the Chromium-only
