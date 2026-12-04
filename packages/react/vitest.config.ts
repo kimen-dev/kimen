@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { playwright } from '@vitest/browser-playwright';
@@ -12,6 +14,7 @@ if (reactMajor !== '19' && (reactMajor !== '18' || !reactModules)) {
   );
 }
 const cacheDir = cacheRoot ? join(cacheRoot, `vite/react-wrapper-${reactMajor}`) : undefined;
+const coldCacheExample = 'tests/react-guide-cold-cache.browser.spec.tsx';
 const engine = process.env['KIMEN_BROWSER_ENGINE'] ?? 'chromium';
 if (engine !== 'chromium' && engine !== 'firefox' && engine !== 'webkit') {
   throw new Error(`Unsupported React wrapper browser: ${engine}`);
@@ -42,6 +45,7 @@ export default defineConfig({
         test: {
           name: 'react-wrapper-browser',
           include: ['tests/**/*.browser.spec.{ts,tsx}'],
+          exclude: [coldCacheExample],
           browser: {
             enabled: true,
             headless: true,
@@ -51,6 +55,15 @@ export default defineConfig({
             screenshotFailures: false,
             instances: [{ browser: engine, fileParallelism: false }],
           },
+        },
+      },
+      {
+        extends: './tests/examples/vitest-browser.config.ts',
+        cacheDir: join(cacheRoot ?? tmpdir(), 'vite', 'react-guide', randomUUID()),
+        test: {
+          name: 'react-guide-cold-cache-browser',
+          include: [coldCacheExample],
+          browser: { screenshotFailures: false },
         },
       },
       {

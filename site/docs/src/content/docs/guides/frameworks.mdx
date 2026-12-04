@@ -7,7 +7,8 @@ Kimen components are standard custom elements, so they work in React, Vue,
 Angular — and no framework at all — **without wrappers**. For the three
 frameworks there are also generated wrappers on npm, `@kimen/react`,
 `@kimen/vue` and `@kimen/angular`: typed props, typed event bindings, and
-the framework form idiom (controlled props / `v-model` / value accessors).
+framework form bindings through React props and events, Vue `v-model` and
+Angular value accessors.
 Both paths are supported; wrappers add typing and idiom, never a
 requirement.
 
@@ -17,9 +18,9 @@ The wrappers are generated from the same component contract as the
 elements and released with them, at the same version. Each one depends on
 that exact version of `@kimen/elements`, so you install the wrapper and the
 token stylesheets; the framework is a peer dependency. Importing a
-component from a wrapper registers that element, and modules you never
-import are tree-shaken away. Rendering is client-side, as with the elements
-themselves.
+component from a wrapper registers that element and its internal rendering
+dependencies. Unused modules can be tree-shaken away. Rendering is client-side,
+as with the elements themselves.
 
 ### React wrapper
 
@@ -48,7 +49,7 @@ export function NameForm({ onSave }: { onSave: (name: string) => void }) {
       <KiInput
         label="Name"
         value={name}
-        onInput={(event) => setName((event.target as HTMLKiInputElement).value)}
+        onInput={(event) => setName(event.currentTarget.value)}
       />
       <KiButton variant="primary" onClick={() => onSave(name)}>
         Save
@@ -58,11 +59,15 @@ export function NameForm({ onSave }: { onSave: (name: string) => void }) {
 }
 ```
 
-Form components keep `value` and `checked` live and re-dispatch the native
-`input` and `change` events, so React's own `onInput` and `onChange` work
-as on native inputs. `ki-*` events are typed props: `onKiDismiss`,
-`onKiClose`, `onKiChange`. The modules carry `'use client'`, so in a server
-component tree (the Next.js App Router) they render as client components.
+Read live edits with React's `onInput`. For a standard `change` event,
+attach a DOM listener through the element ref. Custom events bind to the
+typed `onKi*` props. Interactive elements can update their host properties
+before an event reaches React. The wrapper reapplies incoming props on its
+next commit. The modules carry `'use client'`, so in a server component tree
+(the Next.js App Router) they render as client components.
+
+See the [React integration guide](/docs/guides/react/) for form submission,
+controlled state, focus and a migration checklist.
 
 ### Vue wrapper
 
@@ -190,9 +195,10 @@ When a framework renders into its own shadow root, pass that root to
 `observeRoot(root)` from the loader. Append the element before waiting for
 `customElements.whenDefined(tag)` if you need to call its methods.
 
-The token sheets still follow the tags your markup writes. A page that
-cannot list them in advance loads the full sheet, `@kimen/tokens/css`, in
-place of the core and the tag sheets: every token in one stylesheet.
+Load core and the sheets for the tags your markup writes, including slotted
+elements. Each sheet includes tokens for its internally rendered children.
+For a page that cannot list the tags in advance, the full `@kimen/tokens/css`
+replaces core and the tag sheets.
 
 Registration is client-side: on server-rendered pages the `ki-*` tags render
 as plain markup and upgrade in the browser once the registration code runs.
@@ -203,7 +209,8 @@ as plain markup and upgrade in the browser once the registration code runs.
   cross the shadow boundary on their own; native `change` is not, so every
   Kimen form control (`ki-input`, `ki-textarea`, `ki-select`, `ki-checkbox`,
   `ki-radio-group`, `ki-switch`) re-dispatches it as a composed event at the
-  host. Listen for plain `change`/`input` exactly as on native controls.
+  host. Listen with DOM event listeners or use the framework bindings
+  documented above.
 - **`ki-*` CustomEvents** — component notifications with a typed `detail`:
   `ki-change` on `ki-tabs` (`detail.value`), `ki-close` on `ki-dialog`
   (`detail.reason`: `'method' | 'escape' | 'backdrop'`), and `ki-dismiss` on
@@ -374,10 +381,10 @@ Load the token stylesheets globally, for example via `angular.json`:
 
 Kimen form controls are form-associated custom elements
 (`ElementInternals`): they contribute `name`/`value` to their owning
-`<form>`, run native constraint validation (`required`), follow
-`form.reset()` and appear in `FormData` — exactly like native inputs.
-Because this is the platform, it behaves identically in React, Vue, Angular
-and plain HTML; you do not need framework form bindings for submission:
+`<form>`, participate in constraint validation and reset, and appear in
+`FormData`. These platform guarantees work across frameworks.
+For `KiButton` handler order and submitter identity, see
+[Submit forms with KiButton](/docs/guides/react/#submit-forms-with-kibutton).
 
 ```html
 <form id="signup">
