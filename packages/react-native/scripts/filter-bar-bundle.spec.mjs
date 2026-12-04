@@ -1,9 +1,11 @@
-import { gzipSync } from 'node:zlib';
 import { expect, it } from 'vitest';
-
-import { bundleNativeEntry } from './size.mjs';
+import budgets from '../size-budgets.json' with { type: 'json' };
+import { bundleNativeEntry, measureGzipSize } from './size.mjs';
 
 it('keeps keyed modal bookkeeping out of the FilterBar consumer bundle', () => {
   const [bundle] = bundleNativeEntry('./ki-filter-bar').outputFiles;
-  expect(gzipSync(bundle.contents, { level: 9 }).length).toBeLessThanOrEqual(9_950);
+  const [dialog] = bundleNativeEntry('./ki-dialog').outputFiles;
+  expect(dialog.text).toContain('.retained');
+  expect(bundle.text).not.toContain('.retained');
+  expect(measureGzipSize(bundle.contents)).toBeLessThanOrEqual(budgets['./ki-filter-bar']);
 });
