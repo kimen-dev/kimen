@@ -14,6 +14,11 @@ export function focusOverlayTarget(target: OverlayFocusTarget | null | undefined
   AccessibilityInfo.setAccessibilityFocus(handle);
 }
 
+export interface OverlayFocusRestoration {
+  openingId: number;
+  restoreFocus: (() => void) | undefined;
+}
+
 interface OverlayFocusOptions {
   present: boolean;
   presentationId?: number;
@@ -22,6 +27,7 @@ interface OverlayFocusOptions {
   openerRef?: OverlayOpenerRef | undefined;
   initialFocus?: (() => void) | undefined;
   restoreFocus?: (() => void) | undefined;
+  restoration?: OverlayFocusRestoration | undefined;
   onShow?: (() => void) | undefined;
   /** State update for the latest presentation. */
   onClosed?: (() => void) | undefined;
@@ -52,6 +58,7 @@ export function useOverlayFocus({
   openerRef,
   initialFocus,
   restoreFocus,
+  restoration,
   onShow,
   onClosed,
   onDismissed,
@@ -73,7 +80,7 @@ export function useOverlayFocus({
     if (latest.current === presentation) {
       if (presentation.openerRef?.current === presentation.opener)
         focusOverlayTarget(presentation.opener);
-      restoreFocus?.();
+      if (latest.current === presentation) restoreFocus?.();
       if (latest.current === presentation) onClosed?.();
     }
     // Completion belongs to this dismissal even when there is a newer presentation.
@@ -110,7 +117,15 @@ export function useOverlayFocus({
   useLayoutEffect(() => {
     const previous = active.current;
     if (previous && (!present || previous.id !== presentationId)) {
-      const dismissal = { presentation: previous, restoreFocus, onClosed, onDismissed };
+      const dismissal = {
+        presentation: previous,
+        restoreFocus:
+          restoration && restoration.openingId === previous.id
+            ? restoration.restoreFocus
+            : restoreFocus,
+        onClosed,
+        onDismissed,
+      };
       presentations.current.delete(previous.id);
       active.current = null;
       if (Platform.OS === 'ios' && (previous.id === undefined || previous.phase !== 'presenting')) {
@@ -128,7 +143,9 @@ export function useOverlayFocus({
         openerRef: opener,
         opener: opener?.current,
         phase: 'presenting',
-        enter: () => { enter(presentation); },
+        enter: () => {
+          enter(presentation);
+        },
       };
       latest.current = active.current = presentation;
       presentations.current.set(presentationId, presentation);
@@ -138,7 +155,9 @@ export function useOverlayFocus({
         setRetained((ids) => (ids.includes(presentationId) ? ids : [...ids, presentationId]));
     }
     const presentation = active.current;
-    presentation.enter = () => { enter(presentation); };
+    presentation.enter = () => {
+      enter(presentation);
+    };
     presentation.enter();
   }, [
     present,
@@ -146,6 +165,7 @@ export function useOverlayFocus({
     moveFocus,
     openerRef,
     restoreFocus,
+    restoration,
     onClosed,
     onDismissed,
     enter,

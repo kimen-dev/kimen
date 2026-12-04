@@ -199,6 +199,29 @@ it.each([false, true])(
   },
 );
 
+it('S8 restores focus with the callback accepted before the exit animation', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
+  jest.spyOn(Animated, 'timing').mockReturnValue({ start, stop: jest.fn(), reset: jest.fn() });
+  const restoreA = jest.fn();
+  const restoreB = jest.fn();
+  const sample = (open: boolean, restoreFocus: () => void) => (
+    <KiDialog heading="Archive" open={open} restoreFocus={restoreFocus} />
+  );
+  const motion = { motion: true };
+  const view = await renderOverlay(sample(true, restoreA), motion);
+  await act(modal().props.onShow as () => void);
+  const dismissA = modal().props.onDismiss as () => void;
+  await fireEvent.press(action('Close'));
+  await view.rerender(overlayTheme(sample(false, restoreB), motion));
+  expect(restoreA).not.toHaveBeenCalled();
+  expect(restoreB).not.toHaveBeenCalled();
+  await act(() => start.mock.lastCall?.[0]?.({ finished: true }));
+  await act(dismissA);
+  expect(restoreA).toHaveBeenCalledTimes(1);
+  expect(restoreB).not.toHaveBeenCalled();
+});
+
 it('finding 5 completes dialog close after the modal hides and host focus has been restored', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const calls: string[] = [];

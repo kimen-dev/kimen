@@ -48,7 +48,7 @@ export function KiDialog(props: KiDialogProps) {
   const [dismissed, setDismissed] = useState<(() => void) | undefined>();
   const activeOpening = useRef<number | undefined>(undefined);
   const announcedOpening = useRef(0);
-  const { close, open, openingId } = useOverlayDismissal<KiDialogCloseReason>(
+  const { close, open, openingId, restoration } = useOverlayDismissal<KiDialogCloseReason>(
     requested,
     (reason, fromProp) => {
       const openingId = activeOpening.current;
@@ -65,6 +65,7 @@ export function KiDialog(props: KiDialogProps) {
       setDismissed(() => () => onKiClose?.({ reason, openingId }));
     },
     'method',
+    restoreFocus,
   );
   useLayoutEffect(() => {
     if (!open) {
@@ -96,7 +97,13 @@ export function KiDialog(props: KiDialogProps) {
   });
 
   const closeAction = (
-    <OverlayAction label={closeLabel} color={ink} onPress={() => { closeOpening('method'); }} />
+    <OverlayAction
+      label={closeLabel}
+      color={ink}
+      onPress={() => {
+        closeOpening('method');
+      }}
+    />
   );
   const confirmAction = confirmLabel && (
     <OverlayAction
@@ -128,7 +135,7 @@ export function KiDialog(props: KiDialogProps) {
       openerRef={openerRef}
       onDismissed={dismissed}
       initialFocus={initialFocus}
-      restoreFocus={restoreFocus}
+      restoration={restoration}
     >
       {(entry, panel) => (
         <OverlayClosing.Provider value={closing}>

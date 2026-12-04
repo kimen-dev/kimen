@@ -4,7 +4,11 @@ import type { ReactNode, Ref, RefObject } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import type { GestureResponderEvent } from 'react-native';
 
-import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
+import type {
+  OverlayFocusRestoration,
+  OverlayFocusTarget,
+  OverlayOpenerRef,
+} from './overlay-focus.js';
 import { useOverlayFocus } from './overlay-focus.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
 import { useThemeContext } from './theme-context.js';
@@ -25,6 +29,7 @@ interface OverlayModalProps {
   onDismissed?: (() => void) | undefined;
   initialFocus?: (() => void) | undefined;
   restoreFocus?: (() => void) | undefined;
+  restoration?: OverlayFocusRestoration | undefined;
   children: (
     entry: RefObject<OverlayFocusTarget | null>,
     panel: Ref<OverlayFocusTarget>,
@@ -93,7 +98,9 @@ export function OverlayModal({
         presentationStyle="overFullScreen"
         allowSwipeDismissal={false}
         onShow={current ? focus.onShow : undefined}
-        onDismiss={() => { focus.dismiss(id); }}
+        onDismiss={() => {
+          focus.dismiss(id);
+        }}
         onRequestClose={current ? onEscape : undefined}
       >
         {current && (present || presentationId === undefined) && (

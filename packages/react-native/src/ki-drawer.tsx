@@ -50,10 +50,11 @@ export function KiDrawer(props: KiDrawerProps) {
   } = resolveKiDrawerProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-drawer');
   const { height, width } = useWindowDimensions();
-  const { close, open, openingId } = useOverlayDismissal<KiDrawerCloseReason>(
+  const { close, open, openingId, restoration } = useOverlayDismissal<KiDrawerCloseReason>(
     requested,
     (reason) => onKiClose?.({ reason }),
     'method',
+    restoreFocus,
   );
   const { present, opacity: progress } = useOverlayMotion(
     open,
@@ -231,7 +232,7 @@ export function KiDrawer(props: KiDrawerProps) {
         }
         openerRef={openerRef}
         initialFocus={initialFocus}
-        restoreFocus={restoreFocus}
+        restoration={restoration}
       >
         {panel}
       </OverlayModal>
