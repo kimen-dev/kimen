@@ -57,6 +57,27 @@ it('S5 shows and announces the host error for a soft edit beyond the maximum', a
   expect(editor()).toHaveProp('accessibilityHint', message);
 });
 
+it('S5 shows and announces the default length error for a blank override', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const message = 'Shorten the text to fit the character limit.';
+  const speak = announce();
+  await renderFields(
+    <KiTextarea
+      label="Notes"
+      maxlength={3}
+      maxlengthMode="hard"
+      maxlengthErrorText=" "
+      value="ABCD"
+    />,
+    [tokens],
+  );
+  const editor = screen.getByLabelText('Notes');
+  expect(editor).toHaveProp('value', 'ABCD');
+  expect(screen.getByText(message)).toBeOnTheScreen();
+  expect(editor).toHaveProp('accessibilityHint', message);
+  expect(speak).toHaveBeenCalledWith(message, { queue: true });
+});
+
 it.each(['android', 'ios'] as const)(
   'S8 S9 S10 limits native replacement edits in a host-supplied draft on %s',
   async (os) => {

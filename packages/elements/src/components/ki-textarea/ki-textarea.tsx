@@ -7,9 +7,7 @@ import {
 import { fieldCountAnnouncement, normalizeLengthLimit } from '../../utils/field-count';
 import { fieldInvalid, fieldText, fieldValidationMessage } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
-import { normalizeKiTextareaRows } from './ki-textarea.form';
-
-const defaultMaxlengthErrorText = 'Shorten the text to fit the character limit.';
+import { defaultMaxlengthErrorText, normalizeKiTextareaRows } from './ki-textarea.form';
 
 export type KiTextareaSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 

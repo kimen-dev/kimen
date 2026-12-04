@@ -1,5 +1,7 @@
 const KI_TEXTAREA_DEFAULT_ROWS = 2;
 
+export const defaultMaxlengthErrorText = 'Shorten the text to fit the character limit.';
+
 export function normalizeKiTextareaRows(value: unknown): number {
   const numeric = typeof value === 'number' ? value : Number(value);
 

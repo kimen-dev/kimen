@@ -117,7 +117,7 @@
   "stepper-state": "packages/elements/src/components/ki-stepper/ki-stepper.state.ts",
   "tabs-presentation": "packages/elements/src/components/ki-tabs/ki-tabs.presentation.ts",
   "tabs-selection": "packages/elements/src/components/ki-tabs/ki-tabs.selection.ts",
-  "textarea-rows": "packages/elements/src/components/ki-textarea/ki-textarea.form.ts",
+  "textarea-form": "packages/elements/src/components/ki-textarea/ki-textarea.form.ts",
   "typeahead": "packages/elements/src/utils/typeahead.ts",
   "url-scheme": "packages/elements/src/utils/url-scheme.native.ts",
   "chart-bar-list": "packages/elements/src/components/ki-chart/chart-bar-list.ts",
