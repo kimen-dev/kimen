@@ -362,7 +362,7 @@
         "../../../elements/src/utils/typeahead.ts"
       ],
       "#kimen-shared/url-scheme": [
-        "../../../elements/src/utils/url-scheme.ts"
+        "../../../elements/src/utils/url-scheme.native.ts"
       ],
       "#kimen-shared/chart-bar-list": [
         "../../../elements/src/components/ki-chart/chart-bar-list.ts"

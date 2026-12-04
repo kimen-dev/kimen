@@ -86,6 +86,21 @@ it.each([
     '{"version":1,"root":{"component":"ki-button","props":{"__proto__":{"polluted":true}}}}',
     'forbidden-key',
   ],
+  [
+    'S8',
+    '{"version":1,"root":{"component":"ki-button","props":{"constructor":{"polluted":true}}}}',
+    'forbidden-key',
+  ],
+  [
+    'S8',
+    '{"version":1,"root":{"component":"ki-button","props":{"prototype":{"polluted":true}}}}',
+    'forbidden-key',
+  ],
+  [
+    'S8',
+    '{"version":1,"root":{"component":"ki-button","data":{"__proto__":{"polluted":true}}}}',
+    'forbidden-key',
+  ],
   ['S13', { ...payButton(), catalogSchemaVersion: '99.0.0' }, 'unsupported-version'],
   [
     'S19',
@@ -106,6 +121,17 @@ it.each([
     'ambiguous-activation-event',
   ],
   ['S20', spec('valueOf'), 'unknown-component'],
+  [
+    'S20',
+    { version: 1, root: { component: 'ki-card', slots: { toString: ['Unexpected'] } } },
+    'unknown-slot',
+  ],
+  [
+    'S20',
+    { version: 1, root: { component: 'ki-card', slots: { hasOwnProperty: ['Unexpected'] } } },
+    'unknown-slot',
+  ],
+  ['S20', spec('ki-badge', { isPrototypeOf: 'Unexpected' }), 'unknown-prop'],
   ['S21', spec('ki-textarea'), 'missing-required-prop'],
   ['S22', spec('ki-indicator', { count: 1000000, label: 'Position' }), 'prop-out-of-range'],
   ['S23', { version: 1, root: avatar('https://tracker.example.net/p.gif') }, 'url-origin'],
@@ -125,6 +151,7 @@ it.each([
   );
   expect(screen.toJSON()).toBeNull();
   expect(onDiagnostic.mock.calls.map(([diagnostic]) => diagnostic.rule)).toContain(rule);
+  expect(Object.hasOwn(Object.prototype, 'polluted')).toBe(false);
   expect(onAction).not.toHaveBeenCalled();
 });
 
@@ -297,3 +324,44 @@ it('S4 coalesces held actions and drops them when a replacement removes their bi
     jest.useRealTimers();
   }
 });
+
+it.each([
+  ['https://cdn.example.com?size=2', true],
+  ['HTTPS://user@CDN.example.com:0443?size=2', true],
+  ['https://cdn.example.com@tracker.example.net?size=2', false],
+  ['https://cdn.example.com:65536?size=2', false],
+] as const)(
+  'S23 applies the origin allowlist to %s with the native URL runtime',
+  async (source, allowed) => {
+    const { URL: NativeURL } = jest.requireActual<{ URL: typeof URL }>(
+      'react-native/Libraries/Blob/URL',
+    );
+    expect(new NativeURL('https://cdn.example.com?size=2').origin).toBe(
+      'https://cdn.example.com?size=2',
+    );
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'URL');
+    Object.defineProperty(globalThis, 'URL', { ...original, value: NativeURL });
+    try {
+      const onDiagnostic = jest.fn();
+      await renderThemed(
+        <KiGenUiView
+          spec={{ version: 1, root: avatar(source) }}
+          options={{ allowedUrlOrigins }}
+          onDiagnostic={onDiagnostic}
+        />,
+        { groups },
+      );
+      if (allowed) {
+        expect(onDiagnostic).not.toHaveBeenCalled();
+        expect(screen.toJSON()).not.toBeNull();
+      } else {
+        expect(onDiagnostic).toHaveBeenCalledWith(
+          expect.objectContaining({ rule: 'url-origin', path: 'root.props.src' }),
+        );
+        expect(screen.toJSON()).toBeNull();
+      }
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'URL', original);
+    }
+  },
+);

@@ -510,6 +510,12 @@ const NATIVE_AI_COMPOSITES_SHARED_DELTAS = {
   mcpServer: { raw: 283 },
 };
 
+// Spec 294 shares the URL origin boundary with native. With bundled zlib,
+// startup measures 757_279 Brotli bytes. Keep 64 B above that measurement.
+const NATIVE_GENUI_ORIGIN_SHARED_DELTAS = {
+  mcpServer: { brotli: 165 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -555,6 +561,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
     NATIVE_NAVIGATION_C_SHARED_DELTAS,
     NATIVE_AI_COMPOSITES_SHARED_DELTAS,
+    NATIVE_GENUI_ORIGIN_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

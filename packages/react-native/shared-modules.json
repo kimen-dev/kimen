@@ -119,7 +119,7 @@
   "tabs-selection": "packages/elements/src/components/ki-tabs/ki-tabs.selection.ts",
   "textarea-rows": "packages/elements/src/components/ki-textarea/ki-textarea.form.ts",
   "typeahead": "packages/elements/src/utils/typeahead.ts",
-  "url-scheme": "packages/elements/src/utils/url-scheme.ts",
+  "url-scheme": "packages/elements/src/utils/url-scheme.native.ts",
   "chart-bar-list": "packages/elements/src/components/ki-chart/chart-bar-list.ts",
   "chart-data": "packages/elements/src/components/ki-chart/chart-data.ts",
   "chart-donut": "packages/elements/src/components/ki-chart/chart-donut.ts",

@@ -38,7 +38,7 @@ export function offendingScheme(value: string): string | null {
  * URL must start with http:// or https:// and cannot contain inner whitespace
  * or control characters. The browser's URL parser resolves its origin.
  */
-function absoluteHttpUrl(value: string): URL | null {
+export function absoluteHttpUrl(value: string): URL | null {
   let start = 0;
   let end = value.length;
   while (start < end && value.charCodeAt(start) <= 0x20) {

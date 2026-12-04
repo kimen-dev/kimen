@@ -62,6 +62,13 @@ await build({
     {
       name: 'reviewed-source-boundary',
       setup(builder) {
+        builder.onResolve({ filter: /\/url-scheme(?:\.js)?$/ }, ({ importer }) => {
+          // Resolve the platform variant for reviewed relative imports,
+          // including the catalog's generated copy of the shared policy.
+          const nativePolicy = sharedAliases['#kimen-shared/url-scheme'];
+          if (!portableSources.has(importer) || importer === nativePolicy) return;
+          return { path: nativePolicy };
+        });
         builder.onResolve({ filter: /^#kimen-glyph\/[a-z][a-z0-9-]*$/ }, ({ path }) => {
           const glyph = join(webIcons, `${path.slice('#kimen-glyph/'.length)}.js`);
           return glyphSources.has(glyph)
