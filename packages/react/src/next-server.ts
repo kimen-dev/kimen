@@ -76,22 +76,60 @@ function setAttribute(node: HTMLElement, name: string, value: unknown) {
 
 // The RSC renderer owns the surrounding tree. Stencil receives the authored
 // intrinsic slot elements before its first render and serializes them with DSD.
-function appendSlots(host: HTMLElement, children: ReactNode) {
+function appendSlots(host: HTMLElement, children: ReactNode, selected?: ReadonlySet<string>) {
   Children.forEach(children, (child) => {
     if (typeof child === 'string' || typeof child === 'number' || typeof child === 'bigint') {
       host.appendChild(host.ownerDocument.createTextNode(String(child)));
     } else if (isValidElement<Record<string, unknown>>(child)) {
       const { children: content, ...props } = child.props;
       if (child.type === Fragment) {
-        appendSlots(host, content as ReactNode);
+        appendSlots(host, content as ReactNode, selected);
         return;
       }
       if (typeof child.type !== 'string') {
         throw new TypeError('Server-rendered slots accept text, fragments and intrinsic elements');
       }
-      const node = host.ownerDocument.createElement(child.type);
+      const tag = child.type;
+      const node = host.ownerDocument.createElement(tag);
+      const initialValue = props['value'] ?? props['defaultValue'];
+      if (tag === 'textarea' || tag === 'select' || tag === 'input') {
+        delete props['value'];
+        delete props['defaultValue'];
+      }
+      if (tag === 'input') {
+        props['checked'] = props['checked'] ?? props['defaultChecked'];
+        delete props['defaultChecked'];
+        props['value'] = initialValue;
+      }
+      if (tag === 'option' && selected) delete props['selected'];
       for (const [name, value] of Object.entries(props)) setAttribute(node, name, value);
-      appendSlots(node, content as ReactNode);
+      if (tag === 'textarea') {
+        const text = initialValue ?? content;
+        if (text != null) {
+          if (
+            typeof text !== 'string' &&
+            typeof text !== 'number' &&
+            typeof text !== 'bigint' &&
+            typeof text !== 'boolean'
+          ) {
+            throw new TypeError('Server-rendered textarea slots accept plain text');
+          }
+          const value = String(text);
+          // HTML consumes the first LF immediately after the opening tag.
+          node.textContent = value.startsWith('\n') ? '\n' + value : value;
+        }
+      } else {
+        const options =
+          tag === 'select' && initialValue != null
+            ? new Set((Array.isArray(initialValue) ? initialValue : [initialValue]).map(String))
+            : selected;
+        appendSlots(node, content as ReactNode, options);
+      }
+      if (tag === 'option' && selected) {
+        const value =
+          node.getAttribute('value') ?? node.textContent.replace(/[\t\n\f\r ]+/gu, ' ').trim();
+        if (selected.has(value)) node.setAttribute('selected', '');
+      }
       host.appendChild(node);
     }
   });

@@ -5,6 +5,28 @@ import { test } from 'node:test';
 
 import { chromium, firefox, webkit } from 'playwright';
 
+async function checkFormDefaults(page) {
+  const form = page.locator('#native-form');
+  const submission = () => form.evaluate((node) => [...new FormData(node)]);
+  const initial = [
+    ['topic', 'Original'],
+    ['notes', 'Initial notes'],
+    ['region', 'eu'],
+    ['updates', 'yes'],
+  ];
+  assert.deepEqual(await submission(), initial);
+  await page.getByRole('textbox', { name: 'Notes' }).fill('Edited');
+  await page.getByRole('combobox', { name: 'Region' }).selectOption('us');
+  await page.getByRole('checkbox', { name: 'Updates' }).uncheck();
+  assert.deepEqual(await submission(), [
+    ['topic', 'Original'],
+    ['notes', 'Edited'],
+    ['region', 'us'],
+  ]);
+  await form.evaluate((node) => node.reset());
+  assert.deepEqual(await submission(), initial);
+}
+
 test('S18: the App Router hydrates React and upgrades the original Stencil host and nested root', async () => {
   const url = process.env.KIMEN_NEXT_URL;
   assert.ok(url, 'Set KIMEN_NEXT_URL to the running App Router fixture');
@@ -38,6 +60,7 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
       await page.goto(url, { waitUntil: 'commit' });
       const link = page.getByRole('link', { name: 'Read details' });
       await link.waitFor({ state: 'visible' });
+      await checkFormDefaults(page);
       await page.evaluate(() => {
         const host = document.querySelector('#status');
         const icon = host.shadowRoot.querySelector('ki-icon');
@@ -63,6 +86,7 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
         }),
         true,
       );
+      await checkFormDefaults(page);
       const topic = page.getByRole('textbox', { name: 'Topic' });
       await topic.fill('Unsaved');
       const originalTopic = await topic.elementHandle();
