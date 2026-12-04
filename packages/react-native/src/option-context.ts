@@ -13,5 +13,5 @@ interface OptionContext {
 export const NativeOption = createContext<OptionContext | null>(null);
 
 export function optionLabel(content: ReactNode, value: string | undefined): string {
-  return readAccessibleContent(content).text || (value ?? '');
+  return readAccessibleContent(content, { inline: true }).text || (value ?? '');
 }
