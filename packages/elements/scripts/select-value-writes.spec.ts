@@ -13,6 +13,10 @@ describe('same-empty Select value writes in Stencil', () => {
     expect(rewritten).toContain(
       'if (propName === "value") instance?.captureSelectValueRequest?.(newVal, oldVal); const didValueChange = newVal !== oldVal && !areBothNaN;',
     );
+    expect(rewritten).toContain(
+      'const selectAccessor = memberName === "value" && cmpMeta.$tagName$ === "ki-select" && Object.getOwnPropertyDescriptor(elm, memberName)?.get;',
+    );
+    expect(rewritten).toContain('if (!selectAccessor) elm[memberName] = value;');
     expect(rewritten.split('\n')).toHaveLength(source.split('\n').length);
     expect(
       selectValueWrites.transform(
@@ -23,6 +27,9 @@ describe('same-empty Select value writes in Stencil', () => {
     expect(selectValueWrites.transform(source, '/r/ki-select.tsx')).toBeNull();
     expect(() =>
       recognizeSelectEmptyWrites(source.replaceAll('const didValueChange', 'const different')),
+    ).toThrow('Stencil changed its property write path');
+    expect(() =>
+      recognizeSelectEmptyWrites(source.replaceAll('elm[memberName] = value;', 'replay(value);')),
     ).toThrow('Stencil changed its property write path');
   });
 });

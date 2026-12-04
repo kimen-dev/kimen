@@ -168,6 +168,42 @@ describe('ki-select in a real browser', () => {
   });
 
   it.each([false, true])(
+    'S34 submits empty only for authored requests on first connection (late options: %s)',
+    async (late) => {
+      cleanup();
+      const form = document.createElement('form');
+      form.innerHTML = `
+        <ki-select name="omitted" label="Country" placeholder="Choose a country"></ki-select>
+        <ki-select name="property" label="Country" placeholder="Choose a country"></ki-select>
+        <ki-select name="attribute" label="Country" placeholder="Choose a country" value=""></ki-select>
+      `;
+      const selects = [...form.querySelectorAll<KiSelectElement>('ki-select')];
+      const property = selects.find((select) => select.getAttribute('name') === 'property');
+      if (!property) throw new Error('missing property fixture');
+      property.value = '';
+      const addOptions = () => {
+        for (const select of selects) select.append(propertyOption('', 'All'));
+      };
+      if (!late) addOptions();
+      document.body.append(form);
+      if (late) {
+        await expect
+          .poll(() => selects.map(valueText))
+          .toEqual(['Choose a country', 'Choose a country', 'Choose a country']);
+        expect([...new FormData(form)]).toEqual([]);
+        addOptions();
+      }
+
+      await expect.poll(() => selects.map((select) => rows(select).length)).toEqual([1, 1, 1]);
+      expect(selects.map(valueText)).toEqual(['Choose a country', 'All', 'All']);
+      expect([...new FormData(form)]).toEqual([
+        ['property', ''],
+        ['attribute', ''],
+      ]);
+    },
+  );
+
+  it.each([false, true])(
     'S34 treats a same-empty bare property write as a request (late options: %s)',
     async (late) => {
       const { el, form } = await mountForm('', late ? '' : '<ki-option value="">All</ki-option>');
