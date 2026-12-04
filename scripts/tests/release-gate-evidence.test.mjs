@@ -261,7 +261,7 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
     [
       'a malformed shard',
       replacing('webkit', 4, `${shardEvidence('webkit', 4)}browser\tgreen\n`),
-      /webkit-4 has a malformed row at line 6/u,
+      /webkit-4 has a malformed row at line 7/u,
     ],
     ['no browser evidence at all', [], /no browser evidence was given/u],
   ];
