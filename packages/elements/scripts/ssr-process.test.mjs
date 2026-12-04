@@ -6,6 +6,13 @@ import { test } from 'node:test';
 const inventory = JSON.parse(
   readFileSync(new URL('../generated/docs.json', import.meta.url), 'utf8'),
 );
+// Read the committed catalog inventory without depending on a downstream build.
+const catalogSource = new URL('../../catalog/src/generated/catalog-structure.ts', import.meta.url);
+const { catalogStructure } = await import(catalogSource.href);
+const tags = new Set([
+  ...inventory.components.map(({ tag }) => tag),
+  ...Object.keys(catalogStructure.components),
+]);
 const renderer = new URL('../dist/hydrate/index.mjs', import.meta.url).href;
 
 test('S14: every component has an SSR request boundary and the process continues after a failed request', () => {
@@ -23,14 +30,20 @@ test('S14: every component has an SSR request boundary and the process continues
       ['ki-tooltip', '<ki-tooltip label="Help"><button>Help</button></ki-tooltip>'],
       ['ki-popover', '<ki-popover for="trigger" label="Details"><p>Details</p></ki-popover>'],
       ['ki-button-group', '<ki-button-group label="Actions"><ki-button>Save</ki-button></ki-button-group>'],
+      ['img', '<img alt="Status">'],
+      ['li', '<ol><li>Settings</li></ol>'],
     ]);
-    for (const tag of ${JSON.stringify(inventory.components.map(({ tag }) => tag))}) {
+    const table = '<table><caption>Settings</caption><thead><tr><th>Label</th></tr></thead><tbody><tr><td>Topic</td></tr></tbody></table>';
+    for (const tag of ['caption', 'table', 'tbody', 'td', 'th', 'thead', 'tr']) fixtures.set(tag, table);
+    for (const tag of ${JSON.stringify([...tags])}) {
       const markup = fixtures.get(tag) ?? '<' + tag + '></' + tag + '>';
+      const custom = tag.startsWith('ki-');
       try {
         const result = await renderToString(markup, options);
-        assert.ok(result.components.some((component) => component.tag === tag), tag);
+        if (custom) assert.ok(result.components.some((component) => component.tag === tag), tag);
+        else assert.match(result.html, new RegExp('<' + tag + '(?:[ >])', 'u'), tag);
       } catch (error) {
-        if (fixtures.has(tag)) throw error;
+        if (!custom || fixtures.has(tag)) throw error;
         // Pattern lots own the remaining first-render diagnostics.
         assert.ok(error instanceof AggregateError && error.errors.length > 0, tag);
       }
