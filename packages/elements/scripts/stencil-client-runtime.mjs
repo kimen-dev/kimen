@@ -42,3 +42,21 @@ export const compactStencilHydration = {
     return { code, map: null };
   },
 };
+
+// Stencil's platform constants can cross chunk boundaries. Fold the guarded
+// branch before splitting chunks so client components keep their old code.
+export const foldStencilPlatformGuard = {
+  name: 'kimen-fold-stencil-platform-guard',
+  transform(code) {
+    if (!code.includes('Build.isBrowser')) return null;
+    const platform =
+      /\bimport\s*\{[^}]*\bBuild\b[^}]*\}\s*from\s*["']@stencil\/core\/internal\/(client|hydrate)["']/u.exec(
+        code,
+      )?.[1];
+    if (!platform) return null;
+    return {
+      code: code.replaceAll(/\bBuild\.isBrowser\b/gu, platform === 'client' ? 'true' : 'false'),
+      map: null,
+    };
+  },
+};

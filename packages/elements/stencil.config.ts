@@ -13,7 +13,10 @@ import { glyphChunks } from './scripts/glyph-chunks';
 import { optionalComponentImports } from './scripts/optional-component-imports';
 import { shareShadowStyles } from './scripts/share-shadow-styles';
 import { shortVdomKeys } from './scripts/short-vdom-keys.mjs';
-import { compactStencilHydration } from './scripts/stencil-client-runtime.mjs';
+import {
+  compactStencilHydration,
+  foldStencilPlatformGuard,
+} from './scripts/stencil-client-runtime.mjs';
 
 // Form controls re-dispatch native input/change events across the shadow
 // boundary. The component manifest selects the wrapper binding for its prop.
@@ -47,6 +50,7 @@ export const config: Config = {
       // chunk names, its runtime's among them, for the glyph prefix to wrap.
       booleanAttributes,
       compactStencilHydration,
+      foldStencilPlatformGuard,
       componentChunkNames,
       optionalComponentImports,
       ...(watch || (dev && !prod) ? [] : [shareShadowStyles(resolve(__dirname, 'src'))]),

@@ -78,3 +78,19 @@ it('compacts the pinned hydration walk without changing the order of its arrays'
     'Stencil changed the hydration walk',
   );
 });
+
+it('folds platform guards using the compiled Stencil import', async () => {
+  const { foldStencilPlatformGuard } = await import('./stencil-client-runtime.mjs');
+  for (const [platform, expected] of [
+    ['client', true],
+    ['hydrate', false],
+  ] as const) {
+    const source = `import { Build, h } from '@stencil/core/internal/${platform}'; if (Build.isBrowser) setup();`;
+    expect(foldStencilPlatformGuard.transform(source)?.code).toContain(`if (${expected}) setup()`);
+  }
+  expect(
+    foldStencilPlatformGuard.transform(
+      "import { Build } from 'another-module'; if (Build.isBrowser) setup();",
+    ),
+  ).toBeNull();
+});
