@@ -4,8 +4,9 @@ import type { KiTableContentProps } from '@kimen/react-native/ki-table';
 import { useKimenTheme } from '@kimen/react-native/theme';
 import type { NativeComponentTag } from '@kimen/react-native/theme';
 import { createElement, useRef, useState } from 'react';
-import type { ComponentRef, ComponentType, ReactNode } from 'react';
+import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
 import { Image, Pressable, View } from 'react-native';
+import type { PressableProps } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { components } from '../generated/registry';
 import { Action, GalleryText } from './controls';
@@ -47,7 +48,7 @@ function paint(node: Fixture, key: number): ReactNode {
     case 'image':
       return <Media key={key} node={node} />;
     case 'trigger':
-      return trigger(String(node.props['label']), key);
+      return <FixtureTrigger key={key} label={String(node.props['label'])} />;
     case 'heading':
       return (
         <GalleryText key={key} heading>
@@ -71,12 +72,55 @@ function paint(node: Fixture, key: number): ReactNode {
   }
 }
 
-function trigger(label: string, key?: number) {
+function FixtureTrigger({
+  label,
+  ...pressable
+}: PressableProps & {
+  readonly label: string;
+  readonly ref?: Ref<ComponentRef<typeof Pressable>>;
+}) {
+  const { tokens } = useKimenTheme();
+  const target = tokens['ki-layout-touch-target'];
   return (
-    <Pressable key={key} accessibilityRole="button" accessibilityLabel={label} focusable>
+    <Pressable
+      {...pressable}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      focusable
+      style={{ minWidth: target, minHeight: target, justifyContent: 'center' }}
+    >
       <GalleryText>{label}</GalleryText>
     </Pressable>
   );
+}
+
+function isTrigger(node: Fixture | undefined): node is FixtureNode {
+  return typeof node === 'object' && node.tag === 'trigger';
+}
+
+function dialogFooter(node: FixtureNode, close: () => void): FixtureProps {
+  const footer = node.slots['footer'] ?? [];
+  const lastAction = footer.filter(isTrigger).at(-1);
+  if (!lastAction) return {};
+  // The authored footer orders Cancel before Confirm. The primary action uses
+  // the dialog's native confirmation callback.
+  return {
+    confirmLabel: String(lastAction.props['label']),
+    footer: footer
+      .filter((item) => item !== lastAction)
+      .map((item, index) =>
+        isTrigger(item) ? (
+          <FixtureTrigger
+            key={index}
+            label={String(item.props['label'])}
+            onPress={close}
+            onAccessibilityTap={close}
+          />
+        ) : (
+          paint(item, index)
+        ),
+      ),
+  };
 }
 
 interface GlyphPath {
@@ -178,7 +222,13 @@ export function Example({ node }: { readonly node: FixtureNode }) {
     return (
       <>
         <Action label={copy.open} onPress={() => setOpen(true)} ref={openerRef} />
-        {nativeExample(node, 0, { open, openerRef, onKiClose: close, onKiConfirm: close })}
+        {nativeExample(node, 0, {
+          ...(node.tag === 'ki-dialog' ? dialogFooter(node, close) : {}),
+          open,
+          openerRef,
+          onKiClose: close,
+          onKiConfirm: close,
+        })}
       </>
     );
   }
@@ -189,7 +239,7 @@ export function Example({ node }: { readonly node: FixtureNode }) {
     return nativeExample(
       { ...node, props },
       0,
-      node.slots[slot] ? {} : { [slot]: trigger(copy.open) },
+      node.slots[slot] ? {} : { [slot]: <FixtureTrigger label={copy.open} /> },
     );
   }
   const valueEvent = valueEvents[node.tag];

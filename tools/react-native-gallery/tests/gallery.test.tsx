@@ -346,3 +346,46 @@ function contrast(ink: ReactNative.ColorValue, fill: ReactNative.ColorValue): nu
   const dark = luminance(fill) + 0.05;
   return Math.max(light, dark) / Math.min(light, dark);
 }
+
+it('S1 gives a projected tooltip anchor a full touch target and preserves its long press', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-tooltip');
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('checkbox', { name: copy.motion }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  const anchor = screen.getByRole('button', { name: 'Retention' });
+  const style = StyleSheet.flatten(anchor.props['style']);
+  expect(style?.minHeight).toBeGreaterThanOrEqual(44);
+  expect(style?.minWidth).toBeGreaterThanOrEqual(44);
+  await fireEvent(anchor, 'longPress', { defaultPrevented: false });
+  expect(screen.getByText('Grace period', { includeHiddenElements: true })).toBeOnTheScreen();
+  await fireEvent(anchor, 'pressOut');
+  await act(async () => {
+    await jest.runAllTimersAsync();
+  });
+  expect(screen.queryByText('Grace period', { includeHiddenElements: true })).toBeNull();
+});
+
+it('S1 a projected popover anchor preserves its press action', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-popover');
+  await fireEvent.press(screen.getByRole('button', { name: 'Filters', expanded: false }));
+  expect(
+    screen.getByRole('button', { name: 'Filters', expanded: true, includeHiddenElements: true }),
+  ).toBeOnTheScreen();
+});
+
+it.each(['Cancel', 'Confirm'])(
+  'S1 closes the dialog through its authored %s action',
+  async (name) => {
+    await render(<Gallery />);
+    await openComponent('ki-dialog');
+    await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+    await fireEvent.press(screen.getByRole('button', { name }));
+    await act(async () => {
+      await jest.runAllTimersAsync();
+    });
+    expect(screen.queryByText('Confirm changes')).toBeNull();
+    expect(screen.getByRole('button', { name: copy.open })).toBeVisible();
+  },
+);
