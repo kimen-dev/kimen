@@ -654,6 +654,16 @@ const SSR_REVIEW_FOLLOWUP_SHARED_DELTAS = {
   mcpServer: { gzip: 84, brotli: 125 },
 };
 
+// The merged spec 309 example fixes bring MCP startup to 1,054,994 B gzip
+// and 762,352 B Brotli with bundled zlib. Allow 64 B above each measurement.
+const SSR_DOCUMENTED_EXAMPLES_SHARED_DELTAS = {
+  mcpServer: { gzip: 303, brotli: 175 },
+  // The ten-component page measures 53,169 B with tag sheets and
+  // 65,027 B with the full sheet. Keep 64 B above each Brotli measurement.
+  pages: { tenComponents: 90 },
+  fullSheetPages: { tenComponents: 91 },
+};
+
 // Lot I8 merged with the native GenUI renderer (#774), using bundled zlib.
 // MCP Apps measures 478,509 B gzip and 357,921 B Brotli; 64 B above each.
 const CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS = {
@@ -723,6 +733,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
     SSR_REVIEW_MERGE_SHARED_DELTAS,
     SSR_REVIEW_FOLLOWUP_SHARED_DELTAS,
+    SSR_DOCUMENTED_EXAMPLES_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {

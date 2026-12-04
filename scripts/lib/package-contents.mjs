@@ -120,7 +120,9 @@ export const packageContentRules = Object.freeze({
     // 5,568,025 B unpacked. Keep 64 B above the measurements.
     // The hydration-ready browser runtime is embedded in the Spec 309 candidate.
     // With bundled zlib it packs to 1,374,661 B and unpacks to 5,573,056 B.
-    budget: Object.freeze({ packed: 1_377_086, unpacked: 5_579_176 }),
+    // The merged spec 309 candidate unpacks to 5,579,979 B in the Node 26
+    // release build. Allow 64 B above the measurement.
+    budget: Object.freeze({ packed: 1_377_086, unpacked: 5_580_043 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
