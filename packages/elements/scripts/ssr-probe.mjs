@@ -1,14 +1,25 @@
 import { execFile } from 'node:child_process';
-import { cp, mkdir, mkdtemp, readFile, realpath, rm, symlink } from 'node:fs/promises';
+import {
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  realpath,
+  rename,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
 import { generateIconModules } from './generate-icons.mjs';
 import { PAGES, compressedSizes, measureScript, sizeGateEsbuild } from './page-weight.mjs';
+import { BADGE_HTML, SSR_ARTIFACT, badgeDocument, badgeRegistration } from './ssr-fixtures.ts';
 
 const exec = promisify(execFile);
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -26,11 +37,10 @@ const input = '<ki-input label="Topic" value="Kimen"></ki-input>';
 const inputFalse = '<ki-input label="Topic" value="Kimen" disabled="false"></ki-input>';
 const alert = '<ki-alert tone="danger" heading="Notice">Check the settings.</ki-alert>';
 const card = '<ki-card heading="Settings">Account preferences</ki-card>';
-const badge = '<ki-badge tone="success">Ready</ki-badge>';
 const button = '<ki-button>Save</ki-button>';
 const fixtures = {
   button,
-  mixed: `<section>${badge}${card}${input}${alert}${button}</section>`,
+  mixed: `<section>${BADGE_HTML}${card}${input}${alert}${button}</section>`,
   dialog: `<ki-dialog heading="Preferences">${input}${alert}${button}</ki-dialog>`,
 };
 
@@ -158,7 +168,7 @@ async function probeDiagnostics(renderToString) {
     disabledFalse: {},
   };
   for (const mode of Object.keys(modes)) {
-    const status = await render(renderToString, document(badge), mode);
+    const status = await render(renderToString, document(BADGE_HTML), mode);
     const cardResult = await render(renderToString, document(card), mode);
     const alertResult = await render(renderToString, document(alert), mode);
     const inputResult = await render(renderToString, document(input), mode);
@@ -196,13 +206,41 @@ async function probeDiagnostics(renderToString) {
   return cases;
 }
 
-async function runProbe() {
+async function prepareBadge(hydrateReady, renderToString) {
+  const html = requireCleanRender(await render(renderToString, badgeDocument, 'dsd'));
+  const { outputFiles } = await sizeGateEsbuild(packageRoot).build({
+    absWorkingDir: hydrateReady,
+    bundle: true,
+    format: 'esm',
+    minify: true,
+    platform: 'browser',
+    stdin: { contents: badgeRegistration, resolveDir: hydrateReady },
+    target: 'es2022',
+    write: false,
+  });
+  const script = outputFiles[0].text;
+  const output = join(workspaceRoot, SSR_ARTIFACT);
+  await mkdir(dirname(output), { recursive: true });
+  const staged = `${output}.${process.pid}.tmp`;
+  try {
+    await writeFile(staged, JSON.stringify({ html, script }));
+    await rename(staged, output);
+  } finally {
+    await rm(staged, { force: true });
+  }
+  return { fixture: SSR_ARTIFACT };
+}
+
+async function runProbe(prepareBrowser) {
   const scratch = await realpath(await mkdtemp(join(tmpdir(), 'kimen-ssr-probe-')));
   try {
-    const clientOnly = await buildSandbox(join(scratch, 'client'), false);
+    const clientOnly = prepareBrowser
+      ? undefined
+      : await buildSandbox(join(scratch, 'client'), false);
     const hydrateReady = await buildSandbox(join(scratch, 'server'), true);
     const serverEntry = join(hydrateReady, 'dist/hydrate/index.mjs');
     const { renderToString } = await import(pathToFileURL(serverEntry).href);
+    if (clientOnly === undefined) return await prepareBadge(hydrateReady, renderToString);
     const diagnostics = await probeDiagnostics(renderToString);
     const measureRuntime = async (directory) =>
       compressedSizes(await readFile(join(directory, 'dist/components', RUNTIME_CHUNK), 'utf8'));
@@ -238,6 +276,10 @@ async function runProbe() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const report = await runProbe();
+  const args = process.argv.slice(2);
+  if (args.length > 1 || (args.length === 1 && args[0] !== '--prepare-browser')) {
+    throw new Error('Usage: node ssr-probe.mjs [--prepare-browser]');
+  }
+  const report = await runProbe(args[0] === '--prepare-browser');
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
 }
