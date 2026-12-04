@@ -29,13 +29,14 @@ const state = `stateDiagram-v2
 Open --> Closed: Archive
 Closed --> [*]`;
 const invalid = 'flowchart TD\nA --> B\nsubgraph Unsupported';
+const customSurface = { light: 'rgb(240, 255, 244)', dark: 'rgb(16, 37, 28)' };
 
 beforeAll(() => {
   defineCustomElement();
   styles.textContent = `${tokensCss}
 ${material3Css}
 [data-ki-theme='custom'] {
-  --ki-diagram-bg: light-dark(#f0fff4, #10251c);
+  --ki-diagram-bg: light-dark(${customSurface.light}, ${customSurface.dark});
   --ki-diagram-edge-color: light-dark(#164127, #d6ffe2);
 }`;
   document.head.append(styles);
@@ -383,7 +384,7 @@ it.each(
       Number.parseFloat(connector.strokeWidth),
     );
     if (theme === 'custom') {
-      expect(surface).toEqual(parseColor(scheme === 'light' ? '#f0fff4' : '#10251c'));
+      expect(surface).toEqual(parseColor(customSurface[scheme]));
     }
     expect(halo).toEqual(surface);
     expect(halo.a).toBe(1);
