@@ -1,7 +1,8 @@
+import type { KiPaginationProps } from '@kimen/react-native/ki-pagination';
 import type { KiSwitchProps } from '@kimen/react-native/ki-switch';
 import { KiTableContent } from '@kimen/react-native/ki-table';
 import type { KiTableContentProps } from '@kimen/react-native/ki-table';
-import { useKimenTheme } from '@kimen/react-native/theme';
+import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
 import type { NativeComponentTag } from '@kimen/react-native/theme';
 import { createElement, useRef, useState } from 'react';
 import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref } from 'react';
@@ -55,6 +56,8 @@ function paint(node: Fixture, key: number): ReactNode {
     case 'ki-checkbox':
     case 'ki-switch':
       return <CheckedExample key={key} node={node} />;
+    case 'ki-pagination':
+      return <PaginationExample key={key} node={node} />;
     case 'table':
       return <KiTableContent key={key} {...(node.props as unknown as KiTableContentProps)} />;
     case 'svg':
@@ -228,6 +231,54 @@ function fixtureValue(value: unknown): FixtureValue {
   if (typeof value === 'string' || typeof value === 'number') return value;
   if (Array.isArray(value) && value.every((item) => typeof item === 'string')) return value;
   return undefined;
+}
+
+function destinationPage(href: unknown): number | undefined {
+  if (typeof href !== 'string') return undefined;
+  const page = Number(/^\?page=([1-9]\d*)$/u.exec(href)?.[1]);
+  return Number.isSafeInteger(page) ? page : undefined;
+}
+
+function PaginationExample({ node }: { readonly node: FixtureNode }) {
+  const theme = useKimenTheme();
+  const authoredCurrent = node.children.find(
+    (child): child is FixtureNode => typeof child !== 'string' && child.props['current'] === true,
+  );
+  const initialPage = typeof node.props['page'] === 'number' ? node.props['page'] : undefined;
+  const initialShown = typeof node.props['shown'] === 'number' ? node.props['shown'] : undefined;
+  const total = typeof node.props['total'] === 'number' ? node.props['total'] : undefined;
+  const [page, setPage] = useState(
+    initialPage ?? destinationPage(authoredCurrent?.props['href']) ?? 1,
+  );
+  const [shown, setShown] = useState(initialShown);
+  const controls: Pick<KiPaginationProps, 'page' | 'shown' | 'onKiPageChange' | 'onKiLoadMore'> = {
+    page,
+    shown,
+    onKiPageChange: ({ page: next }) => setPage(next),
+    onKiLoadMore: () => {
+      if (total !== undefined && initialShown !== undefined)
+        setShown((previous) => Math.min(total, (previous ?? 0) + Math.max(1, initialShown)));
+    },
+  };
+  const children = node.children.map((child) =>
+    typeof child !== 'string' && child.tag === 'ki-button' && Object.hasOwn(child.props, 'href')
+      ? {
+          ...child,
+          props: { ...child.props, current: destinationPage(child.props['href']) === page },
+        }
+      : child,
+  );
+  return (
+    <KimenThemeProvider
+      theme={() => theme}
+      onNavigate={(href) => {
+        const next = destinationPage(href);
+        if (next !== undefined) setPage(next);
+      }}
+    >
+      {nativeExample({ ...node, children }, 0, controls)}
+    </KimenThemeProvider>
+  );
 }
 
 function CheckedExample({ node }: { readonly node: FixtureNode }) {

@@ -557,3 +557,39 @@ it('S1 keeps edits in the composed dialog title after blur', async () => {
   await fireEvent(title(), 'blur');
   expect(title()).toHaveProp('value', 'Revised title');
 });
+
+async function advanceExamples(count: number) {
+  for (let index = 0; index < count; index += 1)
+    await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+}
+
+it('S1 follows a page request in the numbered pagination fixture', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), width: 800 });
+  await render(<Gallery />);
+  await openComponent('ki-pagination');
+  expect(screen.getByRole('button', { name: 'Page 5', selected: true })).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: 'Next page' }));
+  expect(screen.getByRole('button', { name: 'Page 6', selected: true })).toBeVisible();
+});
+
+it('S1 advances the load-more count and disables it in the complete fixture', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-pagination');
+  await advanceExamples(4);
+  expect(screen.getByText('Showing 20 of 240 results')).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: 'Load more' }));
+  expect(screen.getByText('Showing 40 of 240 results')).toBeVisible();
+  await advanceExamples(1);
+  expect(screen.getByRole('button', { name: 'Load more', disabled: true })).toBeVisible();
+});
+
+it('S1 follows authored pagination links within the gallery', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-pagination');
+  await advanceExamples(6);
+  expect(screen.getByRole('link', { name: 'Previous' })).toBeVisible();
+  expect(screen.getByRole('link', { name: '2', selected: true })).toBeVisible();
+  await fireEvent.press(screen.getByRole('link', { name: 'Next' }));
+  expect(screen.getByRole('link', { name: '3', selected: true })).toBeVisible();
+  expect(screen.getByRole('link', { name: '2', selected: false })).toBeVisible();
+});
