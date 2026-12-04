@@ -405,13 +405,19 @@ test('the legacy Elements loader application has zero bundle size growth', async
     write: false,
     outdir: 'dist',
   };
-  const measure = ({ outputFiles }) => {
+  const measure = async ({ outputFiles }) => {
     const entry = outputFiles.find(({ path }) => path.endsWith('/stdin.js'));
     assert.ok(entry, 'the loader application has an entry chunk');
+    // esbuild assigns short names from the full split graph. Compare the entry
+    // with names assigned again from that entry alone.
+    const { code } = await esbuild.transform(entry.text, {
+      format: 'esm',
+      minifyIdentifiers: true,
+    });
     return {
       minified: entry.contents.length,
-      gzip: gzipSync(entry.contents).length,
-      brotli: brotliCompressSync(entry.contents).length,
+      gzip: gzipSync(code).length,
+      brotli: brotliCompressSync(code).length,
     };
   };
   const reference = await esbuild.build({
@@ -428,7 +434,7 @@ test('the legacy Elements loader application has zero bundle size growth', async
       },
     ],
   });
-  assert.deepEqual(measure(await esbuild.build(options)), measure(reference));
+  assert.deepEqual(await measure(await esbuild.build(options)), await measure(reference));
 });
 
 test('size budgets derive defaults and one entry per declared composite group', () => {
