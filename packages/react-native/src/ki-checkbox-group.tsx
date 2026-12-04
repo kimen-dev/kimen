@@ -29,11 +29,10 @@ export function KiCheckboxGroup(props: KiCheckboxGroupProps): ReactElement {
   const [local, setLocal] = useState<ReadonlyMap<React.Key | null, boolean>>(() => new Map());
   const [touched, setTouched] = useState(false);
   const custom = useFieldError(options.customError);
-  const selected = roster.map(({ child, option }) =>
-    options.provided.value
-      ? options.value.includes(option.value ?? 'on')
-      : (local.get(child.key) ?? option.checked),
-  );
+  const selected = roster.map(({ child, option }) => {
+    if (options.provided.value) return options.value.includes(option.value ?? 'on');
+    return option.controlled ? option.checked : (local.get(child.key) ?? option.checked);
+  });
   const count = selected.filter(Boolean).length;
   const invalid = checkboxGroupConstraint(count, options.min, options.max);
   const error = options.disabled

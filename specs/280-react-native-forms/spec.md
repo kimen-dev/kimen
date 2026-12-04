@@ -79,7 +79,7 @@ Feature: Native form controls participate in mobile accessibility
 | S25 | Not applicable | Native labels use platform touch and focus conventions. |
 | S26 | Not applicable | Native labels use platform touch and focus conventions. |
 | S28 | Adapted | The row can grow with scaled label text. |
-| S29 | Adapted | Press and accessibility activation report the proposed checked value while preserving mixed state until the host writes checked and indeterminate. |
+| S29 | Adapted | Press and accessibility activation report a proposal while preserving mixed state. The host writes checked and indeterminate. An explicit group value owns the checked state when present. |
 | S30 | Not applicable | HTML form reset and FormData are web APIs. The host can restore native props. |
 
 ### ki-checkbox-group
@@ -96,7 +96,7 @@ Feature: Native form controls participate in mobile accessibility
 | S8 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
 | S9 | Adapted | Disabled options stay selected and leave the hardware focus path. |
 | S10 | Adapted | Native logical horizontal layout uses the themed gap. |
-| S11 | Adapted | Supplying a new selection silently updates matching options. An explicit empty selection clears checked children. |
+| S11 | Adapted | Supplying a new selection silently updates matching options. An explicit empty selection clears checked children. With value omitted, a controlled child uses its checked prop even after the group cached an earlier selection. |
 | S12 | Not applicable | Native catalog and protocol rendering belong to a later lot. |
 | S13 | Applies | A hidden legend still names the group, and is announced once. |
 | S14 | Not applicable | Browser IDREF naming is replaced by the authored native group label. |

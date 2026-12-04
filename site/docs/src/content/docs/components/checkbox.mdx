@@ -56,6 +56,11 @@ In default mode, `ki-activate` precedes the existing `input` and `change`
 events. Controlled activations and programmatic writes send neither commit
 event. A form reset restores the initial checked state silently.
 
+In a React Native `KiCheckboxGroup` with omitted `value`, a controlled
+child commits through its own `checked` prop. If the group supplies
+`value`, handle the child's `onKiActivate` proposal by writing the group's
+`value` with the accepted option selection.
+
 ### In a form
 
 Checkboxes contribute `name`/`value` to `FormData` and honor `required`
