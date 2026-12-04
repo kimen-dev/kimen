@@ -55,10 +55,17 @@ export function renderCompositeEntry(group, projectRoot) {
 export const MARGINAL_CEILING = 8_700;
 export const WORST_CASE_CEILING = 12_199;
 
+// Preserve Number Input's pre-extraction Brotli sizes in both measurements.
+const entryCeilings = {
+  'ki-number-input': { marginal: 5_825, worstCase: 12_182 },
+};
+
 /**
  * A composite uses the largest reviewed ceiling declared by its members.
  */
 function componentLimit(members, metadataByTag, metric, ceiling) {
+  const entryCeiling = members.length === 1 ? entryCeilings[members[0]]?.[metric] : undefined;
+  if (entryCeiling !== undefined) return `${String(entryCeiling)} B`;
   const exceptions = members
     .map((tag) => metadataByTag.get(tag)?.sizeBudget?.[metric]?.brotli)
     .filter((bytes) => Number.isSafeInteger(bytes) && bytes > ceiling);

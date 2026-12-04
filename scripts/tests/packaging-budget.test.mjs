@@ -465,6 +465,15 @@ test('a composite takes its largest reviewed marginal ceiling without changing o
   );
 });
 
+test('number-input Brotli limits reject both audited regression sizes', () => {
+  const [marginal, standalone] = createSizeLimitConfig({
+    components: [{ tag: 'ki-number-input', budgetGroup: 'default' }],
+    groups: [],
+  });
+  assert.ok(Number.parseInt(marginal.limit, 10) < 5_835);
+  assert.ok(Number.parseInt(standalone.limit, 10) < 12_192);
+});
+
 test('each exported token and opt-in styling sheet has one size budget', async () => {
   const tokens = new URL('../../packages/tokens/', import.meta.url);
   const manifest = JSON.parse(await readFile(new URL('package.json', tokens), 'utf8'));
