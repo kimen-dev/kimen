@@ -5,7 +5,10 @@ import { render, screen } from '@testing-library/react-native';
 
 import { KiGenUiView } from '@kimen/react-native/genui';
 import '@kimen/react-native/icons/circle-check';
-import { renderThemed, svgHost } from './support.js';
+import '@kimen/react-native/icons/triangle-alert';
+import { tokens as emptyState } from '@kimen/react-native/theme/onmars/ki-empty-state';
+import { tokens as iconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
+import { renderThemed, svgHost, themed } from './support.js';
 
 const icon = (name: string) => ({ component: 'ki-icon', props: { name } });
 const options = { icons: ['circle-check'] };
@@ -58,4 +61,42 @@ it('S14 only offers a registered glyph when the host also selects it', async () 
     rule: 'unavailable-icon',
     value: 'circle-check',
   });
+});
+
+it('S14 accepts an offered component icon-name independently of a realm-wide selection', async () => {
+  const key = Symbol.for('kimen.spec-icons.v1');
+  const previous = Object.getOwnPropertyDescriptor(globalThis, key);
+  Object.defineProperty(globalThis, key, {
+    configurable: true,
+    value: new Set(['triangle-alert']),
+  });
+  try {
+    const onDiagnostic = jest.fn();
+    const make = (name: string) => (
+      <KiGenUiView
+        options={options}
+        spec={{
+          version: 1,
+          root: { component: 'ki-empty-state', props: { heading: 'Ready', 'icon-name': name } },
+        }}
+        onDiagnostic={onDiagnostic}
+      />
+    );
+    const groups = [emptyState, iconTokens];
+    const result = await renderThemed(make('circle-check'), { groups });
+    expect(screen.getByText('Ready')).toBeVisible();
+    expect(svgHost()).toBeTruthy();
+    expect(onDiagnostic).not.toHaveBeenCalled();
+    await result.rerender(themed(make('triangle-alert'), { groups }));
+    expect(onDiagnostic).toHaveBeenCalledWith(
+      expect.objectContaining({
+        rule: 'unavailable-icon',
+        path: 'root.props.icon-name',
+        value: 'triangle-alert',
+      }),
+    );
+  } finally {
+    if (previous) Object.defineProperty(globalThis, key, previous);
+    else Reflect.deleteProperty(globalThis, key);
+  }
 });

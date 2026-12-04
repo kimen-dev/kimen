@@ -149,6 +149,7 @@ const PROP_NAME_REASONS: Readonly<Record<PropNameViolation, string>> = {
 export interface GuardState {
   nodes: number;
   readonly diagnostics: RenderDiagnostic[];
+  readonly icons?: ReadonlySet<string> | undefined;
   readonly budgets: RenderBudgets;
   readonly components: Readonly<Record<string, CatalogEntry>>;
 }
@@ -337,7 +338,7 @@ export function guardNode(
     !(
       typeof glyph === 'string' &&
       realm[iconRegistryKey]?.has(glyph) === true &&
-      realm[specIconsKey]?.has(glyph) !== false
+      (state.icons ?? realm[specIconsKey])?.has(glyph) !== false
     )
   ) {
     state.diagnostics.push({
@@ -445,6 +446,7 @@ export function versionDiagnostic(
 export function prepareUiSpec(
   input: unknown,
   options: PreflightOptions = {},
+  icons?: ReadonlySet<string>,
 ):
   | { readonly ok: true; readonly diagnostics: readonly []; readonly spec: UiSpec }
   | { readonly ok: false; readonly diagnostics: readonly RenderDiagnostic[] } {
@@ -494,6 +496,7 @@ export function prepareUiSpec(
     budgets,
     components: catalog.components,
     diagnostics: [],
+    icons,
     nodes: 0,
   };
   guardNode(report.spec.root, 'root', 1, state);
@@ -536,6 +539,7 @@ export function createPreparedStream(
   options: PreflightOptions & { readonly actions?: readonly string[] },
   attach: (node: UiSpecNode, path: string) => void,
   check?: (spec: UiSpec, path: string) => readonly RenderDiagnostic[],
+  icons?: ReadonlySet<string>,
 ): StreamingRenderer {
   const budgets: RenderBudgets = { ...DEFAULT_RENDER_BUDGETS, ...options.budgets };
   const context = contextFor(options);
@@ -602,6 +606,7 @@ export function createPreparedStream(
         budgets: remainingNodeBudget,
         components: catalog.components,
         diagnostics: [],
+        icons,
         nodes: 0,
       };
       guardNode(report.spec.root, 'root', 1, state);

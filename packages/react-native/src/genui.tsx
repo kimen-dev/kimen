@@ -84,7 +84,7 @@ export interface KiGenUiViewProps extends ActionChannels {
 /** Validate a replacement before rendering. React preserves matching native view identities. */
 export function KiGenUiView({ spec, options, ...channels }: KiGenUiViewProps): ReactElement | null {
   const result = useMemo(() => {
-    const prepared = prepareUiSpec(spec, options);
+    const prepared = prepareUiSpec(spec, options, new Set(options?.icons));
     if (!prepared.ok) return prepared;
     const diagnostics = nativeSpecGuard(options)(prepared.spec);
     return diagnostics.length ? { ok: false as const, diagnostics } : prepared;
@@ -148,6 +148,7 @@ export function createGenUiStream(
       publish();
     },
     nativeSpecGuard(options),
+    new Set(options.icons),
   );
   const stream: KiGenUiStream = {
     push(node) {

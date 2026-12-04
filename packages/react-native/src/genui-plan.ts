@@ -95,19 +95,13 @@ function nativeNodeGuard(catalog: Catalog, icons: ReadonlySet<string>) {
       if (!Object.hasOwn(native.props, name) || own(entry.props, name)?.format === 'idref') {
         reject('unsupported-native-prop', `.props.${name}`, name);
       }
-      if (
-        name === 'icon-name' ||
-        (name === 'name' && tag === 'ki-icon') ||
-        (name === 'icon' && typeof value === 'string')
-      ) {
-        if (typeof value !== 'string' || !icons.has(value) || !getIcon(value)) {
-          issues.push({
-            message: `${tag} requires an ${name} this surface offers`,
-            path: `${path}.props.${name}`,
-            rule: 'unavailable-icon',
-            value: String(value),
-          });
-        }
+      if (name === 'icon' && typeof value === 'string' && (!icons.has(value) || !getIcon(value))) {
+        issues.push({
+          message: `${tag} requires an icon this surface offers`,
+          path: `${path}.props.${name}`,
+          rule: 'unavailable-icon',
+          value,
+        });
       }
     }
     for (const [slot, children] of Object.entries(node.slots ?? {})) {
