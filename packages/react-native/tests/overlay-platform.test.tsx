@@ -71,6 +71,7 @@ it('S2 routes VoiceOver accessibility escape through the modal container and res
   await renderOverlay(
     <KiDialog heading="Archive report" open onKiClose={close} restoreFocus={restore} />,
   );
+  await act(modal().props.onShow as () => void);
   const afterDismiss = modal().props.onDismiss as () => void;
   await fireEvent(modalContainer(), 'accessibilityEscape');
   expect(close).not.toHaveBeenCalled();

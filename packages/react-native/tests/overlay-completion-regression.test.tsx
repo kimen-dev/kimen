@@ -18,6 +18,42 @@ const { renderOverlay, overlayTheme } = overlayTests(
   [dialog, dialogMaterial],
 );
 
+it('S15 S19 completes an unpresented opening without taking the next iOS dismissal', async () => {
+  jest.useFakeTimers();
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const opened: number[] = [];
+  const closed: KiDialogCloseDetail[] = [];
+  const restore = jest.fn();
+  const onKiOpen = ({ openingId }: { openingId: number }) => opened.push(openingId);
+  const sample = (open: boolean) => (
+    <KiDialog
+      heading="Archive report"
+      open={open}
+      restoreFocus={restore}
+      onKiOpen={onKiOpen}
+      onKiClose={(detail) => closed.push(detail)}
+    />
+  );
+  const view = await renderOverlay(sample(true));
+  // iOS never presents A and therefore never calls either platform callback.
+  await view.rerender(overlayTheme(sample(false)));
+  await view.rerender(overlayTheme(sample(true)));
+  await act(modal().props.onShow as () => void);
+  await act(() => jest.advanceTimersByTimeAsync(17));
+  expect(opened).toEqual([1, 2]);
+  expect(closed).toEqual([{ reason: 'method', openingId: 1 }]);
+  expect(restore).not.toHaveBeenCalled();
+
+  const nativeFinish = modal().props.onDismiss as () => void;
+  await fireEvent(modalContainer(), 'accessibilityEscape');
+  await act(nativeFinish);
+  expect(closed).toEqual([
+    { reason: 'method', openingId: 1 },
+    { reason: 'escape', openingId: 2 },
+  ]);
+  expect(restore).toHaveBeenCalledTimes(1);
+});
+
 it('S19 reports A by opening ID and saves B once when reopened during motion', async () => {
   jest.useFakeTimers();
   jest.replaceProperty(Platform, 'OS', 'ios');
@@ -103,10 +139,12 @@ it.each([false, true])(
       />
     );
     const view = await renderOverlay(sample(true));
+    await act(modal().props.onShow as () => void);
     const firstDismiss = modal().props.onDismiss as () => void;
     await fireEvent(modalContainer(), 'accessibilityEscape');
     await view.rerender(overlayTheme(sample(false)));
     await view.rerender(overlayTheme(sample(true)));
+    await act(modal().props.onShow as () => void);
     if (!delayFirst) {
       await act(() => {
         firstDismiss();
@@ -144,6 +182,7 @@ it('finding 5 completes dialog close after the modal hides and host focus has be
       }}
     />,
   );
+  await act(modal().props.onShow as () => void);
   const nativeFinish = modal().props.onDismiss as () => void;
   await fireEvent(modalContainer(), 'accessibilityEscape');
   expect(calls).toEqual([]);

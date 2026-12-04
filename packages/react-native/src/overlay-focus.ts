@@ -78,11 +78,12 @@ export function useOverlayFocus({
   }, []);
 
   const finishOnFrame = useCallback(
-    (dismissal: Dismissal) => {
+    (dismissal: Dismissal, canceled = false) => {
       const scheduled = frames.current;
       const frame = requestAnimationFrame(() => {
         scheduled.delete(frame);
-        finish(dismissal);
+        if (canceled) dismissal.onDismissed?.();
+        else finish(dismissal);
       });
       scheduled.add(frame);
     },
@@ -111,6 +112,12 @@ export function useOverlayFocus({
     const dismissal = { presentation: previous, restoreFocus, onClosed, onDismissed };
     active.current = null;
     if (Platform.OS === 'ios') {
+      // An identified opening canceled before onShow may receive no native
+      // dismissal at all. It never took focus and cannot reserve a queue slot.
+      if (previous.id !== undefined && !previous.shown) {
+        finishOnFrame(dismissal, true);
+        return;
+      }
       // The native Modal reports dismissals in order even if it is visible again.
       pending.current.push(dismissal);
       return;
