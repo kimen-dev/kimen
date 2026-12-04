@@ -25,22 +25,15 @@ export function KiTextarea(props: KiTextareaProps): ReactElement {
       tag="ki-textarea"
       showCount={showCount === true}
       rows={normalizeKiTextareaRows(rows)}
-      limitEdit={
-        limit === undefined
-          ? undefined
-          : (draft, input) => {
-              const next = fitTextEdit(draft, input, limit, selection.current);
-              if (next !== draft) selection.current = undefined;
-              return next;
-            }
-      }
-      rememberSelection={
-        limit === undefined
-          ? undefined
-          : (text, range) => {
-              selection.current = { ...range, text };
-            }
-      }
+      limitEdit={(draft, input) => {
+        const next =
+          limit === undefined ? input : fitTextEdit(draft, input, limit, selection.current);
+        if (next !== draft) selection.current = undefined;
+        return next;
+      }}
+      rememberSelection={(text, range) => {
+        selection.current = { ...range, text };
+      }}
     />
   );
 }

@@ -94,3 +94,11 @@ it('S8 preserves literal paths and the last authority separator in valid destina
     'https://a%40b@example.com/release',
   );
 });
+
+it('S8 rejects control characters before classifying a destination', () => {
+  const href = '\u0001//example.org/chart';
+  expect(new URL(href, 'https://app.example.org')).toHaveProperty('host', 'example.org');
+  expect(
+    conversationHref({ id: 'release', title: 'Release notes', updated: 0, href }, true),
+  ).toBeUndefined();
+});

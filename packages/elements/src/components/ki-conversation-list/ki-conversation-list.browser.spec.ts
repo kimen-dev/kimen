@@ -220,6 +220,20 @@ it('S8: leaves JSON destinations and unsupported typed destinations as open butt
   }
 });
 
+it('S8: opens the conversation when a control prefixes a scheme-relative destination', async () => {
+  const history = document.createElement('ki-conversation-list');
+  const open = vi.fn();
+  history.addEventListener('ki-open-conversation', open);
+  history.items = [
+    { id: 'chart', title: 'Chart review', updated: Date.now(), href: '\u0001//example.org/chart' },
+  ];
+  fixture.append(history);
+
+  await page.getByRole('button', { name: 'Chart review', exact: true }).click();
+  expect(open).toHaveBeenCalledOnce();
+  expect(open).toHaveBeenCalledWith(expect.objectContaining({ detail: { id: 'chart' } }));
+});
+
 it('S8: uses the normalized address of a typed link', async () => {
   const history = mount();
   history.items = [

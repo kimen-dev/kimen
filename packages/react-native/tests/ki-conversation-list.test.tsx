@@ -240,23 +240,24 @@ it('S8 does not route declarative or unsupported destinations', async () => {
   expect(open.mock.calls).toEqual([[{ id: 'release' }], [{ id: 'release' }]]);
 });
 
-it.each(['https://example.com:99999/help', 'https://xn--a.example/help'])(
-  'S8 keeps the malformed destination %s on the native open action',
-  async (href) => {
-    await withNativeURL(async () => {
-      const open = jest.fn();
-      const route = jest.fn();
-      await renderNavigation(
-        <KiConversationList items={[{ ...items[0], href }]} onKiOpenConversation={open} />,
-        groups,
-        { onNavigate: route },
-      );
-      await fireEvent.press(action('Release notes'));
-      expect(open.mock.calls).toEqual([[{ id: 'release' }]]);
-      expect(route).not.toHaveBeenCalled();
-    });
-  },
-);
+it.each([
+  'https://example.com:99999/help',
+  'https://xn--a.example/help',
+  '\u0001//example.org/chart',
+])('S8 keeps the malformed destination %s on the native open action', async (href) => {
+  await withNativeURL(async () => {
+    const open = jest.fn();
+    const route = jest.fn();
+    await renderNavigation(
+      <KiConversationList items={[{ ...items[0], href }]} onKiOpenConversation={open} />,
+      groups,
+      { onNavigate: route },
+    );
+    await fireEvent.press(action('Release notes'));
+    expect(open.mock.calls).toEqual([[{ id: 'release' }]]);
+    expect(route).not.toHaveBeenCalled();
+  });
+});
 
 it('S9 includes metadata in the native name independently of VoiceOver hints', async () => {
   await renderNavigation(

@@ -99,6 +99,36 @@ it.each(['android', 'ios'] as const)(
   },
 );
 
+it.each(['android', 'ios'] as const)(
+  'S9 uses the current selection after switching length modes on %s',
+  async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const onInput = jest.fn();
+    const textarea = (maxlengthMode: 'soft' | 'hard') => (
+      <KiTextarea
+        label="Notes"
+        value="ABCDEF"
+        maxlength={3}
+        maxlengthMode={maxlengthMode}
+        onInput={onInput}
+      />
+    );
+    const view = await renderFields(textarea('hard'), [tokens]);
+    const editor = () => screen.getByLabelText('Notes');
+    await fireEvent(editor(), 'selectionChange', {
+      nativeEvent: { selection: { start: 0, end: 5 } },
+    });
+    await view.rerender(fields(textarea('soft'), [tokens]));
+    await fireEvent(editor(), 'selectionChange', {
+      nativeEvent: { selection: { start: 3, end: 5 } },
+    });
+    await view.rerender(fields(textarea('hard'), [tokens]));
+    await fireEvent.changeText(editor(), 'ABCZTF');
+    expect(editor()).toHaveProp('value', 'ABCDEF');
+    expect(onInput).not.toHaveBeenCalled();
+  },
+);
+
 it('S9 does not split a shared surrogate when native selection is unavailable', async () => {
   const onInput = jest.fn();
   await renderFields(

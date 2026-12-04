@@ -100,12 +100,12 @@ export function conversationHref(
   item: KiConversationHistoryItem,
   hostItems: boolean,
 ): string | undefined {
-  if (!hostItems || typeof item.href !== 'string') return undefined;
+  if (!hostItems || typeof item.href !== 'string' || /[\p{Cc}]/u.test(item.href)) return;
   const href = item.href.trim();
   if (!href) return;
-  const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(href.replaceAll(/[\p{Cc} ]/gu, ''));
+  const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(href.replaceAll(' ', ''));
   if (hasScheme) return absoluteHttpDestination(href);
-  return /^\/\/|[\\\t\n\r]/u.test(href) ? undefined : href;
+  return /^\/\/|\\/u.test(href) ? undefined : href;
 }
 
 export function conversationMetadata(item: KiConversationHistoryItem): string | undefined {
