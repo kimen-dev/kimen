@@ -467,6 +467,48 @@ test('@spec:018-project-integrity-hardening S8 the PR candidate runner rejects a
   );
 });
 
+test('S8 both release and PR reject Yarn in otherwise complete packed consumer evidence', async (t) => {
+  const fixture = await createConsumerFixture(t);
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  const evidence = (manager) => {
+    const packages = ['@kimen/elements', '@kimen/tokens'];
+    const command = `${manager} ${manager === 'npm' ? 'install' : 'add'} ${packages.join(' ')}`;
+    return {
+      schemaVersion: 1,
+      installationExamples: [{ command, packages }],
+      installationRuns: [{ command, manager, status: 'passed' }],
+      packages: packages.map((name) => ({ name, source: 'tarball', workspaceLinked: false })),
+      snippets: [{ language: 'ts', status: 'passed' }],
+      browser: {
+        engine: 'chromium',
+        tagName: 'ki-button',
+        customElementDefined: true,
+        shadowButtonRendered: true,
+        executedSnippetCount: 1,
+        httpRequestPolicyEnforced: true,
+        networkPolicyScope: ['http(s)-requests', 'websocket'],
+        themeCustomPropertiesResolved: true,
+        themeResolved: true,
+        themeTokenOverrideResolved: true,
+        webSocketPolicyEnforced: true,
+      },
+    };
+  };
+  assert.deepEqual(
+    await runPackedConsumer(options, { verify, runContract: async () => evidence('npm') }),
+    evidence('npm'),
+  );
+  await assert.rejects(
+    runPackedConsumer(options, { verify, runContract: async () => evidence('yarn') }),
+    /unsupported installation manager: yarn/u,
+  );
+  assert.throws(
+    () => extractInstallExamples('`yarn add @kimen/elements @kimen/tokens`'),
+    /unsupported installation command: yarn/u,
+  );
+});
+
 test('@spec:018-project-integrity-hardening S8 rejects a minified bare runtime import whose export target is absent', async (t) => {
   const fixture = await createConsumerFixture(t, { includeRuntime: false });
 

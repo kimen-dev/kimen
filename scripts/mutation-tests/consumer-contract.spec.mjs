@@ -1160,6 +1160,8 @@ describe('packed consumer mutation boundary', () => {
     'npm add @kimen/elements @kimen/tokens',
     'yarn install @kimen/elements @kimen/tokens',
     'bun install @kimen/elements @kimen/tokens',
+    'yarn add @kimen/elements @kimen/tokens',
+    'bun add @kimen/elements @kimen/tokens',
   ])('S8 rejects unsupported package-manager guidance %s', (command) => {
     expect(() => extractInstallExamples(`Run \`${command}\`.`)).toThrow(
       /unsupported installation command/iu,
@@ -1176,16 +1178,6 @@ describe('packed consumer mutation boundary', () => {
       'npm install @kimen/elements @kimen/tokens',
       'npm',
       ['install', '/candidate/elements.tgz', '/candidate/tokens.tgz'],
-    ],
-    [
-      'yarn add @kimen/elements @kimen/tokens',
-      'yarn',
-      ['add', '/candidate/elements.tgz', '/candidate/tokens.tgz'],
-    ],
-    [
-      'bun add @kimen/elements @kimen/tokens',
-      'bun',
-      ['add', '/candidate/elements.tgz', '/candidate/tokens.tgz'],
     ],
   ])(
     'S8 substitutes tarball paths into documented command %s',

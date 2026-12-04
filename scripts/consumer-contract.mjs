@@ -195,16 +195,18 @@ function isPackageManagerCommand(command) {
   return /^(?:bun|npm|pnpm|yarn)\b/u.test(command);
 }
 
+export const CONSUMER_INSTALL_MANAGERS = Object.freeze(['npm', 'pnpm']);
+
 function parseInstallExample(source) {
   const command = source.trim().replace(/^\$\s+/u, '');
-  const installCommandPrefix = /^(?:pnpm\s+add|npm\s+(?:install|i)|yarn\s+add|bun\s+add)\b/u;
+  const installCommandPrefix = /^(?:pnpm\s+add|npm\s+(?:install|i))\b/u;
   if (!installCommandPrefix.test(command)) {
     if (isPackageManagerCommand(command) && command.includes('@kimen/')) {
       fail(`unsupported installation command: ${command}`);
     }
     return null;
   }
-  const installCommand = /^(?:pnpm\s+add|npm\s+(?:install|i)|yarn\s+add|bun\s+add)(?:\s+(.+))?$/u;
+  const installCommand = /^(?:pnpm\s+add|npm\s+(?:install|i))(?:\s+(.+))?$/u;
   const match = installCommand.exec(command);
   const packages = match?.[1]?.trim().split(/\s+/u).filter(Boolean) ?? [];
   if (packages.length === 0) {
@@ -260,7 +262,7 @@ export function createInstallInvocation(example, tarballsByPackage) {
   const [executable, action] = example.command.split(/\s+/u);
   const supportedAction =
     (executable === 'npm' && (action === 'install' || action === 'i')) ||
-    (['bun', 'pnpm', 'yarn'].includes(executable) && action === 'add');
+    (executable === 'pnpm' && action === 'add');
   if (!supportedAction) {
     fail(`unsupported installation command: ${example.command}`);
   }
