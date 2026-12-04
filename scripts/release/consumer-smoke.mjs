@@ -30,6 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 import { verifyCandidate } from './build-candidate.mjs';
+import { installLockedConsumer, readPackedManifest } from './consumer-install.mjs';
 import { releasePackages, runtimeDependencyFields } from './release-plan.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -54,12 +55,7 @@ function fail(message) {
 
 async function packedManifestBytes(tarball) {
   try {
-    const { stdout } = await execFileAsync('tar', ['-xOzf', tarball, 'package/package.json'], {
-      encoding: 'buffer',
-      env: { LC_ALL: 'C', PATH: process.env.PATH },
-      maxBuffer: 1024 * 1024,
-    });
-    return stdout;
+    return await readPackedManifest(tarball);
   } catch (error) {
     fail(`cannot read package/package.json from ${tarball}: ${error.message}`);
   }
@@ -287,7 +283,16 @@ export async function runGenerativeProbe(root, version) {
  * the project.
  */
 async function withConsumer(
-  { label, kimen, registry = [], tarballs, version, timeout, cache },
+  {
+    label,
+    kimen,
+    registry = [],
+    tarballs,
+    version,
+    timeout,
+    cache,
+    repositoryRoot = REPOSITORY_ROOT,
+  },
   work,
 ) {
   const packed = new Map();
@@ -298,42 +303,48 @@ async function withConsumer(
   }
   const root = await realpath(await mkdtemp(join(tmpdir(), `kimen-${label}-consumer-`)));
   try {
-    const env = npmEnvironment(root, cache);
-    await Promise.all([
-      writeFile(env.npm_config_userconfig, ''),
-      writeFile(env.npm_config_globalconfig, ''),
-      writeFile(
-        join(root, 'package.json'),
-        `${JSON.stringify({ name: `kimen-${label}-consumer`, private: true, type: 'module' })}\n`,
-      ),
-      mkdir(join(root, 'tarballs')),
-    ]);
-    if (cache?.npmCache) {
-      await run('npm', ['cache', 'add', ...kimen.map((name) => tarballs.get(name))], {
-        cwd: root,
-        env: { ...env, npm_config_offline: 'true' },
+    if (cache?.offline) {
+      await installLockedConsumer({
+        root,
+        tarballs: new Map(kimen.map((name) => [name, tarballs.get(name)])),
+        managers: ['npm'],
+        frameworks: registry,
+        importer: join(repositoryRoot, 'packages', label),
+        repositoryRoot,
+        npmCache: cache.npmCache,
         timeout,
       });
+    } else {
+      const env = npmEnvironment(root, cache);
+      await Promise.all([
+        writeFile(env.npm_config_userconfig, ''),
+        writeFile(env.npm_config_globalconfig, ''),
+        writeFile(
+          join(root, 'package.json'),
+          `${JSON.stringify({ name: `kimen-${label}-consumer`, private: true, type: 'module' })}\n`,
+        ),
+        mkdir(join(root, 'tarballs')),
+      ]);
+      const local = [];
+      for (const name of kimen) {
+        const file = join(root, 'tarballs', `${name.slice(1).replace('/', '-')}.tgz`);
+        await copyFile(tarballs.get(name), file);
+        local.push(file);
+      }
+      await run(
+        'npm',
+        [
+          'install',
+          '--ignore-scripts',
+          '--no-audit',
+          '--no-fund',
+          '--package-lock=false',
+          ...local,
+          ...registry,
+        ],
+        { cwd: root, env, timeout },
+      );
     }
-    const local = [];
-    for (const name of kimen) {
-      const file = join(root, 'tarballs', `${name.slice(1).replace('/', '-')}.tgz`);
-      await copyFile(tarballs.get(name), file);
-      local.push(file);
-    }
-    await run(
-      'npm',
-      [
-        'install',
-        '--ignore-scripts',
-        '--no-audit',
-        '--no-fund',
-        '--package-lock=false',
-        ...local,
-        ...registry,
-      ],
-      { cwd: root, env, timeout },
-    );
     const installed = await verifyInstalledPackages(root, packed);
     return { installed, ...(await work(root)) };
   } finally {
@@ -539,6 +550,7 @@ export async function smokeWrapperConsumer({
       version,
       timeout,
       cache,
+      repositoryRoot,
     },
     (root) => probeWrapperConsumer(root, consumer, repositoryRoot),
   );

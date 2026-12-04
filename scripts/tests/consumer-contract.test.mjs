@@ -378,6 +378,7 @@ test('@spec:018-project-integrity-hardening S8 rejects one bare package name res
 test('@spec:018-project-integrity-hardening S8 executes every documented pnpm and npm install after replacing package names with tarballs', async (t) => {
   const fixture = await createConsumerFixture(t, {
     importPath: hiddenImport,
+    tokenDependencies: { '@csstools/css-tokenizer': '4.0.3' },
     installCommands: [
       'pnpm add @kimen/elements @kimen/tokens',
       'npm install @kimen/elements @kimen/tokens',
@@ -388,10 +389,15 @@ test('@spec:018-project-integrity-hardening S8 executes every documented pnpm an
 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /non-exported|not exported/iu);
-  await Promise.all([
+  const [pnpmLock, npmLock] = await Promise.all([
     readFile(join(fixture.consumer, 'pnpm-lock.yaml'), 'utf8'),
     readFile(join(fixture.consumer, 'package-lock.json'), 'utf8'),
   ]);
+  assert.match(pnpmLock, /tarball: file:.*csstools-css-tokenizer-4\.0\.3\.tgz/u);
+  assert.match(
+    JSON.parse(npmLock).packages['node_modules/@csstools/css-tokenizer'].resolved,
+    /^file:.*csstools-css-tokenizer-4\.0\.3\.tgz$/u,
+  );
 });
 
 test('@spec:018-project-integrity-hardening S8 rejects a physically packed llms import that is absent from package exports', async (t) => {

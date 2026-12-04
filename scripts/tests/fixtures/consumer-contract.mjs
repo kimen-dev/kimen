@@ -165,6 +165,7 @@ export async function createConsumerFixture(
     packedLlms = true,
     pageContractStyles = null,
     preloadDialog = false,
+    tokenDependencies,
     tokenStyles = tokensCss,
   } = {},
 ) {
@@ -275,6 +276,7 @@ export async function createConsumerFixture(
         version: fixtureVersion,
         type: 'module',
         files: ['dist'],
+        dependencies: tokenDependencies,
         exports: {
           './css': './dist/tokens.css',
           './css/core': './dist/tokens.css',

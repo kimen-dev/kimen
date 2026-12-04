@@ -97,11 +97,13 @@ test('S7 a tarball that still carries a workspace range is refused before anythi
   );
 });
 
-test('offline smoke populates its npm cache from the candidate tarballs', async (t) => {
+test('offline smoke seeds stock npm from the candidate and the installed pnpm dependency graph', async (t) => {
   const npmCache = await temporaryDirectory(t, 'kimen-consumer-smoke-cache-');
   const tarballs = new Map();
   for (const name of GENERATIVE_CONSUMER) {
-    tarballs.set(name, await packTarball(t, generativeManifest(name)));
+    const extra =
+      name === '@kimen/tokens' ? { dependencies: { '@csstools/css-tokenizer': '4.0.3' } } : {};
+    tarballs.set(name, await packTarball(t, generativeManifest(name, extra)));
   }
   // These tarballs deliberately have no smoke entry points. Reaching the
   // missing-module error proves the real npm installation ran first.
@@ -117,6 +119,7 @@ test('offline smoke populates its npm cache from the candidate tarballs', async 
   for (const tarball of tarballs.values()) {
     assert.ok(cached.stdout.includes(`file:${tarball}`), cached.stdout);
   }
+  assert.match(cached.stdout, /csstools-css-tokenizer-4\.0\.3\.tgz/u);
 });
 
 test('S7 a tarball is refused unless it is the named package at the candidate version with candidate Kimen dependencies', async (t) => {

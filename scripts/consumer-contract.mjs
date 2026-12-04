@@ -11,6 +11,7 @@ import ts from 'typescript';
 import { testPackedAnimation } from './consumer-animation.mjs';
 import { bundleLoaderApplications, runLoaderBundleSmoke } from './consumer-loader-bundles.mjs';
 import { loadElementsPlaywright } from './lib/elements-playwright.mjs';
+import { installLockedConsumer } from './release/consumer-install.mjs';
 
 const repositoryRoot = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const browserOrigin = 'https://consumer.kimen.invalid';
@@ -1129,7 +1130,7 @@ export async function runBrowserSmoke(
 }
 
 function installRuntime(overrides) {
-  return { lstat, mkdir, readdir, realpath, runCommand, writeFile, ...overrides };
+  return { lstat, mkdir, readdir, realpath, installLockedConsumer, ...overrides };
 }
 
 export async function installTarballs(options, installationExamples, overrides = {}) {
@@ -1171,59 +1172,24 @@ export async function installTarballs(options, installationExamples, overrides =
   ) {
     fail('cache directory must be outside the clean consumer directory');
   }
-  await runtime.writeFile(
-    join(consumerRealpath, 'package.json'),
-    `${JSON.stringify({ name: 'kimen-clean-consumer', private: true, type: 'module' }, null, 2)}\n`,
-  );
-  const npmCache = join(options['cache-dir'], 'npm');
-  const pnpmStore = join(options['cache-dir'], 'pnpm-store');
-  const xdgCache = join(options['cache-dir'], 'xdg');
-  const environment = {
-    ...process.env,
-    COREPACK_HOME: process.env.COREPACK_HOME ?? join(options['cache-dir'], 'corepack'),
-    NPM_CONFIG_AUDIT: 'false',
-    NPM_CONFIG_CACHE: npmCache,
-    NPM_CONFIG_FUND: 'false',
-    NPM_CONFIG_IGNORE_SCRIPTS: 'true',
-    NPM_CONFIG_OFFLINE: 'true',
-    NPM_CONFIG_STORE_DIR: pnpmStore,
-    PNPM_CONFIG_STORE_DIR: pnpmStore,
-    pnpm_config_store_dir: pnpmStore,
-    PNPM_HOME: process.env.PNPM_HOME ?? join(options['cache-dir'], 'pnpm-home'),
-    XDG_CACHE_HOME: xdgCache,
-    npm_config_audit: 'false',
-    npm_config_cache: npmCache,
-    npm_config_fund: 'false',
-    npm_config_ignore_scripts: 'true',
-    npm_config_offline: 'true',
-    npm_config_store_dir: pnpmStore,
-  };
-  await Promise.all(
-    [
-      environment.COREPACK_HOME,
-      environment.PNPM_HOME,
-      environment.XDG_CACHE_HOME,
-      environment.npm_config_cache,
-      environment.npm_config_store_dir,
-    ].map((directory) => runtime.mkdir(directory, { recursive: true })),
-  );
-  const tarballsByPackage = new Map([
+  const tarballs = new Map([
     ['@kimen/elements', options['elements-tarball']],
     ['@kimen/tokens', options['tokens-tarball']],
   ]);
-  const installationRuns = [];
-  for (const example of installationExamples) {
-    const invocation = createInstallInvocation(example, tarballsByPackage);
-    runtime.runCommand(invocation.executable, invocation.arguments, {
-      cwd: consumerRealpath,
-      env: environment,
-    });
-    installationRuns.push({
-      command: example.command,
-      manager: invocation.executable,
-      status: 'passed',
-    });
+  if (options['animation-tarball'] !== undefined) {
+    tarballs.set('@kimen/animation', options['animation-tarball']);
   }
+  const installationRuns = installationExamples.map((example) => ({
+    command: example.command,
+    manager: createInstallInvocation(example, tarballs).executable,
+    status: 'passed',
+  }));
+  await runtime.installLockedConsumer({
+    root: consumerRealpath,
+    cacheDirectory: cacheRealpath,
+    tarballs,
+    managers: new Set(installationRuns.map(({ manager }) => manager)),
+  });
   return { consumerDirectory: consumerRealpath, installationRuns };
 }
 
@@ -1326,10 +1292,8 @@ export async function executeConsumerContract(options, overrides = {}) {
     options['animation-tarball'] === undefined
       ? undefined
       : await testPackedAnimation({
-          tarball: options['animation-tarball'],
           consumerDirectory,
           engine,
-          run: runCommand,
           tokenPackageRoot: installedPackages.get('@kimen/tokens').packageRoot,
         });
   const report = {
