@@ -8,7 +8,8 @@ import { components, themes } from '../generated/registry';
 import { ComponentPage, Gallery, pages } from '../src/Gallery';
 import { Presentation } from '../src/Presentation';
 import { copy } from '../src/copy';
-import type { Fixture } from '../src/model';
+import { useState } from 'react';
+import type { Fixture, Page } from '../src/model';
 import { initialAppearance, schemes } from '../src/model';
 
 jest.mock('react-native', () => {
@@ -60,6 +61,11 @@ it('S1 has a real example and a native view for every manifest entry', () => {
   }
 });
 
+function TestPage({ page }: { readonly page: Page }) {
+  const [active, setActive] = useState(0);
+  return <ComponentPage page={page} active={active} setActive={setActive} />;
+}
+
 const appearances = themes.flatMap((theme) => schemes.map((scheme) => ({ theme, scheme })));
 const combinations = pages.flatMap((page) =>
   appearances.map(({ theme, scheme }) => ({
@@ -76,7 +82,7 @@ it.each(combinations)(
   async ({ theme, scheme, page }) => {
     await render(
       <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme }}>
-        <ComponentPage page={page} />
+        <TestPage page={page} />
       </Presentation>,
     );
     expect(screen.getByRole('header', { name: page.tag })).toBeVisible();
@@ -247,4 +253,15 @@ it('S4 exposes the device checks and S5 keeps completion local to each component
   await showIndex();
   await openChecks('ki-button');
   expect(screen.getByRole('checkbox', { ...textCheck, checked: true })).toBeOnTheScreen();
+});
+
+it('S5 returns from the device checklist to the same example state', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-button');
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByRole('button', { name: 'secondary' })).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.examples }));
+  expect(screen.getByText(/^State 2 of /u)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'secondary' })).toBeVisible();
 });

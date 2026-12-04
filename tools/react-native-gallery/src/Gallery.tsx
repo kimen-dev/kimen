@@ -15,8 +15,15 @@ export const pages = generatedPages as readonly Page[];
 
 const checksFor = (page: Page) => [...baselineChecks(Platform.OS === 'ios'), ...page.checks];
 
-export function ComponentPage({ page }: { readonly page: Page }) {
-  const [active, setActive] = useState(0);
+export function ComponentPage({
+  page,
+  active,
+  setActive,
+}: {
+  readonly page: Page;
+  readonly active: number;
+  readonly setActive: (index: number) => void;
+}) {
   const { tokens } = useKimenTheme();
   const gap = tokens['ki-layout-spacing-md'];
   const example = page.examples[active];
@@ -115,7 +122,8 @@ function GalleryRoutes({
 }) {
   const { direction, tokens, typography } = useKimenTheme();
   const [query, setQuery] = useState('');
-  const [page, setPage] = useState<Page>();
+  const [route, setRoute] = useState<{ page: Page; active: number }>();
+  const page = route?.page;
   const [checklist, setChecklist] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [completion, setCompletion] = useState<ReadonlyMap<Page['tag'], ReadonlySet<string>>>(
@@ -142,7 +150,7 @@ function GalleryRoutes({
     if (!page) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (checklist) setChecklist(false);
-      else setPage(undefined);
+      else setRoute(undefined);
       return true;
     });
     return () => back.remove();
@@ -156,7 +164,7 @@ function GalleryRoutes({
             label={copy.index}
             onPress={() => {
               setChecklist(false);
-              setPage(undefined);
+              setRoute(undefined);
             }}
           />
         )}
@@ -187,10 +195,10 @@ function GalleryRoutes({
       }}
     >
       <StatusBar barStyle={settings.scheme === 'dark' ? 'light-content' : 'dark-content'} />
-      {page ? (
+      {route ? (
         <FlatList
-          key={page.tag}
-          data={[page]}
+          key={route.page.tag}
+          data={[route.page]}
           keyExtractor={({ tag }) => tag}
           ListHeaderComponent={controls}
           contentContainerStyle={{
@@ -202,7 +210,11 @@ function GalleryRoutes({
             checklist ? (
               <DeviceChecklist page={item} done={done} toggle={toggle} />
             ) : (
-              <ComponentPage page={item} />
+              <ComponentPage
+                page={item}
+                active={route.active}
+                setActive={(active) => setRoute({ page: item, active })}
+              />
             )
           }
         />
@@ -246,7 +258,9 @@ function GalleryRoutes({
             </View>
           }
           ListEmptyComponent={<GalleryText>{copy.noMatches}</GalleryText>}
-          renderItem={({ item }) => <Action label={item.tag} onPress={() => setPage(item)} />}
+          renderItem={({ item }) => (
+            <Action label={item.tag} onPress={() => setRoute({ page: item, active: 0 })} />
+          )}
         />
       )}
     </View>
