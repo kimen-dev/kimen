@@ -82,11 +82,11 @@ it('S5 S6 paints today with tokens and narrows a mounted week to one day at scal
     groups,
     {
       scheme: 'dark',
-      tokens: { 'ki-calendar-today-bg': '#224466' },
+      tokens: { 'ki-calendar-today-bg': '#6688bb' },
     },
   );
   const today = screen.getByRole('button', { name: 'November 19, 2026, Today' });
-  expect(styles(today)).toMatchObject({ backgroundColor: '#224466', minHeight: 44 });
+  expect(styles(today)).toMatchObject({ backgroundColor: '#6688bb', minHeight: 44 });
   await fireEvent.press(screen.getByRole('button', { name: 'Day' }));
   expect(screen.queryByRole('button', { name: 'November 19, 2026, Today' })).toBeNull();
   expect(range).toHaveBeenLastCalledWith({ start: date, end: '2026-11-19' });

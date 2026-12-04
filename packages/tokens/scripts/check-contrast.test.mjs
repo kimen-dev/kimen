@@ -733,6 +733,28 @@ test('S5 the built stylesheets pass every sweep in every context', () => {
   );
 });
 
+test('a similarly named consumer theme does not inherit reference contrast exceptions', () => {
+  const css = `${built('tokens.css')}\n${built('tokens.material3.css')}`;
+  const diagnostics = evaluateCss('fixture', css);
+  for (const { name } of CONTEXTS) {
+    const mode = name === 'standard' ? '' : `+${name}`;
+    assert.ok(
+      diagnostics.some((failure) => failure.startsWith(`fixture${mode}/light --ki-chart-5 `)),
+    );
+    assert.ok(
+      diagnostics.some((failure) =>
+        failure.startsWith(`fixture${mode}/light --ki-ai-label-active-overlay `),
+      ),
+    );
+  }
+  assert.deepEqual(
+    evaluateCss('material3-review', css).map((failure) =>
+      failure.replaceAll('material3-review', 'fixture'),
+    ),
+    diagnostics,
+  );
+});
+
 for (const [ink, expected] of [
   ['#777773', 4.496],
   ['rgba(119, 117, 130, 0.998)', 4.497],

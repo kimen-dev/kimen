@@ -17,6 +17,12 @@ type TokenPrefix<Key, Suffix extends 'fg' | 'bg'> = Key extends `${infer Prefix}
   ? Prefix
   : never;
 export type ControlPaint = TokenPrefix<StringToken, 'fg'> & TokenPrefix<StringToken, 'bg'>;
+type ControlColors = [ink: string, fill: string, border: string, outline: string];
+export type ResolveControlPaint = (
+  colors: ControlColors,
+  selected: boolean,
+  overlay: string | undefined,
+) => ControlColors;
 
 interface ControlState {
   readonly activate: () => void;
@@ -46,6 +52,7 @@ export interface GroupedPresentation {
     | 'borderBottomEndRadius'
   >;
   readonly startBorder?: number | undefined;
+  readonly paintColors?: ResolveControlPaint;
   readonly paint?: (
     role: AccessibilityRole,
     state: AccessibilityState | undefined,

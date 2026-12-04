@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import StyleDictionary from 'style-dictionary';
 import { transformGroups, transforms } from 'style-dictionary/enums';
 
+import { componentTokenSource } from './scripts/component-sheets.mjs';
 import { assertThemeName, MODES, resolveModeTokens } from './scripts/theme-stylesheet.mjs';
 
 // Kimen owns the value format of its CSS sheets instead of inheriting it from
@@ -125,15 +126,15 @@ const componentSources = readdirSync(componentDirectory, { withFileTypes: true }
   .map((entry) => `tokens/component/${entry.name}`)
   .sort(comparePath);
 const componentBaseLayers = componentSources.filter(
-  (sourcePath) => !sourcePath.endsWith('.material3.tokens.json'),
+  (sourcePath) => componentTokenSource(sourcePath)?.theme === undefined,
 );
-const material3ComponentOverrides = componentSources.filter((sourcePath) =>
-  sourcePath.endsWith('.material3.tokens.json'),
+const material3ComponentOverrides = componentSources.filter(
+  (sourcePath) => componentTokenSource(sourcePath)?.theme === 'material3',
 );
 const componentBases = new Set(componentBaseLayers);
 
 for (const overridePath of material3ComponentOverrides) {
-  const basePath = overridePath.replace('.material3.tokens.json', '.tokens.json');
+  const basePath = `tokens/component/${componentTokenSource(overridePath).component}.tokens.json`;
   if (!componentBases.has(basePath)) {
     throw new Error(`Component token override has no base source: ${overridePath}`);
   }

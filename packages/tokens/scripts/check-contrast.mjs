@@ -7,6 +7,7 @@ import { themeRegistry } from '../style-dictionary.config.mjs';
 const MIN_RATIO = 4.5;
 // WCAG 1.4.11: a non-text UI graphic needs only 3:1, not the 4.5:1 text bar.
 const NON_TEXT_MIN_RATIO = 3;
+const baseThemeName = (label) => label.split('+', 1)[0];
 // Components whose `-fg`/`-bg` cells paint a non-text control indicator (a
 // radio's ring and selected dot), NOT label text — the label uses semantic
 // --ki-text-* tokens, checked separately via CONTRAST_PAIRS. Holding these to
@@ -852,7 +853,7 @@ function sweepToneFamilies(theme, scheme, declarations) {
   // Calma intentionally uses an inverse neutral primary and keeps both
   // chromatic tones dark. Require that exact pairing in every dark mode.
   const requiredSplits = new Set(
-    theme.split('+', 1)[0] === 'onmars' && scheme === 'dark' ? ONMARS_DARK_PRIMARY_SPLITS : [],
+    baseThemeName(theme) === 'onmars' && scheme === 'dark' ? ONMARS_DARK_PRIMARY_SPLITS : [],
   );
 
   // The canary: ki-badge always comes in tones, so a zero-length derivation
@@ -971,7 +972,7 @@ function sweepOverlayRamps(theme, scheme, declarations) {
 
     // The reference theme can explicitly turn off both washes to preserve its original paint.
     if (
-      theme.startsWith('material3') &&
+      baseThemeName(theme) === 'material3' &&
       [ramp.hover, ramp.active].every(
         (name) => declarations.get(name) === 'var(--ki-surface-transparent)',
       ) &&
@@ -1340,7 +1341,7 @@ function sweepChartMarks(theme, scheme, declarations) {
     'div-above',
   ]) {
     // Spec 180 documents the one printed/tabulated Material 3 light gold.
-    if (name === '5' && scheme === 'light' && theme.startsWith('material3')) continue;
+    if (name === '5' && scheme === 'light' && baseThemeName(theme) === 'material3') continue;
     const ratio = contrastRatio(mark(name), surface);
     if (ratio < NON_TEXT_MIN_RATIO)
       failures.push(

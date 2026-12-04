@@ -33,6 +33,11 @@ const themeRegistry = Object.freeze({
   material3: { light: primitiveScheme, dark: primitiveScheme },
 });
 
+const registeredOverlays = new Set([
+  'tokens/component/radio-group.material3.tokens.json',
+  'tokens/component/button.material3.tokens.json',
+]);
+
 async function temporaryWorkspace() {
   const root = await mkdtemp(join(tmpdir(), 'kimen-gate-cli-tokens-'));
   onTestFinished(() => rm(root, { force: true, recursive: true }));
@@ -61,7 +66,7 @@ it.each([
     { layer: 'component', component: 'radio-group', overlay: true },
   ],
 ])('classifies %s', (sourcePath, expected) => {
-  expect(sourceMetadata(sourcePath)).toEqual(expected);
+  expect(sourceMetadata(sourcePath, registeredOverlays)).toEqual(expected);
 });
 
 it('rejects token sources outside the closed source taxonomy', () => {
@@ -92,10 +97,10 @@ it.each([
 
 it('accepts a component overlay only after its exact base', () => {
   expect(() =>
-    assertBaseBeforeOverride([
-      'tokens/component/button.tokens.json',
-      'tokens/component/button.material3.tokens.json',
-    ]),
+    assertBaseBeforeOverride(
+      ['tokens/component/button.tokens.json', 'tokens/component/button.material3.tokens.json'],
+      registeredOverlays,
+    ),
   ).not.toThrow();
 });
 
@@ -103,7 +108,7 @@ it.each([
   [['tokens/component/button.material3.tokens.json']],
   [['tokens/component/button.material3.tokens.json', 'tokens/component/button.tokens.json']],
 ])('rejects a component overlay without an earlier base', (sources) => {
-  expect(() => assertBaseBeforeOverride(sources)).toThrowError(
+  expect(() => assertBaseBeforeOverride(sources, registeredOverlays)).toThrowError(
     /override-before-base.*button\.material3/u,
   );
 });

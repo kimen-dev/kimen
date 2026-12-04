@@ -122,9 +122,10 @@ export function Control({
       : outlineRest
         ? 'ki-button-outline-rest'
         : (`${palette}-${paint}` as const));
-  const ink = tokens[`${colorPair}-fg`];
-  const backgroundColor = tokens[`${colorPair}-bg`];
-  const borderColor = outlineRest
+  let ink = tokens[`${colorPair}-fg`];
+  let backgroundColor = tokens[`${colorPair}-bg`];
+  let outlineColor = tokens['ki-button-focus-ring-color'];
+  let borderColor = outlineRest
     ? selectedPaint
       ? tokens[`${prefix}-outline-selected-border`]
       : tokens['ki-button-outline-rest-border']
@@ -173,6 +174,13 @@ export function Control({
         undefined,
       )
     : undefined;
+  if (group?.paintColors) {
+    [ink, backgroundColor, borderColor, outlineColor] = group.paintColors(
+      [ink, backgroundColor, borderColor, outlineColor],
+      !!selectedPaint,
+      overlay,
+    );
+  }
 
   function activate(): void {
     if (!blocked) onActivate();
@@ -230,7 +238,7 @@ export function Control({
           elevation,
           ...(focused && !disabled
             ? {
-                outlineColor: tokens['ki-button-focus-ring-color'],
+                outlineColor,
                 outlineWidth: tokens['ki-button-focus-ring-width'],
                 outlineOffset: tokens['ki-button-focus-ring-offset'],
               }
