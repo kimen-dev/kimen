@@ -24,6 +24,7 @@ import {
   stageMcpPackage,
   validateMcpPackage,
   verifyMcpBundleNotices,
+  verifyMcpFiles,
   verifyMcpTarball,
 } from './mcp-tarball.mjs';
 import {
@@ -879,7 +880,8 @@ export async function verifyCandidate({ archivePath, expectedSha256, environment
     fail('Candidate SHA256SUMS does not match manifest and package bytes');
   }
   const server = manifest.packages.find(({ name }) => name === MCP_PACKAGE);
-  const mcpServer = await verifyMcpTarball(files.get(server.file), manifest.version);
+  const mcpFiles = entryMap(packedEntries(files.get(server.file), server), MCP_PACKAGE);
+  const mcpServer = await verifyMcpFiles(mcpFiles, manifest.version);
   return { candidateSha256, manifest, mcpServer };
 }
 

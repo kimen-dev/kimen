@@ -10,6 +10,8 @@ import { createHash, randomBytes } from 'node:crypto';
 import {
   access,
   appendFile,
+  copyFile,
+  cp,
   mkdir,
   mkdtemp,
   readFile,
@@ -476,6 +478,50 @@ test('S7 dry-run accepts private packages, preserves versions and emits a null t
     result.manifest.packages.map(({ name }) => name),
     packageNames,
   );
+});
+
+test('S7 the verifier CLI accepts a real candidate with no workspace dependencies', async (t) => {
+  const fixture = await createRepositoryFixture(t, { tag: null });
+  const candidate = await buildFixture(t, fixture, { mode: 'dry-run', tag: null });
+  const checkout = await mkdtemp(join(tmpdir(), 'kimen-verify-only-'));
+  t.after(() => rm(checkout, { recursive: true, force: true }));
+  const animation = join(checkout, 'packages/animation');
+  await Promise.all([
+    mkdir(join(animation, 'scripts'), { recursive: true }),
+    mkdir(join(animation, 'src'), { recursive: true }),
+  ]);
+  await Promise.all([
+    cp(new URL('../release/', import.meta.url), join(checkout, 'scripts/release'), {
+      recursive: true,
+    }),
+    cp(new URL('../lib/', import.meta.url), join(checkout, 'scripts/lib'), {
+      recursive: true,
+    }),
+    copyFile(
+      new URL('../../packages/animation/scripts/scene-budgets.mjs', import.meta.url),
+      join(animation, 'scripts/scene-budgets.mjs'),
+    ),
+    cp(
+      new URL('../../packages/animation/src/components/', import.meta.url),
+      join(animation, 'src/components'),
+      { recursive: true },
+    ),
+    copyFile(candidate.archivePath, join(checkout, 'candidate.tar')),
+  ]);
+  const result = spawnSync(
+    process.execPath,
+    [
+      'scripts/release/candidate-cli.mjs',
+      'verify',
+      '--archive',
+      'candidate.tar',
+      '--sha256',
+      candidate.candidateSha256,
+    ],
+    { cwd: checkout, encoding: 'utf8', env: { PATH: checkout } },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).candidateSha256, candidate.candidateSha256);
 });
 
 test('S7 dry-run never mutates package versions, refs or the source worktree', async (t) => {
