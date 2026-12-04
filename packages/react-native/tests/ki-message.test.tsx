@@ -125,3 +125,37 @@ it('S10 announces the readable explicit Markdown once when a reply completes', a
   );
   expect(spoken.mock.calls).toEqual([['Assistant said. Status Read the guide', { queue: true }]]);
 });
+
+it.each([undefined, 'Release confirmed'])(
+  'S10 omits hidden Markdown on completion with override %s',
+  async (override) => {
+    const spoken = announce();
+    const reply = (streaming: boolean) => (
+      <KiConversation>
+        <KiMessage
+          streaming={streaming}
+          {...(override === undefined ? {} : { announcementText: override })}
+        >
+          <View importantForAccessibility="no">
+            <KiMarkdown srcText="Build ready" />
+          </View>
+          <View style={[{ padding: 8 }, { display: 'none' }]}>
+            <KiMarkdown srcText="Hidden draft" />
+          </View>
+          <View aria-hidden>
+            <KiMarkdown srcText="Internal checklist" />
+          </View>
+          <View importantForAccessibility="no-hide-descendants">
+            <KiMarkdown srcText="Private note" />
+          </View>
+        </KiMessage>
+      </KiConversation>
+    );
+    const view = await renderNavigation(reply(true), markdownGroups);
+    expect(spoken).not.toHaveBeenCalled();
+    await view.rerender(navigationThemed(reply(false), markdownGroups));
+    expect(spoken.mock.calls).toEqual([
+      [`Assistant said. ${override ?? 'Build ready'}`, { queue: true }],
+    ]);
+  },
+);
