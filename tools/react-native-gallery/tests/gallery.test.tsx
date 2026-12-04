@@ -1,7 +1,7 @@
 // @spec:295-react-native-expo-gallery
 import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
-import { Dimensions, I18nManager, Platform, StyleSheet, processColor } from 'react-native';
+import { Dimensions, I18nManager, Image, Platform, StyleSheet, processColor } from 'react-native';
 import type * as ReactNative from 'react-native';
 import manifest from '../../../packages/react-native/native-components.json';
 import { components, themes } from '../generated/registry';
@@ -387,5 +387,37 @@ it.each(['Cancel', 'Confirm'])(
     });
     expect(screen.queryByText('Confirm changes')).toBeNull();
     expect(screen.getByRole('button', { name: copy.open })).toBeVisible();
+  },
+);
+
+it.each(['ios', 'android'] as const)(
+  'S1 loads the Metro image in both fit modes on %s and refuses data',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    const uri = `http://192.0.2.1:8081/assets/assets/hills.png?platform=${platform}`;
+    jest
+      .spyOn(Image, 'resolveAssetSource')
+      .mockReturnValue({ uri, width: 480, height: 270, scale: 1 });
+    await render(<Gallery />);
+    await openComponent('ki-image');
+    for (const [caption, fit] of [
+      ['Square crop', 'cover'],
+      ['Whole image', 'contain'],
+    ] as const) {
+      expect(screen.getByText(caption)).toBeVisible();
+      const [image] = screen
+        .getByTestId('example:ki-image')
+        .queryAll((node) => node.props['resizeMode'] === fit);
+      if (!image) throw new Error(`The ${caption} fixture did not render its image`);
+      expect(image.props['source']).toEqual({ uri });
+      await fireEvent(image, 'load', { nativeEvent: { source: { width: 480, height: 270 } } });
+      expect(screen.getByLabelText('Low green hills under a pale sky')).toBeVisible();
+      await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+    }
+    expect(screen.getByText('Source refused')).toBeVisible();
+    expect(screen.getByLabelText('Image unavailable: Office floor plan')).toBeVisible();
+    expect(
+      screen.getByTestId('example:ki-image').queryAll((node) => node.props['source']),
+    ).toHaveLength(0);
   },
 );

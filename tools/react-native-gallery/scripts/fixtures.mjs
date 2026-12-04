@@ -260,6 +260,7 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
 }
 
 export async function collectFixtures(manifest, native, elements) {
+  const hillsSvg = join(elements, 'src/components/ki-image/fixtures/hills.svg');
   const tags = Object.keys(manifest);
   const contracts = portableContracts(tags, native);
   const sources = tags.map((tag) => {
@@ -296,7 +297,9 @@ export async function collectFixtures(manifest, native, elements) {
             contents: readFileSync(args.path, 'utf8').replaceAll(
               /new URL\('([^']+\.svg)\?no-inline', import\.meta\.url\)\.href/gu,
               (_, asset) => {
-                const bytes = readFileSync(join(dirname(args.path), asset));
+                const path = join(dirname(args.path), asset);
+                if (path === hillsSvg) return JSON.stringify('metro-asset:hills');
+                const bytes = readFileSync(path);
                 return JSON.stringify(`data:image/svg+xml;base64,${bytes.toString('base64')}`);
               },
             ),

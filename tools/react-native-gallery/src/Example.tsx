@@ -8,12 +8,18 @@ import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import type { PressableProps } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import hills from '../assets/hills.png';
 import { components } from '../generated/registry';
 import { Action, GalleryText } from './controls';
 import { copy } from './copy';
 import type { Fixture, FixtureNode } from './model';
 
 type FixtureProps = Readonly<Record<string, unknown>>;
+
+function metroImageUri() {
+  const uri = Image.resolveAssetSource(hills)?.uri;
+  return uri && /^https?:\/\//u.test(uri) ? uri : '';
+}
 
 function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps): ReactNode {
   // The generator projects only values and slots admitted by this tag's contract.
@@ -24,9 +30,13 @@ function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps)
       return [name, rendered.length === 1 ? rendered[0] : rendered];
     }),
   );
+  const props =
+    node.tag === 'ki-image' && node.props['src'] === 'metro-asset:hills'
+      ? { ...node.props, src: metroImageUri() }
+      : node.props;
   return createElement(
     Component,
-    { key, ...node.props, ...slots, ...overrides },
+    { key, ...props, ...slots, ...overrides },
     ...node.children.map((child, index) =>
       // The checkbox group identifies members by their native component type.
       node.tag === 'ki-checkbox-group' && typeof child !== 'string' && child.tag === 'ki-checkbox'

@@ -35,6 +35,16 @@ KIMEN_GALLERY_DIRECTION=rtl npx expo start --go
 
 Search for `ki-breadcrumb`. The items should begin on the right, and their separators should point left. To compare, leave the project and restart Metro with `KIMEN_GALLERY_DIRECTION=ltr npx expo start --go`. The items should begin on the left and their separators should point right. Repeat on iOS and Android.
 
+## Review image fixtures
+
+On iOS and Android, open `ki-image`. **Square crop** fills its square with the hills image. **Whole image** shows the entire wide image inside the square. **Source refused** shows the fallback. Expo Go loads the hills PNG from the Metro server used for the QR code.
+
+If the authored artwork changes, regenerate the private PNG from the same source.
+
+```sh
+rsvg-convert packages/elements/src/components/ki-image/fixtures/hills.svg   -o tools/react-native-gallery/assets/hills.png
+```
+
 ## Update the gallery
 
 `pnpm exec nx build @kimen/react-native-gallery` regenerates the index, fixtures, and import registry. Theme choices come from the native package's exported theme entries. Component pages use the native manifest and the existing per-component visual galleries. The generator projects portable states and slots onto their native contracts. It imports the existing chart data and projects fixture tables to `KiTableContent`. Browser setup steps such as simulated pointer hover and focus are exercised through native interaction where applicable.
