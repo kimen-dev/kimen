@@ -27,9 +27,9 @@ HTML. Use the per-tag entry points or `defineCustomElements()` from
 `@kimen/elements/loader`. For native form ownership, place the named native
 fields in light DOM so they retain their original form owner.
 
-With `serializeShadowRoot: 'scoped'`, a fragment includes its structural
-component CSS in the returned HTML. The token stylesheets are still loaded
-separately.
+A fragment includes structural component CSS for scoped components, including
+when a mixed `serializeShadowRoot` configuration delivers the other components
+as declarative shadow roots. Load the token stylesheets separately.
 
 ## Next App Router
 
