@@ -25,13 +25,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Control } from './control.js';
 import { useDisclosurePresentation } from './disclosure-presentation.js';
-import {
-  formComposite,
-  formContrast,
-  formFocusInk,
-  formOpaqueBase,
-  formTextInk,
-} from './form-contrast.js';
+import { formComposite, formOpaqueBase, formReadableInk } from './form-contrast.js';
+import type { ContrastInk } from './form-contrast.js';
 import { resolveKiCalendarEventProps } from './generated/ki-calendar-event.js';
 import type { KiCalendarEventProps } from './generated/ki-calendar-event.js';
 import { resolveKiCalendarProps } from './generated/ki-calendar.js';
@@ -42,6 +37,7 @@ import type {
 } from './generated/ki-calendar.js';
 import type { NativeTokens } from './generated/theme-types.js';
 import { GroupedControl } from './grouped-control.js';
+import type { ResolveControlPaint } from './grouped-control.js';
 import { KiCalendarEvent } from './ki-calendar-event.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -70,34 +66,33 @@ const calendarAction = {
   size: 'sm',
 } as const;
 
-function eventMarkPaint(tokens: NativeTokens, mark: string, fill: string, surface: string) {
-  const contrast = (ink: string) => formContrast(ink, fill, surface);
-  if (contrast(mark) >= 3) return { color: mark, keylines: [] };
+function eventMarkPaint(contrastInk: ContrastInk, mark: string, fill: string) {
+  const outer = contrastInk(mark, 3, fill);
+  if (outer === mark) return { color: mark, keylines: [] };
 
-  // The farther opaque endpoint from the row always clears 3:1.
-  const light = tokens['ki-surface-white'];
-  const dark = tokens['ki-surface-black'];
-  const [keyline, opposite] = contrast(dark) >= contrast(light) ? [dark, light] : [light, dark];
-  if (formContrast(mark, keyline, keyline) >= 3) return { color: mark, keylines: [keyline] };
-  if (formContrast(mark, opposite, opposite) >= 3)
-    return { color: mark, keylines: [keyline, opposite] };
-  return { color: formComposite(fill, surface), keylines: [keyline] };
+  // Preserve the series ink with one or two bands when it clears the last boundary.
+  const inner = contrastInk(mark, 3, fill, outer);
+  if (inner === mark) return { color: mark, keylines: [outer] };
+  if (contrastInk(mark, 3, fill, outer, inner) === mark) {
+    return { color: mark, keylines: [outer, inner] };
+  }
+  return { color: inner, keylines: [outer] };
 }
 
 function CalendarEventMark({
   tokens,
   color,
   fill,
-  surface,
+  contrastInk,
 }: {
   readonly tokens: NativeTokens;
   readonly color: string;
   readonly fill: string;
-  readonly surface: string;
+  readonly contrastInk: ContrastInk;
 }): ReactElement {
   const size = tokens['ki-calendar-event-mark-size'];
   const band = tokens['ki-control-border-width'];
-  const paint = eventMarkPaint(tokens, color, fill, surface);
+  const paint = eventMarkPaint(contrastInk, color, fill);
   return (
     <View
       accessibilityElementsHidden
@@ -109,7 +104,7 @@ function CalendarEventMark({
         const outset = band * (paint.keylines.length - index);
         return (
           <View
-            key={backgroundColor}
+            key={outset}
             style={{
               position: 'absolute',
               top: -outset,
@@ -140,6 +135,9 @@ interface DayProps {
   number: Intl.NumberFormat;
   calendar: CalendarProps;
   surface: string;
+  borderColor: string;
+  contrastInk: ContrastInk;
+  paintColors: ResolveControlPaint;
   select: (day: string) => void;
 }
 
@@ -154,6 +152,9 @@ function CalendarDay({
   number,
   calendar,
   surface,
+  borderColor,
+  contrastInk,
+  paintColors,
   select,
 }: DayProps) {
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-calendar');
@@ -162,10 +163,9 @@ function CalendarDay({
   const [focused, setFocused] = useState(false);
   const date = fromIso(day);
   const name = formats.full.format(date);
-  const fill = selected
-    ? tokens['ki-surface-primary-med-em']
-    : today
-      ? tokens['ki-calendar-today-bg']
+  const fill =
+    selected || today
+      ? contrastInk(tokens[selected ? 'ki-surface-primary-med-em' : 'ki-calendar-today-bg'], 3)
       : surface;
   const ink = selected
     ? tokens['ki-text-primary-on-primary']
@@ -180,8 +180,12 @@ function CalendarDay({
   const hairline = tokens['ki-control-border-width'];
   const ringWidth = tokens['ki-focus-ring-width'];
   const ringOffset = tokens['ki-focus-ring-offset'];
-  const pressLayer = tokens['ki-state-layer-pressed'];
-  const pressedFill = tokens['ki-button-quaternary-neutral-active-bg'];
+  const activeFill = tokens['ki-button-quaternary-neutral-active-bg'];
+  const pressedFill = selected
+    ? contrastInk(formComposite(tokens['ki-state-layer-pressed'], formComposite(fill, surface)), 3)
+    : today
+      ? contrastInk(activeFill, 3)
+      : activeFill;
   const moreCount = month ? Math.max(0, events.length - monthEventLimit) : 0;
   const visible = moreCount ? events.slice(0, monthEventLimit) : events;
   const overflow = expanded && moreCount ? events.slice(monthEventLimit) : [];
@@ -215,12 +219,12 @@ function CalendarDay({
               tokens={tokens}
               color={tokens[`ki-calendar-series-${series}`]}
               fill={eventFill}
-              surface={surface}
+              contrastInk={contrastInk}
             />
             <Text
               style={{
                 ...text,
-                color: formTextInk(tokens, color, surface, eventFill),
+                color,
                 flexShrink: 1,
               }}
             >
@@ -240,7 +244,7 @@ function CalendarDay({
         minWidth: minimumDaySize,
         minHeight: minimumDaySize,
         borderWidth: hairline,
-        borderColor: tokens['ki-calendar-line-color'],
+        borderColor,
         gap: tokens['ki-layout-spacing-xs'],
       }}
     >
@@ -258,7 +262,7 @@ function CalendarDay({
         }}
         style={({ pressed }) => ({
           direction,
-          backgroundColor: pressed && !selected ? pressedFill : fill,
+          backgroundColor: pressed ? pressedFill : fill,
           minHeight: tokens['ki-control-size-touch'],
           margin: ringWidth + ringOffset,
           justifyContent: 'center',
@@ -266,25 +270,16 @@ function CalendarDay({
           ...(focused && {
             outlineWidth: ringWidth,
             outlineOffset: ringOffset,
-            outlineColor: formFocusInk(tokens, tokens['ki-focus-ring-color'], surface),
+            outlineColor: contrastInk(tokens['ki-focus-ring-color'], 3),
           }),
         })}
       >
         {({ pressed }) => {
-          // Each band meets its own background. The inner band overlays the
-          // press paint without adding a border to the day control's layout.
-          const dayFill = pressed && !selected ? pressedFill : fill;
-          const overlay = pressed && selected ? pressLayer : undefined;
-          const innerBand =
-            focused && selected ? formFocusInk(tokens, ink, surface, dayFill, overlay) : undefined;
+          // The inner band overlays the day paint without changing its layout.
+          const dayFill = pressed ? pressedFill : fill;
+          const innerBand = focused && selected ? contrastInk(ink, 3, dayFill) : undefined;
           return (
             <>
-              {pressed && selected && (
-                <View
-                  pointerEvents="none"
-                  style={[StyleSheet.absoluteFill, { backgroundColor: pressLayer }]}
-                />
-              )}
               {innerBand && (
                 <View
                   pointerEvents="none"
@@ -297,7 +292,7 @@ function CalendarDay({
               <Text
                 style={{
                   ...text,
-                  color: formTextInk(tokens, ink, surface, dayFill, overlay),
+                  color: contrastInk(ink, 4.5, dayFill),
                   textDecorationLine: today ? 'underline' : undefined,
                 }}
               >
@@ -309,7 +304,7 @@ function CalendarDay({
       </Pressable>
       {visible.map(renderEvent)}
       {!!moreCount && (
-        <GroupedControl.Provider value={disclosure}>
+        <GroupedControl.Provider value={{ ...disclosure, paintColors }}>
           <Control
             {...calendarAction}
             label={more}
@@ -318,11 +313,11 @@ function CalendarDay({
               setExpanded((open) => !open);
             }}
           >
-            {(color, background) => (
+            {(color) => (
               <Text
                 style={{
                   ...text,
-                  color: formTextInk(tokens, color, surface, background),
+                  color,
                   flexShrink: 1,
                 }}
               >
@@ -401,16 +396,27 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   };
   const gap = tokens['ki-layout-spacing-xs'];
   const dayWidth = tokens['ki-calendar-cell-min-block'];
-  const borderColor = tokens['ki-calendar-line-color'];
   const borderWidth = tokens['ki-control-border-width'];
   const gridWidth = (mode === 'day' ? 1 : 7) * dayWidth;
   // The title, weekday headers, and calendar rows share an opaque backing.
   const base = formOpaqueBase(tokens['ki-surface-base'], scheme);
   const surface = formComposite(tokens['ki-calendar-bg'], base);
-  const color = formTextInk(tokens, tokens['ki-calendar-fg'], surface);
+  const contrastInk: ContrastInk = (preferred, minimum, ...fills) =>
+    formReadableInk(tokens, preferred, surface, minimum, ...fills);
+  const paintColors: ResolveControlPaint = ([ink, fill, border, outline], selected, overlay) => {
+    const background = selected ? contrastInk(fill, 3) : fill;
+    return [
+      contrastInk(ink, 4.5, background, overlay),
+      background,
+      contrastInk(border, 3, background),
+      contrastInk(outline, 3),
+    ];
+  };
+  const color = contrastInk(tokens['ki-calendar-fg'], 4.5);
+  const borderColor = contrastInk(tokens['ki-calendar-line-color'], 3);
   const text = { ...typography['body-1'], color };
 
-  return (
+  const content = (
     <View
       style={{
         direction,
@@ -447,13 +453,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
               select(day);
             }}
           >
-            {(ink, fill) => (
-              <Text
-                style={{ ...text, color: formTextInk(tokens, ink, surface, fill), flexShrink: 1 }}
-              >
-                {label}
-              </Text>
-            )}
+            {(ink) => <Text style={{ ...text, color: ink, flexShrink: 1 }}>{label}</Text>}
           </Control>
         ))}
       </View>
@@ -473,12 +473,8 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
               select(anchor, option);
             }}
           >
-            {(ink, fill) => (
-              <Text
-                style={{ ...text, color: formTextInk(tokens, ink, surface, fill), flexShrink: 1 }}
-              >
-                {viewLabels[option]}
-              </Text>
+            {(ink) => (
+              <Text style={{ ...text, color: ink, flexShrink: 1 }}>{viewLabels[option]}</Text>
             )}
           </Control>
         ))}
@@ -524,6 +520,9 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
                     number={number}
                     calendar={calendar}
                     surface={surface}
+                    borderColor={borderColor}
+                    contrastInk={contrastInk}
+                    paintColors={paintColors}
                     select={select}
                   />
                 ),
@@ -534,4 +533,5 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
       </ScrollView>
     </View>
   );
+  return <GroupedControl.Provider value={{ paintColors }}>{content}</GroupedControl.Provider>;
 }

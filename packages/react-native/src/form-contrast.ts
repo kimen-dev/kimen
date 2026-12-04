@@ -99,12 +99,19 @@ export function formInk(
   return themeInk(tokens, preferred, score, minimum);
 }
 
-function formReadableInk(
+export type ContrastInk = (
+  preferred: string,
+  minimum: 3 | 4.5,
+  ...fills: (string | undefined)[]
+) => string;
+
+/** Resolve a visible color against its opaque backing and the paints layered over it. */
+export function formReadableInk(
   tokens: NativeTokens,
   preferred: string,
   surface: string,
-  minimum: number,
-  fills: readonly (string | undefined)[],
+  minimum: 3 | 4.5,
+  ...fills: (string | undefined)[]
 ): string {
   const base = channels(surface);
   if (!base) return preferred;
@@ -118,26 +125,6 @@ function formReadableInk(
   // For a single opaque backdrop, one absolute endpoint always reaches 4.5:1.
   const { black, white } = contrastEndpoints;
   return contrast(black) >= contrast(white) ? black : white;
-}
-
-/** Resolve readable text on an opaque backing and an optional translucent fill. */
-export function formTextInk(
-  tokens: NativeTokens,
-  preferred: string,
-  surface: string,
-  ...fills: (string | undefined)[]
-): string {
-  return formReadableInk(tokens, preferred, surface, 4.5, fills);
-}
-
-/** Resolve a focus indicator against the opaque surface immediately behind it. */
-export function formFocusInk(
-  tokens: NativeTokens,
-  preferred: string,
-  surface: string,
-  ...fills: (string | undefined)[]
-): string {
-  return formReadableInk(tokens, preferred, surface, 3, fills);
 }
 
 /** Contrast between two fills painted over the same underlying surface. */

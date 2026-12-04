@@ -108,11 +108,6 @@ it.each(appearances)(
         scheme,
       });
       const day = () => screen.getByRole('button', { name: 'November 18, 2026, Today' });
-      const layer = () =>
-        day().queryAll(
-          (node) =>
-            styles(node).backgroundColor === theme({ scheme }).tokens['ki-state-layer-pressed'],
-        );
       const canvas = paintColor(group.select({ scheme })['ki-calendar-bg']).rgb;
       const selected = painted(styles(day()).backgroundColor, canvas);
       expect(contrast(styles(screen.getByText('18')).color, selected)).toBeGreaterThanOrEqual(4.5);
@@ -125,13 +120,11 @@ it.each(appearances)(
           contrast(styles(screen.getByText(label)).color, painted(fill, canvas)),
         ).toBeGreaterThanOrEqual(4.5);
       }
-      const restingFill = styles(day()).backgroundColor;
       await fireEvent(day(), 'responderGrant', {
         nativeEvent: { pageX: 0, pageY: 0 },
         persist: jest.fn(),
       });
-      expect(styles(day()).backgroundColor).toBe(restingFill);
-      const pressed = painted(styles(first(layer())).backgroundColor, selected);
+      const pressed = painted(styles(day()).backgroundColor, canvas);
       expect(contrast(styles(screen.getByText('18')).color, pressed)).toBeGreaterThanOrEqual(4.5);
     } finally {
       jest.useRealTimers();
@@ -210,10 +203,7 @@ it.each(appearanceProfiles)(
       nativeEvent: { pageX: 0, pageY: 0 },
       persist: jest.fn(),
     });
-    const layer = first(
-      day().queryAll((node) => styles(node).backgroundColor === tokens['ki-state-layer-pressed']),
-    );
-    const pressed = painted(styles(layer).backgroundColor, fill);
+    const pressed = painted(styles(day()).backgroundColor, surface);
     const pairs = [...resting, ...visibleBands(pressed)];
     expect(pairs.filter(([, ratio]) => ratio < 3)).toEqual([]);
     expect(innerBand()).toBeDefined();
@@ -230,6 +220,29 @@ function paintedBackdrop(node: ReturnType<typeof screen.getByRole>) {
   }
   return layers.reduce((canvas, color) => painted(color, canvas), paintColor('#ffffff').rgb);
 }
+
+it('S5 keeps navigation and view keyboard focus visible on an overridden backing', async () => {
+  await renderData(<KiCalendar date="2026-11-18" locale="en-US" />, [calendar], {
+    scheme: 'light',
+    tokens: {
+      'ki-calendar-bg': 'transparent',
+      'ki-surface-base': '#bb4e2a',
+      'ki-button-focus-ring-color': '#bb4e2a',
+    },
+  });
+  const checks = [];
+  for (const name of ['Today', 'Previous period', 'Next period', 'Month', 'Week', 'Day']) {
+    const control = () => screen.getByRole('button', { name });
+    await fireEvent(control(), 'focus');
+    const outlined = first(control().queryAll((node) => styles(node).outlineColor !== undefined));
+    checks.push({
+      name,
+      ratio: contrast(styles(outlined).outlineColor, paintedBackdrop(outlined)),
+    });
+    await fireEvent(control(), 'blur');
+  }
+  expect(checks.filter(({ ratio }) => ratio < 3)).toEqual([]);
+});
 
 it('S5 keeps both focus bands visible through press with branded neutral inks', async () => {
   const pressLayer = '#77777740';
@@ -268,8 +281,7 @@ it('S5 keeps both focus bands visible through press with branded neutral inks', 
     nativeEvent: { pageX: 0, pageY: 0 },
     persist: jest.fn(),
   });
-  const press = first(day().queryAll((node) => styles(node).backgroundColor === pressLayer));
-  const pressed = bands(painted(styles(press).backgroundColor, fill));
+  const pressed = bands(painted(styles(day()).backgroundColor, surface));
   const pairs = [
     { band: 'resting outer', ratio: resting.outer },
     { band: 'resting inner', ratio: resting.inner },
@@ -668,14 +680,7 @@ it.each(profiles)(
             persist: jest.fn(),
           });
           expect(numeral().textDecorationLine).toBe(date === 18 ? 'underline' : undefined);
-          const layerInk = theme({ scheme, increasedContrast }).tokens['ki-state-layer-pressed'];
-          const pressedFill = selected
-            ? painted(
-                styles(first(day().queryAll((node) => styles(node).backgroundColor === layerInk)))
-                  .backgroundColor,
-                fill,
-              )
-            : painted(styles(day()).backgroundColor, canvas);
+          const pressedFill = painted(styles(day()).backgroundColor, canvas);
           if (date === 18) expect(contrast(numeral().color, pressedFill)).toBeGreaterThanOrEqual(3);
           await fireEvent(day(), 'responderTerminate', { nativeEvent: {}, persist: jest.fn() });
           await fireEvent(day(), 'blur');
