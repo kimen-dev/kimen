@@ -99,6 +99,25 @@ it.each(['android', 'ios'] as const)(
   },
 );
 
+it('S9 does not split a shared surrogate when native selection is unavailable', async () => {
+  const onInput = jest.fn();
+  await renderFields(
+    <KiTextarea
+      label="Notes"
+      maxlength={4}
+      maxlengthMode="hard"
+      value="ABC😀Z"
+      onInput={onInput}
+    />,
+    [tokens],
+  );
+  // The two supplementary characters share a low surrogate, so comparing
+  // the strings alone identifies a suffix beginning inside a character.
+  await fireEvent.changeText(screen.getByLabelText('Notes'), 'A123\u{1FA00}Z');
+  expect(screen.getByLabelText('Notes')).toHaveProp('value', 'A12Z');
+  expect(onInput).toHaveBeenCalledWith({ value: 'A12Z' });
+});
+
 it('S4 exposes help and announces when a native edit reaches the limit', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const speak = announce();

@@ -40,6 +40,10 @@ export function editedRange(
   return replacement(start, end) ?? changedRange(previous, next);
 }
 
+function splitsCodePoint(text: string, offset: number): boolean {
+  return (text.codePointAt(offset - 1) ?? 0) > 0xffff;
+}
+
 /** Fit only the inserted text. Existing content outside the edit is preserved. */
 export function fitTextEdit(
   previous: string,
@@ -48,11 +52,19 @@ export function fitTextEdit(
   selection: DraftSelection | undefined,
 ): string {
   if (next.length <= limit) return next;
-  const { start, end, insertedLength } = editedRange(previous, next, selection);
-  if (!insertedLength) return next;
+  const change = editedRange(previous, next, selection);
+  if (!change.insertedLength) return next;
+  const nextEnd = change.start + change.insertedLength;
+  // The fallback diff compares individual UTF-16 units. Expand a boundary
+  // when the common prefix or suffix would keep only half a code point.
+  const start =
+    change.start -
+    Number(splitsCodePoint(previous, change.start) || splitsCodePoint(next, change.start));
+  const extendEnd = Number(splitsCodePoint(previous, change.end) || splitsCodePoint(next, nextEnd));
+  const end = change.end + extendEnd;
   const capacity = limit - (previous.length - (end - start));
   if (capacity <= 0) return previous;
-  const inserted = next.slice(start, start + insertedLength);
+  const inserted = next.slice(start, nextEnd + extendEnd);
   let accepted = '';
   for (const character of inserted) {
     if (accepted.length + character.length > capacity) break;
