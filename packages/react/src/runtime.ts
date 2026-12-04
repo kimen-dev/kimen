@@ -69,28 +69,32 @@ export function createComponent<
       if (!node) return;
       const properties = node as unknown as Record<string, unknown>;
       const old = previous.current;
-      for (const key of new Set([...Object.keys(elementProps), ...Object.keys(old)])) {
-        const value = elementProps[key];
+      const keys = new Set([...Object.keys(elementProps), ...Object.keys(old)]);
+      // Property setters can dispatch synchronously during this commit.
+      for (const key of keys) {
         const event = eventName(key);
-        if (event) {
-          const listener = listeners.current.get(event);
-          if (typeof value === 'function') {
-            // Keep the wrapper's registration separate from native listeners
-            // that might use the same callback, and preserve listener order.
-            if (listener) listener.handleEvent = value as EventListener;
-            else {
-              const registration = { handleEvent: value as EventListener };
-              listeners.current.set(event, registration);
-              node.addEventListener(event, registration);
-            }
-          } else if (listener) {
-            node.removeEventListener(event, listener);
-            listeners.current.delete(event);
+        if (!event) continue;
+        const value = elementProps[key];
+        const listener = listeners.current.get(event);
+        if (typeof value === 'function') {
+          // Keep the wrapper's registration separate from native listeners
+          // that might use the same callback, and preserve listener order.
+          if (listener) listener.handleEvent = value as EventListener;
+          else {
+            const registration = { handleEvent: value as EventListener };
+            listeners.current.set(event, registration);
+            node.addEventListener(event, registration);
           }
-        } else {
-          properties[key] = value;
-          if (value == null && key in HTMLElement.prototype) node.removeAttribute(key);
+        } else if (listener) {
+          node.removeEventListener(event, listener);
+          listeners.current.delete(event);
         }
+      }
+      for (const key of keys) {
+        if (eventName(key)) continue;
+        const value = elementProps[key];
+        properties[key] = value;
+        if (value == null && key in HTMLElement.prototype) node.removeAttribute(key);
       }
       previous.current = elementProps;
 
