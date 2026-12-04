@@ -161,7 +161,7 @@ export class KiTour {
     return topOverlayModal(doc) ?? doc.querySelector(':modal');
   }
 
-  private showStep(sample?: AnchorSample): void {
+  private showStep(): void {
     const { panel } = this;
     if (!this.open || !panel?.isConnected) return;
     const step = this.resolved.find((candidate) => candidate.index === this.current);
@@ -179,18 +179,10 @@ export class KiTour {
       return;
     }
     const focusWithin = panel.matches(':focus-within');
-    if (step.anchor !== this.active?.anchor)
-      step.anchor.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    step.anchor.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     this.active = step;
     setOverlayOpen(this.spotlight, true);
-    if (
-      !this.overlay.show(
-        panel,
-        step.anchor,
-        this.overlayOptions,
-        sample?.anchor === step.anchor ? sample.bounds : undefined,
-      )
-    ) {
+    if (!this.overlay.show(panel, step.anchor, this.overlayOptions)) {
       this.hideSurfaces();
       return;
     }
@@ -234,13 +226,15 @@ export class KiTour {
   private readonly trackStep = (): void => {
     this.frame = undefined;
     if (!this.canTrack()) return;
-    const anchor = this.active?.anchor;
+    const active = this.active;
+    const anchor = active?.anchor;
     const sample = anchor && { anchor, bounds: anchor.getBoundingClientRect() };
     if (this.startupTimer || (sample && !this.available(sample.anchor, sample.bounds)))
       this.reconcile(sample);
-    this.showStep(sample);
+    this.showStep();
     if (!this.canTrack()) return;
-    if (sample && sample.anchor === this.active?.anchor) this.overlay.sample(sample.bounds);
+    // A step transition already positioned the overlay after scrolling.
+    if (sample && active === this.active) this.overlay.sample(sample.bounds);
     this.frame ??= this.host.ownerDocument.defaultView?.requestAnimationFrame(this.trackStep);
   };
 

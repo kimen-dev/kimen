@@ -9,3 +9,4 @@
 - Localizing an option preserves the selection and submitted value.
 - Select honors an explicit empty value from a property write, React, or a late HTML attribute, including during lazy loading and when options arrive later.
 - Managed overlays preserve their gap when a border change resizes the popup.
+- Tour brings a target back into view when consecutive steps share it.
