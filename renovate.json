@@ -7,6 +7,7 @@
   "semanticCommitScope": "deps",
   "separateMajorMinor": true,
   "lockFileMaintenance": { "enabled": true },
+  "schedule": ["before 6am on monday"],
   "packageRules": [
     {
       "description": "Supply-chain hardening (Art. X): wait 7 days before proposing newly published versions",
@@ -17,6 +18,13 @@
       "description": "Peer ranges are the host versions a consumer may bring, not a version this repo runs: never pin them (#157 turned react `^18 || ^19` into `19.3.1`). `widen` is Renovate's own :widenPeerDependencies and its npm `auto` choice: a new major is appended (`^18 || ^19 || ^20`) and in-range releases leave the range untouched. `replace` would drop the older majors on every major bump.",
       "matchDepTypes": ["peerDependencies"],
       "rangeStrategy": "widen",
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "One PR for every other non-major update (workspace catalog, overrides, runtime deps). The founder asked for fewer open PRs (2026-12-04): eight single-package PRs had piled up. Later rules keep their own groups (dev group, style-dictionary, biome, Stencil output targets, sandbox, actions).",
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "dependencies (non-major)",
+      "groupSlug": "dependencies-non-major",
       "minimumReleaseAge": "7 days"
     },
     {
