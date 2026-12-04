@@ -27,6 +27,7 @@ type KiSelectElement = HTMLElement & {
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
+  linuxAccessibilityTree: () => Promise<string[]>;
   accessibilityTree: (languageNames: string[]) => Promise<
     | {
         role: string;
@@ -137,6 +138,13 @@ function main(): HTMLElement {
 /** An option whose value is assigned as a property, as framework wrappers do. */
 function propertyOption(value: string, label: string): HTMLElement {
   return Object.assign(document.createElement('ki-option'), { value, textContent: label });
+}
+
+function localizedText(tree: string[], label: string): string[] {
+  const languages = tree
+    .filter((node) => node.includes(`text='${label}'`))
+    .flatMap((node) => [...node.matchAll(/\blanguage=([^\s]+)/gu)].map((match) => match[1] ?? ''));
+  return [...new Set(languages)];
 }
 
 describe('ki-select in a real browser', () => {
@@ -929,6 +937,15 @@ describe('ki-select in a real browser', () => {
         expect([null, 'en']).toContain(row?.language);
       }
 
+      const linuxChromium = navigator.userAgent.includes('Linux') && optionTree !== null;
+      if (linuxChromium) {
+        await expect
+          .poll(async () =>
+            localizedText(await browserCommands.linuxAccessibilityTree(), 'All countries'),
+          )
+          .toEqual(['en']);
+      }
+
       await userEvent.keyboard('{Enter}');
       await expect.poll(() => valueText(el)).toBe('All countries');
       expect(await browserCommands.ariaSnapshot('ki-select')).toContain('combobox "País"');
@@ -962,6 +979,18 @@ describe('ki-select in a real browser', () => {
         console.info(
           'S33 language evidence uses DOM metadata and role/name snapshots on this engine',
         );
+      }
+
+      if (linuxChromium) {
+        await expect
+          .poll(async () => {
+            const tree = await browserCommands.linuxAccessibilityTree();
+            return {
+              fieldLabel: localizedText(tree, 'País'),
+              committed: localizedText(tree, 'All countries'),
+            };
+          })
+          .toEqual({ fieldLabel: ['es'], committed: ['en'] });
       }
 
       const authored = el.querySelector('ki-option[value="all"]');

@@ -685,6 +685,35 @@ export default defineConfig({
             await session.detach();
           }
         }),
+        // The Linux formatter queries ATK text runs, including their language.
+        // CDP's AXNode schema does not expose that platform attribute.
+        linuxAccessibilityTree: defineBrowserCommand(async ({ page }) => {
+          if (browser !== 'chromium' || process.platform !== 'linux') {
+            throw new Error('The Linux accessibility inspector requires Chromium on Linux');
+          }
+          const inspector = await page.context().newPage();
+          try {
+            await inspector.goto('chrome://accessibility/');
+            const api = inspector.locator('#apiType');
+            if ((await api.inputValue()) !== 'linux') {
+              await Promise.all([inspector.waitForNavigation(), api.selectOption('linux')]);
+            }
+            await inspector.locator('#filter-allow').fill('*');
+            // The inspector abbreviates long target URLs to 100 characters.
+            const url = page.url();
+            const displayUrl = url.length > 100 ? `${url.slice(0, 100)}…` : url;
+            const row = inspector.locator('#pages .row').filter({
+              has: inspector.getByText(displayUrl, { exact: true }),
+            });
+            await row.locator('button[id$="-showOrRefreshTree"]').click({ timeout: 3000 });
+            const output = row.locator('pre[id$="-tree"]');
+            await output.waitFor({ timeout: 3000 });
+            return await output.locator('div').allTextContents();
+          } finally {
+            await inspector.close();
+            await page.bringToFront();
+          }
+        }),
         // Resolving the role and name reads the same getter as the snapshot.
         ariaSnapshotByRole: defineBrowserCommand(
           async ({ page }, role: Parameters<typeof page.getByRole>[0], name?: string) =>
