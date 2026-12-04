@@ -247,6 +247,13 @@ Feature: Dialog
     When the application closes it programmatically
     Then the dialog closes and exactly one ki-close event reports a programmatic dismissal
 
+  # S19
+  Scenario: An Escape dismissal belongs to the opening that accepted it
+    Given decision B is opened immediately after Escape dismisses decision A in the same dialog
+    When the user confirms decision B once
+    Then only decision B is saved, exactly once
+    And the Escape notification carries the ID announced when decision A opened
+
   # S17
   Scenario Outline: Boolean attributes read consistently from markup and script
     Given a dialog
@@ -337,7 +344,7 @@ Feature: Dialog
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S15, S17 | |
+| Core behavior | S1, S2, S3, S4, S5, S15, S17, S19 | |
 | Keyboard path | S6, S7, S8 | |
 | Assistive-tech outcome | S9, S10 | |
 | Form participation | | N/A — ki-dialog is not a form control and carries no name/value; the charter's form-associated set for this batch is input, textarea, select, checkbox, radio-group and switch. Forms compose inside the dialog's slots and keep their native behavior untouched. |
@@ -353,10 +360,12 @@ Feature: Dialog
 - **FR-002**: The dialog MUST expose `show()` and `close()` methods with the
   same observable results as adding/removing `open`; redundant calls
   (`show()` while open, `close()` while closed) are no-ops.
-- **FR-003**: Closing through any path — programmatic (`close()` / removing
-  `open`), Escape, or opt-in backdrop click — MUST emit exactly one
-  `ki-close` event (bubbling, composed) whose detail documents the close
-  reason (`method`, `escape`, `backdrop`).
+- **FR-003**: Each accepted dismissal MUST synchronize the host's open
+  state and report one `ki-close` notice. The detail carries the reason
+  (`method`, `escape`, `backdrop`, or `command`) and the ID announced
+  by `ki-open` for that opening. A notification from an earlier opening
+  MUST leave the new modal and its focus intact. Fullscreen Escape and
+  the header close button retain the veto defined in spec 126.
 - **FR-004**: While the dialog is open, all page content outside it MUST be
   inert: unreachable by pointer, by keyboard, and by assistive technology.
 - **FR-005**: Focus MUST move inside the dialog when it opens: to the

@@ -85,7 +85,7 @@ it('S2 S15 reports a single application close and leaves confirm and footer acti
   await act(complete);
   expect(screen.queryByText(heading)).toBeNull();
   expect(close).toHaveBeenCalledTimes(1);
-  expect(close).toHaveBeenCalledWith({ reason: 'method' });
+  expect(close).toHaveBeenCalledWith({ reason: 'method', openingId: 1 });
 });
 
 it('S3 S4 only allows scrim dismissal when enabled', async () => {
@@ -99,7 +99,7 @@ it('S3 S4 only allows scrim dismissal when enabled', async () => {
   const complete = modal().props.onDismiss as () => void;
   await fireEvent.press(scrim(), { nativeEvent: { locationX: 25, locationY: 110 } });
   await act(complete);
-  expect(close).toHaveBeenCalledWith({ reason: 'backdrop' });
+  expect(close).toHaveBeenCalledWith({ reason: 'backdrop', openingId: 1 });
   expect(screen.queryByText(heading)).toBeNull();
 });
 
@@ -112,7 +112,7 @@ it('S8 restores focus after Android Back or hardware Escape uses the native clos
   await fireEvent(modal(), 'requestClose');
   await act(() => jest.advanceTimersByTimeAsync(17));
   expect(restore).toHaveBeenCalledTimes(1);
-  expect(close).toHaveBeenCalledWith({ reason: 'escape' });
+  expect(close).toHaveBeenCalledWith({ reason: 'escape', openingId: 1 });
   expect(screen.queryByText(heading)).toBeNull();
 });
 
@@ -122,7 +122,7 @@ it('S8 uses accessibility escape on iOS', async () => {
   const complete = modal().props.onDismiss as () => void;
   await fireEvent(modalContainer(), 'accessibilityEscape');
   await act(complete);
-  expect(close).toHaveBeenCalledWith({ reason: 'escape' });
+  expect(close).toHaveBeenCalledWith({ reason: 'escape', openingId: 1 });
 });
 
 it('S5 S11 S12 S13 S14 S18 uses token-backed scheme, reading direction and a wrapping footer', async () => {
@@ -147,7 +147,7 @@ it('S5 S11 S12 S13 S14 S18 uses token-backed scheme, reading direction and a wra
   expect(modal().props.animationType).toBe('none');
 });
 
-it('S2 S15 ignores a queued Send funds activation after Close while the dialog fades', async () => {
+it('S2 S15 ignores a queued Send funds activation from the dismissed opening', async () => {
   const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
   const timing = jest.spyOn(Animated, 'timing').mockReturnValue({
     start,
@@ -175,7 +175,7 @@ it('S2 S15 ignores a queued Send funds activation after Close while the dialog f
   });
   await act(queued);
 
-  expect(modal().props.visible).toBe(true);
+  expect(screen.queryByText('Transfer?')).toBeNull();
   expect(timing).toHaveBeenLastCalledWith(
     expect.anything(),
     expect.objectContaining({ toValue: 0 }),

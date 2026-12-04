@@ -17,8 +17,8 @@ import { whileKeyHeld } from './keyboard';
 import { contrast, over, parseColor, surfaceOf, textRatio } from './modes';
 import { moveToNewParent } from './reconnect';
 
-type CloseReason = 'method' | 'escape' | 'backdrop';
-type KiCloseEvent = CustomEvent<{ reason: CloseReason }>;
+type CloseReason = 'method' | 'escape' | 'backdrop' | 'command';
+type KiCloseEvent = CustomEvent<{ reason: CloseReason; openingId: number }>;
 type KiDialogElement = HTMLElement & {
   close: () => Promise<void>;
   closeOnBackdrop: boolean;
@@ -1004,13 +1004,98 @@ describe('ki-dialog in a real browser', () => {
     await userEvent.keyboard('{Enter}');
     await waitFor(() => el.open, 'dialog opened from keyboard');
     const closed = nextClose(el);
+    let openOnCancel: boolean | undefined;
+    internalDialog(el).addEventListener(
+      'cancel',
+      () => {
+        openOnCancel = el.open || el.hasAttribute('open');
+      },
+      { once: true },
+    );
     await userEvent.keyboard('{Escape}');
     const event = await closed;
 
+    expect(openOnCancel, 'the accepted Escape synchronizes the host').toBe(false);
     expect(el.open).toBe(false);
     expect(event.detail.reason).toBe('escape');
     expect(document.activeElement).toBe(opener);
   });
+
+  it.each(['keyboard', 'native close callback'] as const)(
+    'S19 saves the reopened decision once after Escape via %s',
+    async (reopen) => {
+      cleanup();
+      const el = await mountDialog(
+        {},
+        document.body,
+        '<button autofocus slot="footer">Confirm</button>',
+      );
+      const dialog = internalDialog(el);
+      function openerFor(decision: string) {
+        const button = document.createElement('button');
+        button.textContent = `Open decision ${decision}`;
+        document.body.prepend(button);
+        button.addEventListener('click', () => {
+          el.heading = decision;
+          void el.show();
+        });
+        return button;
+      }
+      const openerA = openerFor('A');
+      const openerB = openerFor('B');
+      const opened: number[] = [];
+      const closed: KiCloseEvent['detail'][] = [];
+      const saves: string[] = [];
+      let currentDecision: string | undefined;
+      el.addEventListener('ki-open', (event) => {
+        opened.push((event as CustomEvent<{ openingId: number }>).detail.openingId);
+        currentDecision = el.heading;
+      });
+      el.addEventListener('ki-close', (event) => {
+        const detail = (event as KiCloseEvent).detail;
+        closed.push(detail);
+        if (detail.openingId === opened.at(-1)) currentDecision = undefined;
+      });
+      const confirm = footerButton(el, 'Confirm');
+      confirm.addEventListener('click', () => {
+        if (currentDecision) saves.push(currentDecision);
+        void el.close();
+      });
+      const reopenFromB = () => {
+        openerB.focus();
+        openerB.click();
+      };
+
+      openerA.focus();
+      await userEvent.keyboard('{Enter}');
+      expect(dialog.matches(':modal')).toBe(true);
+      if (reopen === 'native close callback') {
+        dialog.addEventListener('close', reopenFromB, { once: true });
+      }
+      const firstClosed = nextClose(el);
+      await userEvent.keyboard('{Escape}');
+      if (reopen === 'keyboard') {
+        openerB.focus();
+        await userEvent.keyboard('{Enter}');
+      }
+      await firstClosed;
+
+      expect(opened).toHaveLength(2);
+      expect(opened[0]).not.toBe(opened[1]);
+      expect(closed).toEqual([{ reason: 'escape', openingId: opened[0] }]);
+      expect(el.open && dialog.matches(':modal')).toBe(true);
+      expect(activeElementDeep()).toBe(confirm);
+      const secondClosed = nextClose(el);
+      await userEvent.keyboard('{Enter}');
+      await secondClosed;
+      expect(saves).toEqual(['B']);
+      expect(closed).toEqual([
+        { reason: 'escape', openingId: opened[0] },
+        { reason: 'method', openingId: opened[1] },
+      ]);
+      expect(document.activeElement).toBe(openerB);
+    },
+  );
 
   it('S9 exposes the open dialog as a named modal dialog with zero axe violations', async () => {
     cleanup();

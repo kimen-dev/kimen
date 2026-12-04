@@ -3380,7 +3380,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     readonly "ki-dialog": {
       readonly description: "A modal dialog for an interrupting decision or a focused task.";
       readonly events: {
-        readonly "ki-close": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and focus restoration. A veto has\nno effect there, and the event can fire without a gesture.";
+        readonly "ki-close": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and any applicable focus restoration.\nA veto has no effect there, and the event can fire without a gesture.\nCompare its opening ID with the one from `ki-open` before updating the\nactive decision.";
         readonly "ki-confirm": "The user activated the confirmation button. Handle validation, submission\nand dismissal in the application.";
       };
       readonly props: {

@@ -2,10 +2,11 @@
 // @spec:012-ki-dialog
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Platform } from 'react-native';
+import { Animated, Platform } from 'react-native';
 
 import { KiAlert } from '@kimen/react-native/ki-alert';
 import { KiDialog } from '@kimen/react-native/ki-dialog';
+import type { KiDialogCloseDetail } from '@kimen/react-native/ki-dialog';
 import { tokens as alertMaterial } from '@kimen/react-native/theme/material3/ki-alert';
 import { tokens as dialogMaterial } from '@kimen/react-native/theme/material3/ki-dialog';
 import { tokens as alert } from '@kimen/react-native/theme/onmars/ki-alert';
@@ -16,6 +17,61 @@ const { renderOverlay, overlayTheme } = overlayTests(
   [alert, alertMaterial],
   [dialog, dialogMaterial],
 );
+
+it('S19 reports A by opening ID and saves B once when reopened during motion', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  jest.spyOn(Animated, 'timing').mockReturnValue({
+    start: jest.fn(),
+    stop: jest.fn(),
+    reset: jest.fn(),
+  });
+  const opened: number[] = [];
+  const closed: KiDialogCloseDetail[] = [];
+  const saves: string[] = [];
+  const restore = jest.fn();
+  let current: string | undefined;
+  const sample = (open: boolean, decision: string) => (
+    <KiDialog
+      heading={`Decision ${decision}`}
+      open={open}
+      confirmLabel="Confirm"
+      restoreFocus={restore}
+      onKiOpen={({ openingId }) => {
+        opened.push(openingId);
+        current = decision;
+      }}
+      onKiClose={(detail) => {
+        closed.push(detail);
+        if (detail.openingId === opened.at(-1)) current = undefined;
+      }}
+      onKiConfirm={() => {
+        if (current) saves.push(current);
+      }}
+    />
+  );
+  const motion = { motion: true };
+  const view = await renderOverlay(sample(true, 'A'), motion);
+  const finishA = modal().props.onDismiss as () => void;
+  await fireEvent(modalContainer(), 'accessibilityEscape');
+  await view.rerender(overlayTheme(sample(false, 'A'), motion));
+  await view.rerender(overlayTheme(sample(true, 'B'), motion));
+  await act(finishA);
+  expect(opened).toHaveLength(2);
+  expect(opened[0]).not.toBe(opened[1]);
+  expect(closed).toEqual([{ reason: 'escape', openingId: opened[0] }]);
+  expect(restore).not.toHaveBeenCalled();
+  expect(screen.getByText('Decision B')).toBeOnTheScreen();
+  await fireEvent.press(action('Confirm'));
+  expect(saves).toEqual(['B']);
+  const finishB = modal().props.onDismiss as () => void;
+  await view.rerender(overlayTheme(sample(false, 'B'), motion));
+  await act(finishB);
+  expect(closed).toEqual([
+    { reason: 'escape', openingId: opened[0] },
+    { reason: 'method', openingId: opened[1] },
+  ]);
+  expect(restore).toHaveBeenCalledTimes(1);
+});
 
 it.each([false, true])(
   'S8 keeps each rapid iOS dialog completion when the next is already closing: %s',
@@ -96,7 +152,10 @@ it('finding 5 a fullscreen dialog veto leaves the surface present for both suppo
   );
   await fireEvent.press(action('Close'));
   await fireEvent(modalContainer(), 'accessibilityEscape');
-  expect(request.mock.calls).toEqual([[{ reason: 'method' }], [{ reason: 'escape' }]]);
+  expect(request.mock.calls).toEqual([
+    [{ reason: 'method', openingId: 1 }],
+    [{ reason: 'escape', openingId: 1 }],
+  ]);
   expect(completed).not.toHaveBeenCalled();
   expect(screen.getByText('Archive')).toBeOnTheScreen();
 });

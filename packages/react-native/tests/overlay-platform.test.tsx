@@ -60,7 +60,7 @@ it('S1 presents Android Back and hardware Escape as one dismissal request and re
   });
   await act(() => jest.advanceTimersByTimeAsync(17));
   expect(close).toHaveBeenCalledTimes(1);
-  expect(close).toHaveBeenCalledWith({ reason: 'escape' });
+  expect(close).toHaveBeenCalledWith({ reason: 'escape', openingId: 1 });
   expect(restore).toHaveBeenCalledTimes(1);
 });
 
@@ -168,7 +168,7 @@ it('S7 reduced motion uses the final layout without running a transition', async
   await renderOverlay(<KiDialog heading="Confirm" open />);
   expect(timing).not.toHaveBeenCalled();
   expect(
-    hosts('View').some((node) => node.props.role === 'dialog' && styles(node).opacity === 1),
+    hosts('View').some((node) => node.props.role === 'dialog' && (styles(node).opacity ?? 1) === 1),
   ).toBe(true);
 });
 

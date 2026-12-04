@@ -89,8 +89,9 @@ confirmation button with the same label and event.
 
 ## Events
 
-- `ki-close` (CustomEvent<KiDialogCloseDetail>): Call `preventDefault()` to veto fullscreen Escape or the header close button, which report `escape` and `method` respectively. On every other path (centered Escape, backdrop, invoker commands, `close()` or clearing `open`) the event reports after close and focus restoration. A veto has no effect there, and the event can fire without a gesture.
+- `ki-close` (CustomEvent<KiDialogCloseDetail>): Call `preventDefault()` to veto fullscreen Escape or the header close button, which report `escape` and `method` respectively. On every other path (centered Escape, backdrop, invoker commands, `close()` or clearing `open`) the event reports after close and any applicable focus restoration. A veto has no effect there, and the event can fire without a gesture. Compare its opening ID with the one from `ki-open` before updating the active decision.
 - `ki-confirm` (CustomEvent<void>): The user activated the confirmation button. Handle validation, submission and dismissal in the application.
+- `ki-open` (CustomEvent<KiDialogOpenDetail>): Announces the opening ID when the dialog becomes modal. Keep the ID of the active decision to correlate a later `ki-close` with that decision.
 
 ## Methods
 

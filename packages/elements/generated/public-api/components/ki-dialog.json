@@ -561,7 +561,7 @@
       "ki-close": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and focus restoration. A veto has\nno effect there, and the event can fire without a gesture.",
+        "description": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and any applicable focus restoration.\nA veto has no effect there, and the event can fire without a gesture.\nCompare its opening ID with the one from `ki-open` before updating the\nactive decision.",
         "replacement": null,
         "required": false,
         "type": "CustomEvent<KiDialogCloseDetail>"
@@ -573,6 +573,14 @@
         "replacement": null,
         "required": false,
         "type": "CustomEvent<void>"
+      },
+      "ki-open": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Announces the opening ID when the dialog becomes modal. Keep the ID of\nthe active decision to correlate a later `ki-close` with that decision.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiDialogOpenDetail>"
       }
     },
     "methods": {
@@ -727,13 +735,19 @@
         "kinds": [
           "type"
         ],
-        "signature": "interface KiDialogCloseDetail {\n    reason: KiDialogCloseReason;\n}"
+        "signature": "interface KiDialogCloseDetail {\n    reason: KiDialogCloseReason;\n    openingId?: number;\n}"
       },
       "KiDialogCloseReason": {
         "kinds": [
           "type"
         ],
         "signature": "export type KiDialogCloseReason = 'method' | 'escape' | 'backdrop' | 'command';"
+      },
+      "KiDialogOpenDetail": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiDialogOpenDetail {\n    openingId: number;\n}"
       },
       "defineCustomElement": {
         "kinds": [

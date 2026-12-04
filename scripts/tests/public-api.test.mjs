@@ -712,6 +712,32 @@ test('adding optional members to the elements loader namespaces is minor', async
   }
 });
 
+test('[S10] optional fields on exported event detail interfaces are additive', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface();
+  const entry = {
+    kinds: ['type'],
+    signature: 'interface CloseDetail {\n    reason: string;\n}',
+  };
+  surface.packages[elementsPackage].modules = {
+    './ki-dialog': {
+      target: './dist/components/ki-dialog.js',
+      declaration: './dist/components/ki-dialog.d.ts',
+      symbols: { CloseDetail: entry },
+    },
+  };
+  const baseline = createPublicApiSnapshot(surface);
+  for (const [members, release] of [
+    ['reason: string;\n    openingId?: number;', 'minor'],
+    ['reason: string;\n    openingId: number;', 'major'],
+    ['reason: boolean;\n    openingId?: number;', 'major'],
+  ]) {
+    entry.signature = `interface CloseDetail {\n    ${members}\n}`;
+    const candidate = createPublicApiSnapshot(surface);
+    assert.equal(classifyPublicApiChange({ baseline, candidate }).release, release);
+  }
+});
+
 test('[S10] bootstrap classifies namespace edits against the latest published signature', async () => {
   const {
     classifyPublicApiChange,

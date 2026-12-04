@@ -148,6 +148,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S4 | Applies | Opt-in backdrop dismissal closes the dialog. |
 | S5 | Adapted | Normalize unsupported fullscreen values to the default presentation. |
 | S15 | Adapted | The host closes through the open prop. Footer actions remain authored React content. |
+| S19 | Adapted | The host reopens through the open prop after platform Escape. The first native dismissal reports its own opening ID and leaves the next decision available to confirm. |
 | S17 | Not applicable | Native uses JavaScript booleans. There is no markup attribute reflection. |
 | S6 | Adapted | Request screen-reader focus on modal entry while the panel is fully opaque. Hardware traversal remains platform-owned and is checked on device. |
 | S7 | Adapted | The native modal owns traversal. Verify forward and backward hardware traversal on device. |

@@ -1,7 +1,7 @@
 // @native:ki-confirmation
 // @spec:098-ki-confirmation
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent } from '@testing-library/react-native';
+import { act, screen } from '@testing-library/react-native';
 
 import { KiConfirmation } from '@kimen/react-native/ki-confirmation';
 import { tokens as confirmationBase } from '@kimen/react-native/theme/onmars/ki-confirmation';
@@ -11,9 +11,8 @@ import { tokens as checkboxMd } from '@kimen/react-native/theme/material3/ki-che
 import { tokens as dialogBase } from '@kimen/react-native/theme/onmars/ki-dialog';
 import { tokens as dialogMd } from '@kimen/react-native/theme/material3/ki-dialog';
 import { compositeTests } from './composite-support.js';
-import { action, modal, modalContainer } from './overlay-support.js';
+import { action } from './overlay-support.js';
 
-import { act } from '@testing-library/react-native';
 import { Animated, Platform } from 'react-native';
 
 const { renderOverlay } = compositeTests(
@@ -23,13 +22,11 @@ const { renderOverlay } = compositeTests(
 );
 
 it.each(['android', 'ios'] as const)(
-  'S8 closes before the fade and rejects a queued decision on %s',
+  'S8 closes immediately and rejects a queued decision on %s',
   async (os) => {
     jest.replaceProperty(Platform, 'OS', os);
     const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
-    const timing = jest
-      .spyOn(Animated, 'timing')
-      .mockReturnValue({ start, stop: jest.fn(), reset: jest.fn() });
+    jest.spyOn(Animated, 'timing').mockReturnValue({ start, stop: jest.fn(), reset: jest.fn() });
     const approve = jest.fn();
     await renderOverlay(
       <KiConfirmation
@@ -42,20 +39,15 @@ it.each(['android', 'ios'] as const)(
       { motion: true },
     );
     const queued = action('Delete report').props.onAccessibilityTap as () => void;
+    const dismiss = action('Close').props.onAccessibilityTap as () => void;
 
-    await fireEvent.press(action('Close'));
+    await act(() => {
+      dismiss();
+      queued();
+    });
     await act(queued);
 
     expect(approve).not.toHaveBeenCalled();
-    expect(timing).toHaveBeenLastCalledWith(
-      expect.anything(),
-      expect.objectContaining({ toValue: 0 }),
-    );
-    expect(modal().props.visible).toBe(true);
-    expect(modalContainer().props).toMatchObject({
-      pointerEvents: 'none',
-      accessibilityElementsHidden: true,
-      importantForAccessibility: 'no-hide-descendants',
-    });
+    expect(screen.queryByText('Delete?', { includeHiddenElements: true })).toBeNull();
   },
 );

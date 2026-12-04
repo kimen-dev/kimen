@@ -1,5 +1,5 @@
 import { COMPACT_VIEWPORT, usesFullscreen } from '#kimen-shared/ki-dialog-fullscreen';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Animated, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
 import type { KiDialogCloseReason, KiDialogProps } from './generated/ki-dialog.js';
@@ -14,6 +14,7 @@ import { useComponentTheme } from './theme-context.js';
 export type {
   KiDialogCloseDetail,
   KiDialogCloseReason,
+  KiDialogOpenDetail,
   KiDialogProps,
 } from './generated/ki-dialog.js';
 
@@ -31,6 +32,7 @@ export function KiDialog(props: KiDialogProps) {
     heading,
     initialFocus,
     onKiClose,
+    onKiOpen,
     onKiRequestClose,
     openerRef,
     onKiConfirm,
@@ -40,24 +42,37 @@ export function KiDialog(props: KiDialogProps) {
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-dialog');
   const { width } = useWindowDimensions();
   const full = usesFullscreen(fullscreen, width < compactWidth);
-  const [reason, setReason] = useState<KiDialogCloseReason | null>(null);
+  const [dismissed, setDismissed] = useState<(() => void) | undefined>();
+  const lastOpeningId = useRef(0);
+  const activeOpening = useRef<number | undefined>(undefined);
   const { close, open } = useOverlayDismissal<KiDialogCloseReason>(
     requested,
     (reason, fromProp) => {
+      const openingId = activeOpening.current;
+      if (openingId === undefined) return false;
       if (
         full &&
         !fromProp &&
         (reason === 'escape' || reason === 'method') &&
-        onKiRequestClose?.({ reason }) === false
+        onKiRequestClose?.({ reason, openingId }) === false
       )
         return false;
       closing.current = true;
-      setReason(reason);
+      setDismissed(() => () => onKiClose?.({ reason, openingId }));
     },
     'method',
   );
+  useLayoutEffect(() => {
+    if (!open) {
+      activeOpening.current = undefined;
+    } else if (activeOpening.current === undefined) {
+      const openingId = ++lastOpeningId.current;
+      activeOpening.current = openingId;
+      onKiOpen?.({ openingId });
+    }
+  }, [open, onKiOpen]);
   const closing = useOverlayClosing(open);
-  const { present, opacity: progress } = useOverlayMotion(
+  const { opacity: progress } = useOverlayMotion(
     open,
     reducedMotion,
     tokens['ki-dialog-motion-duration'],
@@ -73,7 +88,9 @@ export function KiDialog(props: KiDialogProps) {
 
   return (
     <OverlayModal
-      present={present}
+      // Hide this native presentation as soon as dismissal is accepted.
+      // The next opening gets its own onShow and dismissal completion.
+      present={open}
       interactive={open}
       focusReady={open}
       label={heading}
@@ -88,9 +105,7 @@ export function KiDialog(props: KiDialogProps) {
           : undefined
       }
       openerRef={openerRef}
-      onDismissed={() => {
-        if (reason !== null) onKiClose?.({ reason });
-      }}
+      onDismissed={dismissed}
       initialFocus={initialFocus}
       restoreFocus={restoreFocus}
     >

@@ -39,6 +39,13 @@ Feature: Dialog
     When the application closes it programmatically
     Then the dialog closes and exactly one ki-close event reports a programmatic dismissal
 
+  # S19
+  Scenario: An Escape dismissal belongs to the opening that accepted it
+    Given decision B is opened immediately after Escape dismisses decision A in the same dialog
+    When the user confirms decision B once
+    Then only decision B is saved, exactly once
+    And the Escape notification carries the ID announced when decision A opened
+
   # S17
   Scenario Outline: Boolean attributes read consistently from markup and script
     Given a dialog

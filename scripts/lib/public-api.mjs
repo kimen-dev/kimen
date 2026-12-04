@@ -1,7 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import { canonicalJson, canonicalJsonSha256 } from './canonical-json.mjs';
-import { hasCompatibleElementsNamespaceAddition } from './public-api-namespaces.mjs';
+import {
+  hasCompatibleElementsNamespaceAddition,
+  hasCompatibleInterfaceAddition,
+} from './public-api-namespaces.mjs';
 
 const RELEASE_RANK = Object.freeze({ patch: 0, minor: 1, major: 2 });
 const SNAPSHOT_SCHEMA_VERSION = 1;
@@ -645,11 +648,16 @@ function compareModules(
           packageName === ELEMENTS_PACKAGE &&
           (subpath === './loader' || subpath === './components') &&
           (symbol === 'Components' || symbol === 'JSX');
+        const additiveInterface =
+          packageName === ELEMENTS_PACKAGE &&
+          hasCompatibleInterfaceAddition(beforeSymbols[symbol], afterSymbols[symbol]);
         const release =
           released ??
-          (generatedNamespace && !historical
-            ? namespaceRelease(symbol, beforeSymbols[symbol], afterSymbols[symbol])
-            : 'major');
+          (additiveInterface
+            ? 'minor'
+            : generatedNamespace && !historical
+              ? namespaceRelease(symbol, beforeSymbols[symbol], afterSymbols[symbol])
+              : 'major');
         // Keep the historical ledger's fingerprint after a candidate ships.
         const bindingRelease = generatedNamespace && historical ? 'major' : undefined;
         addChange(release, symbolPath, 'signature', packageName, { bindingRelease });

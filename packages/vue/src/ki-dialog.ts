@@ -16,9 +16,11 @@ export const KiDialog: StencilVueComponent<JSX.KiDialog> = /*@__PURE__*/ defineC
   'fullscreen',
   'confirmLabel',
   'closeLabel',
+  'ki-open',
   'ki-close',
   'ki-confirm'
 ], [
+  'ki-open',
   'ki-close',
   'ki-confirm'
 ]);
