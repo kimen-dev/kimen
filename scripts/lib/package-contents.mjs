@@ -123,7 +123,8 @@ export const packageContentRules = Object.freeze({
     // The spec 309 first-paint fixes bring the tarball to 5,580,481 B in the release
     // build. Allow 64 B above the measurement.
     // Include the Stencil runtime update allowance of 92 B packed.
-    budget: Object.freeze({ packed: 1_377_178, unpacked: 5_580_545 }),
+    // The merged spec 309 candidate unpacks to 5,580,857 B with bundled zlib.
+    budget: Object.freeze({ packed: 1_377_178, unpacked: 5_580_921 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -186,7 +187,8 @@ export const packageContentRules = Object.freeze({
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
     // The full and subset documents with spec 309's form and overlay styles
     // pack to 712,703 B and unpack to 2,939,048 B with bundled zlib.
-    budget: Object.freeze({ packed: 712_767, unpacked: 2_939_112 }),
+    // Stencil 4.45.6 and the round-six fixes measure 712,957 / 2,939,663 B.
+    budget: Object.freeze({ packed: 713_021, unpacked: 2_939_727 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,

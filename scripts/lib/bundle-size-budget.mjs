@@ -689,6 +689,15 @@ const STENCIL_4456_CONTROL_STATE_SHARED_DELTAS = {
   fullSheetPages: { button: 77 },
 };
 
+// With Stencil 4.45.6 and spec 309's saved draft and scoped examples, the
+// full MCP Apps resource measures 2,007,550 B raw and 482,661 B gzip.
+// MCP startup measures 4,450,183 B raw and 1,055,264 B gzip. Allow 64 B
+// above the measured overruns with bundled zlib.
+const SSR_SCOPED_EXAMPLES_MERGE_SHARED_DELTAS = {
+  mcpApps: { raw: 359, gzip: 125 },
+  mcpServer: { raw: 359, gzip: 82 },
+};
+
 // Lot I8 merged with the native GenUI renderer (#774), using bundled zlib.
 // MCP Apps measures 478,509 B gzip and 357,921 B Brotli; 64 B above each.
 const CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS = {
@@ -762,6 +771,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SSR_FORM_AND_OVERLAY_SHARED_DELTAS,
     STENCIL_4456_RUNTIME_SHARED_DELTAS,
     STENCIL_4456_CONTROL_STATE_SHARED_DELTAS,
+    SSR_SCOPED_EXAMPLES_MERGE_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {

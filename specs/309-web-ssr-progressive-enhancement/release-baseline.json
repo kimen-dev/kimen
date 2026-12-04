@@ -17,7 +17,7 @@
     "gzip": 499000,
     "brotli": 368000
   },
-  "clientWithoutHydrateBrotli": 38406,
+  "clientWithoutHydrateBrotli": 38431,
   "html": {
     "ki-button": {
       "raw": 29565,
@@ -85,5 +85,5 @@
       "brotli": 3403
     }
   },
-  "pairedSourceCommit": "a33a368183b3fbf6284b19270002a1ad3758350b"
+  "pairedSourceCommit": "8b001065d693b5f7065f51d0a858cc2576206e0d"
 }
