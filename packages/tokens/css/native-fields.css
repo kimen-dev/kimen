@@ -202,6 +202,7 @@ div[data-ki-field]:has(> :where(select[data-ki-select])) {
   --_ki-native-field-label-fg: var(--ki-select-rest-label-fg);
   --_ki-native-field-inline-inset: var(--_ki-native-field-padding-inline);
   --_ki-native-field-shadow: var(--ki-effect-component-secondary-default-shadow);
+  --_ki-native-select-indicator-size: var(--ki-select-indicator-size);
 }
 
 select[data-ki-select][data-ki-size="xs"],
@@ -213,6 +214,7 @@ div[data-ki-field]:has(> :where(select[data-ki-select][data-ki-size="xs"])) {
   --_ki-native-field-label-font-size: var(--ki-select-xs-label-font-size);
   --_ki-native-field-label-line-height: var(--ki-select-xs-label-line-height);
   --_ki-native-field-height: var(--ki-select-xs-height);
+  --_ki-native-select-indicator-size: var(--ki-select-xs-indicator-size);
 }
 
 select[data-ki-select][data-ki-size="sm"],
@@ -224,6 +226,7 @@ div[data-ki-field]:has(> :where(select[data-ki-select][data-ki-size="sm"])) {
   --_ki-native-field-label-font-size: var(--ki-select-sm-label-font-size);
   --_ki-native-field-label-line-height: var(--ki-select-sm-label-line-height);
   --_ki-native-field-height: var(--ki-select-sm-height);
+  --_ki-native-select-indicator-size: var(--ki-select-sm-indicator-size);
 }
 
 select[data-ki-select][data-ki-size="lg"],
@@ -235,6 +238,7 @@ div[data-ki-field]:has(> :where(select[data-ki-select][data-ki-size="lg"])) {
   --_ki-native-field-label-font-size: var(--ki-select-lg-label-font-size);
   --_ki-native-field-label-line-height: var(--ki-select-lg-label-line-height);
   --_ki-native-field-height: var(--ki-select-lg-height);
+  --_ki-native-select-indicator-size: var(--ki-select-lg-indicator-size);
   --_ki-native-field-message-size: var(--ki-typography-size-body-2);
   --_ki-native-field-message-line: var(--ki-typography-line-height-body-2);
 }
@@ -248,6 +252,7 @@ div[data-ki-field]:has(> :where(select[data-ki-select][data-ki-size="xl"])) {
   --_ki-native-field-label-font-size: var(--ki-select-xl-label-font-size);
   --_ki-native-field-label-line-height: var(--ki-select-xl-label-line-height);
   --_ki-native-field-height: var(--ki-select-xl-height);
+  --_ki-native-select-indicator-size: var(--ki-select-xl-indicator-size);
   --_ki-native-field-message-size: var(--ki-typography-size-body-2);
   --_ki-native-field-message-line: var(--ki-typography-line-height-body-2);
 }
@@ -339,9 +344,29 @@ select[data-ki-select] {
   cursor: pointer;
 }
 
-/* Let CSS paint the trigger and its elevation while keeping the native picker. */
-select[data-ki-select]:where(:not([multiple])) {
-  appearance: menulist-button;
+/* Paint the rotated-square chevron as two diagonal strokes. The HTML select
+   still opens its native picker. Size, stroke and ink come from ki-select. */
+select[data-ki-select]:where(:not([multiple]):is(:not([size]), [size="0"], [size="1"])) {
+  --_ki-native-select-chevron-half: calc(var(--ki-select-indicator-glyph-size) * sin(45deg));
+  --_ki-native-select-chevron-stroke: calc(var(--ki-select-border-width) / 2);
+  --_ki-native-select-chevron-inset: calc(var(--_ki-native-field-inline-inset) + var(--_ki-native-select-indicator-size) / 2 - var(--_ki-native-select-chevron-half));
+
+  appearance: none;
+  padding-inline-end: calc(var(--_ki-native-field-inline-inset) + var(--_ki-native-select-indicator-size) + var(--ki-select-gap));
+  background-image:
+    linear-gradient(45deg, transparent calc(50% - var(--_ki-native-select-chevron-stroke)), currentcolor 0 calc(50% + var(--_ki-native-select-chevron-stroke)), transparent 0),
+    linear-gradient(135deg, transparent calc(50% - var(--_ki-native-select-chevron-stroke)), currentcolor 0 calc(50% + var(--_ki-native-select-chevron-stroke)), transparent 0);
+  background-size: var(--_ki-native-select-chevron-half) var(--_ki-native-select-chevron-half);
+  background-repeat: no-repeat;
+  background-position:
+    calc(100% - var(--_ki-native-select-chevron-inset) - var(--_ki-native-select-chevron-half)) center,
+    calc(100% - var(--_ki-native-select-chevron-inset)) center;
+}
+
+select[data-ki-select]:where(:dir(rtl):not([multiple]):is(:not([size]), [size="0"], [size="1"])) {
+  background-position:
+    var(--_ki-native-select-chevron-inset) center,
+    calc(var(--_ki-native-select-chevron-inset) + var(--_ki-native-select-chevron-half)) center;
 }
 
 select[data-ki-select][multiple]:where(:enabled) option:checked:enabled {
@@ -575,7 +600,10 @@ select[data-ki-select]:where(:disabled) {
     border-color: FieldText;
   }
 
-  select[data-ki-select]:where(:not([multiple])) {
+  select[data-ki-select]:where(:not([multiple]):is(:not([size]), [size="0"], [size="1"])) {
+    appearance: auto;
+    padding-inline-end: var(--_ki-native-field-inline-inset);
+    background-image: none;
     box-shadow: none;
   }
 

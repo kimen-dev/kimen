@@ -9,7 +9,7 @@ import selectTokens from '@kimen/tokens/css/ki-select?raw';
 import switchTokens from '@kimen/tokens/css/ki-switch?raw';
 import textareaTokens from '@kimen/tokens/css/ki-textarea?raw';
 import { afterEach, expect, it } from 'vitest';
-import { commands, server } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { defineCustomElement as defineCheckbox } from '../dist/components/ki-checkbox.js';
 import { defineCustomElement as defineChip } from '../dist/components/ki-chip.js';
 import { defineCustomElement as defineInput } from '../dist/components/ki-input.js';
@@ -21,7 +21,7 @@ import { defineCustomElement as defineSwitch } from '../dist/components/ki-switc
 import { defineCustomElement as defineTextarea } from '../dist/components/ki-textarea.js';
 import type { nativeControlsWithoutJavaScript } from '../scripts/native-controls-browser-command';
 import { expectAccessible, parkPointer } from './axe';
-import { alphaOf, hasVisibleShadow, paintContrast, textMeasurements } from './contracts';
+import { alphaOf, paintContrast, textMeasurements } from './contracts';
 import {
   autofillForm,
   nativeControlCss,
@@ -129,10 +129,13 @@ it('S1 uses the field sizes on both kinds of select and on text editors', () => 
     expect(radii).toEqual([...radii].sort((a, b) => a - b));
     expect(radii[0]).toBeLessThan(radii.at(-1) ?? 0);
   }
-  expect(getComputedStyle(select(region, 'select:not([multiple])')).appearance).toBe(
-    'menulist-button',
-  );
-  expect(getComputedStyle(select(region, 'select[multiple]')).appearance).toBe('auto');
+  const dropdown = select(region, 'select:not([multiple])');
+  expect(getComputedStyle(dropdown).appearance).toBe('none');
+  dropdown.setAttribute('size', '2');
+  expect(getComputedStyle(dropdown).appearance).toBe('auto');
+  const listbox = getComputedStyle(select(region, 'select[multiple]'));
+  expect(listbox.appearance).toBe('auto');
+  expect(listbox.backgroundImage).toBe('none');
 });
 
 it.each([
@@ -197,28 +200,91 @@ it.each([
         );
       }
       if (nativeSelector === 'select:not([multiple])') {
-        if (theme === 'material3' && size === 'lg') {
-          expect(hasVisibleShadow(componentPaint.boxShadow)).toBe(true);
-        }
         expect(nativePaint.boxShadow).toBe(componentPaint.boxShadow);
-        if (server.browser !== 'webkit') {
-          const properties = [
-            'background-color',
-            'box-shadow',
-            'border-block-end-color',
-            'inline-size',
-            'block-size',
-          ];
-          const paint = () =>
-            properties.map((property) => getComputedStyle(native).getPropertyValue(property));
-          const current = paint();
-          native.style.transition = 'none';
-          native.style.appearance = 'auto';
-          expect(paint()).toEqual(current);
-          native.style.removeProperty('appearance');
-          native.style.removeProperty('transition');
-        }
+        expect(nativePaint.paddingInlineStart).toBe(componentPaint.paddingInlineStart);
+        expect(nativePaint.backgroundImage).toContain('linear-gradient');
+        const indicator = getComputedStyle(select(shadow, '[part="indicator"]'));
+        const endSpace = [
+          componentPaint.paddingInlineEnd,
+          componentPaint.columnGap,
+          indicator.inlineSize,
+        ].reduce((sum, length) => sum + Number.parseFloat(length), 0);
+        expect(Number.parseFloat(nativePaint.paddingInlineEnd)).toBeCloseTo(endSpace, 1);
       }
+    }
+  },
+);
+
+it.each(['default', 'more'])(
+  'S1 S8 paints native select elevation below the control in Material 3 light (%s contrast)',
+  async (contrast) => {
+    defineOption();
+    defineSelect();
+    const region = mount(`
+      <div data-ki-field>
+        <label for="shadow-location">Location</label>
+        <select id="shadow-location" data-ki-select data-ki-size="lg">
+          <option value="office">Office</option>
+        </select>
+      </div>
+      <ki-select size="lg" label="Location" value="office">
+        <ki-option value="office">Office</ki-option>
+      </ki-select>`);
+    setContrastContext(region, 'material3', 'light', contrast);
+    Object.assign(region.style, {
+      display: 'grid',
+      inlineSize: '264px',
+      padding: '24px',
+      gap: '24px',
+    });
+    const component = select(region, 'ki-select');
+    await expect
+      .poll(() => Boolean(component.shadowRoot?.querySelector('[part="trigger"]')))
+      .toBe(true);
+    const shadow = component.shadowRoot;
+    if (!shadow) throw new Error('Expected the registered select');
+    const native = select(region, '#shadow-location');
+    const trigger = select(shadow, '[part="trigger"]');
+    await parkPointer();
+
+    // Capture the surrounding surface so the outer shadow is inside the PNG.
+    const png = new Image();
+    png.src = `data:image/png;base64,${await page.screenshot({ element: region, save: false })}`;
+    await png.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = png.naturalWidth;
+    canvas.height = png.naturalHeight;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Cannot sample the select screenshot');
+    context.drawImage(png, 0, 0);
+
+    const origin = region.getBoundingClientRect();
+    const scale = png.naturalWidth / origin.width;
+    const shadowProfile = (control: HTMLElement) => {
+      const box = control.getBoundingClientRect();
+      const x = Math.floor((box.left + box.width / 2 - origin.left) * scale) - 4;
+      const edge = box.bottom - origin.top;
+      const meanRgb = (y: number) => {
+        const { data } = context.getImageData(x, Math.ceil(y * scale), 8, 1);
+        let sum = 0;
+        for (let index = 0; index < data.length; index += 4) {
+          sum += (data[index] ?? 0) + (data[index + 1] ?? 0) + (data[index + 2] ?? 0);
+        }
+        return sum / 24;
+      };
+      const surface = meanRgb(edge + 12);
+      return [1, 2, 3].map((offset) => surface - meanRgb(edge + offset));
+    };
+
+    const reference = shadowProfile(trigger);
+    const actual = shadowProfile(native);
+    expect(reference[0], 'registered shadow on the surrounding surface').toBeGreaterThan(10);
+    expect(actual[0], 'native shadow on the surrounding surface').toBeGreaterThan(10);
+    for (const [index, strength] of actual.entries()) {
+      expect(
+        Math.abs(strength - (reference[index] ?? 0)),
+        `shadow row ${String(index + 1)}`,
+      ).toBeLessThanOrEqual(6);
     }
   },
 );
@@ -892,6 +958,8 @@ it('S9 preserves a forced-palette boundary, mark and visible focus', async (cont
 
     const dropdown = select(region, '#language');
     const dropdownPaint = getComputedStyle(dropdown);
+    expect(dropdownPaint.appearance).toBe('auto');
+    expect(dropdownPaint.backgroundImage).toBe('none');
     systemInk.style.color = 'FieldText';
     expect(dropdownPaint.borderBlockEndColor).toBe(getComputedStyle(systemInk).color);
     expect(dropdownPaint.boxShadow).toBe('none');
@@ -1004,8 +1072,15 @@ it('S12 only applies styling to opted-in markup', () => {
 
 it('S13 mirrors the fields, choice layout and switch travel in RTL', async () => {
   const region = mount();
+  const dropdown = select(region, '#language');
+  const ltrChevron = getComputedStyle(dropdown).backgroundPosition;
   region.dir = 'rtl';
   region.dataset.kiTheme = 'material3';
+  const rtlDropdown = getComputedStyle(dropdown);
+  expect(rtlDropdown.backgroundPosition).not.toBe(ltrChevron);
+  expect(Number.parseFloat(rtlDropdown.paddingLeft)).toBeGreaterThan(
+    Number.parseFloat(rtlDropdown.paddingRight),
+  );
   for (const field of region.querySelectorAll(fields)) {
     const paint = getComputedStyle(field);
     expect(paint.direction).toBe('rtl');
