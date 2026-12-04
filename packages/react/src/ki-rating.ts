@@ -14,14 +14,16 @@ import type { KiRatingCustomEvent } from '@kimen/elements/components';
 import type { StencilReactComponent, EventName } from './runtime.js';
 
 export type KiRatingEvents = {
+  onKiActivate?: EventName<KiRatingCustomEvent<{ current: number; proposed: number }>>,
   onKiChange: EventName<KiRatingCustomEvent<{ value: number }>>
 };
 
-export const KiRating: StencilReactComponent<KiRatingElement, KiRatingEvents, Components.KiRating, 'label'> = /*@__PURE__*/ createComponent<KiRatingElement, KiRatingEvents, Components.KiRating, 'label'>({
+export const KiRating: StencilReactComponent<KiRatingElement, Required<KiRatingEvents>, Components.KiRating, 'label'> = /*@__PURE__*/ createComponent<KiRatingElement, Required<KiRatingEvents>, Components.KiRating, 'label'>({
     tagName: 'ki-rating',
     elementClass: KiRatingElement,
     events: {
+      onKiActivate: 'ki-activate',
       onKiChange: 'ki-change'
-    } as KiRatingEvents,
+    } as Required<KiRatingEvents>,
     defineCustomElement: defineKiRating,
 });
