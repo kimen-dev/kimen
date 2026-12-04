@@ -227,15 +227,6 @@ export function dialogActivation(
   return DIALOG_ACTIVATIONS[typeof label === 'string' && label.trim() !== '' ? 1 : 0];
 }
 
-function diagnostic(
-  rule: string,
-  path: string,
-  message: string,
-  value: string | undefined,
-): RenderDiagnostic {
-  return { message, path, rule, value };
-}
-
 /**
  * Renderer-native activation guard of a binding by name (FR-003, S19): it
  * needs one event in the node's current mode. Chip type, composer status and
@@ -254,42 +245,36 @@ function guardNamedActivation(
   const activation = entry?.activationEvent;
   if (activation !== undefined) {
     if (!events.includes(activation)) {
-      state.diagnostics.push(
-        diagnostic(
-          'invalid-activation-event',
-          path,
-          `${node.component} activationEvent must name a declared event`,
-          action,
-        ),
-      );
+      state.diagnostics.push({
+        message: `${node.component} activationEvent must name a declared event`,
+        path: path,
+        rule: 'invalid-activation-event',
+        value: action,
+      });
     }
   } else if (chipActivations(node.component, events)) {
     const kind =
       node.props?.['type'] ??
       (parent?.component === 'ki-chip-group' ? parent.props?.['type'] : undefined);
     if (kind === 'input' && node.props?.['removable'] !== true) {
-      state.diagnostics.push(
-        diagnostic(
-          'ambiguous-activation-event',
-          path,
-          'an input chip needs removable: true to bind a removal action',
-          action,
-        ),
-      );
+      state.diagnostics.push({
+        message: 'an input chip needs removable: true to bind a removal action',
+        path: path,
+        rule: 'ambiguous-activation-event',
+        value: action,
+      });
     }
   } else if (
     events.length > 1 &&
     !promptInputActivations(node.component, events) &&
     !dialogActionEvent(node.component, events)
   ) {
-    state.diagnostics.push(
-      diagnostic(
-        'ambiguous-activation-event',
-        path,
-        `${node.component} declares more than one event (${events.join(', ')}); a binding by name needs exactly one activation event, so bind an action per event instead, such as {"${events[0] ?? ''}": "<action>"}`,
-        action,
-      ),
-    );
+    state.diagnostics.push({
+      message: `${node.component} declares more than one event (${events.join(', ')}); a binding by name needs exactly one activation event, so bind an action per event instead, such as {"${events[0] ?? ''}": "<action>"}`,
+      path: path,
+      rule: 'ambiguous-activation-event',
+      value: action,
+    });
   }
 }
 
@@ -308,25 +293,21 @@ export function guardNode(
 ): void {
   state.nodes += 1;
   if (depth > state.budgets.maxDepth) {
-    state.diagnostics.push(
-      diagnostic(
-        'depth-budget',
-        path,
-        `spec nesting depth exceeds the ${String(state.budgets.maxDepth)}-level budget`,
-        String(depth),
-      ),
-    );
+    state.diagnostics.push({
+      message: `spec nesting depth exceeds the ${String(state.budgets.maxDepth)}-level budget`,
+      path: path,
+      rule: 'depth-budget',
+      value: String(depth),
+    });
     return;
   }
   if (state.nodes > state.budgets.maxNodes) {
-    state.diagnostics.push(
-      diagnostic(
-        'node-count-budget',
-        path,
-        `spec node count exceeds the ${String(state.budgets.maxNodes)}-node budget`,
-        String(state.nodes),
-      ),
-    );
+    state.diagnostics.push({
+      message: `spec node count exceeds the ${String(state.budgets.maxNodes)}-node budget`,
+      path: path,
+      rule: 'node-count-budget',
+      value: String(state.nodes),
+    });
     return;
   }
   // Renderer-native tag guard (032 FR-013/S17, defence in depth): `Catalog`
@@ -340,14 +321,12 @@ export function guardNode(
     ownEntry(state.components, node.component),
   );
   if (tagViolation !== null) {
-    state.diagnostics.push(
-      diagnostic(
-        'invalid-tag',
-        `${path}.component`,
-        `component "${node.component}" ${tagViolation}`,
-        node.component,
-      ),
-    );
+    state.diagnostics.push({
+      message: `component "${node.component}" ${tagViolation}`,
+      path: `${path}.component`,
+      rule: 'invalid-tag',
+      value: node.component,
+    });
   }
   // The props a spec names a glyph through: ki-icon's name, which it cannot
   // draw without, and any component's icon-name when it is set.
@@ -361,28 +340,25 @@ export function guardNode(
       realm[specIconsKey]?.has(glyph) !== false
     )
   ) {
-    state.diagnostics.push(
-      diagnostic(
-        'unavailable-icon',
-        `${path}.props.${iconProp}`,
-        `${node.component} requires a ${iconProp} this surface offers`,
-        typeof glyph === 'string' ? glyph : undefined,
-      ),
-    );
+    state.diagnostics.push({
+      message: `${node.component} requires a ${iconProp} this surface offers`,
+      path: `${path}.props.${iconProp}`,
+      rule: 'unavailable-icon',
+      value: typeof glyph === 'string' ? glyph : undefined,
+    });
   }
   // A pagination that navigates natively binds nothing, in either form. A
   // binding per event names its events, each checked by validation (spec 154).
   const { action } = node;
   if (node.component === 'ki-pagination' && ownEntry(node.props, 'href-template') !== undefined) {
     if (action !== undefined) {
-      state.diagnostics.push(
-        diagnostic(
-          'ambiguous-activation-event',
-          `${path}.action`,
+      state.diagnostics.push({
+        message:
           'ki-pagination uses native navigation when href-template is supplied; omit the URL template to bind an action',
-          typeof action === 'string' ? action : undefined,
-        ),
-      );
+        path: `${path}.action`,
+        rule: 'ambiguous-activation-event',
+        value: typeof action === 'string' ? action : undefined,
+      });
     }
   } else if (typeof action === 'string') {
     guardNamedActivation(node, action, `${path}.action`, state, parent);
@@ -395,14 +371,12 @@ export function guardNode(
     // exotic name would throw InvalidCharacterError out of setAttribute.
     const violation = propNameViolation(name);
     if (violation !== null) {
-      state.diagnostics.push(
-        diagnostic(
-          violation === 'malformed' ? 'malformed-prop-name' : 'forbidden-prop-name',
-          `${path}.props.${name}`,
-          `${node.component} prop "${name}" ${PROP_NAME_REASONS[violation]}`,
-          name,
-        ),
-      );
+      state.diagnostics.push({
+        message: `${node.component} prop "${name}" ${PROP_NAME_REASONS[violation]}`,
+        path: `${path}.props.${name}`,
+        rule: violation === 'malformed' ? 'malformed-prop-name' : 'forbidden-prop-name',
+        value: name,
+      });
     }
   }
   for (const [slotName, children] of Object.entries(node.slots ?? {})) {
@@ -536,7 +510,7 @@ export function toDiagnostic(issue: {
   path: string;
   value?: string | undefined;
 }): RenderDiagnostic {
-  return diagnostic(issue.code, issue.path, issue.message, issue.value);
+  return { message: issue.message, path: issue.path, rule: issue.code, value: issue.value };
 }
 
 export interface StreamingRenderer {
