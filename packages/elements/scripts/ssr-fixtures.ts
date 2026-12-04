@@ -108,6 +108,20 @@ export const browserFixtures = {
     document: fixtureDocument('transcript', '<ki-transcript src="/demo.vtt"></ki-transcript>'),
     registration: lazyRegistration,
   },
+  'drawer-modal': {
+    document: fixtureDocument(
+      'drawer-modal',
+      '<button type="button">Outside</button><ki-drawer open placement="bottom" heading="Confirm"><p>Drawer content</p><a slot="footer" href="#help">Help</a></ki-drawer>',
+    ),
+    registration: lazyRegistration,
+  },
+  'drawer-nonmodal': {
+    document: fixtureDocument(
+      'drawer-nonmodal',
+      '<button type="button">Outside</button><ki-drawer open modal="false" heading="Confirm"><p>Drawer content</p><a slot="footer" href="#help">Help</a></ki-drawer>',
+    ),
+    registration: lazyRegistration,
+  },
   dialog: {
     document: fixtureDocument(
       'dialog',

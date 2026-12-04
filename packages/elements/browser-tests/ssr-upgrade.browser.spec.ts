@@ -204,3 +204,18 @@ declare module 'vitest/browser' {
 it('S16: a sourced transcript loads its cues only after upgrade', async () => {
   expect(await commands.ssrTranscript()).toEqual({ initialBusy: 'true', requests: 1, errors: [] });
 });
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrOpenDrawer: (mode: 'disabled' | 'delayed', modal: boolean) => Promise<string[]>;
+  }
+}
+
+it.each([
+  ['disabled', true],
+  ['disabled', false],
+  ['delayed', true],
+  ['delayed', false],
+] as const)('S16: an open drawer is readable in %s mode (modal: %s)', async (mode, modal) => {
+  expect(await commands.ssrOpenDrawer(mode, modal)).toEqual([]);
+});

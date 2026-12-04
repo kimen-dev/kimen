@@ -1,5 +1,5 @@
 import '../../../icons/x.js';
-import { Component, Element, Event, h, Method, Prop, State, Watch } from '@stencil/core';
+import { Build, Component, Element, Event, h, Method, Prop, State, Watch } from '@stencil/core';
 import {
   activeElementThroughShadow,
   focusThroughShadow,
@@ -168,6 +168,7 @@ export class KiDrawer {
   }
 
   private syncDialog(): void {
+    if (!Build.isBrowser) return;
     const dialog = this.dialog;
     if (!dialog || !this.host.isConnected) return;
 
@@ -410,6 +411,32 @@ export class KiDrawer {
     const closeLabel = this.closeLabel?.trim() ?? '';
     const bottom = this.placement === 'bottom';
     const size = this.size ? `min(${this.size}, 100%)` : undefined;
+    const title = heading && (
+      <h2 id="drawer-heading" part="heading">
+        {heading}
+      </h2>
+    );
+    if (!Build.isBrowser && this.open) {
+      return (
+        <section
+          part="dialog"
+          data-ssr-fallback=""
+          role={this.modal ? undefined : 'dialog'}
+          aria-labelledby={heading ? 'drawer-heading' : undefined}
+        >
+          <div part="header">
+            {title}
+            <slot name="header-actions" />
+          </div>
+          <div part="body">
+            <slot />
+          </div>
+          <div part="footer" hidden={!this.hasFooter}>
+            <slot name="footer" />
+          </div>
+        </section>
+      );
+    }
     return (
       // The native dialog receives scrim clicks. Escape provides keyboard dismissal.
       // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
@@ -440,11 +467,7 @@ export class KiDrawer {
           />
         )}
         <div part="header">
-          {heading && (
-            <h2 id="drawer-heading" part="heading">
-              {heading}
-            </h2>
-          )}
+          {title}
           <slot name="header-actions" />
           <button
             key="close"

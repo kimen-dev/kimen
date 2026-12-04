@@ -530,3 +530,33 @@ export const ssrTranscript = defineBrowserCommand(async ({ page }) =>
     return { initialBusy, requests, errors };
   }),
 );
+
+export const ssrOpenDrawer = defineBrowserCommand(
+  async ({ page }, mode: 'disabled' | 'delayed', modal: boolean) =>
+    withSsrFixture(
+      page,
+      mode,
+      modal ? 'drawer-modal' : 'drawer-nonmodal',
+      async ({ fixture, errors, release }) => {
+        const outside = fixture.getByRole('button', { name: 'Outside' });
+        await fixture.getByRole('heading', { name: 'Confirm' }).waitFor({ state: 'visible' });
+        await fixture.getByText('Drawer content').waitFor({ state: 'visible' });
+        await fixture.getByRole('link', { name: 'Help' }).waitFor({ state: 'visible' });
+        if ((await fixture.getByRole('dialog').count()) !== Number(!modal)) {
+          throw new Error('The first response announces the wrong drawer semantics');
+        }
+        if (mode === 'delayed') {
+          await outside.focus();
+          release();
+          await fixture
+            .locator(modal ? 'ki-drawer dialog:modal' : 'ki-drawer dialog[open]:not(:modal)')
+            .waitFor({ state: 'visible' });
+          await fixture.locator('ki-drawer [data-ssr-fallback]').waitFor({ state: 'detached' });
+          const outsideFocused = await outside.evaluate((node) => document.activeElement === node);
+          if (outsideFocused === modal)
+            throw new Error('Upgrade used the wrong drawer focus policy');
+        }
+        return errors;
+      },
+    ),
+);

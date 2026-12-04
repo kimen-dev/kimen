@@ -18,3 +18,35 @@ test('S16: an authored open dialog exposes a readable section and its footer bef
   assert.ok(!fallback.querySelector('button'));
   assert.match(host.textContent, /Review changes/u);
 });
+
+test('S16: both initially open drawer variants expose authored content before enhancement', async () => {
+  for (const fullDocument of [true, false]) {
+    const { html } = await renderToString(
+      `<ki-drawer id="modal" placement="bottom" heading="Confirm" open>
+        <p>Review changes</p><a slot="footer" href="#help">Help</a>
+      </ki-drawer>
+      <ki-drawer id="nonmodal" modal="false" heading="Notes" open>
+        <p>Saved notes</p>
+      </ki-drawer>`,
+      { fullDocument, removeUnusedStyles: false },
+    );
+    const tree = createFragment(html);
+    for (const [id, role, content] of [
+      ['modal', null, 'Review changes'],
+      ['nonmodal', 'dialog', 'Saved notes'],
+    ]) {
+      const host = tree.querySelector(`#${id}`);
+      const fallback = host
+        ?.querySelector('template')
+        ?.content.querySelector('[data-ssr-fallback]');
+      assert.ok(fallback, id);
+      assert.equal(fallback.getAttribute('role'), role);
+      assert.ok(fallback.hasAttribute('aria-labelledby'));
+      assert.ok(!fallback.hasAttribute('aria-modal') && !fallback.hasAttribute('hidden'));
+      assert.ok(fallback.querySelector('[part="body"] slot:not([name])'));
+      assert.match(host.textContent, new RegExp(content, 'u'));
+    }
+    const modal = tree.querySelector('#modal').querySelector('template').content;
+    assert.ok(modal.querySelector('[part="footer"]:not([hidden]) slot[name="footer"]'));
+  }
+});
