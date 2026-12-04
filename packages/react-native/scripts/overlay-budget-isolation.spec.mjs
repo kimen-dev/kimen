@@ -7,16 +7,15 @@ it.each([
   ['./ki-avatar', 1_675],
   ['./ki-badge', 875],
   ['./ki-button-group', 4_908],
-  ['./ki-chip', 2_813],
-  ['./ki-code-block', 5_754],
-  ['./ki-copy-button', 4_356],
+  ['./ki-chip', 3_044], // Accessible chip names. 2,980 B gzip + 64 B.
+  ['./ki-code-block', 6_079], // Includes CopyButton. 6,015 B gzip + 64 B.
+  ['./ki-copy-button', 4_677], // Wrapped copy labels. 4,613 B gzip + 64 B.
   ['./ki-counter', 1_150],
   ['./ki-divider', 625],
   ['./ki-feature-icon', 975],
   ['./ki-icon', 800],
   ['./ki-icon-button', 3_306],
   ['./ki-indicator', 1_200],
-  // Pagination observes links created by independently committed slots. 2,383 B gzip + 64 B.
   ['./ki-link', 2_447],
   ['./ki-markdown', 12_651],
   ['./ki-skeleton', 1_625],

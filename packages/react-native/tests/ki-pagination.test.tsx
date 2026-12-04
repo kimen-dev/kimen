@@ -7,11 +7,12 @@ import { KiButton } from '@kimen/react-native/ki-button';
 import { KiButtonGroup } from '@kimen/react-native/ki-button-group';
 import { KiLink } from '@kimen/react-native/ki-link';
 import { KiPagination } from '@kimen/react-native/ki-pagination';
+import { usePaginationSlotPresence } from '@kimen/react-native/ki-pagination';
 import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
 import { tokens as pagination } from '@kimen/react-native/theme/onmars/ki-pagination';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { useLayoutEffect, useState } from 'react';
-import { Dimensions, I18nManager, Linking, View } from 'react-native';
+import { Dimensions, I18nManager, Linking, Pressable, Text, View } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
 import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
@@ -220,18 +221,87 @@ it('S16 S17 S18 S19 renders authored actions in reading order with their own rou
   expect(generated).not.toHaveBeenCalled();
 });
 
-it('S1 S16 keeps generated actions when slots contain no renderable content', async () => {
+it('S16 S18 replaces generated controls with a childless authored action', async () => {
+  const activate = jest.fn();
+  function MoreResults() {
+    return (
+      <Pressable
+        role="button"
+        accessibilityLabel="More results"
+        onPress={activate}
+        style={{ width: 44, height: 44 }}
+      />
+    );
+  }
+  const viewOf = (shown: boolean) => (
+    <KiPagination {...page} next={shown ? <MoreResults /> : null} />
+  );
+  const view = await renderData(viewOf(true), groups);
+  await fireEvent.press(screen.getByRole('button', { name: 'More results' }));
+  expect(activate).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+
+  await view.rerender(dataView(viewOf(false), groups));
+  expect(next()).toBeOnTheScreen();
+  await view.rerender(dataView(viewOf(true), groups));
+  expect(screen.getAllByRole('button')).toEqual([
+    screen.getByRole('button', { name: 'More results' }),
+  ]);
+});
+
+it('S21 uses a mounted slot report without overriding other authored slots', async () => {
+  function Presence({ shown }: { shown: boolean }) {
+    usePaginationSlotPresence(shown);
+    return null;
+  }
+  function Authored({ shown, report }: { shown: boolean; report: boolean }) {
+    return (
+      <>
+        {report && <Presence shown={shown} />}
+        <Pressable
+          role="button"
+          onPress={jest.fn()}
+          style={{ position: 'absolute', display: shown || !report ? 'flex' : 'none' }}
+        >
+          <Text>Next results</Text>
+        </Pressable>
+      </>
+    );
+  }
+  const viewOf = (shown: boolean, other = false, report = true) => (
+    <KiPagination
+      {...page}
+      previous={other && <KiButton href="?page=4">Previous results</KiButton>}
+      next={<Authored shown={shown} report={report} />}
+    />
+  );
+  const view = await renderData(viewOf(true), groups);
+  expect(screen.getByRole('button', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+
+  await view.rerender(dataView(viewOf(false), groups));
+  expect(screen.queryByRole('button', { name: 'Next results' })).toBeNull();
+  expect(next()).toBeOnTheScreen();
+
+  await view.rerender(dataView(viewOf(false, true), groups));
+  expect(screen.getByRole('link', { name: 'Previous results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+
+  await view.rerender(dataView(viewOf(true), groups));
+  expect(screen.getByRole('button', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+
+  await view.rerender(dataView(viewOf(false), groups));
+  expect(next()).toBeOnTheScreen();
+  await view.rerender(dataView(viewOf(false, false, false), groups));
+  expect(screen.getByRole('button', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+});
+
+it('S1 S16 keeps generated actions when the author leaves slots empty', async () => {
   const view = await renderData(<KiPagination {...page} />, groups);
   await layout(480);
-  for (const empty of [
-    [],
-    [null, false],
-    <>
-      {null}
-      {false}
-      {''}
-    </>,
-  ]) {
+  for (const empty of [null, false, undefined, [], [null, false, '']]) {
     await view.rerender(
       dataView(
         <KiPagination {...page} previous={empty} next={empty}>
@@ -280,8 +350,9 @@ it('S19 matches resting and pressed paint for authored and generated actions in 
   }
 });
 
-it('S16 S21 replaces generated actions only while a slot commits content', async () => {
+it('S16 S21 lets an authored slot that renders null report absence', async () => {
   function Authored({ show }: { show: boolean }) {
+    usePaginationSlotPresence(show);
     return show ? <KiButton href="?page=6">Authored next</KiButton> : null;
   }
   const view = await renderData(
@@ -307,6 +378,16 @@ it('S16 S21 replaces generated actions only while a slot commits content', async
   await view.rerender(dataView(conditionalSlot(false), groups));
   await layout(480);
   expect(findPage(6)).toBeOnTheScreen();
+});
+
+it('S16 reserves an authored slot even when its element renders null', async () => {
+  function Authored() {
+    return null;
+  }
+  const view = await renderData(<KiPagination {...page} next={<Authored />} />, groups);
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+  await view.rerender(dataView(<KiPagination {...page} next={null} />, groups));
+  expect(next()).toBeOnTheScreen();
 });
 
 it.each(
@@ -380,45 +461,39 @@ it('S19 keeps pagination paint tokens and flags out of shared controls', () => {
   }
 });
 
-it('S21 restores generated actions as an authored slot renders null and reappears', async () => {
-  function Authored({ shown }: { shown: boolean }) {
-    return shown ? <KiButton href="?page=6">Next results</KiButton> : null;
-  }
-
+it('S21 restores generated actions when the author clears and restores a slot', async () => {
   const request = jest.fn<PageRequest>();
   const viewOf = (shown: boolean) => (
-    <KiPagination {...page} next={<Authored shown={shown} />} onKiPageChange={request} />
+    <KiPagination
+      {...page}
+      next={shown ? <KiButton href="?page=6">Next results</KiButton> : null}
+      onKiPageChange={request}
+    />
   );
   const view = await renderData(viewOf(true), groups);
-  const authoredLayout = (height: number) =>
-    fireEvent(first(nav().children.filter((child) => typeof child !== 'string')), 'layout', {
-      nativeEvent: { layout: { x: 0, y: 0, width: 640, height } },
-    });
-  await authoredLayout(44);
   expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
 
   await view.rerender(dataView(viewOf(false), groups));
-  await authoredLayout(0);
   expect(previous()).toBeOnTheScreen();
   await fireEvent.press(next());
   expect(request).toHaveBeenCalledWith({ page: 6 });
 
   await view.rerender(dataView(viewOf(true), groups));
-  await authoredLayout(44);
   expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
 });
 
-it('S16 does not resample committed authored controls while the slot is idle', async () => {
+it('S16 renders authored controls without reading the committed host tree', async () => {
   jest.useFakeTimers();
   try {
+    const reads = fabricChildListReads();
     await renderData(
       <KiPagination {...page} next={<KiButton href="?page=6">Next results</KiButton>} />,
       groups,
     );
     expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
-    const reads = fabricChildListReads();
+    await layout(480);
     await act(() => {
       jest.advanceTimersByTime(1000);
     });
@@ -437,6 +512,7 @@ it.each([KiButton, KiLink])(
     };
     function Authored() {
       const [visible, setShown] = useState(false);
+      usePaginationSlotPresence(visible);
       useLayoutEffect(() => {
         setVisible = setShown;
       }, []);
@@ -449,10 +525,6 @@ it.each([KiButton, KiLink])(
 
     try {
       await renderData(<KiPagination {...page} next={<Authored />} />, [...groups, link]);
-      const authoredRow = first(nav().children.filter((child) => typeof child !== 'string'));
-      await fireEvent(authoredRow, 'layout', {
-        nativeEvent: { layout: { x: 0, y: 0, width: 640, height: 0 } },
-      });
       expect(next()).toBeOnTheScreen();
 
       await act(() => {
@@ -471,3 +543,67 @@ it.each([KiButton, KiLink])(
     }
   },
 );
+
+it('S16 S18 S21 exposes an independently rendered native action at a fixed frame', async () => {
+  let setVisible: (next: boolean) => void = () => {
+    throw new Error('Expected the authored slot to mount');
+  };
+  const request = jest.fn();
+  function Authored() {
+    const [visible, setShown] = useState(false);
+    usePaginationSlotPresence(visible);
+    useLayoutEffect(() => {
+      setVisible = setShown;
+    }, []);
+    return visible ? (
+      <Pressable role="button" onPress={request} style={{ position: 'absolute' }}>
+        <Text>Next results</Text>
+      </Pressable>
+    ) : null;
+  }
+
+  await renderData(<KiPagination {...page} next={<Authored />} />, groups);
+  expect(next()).toBeOnTheScreen();
+  await act(() => {
+    setVisible(true);
+  });
+  await fireEvent.press(screen.getByRole('button', { name: 'Next results' }));
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+  await act(() => {
+    setVisible(false);
+  });
+  expect(next()).toBeOnTheScreen();
+});
+
+it('S16 S21 restores generated actions while the authored layout wrapper remains mounted', async () => {
+  let setVisible: (next: boolean) => void = () => {
+    throw new Error('Expected the authored slot to mount');
+  };
+  function Authored() {
+    const [visible, setShown] = useState(true);
+    usePaginationSlotPresence(visible);
+    useLayoutEffect(() => {
+      setVisible = setShown;
+    }, []);
+    return (
+      <View testID="retained-wrapper">
+        <View>{visible && <KiLink href="?page=6">Next results</KiLink>}</View>
+      </View>
+    );
+  }
+
+  await renderData(<KiPagination {...page} next={<Authored />} />, [...groups, link]);
+  expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+  await act(() => {
+    setVisible(false);
+  });
+  expect(screen.getByTestId('retained-wrapper')).toBeOnTheScreen();
+  expect(next()).toBeOnTheScreen();
+  await act(() => {
+    setVisible(true);
+  });
+  expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+});

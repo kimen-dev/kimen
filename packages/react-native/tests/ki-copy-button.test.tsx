@@ -8,6 +8,7 @@ import { announce, controlPaint, hosts, renderThemed, styles, svgHost, themed } 
 import { KiCopyButton } from '@kimen/react-native/ki-copy-button';
 import '@kimen/react-native/icons/circle';
 import { KiButton } from '@kimen/react-native/ki-button';
+import { ScrollView, Text } from 'react-native';
 
 import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
@@ -62,6 +63,18 @@ it('S4 S14 reports an unavailable or throwing writer and announces its failure',
   await fireEvent.press(screen.getByRole('button', { name: 'Copy' }));
   expect(onKiCopyError).toHaveBeenCalledTimes(2);
   expect(spoken).toHaveBeenCalledTimes(2);
+});
+
+it('S13 names the copy action from a wrapped visible label', async () => {
+  await renderThemed(
+    <KiCopyButton value="token">
+      <ScrollView>
+        <Text>Copy token</Text>
+      </ScrollView>
+    </KiCopyButton>,
+    options,
+  );
+  expect(screen.getByRole('button', { name: 'Copy token' })).toBeOnTheScreen();
 });
 
 it('S7 S9 applies success ink and resets the feedback at the shared deadline', async () => {

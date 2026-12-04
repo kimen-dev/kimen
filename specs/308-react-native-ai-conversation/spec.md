@@ -64,7 +64,7 @@ Feature: Native conversation and composition
 | S7 | Applies | Returning to the end resumes following. |
 | S8 | Adapted | Platform activation jumps and restores screen-reader focus to the transcript name. Hardware restoration belongs to the platform. |
 | S9 | Adapted | A separate accessible heading immediately before the native list carries the transcript name. The list preserves individual access to the messages and their controls. The composer is a sibling. |
-| S10 | Adapted | The transcript queues the completed reply for screen readers even when its cell is offscreen. Each message renders its own streaming caret. |
+| S10 | Adapted | The transcript queues the completed reply for screen readers even when its cell is offscreen. Announcements include the localized state of explicitly composed Markdown tasks. Each message renders its own streaming caret. |
 | S11 | Not applicable | The message owns bubble tokens. |
 | S12 | Not applicable | The message owns logical avatar and bubble placement. |
 | S13 | Not applicable | The message owns caret presentation. |
@@ -165,7 +165,7 @@ Feature: Native conversation and composition
 | S19 | Adapted | Increased contrast keeps the editor enclosure focus ring discernible. |
 | S20 | Applies | Stop and writing status appear without animation. |
 | S21 | Adapted | Native editor focus paints the composer ring. |
-| S22 | Adapted | Wrapping content does not resize the composer in its containing row. |
+| S22 | Adapted | The composer fills available row width and retains its content height in a bounded column. Draft growth preserves the allocated width. |
 | S23 | Adapted | Native content height grows until the themed maximum before enabling internal scroll. |
 | S24 | Adapted | Native attachment, send and stop controls paint their own focus rings. |
 | S25 | Adapted | The onmars composer uses the shared large corner and minimum control height tokens. |

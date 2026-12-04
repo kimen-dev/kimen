@@ -445,6 +445,16 @@ function generateComponent(tag, definition, stencil, entry) {
       'readonly string[]',
       'Allowed canonical HTTP(S) origins for Markdown links and images. An empty list blocks all destinations.',
     ],
+    taskCheckedLabel: [
+      'string',
+      'Localized state spoken for a checked Markdown task.',
+      '"Checked"',
+    ],
+    taskUncheckedLabel: [
+      'string',
+      'Localized state spoken for an unchecked Markdown task.',
+      '"Unchecked"',
+    ],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
   for (const field of hostMembersUsed) {

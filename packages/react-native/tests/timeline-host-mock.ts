@@ -84,10 +84,10 @@ function publicNode(
       callback(0, 0, width, height);
     },
     get childNodes() {
+      childListReads += 1;
       return raw ? [] : node.children.map((child) => publicNode(child, text, hidden()));
     },
     hasChildNodes() {
-      childListReads += 1;
       return this.childNodes.length > 0;
     },
     get textContent(): string {

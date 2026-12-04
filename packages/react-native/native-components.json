@@ -8950,6 +8950,8 @@
     },
     "hostMembers": {
       "allowedOrigins": "The native host passes the renderer-owned allowlist directly because there is no DOM scope attribute.",
+      "taskCheckedLabel": "Native conversation completion announcements read the checked task state from this label.",
+      "taskUncheckedLabel": "Native conversation completion announcements read the unchecked task state from this label.",
       "writeClipboard": "Code samples use the host clipboard callback."
     },
     "traceability": [

@@ -1542,7 +1542,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiMarkdownProps {\n    allowImages?: boolean;\n    headingOffset?: number;\n    srcText?: string | undefined;\n    streaming?: boolean;\n    children?: ReactNode;\n    allowedOrigins?: readonly string[];\n    writeClipboard?: (value: string) => void | Promise<void>;\n}"
+          "signature": "interface KiMarkdownProps {\n    allowImages?: boolean;\n    headingOffset?: number;\n    srcText?: string | undefined;\n    streaming?: boolean;\n    children?: ReactNode;\n    allowedOrigins?: readonly string[];\n    taskCheckedLabel?: string;\n    taskUncheckedLabel?: string;\n    writeClipboard?: (value: string) => void | Promise<void>;\n}"
         }
       },
       "target": "./dist/ki-markdown.js"
@@ -1825,6 +1825,12 @@
             "type"
           ],
           "signature": "interface KiPaginationProps {\n    boundaries?: number;\n    compactLabel?: string;\n    hrefTemplate?: string | undefined;\n    label?: string;\n    loadMoreLabel?: string;\n    nextLabel?: string;\n    page?: number;\n    pageLabel?: string;\n    pages?: number | undefined;\n    previousLabel?: string;\n    shown?: number | undefined;\n    siblings?: number;\n    statusLabel?: string;\n    total?: number | undefined;\n    variant?: \"compact\" | \"load-more\" | \"pages\";\n    onKiLoadMore?: () => void;\n    onKiPageChange?: (detail: {\n        page: number;\n    }) => false | void;\n    children?: ReactNode;\n    next?: ReactNode;\n    previous?: ReactNode;\n}"
+        },
+        "usePaginationSlotPresence": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function usePaginationSlotPresence(present: boolean): void;"
         }
       },
       "target": "./dist/ki-pagination.js"

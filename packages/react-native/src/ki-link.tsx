@@ -1,6 +1,6 @@
 import '#kimen-glyph/external-link';
 
-import { use, useState } from 'react';
+import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
 import type { GestureResponderEvent, TextStyle } from 'react-native';
@@ -11,7 +11,6 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiLinkProps } from './generated/ki-link.js';
 import type { KiLinkProps } from './generated/ki-link.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
-import { GroupedControl, useControlMountNotification } from './grouped-control.js';
 import { allowsNavigation, navigateNative } from './navigation.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
@@ -23,7 +22,6 @@ const defaultExternalLabel = resolveKiLinkProps({}).externalLabel;
 export function KiLink(props: KiLinkProps): ReactElement {
   const { children, end, external, externalLabel, href, inline, onClick, underline, variant } =
     resolveKiLinkProps(props);
-  useControlMountNotification(use(GroupedControl)?.onControlMountChange);
   const { route } = useThemeContext();
   const { boldText, direction, tokens, fontScale } = useComponentTheme('ki-link');
   const [hovered, setHovered] = useState(false);

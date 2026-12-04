@@ -5,6 +5,7 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { KiChip } from '@kimen/react-native/ki-chip';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-chip';
+import { Text } from 'react-native';
 import { renderThemed, state, styles, svgHost, themed } from './support.js';
 
 it('S1 S4 S11 S18 toggles once through accessibility activation and paints the check', async () => {
@@ -71,6 +72,18 @@ it('S13 S19 names a separate remove action and honours a synchronous veto', asyn
   await fireEvent.press(action);
   expect(remove).toHaveBeenLastCalledWith({ value: 'EU' });
   expect(screen.queryByText('Europe')).toBeNull();
+});
+
+it('S13 S19 leaves hidden text out of the chip remove name', async () => {
+  await renderThemed(
+    <KiChip type="input" removable>
+      <Text importantForAccessibility="no">
+        Europe<Text accessibilityElementsHidden>Decoration</Text>
+      </Text>
+    </KiChip>,
+    { groups: [tokens] },
+  );
+  expect(screen.getByRole('button', { name: 'Remove Europe' })).toBeOnTheScreen();
 });
 
 it('S1 lets a completion callback read the committed uncontrolled selection', async () => {

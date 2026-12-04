@@ -125,6 +125,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
   const [fileBatch, setFileBatch] = useState(emptyAttachments);
   const [focused, setFocused] = useState(false);
   const [contentHeight, setContentHeight] = useState(tokens['ki-prompt-input-min-height']);
+  const [bodyHeight, setBodyHeight] = useState<number>();
   const [selection, setSelection] = useState<Selection>();
   const nativeSelection = useRef<DraftSelection | undefined>(undefined);
   const [suggestions, setSuggestions] = useState<MentionResults>();
@@ -379,6 +380,9 @@ export function KiPromptInput(props: KiPromptInputProps) {
   const zero = tokens['ki-layout-spacing-zero'];
   const gap = tokens['ki-prompt-input-action-gap'];
   const padding = tokens['ki-prompt-input-padding'];
+  const borderWidth = tokens['ki-prompt-input-border-width'];
+  const frameHeight =
+    bodyHeight === undefined ? undefined : bodyHeight + 2 * (padding + borderWidth);
   const radius = tokens['ki-prompt-input-radius'];
   const textStyle = { ...typography['body-1'], color: ink };
   const editorPad = tokens['ki-prompt-input-editor-padding-block'];
@@ -425,30 +429,13 @@ export function KiPromptInput(props: KiPromptInputProps) {
     input.current?.focus();
   }
 
-  return (
+  const body = (
     <View
-      ref={enclosure}
-      testID="kimen-prompt-input"
-      onLayout={field.onLayout}
-      style={{
-        direction,
-        backgroundColor: surface,
-        borderColor: formInk(tokens, tokens['ki-prompt-input-border'], [
-          surface,
-          tokens['ki-surface-s0'],
-        ]),
-        borderWidth: tokens['ki-prompt-input-border-width'],
-        borderRadius: radius,
-        boxShadow: ring?.boxShadow,
-        padding,
-        flexBasis: tokens['ki-layout-touch-target'] + 2 * padding,
-        flexGrow: 1,
-        flexShrink: 1,
-        minWidth: zero,
-        gap,
+      onLayout={({ nativeEvent }) => {
+        setBodyHeight(nativeEvent.layout.height);
       }}
+      style={{ gap, flexShrink: 0 }}
     >
-      {ring?.border && <View pointerEvents="none" style={ring.border} />}
       {permitted && (files.length > 0 || attachments != null) && (
         <View role="list" style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
           <NavigationName label={attachmentsLabel} role="group" />
@@ -605,6 +592,37 @@ export function KiPromptInput(props: KiPromptInputProps) {
         </Text>
       )}
       <FieldMessage error={field.error} />
+    </View>
+  );
+
+  return (
+    <View
+      ref={enclosure}
+      testID="kimen-prompt-input"
+      onLayout={field.onLayout}
+      style={{
+        direction,
+        backgroundColor: surface,
+        borderColor: formInk(tokens, tokens['ki-prompt-input-border'], [
+          surface,
+          tokens['ki-surface-s0'],
+        ]),
+        borderWidth,
+        borderRadius: radius,
+        boxShadow: ring?.boxShadow,
+        padding,
+        // Once the body has a height, flex can distribute width in a row.
+        minHeight: frameHeight,
+        maxHeight: frameHeight,
+        flexBasis:
+          frameHeight === undefined ? undefined : tokens['ki-layout-touch-target'] + 2 * padding,
+        flexGrow: frameHeight === undefined ? undefined : 1,
+        flexShrink: 1,
+        minWidth: zero,
+      }}
+    >
+      {ring?.border && <View pointerEvents="none" style={ring.border} />}
+      {body}
     </View>
   );
 }

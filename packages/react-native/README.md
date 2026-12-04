@@ -188,6 +188,8 @@ Compose Markdown explicitly, as on the web. Plain strings in a `KiMessage` body 
 
 In a guarded GenUI spec, compose a registered `ki-markdown` node inside `ki-message`. Its destinations use the surface's `allowedUrlOrigins` policy.
 
+When a native conversation announces a completed reply, it includes the state of Markdown tasks. Pass `taskCheckedLabel` and `taskUncheckedLabel` to `KiMarkdown` to localize the spoken states. The defaults are “Checked” and “Unchecked”.
+
 ## Overlays and feedback
 
 When reusing a `KiDialog`, remember the `openingId` from `onKiOpen` and
@@ -319,6 +321,29 @@ Timeline keeps initial history silent, including when a pending summary resolves
 The marker and details slots accept strings, numbers, and fragments containing text. Native wraps inline text for you. Collections of null, undefined, and boolean entries leave the slot empty.
 
 Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation.
+
+Supplying a React element reserves its Pagination slot regardless of what the element renders. For a slot that manages its own action, call `usePaginationSlotPresence` from `@kimen/react-native/ki-pagination` with the same boolean that controls the action. Passing `false` clears that slot's presence while the component stays mounted. Unmounting the reporter restores the slot's default presence. Pagination shows its generated controls when all slots are absent.
+
+```tsx
+import { KiPagination, usePaginationSlotPresence } from '@kimen/react-native/ki-pagination';
+import { useState } from 'react';
+import { Pressable, Text } from 'react-native';
+
+function NextResults({ onNext }: { onNext: () => void }) {
+  const [available, setAvailable] = useState(true);
+  usePaginationSlotPresence(available);
+  return available ? (
+    <Pressable role="button" onPress={() => {
+      onNext();
+      setAvailable(false);
+    }}>
+      <Text>Next results</Text>
+    </Pressable>
+  ) : null;
+}
+
+<KiPagination page={page} pages={12} next={<NextResults onNext={() => setPage(page + 1)} />} />;
+```
 
 Calendar emits the visible interval with an exclusive end. In month view, additional events expand in the day cell. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual actions. Selecting a day or page requires activation.
 

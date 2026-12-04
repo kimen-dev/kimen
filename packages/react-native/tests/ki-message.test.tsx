@@ -126,6 +126,63 @@ it('S10 announces the readable explicit Markdown once when a reply completes', a
   expect(spoken.mock.calls).toEqual([['Assistant said. Status Read the guide', { queue: true }]]);
 });
 
+it('S10 uses the Markdown child streaming mode when a reply completes', async () => {
+  const spoken = announce();
+  const reply = (streaming: boolean) => (
+    <KiConversation>
+      <KiMessage streaming={streaming}>
+        <KiMarkdown streaming srcText={'Name | State\n--- | ---'} />
+      </KiMessage>
+    </KiConversation>
+  );
+  const view = await renderNavigation(reply(true), markdownGroups);
+  expect(spoken).not.toHaveBeenCalled();
+  await view.rerender(navigationThemed(reply(false), markdownGroups));
+  expect(screen.getByText('Name | State')).toBeOnTheScreen();
+  expect(spoken.mock.calls).toEqual([['Assistant said. Name | State', { queue: true }]]);
+});
+
+it.each([
+  { mark: 'x', checked: true, description: 'Checked', labels: {} },
+  { mark: ' ', checked: false, description: 'Unchecked', labels: {} },
+  {
+    mark: 'x',
+    checked: true,
+    description: 'Terminée',
+    labels: { taskCheckedLabel: 'Terminée', taskUncheckedLabel: 'À faire' },
+  },
+  {
+    mark: ' ',
+    checked: false,
+    description: 'À faire',
+    labels: { taskCheckedLabel: 'Terminée', taskUncheckedLabel: 'À faire' },
+  },
+])(
+  'S10 announces the rendered task state as $description once',
+  async ({ mark, checked, description, labels }) => {
+    const spoken = announce();
+    const reply = (streaming: boolean) => (
+      <KiConversation>
+        <KiMessage streaming={streaming}>
+          <KiMarkdown srcText={`- [${mark}] Ship\n- Review`} {...labels} />
+        </KiMessage>
+      </KiConversation>
+    );
+    const view = await renderNavigation(reply(true), markdownGroups);
+    expect(
+      screen.getByRole('checkbox', { name: 'Ship', checked, disabled: true }),
+    ).toBeOnTheScreen();
+    expect(spoken).not.toHaveBeenCalled();
+    await view.rerender(navigationThemed(reply(false), markdownGroups));
+    expect(
+      screen.getByRole('checkbox', { name: 'Ship', checked, disabled: true }),
+    ).toBeOnTheScreen();
+    expect(spoken.mock.calls).toEqual([
+      [`Assistant said. ${description}. Ship Review`, { queue: true }],
+    ]);
+  },
+);
+
 it.each([undefined, 'Release confirmed'])(
   'S10 omits hidden Markdown on completion with override %s',
   async (override) => {
