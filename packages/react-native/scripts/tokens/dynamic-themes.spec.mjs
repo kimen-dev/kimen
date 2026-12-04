@@ -1,5 +1,5 @@
 // @spec:302-native-dynamic-themes
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   appendFileSync,
@@ -164,8 +164,11 @@ function consumerThemeFixture() {
   return root;
 }
 
-const run = (cwd, script, ...args) =>
-  execFileSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8' });
+function run(cwd, script, ...args) {
+  const result = spawnSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8' });
+  expect(result.status, result.error?.message ?? `${result.stdout}${result.stderr}`).toBe(0);
+  return result.stdout;
+}
 const tsc = worktree('node_modules/typescript/bin/tsc');
 
 function assertReferenceCss(directory) {
@@ -208,10 +211,12 @@ it('S2 S4 builds an added registry theme and resolves its JS and types from a co
   const elementsSource = 'packages/elements/src';
   rmSync(join(root, elementsSource));
   cpSync(worktree(elementsSource), join(root, elementsSource), { recursive: true });
+  const catalogSource = 'packages/catalog/src';
+  cpSync(worktree(catalogSource), join(root, catalogSource), { recursive: true });
   cpSync(worktree('tsconfig.base.json'), join(root, 'tsconfig.base.json'));
   for (const file of [
     `${native}/node_modules`,
-    'packages/catalog/src',
+    'packages/catalog/node_modules',
     'packages/elements/dist',
     'packages/elements/generated',
     'packages/elements/icons',
