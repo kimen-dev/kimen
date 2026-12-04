@@ -149,10 +149,14 @@ export class KiToolCall {
     this.syncExpansion();
   };
 
-  private readonly captureToggle = (event: Event): void => {
+  private readonly activateSummary = (event: Event): void => {
     const details = this.details;
-    if (!details || event.currentTarget !== details || details.open === this.expanded) return;
-    const { open } = details;
+    if (event.defaultPrevented || !details) return;
+    // The native summary turns keyboard and pointer activation into a click.
+    // Commit here because the later toggle task can coalesce multiple activations.
+    event.preventDefault();
+    const open = !details.open;
+    details.open = open;
     this.open = open;
     this.kiToolToggle.emit({ open });
   };
@@ -196,16 +200,10 @@ export class KiToolCall {
     const interactive = !this.passive || hasContent;
     const Surface = interactive ? 'details' : 'div';
     const Summary = interactive ? 'summary' : 'div';
-    const focusability = interactive ? { tabindex: '0' } : {};
-    // Native toggles and synchronous property updates share the same element state.
+    const summaryProps = interactive ? { tabindex: '0', onClick: this.activateSummary } : {};
     return (
-      <Surface
-        key="disclosure"
-        part="disclosure"
-        ref={this.connectDetails}
-        onToggle={this.captureToggle}
-      >
-        <Summary key="summary" part="summary" {...focusability}>
+      <Surface key="disclosure" part="disclosure" ref={this.connectDetails}>
+        <Summary key="summary" part="summary" {...summaryProps}>
           <ki-icon key="wrench" class="glyph" name="wrench" />
           <span key="identity" class="identity">
             {this.toolTitle && <bdi>{this.toolTitle}</bdi>}

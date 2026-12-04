@@ -351,6 +351,63 @@ it('S16 reports one composed notification for each reader choice', async () => {
   }
 });
 
+it('S16 reports both activations before the native toggle task can run', async () => {
+  const host = await mount('name="search_docs"', '<p slot="output">Matches</p>');
+  const received: boolean[] = [];
+  host.addEventListener('ki-tool-toggle', (event) => {
+    received.push((event as CustomEvent<{ open: boolean }>).detail.open);
+  });
+
+  const control = summary();
+  control.click();
+  const opened = disclosure().open;
+  control.click();
+  expect(opened).toBe(true);
+  expect(disclosure().open).toBe(false);
+  expect(host.open).toBe(false);
+  expect(received).toEqual([true, false]);
+  await settleFrames(2);
+  expect(received).toEqual([true, false]);
+});
+
+it('S16 applies the choice when the native disclosure has already opened independently', async () => {
+  const host = await mount('name="search_docs" open="false"', '<p slot="output">Matches</p>');
+  const received: boolean[] = [];
+  host.addEventListener('ki-tool-toggle', (event) => {
+    received.push((event as CustomEvent<{ open: boolean }>).detail.open);
+  });
+
+  disclosure().open = true;
+  summary().click();
+
+  expect(disclosure().open).toBe(false);
+  expect(host.open).toBe(false);
+  expect(received).toEqual([false]);
+});
+
+it('S16 S17 records a reader opening a running call before a failure is reported', async () => {
+  const host = await mount(
+    'name="search_docs" status="running"',
+    '<p slot="output">Matches</p><p slot="error">Unavailable</p>',
+  );
+  const received: boolean[] = [];
+  host.addEventListener('ki-tool-toggle', (event) => {
+    received.push((event as CustomEvent<{ open: boolean }>).detail.open);
+  });
+
+  summary().click();
+  host.status = 'failed';
+  await expect.element(page.getByText('Unavailable')).toBeVisible();
+  await settleFrames(2);
+  expect(host.open).toBe(true);
+  expect(received).toEqual([true]);
+
+  host.status = 'done';
+  await expect.element(badge()).toHaveTextContent('Done');
+  expect(disclosure().open).toBe(true);
+  expect(received).toEqual([true]);
+});
+
 it('S17 keeps initial, automatic and programmatic expansion silent', async () => {
   const received: Event[] = [];
   const listener = (event: Event) => received.push(event);
