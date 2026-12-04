@@ -80,22 +80,31 @@ it('S3 S5 S25 reconciles the roster and a silent controlled update on one mount'
   expect(change).not.toHaveBeenCalled();
 });
 
-it('S8 names options from accessible content while keeping the submitted value', async () => {
-  const change = jest.fn();
-  await renderThemed(
-    <KiSelect label="Region" onChange={change}>
-      <KiOption value="eu">
-        <Text importantForAccessibility="no">
-          Europe<Text accessibilityElementsHidden>Decoration</Text>
-        </Text>
-      </KiOption>
-    </KiSelect>,
-    { groups },
-  );
-  await fireEvent.press(screen.getByRole('combobox', { name: 'Region' }));
-  await fireEvent.press(screen.getByRole('option', { name: 'Europe' }));
-  expect(change).toHaveBeenCalledWith({ value: 'eu' });
-});
+it.each([
+  { value: 'eu', submitted: 'eu' },
+  { value: undefined, submitted: 'EuropeDecoration' },
+])(
+  'S8 uses the accessible option name for a selected value of $submitted',
+  async ({ value, submitted }) => {
+    const change = jest.fn();
+    await renderThemed(
+      <KiSelect label="Region" onChange={change}>
+        <KiOption {...(value === undefined ? {} : { value })}>
+          <Text importantForAccessibility="no">
+            Europe<Text accessibilityElementsHidden>Decoration</Text>
+          </Text>
+        </KiOption>
+      </KiSelect>,
+      { groups },
+    );
+    await fireEvent.press(screen.getByRole('combobox', { name: 'Region' }));
+    await fireEvent.press(screen.getByRole('option', { name: 'Europe' }));
+    expect(change).toHaveBeenCalledWith({ value: submitted });
+    expect(screen.getByRole('combobox', { name: 'Region' })).toHaveAccessibilityValue({
+      text: 'Europe',
+    });
+  },
+);
 
 it('S9 S20 S27 discards on scrim, Back, accessibility escape and explicit close', async () => {
   const change = jest.fn();

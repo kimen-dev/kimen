@@ -18,7 +18,7 @@ import type { KiOptionProps } from './generated/ki-option.js';
 import { resolveKiSelectProps } from './generated/ki-select.js';
 import type { KiSelectProps } from './generated/ki-select.js';
 import { KiOption } from './ki-option.js';
-import { NativeOption } from './option-context.js';
+import { NativeOption, optionLabel } from './option-context.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
@@ -62,12 +62,11 @@ export function KiSelect(props: KiSelectProps): ReactElement {
     if (!isValidElement<KiOptionProps>(child) || child.type !== KiOption || child.key === null)
       continue;
     const option = resolveKiOptionProps(child.props);
-    const label = plainSlotText(option.children).trim();
     roster.push({
       child,
       identity: child.key,
-      label,
-      value: optionValue(option.value, label),
+      label: optionLabel(option.children, option.value),
+      value: optionValue(option.value, plainSlotText(option.children)),
       disabled: option.disabled,
     });
   }
