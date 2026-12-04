@@ -19,6 +19,10 @@
       "types": "./dist/types/react-native/src/ki-accordion.d.ts",
       "import": "./dist/ki-accordion.js"
     },
+    "./ki-ai-label": {
+      "types": "./dist/types/react-native/src/ki-ai-label.d.ts",
+      "import": "./dist/ki-ai-label.js"
+    },
     "./ki-alert": {
       "types": "./dist/types/react-native/src/ki-alert.d.ts",
       "import": "./dist/ki-alert.js"
@@ -94,6 +98,10 @@
     "./ki-chip-group": {
       "types": "./dist/types/react-native/src/ki-chip-group.d.ts",
       "import": "./dist/ki-chip-group.js"
+    },
+    "./ki-citation": {
+      "types": "./dist/types/react-native/src/ki-citation.d.ts",
+      "import": "./dist/ki-citation.js"
     },
     "./ki-code-block": {
       "types": "./dist/types/react-native/src/ki-code-block.d.ts",
@@ -175,6 +183,10 @@
       "types": "./dist/types/react-native/src/ki-feature-icon.d.ts",
       "import": "./dist/ki-feature-icon.js"
     },
+    "./ki-file-card": {
+      "types": "./dist/types/react-native/src/ki-file-card.d.ts",
+      "import": "./dist/ki-file-card.js"
+    },
     "./ki-filter-bar": {
       "types": "./dist/types/react-native/src/ki-filter-bar.d.ts",
       "import": "./dist/ki-filter-bar.js"
@@ -226,6 +238,10 @@
     "./ki-list-item": {
       "types": "./dist/types/react-native/src/ki-list-item.d.ts",
       "import": "./dist/ki-list-item.js"
+    },
+    "./ki-markdown": {
+      "types": "./dist/types/react-native/src/ki-markdown.d.ts",
+      "import": "./dist/ki-markdown.js"
     },
     "./ki-menu": {
       "types": "./dist/types/react-native/src/ki-menu.d.ts",
@@ -455,9 +471,17 @@
       "types": "./dist/types/react-native/src/ki-tool-call.d.ts",
       "import": "./dist/ki-tool-call.js"
     },
+    "./ki-toolbar": {
+      "types": "./dist/types/react-native/src/ki-toolbar.d.ts",
+      "import": "./dist/ki-toolbar.js"
+    },
     "./ki-tooltip": {
       "types": "./dist/types/react-native/src/ki-tooltip.d.ts",
       "import": "./dist/ki-tooltip.js"
+    },
+    "./ki-transcript": {
+      "types": "./dist/types/react-native/src/ki-transcript.d.ts",
+      "import": "./dist/ki-transcript.js"
     },
     "./ki-tree": {
       "types": "./dist/types/react-native/src/ki-tree.d.ts",
@@ -466,6 +490,18 @@
     "./ki-tree-item": {
       "types": "./dist/types/react-native/src/ki-tree-item.d.ts",
       "import": "./dist/ki-tree-item.js"
+    },
+    "./ki-user-menu": {
+      "types": "./dist/types/react-native/src/ki-user-menu.d.ts",
+      "import": "./dist/ki-user-menu.js"
+    },
+    "./ki-wizard": {
+      "types": "./dist/types/react-native/src/ki-wizard.d.ts",
+      "import": "./dist/ki-wizard.js"
+    },
+    "./ki-wizard-step": {
+      "types": "./dist/types/react-native/src/ki-wizard-step.d.ts",
+      "import": "./dist/ki-wizard-step.js"
     },
     "./theme": {
       "types": "./dist/types/react-native/src/theme.d.ts",
@@ -907,6 +943,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tool-call.d.ts",
       "import": "./dist/theme/onmars/ki-tool-call.js"
     },
+    "./theme/onmars/ki-toolbar": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-toolbar.d.ts",
+      "import": "./dist/theme/onmars/ki-toolbar.js"
+    },
     "./theme/onmars/ki-tooltip": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tooltip.d.ts",
       "import": "./dist/theme/onmars/ki-tooltip.js"
@@ -930,6 +970,38 @@
     "./theme/onmars/ki-time-slot-picker": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-time-slot-picker.d.ts",
       "import": "./dist/theme/onmars/ki-time-slot-picker.js"
+    },
+    "./theme/onmars/ki-user-menu": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-user-menu.d.ts",
+      "import": "./dist/theme/onmars/ki-user-menu.js"
+    },
+    "./theme/onmars/ki-wizard": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-wizard.d.ts",
+      "import": "./dist/theme/onmars/ki-wizard.js"
+    },
+    "./theme/onmars/ki-wizard-step": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-wizard-step.d.ts",
+      "import": "./dist/theme/onmars/ki-wizard-step.js"
+    },
+    "./theme/onmars/ki-ai-label": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-ai-label.d.ts",
+      "import": "./dist/theme/onmars/ki-ai-label.js"
+    },
+    "./theme/onmars/ki-citation": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-citation.d.ts",
+      "import": "./dist/theme/onmars/ki-citation.js"
+    },
+    "./theme/onmars/ki-file-card": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-file-card.d.ts",
+      "import": "./dist/theme/onmars/ki-file-card.js"
+    },
+    "./theme/onmars/ki-markdown": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-markdown.d.ts",
+      "import": "./dist/theme/onmars/ki-markdown.js"
+    },
+    "./theme/onmars/ki-transcript": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-transcript.d.ts",
+      "import": "./dist/theme/onmars/ki-transcript.js"
     },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
@@ -1363,6 +1435,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tool-call.d.ts",
       "import": "./dist/theme/material3/ki-tool-call.js"
     },
+    "./theme/material3/ki-toolbar": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-toolbar.d.ts",
+      "import": "./dist/theme/material3/ki-toolbar.js"
+    },
     "./theme/material3/ki-tooltip": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tooltip.d.ts",
       "import": "./dist/theme/material3/ki-tooltip.js"
@@ -1386,6 +1462,38 @@
     "./theme/material3/ki-time-slot-picker": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-time-slot-picker.d.ts",
       "import": "./dist/theme/material3/ki-time-slot-picker.js"
+    },
+    "./theme/material3/ki-user-menu": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-user-menu.d.ts",
+      "import": "./dist/theme/material3/ki-user-menu.js"
+    },
+    "./theme/material3/ki-wizard": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-wizard.d.ts",
+      "import": "./dist/theme/material3/ki-wizard.js"
+    },
+    "./theme/material3/ki-wizard-step": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-wizard-step.d.ts",
+      "import": "./dist/theme/material3/ki-wizard-step.js"
+    },
+    "./theme/material3/ki-ai-label": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-ai-label.d.ts",
+      "import": "./dist/theme/material3/ki-ai-label.js"
+    },
+    "./theme/material3/ki-citation": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-citation.d.ts",
+      "import": "./dist/theme/material3/ki-citation.js"
+    },
+    "./theme/material3/ki-file-card": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-file-card.d.ts",
+      "import": "./dist/theme/material3/ki-file-card.js"
+    },
+    "./theme/material3/ki-markdown": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-markdown.d.ts",
+      "import": "./dist/theme/material3/ki-markdown.js"
+    },
+    "./theme/material3/ki-transcript": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-transcript.d.ts",
+      "import": "./dist/theme/material3/ki-transcript.js"
     }
   },
   "sideEffects": [
@@ -1454,7 +1562,9 @@
           "{workspaceRoot}/specs/285-react-native-navigation-composites/**/*",
           "{workspaceRoot}/specs/283-react-native-overlay-composites/**/*",
           "{workspaceRoot}/specs/305-react-native-data-composites/**/*",
-          "{workspaceRoot}/specs/308-react-native-ai-conversation/**/*"
+          "{workspaceRoot}/specs/308-react-native-ai-conversation/**/*",
+          "{workspaceRoot}/specs/306-react-native-navigation-workflows/**/*",
+          "{workspaceRoot}/specs/307-react-native-ai-composites/**/*"
         ]
       },
       "test-native": {

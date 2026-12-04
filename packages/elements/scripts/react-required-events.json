@@ -74,7 +74,7 @@
   "KiTimeInputEvents": ["onKiChange"],
   "KiTimeSlotPickerEvents": ["onKiChange", "onKiConfirm"],
   "KiToastEvents": ["onKiDismiss"],
-  "KiToolCallEvents": ["onKiToolRetry", "onKiToolStatusChange"],
+  "KiToolCallEvents": ["onKiToolRetry", "onKiToolStatusChange", "onKiToolToggle"],
   "KiTourEvents": ["onKiStepChange", "onKiTourEnd"],
   "KiTranscriptEvents": ["onKiSeek"],
   "KiTreeEvents": ["onKiSelectionChange"],

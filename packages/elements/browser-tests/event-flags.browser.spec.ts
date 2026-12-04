@@ -624,6 +624,15 @@ const emitters: readonly EventCase[] = [
   },
   {
     tag: 'ki-button',
+    type: 'ki-activate',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-button toggle>Bookmark</ki-button>');
+      await button('Bookmark').click();
+    },
+  },
+  {
+    tag: 'ki-button',
     type: 'ki-change',
     flags: notice,
     trigger: async () => {
@@ -691,6 +700,15 @@ const emitters: readonly EventCase[] = [
       await expect.poll(() => chart.shadowRoot?.querySelectorAll('path.bar').length).toBe(4);
       inShadow(chart, '[part="plot"]', HTMLDivElement).focus();
       await userEvent.keyboard('{End}{Enter}');
+    },
+  },
+  {
+    tag: 'ki-checkbox',
+    type: 'ki-activate',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-checkbox>Europe</ki-checkbox>');
+      await page.getByRole('checkbox', { name: 'Europe', exact: true }).click();
     },
   },
   {
@@ -1211,6 +1229,15 @@ const emitters: readonly EventCase[] = [
   },
   {
     tag: 'ki-rating',
+    type: 'ki-activate',
+    flags: notice,
+    trigger: async () => {
+      await mount('<ki-rating label="Usefulness"></ki-rating>');
+      await page.getByRole('radio', { name: '3 stars', exact: true }).click();
+    },
+  },
+  {
+    tag: 'ki-rating',
     type: 'ki-change',
     flags: notice,
     trigger: async () => {
@@ -1388,6 +1415,21 @@ const emitters: readonly EventCase[] = [
     trigger: async () => {
       await mount('<ki-tool-call name="deploy_preview" status="failed" retryable></ki-tool-call>');
       await button('Retry').click();
+    },
+  },
+  {
+    // A reader opening the call's disclosure reports the choice.
+    tag: 'ki-tool-call',
+    type: 'ki-tool-toggle',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<ki-tool-call name="search_docs" status="done"><p slot="output">Matches</p></ki-tool-call>',
+      );
+      const summary =
+        element('ki-tool-call').shadowRoot?.querySelector<HTMLElement>('[part~="summary"]');
+      if (!summary) throw new Error('missing tool call summary');
+      await userEvent.click(summary);
     },
   },
   {

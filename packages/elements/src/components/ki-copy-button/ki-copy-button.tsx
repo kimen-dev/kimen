@@ -45,6 +45,9 @@ export class KiCopyButton {
   /** Exact clipboard text, including whitespace. Supply it when the text is known directly. */
   @Prop() value?: string;
 
+  /** Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure. */
+  @Prop({ attribute: null }) writeClipboard?: (value: string) => void | Promise<void>;
+
   /**
    * ID of a source in this button's document or shadow root. A nonempty ID
    * takes precedence over `value`. The source's current string value or
@@ -136,13 +139,17 @@ export class KiCopyButton {
       const text = from
         ? copySourceText((this.host.getRootNode() as Document | ShadowRoot).getElementById(from))
         : this.value;
-      const clipboard = this.host.ownerDocument.defaultView?.navigator.clipboard;
-      if (text !== undefined && clipboard) {
-        await clipboard.writeText(text);
+      const hostWrite = this.writeClipboard;
+      const clipboard = hostWrite
+        ? undefined
+        : this.host.ownerDocument.defaultView?.navigator.clipboard;
+      const write = hostWrite ?? clipboard?.writeText.bind(clipboard);
+      if (text !== undefined && write) {
+        await write(text);
         copied = text;
       }
     } catch {
-      // Browser permissions and source access failures share the error feedback.
+      // Failed writes and source access failures share the error feedback.
     }
 
     if (attempt !== this.attempt) return;

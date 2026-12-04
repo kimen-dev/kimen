@@ -94,3 +94,33 @@ Feature: ki-tool-call lets people inspect an assistant tool call
     Given a closed tool call disclosure
     When the reader double-clicks its summary text
     Then the disclosure is closed and no text is selected
+
+  # S16
+  Scenario: Notify the host when a reader toggles the disclosure
+    Given a collapsed tool call with output and a host listening for disclosure changes
+    When the reader opens and then closes the disclosure
+    Then the host receives one notification for each choice with the resulting open state
+
+  # S17
+  Scenario: Keep host-driven expansion silent
+    Given a host listening for disclosure changes
+    When the host initializes the call, changes its open state or reports a failure
+    Then no reader toggle notification is sent
+
+  # S18
+  Scenario: Present a passive summary while payloads are absent
+    Given a completed tool call opted into passive mode with no payload
+    When output arrives and is later removed
+    Then the status row offers a focusable disclosure only while the output is present
+
+  # S19
+  Scenario: Disclose a failure message in passive mode
+    Given a tool call opted into passive mode with an error message
+    When the call fails
+    Then the disclosure opens and reveals the error message
+
+  # S20
+  Scenario: Disclose a retry action in passive mode
+    Given a failed retryable call opted into passive mode with no payload
+    When the reader views the call
+    Then the disclosure is open and Retry is available

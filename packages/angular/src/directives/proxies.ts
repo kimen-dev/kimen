@@ -846,14 +846,14 @@ export declare interface KiCitation extends Components.KiCitation {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiCodeBlock,
-  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'copyable', 'filename', 'headerHidden', 'highlight', 'highlightLabel', 'label', 'language', 'lineNumbers', 'wrap']
+  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'copyable', 'filename', 'headerHidden', 'highlight', 'highlightLabel', 'label', 'language', 'lineNumbers', 'wrap', 'writeClipboard']
 })
 @Component({
   selector: 'ki-code-block',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'copyable', 'filename', 'headerHidden', 'highlight', 'highlightLabel', 'label', 'language', 'lineNumbers', 'wrap'],
+  inputs: ['copiedLabel', 'copyErrorLabel', 'copyLabel', 'copyable', 'filename', 'headerHidden', 'highlight', 'highlightLabel', 'label', 'language', 'lineNumbers', 'wrap', 'writeClipboard'],
 })
 export class KiCodeBlock {
   protected el: HTMLKiCodeBlockElement;
@@ -1094,14 +1094,14 @@ export declare interface KiConversationList extends Components.KiConversationLis
 
 @ProxyCmp({
   defineCustomElementFn: defineKiCopyButton,
-  inputs: ['copiedLabel', 'copyErrorLabel', 'feedbackDuration', 'from', 'iconName', 'label', 'size', 'value', 'variant']
+  inputs: ['copiedLabel', 'copyErrorLabel', 'feedbackDuration', 'from', 'iconName', 'label', 'size', 'value', 'variant', 'writeClipboard']
 })
 @Component({
   selector: 'ki-copy-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['copiedLabel', 'copyErrorLabel', 'feedbackDuration', 'from', 'iconName', 'label', 'size', 'value', 'variant'],
+  inputs: ['copiedLabel', 'copyErrorLabel', 'feedbackDuration', 'from', 'iconName', 'label', 'size', 'value', 'variant', 'writeClipboard'],
 })
 export class KiCopyButton {
   protected el: HTMLKiCopyButtonElement;
@@ -3569,14 +3569,14 @@ export declare interface KiToc extends Components.KiToc {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiToolCall,
-  inputs: ['approvalLabel', 'doneLabel', 'duration', 'errorLabel', 'failedLabel', 'inputLabel', 'locale', 'name', 'open', 'outputLabel', 'pendingLabel', 'retryLabel', 'retryable', 'runningLabel', 'status', 'toolTitle']
+  inputs: ['approvalLabel', 'doneLabel', 'duration', 'errorLabel', 'failedLabel', 'inputLabel', 'locale', 'name', 'open', 'outputLabel', 'passive', 'pendingLabel', 'retryLabel', 'retryable', 'runningLabel', 'status', 'toolTitle']
 })
 @Component({
   selector: 'ki-tool-call',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['approvalLabel', 'doneLabel', 'duration', 'errorLabel', 'failedLabel', 'inputLabel', 'locale', { name: 'name', required: true }, 'open', 'outputLabel', 'pendingLabel', 'retryLabel', 'retryable', 'runningLabel', 'status', 'toolTitle'],
+  inputs: ['approvalLabel', 'doneLabel', 'duration', 'errorLabel', 'failedLabel', 'inputLabel', 'locale', { name: 'name', required: true }, 'open', 'outputLabel', 'passive', 'pendingLabel', 'retryLabel', 'retryable', 'runningLabel', 'status', 'toolTitle'],
 })
 export class KiToolCall {
   protected el: HTMLKiToolCallElement;

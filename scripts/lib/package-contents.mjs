@@ -105,10 +105,21 @@ export const packageContentRules = Object.freeze({
     // Spec 301's catalog host options brought the staged tarball to 5_554_409 B unpacked.
     // Spec 289's Elements date and time extractions change the embedded MCP Apps surface.
     // With bundled zlib the tarball measures 1_367_152 B packed and 5_555_080 B unpacked.
+    // Keep 4,096 B of headroom in each cap. The 0.9.0 F3 visual fixes measured
+    // 1_367_621 B packed on their own and fit inside this headroom.
+    // Spec 306 with Data C and F3 unpacks to 5_559_277 B with bundled zlib.
     // F3 and spec 308 together measure 1_368_638 B packed and 5_559_557 B
     // unpacked. With spec 305, the merged candidate measures 1_368_734 B
-    // packed and 5_559_774 B unpacked. Keep 64 B above the unpacked size.
-    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_559_838 }),
+    // packed and 5_559_774 B unpacked.
+    // With Navigation C, the combined tarball unpacks to 5_560_098 B.
+    // Adding spec 307 brings it to 5_560_396 B.
+    // With the forms and dialog fixes merged, it unpacks to 5_562_049 B.
+    // With the ToolCall and clipboard additions on top, the combined
+    // tarball measures 1_370_453 B packed and 5_563_719 B
+    // unpacked with bundled zlib. Keep 64 B above each measurement.
+    // With I8 merged, the combined tarball measures 1,372,022 B packed and
+    // 5,568,025 B unpacked. Keep 64 B above the measurements.
+    budget: Object.freeze({ packed: 1_372_086, unpacked: 5_568_089 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

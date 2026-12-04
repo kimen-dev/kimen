@@ -1,4 +1,5 @@
 // @spec:126-fullscreen-dialog
+// @spec:012-ki-dialog
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -260,6 +261,191 @@ it('S9 reaches the header and wraps Tab in both directions', async () => {
   await userEvent.tab({ shift: true });
   await expect.poll(() => hasShadowFocus(confirmButton)).toBe(true);
 });
+
+it('S6 S7 S9 the first Shift+Tab reaches a footer action added as the dialog opens', async () => {
+  const dialog = mount('always');
+  await expect
+    .poll(() => dialog.shadowRoot?.querySelector<HTMLElement>('[part="footer"]')?.hidden)
+    .toBe(true);
+  const footer = part(dialog, 'footer');
+  const record = Object.assign(document.createElement('button'), {
+    autofocus: true,
+    slot: 'footer',
+    tabIndex: 0,
+    textContent: 'Record',
+  });
+  const heldFrames: FrameRequestCallback[] = [];
+  const frame = vi
+    .spyOn(window, 'requestAnimationFrame')
+    .mockImplementation((callback) => heldFrames.push(callback));
+  try {
+    dialog.append(record);
+    dialog.open = true;
+
+    expect(part(dialog, 'dialog').matches(':modal')).toBe(true);
+    expect.soft(footer.hidden).toBe(false);
+    expect.soft(document.activeElement).toBe(record);
+    const close = dismiss().element() as HTMLElement;
+    close.focus();
+    expect(hasShadowFocus(close)).toBe(true);
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement).toBe(record);
+  } finally {
+    frame.mockRestore();
+    for (const callback of heldFrames) requestAnimationFrame(callback);
+  }
+});
+
+it('S7 S9 Shift+Tab reaches the last body control after the footer action loses its slot', async () => {
+  const dialog = mount('always');
+  const notes = Object.assign(document.createElement('input'), { tabIndex: 0 });
+  notes.setAttribute('aria-label', 'Notes');
+  const record = Object.assign(document.createElement('button'), {
+    slot: 'footer',
+    tabIndex: 0,
+    textContent: 'Record',
+  });
+  dialog.append(notes, record);
+  await openDialog();
+  await expect.element(page.getByRole('button', { name: 'Record' })).toBeVisible();
+
+  record.slot = 'unmatched';
+  expect(record.assignedSlot).toBeNull();
+  await expect.poll(() => part(dialog, 'footer').hidden).toBe(true);
+
+  const close = dismiss().element() as HTMLElement;
+  close.focus();
+  expect(hasShadowFocus(close)).toBe(true);
+  await userEvent.tab({ shift: true });
+  expect(document.activeElement).toBe(notes);
+});
+
+it('S7 S9 visits a focusable shadow host whose inner button is hidden', async () => {
+  const dialog = mount('always');
+  const host = Object.assign(document.createElement('div'), { tabIndex: 0 });
+  host.attachShadow({ mode: 'open' }).innerHTML =
+    '<span>Details</span><div hidden><button type="button">Unavailable</button></div>';
+  dialog.append(host);
+  await openDialog();
+  await expect.element(field()).toHaveFocus();
+
+  await userEvent.tab();
+  expect(document.activeElement).toBe(host);
+  await userEvent.tab();
+  expect(hasShadowFocus(dismiss().element())).toBe(true);
+  await userEvent.tab({ shift: true });
+  expect(document.activeElement).toBe(host);
+});
+
+it('S7 S9 Shift+Tab wraps to an offscreen action in a content-visibility auto section', async () => {
+  const dialog = mount('always');
+  const spacer = document.createElement('div');
+  spacer.style.blockSize = '500vh';
+  const section = document.createElement('section');
+  section.style.contentVisibility = 'auto';
+  section.style.containIntrinsicBlockSize = '2rem';
+  const save = Object.assign(document.createElement('button'), {
+    tabIndex: 0,
+    textContent: 'Save',
+  });
+  section.append(save);
+  dialog.append(spacer, section);
+  await openDialog();
+
+  const close = dismiss().element() as HTMLElement;
+  close.focus();
+  await expect.poll(() => save.checkVisibility({ contentVisibilityAuto: true })).toBe(false);
+  expect(hasShadowFocus(close)).toBe(true);
+  await userEvent.tab({ shift: true });
+  expect(document.activeElement).toBe(save);
+});
+
+it('S7 S9 reaches a visible shadow button inside a hidden focusable host', async () => {
+  const dialog = mount('always');
+  const host = Object.assign(document.createElement('div'), { tabIndex: 0 });
+  host.style.visibility = 'hidden';
+  const button = Object.assign(document.createElement('button'), {
+    tabIndex: 0,
+    textContent: 'Details',
+  });
+  button.style.visibility = 'visible';
+  host.attachShadow({ mode: 'open' }).append(button);
+  dialog.append(host);
+  await openDialog();
+  await expect.element(field()).toHaveFocus();
+
+  await userEvent.tab();
+  expect(hasShadowFocus(button)).toBe(true);
+  await userEvent.tab();
+  expect(hasShadowFocus(dismiss().element())).toBe(true);
+  await userEvent.tab({ shift: true });
+  expect(hasShadowFocus(button)).toBe(true);
+});
+
+it('S7 S9 reaches an image-map link and wraps in both directions', async () => {
+  const dialog = mount('always');
+  const diagram = document.createElement('div');
+  diagram.innerHTML = `
+    <img alt="Venue map" width="64" height="64" usemap="#venue"
+      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJklEQVR42mNIKFmBFblFtGBFDKMaaKKhZ84RrMjEKQUrGtVAEw0AykRZEK3RLr0AAAAASUVORK5CYII=">
+    <map name="venue">
+      <area alt="Hall" shape="rect" coords="0,0,64,64" href="#hall" tabindex="0">
+    </map>`;
+  dialog.append(diagram);
+  await diagram.querySelector('img')?.decode();
+  await openDialog();
+  await expect.element(field()).toHaveFocus();
+
+  const hall = diagram.querySelector('area');
+  await userEvent.tab();
+  expect(document.activeElement).toBe(hall);
+  await userEvent.tab();
+  expect(hasShadowFocus(dismiss().element())).toBe(true);
+  await userEvent.tab({ shift: true });
+  expect(document.activeElement).toBe(hall);
+});
+
+it('S7 S9 Shift+Tab skips an action that loses its slot inside a footer layout', async () => {
+  const dialog = mount('always');
+  const layout = Object.assign(document.createElement('div'), { slot: 'footer' });
+  layout.attachShadow({ mode: 'open' }).innerHTML = '<slot name="action"></slot>';
+  const record = Object.assign(document.createElement('button'), {
+    slot: 'action',
+    tabIndex: 0,
+    textContent: 'Record',
+  });
+  layout.append(record);
+  dialog.append(layout);
+  await openDialog();
+  await expect.element(page.getByRole('button', { name: 'Record' })).toBeVisible();
+
+  record.slot = 'unexposed';
+  expect(record.assignedSlot).toBeNull();
+  expect(part(dialog, 'footer').hidden).toBe(false);
+
+  const close = dismiss().element() as HTMLElement;
+  close.focus();
+  expect(hasShadowFocus(close)).toBe(true);
+  await userEvent.tab({ shift: true });
+  await expect.element(field()).toHaveFocus();
+});
+
+it.each(['hidden', 'inert'])(
+  'S7 S9 Shift+Tab skips a footer action under a %s ancestor',
+  async (attribute) => {
+    const dialog = mount('always');
+    const footer = document.createElement('div');
+    footer.slot = 'footer';
+    footer.innerHTML = `<button tabindex="0">Record</button><div ${attribute}><button tabindex="0">Unavailable</button></div>`;
+    dialog.append(footer);
+    await openDialog();
+    const close = dismiss().element() as HTMLElement;
+    close.focus();
+    expect(hasShadowFocus(close)).toBe(true);
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement).toBe(footer.querySelector('button'));
+  },
+);
 
 it.each(['never', 'always'] as const)(
   'S10 confirmation in %s signals without submitting or closing',

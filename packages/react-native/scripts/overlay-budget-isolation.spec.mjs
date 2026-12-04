@@ -2,11 +2,11 @@ import { expect, it } from 'vitest';
 
 import budgets from '../size-budgets.json' with { type: 'json' };
 
-// Guard the approved production caps, including measured increases from shared controls.
+// Production consumer caps, including the shared button support for toolbar overflow.
 it.each([
   ['./ki-avatar', 1_675],
   ['./ki-badge', 875],
-  ['./ki-button-group', 4_815], // I8 measured 4,751 B.
+  ['./ki-button-group', 4_815],
   ['./ki-chip', 2_725],
   ['./ki-code-block', 5_542],
   ['./ki-copy-button', 4_160],
@@ -14,7 +14,7 @@ it.each([
   ['./ki-divider', 625],
   ['./ki-feature-icon', 975],
   ['./ki-icon', 800],
-  ['./ki-icon-button', 3_103], // I8 measured 3,039 B.
+  ['./ki-icon-button', 3_108],
   ['./ki-indicator', 1_200],
   ['./ki-link', 2_300],
   ['./ki-skeleton', 1_625],

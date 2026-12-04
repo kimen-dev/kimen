@@ -52,6 +52,9 @@ export class KiCodeBlock {
   /** Show the copy control. Set `copyable="false"` in HTML to hide it. */
   @Prop() copyable = true;
 
+  /** Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure. */
+  @Prop({ attribute: null }) writeClipboard?: (value: string) => void | Promise<void>;
+
   /** Figure and scroll area label when there is no language or filename. */
   @Prop() label?: string = DEFAULT_LABEL;
 
@@ -132,6 +135,7 @@ export class KiCodeBlock {
                 size="xs"
                 variant="quaternary"
                 value={this.source}
+                {...(this.writeClipboard ? { writeClipboard: this.writeClipboard } : {})}
                 label={this.copyLabel}
                 copiedLabel={this.copiedLabel}
                 copyErrorLabel={this.copyErrorLabel}

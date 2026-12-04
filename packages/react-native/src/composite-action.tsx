@@ -25,6 +25,7 @@ interface CompositeActionProps
     | 'screenReaderFocusable'
     | 'nativeID'
     | 'onFocus'
+    | 'onBlur'
   > {
   label: string;
   disabled?: boolean;
@@ -59,6 +60,7 @@ export function CompositeAction({
   screenReaderFocusable,
   nativeID,
   onFocus,
+  onBlur,
 }: CompositeActionProps) {
   const { direction, tokens } = useThemeContext().value;
   const [focused, setFocused] = useState(false);
@@ -105,8 +107,10 @@ export function CompositeAction({
         setFocused(true);
         onFocus?.(event);
       }}
-      onBlur={() => {
-        if (!closing?.current) setFocused(false);
+      onBlur={(event) => {
+        if (closing?.current) return;
+        setFocused(false);
+        onBlur?.(event);
       }}
       style={({ pressed }) => ({
         direction,

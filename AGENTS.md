@@ -2,7 +2,7 @@
 
 # AGENTS.md
 
-<!-- Constitution stamp: v2.1.0. -->
+<!-- Constitution stamp: v2.2.0. -->
 
 ## What this is
 
@@ -42,6 +42,11 @@ and a single founder merges.
    native views on the same generated contract, tokens, Gherkin and DOM-free
    logic as the web components. Never a WebView or embedded web components;
    shared logic is imported in place, never copied.
+8. **Web first paint works without scripts** (Art. IV): server-render or
+   prerender meaningful content, styles and accessible semantics. Prefer
+   native HTML and CSS where they preserve the visual and interaction contract.
+   Preserve focus and user input on upgrade. A named light-DOM field can own
+   native form participation, with exactly one submission path.
 
 ## Repo map
 
