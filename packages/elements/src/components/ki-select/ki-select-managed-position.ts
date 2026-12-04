@@ -1,13 +1,16 @@
 import { AnchoredOverlay, type OverlayPositioner } from '../../utils/anchored-overlay';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
-import { trackOverlayPosition } from '../../utils/anchored-overlay-tracker';
+import { overlayPlacementKey, trackOverlayPosition } from '../../utils/anchored-overlay-tracker';
 
 const position: OverlayPositioner = (popup, trigger, view, onMove, onDisconnect) => {
   popup.setAttribute('data-managed-position', '');
-  const stop = trackOverlayPosition(popup, trigger, view, onMove, onDisconnect, true);
+  const readGap = () => Number.parseFloat(view.getComputedStyle(popup).scrollMarginBlockStart) || 0;
+  const stop = trackOverlayPosition(popup, trigger, view, onMove, onDisconnect, () =>
+    overlayPlacementKey(popup, trigger, view, readGap()),
+  );
   return {
     update(triggerRect = trigger.getBoundingClientRect()) {
-      const offset = Number.parseFloat(view.getComputedStyle(popup).scrollMarginBlockStart) || 0;
+      const offset = readGap();
       const { clientWidth: width, clientHeight: height } = popup.ownerDocument.documentElement;
       const room = Math.max(0, Math.max(triggerRect.top, height - triggerRect.bottom) - offset);
       popup.style.inlineSize = `${String(triggerRect.width)}px`;

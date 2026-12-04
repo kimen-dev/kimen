@@ -18,6 +18,27 @@ function boundsChanged(bounds: DOMRectReadOnly, previous?: DOMRectReadOnly): boo
   );
 }
 
+/** Placement inputs that can change without resizing either layout box. */
+export function overlayPlacementKey(
+  popup: HTMLElement,
+  trigger: Element,
+  view: Window,
+  gap: number,
+): string {
+  const { direction, transform, scale, rotate } = view.getComputedStyle(popup);
+  const { clientWidth, clientHeight } = popup.ownerDocument.documentElement;
+  return [
+    gap,
+    view.getComputedStyle(trigger).direction,
+    direction,
+    transform,
+    scale,
+    rotate,
+    clientWidth,
+    clientHeight,
+  ].join('|');
+}
+
 /** Watch the two ancestor chains so moving an external trigger also repositions the popup. */
 export function trackOverlayPosition(
   popup: HTMLElement,
@@ -25,12 +46,14 @@ export function trackOverlayPosition(
   view: Window,
   update: (bounds: DOMRectReadOnly) => void,
   detached: () => void,
-  followOnFrame = false,
+  readPlacementKey?: () => string,
 ): () => void {
+  const followOnFrame = readPlacementKey !== undefined;
   let frame: number | undefined;
   let movement: IntersectionObserver | undefined;
   let needsUpdate = false;
   let previousBounds: DOMRectReadOnly | undefined;
+  let previousKey: string | undefined;
   let stopped = false;
 
   // A root fitted to the trigger turns motion into an intersection change,
@@ -86,10 +109,12 @@ export function trackOverlayPosition(
       }
       if (followOnFrame && !popup.matches(':popover-open')) return;
       const bounds = trigger.getBoundingClientRect();
-      if (needsUpdate || boundsChanged(bounds, previousBounds)) {
+      const key = readPlacementKey?.();
+      if (needsUpdate || boundsChanged(bounds, previousBounds) || key !== previousKey) {
         needsUpdate = false;
         if (!followOnFrame) watchMovement(bounds);
         previousBounds = bounds;
+        previousKey = key;
         update(bounds);
       }
       if (followOnFrame) requestFrame();

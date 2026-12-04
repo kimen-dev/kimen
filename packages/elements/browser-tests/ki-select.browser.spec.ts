@@ -890,6 +890,37 @@ describe('ki-select in a real browser', () => {
     }
   });
 
+  it('S17 S32 repositions the open managed list when the gap or direction changes', async () => {
+    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+    try {
+      const el = await mountSelect(
+        'style="position:fixed;left:100px;top:56px;inline-size:90px;--ki-select-listbox-offset:8px"',
+      );
+      const control = trigger(el);
+      const panel = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+      if (!panel) throw new Error('missing listbox');
+      panel.style.minInlineSize = '170px';
+      control.click();
+      await expect.poll(() => panel.matches(':popover-open')).toBe(true);
+      const anchor = control.getBoundingClientRect();
+      const box = panel.getBoundingClientRect();
+      expect(box.left).toBeCloseTo(anchor.left);
+      expect(box.top - anchor.bottom).toBeCloseTo(8);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+      el.style.setProperty('--ki-select-listbox-offset', '24px');
+      await expect.poll(() => panel.getBoundingClientRect().top - anchor.bottom).toBeCloseTo(24);
+      el.dir = 'rtl';
+      await expect.poll(() => panel.getBoundingClientRect().right).toBeCloseTo(anchor.right);
+      expect(control.getBoundingClientRect().toJSON()).toEqual(anchor.toJSON());
+      expect(panel.getBoundingClientRect().width).toBeCloseTo(box.width);
+      expect(panel.getBoundingClientRect().height).toBeCloseTo(box.height);
+    } finally {
+      supports.mockRestore();
+      cleanup();
+    }
+  });
+
   it('S32 flips an open managed list after a sibling expands without scrolling', async () => {
     await page.viewport(480, 520);
     const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
