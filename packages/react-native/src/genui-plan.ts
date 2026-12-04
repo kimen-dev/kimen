@@ -43,6 +43,7 @@ export const controlledFields: Readonly<Record<string, 'value' | 'checked'>> = {
   'ki-input': 'value',
   'ki-textarea': 'value',
   'ki-number-input': 'value',
+  'ki-radio-group': 'value',
 };
 
 export function nativeBindings(
