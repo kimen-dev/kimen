@@ -59,3 +59,19 @@ test('consumer contract fixtures run in core and in the last Chromium shard', as
   }
   assert.match(browser, /node scripts\/gates\/run-consumer-browser-fixtures\.mjs/u);
 });
+
+test('required CI smokes and publishes the core candidate for one packed Chromium consumer job', async () => {
+  const workflow = await read('.github/workflows/ci.yml');
+  const packedJob = /^ {2}packed-consumer:\n([\s\S]+?)(?=^ {2}quality:)/mu.exec(workflow)?.[1];
+  assert.ok(packedJob, 'a PR Chromium job must test the core tarballs');
+  assert.match(packedJob, /^ {4}needs: core$/mu);
+  assert.doesNotMatch(packedJob, /^ {4}if:/mu);
+  assert.match(packedJob, /artifact-ids: \$\{\{ needs\.core\.outputs\.candidate-artifact-id \}\}/u);
+  assert.match(packedJob, /node scripts\/release\/packed-consumer\.mjs/u);
+  assert.match(packedJob, /--sha256 "\$CANDIDATE_SHA256"/u);
+  assert.doesNotMatch(packedJob, /nx run|npm pack|candidate-cli\.mjs build/u);
+  const core = workflow.split(/^ {2}browser:/mu)[0];
+  assert.ok(core.indexOf('candidate-cli.mjs smoke') > core.indexOf('gates-tarballs.sh'));
+  assert.match(core, /path: \$\{\{ runner\.temp \}\}\/release-candidate\/candidate\.tar/u);
+  assert.match(workflow, /^ {4}needs: \[core, browser, packed-consumer\]$/mu);
+});

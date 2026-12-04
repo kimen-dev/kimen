@@ -531,12 +531,12 @@ export async function smokeWrapperConsumer({
   );
 }
 
-/**
- * Verifies the candidate archive against its digest, extracts its tarballs
- * and runs the clean-consumer smoke on them.
- */
-export async function smokeCandidate({ archivePath, expectedSha256, environment = {} }) {
-  const { manifest } = await verifyCandidate({ archivePath, expectedSha256, environment });
+/** Use the verified candidate's tarballs within an isolated scratch directory. */
+export async function withCandidateTarballs(
+  { archivePath, expectedSha256, environment = {}, verify = verifyCandidate },
+  work,
+) {
+  const { manifest } = await verify({ archivePath, expectedSha256, environment });
   const content = await mkdtemp(join(tmpdir(), 'kimen-consumer-candidate-'));
   try {
     await run('tar', ['-xf', archivePath, '-C', content], {
@@ -545,6 +545,15 @@ export async function smokeCandidate({ archivePath, expectedSha256, environment 
     const tarballs = new Map(
       manifest.packages.map(({ name, file }) => [name, join(content, file)]),
     );
+    return await work({ manifest, tarballs, content });
+  } finally {
+    await rm(content, { force: true, recursive: true });
+  }
+}
+
+/** Run the clean Node consumers on the exact candidate tarballs. */
+export function smokeCandidate(options) {
+  return withCandidateTarballs(options, async ({ manifest, tarballs }) => {
     const generative = await smokeGenerativeConsumer({ tarballs, version: manifest.version });
     const wrappers = {};
     for (const consumer of WRAPPER_CONSUMERS) {
@@ -555,7 +564,5 @@ export async function smokeCandidate({ archivePath, expectedSha256, environment 
       });
     }
     return { version: manifest.version, generative, wrappers };
-  } finally {
-    await rm(content, { force: true, recursive: true });
-  }
+  });
 }

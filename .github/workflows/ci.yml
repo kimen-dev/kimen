@@ -1,9 +1,8 @@
 # One required result: the `quality` job, green only when every part of the
 # suite that should run passed. The suite is split into jobs that run side by
-# side: `core` runs gates-core.sh, and the `browser` shards together run
-# gates-browser.sh chromium. That is exactly gates-suite.sh, the command that
-# defines local readiness, cut along its own two gates and the elements
-# suite's files so the slowest part sets the time, not the sum.
+# side: `core` builds and checks release tarballs, and the independent
+# `browser` shards split gates-browser.sh chromium. The packed consumer job
+# starts when core's candidate is ready and reuses the already built bytes.
 #
 # Each pull request and merge group is classified first
 # (scripts/gates/classify-ci-scope.mjs):
@@ -47,6 +46,9 @@ jobs:
     timeout-minutes: 35
     permissions:
       contents: read
+    outputs:
+      candidate-artifact-id: ${{ steps.candidate-upload.outputs.artifact-id }}
+      candidate-sha256: ${{ steps.candidate-smoke.outputs.sha256 }}
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -201,6 +203,26 @@ jobs:
       - name: Validate release tarballs
         run: bash scripts/gates/gates-tarballs.sh "$RUNNER_TEMP/release-candidate"
 
+      - name: Smoke the candidate in clean Node consumers
+        id: candidate-smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/release-candidate/candidate.tar"
+          sha256="$(sha256sum "$archive" | cut -d ' ' -f 1)"
+          node scripts/release/candidate-cli.mjs smoke --archive "$archive" --sha256 "$sha256"
+          printf 'sha256=%s\n' "$sha256" >>"$GITHUB_OUTPUT"
+
+      - name: Upload the checked tarballs
+        id: candidate-upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-release-candidate
+          path: ${{ runner.temp }}/release-candidate/candidate.tar
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
   # The browser gate of the suite, its elements files split in four: each
   # shard runs a quarter of them, and the last one also the Chromium-only
   # suites (scripts/gates/gates-browser.sh). In the affected scope a shard runs
@@ -338,11 +360,102 @@ jobs:
           KIMEN_BROWSER_SHARD: ${{ matrix.shard }}/4
         run: bash scripts/gates/gates-browser.sh chromium
 
+  packed-consumer:
+    name: browser (chromium packed consumer)
+    needs: core
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+            registry.npmjs.org:443
+            cdn.playwright.dev:443
+            playwright.azureedge.net:443
+            playwright.download.prss.microsoft.com:443
+            packages.microsoft.com:443
+            dl.google.com:443
+            azure.archive.ubuntu.com:80
+            storage.googleapis.com:443
+            archive.ubuntu.com:80
+            archive.ubuntu.com:443
+            security.ubuntu.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Allocate isolated writable caches
+        run: bash scripts/gates/cache-env.sh --github-env "$GITHUB_ENV"
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: packages/mcp-server/.node-version
+          cache: pnpm
+
+      - name: Install consumer test tools
+        run: pnpm install --frozen-lockfile
+
+      - name: Resolve the pinned Playwright version
+        id: playwright
+        run: >-
+          printf 'version=%s\n'
+          "$(node -p "require('./packages/elements/node_modules/playwright/package.json').version")"
+          >>"$GITHUB_OUTPUT"
+
+      - name: Restore Chromium
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+
+      - name: Install Chromium
+        run: pnpm --filter @kimen/elements exec playwright install --with-deps chromium
+
+      - name: Download the checked tarballs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.core.outputs.candidate-artifact-id }}
+          path: ${{ runner.temp }}/downloaded-candidate
+
+      - name: Run the packed Chromium consumer contract
+        env:
+          CANDIDATE_SHA256: ${{ needs.core.outputs.candidate-sha256 }}
+          KIMEN_BROWSER_ENGINE: chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache="$RUNNER_TEMP/consumer-cache"
+          mkdir -p "$cache/pnpm-prime" "$cache/xdg"
+          printf '%s\n' '{"private": true}' >"$cache/pnpm-prime/package.json"
+          npm cache add --cache "$cache/npm" @csstools/css-tokenizer@4.0.3
+          XDG_CACHE_HOME="$cache/xdg" pnpm --dir "$cache/pnpm-prime" --store-dir "$cache/pnpm-store" \
+            add --ignore-scripts --save-exact @csstools/css-tokenizer@4.0.3
+          node scripts/release/packed-consumer.mjs \
+            --archive "$RUNNER_TEMP/downloaded-candidate/candidate.tar" \
+            --sha256 "$CANDIDATE_SHA256" \
+            --cache-dir "$cache"
+
   # The one required result. It waits for every part and is green only when
   # each of them is; a part that was cancelled or skipped is not a pass. A
   # part with nothing to verify for a change still runs, and succeeds.
   quality:
-    needs: [core, browser]
+    needs: [core, browser, packed-consumer]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -359,6 +472,7 @@ jobs:
         env:
           CORE_RESULT: ${{ needs.core.result }}
           BROWSER_RESULT: ${{ needs.browser.result }}
+          PACKED_CONSUMER_RESULT: ${{ needs.packed-consumer.result }}
         run: |
-          printf 'core: %s\nbrowser: %s\n' "$CORE_RESULT" "$BROWSER_RESULT"
-          [ "$CORE_RESULT" = 'success' ] && [ "$BROWSER_RESULT" = 'success' ]
+          printf 'core: %s\nbrowser: %s\npacked consumer: %s\n' "$CORE_RESULT" "$BROWSER_RESULT" "$PACKED_CONSUMER_RESULT"
+          [ "$CORE_RESULT" = 'success' ] && [ "$BROWSER_RESULT" = 'success' ] && [ "$PACKED_CONSUMER_RESULT" = 'success' ]

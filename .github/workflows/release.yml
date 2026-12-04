@@ -3,8 +3,8 @@
 # mode, and build-candidate verifies that it points at protected main.
 #
 # The nightly schedule is that same dry run on main. PR and merge-queue CI
-# test Chromium and validate tarballs (ci.yml). The nightly run also
-# exercises Firefox, WebKit and the exact candidate in clean consumers.
+# test Chromium and the exact candidate in clean consumers (ci.yml).
+# The nightly run also exercises Firefox and WebKit.
 # This workflow is not a required
 # check: a red night blocks no pull request and no merge group. GitHub runs a
 # schedule on the default branch, never on a tag, so validate-core builds a

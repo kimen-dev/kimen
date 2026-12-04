@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -451,6 +451,42 @@ test('@spec:018-project-integrity-hardening S8 rejects guidance that imports reg
 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /defineCustomElement|registration.*call/iu);
+});
+
+test('@spec:018-project-integrity-hardening S8 the PR candidate runner rejects a broken shipped quickstart before launching a browser', async (t) => {
+  const generated = await readFile(join(repositoryRoot, 'packages/elements/llms.txt'), 'utf8');
+  const broken = generated.replace(/^defineKiButton\(\);$/mu, '');
+  assert.notEqual(broken, generated, 'the generated quickstart must contain the registration call');
+  const fixture = await createConsumerFixture(t, { guidance: broken, pageContractStyles: '' });
+  const files = [
+    { name: '@kimen/elements', file: basename(fixture.elementsTarball) },
+    { name: '@kimen/tokens', file: basename(fixture.tokensTarball) },
+  ];
+  const archivePath = join(fixture.root, 'candidate.tar');
+  const archive = spawnSync(
+    'tar',
+    ['-cf', archivePath, '-C', fixture.tarballs, ...files.map(({ file }) => file)],
+    { encoding: 'utf8' },
+  );
+  assert.equal(archive.status, 0, archive.stderr);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  await assert.rejects(
+    runPackedConsumer(
+      {
+        archivePath,
+        expectedSha256: 'a'.repeat(64),
+        cacheDirectory: join(fixture.root, 'packed-consumer-cache'),
+      },
+      {
+        verify: async (options) => {
+          assert.equal(options.archivePath, archivePath);
+          assert.equal(options.expectedSha256, 'a'.repeat(64));
+          return { manifest: { packages: files } };
+        },
+      },
+    ),
+    /must include a registration call to the imported defineCustomElement/u,
+  );
 });
 
 test('@spec:018-project-integrity-hardening S8 rejects a minified bare runtime import whose export target is absent', async (t) => {

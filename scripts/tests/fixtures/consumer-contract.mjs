@@ -132,6 +132,7 @@ export async function createConsumerFixture(
   t,
   {
     buttonModule = elementsModule,
+    guidance,
     importPath = '@kimen/elements/ki-button',
     includeRegistration = true,
     includeRuntime = true,
@@ -167,30 +168,32 @@ export async function createConsumerFixture(
 
   const documentedInstallCommands = installCommands ?? [`pnpm add ${installPackages.join(' ')}`];
 
-  const llmsText = [
-    '# @kimen/elements fixture',
-    '',
-    ...documentedInstallCommands.map((command) => `Install with \`${command}\`.`),
-    '',
-    'Register the component and load the default onmars theme:',
-    '',
-    '```ts',
-    `import { defineCustomElement as defineKiButton } from '${importPath}';`,
-    "import '@kimen/tokens/css';",
-    ...(pageContractStyles === null ? [] : ["import '@kimen/tokens/css/base';"]),
-    '',
-    ...(includeRegistration ? ['defineKiButton();'] : []),
-    '```',
-    '',
-    'Create the documented element after registration:',
-    '',
-    '```javascript',
-    javascriptSnippet,
-    '```',
-    '',
-    'The onmars tokens are the default theme.',
-    '',
-  ].join('\n');
+  const llmsText =
+    guidance ??
+    [
+      '# @kimen/elements fixture',
+      '',
+      ...documentedInstallCommands.map((command) => `Install with \`${command}\`.`),
+      '',
+      'Register the component and load the default onmars theme:',
+      '',
+      '```ts',
+      `import { defineCustomElement as defineKiButton } from '${importPath}';`,
+      "import '@kimen/tokens/css';",
+      ...(pageContractStyles === null ? [] : ["import '@kimen/tokens/css/base';"]),
+      '',
+      ...(includeRegistration ? ['defineKiButton();'] : []),
+      '```',
+      '',
+      'Create the documented element after registration:',
+      '',
+      '```javascript',
+      javascriptSnippet,
+      '```',
+      '',
+      'The onmars tokens are the default theme.',
+      '',
+    ].join('\n');
 
   await Promise.all([
     mkdir(fixture.consumer, { recursive: true }),
@@ -237,6 +240,8 @@ export async function createConsumerFixture(
         files: ['dist'],
         exports: {
           './css': './dist/tokens.css',
+          './css/core': './dist/tokens.css',
+          './css/ki-button': './dist/tokens.css',
           ...(pageContractStyles === null ? {} : { './css/base': './dist/base.css' }),
         },
       }),

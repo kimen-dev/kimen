@@ -33,9 +33,9 @@ test('the required result is green only when the core job and every browser shar
     readRepositoryFile('scripts/gates/gates-suite.sh'),
   ]);
   const job = (name) => {
-    const start = workflow.search(new RegExp(`^ {2}${name}:$`, 'mu'));
-    assert.notEqual(start, -1, `ci.yml must declare jobs.${name}`);
-    const rest = workflow.slice(start + 1);
+    const heading = [...workflow.matchAll(/^ {2}([\w-]+):$/gmu)].find(([, key]) => key === name);
+    assert.ok(heading, `ci.yml must declare jobs.${name}`);
+    const rest = workflow.slice(heading.index + 1);
     const end = rest.search(/^ {2}\S[^\n]*:$/mu);
     return end === -1 ? rest : rest.slice(0, end);
   };
@@ -63,16 +63,17 @@ test('the required result is green only when the core job and every browser shar
   );
   assert.match(browser, /^ {6}fail-fast: false$/mu);
 
-  // The required result waits for both, also when one fails, and passes only
+  // The required result waits for every job, also when one fails, and passes only
   // when each succeeded.
   const quality = job('quality');
-  assert.match(quality, /^ {4}needs: \[core, browser\]$/mu);
+  assert.match(quality, /^ {4}needs: \[core, browser, packed-consumer\]$/mu);
   assert.match(quality, /^ {4}if: always\(\)$/mu);
   assert.match(quality, /CORE_RESULT: \$\{\{ needs\.core\.result \}\}/u);
   assert.match(quality, /BROWSER_RESULT: \$\{\{ needs\.browser\.result \}\}/u);
+  assert.match(quality, /PACKED_CONSUMER_RESULT: \$\{\{ needs\.packed-consumer\.result \}\}/u);
   assert.match(
     quality,
-    /\[ "\$CORE_RESULT" = 'success' \] && \[ "\$BROWSER_RESULT" = 'success' \]/u,
+    /\[ "\$CORE_RESULT" = 'success' \] && \[ "\$BROWSER_RESULT" = 'success' \] && \[ "\$PACKED_CONSUMER_RESULT" = 'success' \]/u,
   );
 });
 
