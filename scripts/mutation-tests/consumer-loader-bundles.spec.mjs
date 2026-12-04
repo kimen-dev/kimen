@@ -473,6 +473,15 @@ describe('the loader bundle browser check', () => {
     expect(fake.state.closedBrowser).toBe(true);
   });
 
+  it('uses the prepared full Chromium binary for the loader probe', async () => {
+    const fake = fakePlaywright({ observation: hydrated, scripts: working });
+    await runLoaderBundleSmoke(
+      { bundles: await bundles(), engine: 'chromium' },
+      { playwright: fake.playwright },
+    );
+    expect(fake.state.launch).toEqual({ channel: 'chromium', headless: true });
+  });
+
   it.each([
     [
       'a request outside the bundle',

@@ -7,3 +7,8 @@ const requireFromElements = createRequire(
 export function loadElementsPlaywright() {
   return requireFromElements('playwright');
 }
+
+export function consumerBrowserLaunchOptions(engine) {
+  // Use the full Chromium binary that the browser gate and preflight check.
+  return engine === 'chromium' ? { channel: 'chromium', headless: true } : { headless: true };
+}

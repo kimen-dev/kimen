@@ -9,6 +9,13 @@ import { createRequire } from 'node:module';
 import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import {
+  consumerBrowserLaunchOptions,
+  loadElementsPlaywright,
+} from './lib/elements-playwright.mjs';
+
+export { loadElementsPlaywright as loadPlaywright };
+
 const repositoryRoot = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const origin = 'https://loader.kimen.invalid';
 
@@ -321,9 +328,6 @@ export function loaderBundleEvidence({
   return evidence;
 }
 
-export const loadPlaywright = () =>
-  createRequire(join(repositoryRoot, 'packages/elements/package.json'))('playwright');
-
 /**
  * Opens each bundle in `engine`, served alone at the root of its own origin,
  * and returns the evidence that it rendered ki-button from the component's
@@ -331,14 +335,14 @@ export const loadPlaywright = () =>
  */
 export async function runLoaderBundleSmoke(
   { bundles, engine },
-  { playwright = loadPlaywright(), timeout = 30_000 } = {},
+  { playwright = loadElementsPlaywright(), timeout = 30_000 } = {},
 ) {
   if (bundles.map(({ bundler }) => bundler).join() !== LOADER_BUNDLERS.join()) {
     fail(`expected one bundle from each of ${LOADER_BUNDLERS.join(', ')}`);
   }
   let browser;
   try {
-    browser = await playwright[engine].launch({ headless: true });
+    browser = await playwright[engine].launch(consumerBrowserLaunchOptions(engine));
   } catch (error) {
     fail(`${engine} could not launch from PLAYWRIGHT_BROWSERS_PATH: ${error.message}`);
   }

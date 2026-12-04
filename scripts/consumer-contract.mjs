@@ -20,7 +20,10 @@ import ts from 'typescript';
 
 import { testPackedAnimation } from './consumer-animation.mjs';
 import { bundleLoaderApplications, runLoaderBundleSmoke } from './consumer-loader-bundles.mjs';
-import { loadElementsPlaywright } from './lib/elements-playwright.mjs';
+import {
+  consumerBrowserLaunchOptions,
+  loadElementsPlaywright,
+} from './lib/elements-playwright.mjs';
 import { installLockedConsumer } from './release/consumer-install.mjs';
 
 const repositoryRoot = resolve(fileURLToPath(new URL('../', import.meta.url)));
@@ -959,7 +962,7 @@ export async function runBrowserSmoke(
   const browserType = playwright[engine];
   let browser;
   try {
-    browser = await browserType.launch({ headless: true });
+    browser = await browserType.launch(consumerBrowserLaunchOptions(engine));
   } catch (error) {
     fail(`${engine} could not launch from PLAYWRIGHT_BROWSERS_PATH: ${error.message}`);
   }
