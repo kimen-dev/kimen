@@ -70,14 +70,16 @@ trailing slashes, and include a port if the origin uses one.
 
 Install `@kimen/catalog` and `@kimen/emitter` and run the following as a
 browser module once the example’s markup is in the document.
-`{ extend: catalogData }` keeps the built-ins and rejects collisions. Omit
-that option for a standalone catalog. Registration returns a frozen catalog
-on success or structured issues on failure. The implementation uses a static
+The standalone catalog offers only the tag registered by this module. To
+offer built-ins as well, register those elements and load their token sheets
+in the host, then use `{ extend: catalogData }`. Registration returns a
+frozen catalog on success or structured issues on failure, including tag
+collisions when extending a catalog. The implementation uses a static
 shadow template and receives validated attributes and slot content. Keep
 accessibility and safe handling of input in the implementation you ship.
 
 ```js setup
-import { catalogData, createCatalog, preflightUiSpec, renderUiSpec } from '@kimen/catalog';
+import { createCatalog, preflightUiSpec, renderUiSpec } from '@kimen/catalog';
 import { catalogPrompt, uiSpecTool } from '@kimen/emitter';
 import { restrictCatalog, uiSpecTool as restrictedTool } from '@kimen/emitter/compact';
 import { catalogPrompt as restrictedPrompt } from '@kimen/emitter/prompt';
@@ -156,7 +158,7 @@ const entry = {
   ],
 };
 
-const registered = createCatalog({ components: { [tag]: entry } }, { extend: catalogData });
+const registered = createCatalog({ components: { [tag]: entry } });
 if (!registered.ok) throw new Error(JSON.stringify(registered.issues));
 const { catalog } = registered;
 

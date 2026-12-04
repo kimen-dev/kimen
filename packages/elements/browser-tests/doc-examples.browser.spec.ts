@@ -282,6 +282,38 @@ it('S3: renders the steps configured by the workflow example on load', async () 
   expect(await commands.auditDocExample(workflow.html, verifySteps)).toEqual([]);
 });
 
+it('S1 S2: guides/your-components offers an upgraded disclosure and projects authored slots', async () => {
+  const disclosure = examples.find(({ file }) => file.endsWith('/guides/your-components.mdx'));
+  if (!disclosure) throw new Error('Missing consumer disclosure example');
+
+  const verifyDisclosure = `
+    const offered = tool.artifact.inputSchema.$defs.node.anyOf;
+    if (offered.length !== 1 || offered[0].$ref !== '#/$defs/' + tag) {
+      throw new Error('The tool must offer only the registered disclosure');
+    }
+    if (!(standardSurface.firstElementChild instanceof ExampleDisclosure)) {
+      throw new Error('The advertised disclosure did not upgrade');
+    }
+
+    const authored = document.querySelector(tag);
+    const assigned = new Map(Array.from(authored.shadowRoot.querySelectorAll('slot'),
+      (slot) => [slot.name, slot.assignedElements()]));
+    const projectedNames = new Set();
+    for (const child of authored.children) {
+      if (!Object.hasOwn(entry.slots, child.slot) || !assigned.get(child.slot)?.includes(child)) {
+        throw new Error('The authored disclosure has an unrecognized or unprojected slot');
+      }
+      projectedNames.add(child.slot);
+    }
+    if (Object.keys(entry.slots).some((name) => !projectedNames.has(name))) {
+      throw new Error('The authored disclosure must exercise each declared slot');
+    }
+  `;
+  expect(
+    await commands.auditDocExample(disclosure.html, `${disclosure.setup}\n${verifyDisclosure}`),
+  ).toEqual([]);
+}, 20_000);
+
 it.each(examples)(
   'S1 S2 S3: $name',
   async ({ name, html, setup, file, block }) => {
