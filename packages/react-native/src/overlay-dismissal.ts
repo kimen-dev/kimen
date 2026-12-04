@@ -12,6 +12,7 @@ export function useOverlayDismissal<Reason>(
   open: boolean;
   openingId: number;
   close: (reason: Reason) => void;
+  isCurrent: () => boolean;
   restoration?: OverlayFocusRestoration;
 } {
   const [presentation, setPresentation] = useState<{
@@ -58,5 +59,5 @@ export function useOverlayDismissal<Reason>(
     }
   }, [requestedOpen, openingId, close, programmatic]);
 
-  return { ...presentation, close };
+  return { ...presentation, close, isCurrent: () => active.current === openingId };
 }

@@ -125,7 +125,7 @@ it('S4 S5 S6 S16 S17 distinguishes swipe, aborted gesture and disabled scrim', a
   await swipe(1, 25);
   const handle = screen.getByTestId('kimen-drawer-handle');
   await fireEvent(handle, 'touchStart', { nativeEvent: { pageX: 0, pageY: 0, identifier: 0 } });
-  await fireEvent(handle, 'touchCancel');
+  await fireEvent(handle, 'touchCancel', { nativeEvent: { identifier: 0 } });
   await fireEvent(handle, 'touchEnd', { nativeEvent: { pageX: 0, pageY: 80, identifier: 0 } });
   expect(close).not.toHaveBeenCalled();
   await swipe(2, 60);
@@ -136,6 +136,30 @@ it('S4 S5 S6 S16 S17 distinguishes swipe, aborted gesture and disabled scrim', a
   await swipe(5, 65);
   expect(close).toHaveBeenCalledTimes(2);
   expect(screen.queryByText(heading)).toBeNull();
+});
+
+it('S5 S6 S16 discards touch events across an animated inline Drawer reopen', async () => {
+  mockJavaScriptAnimations();
+  const closeB = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>();
+  const motion = { motion: true };
+  const sample = (open: boolean, onKiClose?: KiDrawerProps['onKiClose']) =>
+    drawer({ open, modal: false, placement: 'bottom', onKiClose });
+  const view = await renderOverlay(sample(true), motion);
+  const handle = () => screen.getByTestId('kimen-drawer-handle');
+  const start = { nativeEvent: { identifier: 0, pageX: 0, pageY: 0 } };
+  const end = { nativeEvent: { identifier: 0, pageX: 0, pageY: 80 } };
+
+  await fireEvent(handle(), 'touchStart', start);
+  const cancelA = handle().props.onTouchCancel as (event: typeof start) => void;
+  await view.rerender(overlayTheme(sample(false), motion));
+  await view.rerender(overlayTheme(sample(true, closeB), motion));
+  await fireEvent(handle(), 'touchEnd', end);
+  expect(closeB).not.toHaveBeenCalled();
+
+  await fireEvent(handle(), 'touchStart', start);
+  await act(() => { cancelA(start); });
+  await fireEvent(handle(), 'touchEnd', end);
+  expect(closeB.mock.calls).toEqual([[{ reason: 'swipe' }]]);
 });
 
 it('S9 S11 keeps the drawer panel opaque during its entrance slide', async () => {

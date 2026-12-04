@@ -50,12 +50,13 @@ export function KiDrawer(props: KiDrawerProps) {
   } = resolveKiDrawerProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-drawer');
   const { height, width } = useWindowDimensions();
-  const { close, open, openingId, restoration } = useOverlayDismissal<KiDrawerCloseReason>(
-    requested,
-    (reason) => onKiClose?.({ reason }),
-    'method',
-    restoreFocus,
-  );
+  const { close, open, openingId, restoration, isCurrent } =
+    useOverlayDismissal<KiDrawerCloseReason>(
+      requested,
+      (reason) => onKiClose?.({ reason }),
+      'method',
+      restoreFocus,
+    );
   const {
     present,
     opacity: progress,
@@ -67,7 +68,9 @@ export function KiDrawer(props: KiDrawerProps) {
     tokens['ki-motion-easing-standard'],
     true,
   );
-  const gesture = useRef<{ identifier: number; x: number; y: number } | null>(null);
+  const gesture = useRef<{ openingId: number; identifier: number; x: number; y: number } | null>(
+    null,
+  );
   const bottom = placement === 'bottom';
   const zero = tokens['ki-layout-spacing-zero'];
   const padding = tokens['ki-layout-spacing-md'];
@@ -117,22 +120,34 @@ export function KiDrawer(props: KiDrawerProps) {
           <View
             testID="kimen-drawer-handle"
             onTouchStart={({ nativeEvent }) => {
+              if (!isCurrent()) return;
               gesture.current = {
+                openingId,
                 identifier: nativeEvent.identifier,
                 x: nativeEvent.pageX,
                 y: nativeEvent.pageY,
               };
             }}
-            onTouchCancel={() => {
-              gesture.current = null;
+            onTouchCancel={({ nativeEvent }) => {
+              const start = gesture.current;
+              if (
+                isCurrent() &&
+                start?.openingId === openingId &&
+                start.identifier === nativeEvent.identifier
+              ) {
+                gesture.current = null;
+              }
             }}
             onTouchEnd={({ nativeEvent }) => {
               const start = gesture.current;
-              gesture.current = null;
               if (
-                start?.identifier === nativeEvent.identifier &&
-                isDownwardSwipe(nativeEvent.pageX - start.x, nativeEvent.pageY - start.y)
+                !isCurrent() ||
+                start?.openingId !== openingId ||
+                start.identifier !== nativeEvent.identifier
               )
+                return;
+              gesture.current = null;
+              if (isDownwardSwipe(nativeEvent.pageX - start.x, nativeEvent.pageY - start.y))
                 close('swipe');
             }}
             style={{
