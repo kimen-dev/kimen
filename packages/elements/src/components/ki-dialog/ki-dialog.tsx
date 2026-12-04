@@ -11,6 +11,7 @@ import { activeElementThroughShadow, focusThroughShadow } from '../../utils/shad
 import { isOutsideRect } from './ki-dialog.backdrop';
 import {
   isNativePlayer,
+  resolveDialogFocusTarget,
   resolveEntryFocusTarget,
   resolveFocusableTargets,
 } from './ki-dialog.focus';
@@ -462,12 +463,19 @@ export class KiDialog {
       return;
     }
 
-    const close = this.dialog.querySelector<HTMLButtonElement>('button[data-close]');
-    const confirm = this.dialog.querySelector<HTMLElement>('[data-confirm]:defined');
+    const close = resolveDialogFocusTarget(
+      this.dialog.querySelector('button[data-close]'),
+      this.dialog,
+    );
+    const confirm = resolveDialogFocusTarget(
+      this.dialog.querySelector('[data-confirm]:defined'),
+      this.dialog,
+    );
     const targets = resolveFocusableTargets(this.host, this.dialog, Boolean(close ?? confirm));
     // Measure before the browser resolves the next stop for this keystroke.
     if (this.body && this.syncBodyTabStop()) {
-      targets.unshift(this.body);
+      const body = resolveDialogFocusTarget(this.body, this.dialog);
+      if (body) targets.unshift(body);
     }
     if (close) {
       targets.unshift(close, ...(confirm ? [confirm] : []));
@@ -480,8 +488,7 @@ export class KiDialog {
       return;
     }
 
-    // Slotted actions are light DOM; the body is focused inside this shadow.
-    const active = this.host.shadowRoot?.activeElement ?? document.activeElement;
+    const active = activeElementThroughShadow(this.host.ownerDocument);
     const first = targets[0];
     const last = targets[targets.length - 1];
     if (!first || !last) {
@@ -491,19 +498,13 @@ export class KiDialog {
     // Focus on a native player may be on any of its own controls: wrapping
     // from it would skip them, so leaving it is the browser's modal trap's
     // call. The player is still a destination of the wraps below.
-    if (active && isNativePlayer(active)) {
-      return;
-    }
+    const boundary = event.shiftKey ? first : last;
+    if (active !== boundary || isNativePlayer(boundary)) return;
 
-    if (event.shiftKey && active === first) {
+    const target = event.shiftKey ? last : first;
+    target.focus();
+    if (target === active || activeElementThroughShadow(this.host.ownerDocument) !== active) {
       event.preventDefault();
-      focusThroughShadow(last);
-      return;
-    }
-
-    if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      focusThroughShadow(first);
     }
   };
 
@@ -595,10 +596,13 @@ export class KiDialog {
       const fullscreen = dialog.hasAttribute('data-fullscreen');
       const confirm = dialog.querySelector<HTMLElement>('[data-confirm]:defined');
       const target = resolveEntryFocusTarget(this.host, dialog, fullscreen || Boolean(confirm));
-      const fallback = confirm ?? dialog.querySelector<HTMLButtonElement>('button[data-close]');
+      const fallback = resolveDialogFocusTarget(
+        confirm ?? dialog.querySelector('button[data-close]'),
+        dialog,
+      );
       if (!target && fallback) {
         // Slotted custom fields may still be upgrading. Give them the entry window.
-        if (allowInternalFallback) focusThroughShadow(fallback);
+        if (allowInternalFallback) fallback.focus();
         return allowInternalFallback;
       }
       if (!target) {

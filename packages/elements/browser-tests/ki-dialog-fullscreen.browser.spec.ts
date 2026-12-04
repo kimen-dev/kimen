@@ -320,6 +320,48 @@ it('S7 S9 Shift+Tab reaches the last body control after the footer action loses 
   expect(document.activeElement).toBe(notes);
 });
 
+it('S7 S9 visits a focusable shadow host whose inner button is hidden', async () => {
+  const dialog = mount('always');
+  const host = Object.assign(document.createElement('div'), { tabIndex: 0 });
+  host.attachShadow({ mode: 'open' }).innerHTML =
+    '<span>Details</span><div hidden><button type="button">Unavailable</button></div>';
+  dialog.append(host);
+  await openDialog();
+  await expect.element(field()).toHaveFocus();
+
+  await userEvent.tab();
+  expect(document.activeElement).toBe(host);
+  await userEvent.tab();
+  expect(hasShadowFocus(dismiss().element())).toBe(true);
+  await userEvent.tab({ shift: true });
+  expect(document.activeElement).toBe(host);
+});
+
+it('S7 S9 Shift+Tab skips an action that loses its slot inside a footer layout', async () => {
+  const dialog = mount('always');
+  const layout = Object.assign(document.createElement('div'), { slot: 'footer' });
+  layout.attachShadow({ mode: 'open' }).innerHTML = '<slot name="action"></slot>';
+  const record = Object.assign(document.createElement('button'), {
+    slot: 'action',
+    tabIndex: 0,
+    textContent: 'Record',
+  });
+  layout.append(record);
+  dialog.append(layout);
+  await openDialog();
+  await expect.element(page.getByRole('button', { name: 'Record' })).toBeVisible();
+
+  record.slot = 'unexposed';
+  expect(record.assignedSlot).toBeNull();
+  expect(part(dialog, 'footer').hidden).toBe(false);
+
+  const close = dismiss().element() as HTMLElement;
+  close.focus();
+  expect(hasShadowFocus(close)).toBe(true);
+  await userEvent.tab({ shift: true });
+  await expect.element(field()).toHaveFocus();
+});
+
 it.each(['hidden', 'inert'])(
   'S7 S9 Shift+Tab skips a footer action under a %s ancestor',
   async (attribute) => {

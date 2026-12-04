@@ -7,22 +7,24 @@ export function resolveEntryFocusTarget(
   bodyFirst = false,
 ): HTMLElement | null {
   const focusable = resolveFocusableTargets(host, dialog, bodyFirst);
-  const chosen = focusable.find(hasAutofocus) ?? focusable[0] ?? null;
-  if (!chosen) {
-    return null;
-  }
-  // If the chosen action hosts its real control in a shadow root, focus that
-  // control directly — focusing the host is a no-op unless it delegates
-  // focus. The host stays the target for the Tab-wrap set; entry focus lands
-  // on the real control.
-  return shadowFocusTarget(chosen) ?? chosen;
+  return (
+    focusable.find((target) => {
+      const root = target.getRootNode();
+      return (
+        hasAutofocus(target) ||
+        (root instanceof ShadowRoot && host.contains(root.host) && hasAutofocus(root.host))
+      );
+    }) ??
+    focusable[0] ??
+    null
+  );
 }
 
 /**
  * Every focusable action inside the dialog, in document order — walking the
  * whole light-DOM subtree (not just direct children) so container-wrapped
- * actions are found, and treating a custom element whose shadow root holds a
- * focusable control (e.g. `ki-button`, `ki-alert`) as a single focus target.
+ * actions are found. A focusable host is a target itself. Other hosts can
+ * contribute their actual shadow control (e.g. `ki-button`, `ki-alert`).
  * Native `<dialog>` traps Tab across these; this set is what the
  * boundary-wrap and the entry assist operate on.
  */
@@ -34,25 +36,39 @@ export function resolveFocusableTargets(
   const targets: HTMLElement[] = [];
   const footer: HTMLElement[] = [];
   for (const el of host.querySelectorAll<HTMLElement>('*')) {
-    if (isDisabledOrHidden(el)) {
-      continue;
-    }
-    const control = shadowFocusTarget(el) ?? (isNativeFocusable(el) ? el : null);
-    if (control && reachesVisibleDialog(control, dialog)) {
+    const control = resolveDialogFocusTarget(el, dialog);
+    if (control) {
       const inFooter = bodyFirst && el.closest('[slot="footer"]')?.parentElement === host;
-      (inFooter ? footer : targets).push(el);
+      (inFooter ? footer : targets).push(control);
     }
   }
   return targets.concat(footer);
 }
 
-function reachesVisibleDialog(element: Element, dialog: HTMLDialogElement): boolean {
-  // A light-DOM child can stay under the host after it loses its slot.
-  for (let node: Element | null = element; node; node = overlayParent(node)) {
-    if (node.matches('[hidden], [inert]')) return false;
-    if (node === dialog) return true;
+export function resolveDialogFocusTarget(
+  element: HTMLElement | null,
+  dialog: HTMLDialogElement,
+): HTMLElement | null {
+  if (!element || isUnavailable(element)) return null;
+  const control = isNativeFocusable(element) ? element : shadowFocusTarget(element);
+  if (
+    !control ||
+    isUnavailable(control) ||
+    control.matches(':disabled') ||
+    !control.checkVisibility({ checkVisibilityCSS: true, contentVisibilityAuto: true }) ||
+    // Older WebKit builds can report an unslotted element as visible (264733).
+    !control.getClientRects().length
+  ) {
+    return null;
   }
-  return false;
+
+  // Inert controls still have boxes. Follow slot assignment until the modal,
+  // which escapes inertness inherited from outside it.
+  for (let node: Element | null = control; node; node = overlayParent(node)) {
+    if (node.hasAttribute('inert')) return null;
+    if (node === dialog) return control;
+  }
+  return null;
 }
 
 /** Focus stops rendered through a slot, including content forwarded by another component. */
@@ -69,7 +85,8 @@ export function resolveSlotFocusableTargets(slot: HTMLSlotElement): HTMLElement[
 
 function isFocusable(element: HTMLElement): boolean {
   return (
-    !isDisabledOrHidden(element) &&
+    !element.hidden &&
+    !isUnavailable(element) &&
     (isNativeFocusable(element) || shadowFocusTarget(element) !== null)
   );
 }
@@ -86,19 +103,18 @@ export function isNativePlayer(element: Element): boolean {
   );
 }
 
-function hasAutofocus(element: HTMLElement): boolean {
+function hasAutofocus(element: Element): boolean {
   const autofocus = (element as { autofocus?: unknown }).autofocus;
   return element.hasAttribute('autofocus') || autofocus === true;
 }
 
-function isDisabledOrHidden(element: HTMLElement): boolean {
+function isUnavailable(element: HTMLElement): boolean {
   return [
-    element.hidden,
     element.getAttribute('aria-hidden') === 'true',
-    element.getAttribute('tabindex') === '-1',
+    element.hasAttribute('tabindex') && element.tabIndex < 0,
     element.hasAttribute('disabled'),
     (element as { disabled?: unknown }).disabled === true,
-  ].some((flag) => flag === true);
+  ].some((flag) => flag);
 }
 
 function isNativeFocusable(element: HTMLElement): boolean {
@@ -115,5 +131,5 @@ function isNativeFocusable(element: HTMLElement): boolean {
   if (name === 'a' || name === 'area') {
     return element.hasAttribute('href');
   }
-  return isNativePlayer(element) || element.hasAttribute('tabindex');
+  return isNativePlayer(element) || element.tabIndex >= 0;
 }
