@@ -8,11 +8,13 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 
-import { packedTarballSize } from '../../../scripts/lib/packed-tarball-size.mjs';
 import { sizeGateEsbuild } from './page-weight.mjs';
 
 const { packageContentViolation } = await import(
   new URL('../../../scripts/lib/package-contents.mjs', import.meta.url).href
+);
+const { packedTarballSize } = await import(
+  new URL('../../../scripts/lib/packed-tarball-size.mjs', import.meta.url).href
 );
 const workspace = fileURLToPath(new URL('../../../', import.meta.url));
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));

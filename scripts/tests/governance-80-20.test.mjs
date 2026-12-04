@@ -38,7 +38,7 @@ test('PR Chromium wrapper coverage runs the complete wrapper suite with pinned R
   assert.match(step, /contains\(steps\.plan\.outputs\.suites, 'wrappers'\)/u);
   assert.match(step, /react@18\.3\.1 react-dom@18\.3\.1/u);
   assert.match(step, /export KIMEN_REACT_TEST_PEER_ROOT="\$react_fixture"/u);
-  assert.match(step, /^          pnpm --filter @kimen\/react run test-browser-wrapper$/mu);
+  assert.match(step, /^ {10}pnpm --filter @kimen\/react run test-browser-wrapper$/mu);
 });
 
 // The complete suite runs as parallel jobs, and `quality` is the result that
