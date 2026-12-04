@@ -486,7 +486,8 @@ Feature: Select
   after `ki-option` children change — MUST fall back to no selection (the
   placeholder state) without breaking rendering; after the fallback,
   reading `value` returns the empty string. An explicit empty HTML value or
-  React wrapper value selects the matching option once available. Omission
+  property write selects the matching option once available, including
+  when the property already reads the empty string. Omission
   leaves the placeholder and no submitted form entry (S34).
 - **FR-005**: A user commit MUST dispatch composed `input` and `change`
   events that cross the shadow boundary, with native-select parity;

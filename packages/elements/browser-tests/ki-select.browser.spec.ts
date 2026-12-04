@@ -166,6 +166,27 @@ describe('ki-select in a real browser', () => {
   });
 
   it.each([false, true])(
+    'S34 treats a same-empty bare property write as a request (late options: %s)',
+    async (late) => {
+      const { el, form } = await mountForm('', late ? '' : '<ki-option value="">All</ki-option>');
+      const changed = vi.fn();
+      el.addEventListener('change', changed);
+      el.addEventListener('input', changed);
+      expect(el.value).toBe('');
+      expect(valueText(el)).toBe('Choose a country');
+      expect(new FormData(form).has('country')).toBe(false);
+
+      el.value = '';
+      if (late) el.append(propertyOption('', 'All'));
+
+      await expect.poll(() => valueText(el)).toBe('All');
+      expect(new FormData(form).get('country')).toBe('');
+      expect(el.hasAttribute('value')).toBe(false);
+      expect(changed).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([false, true])(
     'S34 accepts an empty HTML value set after mount (late options: %s)',
     async (late) => {
       const options = '<ki-option value="">All</ki-option><ki-option value="fr">France</ki-option>';

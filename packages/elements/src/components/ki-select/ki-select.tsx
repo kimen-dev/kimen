@@ -343,7 +343,7 @@ export class KiSelect {
 
   componentDidLoad(): void {
     this.reconcileRoster();
-    this.applyReactEmptyValue();
+    this.applyEmptyValueRequest();
     this.syncValidity();
   }
 
@@ -371,7 +371,7 @@ export class KiSelect {
   }
 
   @Watch('data-ki-select-empty-value')
-  private applyReactEmptyValue(): void {
+  private applyEmptyValueRequest(): void {
     if (!this.listboxElement || !this.host.hasAttribute('data-ki-select-empty-value')) return;
     this.host.removeAttribute('data-ki-select-empty-value');
     this.selectByValue('');
@@ -558,7 +558,7 @@ export class KiSelect {
       // programmatic mutation is not a user-driven change.
       const current = this.roster[this.selectedIndex];
       if (current && current.value !== this.value) {
-        this.value = current.value;
+        this.projectValue(current.value);
         this.syncValidity();
       }
     } else {
@@ -596,11 +596,16 @@ export class KiSelect {
     // arrive. But once options have appeared, an unmatched value clears to ''
     // even if the roster was later emptied — the selection is gone (FR-004).
     if (!value || selected || this.roster.length > 0 || this.sawOptions) {
-      this.projecting = true;
-      this.value = selected?.value ?? '';
-      this.projecting = false;
+      this.projectValue(selected?.value ?? '');
     }
     this.syncValidity();
+  }
+
+  private projectValue(value: string): void {
+    if (this.value === value) return;
+    this.projecting = true;
+    this.value = value;
+    this.projecting = false;
   }
 
   private commit(index: number): void {
@@ -626,7 +631,7 @@ export class KiSelect {
     // The user's choice settles any request that was still waiting.
     this.pendingValue = undefined;
     this.customErrorWithdrawn = true;
-    this.value = option.value;
+    this.projectValue(option.value);
     this.userInvalid = false;
     this.syncValidity();
     this.host.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
