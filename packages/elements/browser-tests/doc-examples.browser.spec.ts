@@ -3,8 +3,10 @@ import { expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 import { axeKnownFindings } from './axe-known-findings';
 import { exampleCodeBlocks } from './doc-example-markdown';
+import { reactGuideFile, reactGuideFiles } from './doc-react-guide';
 
 const files = {
+  ...reactGuideFiles,
   ...import.meta.glob<string>('../src/components/*/usage/examples.md', {
     query: '?raw',
     import: 'default',
@@ -20,9 +22,10 @@ const examples = Object.entries(files)
   .sort(([first], [second]) => first.localeCompare(second))
   .flatMap(([path, markdown]) => {
     // No relative literal here: select-affected reads quoted ../ paths as inputs.
-    const file = path.includes('/animation/src/components/')
-      ? path.replace(/^\.\.\/\.\.\//u, 'packages/')
-      : path.replace(/^\.\.\//u, 'packages/elements/');
+    const file = path
+      .replace(/^\.\.\/src\//u, 'packages/elements/src/')
+      .replace(/^\.\.\/\.\.\/(?=animation\/)/u, 'packages/')
+      .replace(/^\.\.\/\.\.\/\.\.\/(?=site\/)/u, '');
     const blocks = exampleCodeBlocks(markdown);
     const setup = blocks
       .filter(({ lang, meta }) => lang === 'js' && meta === 'setup')
@@ -41,6 +44,7 @@ const examples = Object.entries(files)
 
 it('S1: discovers published HTML blocks', () => {
   expect(examples.length).toBeGreaterThan(0);
+  expect(examples.some(({ file }) => file === reactGuideFile)).toBe(true);
 });
 
 it('S3: every reviewed axe entry refers to a published HTML block', () => {

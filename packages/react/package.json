@@ -38,7 +38,7 @@
     "test-next-browser": "node scripts/test-next-browser.mjs",
     "prepare-next-fixture": "node scripts/prepare-next-fixture.mjs",
     "test": "vitest run --project react-wrapper-node",
-    "test-browser-wrapper": "vitest run --project react-wrapper-browser"
+    "test-browser-wrapper": "tsc -p tests/tsconfig.guide.json --pretty false && vitest run --project react-wrapper-browser --project react-guide-cold-cache-browser"
   },
   "dependencies": {
     "@kimen/elements": "workspace:*"
@@ -77,6 +77,11 @@
         "outputs": [
           "{projectRoot}/dist",
           "{projectRoot}/tsconfig.tsbuildinfo"
+        ]
+      },
+      "test-browser-wrapper": {
+        "dependsOn": [
+          "build"
         ]
       }
     }
