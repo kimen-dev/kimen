@@ -61,7 +61,7 @@ shadow DOM structure.
 | Core behavior | The component's reason to exist | rendered state / emitted event |
 | Keyboard path | Every pointer behavior has a keyboard equivalent (Art. V) | same outcome via keys |
 | Assistive-tech outcome | Name, role, state exposed/announced | accessibility tree content |
-| Form participation | ElementInternals: value submits, validity blocks, reset restores (Art. IV) | submitted form data |
+| Form participation | Native ownership or FACE gives one submission path, validity and reset (Art. IV) | submitted form data |
 | Theming | Token reassignment alone restyles (Art. VI) | computed visual under overridden token |
 
 N/A only with written justification in the spec's Scenario Family Coverage
@@ -191,6 +191,15 @@ Specify the contract, not the model. Assert the guardrail — "Then the rendered
 UI contains only components from the catalog", "Then only declared actions
 dispatch" — never "the AI generates exactly X". Scenarios touching the
 guardrail or security boundary require explicit founder confirmation.
+
+## Web SSR and progressive enhancement (Art. IV)
+
+Specify the script-free level, meaningful initial content, style and accessible
+semantics. State the native action or fallback in terms of user outcomes. For
+delayed upgrade, describe the existing edit or action in Given, use upgrade as
+the single When, and assert preserved focus and user state in Then. For native
+form ownership, cover early submission, validity, reset and one submission
+path after upgrade. Use the shared pattern IDs in spec 309.
 
 ## Native components (Art. II, Art. XII)
 

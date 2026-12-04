@@ -525,6 +525,45 @@ const NATIVE_AI_COMPOSITES_SHARED_DELTAS = {
   mcpServer: { raw: 283 },
 };
 
+// ToolCall disclosure and CodeBlock clipboard changes carry into the MCP bundles.
+// With bundled zlib, MCP Apps measures 1,988,413 B raw and MCP startup measures
+// 4,431,342 B raw and 757,201 B Brotli. Allow 64 B above each overrun.
+const TOOL_CALL_AND_CLIPBOARD_SHARED_DELTAS = {
+  mcpApps: { raw: 587 },
+  mcpServer: { raw: 739, brotli: 87 },
+};
+
+// ToolCall activation, reconnection and focus handling bring MCP Apps to
+// 1,988,748 B raw and MCP startup to 4,431,677 B raw with bundled zlib.
+// Keep 64 B above each measurement.
+const TOOL_CALL_DISCLOSURE_SHARED_DELTAS = {
+  mcpApps: { raw: 335 },
+  mcpServer: { raw: 335 },
+};
+
+// Click cancellation and focus restoration bring MCP Apps to 1,989,357 B
+// raw and MCP startup to 4,432,288 B raw with bundled zlib. Keep 64 B above
+// each measurement.
+const TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS = {
+  mcpApps: { raw: 609 },
+  mcpServer: { raw: 611 },
+};
+
+// With specs 306 and 307 merged, MCP Apps measures 356,314 B Brotli.
+// Keep 64 B above that measurement.
+const TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS = {
+  mcpApps: { brotli: 241 },
+};
+
+// Merging the forms and dialog fixes (#768) with these additions brings MCP
+// Apps to 477,187 B gzip and 356,816 B Brotli, and MCP startup to
+// 1,049,319 B gzip and 757,820 B Brotli with bundled zlib. Keep 64 B above
+// each combined measurement.
+const TOOL_CALL_FORMS_MERGE_SHARED_DELTAS = {
+  mcpApps: { gzip: 429, brotli: 137 },
+  mcpServer: { gzip: 383, brotli: 154 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -571,6 +610,11 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     FORMS_DIALOG_SELECT_SHARED_DELTAS,
     NATIVE_NAVIGATION_C_SHARED_DELTAS,
     NATIVE_AI_COMPOSITES_SHARED_DELTAS,
+    TOOL_CALL_AND_CLIPBOARD_SHARED_DELTAS,
+    TOOL_CALL_DISCLOSURE_SHARED_DELTAS,
+    TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS,
+    TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
+    TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

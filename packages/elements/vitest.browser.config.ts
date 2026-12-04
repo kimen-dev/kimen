@@ -13,6 +13,11 @@ import { followDocPagination } from './scripts/doc-pagination-browser-command.ts
 import { loaderBrowserPlugin } from './scripts/loader-browser-plugin.mjs';
 import { measureThemeFonts } from './scripts/measure-theme-fonts.ts';
 import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
+import {
+  ssrBadgePilot,
+  ssrFixturePlugin,
+  withIsolatedPage,
+} from './scripts/ssr-browser-command.ts';
 
 // The explicit .ts extension keeps this config importable by plain Node type
 // stripping (scripts/tests/browser-gates.test.mjs loads it without a bundler).
@@ -34,6 +39,8 @@ if (!supportedBrowsers.some((browser) => browser === configuredBrowser)) {
 
 const browser = configuredBrowser as SupportedBrowser;
 const pointerCapabilitySpec = 'browser-tests/pointer-capability.browser.spec.ts';
+const ssrPilotEnabled = process.env['KIMEN_SSR_PILOT'] === '1';
+const ssrBadgeSpec = 'browser-tests/ssr-badge.browser.spec.ts';
 const overlayArrowSpec = 'browser-tests/overlay-arrow-seam.browser.spec.ts';
 const browserSpecPatterns = (suffix: string): string[] =>
   ['browser-tests', 'src/components/ki-*'].map(
@@ -222,6 +229,7 @@ export default defineConfig({
     componentRegistrationPlugin({ includeAnimation: true }),
     siteAssetsPlugin(),
     loaderBrowserPlugin(),
+    ...(ssrPilotEnabled ? [ssrFixturePlugin()] : []),
   ],
   optimizeDeps: {
     // dist/components imports @stencil/core/internal/client at runtime.
@@ -256,6 +264,7 @@ export default defineConfig({
       commands: {
         auditDocExample,
         followDocPagination,
+        ssrBadgePilot,
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {
           const button = iframe.getByRole('button', { name, exact: true });
           const [download] = await Promise.all([
@@ -696,29 +705,24 @@ export default defineConfig({
           await page.mouse.move(0, 0);
         }),
         nativeAnchorWithoutJavaScript: defineBrowserCommand(async ({ page }, css: string) => {
-          const browser = page.context().browser();
-          if (browser === null) throw new Error('Expected a Playwright browser');
-          const context = await browser.newContext({
-            javaScriptEnabled: false,
-            colorScheme: 'light',
-          });
-          try {
-            const staticPage = await context.newPage();
-            await staticPage.setContent(`<!doctype html>
+          return withIsolatedPage(
+            page,
+            { javaScriptEnabled: false, colorScheme: 'light' },
+            async (staticPage) => {
+              await staticPage.setContent(`<!doctype html>
               <html lang="en"><title>Get started</title><style>${css}</style>
               <a href="#start" data-ki-button="primary">Start with your agents</a>
               <h1 id="start">Get started</h1>
               <script>document.querySelector('a').remove()</script></html>`);
-            const link = staticPage.getByRole('link', { name: 'Start with your agents' });
-            const appearance = await link.evaluate((element) => {
-              const style = getComputedStyle(element);
-              return [style.display, style.textDecorationLine, style.backgroundColor];
-            });
-            await link.click();
-            return { appearance, destination: new URL(staticPage.url()).hash };
-          } finally {
-            await context.close();
-          }
+              const link = staticPage.getByRole('link', { name: 'Start with your agents' });
+              const appearance = await link.evaluate((element) => {
+                const style = getComputedStyle(element);
+                return [style.display, style.textDecorationLine, style.backgroundColor];
+              });
+              await link.click();
+              return { appearance, destination: new URL(staticPage.url()).hash };
+            },
+          );
         }),
         setMousePressed: defineBrowserCommand(async ({ iframe, page }, selector: string | null) => {
           if (selector === null) {
@@ -742,6 +746,7 @@ export default defineConfig({
             ...browserSpecPatterns('*.dark'),
             ...browserSpecPatterns('*.motion'),
             ...inputDeviceSpecs,
+            ...(!ssrPilotEnabled ? [ssrBadgeSpec] : []),
             overlayArrowSpec,
             ...visualExcludes,
           ],

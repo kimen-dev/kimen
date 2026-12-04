@@ -77,6 +77,10 @@ export interface KiCodeBlockProps {
    */
   wrap?: boolean;
   /**
+   * Supply the application's clipboard writer. Throw or reject to report a failed copy. Omitting the writer reports a copy failure.
+   */
+  writeClipboard?: ((value: string) => void | Promise<void>) | undefined;
+  /**
    * Emitted after a successful clipboard write. Detail is `{ value: string }` with the exact copied source.
    */
   onKiCopy?: (detail: { value: string }) => void;
@@ -88,12 +92,6 @@ export interface KiCodeBlockProps {
    * Plain source text. Pass a string or adjacent text fragments.
    */
   children?: ReactNode;
-  /**
-   * Application-owned clipboard write. Throw or reject to report a failed copy.
-   *
-   * Supply the application’s clipboard writer for the copy action.
-   */
-  writeClipboard?: (value: string) => void | Promise<void>;
 }
 
 const KiCodeBlockDefaults = {
