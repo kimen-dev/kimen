@@ -249,6 +249,23 @@ it('S8 skips placement for unrelated DOM updates and stops sampling after close'
   }
 });
 
+it('S9 repositions an open popover when its gap changes', async () => {
+  const { popover, trigger } = await mount();
+  popover.style.setProperty('--ki-popover-gap', '8px');
+  await trigger.click();
+  await expect.element(dialog()).toBeVisible();
+  const popup = surface();
+  const anchor = required(fixture, '#filters').getBoundingClientRect();
+  const before = popup.getBoundingClientRect();
+  expect(before.top - anchor.bottom).toBeCloseTo(8);
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+  popover.style.setProperty('--ki-popover-gap', '24px');
+  await expect.poll(() => popup.getBoundingClientRect().top - anchor.bottom).toBeCloseTo(24);
+  expect(popup.getBoundingClientRect().width).toBeCloseTo(before.width);
+  expect(popup.getBoundingClientRect().height).toBeCloseTo(before.height);
+});
+
 it('S9 follows an override of the semantic surface', async () => {
   document.documentElement.style.setProperty('--ki-surface-raised', 'rgb(240, 246, 252)');
   const { trigger } = await mount();

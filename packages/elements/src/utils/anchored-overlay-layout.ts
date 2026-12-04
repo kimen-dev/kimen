@@ -1,6 +1,6 @@
 import type { OverlayPositioner } from './anchored-overlay';
 import { type OverlayPlacement, resolveOverlayPosition } from './anchored-overlay-position';
-import { trackOverlayPosition } from './anchored-overlay-tracker';
+import { overlayPlacementKey, trackOverlayPosition } from './anchored-overlay-tracker';
 
 type AnchorName = `--${string}`;
 
@@ -12,8 +12,15 @@ interface OverlayPositionOptions {
   anchorName?: AnchorName;
   /** The native popover invoker when CSS uses the implicit anchor. */
   source?: HTMLElement;
+  /** The component supplies its own measurement on each frame. */
+  externalFrames?: boolean;
   /** The resolved side and trigger centre relative to the popup's edges. */
-  onPosition?: (placement: OverlayPlacement, inlineCenter: number, blockCenter: number) => void;
+  onPosition?: (
+    placement: OverlayPlacement,
+    inlineCenter: number,
+    blockCenter: number,
+    anchor: DOMRectReadOnly,
+  ) => void;
 }
 
 /**
@@ -70,16 +77,18 @@ function movePopup(
   viewport: Window,
   options: OverlayPositionOptions,
   triggerRect: DOMRectReadOnly,
+  offset: number,
 ): void {
   const dir = viewport.getComputedStyle(anchor).direction === 'rtl' ? 'rtl' : 'ltr';
   const popupRect = popup.getBoundingClientRect();
+  const { clientWidth: width, clientHeight: height } = popup.ownerDocument.documentElement;
   const { x, y, effectivePlacement } = resolveOverlayPosition({
     placement: options.placement,
-    offset: typeof options.offset === 'function' ? options.offset(popup) : (options.offset ?? 0),
+    offset,
     dir,
     triggerRect,
     popupRect,
-    viewport: { width: viewport.innerWidth, height: viewport.innerHeight },
+    viewport: { width, height },
   });
   const name = options.anchorName;
   const source = options.source;
@@ -107,6 +116,7 @@ function movePopup(
       effectivePlacement,
       popupDirection === 'rtl' ? popupRect.width - center : center,
       triggerRect.top + triggerRect.height / 2 - y,
+      triggerRect,
     );
   }
 }
@@ -116,13 +126,24 @@ export function anchoredOverlayPosition(options: OverlayPositionOptions): Overla
   return (popup, trigger, view, onMove, onDisconnect) => {
     const originalLeft = popup.style.left;
     const originalTop = popup.style.top;
-    const stop = trackOverlayPosition(popup, trigger, view, onMove, onDisconnect, true);
+    const readGap = () =>
+      typeof options.offset === 'function' ? options.offset(popup) : (options.offset ?? 0);
+    const tracker = trackOverlayPosition(
+      popup,
+      trigger,
+      view,
+      onMove,
+      onDisconnect,
+      () => overlayPlacementKey(popup, trigger, view, readGap()),
+      options.externalFrames,
+    );
     return {
       update(bounds = trigger.getBoundingClientRect()) {
-        movePopup(popup, trigger, view, options, bounds);
+        movePopup(popup, trigger, view, options, bounds, readGap());
       },
+      sample: tracker.sample,
       cleanup() {
-        stop();
+        tracker.stop();
         popup.style.left = originalLeft;
         popup.style.top = originalTop;
       },

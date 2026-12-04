@@ -108,6 +108,19 @@ it('S2 shows plain-text provenance in a non-modal dialog and dismisses outside',
   await expect.element(dialog()).not.toBeInTheDocument();
 });
 
+it('S2 follows the current gap of an open explanation', async () => {
+  const label = mountLabel(explanation);
+  label.style.setProperty('--ki-ai-label-popover-gap', '8px');
+  await trigger().click();
+  await expect.element(dialog()).toBeVisible();
+  const popup = part(label, 'popover');
+  const anchor = part(label, 'trigger').getBoundingClientRect();
+  expect(popup.getBoundingClientRect().top - anchor.bottom).toBeCloseTo(8);
+
+  label.style.setProperty('--ki-ai-label-popover-gap', '24px');
+  await expect.poll(() => popup.getBoundingClientRect().top - anchor.bottom).toBeCloseTo(24);
+});
+
 it('S3 sends one revert request without changing or submitting the field', async () => {
   const label = mountLabel(explanation, true);
   label.slot = 'end';

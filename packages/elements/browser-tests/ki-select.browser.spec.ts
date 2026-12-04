@@ -842,6 +842,85 @@ describe('ki-select in a real browser', () => {
     },
   );
 
+  it('S32 keeps a wide managed list inside the scrollbar edges', async () => {
+    await page.viewport(500, 520);
+    const root = document.documentElement;
+    const scrollbar = document.createElement('style');
+    scrollbar.textContent = `:root { overflow: scroll; scrollbar-gutter: stable }
+      :root::-webkit-scrollbar { width: 15px; height: 15px }`;
+    document.head.append(scrollbar);
+    // Overlay-scrollbar environments can expose the whole viewport. Model a
+    // classic gutter on those engines so the placement assertion still runs.
+    const width = root.clientWidth < window.innerWidth ? root.clientWidth : window.innerWidth - 15;
+    const height =
+      root.clientHeight < window.innerHeight ? root.clientHeight : window.innerHeight - 15;
+    const scrollbarWidth = vi.spyOn(root, 'clientWidth', 'get').mockReturnValue(width);
+    const scrollbarHeight = vi.spyOn(root, 'clientHeight', 'get').mockReturnValue(height);
+    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+    try {
+      const options = Array.from(
+        { length: 28 },
+        (_, index) => `<ki-option>Country ${String(index)}</ki-option>`,
+      ).join('');
+      const el = await mountSelect(
+        `style="position:fixed;left:${String(width - 80)}px;top:48px;inline-size:70px;--ki-select-listbox-max-block-size:100vh;--ki-select-listbox-offset:8px"`,
+        options,
+      );
+      const control = trigger(el);
+      const panel = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+      if (!panel) throw new Error('missing listbox');
+      panel.style.minInlineSize = '180px';
+      control.click();
+      await expect.poll(() => panel.matches(':popover-open')).toBe(true);
+      const anchor = control.getBoundingClientRect();
+      const box = panel.getBoundingClientRect();
+      expect(box.width).toBeGreaterThan(anchor.width);
+      expect(box.right).toBeCloseTo(width);
+      expect(box.bottom).toBeLessThanOrEqual(height + 0.5);
+      expect(Number.parseFloat(getComputedStyle(panel).maxBlockSize)).toBeCloseTo(
+        height - anchor.bottom - 8,
+      );
+    } finally {
+      supports.mockRestore();
+      scrollbarHeight.mockRestore();
+      scrollbarWidth.mockRestore();
+      scrollbar.remove();
+      cleanup();
+      await page.viewport(414, 896);
+    }
+  });
+
+  it('S17 S32 repositions the open managed list when the gap or direction changes', async () => {
+    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+    try {
+      const el = await mountSelect(
+        'style="position:fixed;left:100px;top:56px;inline-size:90px;--ki-select-listbox-offset:8px"',
+      );
+      const control = trigger(el);
+      const panel = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+      if (!panel) throw new Error('missing listbox');
+      panel.style.minInlineSize = '170px';
+      control.click();
+      await expect.poll(() => panel.matches(':popover-open')).toBe(true);
+      const anchor = control.getBoundingClientRect();
+      const box = panel.getBoundingClientRect();
+      expect(box.left).toBeCloseTo(anchor.left);
+      expect(box.top - anchor.bottom).toBeCloseTo(8);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+      el.style.setProperty('--ki-select-listbox-offset', '24px');
+      await expect.poll(() => panel.getBoundingClientRect().top - anchor.bottom).toBeCloseTo(24);
+      el.dir = 'rtl';
+      await expect.poll(() => panel.getBoundingClientRect().right).toBeCloseTo(anchor.right);
+      expect(control.getBoundingClientRect().toJSON()).toEqual(anchor.toJSON());
+      expect(panel.getBoundingClientRect().width).toBeCloseTo(box.width);
+      expect(panel.getBoundingClientRect().height).toBeCloseTo(box.height);
+    } finally {
+      supports.mockRestore();
+      cleanup();
+    }
+  });
+
   it('S32 flips an open managed list after a sibling expands without scrolling', async () => {
     await page.viewport(480, 520);
     const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
