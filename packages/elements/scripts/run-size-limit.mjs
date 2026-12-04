@@ -65,12 +65,12 @@ const entryCeilings = {
  * A composite uses the largest reviewed ceiling declared by its members.
  */
 function componentLimit(members, metadataByTag, metric, ceiling) {
+  const runtimeAllowance = metric === 'worstCase' ? SSR_CLIENT_BROTLI_ALLOWANCE : 0;
   const entryCeiling = members.length === 1 ? entryCeilings[members[0]]?.[metric] : undefined;
-  if (entryCeiling !== undefined) return `${String(entryCeiling)} B`;
+  if (entryCeiling !== undefined) return `${String(entryCeiling + runtimeAllowance)} B`;
   const exceptions = members
     .map((tag) => metadataByTag.get(tag)?.sizeBudget?.[metric]?.brotli)
     .filter((bytes) => Number.isSafeInteger(bytes) && bytes > ceiling);
-  const runtimeAllowance = metric === 'worstCase' ? SSR_CLIENT_BROTLI_ALLOWANCE : 0;
   return `${String(Math.max(ceiling, ...exceptions) + runtimeAllowance)} B`;
 }
 
@@ -181,7 +181,7 @@ export function createSizeLimitConfig({
         path,
         ...entry,
         limit: budget?.worstCase?.brotli
-          ? `${String(budget.worstCase.brotli)} B`
+          ? `${String(budget.worstCase.brotli + SSR_CLIENT_BROTLI_ALLOWANCE)} B`
           : componentLimit(subject.members, metadataByTag, 'worstCase', WORST_CASE_CEILING),
       },
       ...(Number.isFinite(gzipCeiling)

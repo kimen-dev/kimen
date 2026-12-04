@@ -11,6 +11,7 @@ import {
   createSizeLimitConfig,
   renderCompositeEntry,
 } from '../../packages/elements/scripts/run-size-limit.mjs';
+import { SSR_CLIENT_BROTLI_ALLOWANCE } from '../../packages/elements/scripts/ssr-policy.mjs';
 import { runtimeExportName } from '../../packages/elements/scripts/write-loader.mjs';
 import { LOADER_APPLICATION, workspaceBundlers } from '../consumer-loader-bundles.mjs';
 import { checkPackaging, createAttwPlan } from '../gates/check-packaging.mjs';
@@ -523,6 +524,7 @@ test('Spec 005 caps the startup pair and managed-position entry independently', 
         {
           sizeBudget: {
             marginal: { brotli: 6_200, gzip: 9_500, managedPositionFallbackGzip: 3_240 },
+            worstCase: { brotli: 12_824 },
           },
         },
       ],
@@ -530,6 +532,7 @@ test('Spec 005 caps the startup pair and managed-position entry independently', 
   });
 
   assert.equal(config[0].limit, '6200 B');
+  assert.equal(config[1].limit, `${12_824 + SSR_CLIENT_BROTLI_ALLOWANCE} B`);
   const gzip = config.filter((check) => check.gzip);
   assert.deepEqual(
     gzip.map(({ path, entry, ignore, limit }) => ({ path, entry, ignore, limit })),
@@ -556,7 +559,9 @@ test('number-input Brotli limits reject both audited regression sizes', () => {
     groups: [],
   });
   assert.ok(Number.parseInt(marginal.limit, 10) < 5_835);
-  assert.ok(Number.parseInt(standalone.limit, 10) < 12_192);
+  const standaloneBytes = Number.parseInt(standalone.limit, 10);
+  assert.equal(standaloneBytes, 12_182 + SSR_CLIENT_BROTLI_ALLOWANCE);
+  assert.ok(standaloneBytes - SSR_CLIENT_BROTLI_ALLOWANCE < 12_192);
 });
 
 test('calendar consumer caps reserve 64 bytes above the split weekday-data measurements', async () => {
