@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { chromium, firefox, webkit } from 'playwright';
-import { browserLaunchOptions } from '../../../scripts/lib/elements-playwright.mjs';
+
+const browserHarness = new URL('../../../scripts/lib/elements-playwright.mjs', import.meta.url);
+const { browserLaunchOptions } = await import(browserHarness.href);
 
 async function checkFormDefaults(page) {
   const form = page.locator('#native-form');
