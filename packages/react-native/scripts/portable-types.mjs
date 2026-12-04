@@ -146,8 +146,36 @@ export function portableTypes(tag, syntax, declaration, imports) {
     if (previous?.node === node) return;
     if (previous) throw new Error(`${tag}: portable declaration collision for ${name}`);
     const source = node.getSourceFile();
-    const text = node.getText();
-    const start = node.name.getStart(source) - node.getStart(source);
+    const offset = node.getStart(source);
+    let text = node.getText();
+    const substitutions = [];
+    function collect(child) {
+      // Inline a declared tuple for a type query. Public native signatures can
+      // retain the exact union without exposing a web runtime constant.
+      if (ts.isTypeQueryNode(child) && ts.isIdentifier(child.exprName)) {
+        const { node: binding } = lookup(resolved.context, child.exprName.text);
+        const type = ts.isVariableDeclaration(binding) && binding.type;
+        if (
+          type &&
+          ts.isTypeOperatorNode(type) &&
+          type.operator === ts.SyntaxKind.ReadonlyKeyword &&
+          ts.isTupleTypeNode(type.type) &&
+          type.type.elements.every(ts.isLiteralTypeNode)
+        ) {
+          substitutions.push({
+            start: child.getStart(source) - offset,
+            end: child.getEnd() - offset,
+            type: `(${type.getText()})`,
+          });
+        }
+      }
+      ts.forEachChild(child, collect);
+    }
+    collect(node);
+    for (const substitution of substitutions.reverse()) {
+      text = text.slice(0, substitution.start) + substitution.type + text.slice(substitution.end);
+    }
+    const start = node.name.getStart(source) - offset;
     const renamed = text.slice(0, start) + name + text.slice(start + node.name.getWidth(source));
     const statement = ts.isVariableDeclaration(node)
       ? `declare const ${renamed};`
@@ -155,7 +183,8 @@ export function portableTypes(tag, syntax, declaration, imports) {
         ? renamed
         : `export ${renamed}`;
     chosen.set(name, { node, statement });
-    for (const dependency of references(node, imports)) add(dependency, resolved.context);
+    for (const dependency of references(parse('portable.ts', statement), imports))
+      add(dependency, resolved.context);
   }
 
   const entry = scope(join(root, declaration));
