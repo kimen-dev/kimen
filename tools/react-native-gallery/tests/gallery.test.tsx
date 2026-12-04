@@ -151,6 +151,14 @@ async function openComponent(tag: string) {
   await fireEvent.press(screen.getByRole('button', { name: tag }));
 }
 
+async function confirmModalPresentation() {
+  const [modal] = screen.container.queryAll(
+    ({ type, props }) => type === 'Modal' && props['visible'] === true,
+  );
+  if (!modal) throw new Error('Expected the gallery example to present a native modal');
+  await fireEvent(modal, 'show');
+}
+
 it.each([
   ['ki-dialog', 'Confirm changes'],
   ['ki-drawer', 'Share incident'],
@@ -164,6 +172,7 @@ it.each([
   expect(style?.minHeight).toBeGreaterThanOrEqual(44);
   expect(style?.minWidth).toBeGreaterThanOrEqual(44);
   await fireEvent.press(opener());
+  await confirmModalPresentation();
   expect(screen.getByText(heading)).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
   await act(async () => {
@@ -397,6 +406,7 @@ it.each(['Cancel', 'Confirm'])(
     await render(<Gallery />);
     await openComponent('ki-dialog');
     await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+    await confirmModalPresentation();
     await fireEvent.press(screen.getByRole('button', { name }));
     await act(async () => {
       await jest.runAllTimersAsync();
