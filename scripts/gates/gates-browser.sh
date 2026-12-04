@@ -61,7 +61,9 @@ affected @kimen/elements && SUITES+=(elements)
 if [ "$SHARD_INDEX" = "$SHARD_COUNT" ] && { affected @kimen/animation || affected @kimen/tokens; }; then
   SUITES+=(animation)
 fi
-if [ "$SHARD_INDEX" = "$SHARD_COUNT" ] && { affected @kimen/react || affected @kimen/elements; }; then
+if [ "$SHARD_INDEX" = "$SHARD_COUNT" ] && {
+  affected @kimen/react || affected @kimen/elements || affected @kimen/next-browser-fixture
+}; then
   SUITES+=(next-ssr)
 fi
 AFFECTED_WRAPPERS=()
