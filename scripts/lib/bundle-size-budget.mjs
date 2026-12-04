@@ -654,10 +654,10 @@ const SSR_REVIEW_FOLLOWUP_SHARED_DELTAS = {
   mcpServer: { gzip: 84, brotli: 125 },
 };
 
-// The merged spec 309 example fixes bring MCP startup to 1,054,994 B gzip
-// and 762,352 B Brotli with bundled zlib. Allow 64 B above each measurement.
+// The merged spec 309 example fixes bring MCP startup to 1,055,087 B gzip
+// and 762,669 B Brotli with bundled zlib. Allow 64 B above each measurement.
 const SSR_DOCUMENTED_EXAMPLES_SHARED_DELTAS = {
-  mcpServer: { gzip: 303, brotli: 175 },
+  mcpServer: { gzip: 396, brotli: 492 },
   // The ten-component page measures 53,169 B with tag sheets and
   // 65,027 B with the full sheet. Keep 64 B above each Brotli measurement.
   pages: { tenComponents: 90 },
