@@ -5,7 +5,8 @@ import '#kimen-glyph/check';
 import '#kimen-glyph/circle-alert';
 import '#kimen-glyph/copy';
 
-import { contentItems, plainText } from './ai-content.js';
+import { readAccessibleContent } from './accessible-name.js';
+import { contentItems } from './ai-content.js';
 import { Control, controlSize, controlVariant } from './control.js';
 import { useCopyFeedback } from './copy-feedback.js';
 import { resolveKiCopyButtonProps } from './generated/ki-copy-button.js';
@@ -24,7 +25,7 @@ export function KiCopyButton(props: KiCopyButtonProps): ReactElement {
   const { tokens, typography, theme } = useComponentTheme('ki-button', 'ki-copy-button', 'ki-icon');
   const { copy, feedback } = useCopyFeedback(resolved);
   const children = contentItems(resolved.children);
-  const text = plainText(resolved.children).trim();
+  const { text } = readAccessibleContent(resolved.children);
   const visible = text !== '' || children.some((child) => typeof child === 'object');
   const label = text || resolved.label.trim() || defaults.label;
   const size = controlSize(resolved.size);
