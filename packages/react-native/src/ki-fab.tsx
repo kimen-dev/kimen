@@ -6,7 +6,7 @@ import { FabControl, FabPosition } from './fab-control.js';
 import { feedbackText } from './feedback-announcement.js';
 import type { KiFabProps } from './generated/ki-fab.js';
 import { resolveKiFabProps } from './generated/ki-fab.js';
-import { navigateNative } from './navigation.js';
+import { allowsNavigation, navigateNative } from './navigation.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiFabProps } from './generated/ki-fab.js';
@@ -64,7 +64,7 @@ export function KiFab(props: KiFabProps) {
         extended={extended && (!collapseOnScroll || !collapsed)}
         role={destination ? 'link' : 'button'}
         onActivate={() => {
-          if (destination) navigateNative(destination, route);
+          if (destination && allowsNavigation(onClick)) navigateNative(destination, route);
           onClick?.();
         }}
       />

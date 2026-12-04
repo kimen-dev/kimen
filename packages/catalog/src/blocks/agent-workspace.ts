@@ -1,3 +1,4 @@
+import { clonePlain } from '../plain-clone.js';
 import * as z from 'zod/mini';
 
 import type { UiSpecNode } from '../validate.js';
@@ -223,7 +224,7 @@ export const agentWorkspaceBlock = /* @__PURE__ */ defineBlock(schema, (data, co
           props: { position: 45, 'handle-label': data.resizeLabel },
           slots: { start: [chat], end: [result] },
         });
-  const sheetPreview = structuredClone(preview);
+  const sheetPreview = clonePlain(preview);
   return shell(context, data.title, 'agent-workspace', [
     header(context, data.title),
     pane,
@@ -232,7 +233,7 @@ export const agentWorkspaceBlock = /* @__PURE__ */ defineBlock(schema, (data, co
       slots: {
         '': [artifact('sheet-artifact', part(context, 'sheet-preview', sheetPreview))],
         footer: [
-          ...structuredClone(tools),
+          ...clonePlain(tools),
           node('ki-button', [item.closeLabel], {
             size: 'sm',
             type: 'button',

@@ -138,3 +138,17 @@ Feature: ki-code-block presents a source snippet with syntax and copy controls
     Given a copyable code block beside a quaternary button
     When the person compares the controls at rest and while hovering each one
     Then both controls use the same foreground, fill, border and shadow at each state
+
+  # S22
+  Scenario: Copy source through the application clipboard writer
+    Given a numbered snippet with an application-supplied clipboard writer
+    When the reader activates Copy code
+    Then the writer receives the exact source once
+    And the copy control confirms success once
+
+  # S23
+  Scenario: Report a rejected application clipboard write
+    Given a snippet whose application clipboard writer rejects the write
+    When the reader activates Copy code
+    Then the control announces the failure and reports it once
+    And the browser clipboard receives no write

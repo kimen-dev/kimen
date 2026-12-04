@@ -96,3 +96,17 @@ Feature: ki-copy-button copies text and confirms the result in place
     Given a copy button configured with a route icon
     When the person copies the path successfully
     Then the route icon gives way to the success check
+
+  # S13
+  Scenario: Copy the current value through the application clipboard writer
+    Given a copy button with a value and an application-supplied clipboard writer
+    When the reader activates Copy
+    Then the supplied writer receives the exact value once
+    And the copy control confirms success once
+
+  # S14
+  Scenario: Report an application clipboard failure
+    Given a copy button whose application clipboard writer fails
+    When the reader activates Copy
+    Then the control announces the failure and reports it once
+    And the browser clipboard receives no write

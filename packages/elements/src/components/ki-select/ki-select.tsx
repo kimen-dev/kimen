@@ -574,6 +574,8 @@ export class KiSelect {
     if (this.selectedIndex === index) {
       return;
     }
+    this.triggerElement?.setAttribute('aria-expanded', 'false');
+    this.triggerElement?.removeAttribute('aria-activedescendant');
     this.selectedIndex = index;
     // The user's choice settles any request that was still waiting.
     this.pendingValue = '';
@@ -710,6 +712,19 @@ export class KiSelect {
     const selected = this.selectedOption;
     const displayValue = selected?.label ?? this.placeholder;
     const activeId = this.open ? this.roster[this.highlightedIndex]?.id : undefined;
+    // A listener can reopen during the commit before Stencil renders the
+    // collapsed state. Repair the imperative update if the rendered values
+    // stayed the same and Stencil skipped writing them.
+    const triggerRef =
+      this.open && this.triggerElement?.ariaExpanded === 'false'
+        ? (element?: HTMLButtonElement) => {
+            this.setTriggerRef(element);
+            if (element?.ariaExpanded === 'false') {
+              element.ariaExpanded = 'true';
+              if (activeId) element.setAttribute('aria-activedescendant', activeId);
+            }
+          }
+        : this.setTriggerRef;
     const messages = {
       help: fieldText(this.helpText),
       error: this.userInvalid ? this.message : '',
@@ -724,7 +739,7 @@ export class KiSelect {
         </label>
         <button
           key="trigger"
-          ref={this.setTriggerRef}
+          ref={triggerRef}
           id={this.triggerId}
           part="trigger"
           type="button"

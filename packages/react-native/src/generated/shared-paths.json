@@ -40,8 +40,14 @@
       "#kimen-shared/keyboard-intent": [
         "../../../elements/src/utils/keyboard-intent.ts"
       ],
+      "#kimen-shared/ki-ai-label-provenance": [
+        "../../../elements/src/components/ki-ai-label/ki-ai-label.provenance.ts"
+      ],
       "#kimen-shared/ki-alert-tone": [
         "../../../elements/src/components/ki-alert/ki-alert.tone.ts"
+      ],
+      "#kimen-shared/ki-audio-media": [
+        "../../../elements/src/components/ki-audio/ki-audio.media.ts"
       ],
       "#kimen-shared/ki-avatar-group-roster": [
         "../../../elements/src/components/ki-avatar-group/ki-avatar-group.roster.ts"
@@ -66,6 +72,9 @@
       ],
       "#kimen-shared/ki-chip-group-keyboard": [
         "../../../elements/src/components/ki-chip-group/ki-chip-group.keyboard.ts"
+      ],
+      "#kimen-shared/ki-citation-disclosure": [
+        "../../../elements/src/components/ki-citation/ki-citation.disclosure.ts"
       ],
       "#kimen-shared/ki-code-block-behavior": [
         "../../../elements/src/components/ki-code-block/ki-code-block.behavior.ts"
@@ -118,6 +127,9 @@
       "#kimen-shared/ki-fab-scroll": [
         "../../../elements/src/components/ki-fab/ki-fab.scroll.ts"
       ],
+      "#kimen-shared/ki-file-card-format": [
+        "../../../elements/src/components/ki-file-card/ki-file-card.format.ts"
+      ],
       "#kimen-shared/ki-filter-bar-state": [
         "../../../elements/src/components/ki-filter-bar/ki-filter-bar.state.ts"
       ],
@@ -138,6 +150,15 @@
       ],
       "#kimen-shared/ki-indicator-position": [
         "../../../elements/src/components/ki-indicator/ki-indicator.position.ts"
+      ],
+      "#kimen-shared/ki-markdown-behavior": [
+        "../../../elements/src/components/ki-markdown/ki-markdown.behavior.ts"
+      ],
+      "#kimen-shared/ki-markdown-inline": [
+        "../../../elements/src/components/ki-markdown/ki-markdown.inline.ts"
+      ],
+      "#kimen-shared/ki-markdown-routing": [
+        "../../../elements/src/components/ki-markdown/ki-markdown.routing.ts"
       ],
       "#kimen-shared/ki-menu-selection": [
         "../../../elements/src/components/ki-menu/ki-menu.selection.ts"
@@ -277,6 +298,12 @@
       "#kimen-shared/ki-tooltip-rich-text": [
         "../../../elements/src/components/ki-tooltip/ki-tooltip.rich-text.ts"
       ],
+      "#kimen-shared/ki-transcript-model": [
+        "../../../elements/src/components/ki-transcript/ki-transcript.model.ts"
+      ],
+      "#kimen-shared/ki-transcript-playback": [
+        "../../../elements/src/components/ki-transcript/ki-transcript.playback.ts"
+      ],
       "#kimen-shared/ki-tree-item-loading": [
         "../../../elements/src/components/ki-tree-item/ki-tree-item.loading.ts"
       ],
@@ -335,7 +362,7 @@
         "../../../elements/src/utils/typeahead.ts"
       ],
       "#kimen-shared/url-scheme": [
-        "../../../elements/src/utils/url-scheme.ts"
+        "../../../elements/src/utils/url-scheme.native.ts"
       ],
       "#kimen-shared/chart-bar-list": [
         "../../../elements/src/components/ki-chart/chart-bar-list.ts"
@@ -381,6 +408,27 @@
       ],
       "#kimen-shared/table-sort": [
         "../../../elements/src/components/ki-table/ki-table.sort.ts"
+      ],
+      "#kimen-shared/catalog-prepare": [
+        "../../../catalog/src/prepare.ts"
+      ],
+      "#kimen-shared/catalog-action-budget": [
+        "../../../catalog/src/action-budget.ts"
+      ],
+      "#kimen-shared/catalog-action-detail": [
+        "../../../catalog/src/action-detail.ts"
+      ],
+      "#kimen-shared/catalog-action-payload": [
+        "../../../catalog/src/action-payload.ts"
+      ],
+      "#kimen-shared/catalog-structure": [
+        "../../../catalog/src/generated/catalog-structure.ts"
+      ],
+      "#kimen-shared/catalog-validate": [
+        "../../../catalog/src/validate.ts"
+      ],
+      "#kimen-shared/catalog-chart-props": [
+        "../../../catalog/src/chart-props.ts"
       ],
       "#kimen-glyph/*": [
         "../../../elements/icons/*.js"
@@ -739,6 +787,21 @@
       "@kimen/react-native/theme/onmars/ki-wizard-step": [
         "./tokens/onmars/ki-wizard-step.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-ai-label": [
+        "./tokens/onmars/ki-ai-label.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-citation": [
+        "./tokens/onmars/ki-citation.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-file-card": [
+        "./tokens/onmars/ki-file-card.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-markdown": [
+        "./tokens/onmars/ki-markdown.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-transcript": [
+        "./tokens/onmars/ki-transcript.ts"
+      ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
       ],
@@ -1092,6 +1155,21 @@
       ],
       "@kimen/react-native/theme/material3/ki-wizard-step": [
         "./tokens/material3/ki-wizard-step.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-ai-label": [
+        "./tokens/material3/ki-ai-label.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-citation": [
+        "./tokens/material3/ki-citation.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-file-card": [
+        "./tokens/material3/ki-file-card.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-markdown": [
+        "./tokens/material3/ki-markdown.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-transcript": [
+        "./tokens/material3/ki-transcript.ts"
       ]
     }
   }

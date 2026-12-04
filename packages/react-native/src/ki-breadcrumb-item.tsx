@@ -2,11 +2,12 @@ import { use, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { passiveAccessibility } from './ai-passive-focus.js';
 import { BreadcrumbItemContext, breadcrumbItem } from './breadcrumb-item-context.js';
 import { resolveKiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
 import type { KiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
-import { navigateNative } from './navigation.js';
+import { allowsNavigation, navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
@@ -58,7 +59,7 @@ export function KiBreadcrumbItem(props: KiBreadcrumbItemProps) {
 
   function activate() {
     context?.dismiss?.();
-    if (href !== undefined) navigateNative(href, route);
+    if (href !== undefined && allowsNavigation(onClick)) navigateNative(href, route);
     onClick?.();
   }
 
@@ -90,3 +91,5 @@ export function KiBreadcrumbItem(props: KiBreadcrumbItemProps) {
 }
 
 Object.defineProperty(KiBreadcrumbItem, breadcrumbItem, { value: true });
+
+canonicalGenUiViews.set(KiBreadcrumbItem, 'ki-breadcrumb-item');

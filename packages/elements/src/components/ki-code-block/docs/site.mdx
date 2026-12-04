@@ -11,9 +11,12 @@ const sample = load(3);</ki-code-block>`} />
 
 Supply the snippet as a plain text child. Escape HTML markup in static
 examples or assign `textContent` when you create the element in JavaScript.
-JavaScript, TypeScript, JSON and Gherkin have syntax colors. Other language
-labels display the source as plain text. Markup inside the snippet is never
-rendered, so highlighting written as HTML shows as literal text.
+The built-in web grammars are JavaScript (`javascript`, `js`, `jsx`),
+TypeScript (`typescript`, `ts`, `tsx`), JSON (`json`) and Gherkin
+(`gherkin`, `feature`). Language matching ignores case and surrounding
+whitespace. Other labels, including `python`, display the source as plain
+text. Markup in the source displays literally. React Native presents source
+in a single monospaced ink.
 
 Set `language="gherkin"`, or `feature`, for Gherkin contracts. Keywords from
 Gherkin's English and Spanish dictionaries are colored when they open a line,
@@ -50,9 +53,37 @@ Localize the figure's fallback name
 with `label`, the description prefix with `highlight-label` and the copy
 control with `copy-label`, `copied-label` and `copy-error-label`.
 
+Copy uses the browser Clipboard API by default. To use the application's
+clipboard service, set the `writeClipboard` JavaScript property or pass it as
+a React prop. The callback receives the original source, including whitespace.
+Return a promise if the write is asynchronous. Throw or reject to report a
+failed write. React Native uses the same `writeClipboard` prop and relies on
+the app to supply the writer.
+
+```tsx
+import { KiCodeBlock } from '@kimen/react/ki-code-block';
+
+<KiCodeBlock language="ts" writeClipboard={(text) => hostClipboard.writeText(text)}>
+  {source}
+</KiCodeBlock>
+```
+
 Listen for `ki-copy` to receive the original source in `detail.value`, or
 `ki-copy-error` to respond to a failed write. A guarded surface can bind a
 declared action to `ki-copy`.
+
+## Text selection
+
+For a host action such as “Reply to selected code,” check where the selection
+starts and ends. The source renders inside the block's shadow root, so
+document selection text alone cannot establish that the selection belongs to
+the code. Feature-detect `getComposedRanges` on the selection from
+`block.ownerDocument.getSelection()`, pass
+`{ shadowRoots: [block.shadowRoot] }` once the root exists, and check that
+both endpoints of a noncollapsed range are inside `[part="code"]`.
+Where the browser provides `ShadowRoot.getSelection()`, use it as a scoped
+fallback and apply the same endpoint check. When the browser exposes no
+verifiable range, leave the host action hidden. [W3C Selection API](https://www.w3.org/TR/selection-api/#dom-selection-getcomposedranges)
 
 ## API reference
 

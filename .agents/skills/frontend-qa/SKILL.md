@@ -69,11 +69,21 @@ The evidence for TDD-always is mixed; its reliable value is **design pressure** 
 - **[Always]** Full isolation: fresh state per test, no execution-order dependence, parallel-safe (own data per worker). Mock external/third-party network in component tests and most E2E.
 - **[Default]** E2E budget: a thin set of money-path journeys (form submits, generation flow renders, theme switches). Every E2E must justify why a component test can't catch the same failure.
 - **[Default]** Flaky policy: retries are *detection*, not cure. A test that needs a retry gets quarantined (tagged, excluded from merge-blocking) with an owner and a deadline: fix or delete within a sprint. A suite people re-run "until green" is already dead. (A flaky gate is a bug fixed before the gate is trusted, Art. X.)
-- **[Default]** Component test minimum per `ki-` component = the five scenario families of Art. II: core behavior, keyboard path, assistive-tech outcome (axe scan + semantics), form participation where applicable (ElementInternals), theming/token override. All five are browser tests.
+- **[Default]** Component test minimum per `ki-` component = the five scenario families of Art. II: core behavior, keyboard path, assistive-tech outcome (axe scan + semantics), form participation where applicable (native ownership or FACE), theming/token override. All five are browser tests.
 
 ## 6. CI quality gates (the pipeline IS the QA process)
 
 The ordinary PR pipeline exposes one required `quality` result. `scripts/gates/gates-suite.sh` runs the high-signal core once: constitution sync, format, lint (code + styles), strict typecheck, module boundaries, build, public API/token integrity, unit/component tests, Chromium, axe and budgets. S-ID traceability applies only where an Article II contract exists. CI runs the same two gates as parallel jobs — `core` (gates-core.sh) and the Chromium browser gate split into two shards of the elements files — and `quality` is green only when each of them is. Packaging and the three-browser matrix belong to release; mutation runs daily; containment and dependency review are path-scoped; broad security scans run on `main` and weekly. Add a gate only when its defect-detection value exceeds its runtime and maintenance cost.
+
+### Web SSR and progressive enhancement (Art. IV)
+
+Navigate to parser-delivered HTTP fixtures with scripts disabled, with scripts
+held until after a user action, and with normal hydration. Verify the sentinel,
+computed styles, accessible semantics and native actions before upgrade.
+Check that late upgrade preserves the same field, focus, selection, dirty
+value, checked state and form data. Confirm one submission path, browser
+validity and reset. Fail on hydrate diagnostics or framework recovery.
+Use Chromium for PR smoke and the supported three-engine release matrix.
 
 ### Native components (React Native, Art. XII)
 
