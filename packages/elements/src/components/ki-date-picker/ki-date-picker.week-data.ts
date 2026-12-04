@@ -91,6 +91,9 @@ function overrideTerritory(
   return findSubdivision(value, region, suffix);
 }
 
+type WeekKeywords = Partial<Record<'fw' | 'rg' | 'ca' | 'sd', string>> &
+  Record<string, string | undefined>;
+
 function weekStartFromTag(
   source: string,
   language: { maximize?(): Intl.Locale } | undefined,
@@ -98,7 +101,7 @@ function weekStartFromTag(
 ): number {
   const tag = canonicalTag(source).toLowerCase().split('-x-')[0] ?? '';
   const unicode = /-u((?:-[a-z0-9]{2,8})+)/u.exec(tag)?.[1] ?? '';
-  const keywords: Record<string, string | undefined> = {};
+  const keywords: WeekKeywords = {};
   for (const [, key = '', type = ''] of unicode.matchAll(/-([a-z0-9]{2})((?:-[a-z0-9]{3,8})*)/gu)) {
     keywords[key] ??= type.slice(1);
   }
