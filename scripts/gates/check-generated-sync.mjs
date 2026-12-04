@@ -38,7 +38,6 @@ const tokens = Object.freeze([
   ...componentTags.map((tag) => `packages/tokens/dist/css/${tag}.css`),
   'packages/tokens/dist/css/tokens.css',
   'packages/tokens/dist/css/tokens.material3.css',
-  'packages/tokens/dist/css/tokens.orbit.css',
   'packages/tokens/generated/theme-checker-data.json',
 ]);
 const catalog = Object.freeze([
