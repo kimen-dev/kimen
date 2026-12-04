@@ -108,7 +108,7 @@ it.each(['ltr', 'rtl'] as const)(
     expect(scrollport.parent === container).toBe(true);
     expect(container.children[0]).toBe(scrollport);
     expect(container.children[2]).toBe(close);
-    expect(container.parent?.type).toBe('View');
+    expect(container.parent?.type).toBe('SafeAreaView');
     expect(styles(container)).toMatchObject({
       flexDirection: 'column',
       justifyContent: 'flex-end',

@@ -63,13 +63,19 @@ Feature: Native overlay primitives
     When a dialog with a long title opens
     Then its title is allowed to wrap
     And its scrollable body remains available
+
+  # S9
+  Scenario: An iOS overlay respects the safe area after rotation
+    Given an iOS overlay using either system or application insets
+    When the screen rotates
+    Then the measured panel fits inside the updated usable screen area
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3, S4, S5 | |
+| Core behavior | S1, S3, S4, S5, S9 | |
 | Keyboard path | S1 | Android Modal owns hardware dismissal. |
 | Assistive-tech outcome | S2, S6 | |
 | Form participation | | None of these native views is a form control. |
@@ -93,7 +99,8 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 - `ki-tooltip` reuses [013-ki-tooltip](../013-ki-tooltip/feature.feature).
 
 Modal and fixed overlays use logical window insets from the host’s theme
-provider. Android modals fit their own system window. Anchored panels continue
+provider when supplied. iOS otherwise uses the core safe-area view. Android
+modals fit their own system window. Anchored panels continue
 to measure and clamp to the resulting content area.
 
 ## Native applicability
