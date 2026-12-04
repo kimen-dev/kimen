@@ -7,18 +7,18 @@ import type {
 import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { useWindowDimensions } from 'react-native';
+import { textMetricNames } from '../generated/registry';
 import type { Appearance, ThemeEntry } from './model';
 
 // Native themes expose semantic sizes and line heights alongside component
 // typography. Relative em tokens are objects and retain their multiplier.
-const textMetric =
-  /(?:^ki-typography-size-|-(?:font-size|line-height|letter-spacing|leading)(?:-|$)|-(?:heading|description|caption|label|delta|value)-size(?:-|$))/u;
+const textMetrics = new Set(textMetricNames);
 
 function scaledTokens<T extends object>(tokens: T, factor: number): T {
   return Object.fromEntries(
     Object.entries(tokens).map(([key, value]) => [
       key,
-      typeof value === 'number' && textMetric.test(key) ? value * factor : value,
+      typeof value === 'number' && textMetrics.has(key) ? value * factor : value,
     ]),
   ) as T;
 }

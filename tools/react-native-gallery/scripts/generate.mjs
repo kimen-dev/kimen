@@ -1,13 +1,15 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectFixtures, componentName } from './fixtures.mjs';
 import { deviceChecks } from './checklists.mjs';
+import { textMetrics } from './text-metrics.mjs';
 
 const gallery = fileURLToPath(new URL('../', import.meta.url));
 const workspace = resolve(gallery, '../..');
 const native = join(workspace, 'packages/react-native');
 const elements = join(workspace, 'packages/elements');
+const tokenSource = join(workspace, 'packages/tokens/tokens');
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const manifest = readJson(join(native, 'native-components.json'));
 const tags = Object.keys(manifest).sort();
@@ -16,6 +18,11 @@ const themes = entries.filter((entry) => /^\.\/theme\/[^/]+$/u.test(entry));
 if (!tags.length || !themes.length) throw new Error('Expected native components and theme entries');
 
 const examples = await collectFixtures(manifest, native, elements);
+const metrics = textMetrics(
+  readdirSync(tokenSource, { recursive: true })
+    .filter((name) => name.endsWith('.tokens.json'))
+    .map((name) => readJson(join(tokenSource, name))),
+);
 const drawerExamples = examples['ki-drawer'];
 const editDrawerIndex = drawerExamples.findIndex(({ props }) => props.heading === 'Edit incident');
 if (editDrawerIndex < 0) throw new Error('Missing Edit incident drawer fixture');
@@ -91,6 +98,7 @@ writeFileSync(
     'export const themes: readonly ThemeEntry[] = [',
     ...themeEntries,
     '];',
+    `export const textMetricNames: readonly string[] = ${JSON.stringify(metrics)};`,
     '',
   ].join('\n'),
 );
