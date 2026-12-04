@@ -95,7 +95,7 @@ Feature: Native navigation and structure primitives
 | S7 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S8 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S9 | Adapted | Name the group or toolbar on a separate screen-reader element. Android omits its unsupported group role. Children keep their own focus stops. |
-| S10 | Adapted | A Tooltip around the toggle shows its label on hardware focus or touch hold. The toggle retains its accessible name and checked state. |
+| S10 | Applies | Focusing the toggle shows its tooltip while preserving its accessible name and checked state. |
 | S11 | Adapted | Use native frame and separator tokens; authored children keep their own semantics. |
 
 ### ki-details

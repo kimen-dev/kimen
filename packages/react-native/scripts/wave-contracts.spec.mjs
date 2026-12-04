@@ -286,3 +286,10 @@ it('records the retained legacy weekday lists and the native parser boundary', (
   expect(decision).toContain('native-only');
   expect(decision).toContain('209,952');
 });
+
+it('records the implemented ButtonGroup tooltip focus outcome as applying on native', () => {
+  const matrix = read('specs/284-react-native-navigation/spec.md')
+    .split(/^### /mu)
+    .find((section) => section.startsWith('ki-button-group\n'));
+  expect(matrix).toMatch(/^\| S10 \| Applies \|/mu);
+});
