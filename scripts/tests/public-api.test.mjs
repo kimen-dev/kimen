@@ -5,6 +5,7 @@ import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 
 import { canonicalJsonSha256 } from '../lib/canonical-json.mjs';
+import { readPublishedElementsNamespaces } from '../lib/published-elements-namespaces.mjs';
 
 const subjectUrl = new URL('../lib/public-api.mjs', import.meta.url);
 const elementsPackage = '@kimen/elements';
@@ -791,6 +792,28 @@ test('[S10] bootstrap classifies namespace edits against the latest published si
 
   // Losing Git release metadata gives a conservative verdict.
   assert.equal(classifyPublicApiChange({ baseline, candidate }).release, 'major');
+});
+
+test('[S10] rejects a legacy class reverted to its bootstrap signature', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const bootstrap = JSON.parse(
+    readFileSync(new URL('../../changes/api/baselines/0.0.0.json', import.meta.url), 'utf8'),
+  );
+  const baseline = createPublicApiSnapshot(bootstrap.surface);
+  const releasedNamespaces = readPublishedElementsNamespaces();
+  const published = releasedNamespaces['.'].KiTextarea;
+  const legacy = bootstrap.surface.packages[elementsPackage].modules['.'].symbols.KiTextarea;
+  assert.match(published.signature, /checkValidity\(\)/u);
+  assert.doesNotMatch(legacy.signature, /checkValidity\(\)/u);
+
+  const result = classifyPublicApiChange({ baseline, candidate: baseline, releasedNamespaces });
+  assert.ok(
+    result.changes.some(
+      (change) =>
+        change.release === 'major' &&
+        change.path === 'packages.@kimen/elements.modules...symbols.KiTextarea',
+    ),
+  );
 });
 
 test('[S10] bootstrap classifies optional instance fields against the released elements class', async () => {

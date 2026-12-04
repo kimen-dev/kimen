@@ -575,11 +575,14 @@ function compareModules(
   ]);
   for (const subpath of subpaths) {
     const modulePath = [...path, subpath];
+    const publishedSymbols = published?.[subpath] ?? {};
     const publishedChanges = new Map(
-      Object.entries(subpath === '.' ? {} : (published?.[subpath] ?? {})).map(([symbol, entry]) => [
-        symbol,
-        namespaceRelease(symbol, entry, afterModules[subpath]?.symbols?.[symbol]),
-      ]),
+      Object.entries(publishedSymbols).map(([symbol, entry]) => {
+        const candidate = afterModules[subpath]?.symbols?.[symbol];
+        if (subpath !== '.') return [symbol, namespaceRelease(symbol, entry, candidate)];
+        if (isDeepStrictEqual(entry, candidate)) return [symbol, 'patch'];
+        return [symbol, hasCompatibleLegacyClassAddition(entry, candidate) ? 'minor' : 'major'];
+      }),
     );
     if (!Object.hasOwn(afterModules, subpath)) {
       addChange('major', modulePath, 'removed', packageName);
@@ -634,8 +637,11 @@ function compareModules(
       const released = publishedChanges.get(symbol);
       if (!hasSymbol) {
         addChange('major', symbolPath, 'removed', packageName);
-        if (hadSymbol)
-          removals.push({ path: symbolPath.join('.'), packageName, entry: beforeSymbols[symbol] });
+        removals.push({
+          path: symbolPath.join('.'),
+          packageName,
+          entry: publishedSymbols[symbol] ?? beforeSymbols[symbol],
+        });
       } else if (!hadSymbol) {
         addChange(released === 'major' ? 'major' : 'minor', symbolPath, 'added', packageName, {
           bindingRelease: 'minor',
@@ -648,20 +654,14 @@ function compareModules(
           packageName === ELEMENTS_PACKAGE &&
           (subpath === './loader' || subpath === './components') &&
           (symbol === 'Components' || symbol === 'JSX');
-        const publishedClass = subpath === '.' ? published?.['.']?.[symbol] : undefined;
-        const beforeSymbol = beforeSymbols[symbol];
-        const afterSymbol = afterSymbols[symbol];
-        let release = released ?? 'major';
-        if (generatedNamespace && !historical) {
-          release = namespaceRelease(symbol, beforeSymbol, afterSymbol);
-        }
-        if (publishedClass) {
-          if (isDeepStrictEqual(publishedClass, afterSymbol)) release = 'patch';
-          else if (hasCompatibleLegacyClassAddition(publishedClass, afterSymbol)) release = 'minor';
-        }
+        const release =
+          released ??
+          (generatedNamespace && !historical
+            ? namespaceRelease(symbol, beforeSymbols[symbol], afterSymbols[symbol])
+            : 'major');
         // Keep the historical ledger's fingerprint after a candidate ships.
         const bindingRelease =
-          (generatedNamespace && historical) || publishedClass ? 'major' : undefined;
+          (generatedNamespace && historical) || (subpath === '.' && released) ? 'major' : undefined;
         addChange(release, symbolPath, 'signature', packageName, { bindingRelease });
       }
     }
