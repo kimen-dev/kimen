@@ -494,13 +494,13 @@ const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
 };
 
 // Form default activation, dialog focus and Select ARIA run in the shared web
-// bundles. Measured with bundled zlib, MCP Apps is 1,988,861 B raw, MCP startup
-// is 4,431,637 B raw and the full-sheet ten-component page is 61,066 B Brotli.
-// These deltas leave 64 B above each measurement. The per-component Brotli
-// exceptions in component.json use the same headroom for affected bundles.
+// bundles. With the modal ancestry check and bundled zlib, MCP Apps measures
+// 1,988,975 B raw and MCP startup 4,431,751 B raw. Keep 64 B above each raw
+// measurement and above each exceeded per-component Brotli cap. The page
+// delta was set from the earlier 61,066 B full-sheet Brotli measurement.
 const FORMS_DIALOG_SELECT_SHARED_DELTAS = {
-  mcpApps: { raw: 1035 },
-  mcpServer: { raw: 1034 },
+  mcpApps: { raw: 1149 },
+  mcpServer: { raw: 1148 },
   fullSheetPages: { tenComponents: 182 },
 };
 

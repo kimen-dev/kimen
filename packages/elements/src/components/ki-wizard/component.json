@@ -31,10 +31,10 @@
       "brotli": 45
     },
     "marginal": {
-      "brotli": 32285
+      "brotli": 32355
     },
     "worstCase": {
-      "brotli": 38518
+      "brotli": 38660
     }
   }
 }
