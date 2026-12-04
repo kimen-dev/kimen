@@ -3,6 +3,7 @@ import type { MarkdownBlock } from '#kimen-shared/ki-markdown-behavior';
 import { markdownSource } from '#kimen-shared/ki-markdown-routing';
 
 import { plainText } from './ai-content.js';
+import { resolveKiMarkdownProps } from './generated/ki-markdown.js';
 import type { KiMarkdownProps } from './generated/ki-markdown.js';
 
 function spokenBlock(block: MarkdownBlock): string {
@@ -26,8 +27,9 @@ function spokenBlock(block: MarkdownBlock): string {
   }
 }
 
-export function markdownAnnouncement({ children, srcText }: KiMarkdownProps): string {
-  return parseMarkdown(markdownSource(srcText, plainText(children)), false)
+export function markdownAnnouncement(props: KiMarkdownProps): string {
+  const { children, srcText, streaming } = resolveKiMarkdownProps(props);
+  return parseMarkdown(markdownSource(srcText, plainText(children)), streaming)
     .map(spokenBlock)
     .join(' ')
     .replace(/\s+/gu, ' ')

@@ -126,6 +126,22 @@ it('S10 announces the readable explicit Markdown once when a reply completes', a
   expect(spoken.mock.calls).toEqual([['Assistant said. Status Read the guide', { queue: true }]]);
 });
 
+it('S10 uses the Markdown child streaming mode when a reply completes', async () => {
+  const spoken = announce();
+  const reply = (streaming: boolean) => (
+    <KiConversation>
+      <KiMessage streaming={streaming}>
+        <KiMarkdown streaming srcText={'Name | State\n--- | ---'} />
+      </KiMessage>
+    </KiConversation>
+  );
+  const view = await renderNavigation(reply(true), markdownGroups);
+  expect(spoken).not.toHaveBeenCalled();
+  await view.rerender(navigationThemed(reply(false), markdownGroups));
+  expect(screen.getByText('Name | State')).toBeOnTheScreen();
+  expect(spoken.mock.calls).toEqual([['Assistant said. Name | State', { queue: true }]]);
+});
+
 it.each([undefined, 'Release confirmed'])(
   'S10 omits hidden Markdown on completion with override %s',
   async (override) => {
