@@ -5,6 +5,12 @@ import { expect, it } from 'vitest';
 
 import { KiAlert, KiToast } from '../src/next.js';
 
+it('S18: static slots keep the contents of native templates', async () => {
+  const template = h('template', null, h('p', null, 'Template content'));
+  const page = await KiAlert({ children: template });
+  expect(renderToStaticMarkup(page)).toContain(renderToStaticMarkup(template));
+});
+
 it('S18: static native slots encode defaults as resettable HTML', async () => {
   const view = await KiAlert({
     children: h(

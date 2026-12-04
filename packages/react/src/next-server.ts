@@ -165,7 +165,7 @@ function setAttribute(node: HTMLElement | SVGElement, name: string, value: unkno
 // The RSC renderer owns the surrounding tree. Stencil receives the authored
 // intrinsic slot elements before its first render and serializes them with DSD.
 function appendSlots(
-  host: HTMLElement | SVGElement,
+  host: HTMLElement | SVGElement | DocumentFragment,
   children: ReactNode,
   applyAttribute: typeof setAttribute,
   selected?: ReadonlySet<string>,
@@ -184,7 +184,10 @@ function appendSlots(
       }
       const tag = child.type;
       const svg =
-        tag === 'svg' || (host.namespaceURI === svgNamespace && host.localName !== 'foreignObject');
+        tag === 'svg' ||
+        ('namespaceURI' in host &&
+          host.namespaceURI === svgNamespace &&
+          host.localName !== 'foreignObject');
       const node = svg
         ? host.ownerDocument.createElementNS(svgNamespace, tag)
         : host.ownerDocument.createElement(tag);
@@ -220,7 +223,8 @@ function appendSlots(
           tag === 'select' && initialValue != null
             ? new Set((Array.isArray(initialValue) ? initialValue : [initialValue]).map(String))
             : selected;
-        appendSlots(node, content as ReactNode, applyAttribute, options);
+        const container = tag === 'template' && !svg ? (node as HTMLTemplateElement).content : node;
+        appendSlots(container, content as ReactNode, applyAttribute, options);
       }
       if (tag === 'option') {
         const explicitValue = node.getAttribute('value');
