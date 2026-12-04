@@ -64,20 +64,23 @@ const calendarAction = {
   size: 'sm',
 } as const;
 
-function markKeylines(tokens: NativeTokens, mark: string, fill: string): string[] {
+function eventMarkPaint(tokens: NativeTokens, mark: string, fill: string) {
   const surface = tokens['ki-calendar-bg'];
-  if (formContrast(mark, fill, surface) >= 3) return [];
+  if (formContrast(mark, fill, surface) >= 3) return { color: mark, keylines: [] };
 
   const backdrop = formComposite(fill, surface);
   const outer = formInk(tokens, surface, backdrop);
-  if (formContrast(mark, outer, backdrop) >= 3) return [outer];
+  if (formContrast(mark, outer, backdrop) >= 3) return { color: mark, keylines: [outer] };
 
-  // When one ink cannot separate both sides, choose the mark's band separately.
   const light = tokens['ki-surface-white'];
   const dark = tokens['ki-surface-black'];
-  const inner =
-    formContrast(mark, dark, backdrop) >= formContrast(mark, light, backdrop) ? dark : light;
-  return inner === outer ? [outer] : [outer, inner];
+  const darkRatio = formContrast(mark, dark, backdrop);
+  const lightRatio = formContrast(mark, light, backdrop);
+  if (Math.max(darkRatio, lightRatio) < 3) {
+    // At low opacity even the strongest keyline cannot separate the mark.
+    return { color: formInk(tokens, backdrop, outer), keylines: [outer] };
+  }
+  return { color: mark, keylines: [outer, darkRatio >= lightRatio ? dark : light] };
 }
 
 function CalendarEventMark({
@@ -91,7 +94,7 @@ function CalendarEventMark({
 }): ReactElement {
   const size = tokens['ki-calendar-event-mark-size'];
   const band = tokens['ki-control-border-width'];
-  const keylines = markKeylines(tokens, color, fill);
+  const paint = eventMarkPaint(tokens, color, fill);
   return (
     <View
       accessibilityElementsHidden
@@ -99,8 +102,8 @@ function CalendarEventMark({
       pointerEvents="none"
       style={{ width: size, height: size }}
     >
-      {keylines.map((backgroundColor, index) => {
-        const outset = band * (keylines.length - index);
+      {paint.keylines.map((backgroundColor, index) => {
+        const outset = band * (paint.keylines.length - index);
         return (
           <View
             key={backgroundColor}
@@ -116,7 +119,9 @@ function CalendarEventMark({
           />
         );
       })}
-      <View style={[StyleSheet.absoluteFill, { borderRadius: size / 2, backgroundColor: color }]} />
+      <View
+        style={[StyleSheet.absoluteFill, { borderRadius: size / 2, backgroundColor: paint.color }]}
+      />
     </View>
   );
 }

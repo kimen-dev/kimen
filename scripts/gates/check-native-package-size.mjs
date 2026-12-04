@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 
-// Spec 302 with the Calendar contrast fix measures 698,521 B packed with bundled zlib
-// and 3,260,761 B unpacked.
-const limits = { size: 698_585, unpackedSize: 3_260_825 };
+// Spec 302 with the Calendar opacity fallback measures 698,567 B packed with bundled zlib
+// and 3,261,050 B unpacked.
+const limits = { size: 698_631, unpackedSize: 3_261_114 };
 const [pack] = JSON.parse(
   execFileSync(
     'npm',
