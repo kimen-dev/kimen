@@ -111,7 +111,7 @@ types. Load `@kimen/tokens/css/native-fields` with `css/core` and
 <div data-ki-field>
   <label for="work-email">Work email</label>
   <input data-ki-input id="work-email" name="email" type="email"
-    value="person@example.com" required
+    value="person@example.com" autocomplete="email" required
     aria-invalid="true" aria-describedby="email-hint email-error">
   <p data-ki-description id="email-hint">Use your work address.</p>
   <p data-ki-error id="email-error">Use an address from your organization.</p>
@@ -123,6 +123,7 @@ validation error. The browser handles HTML constraints such as `required`
 and `type`. Set `data-ki-size` to `xs`, `sm`, `md`, `lg`, or `xl` on
 the input. Native search clear buttons and numeric steppers follow the
 browser.
+Use the HTML `autocomplete` attribute to request saved values for the field.
 
 ## API reference
 

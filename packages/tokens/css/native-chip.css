@@ -6,7 +6,6 @@ label[data-ki-chip="filter"] {
   --_ki-native-chip-inset: var(--ki-chip-inset);
   --_ki-native-chip-font-size: var(--ki-chip-font-size);
   --_ki-native-chip-line-height: var(--ki-chip-line-height);
-  --_ki-native-chip-target: var(--_ki-native-chip-height);
 }
 
 span[data-ki-chip][data-ki-size="sm"],
@@ -20,8 +19,8 @@ label[data-ki-chip="filter"][data-ki-size="sm"] {
 
 a[href][data-ki-chip],
 label[data-ki-chip="filter"] {
-  --_ki-native-chip-target: max(var(--_ki-native-chip-height), var(--ki-density-target-min));
-
+  position: relative;
+  margin-block: max(0px, calc((var(--ki-density-target-min) - var(--_ki-native-chip-height)) / 2));
   cursor: pointer;
 }
 
@@ -33,8 +32,8 @@ label[data-ki-chip="filter"]:where(:not([hidden])) {
   align-items: center;
   justify-content: center;
   vertical-align: middle;
-  min-block-size: var(--_ki-native-chip-target);
-  min-inline-size: var(--_ki-native-chip-target);
+  min-block-size: var(--_ki-native-chip-height);
+  min-inline-size: var(--_ki-native-chip-height);
   max-inline-size: 100%;
   padding-inline: var(--_ki-native-chip-inset);
   overflow-wrap: anywhere;
@@ -49,6 +48,16 @@ label[data-ki-chip="filter"]:where(:not([hidden])) {
   font-weight: var(--ki-chip-font-weight);
   line-height: var(--_ki-native-chip-line-height);
   text-decoration: none;
+}
+
+/* Extend the hit area around the pill, as the registered chip does. */
+a[href][data-ki-chip]::after,
+input:is([type="checkbox"], [type="radio"]):enabled + label[data-ki-chip="filter"]::after {
+  content: "";
+  position: absolute;
+  inset-block: min(0px, calc((100% - var(--ki-density-target-min)) / 2));
+  inset-inline: min(0px, calc((100% - var(--ki-density-target-min)) / 2));
+  border-radius: inherit;
 }
 
 /* Display chips use the filled, non-action appearance of an input chip. */

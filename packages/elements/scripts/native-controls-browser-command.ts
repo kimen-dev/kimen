@@ -88,7 +88,58 @@ async function fieldPaint(field: Locator) {
   });
 }
 
-export type NativeControlProbe = 'edit' | 'keyboard' | 'zoomed-keyboard' | 'validation' | 'link';
+async function applyContactAutofill(page: Page) {
+  const session = await page.context().newCDPSession(page);
+  try {
+    const { root } = (await session.send('DOM.getDocument')) as { root: { nodeId: number } };
+    const { nodeId } = (await session.send('DOM.querySelector', {
+      nodeId: root.nodeId,
+      selector: '#saved-name',
+    })) as { nodeId: number };
+    const { node } = (await session.send('DOM.describeNode', { nodeId })) as {
+      node: { backendNodeId: number };
+    };
+    await session.send('Autofill.trigger', {
+      fieldId: node.backendNodeId,
+      address: {
+        fields: [
+          { name: 'NAME_FIRST', value: 'Alex' },
+          { name: 'EMAIL_ADDRESS', value: 'alex@example.test' },
+          { name: 'ADDRESS_HOME_ZIP', value: '10001' },
+          { name: 'ADDRESS_HOME_COUNTRY', value: 'US' },
+        ],
+      },
+    });
+  } finally {
+    await session.detach();
+  }
+}
+
+async function readAutofillPaint(page: Page) {
+  return page.locator('input[data-ki-input]').evaluateAll((fields) =>
+    fields.map((field) => {
+      if (!(field instanceof HTMLInputElement)) throw new TypeError('Expected an autofill input');
+      const { width, height } = field.getBoundingClientRect();
+      const paint = getComputedStyle(field);
+      return {
+        width,
+        height,
+        autofilled: field.matches(':autofill'),
+        value: field.value,
+        ink: paint.color,
+        fill: paint.backgroundColor,
+      };
+    }),
+  );
+}
+
+export type NativeControlProbe =
+  | 'edit'
+  | 'keyboard'
+  | 'zoomed-keyboard'
+  | 'validation'
+  | 'link'
+  | 'autofill';
 
 export async function nativeControlsWithoutJavaScript(
   runner: Page,
@@ -172,6 +223,26 @@ export async function nativeControlsWithoutJavaScript(
     if (probe === 'link') {
       await page.getByRole('link', { name: 'Ayuda' }).press('Enter');
       return { scriptsDisabled, hash: new URL(page.url()).hash };
+    }
+    // CDP drives Chromium's own autofill, including its protected :autofill paint.
+    if (probe === 'autofill') {
+      if (browser.browserType().name() !== 'chromium')
+        return { scriptsDisabled, autofillSupported: false as const };
+      const beforeAutofill = await readAutofillPaint(page);
+      await page.locator('#saved-name').focus();
+      await applyContactAutofill(page);
+      const afterAutofill = await readAutofillPaint(page);
+      await Promise.all([
+        page.waitForURL((url) => url.pathname === '/results'),
+        page.getByRole('button', { name: 'Send' }).click(),
+      ]);
+      return {
+        scriptsDisabled,
+        beforeAutofill,
+        afterAutofill,
+        requests,
+        autofillSupported: true as const,
+      };
     }
 
     const defaults = await entries(page);

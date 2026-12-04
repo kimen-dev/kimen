@@ -158,7 +158,7 @@ const BASE_BUDGETS = {
     anchorButton: 1_691,
     // Spec 310: each minified Brotli stylesheet measurement plus 64 B.
     nativeFields: 2_097,
-    nativeChip: 1_056,
+    nativeChip: 1_104,
     nativeChoices: 2_398,
   },
   // Whole pages, script and token stylesheets, in brotli bytes

@@ -24,6 +24,7 @@ import type { nativeControlsWithoutJavaScript } from '../scripts/native-controls
 import { expectAccessible, parkPointer } from './axe';
 import { alphaOf, paintContrast, textMeasurements } from './contracts';
 import {
+  autofillForm,
   nativeControlCss,
   nativeControlsForm,
   zoomedFilterChips,
@@ -659,18 +660,49 @@ it.each(themeCases)(
   },
 );
 
-it('S8 tracks compact field density and reserves touch targets for chips and choices', () => {
+it('S8 tracks compact field density and reserves touch targets for fields and choices', () => {
   const region = mount();
   const field = select(region, '#query');
   const regular = field.getBoundingClientRect().height;
   region.dataset.kiDensity = 'compact';
   expect(field.getBoundingClientRect().height).toBeLessThan(regular);
   region.dataset.kiDensity = 'touch';
-  for (const selector of ['#query', 'label[for="tag-news"]', 'label[data-ki-choice="checkbox"]']) {
+  for (const selector of ['#query', 'label[data-ki-choice="checkbox"]']) {
     const control = select(region, selector);
     expect(control.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   }
 });
+
+it.each(['sm', 'md'])(
+  'S8 keeps %s chip paint at the registered height in touch density',
+  async (size) => {
+    defineChip();
+    const region = mount(`
+    <div><a href="#more" data-ki-chip data-ki-size="${size}">Browse</a></div>
+    <div><span data-ki-chip-filter>
+      <input id="touch-filter" type="checkbox">
+      <label data-ki-chip="filter" data-ki-size="${size}" for="touch-filter">Filter</label>
+    </span></div>
+    <ki-chip type="filter" size="${size}">Filter</ki-chip>`);
+    region.dataset.kiDensity = 'touch';
+    const component = select(region, 'ki-chip');
+    await expect
+      .poll(() => Boolean(component.shadowRoot?.querySelector('[part="chip"]')))
+      .toBe(true);
+    const shadow = component.shadowRoot;
+    if (!shadow) throw new Error('Expected rendered chip');
+    const expected = select(shadow, '[part="chip"]').getBoundingClientRect().height;
+    for (const selector of ['a[data-ki-chip]', 'label[data-ki-chip="filter"]']) {
+      const chip = select(region, selector);
+      const box = chip.getBoundingClientRect();
+      expect(box.height).toBeCloseTo(expected, 1);
+      const target = getComputedStyle(chip, '::after');
+      expect(Number.parseFloat(target.blockSize)).toBeGreaterThanOrEqual(44);
+      expect(Number.parseFloat(target.inlineSize)).toBeGreaterThanOrEqual(44);
+      expect(document.elementFromPoint(box.left + box.width / 2, box.top - 2)).toBe(chip);
+    }
+  },
+);
 
 it('S9 preserves a forced-palette boundary, mark and visible focus', async (context) => {
   await browserCommands.emulateForcedColors('active');
@@ -796,4 +828,68 @@ it('S12 only applies styling to opted-in markup', () => {
   const before = appearance();
   document.head.append(stylesheet);
   expect(appearance()).toEqual(before);
+});
+
+it('S13 mirrors the fields, choice layout and switch travel in RTL', async () => {
+  const region = mount();
+  region.dir = 'rtl';
+  region.dataset.kiTheme = 'material3';
+  for (const field of region.querySelectorAll(fields)) {
+    const paint = getComputedStyle(field);
+    expect(paint.direction).toBe('rtl');
+    expect(paint.paddingInlineStart).toBe(paint.paddingRight);
+    expect(paint.borderInlineEndWidth).toBe(paint.borderLeftWidth);
+  }
+  for (const selector of ['#available', '#grid', '#alerts']) {
+    const indicator = select(region, `${selector} + [data-ki-indicator]`);
+    const text = indicator.nextSibling;
+    if (!(text instanceof Text)) throw new TypeError('Expected visible choice label text');
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    expect(indicator.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      range.getBoundingClientRect().right - 1,
+    );
+  }
+  const filter = select(region, 'label[for="tag-news"]');
+  const filterCheck = getComputedStyle(filter, '::before');
+  expect(filterCheck.borderRightStyle).toBe('solid');
+  expect(filterCheck.borderLeftStyle).toBe('none');
+
+  const track = select(region, '#alerts + [data-ki-indicator]');
+  const rightInset = () => Number.parseFloat(getComputedStyle(track, '::before').right);
+  const checked = rightInset();
+  selectInput(region, '#alerts').click();
+  await expect.poll(rightInset).toBeLessThan(checked);
+  expect(getComputedStyle(track, '::after').maskImage).toBe('none');
+});
+
+it('S14 preserves Chromium contact autofill paint and script-free submission', async (context) => {
+  const result = await browserCommands.nativeControlsWithoutJavaScript(
+    staticCss,
+    autofillForm,
+    'autofill',
+  );
+  if (result.autofillSupported !== true) {
+    expect(result.autofillSupported).toBe(false);
+    context.skip('Playwright exposes contact autofill through Chromium CDP');
+    return;
+  }
+  const { beforeAutofill, afterAutofill } = result;
+  expect(result.scriptsDisabled).toBe(true);
+  expect(beforeAutofill.map(({ autofilled }) => autofilled)).toEqual([false, false, false]);
+  expect(afterAutofill.map(({ autofilled }) => autofilled)).toEqual([true, true, true]);
+  expect(afterAutofill.map(({ width, height }) => [width, height])).toEqual(
+    beforeAutofill.map(({ width, height }) => [width, height]),
+  );
+  for (const { ink, fill } of afterAutofill) {
+    expect(paintContrast(ink, fill)).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(afterAutofill.map(({ value }) => value)).toEqual(['Alex', 'alex@example.test', '10001']);
+  expect(result.requests.map((submitted) => [...new URL(submitted).searchParams])).toEqual([
+    [
+      ['first-name', 'Alex'],
+      ['email', 'alex@example.test'],
+      ['postal-code', '10001'],
+    ],
+  ]);
 });

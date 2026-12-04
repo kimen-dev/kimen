@@ -4,6 +4,23 @@ import fieldCss from '@kimen/tokens/css/native-fields?raw';
 
 export const nativeControlCss = [fieldCss, chipCss, choiceCss].join('\n');
 
+export const autofillForm = `
+<form action="/results" method="get" autocomplete="on">
+  <div data-ki-field>
+    <label for="saved-name">First name</label>
+    <input data-ki-input id="saved-name" name="first-name" autocomplete="given-name" required>
+  </div>
+  <div data-ki-field>
+    <label for="saved-email">Email</label>
+    <input data-ki-input id="saved-email" name="email" autocomplete="email" type="email" required>
+  </div>
+  <div data-ki-field>
+    <label for="saved-postal">Postal code</label>
+    <input data-ki-input id="saved-postal" name="postal-code" autocomplete="postal-code" required>
+  </div>
+  <button type="submit">Send</button>
+</form>`;
+
 function filterChip(type: 'checkbox' | 'radio', id: string, label: string, attrs: string) {
   return `<span data-ki-chip-filter>
     <input id="${id}" type="${type}" tabindex="0" ${attrs}>

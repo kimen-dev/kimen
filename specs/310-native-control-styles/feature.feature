@@ -57,7 +57,7 @@ Feature: Kimen styling for native form controls and chips
     When the page applies the region's theme, scheme and density
     Then text has at least 4.5 to 1 contrast and control boundaries and marks have at least 3 to 1
     And error boundaries reach at least 4.5 to 1 in more contrast
-    And compact and touch spacing follow the region's tokens
+    And touch-sized chip targets retain the registered chip's painted height
 
   # S9
   Scenario: Forced colors retain boundaries, selection and focus
@@ -86,3 +86,17 @@ Feature: Kimen styling for native form controls and chips
     Given a form with styled and ordinary controls of the same kinds
     When the optional styles load
     Then the ordinary controls keep their original appearance
+
+  # S13
+  Scenario: Choice and field layout follows right-to-left reading order
+    Given a styled form in a right-to-left region
+    When the page renders its fields, filters and choices
+    Then text and choice indicators follow the inline direction
+    And the switch thumb moves toward the inline end when checked
+
+  # S14
+  Scenario: Styled native inputs retain browser autofill
+    Given a script-disabled form with styled fields that request contact autofill
+    When the reader accepts autofill for the form
+    Then the filled fields keep their control geometry and visible text
+    And form submission carries the autofilled values
