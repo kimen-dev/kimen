@@ -8,7 +8,7 @@ import { resolveKiDrawerProps } from './generated/ki-drawer.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
 import { useOverlayDismissal } from './overlay-dismissal.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
-import { OverlayModal } from './overlay-modal.js';
+import { KeyedOverlayModal } from './overlay-keyed-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -219,7 +219,7 @@ export function KiDrawer(props: KiDrawerProps) {
 
   if (modal) {
     return (
-      <OverlayModal
+      <KeyedOverlayModal
         present={present}
         presentationId={openingId}
         interactive={open}
@@ -240,7 +240,7 @@ export function KiDrawer(props: KiDrawerProps) {
         restoration={restoration}
       >
         {panel}
-      </OverlayModal>
+      </KeyedOverlayModal>
     );
   }
   return present ? (

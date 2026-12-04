@@ -7,7 +7,7 @@ import { resolveKiDialogProps } from './generated/ki-dialog.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
 import { useOverlayDismissal } from './overlay-dismissal.js';
-import { OverlayModal } from './overlay-modal.js';
+import { KeyedOverlayModal } from './overlay-keyed-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -136,7 +136,7 @@ export function KiDialog(props: KiDialogProps) {
   );
 
   return (
-    <OverlayModal
+    <KeyedOverlayModal
       present={present}
       presentationId={openingId}
       interactive={open}
@@ -273,6 +273,6 @@ export function KiDialog(props: KiDialogProps) {
           </View>
         </OverlayClosing.Provider>
       )}
-    </OverlayModal>
+    </KeyedOverlayModal>
   );
 }

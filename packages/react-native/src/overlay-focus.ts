@@ -19,7 +19,7 @@ export interface OverlayFocusRestoration {
   restoreFocus: (() => void) | undefined;
 }
 
-interface OverlayFocusOptions {
+export interface OverlayFocusOptions {
   present: boolean;
   presentationId?: number;
   moveFocus: boolean;
