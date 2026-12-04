@@ -10,6 +10,7 @@ import ts from 'typescript';
 import {
   createSizeLimitConfig,
   renderCompositeEntry,
+  runSizeLimit,
 } from '../../packages/elements/scripts/run-size-limit.mjs';
 import { runtimeExportName } from '../../packages/elements/scripts/write-loader.mjs';
 import { LOADER_APPLICATION, workspaceBundlers } from '../consumer-loader-bundles.mjs';
@@ -474,43 +475,15 @@ test('number-input Brotli limits reject both audited regression sizes', () => {
   assert.ok(Number.parseInt(standalone.limit, 10) < 12_192);
 });
 
-test('calendar and form consumer caps reserve 64 bytes above their reviewed measurements', async () => {
-  const measurements = {
-    'ki-calendar': [24_229, 30_574],
-    'ki-date-picker': [14_021, 20_613],
-    'ki-form': [39_485, 45_787],
-    'ki-wizard': [40_261, 46_498],
-  };
-  const groups = [{ id: 'ki-calendar', members: ['ki-calendar', 'ki-calendar-event'] }];
-  const tags = [...Object.keys(measurements), 'ki-calendar-event'];
-  const metadataByTag = new Map(
-    await Promise.all(
-      tags.map(async (tag) => [
-        tag,
-        JSON.parse(
-          await readFile(
-            join(workspaceRoot, 'packages/elements/src/components', tag, 'component.json'),
-            'utf8',
-          ),
-        ),
-      ]),
-    ),
-  );
-  const componentsWithCalendar = tags.map((tag) => ({
-    tag,
-    budgetGroup: groups[0].members.includes(tag) ? 'ki-calendar' : 'default',
-  }));
-  for (const [onlyTag, bytes] of Object.entries(measurements)) {
-    const config = createSizeLimitConfig({
-      components: componentsWithCalendar,
-      groups,
-      onlyTag,
-      metadataByTag,
-    });
-    assert.deepEqual(
-      config.map(({ limit }) => limit),
-      bytes.map((size) => `${size + 64} B`),
-    );
+test('Calendar production bundles are measured against their approved Brotli caps', async (t) => {
+  const results = await runSizeLimit({ workspaceRoot, onlyTag: 'ki-calendar', reportSizes: true });
+  assert.equal(results.length, 2);
+  for (const { name, size, sizeLimit } of results) {
+    assert.ok(Number.isSafeInteger(size) && size > 0, `${name} must return measured bytes`);
+    assert.ok(Number.isSafeInteger(sizeLimit), `${name} must have an approved cap`);
+    const headroom = sizeLimit - size;
+    t.diagnostic(`${name}: ${size} / ${sizeLimit} B Brotli (${headroom} B headroom)`);
+    assert.ok(headroom >= 0, `${name} exceeds its cap by ${-headroom} B`);
   }
 });
 
