@@ -4,7 +4,7 @@
  * (032 FR-013): one definition, so the two checks can never drift apart.
  * Internal module — not part of the package's public surface.
  */
-import { isNativePrimitive, nativeEntryViolation } from './primitives.js';
+import { isNativePrimitive, nativeEntryViolation } from './primitive-policy.js';
 
 /**
  * A conservative custom-element name: lowercase ASCII, digit-friendly, a

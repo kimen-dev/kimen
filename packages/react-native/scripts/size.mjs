@@ -8,6 +8,7 @@ import { nativeRoot } from './shared-logic.mjs';
 const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
 const pkg = read('../package.json');
 const entries = Object.keys(pkg.exports);
+const genUiExample = 'genui:ten-tag-app';
 const shared = {
   absWorkingDir: nativeRoot,
   bundle: true,
@@ -38,6 +39,11 @@ function measureSizes() {
       .filter((entry) => entry !== './icons/*')
       .map((entry) => [entry, gzip(bundleNativeEntry(entry).outputFiles[0].contents)]),
   );
+  const example = buildSync({
+    ...shared,
+    entryPoints: ['scripts/fixtures/genui-ten-tags.ts'],
+  });
+  sizes[genUiExample] = gzip(example.outputFiles[0].contents);
   const glyphDirectory = join(nativeRoot, 'dist/icons');
   const glyphs = readdirSync(glyphDirectory).filter((file) => file.endsWith('.js'));
   if (glyphs.length === 0) throw new Error('No built native glyph entries');
@@ -66,8 +72,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     );
   } else {
     const budgets = read('../size-budgets.json');
-    if (Object.keys(budgets).length !== entries.length)
-      throw new Error('Declare a gzip budget for every native entry.');
+    if (Object.keys(budgets).length !== entries.length + 1)
+      throw new Error('Declare a gzip budget for every native entry and the GenUI example.');
     for (const [entry, size] of Object.entries(sizes)) {
       const limit = budgets[entry];
       if (!Number.isSafeInteger(limit) || size > limit) {

@@ -14,6 +14,7 @@ import { use, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { passiveAccessibility } from './ai-passive-focus.js';
 import { CompositeAction } from './composite-action.js';
 import { ConversationTranscript, conversationMessage } from './conversation-context.js';
@@ -315,3 +316,5 @@ export function KiMessage(props: KiMessageProps) {
 }
 
 Object.defineProperty(KiMessage, conversationMessage, { value: true });
+
+canonicalGenUiViews.set(KiMessage, 'ki-message');

@@ -21,6 +21,16 @@ you show multiple blocks in the same view. A failed call opens by default.
 Set `open="false"` to start it collapsed. The native summary responds to
 pointer activation, Enter and Space.
 
+Add `passive` to show a static identity and status while the call has no input,
+output, visible error or Retry action. The disclosure appears when there is
+something to inspect. Use the default mode if the app needs an empty disclosure
+to stay available while a payload loads.
+
+Listen for `ki-tool-toggle` on the element or an ancestor. In React, use
+`onKiToolToggle`. The event carries `detail.open` after the reader opens or
+closes the summary. Initialization, app writes to `open`, and automatic
+expansion on failure are silent.
+
 Set `retryable` to offer the Retry button on a failure. Handle the
 `ki-tool-retry` event in your app or bind a declared action to the ToolCall in
 a guarded surface. For approvals, show the `approval` status and provide a

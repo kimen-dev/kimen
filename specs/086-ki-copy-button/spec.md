@@ -10,7 +10,7 @@
 
 | Family | Scenarios | Notes |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S7, S10, S12 | Covered |
+| Core behavior | S1, S2, S3, S4, S7, S10, S12, S13, S14 | Covered |
 | Keyboard path | S5 | Covered |
 | Assistive-tech outcome | S4, S6 | Covered |
 | Form participation | S8 | Covered |
@@ -24,6 +24,7 @@
 - **Clipboard support** (agent’s choice, pending founder confirmation). Use the Clipboard API when available. An unavailable API follows the copy failure path.
 - **Button variants** (agent’s choice, pending founder confirmation). Reuse the five button sizes and the four current variants. The deprecated tertiary variant is outside the new component’s API.
 - **Catalog action** (agent’s choice, pending founder confirmation). `ki-copy` activates a declared surface action. `ki-copy-error` remains available to DOM and wrapper consumers.
+- **Application clipboard.** The optional `writeClipboard` property receives the same resolved text as the browser clipboard. It may return immediately or settle asynchronously. A throw or rejection follows the copy failure path.
 
 ## Gherkin
 
@@ -126,4 +127,18 @@ Feature: ki-copy-button copies text and confirms the result in place
     Given a copy button configured with a route icon
     When the person copies the path successfully
     Then the route icon gives way to the success check
+
+  # S13
+  Scenario: Copy the current value through the application clipboard writer
+    Given a copy button with a value and an application-supplied clipboard writer
+    When the reader activates Copy
+    Then the supplied writer receives the exact value once
+    And the copy control confirms success once
+
+  # S14
+  Scenario: Report an application clipboard failure
+    Given a copy button whose application clipboard writer fails
+    When the reader activates Copy
+    Then the control announces the failure and reports it once
+    And the browser clipboard receives no write
 ```
