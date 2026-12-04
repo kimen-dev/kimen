@@ -7,6 +7,7 @@ import { KiButton } from '@kimen/react-native/ki-button';
 import { KiButtonGroup } from '@kimen/react-native/ki-button-group';
 import { KiLink } from '@kimen/react-native/ki-link';
 import { KiPagination } from '@kimen/react-native/ki-pagination';
+import { usePaginationSlotPresence } from '@kimen/react-native/ki-pagination';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialButtonGroup } from '@kimen/react-native/theme/material3/ki-button-group';
 import { tokens as materialPagination } from '@kimen/react-native/theme/material3/ki-pagination';
@@ -16,7 +17,7 @@ import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
 import { tokens as pagination } from '@kimen/react-native/theme/onmars/ki-pagination';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { useLayoutEffect, useState } from 'react';
-import { Dimensions, I18nManager, Linking, View } from 'react-native';
+import { Dimensions, I18nManager, Linking, Pressable, Text, View } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
 import { fabricChildListReads } from './timeline-host-mock.js';
@@ -476,3 +477,66 @@ it.each([KiButton, KiLink])(
     }
   },
 );
+
+it('S16 S18 S21 exposes an independently rendered native action at a fixed frame', async () => {
+  let setVisible: (next: boolean) => void = () => {
+    throw new Error('Expected the authored slot to mount');
+  };
+  const request = jest.fn();
+  function Authored() {
+    const [visible, setShown] = useState(false);
+    usePaginationSlotPresence(visible);
+    useLayoutEffect(() => {
+      setVisible = setShown;
+    }, []);
+    return visible ? (
+      <Pressable role="button" onPress={request} style={{ position: 'absolute' }}>
+        <Text>Next results</Text>
+      </Pressable>
+    ) : null;
+  }
+
+  await renderData(<KiPagination {...page} next={<Authored />} />, groups);
+  expect(next()).toBeOnTheScreen();
+  await act(() => {
+    setVisible(true);
+  });
+  await fireEvent.press(screen.getByRole('button', { name: 'Next results' }));
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+  await act(() => {
+    setVisible(false);
+  });
+  expect(next()).toBeOnTheScreen();
+});
+
+it('S16 S21 restores generated actions while the authored layout wrapper remains mounted', async () => {
+  let setVisible: (next: boolean) => void = () => {
+    throw new Error('Expected the authored slot to mount');
+  };
+  function Authored() {
+    const [visible, setShown] = useState(true);
+    useLayoutEffect(() => {
+      setVisible = setShown;
+    }, []);
+    return (
+      <View testID="retained-wrapper">
+        <View>{visible && <KiLink href="?page=6">Next results</KiLink>}</View>
+      </View>
+    );
+  }
+
+  await renderData(<KiPagination {...page} next={<Authored />} />, [...groups, link]);
+  expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+  await act(() => {
+    setVisible(false);
+  });
+  expect(screen.getByTestId('retained-wrapper')).toBeOnTheScreen();
+  expect(next()).toBeOnTheScreen();
+  await act(() => {
+    setVisible(true);
+  });
+  expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+});

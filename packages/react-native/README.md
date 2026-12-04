@@ -262,6 +262,29 @@ The marker and details slots accept strings, numbers, and fragments containing t
 
 Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation.
 
+For a custom slot that independently shows and removes its actions, call `usePaginationSlotPresence` from `@kimen/react-native/ki-pagination` inside the slot component. Pass the same boolean that controls its rendered action. This gives Fabric builds with no mutation observer a commit signal even for absolutely positioned actions. When all authored slots are empty, Pagination shows the generated controls.
+
+```tsx
+import { KiPagination, usePaginationSlotPresence } from '@kimen/react-native/ki-pagination';
+import { useState } from 'react';
+import { Pressable, Text } from 'react-native';
+
+function NextResults({ onNext }: { onNext: () => void }) {
+  const [available, setAvailable] = useState(true);
+  usePaginationSlotPresence(available);
+  return available ? (
+    <Pressable role="button" onPress={() => {
+      onNext();
+      setAvailable(false);
+    }}>
+      <Text>Next results</Text>
+    </Pressable>
+  ) : null;
+}
+
+<KiPagination page={page} pages={12} next={<NextResults onNext={() => setPage(page + 1)} />} />;
+```
+
 Calendar emits the visible interval with an exclusive end. In month view, additional events expand in the day cell. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual actions. Selecting a day or page requires activation.
 
 [Native data and time contract](../../specs/288-react-native-data-leaf/spec.md)

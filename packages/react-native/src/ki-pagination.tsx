@@ -10,6 +10,7 @@ import { offendingScheme } from '#kimen-shared/url-scheme';
 import {
   Children,
   Fragment,
+  createContext,
   isValidElement,
   use,
   useCallback,
@@ -19,12 +20,14 @@ import {
   useState,
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
-import type { AccessibilityRole, AccessibilityState, ViewInstance } from 'react-native';
+import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import type { AccessibilityRole, AccessibilityState, ViewInstance, ViewProps } from 'react-native';
 
 import '../../elements/icons/chevron-left.js';
 import '../../elements/icons/chevron-right.js';
+import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
 import { useAnnouncement } from './activity.js';
+import { isAuthoredControl } from './authored-interaction.js';
 import { Control } from './control.js';
 import { resolveKiPaginationProps } from './generated/ki-pagination.js';
 import type { KiPaginationProps } from './generated/ki-pagination.js';
@@ -44,11 +47,60 @@ const compactBelow = 480;
 type ChildListObserver = new (
   callback: () => void,
 ) => {
-  observe: (host: ViewInstance, options: { childList: true }) => void;
+  observe: (host: ViewInstance, options: { childList: true; subtree: true }) => void;
   disconnect: () => void;
 };
 
 const currentPagePaint = 'ki-pagination-current' satisfies ControlPaint;
+
+const PaginationSlotPresence = createContext<(() => () => void) | null>(null);
+
+/** Reports whether a custom pagination slot is rendering content in this commit. */
+export function usePaginationSlotPresence(present: boolean): void {
+  const register = use(PaginationSlotPresence);
+  useLayoutEffect(() => (present ? register?.() : undefined), [present, register]);
+}
+
+const nativeLayoutHosts = new Set([
+  'RN:View',
+  'RN:ScrollView',
+  'RN:ScrollContentView',
+  'RN:AndroidHorizontalScrollView',
+  'RN:AndroidHorizontalScrollContentView',
+]);
+
+function nativeSlotContent(node: ViewInstance['childNodes'][number]): boolean {
+  if (node.nodeType === 3 || node.nodeName === 'RN:Paragraph')
+    return Boolean(node.textContent.trim());
+  return (
+    !nativeLayoutHosts.has(node.nodeName) || Array.from(node.childNodes).some(nativeSlotContent)
+  );
+}
+
+function authoredSlotContent(children: ReactNode): boolean | undefined {
+  let opaque = false;
+  for (const child of Children.toArray(children)) {
+    if (typeof child === 'string') {
+      if (child.trim()) return true;
+      continue;
+    }
+    if (!isValidElement<ViewProps>(child)) {
+      if (typeof child === 'number' || typeof child === 'bigint') return true;
+      continue;
+    }
+    const { type, props } = child;
+    if (isAccessibilitySubtreeHidden(props)) continue;
+    if (isAuthoredControl(child)) return true;
+    if (type !== Fragment && type !== Text && type !== View && type !== ScrollView) {
+      opaque = true;
+      continue;
+    }
+    const presence = authoredSlotContent(props.children);
+    if (presence) return true;
+    if (presence === undefined) opaque = true;
+  }
+  return opaque ? undefined : false;
+}
 
 function PaginationSlotControl({
   children,
@@ -146,13 +198,20 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
   const { tokens, typography, direction, boldText } = theme;
   const { width: deviceWidth } = useWindowDimensions();
   const [available, setAvailable] = useState<number>();
-  const [emptySlot, setEmptySlot] = useState(false);
+  const [committedContent, setCommittedContent] = useState(false);
+  const [registeredSlots, setRegisteredSlots] = useState(0);
   const authoredHost = useRef<ViewInstance>(null);
   const { page, pages } = paginationState(resolved.page, resolved.pages);
   const authored = hasSlot(children) || hasSlot(previous) || hasSlot(next);
+  const authoredContent = authoredSlotContent([previous, children, next]);
+  const registerSlot = useCallback(() => {
+    setRegisteredSlots((count) => count + 1);
+    return () => {
+      setRegisteredSlots((count) => count - 1);
+    };
+  }, []);
   const readSlot = useCallback(() => {
-    const host = authoredHost.current;
-    if (host?.hasChildNodes) setEmptySlot(!host.hasChildNodes());
+    setCommittedContent(Array.from(authoredHost.current?.childNodes ?? []).some(nativeSlotContent));
   }, []);
   useLayoutEffect(readSlot);
   const readAfterControlCommit = useCallback(() => {
@@ -164,12 +223,12 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
     const host = authoredHost.current;
     if (!authored || !host || !Observer) return;
     const observer = new Observer(readSlot);
-    observer.observe(host, { childList: true });
+    observer.observe(host, { childList: true, subtree: true });
     return () => {
       observer.disconnect();
     };
   }, [Observer, authored, readSlot]);
-  const showGenerated = !authored || emptySlot;
+  const showGenerated = !(authoredContent ?? committedContent) && registeredSlots === 0;
   const more = variant === 'load-more';
   const empty = showGenerated && !more && !pages;
   if (!authored && !more && !pages) return null;
@@ -273,20 +332,18 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
             <View
               ref={authoredHost}
               onLayout={readSlot}
-              accessibilityElementsHidden={emptySlot}
-              importantForAccessibility={emptySlot ? 'no-hide-descendants' : undefined}
-              pointerEvents={emptySlot ? 'none' : undefined}
               style={{
-                opacity: emptySlot ? tokens['ki-layout-spacing-zero'] : undefined,
                 flexDirection: 'row',
                 flexWrap: 'wrap',
                 alignItems: 'center',
                 gap: tokens['ki-pagination-gap'],
               }}
             >
-              {nativeContent(previous, text)}
-              {nativeContent(children, text)}
-              {nativeContent(next, text)}
+              <PaginationSlotPresence.Provider value={registerSlot}>
+                {nativeContent(previous, text)}
+                {nativeContent(children, text)}
+                {nativeContent(next, text)}
+              </PaginationSlotPresence.Provider>
             </View>
           </Theme.Provider>
         </GroupedControl.Provider>

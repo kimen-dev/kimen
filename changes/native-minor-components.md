@@ -1,8 +1,9 @@
 ---
-'@kimen/react-native': patch
+'@kimen/react-native': minor
 ---
 
 - Restore generated pagination controls when a conditional slot renders empty.
+- Add `usePaginationSlotPresence` for custom slots that manage their own authored actions.
 - Announce new timeline entries inside native modal surfaces and through custom summary hosts.
 - Keep nested action text out of trailing list button names and give progress indicators passive accessibility semantics.
 - Keep the prompt composer width stable as the draft wraps.
