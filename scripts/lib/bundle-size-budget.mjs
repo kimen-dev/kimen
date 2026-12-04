@@ -501,6 +501,14 @@ const TOOL_CALL_AND_CLIPBOARD_SHARED_DELTAS = {
   mcpServer: { raw: 739, brotli: 87 },
 };
 
+// ToolCall activation, reconnection and focus handling bring MCP Apps to
+// 1,988,748 B raw and MCP startup to 4,431,677 B raw with bundled zlib.
+// Keep 64 B above each measurement.
+const TOOL_CALL_DISCLOSURE_SHARED_DELTAS = {
+  mcpApps: { raw: 335 },
+  mcpServer: { raw: 335 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -545,6 +553,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
     TOOL_CALL_AND_CLIPBOARD_SHARED_DELTAS,
+    TOOL_CALL_DISCLOSURE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

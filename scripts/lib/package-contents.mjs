@@ -109,8 +109,9 @@ export const packageContentRules = Object.freeze({
     // unpacked. With spec 305, the merged candidate measures 1_368_734 B
     // packed and 5_559_774 B unpacked. ToolCall and clipboard additions bring
     // it to 1_369_029 B packed with bundled zlib and 5_560_498 B unpacked.
+    // ToolCall disclosure fixes measure 1_369_078 B packed and 5_560_833 B unpacked.
     // Keep 64 B above the measured unpacked size.
-    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_560_562 }),
+    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_560_897 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
