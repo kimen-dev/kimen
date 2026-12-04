@@ -174,4 +174,11 @@ input:is([type="checkbox"], [type="radio"]):focus-visible + label[data-ki-chip="
   input:is([type="checkbox"], [type="radio"]):focus-visible + label[data-ki-chip="filter"] {
     outline-color: Highlight;
   }
+
+  input:is([type="checkbox"], [type="radio"]):where(:enabled):is([aria-invalid="true"], :user-invalid)
+    + label[data-ki-chip="filter"] {
+    border-color: CanvasText;
+    border-style: dashed;
+    background-clip: padding-box;
+  }
 }

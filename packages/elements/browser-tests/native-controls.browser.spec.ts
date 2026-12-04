@@ -506,6 +506,18 @@ it('S9 preserves a forced-palette boundary, mark and visible focus', async (cont
     expect(alphaOf(getComputedStyle(field).borderInlineStartColor)).toBe(1);
     expect(getComputedStyle(select(region, '#notes')).borderBlockStartStyle).toBe('dashed');
     expect(getComputedStyle(chip, '::before').content).toBe('""');
+    const checkedFilter = selectInput(region, '#tag-news');
+    expect(checkedFilter.checked).toBe(true);
+    const checkedFill = getComputedStyle(chip).backgroundColor;
+    checkedFilter.setAttribute('aria-invalid', 'true');
+    await expect
+      .poll(() => getComputedStyle(chip).borderBlockStartColor)
+      .toBe(getComputedStyle(systemInk).color);
+    const invalidFilterPaint = getComputedStyle(chip);
+    expect(invalidFilterPaint.borderBlockStartStyle).toBe('dashed');
+    expect(invalidFilterPaint.backgroundClip).toBe('padding-box');
+    expect(invalidFilterPaint.backgroundColor).toBe(checkedFill);
+
     expect(getComputedStyle(radio).backgroundColor).not.toBe(
       getComputedStyle(radioOff).backgroundColor,
     );
