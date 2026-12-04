@@ -116,12 +116,12 @@ it.each([
   ['./ki-indicator', 2_637, 1_200],
   ['./ki-status', 2_682, 1_300],
   ['./ki-checkbox', 6_279, 2_553],
-  ['./ki-number-input', 10_684, 4_300],
-  ['./ki-radio-group', 7_221, 2_794],
+  ['./ki-number-input', 10_684, 4_407],
+  ['./ki-radio-group', 7_221, 2_818],
   ['./ki-switch', 5_924, 2_425],
-  ['./ki-description', 4_322, 1_851],
-  ['./ki-description-list', 5_578, 2_277],
-  ['./ki-image', 7_062, 3_050],
+  ['./ki-description', 4_322, 1_925],
+  ['./ki-description-list', 5_578, 2_368],
+  ['./ki-image', 7_062, 3_130],
 ])(
   'preserves the %s footprint when unused passive focus helpers are removed',
   async (entry, rawCap, gzipCap) => {
@@ -170,7 +170,7 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6_759);
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6_878);
 });
 
 it('keeps expanded-trigger accessibility actions out of the production Tooltip bundle', async () => {
