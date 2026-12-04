@@ -7,6 +7,7 @@
   },
   "files": [
     "../stencil.config.ts",
+    "../stencil.ssr-probe.config.ts",
     "../vitest.config.ts",
     "../vitest.node.config.ts",
     "../vitest.browser.config.ts",

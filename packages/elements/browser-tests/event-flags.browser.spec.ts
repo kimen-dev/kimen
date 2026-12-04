@@ -1391,6 +1391,21 @@ const emitters: readonly EventCase[] = [
     },
   },
   {
+    // A reader opening the call's disclosure reports the choice.
+    tag: 'ki-tool-call',
+    type: 'ki-tool-toggle',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<ki-tool-call name="search_docs" status="done"><p slot="output">Matches</p></ki-tool-call>',
+      );
+      const summary =
+        element('ki-tool-call').shadowRoot?.querySelector<HTMLElement>('[part~="summary"]');
+      if (!summary) throw new Error('missing tool call summary');
+      await userEvent.click(summary);
+    },
+  },
+  {
     // A status transition has no gesture: the application writes it.
     tag: 'ki-tool-call',
     type: 'ki-tool-status-change',
