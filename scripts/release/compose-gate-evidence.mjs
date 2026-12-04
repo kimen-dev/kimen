@@ -69,6 +69,11 @@ function browserShard(rows, label) {
     fail(`${label} must record one Animation suite for ${engine}`);
   }
   if (!last && animationRows.length > 0) fail(`${label} records Animation outside the final shard`);
+  const nextRows = rows.filter(({ id }) => id.startsWith('test-next-browser:'));
+  if (last && (nextRows.length !== 1 || nextRows[0].id !== `test-next-browser:${engine}`)) {
+    fail(`${label} must record one Next SSR suite for ${engine}`);
+  }
+  if (!last && nextRows.length > 0) fail(`${label} records Next SSR outside the final shard`);
   const mcpRows = rows.filter(({ id }) => id.startsWith('test-browser-mcp-server:'));
   if (last && engine === 'chromium') {
     if (mcpRows.length !== 1 || mcpRows[0].id !== 'test-browser-mcp-server:chromium')

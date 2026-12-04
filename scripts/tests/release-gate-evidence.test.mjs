@@ -36,6 +36,7 @@ function shardEvidence(engine, index, count = SHARDS) {
     ['browser', 'config-typecheck', 'green'],
     ['browser', `browser-executable:${engine}`, 'green'],
     ['browser', `test-browser:${engine}:${String(index)}/${String(count)}`, 'green'],
+    ...(index === count ? [['browser', `test-next-browser:${engine}`, 'green']] : []),
     ...(engine === 'chromium' && index === count
       ? [
           ['browser', 'consumer-contract-browser', 'green'],
@@ -145,6 +146,20 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
       /test-browser-catalog:chromium as red/u,
     ],
     [
+      'no Next SSR evidence in the final WebKit shard',
+      replacing('webkit', 4, shardEvidence('webkit', 4).replace(/^.*test-next-browser.*\n/mu, '')),
+      /must record one Next SSR suite for webkit/u,
+    ],
+    [
+      'Next SSR evidence before the final shard',
+      replacing(
+        'firefox',
+        1,
+        shardEvidence('firefox', 1) + tsv([['browser', 'test-next-browser:firefox', 'green']]),
+      ),
+      /records Next SSR outside the final shard/u,
+    ],
+    [
       'no MCP browser evidence in the final Chromium shard',
       replacing(
         'chromium',
@@ -213,7 +228,7 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
     [
       'a malformed shard',
       replacing('webkit', 4, `${shardEvidence('webkit', 4)}browser\tgreen\n`),
-      /webkit-4 has a malformed row at line 5/u,
+      /webkit-4 has a malformed row at line 6/u,
     ],
     ['no browser evidence at all', [], /no browser evidence was given/u],
   ];
