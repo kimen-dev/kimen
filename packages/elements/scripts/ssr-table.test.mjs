@@ -33,3 +33,23 @@ test('S16: serving a native table adds no light-DOM slot relocation runtime to c
   );
   assert.ok(!/\bslotRelocation:\s*true/u.test(runtime));
 });
+
+test('S16: selectable and busy tables preserve authored records before upgrade', async () => {
+  for (const fullDocument of [true, false]) {
+    const { html } = await renderToString(
+      `<ki-table selectable><table><thead><tr><th>Setting</th></tr></thead>
+      <tbody><tr data-key="language"><td>Language</td></tr></tbody></table></ki-table>
+      <ki-table loading><table aria-busy="false"><tbody><tr><td>Region</td></tr></tbody></table></ki-table>`,
+      { fullDocument, removeUnusedStyles: false },
+    );
+    const tree = createFragment(html);
+    assert.equal(
+      tree.querySelector('ki-table[selectable] table tr[data-key]')?.textContent?.trim(),
+      'Language',
+    );
+    assert.equal(tree.querySelector('ki-table[loading] table')?.getAttribute('aria-busy'), 'true');
+    assert.equal(tree.querySelector('ki-table[loading] table td')?.textContent, 'Region');
+    assert.equal(tree.querySelectorAll('ki-checkbox, .ki-table-placeholder').length, 0);
+    assert.match(html, /border-spacing:\s*0/u);
+  }
+});

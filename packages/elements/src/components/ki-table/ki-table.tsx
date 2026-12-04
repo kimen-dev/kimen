@@ -155,6 +155,13 @@ export class KiTable {
       [...this.host.children].find(
         (child): child is HTMLTableElement => child.localName === 'table',
       ) ?? null;
+    if (!Build.isBrowser) {
+      if (table && this.loading) {
+        table.setAttribute('data-ki-ssr-busy', table.getAttribute('aria-busy') ?? '');
+        table.setAttribute('aria-busy', 'true');
+      }
+      return;
+    }
     if (this.table !== table) {
       this.removePlaceholder();
       this.selection.clear();
@@ -185,7 +192,7 @@ export class KiTable {
 
     // Own mutations do not need another pass over the rows.
     this.mutations?.takeRecords();
-    if (Build.isBrowser) this.syncFrame();
+    this.syncFrame();
   }
 
   @Listen('click')
@@ -252,7 +259,10 @@ export class KiTable {
 
   private showPlaceholder(table: HTMLTableElement): void {
     if (!this.placeholder) {
-      this.previousBusy = table.getAttribute('aria-busy');
+      const initialBusy = table.getAttribute('data-ki-ssr-busy');
+      this.previousBusy =
+        initialBusy === null ? table.getAttribute('aria-busy') : initialBusy || null;
+      table.removeAttribute('data-ki-ssr-busy');
       this.placeholder = document.createElement('tbody');
     }
     table.setAttribute('aria-busy', 'true');

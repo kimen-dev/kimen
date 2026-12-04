@@ -18,6 +18,7 @@ import {
   ssrBooleans,
   ssrOpenDialog,
   ssrTable,
+  ssrTableVariants,
   ssrCssExperiment,
   ssrForm,
   ssrFixturePlugin,
@@ -271,6 +272,7 @@ export default defineConfig({
         ssrBooleans,
         ssrOpenDialog,
         ssrTable,
+        ssrTableVariants,
         ssrCssExperiment,
         ssrForm,
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {

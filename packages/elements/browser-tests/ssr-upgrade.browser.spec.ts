@@ -135,3 +135,24 @@ it.each(['disabled', 'delayed'] as const)(
     expect(await commands.ssrOpenDialog(mode)).toEqual([]);
   },
 );
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrTableVariants: (mode: 'disabled' | 'delayed') => Promise<{
+      first: { busy: string | null; spacing: string; controls: number };
+      upgraded: boolean;
+      errors: string[];
+    }>;
+  }
+}
+
+it.each(['disabled', 'delayed'] as const)(
+  'S16: native tables preserve authored rows in %s mode',
+  async (mode) => {
+    expect(await commands.ssrTableVariants(mode)).toEqual({
+      first: { busy: 'true', spacing: '0px', controls: 0 },
+      upgraded: mode === 'delayed',
+      errors: [],
+    });
+  },
+);

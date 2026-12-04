@@ -391,13 +391,38 @@ export const ssrTable = defineBrowserCommand(async ({ page }) =>
       tree: await table.ariaSnapshot(),
       styled: await table.evaluate(
         (node) =>
-          getComputedStyle(node).borderCollapse === 'separate' &&
+          getComputedStyle(node).borderSpacing === '0px' &&
           Array.from(document.querySelectorAll('style[data-ki-ssr-table]')).length === 1,
       ),
       sentinel: await fixture.locator('#script-sentinel').textContent(),
       errors,
     };
   }),
+);
+
+export const ssrTableVariants = defineBrowserCommand(
+  async ({ page }, mode: 'disabled' | 'delayed') =>
+    withSsrFixture(page, mode, 'tables', async ({ fixture, errors, release }) => {
+      const selective = fixture.locator('#selectable');
+      const loading = fixture.locator('#loading');
+      await selective.getByRole('cell', { name: 'Language' }).waitFor({ state: 'visible' });
+      await loading.getByRole('cell', { name: 'Region' }).waitFor({ state: 'visible' });
+      const table = loading.getByRole('table');
+      const first = {
+        busy: await table.getAttribute('aria-busy'),
+        spacing: await table.evaluate((node) => getComputedStyle(node).borderSpacing),
+        controls: await fixture.locator('ki-table ki-checkbox, .ki-table-placeholder').count(),
+      };
+      if (mode === 'disabled') return { first, upgraded: false, errors };
+      release();
+      await selective
+        .getByRole('checkbox', { name: 'Select all rows' })
+        .waitFor({ state: 'visible' });
+      await table.locator('.ki-table-placeholder').waitFor({ state: 'attached' });
+      await loading.evaluate((host) => host.removeAttribute('loading'));
+      await table.locator('.ki-table-placeholder').waitFor({ state: 'detached' });
+      return { first, upgraded: (await table.getAttribute('aria-busy')) === 'false', errors };
+    }),
 );
 
 export const ssrOpenDialog = defineBrowserCommand(async ({ page }, mode: 'disabled' | 'delayed') =>

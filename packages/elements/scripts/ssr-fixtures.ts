@@ -111,6 +111,15 @@ export const browserFixtures = {
     ),
     registration: lazyRegistration,
   },
+  tables: {
+    document: fixtureDocument(
+      'tables',
+      `<ki-table id="selectable" selectable><table><thead><tr><th>Setting</th></tr></thead>
+      <tbody><tr data-key="language"><td>Language</td></tr></tbody></table></ki-table>
+      <ki-table id="loading" loading><table aria-busy="false"><tbody><tr><td>Region</td></tr></tbody></table></ki-table>`,
+    ),
+    registration: lazyRegistration,
+  },
   settings: {
     document: fixtureDocument('settings', referenceRoute),
     registration: lazyRegistration,
