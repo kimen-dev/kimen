@@ -1411,6 +1411,35 @@ describe('ki-dialog in a real browser', () => {
     },
   );
 
+  it('S21 S23 follows both directions of the sequential order around a leading player', async () => {
+    cleanup();
+    const source = new URL('../src/components/ki-audio/fixtures/three-tones.wav', import.meta.url);
+    const el = await mountDialog(
+      {},
+      document.body,
+      `<button id="details" tabindex="0">Details</button>
+       <audio src="${source.href}" controls tabindex="1"></audio>
+       <button id="continue" tabindex="2">Continue</button>`,
+    );
+    const player = el.querySelector('audio');
+    if (!player) throw new Error('Missing native player');
+    const details = requireEl(el, '#details');
+    const next = requireEl(el, '#continue');
+    await openDialog(el);
+    await waitFor(() => player.readyState >= HTMLMediaElement.HAVE_METADATA, 'player has loaded');
+
+    details.focus();
+    await tabTo(player);
+    await traverseMediaControls(player, false);
+    expect(activeElementDeep()).toBe(next);
+    await tabTo(details);
+    await tabTo(next, true);
+    await tabTo(player, true);
+    await traverseMediaControls(player, true);
+    expect(activeElementDeep()).toBe(details);
+    await el.close();
+  });
+
   it('S23 S24 traverses an interior player beside a separated image-map link', async () => {
     cleanup();
     const source = new URL('../src/components/ki-audio/fixtures/three-tones.wav', import.meta.url);

@@ -600,6 +600,8 @@ export class KiDialog {
     // Measure before the browser resolves the next stop for this keystroke.
     this.syncBodyTabStop();
     this.disarmFocusGuard();
+    this.mediaNeighbor?.remove();
+    this.mediaNeighbor = undefined;
     const targets = resolveFocusableTargets(dialog);
     const first = targets[0];
     const last = targets.at(-1);
@@ -609,51 +611,49 @@ export class KiDialog {
       return;
     }
 
-    const active = activeElementThroughShadow(dialog.ownerDocument);
-    const boundary = event.shiftKey ? first : last;
-
-    if (active === boundary && isNativePlayer(boundary)) {
-      // The media controls live in a closed UA shadow tree. Let the browser
-      // finish traversing them, then catch the first stop outside the player.
-      const guard = this.focusBoundary(dialog, event.shiftKey);
-      if (guard) {
-        guard.tabIndex = 0;
-        this.armedFocusGuard = guard;
-      }
-      return;
-    }
-
-    const wrapping = active === boundary;
-    const position = targets.findIndex((stop) => stop === active);
-    if (position < 0) return;
+    const focused = activeElementThroughShadow(dialog.ownerDocument);
+    const position = targets.findIndex((stop) => stop === focused);
+    const active = targets[position];
+    if (!active) return;
     const next = targets[position + (event.shiftKey ? -1 : 1)];
-    if (active && isNativePlayer(active) && next instanceof HTMLAreaElement) {
-      // Let the browser reach the end of the player before correcting the
-      // image-map order. The adjacent stop follows its private controls.
-      const exit = this.playerNeighbor(active, !event.shiftKey, 0);
-      exit.addEventListener(
-        'focus',
-        () => {
-          next.focus();
-        },
-        { once: true },
-      );
+    const wrapping = next === undefined;
+    const target = next ?? (event.shiftKey ? last : first);
+
+    if (isNativePlayer(active)) {
+      if (active.tabIndex > 0 || next instanceof HTMLAreaElement) {
+        // Leave the private media controls at the same priority in their
+        // own scope. The next stop may precede the player in markup.
+        const exit = this.playerNeighbor(active, !event.shiftKey, Math.max(0, active.tabIndex));
+        exit.addEventListener(
+          'focus',
+          () => {
+            target.focus();
+          },
+          { once: true },
+        );
+        return;
+      }
+      if (wrapping) {
+        // Let the browser finish the private media controls before wrapping.
+        const guard = this.focusBoundary(dialog, event.shiftKey);
+        if (guard) {
+          guard.tabIndex = 0;
+          this.armedFocusGuard = guard;
+        }
+        return;
+      }
+    }
+
+    if (!wrapping && !(active instanceof HTMLAreaElement || target instanceof HTMLAreaElement)) {
       return;
     }
-    const target = wrapping
-      ? event.shiftKey
-        ? last
-        : first
-      : active instanceof HTMLAreaElement || next instanceof HTMLAreaElement
-        ? next
-        : undefined;
-    if (!target) return;
     if (isNativePlayer(target)) {
       // A real Tab reaches the private controls in the right direction.
       // The dialog edge is only a starting point for an actual wrap.
-      const entry = wrapping
-        ? this.focusBoundary(dialog, !event.shiftKey)
-        : this.playerNeighbor(target, event.shiftKey, target.tabIndex > 0 ? target.tabIndex : -1);
+      const entry =
+        wrapping && target.tabIndex <= 0
+          ? this.focusBoundary(dialog, !event.shiftKey)
+          : this.playerNeighbor(target, event.shiftKey, target.tabIndex > 0 ? target.tabIndex : -1);
       if (entry) {
         entry.focus({ preventScroll: true });
         return;
@@ -666,7 +666,6 @@ export class KiDialog {
   };
 
   private playerNeighbor(player: Element, after: boolean, tabIndex: number): HTMLSpanElement {
-    this.mediaNeighbor?.remove();
     const neighbor = player.ownerDocument.createElement('span');
     neighbor.dataset.focusBoundary = '';
     neighbor.slot = player.getAttribute('slot') ?? '';
