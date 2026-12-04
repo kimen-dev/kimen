@@ -1,0 +1,56 @@
+import { AnchoredOverlay, type OverlayPositioner } from '../../utils/anchored-overlay';
+import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
+import { trackOverlayPosition } from '../../utils/anchored-overlay-tracker';
+
+const position: OverlayPositioner = (popup, trigger, view, onMove, onDisconnect) => {
+  popup.setAttribute('data-managed-position', '');
+  const stop = trackOverlayPosition(popup, trigger, view, onMove, onDisconnect, true);
+  return {
+    update() {
+      const triggerRect = trigger.getBoundingClientRect();
+      const offset = Number.parseFloat(view.getComputedStyle(popup).scrollMarginBlockStart) || 0;
+      const room = Math.max(
+        0,
+        Math.max(triggerRect.top, view.innerHeight - triggerRect.bottom) - offset,
+      );
+      popup.style.inlineSize = `${String(triggerRect.width)}px`;
+      popup.style.maxBlockSize = `min(var(--ki-select-listbox-max-block-size), ${String(room)}px)`;
+      const { x, y } = resolveOverlayPosition({
+        placement: 'bottom-start',
+        offset,
+        dir: view.getComputedStyle(trigger).direction === 'rtl' ? 'rtl' : 'ltr',
+        triggerRect,
+        popupRect: popup.getBoundingClientRect(),
+        viewport: { width: view.innerWidth, height: view.innerHeight },
+      });
+      popup.style.left = `${String(x)}px`;
+      popup.style.top = `${String(y)}px`;
+    },
+    cleanup() {
+      stop();
+      popup.removeAttribute('data-managed-position');
+      for (const property of ['inline-size', 'max-block-size', 'left', 'top']) {
+        popup.style.removeProperty(property);
+      }
+    },
+  };
+};
+const options = { position };
+
+interface ManagedListbox {
+  show: (popup: HTMLElement, trigger: HTMLButtonElement) => void;
+  hide: () => void;
+}
+
+export function createManagedListbox(): ManagedListbox {
+  const overlay = new AnchoredOverlay();
+  return {
+    show(popup: HTMLElement, trigger: HTMLButtonElement): void {
+      popup.hidden = false;
+      overlay.show(popup, trigger, options);
+    },
+    hide(): void {
+      overlay.hide();
+    },
+  };
+}

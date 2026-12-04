@@ -1048,6 +1048,7 @@ describe('ki-select in a real browser', () => {
     await userEvent.keyboard('{ArrowDown}');
 
     const row = rowAt(el, 0);
+    await expect.element(row).toBeVisible();
     expect(row.getAttribute('aria-selected')).toBe('true');
     expect(getComputedStyle(row).direction).toBe('rtl');
     const text = row.querySelector('span');
@@ -1185,7 +1186,7 @@ describe('ki-select in a real browser', () => {
     await userEvent.keyboard('{ArrowDown}{ArrowDown}');
     await expect.element(button).toHaveAttribute('aria-activedescendant', rowAt(el, 1).id);
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(listbox?.matches(':popover-open')).toBe(true);
+    await expect.poll(() => listbox?.matches(':popover-open')).toBe(true);
     await userEvent.keyboard('{Enter}');
 
     const committed = {
@@ -1247,7 +1248,7 @@ describe('ki-select in a real browser', () => {
     trigger(el).focus();
     await userEvent.keyboard('{ArrowDown}{ArrowDown}');
     const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
-    expect(listbox?.matches(':popover-open')).toBe(true);
+    await expect.poll(() => listbox?.matches(':popover-open')).toBe(true);
     await userEvent.keyboard('{Escape}');
     expect(listbox?.matches(':popover-open')).toBe(false);
     expect(el.value).toBe('es');
@@ -1324,7 +1325,7 @@ describe('ki-select in a real browser', () => {
       trigger(el).focus();
       await userEvent.keyboard('{ArrowDown}{ArrowDown}');
       const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
-      expect(listbox?.matches(':popover-open')).toBe(true);
+      await expect.poll(() => listbox?.matches(':popover-open')).toBe(true);
       await userEvent.keyboard('{Escape}');
       expect(listbox?.matches(':popover-open')).toBe(false);
       expect(el.value).toBe('es');

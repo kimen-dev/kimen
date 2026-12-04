@@ -465,6 +465,25 @@ test('a composite takes its largest reviewed marginal ceiling without changing o
   );
 });
 
+test('Spec 005 caps the Select composite startup in gzip and counts its static imports', () => {
+  const groups = [{ id: 'ki-select', members: ['ki-select', 'ki-option'] }];
+  const components = groups[0].members.map((tag) => ({ tag, budgetGroup: 'ki-select' }));
+  const config = createSizeLimitConfig({
+    components,
+    groups,
+    compositeEntries: { 'ki-select': '/tmp/ki-select-composite.ts' },
+    metadataByTag: new Map([
+      ['ki-select', { sizeBudget: { marginal: { brotli: 6_200, gzip: 9_500 } } }],
+    ]),
+  });
+
+  assert.equal(config[0].limit, '6200 B');
+  assert.ok(config.every(({ entry }) => entry?.join() === 'ki-select-composite'));
+  const gzip = config.find((check) => check.gzip);
+  assert.equal(gzip?.limit, '9000 B');
+  assert.deepEqual(gzip?.ignore, ['./stencil-client.js']);
+});
+
 test('each exported token and opt-in styling sheet has one size budget', async () => {
   const tokens = new URL('../../packages/tokens/', import.meta.url);
   const manifest = JSON.parse(await readFile(new URL('package.json', tokens), 'utf8'));

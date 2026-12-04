@@ -12,10 +12,11 @@
   "formBinding": "select",
   "sizeBudget": {
     "marginal": {
-      "brotli": 8947
+      "brotli": 6330,
+      "gzip": 7085
     },
     "worstCase": {
-      "brotli": 15224
+      "brotli": 12749
     },
     "mcpApps": {
       "raw": 1292,

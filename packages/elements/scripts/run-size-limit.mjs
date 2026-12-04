@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, parse, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
@@ -141,18 +141,40 @@ export function createSizeLimitConfig({
   return subjects.flatMap((subject) => {
     const paths = subject.members.map((tag) => toDistPath(tag, projectRoot));
     const path = subject.composite ? (compositeEntries[subject.id] ?? paths) : paths[0];
+    // Select's managed positioner loads only on browsers without CSS anchors.
+    // Measure the initial composite entry and all of its static imports.
+    const selectEntry = subject.id === 'ki-select' && typeof path === 'string';
+    const budget = selectEntry ? metadataByTag.get(subject.id)?.sizeBudget : undefined;
+    const entry = selectEntry ? { entry: [parse(path).name] } : {};
+    const marginal = {
+      name: `${subject.id} marginal cost (runtime excluded)`,
+      path,
+      ...entry,
+      ignore: [...RUNTIME],
+      limit: budget?.marginal?.brotli
+        ? `${String(budget.marginal.brotli)} B`
+        : componentLimit(subject.members, metadataByTag, 'marginal', MARGINAL_CEILING),
+    };
     return [
-      {
-        name: `${subject.id} marginal cost (runtime excluded)`,
-        path,
-        ignore: [...RUNTIME],
-        limit: componentLimit(subject.members, metadataByTag, 'marginal', MARGINAL_CEILING),
-      },
+      marginal,
       {
         name: `${subject.id} worst case (full Stencil runtime)`,
         path,
-        limit: componentLimit(subject.members, metadataByTag, 'worstCase', WORST_CASE_CEILING),
+        ...entry,
+        limit: budget?.worstCase?.brotli
+          ? `${String(budget.worstCase.brotli)} B`
+          : componentLimit(subject.members, metadataByTag, 'worstCase', WORST_CASE_CEILING),
       },
+      ...(selectEntry
+        ? [
+            {
+              ...marginal,
+              name: 'ki-select marginal gzip (runtime excluded)',
+              gzip: true,
+              limit: `${String(Math.min(budget?.marginal?.gzip ?? 9_000, 9_000))} B`,
+            },
+          ]
+        : []),
     ];
   });
 }

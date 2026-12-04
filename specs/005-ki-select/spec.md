@@ -587,7 +587,7 @@ Feature: Select
 - **Bundle budget** (Art. IV): single-digit KB gzipped marginal cost,
   expected at the upper end of the form-control batch (popup + highlight
   machinery). The managed placement fallback reuses the internal overlay
-  positioner without adding a runtime dependency.
+  tracker and loads separately on engines that need it.
 - **Accessibility** (Art. V): APG combobox pattern, select-only variant with
   listbox popup. NEW interaction pattern in the repo → manual APG
   walkthrough REQUIRED and documented in the PR (charter flags select's
@@ -642,8 +642,9 @@ Feature: Select
 - **SC-004**: zero accessibility violations across closed, open, disabled
   and invalid states in automated auditing, plus a documented manual
   walkthrough of the combobox pattern.
-- **SC-005**: the component pair's marginal cost stays in single-digit KB
-  (gzipped) and within the declared budget gate.
+- **SC-005**: the initial component pair and its static imports stay within
+  9,000 bytes gzipped, excluding Stencil. The managed positioner loads only
+  when the browser lacks the required CSS anchor positioning.
 - **SC-006**: keyboard-only operation covers 100% of the behavior available
   to pointer users.
 

@@ -139,9 +139,9 @@ The listbox opens as a manual popover in the top layer. It stays aligned to
 the trigger during scrolling and can extend beyond containers with clipped
 overflow. It can flip near a viewport edge and scrolls internally when its
 options exceed the available space or `--ki-select-listbox-max-block-size`.
-Browsers with the required CSS anchor syntax position it in CSS. The shared
-managed positioner supplies viewport coordinates on other browsers with
-Popover API support (research D4, S32).
+Browsers with the required CSS anchor syntax position it in CSS. On other
+browsers with Popover API support, opening the list loads the managed
+positioner for viewport coordinates (research D4, S32).
 
 ## Agent-facing metadata (Art. I, carried as JSDoc → generated docs/catalog)
 

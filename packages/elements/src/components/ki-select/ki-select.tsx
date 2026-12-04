@@ -10,8 +10,6 @@ import {
   State,
   Watch,
 } from '@stencil/core';
-import { AnchoredOverlay, isOutsideOverlay, setOverlayOpen } from '../../utils/anchored-overlay';
-import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import { childDisabled, childValue } from '../../utils/child-props';
 import {
   FieldMessage,
@@ -21,7 +19,9 @@ import {
   fieldValidationMessage,
 } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
+import { isOutsideOverlay, setOverlayOpen } from '../../utils/overlay-popover';
 import { extendTypeahead, typeaheadIndex } from '../../utils/typeahead';
+import type { createManagedListbox } from './ki-select-managed-position';
 import {
   optionLabelText,
   optionValue,
@@ -39,32 +39,6 @@ type RosterOption = SelectOptionRecord & {
   element: HTMLElement;
   id: string;
   language: { lang?: string; dir?: string };
-};
-
-const listboxGap = (popup: HTMLElement): number =>
-  Number.parseFloat(getComputedStyle(popup).scrollMarginBlockStart) || 0;
-const positionListbox = anchoredOverlayPosition({ placement: 'bottom-start', offset: listboxGap });
-const managedListbox = {
-  position: (...args: Parameters<typeof positionListbox>) => {
-    const [popup, trigger, view] = args;
-    popup.setAttribute('data-managed-position', '');
-    const session = positionListbox(...args);
-    return {
-      update() {
-        const { top, bottom, width } = trigger.getBoundingClientRect();
-        const room = Math.max(0, Math.max(top, view.innerHeight - bottom) - listboxGap(popup));
-        popup.style.inlineSize = `${String(width)}px`;
-        popup.style.maxBlockSize = `min(var(--ki-select-listbox-max-block-size), ${String(room)}px)`;
-        session.update();
-      },
-      cleanup() {
-        session.cleanup();
-        popup.removeAttribute('data-managed-position');
-        popup.style.removeProperty('inline-size');
-        popup.style.removeProperty('max-block-size');
-      },
-    };
-  },
 };
 
 /**
@@ -237,7 +211,7 @@ export class KiSelect {
   private mutationObserver: MutationObserver | undefined;
   private triggerElement?: HTMLButtonElement;
   private listboxElement?: HTMLElement;
-  private readonly listboxOverlay = new AnchoredOverlay();
+  private listboxOverlay?: ReturnType<typeof createManagedListbox>;
   private donorElement?: HTMLSelectElement;
   // Distinguishes "options never slotted yet" (retain a pending value for the
   // framework property-before-children path) from "options were present and
@@ -350,7 +324,7 @@ export class KiSelect {
     this.host.removeEventListener('focusout', this.handleFocusOut);
     document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
     this.mutationObserver?.disconnect();
-    this.listboxOverlay.hide();
+    this.listboxOverlay?.hide();
   }
 
   @Watch('value')
@@ -682,16 +656,26 @@ export class KiSelect {
       CSS.supports('position-area', 'block-end span-inline-end')
     ) {
       setOverlayOpen(popup, true);
+    } else if (this.listboxOverlay) {
+      this.listboxOverlay.show(popup, trigger);
     } else {
-      // Measure the visible panel before Stencil applies the open state.
-      popup.hidden = false;
-      this.listboxOverlay.show(popup, trigger, managedListbox);
+      void import('./ki-select-managed-position').then(
+        ({ createManagedListbox }) => {
+          if (!this.open || !this.host.isConnected) return;
+          this.listboxOverlay ??= createManagedListbox();
+          this.listboxOverlay.show(popup, trigger);
+          this.scrollHighlightedIntoView();
+        },
+        () => {
+          if (this.open && this.host.isConnected) this.close();
+        },
+      );
     }
   }
 
   private close(): void {
     this.open = false;
-    this.listboxOverlay.hide();
+    this.listboxOverlay?.hide();
     setOverlayOpen(this.listboxElement, this.open);
     this.highlightedIndex = -1;
     document.removeEventListener('pointerdown', this.handleOutsidePointerDown);

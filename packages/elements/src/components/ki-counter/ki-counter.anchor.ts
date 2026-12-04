@@ -1,5 +1,5 @@
 import { resolveOverlayAnchor } from '../../utils/anchored-overlay';
-import { trackOverlayPosition } from '../../utils/anchored-overlay-layout';
+import { trackOverlayPosition } from '../../utils/anchored-overlay-tracker';
 
 /** Follow an ID-linked trigger while keeping the indicator in its own stacking context. */
 export function observeCounterAnchor(host: HTMLElement, id: string): (() => void) | undefined {

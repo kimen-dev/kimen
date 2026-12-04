@@ -71,12 +71,12 @@ engines. ARIA references stay within the shadow root (research D1/D4).
 deterministic-gate extension (`packages/tokens/scripts/check-contrast.mjs`,
 research D8).
 
-**Performance Goals**: size-limit — marginal cost of the composite PAIR
-(`dist/components/ki-select.js` + `dist/components/ki-option.js`, runtime
-excluded) ≤ 9 KB gzipped (SC-005; the spec expects the upper end of the
-form-control batch — popup + highlight machinery); worst case pair +
-Stencil runtime ≤ 25 KB; token stylesheets stay within their existing 9 KB
-caps.
+**Performance Goals**: size-limit measures the initial composite entry
+(`dist/components/ki-select.js` + `dist/components/ki-option.js` and their
+static imports). Its marginal cost is at most 9,000 bytes gzipped with
+Stencil excluded (SC-005). The pair with Stencil stays within 25 KB, and
+token stylesheets keep their existing 9 KB caps. Browsers without CSS
+anchors load the managed positioner when the list opens.
 
 **Constraints**: tokens-only CSS (stylelint allowlist), CSS logical
 properties only, no hardcoded user-visible strings (label/placeholder are
