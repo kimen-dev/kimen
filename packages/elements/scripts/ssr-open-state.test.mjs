@@ -146,3 +146,14 @@ test('S19: a disabled menu item has a disabled native button before upgrade', as
   const button = surface(page.querySelector('ki-menu-item')).querySelector('button');
   assert.equal(button.hasAttribute('disabled'), true);
 });
+
+test('S19: a disabled select has a disabled native validity control before upgrade', async () => {
+  for (const mode of modes) {
+    const page = await firstPaint(
+      '<ki-select disabled label="Region"><option value="eu">Europe</option></ki-select>',
+      mode,
+    );
+    const field = surface(page.querySelector('ki-select')).querySelector('select');
+    assert.equal(field.hasAttribute('disabled'), true);
+  }
+});
