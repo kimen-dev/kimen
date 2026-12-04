@@ -154,6 +154,33 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
       /must record one MCP server suite for Chromium/u,
     ],
     [
+      'no consumer fixtures in the final Chromium shard',
+      replacing(
+        'chromium',
+        4,
+        shardEvidence('chromium', 4).replace(/^browser\tconsumer-contract-browser\tgreen\n/mu, ''),
+      ),
+      /must record exactly one Chromium consumer fixture suite/u,
+    ],
+    [
+      'duplicate consumer fixture evidence',
+      replacing(
+        'chromium',
+        4,
+        shardEvidence('chromium', 4) + tsv([['browser', 'consumer-contract-browser', 'green']]),
+      ),
+      /must record exactly one Chromium consumer fixture suite/u,
+    ],
+    [
+      'consumer fixtures in a shard that does not own them',
+      replacing(
+        'firefox',
+        4,
+        shardEvidence('firefox', 4) + tsv([['browser', 'consumer-contract-browser', 'green']]),
+      ),
+      /records consumer fixtures outside the final Chromium shard/u,
+    ],
+    [
       'MCP browser evidence in the wrong shard',
       replacing(
         'firefox',

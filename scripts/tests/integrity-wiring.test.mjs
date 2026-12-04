@@ -55,13 +55,7 @@ test('consumer contract fixtures run in core and in the last Chromium shard', as
   const dependencies = await read('scripts/gates/gates-dependencies.sh');
   const browser = await read('scripts/gates/gates-browser.sh');
   for (const source of [core, dependencies]) {
-    assert.match(
-      source,
-      /node --test --test-skip-pattern='\^browser: ' scripts\/tests\/consumer-contract\.test\.mjs/u,
-    );
+    assert.match(source, /node --test scripts\/tests\/consumer-contract\.test\.mjs/u);
   }
-  assert.match(
-    browser,
-    /node --test --test-name-pattern='\^browser: ' scripts\/tests\/consumer-contract\.test\.mjs/u,
-  );
+  assert.match(browser, /node scripts\/gates\/run-consumer-browser-fixtures\.mjs/u);
 });

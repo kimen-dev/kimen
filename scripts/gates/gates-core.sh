@@ -198,7 +198,7 @@ fi
 # gate composition, release invariants); capabilities keeps public status
 # claims in sync with docs/capabilities.json. Both are fast node checks.
 run_core_gate infra-tests pnpm run test:infra
-run_core_gate consumer-contract pnpm exec node --test --test-skip-pattern='^browser: ' scripts/tests/consumer-contract.test.mjs
+run_core_gate consumer-contract pnpm exec node --test scripts/tests/consumer-contract.test.mjs
 run_core_gate capabilities pnpm run check:capabilities
 if [ "$SCOPE" = full ]; then
   run_core_gate test pnpm exec nx run-many -t test

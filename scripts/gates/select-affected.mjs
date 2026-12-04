@@ -94,7 +94,9 @@ const elements = '@kimen/elements';
 const consumerBrowserInputs = new Set([
   'scripts/consumer-contract.mjs',
   'scripts/consumer-loader-bundles.mjs',
+  'scripts/tests/consumer-contract.browser.mjs',
   'scripts/tests/consumer-contract.test.mjs',
+  'scripts/tests/fixtures/consumer-contract.mjs',
 ]);
 const nativeInputs = [
   /^packages\/react-native\//u,
