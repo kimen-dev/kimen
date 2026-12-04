@@ -6,8 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 
 import { packageContentRules, packageContentViolation } from '../lib/package-contents.mjs';
+import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 import { stageReleasePackage } from '../release/stage-package.mjs';
 
 test('S18: the real React release tarball includes compact server types within its budget', async (t) => {
@@ -29,12 +31,13 @@ test('S18: the real React release tarball includes compact server types within i
   const [tarball] = JSON.parse(stdout);
   assert.ok(tarball.files.some(({ path }) => path === 'dist/next.d.ts'));
   const { packed, unpacked } = packageContentRules[manifest.name].budget;
-  t.diagnostic(`React tarball: ${tarball.size} B packed, ${tarball.unpackedSize} B unpacked`);
+  const packedSize = packedTarballSize(gunzipSync(await readFile(join(staged, tarball.filename))));
+  t.diagnostic(`React tarball: ${packedSize} B packed, ${tarball.unpackedSize} B unpacked`);
   assert.ok(
     tarball.unpackedSize <= unpacked,
     `${tarball.unpackedSize} B unpacked exceeds ${unpacked} B`,
   );
-  assert.ok(tarball.size <= packed, `${tarball.size} B packed exceeds ${packed} B`);
+  assert.ok(packedSize <= packed, `${packedSize} B packed exceeds ${packed} B`);
 
   const unpackedDirectory = join(root, 'unpacked');
   await mkdir(unpackedDirectory);
@@ -46,5 +49,5 @@ test('S18: the real React release tarball includes compact server types within i
       bytes: await readFile(join(unpackedDirectory, 'package', path)),
     })),
   );
-  assert.equal(packageContentViolation(manifest.name, entries, tarball.size), undefined);
+  assert.equal(packageContentViolation(manifest.name, entries, packedSize), undefined);
 });
