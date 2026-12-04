@@ -10,6 +10,7 @@ import {
 import type { ComponentRef } from 'react';
 import { Platform, Text, View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { FormSubmitRequest } from './form-controller.js';
 import type { KiNativeFormController } from './form-controller.js';
 import { resolveKiWizardStepProps } from './generated/ki-wizard-step.js';
@@ -129,3 +130,5 @@ export function KiWizardStep(props: KiWizardStepProps) {
     </View>
   );
 }
+
+canonicalGenUiViews.set(KiWizardStep, 'ki-wizard-step');
