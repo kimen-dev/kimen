@@ -91,6 +91,19 @@ Feature: ki-calendar shows scheduled events
 - The date grid derives its date arithmetic, locale conventions, focus, and current-day tint from `ki-date-picker`. The enclosing frame derives from `ki-card`.
 - Event actions derive from the small quaternary `ki-button` with a supplementary neutral category dot derived from `ki-status`. The current date uses the date picker’s current-day tint. The overflow uses `ki-popover`.
 
+## Native S5 backing and contrast
+
+Native Calendar paints an opaque backing by compositing `ki-calendar-bg` over
+`ki-surface-base`. Contrast uses this painted color for the title and selected
+day, and the composited row fill for event labels, marks and keylines. Registered
+themes must resolve `ki-surface-base` to an opaque color in every scheme and
+contrast mode. With their registered tokens, titles and event labels reach
+4.5:1 and event marks and keylines reach 3:1. Apps that override component
+tokens are responsible for the resulting contrast.
+
+Calendar composites translucent app overrides of the theme base over the
+scheme's opaque fallback, white in light and black in dark.
+
 ## Public API
 
 - `view`, `date`, `locale`, `first-day-of-week` and the `events` array follow the component API. Declarative HTML and generated UI can also supply `ki-calendar-event` children. Guarded specs supply `event-id`. The child uses `heading` for the event title to avoid the native tooltip attribute.

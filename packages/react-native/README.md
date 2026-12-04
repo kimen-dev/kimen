@@ -27,6 +27,11 @@ button and spinner groups from `@kimen/react-native/theme/orbit/ki-button` and
 `@kimen/react-native/theme/orbit/ki-spinner`. Other themes use the same subpath
 shape. Each theme import carries its own light and dark scheme.
 
+The native contrast guarantee covers registered themes whose tokens pass the
+build gate. The gate requires an opaque `ki-surface-base` in every scheme and
+contrast mode. Apps that override component tokens are responsible for checking
+contrast with their overrides.
+
 Install the matching `ki-icon` group when rendering a `KiIcon`. Register each
 glyph with a side-effect import such as `@kimen/react-native/icons/x`. The app
 owns native font registration and handles relative links through the provider's

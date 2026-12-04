@@ -55,7 +55,7 @@ import {
 } from './scripts/theme-stylesheet.mjs';
 import { sharedConfig, validateThemeRegistry, withDensity } from './style-dictionary.config.mjs';
 
-const themeRegistry = validateThemeRegistry();
+const themeRegistry = await validateThemeRegistry();
 const dist = new URL('./dist/css/', import.meta.url);
 
 // A sheet that names a private foundation anywhere, in a declaration, a

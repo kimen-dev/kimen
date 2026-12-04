@@ -94,6 +94,59 @@ it.each(
   60_000,
 );
 
+const translucentSurfaces = [
+  {
+    scheme: 'light',
+    config: 'lightConfig',
+    mode: 'default',
+    value: '#ffffff80',
+    overrides: { surface: { base: { $type: 'color', $value: '#ffffff80' } } },
+  },
+  {
+    scheme: 'dark',
+    config: 'darkConfig',
+    mode: 'contrast-more',
+    value: '#00000080',
+    overrides: {
+      surface: { base: { $type: 'color', $value: '{ki.outline.control}' } },
+      outline: { control: { $type: 'color', $value: '#eeeeee' } },
+      'contrast-more': { outline: { control: { $type: 'color', $value: '#00000080' } } },
+    },
+  },
+];
+
+it.each(
+  translucentSurfaces.flatMap((surface) =>
+    generators.map((generator) => ({ ...surface, ...generator })),
+  ),
+)(
+  'S6 rejects a translucent $scheme $mode surface before $project writes outputs',
+  ({ scheme, config, mode, value, overrides, project, script, outputs }) => {
+    const root = themeFixture(
+      'translucent',
+      `{
+      light: lightConfig,
+      dark: darkConfig,
+      ${scheme}: { ...${config}, include: [...${config}.include, ...${config}.source], source: ['tokens/translucent.tokens.json'] },
+    }`,
+    );
+    writeFileSync(
+      join(root, tokens, 'tokens/translucent.tokens.json'),
+      JSON.stringify({ ki: overrides }),
+    );
+    const cwd = join(root, project);
+    const manifestPath = join(cwd, 'package.json');
+    const before = readFileSync(manifestPath, 'utf8');
+    const result = spawnSync(process.execPath, [script], { cwd, encoding: 'utf8' });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(`"translucent" ${scheme} ${mode}`);
+    expect(result.stderr).toContain(`ki-surface-base must be opaque, got "${value}"`);
+    expect(outputs.filter((output) => existsSync(join(cwd, output)))).toEqual([]);
+    expect(readFileSync(manifestPath, 'utf8')).toBe(before);
+  },
+  60_000,
+);
+
 const fixtureComposition = '{ light: orbitLightConfig, dark: orbitDarkConfig }';
 const run = (cwd, script, ...args) =>
   execFileSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8' });

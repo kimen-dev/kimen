@@ -331,6 +331,58 @@ export function modeValueName(mode, name) {
   return `--ki-${mode.name}-${name.slice('--ki-'.length)}`;
 }
 
+const dtcgReference = /\{([^{}]+)\}/gu;
+const cssVariable = /var\(--([a-z0-9-]+)\)/gu;
+const tokenAlias = /^\{([^{}]+)\}$/u;
+
+/** Apply mode reassignments before resolving their consumers. */
+export function resolveModeTokens(dictionary, mode, scheme) {
+  const paths = new Map(dictionary.allTokens.map((token) => [token.path.join('.'), token.name]));
+  const source = new Map(dictionary.allTokens.map((token) => [token.name, token]));
+  const resolved = new Map();
+  const visiting = new Set();
+
+  const activation = MODES.find(({ name }) => name === mode)?.activations[0];
+  const active = MODES.filter(({ activations }) => activations.includes(activation));
+  function tokenValue(name) {
+    if (resolved.has(name)) return resolved.get(name);
+    if (visiting.has(name)) throw new Error(`Native token cycle at ${name}`);
+    const original = source.get(name);
+    if (!original) throw new Error(`Missing native token ${name}`);
+    visiting.add(name);
+    const override = active
+      .map((item) => source.get(modeValueName(item, `--${name}`).slice(2)))
+      .findLast(Boolean);
+    const token = override ?? original;
+    const value = token.original.$value;
+    const direct = typeof value === 'string' && tokenAlias.exec(value);
+    const aliased = direct ? tokenValue(paths.get(direct[1])) : undefined;
+    const result = {
+      type: original.$type ?? token.$type ?? aliased?.type,
+      value: aliased ? aliased.value : expand(value),
+    };
+    visiting.delete(name);
+    resolved.set(name, result);
+    return result;
+  }
+
+  function expand(value) {
+    if (Array.isArray(value)) return value.map(expand);
+    if (value !== null && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, expand(item)]));
+    }
+    if (typeof value !== 'string') return value;
+    const selected = selectScheme(value, scheme === 'dark' ? 1 : 0);
+    const direct = tokenAlias.exec(selected);
+    if (direct) return tokenValue(paths.get(direct[1])).value;
+    return selected
+      .replaceAll(dtcgReference, (_, path) => String(tokenValue(paths.get(path)).value))
+      .replaceAll(cssVariable, (_, name) => String(tokenValue(name).value));
+  }
+
+  return { tokenValue, has: (name) => source.has(name) };
+}
+
 const referencesOf = (expression) =>
   [...expression.matchAll(/var\((--[a-z0-9-]+)\)/gu)].map((match) => match[1]);
 

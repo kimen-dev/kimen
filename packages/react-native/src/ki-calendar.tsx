@@ -25,7 +25,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Control } from './control.js';
 import { useDisclosurePresentation } from './disclosure-presentation.js';
-import { formComposite, formContrast, formInk } from './form-contrast.js';
+import { formComposite, formContrast, formInk, formOpaqueBase } from './form-contrast.js';
 import { resolveKiCalendarEventProps } from './generated/ki-calendar-event.js';
 import type { KiCalendarEventProps } from './generated/ki-calendar-event.js';
 import { resolveKiCalendarProps } from './generated/ki-calendar.js';
@@ -318,7 +318,7 @@ function CalendarDay({
 export function KiCalendar(props: KiCalendarProps): ReactElement {
   const calendar = resolveKiCalendarProps(props);
   const { date, view, locale, firstDayOfWeek, events, children, onKiRangeChange } = calendar;
-  const { tokens, typography, direction } = useComponentTheme(
+  const { tokens, typography, direction, scheme } = useComponentTheme(
     'ki-calendar',
     'ki-button',
     'ki-spinner',
@@ -383,7 +383,8 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   const borderWidth = tokens['ki-control-border-width'];
   const gridWidth = (mode === 'day' ? 1 : 7) * dayWidth;
   // Every event row, including overflow rows, has this opaque backing.
-  const surface = formComposite(tokens['ki-calendar-bg'], tokens['ki-surface-base']);
+  const base = formOpaqueBase(tokens['ki-surface-base'], scheme);
+  const surface = formComposite(tokens['ki-calendar-bg'], base);
 
   return (
     <View

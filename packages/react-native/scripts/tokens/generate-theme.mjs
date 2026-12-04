@@ -1,10 +1,10 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  readNativeThemeDictionary,
   resolvedColorMix,
   sharedConfig,
   validateThemeRegistry,
@@ -15,26 +15,12 @@ import { DENSITIES, MODES } from '../../../tokens/scripts/theme-stylesheet.mjs';
 import { resolveNativeComposition } from './native-values.mjs';
 import { nativeThemeExports } from './theme-entries.mjs';
 
-const themeRegistry = validateThemeRegistry();
+const themeRegistry = await validateThemeRegistry();
 const tokensRoot = new URL('../../../tokens/', import.meta.url);
 // These breakpoints are consumed only by measured native layouts.
 const navigationTokens = fileURLToPath(new URL('tokens/native/navigation.tokens.json', tokensRoot));
-const require = createRequire(new URL('package.json', tokensRoot));
-const StyleDictionary = require('style-dictionary').default;
 const output = new URL('../../src/generated/tokens/', import.meta.url);
-async function dictionary(config) {
-  const relativePaths = Object.fromEntries(
-    ['include', 'source']
-      .filter((key) => config[key])
-      .map((key) => [key, config[key].map((path) => fileURLToPath(new URL(path, tokensRoot)))]),
-  );
-  return new StyleDictionary({
-    ...config,
-    ...relativePaths,
-    source: [...relativePaths.source, navigationTokens],
-    platforms: { 'react-native': { transforms: ['name/kebab'] } },
-  }).getPlatformTokens('react-native');
-}
+const dictionary = (config) => readNativeThemeDictionary(config, [navigationTokens]);
 
 const densities = ['default', ...DENSITIES];
 const modes = ['default', ...MODES.map(({ name }) => name)];

@@ -7,16 +7,20 @@ Desktop integration feedback, item 11, and the token projection in the
 The [web theming contract](../001-tokens-theming/feature.feature) and
 [Orbit theme](../278-orbit-theme/feature.feature) supply the source palettes.
 The token build and native generator share one registry of scheme compositions.
+The native contrast guarantee covers registered themes whose tokens pass the
+build gate. Apps are responsible for contrast when they override component
+tokens. The registry checks that `ki-surface-base` resolves to an opaque color
+in every scheme and contrast mode, including reduced transparency.
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5 | Covers discovery, package consumption and artifact verification. |
+| Core behavior | S1, S2, S3, S4, S5, S6 | Covers discovery, package consumption and verification. |
 | Keyboard path | | Theme imports add no keyboard interaction. |
 | Assistive-tech outcome | | Existing native controls retain their accessibility contracts. |
 | Form participation | | Theme imports add no form behavior. |
-| Theming | S1, S2, S4, S5 | Every registered palette is available in both schemes and can ship independently. |
+| Theming | S1, S2, S4, S5, S6 | Every registered palette is available in both schemes and can ship independently with an opaque base. |
 
 ## Gherkin
 
@@ -54,10 +58,17 @@ Feature: Discover native themes from the token build
     Given a native app imports one theme selector and its component groups
     When the app is bundled
     Then only the selected theme contributes token data
+
+  # S6
+  Scenario: A translucent theme base is rejected
+    Given a registered theme resolves its surface base to a translucent color in a scheme and contrast mode
+    When the themes are built
+    Then generation rejects the theme before writing output and identifies the theme, scheme, mode and value
 ```
 
 ## Native applicability
 
-This lot changes the package-level theme API. It adds no component or
-component behavior, so the component matrices in the existing native lots
-continue to cover their web scenario IDs.
+This contract covers the native package's themes and build. Component
+matrices in the native lots cover their web scenario IDs. The
+[Calendar contract](../234-ki-calendar/spec.md#native-s5-backing-and-contrast)
+records how Calendar uses the opacity invariant.

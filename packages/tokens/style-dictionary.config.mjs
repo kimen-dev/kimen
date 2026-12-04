@@ -5,11 +5,12 @@
 // published stylesheets (see ./scripts/theme-stylesheet.mjs for the emitted
 // shape). Run via ./build.mjs.
 import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 import StyleDictionary from 'style-dictionary';
 import { transformGroups, transforms } from 'style-dictionary/enums';
 
-import { assertThemeName } from './scripts/theme-stylesheet.mjs';
+import { assertThemeName, MODES, resolveModeTokens } from './scripts/theme-stylesheet.mjs';
 
 // Kimen owns the value format of its CSS sheets instead of inheriting it from
 // Style Dictionary's predefined `css` transform group: every emitted value is
@@ -226,7 +227,43 @@ export const themeRegistry = {
   orbit: { light: orbitLightConfig, dark: orbitDarkConfig },
 };
 
-export function validateThemeRegistry() {
+export function readNativeThemeDictionary(config, extraSources = []) {
+  const absolutePaths = Object.fromEntries(
+    ['include', 'source']
+      .filter((key) => config[key])
+      .map((key) => [
+        key,
+        config[key].map((path) => fileURLToPath(new URL(path, import.meta.url))),
+      ]),
+  );
+  return new StyleDictionary({
+    ...config,
+    ...absolutePaths,
+    source: [...absolutePaths.source, ...extraSources],
+    platforms: { 'react-native': { transforms: ['name/kebab'] } },
+  }).getPlatformTokens('react-native');
+}
+
+const opaqueHex = /^#(?:[\da-f]{3}f?|[\da-f]{6}(?:ff)?)$/iu;
+const channel = String.raw`[+-]?(?:\d+(?:\.\d+)?|\.\d+)`;
+const rgbComma = new RegExp(
+  String.raw`^rgba?\(\s*${channel}(?:\s*,\s*${channel}){2}(?:\s*,\s*(${channel}))?\s*\)$`,
+  'u',
+);
+const rgbSpace = new RegExp(
+  String.raw`^rgba?\(\s*${channel}(?:\s+${channel}){2}(?:\s*/\s*(${channel}))?\s*\)$`,
+  'u',
+);
+
+function isOpaqueSurface(value) {
+  if (typeof value !== 'string') return false;
+  const color = resolvedColorMix(value);
+  if (opaqueHex.test(color)) return true;
+  const rgb = rgbComma.exec(color) ?? rgbSpace.exec(color);
+  return rgb !== null && Number(rgb[1] ?? 1) === 1;
+}
+
+export async function validateThemeRegistry() {
   const isSourceList = (paths) =>
     Array.isArray(paths) && paths.every((path) => typeof path === 'string' && path.length > 0);
   for (const [name, theme] of Object.entries(themeRegistry)) {
@@ -251,6 +288,20 @@ export function validateThemeRegistry() {
     }
   }
   if (!themeRegistry.onmars) throw new Error('missing default theme "onmars"');
+  for (const [name, schemes] of Object.entries(themeRegistry)) {
+    for (const [scheme, config] of Object.entries(schemes)) {
+      const dictionary = await readNativeThemeDictionary(config);
+      for (const mode of ['default', ...MODES.map((item) => item.name)]) {
+        const { tokenValue } = resolveModeTokens(dictionary, mode, scheme);
+        const { value } = tokenValue('ki-surface-base');
+        if (!isOpaqueSurface(value)) {
+          throw new Error(
+            `theme ${JSON.stringify(name)} ${scheme} ${mode}: ki-surface-base must be opaque, got ${JSON.stringify(value)}`,
+          );
+        }
+      }
+    }
+  }
   return themeRegistry;
 }
 

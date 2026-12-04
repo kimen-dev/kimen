@@ -222,16 +222,17 @@ it.each(appearanceProfiles)(
   },
 );
 
-function eventMarkPaint(event: ReturnType<typeof screen.getByRole>, size: unknown) {
+function paintedBackdrop(node: ReturnType<typeof screen.getByRole>) {
   const layers: string[] = [];
-  for (let parent = event.parent; parent; parent = parent.parent) {
+  for (let parent = node.parent; parent; parent = parent.parent) {
     const color = styles(parent).backgroundColor;
     if (typeof color === 'string') layers.unshift(color);
   }
-  const surface = layers.reduce(
-    (canvas, color) => painted(color, canvas),
-    paintColor('#ffffff').rgb,
-  );
+  return layers.reduce((canvas, color) => painted(color, canvas), paintColor('#ffffff').rgb);
+}
+
+function eventMarkPaint(event: ReturnType<typeof screen.getByRole>, size: unknown) {
+  const surface = paintedBackdrop(event);
   const views = event.queryAll((node) => node.type.startsWith('View'));
   const mark = first(
     views.filter(
@@ -252,7 +253,7 @@ function eventMarkPaint(event: ReturnType<typeof screen.getByRole>, size: unknow
 }
 
 it.each(appearanceProfiles)(
-  'S5 keeps every event mark distinct through rest and press in $label',
+  'S5 keeps the title, event labels and marks legible in $label',
   async ({ theme, group, scheme, settings }) => {
     const date = '2026-11-18';
     const categories = ['D', 'A', 'B', 'Work'] as const;
@@ -273,6 +274,8 @@ it.each(appearanceProfiles)(
       [group],
       { theme, scheme },
     );
+    const heading = screen.getByRole('header');
+    expect(contrast(styles(heading).color, paintedBackdrop(heading))).toBeGreaterThanOrEqual(4.5);
     const tokenValues = group.select({ scheme, ...settings });
     const pairs: [string, number][] = [];
     for (const [index, category] of categories.entries()) {
@@ -456,6 +459,42 @@ it('S5 meets non-text contrast over arbitrary host backgrounds', async () => {
     { numRuns: 2_000, seed: 234_005 },
   );
 }, 60_000);
+
+it.each([
+  { scheme: 'light', base: '#00000000', backing: [255, 255, 255] },
+  { scheme: 'dark', base: '#ffffff00', backing: [0, 0, 0] },
+  { scheme: 'light', base: '#0000001a', backing: [229, 229, 229] },
+] as const)(
+  'S5 resolves a translucent base over the $scheme fallback ($base)',
+  async ({ scheme, base, backing }) => {
+    const date = '2026-11-18';
+    await renderData(
+      <View style={{ backgroundColor: '#ffffff' }}>
+        <KiCalendar
+          date={date}
+          view="day"
+          locale="en-US"
+          events={[{ id: 'release', title: 'Review', start: date, calendar: 'D' }]}
+        />
+      </View>,
+      [calendar],
+      {
+        scheme,
+        tokens: { 'ki-calendar-bg': '#00000000', 'ki-surface-base': base },
+      },
+    );
+    const heading = screen.getByRole('header');
+    const event = screen.getByRole('button', { name: 'Review, All day, D' });
+    const label = screen.getByText('Review, All day, D');
+    const result = eventMarkPaint(
+      event,
+      calendar.select({ scheme })['ki-calendar-event-mark-size'],
+    );
+    expect(contrast(styles(heading).color, paintedBackdrop(heading))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(styles(label).color, result.fill)).toBeGreaterThanOrEqual(4.5);
+    expect(result.surface).toEqual(backing);
+  },
+);
 
 it.each(profiles)(
   'S5 keeps a distinct current-day cue through focus and press in %s',

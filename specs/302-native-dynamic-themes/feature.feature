@@ -31,3 +31,9 @@ Feature: Discover native themes from the token build
     Given a native app imports one theme selector and its component groups
     When the app is bundled
     Then only the selected theme contributes token data
+
+  # S6
+  Scenario: A translucent theme base is rejected
+    Given a registered theme resolves its surface base to a translucent color in a scheme and contrast mode
+    When the themes are built
+    Then generation rejects the theme before writing output and identifies the theme, scheme, mode and value

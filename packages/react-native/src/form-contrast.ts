@@ -1,5 +1,5 @@
 import { processColor } from 'react-native';
-import type { NativeTokens } from './generated/theme-types.js';
+import type { NativeScheme, NativeTokens } from './generated/theme-types.js';
 
 function channels(color: string) {
   const packed = processColor(color);
@@ -32,6 +32,14 @@ export function formComposite(ink: string, surface: string): string {
   const foreground = channels(ink);
   const background = channels(surface);
   return foreground && background ? rgb(over(foreground, background)) : ink;
+}
+
+export function formOpaqueBase(color: string, scheme: NativeScheme): string {
+  const base = channels(color);
+  if (base?.alpha === 1) return color;
+  const channel = scheme === 'dark' ? 0 : 255;
+  const fallback = { red: channel, green: channel, blue: channel, alpha: 1 };
+  return rgb(base ? over(base, fallback) : fallback);
 }
 
 function linear(channel: number): number {
