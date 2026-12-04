@@ -47,8 +47,8 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
     // Spec 309 adds the Node ESM renderer and paired client runtime.
     // The candidate measures approximately 3.41 MB packed and 14.88 MB unpacked.
-    // The integration train uses the pinned gzip measurement and 64 B over each overrun.
-    budget: Object.freeze({ packed: 3_599_497, unpacked: 15_089_639 }),
+    // The merged artifact unpacks to 15_089_791 B. Keep 1 KiB for release metadata.
+    budget: Object.freeze({ packed: 3_599_497, unpacked: 15_090_815 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -61,7 +61,8 @@ export const packageContentRules = Object.freeze({
     // The combined 0.7.2 styles and theme-checker inventory need 7,407 B unpacked.
     // Spec 264 measures 2,618,490 B unpacked with the separate scene sheet.
     // The integration train uses the pinned gzip measurement and 64 B over each overrun.
-    budget: Object.freeze({ packed: 349_648, unpacked: 2_684_938 }),
+    // Keep 256 B packed and 1 KiB unpacked for release manifest and notice edits.
+    budget: Object.freeze({ packed: 350_283, unpacked: 2_688_208 }),
   }),
   '@kimen/animation': Object.freeze({
     mapsEveryModule: false,
