@@ -4,7 +4,7 @@ import type { KiTableContentProps } from '@kimen/react-native/ki-table';
 import { useKimenTheme } from '@kimen/react-native/theme';
 import type { NativeComponentTag } from '@kimen/react-native/theme';
 import { createElement, useRef, useState } from 'react';
-import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
+import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import type { PressableProps } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -81,6 +81,11 @@ function paint(node: Fixture, key: number): ReactNode {
         </View>
       );
     default:
+      if (
+        hasValueEvent(node.tag) &&
+        (Object.hasOwn(node.props, 'value') || node.tag === 'ki-radio-group')
+      )
+        return <ValueExample key={key} node={node} event={valueEvents[node.tag]} />;
       return nativeExample(node, key);
   }
 }
@@ -188,8 +193,17 @@ function Media({ node }: { readonly node: FixtureNode }) {
 
 const modalExamples = new Set(['ki-dialog', 'ki-drawer']);
 
-// Echo the native value event for fixtures whose authored state is controlled.
-const valueEvents: Readonly<Partial<Record<string, string>>> = {
+type ValueEvent = 'onChange' | 'onInput' | 'onKiChange';
+type ValueEvents = {
+  [Tag in keyof typeof components]?: Extract<
+    keyof ComponentProps<(typeof components)[Tag]>,
+    ValueEvent
+  >;
+};
+type FixtureValue = string | string[] | number | undefined;
+
+// Each event name is checked against the component that emits it.
+const valueEvents = {
   'ki-combobox': 'onChange',
   'ki-date-picker': 'onInput',
   'ki-input': 'onInput',
@@ -204,7 +218,17 @@ const valueEvents: Readonly<Partial<Record<string, string>>> = {
   'ki-textarea': 'onInput',
   'ki-time-input': 'onInput',
   'ki-time-slot-picker': 'onKiChange',
-};
+} satisfies ValueEvents;
+
+function hasValueEvent(tag: string): tag is keyof typeof valueEvents {
+  return Object.hasOwn(valueEvents, tag);
+}
+
+function fixtureValue(value: unknown): FixtureValue {
+  if (typeof value === 'string' || typeof value === 'number') return value;
+  if (Array.isArray(value) && value.every((item) => typeof item === 'string')) return value;
+  return undefined;
+}
 
 function CheckedExample({ node }: { readonly node: FixtureNode }) {
   const [checked, setChecked] = useState(node.props['checked'] === true);
@@ -215,13 +239,13 @@ function CheckedExample({ node }: { readonly node: FixtureNode }) {
   return <>{nativeExample(node, 0, control)}</>;
 }
 
-function ValueExample({ node, event }: { readonly node: FixtureNode; readonly event: string }) {
-  const [value, setValue] = useState(node.props['value']);
+function ValueExample({ node, event }: { readonly node: FixtureNode; readonly event: ValueEvent }) {
+  const [value, setValue] = useState(() => fixtureValue(node.props['value']));
   return (
     <>
       {nativeExample(node, 0, {
         value,
-        [event]: (detail: { readonly value: unknown }) => setValue(detail.value),
+        [event]: (detail: { readonly value: FixtureValue }) => setValue(detail.value),
       })}
     </>
   );
@@ -255,8 +279,5 @@ export function Example({ node }: { readonly node: FixtureNode }) {
       node.slots[slot] ? {} : { [slot]: <FixtureTrigger label={copy.open} /> },
     );
   }
-  const valueEvent = valueEvents[node.tag];
-  if (valueEvent && (Object.hasOwn(node.props, 'value') || node.tag === 'ki-radio-group'))
-    return <ValueExample node={node} event={valueEvent} />;
   return <>{paint(node, 0)}</>;
 }

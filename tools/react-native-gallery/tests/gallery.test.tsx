@@ -545,3 +545,15 @@ it('S3 doubles the page header and description font sizes and line heights', asy
   await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
   expect(metrics()).toEqual(original.map((pair) => pair.map((value) => value * 2)));
 });
+
+it('S1 keeps edits in the composed dialog title after blur', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-dialog');
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+  const title = () => screen.getByLabelText('Title');
+  await fireEvent(title(), 'focus');
+  await fireEvent.changeText(title(), 'Revised title');
+  await fireEvent(title(), 'blur');
+  expect(title()).toHaveProp('value', 'Revised title');
+});
