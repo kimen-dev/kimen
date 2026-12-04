@@ -81,6 +81,14 @@
         "required": false,
         "type": "string"
       },
+      "passive": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Show a static status row when there is no eligible payload or Retry action. Defaults to false.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
+      },
       "pending-label": {
         "default": "'Pending'",
         "deprecatedSince": null,
@@ -357,6 +365,14 @@
         "replacement": null,
         "required": false,
         "type": "CustomEvent<{ name: string; status: string; label: string }>"
+      },
+      "ki-tool-toggle": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports the resulting open state after reader activation. Host writes and automatic expansion are silent.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ open: boolean }>"
       }
     },
     "methods": {},
@@ -372,7 +388,7 @@
       "disclosure": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Native details surface.",
+        "description": "Surface around the call.",
         "replacement": null,
         "required": false,
         "type": null
@@ -436,7 +452,7 @@
       "summary": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Native disclosure control and its status row.",
+        "description": "Disclosure control or passive status row.",
         "replacement": null,
         "required": false,
         "type": null
@@ -522,6 +538,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "passive": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Show a static status row when there is no eligible payload or Retry action. Defaults to false.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
       },
       "pendingLabel": {
         "default": "'Pending'",

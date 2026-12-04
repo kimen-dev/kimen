@@ -3318,6 +3318,7 @@ export const catalogStructure: Catalog = {
         "name": {"type":"string","description":"","required":true},
         "open": {"type":"boolean","description":""},
         "output-label": {"type":"string","description":"","default":"Output"},
+        "passive": {"type":"boolean","description":"","default":false},
         "pending-label": {"type":"string","description":"","default":"Pending"},
         "retry-label": {"type":"string","description":"","default":"Retry"},
         "retryable": {"type":"boolean","description":"","default":false},
