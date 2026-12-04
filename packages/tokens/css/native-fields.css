@@ -339,6 +339,11 @@ select[data-ki-select] {
   cursor: pointer;
 }
 
+/* Let CSS paint the trigger and its elevation while keeping the native picker. */
+select[data-ki-select]:where(:not([multiple])) {
+  appearance: menulist-button;
+}
+
 select[data-ki-select][multiple]:where(:enabled) option:checked:enabled {
   background-color: var(--ki-option-selected-bg);
   color: var(--ki-option-selected-fg);
@@ -568,6 +573,10 @@ select[data-ki-select]:where(:disabled) {
   textarea[data-ki-textarea],
   select[data-ki-select] {
     border-color: FieldText;
+  }
+
+  select[data-ki-select]:where(:not([multiple])) {
+    box-shadow: none;
   }
 
   input[data-ki-input]:where(:not([type="hidden"])):where(
