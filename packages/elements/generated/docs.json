@@ -24330,7 +24330,7 @@
           },
           "mutable": false,
           "reflectToAttr": false,
-          "docs": "Conversations with stable IDs and ISO timestamps or epoch milliseconds.",
+          "docs": "Conversations with stable IDs and ISO timestamps or epoch milliseconds.\nEach item can supply a destination through `href` and plain text through\n`metadata`, such as a date and author formatted by the host.",
           "docsTags": [],
           "values": [
             {
@@ -96112,7 +96112,7 @@
       "path": "src/components/ki-context-meter/ki-context-meter.data.ts"
     },
     "src/components/ki-conversation-list/ki-conversation-list.data.ts::KiConversationHistoryItem": {
-      "declaration": "export interface KiConversationHistoryItem {\n  id: string;\n  title: string;\n  updated: string | number;\n  pinned?: boolean;\n  running?: boolean;\n}",
+      "declaration": "export interface KiConversationHistoryItem {\n  id: string;\n  title: string;\n  updated: string | number;\n  pinned?: boolean;\n  running?: boolean;\n  /** Optional destination. The component uses it only on typed host items. */\n  href?: string;\n  /** Plain text, such as a date and author already formatted by the host. */\n  metadata?: string;\n}",
       "docstring": "",
       "path": "src/components/ki-conversation-list/ki-conversation-list.data.ts"
     },

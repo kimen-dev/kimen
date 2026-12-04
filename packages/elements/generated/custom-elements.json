@@ -19097,7 +19097,7 @@
               "type": {
                 "text": "readonly KiConversationHistoryItem[] | undefined"
               },
-              "description": "Conversations with stable IDs and ISO timestamps or epoch milliseconds.",
+              "description": "Conversations with stable IDs and ISO timestamps or epoch milliseconds.\nEach item can supply a destination through `href` and plain text through\n`metadata`, such as a date and author formatted by the host.",
               "reflects": false
             },
             {

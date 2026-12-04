@@ -41,3 +41,17 @@ Feature: ki-conversation-list find and manage previous conversations
     Given a history with an overridden enclosure background
     When the reader views the history
     Then the enclosure uses the assigned background
+
+  # S8
+  Scenario: A current conversation with a destination opens as a link
+    Given a read-only history whose current conversation has a host-supplied destination
+    When the reader activates the focused current link
+    Then the destination opens and the row is marked current
+    And conversations without destinations still offer an open button
+
+  # S9
+  Scenario: A row shows optional metadata with its title
+    Given Release notes has metadata "4 Dec · Ada" and Chart review has no metadata
+    When the reader views the history
+    Then "4 Dec · Ada" appears under Release notes and is available to assistive technology
+    And Chart review still shows its title

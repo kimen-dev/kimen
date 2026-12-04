@@ -67,3 +67,12 @@ Send action and lets the editor insert newlines.
 Give messages stable React keys when inserting, removing or reordering them.
 The transcript announces new completed messages and streaming completions even
 when their cells are off screen. Opening a transcript leaves existing history silent.
+
+### History links and metadata
+
+Pass an `href` on a typed `KiConversationList` item to expose a link. The
+theme provider's `onNavigate` handles relative destinations. Absolute
+HTTP(S) destinations use React Native Linking. The selected row retains
+its localized current-page name. Rows without destinations call
+`onKiOpenConversation`. Optional `metadata` is host-formatted text shown
+beneath the title and exposed as the row's accessibility hint.

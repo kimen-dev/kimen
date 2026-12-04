@@ -2446,7 +2446,7 @@ export namespace Components {
          */
         "emptyLabel": string;
         /**
-          * Conversations with stable IDs and ISO timestamps or epoch milliseconds.
+          * Conversations with stable IDs and ISO timestamps or epoch milliseconds. Each item can supply a destination through `href` and plain text through `metadata`, such as a date and author formatted by the host.
          */
         "items"?: readonly KiConversationHistoryItem[];
         /**
@@ -15189,7 +15189,7 @@ declare namespace LocalJSX {
          */
         "emptyLabel"?: string;
         /**
-          * Conversations with stable IDs and ISO timestamps or epoch milliseconds.
+          * Conversations with stable IDs and ISO timestamps or epoch milliseconds. Each item can supply a destination through `href` and plain text through `metadata`, such as a date and author formatted by the host.
          */
         "items"?: readonly KiConversationHistoryItem[];
         /**

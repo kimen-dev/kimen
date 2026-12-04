@@ -1,9 +1,15 @@
+import { absoluteHttpOrigin, offendingScheme } from '../../utils/url-scheme';
+
 export interface KiConversationHistoryItem {
   id: string;
   title: string;
   updated: string | number;
   pinned?: boolean;
   running?: boolean;
+  /** Optional destination. The component uses it only on typed host items. */
+  href?: string;
+  /** Plain text, such as a date and author already formatted by the host. */
+  metadata?: string;
 }
 
 interface Group {
@@ -88,6 +94,23 @@ export function isCurrentConversation(
   current: string | undefined,
 ): boolean {
   return item.id === current;
+}
+
+export function conversationHref(
+  item: KiConversationHistoryItem,
+  hostItems: boolean,
+): string | undefined {
+  if (!hostItems || typeof item.href !== 'string') return undefined;
+  const href = item.href.trim();
+  if (!href || href.startsWith('//') || href.includes('\\') || /[\t\n\r]/u.test(href)) return;
+  if (offendingScheme(href)) return;
+  const scheme = /^https?:/iu.exec(href)?.[0];
+  if (scheme && !absoluteHttpOrigin(scheme.toLowerCase() + href.slice(scheme.length))) return;
+  return href;
+}
+
+export function conversationMetadata(item: KiConversationHistoryItem): string | undefined {
+  return typeof item.metadata === 'string' ? item.metadata.trim() || undefined : undefined;
 }
 
 type ConversationRowAction =

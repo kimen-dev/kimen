@@ -22,7 +22,7 @@ import { navigationThemed, renderNavigation } from './navigation-support.js';
 const items = [
   { id: 'release', title: 'Release notes', updated: Date.now() },
   { id: 'chart', title: 'Chart review', updated: Date.now(), pinned: true },
-];
+] as const;
 const groups = [history, menu, item];
 const noMotion = {
   theme: (settings: Parameters<typeof selectNativeTheme>[0]) =>
@@ -155,4 +155,64 @@ it('S6 restores screen-reader focus to a surviving row after confirmed deletion'
   } finally {
     surviving.restore();
   }
+});
+
+it('S8 marks the current native link and routes it independently of button requests', async () => {
+  const route = jest.fn();
+  const open = jest.fn();
+  await renderNavigation(
+    <KiConversationList
+      items={[{ ...items[0], href: '/chats/release' }, items[1]]}
+      current="release"
+      readOnly
+      onKiOpenConversation={open}
+    />,
+    groups,
+    { onNavigate: route },
+  );
+  const link = screen.getByRole('link', { name: 'Release notes, current page' });
+  expect(state(link).selected).toBe(true);
+  await fireEvent(link, 'accessibilityTap');
+  expect(route.mock.calls).toEqual([['/chats/release']]);
+  expect(open).not.toHaveBeenCalled();
+  await fireEvent.press(action('Chart review'));
+  expect(open.mock.calls).toEqual([[{ id: 'chart' }]]);
+});
+
+it('S8 does not route declarative or unsupported destinations', async () => {
+  const route = jest.fn();
+  const open = jest.fn();
+  const options = { onNavigate: route };
+  const view = await renderNavigation(
+    <KiConversationList
+      itemsJson={JSON.stringify([{ ...items[0], href: '/release' }])}
+      onKiOpenConversation={open}
+    />,
+    groups,
+    options,
+  );
+  await fireEvent.press(action('Release notes'));
+  await view.rerender(
+    navigationThemed(
+      <KiConversationList
+        items={[{ ...items[0], href: 'javascript:invalid' }]}
+        onKiOpenConversation={open}
+      />,
+      groups,
+      options,
+    ),
+  );
+  await fireEvent.press(action('Release notes'));
+  expect(route).not.toHaveBeenCalled();
+  expect(open.mock.calls).toEqual([[{ id: 'release' }], [{ id: 'release' }]]);
+});
+
+it('S9 shows optional metadata and exposes it as a native row hint', async () => {
+  await renderNavigation(
+    <KiConversationList items={[{ ...items[0], metadata: '4 Dec · Ada' }, items[1]]} />,
+    groups,
+  );
+  expect(screen.getByText('4 Dec · Ada')).toBeOnTheScreen();
+  expect(action('Release notes')).toHaveProp('accessibilityHint', '4 Dec · Ada');
+  expect(action('Chart review').props.accessibilityHint).toBeUndefined();
 });

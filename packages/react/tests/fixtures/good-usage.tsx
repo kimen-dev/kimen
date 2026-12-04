@@ -2,6 +2,7 @@
 import { KiAlert } from '../../src/ki-alert';
 import { KiButton } from '../../src/ki-button';
 import { KiCodeBlock } from '../../src/ki-code-block';
+import { KiConversationList } from '../../src/ki-conversation-list';
 import { KiCopyButton } from '../../src/ki-copy-button';
 import { KiTextarea } from '../../src/ki-textarea';
 
@@ -26,3 +27,18 @@ export const GoodClipboard = ({
 );
 
 export const HardTextarea = () => <KiTextarea label="Notes" maxlength={3} maxlengthMode="hard" />;
+
+export const ConversationHistory = () => (
+  <KiConversationList
+    current="release"
+    items={[
+      {
+        id: 'release',
+        title: 'Release notes',
+        updated: 0,
+        href: '/release',
+        metadata: '4 Dec · Ada',
+      },
+    ]}
+  />
+);

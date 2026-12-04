@@ -15,6 +15,8 @@ import { focusThroughShadow } from '../../utils/shadow-focus';
 import { arrayData } from '../../utils/array-data';
 import {
   conversationDeleteFocus,
+  conversationHref,
+  conversationMetadata,
   conversationRename,
   conversationRowAction,
   groupConversations,
@@ -36,7 +38,11 @@ import {
 export class KiConversationList {
   @Element() private readonly host!: HTMLElement;
 
-  /** Conversations with stable IDs and ISO timestamps or epoch milliseconds. */
+  /**
+   * Conversations with stable IDs and ISO timestamps or epoch milliseconds.
+   * Each item can supply a destination through `href` and plain text through
+   * `metadata`, such as a date and author formatted by the host.
+   */
   @Prop({ attribute: null }) items?: readonly KiConversationHistoryItem[];
 
   /** JSON array of conversations for HTML and declarative surfaces. */
@@ -139,8 +145,8 @@ export class KiConversationList {
   private closingDelete: string | undefined;
   private dialog: HTMLKiDialogElement | undefined;
 
-  private get rows(): HTMLButtonElement[] {
-    return Array.from(this.host.shadowRoot?.querySelectorAll<HTMLButtonElement>('.open') ?? []);
+  private get rows(): HTMLElement[] {
+    return Array.from(this.host.shadowRoot?.querySelectorAll<HTMLElement>('.open') ?? []);
   }
 
   componentWillRender(): void {
@@ -239,6 +245,20 @@ export class KiConversationList {
 
   private row(item: KiConversationHistoryItem, anchor: string) {
     const current = isCurrentConversation(item, this.current);
+    const href = conversationHref(item, Array.isArray(this.items));
+    const metadata = conversationMetadata(item);
+    const descriptionId = `${anchor}-metadata`;
+    const Control = href ? 'a' : 'button';
+    const action = href
+      ? { href }
+      : ({
+          type: 'button',
+          tabindex: 0,
+          onKeyDown: startKeyboardPress,
+          onKeyUp: releaseKeyboardPress,
+          onBlur: endKeyboardPress,
+          onClick: () => this.kiOpenConversation.emit({ id: item.id }),
+        } as const);
     return (
       <li key={item.id} part="row" data-current={current ? '' : undefined}>
         {this.renaming?.id === item.id ? (
@@ -259,22 +279,26 @@ export class KiConversationList {
             }}
           />
         ) : (
-          <button
+          <Control
             key="open"
             class="row-control open"
-            type="button"
-            tabindex={0}
             aria-current={current ? 'page' : undefined}
-            onKeyDown={startKeyboardPress}
-            onKeyUp={releaseKeyboardPress}
-            onBlur={endKeyboardPress}
+            aria-label={metadata ? item.title : undefined}
+            aria-describedby={metadata ? descriptionId : undefined}
             data-conversation-id={item.id}
-            onClick={() => this.kiOpenConversation.emit({ id: item.id })}
+            {...action}
           >
-            <span class="title" dir="auto">
-              {item.title}
+            <span class="row-text">
+              <span class="title" dir="auto">
+                {item.title}
+              </span>
+              {metadata && (
+                <span class="metadata" id={descriptionId} dir="auto">
+                  {metadata}
+                </span>
+              )}
             </span>
-          </button>
+          </Control>
         )}
         {item.running && <ki-spinner size="sm" label={this.runningLabel} />}
         {!this.readOnly && [

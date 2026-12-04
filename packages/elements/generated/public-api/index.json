@@ -749,7 +749,7 @@
                 "kinds": [
                   "type"
                 ],
-                "signature": "interface KiConversationHistoryItem {\n    id: string;\n    title: string;\n    updated: string | number;\n    pinned?: boolean;\n    running?: boolean;\n}"
+                "signature": "interface KiConversationHistoryItem {\n    id: string;\n    title: string;\n    updated: string | number;\n    pinned?: boolean;\n    running?: boolean;\n    href?: string;\n    metadata?: string;\n}"
               },
               "KiConversationListCustomEvent": {
                 "kinds": [
@@ -2481,7 +2481,7 @@
                 "kinds": [
                   "type"
                 ],
-                "signature": "interface KiConversationHistoryItem {\n    id: string;\n    title: string;\n    updated: string | number;\n    pinned?: boolean;\n    running?: boolean;\n}"
+                "signature": "interface KiConversationHistoryItem {\n    id: string;\n    title: string;\n    updated: string | number;\n    pinned?: boolean;\n    running?: boolean;\n    href?: string;\n    metadata?: string;\n}"
               },
               "KiConversationListCustomEvent": {
                 "kinds": [
@@ -180265,5 +180265,5 @@
       }
     }
   },
-  "surfaceSha256": "06a00e7a5945b3c1c9cd3bf09fbc0ade857f6501b53af4593e49edfa2ec1f478"
+  "surfaceSha256": "bd48d18916c36542101f6a8e70b325c0305b90a0afb881739dfb5487e440e458"
 }

@@ -624,7 +624,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiConversationHistoryItem {\n    id: string;\n    title: string;\n    updated: string | number;\n    pinned?: boolean;\n    running?: boolean;\n}"
+          "signature": "interface KiConversationHistoryItem {\n    id: string;\n    title: string;\n    updated: string | number;\n    pinned?: boolean;\n    running?: boolean;\n    href?: string;\n    metadata?: string;\n}"
         },
         "KiConversationList": {
           "kinds": [
