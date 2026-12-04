@@ -83,6 +83,17 @@
       "entry": ["src/generators/*/generator.js"],
       "project": ["**/*.js"]
     },
+    "tools/react-native-gallery": {
+      "entry": [
+        "index.ts",
+        "generated/registry.ts",
+        "scripts/generate.mjs",
+        "tests/**/*.test.tsx",
+        "*.config.cjs"
+      ],
+      "project": ["**/*.{ts,tsx,mjs,cjs}"],
+      "ignoreDependencies": ["test-renderer"]
+    },
     "packages/animation": {
       "entry": [
         "src/index.ts",

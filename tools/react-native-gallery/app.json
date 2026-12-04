@@ -1,0 +1,8 @@
+{
+  "expo": {
+    "name": "Native component gallery",
+    "slug": "native-component-gallery",
+    "platforms": ["ios", "android"],
+    "userInterfaceStyle": "automatic"
+  }
+}

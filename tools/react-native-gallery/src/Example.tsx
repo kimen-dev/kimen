@@ -1,0 +1,153 @@
+import { KiTableContent } from '@kimen/react-native/ki-table';
+import type { KiTableContentProps } from '@kimen/react-native/ki-table';
+import { useKimenTheme } from '@kimen/react-native/theme';
+import type { NativeComponentTag } from '@kimen/react-native/theme';
+import { createElement, useRef, useState } from 'react';
+import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
+import { Image, Pressable, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { components } from '../generated/registry';
+import { GalleryText } from './controls';
+import { copy } from './copy';
+import type { Fixture, FixtureNode } from './model';
+
+type FixtureProps = Readonly<Record<string, unknown>>;
+
+function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps): ReactNode {
+  // The generator projects only values and slots admitted by this tag's contract.
+  const Component = components[node.tag as NativeComponentTag] as ComponentType<FixtureProps>;
+  const slots = Object.fromEntries(
+    Object.entries(node.slots).map(([name, content]) => [
+      name,
+      content.length === 1 ? content.map(paint)[0] : content.map(paint),
+    ]),
+  );
+  return createElement(
+    Component,
+    { key, ...node.props, ...slots, ...overrides },
+    ...node.children.map(paint),
+  );
+}
+
+function paint(node: Fixture, key: number): ReactNode {
+  if (typeof node === 'string') return node;
+  switch (node.tag) {
+    case 'table':
+      return <KiTableContent key={key} {...(node.props as unknown as KiTableContentProps)} />;
+    case 'svg':
+    case 'image':
+      return <Media key={key} node={node} />;
+    case 'trigger':
+      return trigger(String(node.props['label']), key);
+    case 'heading':
+      return (
+        <GalleryText key={key} heading>
+          {node.children.filter((child) => typeof child === 'string').join(' ')}
+        </GalleryText>
+      );
+    case 'group':
+      return (
+        <View key={key}>
+          {node.children.map((child, index) =>
+            typeof child === 'string' ? (
+              <GalleryText key={index}>{child}</GalleryText>
+            ) : (
+              paint(child, index)
+            ),
+          )}
+        </View>
+      );
+    default:
+      return nativeExample(node, key);
+  }
+}
+
+function trigger(
+  label: string,
+  key?: number,
+  onPress?: () => void,
+  ref?: Ref<ComponentRef<typeof Pressable>>,
+) {
+  return (
+    <Pressable
+      key={key}
+      ref={ref}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      focusable
+    >
+      <GalleryText>{label}</GalleryText>
+    </Pressable>
+  );
+}
+
+interface GlyphPath {
+  readonly d: string;
+  readonly fill?: string;
+  readonly stroke?: string;
+  readonly 'stroke-width'?: string;
+}
+
+function Media({ node }: { readonly node: FixtureNode }) {
+  const { tokens } = useKimenTheme();
+  const size = tokens['ki-icon-size-md'] ?? tokens['ki-layout-spacing-lg'];
+  if (node.tag === 'image' && typeof node.props['uri'] === 'string') {
+    return (
+      <Image
+        source={{ uri: node.props['uri'] }}
+        accessibilityLabel={String(node.props['label'] ?? '')}
+        style={{ width: size, height: size }}
+      />
+    );
+  }
+  const paths = node.props['paths'] as readonly GlyphPath[];
+  const ink = tokens['ki-text-high-em'];
+  return (
+    <Svg
+      accessible={false}
+      width={size}
+      height={size}
+      color={ink}
+      viewBox={String(node.props['viewBox'] ?? '')}
+      fill={String(node.props['fill'] ?? 'currentColor')}
+    >
+      {paths.map((path, index) => (
+        <Path
+          key={index}
+          d={path.d}
+          {...(path.fill ? { fill: path.fill } : {})}
+          {...(path.stroke ? { stroke: path.stroke } : {})}
+          {...(path['stroke-width'] ? { strokeWidth: path['stroke-width'] } : {})}
+        />
+      ))}
+    </Svg>
+  );
+}
+
+const modalExamples = new Set(['ki-dialog', 'ki-drawer']);
+
+export function Example({ node }: { readonly node: FixtureNode }) {
+  const [open, setOpen] = useState(false);
+  const openerRef = useRef<ComponentRef<typeof Pressable>>(null);
+  if (modalExamples.has(node.tag)) {
+    const close = () => setOpen(false);
+    return (
+      <>
+        {trigger(copy.open, undefined, () => setOpen(true), openerRef)}
+        {nativeExample(node, 0, { open, openerRef, onKiClose: close, onKiConfirm: close })}
+      </>
+    );
+  }
+  if (node.tag === 'ki-popover' || node.tag === 'ki-menu') {
+    const slot = node.tag === 'ki-menu' ? 'anchor' : 'for';
+    const props = { ...node.props };
+    delete props['open'];
+    return nativeExample(
+      { ...node, props },
+      0,
+      node.slots[slot] ? {} : { [slot]: trigger(copy.open) },
+    );
+  }
+  return <>{nativeExample(node, 0)}</>;
+}

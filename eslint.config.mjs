@@ -49,6 +49,10 @@ const moduleBoundaries = {
       onlyDependOnLibsWithTags: ['scope:tokens'],
     },
     {
+      sourceTag: 'scope:native-gallery',
+      onlyDependOnLibsWithTags: ['scope:native'],
+    },
+    {
       sourceTag: 'scope:wrapper',
       onlyDependOnLibsWithTags: ['scope:elements'],
     },
@@ -218,6 +222,7 @@ export default tseslint.config(
       '**/*.mjs',
       '**/*.config.ts',
       'packages/react-native/*.config.cjs',
+      'tools/react-native-gallery/*.config.cjs',
       '.github/scripts/**/*.cjs',
       'scripts/**',
       'tools/**',
@@ -236,6 +241,23 @@ export default tseslint.config(
     },
     rules: {
       '@typescript-eslint/explicit-module-boundary-types': 'off',
+    },
+  },
+  {
+    files: ['tools/react-native-gallery/**/*.{ts,tsx,cjs}'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          // The private gallery reuses the native Jest setup and checks the raw manifest.
+          allow: [
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./packages/react-native/(?:babel|jest)\\.config\\.cjs$',
+            '^\\.\\./\\.\\./\\.\\./packages/react-native/native-components\\.json$',
+          ],
+        },
+      ],
     },
   },
   {
@@ -266,7 +288,12 @@ export default tseslint.config(
   },
   {
     // Nx generators and trusted GitHub controllers are loaded through CommonJS.
-    files: ['tools/**/*.js', '.github/scripts/**/*.cjs', 'packages/react-native/*.config.cjs'],
+    files: [
+      'tools/**/*.js',
+      '.github/scripts/**/*.cjs',
+      'packages/react-native/*.config.cjs',
+      'tools/react-native-gallery/*.config.cjs',
+    ],
     languageOptions: {
       sourceType: 'commonjs',
       globals: {

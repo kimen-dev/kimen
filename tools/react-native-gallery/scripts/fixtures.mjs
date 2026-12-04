@@ -1,0 +1,314 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { build } from 'esbuild';
+import parse5 from 'parse5';
+import ts from 'typescript';
+
+const camel = (name) => name.replaceAll(/-([a-z])/gu, (_, letter) => letter.toUpperCase());
+export const componentName = (tag) => camel(tag).replace(/^k/u, 'K');
+const nonContent = new Set(['style', 'script', 'video', 'audio', 'template']);
+const textTags = new Set([
+  'a',
+  'abbr',
+  'b',
+  'code',
+  'em',
+  'label',
+  'small',
+  'span',
+  'strong',
+  'time',
+]);
+const headingTag = /^h[1-6]$/u;
+const deprecatedVariants = new Set(['ki-button', 'ki-icon-button', 'ki-fab']);
+const normalize = (text) => text.replaceAll(/\s+/gu, ' ').trim();
+const attr = (node) =>
+  Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]));
+const textOf = (node) => normalize(node.value ?? (node.childNodes ?? []).map(textOf).join(' '));
+const children = (node) => node.childNodes ?? [];
+
+function portableContracts(tags, native) {
+  return Object.fromEntries(
+    tags.map((tag) => {
+      const path = join(native, 'src/generated', `${tag}.ts`);
+      const file = ts.createSourceFile(
+        path,
+        readFileSync(path, 'utf8'),
+        ts.ScriptTarget.Latest,
+        true,
+      );
+      const contract = file.statements.find(
+        (node) =>
+          ts.isInterfaceDeclaration(node) && node.name.text === `${componentName(tag)}Props`,
+      );
+      if (!contract) throw new Error(`Missing native prop contract for ${tag}`);
+      return [
+        tag,
+        new Map(
+          contract.members
+            .filter(ts.isPropertySignature)
+            .map((member) => [
+              member.name.getText(file),
+              { type: member.type, required: !member.questionToken },
+            ]),
+        ),
+      ];
+    }),
+  );
+}
+
+function literal(type, value) {
+  if (!type) return undefined;
+  if (ts.isUnionTypeNode(type)) {
+    // Prefer a concrete type to a string escape hatch (e.g. number | string).
+    for (const item of [...type.types].sort(
+      (a, b) =>
+        Number(a.kind === ts.SyntaxKind.StringKeyword) -
+        Number(b.kind === ts.SyntaxKind.StringKeyword),
+    )) {
+      const match = literal(item, value);
+      if (match !== undefined) return match;
+    }
+  }
+  if (ts.isLiteralTypeNode(type) && ts.isStringLiteral(type.literal) && type.literal.text === value)
+    return value;
+  if (type.kind === ts.SyntaxKind.StringKeyword) return value;
+  if (type.kind === ts.SyntaxKind.BooleanKeyword && ['', 'true', 'false'].includes(value))
+    return value !== 'false';
+  if (type.kind === ts.SyntaxKind.NumberKeyword && value.trim() && Number.isFinite(Number(value)))
+    return Number(value);
+  return undefined;
+}
+
+function tableData(table) {
+  const section = (name) => children(table).find((node) => node.tagName === name);
+  const caption = section('caption');
+  const header = children(section('thead') ?? {}).find((node) => node.tagName === 'tr');
+  const columns = children(header ?? {})
+    .filter((node) => node.tagName === 'th')
+    .map((node) => {
+      const props = attr(node);
+      return {
+        label: textOf(node),
+        sortKey: props['data-sort'],
+        sortDirection: props['aria-sort'],
+        numeric: 'data-numeric' in props,
+      };
+    });
+  const rows = (name) =>
+    children(section(name) ?? {})
+      .filter((node) => node.tagName === 'tr')
+      .map((node) => ({
+        dataKey: attr(node)['data-key'],
+        cells: children(node)
+          .filter((cell) => ['th', 'td'].includes(cell.tagName))
+          .map(textOf),
+        selected: attr(node)['aria-selected'] === 'true',
+      }));
+  return {
+    caption: caption ? textOf(caption) : undefined,
+    columns,
+    rows: rows('tbody'),
+    footer: rows('tfoot'),
+  };
+}
+
+function compileFragment(html, subject, contracts, manifest, chartData) {
+  const fragment = parse5.parseFragment(html);
+  const cases = [];
+  const tags = new Set(Object.keys(contracts));
+  const contains = (node) => node.tagName === subject || children(node).some(contains);
+  const anchors = new Map();
+  function collectAnchors(node) {
+    const attributes = attr(node);
+    if (attributes.id)
+      anchors.set(attributes.id, attributes['aria-label'] ?? attributes.label ?? textOf(node));
+    for (const child of children(node)) collectAnchors(child);
+  }
+  collectAnchors(fragment);
+  const trigger = (label) => ({ tag: 'trigger', props: { label }, children: [], slots: {} });
+
+  function project(node) {
+    if (node.nodeName === '#text') return normalize(node.value) || null;
+    const tag = node.tagName;
+    if (!tag || nonContent.has(tag)) return null;
+    const attributes = attr(node);
+    if (!tags.has(tag)) {
+      if (tag === 'svg') {
+        const paths = children(node)
+          .filter((child) => child.tagName === 'path')
+          .map(attr);
+        return paths.length
+          ? {
+              tag: 'svg',
+              props: { viewBox: attributes.viewBox, fill: attributes.fill, paths },
+              children: [],
+              slots: {},
+            }
+          : null;
+      }
+      if (tag === 'br') return '\n';
+      if (tag === 'button') return trigger(attributes['aria-label'] ?? textOf(node));
+      if (tag === 'img' && attributes.src)
+        return {
+          tag: 'image',
+          props: { uri: attributes.src, label: attributes.alt },
+          children: [],
+          slots: {},
+        };
+      if (tag === 'table') return { tag: 'table', props: tableData(node), children: [], slots: {} };
+      const nested = children(node)
+        .map(project)
+        .filter((child) => child !== null);
+      if (!nested.length) return null;
+      if (textTags.has(tag) && nested.every((child) => typeof child === 'string'))
+        return nested.join(' ');
+      if (headingTag.test(tag)) return { tag: 'heading', props: {}, slots: {}, children: nested };
+      return { tag: 'group', props: {}, slots: {}, children: nested };
+    }
+
+    const contract = contracts[tag];
+    const props = {};
+    for (const [name, value] of Object.entries(attributes)) {
+      const prop =
+        name === 'aria-label' && contract.has('accessibilityLabel')
+          ? 'accessibilityLabel'
+          : camel(name);
+      const parsed = literal(contract.get(prop)?.type, value);
+      if (parsed !== undefined) props[prop] = parsed;
+    }
+    if (deprecatedVariants.has(tag) && props.variant === 'tertiary') props.variant = 'secondary';
+    if (tag === 'ki-chart')
+      Object.assign(
+        props,
+        chartData.chartExamples[attributes['data-example']] ?? chartData.advancedCharts[props.type],
+      );
+    if (tag === 'ki-markdown' || tag === 'ki-code-block') {
+      const source = children(node)
+        .map((child) => child.value ?? '')
+        .join('')
+        .trim();
+      if (source && contract.has('srcText')) props.srcText ??= source;
+      if (source && contract.has('code')) props.code ??= source;
+    }
+    if (tag === 'ki-tree-item')
+      props.itemKey ??= attributes['data-key'] ?? attributes.value ?? textOf(node);
+    if (tag === 'ki-citation') props.citationRef ??= attributes.ref ?? textOf(node);
+    if (tag === 'ki-mobile-nav-item') props.iconName ??= attributes.icon ?? 'circle';
+    if (tag === 'ki-stat' && props.label === 'Active surfaces')
+      props.deltaFormat = { style: 'percent' };
+    for (const [name, { type, required }] of contract) {
+      if (!required || props[name] !== undefined || type.kind !== ts.SyntaxKind.StringKeyword)
+        continue;
+      const label =
+        attributes['aria-label'] ?? attributes.title ?? attributes.heading ?? (textOf(node) || tag);
+      props[name] = name === 'src' ? '' : label;
+    }
+
+    const slots = {};
+    const content = [];
+    for (const child of children(node)) {
+      const entry = project(child);
+      if (entry === null) continue;
+      const slot = attr(child).slot;
+      if (!slot) content.push(entry);
+      else {
+        const prop = manifest[tag].slotNames?.[slot]?.name ?? camel(slot);
+        if (contract.get(prop)?.type?.getText() === 'ReactNode') (slots[prop] ??= []).push(entry);
+      }
+    }
+    if (tag === 'ki-menu' && anchors.has(attributes.anchor))
+      slots.anchor = [trigger(anchors.get(attributes.anchor))];
+    if ((tag === 'ki-tooltip' || tag === 'ki-popover') && anchors.has(attributes.for))
+      slots.for = [trigger(anchors.get(attributes.for))];
+    if (tag === 'ki-tooltip' && !slots.for && content.length) {
+      content.splice(0, content.length, trigger(textOf(node)));
+    }
+    if (tag === 'ki-icon-button' && !content.length)
+      content.push({ tag: 'ki-icon', props: { name: 'plus' }, children: [], slots: {} });
+    return { tag, props, slots, children: contract.has('children') ? content : [] };
+  }
+
+  function visit(node) {
+    if (tags.has(node.tagName) && contains(node)) {
+      cases.push(project(node));
+    } else {
+      for (const child of children(node)) visit(child);
+    }
+  }
+  visit(fragment);
+  return cases;
+}
+
+export async function collectFixtures(manifest, native, elements) {
+  const tags = Object.keys(manifest);
+  const contracts = portableContracts(tags, native);
+  const sources = tags.map((tag) => {
+    const file = join(elements, 'src/components', tag, 'gallery.ts');
+    if (!existsSync(file)) throw new Error(`Missing existing fixture for ${tag}`);
+    return file;
+  });
+  const { outputFiles } = await build({
+    stdin: {
+      contents: [
+        ...sources.map(
+          (file, index) => `import * as fixture${index} from ${JSON.stringify(file)};`,
+        ),
+        `export * from ${JSON.stringify(join(elements, 'src/components/ki-chart/chart-example.ts'))};`,
+        `export const fixtures = [${sources.map((_, index) => `fixture${index}`).join(', ')}];`,
+      ].join('\n'),
+      resolveDir: elements,
+    },
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    write: false,
+    plugins: [
+      {
+        name: 'fixture-build-only',
+        setup(builder) {
+          builder.onResolve({ filter: /(?:\/icons\/|\?raw$|^vitest\/browser$)/ }, (args) => ({
+            path: args.path,
+            namespace: 'browser-only',
+          }));
+          builder.onLoad({ filter: /gallery\.ts$/ }, (args) => ({
+            loader: 'ts',
+            resolveDir: dirname(args.path),
+            contents: readFileSync(args.path, 'utf8').replaceAll(
+              /new URL\('([^']+\.svg)\?no-inline', import\.meta\.url\)\.href/gu,
+              (_, asset) => {
+                const bytes = readFileSync(join(dirname(args.path), asset));
+                return JSON.stringify(`data:image/svg+xml;base64,${bytes.toString('base64')}`);
+              },
+            ),
+          }));
+          builder.onLoad({ filter: /.*/, namespace: 'browser-only' }, () => ({
+            contents:
+              'export default ""; export const page = undefined; export const userEvent = undefined;',
+          }));
+        },
+      },
+    ],
+  });
+  const module = await import(
+    `data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`
+  );
+  return Object.fromEntries(
+    tags.map((tag, index) => {
+      // Named fixture variants reuse the default HTML in some galleries.
+      const variants = new Set(
+        Object.values(module.fixtures[index])
+          .map((fixture) => fixture?.html)
+          .filter((html) => typeof html === 'string'),
+      );
+      const examples = [...variants].flatMap((html) =>
+        compileFragment(html, tag, contracts, manifest, module),
+      );
+      if (!examples.length) throw new Error(`No portable fixture renders ${tag}`);
+      return [
+        tag,
+        [...new Map(examples.map((example) => [JSON.stringify(example), example])).values()],
+      ];
+    }),
+  );
+}

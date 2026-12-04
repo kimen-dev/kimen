@@ -1,0 +1,143 @@
+// @spec:295-react-native-expo-gallery
+import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react-native';
+import { useKimenTheme } from '@kimen/react-native/theme';
+import { I18nManager, Text } from 'react-native';
+import manifest from '../../../packages/react-native/native-components.json';
+import { components, themes } from '../generated/registry';
+import { ComponentPage, Gallery, pages } from '../src/Gallery';
+import { Presentation } from '../src/Presentation';
+import { copy } from '../src/copy';
+import type { Fixture } from '../src/model';
+import { initialAppearance, schemes } from '../src/model';
+
+let warning: jest.SpiedFunction<typeof console.warn>;
+let error: jest.SpiedFunction<typeof console.error>;
+beforeEach(() => {
+  warning = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+afterEach(async () => {
+  try {
+    await cleanup();
+    expect(warning.mock.calls).toEqual([]);
+    expect(error.mock.calls).toEqual([]);
+  } finally {
+    jest.restoreAllMocks();
+  }
+});
+
+const includesTag = (node: Fixture, tag: string): boolean =>
+  typeof node !== 'string' &&
+  (node.tag === tag ||
+    [...node.children, ...Object.values(node.slots).flat()].some((child) =>
+      includesTag(child, tag),
+    ));
+
+it('S1 has a real example and a native view for every manifest entry', () => {
+  const inventory = Object.keys(manifest).sort();
+  expect(pages.map(({ tag }) => tag).sort()).toEqual(inventory);
+  expect(Object.keys(components).sort()).toEqual(inventory);
+  expect(themes.length).toBeGreaterThan(0);
+  for (const { tag, examples } of pages) {
+    expect(examples.length).toBeGreaterThan(0);
+    expect(examples.every((example) => includesTag(example, tag))).toBe(true);
+  }
+});
+
+const appearances = themes.flatMap((theme) => schemes.map((scheme) => ({ theme, scheme })));
+const combinations = pages.flatMap((page) =>
+  appearances.map(({ theme, scheme }) => ({
+    tag: page.tag,
+    themeId: theme.id,
+    theme,
+    scheme,
+    page,
+  })),
+);
+
+it.each(combinations)(
+  'S1 renders $tag with $themeId $scheme without diagnostics',
+  async ({ theme, scheme, page }) => {
+    await render(
+      <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme }}>
+        <ComponentPage page={page} />
+      </Presentation>,
+    );
+    expect(screen.getByRole('header', { name: page.tag })).toBeVisible();
+    expect(screen.getByTestId(`example:${page.tag}`)).toBeOnTheScreen();
+  },
+);
+
+it('S2 searches the inventory and S1 opens an example page', async () => {
+  await render(<Gallery />);
+  await fireEvent.changeText(screen.getByLabelText(copy.search), 'icon button');
+  expect(screen.queryByRole('button', { name: 'ki-checkbox' })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'ki-icon-button' }));
+  expect(screen.getByTestId('example:ki-icon-button')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByText(/^State 2 of /u)).toBeVisible();
+});
+
+function ThemeProbe() {
+  const { theme, scheme, density, fontScale, reducedMotion, increasedContrast } = useKimenTheme();
+  return (
+    <Text>{[theme, scheme, density, fontScale, reducedMotion, increasedContrast].join(' ')}</Text>
+  );
+}
+
+it('S3 applies selected scheme, density, text scale, motion and contrast', async () => {
+  const theme = themes[0];
+  if (!theme) throw new Error('Missing native theme');
+  await render(
+    <Presentation
+      theme={theme}
+      settings={{
+        ...initialAppearance(theme.id),
+        scheme: 'dark',
+        density: 'touch',
+        largeText: true,
+        reducedMotion: true,
+        increasedContrast: true,
+      }}
+    >
+      <ThemeProbe />
+    </Presentation>,
+  );
+  expect(screen.getByText(`${theme.id} dark touch 2 true true`)).toBeVisible();
+});
+
+it('S3 offers registered themes and asks for a full restart when direction changes', async () => {
+  const force = jest.spyOn(I18nManager, 'forceRTL').mockImplementation(() => undefined);
+  jest.spyOn(I18nManager, 'allowRTL').mockImplementation(() => undefined);
+  await render(<Gallery />);
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  for (const theme of themes)
+    expect(screen.getByRole('radio', { name: theme.id })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('radio', { name: 'dark' }));
+  expect(screen.getByRole('radio', { name: 'dark', checked: true })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('checkbox', { name: copy.rtl }));
+  expect(force).toHaveBeenCalledWith(!I18nManager.isRTL);
+  expect(screen.getByText(copy.restart)).toBeVisible();
+});
+
+it('S4 exposes the device checks and S5 keeps completion local to each component', async () => {
+  const openChecks = async (tag: string) => {
+    await fireEvent.changeText(screen.getByLabelText(copy.search), tag);
+    await fireEvent.press(screen.getByRole('button', { name: tag }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+  };
+  const textCheck = { name: /^200% text/u };
+  const showIndex = () => fireEvent.press(screen.getByRole('button', { name: copy.index }));
+  await render(<Gallery />);
+  await openChecks('ki-button');
+  expect(screen.getByRole('checkbox', { name: /^(VoiceOver|TalkBack)/u })).toBeOnTheScreen();
+  expect(screen.getByRole('checkbox', { name: /^Hardware keyboard/u })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('checkbox', { ...textCheck, checked: false }));
+  await showIndex();
+  await openChecks('ki-icon');
+  expect(screen.getByRole('checkbox', { ...textCheck, checked: false })).toBeOnTheScreen();
+  await showIndex();
+  await openChecks('ki-button');
+  expect(screen.getByRole('checkbox', { ...textCheck, checked: true })).toBeOnTheScreen();
+});
