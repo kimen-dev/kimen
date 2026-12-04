@@ -2,7 +2,7 @@
 // @spec:003-ki-input
 // @spec:004-ki-textarea
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from './axe';
 import {
   contrast,
@@ -459,21 +459,45 @@ it('S5 validates assigned textarea values in the same task, using native newline
   expect(form.checkValidity()).toBe(true);
 });
 
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    prepareClipboardPaste(): Promise<void>;
+  }
+}
+
 async function pasteText(fixture: HTMLElement, target: HTMLTextAreaElement, value: string) {
   const { selectionStart, selectionEnd } = target;
-  const source = document.createElement('textarea');
-  source.value = value;
+  const source = document.createElement('button');
+  source.type = 'button';
+  source.textContent = 'Copy paste fixture';
   fixture.append(source);
-  const modifier = navigator.platform.includes('Mac') ? 'Meta' : 'Control';
   try {
-    source.focus();
-    source.select();
-    await userEvent.keyboard(`{${modifier}>}c{/${modifier}}`);
+    await commands.prepareClipboardPaste();
+    const write = navigator.clipboard.writeText.bind(navigator.clipboard);
+    const written = new Promise<string | undefined>((resolve) => {
+      source.addEventListener(
+        'click',
+        () => {
+          void write(value).then(
+            () => {
+              resolve(undefined);
+            },
+            (error: unknown) => {
+              resolve(String(error));
+            },
+          );
+        },
+        { once: true },
+      );
+    });
+    await page.elementLocator(source).click();
+    expect(await written).toBeUndefined();
+
     target.focus();
     target.setSelectionRange(selectionStart, selectionEnd);
     const events: ClipboardEvent[] = [];
     target.addEventListener('paste', (event) => events.push(event), { once: true });
-    await userEvent.keyboard(`{${modifier}>}v{/${modifier}}`);
+    await userEvent.paste();
     expect(events[0]?.isTrusted).toBe(true);
     expect(events[0]?.clipboardData?.getData('text/plain')).toBe(value);
   } finally {
