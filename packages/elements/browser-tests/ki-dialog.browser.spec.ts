@@ -1073,6 +1073,12 @@ describe('ki-dialog in a real browser', () => {
         for (const backward of [false, true]) {
           action.focus();
           await tabTo(player, backward);
+          if (leading === backward) {
+            // This direction enters the player through native sequential
+            // focus and wraps when it leaves. A second real Tab must reach a
+            // control in the same UA shadow tree before the dialog can wrap.
+            await tabTo(player, backward);
+          }
           // Engines expose different numbers of internal stops. None may
           // send focus to the page or browser chrome before reaching Details.
           for (let step = 0; step < 20 && activeElementDeep() === player; step++) {

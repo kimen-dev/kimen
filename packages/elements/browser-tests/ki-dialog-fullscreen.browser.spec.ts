@@ -447,11 +447,15 @@ it('S16 follows the final tabindex in a shadow scope when wrapping to and from t
     tabIndex: 1,
     textContent: 'First in scope',
   });
+  const secondInScope = Object.assign(document.createElement('button'), {
+    tabIndex: 2,
+    textContent: 'Second in scope',
+  });
   const lastInScope = Object.assign(document.createElement('button'), {
     tabIndex: 0,
     textContent: 'Last in scope',
   });
-  root.append(lastInScope, firstInScope);
+  root.append(secondInScope, lastInScope, firstInScope);
   dialog.append(host);
   await openDialog();
   const close = dismiss().element() as HTMLElement;
@@ -460,7 +464,11 @@ it('S16 follows the final tabindex in a shadow scope when wrapping to and from t
   await userEvent.tab({ shift: true });
   expect(hasShadowFocus(lastInScope)).toBe(true);
   await userEvent.tab({ shift: true });
+  expect(hasShadowFocus(secondInScope)).toBe(true);
+  await userEvent.tab({ shift: true });
   expect(hasShadowFocus(firstInScope)).toBe(true);
+  await userEvent.tab();
+  expect(hasShadowFocus(secondInScope)).toBe(true);
   await userEvent.tab();
   expect(hasShadowFocus(lastInScope)).toBe(true);
   await userEvent.tab();
