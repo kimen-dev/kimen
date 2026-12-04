@@ -614,12 +614,26 @@ it.each(['Cancel', 'Save'])('S1 the drawer %s action closes the edit fixture', a
   expect(screen.queryByText('Edit incident')).toBeNull();
 });
 
-it('S4 exposes the initially open non-modal drawer for the S19 focus check', async () => {
+it('S4 exposes the initially open non-modal drawer and an unobstructed target at 320 dp', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), width: 320 });
   await showDrawerWithReducedMotion();
   await advanceExamples(1);
   expect(screen.getByText('Non-modal drawer')).toBeVisible();
   const pageAction = screen.getByRole('button', { name: 'Page action', selected: false });
   expect(pageAction).toHaveProp('focusable', true);
+  const target = StyleSheet.flatten(pageAction.props['style']);
+  expect(target.minWidth).toBeGreaterThanOrEqual(44);
+  expect(target.minHeight).toBeGreaterThanOrEqual(44);
+  const [dialog] = screen
+    .getByTestId('example:ki-drawer')
+    .queryAll((node) => node.props['role'] === 'dialog');
+  const backdrop = dialog?.parent?.parent;
+  expect(backdrop).toHaveStyle({ position: 'absolute' });
+  const drawerArea = backdrop?.parent;
+  expect(drawerArea).not.toContainElement(pageAction);
+  expect(drawerArea).toHaveStyle({ position: 'relative', overflow: 'hidden' });
+  expect(drawerArea?.parent).toBe(pageAction.parent);
+  expect(pageAction.parent).toHaveStyle({ flexDirection: 'column' });
   await fireEvent.press(pageAction);
   expect(screen.getByRole('button', { name: 'Page action', selected: true })).toBeVisible();
   expect(screen.getByText('Non-modal drawer')).toBeVisible();

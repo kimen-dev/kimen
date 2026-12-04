@@ -43,7 +43,7 @@ KIMEN_GALLERY_DIRECTION=ltr npx expo start --go
 
 ## Review non-modal drawer focus
 
-On iOS with VoiceOver and Android with TalkBack, open `ki-drawer` on its first state. Focus and activate **Next state**. The **Non-modal drawer** should already be open, with screen-reader focus still on **Next state**. Move to **Page action** and activate it. The action should become selected while the drawer stays open. Record each result under `103-ki-drawer S19` in the device checklist.
+On iOS with VoiceOver and Android with TalkBack, open `ki-drawer` on its first state. Focus and activate **Next state**. The **Non-modal drawer** should already be open, with screen-reader focus still on **Next state**. Move to **Page action** above the drawer and activate it. The entire target should be available on a narrow display. The action should become selected while the drawer stays open. Record each result under `103-ki-drawer S19` in the device checklist.
 
 ## Review image fixtures
 

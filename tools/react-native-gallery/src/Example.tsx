@@ -301,6 +301,8 @@ function ValueExample({ node, event }: { readonly node: FixtureNode; readonly ev
 }
 
 function OverlayExample({ node }: { readonly node: FixtureNode }) {
+  const { tokens } = useKimenTheme();
+  const nonModal = node.tag === 'ki-drawer' && node.props['modal'] === false;
   const [open, setOpen] = useState(node.props['open'] === true);
   const [pageSelected, setPageSelected] = useState(false);
   const [status, setStatus] = useState<string>();
@@ -329,23 +331,18 @@ function OverlayExample({ node }: { readonly node: FixtureNode }) {
     }
     return paint(item, index);
   });
-  return (
+  const overlay = (
     <>
-      {node.tag === 'ki-drawer' && node.props['modal'] === false && (
+      {(!nonModal || !open) && (
         <Action
-          label={copy.drawerPageAction}
-          selected={pageSelected}
-          onPress={() => setPageSelected((selected) => !selected)}
+          label={copy.open}
+          onPress={() => {
+            setStatus(undefined);
+            setOpen(true);
+          }}
+          ref={openerRef}
         />
       )}
-      <Action
-        label={copy.open}
-        onPress={() => {
-          setStatus(undefined);
-          setOpen(true);
-        }}
-        ref={openerRef}
-      />
       {status && (
         <View accessibilityLiveRegion="polite">
           <GalleryText>{status}</GalleryText>
@@ -359,6 +356,21 @@ function OverlayExample({ node }: { readonly node: FixtureNode }) {
         onKiConfirm: close,
       })}
     </>
+  );
+  if (!nonModal) return overlay;
+  return (
+    <View style={{ flexDirection: 'column', gap: tokens['ki-layout-spacing-md'] }}>
+      <Action
+        label={copy.drawerPageAction}
+        selected={pageSelected}
+        onPress={() => setPageSelected((selected) => !selected)}
+      />
+      <View
+        style={{ position: 'relative', overflow: 'hidden', minHeight: tokens['ki-drawer-size'] }}
+      >
+        {overlay}
+      </View>
+    </View>
   );
 }
 
