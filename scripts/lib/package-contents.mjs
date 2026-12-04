@@ -120,7 +120,9 @@ export const packageContentRules = Object.freeze({
     // Keep 64 B above each measurement.
     // The managed Select chunk is embedded in the MCP surface. The staged
     // tarball measures 1,372,346 B packed and 5,566,900 B unpacked. Allow 64 B.
-    budget: Object.freeze({ packed: 1_372_410, unpacked: 5_566_964 }),
+    // Managed overlay motion and Select opening measure 1,372,725 B packed
+    // after release staging with bundled zlib and 5,568,024 B unpacked.
+    budget: Object.freeze({ packed: 1_372_789, unpacked: 5_568_088 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
