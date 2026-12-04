@@ -5,6 +5,7 @@ import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 
 import { canonicalJsonSha256 } from '../lib/canonical-json.mjs';
+import { assemblePublicApiSnapshot, splitPublicApiSnapshot } from '../lib/public-api-storage.mjs';
 import {
   readPublishedApiRelease,
   readPublishedElementsNamespaces,
@@ -824,40 +825,50 @@ test('[S10] uses shipped event details for type changes and reversions to bootst
   }
 });
 
-test('[S10] reads event detail signatures from the protected release', () => {
+test('[S10] reads loader and direct-import detail signatures from the protected release', () => {
   const published = readPublishedElementsNamespaces();
-  assert.match(
-    published['./loader'].KiDialogCloseDetail.signature,
-    /interface KiDialogCloseDetail/u,
-  );
+  for (const subpath of ['./loader', './ki-dialog']) {
+    assert.match(
+      published[subpath].KiDialogCloseDetail.signature,
+      /interface KiDialogCloseDetail/u,
+    );
+  }
 });
 
 test('[S10] uses the published component shard when only a direct import changes', async () => {
   const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
-  const surface = aSurface({ elementsVersion: '0.0.0' });
-  const subpath = './ki-dialog';
+  const surface = aSurface();
+  const subpath = './ki-button';
+  const fixture = (type, extra = '') => ({
+    kinds: ['type'],
+    signature: `interface FixtureDetail {\n    reason: ${type};\n    revision?: number;${extra}\n}`,
+  });
   const module = {
-    target: './dist/components/ki-dialog.js',
-    declaration: './dist/components/ki-dialog.d.ts',
-    symbols: {},
+    target: './dist/components/ki-button.js',
+    declaration: './dist/components/ki-button.d.ts',
+    symbols: { FixtureDetail: fixture("'closed'") },
   };
   surface.packages[elementsPackage].modules = { [subpath]: module };
-  const releasedNamespaces = readPublishedElementsNamespaces();
-  Object.assign(module.symbols, releasedNamespaces[subpath]);
-  const baseline = createPublicApiSnapshot(surface);
-  for (const [type, expected] of [
-    ['KiDialogCloseReason', 'minor'],
-    ['string', 'major'],
+
+  const parts = splitPublicApiSnapshot(createPublicApiSnapshot(surface));
+  const index = JSON.parse(parts.get('index.json'));
+  const shards = [...parts]
+    .filter(([path]) => path.startsWith('components/'))
+    .map(([path, bytes]) => [path.slice('components/'.length, -'.json'.length), JSON.parse(bytes)]);
+  assert.equal(index.surface.packages[elementsPackage].modules[subpath], undefined);
+  const baseline = assemblePublicApiSnapshot(index, shards);
+  for (const [candidateSymbol, expected] of [
+    [fixture("'closed'", '\n    requestId?: string;'), 'minor'],
+    [fixture('string'), 'major'],
   ]) {
-    module.symbols.KiDialogCloseDetail = {
-      kinds: ['type'],
-      signature: `interface KiDialogCloseDetail {
-    reason: ${type};
-    openingId?: number;
-}`,
-    };
+    module.symbols.FixtureDetail = candidateSymbol;
     const candidate = createPublicApiSnapshot(surface);
-    assert.equal(classifyPublicApiChange({ baseline, candidate }).release, expected, type);
+    const result = classifyPublicApiChange({ baseline, candidate });
+    assert.equal(result.release, expected);
+    assert.deepEqual(
+      result.changes.map(({ path }) => path),
+      ['packages.@kimen/elements.modules../ki-button.symbols.FixtureDetail'],
+    );
   }
 });
 
