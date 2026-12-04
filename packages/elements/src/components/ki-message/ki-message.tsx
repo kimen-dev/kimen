@@ -5,8 +5,14 @@ import '../../../icons/search.js';
 import { Component, Element, Event, type EventEmitter, h, Prop, Watch } from '@stencil/core';
 import { getKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex, rovingTabIndex } from '../../utils/roving-focus';
+import {
+  messageAction,
+  messageAuthor,
+  replyBranchAction,
+  replyBranchStatus,
+} from './ki-message.behavior';
 import { replyBranches } from './ki-message.branches';
-import { trackReplyOrder } from './ki-message.reply-order';
+import { trackReplyOrder } from './ki-message.reply-order.dom';
 
 export type KiMessageRole = 'user' | 'assistant' | 'event';
 export type KiMessageFeedback = 'good' | 'bad';
@@ -19,12 +25,6 @@ const branchLabels = {
   previous: 'Previous response',
   next: 'Next response',
   status: 'Response {index} of {count}',
-};
-
-const authorLabels: Readonly<Record<KiMessageRole, string>> = {
-  user: 'You said',
-  assistant: 'Assistant said',
-  event: 'System event',
 };
 
 /**
@@ -223,7 +223,7 @@ export class KiMessage {
     this.stops = [...controls, ...branchButtons];
     this.releaseTabStops(this.stops);
     for (const control of controls) {
-      const action = control.getAttribute(actionAttribute);
+      const action = messageAction(control.getAttribute(actionAttribute));
       if (action !== 'good' && action !== 'bad') continue;
       const pressed = String(this.feedback === action);
       if (control.localName === iconButtonTag) {
@@ -306,7 +306,7 @@ export class KiMessage {
     ) {
       return;
     }
-    const action = control.getAttribute(actionAttribute);
+    const action = messageAction(control.getAttribute(actionAttribute));
     if (action === 'regenerate') this.regenerate.emit();
     if (action === 'good' || action === 'bad') {
       this.feedback = action;
@@ -314,20 +314,20 @@ export class KiMessage {
     }
   };
 
-  private branchButton(direction: 'previous' | 'next', target: number, unavailable: boolean) {
+  private branchButton(direction: 'previous' | 'next', target: number | undefined) {
     const previous = direction === 'previous';
     return (
       <button
         key={direction}
         type="button"
         class="branch-button"
-        aria-disabled={unavailable ? 'true' : undefined}
+        aria-disabled={target === undefined ? 'true' : undefined}
         aria-label={
           (previous ? this.previousBranchLabel : this.nextBranchLabel) ?? branchLabels[direction]
         }
         tabIndex={0}
         onClick={() => {
-          if (!unavailable) this.branchChange.emit({ index: target });
+          if (target !== undefined) this.branchChange.emit({ index: target });
         }}
       >
         <ki-icon key="branch-icon" name="chevron-right" />
@@ -340,11 +340,9 @@ export class KiMessage {
     const toolbarLabel = this.toolbarLabel;
     const branches = this.branches;
     const branchStatus = branches
-      ? (this.branchStatusLabel ?? branchLabels.status)
-          .replaceAll('{index}', String(branches.index))
-          .replaceAll('{count}', String(branches.count))
+      ? replyBranchStatus(branches, this.branchStatusLabel ?? branchLabels.status)
       : '';
-    const author = this.author?.trim() ?? '';
+    const author = messageAuthor(role, this.author);
     const hasReplyActions = Boolean(toolbarLabel ?? branches);
 
     return (
@@ -352,7 +350,7 @@ export class KiMessage {
         key="message"
         part="message"
         class={role}
-        aria-label={author.length > 0 ? author : authorLabels[role]}
+        aria-label={author}
         aria-busy={this.streaming ? 'true' : undefined}
         aria-atomic="true"
       >
@@ -403,11 +401,11 @@ export class KiMessage {
                   this.branchControls = element;
                 }}
               >
-                {this.branchButton('previous', branches.index - 1, branches.index === 1)}
+                {this.branchButton('previous', replyBranchAction(branches, 'previous'))}
                 <span key="branch-position" aria-hidden="true">
                   {branches.index} / {branches.count}
                 </span>
-                {this.branchButton('next', branches.index + 1, branches.index === branches.count)}
+                {this.branchButton('next', replyBranchAction(branches, 'next'))}
               </div>
             )}
             {hasReplyActions && (

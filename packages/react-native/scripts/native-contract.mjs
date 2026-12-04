@@ -408,6 +408,21 @@ function generateComponent(tag, definition, stencil, entry) {
     lang: ['string', 'Explicit locale for formatting and editing.'],
     scrollOffset: ['number', 'Vertical scroll position in dp.'],
     bottomInset: ['number', 'Bottom safe-area inset in dp.'],
+    messageActions: [
+      'readonly { kind: "regenerate" | "good" | "bad"; label: string; disabled?: boolean; onClick?: () => void }[]',
+      'Ordered actions for the assistant toolbar, replacing DOM action attributes.',
+    ],
+    pickAttachments: [
+      '(options: { accept: string; maxFiles?: number | undefined; maxSize?: number | undefined }) => readonly { uri: string; name: string; type?: string; size?: number }[] | Promise<readonly { uri: string; name: string; type?: string; size?: number }[]>',
+      'Open the host picker and return portable file descriptors. Return an empty array when the person cancels.',
+    ],
+    defaultValue: ['string', 'Initial and reset text for an uncontrolled native composer.'],
+    announcementText: ['string', 'Explicit spoken text for an authored message body.'],
+    showActionsLabel: [
+      'string',
+      'Accessible name of the earlier reply action disclosure.',
+      '"Show reply actions"',
+    ],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
   for (const field of hostMembersUsed) {
