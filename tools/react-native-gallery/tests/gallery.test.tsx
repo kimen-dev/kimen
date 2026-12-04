@@ -174,8 +174,15 @@ it('S3 updates the example when appearance controls change on its open page', as
   await fireEvent.press(screen.getByRole('button', { name: copy.next }));
   await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
 
-  const choose = (name: string) => fireEvent.press(screen.getByRole('radio', { name }));
-  const toggle = (name: string) => fireEvent.press(screen.getByRole('checkbox', { name }));
+  const choose = async (name: string, previous: string) => {
+    await fireEvent.press(screen.getByRole('radio', { name, checked: false }));
+    expect(screen.getByRole('radio', { name, checked: true })).toBeVisible();
+    expect(screen.getByRole('radio', { name: previous, checked: false })).toBeVisible();
+  };
+  const toggle = async (name: string) => {
+    await fireEvent.press(screen.getByRole('checkbox', { name, checked: false }));
+    expect(screen.getByRole('checkbox', { name, checked: true })).toBeVisible();
+  };
   const button = () => screen.getByRole('button', { name: 'secondary' });
   const label = () => screen.getByText('secondary');
   const paint = () => {
@@ -186,20 +193,23 @@ it('S3 updates the example when appearance controls change on its open page', as
     return StyleSheet.flatten(surface.props['style']);
   };
   const light = paint().backgroundColor;
-  await choose('dark');
+  await choose('dark', 'light');
   expect(paint().backgroundColor).not.toBe(light);
 
   for (const { id } of themes) expect(screen.getByRole('radio', { name: id })).toBeOnTheScreen();
+  const currentTheme = themes.find(({ id }) =>
+    screen.queryByRole('radio', { name: id, checked: true }),
+  );
   const nextTheme = themes.find(({ id }) =>
     screen.queryByRole('radio', { name: id, checked: false }),
   );
-  if (!nextTheme) throw new Error('Expected another registered theme');
+  if (!currentTheme || !nextTheme) throw new Error('Expected another registered theme');
   const dark = paint().backgroundColor;
-  await choose(nextTheme.id);
+  await choose(nextTheme.id, currentTheme.id);
   expect(paint().backgroundColor).not.toBe(dark);
 
   const defaultHeight = paint().minHeight;
-  await choose('touch');
+  await choose('touch', 'default');
   expect(paint().minHeight).toBeGreaterThan(defaultHeight);
 
   const fontSize = StyleSheet.flatten(label().props['style']).fontSize;
