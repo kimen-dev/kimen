@@ -573,6 +573,16 @@ const TEXTAREA_CONVERSATION_FILE_SHARED_DELTAS = {
   mcpServer: { raw: 2080, gzip: 540, brotli: 570 },
 };
 
+// Portable conversation destinations and web focus restoration. With bundled
+// zlib the Apps document measures 1,995,024 / 478,493 / 357,935 B and the server
+// measures 4,438,200 / 1,050,592 / 759,021 B (raw / gzip / Brotli). The host
+// measures 271,495 B raw. Reserve 64 B above each measured overrun.
+const CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS = {
+  mcpApps: { raw: 1538, gzip: 773, brotli: 899 },
+  mcpServer: { raw: 1572, gzip: 733, brotli: 631 },
+  genuiHost: { raw: 135 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -625,6 +635,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
     TEXTAREA_CONVERSATION_FILE_SHARED_DELTAS,
+    CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
