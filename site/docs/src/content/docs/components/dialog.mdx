@@ -106,7 +106,8 @@ available for additional actions.
 In fullscreen, Escape and the header close button emit a cancelable
 `ki-close` before dismissal. Call `preventDefault()` to keep the dialog
 open, for example when the draft has unsaved changes. The button reports
-`method`. Bind `open` when you need to track whether dismissal took effect.
+`method`. Completion notifications also carry the cancelable flag. Check that
+the matching opening is still open before applying the unsaved-changes guard.
 
 ```ts
 const dialog = document.querySelector<HTMLKiDialogElement>('ki-dialog#event-dialog');
@@ -128,7 +129,16 @@ dialog?.addEventListener('ki-open', (event) => {
   if (event.target === dialog) activeOpening = event.detail.openingId;
 });
 dialog?.addEventListener('ki-close', (event) => {
-  if (event.target === dialog && event.cancelable && hasUnsavedChanges()) event.preventDefault();
+  if (
+    event.target === dialog &&
+    event.cancelable &&
+    dialog.open &&
+    activeOpening !== undefined &&
+    event.detail.openingId === activeOpening &&
+    hasUnsavedChanges()
+  ) {
+    event.preventDefault();
+  }
 });
 dialog?.addEventListener('ki-confirm', async (event) => {
   if (event.target !== dialog || !dialog.open || activeOpening === undefined) return;
