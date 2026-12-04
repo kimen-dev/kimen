@@ -231,6 +231,54 @@ function paintedBackdrop(node: ReturnType<typeof screen.getByRole>) {
   return layers.reduce((canvas, color) => painted(color, canvas), paintColor('#ffffff').rgb);
 }
 
+it('S5 keeps both focus bands visible through press with branded neutral inks', async () => {
+  const pressLayer = '#77777740';
+  await renderData(<KiCalendar date="2026-11-18" locale="en-US" />, [calendar], {
+    scheme: 'light',
+    tokens: {
+      'ki-calendar-bg': '#202020',
+      'ki-focus-ring-color': '#282828',
+      'ki-surface-black': '#191919',
+      'ki-surface-white': '#404040',
+      'ki-surface-primary-med-em': '#202020',
+      'ki-text-primary-on-primary': '#202020',
+      'ki-state-layer-pressed': pressLayer,
+    },
+  });
+  const day = () => screen.getByRole('button', { name: /^November 18, 2026/u });
+  const surface = paintedBackdrop(day());
+  const fill = painted(styles(day()).backgroundColor, surface);
+  const bands = (background: number[]) => {
+    const inner = first(
+      day().queryAll(
+        (node) =>
+          node.props.pointerEvents === 'none' &&
+          styles(node).position === 'absolute' &&
+          Number(styles(node).borderWidth) > 0,
+      ),
+    );
+    return {
+      outer: contrast(styles(day()).outlineColor, surface),
+      inner: contrast(styles(inner).borderColor, background),
+    };
+  };
+  await fireEvent(day(), 'focus');
+  const resting = bands(fill);
+  await fireEvent(day(), 'responderGrant', {
+    nativeEvent: { pageX: 0, pageY: 0 },
+    persist: jest.fn(),
+  });
+  const press = first(day().queryAll((node) => styles(node).backgroundColor === pressLayer));
+  const pressed = bands(painted(styles(press).backgroundColor, fill));
+  const pairs = [
+    { band: 'resting outer', ratio: resting.outer },
+    { band: 'resting inner', ratio: resting.inner },
+    { band: 'pressed outer', ratio: pressed.outer },
+    { band: 'pressed inner', ratio: pressed.inner },
+  ];
+  expect(pairs.filter(({ ratio }) => ratio < 3)).toEqual([]);
+});
+
 function eventMarkPaint(event: ReturnType<typeof screen.getByRole>, size: unknown) {
   const surface = paintedBackdrop(event);
   const views = event.queryAll((node) => node.type.startsWith('View'));
@@ -251,6 +299,33 @@ function eventMarkPaint(event: ReturnType<typeof screen.getByRole>, size: unknow
   });
   return { colors, ratios, fill, surface };
 }
+
+it('S5 scores a pressed event label against the translucent fill painted by the control', async () => {
+  const date = '2026-11-18';
+  const preferred = '#c9c9c9';
+  await renderData(
+    <KiCalendar
+      date={date}
+      view="day"
+      locale="en-US"
+      events={[{ id: 'release', title: 'Review', start: date }]}
+    />,
+    [calendar],
+    {
+      scheme: 'light',
+      tokens: {
+        'ki-calendar-bg': '#ffffff',
+        'ki-button-quaternary-neutral-active-bg': '#080808af',
+        'ki-button-quaternary-neutral-active-fg': preferred,
+      },
+    },
+  );
+  await fireEvent(screen.getByRole('button', { name: 'Review, All day' }), 'pressIn');
+  const label = screen.getByText('Review, All day');
+  const backdrop = paintedBackdrop(label);
+  expect(contrast(preferred, backdrop)).toBeLessThan(4.5);
+  expect(contrast(styles(label).color, backdrop)).toBeGreaterThanOrEqual(4.5);
+});
 
 it.each(appearanceProfiles)(
   'S5 keeps the title, event labels and marks legible in $label',

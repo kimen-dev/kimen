@@ -16,7 +16,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildSync } from 'esbuild';
 import { expect, it, onTestFinished } from 'vitest';
 
@@ -199,6 +199,26 @@ function run(cwd, script, ...args) {
 }
 const tsc = worktree('node_modules/typescript/bin/tsc');
 
+it('S1 generates private immutable contrast endpoints from the DTCG primitives', async () => {
+  const root = consumerThemeFixture();
+  const primitivesFile = join(root, tokens, 'tokens/primitive.tokens.json');
+  const primitives = read(primitivesFile);
+  primitives.ki.color.black['100'].$value = '#000';
+  primitives.ki.color.white['100'].$value = '#FFF';
+  writeFileSync(primitivesFile, JSON.stringify(primitives));
+
+  const cwd = join(root, native);
+  run(cwd, 'scripts/tokens/generate-theme.mjs');
+  const generated = join(cwd, 'src/generated/contrast-endpoints.ts');
+  expect(existsSync(generated)).toBe(true);
+  const { contrastEndpoints } = await import(pathToFileURL(generated).href);
+  expect(contrastEndpoints).toEqual({ black: '#000', white: '#FFF' });
+  expect(Object.isFrozen(contrastEndpoints)).toBe(true);
+  expect(JSON.stringify(read(join(cwd, 'package.json')).exports)).not.toContain(
+    'contrast-endpoints',
+  );
+}, 60_000);
+
 function assertReferenceCss(directory) {
   for (const [file, hash] of Object.entries(cssReference.sha256)) {
     const actual = createHash('sha256')
@@ -209,14 +229,21 @@ function assertReferenceCss(directory) {
   }
 }
 
-it('S1 adding a theme preserves the fixed web stylesheet reference', () => {
+it('S1 adding a theme preserves the fixed web stylesheet reference', async () => {
   const root = consumerThemeFixture();
+  const config = join(root, tokens, 'style-dictionary.config.mjs');
+  appendFileSync(config, '\nthemeRegistry.review = themeRegistry.fixture;\n');
   run(join(root, tokens), 'build.mjs');
 
   const css = join(root, tokens, 'dist/css');
-  expect(readdirSync(css).sort()).toEqual(
-    [...Object.keys(cssReference.sha256), 'tokens.fixture.css'].sort(),
+  const { themeRegistry: registered } = await import(pathToFileURL(config).href);
+  const themeFiles = Object.keys(registered)
+    .filter((name) => name !== 'onmars')
+    .map((name) => `tokens.${name}.css`);
+  const baseFiles = Object.keys(cssReference.sha256).filter(
+    (file) => !/^tokens\.[a-z0-9-]+\.css$/u.test(file),
   );
+  expect(readdirSync(css).sort()).toEqual([...baseFiles, ...themeFiles].sort());
   assertReferenceCss(css);
 
   // The verifier catches a byte change even if both local builds would emit it.
@@ -263,6 +290,7 @@ it('S2 S4 builds an added registry theme and resolves its JS and types from a co
   run(cwd, 'scripts/generate.mjs');
   run(cwd, tsc, '-p', 'tsconfig.json');
   run(cwd, 'scripts/build.mjs');
+  expect(existsSync(join(declarations, '../contrast-endpoints.d.ts'))).toBe(true);
 
   const { exports } = read(join(cwd, 'package.json'));
   const tags = Object.keys(read(join(cwd, 'native-components.json')));

@@ -1,4 +1,5 @@
 import { processColor } from 'react-native';
+import { contrastEndpoints } from './generated/contrast-endpoints.js';
 import type { NativeScheme, NativeTokens } from './generated/theme-types.js';
 
 function channels(color: string) {
@@ -37,9 +38,9 @@ export function formComposite(ink: string, surface: string): string {
 export function formOpaqueBase(color: string, scheme: NativeScheme): string {
   const base = channels(color);
   if (base?.alpha === 1) return color;
-  const channel = scheme === 'dark' ? 0 : 255;
-  const fallback = { red: channel, green: channel, blue: channel, alpha: 1 };
-  return rgb(base ? over(base, fallback) : fallback);
+  const fallback = scheme === 'dark' ? contrastEndpoints.black : contrastEndpoints.white;
+  const backdrop = channels(fallback);
+  return base && backdrop ? rgb(over(base, backdrop)) : fallback;
 }
 
 function linear(channel: number): number {
@@ -51,15 +52,18 @@ function luminance({ red, green, blue }: Channels): number {
   return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
 }
 
-export function formContrast(ink: string, surface: string, underlay: string): number {
+function contrastOn(ink: string, backdrop: Channels): number {
   const foreground = channels(ink);
+  if (!foreground) return 0;
+  const a = luminance(over(foreground, backdrop)) + 0.05;
+  const b = luminance(backdrop) + 0.05;
+  return a >= b ? a / b : b / a;
+}
+
+export function formContrast(ink: string, surface: string, underlay: string): number {
   const background = channels(surface);
   const page = channels(underlay);
-  if (!foreground || !background || !page) return 0;
-  const result = over(background, page);
-  const a = luminance(over(foreground, result));
-  const b = luminance(result);
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  return background && page ? contrastOn(ink, over(background, page)) : 0;
 }
 
 export function surfaceOutlineInk(tokens: NativeTokens, surface: string): string {
@@ -68,6 +72,18 @@ export function surfaceOutlineInk(tokens: NativeTokens, surface: string): string
   const light = tokens['ki-surface-white'];
   const contrast = formContrast(dark, surface, page);
   return contrast >= 3 || contrast >= formContrast(light, surface, page) ? dark : light;
+}
+
+function themeInk(
+  tokens: NativeTokens,
+  preferred: string,
+  score: (ink: string) => number,
+  minimum: number,
+): string {
+  if (score(preferred) >= minimum) return preferred;
+  const dark = tokens['ki-surface-black'];
+  const light = tokens['ki-surface-white'];
+  return score(dark) >= score(light) ? dark : light;
 }
 
 export function formInk(
@@ -80,10 +96,28 @@ export function formInk(
   const surfaces = typeof surface === 'string' ? [surface] : surface;
   const score = (ink: string) =>
     Math.min(...surfaces.map((background) => formContrast(ink, background, page)));
-  if (score(preferred) >= minimum) return preferred;
-  const dark = tokens['ki-surface-black'];
-  const light = tokens['ki-surface-white'];
-  return score(dark) >= score(light) ? dark : light;
+  return themeInk(tokens, preferred, score, minimum);
+}
+
+function formReadableInk(
+  tokens: NativeTokens,
+  preferred: string,
+  surface: string,
+  minimum: number,
+  fills: readonly (string | undefined)[],
+): string {
+  const base = channels(surface);
+  if (!base) return preferred;
+  const backdrop = fills.reduce((background, fill) => {
+    const layer = fill === undefined ? undefined : channels(fill);
+    return layer ? over(layer, background) : background;
+  }, base);
+  const contrast = (color: string) => contrastOn(color, backdrop);
+  const ink = themeInk(tokens, preferred, contrast, minimum);
+  if (contrast(ink) >= minimum) return ink;
+  // For a single opaque backdrop, one absolute endpoint always reaches 4.5:1.
+  const { black, white } = contrastEndpoints;
+  return contrast(black) >= contrast(white) ? black : white;
 }
 
 /** Resolve readable text on an opaque backing and an optional translucent fill. */
@@ -91,16 +125,19 @@ export function formTextInk(
   tokens: NativeTokens,
   preferred: string,
   surface: string,
-  fill?: string,
+  ...fills: (string | undefined)[]
 ): string {
-  const backdrop = fill === undefined ? surface : formComposite(fill, surface);
-  const ink = formInk(tokens, preferred, backdrop, 4.5);
-  const contrast = (color: string) => formContrast(color, backdrop, backdrop);
-  if (contrast(ink) >= 4.5) return ink;
-  // For a single opaque backdrop, one absolute endpoint always reaches 4.5:1.
-  const black = formOpaqueBase('transparent', 'dark');
-  const white = formOpaqueBase('transparent', 'light');
-  return contrast(black) >= contrast(white) ? black : white;
+  return formReadableInk(tokens, preferred, surface, 4.5, fills);
+}
+
+/** Resolve a focus indicator against the opaque surface immediately behind it. */
+export function formFocusInk(
+  tokens: NativeTokens,
+  preferred: string,
+  surface: string,
+  ...fills: (string | undefined)[]
+): string {
+  return formReadableInk(tokens, preferred, surface, 3, fills);
 }
 
 /** Contrast between two fills painted over the same underlying surface. */

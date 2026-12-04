@@ -248,13 +248,12 @@ export async function checkTokens({
   const configPath = join(workspaceRoot, configRelativePath);
   const configUrl = pathToFileURL(configPath);
   configUrl.searchParams.set('contract', String(Date.now()));
-  const configs = await loadConfig(configUrl.href);
-  const definitions = [
-    ['onmars-light', 'onmars', 'light', configs.lightConfig],
-    ['onmars-dark', 'onmars', 'dark', configs.darkConfig],
-    ['material3-light', 'material3', 'light', configs.material3LightConfig],
-    ['material3-dark', 'material3', 'dark', configs.material3DarkConfig],
-  ];
+  const { themeRegistry } = await loadConfig(configUrl.href);
+  const themes = Object.entries(themeRegistry ?? {});
+  if (!themes.length) throw new Error(`missing-theme-registry ${configRelativePath}`);
+  const definitions = themes.flatMap(([theme, schemes]) =>
+    ['light', 'dark'].map((scheme) => [`${theme}-${scheme}`, theme, scheme, schemes?.[scheme]]),
+  );
   const compositions = [];
   for (const [id, theme, scheme, config] of definitions) {
     if (config === undefined) {

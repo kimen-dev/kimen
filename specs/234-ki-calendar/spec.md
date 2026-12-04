@@ -94,14 +94,16 @@ Feature: ki-calendar shows scheduled events
 ## Native S5 backing and contrast
 
 Native Calendar paints an opaque backing by compositing `ki-calendar-bg` over
-`ki-surface-base`. Contrast uses this painted color for the title and selected
-day, and the composited row fill for event labels, marks and keylines. Registered
+`ki-surface-base`. Contrast uses the painted layers for the title, weekdays,
+days and event rows. Registered
 themes must resolve `ki-surface-base` to an opaque color in every scheme and
 contrast mode. Calendar text reaches 4.5:1 against its painted background,
 including app overrides and pressed fills. Calendar keeps the preferred ink
-when it passes, then tries the theme's neutral inks. Absolute black or white
-provides a final fallback. Event marks and keylines reach 3:1 with the
-registered tokens.
+when it passes, then tries the theme's neutral inks. Each selected-day focus
+band reaches 3:1 against its adjacent surface using the same fallback order.
+Private endpoints generated from the black and white primitives provide the
+final fallback for text and focus. Event marks and keylines reach 3:1 with
+the registered tokens.
 
 Calendar composites translucent app overrides of the theme base over the
 scheme's opaque fallback, white in light and black in dark.

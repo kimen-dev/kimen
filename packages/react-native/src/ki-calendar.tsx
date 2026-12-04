@@ -28,7 +28,7 @@ import { useDisclosurePresentation } from './disclosure-presentation.js';
 import {
   formComposite,
   formContrast,
-  formInk,
+  formFocusInk,
   formOpaqueBase,
   formTextInk,
 } from './form-contrast.js';
@@ -266,17 +266,17 @@ function CalendarDay({
           ...(focused && {
             outlineWidth: ringWidth,
             outlineOffset: ringOffset,
-            outlineColor: formInk(tokens, tokens['ki-focus-ring-color'], surface),
+            outlineColor: formFocusInk(tokens, tokens['ki-focus-ring-color'], surface),
           }),
         })}
       >
         {({ pressed }) => {
           // Each band meets its own background. The inner band overlays the
           // press paint without adding a border to the day control's layout.
-          const paintedFill = formComposite(pressed && !selected ? pressedFill : fill, surface);
-          const backdrop =
-            pressed && selected ? formComposite(pressLayer, paintedFill) : paintedFill;
-          const innerBand = focused && selected ? formInk(tokens, ink, backdrop) : undefined;
+          const dayFill = pressed && !selected ? pressedFill : fill;
+          const overlay = pressed && selected ? pressLayer : undefined;
+          const innerBand =
+            focused && selected ? formFocusInk(tokens, ink, surface, dayFill, overlay) : undefined;
           return (
             <>
               {pressed && selected && (
@@ -297,7 +297,7 @@ function CalendarDay({
               <Text
                 style={{
                   ...text,
-                  color: formTextInk(tokens, ink, backdrop),
+                  color: formTextInk(tokens, ink, surface, dayFill, overlay),
                   textDecorationLine: today ? 'underline' : undefined,
                 }}
               >

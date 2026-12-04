@@ -14,6 +14,7 @@ const [cem, docs, manifest] = await Promise.all([
   read('../native-components.json'),
 ]);
 const generated = new URL('../src/generated/', import.meta.url);
+const themeArtifacts = new Set(['theme-types.ts', 'contrast-endpoints.ts']);
 await mkdir(generated, { recursive: true });
 const contracts = generateContract(cem, docs, manifest);
 Object.assign(contracts, generateGenUiMap(cem, manifest, contracts));
@@ -41,7 +42,7 @@ await Promise.all([
 for (const file of await readdir(generated)) {
   if (
     file.endsWith('.ts') &&
-    file !== 'theme-types.ts' &&
+    !themeArtifacts.has(file) &&
     !Object.hasOwn(contracts, file.slice(0, -3))
   ) {
     await rm(new URL(file, generated));

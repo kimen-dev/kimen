@@ -27,11 +27,10 @@ const primitiveDocument = `${JSON.stringify({
   },
 })}\n`;
 
-const fourConfigs = Object.freeze({
-  lightConfig: { source: [primitiveSource] },
-  darkConfig: { include: [primitiveSource], source: [] },
-  material3LightConfig: { source: [primitiveSource] },
-  material3DarkConfig: { source: [primitiveSource] },
+const primitiveScheme = { source: [primitiveSource] };
+const themeRegistry = Object.freeze({
+  onmars: { light: primitiveScheme, dark: { include: [primitiveSource], source: [] } },
+  material3: { light: primitiveScheme, dark: primitiveScheme },
 });
 
 async function temporaryWorkspace() {
@@ -204,14 +203,19 @@ it('reports unresolved, forbidden-layer, motion, and visual CSS literals', () =>
   ]);
 });
 
-it('checks all four configured compositions with the injected config and reader', async () => {
+it('checks every registered composition with the injected config and reader', async () => {
   const loaded = [];
   const reads = [];
   const result = await checkTokens({
     workspaceRoot: '/workspace',
     loadConfig: async (href) => {
       loaded.push(href);
-      return fourConfigs;
+      return {
+        themeRegistry: {
+          ...themeRegistry,
+          review: { light: primitiveScheme, dark: primitiveScheme },
+        },
+      };
     },
     readText: async (path) => {
       reads.push(path);
@@ -224,23 +228,27 @@ it('checks all four configured compositions with the injected config and reader'
     'onmars-dark',
     'material3-light',
     'material3-dark',
+    'review-light',
+    'review-dark',
   ]);
   expect(result.recordsByCssName.size).toBe(1);
   expect(result.diagnostics).toEqual([]);
   expect(loaded).toHaveLength(1);
   expect(loaded[0]).toMatch(/style-dictionary\.config\.mjs\?contract=\d+$/u);
-  expect(reads).toHaveLength(4);
+  expect(reads).toHaveLength(6);
 });
 
 it('fails closed when any required composition is absent', async () => {
   await expect(
     checkTokens({
       workspaceRoot: '/workspace',
-      loadConfig: async () => ({ ...fourConfigs, material3DarkConfig: undefined }),
+      loadConfig: async () => ({
+        themeRegistry: { ...themeRegistry, review: { light: primitiveScheme } },
+      }),
       readText: async () => primitiveDocument,
     }),
   ).rejects.toThrowError(
-    'missing-composition material3-dark packages/tokens/style-dictionary.config.mjs',
+    'missing-composition review-dark packages/tokens/style-dictionary.config.mjs',
   );
 });
 
@@ -249,7 +257,7 @@ it('writes the successful composition and CSS-name counts', async () => {
   const result = await runTokenCli({
     workspaceRoot: '/workspace',
     stdout: { write: (value) => output.push(value) },
-    loadConfig: async () => fourConfigs,
+    loadConfig: async () => ({ themeRegistry }),
     readText: async () => primitiveDocument,
   });
 
@@ -271,7 +279,7 @@ it('deduplicates and sorts diagnostics before setting a failing exit code', asyn
     workspaceRoot: root,
     stderr: { write: (value) => errors.push(value) },
     setExitCode: (value) => exitCodes.push(value),
-    loadConfig: async () => fourConfigs,
+    loadConfig: async () => ({ themeRegistry }),
     readText: async (path) =>
       path.endsWith('.css') ? 'color: #fff; background: #fff;\n' : primitiveDocument,
   });
