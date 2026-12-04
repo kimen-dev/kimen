@@ -69,7 +69,10 @@ it('S40 follows application disclosure state on Enter and Space, including remov
   await expect.element(button).toHaveAttribute('aria-expanded', 'false');
   expect(panel.hidden).toBe(true);
   await expect.element(region).not.toBeInTheDocument();
-  await expect.element(button).toHaveFocus();
+  // Focus stays on the inner button: the document reports the host and the
+  // shadow root reports the button (HTML focus rules for shadow trees).
+  expect(document.activeElement).toBe(host);
+  expect(host.shadowRoot?.activeElement).toBe(button.element());
 
   host.removeAttribute('aria-expanded');
   await expect.element(button).not.toHaveAttribute('aria-expanded');
@@ -194,6 +197,7 @@ it('S40 retains the app’s latest controls when a panel reuses the menu ID', as
   const panel = document.createElement('section');
   panel.id = 'related';
   panel.setAttribute('aria-label', 'Order details');
+  panel.textContent = 'Ships tomorrow';
   menu.replaceWith(panel);
 
   await expect.poll(() => control.ariaHasPopup).toBeNull();
