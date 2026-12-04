@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { SSR_CLIENT_BROTLI_ALLOWANCE } from '../../../scripts/lib/bundle-size-budget.mjs';
+import { SSR_CLIENT_BROTLI_ALLOWANCE } from './ssr-policy.mjs';
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
 import { readComponentMetadataByTag } from './component-metadata.mjs';
 

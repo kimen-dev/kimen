@@ -1,5 +1,5 @@
 // @spec:309-web-ssr-progressive-enhancement
-import { KiAlert, KiTestResults } from '@kimen/react/next';
+import { KiAlert, KiTestResults } from '../src/next.js';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';

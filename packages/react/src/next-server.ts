@@ -14,10 +14,10 @@ import { HydratedHost } from './next-client.js';
 interface ServerComponentOptions {
   tagName: string;
   properties: Record<string, string>;
-  hydrateModule: () => Promise<{
+  hydrateModule: {
     renderToString: typeof renderToString;
     serializeProperty: (value: unknown) => string | number | boolean;
-  }>;
+  };
   serializeShadowRoot: 'declarative-shadow-dom';
 }
 
@@ -118,10 +118,9 @@ export function createServerComponent<Props extends object>({
   serializeShadowRoot,
 }: ServerComponentOptions): (props: ServerProps<Props>) => Promise<ReactElement> {
   return async (props) => {
-    const hydrate = await hydrateModule();
     const attributes: Record<string, string> = {};
     let style: CSSProperties | undefined;
-    const { html } = await hydrate.renderToString(`<${tagName}></${tagName}>`, {
+    const { html } = await hydrateModule.renderToString(`<${tagName}></${tagName}>`, {
       fullDocument: false,
       serializeShadowRoot,
       removeUnusedStyles: false,
@@ -133,7 +132,7 @@ export function createServerComponent<Props extends object>({
           else if (value != null && Object.hasOwn(properties, name)) {
             const attribute = properties[name];
             if (attribute !== undefined)
-              host.setAttribute(attribute, String(hydrate.serializeProperty(value)));
+              host.setAttribute(attribute, String(hydrateModule.serializeProperty(value)));
           } else setAttribute(host, name, value);
         }
       },

@@ -4,7 +4,7 @@ import sizeLimit from 'size-limit';
 import type { PluginCheck } from 'size-limit';
 import { expect, it } from 'vitest';
 
-import { SSR_CLIENT_BROTLI_ALLOWANCE } from '../../../scripts/lib/bundle-size-budget.mjs';
+import { SSR_CLIENT_BROTLI_ALLOWANCE } from './ssr-policy.mjs';
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
 
 it('keeps the web number-input bundle within its shared-code size targets', async () => {

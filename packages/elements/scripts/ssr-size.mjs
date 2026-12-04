@@ -2,7 +2,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 
-import { SSR_CLIENT_BROTLI_ALLOWANCE } from '../../../scripts/lib/bundle-size-budget.mjs';
+import { SSR_CLIENT_BROTLI_ALLOWANCE } from './ssr-policy.mjs';
 import { renderToString, tokenStylesheets } from '../dist/hydrate/index.mjs';
 import { PAGES, compressedSizes, measureScript, sizeGateEsbuild } from './page-weight.mjs';
 import { BADGE_HTML } from './ssr-fixtures.ts';

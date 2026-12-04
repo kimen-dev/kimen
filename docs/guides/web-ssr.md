@@ -40,8 +40,8 @@ export default function Page() {
 ```
 
 Server slots accept text, fragments and static intrinsic elements. The existing
-`@kimen/react` client entry supplies interactive React children and callback
-props. Include the same token sheets in the initial response. The server
+`@kimen/react` client entry supplies interactive React children, property-only values and
+callback props. Include the same token sheets in the initial response. The server
 wrappers deliver declarative shadow roots and use React's commit to start
 Stencil registration of the rendered hosts and their nested components.
 

@@ -7,9 +7,11 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { packageContentViolation } from '../../../scripts/lib/package-contents.mjs';
 import { sizeGateEsbuild } from './page-weight.mjs';
 
+const { packageContentViolation } = await import(
+  new URL('../../../scripts/lib/package-contents.mjs', import.meta.url).href
+);
 const workspace = fileURLToPath(new URL('../../../', import.meta.url));
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { renderToString, tokenStylesheets } from '@kimen/elements/hydrate';
+import { renderToString, tokenStylesheets } from '../dist/hydrate/index.mjs';
 import { createFragment } from '@stencil/core/mock-doc';
 
 import { PAGES } from './page-weight.mjs';

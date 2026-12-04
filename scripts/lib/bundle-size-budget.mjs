@@ -3,6 +3,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { readAnimationScenes } from '../../packages/animation/scripts/scene-budgets.mjs';
 import { readComponentMetadataByTag } from '../../packages/elements/scripts/component-metadata.mjs';
+import { SSR_CLIENT_BROTLI_ALLOWANCE } from '../../packages/elements/scripts/ssr-policy.mjs';
 import { validateSizeBudget } from './size-budget-values.mjs';
 
 // The pre-discovery ceilings include the headroom already granted to shared
@@ -10,9 +11,6 @@ import { validateSizeBudget } from './size-budget-values.mjs';
 // measure the same generated artifacts with and without the component change.
 // Record and review only its measured positive marginal bytes in component.json
 // under sizeBudget. Rebase these constants only for approved shared-code growth.
-// Spec 309 adds this shared Brotli allowance only where the browser runtime ships.
-export const SSR_CLIENT_BROTLI_ALLOWANCE = 3075;
-
 const BASE_BUDGETS = {
   // Document 2's batch (2026-11-20) measured the MCP Apps document at 1,404,541 /
   // 343,083 / 262,075 B and kimen-mcp at 3,802,610 / 746,808 / 524,979 B, more than

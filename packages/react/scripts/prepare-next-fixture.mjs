@@ -4,11 +4,12 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { tokenStylesheets } from '@kimen/elements/hydrate';
+
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
-const nextPackage = process.argv[2]
-  ? resolve(process.argv[2])
-  : dirname(require.resolve('next/package.json'));
+if (!process.argv[2]) throw new Error('Pass the directory of the installed Next package');
+const nextPackage = resolve(process.argv[2]);
 await realpath(join(nextPackage, 'dist/bin/next'));
 
 const fixture = await mkdtemp(join(tmpdir(), 'kimen-next-fixture-'));
@@ -23,7 +24,6 @@ await Promise.all([
     symlink(dirname(require.resolve(`${name}/package.json`)), join(modules, name), 'dir'),
   ),
 ]);
-const { tokenStylesheets } = await import('../../elements/dist/hydrate/index.mjs');
 const tokens = join(fixture, 'public/tokens');
 await mkdir(tokens, { recursive: true });
 await Promise.all(
