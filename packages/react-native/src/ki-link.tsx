@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
 import type { GestureResponderEvent, TextStyle } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { markInteractive } from './interactive-mark.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiLinkProps } from './generated/ki-link.js';
@@ -183,3 +184,5 @@ export function KiLink(props: KiLinkProps): ReactElement {
 }
 
 markInteractive(KiLink);
+
+canonicalGenUiViews.set(KiLink, 'ki-link');

@@ -7,6 +7,11 @@ import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
 import { tokens as card } from '@kimen/react-native/theme/onmars/ki-card';
 import { KiBadge } from '@kimen/react-native/ki-badge';
 import { KiCard } from '@kimen/react-native/ki-card';
+import { KiRadio } from '@kimen/react-native/ki-radio';
+import type { KiRadioProps } from '@kimen/react-native/ki-radio';
+import { KiRadioGroup } from '@kimen/react-native/ki-radio-group';
+import { tokens as radio } from '@kimen/react-native/theme/onmars/ki-radio';
+import { tokens as radioGroup } from '@kimen/react-native/theme/onmars/ki-radio-group';
 import { renderThemed } from './support.js';
 
 it('S7 renders the surface’s registered view for an offered tag', async () => {
@@ -19,6 +24,54 @@ it('S7 renders the surface’s registered view for an offered tag', async () => 
     { groups: [badge] },
   );
   expect(screen.getByText('From this surface')).toBeVisible();
+});
+
+it.each([false, true])('S9 guards a nested radio registration (wrapped: %s)', async (wrapped) => {
+  const WrappedRadio = (props: KiRadioProps) => <KiRadio {...props} />;
+  const options = {
+    registry: {
+      'ki-card': { component: KiCard, themeGroups: ['ki-card', 'ki-link'] as const },
+      'ki-radio-group': { component: KiRadioGroup, themeGroups: ['ki-radio-group'] as const },
+      'ki-radio': {
+        component: wrapped ? WrappedRadio : KiRadio,
+        themeGroups: ['ki-radio'] as const,
+      },
+    },
+  };
+  const spec = {
+    version: 1,
+    root: {
+      component: 'ki-card',
+      slots: {
+        '': [
+          {
+            component: 'ki-radio-group',
+            props: { label: 'Region' },
+            slots: {
+              '': [{ component: 'ki-radio', props: { value: 'eu' }, slots: { '': ['Europe'] } }],
+            },
+          },
+        ],
+      },
+    },
+  };
+  const onDiagnostic = jest.fn();
+  await renderThemed(<KiGenUiView spec={spec} options={options} onDiagnostic={onDiagnostic} />, {
+    groups: [card, link, radio, radioGroup],
+  });
+  if (wrapped) {
+    expect(onDiagnostic).toHaveBeenCalledWith(
+      expect.objectContaining({
+        rule: 'incompatible-native-registration',
+        path: 'root.slots.[0].slots.[0].component',
+        value: 'ki-radio',
+      }),
+    );
+    expect(screen.toJSON()).toBeNull();
+  } else {
+    expect(screen.getByRole('radio', { name: 'Europe' })).toBeVisible();
+    expect(onDiagnostic).not.toHaveBeenCalled();
+  }
 });
 
 it('S7 rejects an unregistered component even when its theme is available', async () => {

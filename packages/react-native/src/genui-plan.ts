@@ -12,9 +12,10 @@ import {
   promptInputActivations,
   toDiagnostic,
 } from '#kimen-shared/catalog-prepare';
-import { nativeSlotMode } from './genui-slots.js';
+import { canonicalSlotChildren, nativeSlotMode } from './genui-slots.js';
 import type { NativeComponentTag } from './generated/theme-types.js';
 import type { GenUiRegistry } from './genui-registry.js';
+import { canonicalGenUiViews } from './genui-registry.js';
 import { nativeGenUiMap } from './generated/genui-map.js';
 import type { Catalog, CatalogEntry, UiSpec, UiSpecNode } from '../../catalog/src/validate.js';
 import type { PreflightOptions, RenderDiagnostic } from '../../catalog/src/prepare.js';
@@ -111,20 +112,33 @@ function nativeNodeGuard(catalog: Catalog, registry: GenUiRegistry, icons: Reado
         continue;
       }
       const mode = nativeSlotMode(tag, slot);
-      if (mode === undefined || mode === 'view-text') continue;
+      const canonical = canonicalSlotChildren(tag, slot, mode);
+      if (!canonical && (mode === undefined || mode === 'view-text')) continue;
       children.forEach((child, index) => {
         if (
-          typeof child === 'string'
+          mode !== undefined &&
+          mode !== 'view-text' &&
+          (typeof child === 'string'
             ? mode !== 'text-only'
             : mode === 'single-element'
               ? index > 0
-              : mode === 'text-only' || !mode.includes(child.component)
+              : mode === 'text-only' || !mode.includes(child.component))
         ) {
           reject(
             'unsupported-native-slot-content',
             `.slots.${slot}[${String(index)}]`,
             typeof child === 'string' ? child : child.component,
           );
+        }
+        if (typeof child === 'string' || !canonical?.includes(child.component)) return;
+        const registered = own(registry, child.component);
+        if (registered && canonicalGenUiViews.get(registered.component) !== child.component) {
+          issues.push({
+            rule: 'incompatible-native-registration',
+            path: `${path}.slots.${slot}[${String(index)}].component`,
+            value: child.component,
+            message: `${tag} requires the canonical native ${child.component} in this slot`,
+          });
         }
       });
     }

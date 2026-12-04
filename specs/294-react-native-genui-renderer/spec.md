@@ -24,7 +24,8 @@ and the host's theme. Diagnostics are data. The host can show them using text.
 
 Each surface supplies a trusted registry of native components and their theme
 groups. Preflight rejects tags outside that registry and verifies the required
-groups against the active theme provider before mounting a view. The optional
+groups against the active theme provider before mounting a view. Slots that
+identify children by component require the canonical registration. The optional
 full registry is a separate entry. A stream buffered before mounting is checked
 against the provider before any buffered subtree is displayed.
 
@@ -74,7 +75,7 @@ against the provider before any buffered subtree is displayed.
 
 | Family | Coverage | Reason where inapplicable |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S6, S7 | |
+| Core behavior | S1, S2, S3, S4, S6, S7, S9 | |
 | Keyboard path | N/A | Existing native controls own keyboard input and focus traversal. |
 | Assistive-tech outcome | S5 | |
 | Form participation | N/A | Native rendering delegates application form ownership to its controls and host. |
@@ -154,4 +155,11 @@ Feature: Native generative UI renderer
       When the surface receives a spec containing a badge
       Then no element from the spec is mounted
       And the diagnostic names the missing badge theme group
+
+    # S9
+    Scenario: A composite requires its canonical child view
+      Given the application registers a wrapper for a radio inside a radio group
+      When the surface receives that group inside a card
+      Then no element from the spec is mounted
+      And the diagnostic names the incompatible radio registration
 ```

@@ -77,6 +77,12 @@ such as the button's spinner. Preflight reports an unregistered tag or a
 missing group before mounting the spec. Theme selection, layout,
 accessibility and focus behavior come from the provider and native views.
 
+For slots that recognize children by component identity, register the
+component exported by Kimen. For example, register `KiRadio` itself for
+options inside a radio group. Preflight diagnoses an incompatible entry at
+the child's path. A wrapper can still serve as a view on its own or in a slot
+that accepts arbitrary content.
+
 Import `nativeGenUiRegistry` from `@kimen/react-native/genui/all` when you
 want every audited native tag. This optional entry bundles all the views.
 Its registrations list their required groups, which the provider still

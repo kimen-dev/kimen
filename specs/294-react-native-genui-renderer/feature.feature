@@ -64,3 +64,10 @@ Feature: Native generative UI renderer
       When the surface receives a spec containing a badge
       Then no element from the spec is mounted
       And the diagnostic names the missing badge theme group
+
+    # S9
+    Scenario: A composite requires its canonical child view
+      Given the application registers a wrapper for a radio inside a radio group
+      When the surface receives that group inside a card
+      Then no element from the spec is mounted
+      And the diagnostic names the incompatible radio registration
