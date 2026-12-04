@@ -34,7 +34,7 @@ test('S3 native sync rejects missing exports, missing outputs and orphan outputs
 
   const subpath = './theme/onmars/ki-button';
   const original = manifest.exports[subpath];
-  delete manifest.exports[subpath];
+  delete manifest.exports['./theme/onmars/ki-button'];
   await save();
   assert.throws(check, /missing theme export .*onmars\/ki-button/u);
 
