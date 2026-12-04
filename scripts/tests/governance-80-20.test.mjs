@@ -27,6 +27,14 @@ test('PR Chromium wrapper coverage runs the Select upgrade fixture with pinned R
   const workflow = await readRepositoryFile('.github/workflows/ci.yml');
   const step = workflow.split('- name: React 18 Select upgrade')[1]?.split('\n      - ')[0] ?? '';
 
+  assert.ok(
+    workflow.indexOf('- name: Install Chromium') <
+      workflow.indexOf('- name: React 18 Select upgrade') &&
+      workflow.indexOf('- name: React 18 Select upgrade') <
+        workflow.indexOf('- name: Browser quality'),
+    'run the React 18 wrapper phase before the general browser gate can stop the shard',
+  );
+  assert.match(step, /pnpm exec nx run @kimen\/react:build/u);
   assert.match(step, /contains\(steps\.plan\.outputs\.suites, 'wrappers'\)/u);
   assert.match(step, /react@18\.3\.1 react-dom@18\.3\.1/u);
   assert.match(step, /KIMEN_REACT_TEST_MAJOR: '18'/u);
