@@ -46,8 +46,8 @@ export NX_TUI=false
 export KNIP_DISABLE_RAW_TRANSFER=1
 
 EVIDENCE_DIRECTORY="${KIMEN_WORKTREE_CACHE_ROOT:-$KIMEN_CACHE_ROOT}/gate-evidence"
-KIMEN_GATE_EVIDENCE_FILE="$EVIDENCE_DIRECTORY/current-run.tsv"
-mkdir -p "$EVIDENCE_DIRECTORY" || {
+KIMEN_GATE_EVIDENCE_FILE="${KIMEN_GATE_EVIDENCE_FILE:-$EVIDENCE_DIRECTORY/current-run.tsv}"
+mkdir -p "$(dirname "$KIMEN_GATE_EVIDENCE_FILE")" || {
   echo 'gates-core: current-run evidence directory could not be created' >&2
   exit 1
 }

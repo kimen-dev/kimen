@@ -60,6 +60,10 @@ function browserShard(rows, label) {
   if (!rows.some(({ id }) => id === `browser-executable:${engine}`)) {
     fail(`${label} does not record the ${engine} executable it ran`);
   }
+  const visualRows = rows.filter(({ id }) => id.startsWith('release-visuals:'));
+  if (visualRows.length !== 1 || visualRows[0].id !== `release-visuals:${engine}`) {
+    fail(`${label} must record release-visuals:${engine}`);
+  }
   const animationRows = rows.filter(({ id }) => id.startsWith('test-browser-animation:'));
   const last = Number(index) === Number(count);
   if (

@@ -156,9 +156,12 @@ use `--release` with an unused output directory:
 bash scripts/gates/cache-env.sh -- bash scripts/gates/gates-tarballs.sh --release "$output" "$cache"
 ```
 
-The release mode runs the full core gate, builds one candidate, and runs
-`gates-browser.sh` and the packed consumer in Chromium, Firefox and WebKit.
-It saves each log beside the archive and fails if any of the gates fails.
+The release mode runs the full core gate, builds and independently verifies
+one candidate, and runs `gates-browser.sh` and the packed consumer in
+Chromium, Firefox and WebKit. It needs Linux for the armed Elements and
+Animation visual baselines. It preserves current-run evidence for each engine
+beside the archive and binds the capability claims with the same checks as
+the release workflow. Missing evidence or unverified visuals fail the audit.
 Use `--offline` on a built workspace to run the Chromium-only tarball check.
 
 Each clean consumer generates an install lockfile from the verified Kimen

@@ -240,6 +240,7 @@ jobs:
         env:
           KIMEN_BROWSER_SHARD: ${{ matrix.shard }}/4
           KIMEN_REQUIRE_ANIMATION_BASELINES: 1
+          KIMEN_REQUIRE_RELEASE_VISUALS: 1
         run: bash scripts/gates/gates-browser.sh "${{ matrix.engine }}"
 
       # Uploaded only when the gate above exited 0; capability-claims needs
