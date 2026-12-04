@@ -101,6 +101,29 @@ and announces when the user reaches the limit.
 <ki-input label="Price" appearance="filled" value="49.00"><span slot="start">EUR</span><span slot="end">/ month</span></ki-input>`}
 />
 
+## Without JavaScript
+
+Use an HTML input for text, email, search, number, and other text-entry
+types. Load `@kimen/tokens/css/native-fields` with `css/core` and
+`css/ki-input`, or with the full token sheet.
+
+```html
+<div data-ki-field>
+  <label for="work-email">Work email</label>
+  <input data-ki-input id="work-email" name="email" type="email"
+    value="person@example.com" required
+    aria-invalid="true" aria-describedby="email-hint email-error">
+  <p data-ki-description id="email-hint">Use your work address.</p>
+  <p data-ki-error id="email-error">Use an address from your organization.</p>
+</div>
+```
+
+Render the error and `aria-invalid` together when the server returns a
+validation error. The browser handles HTML constraints such as `required`
+and `type`. Set `data-ki-size` to `xs`, `sm`, `md`, `lg`, or `xl` on
+the input. Native search clear buttons and numeric steppers follow the
+browser.
+
 ## API reference
 
 <CemApi tag="ki-input" />

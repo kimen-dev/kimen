@@ -30,6 +30,31 @@ flex or grid layout with automatic row sizing, or with `display: block`.
 With `display: block`, the control sits at the inline start. To center it,
 use a flex or grid parent.
 
+## Without JavaScript
+
+Load `@kimen/tokens/css/native-choices` with `css/core` and
+`css/ki-radio`, or with the full token sheet. Use a fieldset and legend
+for the group, one shared name, and a distinct value on each radio.
+
+```html
+<fieldset>
+  <legend>Sort order</legend>
+  <label data-ki-choice="radio">
+    <input type="radio" name="sort" value="new" checked>
+    <span data-ki-indicator aria-hidden="true"></span>
+    Newest first
+  </label>
+  <label data-ki-choice="radio">
+    <input type="radio" name="sort" value="old">
+    <span data-ki-indicator aria-hidden="true"></span>
+    Oldest first
+  </label>
+</fieldset>
+```
+
+Set `data-ki-size="sm"` on each label for a smaller indicator. The
+browser supplies arrow-key selection and submits the checked value.
+
 ## API reference
 
 <CemApi tag="ki-radio" />

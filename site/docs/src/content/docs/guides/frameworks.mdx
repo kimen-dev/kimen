@@ -64,6 +64,14 @@ as on native inputs. `ki-*` events are typed props: `onKiDismiss`,
 `onKiClose`, `onKiChange`. The modules carry `'use client'`, so in a server
 component tree (the Next.js App Router) they render as client components.
 
+For a form that works before JavaScript loads, render ordinary HTML controls
+with the same names, defaults, and submission URL as the server expects.
+The opt-in token stylesheets are documented in the native recipes for
+[fields](/kimen/docs/components/input/#without-javascript),
+[selects](/kimen/docs/components/select/#without-javascript),
+[chips](/kimen/docs/components/chip/#without-javascript), and
+[choices](/kimen/docs/components/checkbox/#without-javascript).
+
 ### Vue wrapper
 
 ```sh

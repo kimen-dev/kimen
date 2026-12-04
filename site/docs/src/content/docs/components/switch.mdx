@@ -60,6 +60,25 @@ kiSwitch?.addEventListener('change', (event) => {
 });
 ```
 
+## Without JavaScript
+
+Load `@kimen/tokens/css/native-choices` with `css/core` and
+`css/ki-switch`, or with the full token sheet. A checkbox with
+`role="switch"` exposes the on and off states to assistive technology.
+
+```html
+<label data-ki-choice="switch" data-ki-size="sm">
+  <input type="checkbox" role="switch" name="alerts" value="on"
+    checked aria-describedby="alert-hint">
+  <span data-ki-indicator aria-hidden="true"></span>
+  Email alerts
+</label>
+<p id="alert-hint">Get an email when a new result arrives.</p>
+```
+
+Use `sm`, `md`, `lg`, or `xl` on the label. The browser supplies the
+checked state and omits the switch from form data when it is off.
+
 ## API reference
 
 <CemApi tag="ki-switch" />

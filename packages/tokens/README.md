@@ -25,6 +25,9 @@ The package exports these stylesheets:
 | `@kimen/tokens/css/ki-<tag>` | One sheet per `ki-*` tag: the component tokens that tag needs, including those of the components it renders |
 | `@kimen/tokens/css/base` | The page contract: page background/foreground and body font, painted from tokens, and group items laid out as blocks until their tags register |
 | `@kimen/tokens/css/anchor-button` | Optional button styling for native `<a href data-ki-button>` links. Load it alongside `css/core` and `css/ki-button`, or alongside the full token sheet. |
+| `@kimen/tokens/css/native-fields` | Optional styles for text-entry `input[data-ki-input]`, `textarea[data-ki-textarea]`, and `select[data-ki-select]`, including multiple select. |
+| `@kimen/tokens/css/native-chip` | Optional styles for `span[data-ki-chip]`, `a[href][data-ki-chip]`, and a checkbox or radio followed by its `label[data-ki-chip="filter"]`. |
+| `@kimen/tokens/css/native-choices` | Optional checkbox, radio, and switch artwork for a native input inside `label[data-ki-choice]` with a decorative `span[data-ki-indicator]`. |
 | `@kimen/tokens/css` | The full sheet, the simple alternative to the core and the tag sheets: every `--ki-*` token of the onmars default theme in one stylesheet |
 | `@kimen/tokens/css/material3` | The Material 3 reference theme: its overrides of the default theme, opt-in via `data-ki-theme` |
 | `@kimen/tokens/css/orbit` | The Orbit desktop theme, opt-in via `data-ki-theme="orbit"` |
@@ -130,6 +133,31 @@ Skipping it is supported in both schemes: the page keeps the browser's own
 canvas and text colour for the active scheme, and every component stays
 legible on it (measured over every component under a dark system preference
 by `bare-page.browser.spec.ts`).
+
+### Native fields, chips and choices
+
+Load each optional native sheet with the full token sheet or with `css/core`
+and the relevant `css/ki-*` token sheets. Every opt-in export also has a
+`.css` alias. For example, a named email field can submit through HTML:
+
+```css
+@import "@kimen/tokens/css/core";
+@import "@kimen/tokens/css/ki-input";
+@import "@kimen/tokens/css/native-fields";
+```
+
+```html
+<form action="/search" method="get">
+  <div data-ki-field>
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" data-ki-input required>
+  </div>
+  <button type="submit">Search</button>
+</form>
+```
+
+`data-ki-size` defaults to medium. Labels and messages stay in HTML.
+The browser owns validation, submission, reset, and select pickers.
 
 ## Theme and scheme selection
 
