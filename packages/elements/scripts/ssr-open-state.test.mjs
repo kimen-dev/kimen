@@ -51,3 +51,27 @@ test('S16: an open dialog includes its authored footer before upgrade', async ()
     visible(page.querySelector('a[href="/help"]'));
   }
 });
+
+test('S19: disabled checkbox groups disable their authored options without clearing selection', async () => {
+  for (const mode of modes) {
+    const page = await firstPaint(
+      '<ki-checkbox-group disabled label="Regions"><ki-checkbox value="eu" checked>Europe</ki-checkbox><ki-checkbox value="us">United States</ki-checkbox></ki-checkbox-group>',
+      mode,
+    );
+    const options = page
+      .querySelectorAll('ki-checkbox')
+      .map((host) => surface(host).querySelector('input'));
+    assert.deepEqual(
+      options.map((field) => field.hasAttribute('disabled')),
+      [true, true],
+    );
+    assert.deepEqual(
+      options.map((field) => field.hasAttribute('checked')),
+      [true, false],
+    );
+    assert.deepEqual(
+      options.map((field) => field.getAttribute('tabindex')),
+      ['-1', '-1'],
+    );
+  }
+});

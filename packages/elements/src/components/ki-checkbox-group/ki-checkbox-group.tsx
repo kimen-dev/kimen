@@ -17,6 +17,7 @@ import {
   checkboxGroupFor,
   checkboxGroupOptions,
   checkboxGroups,
+  serverCheckboxOwners,
 } from '../../utils/checkbox-group-context';
 import {
   FieldMessage,
@@ -212,6 +213,12 @@ export class KiCheckboxGroup {
 
   connectedCallback(): void {
     checkboxGroups.set(this.host, this.group);
+    if (!Build.isBrowser) {
+      for (const child of this.host.children) {
+        if (child.localName === 'ki-checkbox' && !child.getAttribute('slot'))
+          serverCheckboxOwners.set(child, this.group);
+      }
+    }
     if (this.ready) this.syncOptions();
   }
 
