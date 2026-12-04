@@ -5,6 +5,29 @@ export function cleanUrlInput(value: string): string {
   );
 }
 
+/** Decide whether a destination has a usable HTTP(S) authority on either platform. */
+export function hasHttpDestination(value: string): boolean {
+  const [, host, port] =
+    /^https?:\/\/(?:[^/?#\s]*@)?(\[[\da-f:.]+\]|[^/?#:@[\]\s]+)(?::(\d*))?(?=[/?#]|$)/i.exec(
+      value,
+    ) ?? [];
+  if (!host || /[\p{Cc} \\]/u.test(value) || !validHttpPort(+(port ?? ''))) return false;
+  if (host.startsWith('[')) return ipv6Ranges(host.slice(1, -1)) !== undefined;
+  try {
+    const domain = decodeURIComponent(host)
+      .normalize('NFKC')
+      .replaceAll(/[。．｡]/gu, '.')
+      .toLowerCase();
+    return !!domain && !forbiddenHost.test(domain) && parseIpv4OrDomain(domain) !== undefined;
+  } catch {
+    return false;
+  }
+}
+
+function validHttpPort(port: number): boolean {
+  return port <= 65535;
+}
+
 /** Parse and serialize a source so display and navigation use the same host. */
 export function parseHttpSource(
   input: string,
@@ -28,7 +51,7 @@ export function parseHttpSource(
     fragment = '',
   ] = match;
   const port = +(portText ?? '');
-  if (port > 65535) return undefined;
+  if (!validHttpPort(port)) return undefined;
   const domain = address === undefined ? domainHostname(name ?? '') : ipv6Hostname(address);
   if (!domain) return undefined;
   const protocol = scheme.toLowerCase();
@@ -75,7 +98,7 @@ function ipv4Number(part: string): number | undefined {
   return undefined;
 }
 
-function ipv4OrDomain(domain: string): string | undefined {
+function parseIpv4OrDomain(domain: string): string | number | undefined {
   const parts = domain.split('.');
   if (parts.length > 1 && parts.at(-1) === '') parts.pop();
   const last = parts.at(-1) ?? '';
@@ -91,10 +114,17 @@ function ipv4OrDomain(domain: string): string | undefined {
     if (number === undefined || number > 255) return undefined;
     address += number * 256 ** (3 - index);
   }
-  return [24, 16, 8, 0].map((shift) => (address >>> shift) & 255).join('.');
+  return address;
 }
 
-export function ipv6Hostname(address: string): string | undefined {
+function ipv4OrDomain(domain: string): string | undefined {
+  const parsed = parseIpv4OrDomain(domain);
+  return typeof parsed === 'number'
+    ? [24, 16, 8, 0].map((shift) => (parsed >>> shift) & 255).join('.')
+    : parsed;
+}
+
+function ipv6Ranges(address: string): { ranges: string[]; parts: string[] } | undefined {
   if (address.includes('.')) {
     const lastColon = address.lastIndexOf(':');
     const octets = address.slice(lastColon + 1).split('.');
@@ -112,16 +142,21 @@ export function ipv6Hostname(address: string): string | undefined {
   if (ranges.length > 2) return undefined;
   const parts = ranges.flatMap((range) => (range ? range.split(':') : []));
   if (parts.some((part) => !/^[\da-f]{1,4}$/iu.test(part))) return undefined;
+  if (ranges.length === 2 ? parts.length >= 8 : parts.length !== 8) return undefined;
+  return { ranges, parts };
+}
+
+export function ipv6Hostname(address: string): string | undefined {
+  const parsed = ipv6Ranges(address);
+  if (!parsed) return undefined;
+  const { ranges, parts } = parsed;
   const pieces = parts.map((part) => Number.parseInt(part, 16).toString(16));
   if (ranges.length === 2) {
-    if (pieces.length >= 8) return undefined;
     pieces.splice(
       ranges[0] ? ranges[0].split(':').length : 0,
       0,
       ...Array<string>(8 - pieces.length).fill('0'),
     );
-  } else if (pieces.length !== 8) {
-    return undefined;
   }
 
   // Compress the first longest run of two or more zero pieces.
@@ -220,7 +255,7 @@ function decodeLabel(input: string): string | undefined {
   return points.map((value) => String.fromCodePoint(value)).join('');
 }
 
-const forbiddenHost = /[\p{Cc} #%./:<>?@[\\\]^|]/u;
+const forbiddenHost = /[\p{Cc} #%/:<>?@[\\\]^|]/u;
 
 // In the Hebrew and Arabic blocks, letters have bidi classes R and AL.
 const rtlLetter = /(?=[\u0590-\u06ff])\p{L}/u;
@@ -270,7 +305,7 @@ export function domainHostname(host: string): string | undefined {
   // Only the four WHATWG separators may divide labels.
   for (const raw of decoded.split(/[.。．｡]/u)) {
     let label = normalizeLabel(raw);
-    if (label === undefined || forbiddenHost.test(label)) return undefined;
+    if (label === undefined || label.includes('.') || forbiddenHost.test(label)) return undefined;
     const international = /\P{ASCII}/u.test(label);
     if (label.startsWith('xn--')) {
       if (international) return undefined;

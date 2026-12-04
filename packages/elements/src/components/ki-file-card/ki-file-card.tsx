@@ -7,10 +7,15 @@ import '../../../icons/music.js';
 import '../../../icons/table.js';
 import '../../../icons/video.js';
 import '../../../icons/x.js';
-import { Component, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
 import { offendingScheme } from '../../utils/url-scheme';
 import { clampValue } from '../ki-progress/ki-progress.math';
-import { fileIcon, formatFileProgress, formatFileSize } from './ki-file-card.format';
+import {
+  fileIcon,
+  formatFileProgress,
+  formatFileSize,
+  isImageThumbnailType,
+} from './ki-file-card.format';
 
 export type KiFileCardState = 'ready' | 'uploading' | 'error';
 export type KiFileCardAction = 'remove' | 'download' | 'none';
@@ -31,6 +36,8 @@ export interface KiFileCardActionDetail {
  */
 @Component({ tag: 'ki-file-card', styleUrl: 'ki-file-card.css', shadow: true })
 export class KiFileCard {
+  @Element() private readonly host!: HTMLElement;
+
   /**
    * The original file name.
    * @catalogRequired
@@ -58,6 +65,13 @@ export class KiFileCard {
    */
   @Prop() thumbnail?: string;
 
+  /**
+   * Image Blob supplied by the application. Takes precedence over `thumbnail`.
+   * The card owns the preview URL and falls back to the file icon if it fails.
+   * @catalogExclude Local previews are available to application hosts.
+   */
+  @Prop({ attribute: null }) thumbnailBlob?: Blob | undefined;
+
   /** Locale for formatting byte counts and percentages. */
   @Prop() locale?: string;
 
@@ -78,6 +92,33 @@ export class KiFileCard {
   kiFileAction!: EventEmitter<KiFileCardActionDetail>;
 
   @State() private failedThumbnail: string | undefined;
+  @State() private blobUrl: string | undefined;
+
+  connectedCallback(): void {
+    this.updateBlobPreview();
+  }
+
+  disconnectedCallback(): void {
+    this.releaseBlobPreview();
+  }
+
+  @Watch('thumbnailBlob')
+  protected updateBlobPreview(): void {
+    this.releaseBlobPreview();
+    const blob = this.thumbnailBlob;
+    if (!this.host.isConnected || !blob || !isImageThumbnailType(blob.type)) return;
+    try {
+      this.blobUrl = URL.createObjectURL(blob);
+    } catch {
+      // The platform may reject a Blob that has no usable image data.
+    }
+  }
+
+  private releaseBlobPreview(): void {
+    if (this.blobUrl === undefined) return;
+    URL.revokeObjectURL(this.blobUrl);
+    this.blobUrl = undefined;
+  }
 
   @Watch('thumbnail')
   protected resetThumbnail(): void {
@@ -92,19 +133,25 @@ export class KiFileCard {
     const metadata = [this.type, formatFileSize(this.size, this.locale)]
       .filter(Boolean)
       .join(' · ');
-    const source = this.thumbnail;
-    const showThumbnail = source && source !== this.failedThumbnail && !offendingScheme(source);
+    const url = this.thumbnail;
+    const source =
+      this.thumbnailBlob === undefined
+        ? url && url !== this.failedThumbnail && !offendingScheme(url)
+          ? url
+          : undefined
+        : this.blobUrl;
     const action = this.action;
     return (
       <div part="card" role="group" aria-label={this.name} data-error={error ? '' : undefined}>
         <span part="icon" aria-hidden="true">
-          {showThumbnail ? (
+          {source ? (
             <img
               key={source}
               src={source}
               alt=""
               onError={() => {
-                this.failedThumbnail = source;
+                if (source === this.blobUrl) this.releaseBlobPreview();
+                else if (source === this.thumbnail) this.failedThumbnail = source;
               }}
             />
           ) : (

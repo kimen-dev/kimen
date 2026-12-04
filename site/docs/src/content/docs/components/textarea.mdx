@@ -43,8 +43,11 @@ tinted surface. Onmars draws a hairline on all four sides of filled fields.
 Material 3 draws a bottom indicator. Both appearances keep the label above the field.
 The default appearance follows the theme.
 
-`minlength` uses native minimum-length validation. The textarea keeps edits
-past `maxlength` and blocks submission until the value fits. With a maximum,
+`minlength` uses native minimum-length validation. The default `maxlength-mode="soft"`
+keeps edits past `maxlength` and blocks submission until the value fits. Set
+`maxlength-mode="hard"` to cap typing and pasting, like `ki-input`. Both
+modes preserve assigned drafts and validate their length in UTF-16 code units.
+With a maximum,
 `show-count` adds the current length to the field description and announces
 when the user reaches or exceeds the limit. Use `maxlength-error-text` to
 localize the default length error.
@@ -54,6 +57,20 @@ localize the default length error.
   code={`<ki-textarea label="Bio" appearance="outlined" minlength="3" maxlength="24" show-count help-text="Keep it short" value="Designer and front-end developer"></ki-textarea>
 <ki-textarea label="Short bio" appearance="filled" maxlength="12" show-count help-text="Keep it short" value="Designs generative interfaces."></ki-textarea>`}
 />
+
+### Hard maximum with help text
+
+```html
+<ki-input label="Code" maxlength="3" help-text="Use up to three characters"></ki-input>
+<ki-textarea
+  label="Review note"
+  maxlength="120"
+  maxlength-mode="hard"
+  help-text="Keep the note under 120 characters"
+></ki-textarea>
+```
+
+`help-text` supplies the accessible description for both fields.
 
 ## API reference
 

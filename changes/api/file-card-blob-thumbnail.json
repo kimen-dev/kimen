@@ -1,0 +1,19 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-file-card/properties/thumbnailBlob": "ab2ddfb3796bf9afb1a3776c5913666e87e2043e6f2afd616715bce951ea7baf",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "9e0616271115630c0ea184369362fd8152cf4745dd0a8b33ff061e1fa5aa25f6",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "b7a095a9163b37535692d03c36fc284ed265907d5a1760eb359a86339b2fffa3",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "2856b9024c99fa60c6b159fbea33acbb5142dd81493e2eb9b835926922b16586",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "4560ce82899cf6c0ec9658be36c2cd781d45078f568677998bf3ca7c2f1147f4"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Add an application-owned Blob preview to ki-file-card.",
+  "release": "minor",
+  "schemaVersion": 2
+}

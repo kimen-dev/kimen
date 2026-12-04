@@ -170,3 +170,86 @@ it('S7: paints the custom enclosure background', async () => {
     .element(page.getByRole('navigation'))
     .toHaveStyle({ backgroundColor: 'rgb(236, 228, 219)' });
 });
+
+it('S8: follows a current link by keyboard and keeps open requests for button rows', async () => {
+  const history = mount();
+  const open = vi.fn<(event: Event) => void>();
+  const destination = document.createElement('div');
+  destination.id = 'release-thread';
+  fixture.append(destination);
+  history.addEventListener('ki-open-conversation', open);
+  history.items = (history.items ?? []).map((row) =>
+    row.id === 'release' ? { ...row, href: '#release-thread' } : row,
+  );
+  history.readOnly = true;
+  const link = page.getByRole('link', { name: 'Release notes', exact: true });
+  await expect.element(link).toHaveAttribute('aria-current', 'page');
+  await expect.element(link).toHaveAttribute('href', '#release-thread');
+  await expect
+    .element(page.getByRole('button', { name: 'Options for Release notes' }))
+    .not.toBeInTheDocument();
+  const originalUrl = location.href;
+  try {
+    (link.element() as HTMLAnchorElement).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => location.hash).toBe('#release-thread');
+  } finally {
+    window.history.replaceState(window.history.state, '', originalUrl);
+  }
+  expect(open).not.toHaveBeenCalled();
+  await page.getByRole('button', { name: 'Chart review', exact: true }).click();
+  expect(open).toHaveBeenCalledOnce();
+});
+
+it('S8: leaves JSON destinations and unsupported typed destinations as open buttons', async () => {
+  const history = document.createElement('ki-conversation-list');
+  const chart = { id: 'chart', title: 'Chart review', updated: Date.now() };
+  history.itemsJson = JSON.stringify([{ ...chart, href: '/chart' }]);
+  fixture.append(history);
+  const button = page.getByRole('button', { name: 'Chart review', exact: true });
+  await expect.element(button).toBeVisible();
+  for (const [title, href] of [
+    ['Script destination', ' java\tscript:invalid'],
+    ['Protocol-relative destination', '//example.org/chart'],
+    ['Out-of-range port', 'https://example.com:99999/help'],
+  ] as const) {
+    history.items = [{ ...chart, title, href }];
+    await expect.element(page.getByRole('button', { name: title, exact: true })).toBeVisible();
+    expect(history.shadowRoot?.querySelector('a')).toBeNull();
+  }
+});
+
+it('S9: shows plain metadata and describes the title without renaming it', async () => {
+  const history = mount();
+  history.items = (history.items ?? []).map((row) =>
+    row.id === 'release' ? { ...row, metadata: '4 Dec · Ada <3' } : row,
+  );
+  await expect.element(page.getByText('4 Dec · Ada <3', { exact: true })).toBeVisible();
+  await expect
+    .element(page.getByRole('button', { name: 'Release notes', exact: true }))
+    .toHaveAccessibleDescription('4 Dec · Ada <3');
+  await expect
+    .element(page.getByRole('button', { name: 'Chart review', exact: true }))
+    .not.toHaveAccessibleDescription();
+});
+
+it('S10: keeps keyboard focus when a row changes from a button to a link and back', async () => {
+  const history = mount();
+  const items = history.items ?? [];
+  const name = 'Release notes';
+  const button = page.getByRole('button', { name, exact: true });
+  const link = page.getByRole('link', { name, exact: true });
+  await expect.element(button).toBeVisible();
+  (button.element() as HTMLElement).focus();
+  history.items = items.map((item) =>
+    item.id === 'release' ? { ...item, href: '#release-thread' } : item,
+  );
+  await expect.poll(() => link.query()?.matches(':focus')).toBe(true);
+  history.items = items;
+  await expect.poll(() => button.query()?.matches(':focus')).toBe(true);
+
+  const opened = vi.fn<(event: Event) => void>();
+  history.addEventListener('ki-open-conversation', opened);
+  await userEvent.keyboard('{Enter}');
+  expect(opened).toHaveBeenCalledOnce();
+});

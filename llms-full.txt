@@ -4506,6 +4506,24 @@ Set `current` to the open conversation ID and replace the `items` array when the
 <ki-conversation-list label="Chats" current="release" searchable items='[{"id":"release","title":"Release notes","updated":"2026-11-30T12:00:00Z","pinned":true},{"id":"chart","title":"Chart review","updated":"2026-11-29T12:00:00Z","running":true}]'></ki-conversation-list>
 ```
 
+Set `href` on a typed item to make the row a link. Use `metadata` for optional plain text such as a date and author. Host code can merge another page by ID into the array. Search covers the loaded rows.
+
+```ts
+history.items = [
+  {
+    id: 'release',
+    title: 'Release notes',
+    updated: '2026-12-04T12:00:00Z',
+    href: '/chats/release',
+    metadata: '4 Dec · Ada',
+  },
+];
+history.current = 'release';
+history.readOnly = true;
+```
+
+A link follows its destination. Rows without a supported destination emit `ki-open-conversation`. Use the JavaScript `items` property for destinations. HTML and GenUI JSON items use open buttons.
+
 Attributes:
 - `cancel-label` (string, default 'Cancel'): Visible cancel action label.
 - `confirm-delete-label` (string, default 'Delete this conversation?'): Accessible delete confirmation title.
@@ -14993,8 +15011,9 @@ Attributes:
 - `help-text` (string | undefined): One line of help under the field, read with it as its description: what to write, or how long. While an error shows, the error takes its place. When NOT to use: do not repeat the label, and do not use it for error messages; use `error-text`.
 - `label` (string, required): Visible label rendered by the component and used as the accessible name. When to use: always provide a concise label for the requested long-form text. When NOT to use: do not substitute placeholder text for the label.
 - `label-hint` (string | undefined): Short text shown after the label and read with it as part of the field's name, so people know before submitting whether to answer: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions or length limits in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
-- `maxlength` (number | undefined, minimum 0, maximum 2147483647): Soft maximum in UTF-16 code units. Longer user edits and assigned values are preserved and fail form validation with `validity.tooLong`. When to use: let people revise an over-limit draft without losing text.
+- `maxlength` (number | undefined, minimum 0, maximum 2147483647): Maximum length in UTF-16 code units. In soft mode, longer edits are kept and fail form validation with `validity.tooLong`. Assigned values are preserved and validated in both modes.
 - `maxlength-error-text` (string | undefined, default 'Shorten the text to fit the character limit.'): Localized message for an over-limit value. `error-text` and `setCustomValidity()` take precedence. When to use: translate the soft maximum message for the page language.
+- `maxlength-mode` ("hard" | "soft" | undefined, default 'soft'): Controls how the maximum applies to user edits. Use `hard` to cap typing and pasting, or `soft` to let users revise longer text.
 - `minlength` (number | undefined, minimum 0, maximum 2147483647): Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
 - `name` (string | undefined): Form-data key used when the textarea submits with a form. When to use: provide for fields whose text must be included in FormData. When NOT to use: omit for display-only or client-only fields.
 - `placeholder` (string | undefined): Hint shown while the textarea is empty. When to use: add an example or short formatting hint. When NOT to use: do not use placeholder as the accessible name or required instruction.

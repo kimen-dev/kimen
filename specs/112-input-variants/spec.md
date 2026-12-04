@@ -8,19 +8,20 @@ Issue #348 is in the branch base at `3f8c864`.
 
 | Family | Status | S-IDs | Justification |
 | --- | --- | --- | --- |
-| Core behavior | Covered | S1, S2 | Field shape, label position and optional help-row count. |
-| Keyboard path | Covered | S3 | Tab focus, visible indicator and native text entry. |
-| Assistive-tech outcome | Covered | S4 | Description, polite threshold updates and invalid state. |
-| Form participation | Covered | S5, S6 | Too-long textarea edits and minimum-length validation. |
+| Core behavior | Covered | S1, S2, S8, S9, S10 | Field shape, label position and optional help-row count. |
+| Keyboard path | Covered | S3, S8, S9 | Tab focus, visible indicator and native text entry. |
+| Assistive-tech outcome | Covered | S4, S8 | Description, polite threshold updates and invalid state. |
+| Form participation | Covered | S5, S6, S10 | Too-long textarea edits and minimum-length validation. |
 | Theming | Covered | S7 | Onmars filled tint and hairline, plus boundary and focus contrast across themes. |
 
 ## Interpretations
 
 - Agent's choice, pending founder confirmation. `ki-input` forwards both
   native length bounds. `ki-textarea` forwards `minlength` and enforces
-  `maxlength` through form validity so the native textarea can retain the
-  complete edit. The soft limit applies to assigned values and to textareas
-  with the counter off. Existing `error-text` and `setCustomValidity` still
+  `maxlength` through form validity by default. Hosts opt into native editing
+  constraints with `maxlength-mode="hard"`. Assigned drafts are preserved
+  and checked for excess length in both modes. The limit applies with the
+  counter off. Existing `error-text` and `setCustomValidity` still
   override validation copy. `maxlength-error-text` localizes the default
   soft-limit message when no general error text is supplied.
 - Agent's choice, pending founder confirmation. The counter appears only with
@@ -91,4 +92,28 @@ Feature: Input and textarea appearances and character limits
     Then both appearances retain the same visible focus ring
     And each resting field boundary has at least 3:1 contrast in light and dark
     And onmars filled fields have a neutral tint and the default field's visible hairline on all four sides
+
+  # S8
+  Scenario Outline: A hard limit caps typing and pasting
+    Given a textarea with a hard maximum of 3 and help "Keep it short"
+    When the user enters "ABCD" by <method>
+    Then the value is "ABC" and the field is valid
+    And the help remains its accessible description
+
+    Examples:
+      | method  |
+      | typing  |
+      | pasting |
+
+  # S9
+  Scenario: A hard limit accounts for selected text and UTF-16 length
+    Given a textarea with a hard maximum of 3 and "xy" selected in "Axy"
+    When the user pastes "😀B"
+    Then the value is "A😀" and the field is valid
+
+  # S10
+  Scenario: A hard limit preserves an over-limit draft supplied by the application
+    Given a named textarea with a hard maximum of 3
+    When the application supplies the draft "ABCD"
+    Then the full draft remains editable and is reported as too long
 ```

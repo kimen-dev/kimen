@@ -292,6 +292,21 @@ Feature: Native form controls participate in mobile accessibility
 | S27 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S28 | Adapted | An authored error uses the field danger tokens. |
 
+### ki-textarea length modes
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | The native field appearance is already mapped under the textarea contract. |
+| S2 | Applies | An enabled count shows the displayed length and maximum. |
+| S3 | Not applicable | This scenario covers the single-line input. |
+| S4 | Adapted | The platform exposes the help hint and announces limit transitions. |
+| S6 | Not applicable | The application owns native form validation and submission. |
+| S7 | Not applicable | Native theme and focus treatment are mapped under the textarea contract. |
+| S5 | Adapted | Soft is the default on web and native. It retains edits and exposes the length error. The host owns submission. |
+| S8 | Adapted | On native, set `maxlengthMode="hard"` to cap typing and pasting through TextInput. The help hint remains available. |
+| S9 | Adapted | Selection replacement and paste limits are delegated to the platform TextInput. Verify the UTF-16 boundary on iOS and Android. |
+| S10 | Adapted | The editor accommodates the length of an existing over-limit draft and exposes the error. The cap returns to the configured maximum as the user shortens the draft. |
+
 ### ki-number-input
 
 | Web S-ID | Native applicability | Outcome or reason |

@@ -701,6 +701,25 @@ const DIALOG_REVIEW_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 510 },
 };
 
+// The textarea limit, conversation links and file previews affect both MCP
+// bundles. With bundled zlib, Apps measures 1,993,486 raw, 477,720 gzip
+// and 357,036 Brotli bytes. Server startup measures 4,436,628 raw,
+// 1,049,859 gzip and 758,390 Brotli bytes. Each revised cap has 64 B reserve.
+const TEXTAREA_CONVERSATION_FILE_SHARED_DELTAS = {
+  mcpApps: { raw: 1870, gzip: 533, brotli: 220 },
+  mcpServer: { raw: 2080, gzip: 540, brotli: 570 },
+};
+
+// Portable conversation destinations and web focus restoration. With bundled
+// zlib the Apps document measures 1,995,024 / 478,493 / 357,935 B and the server
+// measures 4,438,200 / 1,050,592 / 759,021 B (raw / gzip / Brotli). The host
+// measures 271,495 B raw. Reserve 64 B above each measured overrun.
+const CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS = {
+  mcpApps: { raw: 1538, gzip: 773, brotli: 899 },
+  mcpServer: { raw: 1572, gzip: 733, brotli: 631 },
+  genuiHost: { raw: 135 },
+};
+
 // Spec 294 merged with I6a (#770), using bundled zlib. MCP Apps measures
 // 356,965 B Brotli, and MCP startup measures 1,049,396 B gzip.
 // Add room only for those overruns, with 64 B above each measurement.
@@ -822,6 +841,8 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     CONTROL_STATE_BROWSER_SHARED_DELTAS,
     CONTROL_STATE_OWNERSHIP_SHARED_DELTAS,
     CONTROL_STATE_MAIN_MERGE_SHARED_DELTAS,
+    TEXTAREA_CONVERSATION_FILE_SHARED_DELTAS,
+    CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
     INITIAL_HTML_GEOMETRY_MERGE_SHARED_DELTAS,

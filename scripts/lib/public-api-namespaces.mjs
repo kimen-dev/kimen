@@ -83,13 +83,9 @@ function optionalAdditions(old, declaration) {
     const publicProperty =
       ts.isPropertySignature(member) ||
       (ts.isPropertyDeclaration(member) &&
-        !member.modifiers?.some(({ kind }) =>
-          [
-            ts.SyntaxKind.PrivateKeyword,
-            ts.SyntaxKind.ProtectedKeyword,
-            ts.SyntaxKind.StaticKeyword,
-            ts.SyntaxKind.AbstractKeyword,
-          ].includes(kind),
+        (member.modifiers ?? []).every(
+          ({ kind }) =>
+            kind === ts.SyntaxKind.PublicKeyword || kind === ts.SyntaxKind.ReadonlyKeyword,
         ));
     if (key && !existing.has(key) && publicProperty && member.questionToken) {
       additions.push([member.getFullStart(), member.getEnd()]);

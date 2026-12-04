@@ -19195,7 +19195,7 @@
               "type": {
                 "text": "readonly KiConversationHistoryItem[] | undefined"
               },
-              "description": "Conversations with stable IDs and ISO timestamps or epoch milliseconds.",
+              "description": "Conversations with stable IDs and ISO timestamps or epoch milliseconds.\nEach item can supply a destination through `href` and plain text through\n`metadata`, such as a date and author formatted by the host.",
               "reflects": false
             },
             {
@@ -29086,6 +29086,16 @@
               "attribute": "thumbnail",
               "reflects": false,
               "format": "url"
+            },
+            {
+              "kind": "field",
+              "name": "thumbnailBlob",
+              "privacy": "public",
+              "type": {
+                "text": "Blob | undefined"
+              },
+              "description": "Image Blob supplied by the application. Takes precedence over `thumbnail`.\nThe card owns the preview URL and falls back to the file icon if it fails.",
+              "reflects": false
             },
             {
               "kind": "field",
@@ -62454,7 +62464,7 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "Soft maximum in UTF-16 code units. Longer user edits and assigned values\nare preserved and fail form validation with `validity.tooLong`.\nWhen to use: let people revise an over-limit draft without losing text.",
+              "description": "Maximum length in UTF-16 code units. In soft mode, longer edits are kept\nand fail form validation with `validity.tooLong`. Assigned values are\npreserved and validated in both modes.",
               "minimum": 0,
               "maximum": 2147483647
             },
@@ -62466,6 +62476,15 @@
               },
               "default": "'Shorten the text to fit the character limit.'",
               "description": "Localized message for an over-limit value. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the soft maximum message for the page language."
+            },
+            {
+              "name": "maxlength-mode",
+              "fieldName": "maxlengthMode",
+              "type": {
+                "text": "\"hard\" | \"soft\" | undefined"
+              },
+              "default": "'soft'",
+              "description": "Controls how the maximum applies to user edits. Use `hard` to cap\ntyping and pasting, or `soft` to let users revise longer text."
             },
             {
               "name": "minlength",
@@ -62647,7 +62666,7 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "Soft maximum in UTF-16 code units. Longer user edits and assigned values\nare preserved and fail form validation with `validity.tooLong`.\nWhen to use: let people revise an over-limit draft without losing text.",
+              "description": "Maximum length in UTF-16 code units. In soft mode, longer edits are kept\nand fail form validation with `validity.tooLong`. Assigned values are\npreserved and validated in both modes.",
               "attribute": "maxlength",
               "reflects": true,
               "minimum": 0,
@@ -62663,6 +62682,18 @@
               "default": "'Shorten the text to fit the character limit.'",
               "description": "Localized message for an over-limit value. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the soft maximum message for the page language.",
               "attribute": "maxlength-error-text",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "maxlengthMode",
+              "privacy": "public",
+              "type": {
+                "text": "\"hard\" | \"soft\" | undefined"
+              },
+              "default": "'soft'",
+              "description": "Controls how the maximum applies to user edits. Use `hard` to cap\ntyping and pasting, or `soft` to let users revise longer text.",
+              "attribute": "maxlength-mode",
               "reflects": true
             },
             {

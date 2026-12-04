@@ -1,9 +1,15 @@
+import { hasHttpDestination } from '../ki-sources/sources-hostname';
+
 export interface KiConversationHistoryItem {
   id: string;
   title: string;
   updated: string | number;
   pinned?: boolean;
   running?: boolean;
+  /** Optional destination. The component uses it only on typed host items. */
+  href?: string;
+  /** Plain text, such as a date and author already formatted by the host. */
+  metadata?: string;
 }
 
 interface Group {
@@ -88,6 +94,22 @@ export function isCurrentConversation(
   current: string | undefined,
 ): boolean {
   return item.id === current;
+}
+
+export function conversationHref(
+  item: KiConversationHistoryItem,
+  hostItems: boolean,
+): string | undefined {
+  if (!hostItems || typeof item.href !== 'string') return undefined;
+  const href = item.href.trim();
+  if (!href || /^\/\/|[\\\t\n\r]/u.test(href)) return;
+  const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(href.replaceAll(/[\p{Cc} ]/gu, ''));
+  if (hasScheme && !hasHttpDestination(href)) return;
+  return href;
+}
+
+export function conversationMetadata(item: KiConversationHistoryItem): string | undefined {
+  return typeof item.metadata === 'string' ? item.metadata.trim() || undefined : undefined;
 }
 
 type ConversationRowAction =

@@ -18,8 +18,9 @@ it.each([
   ['./ki-indicator', 1_200],
   ['./ki-link', 2_381],
   ['./ki-skeleton', 1_625],
-  ['./ki-source', 3_921],
-  ['./ki-sources', 5_460],
+  // The merged source entries measure 3,964 B and 5,461 B, with 64 B reserve.
+  ['./ki-source', 4_028],
+  ['./ki-sources', 5_525],
   ['./ki-spinner', 1_600],
   ['./ki-status', 1_300],
   ['./ki-suggestions', 700],

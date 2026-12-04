@@ -265,6 +265,14 @@ export default defineConfig({
         auditDocExample,
         followDocPagination,
         ssrBadgePilot,
+        prepareClipboardPaste: defineBrowserCommand(async ({ page }) => {
+          await page.bringToFront();
+          if (browser === 'chromium') {
+            await page.context().grantPermissions(['clipboard-write'], {
+              origin: new URL(page.url()).origin,
+            });
+          }
+        }),
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {
           const button = iframe.getByRole('button', { name, exact: true });
           const [download] = await Promise.all([

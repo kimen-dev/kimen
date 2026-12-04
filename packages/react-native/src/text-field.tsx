@@ -72,6 +72,7 @@ interface TextFieldProps {
   readonly errorText?: string | undefined;
   readonly customError?: string | undefined;
   readonly maxlength?: number | undefined;
+  readonly maxlengthMode?: 'soft' | 'hard' | undefined;
   readonly minlength?: number | undefined;
   readonly maxlengthErrorText?: string | undefined;
   readonly showCount: boolean;
@@ -114,6 +115,14 @@ export function TextField(options: TextFieldProps): ReactElement {
   const editable = !disabled && !options.readonly;
   const multiline = options.rows !== undefined;
   const max = normalizeLengthLimit(options.maxlength);
+  // Android applies the same filter to host writes. Give existing drafts room
+  // to display, and lower the cap as the draft shrinks back to the maximum.
+  const nativeMax =
+    tag !== 'ki-textarea'
+      ? max
+      : options.maxlengthMode === 'hard' && max !== undefined
+        ? Math.max(max, draft.length)
+        : undefined;
   const min = normalizeLengthLimit(options.minlength);
   const over = max !== undefined && draft.length > max;
   const missing = options.required && draft.length === 0;
@@ -273,7 +282,7 @@ export function TextField(options: TextFieldProps): ReactElement {
             secureTextEntry={options.secureTextEntry}
             placeholder={options.placeholder}
             placeholderTextColor={paint.placeholder}
-            maxLength={max}
+            maxLength={nativeMax}
             multiline={multiline}
             submitBehavior={multiline ? 'newline' : 'blurAndSubmit'}
             onChangeText={edit}

@@ -7,7 +7,7 @@ import { tokens as menu } from '@kimen/react-native/theme/onmars/ki-menu';
 import { tokens as item } from '@kimen/react-native/theme/onmars/ki-menu-item';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { AccessibilityInfo, Linking, Platform } from 'react-native';
 import { state } from './support.js';
 import {
   action,
@@ -22,7 +22,7 @@ import { navigationThemed, renderNavigation } from './navigation-support.js';
 const items = [
   { id: 'release', title: 'Release notes', updated: Date.now() },
   { id: 'chart', title: 'Chart review', updated: Date.now(), pinned: true },
-];
+] as const;
 const groups = [history, menu, item];
 const noMotion = {
   theme: (settings: Parameters<typeof selectNativeTheme>[0]) =>
@@ -155,4 +155,112 @@ it('S6 restores screen-reader focus to a surviving row after confirmed deletion'
   } finally {
     surviving.restore();
   }
+});
+
+it('S8 marks the current native link and routes it independently of button requests', async () => {
+  const route = jest.fn();
+  const open = jest.fn();
+  await renderNavigation(
+    <KiConversationList
+      items={[{ ...items[0], href: '/chats/release' }, items[1]]}
+      current="release"
+      readOnly
+      onKiOpenConversation={open}
+    />,
+    groups,
+    { onNavigate: route },
+  );
+  const link = screen.getByRole('link', { name: 'Release notes, current page' });
+  expect(state(link).selected).toBe(true);
+  await fireEvent(link, 'accessibilityTap');
+  expect(route.mock.calls).toEqual([['/chats/release']]);
+  expect(open).not.toHaveBeenCalled();
+  await fireEvent.press(action('Chart review'));
+  expect(open.mock.calls).toEqual([[{ id: 'chart' }]]);
+});
+
+it('S8 opens a validated absolute destination through Linking', async () => {
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  const route = jest.fn();
+  const openConversation = jest.fn();
+  await renderNavigation(
+    <KiConversationList
+      items={[{ ...items[0], href: 'HTTPS://example.org:8443/help' }]}
+      onKiOpenConversation={openConversation}
+    />,
+    groups,
+    { onNavigate: route },
+  );
+  await fireEvent.press(screen.getByRole('link', { name: 'Release notes' }));
+  expect(open).toHaveBeenCalledWith('https://example.org:8443/help');
+  expect(route).not.toHaveBeenCalled();
+  expect(openConversation).not.toHaveBeenCalled();
+});
+
+it('S8 does not route declarative or unsupported destinations', async () => {
+  const route = jest.fn();
+  const open = jest.fn();
+  const options = { onNavigate: route };
+  const view = await renderNavigation(
+    <KiConversationList
+      itemsJson={JSON.stringify([{ ...items[0], href: '/release' }])}
+      onKiOpenConversation={open}
+    />,
+    groups,
+    options,
+  );
+  await fireEvent.press(action('Release notes'));
+  await view.rerender(
+    navigationThemed(
+      <KiConversationList
+        items={[{ ...items[0], href: 'javascript:invalid' }]}
+        onKiOpenConversation={open}
+      />,
+      groups,
+      options,
+    ),
+  );
+  await fireEvent.press(action('Release notes'));
+  expect(route).not.toHaveBeenCalled();
+  expect(open.mock.calls).toEqual([[{ id: 'release' }], [{ id: 'release' }]]);
+});
+
+it('S8 keeps a malformed HTTP destination on the native open action', async () => {
+  const { URL: NativeURL } = jest.requireActual<{ URL: typeof URL }>(
+    'react-native/Libraries/Blob/URL',
+  );
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'URL');
+  const href = 'https://example.com:99999/help';
+  expect(new NativeURL(href).origin).toBe('https://example.com:99999');
+  Object.defineProperty(globalThis, 'URL', { configurable: true, value: NativeURL });
+  try {
+    const open = jest.fn();
+    const route = jest.fn();
+    await renderNavigation(
+      <KiConversationList items={[{ ...items[0], href }]} onKiOpenConversation={open} />,
+      groups,
+      { onNavigate: route },
+    );
+    await fireEvent.press(action('Release notes'));
+    expect(open.mock.calls).toEqual([[{ id: 'release' }]]);
+    expect(route).not.toHaveBeenCalled();
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'URL', descriptor);
+  }
+});
+
+it('S9 includes metadata in the native name independently of VoiceOver hints', async () => {
+  await renderNavigation(
+    <KiConversationList
+      current="release"
+      items={[
+        { ...items[0], metadata: '4 Dec · Ada' },
+        { ...items[1], title: 'Release notes', metadata: '2 Dec · Sam' },
+      ]}
+    />,
+    groups,
+  );
+  expect(screen.getByText('4 Dec · Ada')).toBeOnTheScreen();
+  expect(action('Release notes, 4 Dec · Ada, current page')).toBeOnTheScreen();
+  expect(action('Release notes, 2 Dec · Sam')).toBeOnTheScreen();
 });

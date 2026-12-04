@@ -1,0 +1,17 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-conversation-list/properties/items": "965ffdcc02dd8a62bb4bf67c1c73d1902237ac479536744e60906d1e377cd8e8",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/KiConversationHistoryItem": "37da435bc0eaf1d25dff6397808333c625fac7dbc2a77043e067e9fe5d57b306",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiConversationHistoryItem": "37da435bc0eaf1d25dff6397808333c625fac7dbc2a77043e067e9fe5d57b306"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Add optional conversation destinations and plain-text metadata.",
+  "release": "minor",
+  "schemaVersion": 2
+}
