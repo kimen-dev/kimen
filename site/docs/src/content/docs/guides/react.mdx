@@ -11,6 +11,8 @@ import countryPicker from '../../../../../../packages/react/tests/examples/count
 import archiveNotice from '../../../../../../packages/react/tests/examples/archive-notice.tsx?raw';
 import dialogFields from '../../../../../../packages/react/tests/examples/dialog-fields.tsx?raw';
 import loadingStatus from '../../../../../../packages/react/tests/examples/loading-status.tsx?raw';
+import vitestBrowserConfig from '../../../../../../packages/react/tests/examples/vitest-browser.config.ts?raw';
+import catalogStatus from '../../../../../../packages/react/tests/examples/catalog-status.tsx?raw';
 
 This guide uses the client-side `@kimen/react` wrappers. Install
 `@kimen/react` and `@kimen/tokens` at the same version. Install
@@ -451,46 +453,22 @@ spelling in application imports.
 
 ## Start Vitest Browser Mode with a cold cache
 
-Recommended configuration for a React consumer using the Badge and
+Save this as `vitest.config.ts` for a React app using the Badge and
 Checkbox subpaths. Keep React and React DOM on matching versions.
-Deduplicate them and list the exact wrapper subpaths that the tests
-import so the first run can optimize them up front.
+Deduplicate them and list the wrapper subpaths that the tests import
+so the first run can optimize them up front.
 [Vite deduplication](https://vite.dev/config/shared-options.html#resolve-dedupe),
 [Vite dependency optimization](https://vite.dev/config/dep-optimization-options#optimizedeps-include)
 
-```ts
-import { playwright } from '@vitest/browser-playwright';
-import { defineConfig } from 'vitest/config';
-
-const cacheDir = process.env.KIMEN_VITE_CACHE_DIR;
-
-export default defineConfig({
-  ...(cacheDir ? { cacheDir } : {}),
-  resolve: { dedupe: ['react', 'react-dom'] },
-  optimizeDeps: {
-    include: [
-      'react',
-      'react-dom',
-      'react-dom/client',
-      '@kimen/react/ki-badge',
-      '@kimen/react/ki-checkbox',
-    ],
-  },
-  test: {
-    browser: {
-      enabled: true,
-      provider: playwright(),
-      instances: [{ browser: 'chromium' }],
-    },
-  },
-});
-```
+<Code code={vitestBrowserConfig} lang="ts" />
 
 Set `KIMEN_VITE_CACHE_DIR` to a new directory before each
-`pnpm exec vitest run` to exercise cold startup. Check
-that both tags render, clicking the checkbox updates React state, and
-the browser reports neither a hook error nor a late optimizer reload.
-Repeat in WebKit for a cross-browser check.
+`pnpm exec vitest run` to exercise cold startup. Kimen's React wrapper
+browser suite uses this config with a fresh cache and renders the component
+below. The test clicks the checkbox and checks that the badge reads
+“All entries”. To repeat the test in WebKit, set `KIMEN_BROWSER_ENGINE=webkit`.
+
+<Code code={catalogStatus} lang="tsx" />
 
 ## What to measure again after upgrading to 0.9.0
 
