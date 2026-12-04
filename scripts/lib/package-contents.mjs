@@ -124,7 +124,9 @@ export const packageContentRules = Object.freeze({
     // With I8 merged, the combined tarball measures 1,372,022 B packed and
     // 5,568,025 B unpacked. Keep 64 B above the measurements.
     // The merge adds both branches' budget deltas from their common base.
-    budget: Object.freeze({ packed: 1_382_420, unpacked: 5_586_323 }),
+    // The merged application measures 1_382_711 B packed and 5_587_065 B
+    // unpacked using bundled zlib. Each cap adds 64 B.
+    budget: Object.freeze({ packed: 1_382_420 + 355, unpacked: 5_586_323 + 806 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

@@ -665,6 +665,20 @@ const CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS = {
   mcpAppsForm: { gzip: 191, brotli: 259 },
 };
 
+// Merging the control-state changes and completing the form and calendar fixes
+// moves the MCP Apps document to 2_015_273 / 488_987 / 366_124 B and startup
+// to 4_457_909 / 1_062_013 / 766_950 B (raw / gzip / Brotli). The form subset
+// is 387_378 B raw and 88_139 B gzip. The ten-component page measures
+// 50_232 B with tag sheets and 62_090 B with the full sheet. Each delta
+// adds 64 B above the bundled-zlib measurement for an exceeded cap.
+const SHARED_FORM_AND_WEEK_MERGE_DELTAS = {
+  mcpApps: { raw: 343, gzip: 182, brotli: 445 },
+  mcpAppsForm: { raw: 397, gzip: 152 },
+  mcpServer: { raw: 344, gzip: 309, brotli: 532 },
+  pages: { tenComponents: 69 },
+  fullSheetPages: { tenComponents: 70 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -728,6 +742,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     CONTROL_STATE_MAIN_MERGE_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
+    SHARED_FORM_AND_WEEK_MERGE_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

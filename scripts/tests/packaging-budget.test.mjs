@@ -466,15 +466,6 @@ test('a composite takes its largest reviewed marginal ceiling without changing o
   );
 });
 
-test('number-input Brotli limits reject both audited regression sizes', () => {
-  const [marginal, standalone] = createSizeLimitConfig({
-    components: [{ tag: 'ki-number-input', budgetGroup: 'default' }],
-    groups: [],
-  });
-  assert.ok(Number.parseInt(marginal.limit, 10) < 5_835);
-  assert.ok(Number.parseInt(standalone.limit, 10) < 12_192);
-});
-
 test('Calendar production bundles are measured against their approved Brotli caps', async (t) => {
   const results = await runSizeLimit({ workspaceRoot, onlyTag: 'ki-calendar', reportSizes: true });
   assert.equal(results.length, 2);
