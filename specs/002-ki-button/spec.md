@@ -460,16 +460,23 @@ Feature: Button
     Given an extra-small button on a page with an 18px font and 1.6 line height
     When the button is laid out as a block or as a flex item
     Then the button host measures exactly the height of its visible control
+
+  # S39
+  Scenario: A controlled toggle waits for the accepted press state
+    Given an unpressed controlled toggle button inside a form
+    When the person retries pressing it after the first request was rejected
+    Then it stays unpressed until the application selects it
+    And both attempts report a proposal without emitting change or submitting the form
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S11, S17, S18, S19, S20, S21, S27, S28, S29, S38 | |
-| Keyboard path | S3, S4, S22 | |
-| Assistive-tech outcome | S5, S6, S14, S23 | |
-| Form participation | S7, S8, S12, S24 | |
+| Core behavior | S1, S2, S11, S17, S18, S19, S20, S21, S27, S28, S29, S38, S39 | |
+| Keyboard path | S3, S4, S22, S39 | |
+| Assistive-tech outcome | S5, S6, S14, S23, S39 | |
+| Form participation | S7, S8, S12, S24, S39 | |
 | Theming | S9, S10, S13, S15, S16, S25, S26, S30, S31, S32, S33, S34, S35, S36, S37 | |
 
 ## Requirements *(mandatory)*

@@ -115,3 +115,65 @@ it('S9 lets a completion callback read the committed uncontrolled rating', async
   expect(completion).toHaveBeenCalledTimes(1);
   expect(completion).toHaveReturnedWith(expect.objectContaining({ now: 0.5 }));
 });
+
+it('S25 S26 keeps rejected scores app-owned and reports repeated star presses', async () => {
+  const activate = jest.fn();
+  const change = jest.fn();
+  const example = (value: number) => (
+    <KiRating
+      controlled
+      label="Quality"
+      value={value}
+      onKiActivate={activate}
+      onKiChange={change}
+    />
+  );
+  const theme = { groups: [tokens] };
+  const view = await renderThemed(example(1), theme);
+  const current = () => screen.getByRole('adjustable').props.accessibilityValue;
+  const target = () => hosts('View').filter((host) => styles(host).minHeight === 44)[1];
+  const pressTwo = async () => {
+    const second = target();
+    if (!second) throw new Error('Missing second rating choice');
+    await fireEvent.press(second, { nativeEvent: { locationX: 22 } });
+  };
+  await pressTwo();
+  expect(current()).toMatchObject({ now: 1 });
+  await view.rerender(themed(example(1), theme));
+  await pressTwo();
+  expect(current()).toMatchObject({ now: 1 });
+
+  await view.rerender(themed(example(2), theme));
+  expect(current()).toMatchObject({ now: 2 });
+  await pressTwo();
+  expect(current()).toMatchObject({ now: 2 });
+  expect(activate.mock.calls).toEqual([
+    [{ current: 1, proposed: 2 }],
+    [{ current: 1, proposed: 2 }],
+    [{ current: 2, proposed: 2 }],
+  ]);
+  expect(change).not.toHaveBeenCalled();
+});
+
+it('S28 localizes the unanswered hint, adjustable score and read-only name', async () => {
+  const example = (value: number, readonly = false) => (
+    <KiRating
+      label="Valoración"
+      value={value}
+      readonly={readonly}
+      required
+      scoreLabel="Nota {value} de {max}"
+      ratedLabel="Nota {value} de {max}"
+      requiredMessage="Elige una nota."
+    />
+  );
+  const theme = { groups: [tokens] };
+  const view = await renderThemed(example(0), theme);
+  const rating = () => screen.getByRole('adjustable', { name: 'Valoración' });
+  expect(rating().props.accessibilityHint).toBe('Elige una nota.');
+  expect(rating().props.accessibilityValue).toMatchObject({ text: 'Nota 0 de 5' });
+  await view.rerender(themed(example(1), theme));
+  expect(rating().props.accessibilityValue).toMatchObject({ text: 'Nota 1 de 5' });
+  await view.rerender(themed(example(3, true), theme));
+  expect(screen.getByRole('image', { name: 'Nota 3 de 5' })).toBeVisible();
+});

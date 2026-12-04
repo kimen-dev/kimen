@@ -902,6 +902,12 @@ export namespace Components {
          */
         "commandfor"?: string;
         /**
+          * With `toggle`, let the application commit user proposals by writing `selected`.
+          * @catalogExclude Controlled activation requires an application event handler.
+          * @default false
+         */
+        "controlled"?: boolean;
+        /**
           * Mark the internal control as the current page when it represents a navigation destination.
           * @default false
          */
@@ -953,7 +959,7 @@ export namespace Components {
          */
         "target"?: string;
         /**
-          * Enables persistent press state for an action such as Bold. The native button exposes `aria-pressed` and each activation switches `selected`. Use the same label in both states. A toggle does not submit or reset a form.
+          * Enables persistent press state for an action such as Bold. The native button exposes `aria-pressed` and in default mode activation switches `selected`. Use the same label in both states. A toggle does not submit or reset a form.
           * @default false
          */
         "toggle": boolean;
@@ -1538,6 +1544,12 @@ export namespace Components {
          */
         "checked": boolean;
         /**
+          * Let the application commit user proposals by writing `checked`. The app also owns `indeterminate` in this mode. Use this when committing after a save.
+          * @catalogExclude Controlled activation requires an application event handler.
+          * @default false
+         */
+        "controlled"?: boolean;
+        /**
           * An error of the application's own, such as a server-side verdict on the submitted answer ("This plan needs a signed contract"). While it holds text the checkbox is invalid, blocks its form, shows the text in place of the help text at once and is announced as invalid. It stops counting when the person toggles the checkbox, or when the form is reset, so it never blocks the corrected answer. It outranks `error-text` and an error set with `setCustomValidity`. When to use: report a verdict from a declarative spec, a live update or a framework binding. Remove it when a new attempt starts. When NOT to use: do not use it for a `required` checkbox left unchecked; `error-text` words that. Inside a `ki-checkbox-group`, set it on the group. Setting the same text again while the prop still holds it shows nothing: remove it first, then set it again.
          */
         "customError"?: string;
@@ -1555,7 +1567,7 @@ export namespace Components {
          */
         "helpText"?: string;
         /**
-          * Presentation-only mixed state. It renders the dash mark, is forwarded to the internal native input for mixed assistive-technology exposure, and never changes the submitted value. Any user toggle clears it and removes the reflected attribute. When NOT to use: do not submit or persist `indeterminate` as a third value; model data remains binary through `checked`.
+          * Presentation-only mixed state. It renders the dash mark, is forwarded to the internal native input for mixed assistive-technology exposure, and never changes the submitted value. A user toggle clears it and removes the reflected attribute in default mode. When NOT to use: do not submit or persist `indeterminate` as a third value; model data remains binary through `checked`.
           * @default false
          */
         "indeterminate": boolean;
@@ -5885,6 +5897,12 @@ export namespace Components {
      */
     interface KiRating {
         /**
+          * Let the application commit user proposals by writing `value`, for example after saving.
+          * @catalogExclude Controlled activation requires an application event handler.
+          * @default false
+         */
+        "controlled"?: boolean;
+        /**
           * Makes an editable rating unavailable and excludes it from form submission.
           * @default false
          */
@@ -9299,6 +9317,10 @@ export interface KiChartCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiChartElement;
 }
+export interface KiCheckboxCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiCheckboxElement;
+}
 export interface KiCheckboxGroupCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiCheckboxGroupElement;
@@ -9822,6 +9844,7 @@ declare global {
         new (): HTMLKiBreadcrumbItemElement;
     };
     interface HTMLKiButtonElementEventMap {
+        "ki-activate": { current: boolean; proposed: boolean };
         "ki-change": { selected: boolean };
     }
     /**
@@ -9989,6 +10012,9 @@ declare global {
         prototype: HTMLKiChartElement;
         new (): HTMLKiChartElement;
     };
+    interface HTMLKiCheckboxElementEventMap {
+        "ki-activate": { current: boolean; proposed: boolean };
+    }
     /**
      * A form-associated checkbox for selecting independent options.
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
@@ -10006,6 +10032,14 @@ declare global {
      * to use: do not expect it for programmatic `checked` writes, which are silent.
      */
     interface HTMLKiCheckboxElement extends Components.KiCheckbox, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiCheckboxElementEventMap>(type: K, listener: (this: HTMLKiCheckboxElement, ev: KiCheckboxCustomEvent<HTMLKiCheckboxElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiCheckboxElementEventMap>(type: K, listener: (this: HTMLKiCheckboxElement, ev: KiCheckboxCustomEvent<HTMLKiCheckboxElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     }
     var HTMLKiCheckboxElement: {
         prototype: HTMLKiCheckboxElement;
@@ -11482,6 +11516,7 @@ declare global {
         new (): HTMLKiRadioGroupElement;
     };
     interface HTMLKiRatingElementEventMap {
+        "ki-activate": { current: number; proposed: number };
         "ki-change": { value: number };
     }
     /**
@@ -13525,6 +13560,12 @@ declare namespace LocalJSX {
          */
         "commandfor"?: string;
         /**
+          * With `toggle`, let the application commit user proposals by writing `selected`.
+          * @catalogExclude Controlled activation requires an application event handler.
+          * @default false
+         */
+        "controlled"?: boolean;
+        /**
           * Mark the internal control as the current page when it represents a navigation destination.
           * @default false
          */
@@ -13562,7 +13603,11 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Emitted after toggle activation with the new selected state.
+          * Reports the committed and proposed selection on every enabled toggle activation, before any automatic commit. Programmatic writes are silent.
+         */
+        "onKi-activate"?: (event: KiButtonCustomEvent<{ current: boolean; proposed: boolean }>) => void;
+        /**
+          * Emitted after a toggle commits its new selected state in default mode.
          */
         "onKi-change"?: (event: KiButtonCustomEvent<{ selected: boolean }>) => void;
         /**
@@ -13584,7 +13629,7 @@ declare namespace LocalJSX {
          */
         "target"?: string;
         /**
-          * Enables persistent press state for an action such as Bold. The native button exposes `aria-pressed` and each activation switches `selected`. Use the same label in both states. A toggle does not submit or reset a form.
+          * Enables persistent press state for an action such as Bold. The native button exposes `aria-pressed` and in default mode activation switches `selected`. Use the same label in both states. A toggle does not submit or reset a form.
           * @default false
          */
         "toggle"?: boolean;
@@ -14182,6 +14227,12 @@ declare namespace LocalJSX {
          */
         "checked"?: boolean;
         /**
+          * Let the application commit user proposals by writing `checked`. The app also owns `indeterminate` in this mode. Use this when committing after a save.
+          * @catalogExclude Controlled activation requires an application event handler.
+          * @default false
+         */
+        "controlled"?: boolean;
+        /**
           * An error of the application's own, such as a server-side verdict on the submitted answer ("This plan needs a signed contract"). While it holds text the checkbox is invalid, blocks its form, shows the text in place of the help text at once and is announced as invalid. It stops counting when the person toggles the checkbox, or when the form is reset, so it never blocks the corrected answer. It outranks `error-text` and an error set with `setCustomValidity`. When to use: report a verdict from a declarative spec, a live update or a framework binding. Remove it when a new attempt starts. When NOT to use: do not use it for a `required` checkbox left unchecked; `error-text` words that. Inside a `ki-checkbox-group`, set it on the group. Setting the same text again while the prop still holds it shows nothing: remove it first, then set it again.
          */
         "customError"?: string;
@@ -14203,7 +14254,7 @@ declare namespace LocalJSX {
          */
         "helpText"?: string;
         /**
-          * Presentation-only mixed state. It renders the dash mark, is forwarded to the internal native input for mixed assistive-technology exposure, and never changes the submitted value. Any user toggle clears it and removes the reflected attribute. When NOT to use: do not submit or persist `indeterminate` as a third value; model data remains binary through `checked`.
+          * Presentation-only mixed state. It renders the dash mark, is forwarded to the internal native input for mixed assistive-technology exposure, and never changes the submitted value. A user toggle clears it and removes the reflected attribute in default mode. When NOT to use: do not submit or persist `indeterminate` as a third value; model data remains binary through `checked`.
           * @default false
          */
         "indeterminate"?: boolean;
@@ -14215,6 +14266,10 @@ declare namespace LocalJSX {
           * Form-data key contributed when the checkbox is checked. When NOT to use: omit when the checkbox should not submit a value.
          */
         "name"?: string;
+        /**
+          * Reports the committed and proposed checked values before a user toggle. In controlled mode the app can accept the proposal by writing `checked`. Programmatic writes and form resets are silent.
+         */
+        "onKi-activate"?: (event: KiCheckboxCustomEvent<{ current: boolean; proposed: boolean }>) => void;
         /**
           * Requires the checkbox to be checked before form submission can proceed. The invalid appearance appears after a blocked submission attempt or an invalidating user toggle, never on initial render. When NOT to use: do not use required to express group-level rules; compose those at the form/application layer.
           * @default false
@@ -18811,6 +18866,12 @@ declare namespace LocalJSX {
      */
     interface KiRating {
         /**
+          * Let the application commit user proposals by writing `value`, for example after saving.
+          * @catalogExclude Controlled activation requires an application event handler.
+          * @default false
+         */
+        "controlled"?: boolean;
+        /**
           * Makes an editable rating unavailable and excludes it from form submission.
           * @default false
          */
@@ -18839,6 +18900,10 @@ declare namespace LocalJSX {
           * Form field name for a selected editable score.
          */
         "name"?: string;
+        /**
+          * Reports the committed and proposed scores on every user activation, including repeats. Use a repeat to request clearing, then write zero when accepted. Fires before any automatic commit. Programmatic writes and form resets are silent.
+         */
+        "onKi-activate"?: (event: KiRatingCustomEvent<{ current: number; proposed: number }>) => void;
         /**
           * Fires once when a person changes the selection. The detail contains the numeric value.
          */
@@ -22484,6 +22549,7 @@ declare namespace LocalJSX {
         "tone": KiButtonTone;
         "size": KiButtonSize;
         "toggle": boolean;
+        "controlled"?: boolean;
         "selected": boolean;
         "type": KiButtonType;
         "name": string;
@@ -22589,6 +22655,7 @@ declare namespace LocalJSX {
     }
     interface KiCheckboxAttributes {
         "checked": boolean;
+        "controlled"?: boolean;
         "indeterminate": boolean;
         "size": KiCheckboxSize;
         "disabled": boolean;
@@ -23466,6 +23533,7 @@ declare namespace LocalJSX {
     interface KiRatingAttributes {
         "label": string;
         "value": number;
+        "controlled"?: boolean;
         "max": number;
         "readonly": boolean;
         "precision": number;

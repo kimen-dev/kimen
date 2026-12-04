@@ -144,7 +144,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiButtonProps {\n    current?: boolean;\n    disabled?: boolean;\n    href?: string | undefined;\n    loading?: boolean;\n    loadingLabel?: string;\n    selected?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    toggle?: boolean;\n    tone?: \"danger\" | \"neutral\" | \"success\";\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\" | \"tertiary\";\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    children?: ReactNode;\n    end?: ReactNode;\n    start?: ReactNode;\n    onClick?: () => void;\n    accessibilityHint?: string;\n}"
+          "signature": "interface KiButtonProps {\n    controlled?: boolean | undefined;\n    current?: boolean;\n    disabled?: boolean;\n    href?: string | undefined;\n    loading?: boolean;\n    loadingLabel?: string;\n    selected?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    toggle?: boolean;\n    tone?: \"danger\" | \"neutral\" | \"success\";\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\" | \"tertiary\";\n    onKiActivate?: (detail: {\n        current: boolean;\n        proposed: boolean;\n    }) => void;\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    children?: ReactNode;\n    end?: ReactNode;\n    start?: ReactNode;\n    onClick?: () => void;\n    accessibilityHint?: string;\n}"
         }
       },
       "target": "./dist/ki-button.js"
@@ -396,7 +396,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiCheckboxProps {\n    checked?: boolean;\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    indeterminate?: boolean;\n    labelHint?: string | undefined;\n    required?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\";\n    value?: string | undefined;\n    children?: ReactNode;\n    onChange?: (detail: {\n        checked: boolean;\n    }) => void;\n    accessibilityLabel?: string;\n}"
+          "signature": "interface KiCheckboxProps {\n    checked?: boolean;\n    controlled?: boolean | undefined;\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    indeterminate?: boolean;\n    labelHint?: string | undefined;\n    required?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\";\n    value?: string | undefined;\n    onKiActivate?: (detail: {\n        current: boolean;\n        proposed: boolean;\n    }) => void;\n    children?: ReactNode;\n    onChange?: (detail: {\n        checked: boolean;\n    }) => void;\n    accessibilityLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-checkbox.js"
@@ -1740,7 +1740,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiRatingProps {\n    disabled?: boolean;\n    iconName?: string;\n    label: string;\n    max?: number;\n    name?: string | undefined;\n    optionLabel?: string;\n    optionSingularLabel?: string;\n    precision?: number;\n    ratedLabel?: string;\n    readonly?: boolean;\n    required?: boolean;\n    requiredMessage?: string;\n    scoreLabel?: string;\n    tone?: \"neutral\" | \"primary\";\n    value?: number;\n    onKiChange?: (detail: {\n        value: number;\n    }) => void;\n}"
+          "signature": "interface KiRatingProps {\n    controlled?: boolean | undefined;\n    disabled?: boolean;\n    iconName?: string;\n    label: string;\n    max?: number;\n    name?: string | undefined;\n    optionLabel?: string;\n    optionSingularLabel?: string;\n    precision?: number;\n    ratedLabel?: string;\n    readonly?: boolean;\n    required?: boolean;\n    requiredMessage?: string;\n    scoreLabel?: string;\n    tone?: \"neutral\" | \"primary\";\n    value?: number;\n    onKiActivate?: (detail: {\n        current: number;\n        proposed: number;\n    }) => void;\n    onKiChange?: (detail: {\n        value: number;\n    }) => void;\n}"
         }
       },
       "target": "./dist/ki-rating.js"

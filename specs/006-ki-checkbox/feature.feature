@@ -181,3 +181,17 @@ Feature: Checkbox
     Given a labeled checkbox on a page with an 18px font and 1.6 line height
     When the checkbox is laid out as a block or as a flex item
     Then the checkbox host measures exactly the height of its labeled control
+
+  # S29
+  Scenario: A controlled mixed checkbox waits for the accepted choice
+    Given an unchecked controlled checkbox presented as mixed
+    When the person retries checking it after the first request was rejected
+    Then mixed presentation and omitted form data persist until the application writes the checkbox state
+    And both attempts report a proposal without emitting input or change
+
+  # S30
+  Scenario: Reset restores the controlled checkbox's initial checked state
+    Given a controlled checkbox initially unchecked and later checked by the application
+    When the form is reset
+    Then the checkbox becomes unchecked and contributes no form data
+    And no activation or change is emitted

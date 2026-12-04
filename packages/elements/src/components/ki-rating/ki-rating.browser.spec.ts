@@ -593,3 +593,131 @@ it('S16 applies the changed score without motion under reduced motion', async ()
     await browserCommands.emulateReducedMotion(null);
   }
 });
+
+it('S25 S27 holds checked state and form data through rejection and retry, then resets silently', async () => {
+  const { rating, shadow } = await mount(
+    '<form><ki-rating controlled name="quality" label="Usefulness" value="1" max="3"></ki-rating></form>',
+    'Usefulness',
+  );
+  const form = formFixture();
+  const events = changes(rating);
+  const proposals: { current: number; proposed: number }[] = [];
+  let respond: ((accepted: boolean) => void) | undefined;
+  rating.addEventListener('ki-activate', (event) => {
+    const { detail } = event as CustomEvent<{ current: number; proposed: number }>;
+    proposals.push(detail);
+    respond = (accepted) => {
+      if (accepted) rating.value = detail.proposed;
+    };
+    expect(new FormData(form).get('quality')).toBe('1');
+    expect(shadow.querySelector('input:checked')?.getAttribute('value')).toBe('1');
+  });
+  const held = async () => {
+    await expect.element(radio('1 star')).toBeChecked();
+    await expect.element(radio('2 stars')).not.toBeChecked();
+    expect(rating.value).toBe(1);
+    expect(new FormData(form).get('quality')).toBe('1');
+  };
+
+  (radio('1 star').element() as HTMLElement).focus();
+  await userEvent.keyboard('{ArrowLeft}');
+  expect(shadow.activeElement).toBe(radio('3 stars').element());
+  await held();
+  expect(respond).toBeDefined();
+  respond?.(false);
+  await held();
+
+  await radio('3 stars').click();
+  await held();
+  respond?.(true);
+  await expect.element(radio('3 stars')).toBeChecked();
+  expect(new FormData(form).get('quality')).toBe('3');
+
+  form.reset();
+  await held();
+  expect(proposals).toEqual([
+    { current: 1, proposed: 3 },
+    { current: 1, proposed: 3 },
+  ]);
+  expect(events).toEqual([]);
+});
+
+it('S26 reports pointer and Space repeats without clearing and orders activation before change', async () => {
+  const { rating, shadow } = await mount(
+    '<ki-rating label="Usefulness"></ki-rating>',
+    'Usefulness',
+  );
+  const log: unknown[] = [];
+  rating.addEventListener('ki-activate', (event) => {
+    log.push([(event as CustomEvent<unknown>).detail, rating.value]);
+  });
+  rating.addEventListener('ki-change', (event) => {
+    log.push([(event as CustomEvent<unknown>).detail, rating.value]);
+  });
+
+  await radio('3 stars').click();
+  await radio('3 stars').click();
+  const selected = shadow.querySelector<HTMLInputElement>('input:checked');
+  if (!selected) throw new Error('Expected the checked radio');
+  selected.focus();
+  await userEvent.keyboard(' ');
+
+  expect(log).toEqual([
+    [{ current: 0, proposed: 3 }, 0],
+    [{ value: 3 }, 3],
+    [{ current: 3, proposed: 3 }, 3],
+    [{ current: 3, proposed: 3 }, 3],
+  ]);
+  await expect.element(radio('3 stars')).toBeChecked();
+});
+
+it.each([
+  {
+    language: 'es',
+    score: 'Nota {value} de {max}',
+    singular: '1 estrella',
+    plural: '3 estrellas',
+    required: 'Elige una nota.',
+  },
+  {
+    language: 'en',
+    score: 'Score {value} of {max}',
+    singular: '1 star',
+    plural: '3 stars',
+    required: 'Choose a score.',
+  },
+])(
+  'S28 localizes score, choices and validation in $language',
+  async ({ language, score, singular, plural, required }) => {
+    const validity = vi.spyOn(ElementInternals.prototype, 'setValidity');
+    try {
+      const { rating } = await mount(
+        `<form lang="${language}"><ki-rating label="Quality" required score-label="${score}" rated-label="${score}"
+      option-singular-label="${singular.replace(/^1/, '{value}')}"
+      option-label="${plural.replace(/^3/, '{value}')}" required-message="${required}"></ki-rating></form>`,
+        'Quality',
+      );
+      const formatted = (value: number) =>
+        score.replaceAll('{value}', String(value)).replaceAll('{max}', '5');
+      for (const value of [0, 1, 3]) {
+        rating.readonly = false;
+        rating.value = value;
+        await expect.element(page.getByText(formatted(value), { exact: true })).toBeVisible();
+        await expect.element(radio(singular)).toBeVisible();
+        await expect.element(radio(plural)).toBeVisible();
+        expect(formFixture().checkValidity()).toBe(value > 0);
+        if (value === 0) {
+          expect(validity).toHaveBeenCalledWith(
+            { valueMissing: true },
+            required,
+            expect.any(HTMLInputElement),
+          );
+        }
+        rating.readonly = true;
+        await expect.element(page.getByRole('img', { name: formatted(value) })).toBeVisible();
+      }
+    } finally {
+      validity.mockRestore();
+    }
+  },
+);

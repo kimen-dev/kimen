@@ -10,6 +10,12 @@ import type { ReactNode } from "react";
  */
 export interface KiButtonProps {
   /**
+   * With `toggle`, let the application commit user proposals by writing `selected`.
+   *
+   * @defaultValue false
+   */
+  controlled?: boolean | undefined;
+  /**
    * Marks a link as the current navigation destination and exposes that state to assistive technology.
    *
    * @defaultValue false
@@ -77,7 +83,12 @@ export interface KiButtonProps {
    */
   variant?: "ghost" | "outline" | "primary" | "quaternary" | "secondary" | "tertiary";
   /**
-   * Emitted after toggle activation with the new selected state.
+   * Reports the committed and proposed selection on every enabled toggle activation,
+   * before any automatic commit. Programmatic writes are silent.
+   */
+  onKiActivate?: (detail: { current: boolean; proposed: boolean }) => void;
+  /**
+   * Emitted after a toggle commits its new selected state in default mode.
    */
   onKiChange?: (detail: { selected: boolean }) => void;
   /**
@@ -107,6 +118,7 @@ export interface KiButtonProps {
 }
 
 const KiButtonDefaults = {
+  controlled: false,
   current: false,
   disabled: false,
   loading: false,
@@ -121,6 +133,7 @@ const KiButtonDefaults = {
 export function resolveKiButtonProps(props: KiButtonProps): KiButtonProps & Required<Pick<KiButtonProps, keyof typeof KiButtonDefaults>> {
   return {
     ...props,
+    controlled: props.controlled === undefined ? KiButtonDefaults.controlled : props.controlled,
     current: props.current === undefined ? KiButtonDefaults.current : props.current,
     disabled: props.disabled === undefined ? KiButtonDefaults.disabled : props.disabled,
     loading: props.loading === undefined ? KiButtonDefaults.loading : props.loading,

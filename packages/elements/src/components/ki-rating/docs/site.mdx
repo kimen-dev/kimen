@@ -42,6 +42,47 @@ import '@kimen/elements/icons/heart';
 
 The selected state fills the icon, so closed shapes such as heart, star, thumbs-up and zap work best. Set the fill with `--ki-rating-on-fg` for neutral or `--ki-rating-primary-on-fg` for primary. Both tones use `--ki-rating-off-fg` for the outline.
 
+## Wait for a saved score
+
+Set `controlled` and handle `ki-activate` to request a save. The event detail
+contains the numeric `current` and `proposed` scores. Write `value` after the
+save succeeds to update the visible rating, checked radio and form data. Repeating
+the selected star reports equal values. To use that as a request to clear the
+rating, save zero and write `value = 0` after the save succeeds.
+
+In default mode a different choice emits `ki-activate` before committing and
+then emits `ki-change`. A repeat emits only `ki-activate`. Programmatic writes
+and form resets are silent. In React, use `controlled` and `onKiActivate`;
+the proposal is `event.detail.proposed`. In React Native the callback receives
+the detail directly. Native callers that already supply `value` and listen to
+`onKiChange` can keep their existing flow.
+
+## Localize the rating
+
+Use the same score pattern for the visible editable score (`score-label`) and
+the read-only image's accessible name (`rated-label`). Both interpolate
+`{value}` and `{max}`. The editable radio group's name comes from `label`,
+and its radio names use `option-singular-label` for one and `option-label`
+for the other choices. An unanswered required rating uses `required-message`.
+
+| Language | Score pattern | Visible or read-only name | Required message |
+| --- | --- | --- | --- |
+| Español | `Nota {value} de {max}` | Nota 0 de 5, Nota 1 de 5, Nota 3 de 5 | Elige una nota. |
+| English | `Score {value} of {max}` | Score 0 of 5, Score 1 of 5, Score 3 of 5 | Choose a score. |
+
+```html
+<ki-rating
+  label="Valoración"
+  name="nota"
+  required
+  score-label="Nota {value} de {max}"
+  rated-label="Nota {value} de {max}"
+  option-singular-label="{value} estrella"
+  option-label="{value} estrellas"
+  required-message="Elige una nota."
+></ki-rating>
+```
+
 ## API reference
 
 <CemApi tag="ki-rating" />

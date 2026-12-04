@@ -163,6 +163,7 @@ loading, or toggle actions, use `ki-button`.
 
 - `command` ("close" | "request-close" | "show-modal" | undefined): Dialog action to run for `commandfor`. Use `show-modal` to open, `close` for direct dismissal, or `request-close` for guarded dismissal. Choose a command for local dialog control and omit it for other actions.
 - `commandfor` (string | undefined): ID of a ki-dialog in the same document or shadow tree as this button. Set it together with `command` to connect a dialog declaratively.
+- `controlled` (boolean | undefined, default false): With `toggle`, let the application commit user proposals by writing `selected`.
 - `current` (boolean, default false): Mark the internal control as the current page when it represents a navigation destination.
 - `disabled` (boolean, default false): Prevents activation, removes the button from keyboard reach, and exposes the unavailable state through the internal native button. Wins over `loading` when both are set. When NOT to use: do not use disabled for pending/loading semantics; use `loading`.
 - `download` (string | undefined): File name to download `href` as; empty lets the browser choose.
@@ -174,7 +175,7 @@ loading, or toggle actions, use `ki-button`.
 - `selected` (boolean, default false): Current press state in toggle mode. Set this to initialize or synchronize the state programmatically without emitting a change.
 - `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): Token-backed button size. Every size keeps at least the minimum pointer target; choose the size that matches the density of the surrounding UI. When NOT to use: do not use `ki-button` for icon-only compact controls.
 - `target` (string | undefined): Browsing context for `href`; `_blank` alone gets `rel="noreferrer noopener"`.
-- `toggle` (boolean, default false): Enables persistent press state for an action such as Bold. The native button exposes `aria-pressed` and each activation switches `selected`. Use the same label in both states. A toggle does not submit or reset a form.
+- `toggle` (boolean, default false): Enables persistent press state for an action such as Bold. The native button exposes `aria-pressed` and in default mode activation switches `selected`. Use the same label in both states. A toggle does not submit or reset a form.
 - `tone` ("danger" | "neutral" | "success", default 'neutral'): Semantic intent for the action, independent of hierarchy. Use `success` for confirming actions and `danger` for destructive actions. Toggle palettes are specific to the variant. When NOT to use: do not use tone for visual hierarchy; use `variant`.
 - `type` ("button" | "reset" | "submit", default 'submit'): Native form action type: `submit` submits the owning form (running constraint validation and contributing `name`/`value` to the form data), `reset` restores field defaults, and `button` leaves the form alone. Toggle mode and configured dialog commands take precedence over form actions. Cancel a submission from the form's `submit` event (`preventDefault()`); unlike a native button, `preventDefault()` on the `click` event does not cancel it. During submission `event.submitter` is a transient native button carrying this element's `name`/`value`, not the `ki-button` host. When NOT to use: use `button` when the action must never submit a form.
 - `value` (string | undefined): Form-data value paired with `name` when this button submits its form. When NOT to use: omit when the default empty submitter value is intended.
@@ -194,7 +195,8 @@ loading, or toggle actions, use `ki-button`.
 
 ## Events
 
-- `ki-change` (CustomEvent<{ selected: boolean }>): Emitted after toggle activation with the new selected state.
+- `ki-activate` (CustomEvent<{ current: boolean; proposed: boolean }>): Reports the committed and proposed selection on every enabled toggle activation, before any automatic commit. Programmatic writes are silent.
+- `ki-change` (CustomEvent<{ selected: boolean }>): Emitted after a toggle commits its new selected state in default mode.
 
 ## Methods
 

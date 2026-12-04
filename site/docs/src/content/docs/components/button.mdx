@@ -58,10 +58,17 @@ follow the variant and selection state.
 
 <Demo code={`<ki-button variant="outline" toggle selected>Pin</ki-button>`} />
 
-User activation emits a bubbling `ki-change` event with `{ selected }`.
-Programmatic updates to `selected` are silent. Keep the visible label the
-same in both states so assistive technology announces the state under the
-same name.
+An enabled toggle emits a bubbling `ki-activate` with `{ current, proposed }`.
+By default the toggle applies the selection and then emits `ki-change`
+with `{ selected }`. Programmatic updates to `selected` are silent.
+Keep the visible label the same in both states so assistive technology
+announces the pressed state under the same name.
+
+Set `controlled` when the app needs to wait for a save. Handle `ki-activate`
+and write `selected` after the save succeeds. The existing pressed state
+persists during the request and after a rejection. In React, use `controlled`,
+`selected` and `onKiActivate`; read the proposal from `event.detail.proposed`.
+In React Native the callback receives the detail directly.
 
 Enabled outline actions use `--ki-button-outline-hover-bg`,
 `--ki-button-outline-hover-fg` and `--ki-button-outline-hover-border` on hover.

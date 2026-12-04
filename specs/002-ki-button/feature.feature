@@ -254,3 +254,10 @@ Feature: Button
     Given an extra-small button on a page with an 18px font and 1.6 line height
     When the button is laid out as a block or as a flex item
     Then the button host measures exactly the height of its visible control
+
+  # S39
+  Scenario: A controlled toggle waits for the accepted press state
+    Given an unpressed controlled toggle button inside a form
+    When the person retries pressing it after the first request was rejected
+    Then it stays unpressed until the application selects it
+    And both attempts report a proposal without emitting change or submitting the form

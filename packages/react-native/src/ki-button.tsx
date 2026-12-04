@@ -20,8 +20,10 @@ export function KiButton(props: KiButtonProps): ReactElement {
     end,
     href,
     onClick,
+    onKiActivate,
     onKiChange,
     accessibilityHint,
+    controlled,
     current,
     disabled,
     loading,
@@ -36,7 +38,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
   const { route } = useThemeContext();
   const destination = href?.trim();
   const interactiveToggle = !destination && toggle;
-  const selection = useSelection(selected, interactiveToggle, onKiChange);
+  const selection = useSelection(selected, interactiveToggle, onKiChange, controlled, onKiActivate);
   const resolvedSize = controlSize(size);
   const { tokens, boldText } = theme;
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);

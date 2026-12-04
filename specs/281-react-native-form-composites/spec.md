@@ -194,6 +194,10 @@ Feature: Native form composites expose mobile actions
 | S22 | Applies | Primary supplies featured ink. |
 | S23 | Applies | Onmars resolves each color scheme. |
 | S24 | Applies | Material 3 resolves each tone. |
+| S25 | Adapted | A repeated native press reports a proposal while the committed adjustable value stays fixed until the host writes it. |
+| S26 | Adapted | A repeat press reports the same current and proposed score. |
+| S27 | Not applicable | Native ratings have no HTML form reset or FormData. |
+| S28 | Adapted | Score patterns name the adjustable value and read-only image, and the required message serves as the unanswered hint. Native has one adjustable control and no browser validation. |
 
 ### ki-slider
 

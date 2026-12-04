@@ -25,7 +25,7 @@ export function KiRating(props: KiRatingProps): ReactElement {
   const max = ratingMax(options.max);
   const step = ratingStep(options.precision);
   const value = ratingValue(
-    options.provided.value ? options.value : picked,
+    options.controlled || options.provided.value ? options.value : picked,
     max,
     options.readonly ? 0 : step,
   );
@@ -63,11 +63,11 @@ export function KiRating(props: KiRatingProps): ReactElement {
   });
 
   function commit(candidate: number) {
-    const next = changedRating(
-      value,
-      ratingValue(candidate, max, step),
-      options.disabled || options.readonly,
-    );
+    if (options.disabled || options.readonly) return;
+    const proposed = ratingValue(candidate, max, step);
+    options.onKiActivate?.({ current: value, proposed });
+    if (options.controlled) return;
+    const next = changedRating(value, proposed, false);
     if (next === undefined) return;
     const detail = { value: next };
     if (options.provided.value) options.onKiChange?.(detail);

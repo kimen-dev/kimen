@@ -43,6 +43,19 @@ A "select all" parent presents partial selection with `indeterminate`:
   code={`<ki-checkbox indeterminate>Select all (2 of 5 selected)</ki-checkbox>`}
 />
 
+### Wait for a saved choice
+
+Set `controlled` to keep the checked, mixed and submitted state under
+application control. Listen for `ki-activate` and read `detail.current` and
+`detail.proposed` as booleans. After a successful save, write `checked` and
+update `indeterminate` if needed. A rejected request leaves both as they were.
+Use `onKiActivate` in React, where the proposal is `event.detail.proposed`,
+and in React Native, where the callback receives the detail directly.
+
+In default mode, `ki-activate` precedes the existing `input` and `change`
+events. Controlled activations and programmatic writes send neither commit
+event. A form reset restores the initial checked state silently.
+
 ### In a form
 
 Checkboxes contribute `name`/`value` to `FormData` and honor `required`

@@ -500,3 +500,13 @@ describe('dialog confirmation', () => {
     expect(onAction.mock.calls[0]?.[0]?.action).toBe('dismiss');
   });
 });
+
+it.each([
+  ['ki-button', 'ki-change'],
+  ['ki-checkbox', 'change'],
+  ['ki-rating', 'ki-change'],
+])('keeps %s catalog actions on their established commit event', (tag, commit) => {
+  const entry = builtIn.components[tag];
+  expect(Object.keys(entry?.events ?? {})).toEqual([commit]);
+  expect(entry?.props['controlled']).toBeUndefined();
+});

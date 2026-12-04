@@ -79,6 +79,8 @@ Feature: Native form controls participate in mobile accessibility
 | S25 | Not applicable | Native labels use platform touch and focus conventions. |
 | S26 | Not applicable | Native labels use platform touch and focus conventions. |
 | S28 | Adapted | The row can grow with scaled label text. |
+| S29 | Adapted | Press and accessibility activation report the proposed checked value while preserving mixed state until the host writes checked and indeterminate. |
+| S30 | Not applicable | HTML form reset and FormData are web APIs. The host can restore native props. |
 
 ### ki-checkbox-group
 

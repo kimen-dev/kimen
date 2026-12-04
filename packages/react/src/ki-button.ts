@@ -14,6 +14,7 @@ import type { KiButtonCustomEvent } from '@kimen/elements/components';
 import type { StencilReactComponent, EventName } from './runtime.js';
 
 export type KiButtonEvents = {
+  onKiActivate: EventName<KiButtonCustomEvent<{ current: boolean; proposed: boolean }>>,
   onKiChange: EventName<KiButtonCustomEvent<{ selected: boolean }>>
 };
 
@@ -21,6 +22,7 @@ export const KiButton: StencilReactComponent<KiButtonElement, KiButtonEvents, Co
     tagName: 'ki-button',
     elementClass: KiButtonElement,
     events: {
+      onKiActivate: 'ki-activate',
       onKiChange: 'ki-change'
     } as KiButtonEvents,
     defineCustomElement: defineKiButton,

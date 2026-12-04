@@ -48,6 +48,12 @@ export class KiRating {
   @Prop({ mutable: true }) value = 0;
 
   /**
+   * Let the application commit user proposals by writing `value`, for example after saving.
+   * @catalogExclude Controlled activation requires an application event handler.
+   */
+  @Prop({ reflect: true }) controlled?: boolean = false;
+
+  /**
    * Highest score and number of glyphs. Use a whole number from 1 to 10.
    * @minimum 1
    * @maximum 10
@@ -93,6 +99,14 @@ export class KiRating {
 
   /** Validation message for an unanswered required rating. */
   @Prop() requiredMessage = 'Select a rating.';
+
+  /**
+   * Reports the committed and proposed scores on every user activation, including repeats.
+   * Use a repeat to request clearing, then write zero when accepted. Fires before any
+   * automatic commit. Programmatic writes and form resets are silent.
+   */
+  @Event({ eventName: 'ki-activate', bubbles: true, composed: true, cancelable: false })
+  private readonly kiActivate!: EventEmitter<{ current: number; proposed: number }>;
 
   /** Fires once when a person changes the selection. The detail contains the numeric value. */
   @Event({ eventName: 'ki-change', bubbles: true, composed: true, cancelable: false })
@@ -144,12 +158,7 @@ export class KiRating {
     this.value = this.initialValue;
     // Reapply the live score after the browser resets native checked state.
     // Stencil can coalesce a selection and its reset into the same render.
-    requestAnimationFrame(() => {
-      const selected = String(this.value);
-      this.host.shadowRoot?.querySelectorAll('input').forEach((radio) => {
-        radio.checked = radio.value === selected;
-      });
-    });
+    requestAnimationFrame(this.syncRadioSelection);
   }
 
   formDisabledCallback(disabled: boolean): void {
@@ -171,6 +180,26 @@ export class KiRating {
     // Stencil delivers null when the attribute that supplied a pattern is removed.
     return ratingLabel(pattern ?? fallback, value, max);
   }
+
+  private syncRadioSelection = (): void => {
+    const selected = String(this.value);
+    this.host.shadowRoot?.querySelectorAll('input').forEach((radio) => {
+      radio.checked = radio.value === selected;
+    });
+  };
+
+  private onChoiceClick = (event: MouseEvent): void => {
+    if (this.unavailable || this.readonly) return;
+    const radio = event.currentTarget as HTMLInputElement;
+    if (this.controlled) {
+      // The radio preselects before click listeners. Show the committed choice
+      // to listeners and reapply any app write after native click rollback.
+      event.preventDefault();
+      this.syncRadioSelection();
+      requestAnimationFrame(this.syncRadioSelection);
+    }
+    this.kiActivate.emit({ current: this.value, proposed: Number(radio.value) });
+  };
 
   private onChoiceChange = (event: Event): void => {
     const radio = event.currentTarget as HTMLInputElement;
@@ -240,6 +269,7 @@ export class KiRating {
         disabled={this.unavailable}
         tabIndex={!this.unavailable && value === tabStop ? 0 : -1}
         aria-label={label}
+        onClick={this.onChoiceClick}
         onInput={this.stopNativeInput}
         onChange={this.onChoiceChange}
         onKeyDown={this.onChoiceKeyDown}

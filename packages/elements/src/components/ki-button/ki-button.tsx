@@ -104,12 +104,18 @@ export class KiButton {
 
   /**
    * Enables persistent press state for an action such as Bold. The native
-   * button exposes `aria-pressed` and each activation switches `selected`.
+   * button exposes `aria-pressed` and in default mode activation switches `selected`.
    * Use the same label in both states. A toggle does not submit or reset a form.
    *
    * @default false
    */
   @Prop({ reflect: true }) toggle = false;
+
+  /**
+   * With `toggle`, let the application commit user proposals by writing `selected`.
+   * @catalogExclude Controlled activation requires an application event handler.
+   */
+  @Prop({ reflect: true }) controlled?: boolean = false;
 
   /**
    * Current press state in toggle mode. Set this to initialize or synchronize
@@ -119,7 +125,14 @@ export class KiButton {
    */
   @Prop({ mutable: true, reflect: true }) selected = false;
 
-  /** Emitted after toggle activation with the new selected state. */
+  /**
+   * Reports the committed and proposed selection on every enabled toggle activation,
+   * before any automatic commit. Programmatic writes are silent.
+   */
+  @Event({ eventName: 'ki-activate', bubbles: true, composed: true, cancelable: false })
+  private readonly kiActivate!: EventEmitter<{ current: boolean; proposed: boolean }>;
+
+  /** Emitted after a toggle commits its new selected state in default mode. */
   @Event({ eventName: 'ki-change', bubbles: true, composed: true, cancelable: false })
   change!: EventEmitter<{ selected: boolean }>;
 
@@ -282,7 +295,11 @@ export class KiButton {
     }
 
     if (this.toggle) {
-      this.selected = !this.selected;
+      const { selected: current, controlled } = this;
+      const proposed = !current;
+      this.kiActivate.emit({ current, proposed });
+      if (controlled) return;
+      this.selected = proposed;
       this.change.emit({ selected: this.selected });
     } else {
       this.activateFormAction();
