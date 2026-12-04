@@ -86,6 +86,23 @@ export function formInk(
   return score(dark) >= score(light) ? dark : light;
 }
 
+function formReadableInk(
+  tokens: NativeTokens,
+  preferred: string,
+  surface: string,
+  minimum: number,
+  fill?: string,
+): string {
+  const backdrop = fill === undefined ? surface : formComposite(fill, surface);
+  const ink = formInk(tokens, preferred, backdrop, minimum);
+  const contrast = (color: string) => formContrast(color, backdrop, backdrop);
+  if (contrast(ink) >= minimum) return ink;
+  // For a single opaque backdrop, one absolute endpoint always reaches 4.5:1.
+  const black = formOpaqueBase('transparent', 'dark');
+  const white = formOpaqueBase('transparent', 'light');
+  return contrast(black) >= contrast(white) ? black : white;
+}
+
 /** Resolve readable text on an opaque backing and an optional translucent fill. */
 export function formTextInk(
   tokens: NativeTokens,
@@ -93,14 +110,12 @@ export function formTextInk(
   surface: string,
   fill?: string,
 ): string {
-  const backdrop = fill === undefined ? surface : formComposite(fill, surface);
-  const ink = formInk(tokens, preferred, backdrop, 4.5);
-  const contrast = (color: string) => formContrast(color, backdrop, backdrop);
-  if (contrast(ink) >= 4.5) return ink;
-  // For a single opaque backdrop, one absolute endpoint always reaches 4.5:1.
-  const black = formOpaqueBase('transparent', 'dark');
-  const white = formOpaqueBase('transparent', 'light');
-  return contrast(black) >= contrast(white) ? black : white;
+  return formReadableInk(tokens, preferred, surface, 4.5, fill);
+}
+
+/** Resolve a focus indicator against the opaque surface immediately behind it. */
+export function formFocusInk(tokens: NativeTokens, preferred: string, surface: string): string {
+  return formReadableInk(tokens, preferred, surface, 3);
 }
 
 /** Contrast between two fills painted over the same underlying surface. */

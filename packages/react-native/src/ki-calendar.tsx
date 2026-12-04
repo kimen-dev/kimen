@@ -28,7 +28,7 @@ import { useDisclosurePresentation } from './disclosure-presentation.js';
 import {
   formComposite,
   formContrast,
-  formInk,
+  formFocusInk,
   formOpaqueBase,
   formTextInk,
 } from './form-contrast.js';
@@ -266,7 +266,7 @@ function CalendarDay({
           ...(focused && {
             outlineWidth: ringWidth,
             outlineOffset: ringOffset,
-            outlineColor: formInk(tokens, tokens['ki-focus-ring-color'], surface),
+            outlineColor: formFocusInk(tokens, tokens['ki-focus-ring-color'], surface),
           }),
         })}
       >
@@ -276,7 +276,7 @@ function CalendarDay({
           const paintedFill = formComposite(pressed && !selected ? pressedFill : fill, surface);
           const backdrop =
             pressed && selected ? formComposite(pressLayer, paintedFill) : paintedFill;
-          const innerBand = focused && selected ? formInk(tokens, ink, backdrop) : undefined;
+          const innerBand = focused && selected ? formFocusInk(tokens, ink, backdrop) : undefined;
           return (
             <>
               {pressed && selected && (
