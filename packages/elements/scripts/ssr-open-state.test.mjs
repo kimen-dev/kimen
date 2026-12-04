@@ -101,3 +101,42 @@ test('S16: an open FAB Menu uses a CSS inset before geometry is available', asyn
     assert.doesNotMatch(menu.getAttribute('style') ?? '', /NaN|undefined|Infinity|null/u);
   }
 });
+
+test('S16: a carousel counts authored slides without measuring them on the server', async () => {
+  const calls = new Set();
+  let restore = () => {};
+  const { html } = await renderToString(
+    '<ki-carousel label="Highlights"><ki-carousel-item>First</ki-carousel-item><ki-carousel-item>Second</ki-carousel-item></ki-carousel>',
+    {
+      fullDocument: false,
+      serializeShadowRoot: 'declarative-shadow-dom',
+      beforeHydrate(document) {
+        const view = document.defaultView;
+        const media = view.matchMedia;
+        const bounds = Object.getOwnPropertyDescriptor(
+          view.HTMLElement.prototype,
+          'getBoundingClientRect',
+        );
+        view.matchMedia = (...args) => {
+          calls.add('matchMedia');
+          return media.apply(view, args);
+        };
+        Object.defineProperty(view.HTMLElement.prototype, 'getBoundingClientRect', {
+          configurable: true,
+          value() {
+            calls.add('getBoundingClientRect');
+            return bounds?.value.call(this);
+          },
+        });
+        restore = () => {
+          view.matchMedia = media;
+          if (bounds)
+            Object.defineProperty(view.HTMLElement.prototype, 'getBoundingClientRect', bounds);
+          else delete view.HTMLElement.prototype.getBoundingClientRect;
+        };
+      },
+    },
+  ).finally(() => restore());
+  assert.deepEqual([...calls], []);
+  assert.match(html, /aria-label="Slide position, 1 \/ 2"/u);
+});

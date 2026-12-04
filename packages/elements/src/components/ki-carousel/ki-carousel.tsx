@@ -2,6 +2,7 @@ import { Component, Element, Event, Host, Method, Prop, State, Watch, h } from '
 import type { EventEmitter } from '@stencil/core';
 
 import '../../../icons/chevron-right.js';
+import { isServer } from '../../utils/is-server';
 import {
   carouselPositionText,
   carouselSlideSize,
@@ -142,10 +143,20 @@ export class KiCarousel {
   private alignAfterRender = false;
 
   connectedCallback(): void {
+    if (isServer) {
+      this.items = Array.from(this.host.children).filter(
+        (element): element is HTMLElement => element.localName === ITEM_TAG,
+      );
+      this.count = this.items.length;
+      this.position = normalizeIndex(this.current, this.limit);
+      this.syncSlides();
+      return;
+    }
     this.observe();
   }
 
   componentDidLoad(): void {
+    if (isServer) return;
     this.viewport =
       this.host.shadowRoot?.querySelector<HTMLElement>('[part=viewport]') ?? undefined;
     this.observe();
@@ -328,7 +339,8 @@ export class KiCarousel {
     for (const [offset, item] of this.items.entries()) {
       const index = offset + 1;
       const visible = index >= this.position && index < upper;
-      if (!visible && item.matches(':focus-within')) this.viewport?.focus({ preventScroll: true });
+      if (!isServer && !visible && item.matches(':focus-within'))
+        this.viewport?.focus({ preventScroll: true });
       item.inert = !visible;
       // DOM-based accessibility queries do not all account for inert.
       item.ariaHidden = visible ? null : 'true';
