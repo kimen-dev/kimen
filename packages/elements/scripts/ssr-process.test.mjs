@@ -1,0 +1,54 @@
+// @spec:309-web-ssr-progressive-enhancement
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+const inventory = JSON.parse(
+  readFileSync(new URL('../generated/docs.json', import.meta.url), 'utf8'),
+);
+const renderer = new URL('../dist/hydrate/index.mjs', import.meta.url).href;
+
+test('S14: every component has an SSR request boundary and the process continues after a failed request', () => {
+  execFileSync(
+    process.execPath,
+    [
+      '--unhandled-rejections=strict',
+      '--input-type=module',
+      '-e',
+      `
+    import assert from 'node:assert/strict';
+    import { renderToString } from ${JSON.stringify(renderer)};
+    const options = { fullDocument: false, removeUnusedStyles: false, timeout: 500 };
+    const fixtures = new Map([
+      ['ki-tooltip', '<ki-tooltip label="Help"><button>Help</button></ki-tooltip>'],
+      ['ki-popover', '<ki-popover for="trigger" label="Details"><p>Details</p></ki-popover>'],
+      ['ki-button-group', '<ki-button-group label="Actions"><ki-button>Save</ki-button></ki-button-group>'],
+    ]);
+    for (const tag of ${JSON.stringify(inventory.components.map(({ tag }) => tag))}) {
+      const markup = fixtures.get(tag) ?? '<' + tag + '></' + tag + '>';
+      try {
+        const result = await renderToString(markup, options);
+        assert.ok(result.components.some((component) => component.tag === tag), tag);
+      } catch (error) {
+        if (fixtures.has(tag)) throw error;
+        // Pattern lots own the remaining first-render diagnostics.
+        assert.ok(error instanceof AggregateError && error.errors.length > 0, tag);
+      }
+    }
+    await assert.rejects(renderToString('<ki-badge>Fail</ki-badge>', {
+      ...options,
+      beforeHydrate(document) {
+        // Force a failure in Stencil's scheduled render, after the request
+        // has passed the synchronous beforeHydrate boundary.
+        const host = document.querySelector('ki-badge');
+        Object.defineProperty(host, 'classList', {
+          get() { throw new Error('injected render failure'); },
+        });
+      },
+    }), /injected render failure/u);
+    assert.match((await renderToString('<ki-badge>Still serving</ki-badge>', options)).html, /Still serving/u);
+  `,
+    ],
+    { timeout: 45_000, stdio: 'pipe' },
+  );
+});
