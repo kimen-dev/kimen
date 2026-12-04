@@ -11,6 +11,10 @@ import { releasePackages } from './release-plan.mjs';
 const execFileAsync = promisify(execFile);
 const workspaceRoot = fileURLToPath(new URL('../../', import.meta.url));
 const consumerRegistry = 'https://consumer.invalid/';
+// Use the pinned parsers in the workspace toolchain.
+const fromNx = createRequire(createRequire(import.meta.url).resolve('nx/package.json'));
+const { satisfies, subset } = fromNx('semver');
+const { parse: parseYaml } = fromNx('yaml');
 
 export async function readPackedManifest(tarball) {
   const { stdout } = await execFileAsync('tar', ['-xOzf', tarball, 'package/package.json'], {
@@ -44,15 +48,49 @@ async function installedDependency(name, importer, root, optional) {
   return null;
 }
 
+function matchesOverride(selector, name, range) {
+  const divider = selector.lastIndexOf('@');
+  if (divider <= 0) return selector === name;
+  return selector.slice(0, divider) === name && subset(range, selector.slice(divider + 1));
+}
+
+function assertDependencyRange({ owner, field, name, range, target, overrides }) {
+  if (satisfies(target.version, range)) return;
+  // Only dependencies of third-party packages may keep a reviewed workspace
+  // override. The workspace cannot change the ranges consumers see in Kimen.
+  const reviewed =
+    owner.archive === undefined &&
+    field !== 'peerDependencies' &&
+    Object.entries(overrides).some(([selector, version]) => {
+      if (version !== target.version) return false;
+      const [first, child] = selector.split('>');
+      return child === undefined
+        ? matchesOverride(first, name, range)
+        : matchesOverride(first, owner.name, owner.version) && matchesOverride(child, name, range);
+    });
+  if (!reviewed) {
+    throw new Error(
+      `${owner.name}@${owner.version} ${field}.${name} requires ${range}; locked version is ${target.version}`,
+    );
+  }
+}
+
 // Walk the installed edges, including the workspace's pinned overrides and
 // required peers. Optional peers are installed only when another edge needs them.
 async function lockedDependencies(tarballs, frameworks, importer, root) {
   const packages = new Map();
+  const candidateIds = new Map();
   const edges = new Map();
   const direct = [];
   const visited = new Set();
+  const optionalPeers = [];
+  const workspace = await readFile(join(root, 'pnpm-workspace.yaml'), 'utf8').catch((error) => {
+    if (error.code !== 'ENOENT') throw error;
+    return '';
+  });
+  const overrides = parseYaml(workspace)?.overrides ?? {};
   async function visit(name, from, { optional = false, exact } = {}) {
-    if (tarballs.has(name)) return null;
+    if (candidateIds.has(name)) return candidateIds.get(name);
     if (name.startsWith('@kimen/'))
       throw new Error(`candidate has no dependency tarball for ${name}`);
     const directory = await installedDependency(name, from, root, optional);
@@ -66,30 +104,39 @@ async function lockedDependencies(tarballs, frameworks, importer, root) {
     const id = `${name}@${manifest.version}`;
     if (visited.has(directory)) return id;
     visited.add(directory);
-    packages.set(id, { name, directory });
+    packages.set(id, { name, version: manifest.version, directory });
     await visitManifest(manifest, directory, id);
     return id;
   }
   async function visitManifest(manifest, from, parent) {
-    const optional = Object.keys(manifest.optionalDependencies ?? {});
-    const peers = Object.keys(manifest.peerDependencies ?? {}).filter(
-      (name) => manifest.peerDependenciesMeta?.[name]?.optional !== true,
-    );
-    for (const name of new Set([
-      ...Object.keys(manifest.dependencies ?? {}),
-      ...optional,
-      ...peers,
-    ])) {
-      const target = await visit(name, from, { optional: optional.includes(name) });
-      if (target === null) continue;
-      const key = `${parent}>${name}`;
-      const prior = edges.get(key);
-      if (prior && prior.target !== target) {
-        throw new Error(
-          `locked pnpm installation resolves ${key} to both ${prior.target} and ${target}`,
-        );
+    const owner = packages.get(parent);
+    for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
+      for (const [name, range] of Object.entries(manifest[field] ?? {})) {
+        if (field === 'dependencies' && Object.hasOwn(manifest.optionalDependencies ?? {}, name))
+          continue;
+        if (field === 'peerDependencies' && manifest.peerDependenciesMeta?.[name]?.optional) {
+          optionalPeers.push({ owner, from, field, name, range });
+          continue;
+        }
+        const target = await visit(name, from, { optional: field === 'optionalDependencies' });
+        if (target === null) continue;
+        assertDependencyRange({
+          owner,
+          field,
+          name,
+          range,
+          target: packages.get(target),
+          overrides,
+        });
+        const key = `${parent}>${name}`;
+        const prior = edges.get(key);
+        if (prior && prior.target !== target) {
+          throw new Error(
+            `locked pnpm installation resolves ${key} to both ${prior.target} and ${target}`,
+          );
+        }
+        edges.set(key, { parent, parentName: manifest.name, name, target });
       }
-      edges.set(key, { parent, parentName: manifest.name, name, target });
     }
   }
   for (const [name, tarball] of tarballs) {
@@ -99,9 +146,23 @@ async function lockedDependencies(tarballs, frameworks, importer, root) {
     if (manifest.name !== name)
       throw new Error(`candidate tarball for ${name} contains ${manifest.name}`);
     const id = `${name}@${manifest.version}`;
-    packages.set(id, { name, archive: tarball });
+    const from = resolve(root, dirname(source));
+    packages.set(id, { name, version: manifest.version, archive: tarball, manifest, from });
+    candidateIds.set(name, id);
     direct.push(id);
-    await visitManifest(manifest, resolve(root, dirname(source)), id);
+  }
+  for (const id of candidateIds.values()) {
+    const { manifest, from } = packages.get(id);
+    await visitManifest(manifest, from, id);
+  }
+  const directPackages = new Map(direct.map((id) => [packages.get(id).name, packages.get(id)]));
+  for (const peer of optionalPeers) {
+    let target = directPackages.get(peer.name);
+    if (!target) {
+      const path = await installedDependency(peer.name, peer.from, root, true);
+      target = [...packages.values()].find(({ directory }) => directory === path);
+    }
+    if (target) assertDependencyRange({ ...peer, target, overrides });
   }
   for (const specifier of frameworks) {
     const divider = specifier.lastIndexOf('@');
