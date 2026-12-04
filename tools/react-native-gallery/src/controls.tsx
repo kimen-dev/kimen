@@ -1,6 +1,6 @@
 import { useKimenTheme } from '@kimen/react-native/theme';
 import { useState } from 'react';
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { copy } from './copy';
 import type { Appearance, ThemeEntry } from './model';
@@ -34,6 +34,7 @@ export function Action({
   selected,
   disabled = false,
   expanded,
+  ref,
 }: {
   readonly label: string;
   readonly onPress: () => void;
@@ -42,13 +43,16 @@ export function Action({
   readonly selected?: boolean;
   readonly disabled?: boolean;
   readonly expanded?: boolean;
+  readonly ref?: Ref<ComponentRef<typeof Pressable>>;
 }) {
   const { tokens, typography } = useKimenTheme();
   const [focused, setFocused] = useState(false);
   const active = checked || selected;
+  const target = tokens['ki-layout-touch-target'];
   const { fontSize, fontWeight, lineHeight } = typography['body-1'];
   return (
     <Pressable
+      ref={ref}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityState={{
@@ -65,7 +69,8 @@ export function Action({
       onPress={onPress}
       style={({ pressed }) => ({
         justifyContent: 'center',
-        minHeight: tokens['ki-button-lg-height'],
+        minHeight: Math.max(target, tokens['ki-button-lg-height'] ?? target),
+        minWidth: target,
         paddingInline: tokens['ki-layout-spacing-lg'],
         paddingBlock: tokens['ki-layout-spacing-sm'],
         borderWidth: tokens['ki-layout-border-width'],

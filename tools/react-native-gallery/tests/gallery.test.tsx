@@ -126,6 +126,28 @@ async function openComponent(tag: string) {
   await fireEvent.press(screen.getByRole('button', { name: tag }));
 }
 
+it.each([
+  ['ki-dialog', 'Confirm changes'],
+  ['ki-drawer', 'Share incident'],
+])('S1 opens and closes %s using a touch target of at least 44 dp', async (tag, heading) => {
+  await render(<Gallery />);
+  await openComponent(tag);
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'compact' }));
+  const opener = () => screen.getByRole('button', { name: copy.open });
+  const style = StyleSheet.flatten(opener().props['style']);
+  expect(style?.minHeight).toBeGreaterThanOrEqual(44);
+  expect(style?.minWidth).toBeGreaterThanOrEqual(44);
+  await fireEvent.press(opener());
+  expect(screen.getByText(heading)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  await act(async () => {
+    await jest.runAllTimersAsync();
+  });
+  expect(screen.queryByText(heading)).toBeNull();
+  expect(opener()).toBeVisible();
+});
+
 it('S2 searches the inventory and S1 opens an example page', async () => {
   await render(<Gallery />);
   await fireEvent.changeText(screen.getByLabelText(copy.search), 'icon button');

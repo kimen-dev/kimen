@@ -3,11 +3,11 @@ import type { KiTableContentProps } from '@kimen/react-native/ki-table';
 import { useKimenTheme } from '@kimen/react-native/theme';
 import type { NativeComponentTag } from '@kimen/react-native/theme';
 import { createElement, useRef, useState } from 'react';
-import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
+import type { ComponentRef, ComponentType, ReactNode } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { components } from '../generated/registry';
-import { GalleryText } from './controls';
+import { Action, GalleryText } from './controls';
 import { copy } from './copy';
 import type { Fixture, FixtureNode } from './model';
 
@@ -68,21 +68,9 @@ function paint(node: Fixture, key: number): ReactNode {
   }
 }
 
-function trigger(
-  label: string,
-  key?: number,
-  onPress?: () => void,
-  ref?: Ref<ComponentRef<typeof Pressable>>,
-) {
+function trigger(label: string, key?: number) {
   return (
-    <Pressable
-      key={key}
-      ref={ref}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      focusable
-    >
+    <Pressable key={key} accessibilityRole="button" accessibilityLabel={label} focusable>
       <GalleryText>{label}</GalleryText>
     </Pressable>
   );
@@ -177,7 +165,7 @@ export function Example({ node }: { readonly node: FixtureNode }) {
     const close = () => setOpen(false);
     return (
       <>
-        {trigger(copy.open, undefined, () => setOpen(true), openerRef)}
+        <Action label={copy.open} onPress={() => setOpen(true)} ref={openerRef} />
         {nativeExample(node, 0, { open, openerRef, onKiClose: close, onKiConfirm: close })}
       </>
     );
