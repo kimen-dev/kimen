@@ -30,14 +30,35 @@ const native = `<main><h1>Settings</h1><nav aria-label="Settings"><ol><li>Accoun
   </section></article><aside>Changes are saved automatically.</aside>
   <table><caption>Preferences</caption><thead><tr><th>Label</th></tr></thead>
   <tbody><tr><td>Topic</td></tr></tbody></table></main>`;
+
+function containsOpeningTag(markup, tag) {
+  const opening = `<${tag}`;
+  for (
+    let start = markup.indexOf(opening);
+    start !== -1;
+    start = markup.indexOf(opening, start + 1)
+  ) {
+    const next = markup[start + opening.length];
+    if (next !== undefined && /[\s>/]/u.test(next)) return true;
+  }
+  return false;
+}
+
 const fixtures = [...tags].map((tag) => {
-  const opening = new RegExp(`<${tag}(?=[\\s>/])`, 'u');
-  const authored = examples.find(([owner, html]) => owner === tag && opening.test(html));
-  const shared = authored ?? examples.find(([, html]) => opening.test(html));
+  const authored = examples.find(([owner, html]) => owner === tag && containsOpeningTag(html, tag));
+  const shared = authored ?? examples.find(([, html]) => containsOpeningTag(html, tag));
   const markup = tag.startsWith('ki-') ? shared?.[1] : native;
-  if (!markup || !opening.test(markup))
+  if (!markup || !containsOpeningTag(markup, tag))
     throw new Error(`Missing a realistic SSR example for ${tag}`);
   return [tag, markup];
+});
+
+test('SSR fixtures match literal opening tag names with a tag boundary', () => {
+  assert.equal(containsOpeningTag('<ki-foo.bar id="demo">', 'ki-foo.bar'), true);
+  assert.equal(containsOpeningTag('<ki-foo-bar>', 'ki-foo.bar'), false);
+  assert.equal(containsOpeningTag('<ki-badge-group><ki-badge/>', 'ki-badge'), true);
+  assert.equal(containsOpeningTag('<ki-badge-group></ki-badge>', 'ki-badge'), false);
+  assert.equal(containsOpeningTag('<ki-badge', 'ki-badge'), false);
 });
 
 test('S14: every catalog and published element example renders as a document and fragment', () => {
@@ -51,6 +72,7 @@ test('S14: every catalog and published element example renders as a document and
     import assert from 'node:assert/strict';
     import { readFileSync } from 'node:fs';
     import { renderToString } from ${JSON.stringify(renderer)};
+    ${containsOpeningTag.toString()}
     const options = { fullDocument: false, serializeShadowRoot: 'declarative-shadow-dom', removeUnusedStyles: false, timeout: 500 };
     const fixtures = JSON.parse(readFileSync(0, 'utf8'));
     const failures = [];
@@ -60,7 +82,7 @@ test('S14: every catalog and published element example renders as a document and
         try {
           const result = await renderToString(input, { ...options, fullDocument });
           assert.deepEqual(result.diagnostics, []);
-          assert.match(result.html, new RegExp('<' + tag + '(?:[ >])', 'u'), tag);
+          assert.ok(containsOpeningTag(result.html, tag), tag);
           if (tag.startsWith('ki-')) assert.ok(result.components.some((component) => component.tag === tag), tag);
         } catch (error) {
           const reasons = error.errors?.map(({ messageText }) => messageText.split('\\n')[0]) ?? [error.message];
