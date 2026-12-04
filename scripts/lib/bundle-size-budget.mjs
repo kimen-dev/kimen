@@ -143,8 +143,7 @@ const BASE_BUDGETS = {
   // its mode values. Pending founder approval.
   // Dropping private foundations measured 18,868 B for onmars and 5,340 B
   // for material3. Their limits add 1% after component allowances.
-  // Orbit measures 1,781 B minified and brotlied. The limit adds 1% headroom.
-  tokenStylesheets: { onmars: 11_747, material3: 5_180, orbit: 1_800, base: 250 },
+  tokenStylesheets: { onmars: 11_747, material3: 5_180, base: 250 },
   // Spec 166's split sheets, approved by the founder on 2026-11-25: the core,
   // a page with ki-button (core and its sheet), the ten-component page of the
   // weight report (core and its fourteen sheets), and a ceiling for every tag
@@ -525,6 +524,12 @@ const NATIVE_AI_COMPOSITES_SHARED_DELTAS = {
   mcpServer: { raw: 283 },
 };
 
+// Spec 294 shares the URL origin boundary with native. With bundled zlib,
+// startup measures 757_279 Brotli bytes. Keep 64 B above that measurement.
+const NATIVE_GENUI_ORIGIN_SHARED_DELTAS = {
+  mcpServer: { brotli: 165 },
+};
+
 // ToolCall disclosure and CodeBlock clipboard changes carry into the MCP bundles.
 // With bundled zlib, MCP Apps measures 1,988,413 B raw and MCP startup measures
 // 4,431,342 B raw and 757,201 B Brotli. Allow 64 B above each overrun.
@@ -583,6 +588,14 @@ const CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS = {
   genuiHost: { raw: 135 },
 };
 
+// Spec 294 merged with I6a (#770), using bundled zlib. MCP Apps measures
+// 356,965 B Brotli, and MCP startup measures 1,049,396 B gzip.
+// Add room only for those overruns, with 64 B above each measurement.
+const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
+  mcpApps: { brotli: 149 },
+  mcpServer: { gzip: 77 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -629,6 +642,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     FORMS_DIALOG_SELECT_SHARED_DELTAS,
     NATIVE_NAVIGATION_C_SHARED_DELTAS,
     NATIVE_AI_COMPOSITES_SHARED_DELTAS,
+    NATIVE_GENUI_ORIGIN_SHARED_DELTAS,
     TOOL_CALL_AND_CLIPBOARD_SHARED_DELTAS,
     TOOL_CALL_DISCLOSURE_SHARED_DELTAS,
     TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS,
@@ -636,6 +650,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
     TEXTAREA_CONVERSATION_FILE_SHARED_DELTAS,
     CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS,
+    NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

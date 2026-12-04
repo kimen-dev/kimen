@@ -150,7 +150,7 @@ function ipv6Ranges(address: string): { ranges: string[]; parts: string[] } | un
   return { ranges, parts };
 }
 
-function ipv6Hostname(address: string): string | undefined {
+export function ipv6Hostname(address: string): string | undefined {
   const parsed = ipv6Ranges(address);
   if (!parsed) return undefined;
   const { ranges, parts } = parsed;
@@ -298,7 +298,7 @@ function normalizeLabel(label: string): string | undefined {
     .normalize('NFC');
 }
 
-function domainHostname(host: string): string | undefined {
+export function domainHostname(host: string): string | undefined {
   let decoded: string;
   try {
     decoded = decodeURIComponent(host);

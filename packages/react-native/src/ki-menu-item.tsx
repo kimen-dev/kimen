@@ -3,6 +3,7 @@ import { menuKeepsOpen, menuSelection } from '#kimen-shared/ki-menu-selection';
 import { use, useId } from 'react';
 import { Text, View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { CompositeAction } from './composite-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { feedbackText } from './feedback-announcement.js';
@@ -105,3 +106,5 @@ export function KiMenuItem(props: KiMenuItemProps) {
     </CompositeAction>
   );
 }
+
+canonicalGenUiViews.set(KiMenuItem, 'ki-menu-item');

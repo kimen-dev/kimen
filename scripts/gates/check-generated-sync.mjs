@@ -38,7 +38,6 @@ const tokens = Object.freeze([
   ...componentTags.map((tag) => `packages/tokens/dist/css/${tag}.css`),
   'packages/tokens/dist/css/tokens.css',
   'packages/tokens/dist/css/tokens.material3.css',
-  'packages/tokens/dist/css/tokens.orbit.css',
   'packages/tokens/generated/theme-checker-data.json',
 ]);
 const catalog = Object.freeze([
@@ -217,6 +216,9 @@ export const generatedGroups = Object.freeze({
     required: Object.freeze([
       ...nativeContracts,
       'packages/react-native/src/generated/shared-paths.json',
+      'packages/react-native/src/generated/genui-map.ts',
+      'packages/react-native/src/generated/genui-all.ts',
+      'packages/react-native/src/generated/genui-inventory.ts',
       'packages/react-native/src/generated/theme-types.ts',
       ...['onmars', 'material3'].flatMap((theme) => [
         `packages/react-native/src/generated/tokens/${theme}.ts`,

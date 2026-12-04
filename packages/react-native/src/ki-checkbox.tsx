@@ -4,6 +4,7 @@ import { getIcon } from '#kimen-shared/icon-registry';
 import { use, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
+import { canonicalGenUiViews } from './genui-registry.js';
 import { markInteractive } from './interactive-mark.js';
 import { SvgXml } from 'react-native-svg';
 
@@ -155,3 +156,5 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
 }
 
 markInteractive(KiCheckbox);
+
+canonicalGenUiViews.set(KiCheckbox, 'ki-checkbox');
