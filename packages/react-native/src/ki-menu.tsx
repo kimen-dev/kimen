@@ -20,6 +20,7 @@ import type { KiMenuProps } from './generated/ki-menu.js';
 import { resolveKiMenuProps } from './generated/ki-menu.js';
 import type { KiMenuGroupProps } from './generated/ki-menu-group.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
+import { markGroupedAnchor } from './grouped-control.js';
 import { KiMenuGroup } from './ki-menu-group.js';
 import { KiMenuItem } from './ki-menu-item.js';
 import type { MenuRowState, RegisterMenuRow } from './menu-row-owner.js';
@@ -279,3 +280,5 @@ export function KiMenu(props: KiMenuProps) {
     </>
   );
 }
+
+markGroupedAnchor(KiMenu, 'anchor');

@@ -334,18 +334,18 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
-| S2 | Adapted | Release or losing focus clears the touch preview. |
+| S1 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
+| S2 | Adapted | Releasing the held trigger or moving hardware focus dismisses the corresponding preview. |
 | S3 | Applies | Unknown placement values fall back to the default. |
 | S12 | Not applicable | The touch bubble is supplementary and receives no pointer input. |
 | S13 | Applies | An empty label never shows a tooltip. |
 | S14 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |
-| S4 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
+| S4 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
 | S5 | Adapted | iOS hardware Escape is unavailable in the pure-JavaScript baseline. Release or move focus to dismiss the preview. |
-| S6 | Adapted | Release or losing focus clears the touch preview. |
+| S6 | Adapted | Releasing the held trigger or moving hardware focus dismisses the corresponding preview. |
 | S15 | Not applicable | A touch bubble has no page-wide keyboard shortcut. |
 | S16 | Not applicable | A touch bubble has no global keyboard listener that can intercept a dialog dismissal. |
-| S7 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
+| S7 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
 | S8 | Adapted | The duplicate visual preview stays out of the accessibility tree. The trigger owns the hint. |
 | S9 | Applies | A second theme restyles the tooltip through tokens alone. |
 | S10 | Applies | The tooltip honors a forced dark scheme. |

@@ -192,8 +192,9 @@ function IncidentEditor() {
   through `closeLabel`. Use the `ki-tooltip` token group alongside `ki-popover`
   for rich appearance. A plain toggletip stays inline and its trigger toggles
   it closed. A plain tooltip receives its trigger as children
-  and a supplementary `label`. Its long press reveals the preview and a
-  normal tap runs the original action. For a rich tooltip, pass the trigger
+  and a supplementary `label`. Hardware focus or a long press reveals the
+  preview. A tap runs the original action. The tooltip also accepts a
+  `KiButton` or `KiIconButton` trigger. For a rich tooltip, pass the trigger
   through `for` and supply `heading` and direct text children.
 - **Pressable actions and popover triggers** are independently accessible.
   React Native delivers their `onPress` events through Pressability. An

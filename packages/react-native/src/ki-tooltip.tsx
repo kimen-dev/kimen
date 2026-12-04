@@ -1,11 +1,12 @@
 import { parseDelay } from '#kimen-shared/ki-tooltip-delay';
 import { normalizePlacement } from '#kimen-shared/ki-tooltip-position';
 import { readRichTooltipText } from '#kimen-shared/ki-tooltip-rich-text';
-import { Children, useEffect, useRef, useState } from 'react';
+import { Children, use, useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Text, View, useWindowDimensions } from 'react-native';
 
 import type { KiTooltipProps } from './generated/ki-tooltip.js';
 import { resolveKiTooltipProps } from './generated/ki-tooltip.js';
+import { GroupedAnchorPresentation, markGroupedAnchor } from './grouped-control.js';
 import { inlineAnchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import { OverlayArrow } from './overlay-arrow.js';
 import { useOverlayMotion } from './overlay-motion.js';
@@ -18,7 +19,10 @@ export function KiTooltip(props: KiTooltipProps) {
   const { children, for: external, heading, label, placement } = resolveKiTooltipProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-tooltip');
   const { width, height } = useWindowDimensions();
+  const group = use(GroupedAnchorPresentation);
+  const joined = group && group.anchor === (external ?? children) && group.presentation.joined;
   const [held, setHeld] = useState(false);
+  const [focused, setFocused] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const title = heading?.trim();
   const rich = external != null;
@@ -32,7 +36,7 @@ export function KiTooltip(props: KiTooltipProps) {
       )
     : label.trim();
   const hint = rich ? title && [title, text].filter(Boolean).join(' ') : text;
-  const open = Boolean(hint && held);
+  const open = Boolean(hint && (focused || held));
   const { present, opacity } = useOverlayMotion(
     open,
     reducedMotion,
@@ -72,6 +76,7 @@ export function KiTooltip(props: KiTooltipProps) {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       cancelHide();
       setHeld(false);
+      setFocused(false);
       return true;
     });
     return () => {
@@ -80,11 +85,30 @@ export function KiTooltip(props: KiTooltipProps) {
   }, [open]);
 
   return (
-    <View pointerEvents="box-none" style={{ direction, alignSelf: 'flex-start' }}>
+    <View
+      pointerEvents="box-none"
+      style={{
+        direction,
+        alignSelf: joined ? 'stretch' : 'flex-start',
+        flexGrow: joined ? 1 : undefined,
+      }}
+    >
       <OverlayTrigger
         anchorRef={anchor.ref}
         onLayout={anchor.measure}
         hint={hint === '' ? undefined : hint}
+        onFocus={
+          hint
+            ? () => {
+                setFocused(true);
+              }
+            : undefined
+        }
+        onBlur={() => {
+          cancelHide();
+          setFocused(false);
+          setHeld(false);
+        }}
         delayLongPress={parseDelay(`${String(tokens['ki-tooltip-show-delay'])}ms`)}
         onHold={
           hint
@@ -174,3 +198,5 @@ export function KiTooltip(props: KiTooltipProps) {
     </View>
   );
 }
+
+markGroupedAnchor(KiTooltip, 'children');

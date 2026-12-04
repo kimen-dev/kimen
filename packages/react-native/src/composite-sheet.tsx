@@ -9,6 +9,8 @@ import type { Frame } from './overlay-anchor.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import { CompositeAction } from './composite-action.js';
+import { isOverlayControl } from './overlay-control.js';
+import { feedbackText } from './feedback-announcement.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
@@ -66,7 +68,11 @@ export function CompositeSheet({
     tokens['ki-motion-duration-fast'],
     tokens['ki-motion-easing-standard'],
   );
-  const external = isValidElement<{ accessibilityLabel?: string }>(trigger);
+  const external = isValidElement<{
+    accessibilityLabel?: string;
+    label?: string;
+    children?: ReactNode;
+  }>(trigger);
   const ownRef = useRef<OverlayFocusTarget>(null);
   const [anchorReady, setAnchorReady] = useState(false);
   const awaitingAnchor = useRef(false);
@@ -130,7 +136,13 @@ export function CompositeSheet({
     closing.current = true;
     setOpen(false);
   };
-  const name = label ?? (external ? trigger.props.accessibilityLabel : undefined);
+  const anchorName = external
+    ? (trigger.props.accessibilityLabel ??
+      (isOverlayControl(trigger.type)
+        ? (trigger.props.label ?? feedbackText(trigger.props.children))
+        : undefined))
+    : undefined;
+  const name = label ?? anchorName;
 
   return (
     <>

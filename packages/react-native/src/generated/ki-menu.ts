@@ -15,7 +15,7 @@ export interface KiMenuSelectDetail {
  */
 export interface KiMenuProps {
   /**
-   * Pass a native Pressable as the menu invoker. An omitted or empty anchor presents the menu as a bottom sheet when open.
+   * Pass a native Pressable, KiButton, or KiIconButton as the menu invoker. An omitted or empty anchor presents the menu as a bottom sheet when open.
    *
    * @defaultValue ''
    */
