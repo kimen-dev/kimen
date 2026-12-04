@@ -282,7 +282,7 @@ it('S3: renders the steps configured by the workflow example on load', async () 
   expect(await commands.auditDocExample(workflow.html, verifySteps)).toEqual([]);
 });
 
-it('S1 S2: guides/your-components offers an upgraded disclosure and projects authored slots', async () => {
+it('S1 S2 S3: guides/your-components upgrades, projects slots and audits expanded disclosures', async () => {
   const disclosure = examples.find(({ file }) => file.endsWith('/guides/your-components.mdx'));
   if (!disclosure) throw new Error('Missing consumer disclosure example');
 
@@ -307,6 +307,14 @@ it('S1 S2: guides/your-components offers an upgraded disclosure and projects aut
     }
     if (Object.keys(entry.slots).some((name) => !projectedNames.has(name))) {
       throw new Error('The authored disclosure must exercise each declared slot');
+    }
+
+    for (const surface of [standardSurface, restrictedSurface]) {
+      const details = surface.firstElementChild.shadowRoot.querySelector('details');
+      const content = details.querySelector('slot:not([name])').parentElement;
+      if (content.getClientRects().length) throw new Error('Closed disclosure content has a painted box');
+      details.open = true;
+      if (!content.getClientRects().length) throw new Error('Expanded disclosure content is missing');
     }
   `;
   expect(

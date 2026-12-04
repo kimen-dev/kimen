@@ -28,7 +28,9 @@ registration, ship native controls or links in the initial markup.
 
 Use your own CSS custom properties for component styling and derive them
 from Kimen’s [public tokens](/docs/tokens/reference/). Here the background
-alias resolves on the custom element so it follows the nearest theme. Draw
+alias resolves on the custom element so it follows the nearest theme. Use
+solid surface tokens behind text and put the default slot in its own block
+so plain text has a clear background when the disclosure opens. Draw
 focus on the actual keyboard target with the shared focus tokens. Keep
 transitions optional with `prefers-reduced-motion` and preserve visible
 state changes in both modes. See [Your theme with Kimen](/docs/guides/your-theme/).
@@ -45,7 +47,7 @@ Use component sheets when the page also uses the corresponding Kimen tags.
   }
 
   example-disclosure[emphasis='strong'] {
-    --example-disclosure-background: var(--ki-surface-primary-tint);
+    --example-disclosure-background: var(--ki-surface-primary-low-em);
   }
 
   example-disclosure:not(:defined) > [slot='label'] {
@@ -112,6 +114,8 @@ class ExampleDisclosure extends HTMLElement {
           min-block-size: var(--ki-density-target-min);
           font-weight: var(--ki-typography-weight-body-semibold);
         }
+        details:not([open]) > :not(summary) { display: none; }
+        a { color: inherit; }
         summary:focus-visible, a:focus-visible {
           outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
           outline-offset: var(--ki-focus-ring-offset);
@@ -123,7 +127,7 @@ class ExampleDisclosure extends HTMLElement {
       </style>
       <details>
         <summary><slot name="label"></slot></summary>
-        <slot></slot>
+        <div><slot></slot></div>
         <a hidden>Read the delivery policy</a>
       </details>`;
   }
