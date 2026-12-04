@@ -75,12 +75,13 @@ Feature: Input
     Then <outcome>
 
     Examples:
-      | action                                      | outcome                                     |
-      | an enabled default submit button           | the default button receives a click         |
-      | a disabled default and a later submit button | the form stays unsubmitted                  |
-      | a submit button in a disabled fieldset     | the form stays unsubmitted                  |
-      | a disabled Kimen submit button on its own  | the form stays unsubmitted                  |
-      | no submit button                           | the form submits                            |
+      | action                                         | outcome                              |
+      | an enabled default submit button               | the default button receives a click  |
+      | a disabled default and a later submit button   | the form stays unsubmitted           |
+      | a submit button in a disabled fieldset         | the form stays unsubmitted           |
+      | a disabled Kimen submit button on its own      | the form stays unsubmitted           |
+      | no submit button and no other text-entry field | the form submits without a submitter |
+      | no submit button and a second text-entry field | the form submits without a submitter |
 
   # S22
   Scenario: The keyboard reaches a readonly field with visible focus

@@ -266,12 +266,13 @@ Feature: Input
     Then <outcome>
 
     Examples:
-      | action                                      | outcome                                     |
-      | an enabled default submit button           | the default button receives a click         |
-      | a disabled default and a later submit button | the form stays unsubmitted                  |
-      | a submit button in a disabled fieldset     | the form stays unsubmitted                  |
-      | a disabled Kimen submit button on its own  | the form stays unsubmitted                  |
-      | no submit button                           | the form submits                            |
+      | action                                         | outcome                              |
+      | an enabled default submit button               | the default button receives a click  |
+      | a disabled default and a later submit button   | the form stays unsubmitted           |
+      | a submit button in a disabled fieldset         | the form stays unsubmitted           |
+      | a disabled Kimen submit button on its own      | the form stays unsubmitted           |
+      | no submit button and no other text-entry field | the form submits without a submitter |
+      | no submit button and a second text-entry field | the form submits without a submitter |
 
   # S22
   Scenario: The keyboard reaches a readonly field with visible focus
@@ -466,10 +467,14 @@ Feature: Input
   to assistive technology (native parity).
 - **FR-007**: The input MUST participate in native forms (form-associated,
   002 ElementInternals pattern): its `name`/`value` pair submits with the
-  form, pressing Enter inside the field submits the form (implicit
-  submission), form reset restores the declared initial value, and
+  form, pressing Enter inside the field follows the default action in S8,
+  form reset restores the declared initial value, and
   disabling an enclosing fieldset or form removes it from the submitted
-  data.
+  data. With no owned submit button, `ki-input` calls `requestSubmit()`
+  without a submitter even when the form has several text-entry fields.
+  [Native HTML implicit submission](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission)
+  stops in a form with no submit button and more than one owned input that
+  blocks implicit submission.
 - **FR-008**: The input MUST support constraint validation with full
   native parity: the entry control's native validity is mirrored to the
   form, so an empty `required` field and a value mismatching its declared

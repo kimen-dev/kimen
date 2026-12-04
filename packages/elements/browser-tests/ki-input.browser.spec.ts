@@ -663,6 +663,32 @@ describe('ki-input in a real browser', () => {
     expect(submissions).toBe(1);
   });
 
+  it.each([true, false])(
+    'S8 preserves the no-button path with a second text-entry field (native: %s)',
+    async (native) => {
+      cleanup();
+      const form = document.createElement('form');
+      document.body.append(form);
+      const input = native
+        ? form.appendChild(document.createElement('input'))
+        : requireInput(await mount({ label: 'Email', name: 'email' }, form));
+      const email = document.createElement('input');
+      email.type = 'email';
+      email.setAttribute('aria-label', 'Backup email');
+      form.append(email);
+
+      const submitters: (HTMLElement | null)[] = [];
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        submitters.push(event.submitter);
+      });
+      input.focus();
+      await userEvent.keyboard('{Enter}');
+
+      expect(submitters).toEqual(native ? [] : [null]);
+    },
+  );
+
   it.each([
     { state: 'disabled', action: '<button id="save" disabled>Save</button>', submits: false },
     {
