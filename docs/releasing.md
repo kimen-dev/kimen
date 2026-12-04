@@ -1,31 +1,32 @@
 # Releasing Kimen
 
-Kimen publishes ten packages from one immutable `release-candidate-v1`
+Kimen publishes its packages from one immutable `release-candidate-v1`
 archive. Validation builds the bytes once. Browser jobs and the publisher
 consume that artifact. Versioning and GitHub writes happen in separate jobs
 before publication.
 
 ## Publication scope
 
-Every release publishes the ten packages at a single fixed version, in this
+Every release publishes these packages at a single fixed version, in this
 order, which is also the order the candidate records them in:
 
 1. `@kimen/elements`
 2. `@kimen/tokens`
-3. `@kimen/mcp-server`
-4. `@kimen/catalog`
-5. `@kimen/emitter`
-6. `@kimen/adapter-a2ui`
-7. `@kimen/adapter-mcp-apps`
-8. `@kimen/react`
-9. `@kimen/vue`
-10. `@kimen/angular`
+3. `@kimen/animation`
+4. `@kimen/mcp-server`
+5. `@kimen/catalog`
+6. `@kimen/emitter`
+7. `@kimen/adapter-a2ui`
+8. `@kimen/adapter-mcp-apps`
+9. `@kimen/react`
+10. `@kimen/vue`
+11. `@kimen/angular`
 
 `scripts/release/release-plan.mjs` (`releasePackages`) and `nx.json`
 (`release.projects`) declare the set. A package comes after every release
 package it needs at runtime, so a publication that stops partway never
-leaves a published package pointing at a missing one. The first three
-first reached npm at `0.1.1`; the generative UI packages (catalog, emitter
+leaves a published package pointing at a missing one. Elements, Tokens and
+MCP Server first reached npm at `0.1.1`. The generative UI packages (catalog, emitter
 and both adapters) and the framework wrappers joined at `0.2.1`. A scope
 change updates the release-candidate contract, workflow tests and this
 document together. Every workspace package outside the set is
@@ -153,7 +154,7 @@ and runs both packed consumers on that archive. To repeat the tarball gate
 after a build, pass an unused output directory and the prepared cache:
 
 ```sh
-bash scripts/gates/gates-tarballs.sh --offline "$output" "$cache"
+bash scripts/gates/cache-env.sh -- bash scripts/gates/gates-tarballs.sh --offline "$output" "$cache"
 ```
 
 The Node smoke uses stock npm in offline mode and adds the verified local
@@ -199,7 +200,7 @@ tagging verifies them (`adapterVersionPaths`).
 |---|---|---|---|---|
 | Dry run | Manual `release` workflow dispatch at the revision to validate | Current exact versions; `private: true` is accepted | Read-only repository token; no OIDC publisher runs | Core, candidate, independent verification, Chromium/Firefox/WebKit (four shards each) and the capability binding all execute; nothing is published |
 | Nightly dry run | The `release` schedule, 05:41 UTC, on the latest commit of `main` | As for a dry run | As for a dry run; `publish` also requires a tag ref, and GitHub runs a schedule on the default branch only | The same jobs as a dry run; nothing is published |
-| Release | The release App pushes an annotated `vX.Y.Z` tag after the release PR is merged | All ten packages are version `X.Y.Z`, `private: false`, and carry exact repository metadata | Only `publish`, after every validation job, receives `id-token: write` in the protected `npm` environment | Missing versions publish; byte-identical existing versions are skipped |
+| Release | The release App pushes an annotated `vX.Y.Z` tag after the release PR is merged | All release packages are version `X.Y.Z`, `private: false`, and carry exact repository metadata | Only `publish`, after every validation job, receives `id-token: write` in the protected `npm` environment | Missing versions publish; byte-identical existing versions are skipped |
 
 Dry run never creates tags, changes versions or carries dormant publication
 authority. A non-tag dispatch always emits a manifest whose `mode` is
@@ -247,7 +248,7 @@ night blocks no pull request and no merge group.
    raises the minor version before `1.0.0` and the major version thereafter.
 2. For a release-worthy change, the dedicated App opens or refreshes one
    pull request on `release/next`, titled `chore(release): vX.Y.Z`. The PR
-   sets all ten package versions and flips `private: false` where needed.
+   sets every release package version and flips `private: false` where needed.
    It writes the same version into the three agent plugin manifests under
    `plugins/kimen/`, because an installed plugin refreshes only when its
    version moves, and into the adapter versioned files. It preserves the required `repository` metadata. It adds a dated workspace changelog
@@ -260,7 +261,7 @@ night blocks no pull request and no merge group.
    keeping its title as the commit title: `release-tag.yml` only runs for a
    push whose commit title starts with `chore(release): v`.
    `release-tag.yml` verifies that the PR merged at the exact pushed commit
-   and that all ten package versions, the plugin manifests and the
+   and that all release package versions, the plugin manifests and the
    adapter versioned files match its
    title. It pushes an annotated `vX.Y.Z` tag on that commit and creates the
    GitHub Release from that version's changelog entry. A retry can complete missing GitHub Release
@@ -318,7 +319,7 @@ first release PR that includes it.
 3. Create the GitHub environment `npm` and choose its deployment policy.
    Require founder approval to review each publication, or leave approval
    disabled for fully automatic publication after the release PR merges.
-4. Configure a separate npm trusted publisher for each of the ten names.
+4. Configure a separate npm trusted publisher for each release package.
    Use repository `kimen-dev/kimen`, workflow `release.yml` and environment
    `npm`. Do this last, when the first release PR that includes the name is
    green and ready to merge. npm expires a new configuration after two
@@ -332,8 +333,8 @@ of Actions. For the external steps, see the
 ## Immutable handoff and authority boundaries
 
 `validate-core` has `contents: read`, runs the frozen deterministic core gates
-(`scripts/gates/gates-core.sh`) and the packaging contract, packs the exact
-ten packages, smokes them in clean consumers and uploads one
+(`scripts/gates/gates-core.sh`) and the packaging contract, packs the release
+packages, smokes them in clean consumers and uploads one
 non-overwriting artifact. It exports the GitHub
 artifact ID/digest plus an independently computed SHA-256 of `candidate.tar`,
 and keeps its current-run gate evidence as a separate artifact.
