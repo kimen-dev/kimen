@@ -2,10 +2,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createFragment } from '@stencil/core/mock-doc';
-import { catalogStructure } from '../../catalog/src/generated/catalog-structure.ts';
 import { renderToString } from '../dist/hydrate/index.mjs';
 import { documentedExamples, exampleFixtures } from './ssr-example-fixtures.mjs';
 
+// Load the generated inventory at test runtime. The catalog build depends on Elements.
+const catalogSource = new URL('../../catalog/src/generated/catalog-structure.ts', import.meta.url);
+const { catalogStructure } = await import(catalogSource.href);
 const inventory = JSON.parse(readFileSync(new URL('../generated/docs.json', import.meta.url)));
 const options = {
   serializeShadowRoot: 'declarative-shadow-dom',
