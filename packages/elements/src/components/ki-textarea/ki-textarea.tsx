@@ -380,13 +380,34 @@ export class KiTextarea {
     this.syncValidity();
   }
 
+  componentWillLoad(): void {
+    if (!Build.isBrowser) return;
+    const field = this.host.shadowRoot?.querySelector('textarea');
+    // A pending edit belongs to the existing native node. A newer explicit
+    // value still takes precedence over the default from the server.
+    if (
+      field?.defaultValue === this.withNativeNewlines(this.value) &&
+      field.value !== field.defaultValue
+    ) {
+      this.customErrorWithdrawn = true;
+      this.value = field.value;
+    }
+  }
+
   componentDidLoad(): void {
+    if (!Build.isBrowser) {
+      // The HTML parser consumes one LF after the opening textarea tag.
+      const value = this.withNativeNewlines(this.value);
+      if (this.textarea) this.textarea.textContent = value.startsWith('\n') ? '\n' + value : value;
+      return;
+    }
     this.syncTextareaValue();
     this.syncFormValue();
     this.syncValidity();
   }
 
   componentDidRender(): void {
+    if (!Build.isBrowser) return;
     this.syncTextareaValue();
     this.syncValidity();
   }
@@ -573,7 +594,7 @@ export class KiTextarea {
             }}
             part="textarea"
             id={this.controlId}
-            value={this.value}
+            value={Build.isBrowser ? this.value : undefined}
             rows={this.normalizedRows}
             {...(minimum === undefined ? {} : { minlength: minimum })}
             required={this.required}

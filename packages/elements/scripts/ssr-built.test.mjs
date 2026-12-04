@@ -101,3 +101,20 @@ test('S14: declarative Filter Bar choices render without the browser registry', 
   assert.ok(components.some(({ tag }) => tag === 'ki-segmented-control'));
   assert.match(html, /24 results/u);
 });
+
+test('S16: a textarea initializes from text, including whitespace and a leading newline', async () => {
+  for (const [attribute, expected] of [
+    ['Original notes', 'Original notes'],
+    ['&#10;&#9; ', '\n\t '],
+  ]) {
+    const { html } = await renderToString(
+      `<ki-textarea label="Notes" value="${attribute}"></ki-textarea>`,
+      options,
+    );
+    const field = createFragment(html)
+      .querySelector('ki-textarea template')
+      .content.querySelector('textarea');
+    assert.equal(field.textContent, expected);
+    assert.ok(!field.hasAttribute('value'));
+  }
+});

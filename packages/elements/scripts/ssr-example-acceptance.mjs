@@ -38,6 +38,50 @@ function assertAuthoredErrors(authored, output) {
   }
 }
 
+const nativeValueFields = {
+  'ki-input': 'input',
+  'ki-textarea': 'textarea',
+  'ki-code-input': 'input',
+  'ki-switch': 'input',
+  'ki-checkbox': 'input',
+};
+
+function assertFieldDefaults(authored, output) {
+  for (const [tag, selector] of Object.entries(nativeValueFields)) {
+    const hosts = output.querySelectorAll(tag);
+    for (const [index, control] of authored.querySelectorAll(tag).entries()) {
+      if (!control.hasAttribute('value') && !control.hasAttribute('checked')) continue;
+      const field = hosts[index]?.querySelector('template')?.content.querySelector(selector);
+      assert.ok(field, tag);
+      if (control.hasAttribute('value')) {
+        const value = control.getAttribute('value').replace(/\r\n?/gu, '\n');
+        assert.equal(
+          selector === 'textarea' ? field.textContent : field.getAttribute('value'),
+          value,
+          tag,
+        );
+      }
+      if (control.hasAttribute('checked')) {
+        assert.equal(
+          field.hasAttribute('checked'),
+          control.getAttribute('checked') !== 'false',
+          tag,
+        );
+      }
+    }
+  }
+
+  for (const selector of ['input[value]', 'textarea', 'option[selected]']) {
+    const fields = output.querySelectorAll(selector);
+    for (const [index, control] of authored.querySelectorAll(selector).entries()) {
+      const field = fields[index];
+      assert.ok(field, selector);
+      assert.equal(field.getAttribute('value'), control.getAttribute('value'), selector);
+      assert.equal(field.textContent, control.textContent, selector);
+    }
+  }
+}
+
 for (const { name, markup } of exampleFixtures) {
   const tags = new Set(
     Array.from(createFragment(markup).querySelectorAll('*'), (node) => node.localName),
@@ -50,6 +94,7 @@ for (const { name, markup } of exampleFixtures) {
       assert.deepEqual(result.diagnostics, []);
       const output = createFragment(result.html);
       assertAuthoredErrors(authored, output);
+      assertFieldDefaults(authored, output);
       for (const tag of tags) {
         if (tag.startsWith('ki-')) {
           assert.ok(

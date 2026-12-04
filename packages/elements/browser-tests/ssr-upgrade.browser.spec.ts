@@ -231,3 +231,39 @@ it.each([
 ] as const)('S16: an open drawer is readable in %s mode (modal: %s)', async (mode, modal) => {
   expect(await commands.ssrOpenDrawer(mode, modal)).toEqual([]);
 });
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrTextarea: (mode: 'disabled' | 'delayed') => Promise<{
+      initial: string[];
+      edited: {
+        sameNode: boolean;
+        focused: boolean;
+        value: string;
+        selection: number[];
+        submitted: FormDataEntryValue | null;
+      } | null;
+      errors: string[];
+    }>;
+  }
+}
+
+it.each(['disabled', 'delayed'] as const)(
+  'S17: a saved textarea value remains editable in %s mode',
+  async (mode) => {
+    expect(await commands.ssrTextarea(mode)).toEqual({
+      initial: ['Original notes', '\n\t '],
+      edited:
+        mode === 'delayed'
+          ? {
+              sameNode: true,
+              focused: true,
+              value: 'Early edit',
+              selection: [1, 5],
+              submitted: 'Early edit',
+            }
+          : null,
+      errors: [],
+    });
+  },
+);

@@ -104,6 +104,15 @@ defineCustomElement();
 document.getElementById('script-sentinel').textContent = 'Enhanced';`;
 
 export const browserFixtures = {
+  textarea: {
+    document: fixtureDocument(
+      'textarea',
+      '<form><ki-textarea label="Notes" name="notes" value="Original notes"></ki-textarea><ki-textarea label="Whitespace" value="&#10;&#9; "></ki-textarea></form>',
+    ),
+    registration: `${lazyRegistration}
+await document.querySelector('ki-textarea').componentOnReady();
+document.getElementById('script-sentinel').setAttribute('data-ready', '');`,
+  },
   transcript: {
     document: fixtureDocument('transcript', '<ki-transcript src="/demo.vtt"></ki-transcript>'),
     registration: lazyRegistration,
