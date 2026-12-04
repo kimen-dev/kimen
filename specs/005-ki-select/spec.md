@@ -482,7 +482,7 @@ Feature: Select
   the trigger while no option is selected. There are no hardcoded
   user-visible strings; label and placeholder are application-provided.
 - **FR-004**: The select MUST expose a `value` attribute/property: reading
-  returns the selected option's value, or the empty string when there is no
+  returns the current choice's submitted value, or the empty string when there is no
   selection; writing selects the first matching option. A value matching no
   option — whether declared, written programmatically, or left dangling
   after `ki-option` children change — MUST fall back to no selection (the
