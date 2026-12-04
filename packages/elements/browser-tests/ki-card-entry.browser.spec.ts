@@ -2,7 +2,7 @@
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import axe from 'axe-core';
-import { afterAll, assert, beforeAll, expect, it } from 'vitest';
+import { afterAll, assert, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { defineCustomElement as defineButton } from '../dist/components/ki-button.js';
@@ -34,9 +34,11 @@ beforeAll(async () => {
   probe.style.cssText = 'position:fixed;inline-size:0;block-size:0;overflow:clip;visibility:hidden';
   probe.innerHTML = '<ki-card><ki-button>Motion witness</ki-button></ki-card>';
   document.body.append(probe);
-  await expect
-    .poll(() => probe.querySelector('ki-button')?.shadowRoot?.querySelector('[part="button"]'))
-    .toBeTruthy();
+  // expect.poll only runs inside a test; wait for the witness render here.
+  await vi.waitUntil(
+    () => probe.querySelector('ki-button')?.shadowRoot?.querySelector('[part="button"]'),
+    { timeout: 5_000 },
+  );
 });
 
 afterAll(() => {
