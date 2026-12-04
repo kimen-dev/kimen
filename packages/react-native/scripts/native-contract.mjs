@@ -346,6 +346,10 @@ function generateComponent(tag, definition, stencil, entry) {
       'Called once when the app or assistive technology activates the control.',
     ],
     accessibilityHint: ['string', 'Additional accessibility information for the control.'],
+    writeClipboard: [
+      '(value: string) => void | Promise<void>',
+      'Application-owned clipboard write. Throw or reject to report a failed copy.',
+    ],
     openerRef: [
       'RefObject<ComponentRef<typeof View> | null>',
       'Ref to the native control that opened the modal.',
@@ -419,6 +423,28 @@ function generateComponent(tag, definition, stencil, entry) {
       'Accessible name of the earlier reply action disclosure.',
       '"Show reply actions"',
     ],
+    scrollExtent: ['number', 'Maximum vertical scroll offset in dp.'],
+    overflowLabel: ['string', 'Accessible label for the overflow action.', '"More actions"'],
+    wizardStepRef: [
+      'Ref<{ validate: () => Promise<boolean>; focusStep: (invalid?: boolean) => Promise<void>; getFormData: () => Promise<readonly (readonly [string, string | number | boolean | { name: string; type: string; size: number; uri: string }])[]> }>',
+      'Ref to the native step controller.',
+    ],
+    citationSources: [
+      'readonly { id: string; sourceTitle: string; href?: string; snippet?: string }[]',
+      'References declared within this answer.',
+    ],
+    citationOrder: ['readonly string[]', 'Cited reference IDs in reading order.'],
+    onOpen: ['(detail: { name: string }) => void', 'Request that the host open this file.'],
+    openLabel: ['string', 'Accessible open action, followed by the file name.', '"Open"'],
+    currentTime: ['number', 'Playback position in seconds, supplied by the host.'],
+    loadCaptions: [
+      '(source: string, signal: AbortSignal) => string | Promise<string>',
+      'Read an authorized WebVTT source. Cancel pending work when the signal is aborted.',
+    ],
+    allowedOrigins: [
+      'readonly string[]',
+      'Allowed canonical HTTP(S) origins for Markdown links and images. An empty list blocks all destinations.',
+    ],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
   for (const field of hostMembersUsed) {
@@ -439,7 +465,9 @@ function generateComponent(tag, definition, stencil, entry) {
   const reactTypes = [
     ...(result.includes(': ReactNode;') ? ['ReactNode'] : []),
     ...(opener ? ['ComponentRef', 'RefObject'] : []),
-    ...(hostMembersUsed.some((field) => field === 'formRef' || field === 'carouselRef')
+    ...(hostMembersUsed.some(
+      (field) => field === 'formRef' || field === 'carouselRef' || field === 'wizardStepRef',
+    )
       ? ['Ref']
       : []),
   ];

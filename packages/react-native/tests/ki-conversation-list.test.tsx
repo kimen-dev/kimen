@@ -9,7 +9,14 @@ import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Platform } from 'react-native';
 import { state } from './support.js';
-import { action, modal, modalContainer, mockScreenReaderTarget } from './overlay-support.js';
+import {
+  action,
+  layout,
+  measureFrames,
+  modal,
+  modalContainer,
+  mockScreenReaderTarget,
+} from './overlay-support.js';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 
 const items = [
@@ -84,6 +91,9 @@ it('S6 S7 cancels or confirms the row deletion and applies the surface override'
 
 it('S5 S6 focuses the first row command and returns to the opener on iOS Accessibility Escape', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
+  measureFrames().mockImplementation((callback) => {
+    callback(10, 10, 44, 44);
+  });
   const native = jest.requireActual<{ findNodeHandle: unknown }>('react-native');
   jest.spyOn(native, 'findNodeHandle', 'get').mockReturnValue((target: unknown) => {
     const label = (target as { props?: { accessibilityLabel?: string } } | undefined)?.props
@@ -94,6 +104,8 @@ it('S5 S6 focuses the first row command and returns to the opener on iOS Accessi
   await renderNavigation(<KiConversationList items={items} />, groups, noMotion);
   await fireEvent.press(action('Options for Release notes'));
   await fireEvent(modal(), 'show');
+  expect(focus).not.toHaveBeenCalled();
+  await fireEvent(screen.getByTestId('kimen-composite-sheet'), 'layout', layout(110, 75));
   expect(focus).toHaveBeenLastCalledWith(485);
 
   const dismiss = modal().props.onDismiss as () => void;

@@ -40,8 +40,14 @@
       "#kimen-shared/keyboard-intent": [
         "../../../elements/src/utils/keyboard-intent.ts"
       ],
+      "#kimen-shared/ki-ai-label-provenance": [
+        "../../../elements/src/components/ki-ai-label/ki-ai-label.provenance.ts"
+      ],
       "#kimen-shared/ki-alert-tone": [
         "../../../elements/src/components/ki-alert/ki-alert.tone.ts"
+      ],
+      "#kimen-shared/ki-audio-media": [
+        "../../../elements/src/components/ki-audio/ki-audio.media.ts"
       ],
       "#kimen-shared/ki-avatar-group-roster": [
         "../../../elements/src/components/ki-avatar-group/ki-avatar-group.roster.ts"
@@ -66,6 +72,9 @@
       ],
       "#kimen-shared/ki-chip-group-keyboard": [
         "../../../elements/src/components/ki-chip-group/ki-chip-group.keyboard.ts"
+      ],
+      "#kimen-shared/ki-citation-disclosure": [
+        "../../../elements/src/components/ki-citation/ki-citation.disclosure.ts"
       ],
       "#kimen-shared/ki-code-block-behavior": [
         "../../../elements/src/components/ki-code-block/ki-code-block.behavior.ts"
@@ -118,6 +127,9 @@
       "#kimen-shared/ki-fab-scroll": [
         "../../../elements/src/components/ki-fab/ki-fab.scroll.ts"
       ],
+      "#kimen-shared/ki-file-card-format": [
+        "../../../elements/src/components/ki-file-card/ki-file-card.format.ts"
+      ],
       "#kimen-shared/ki-filter-bar-state": [
         "../../../elements/src/components/ki-filter-bar/ki-filter-bar.state.ts"
       ],
@@ -138,6 +150,15 @@
       ],
       "#kimen-shared/ki-indicator-position": [
         "../../../elements/src/components/ki-indicator/ki-indicator.position.ts"
+      ],
+      "#kimen-shared/ki-markdown-behavior": [
+        "../../../elements/src/components/ki-markdown/ki-markdown.behavior.ts"
+      ],
+      "#kimen-shared/ki-markdown-inline": [
+        "../../../elements/src/components/ki-markdown/ki-markdown.inline.ts"
+      ],
+      "#kimen-shared/ki-markdown-routing": [
+        "../../../elements/src/components/ki-markdown/ki-markdown.routing.ts"
       ],
       "#kimen-shared/ki-menu-selection": [
         "../../../elements/src/components/ki-menu/ki-menu.selection.ts"
@@ -262,6 +283,12 @@
       "#kimen-shared/ki-tool-call-duration": [
         "../../../elements/src/components/ki-tool-call/ki-tool-call.duration.ts"
       ],
+      "#kimen-shared/ki-toolbar-layout": [
+        "../../../elements/src/components/ki-toolbar/ki-toolbar.layout.ts"
+      ],
+      "#kimen-shared/ki-toolbar-scroll": [
+        "../../../elements/src/components/ki-toolbar/ki-toolbar.scroll.ts"
+      ],
       "#kimen-shared/ki-tooltip-delay": [
         "../../../elements/src/components/ki-tooltip/ki-tooltip.delay.ts"
       ],
@@ -271,11 +298,23 @@
       "#kimen-shared/ki-tooltip-rich-text": [
         "../../../elements/src/components/ki-tooltip/ki-tooltip.rich-text.ts"
       ],
+      "#kimen-shared/ki-transcript-model": [
+        "../../../elements/src/components/ki-transcript/ki-transcript.model.ts"
+      ],
+      "#kimen-shared/ki-transcript-playback": [
+        "../../../elements/src/components/ki-transcript/ki-transcript.playback.ts"
+      ],
       "#kimen-shared/ki-tree-item-loading": [
         "../../../elements/src/components/ki-tree-item/ki-tree-item.loading.ts"
       ],
       "#kimen-shared/ki-tree-selection": [
         "../../../elements/src/components/ki-tree/ki-tree.selection.ts"
+      ],
+      "#kimen-shared/ki-user-menu-selection": [
+        "../../../elements/src/components/ki-user-menu/ki-user-menu.selection.ts"
+      ],
+      "#kimen-shared/ki-wizard-state": [
+        "../../../elements/src/components/ki-wizard/ki-wizard.state.ts"
       ],
       "#kimen-shared/layout-gap": [
         "../../../elements/src/utils/layout-gap.ts"
@@ -697,6 +736,9 @@
       "@kimen/react-native/theme/onmars/ki-tool-call": [
         "./tokens/onmars/ki-tool-call.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-toolbar": [
+        "./tokens/onmars/ki-toolbar.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-tooltip": [
         "./tokens/onmars/ki-tooltip.ts"
       ],
@@ -714,6 +756,30 @@
       ],
       "@kimen/react-native/theme/onmars/ki-time-slot-picker": [
         "./tokens/onmars/ki-time-slot-picker.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-user-menu": [
+        "./tokens/onmars/ki-user-menu.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-wizard": [
+        "./tokens/onmars/ki-wizard.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-wizard-step": [
+        "./tokens/onmars/ki-wizard-step.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-ai-label": [
+        "./tokens/onmars/ki-ai-label.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-citation": [
+        "./tokens/onmars/ki-citation.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-file-card": [
+        "./tokens/onmars/ki-file-card.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-markdown": [
+        "./tokens/onmars/ki-markdown.ts"
+      ],
+      "@kimen/react-native/theme/onmars/ki-transcript": [
+        "./tokens/onmars/ki-transcript.ts"
       ],
       "@kimen/react-native/theme/material3": [
         "./tokens/material3.ts"
@@ -1039,6 +1105,9 @@
       "@kimen/react-native/theme/material3/ki-tool-call": [
         "./tokens/material3/ki-tool-call.ts"
       ],
+      "@kimen/react-native/theme/material3/ki-toolbar": [
+        "./tokens/material3/ki-toolbar.ts"
+      ],
       "@kimen/react-native/theme/material3/ki-tooltip": [
         "./tokens/material3/ki-tooltip.ts"
       ],
@@ -1056,6 +1125,30 @@
       ],
       "@kimen/react-native/theme/material3/ki-time-slot-picker": [
         "./tokens/material3/ki-time-slot-picker.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-user-menu": [
+        "./tokens/material3/ki-user-menu.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-wizard": [
+        "./tokens/material3/ki-wizard.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-wizard-step": [
+        "./tokens/material3/ki-wizard-step.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-ai-label": [
+        "./tokens/material3/ki-ai-label.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-citation": [
+        "./tokens/material3/ki-citation.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-file-card": [
+        "./tokens/material3/ki-file-card.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-markdown": [
+        "./tokens/material3/ki-markdown.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-transcript": [
+        "./tokens/material3/ki-transcript.ts"
       ]
     }
   }

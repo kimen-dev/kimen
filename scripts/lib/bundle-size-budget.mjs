@@ -493,6 +493,23 @@ const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
   mcpServer: { raw: 806, brotli: 322 },
 };
 
+// Spec 306 reuses Elements wizard and account rules in React Native.
+// Combined with F3, Apps and startup measure 1,987,128 B and 4,429,904 B
+// raw. Keep 64 B above each measurement.
+const NATIVE_NAVIGATION_C_SHARED_DELTAS = {
+  mcpApps: { raw: 308 },
+  mcpServer: { raw: 309 },
+};
+
+// Native AI composites share the Elements citation, Markdown and transcript rules.
+// With F3 merged, MCP Apps measures 1_987_102 raw bytes and startup 4_429_878.
+// Keep 64 B above the measured raw sizes. Compressed and tarball sizes fit
+// their existing limits.
+const NATIVE_AI_COMPOSITES_SHARED_DELTAS = {
+  mcpApps: { raw: 282 },
+  mcpServer: { raw: 283 },
+};
+
 // ToolCall disclosure and CodeBlock clipboard changes carry into the MCP bundles.
 // With bundled zlib, MCP Apps measures 1,988,413 B raw and MCP startup measures
 // 4,431,342 B raw and 757,201 B Brotli. Allow 64 B above each overrun.
@@ -515,6 +532,12 @@ const TOOL_CALL_DISCLOSURE_SHARED_DELTAS = {
 const TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS = {
   mcpApps: { raw: 609 },
   mcpServer: { raw: 611 },
+};
+
+// With specs 306 and 307 merged, MCP Apps measures 356,314 B Brotli.
+// Keep 64 B above that measurement.
+const TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS = {
+  mcpApps: { brotli: 241 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
@@ -560,9 +583,12 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_NAVIGATION_B_SHARED_DELTAS,
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
+    NATIVE_NAVIGATION_C_SHARED_DELTAS,
+    NATIVE_AI_COMPOSITES_SHARED_DELTAS,
     TOOL_CALL_AND_CLIPBOARD_SHARED_DELTAS,
     TOOL_CALL_DISCLOSURE_SHARED_DELTAS,
     TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS,
+    TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

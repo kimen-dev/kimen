@@ -2,6 +2,7 @@ import { readSchemaContent } from '#kimen-shared/ki-form-schema';
 import { aggregateFormValidity } from '#kimen-shared/ki-form-validity';
 import {
   lazy,
+  use,
   Suspense,
   useCallback,
   useImperativeHandle,
@@ -16,7 +17,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useAnnouncement } from './activity.js';
 import { formInk } from './form-contrast.js';
 import { FormFocusRing } from './form-focus-ring.js';
-import { NativeForm, formEntries, submittedValues } from './form-controller.js';
+import { FormSubmitRequest, NativeForm, formEntries, submittedValues } from './form-controller.js';
 import type { KiNativeFormField } from './form-controller.js';
 import {
   sameSchemaValidation,
@@ -66,6 +67,8 @@ interface FieldError {
 
 export function KiForm(props: KiFormProps): ReactElement {
   const options = resolveKiFormProps(props);
+  const request = use(FormSubmitRequest);
+  const submitRequest = request?.target === options.formRef ? request?.submit : undefined;
   const { tokens, direction, typography } = useComponentTheme('ki-form');
   const root = useRef<ComponentRef<typeof View>>(null);
   const positions = useRef(new Map<string, FieldPosition>());
@@ -83,13 +86,14 @@ export function KiForm(props: KiFormProps): ReactElement {
     values: options.value ?? {},
   });
   const current = draft.source === options.value ? draft.values : (options.value ?? {});
-  const committed = useRef({ options, values: current, direction, version: 0 });
+  const committed = useRef({ options, values: current, direction, submitRequest, version: 0 });
   // Descendant actions can call the controller during layout effects.
   useInsertionEffect(() => {
     committed.current = {
       options,
       values: current,
       direction,
+      submitRequest,
       version: committed.current.version + 1,
     };
   });
@@ -203,7 +207,11 @@ export function KiForm(props: KiFormProps): ReactElement {
 
   function submit() {
     const form = committed.current;
-    const { options } = form;
+    const { options, submitRequest } = form;
+    if (submitRequest) {
+      submitRequest();
+      return;
+    }
     setStatus(undefined);
     const rows = modeledFields(form);
     if (!validateFields(form, true, rows)) return;
@@ -370,7 +378,10 @@ export function KiForm(props: KiFormProps): ReactElement {
                     requiredLabel={options.requiredFieldLabel}
                     draft={schemaDraft(current, name, field)}
                     chooseLabel={options.chooseLabel}
-                    submitOnEnter={options.showActions && options.actions == null}
+                    submitOnEnter={
+                      submitRequest !== undefined ||
+                      (options.showActions && options.actions == null)
+                    }
                     onEdit={(value) => {
                       setDraft({ source: options.value, values: { ...current, [name]: value } });
                       setValidation(
