@@ -121,13 +121,15 @@ record_browser_evidence() {
 }
 
 if [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" = 1 ]; then
-  if [ "$(uname -s)" != Linux ] ||
+  if [ "$SCOPE" != full ] || [ "$(uname -s)" != Linux ] ||
      [ "$(cat packages/elements/browser-tests/visual/ARMED)" != true ] ||
      [ "${KIMEN_REQUIRE_ANIMATION_BASELINES:-}" != 1 ]; then
-    record_browser_evidence "release-visuals:$ENGINE" red
-    fail 'Release visuals not verified. Use Linux with the armed Elements and Animation baselines.'
+    record_browser_evidence "release-visuals:$ENGINE" not-run
+    fail 'Release visuals not verified. Run the full suite on Linux with the armed Elements and Animation baselines.'
   fi
   export KIMEN_RUN_VISUALS=1
+  export KIMEN_RELEASE_VISUAL_RECEIPTS="$KIMEN_GATE_EVIDENCE_FILE.visual.jsonl"
+  : >"$KIMEN_RELEASE_VISUAL_RECEIPTS" || fail 'visual comparison receipts could not be initialized'
 fi
 
 browser_status=0
@@ -247,10 +249,16 @@ if selected mcp-server; then
     KIMEN_REQUIRE_ANIMATION_BROWSER=1 KIMEN_SKIP_ANIMATION_BROWSER=0 KIMEN_CHROMIUM_PATH="$BROWSER_EXECUTABLE" \
     pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1
 fi
+if [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" = 1 ]; then
+  if node scripts/gates/check-release-visual-evidence.mjs "$ENGINE" "${SHARD:-1/1}" \
+    "$KIMEN_RELEASE_VISUAL_RECEIPTS" >>"$KIMEN_GATE_EVIDENCE_FILE"; then
+    record_browser_evidence "release-visuals:$ENGINE" green
+  else
+    record_browser_evidence "release-visuals:$ENGINE" red
+    browser_status=1
+  fi
+fi
 if [ "$browser_status" != 0 ]; then
   exit "$browser_status"
-fi
-if [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" = 1 ]; then
-  record_browser_evidence "release-visuals:$ENGINE" green
 fi
 echo "BROWSER GATE GREEN — engine=$ENGINE shard=${SHARD:-all} executable=$BROWSER_EXECUTABLE"

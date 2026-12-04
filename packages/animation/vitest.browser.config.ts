@@ -59,14 +59,17 @@ export default defineConfig({
         visualGateStatus: defineBrowserCommand(async ({ project, testPath }, name: string) => {
           if (!testPath) throw new Error('Missing Animation visual spec path');
           const directory = join(root, '__screenshots__', basename(testPath));
+          const required = process.env['KIMEN_REQUIRE_RELEASE_VISUALS'] === '1';
           return {
             armed:
               process.env['KIMEN_REQUIRE_ANIMATION_BASELINES'] === '1' &&
-              existsSync(directory) &&
-              readdirSync(directory).some((file) => file.endsWith('-linux.png')),
+              (required ||
+                (existsSync(directory) &&
+                  readdirSync(directory).some((file) => file.endsWith('-linux.png')))),
             baselineExists: existsSync(
               screenshot(testPath, name, project.config.browser.name, process.platform),
             ),
+            required,
             updateMode: project.serializedConfig.snapshotOptions.updateSnapshot,
           };
         }),

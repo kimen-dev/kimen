@@ -8,3 +8,4 @@
 - Resolve packed consumers from the frozen workspace installation and run the offline release audit across Chromium, Firefox, and WebKit.
 - Verify each documented install in an isolated project, enforce published dependency ranges, and report package and browser audit failures together.
 - Verify candidates with Node alone. Check startup imports for eager button code and bind the local release audit to Linux visual and capability evidence.
+- Verify sandboxed Chromium at offline preflight and require complete visual comparison receipts for Elements and Animation in each release engine.

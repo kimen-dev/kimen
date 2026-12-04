@@ -21,6 +21,29 @@ export const BROWSER_GATE_EVIDENCE_ID = 'test-browser';
 
 // gates-browser.sh names the elements suite of a sharded run this way.
 const SHARD_ID = /^test-browser:([a-z]+):([1-9][0-9]*)\/([1-9][0-9]*)$/u;
+const VISUAL_SCOPES = ['elements', 'animation'];
+
+function visualEvidence(rows, label, last) {
+  const plans = new Map();
+  const specs = [];
+  for (const scope of VISUAL_SCOPES) {
+    const prefix = `release-visual-plan:${scope}:`;
+    const planned = rows.filter(({ id }) => id.startsWith(prefix));
+    if (planned.length !== 1 || !/^[1-9][0-9]*$/u.test(planned[0].id.slice(prefix.length))) {
+      fail(`${label} ${scope} visual comparison plan was not run or is invalid`);
+    }
+    plans.set(scope, Number(planned[0].id.slice(prefix.length)));
+  }
+  for (const { id } of rows.filter(({ id }) => id.startsWith('release-visual-spec:'))) {
+    const match = /^release-visual-spec:(elements|animation)\/([^:]+):([1-9][0-9]*)$/u.exec(id);
+    if (!match) fail(`${label} has an invalid visual comparison record ${id}`);
+    const [, scope, path, count] = match;
+    if (!last && scope === 'animation')
+      fail(`${label} records Animation visuals outside the final shard`);
+    specs.push({ scope, path, count: Number(count) });
+  }
+  return { plans, specs };
+}
 
 function fail(message) {
   throw new Error(`compose-gate-evidence: ${message}`);
@@ -57,8 +80,11 @@ function browserShard(rows, label) {
   if (foreign) fail(`${label} has a ${foreign.origin} row; it must come from the browser gate`);
   const notGreen = rows.find(({ status }) => status !== 'green');
   if (notGreen) fail(`${label} records ${notGreen.id} as ${notGreen.status}, not green`);
-  if (!rows.some(({ id }) => id === `browser-executable:${engine}`)) {
+  if (rows.filter(({ id }) => id === `browser-executable:${engine}`).length !== 1) {
     fail(`${label} does not record the ${engine} executable it ran`);
+  }
+  if (rows.filter(({ id }) => id === 'config-typecheck').length !== 1) {
+    fail(`${label} configuration typecheck was not run or is duplicated`);
   }
   const visualRows = rows.filter(({ id }) => id.startsWith('release-visuals:'));
   if (visualRows.length !== 1 || visualRows[0].id !== `release-visuals:${engine}`) {
@@ -87,7 +113,22 @@ function browserShard(rows, label) {
   } else if (consumerRows.length > 0) {
     fail(`${label} records consumer fixtures outside the final Chromium shard`);
   }
-  return { count: Number(count), engine, index: Number(index) };
+  for (const suite of ['wrappers', 'catalog', 'adapter-mcp-apps']) {
+    const entries = rows.filter(({ id }) => id.startsWith(`test-browser-${suite}:`));
+    if (engine === 'chromium' && last) {
+      if (entries.length !== 1 || entries[0].id !== `test-browser-${suite}:chromium`) {
+        fail(`${label} ${suite} suite was not run or is duplicated`);
+      }
+    } else if (entries.length) {
+      fail(`${label} records ${suite} outside the final Chromium shard`);
+    }
+  }
+  return {
+    count: Number(count),
+    engine,
+    index: Number(index),
+    ...visualEvidence(rows, label, last),
+  };
 }
 
 // core: the validate-core evidence text. browser: one { label, source } per
@@ -99,15 +140,17 @@ export function composeReleaseGateEvidence({ core, browser }) {
   const browserRows = [];
   for (const { label, source } of browser) {
     const rows = parseRows(source, label);
-    const { count, engine, index } = browserShard(rows, label);
+    const shard = browserShard(rows, label);
+    const { engine, index } = shard;
     const engineShards = shards.get(engine);
     if (engineShards.has(index)) fail(`${engine} shard ${String(index)} is recorded twice`);
-    engineShards.set(index, count);
+    engineShards.set(index, shard);
     browserRows.push(...rows);
   }
+  const visualCounts = [];
   for (const [engine, engineShards] of shards) {
     if (engineShards.size === 0) fail(`no browser evidence for ${engine}`);
-    const counts = new Set(engineShards.values());
+    const counts = new Set([...engineShards.values()].map(({ count }) => count));
     if (counts.size !== 1) fail(`${engine} shards disagree on how many shards there are`);
     const [count] = counts;
     for (let index = 1; index <= count; index += 1) {
@@ -115,8 +158,33 @@ export function composeReleaseGateEvidence({ core, browser }) {
         fail(`${engine} shard ${String(index)}/${String(count)} has no evidence`);
       }
     }
+    for (const scope of VISUAL_SCOPES) {
+      const expected = new Set([...engineShards.values()].map(({ plans }) => plans.get(scope)));
+      if (expected.size !== 1)
+        fail(`${engine} shards disagree on the ${scope} visual comparison plan`);
+      const [total] = expected;
+      const seen = new Set();
+      let compared = 0;
+      for (const { specs } of engineShards.values()) {
+        for (const { scope: owner, path, count: comparisons } of specs) {
+          if (owner !== scope) continue;
+          if (seen.has(path)) fail(`${engine} ${scope} visual comparisons repeated for ${path}`);
+          seen.add(path);
+          compared += comparisons;
+        }
+      }
+      if (compared !== total) {
+        fail(
+          `${engine} ${scope} recorded ${String(compared)}/${String(total)} visual comparisons; the plan was not fully run`,
+        );
+      }
+      visualCounts.push(
+        `release\tvisual-comparisons:${engine}:${scope}:${String(compared)}/${String(total)}\tgreen`,
+      );
+    }
   }
   const lines = [...coreRows, ...browserRows].map(({ line }) => line);
+  lines.push(...visualCounts);
   lines.push(['release', BROWSER_GATE_EVIDENCE_ID, 'green'].join('\t'));
   return `${lines.join('\n')}\n`;
 }

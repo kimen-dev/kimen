@@ -1,6 +1,6 @@
-import { existsSync, globSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, globSync, readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { basename, join } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { defineBrowserCommand, playwright } from '@vitest/browser-playwright';
@@ -682,9 +682,20 @@ export default defineConfig({
           return {
             armed: readFileSync(armedMarker, 'utf8').trim() === 'true',
             baselineExists: existsSync(baseline),
+            required: process.env['KIMEN_REQUIRE_RELEASE_VISUALS'] === '1',
             updateMode: project.serializedConfig.snapshotOptions.updateSnapshot,
           };
         }),
+        recordVisualComparison: defineBrowserCommand(
+          async ({ testPath }, name: string, status: 'passed' | 'failed' | 'not-run') => {
+            const log = process.env['KIMEN_RELEASE_VISUAL_RECEIPTS'];
+            if (!log || !testPath)
+              throw new Error('Release visual receipt needs a log and spec path');
+            const root = realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
+            const spec = relative(root, realpathSync(testPath));
+            appendFileSync(log, `${JSON.stringify({ spec, name, status })}\n`);
+          },
+        ),
         installClock: defineBrowserCommand(async ({ page }) => {
           await page.clock.install();
         }),

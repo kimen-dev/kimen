@@ -51,6 +51,12 @@ function shardEvidence(engine, index, count = SHARDS) {
       ['browser', 'test-browser-mcp-server:chromium', 'green'],
     );
   }
+  rows.push(
+    ['browser', `release-visual-plan:elements:${String(count)}`, 'green'],
+    ['browser', 'release-visual-plan:animation:2', 'green'],
+    ['browser', `release-visual-spec:elements/fixture-${String(index)}:1`, 'green'],
+  );
+  if (index === count) rows.push(['browser', 'release-visual-spec:animation/scene:2', 'green']);
   rows.push(['browser', `release-visuals:${engine}`, 'green']);
   return tsv(rows);
 }
@@ -246,7 +252,7 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
     [
       'a malformed shard',
       replacing('webkit', 4, `${shardEvidence('webkit', 4)}browser\tgreen\n`),
-      /webkit-4 has a malformed row at line 6/u,
+      /webkit-4 has a malformed row at line [0-9]+/u,
     ],
     ['no browser evidence at all', [], /no browser evidence was given/u],
   ];
@@ -267,7 +273,28 @@ test('@spec:018-project-integrity-hardening S6 the real gate shards of every eng
   t.after(() => rm(root, { force: true, recursive: true }));
   const bin = join(root, 'bin');
   await mkdir(bin, { recursive: true });
-  await writeFile(join(bin, 'pnpm'), '#!/usr/bin/env bash\nexit 0\n');
+  const { discoverVisualComparisons } = await import('../gates/check-release-visual-evidence.mjs');
+  const inventory = [...(await discoverVisualComparisons(repositoryRoot))];
+  const receiptFiles = [];
+  for (let shard = 1; shard <= SHARDS; shard += 1) {
+    const receipts = inventory.flatMap(([spec, { names, scope }], index) => {
+      const owner = scope === 'animation' ? SHARDS : (index % SHARDS) + 1;
+      return owner === shard
+        ? names.map((name) => JSON.stringify({ spec, name, status: 'passed' }))
+        : [];
+    });
+    const path = join(root, `receipts-${String(shard)}.jsonl`);
+    await writeFile(path, `${receipts.join('\n')}\n`);
+    receiptFiles.push(path);
+  }
+  await writeFile(
+    join(bin, 'pnpm'),
+    `#!/usr/bin/env bash
+if [[ " $* " == *" @kimen/elements:test-browser "* ]]; then
+  cat "$FIXTURE_VISUAL_RECEIPTS" >"$KIMEN_RELEASE_VISUAL_RECEIPTS"
+fi
+`,
+  );
   await writeFile(
     join(bin, 'uname'),
     '#!/usr/bin/env bash\nprintf "%s\\n" "${FIXTURE_KERNEL:-Linux}"\n',
@@ -307,6 +334,7 @@ process.stdout.write(engines[process.argv[1]].executablePath());`,
         encoding: 'utf8',
         env: {
           CI: 'true',
+          FIXTURE_VISUAL_RECEIPTS: receiptFiles[shard - 1],
           HOME: home,
           KIMEN_BROWSER_SHARD: `${String(shard)}/${String(SHARDS)}`,
           KIMEN_CACHE_ROOT: cacheRoot,
@@ -325,13 +353,15 @@ process.stdout.write(engines[process.argv[1]].executablePath());`,
         assert.match(blocked.stderr, /visuals not verified/u);
         assert.equal(
           await readFile(join(cacheRoot, 'gate-evidence/current-run.tsv'), 'utf8'),
-          'browser\trelease-visuals:webkit\tred\n',
+          'browser\trelease-visuals:webkit\tnot-run\n',
         );
       }
       const result = spawnSync('bash', [browserGate, engine], options);
       assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
       const source = await readFile(join(cacheRoot, 'gate-evidence/current-run.tsv'), 'utf8');
-      assert.equal(source, shardEvidence(engine, shard));
+      const withoutReceipts = (evidence) =>
+        evidence.replace(/^browser\trelease-visual-(?:plan|spec):.*\n/gmu, '');
+      assert.equal(withoutReceipts(source), withoutReceipts(shardEvidence(engine, shard)));
       browser.push({ label: `${engine}-${String(shard)}`, source });
     }
   }
@@ -340,6 +370,18 @@ process.stdout.write(engines[process.argv[1]].executablePath());`,
     browser,
     core: tsv([['core', 'build', 'green']]),
   });
+  for (const engine of RELEASE_BROWSER_ENGINES) {
+    for (const scope of ['elements', 'animation']) {
+      const total = inventory
+        .filter(([, plan]) => plan.scope === scope)
+        .reduce((sum, [, plan]) => sum + plan.names.length, 0);
+      assert.ok(
+        composed.includes(
+          `release\tvisual-comparisons:${engine}:${scope}:${String(total)}/${String(total)}\tgreen\n`,
+        ),
+      );
+    }
+  }
   assert.ok(composed.endsWith(`release\t${BROWSER_GATE_EVIDENCE_ID}\tgreen\n`));
 });
 
@@ -390,4 +432,62 @@ test('release evidence rejects the last engine shard without Animation', async (
     () => composeReleaseGateEvidence({ core, browser: sources }),
     /must record one Animation suite for webkit/u,
   );
+});
+
+test('S13 a green suite with no recorded visual comparisons cannot bind release capability evidence', async () => {
+  const browser = everyShard().map(({ label, source }) => ({
+    label,
+    source: source.replace(/^browser\trelease-visual-(?:plan|spec):.*\n/gmu, ''),
+  }));
+  assert.throws(
+    () => composeReleaseGateEvidence({ core: 'core\tbuild\tgreen\n', browser }),
+    /visual comparison plan.*not run/u,
+  );
+});
+
+test('S6 deleting an entire Animation gallery baseline directory invalidates release comparisons', async (t) => {
+  const { discoverVisualComparisons, checkVisualComparisons } = await import(
+    '../gates/check-release-visual-evidence.mjs'
+  );
+  const root = await mkdtemp(join(temporaryRoot, 'kimen-missing-gallery-'));
+  t.after(() => rm(root, { force: true, recursive: true }));
+  const spec = 'packages/animation/browser-tests/ki-scene-demo.visual.browser.spec.ts';
+  const screenshotDirectory = join(
+    root,
+    'packages/animation/browser-tests/__screenshots__',
+    'ki-scene-demo.visual.browser.spec.ts',
+  );
+  await Promise.all([
+    mkdir(screenshotDirectory, { recursive: true }),
+    mkdir(join(root, 'packages/elements/browser-tests'), { recursive: true }),
+    mkdir(join(root, 'packages/elements/src/components'), { recursive: true }),
+  ]);
+  const elementsSpec = 'packages/elements/browser-tests/ki-demo.visual.browser.spec.ts';
+  await writeFile(
+    join(root, elementsSpec),
+    "runVisualSuite({ component: 'ki-demo', scheme: 'light' });\n",
+  );
+  await writeFile(
+    join(root, spec),
+    "runVisualSuite({ name: 'ki-scene-demo', scheme: 'light' });\n",
+  );
+  const inventory = await discoverVisualComparisons(root);
+  const receipts = [...inventory].flatMap(([specification, { names }]) =>
+    names.map((name) => ({ spec: specification, name, status: 'passed' })),
+  );
+  await Promise.all(
+    receipts.map(async ({ spec: specification, name }) => {
+      const { directory } = inventory.get(specification);
+      await mkdir(directory, { recursive: true });
+      await writeFile(join(directory, `${name}-webkit-linux.png`), 'baseline');
+    }),
+  );
+  const check = () =>
+    checkVisualComparisons({ inventory, receipts, engine: 'webkit', shard: '1/1' });
+  assert.match(await check(), /release-visual-spec:animation\/.*:2\tgreen/u);
+  receipts.find(({ spec: specification }) => specification === spec).status = 'not-run';
+  await assert.rejects(check(), /ki-scene-demo.*webkit comparison not run/u);
+  receipts.find(({ spec: specification }) => specification === spec).status = 'passed';
+  await rm(screenshotDirectory, { recursive: true });
+  await assert.rejects(check(), /ki-scene-demo.*webkit.*not run/u);
 });

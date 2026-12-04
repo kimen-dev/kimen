@@ -141,8 +141,9 @@ node scripts/release/candidate-cli.mjs smoke --archive <candidate.tar> --sha256 
 The browser consumer contract (`scripts/consumer-contract.mjs`) still covers
 elements and tokens in every engine. It also bundles an application that
 registers `@kimen/elements/loader` with the workspace's esbuild and Vite,
-serves each bundle alone and requires a `ki-button` rendered from its own
-lazy chunk with no request outside the bundle
+then serves each bundle in isolation. It checks startup imports on an empty
+page and requires the button implementation to load and render after the
+element is mounted. Requests must stay within the bundle
 (`scripts/consumer-loader-bundles.mjs`).
 
 **Offline dry run.** Run `bash scripts/gates/gates-suite.sh` with the workspace
@@ -189,7 +190,9 @@ one candidate, and runs `gates-browser.sh` and the packed consumer in
 Chromium, Firefox and WebKit. It needs Linux for the armed Elements and
 Animation visual baselines. It preserves current-run evidence for each engine
 beside the archive and binds the capability claims with the same checks as
-the release workflow. Missing evidence or unverified visuals fail the audit.
+the release workflow. The composed record includes the completed and expected
+visual comparisons for each suite and engine. Missing baselines, skipped
+comparisons and missing evidence fail the audit.
 Use `--offline` on a built workspace to run the Chromium-only tarball check.
 
 Each clean consumer generates an install lockfile from the verified Kimen
