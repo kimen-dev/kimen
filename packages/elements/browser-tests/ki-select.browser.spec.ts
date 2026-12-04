@@ -942,6 +942,41 @@ describe('ki-select in a real browser', () => {
     }
   });
 
+  it('S32 wraps an unbroken option inside a narrow managed list', async () => {
+    await page.viewport(320, 520);
+    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+    try {
+      const word = 'France'.repeat(16);
+      const el = await mountSelect(
+        'style="position:fixed;inset-inline-end:8px;inset-block-start:48px;inline-size:120px"',
+        `<ki-option value="fr">${word}</ki-option>`,
+      );
+      const panel = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+      if (!panel) throw new Error('missing listbox');
+      trigger(el).click();
+      await expect.poll(() => panel.matches(':popover-open')).toBe(true);
+
+      const box = panel.getBoundingClientRect();
+      expect(box.left).toBeGreaterThanOrEqual(-0.5);
+      expect(box.right).toBeLessThanOrEqual(document.documentElement.clientWidth + 0.5);
+      const label = rowAt(el, 0).querySelector('span');
+      if (!label) throw new Error('missing option label');
+      expect(label.textContent).toBe(word);
+      const text = document.createRange();
+      text.selectNodeContents(label);
+      const lines = [...text.getClientRects()];
+      expect(lines.length).toBeGreaterThan(1);
+      for (const line of lines) {
+        expect(line.left).toBeGreaterThanOrEqual(box.left - 0.5);
+        expect(line.right).toBeLessThanOrEqual(box.right + 0.5);
+      }
+    } finally {
+      supports.mockRestore();
+      cleanup();
+      await page.viewport(414, 896);
+    }
+  });
+
   it('S17 S32 repositions the open managed list when the gap or direction changes', async () => {
     const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
     try {

@@ -678,7 +678,9 @@ Feature: Select
   additive (Art. VII — no scenario needs them).
 - The popup opens in the top layer and stays anchored when a containing
   region scrolls. It can flip near a viewport edge. Browsers without the
-  required CSS use the internal managed positioner (S32, research D4).
+  required CSS use the internal managed positioner. The managed list stays
+  within the usable viewport width and wraps labels that would overflow it
+  (S32, research D4).
 - Printable-character type-ahead (jump to the option that starts with what
   was typed) was first read as part of the charter's "NO typeahead"
   exclusion and left out; the founder later included it, as the APG lists it
