@@ -357,7 +357,13 @@ it('S16 lets the host cancel a summary click during bubbling', async () => {
   host.addEventListener('ki-tool-toggle', (event) => {
     received.push((event as CustomEvent<{ open: boolean }>).detail.open);
   });
-  host.addEventListener('click', (event) => { event.preventDefault(); }, { once: true });
+  host.addEventListener(
+    'click',
+    (event) => {
+      event.preventDefault();
+    },
+    { once: true },
+  );
 
   await userEvent.click(summary());
   await settleFrames(2);
@@ -498,7 +504,7 @@ it('S17 keeps initial, automatic and programmatic expansion silent', async () =>
   }
 });
 
-it('S18 skips the passive row in tab order and keeps focus when the disclosure disappears', async () => {
+it('S18 skips the passive row in tab order and keeps focus as the disclosure comes and goes', async () => {
   // Explicit stops keep fixture buttons in macOS WebKit’s Tab order.
   fixture.innerHTML =
     '<button tabindex="0">Previous</button>' +
@@ -528,6 +534,14 @@ it('S18 skips the passive row in tab order and keeps focus when the disclosure d
   await expect.poll(() => host.shadowRoot?.querySelector('details, summary, .chevron')).toBeNull();
   expect(host.shadowRoot?.activeElement).toBe(summary());
   expect(summary().tabIndex).toBe(-1);
+
+  host.append(output);
+  await expect.element(page.getByText('Late matches')).toBeVisible();
+  await expect.poll(() => host.shadowRoot?.activeElement).toBe(summary());
+  expect(summary().localName).toBe('summary');
+
+  output.remove();
+  await expect.poll(() => host.shadowRoot?.querySelector('details, summary, .chevron')).toBeNull();
   await userEvent.tab();
   await expect.element(next).toHaveFocus();
 });

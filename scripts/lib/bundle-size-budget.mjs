@@ -509,6 +509,14 @@ const TOOL_CALL_DISCLOSURE_SHARED_DELTAS = {
   mcpServer: { raw: 335 },
 };
 
+// Click cancellation and focus restoration bring MCP Apps to 1,989,357 B
+// raw and MCP startup to 4,432,288 B raw with bundled zlib. Keep 64 B above
+// each measurement.
+const TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS = {
+  mcpApps: { raw: 609 },
+  mcpServer: { raw: 611 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -554,6 +562,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
     TOOL_CALL_AND_CLIPBOARD_SHARED_DELTAS,
     TOOL_CALL_DISCLOSURE_SHARED_DELTAS,
+    TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

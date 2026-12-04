@@ -110,8 +110,10 @@ export const packageContentRules = Object.freeze({
     // packed and 5_559_774 B unpacked. ToolCall and clipboard additions bring
     // it to 1_369_029 B packed with bundled zlib and 5_560_498 B unpacked.
     // ToolCall disclosure fixes measure 1_369_078 B packed and 5_560_833 B unpacked.
+    // Click cancellation and focus restoration measure 1_369_327 B packed
+    // and 5_561_444 B unpacked with bundled zlib.
     // Keep 64 B above the measured unpacked size.
-    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_560_897 }),
+    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_561_508 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

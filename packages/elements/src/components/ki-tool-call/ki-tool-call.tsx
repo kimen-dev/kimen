@@ -167,7 +167,7 @@ export class KiToolCall {
     this.syncExpansion();
   };
 
-  private readonly focusPassiveSummary = (element?: HTMLElement): void => {
+  private readonly focusSummary = (element?: HTMLElement): void => {
     element?.focus({ preventScroll: true });
   };
 
@@ -178,7 +178,9 @@ export class KiToolCall {
     if (!details || click.defaultPrevented) return;
     this.summaryActivation = { click, details, syncOnCancel: false };
     // The native default action runs after ancestor listeners have had a chance to cancel.
-    window.setTimeout(() => { this.finishSummaryActivation(); }, 0);
+    window.setTimeout(() => {
+      this.finishSummaryActivation();
+    }, 0);
   };
 
   private finishSummaryActivation(applyChoice = true): void {
@@ -241,15 +243,20 @@ export class KiToolCall {
     const interactive = !this.passive || hasContent;
     const Surface = interactive ? 'details' : 'div';
     const Summary = interactive ? 'summary' : 'div';
+    const preserveFocus = interactive
+      ? this.host.shadowRoot?.activeElement?.matches('div[part="summary"]')
+      : this.details?.matches(':focus-within');
     const summaryProps = interactive
       ? { tabindex: '0', onClick: this.activateSummary }
-      : {
-          tabindex: '-1',
-          ...(this.details?.matches(':focus-within') && { ref: this.focusPassiveSummary }),
-        };
+      : { tabindex: '-1' };
     return (
       <Surface key="disclosure" part="disclosure" ref={this.connectDetails}>
-        <Summary key="summary" part="summary" {...summaryProps}>
+        <Summary
+          key="summary"
+          part="summary"
+          {...summaryProps}
+          {...(preserveFocus && { ref: this.focusSummary })}
+        >
           <ki-icon key="wrench" class="glyph" name="wrench" />
           <span key="identity" class="identity">
             {this.toolTitle && <bdi>{this.toolTitle}</bdi>}
