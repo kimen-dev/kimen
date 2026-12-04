@@ -20,12 +20,7 @@ import {
 } from './blocks/interactions.js';
 import { createFocusRepair } from './focus-repair.js';
 import { installBlockStyles } from './blocks/styles.js';
-import {
-  type ActionGate,
-  createActionGate,
-  DEFAULT_ACTION_BURST,
-  DEFAULT_ACTION_REFILL_MS,
-} from './action-budget.js';
+import { type ActionGate, createActionGate } from './action-budget.js';
 import { chartProperty, readChartProp } from './chart-props.js';
 import {
   allocateDialogId,
@@ -38,10 +33,7 @@ import {
 import { catalogStructure } from './generated/catalog-structure.js';
 import { MARKDOWN_ORIGINS_ATTRIBUTE, RICH_TEXT_ORIGINS_ATTRIBUTE } from './generated/url-scheme.js';
 import { pinNative, writeNativeLayout } from './primitives.js';
-import { type PropNameViolation, propNameViolation } from './prop-names.js';
-import { compatibleRange, isCompatibleSchemaVersion } from './schema-version.js';
 import { sourceTags } from './source-reference.js';
-import { renderableTagViolation } from './tag-grammar.js';
 import type {
   ActionBinding,
   Catalog,
@@ -51,109 +43,51 @@ import type {
   UiSpecNode,
   ValidationContext,
 } from './validate.js';
+import { collectedValueProp, ariaProp, ownEntry } from './validate.js';
+
 import {
-  acceptsEnumValue,
-  acceptsNumberOrString,
-  collectedValueProp,
-  ariaProp,
-  ownEntry,
-  toPlainData,
-  validatePlainData,
-} from './validate.js';
+  type ActionEvent,
+  CHIP_ACTIVATIONS,
+  chipActivations,
+  createPreparedStream,
+  DEFAULT_ACTIVATION_EVENT,
+  DEFAULT_RENDER_BUDGETS,
+  declaredEvents,
+  DIALOG_ACTIVATIONS,
+  chipActivationFor,
+  dialogActivation,
+  dialogActionEvent,
+  hasToggleActivation,
+  prepareUiSpec as prepare,
+  PROMPT_INPUT_ACTIVATIONS,
+  promptInputActivations,
+  type RenderBudgets,
+  type RenderDiagnostic,
+  type RenderResult,
+  type StreamingRenderer,
+} from './prepare.js';
+
+import { liveActionData, matchesConstraint } from './action-payload.js';
+
+export {
+  type ActionEvent,
+  ABSOLUTE_MAX_BYTES,
+  DEFAULT_RENDER_BUDGETS,
+  dialogActionEvent,
+  guardNode,
+  type GuardState,
+  payloadBytes,
+  declaredEvents,
+  type RenderBudgets,
+  type RenderDiagnostic,
+  type RenderResult,
+  selectSpecIcons,
+  type StreamingRenderer,
+  toDiagnostic,
+  versionDiagnostic,
+} from './prepare.js';
 
 const builtInCatalog: Catalog = catalogStructure;
-
-// The elements package's per-icon modules populate this realm-local map.
-// Using the shared key lets the catalog check availability without relying
-// on a component bundle or importing glyphs on the host's behalf.
-const iconRegistryKey = Symbol.for('kimen.icon-registry.v1');
-// The glyph names a spec may use, when the surface declares them (spec 069
-// S14). Components import glyphs to draw themselves, and those register in
-// the same realm; registration alone would offer them to every spec. The
-// stock MCP Apps document and the bundled server declare the same selection.
-const specIconsKey = Symbol.for('kimen.spec-icons.v1');
-const realm = globalThis as typeof globalThis & {
-  [iconRegistryKey]?: ReadonlyMap<string, string>;
-  [specIconsKey]?: ReadonlySet<string>;
-};
-
-/**
- * Declares the glyph names a spec may use in this realm: `ki-icon`'s `name`
- * and every component's `icon-name`. Each name must also be imported
- * (`@kimen/elements/icons/<name>`) to draw. Once declared, every other name
- * is refused with `unavailable-icon`, including the glyphs components import
- * for their own controls. Without a declaration, an imported glyph is
- * accepted. A later call replaces the selection.
- */
-export function selectSpecIcons(names: Iterable<string>): void {
-  Object.defineProperty(globalThis, specIconsKey, { configurable: true, value: new Set(names) });
-}
-
-/** One scalar prop value of the neutral format. */
-type Scalar = boolean | number | string;
-
-/**
- * A machine-readable rejection record (FR-007): the node path, the violated
- * rule and the offending value. Pure data — safe to display anywhere because
- * a host renders it as text, never markup (S16).
- */
-export interface RenderDiagnostic {
-  readonly path: string;
-  readonly rule: string;
-  readonly message: string;
-  readonly value?: string | undefined;
-}
-
-export interface RenderResult {
-  readonly ok: boolean;
-  readonly diagnostics: readonly RenderDiagnostic[];
-}
-
-/** The data-only payload delivered on the renderer's single action channel. */
-export interface ActionEvent {
-  readonly action: string;
-  /** The bound node's stable id, when it has one (spec 153 FR-006). */
-  readonly id?: string | undefined;
-  readonly path: string;
-  readonly data: ActionData;
-  /** Event fields approved by the catalog, before any collected form data. */
-  readonly detail?: ActionData;
-}
-
-/**
- * Declared render budgets (FR-006): nesting depth, node count and payload
- * size. A spec exactly at a budget passes (S14); one beyond it is rejected
- * before any node attaches (S9). The defaults are safe; a host may lower or
- * raise them, and the renderer never renders past the ones in force.
- *
- * The action-rate budget (spec 162) bounds what a rendered surface sends:
- * at most `maxActionBurst` actions at once, then one more every
- * `actionRefillMs`. Beyond it an action is held, and each binding delivers
- * only its latest report.
- */
-export interface RenderBudgets {
-  readonly maxDepth: number;
-  readonly maxNodes: number;
-  readonly maxBytes: number;
-  /** Actions a surface delivers at once before the refill interval applies (spec 162); default 10. */
-  readonly maxActionBurst?: number;
-  /** Milliseconds per further action once the burst is spent (spec 162); default 500. */
-  readonly actionRefillMs?: number;
-}
-
-export const DEFAULT_RENDER_BUDGETS: RenderBudgets = {
-  actionRefillMs: DEFAULT_ACTION_REFILL_MS,
-  maxActionBurst: DEFAULT_ACTION_BURST,
-  maxBytes: 262_144,
-  maxDepth: 32,
-  maxNodes: 512,
-};
-
-// Absolute anti-DoS ceiling for the purity-wall snapshot, always ≥ any host
-// payload budget: the host's `maxBytes` is the EXACT at-budget-passes bound,
-// checked over the serialized clone; this ceiling only stops the snapshot
-// itself from unbounded work on a hostile input the host budget would reject.
-export const ABSOLUTE_MAX_BYTES = 8 * 1_024 * 1_024;
 
 export interface RenderOptions {
   /** Trusted synchronous lookup for named page-pattern datasets. */
@@ -203,301 +137,11 @@ export interface RenderOptions {
   readonly inlineTranscriptsOnly?: boolean;
 }
 
-// The fixed reason of each renderer prop-name rejection: never derived from
-// spec data, so the diagnostic stays inert.
-const PROP_NAME_REASONS: Readonly<Record<PropNameViolation, string>> = {
-  'event-handler': 'uses a forbidden event-handler attribute name',
-  malformed: 'is not a valid attribute name',
-  reserved: 'uses a reserved attribute name that spec data never writes',
-};
-
-export interface GuardState {
-  nodes: number;
-  readonly diagnostics: RenderDiagnostic[];
-  readonly budgets: RenderBudgets;
-  readonly components: Readonly<Record<string, CatalogEntry>>;
-}
-
-/**
- * The platform activation event of a bound node whose catalog entry declares
- * no event of its own (buttons, cards): the click a pointer, Enter or Space
- * produces on an activatable element.
- */
-const DEFAULT_ACTIVATION_EVENT = 'click';
+type Scalar = boolean | number | string;
 
 // Source references are local to one guarded render, even on a shared page.
 // The elements package reads this mark before joining a citation to a URL.
 const sourceScopeKey = Symbol.for('kimen.sources.render-scope.v1');
-
-/**
- * The declared events of a catalog entry, in the entry's (sorted) order. A
- * bound node activates through a declared event or falls back to a platform
- * click. Multiple events need an explicit activation or a source-owned mode
- * discriminator on a validated prop (S19).
- */
-export function declaredEvents(entry: CatalogEntry | undefined): readonly string[] {
-  return Object.keys(entry?.events ?? {});
-}
-
-const PROMPT_INPUT_ACTIVATIONS = ['ki-submit', 'ki-stop'] as const;
-
-function promptInputActivations(tag: string, events: readonly string[]): boolean {
-  return (
-    tag === 'ki-prompt-input' &&
-    events.length === PROMPT_INPUT_ACTIVATIONS.length &&
-    PROMPT_INPUT_ACTIVATIONS.every((event) => events.includes(event))
-  );
-}
-
-/** These buttons use their declared change only when the spec enables toggle mode. */
-function hasToggleActivation(entry: CatalogEntry | undefined): boolean {
-  return (
-    (entry?.tag === 'ki-button' || entry?.tag === 'ki-icon-button') &&
-    Object.hasOwn(entry.events, 'ki-change')
-  );
-}
-
-const CHIP_ACTIVATIONS = ['ki-change', 'ki-remove', 'ki-activate'] as const;
-
-function chipActivations(tag: string, events: readonly string[]): boolean {
-  return (
-    tag === 'ki-chip' &&
-    events.length === CHIP_ACTIVATIONS.length &&
-    CHIP_ACTIVATIONS.every((event) => events.includes(event))
-  );
-}
-
-function chipActivation(
-  element: Element,
-  props: Readonly<Record<string, Scalar>>,
-): (typeof CHIP_ACTIVATIONS)[number] | undefined {
-  const group = element.parentElement;
-  const type =
-    props['type'] ?? (group?.localName === 'ki-chip-group' ? group.getAttribute('type') : null);
-  switch (type) {
-    case 'assist':
-      return 'ki-activate';
-    case 'input':
-      return props['removable'] === true ? 'ki-remove' : undefined;
-    default:
-      return 'ki-change';
-  }
-}
-
-const DIALOG_ACTIVATIONS = ['ki-close', 'ki-confirm'] as const;
-
-/** The close event used by the dialog's named action without a confirm label. */
-export function dialogActionEvent(tag: string, events: readonly string[]): 'ki-close' | undefined {
-  return tag === DIALOG_TAG &&
-    events.length === DIALOG_ACTIVATIONS.length &&
-    DIALOG_ACTIVATIONS.every((event) => events.includes(event))
-    ? DIALOG_ACTIVATIONS[0]
-    : undefined;
-}
-
-function dialogActivation(
-  props: Readonly<Record<string, Scalar>>,
-): (typeof DIALOG_ACTIVATIONS)[number] {
-  const label = props['confirm-label'];
-  return DIALOG_ACTIVATIONS[typeof label === 'string' && label.trim() !== '' ? 1 : 0];
-}
-
-/**
- * Renderer-native activation guard of a binding by name (FR-003, S19): it
- * needs one event in the node's current mode. Chip type, composer status and
- * a dialog confirm label select that event; other multi-event entries must
- * declare their activation event, or the spec binds them per event.
- */
-function guardNamedActivation(
-  node: UiSpecNode,
-  action: string,
-  path: string,
-  state: GuardState,
-  parent: UiSpecNode | undefined,
-): void {
-  const entry = ownEntry(state.components, node.component);
-  const events = declaredEvents(entry);
-  const activation = entry?.activationEvent;
-  if (activation !== undefined) {
-    if (!events.includes(activation)) {
-      state.diagnostics.push({
-        message: `${node.component} activationEvent must name a declared event`,
-        path,
-        rule: 'invalid-activation-event',
-        value: action,
-      });
-    }
-  } else if (chipActivations(node.component, events)) {
-    const kind =
-      node.props?.['type'] ??
-      (parent?.component === 'ki-chip-group' ? parent.props?.['type'] : undefined);
-    if (kind === 'input' && node.props?.['removable'] !== true) {
-      state.diagnostics.push({
-        message: 'an input chip needs removable: true to bind a removal action',
-        path,
-        rule: 'ambiguous-activation-event',
-        value: action,
-      });
-    }
-  } else if (
-    events.length > 1 &&
-    !promptInputActivations(node.component, events) &&
-    !dialogActionEvent(node.component, events)
-  ) {
-    state.diagnostics.push({
-      message: `${node.component} declares more than one event (${events.join(', ')}); a binding by name needs exactly one activation event, so bind an action per event instead, such as {"${events[0] ?? ''}": "<action>"}`,
-      path,
-      rule: 'ambiguous-activation-event',
-      value: action,
-    });
-  }
-}
-
-/**
- * Renderer-native guards over the already-catalog-validated tree (plain,
- * safe data): node-count and depth budgets, the tag grammar, the activation
- * event, icon availability and the prop-name guards. Catalog membership,
- * prop types and limits, URL policy, actions and slots were enforced upstream.
- */
-export function guardNode(
-  node: UiSpecNode,
-  path: string,
-  depth: number,
-  state: GuardState,
-  parent?: UiSpecNode,
-): void {
-  state.nodes += 1;
-  if (depth > state.budgets.maxDepth) {
-    state.diagnostics.push({
-      message: `spec nesting depth exceeds the ${String(state.budgets.maxDepth)}-level budget`,
-      path,
-      rule: 'depth-budget',
-      value: String(depth),
-    });
-    return;
-  }
-  if (state.nodes > state.budgets.maxNodes) {
-    state.diagnostics.push({
-      message: `spec node count exceeds the ${String(state.budgets.maxNodes)}-node budget`,
-      path,
-      rule: 'node-count-budget',
-      value: String(state.nodes),
-    });
-    return;
-  }
-  // Renderer-native tag guard (032 FR-013/S17, defence in depth): `Catalog`
-  // is structural, so a hand-built value that never crossed createCatalog
-  // could declare a native tag such as `script` or `iframe`, or a laxer
-  // native primitive (037 S16). Re-apply the registration tag grammar — and,
-  // for a native primitive, the canonical-definition check — before
-  // buildNode ever calls createElement.
-  const tagViolation = renderableTagViolation(
-    node.component,
-    ownEntry(state.components, node.component),
-  );
-  if (tagViolation !== null) {
-    state.diagnostics.push({
-      message: `component "${node.component}" ${tagViolation}`,
-      path: `${path}.component`,
-      rule: 'invalid-tag',
-      value: node.component,
-    });
-  }
-  // The props a spec names a glyph through: ki-icon's name, which it cannot
-  // draw without, and any component's icon-name when it is set.
-  const iconProp = node.component === 'ki-icon' ? 'name' : 'icon-name';
-  const glyph = ownEntry(node.props, iconProp);
-  if (
-    (glyph !== undefined || iconProp === 'name') &&
-    !(
-      typeof glyph === 'string' &&
-      realm[iconRegistryKey]?.has(glyph) === true &&
-      realm[specIconsKey]?.has(glyph) !== false
-    )
-  ) {
-    state.diagnostics.push({
-      message: `${node.component} requires a ${iconProp} this surface offers`,
-      path: `${path}.props.${iconProp}`,
-      rule: 'unavailable-icon',
-      value: typeof glyph === 'string' ? glyph : undefined,
-    });
-  }
-  // A pagination that navigates natively binds nothing, in either form. A
-  // binding per event names its events, each checked by validation (spec 154).
-  const { action } = node;
-  if (node.component === 'ki-pagination' && ownEntry(node.props, 'href-template') !== undefined) {
-    if (action !== undefined) {
-      state.diagnostics.push({
-        message:
-          'ki-pagination uses native navigation when href-template is supplied; omit the URL template to bind an action',
-        path: `${path}.action`,
-        rule: 'ambiguous-activation-event',
-        value: typeof action === 'string' ? action : undefined,
-      });
-    }
-  } else if (typeof action === 'string') {
-    guardNamedActivation(node, action, `${path}.action`, state, parent);
-  }
-  for (const name of Object.keys(node.props ?? {})) {
-    // Renderer-native name guard (defence in depth for hand-built catalogs that
-    // never crossed createCatalog), the same grammar registration applies
-    // (prop-names.ts): an on* name would compile into a live inline handler, a
-    // reserved name (032 FR-015) is never written from spec data, and an
-    // exotic name would throw InvalidCharacterError out of setAttribute.
-    const violation = propNameViolation(name);
-    if (violation !== null) {
-      state.diagnostics.push({
-        message: `${node.component} prop "${name}" ${PROP_NAME_REASONS[violation]}`,
-        path: `${path}.props.${name}`,
-        rule: violation === 'malformed' ? 'malformed-prop-name' : 'forbidden-prop-name',
-        value: name,
-      });
-    }
-  }
-  for (const [slotName, children] of Object.entries(node.slots ?? {})) {
-    children.forEach((child, index) => {
-      if (typeof child !== 'string') {
-        guardNode(child, `${path}.slots.${slotName}[${String(index)}]`, depth + 1, state, node);
-      }
-    });
-  }
-}
-
-/**
- * Exact serialized byte length of a plain-data clone (FR-006 payload size).
- * The clone carries no getters or `toJSON`, so `JSON.stringify` here invokes
- * no foreign code — the purity wall was crossed upstream.
- */
-export function payloadBytes(data: unknown): number {
-  return new TextEncoder().encode(JSON.stringify(data)).length;
-}
-
-/**
- * The live-state props a declared-event activation reports (FR-003, S17): the
- * control's own value channel, which the user changes in place. A renderer-
- * wide policy, applied only where the entry declares
- * the prop and only when the live value has the declared type, so nothing
- * undeclared or mistyped ever crosses the action channel.
- */
-const LIVE_STATE_PROPS = ['checked', 'selected', 'value', 'collapsed'] as const;
-
-function matchesConstraint(
-  value: unknown,
-  constraint: CatalogPropConstraint,
-): value is boolean | number | string {
-  switch (constraint.type) {
-    case 'boolean':
-      return typeof value === 'boolean';
-    case 'number':
-      return typeof value === 'number' && Number.isFinite(value);
-    case 'number-or-string':
-      return acceptsNumberOrString(value);
-    case 'enum':
-      return acceptsEnumValue(value, constraint);
-    default:
-      return typeof value === 'string';
-  }
-}
 
 function isMultipleChoiceValue(element: Element, name: string): boolean {
   return (
@@ -553,42 +197,14 @@ function liveData(
   props: Readonly<Record<string, Scalar>>,
   entry: CatalogEntry | undefined,
   event: Event,
-): Record<string, boolean | number | string> {
-  const data: Record<string, boolean | number | string> = { ...props };
-  // An explicit activation can carry a requested number before the host
-  // commits it. Read only own data fields for declared numeric props.
-  if (entry?.activationEvent === event.type && 'detail' in event) {
-    const detail = event.detail;
-    if (typeof detail === 'object' && detail !== null) {
-      for (const [name, constraint] of Object.entries(entry.props)) {
-        if (constraint.type !== 'number') continue;
-        const value: unknown = Object.getOwnPropertyDescriptor(detail, name)?.value;
-        if (
-          typeof value === 'number' &&
-          Number.isSafeInteger(value) &&
-          value >= (constraint.minimum ?? -Infinity) &&
-          value <= (constraint.maximum ?? Infinity)
-        ) {
-          data[name] = value;
-        }
-      }
-    }
-  }
-  const stateProps = hasToggleActivation(entry) ? ['selected'] : LIVE_STATE_PROPS;
-  for (const name of stateProps) {
-    const constraint = ownEntry(entry?.props, name);
-    if (constraint === undefined) {
-      continue;
-    }
-    const live = readLiveScalar(element, name, constraint);
-    if (live !== undefined) {
-      data[name] = live;
-    } else if (name === 'value' && constraint.required !== true && 'value' in element) {
-      // A cleared optional value should not resurrect the initial spec prop.
-      delete data['value'];
-    }
-  }
-  return data;
+): Record<string, Scalar> {
+  return liveActionData(
+    props,
+    entry,
+    event,
+    (name, constraint) => readLiveScalar(element, name, constraint),
+    'value' in element,
+  );
 }
 
 type ActionDispatch = (data: ActionData, detail?: ActionData) => void;
@@ -985,7 +601,13 @@ function wireActivation(
       if (event.target !== element || !claim(event)) return;
       const props = currentProps();
       if (hasOptInCardAction && (props['interactive'] !== true || cardHasLink(props))) return;
-      if (variantActivation && chipActivation(element, props) !== name) return;
+      if (variantActivation) {
+        const group = element.parentElement;
+        const type =
+          props['type'] ??
+          (group?.localName === 'ki-chip-group' ? group.getAttribute('type') : null);
+        if (chipActivationFor(type, props['removable']) !== name) return;
+      }
       if (toggleActivation && props['toggle'] !== true) return;
       if (hasDialogActivation && dialogActivation(props) !== name) return;
       if (detailDispatch(entry, event, dispatch)) return;
@@ -1172,116 +794,6 @@ function scopedDialogIds(surface: Element, targets: ReadonlySet<string>): Dialog
   };
 }
 
-interface PreparedSpec {
-  readonly spec: UiSpec;
-  readonly diagnostics: readonly RenderDiagnostic[];
-}
-
-/**
- * The fail-closed version-skew diagnostic (FR-012/S13), or null when the
- * declared version is compatible with the catalog in use (035 FR-002: same
- * major, minor not newer).
- */
-export function versionDiagnostic(
-  declared: string | undefined,
-  supported: string,
-): RenderDiagnostic | null {
-  if (declared === undefined || isCompatibleSchemaVersion(declared, supported)) {
-    return null;
-  }
-  return {
-    message: `spec declares catalog schema version "${declared}"; this renderer supports ${compatibleRange(supported)}`,
-    path: 'spec.catalogSchemaVersion',
-    rule: 'unsupported-version',
-    value: declared,
-  };
-}
-
-/**
- * The shared validation pipeline for one spec/node payload: purity wall →
- * catalog-schema-version gate → catalog validation (URL policy included) →
- * renderer guards (budgets, tag and prop-name guards). Returns the typed
- * spec only when every layer passes; otherwise fail-closed diagnostics and
- * no spec.
- */
-function prepare(
-  input: unknown,
-  budgets: RenderBudgets,
-  optionsVersion: string | undefined,
-  context: ValidationContext & { readonly catalog: Catalog },
-  requireBlockIds?: boolean,
-): PreparedSpec {
-  const { catalog } = context;
-  const { data, issues } = toPlainData(input, ABSOLUTE_MAX_BYTES);
-  if (issues.length > 0) {
-    return { diagnostics: issues.map(toDiagnostic), spec: undefined as unknown as UiSpec };
-  }
-  // The agent's own declaration (FR-012/S13) is authoritative; the option is
-  // the host fallback. The neutral spec schema is strict, so a declared
-  // version travels as a top-level field the renderer reads and strips off
-  // the plain-data clone (safe — it is the renderer's own object) before
-  // catalog validation would reject the extra key.
-  let declaredVersion = optionsVersion;
-  if (data !== null && typeof data === 'object' && !Array.isArray(data)) {
-    const record = data as Record<string, unknown>;
-    const field = record['catalogSchemaVersion'];
-    if (typeof field === 'string') {
-      declaredVersion = field;
-    }
-    if ('catalogSchemaVersion' in record) {
-      delete record['catalogSchemaVersion'];
-    }
-  }
-  const skew = versionDiagnostic(declaredVersion, catalog.catalogSchemaVersion);
-  if (skew !== null) {
-    return { diagnostics: [skew], spec: undefined as unknown as UiSpec };
-  }
-  const bytes = payloadBytes(data);
-  if (bytes > budgets.maxBytes) {
-    return {
-      diagnostics: [
-        {
-          message: `spec payload of ${String(bytes)} bytes exceeds the ${String(budgets.maxBytes)}-byte budget`,
-          path: 'spec',
-          rule: 'size-budget',
-          value: String(bytes),
-        },
-      ],
-      spec: undefined as unknown as UiSpec,
-    };
-  }
-  const report = validatePlainData(data, context, undefined, {
-    maxExpandedBytes: budgets.maxBytes,
-    ...(requireBlockIds === undefined ? {} : { requireBlockIds }),
-  });
-  if (!report.ok || report.spec === undefined) {
-    return {
-      diagnostics: report.issues.map(toDiagnostic),
-      spec: undefined as unknown as UiSpec,
-    };
-  }
-  const state: GuardState = {
-    budgets,
-    components: catalog.components,
-    diagnostics: [],
-    nodes: 0,
-  };
-  guardNode(report.spec.root, 'root', 1, state);
-  if (state.diagnostics.length > 0) {
-    return { diagnostics: state.diagnostics, spec: undefined as unknown as UiSpec };
-  }
-  return { diagnostics: [], spec: report.spec };
-}
-
-export function toDiagnostic(issue: {
-  code: string;
-  message: string;
-  path: string;
-  value?: string | undefined;
-}): RenderDiagnostic {
-  return { message: issue.message, path: issue.path, rule: issue.code, value: issue.value };
-}
-
 /** The render options that decide a verdict: everything but the surface and the action and diagnostic channels. */
 export type PreflightOptions = Omit<
   RenderOptions,
@@ -1308,27 +820,12 @@ export function prepareUiSpec(
 ):
   | { readonly ok: true; readonly diagnostics: readonly []; readonly spec: UiSpec }
   | { readonly ok: false; readonly diagnostics: readonly RenderDiagnostic[] } {
-  const prepared = prepare(
-    input,
-    { ...DEFAULT_RENDER_BUDGETS, ...options.budgets },
-    options.catalogSchemaVersion,
-    {
-      allowedUrlOrigins: options.allowedUrlOrigins,
-      catalog: options.catalog ?? builtInCatalog,
-      closedTree: options.closedTree,
-      inlineTranscriptsOnly: options.inlineTranscriptsOnly,
-      resolveSource: options.resolveSource,
-    },
-    options.requireBlockIds,
-  );
-  return prepared.diagnostics.length > 0
-    ? { diagnostics: prepared.diagnostics, ok: false }
-    : { diagnostics: [], ok: true, spec: prepared.spec };
+  return prepare(input, options);
 }
 
 /** Reports the renderer's verdict without exposing its prepared tree. */
 export function preflightUiSpec(input: unknown, options: PreflightOptions = {}): RenderResult {
-  const { diagnostics, ok } = prepareUiSpec(input, options);
+  const { diagnostics, ok } = prepare(input, options);
   return { diagnostics, ok };
 }
 
@@ -1344,16 +841,8 @@ export function preflightUiSpec(input: unknown, options: PreflightOptions = {}):
 export function renderUiSpec(input: unknown, options: RenderOptions): RenderResult {
   const budgets: RenderBudgets = { ...DEFAULT_RENDER_BUDGETS, ...options.budgets };
   const catalog = options.catalog ?? builtInCatalog;
-  const prepared = prepare(input, budgets, options.catalogSchemaVersion, {
-    allowedUrlOrigins: options.allowedUrlOrigins,
-    catalog,
-    closedTree: options.closedTree,
-    inlineTranscriptsOnly: options.inlineTranscriptsOnly,
-    resolveSource: options.resolveSource,
-  });
-  if (prepared.diagnostics.length > 0) {
-    return { diagnostics: prepared.diagnostics, ok: false };
-  }
+  const prepared = prepare(input, options);
+  if (!prepared.ok) return prepared;
   const doc = ownerDocument(options.surface);
   const blockFocus = blockFocusAfterPaint(options.surface, options.surface);
   const restoreBlockState = blockStateAfterPaint(options.surface, options.surface);
@@ -1379,156 +868,32 @@ export function renderUiSpec(input: unknown, options: RenderOptions): RenderResu
   return { diagnostics: [], ok: true };
 }
 
-export interface StreamingRenderer {
-  /**
-   * Validates and, on success, attaches one top-level node subtree to the
-   * surface (FR-008): a node attaches only after it fully validates; an
-   * invalid node fails closed (its subtree never attaches, the failure is
-   * reported) while previously validated content remains. Once the
-   * accumulated payload trips a budget the stream halts and every further
-   * push is rejected (S15).
-   */
-  push(node: unknown): RenderResult;
-  /** Marks the stream complete; attached content is unaffected. */
-  close(): void;
-}
-
 /**
- * A progressive renderer over a streamed spec (FR-008). The declared actions
- * and the catalog-schema-version gate are fixed at creation; each pushed
- * node is validated as a standalone subtree, and the FR-006 budgets bind the
- * ACCUMULATED stream state (attached node count and payload size), so a
- * stream that never closes still trips its budget and halts fail-closed.
+ * Progressively attaches validated top-level subtrees. The shared stream owns
+ * validation and accounting. Earlier chunks stay attached after rejection.
  */
 export function createStreamingRenderer(
   options: RenderOptions & { readonly actions?: readonly string[] },
 ): StreamingRenderer {
-  const budgets: RenderBudgets = { ...DEFAULT_RENDER_BUDGETS, ...options.budgets };
-  // The catalog in use is fixed at creation (032 S16): every pushed chunk
-  // validates and renders against the same catalog for the stream's life.
+  const budgets = { ...DEFAULT_RENDER_BUDGETS, ...options.budgets };
   const catalog = options.catalog ?? builtInCatalog;
-  const context: ValidationContext = {
-    allowedUrlOrigins: options.allowedUrlOrigins,
-    catalog,
-    closedTree: options.closedTree,
-    inlineTranscriptsOnly: options.inlineTranscriptsOnly,
-    resolveSource: options.resolveSource,
-  };
   const doc = ownerDocument(options.surface);
-  const declaredActions = options.actions ?? [];
   const sourceScope = Symbol();
-  // One action-rate budget for the whole stream: every chunk is one surface (spec 162).
   const gate = createActionGate(budgets, options.onDiagnostic);
-  let accumulatedBytes = 0;
-  let accumulatedNodes = 0;
-  // Attach order of the next chunk: each top-level chunk is addressed as
-  // `stream[<n>]`, so action paths stay unique across pushes.
-  let attachedChunks = 0;
-  // The version-skew gate (FR-012/S13) applies to a stream up front: an
-  // unsupported catalog schema version halts every push before any chunk
-  // attaches, so future or laxer chunks can never render.
-  let halted: RenderDiagnostic | null = versionDiagnostic(
-    options.catalogSchemaVersion,
-    catalog.catalogSchemaVersion,
-  );
-
-  return {
-    close(): void {
-      halted = halted ?? { message: 'stream closed', path: 'stream', rule: 'closed' };
-    },
-    push(node: unknown): RenderResult {
-      // Once halted for ANY reason — a prior invalid chunk (FR-008), a
-      // tripped accumulated budget (S15), version skew, or close() — every
-      // further push is rejected; an untrusted stream never mutates the
-      // surface again after it has been rejected or completed.
-      if (halted !== null) {
-        return { diagnostics: [halted], ok: false };
-      }
-      // Wrap the streamed node as a one-node neutral document so it crosses
-      // the identical validation pipeline; the stream's declared actions
-      // travel with it.
-      const wrapped = { actions: declaredActions, root: node, version: 1 };
-      const { data, issues } = toPlainData(wrapped, ABSOLUTE_MAX_BYTES);
-      if (issues.length > 0) {
-        halted = issues[0] === undefined ? null : toDiagnostic(issues[0]);
-        return { diagnostics: issues.map(toDiagnostic), ok: false };
-      }
-      const chunkBytes = payloadBytes((data as { root: unknown }).root);
-      if (accumulatedBytes + chunkBytes > budgets.maxBytes) {
-        halted = {
-          message: `accumulated stream payload exceeds the ${String(budgets.maxBytes)}-byte budget`,
-          path: 'stream',
-          rule: 'size-budget',
-          value: String(accumulatedBytes + chunkBytes),
-        };
-        return { diagnostics: [halted], ok: false };
-      }
-      const report = validatePlainData(data, context, undefined, {
-        blockPage: false,
-        maxExpandedBytes: budgets.maxBytes,
-      });
-      if (!report.ok || report.spec === undefined) {
-        // FR-008: an invalid chunk halts the stream fail-closed; its subtree
-        // never attaches and previously validated content remains.
-        const diagnostics = report.issues.map(toDiagnostic);
-        halted = diagnostics[0] ?? {
-          message: 'invalid chunk',
-          path: 'stream',
-          rule: 'malformed-spec',
-        };
-        return { diagnostics, ok: false };
-      }
-      const remainingNodeBudget: RenderBudgets = {
-        ...budgets,
-        maxNodes: budgets.maxNodes - accumulatedNodes,
-      };
-      const state: GuardState = {
-        budgets: remainingNodeBudget,
-        components: catalog.components,
-        diagnostics: [],
-        nodes: 0,
-      };
-      guardNode(report.spec.root, 'root', 1, state);
-      if (state.diagnostics.length > 0) {
-        halted = state.diagnostics[0] ?? null;
-        return { diagnostics: state.diagnostics, ok: false };
-      }
-      const chargedBytes = Math.max(chunkBytes, payloadBytes(report.spec.root));
-      if (accumulatedBytes + chargedBytes > budgets.maxBytes) {
-        halted = {
-          message: `accumulated stream payload exceeds the ${String(budgets.maxBytes)}-byte budget`,
-          path: 'stream',
-          rule: 'size-budget',
-          value: String(accumulatedBytes + chargedBytes),
-        };
-        return { diagnostics: [halted], ok: false };
-      }
-      accumulatedBytes += chargedBytes;
-      accumulatedNodes += state.nodes;
-      // Each chunk is its own top-level subtree on the surface: it dispatches
-      // actions at `stream[<n>]` (descendants keep renderUiSpec's path
-      // grammar below it), never a `root` shared by every pushed chunk.
-      const chunkPath = `stream[${String(attachedChunks)}]`;
-      attachedChunks += 1;
-      // A chunk validates on its own, so its collect resolves within it.
-      options.surface.appendChild(
-        buildNode(report.spec.root, chunkPath, {
-          allowedUrlOrigins: context.allowedUrlOrigins,
-          doc,
-          entries: catalog.components,
-          idFor: scopedDialogIds(
-            options.surface,
-            referenceTargets(report.spec.root, catalog.components),
-          ),
-          gate,
-          isLocalAction: options.isLocalAction,
-          nodes: new Map(),
-          onAction: options.onAction,
-          sourceScope,
-          surface: options.surface,
-        }),
-      );
-      return { diagnostics: [], ok: true };
-    },
-  };
+  return createPreparedStream(options, (node, path) => {
+    options.surface.appendChild(
+      buildNode(node, path, {
+        allowedUrlOrigins: options.allowedUrlOrigins,
+        doc,
+        entries: catalog.components,
+        idFor: scopedDialogIds(options.surface, referenceTargets(node, catalog.components)),
+        gate,
+        isLocalAction: options.isLocalAction,
+        nodes: new Map(),
+        onAction: options.onAction,
+        sourceScope,
+        surface: options.surface,
+      }),
+    );
+  });
 }

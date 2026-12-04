@@ -30,6 +30,8 @@ Give list rows a stable `key`. In an unkeyed array, identity follows React's rec
 
 The package is private during device review. [Foundation spec](../../specs/277-react-native-foundation/spec.md) · [Component recipe](../../specs/277-react-native-foundation/plan.md#recipe-for-native-components)
 
+
+For runtime JSON surfaces, see the [native GenUI guide](../../docs/guides/react-native-genui.md).
 ## Form fields
 
 Import the view and its token group from separate entries. For a group, also

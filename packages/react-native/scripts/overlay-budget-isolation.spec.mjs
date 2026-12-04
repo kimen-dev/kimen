@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 
 import budgets from '../size-budgets.json' with { type: 'json' };
 
-// Production consumer caps, including the shared button support for toolbar overflow.
+// Production consumer caps, including toolbar overflow and GenUI child identity.
 it.each([
   ['./ki-avatar', 1_675],
   ['./ki-badge', 875],
@@ -16,10 +16,10 @@ it.each([
   ['./ki-icon', 800],
   ['./ki-icon-button', 3_108],
   ['./ki-indicator', 1_200],
-  ['./ki-link', 2_300],
+  ['./ki-link', 2_381],
   ['./ki-skeleton', 1_625],
   ['./ki-source', 3_921],
-  ['./ki-sources', 5_382],
+  ['./ki-sources', 5_460],
   ['./ki-spinner', 1_600],
   ['./ki-status', 1_300],
   ['./ki-suggestions', 700],

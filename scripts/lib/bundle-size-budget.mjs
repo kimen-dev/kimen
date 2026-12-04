@@ -536,6 +536,12 @@ const DIALOG_LIFECYCLE_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 193 },
 };
 
+// Spec 294 shares the URL origin boundary with native. With bundled zlib,
+// startup measures 757_279 Brotli bytes. Keep 64 B above that measurement.
+const NATIVE_GENUI_ORIGIN_SHARED_DELTAS = {
+  mcpServer: { brotli: 165 },
+};
+
 // ToolCall disclosure and CodeBlock clipboard changes carry into the MCP bundles.
 // With bundled zlib, MCP Apps measures 1,988,413 B raw and MCP startup measures
 // 4,431,342 B raw and 757,201 B Brotli. Allow 64 B above each overrun.
@@ -597,6 +603,14 @@ const DIALOG_REVIEW_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 510 },
 };
 
+// Spec 294 merged with I6a (#770), using bundled zlib. MCP Apps measures
+// 356,965 B Brotli, and MCP startup measures 1,049,396 B gzip.
+// Add room only for those overruns, with 64 B above each measurement.
+const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
+  mcpApps: { brotli: 149 },
+  mcpServer: { gzip: 77 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -644,6 +658,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_NAVIGATION_C_SHARED_DELTAS,
     NATIVE_AI_COMPOSITES_SHARED_DELTAS,
     DIALOG_LIFECYCLE_SHARED_DELTAS,
+    NATIVE_GENUI_ORIGIN_SHARED_DELTAS,
     TOOL_CALL_AND_CLIPBOARD_SHARED_DELTAS,
     TOOL_CALL_DISCLOSURE_SHARED_DELTAS,
     TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS,
@@ -651,6 +666,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
     DIALOG_TOOL_CALL_MERGE_SHARED_DELTAS,
     DIALOG_REVIEW_SHARED_DELTAS,
+    NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

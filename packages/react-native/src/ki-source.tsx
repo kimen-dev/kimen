@@ -2,6 +2,7 @@ import { use } from 'react';
 import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { DisclosureAction } from './ai-disclosure.js';
 import { sourceFields, SourceEntry } from './ai-source.js';
 import { resolveKiSourceProps } from './generated/ki-source.js';
@@ -77,3 +78,5 @@ export function KiSource(props: KiSourceProps): ReactElement | null {
     </DisclosureAction>
   );
 }
+
+canonicalGenUiViews.set(KiSource, 'ki-source');
