@@ -13,8 +13,8 @@ import {
   Watch,
 } from '@stencil/core';
 import tableStyles from './ki-table.css';
-import { TableSelection } from './ki-table.selection';
-import { nextSortDirection, sortGlyph } from './ki-table.sort';
+import { TableSelection } from './ki-table.selection-dom';
+import { sortGlyph, sortRequest } from './ki-table.sort';
 
 export type KiTableDensity = 'default' | 'compact';
 export type KiTableSortDirection = 'ascending' | 'descending';
@@ -189,10 +189,10 @@ export class KiTable {
     const header = button?.closest<HTMLTableCellElement>('th[data-sort]');
     if (!header || this.sorts.get(header)?.button !== button || event.defaultPrevented) return;
 
-    const key = header.getAttribute('data-sort');
-    if (!key?.trim()) return;
+    const detail = sortRequest(header.getAttribute('data-sort'), header.getAttribute('aria-sort'));
+    if (!detail) return;
     event.preventDefault();
-    this.kiSort.emit({ key, direction: nextSortDirection(header.getAttribute('aria-sort')) });
+    this.kiSort.emit(detail);
   }
 
   @Listen('change')

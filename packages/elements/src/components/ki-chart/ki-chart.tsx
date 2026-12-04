@@ -16,16 +16,16 @@ import {
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
 import { formatLocale } from '../../utils/format-locale';
 import { rankedRows } from './chart-bar-list';
-import { aggregate, chartColor, type Datum } from './chart-data';
+import { chartColor, type Datum } from './chart-data';
 import { donutParts } from './chart-donut';
-import { channelFormatter, scatterSize } from './chart-format';
-import { gridIndex, gridLegend, gridText } from './chart-grid';
-import { funnelRatios } from './chart-funnel';
-import { histogramRange } from './chart-histogram';
+import { channelFormatter } from './chart-format';
+import { gridIndex, gridLegend } from './chart-grid';
 import { chartLabels, prepareChart, type ChartModel } from './chart-model';
 import { hitTest, type PlotTarget } from './chart-layout';
 import { nextIndex, type Point } from './chart-math';
 import { drawPlot, plotContext, plotHeight } from './chart-plot';
+import { chartReading } from './chart-reading';
+import { chartSelection } from './chart-selection';
 import { isSvgNode, type SvgChild } from './chart-svg';
 import type {
   ChartChannel,
@@ -428,14 +428,8 @@ export class KiChart {
   }
 
   private select(datum: Datum | undefined) {
-    if (datum && datum.category !== null) {
-      this.kiSelect.emit({
-        datum: datum.row,
-        category: datum.category,
-        series: datum.series.key ?? datum.series.label,
-        value: datum.value,
-      });
-    }
+    const detail = chartSelection(datum);
+    if (detail) this.kiSelect.emit(detail);
   }
 
   private reveal(point: Point) {
@@ -447,97 +441,28 @@ export class KiChart {
       this.scroller.scrollBy({ left: position - nearest, behavior: 'instant' });
   }
 
-  private advancedTable(model: ChartModel, locale?: string) {
-    const { histogram, sankey, bands, x, y } = model;
-    const value = channelFormatter(y, locale);
-    const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
-    const ratio = (value: number | undefined) =>
-      value === undefined ? this.missingValueLabel : percent.format(value);
-    if (histogram) {
-      const range = channelFormatter(x, locale, 'precise');
-      const format = channelFormatter(x, locale);
-      return {
-        columns: [
-          x.title ?? this.rangeLabel,
-          this.countLabel,
-          ...(histogram.markers.length ? [this.referenceLabel] : []),
-        ],
-        rows: [
-          ...histogram.bins.map((bin) => [
-            histogramRange(bin, range),
-            value(bin.count),
-            ...(histogram.markers.length ? [this.missingValueLabel] : []),
-          ]),
-          ...histogram.markers.map((marker) => [
-            marker.label,
-            this.missingValueLabel,
-            format(marker.value),
-          ]),
-        ],
-      };
-    }
-    if (sankey) {
-      const names = new Map(sankey.columns.flat().map(({ id, label }) => [id, label]));
-      return {
-        columns: [this.sourceLabel, this.targetLabel, this.valueLabel, this.shareLabel],
-        rows: sankey.links.map((link) => [
-          names.get(link.source),
-          names.get(link.target),
-          value(link.value),
-          ratio(link.value / sankey.divisor / sankey.total),
-        ]),
-      };
-    }
-    if (this.type === 'funnel') {
-      const category = channelFormatter(x, locale);
-      return {
-        columns: [
-          x.title ?? x.field,
-          y.title ?? y.field,
-          this.shareLabel,
-          this.conversionLabel,
-          this.dropOffLabel,
-        ],
-        rows: bands.map((band, index) => {
-          const data = band.values[0];
-          const { share, conversion, drop } = funnelRatios(bands, index);
-          return [
-            category(band.category),
-            data ? value(data.value) : this.missingValueLabel,
-            ratio(share),
-            ratio(conversion),
-            ratio(drop),
-          ];
-        }),
-      };
-    }
-    return undefined;
-  }
-
   render() {
     const { type, model, color, noDataLabel } = this;
     const { x, y } = model ?? {};
     const grid = model?.grid;
     const tracker = type === 'tracker';
-    const summaryField = tracker ? this.summary?.field : undefined;
     const list = type === 'bar-list';
     const ranked = list && model ? rankedRows(model) : undefined;
     const rtl = this.host.matches(':dir(rtl)');
     const locale = formatLocale(this.host);
     const xText = x ? channelFormatter(x, locale) : String;
     const yText = y ? channelFormatter(y, locale) : String;
+    const valueText = (value: number | undefined) =>
+      value === undefined ? this.missingValueLabel : yText(value);
     const measure = color && 'type' in color ? channelFormatter(color, locale) : String;
     const matrixLegend =
       grid && !grid.tooDense
         ? gridLegend(grid, tracker, noDataLabel, measure, this.lowLabel, this.highLabel)
         : [];
-    const share = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
     const donut =
       type === 'donut' && model && x && y
         ? donutParts(model.bands, this.otherLabel, x, y)
         : undefined;
-    const missing = this.missingValueLabel;
-    const valueText = (value: number | undefined) => (value === undefined ? missing : yText(value));
     const activeIndex = this.pointerIndex >= 0 ? this.pointerIndex : this.keyboardIndex;
     const width = Math.max(1, this.width);
     const height = plotHeight(
@@ -570,8 +495,6 @@ export class KiChart {
     this.tooltipAnchor =
       ranked && active ? this.plot?.querySelectorAll('li')[activeIndex] : undefined;
     const fields = model?.series ?? [];
-    const size = type === 'scatter' ? this.size?.field : undefined;
-    const hasSeries = this.color !== undefined || type === 'combo';
     const hasRows = Boolean(grid?.cells.length ?? model?.sankey ?? model?.bands.length);
     const hasMarks = grid
       ? hasRows && !grid.tooDense
@@ -583,130 +506,14 @@ export class KiChart {
             : model?.sankey !== undefined ||
               (model?.overlay?.size ?? 0) > 0 ||
               model?.bands.some((band) => band.values.length > 0) === true);
-    const advancedTable = this.tableOpen && model ? this.advancedTable(model, locale) : undefined;
-    const columns =
-      advancedTable?.columns ??
-      (grid
-        ? [
-            y?.title ?? y?.field,
-            x?.title ?? x?.field,
-            color && 'title' in color ? (color.title ?? color.field) : color?.field,
-            ...(summaryField ? [summaryField] : []),
-          ]
-        : [
-            ...(this.label && type === 'scatter' ? [this.label.field] : []),
-            x?.title ?? x?.field,
-            ...(hasSeries && type !== 'donut' ? [this.color?.field ?? this.legendLabel] : []),
-            y?.title ?? y?.field,
-            ...(size ? [size] : []),
-            ...(type === 'donut' ? [this.shareLabel] : []),
-          ]);
-    const legend = donut
-      ? donut.parts.map((part) => ({
-          slot: part.slot,
-          line: false,
-          label: part.label ?? xText(part.category),
-          value: `${valueText(part.value)} · ${share.format(part.share)}`,
-        }))
-      : fields.length > 1
-        ? fields.map((item) => ({
-            ...item,
-            value: undefined,
-            line: type === 'combo' && item === fields.at(-1),
-          }))
-        : [];
-    const tableRows =
-      advancedTable?.rows ??
-      (this.tableOpen
-        ? grid
-          ? grid.cells.map((cell) => [
-              yText(cell.row),
-              xText(cell.column),
-              gridText(cell, tracker, noDataLabel, measure),
-              ...(summaryField ? [grid.summaries.get(cell.row) ?? missing] : []),
-            ])
-          : donut
-            ? donut.table.map((part) => [
-                xText(part.category),
-                valueText(part.value),
-                part.value === undefined ? missing : share.format(part.share),
-              ])
-            : model?.bands.flatMap(({ category, values, missing: gaps }) => {
-                const line = model.overlay?.get(category);
-                const entries = line ? [...values, line] : values;
-                const missingSeries =
-                  model.overlay && !line ? [...(gaps ?? []), ...fields.slice(-1)] : gaps;
-                return [
-                  ...entries.map((datum) => [
-                    ...(this.label && type === 'scatter'
-                      ? [
-                          Object.hasOwn(datum.row, this.label.field)
-                            ? String(datum.row[this.label.field])
-                            : missing,
-                        ]
-                      : []),
-                    xText(category),
-                    ...(hasSeries ? [datum.series.label] : []),
-                    yText(datum.value),
-                    ...(size ? [valueText(scatterSize(datum.row, size))] : []),
-                  ]),
-                  ...(missingSeries ?? []).map((series) => [
-                    ...(this.label && type === 'scatter' ? [missing] : []),
-                    xText(category),
-                    ...(hasSeries ? [series.label] : []),
-                    missing,
-                    ...(size ? [missing] : []),
-                  ]),
-                ];
-              })
-        : undefined);
+    const { columns, legend, tableRows, details } = chartReading(
+      this,
+      model,
+      donut,
+      this.tableOpen,
+      locale,
+    );
     const Heading = `h${String([2, 3, 4, 5, 6].includes(this.headingLevel) ? this.headingLevel : 3)}`;
-    const details = ({ values, summary, text, rowSummary, extra }: PlotTarget) => {
-      if (text !== undefined)
-        return [text, rowSummary]
-          .filter((entry): entry is string => entry !== undefined)
-          .map((entry) => ({ label: undefined, text: entry, slot: undefined }));
-      if (summary) {
-        return [
-          {
-            label: undefined,
-            text: `${valueText(summary.value)} · ${share.format(summary.share)}`,
-            slot: undefined,
-          },
-        ];
-      }
-      return [
-        ...(!values.length ? [{ label: undefined, text: missing, slot: undefined }] : []),
-        ...values.flatMap((datum) => [
-          ...(type === 'scatter'
-            ? [{ label: x?.title ?? x?.field, text: xText(datum.category), slot: undefined }]
-            : []),
-          {
-            label: type === 'scatter' ? (y?.title ?? y?.field) : datum.series.label,
-            text: yText(datum.value),
-            slot: fields.length > 1 ? datum.series.slot : undefined,
-          },
-          ...(size
-            ? [{ label: size, text: valueText(scatterSize(datum.row, size)), slot: undefined }]
-            : []),
-        ]),
-        ...(extra ?? []).map((value) => ({ ...value, slot: undefined })),
-        ...(type === 'bar' && this.stacked && values.length > 1
-          ? [
-              {
-                label: this.totalLabel,
-                text: valueText(
-                  aggregate(
-                    values.map((datum) => datum.value),
-                    'sum',
-                  ),
-                ),
-                slot: undefined,
-              },
-            ]
-          : []),
-      ];
-    };
     const move = (event: MouseEvent) => {
       if (!plot || !this.svg) return -1;
       const mark = (event.target as Element | null)?.closest('[data-target]');

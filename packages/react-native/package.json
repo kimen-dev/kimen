@@ -71,6 +71,10 @@
       "types": "./dist/types/react-native/src/ki-carousel-item.d.ts",
       "import": "./dist/ki-carousel-item.js"
     },
+    "./ki-chart": {
+      "types": "./dist/types/react-native/src/ki-chart.d.ts",
+      "import": "./dist/ki-chart.js"
+    },
     "./ki-checkbox": {
       "types": "./dist/types/react-native/src/ki-checkbox.d.ts",
       "import": "./dist/ki-checkbox.js"
@@ -411,6 +415,10 @@
       "types": "./dist/types/react-native/src/ki-tab-panel.d.ts",
       "import": "./dist/ki-tab-panel.js"
     },
+    "./ki-table": {
+      "types": "./dist/types/react-native/src/ki-table.d.ts",
+      "import": "./dist/ki-table.js"
+    },
     "./ki-tabs": {
       "types": "./dist/types/react-native/src/ki-tabs.d.ts",
       "import": "./dist/ki-tabs.js"
@@ -526,6 +534,10 @@
     "./theme/onmars/ki-carousel-item": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-carousel-item.d.ts",
       "import": "./dist/theme/onmars/ki-carousel-item.js"
+    },
+    "./theme/onmars/ki-chart": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-chart.d.ts",
+      "import": "./dist/theme/onmars/ki-chart.js"
     },
     "./theme/onmars/ki-checkbox": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-checkbox.d.ts",
@@ -863,6 +875,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tab-panel.d.ts",
       "import": "./dist/theme/onmars/ki-tab-panel.js"
     },
+    "./theme/onmars/ki-table": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-table.d.ts",
+      "import": "./dist/theme/onmars/ki-table.js"
+    },
     "./theme/onmars/ki-tabs": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tabs.d.ts",
       "import": "./dist/theme/onmars/ki-tabs.js"
@@ -974,6 +990,10 @@
     "./theme/material3/ki-carousel-item": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-carousel-item.d.ts",
       "import": "./dist/theme/material3/ki-carousel-item.js"
+    },
+    "./theme/material3/ki-chart": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-chart.d.ts",
+      "import": "./dist/theme/material3/ki-chart.js"
     },
     "./theme/material3/ki-checkbox": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-checkbox.d.ts",
@@ -1311,6 +1331,10 @@
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tab-panel.d.ts",
       "import": "./dist/theme/material3/ki-tab-panel.js"
     },
+    "./theme/material3/ki-table": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-table.d.ts",
+      "import": "./dist/theme/material3/ki-table.js"
+    },
     "./theme/material3/ki-tabs": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tabs.d.ts",
       "import": "./dist/theme/material3/ki-tabs.js"
@@ -1429,6 +1453,7 @@
           "{workspaceRoot}/specs/284-react-native-navigation/**/*",
           "{workspaceRoot}/specs/285-react-native-navigation-composites/**/*",
           "{workspaceRoot}/specs/283-react-native-overlay-composites/**/*",
+          "{workspaceRoot}/specs/305-react-native-data-composites/**/*",
           "{workspaceRoot}/specs/308-react-native-ai-conversation/**/*"
         ]
       },

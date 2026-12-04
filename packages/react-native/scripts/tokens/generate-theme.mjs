@@ -131,6 +131,7 @@ const manifest = JSON.parse(
 const components = Object.keys(manifest).sort();
 const ownerOf = (token) => {
   const group = componentSourceOf(token.filePath) ?? token.$extensions?.['dev.kimen.sheet-group'];
+  if (group === 'chart-palette') return token.name.startsWith('ki-chart-') ? 'ki-chart' : undefined;
   if (group !== undefined && group !== null) return `ki-${group}`;
   if (token.filePath.endsWith('/semantic.tokens.json')) return 'semantic';
   return undefined;
