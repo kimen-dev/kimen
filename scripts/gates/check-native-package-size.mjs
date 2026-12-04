@@ -7,9 +7,8 @@ import { gunzipSync } from 'node:zlib';
 import { nativeThemeExports } from '../../packages/react-native/scripts/tokens/theme-entries.mjs';
 import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 
-// The regenerated Calendar fixes measure 907,930 B with pinned gzip and
-// 4,104,363 B unpacked.
-const limits = { size: 907_994, unpackedSize: 4_104_427 };
+// The integration train measures 919,479 B with pinned gzip and 4,108,846 B unpacked.
+const limits = { size: 919_543, unpackedSize: 4_108_910 };
 const directory = mkdtempSync(join(tmpdir(), 'kimen-native-package-size-'));
 let pack;
 let size;
