@@ -163,12 +163,16 @@ it.each([false, true])(
     expect(form.querySelector('ki-select[name="property"]')?.hasAttribute('value')).toBe(false);
 
     form.reset();
-    await expect.poll(() => labels(form)).toEqual([placeholder, placeholder, 'All']);
-    expect([...new FormData(form)]).toEqual([['attribute', '']]);
+    await expect.poll(() => labels(form)).toEqual(['All', 'All', 'All']);
+    expect([...new FormData(form)]).toEqual([
+      ['property', ''],
+      ['omitted', ''],
+      ['attribute', ''],
+    ]);
 
     renderSelects(KiSelect, true, false);
     renderSelects(KiSelect, true);
-    await expect.poll(() => labels(form)).toEqual(['All', placeholder, 'All']);
+    await expect.poll(() => labels(form)).toEqual(['All', 'All', 'All']);
 
     const property = form.querySelector('ki-select[name="property"]');
     property?.setAttribute('value', 'fr');

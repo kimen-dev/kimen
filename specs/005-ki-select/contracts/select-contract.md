@@ -65,8 +65,8 @@ the surrounding select (S33).
 
 An explicit `value=""` attribute or React wrapper `value=""` selects the
 first empty-valued option once it is available. The attribute establishes
-the reset value. With no reset declaration, reset restores the placeholder
-and omits the select from form data (S34).
+the reset value. With no reset declaration, reset selects the first option
+whose value is empty when one is available (S15, S24).
 
 No named slots in v1. The dropdown indicator is component-rendered (a
 part), not a slot (spec assumption; `start`/`end` trigger slots are

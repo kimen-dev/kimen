@@ -527,7 +527,8 @@ Feature: Select
   selection the select contributes NO entry to the submitted data, and a
   disabled select (directly or via an ancestor disabled fieldset or form)
   submits nothing (native parity, 003 precedent); form reset restores the
-  initially declared selection; `required` validity is evaluated on the
+  declared selection or matches the empty value when the declaration is
+  omitted; `required` validity is evaluated on the
   value the select would submit: the control is invalid and blocks
   submission via constraint validation when that value is empty — whether
   because no option is selected or because the selected option carries an

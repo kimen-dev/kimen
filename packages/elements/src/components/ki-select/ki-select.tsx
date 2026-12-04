@@ -405,7 +405,7 @@ export class KiSelect {
   formResetCallback(): void {
     this.customErrorWithdrawn = true;
     this.userInvalid = false;
-    this.selectByValue(this.host.getAttribute('value'));
+    this.selectByValue(this.host.getAttribute('value') ?? '');
   }
 
   formDisabledCallback(disabled: boolean): void {

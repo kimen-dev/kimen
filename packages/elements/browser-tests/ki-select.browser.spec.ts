@@ -137,6 +137,24 @@ describe('ki-select in a real browser', () => {
     expect(el.shadowRoot?.querySelector('[part="listbox"]')?.hasAttribute('hidden')).toBe(true);
   });
 
+  it('S15 S24 resets an omitted declaration to the empty-valued option', async () => {
+    const { el, form } = await mountForm('', '<ki-option value="">All</ki-option>');
+    expect(el.hasAttribute('value')).toBe(false);
+    expect(valueText(el)).toBe('Choose a country');
+    expect(new FormData(form).has('country')).toBe(false);
+    const input = vi.fn();
+    const change = vi.fn();
+    el.addEventListener('input', input);
+    el.addEventListener('change', change);
+
+    form.reset();
+
+    await expect.poll(() => valueText(el)).toBe('All');
+    expect(new FormData(form).get('country')).toBe('');
+    expect(input).not.toHaveBeenCalled();
+    expect(change).not.toHaveBeenCalled();
+  });
+
   it.each([false, true])(
     'S34 accepts an empty HTML value set after mount (late options: %s)',
     async (late) => {
