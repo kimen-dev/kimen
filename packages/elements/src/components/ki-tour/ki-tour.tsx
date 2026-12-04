@@ -287,7 +287,9 @@ export class KiTour {
     }
     const activeElement = activeElementThroughShadow(this.host.ownerDocument);
     if (activeElement instanceof HTMLElement) this.invoker = activeElement;
-    this.observer = new MutationObserver(() => { this.reconcile(); });
+    this.observer = new MutationObserver(() => {
+      this.reconcile();
+    });
     this.observer.observe(root, {
       subtree: true,
       childList: true,
