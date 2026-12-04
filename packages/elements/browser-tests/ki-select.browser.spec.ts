@@ -8,6 +8,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiInput } from '../dist/components/ki-input.js';
+import { defineCustomElement as defineKiMenu } from '../dist/components/ki-menu.js';
 import { defineCustomElement as defineKiOption } from '../dist/components/ki-option.js';
 import { defineCustomElement as defineKiSelect } from '../dist/components/ki-select.js';
 import { expectAccessible } from './axe';
@@ -35,6 +36,7 @@ beforeAll(() => {
   defineKiSelect();
   defineKiOption();
   defineKiInput();
+  defineKiMenu();
 });
 
 function cleanup(): void {
@@ -632,6 +634,74 @@ describe('ki-select in a real browser', () => {
     await userEvent.keyboard('f');
     expect(unselected.value).toBe('');
   });
+
+  it('S9 Escape dismisses the select before the enclosing Kimen menu', async () => {
+    const el = await mountSelect('value="es"');
+    const menu = document.createElement('ki-menu');
+    const opener = Object.assign(document.createElement('button'), {
+      id: 'settings',
+      textContent: 'Settings',
+    });
+    menu.setAttribute('anchor', opener.id);
+    const header = document.createElement('div');
+    header.slot = 'header';
+    const cancelled: boolean[] = [];
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') cancelled.push(event.defaultPrevented);
+    });
+    header.append(el);
+    menu.append(header);
+    main().append(opener, menu);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect.poll(() => menu.hasAttribute('open')).toBe(true);
+
+    trigger(el).focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    expect(listbox?.matches(':popover-open')).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    expect(listbox?.matches(':popover-open')).toBe(false);
+    expect(el.value).toBe('es');
+    expect(cancelled).toEqual([true]);
+    expect(menu.hasAttribute('open')).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => menu.hasAttribute('open')).toBe(false);
+  });
+
+  it.each([true, false])(
+    'S9 Escape in a host overlay respecting cancellation: %s',
+    async (respectCancellation) => {
+      const el = await mountSelect('value="es"');
+      const overlay = document.createElement('div');
+      overlay.popover = 'manual';
+      const cancelled: boolean[] = [];
+      overlay.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        cancelled.push(event.defaultPrevented);
+        if (!respectCancellation || !event.defaultPrevented) overlay.hidePopover();
+      });
+      overlay.append(el);
+      main().append(overlay);
+      overlay.showPopover();
+
+      trigger(el).focus();
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+      expect(listbox?.matches(':popover-open')).toBe(true);
+      await userEvent.keyboard('{Escape}');
+      expect(listbox?.matches(':popover-open')).toBe(false);
+      expect(el.value).toBe('es');
+      expect(cancelled).toEqual([true]);
+      expect(overlay.matches(':popover-open')).toBe(respectCancellation);
+
+      if (respectCancellation) {
+        await userEvent.keyboard('{Escape}');
+        expect(cancelled).toEqual([true, false]);
+        expect(overlay.matches(':popover-open')).toBe(false);
+      }
+    },
+  );
 
   // The active option is what assistive technology announces: it must never
   // point at an option that stopped being available while the list is open.
