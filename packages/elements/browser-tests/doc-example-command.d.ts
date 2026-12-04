@@ -6,8 +6,22 @@ export interface ExpectedExampleGlyph {
   name?: string;
 }
 
+export type DocPaginationMode = 'template' | 'authored' | 'script-free';
+
 declare module 'vitest/browser' {
   interface BrowserCommands {
+    followDocPagination(
+      html: string,
+      mode: DocPaginationMode,
+    ): Promise<{
+      language: string | null;
+      registered: boolean;
+      linkCount: number;
+      previous: { rel: string | null; href: string | null };
+      next: { rel: string | null; href: string | null };
+      numberedHref: string | null;
+      destination: string;
+    }>;
     auditDocExample(
       html: string,
       setup?: string,

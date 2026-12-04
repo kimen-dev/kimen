@@ -3,14 +3,10 @@ import { expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 import { axeKnownFindings } from './axe-known-findings';
 import { exampleCodeBlocks } from './doc-example-markdown';
+import { reactGuideFile, reactGuideFiles } from './doc-react-guide';
 
-const reactGuideFile = 'site/docs/src/content/docs/guides/react.mdx';
 const files = {
-  ...import.meta.glob<string>('../../../site/docs/src/content/docs/guides/react.mdx', {
-    query: '?raw',
-    import: 'default',
-    eager: true,
-  }),
+  ...reactGuideFiles,
   ...import.meta.glob<string>('../src/components/*/usage/examples.md', {
     query: '?raw',
     import: 'default',

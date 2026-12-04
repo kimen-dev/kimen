@@ -265,6 +265,7 @@ test('all displayed React guide examples are elements browser inputs', async () 
   const guide = 'site/docs/src/content/docs/guides/react.mdx';
   const elements = JSON.parse(await read('packages/elements/package.json'));
   const inputs = elements.nx.targets['test-browser'].inputs;
+  assert.ok(inputs.includes(`{workspaceRoot}/${guide}`), 'the guide is a browser input');
   const markdown = await read(guide);
   const examples = [...markdown.matchAll(/from ['"]((?:\.\.\/)+[^'"?]+\.tsx)\?raw['"]/gu)];
   assert.ok(examples.length >= 5, 'the React guide example imports were not found');

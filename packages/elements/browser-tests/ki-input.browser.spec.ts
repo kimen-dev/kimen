@@ -14,6 +14,7 @@ import { defineCustomElement as defineKiSelect } from '../dist/components/ki-sel
 import { defineCustomElement as defineKiTextarea } from '../dist/components/ki-textarea.js';
 import { expectAccessible, parkPointer } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
+import { reactGuideExample, recordGuideSubmissions } from './doc-react-guide';
 
 type KiInputElement = HTMLElement & {
   disabled: boolean;
@@ -640,6 +641,24 @@ describe('ki-input in a real browser', () => {
     await new Promise((resolve) => requestAnimationFrame(resolve));
 
     expect(submittedData).toEqual({ email: 'ada@example.com' });
+  });
+
+  it('S8: the React guide free search submits one named GET query', async () => {
+    ensureTokens();
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      reactGuideExample('<ki-input label="Search the catalog"'),
+    );
+    const form = document.querySelector('form');
+    if (!form) throw new Error('Missing free search form');
+    const submissions = recordGuideSubmissions(form);
+    const field = page.getByRole('searchbox', { name: 'Search the catalog' });
+
+    expect(form.method).toBe('get');
+    expect(new URL(form.action).pathname).toBe('/catalog');
+    await field.fill('science fiction');
+    await userEvent.keyboard('{Enter}');
+    expect(submissions.map((data) => Array.from(data))).toEqual([[['q', 'science fiction']]]);
   });
 
   it('S8 Enter inside the focused field submits its form', async () => {
