@@ -68,6 +68,10 @@ export interface KiFileCardProps {
    */
   thumbnail?: string | undefined;
   /**
+   * Image Blob supplied by the host. The native reader supplies the preview to the image view. A failed read or decode shows the file-type icon.
+   */
+  thumbnailBlob?: Blob | undefined;
+  /**
    * File type or MIME type, displayed alongside size.
    *
    * @defaultValue ''

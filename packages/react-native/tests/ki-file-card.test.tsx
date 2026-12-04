@@ -9,7 +9,7 @@ import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiFileCard } from '@kimen/react-native/ki-file-card';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-file-card';
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 import { announce, first, hosts, renderThemed, styles, themed } from './support.js';
 
@@ -135,4 +135,50 @@ it('S3 S4 exposes live upload progress and failure on Android without a hardware
   );
   expect(screen.getByText('Network interrupted').props.accessibilityLiveRegion).toBe('polite');
   expect(screen.queryByLabelText('Uploading q3-runs.csv')).toBeNull();
+});
+
+it('S6 S7 reads a host Blob for native Image and drops failed and stale previews', async () => {
+  const readers: { onload: (() => void) | null; result: string | null; abort: () => void }[] = [];
+  const read = jest.fn<(blob: Blob) => void>();
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'FileReader');
+  Object.defineProperty(globalThis, 'FileReader', {
+    configurable: true,
+    value: class {
+      onload: (() => void) | null = null;
+      result: string | null = null;
+      abort = jest.fn();
+      readAsDataURL = read;
+      constructor() {
+        readers.push(this);
+      }
+    },
+  });
+  const firstBlob = new Blob(['first'], { type: 'image/png', lastModified: 0 });
+  const secondBlob = new Blob(['second'], { type: 'image/png', lastModified: 0 });
+  try {
+    const view = await renderThemed(<KiFileCard {...file} thumbnailBlob={firstBlob} />, options);
+    expect(read).toHaveBeenLastCalledWith(firstBlob);
+    const previousLoad = readers[0]?.onload;
+    await view.rerender(themed(<KiFileCard {...file} thumbnailBlob={secondBlob} />, options));
+    expect(readers[0]?.abort).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenLastCalledWith(secondBlob);
+    const [previous, active] = readers;
+    if (!previous || !active) throw new Error('Missing native image reads');
+    const uri = 'data:image/png;base64,c2Vjb25k';
+    await act(() => {
+      active.result = uri;
+      active.onload?.();
+      previous.result = 'data:image/png;base64,Zmlyc3Q=';
+      previousLoad?.();
+    });
+    const image = first(hosts('Image'));
+    expect(image).toHaveProp('source', { uri });
+    await fireEvent(image, 'error');
+    expect(hosts('Image')).toHaveLength(0);
+    await view.rerender(themed(<KiFileCard {...file} thumbnail="blob:local" />, options));
+    expect(hosts('Image')).toHaveLength(0);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'FileReader', descriptor);
+    else Reflect.deleteProperty(globalThis, 'FileReader');
+  }
 });

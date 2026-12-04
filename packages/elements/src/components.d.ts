@@ -3595,6 +3595,11 @@ export namespace Components {
          */
         "thumbnail"?: string;
         /**
+          * Image Blob supplied by the application. Takes precedence over `thumbnail`. The card owns the preview URL and falls back to the file icon if it fails.
+          * @catalogExclude Local previews are available to application hosts.
+         */
+        "thumbnailBlob"?: Blob | undefined;
+        /**
           * File type or MIME type, displayed alongside size.
           * @default ''
          */
@@ -16421,6 +16426,11 @@ declare namespace LocalJSX {
           * @format url
          */
         "thumbnail"?: string;
+        /**
+          * Image Blob supplied by the application. Takes precedence over `thumbnail`. The card owns the preview URL and falls back to the file icon if it fails.
+          * @catalogExclude Local previews are available to application hosts.
+         */
+        "thumbnailBlob"?: Blob | undefined;
         /**
           * File type or MIME type, displayed alongside size.
           * @default ''

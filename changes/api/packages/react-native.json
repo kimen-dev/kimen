@@ -966,7 +966,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiFileCardProps {\n    action?: \"download\" | \"none\" | \"remove\";\n    downloadLabel?: string;\n    errorLabel?: string;\n    locale?: string | undefined;\n    name?: string;\n    progress?: number | undefined;\n    removeLabel?: string;\n    size?: number | undefined;\n    state?: \"error\" | \"ready\" | \"uploading\";\n    thumbnail?: string | undefined;\n    type?: string;\n    uploadingLabel?: string;\n    onKiFileAction?: (detail: KiFileCardActionDetail) => void;\n    onOpen?: (detail: {\n        name: string;\n    }) => void;\n    openLabel?: string;\n}"
+          "signature": "interface KiFileCardProps {\n    action?: \"download\" | \"none\" | \"remove\";\n    downloadLabel?: string;\n    errorLabel?: string;\n    locale?: string | undefined;\n    name?: string;\n    progress?: number | undefined;\n    removeLabel?: string;\n    size?: number | undefined;\n    state?: \"error\" | \"ready\" | \"uploading\";\n    thumbnail?: string | undefined;\n    thumbnailBlob?: Blob | undefined;\n    type?: string;\n    uploadingLabel?: string;\n    onKiFileAction?: (detail: KiFileCardActionDetail) => void;\n    onOpen?: (detail: {\n        name: string;\n    }) => void;\n    openLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-file-card.js"

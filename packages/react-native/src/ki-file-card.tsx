@@ -7,10 +7,15 @@ import '#kimen-glyph/table';
 import '#kimen-glyph/video';
 import '#kimen-glyph/x';
 
-import { fileIcon, formatFileProgress, formatFileSize } from '#kimen-shared/ki-file-card-format';
+import {
+  fileIcon,
+  formatFileProgress,
+  formatFileSize,
+  isImageThumbnailType,
+} from '#kimen-shared/ki-file-card-format';
 import { clampValue } from '#kimen-shared/ki-progress-math';
 import { offendingScheme } from '#kimen-shared/url-scheme';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, Platform, Text, View } from 'react-native';
 
 import { DisclosureAction } from './ai-disclosure.js';
@@ -45,22 +50,45 @@ export function KiFileCard(props: KiFileCardProps) {
     onKiFileAction,
     errorLabel,
     uploadingLabel,
+    thumbnailBlob,
   } = resolved;
   const source = resolved.thumbnail?.trim();
   const [failedThumbnail, setFailedThumbnail] = useState<string>();
-  const [previousSource, setPreviousSource] = useState(source);
-  if (previousSource !== source) {
-    setPreviousSource(source);
+  const [blobPreview, setBlobPreview] = useState<{ blob: Blob; uri: string }>();
+  const [previous, setPrevious] = useState({ source, thumbnailBlob });
+  if (previous.source !== source || previous.thumbnailBlob !== thumbnailBlob) {
+    setPrevious({ source, thumbnailBlob });
     setFailedThumbnail(undefined);
+    if (previous.thumbnailBlob !== thumbnailBlob) setBlobPreview(undefined);
   }
-  const thumbnail =
-    source &&
-    source !== failedThumbnail &&
-    !offendingScheme(source) &&
-    !source.startsWith('//') &&
-    !source.includes('\\')
+  useEffect(() => {
+    if (!thumbnailBlob || !isImageThumbnailType(thumbnailBlob.type)) return;
+    // Android object URLs require an application-registered BlobProvider.
+    const reader = new FileReader();
+    let active = true;
+    reader.onload = () => {
+      if (active && typeof reader.result === 'string') {
+        setBlobPreview({ blob: thumbnailBlob, uri: reader.result });
+      }
+    };
+    try {
+      reader.readAsDataURL(thumbnailBlob);
+    } catch {
+      // Invalid or unavailable data leaves the file-type icon visible.
+    }
+    return () => {
+      active = false;
+      reader.onload = null;
+      reader.abort();
+    };
+  }, [thumbnailBlob]);
+  const url =
+    source && !offendingScheme(source) && !source.startsWith('//') && !source.includes('\\')
       ? source
       : undefined;
+  const localPreview = blobPreview?.blob === thumbnailBlob ? blobPreview?.uri : undefined;
+  const preview = thumbnailBlob === undefined ? url : localPreview;
+  const thumbnail = preview !== failedThumbnail ? preview : undefined;
   const error = state === 'error';
   const uploading = state === 'uploading';
   const progress = clampValue(resolved.progress, 100);

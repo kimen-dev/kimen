@@ -28965,6 +28965,16 @@
             },
             {
               "kind": "field",
+              "name": "thumbnailBlob",
+              "privacy": "public",
+              "type": {
+                "text": "Blob | undefined"
+              },
+              "description": "Image Blob supplied by the application. Takes precedence over `thumbnail`.\nThe card owns the preview URL and falls back to the file icon if it fails.",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "type",
               "privacy": "public",
               "type": {

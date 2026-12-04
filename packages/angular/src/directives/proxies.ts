@@ -1503,14 +1503,14 @@ export declare interface KiFeatureIcon extends Components.KiFeatureIcon {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiFileCard,
-  inputs: ['action', 'downloadLabel', 'errorLabel', 'locale', 'name', 'progress', 'removeLabel', 'size', 'state', 'thumbnail', 'type', 'uploadingLabel']
+  inputs: ['action', 'downloadLabel', 'errorLabel', 'locale', 'name', 'progress', 'removeLabel', 'size', 'state', 'thumbnail', 'thumbnailBlob', 'type', 'uploadingLabel']
 })
 @Component({
   selector: 'ki-file-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['action', 'downloadLabel', 'errorLabel', 'locale', 'name', 'progress', 'removeLabel', 'size', 'state', 'thumbnail', 'type', 'uploadingLabel'],
+  inputs: ['action', 'downloadLabel', 'errorLabel', 'locale', 'name', 'progress', 'removeLabel', 'size', 'state', 'thumbnail', 'thumbnailBlob', 'type', 'uploadingLabel'],
 })
 export class KiFileCard {
   protected el: HTMLKiFileCardElement;

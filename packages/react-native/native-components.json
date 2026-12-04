@@ -8849,6 +8849,12 @@
         "reason": "Native views resolve tokens through the theme provider."
       }
     ],
+    "memberGuidance": {
+      "prop:thumbnailBlob": {
+        "text": "Image Blob supplied by the host. The native reader supplies the preview to the image view. A failed read or decode shows the file-type icon.",
+        "reason": "Describe the platform image preview and fallback."
+      }
+    },
     "hostMembers": {
       "onOpen": "The host can open the file from a named native action. The component does not transfer or preview the document.",
       "openLabel": "The visible name remains static unless an open callback is supplied."

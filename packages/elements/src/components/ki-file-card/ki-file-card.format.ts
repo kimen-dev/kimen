@@ -44,3 +44,8 @@ export function fileIcon(type: string, name: string): string {
     return 'file-text';
   return 'file';
 }
+
+/** Empty MIME types leave format detection to the platform image decoder. */
+export function isImageThumbnailType(type: unknown): boolean {
+  return typeof type === 'string' && (type === '' || type.startsWith('image/'));
+}

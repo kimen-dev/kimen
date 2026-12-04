@@ -37072,6 +37072,41 @@
           "setter": false
         },
         {
+          "name": "thumbnailBlob",
+          "type": "Blob | undefined",
+          "complexType": {
+            "original": "Blob | undefined",
+            "resolved": "Blob | undefined",
+            "references": {
+              "Blob": {
+                "location": "global",
+                "id": "global::Blob"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Image Blob supplied by the application. Takes precedence over `thumbnail`.\nThe card owns the preview URL and falls back to the file icon if it fails.",
+          "docsTags": [
+            {
+              "name": "catalogExclude",
+              "text": "Local previews are available to application hosts."
+            }
+          ],
+          "values": [
+            {
+              "type": "Blob"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "type",
           "type": "string",
           "complexType": {
