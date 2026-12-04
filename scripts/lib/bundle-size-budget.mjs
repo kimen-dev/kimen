@@ -581,6 +581,20 @@ const TOOL_CALL_FORMS_MERGE_SHARED_DELTAS = {
   mcpServer: { gzip: 383, brotli: 154 },
 };
 
+// Lot I9 merged with I4 (#768) and I6a (#770). With bundled zlib, MCP Apps
+// measures 477,427 B gzip and 356,889 B Brotli, and MCP startup measures
+// 1,049,566 B gzip and 758,097 B Brotli. The ten-component page measures
+// 49,732 B Brotli with split tokens and 61,535 B with the full sheet.
+// The MCP Apps form profile measures 386,161 B raw.
+// Keep 64 B above each combined measurement.
+const INITIAL_HTML_GEOMETRY_MERGE_SHARED_DELTAS = {
+  mcpApps: { gzip: 240, brotli: 73 },
+  mcpAppsForm: { raw: 679 },
+  mcpServer: { gzip: 247, brotli: 277 },
+  pages: { tenComponents: 319 },
+  fullSheetPages: { tenComponents: 151 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -634,6 +648,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS,
     TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
+    INITIAL_HTML_GEOMETRY_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
