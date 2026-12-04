@@ -291,3 +291,14 @@ it('S4 lists the drawer handle and scrim gesture outcomes', async () => {
     expect(screen.getByRole('checkbox', { name, checked: true })).toBeVisible();
   }
 });
+
+it.each([
+  ['ki-switch', 'switch', 'Notifications'],
+  ['ki-checkbox', 'checkbox', 'Unchecked'],
+] as const)('S1 toggles the standalone %s in both directions', async (tag, role, name) => {
+  await render(<Gallery />);
+  await openComponent(tag);
+  await fireEvent.press(screen.getByRole(role, { name, checked: false }));
+  await fireEvent.press(screen.getByRole(role, { name, checked: true }));
+  expect(screen.getByRole(role, { name, checked: false })).toBeVisible();
+});

@@ -1,3 +1,4 @@
+import type { KiSwitchProps } from '@kimen/react-native/ki-switch';
 import { KiTableContent } from '@kimen/react-native/ki-table';
 import type { KiTableContentProps } from '@kimen/react-native/ki-table';
 import { useKimenTheme } from '@kimen/react-native/theme';
@@ -31,13 +32,21 @@ function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps)
   return createElement(
     Component,
     { key, ...node.props, ...slots, ...overrides },
-    ...node.children.map(paint),
+    ...node.children.map((child, index) =>
+      // The checkbox group identifies members by their native component type.
+      node.tag === 'ki-checkbox-group' && typeof child !== 'string' && child.tag === 'ki-checkbox'
+        ? nativeExample(child, index)
+        : paint(child, index),
+    ),
   );
 }
 
 function paint(node: Fixture, key: number): ReactNode {
   if (typeof node === 'string') return node;
   switch (node.tag) {
+    case 'ki-checkbox':
+    case 'ki-switch':
+      return <CheckedExample key={key} node={node} />;
     case 'table':
       return <KiTableContent key={key} {...(node.props as unknown as KiTableContentProps)} />;
     case 'svg':
@@ -146,6 +155,15 @@ const valueEvents: Readonly<Partial<Record<string, string>>> = {
   'ki-time-slot-picker': 'onKiChange',
 };
 
+function CheckedExample({ node }: { readonly node: FixtureNode }) {
+  const [checked, setChecked] = useState(node.props['checked'] === true);
+  const control: Pick<KiSwitchProps, 'checked' | 'onChange'> = {
+    checked,
+    onChange: ({ checked: next }) => setChecked(next),
+  };
+  return <>{nativeExample(node, 0, control)}</>;
+}
+
 function ValueExample({ node, event }: { readonly node: FixtureNode; readonly event: string }) {
   const [value, setValue] = useState(node.props['value']);
   return (
@@ -183,5 +201,5 @@ export function Example({ node }: { readonly node: FixtureNode }) {
   const valueEvent = valueEvents[node.tag];
   if (valueEvent && (Object.hasOwn(node.props, 'value') || node.tag === 'ki-radio-group'))
     return <ValueExample node={node} event={valueEvent} />;
-  return <>{nativeExample(node, 0)}</>;
+  return <>{paint(node, 0)}</>;
 }
