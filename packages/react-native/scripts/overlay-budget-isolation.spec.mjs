@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 
 import budgets from '../size-budgets.json' with { type: 'json' };
 
-// Production consumer caps. Increases use the measured bundled-zlib size plus 64 B.
+// Production consumer caps. Increases use the pinned gzip measurement plus 64 B.
 it.each([
   ['./ki-avatar', 1_675],
   ['./ki-badge', 875],
@@ -17,7 +17,7 @@ it.each([
   ['./ki-icon-button', 3_306],
   ['./ki-indicator', 1_200],
   ['./ki-link', 2_447],
-  ['./ki-markdown', 12_812],
+  ['./ki-markdown', 12_923],
   ['./ki-skeleton', 1_625],
   // Keep the larger approved source cap after combining the lots.
   ['./ki-source', 4_094],

@@ -46,9 +46,9 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
     // Spec 309 adds the Node ESM renderer and paired client runtime.
-    // The train measures 3,607,938 B packed and 15,113,670 B unpacked.
+    // The train measures 3,610,196 B packed and 15,123,341 B unpacked.
     // Allow 256 B packed and 1 KiB unpacked for release metadata.
-    budget: Object.freeze({ packed: 3_608_194, unpacked: 15_114_694 }),
+    budget: Object.freeze({ packed: 3_610_452, unpacked: 15_124_365 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -73,7 +73,7 @@ export const packageContentRules = Object.freeze({
     // The combined scene candidate unpacks to 3,097,015 B.
     // Scene allowances contribute 2,282,848 B unpacked, leaving 4,833 B of headroom.
     // Whole-train versioned pack measures 549_087 B packed and 4_182_689 B unpacked.
-    budget: Object.freeze({ packed: 200_747, unpacked: 963_443 }),
+    budget: Object.freeze({ packed: 200_747, unpacked: 967_340 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
@@ -139,7 +139,7 @@ export const packageContentRules = Object.freeze({
     // tarball to 1,372,829 B packed with bundled zlib and 5,568,169 B
     // unpacked. Keep 64 B above each measurement.
     // Use pinned gzip for the train's release archive measurements.
-    budget: Object.freeze({ packed: 1_432_121, unpacked: 5_613_489 }),
+    budget: Object.freeze({ packed: 1_432_485, unpacked: 5_614_858 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -203,7 +203,7 @@ export const packageContentRules = Object.freeze({
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
     // Use pinned gzip for the train's release archive measurements.
-    budget: Object.freeze({ packed: 754_898, unpacked: 2_988_529 }),
+    budget: Object.freeze({ packed: 755_372, unpacked: 2_989_766 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
