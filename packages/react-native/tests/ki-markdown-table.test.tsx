@@ -28,6 +28,27 @@ it.each(platforms)(
   },
 );
 
+it('S8 gives an image-only Android column heading its native content description', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await renderThemed(
+    <KiMarkdown
+      allowImages
+      srcText={'| ![Status](https://example.com/status.png) |\n| --- |\n| Ready |'}
+    />,
+    { groups },
+  );
+  const heading = screen.getByRole('heading', { name: 'Status' });
+  expect(hosts('Text')).toContain(heading);
+  expect(hosts('Image').map(({ props }) => props.accessibilityLabel)).toContain('Status');
+  // Android maps the Text host's label to contentDescription. The inline image
+  // contributes an attachment placeholder to the host text.
+  expect(heading.props).toMatchObject({
+    role: 'heading',
+    screenReaderFocusable: true,
+    accessibilityLabel: 'Status',
+  });
+});
+
 it.each(platforms)('S8 names a readable cell with its column on %s', async (os) => {
   jest.replaceProperty(Platform, 'OS', os);
   await renderThemed(<KiMarkdown srcText={`${header}\n| First | Second |`} />, { groups });

@@ -420,10 +420,12 @@ export function KiMarkdown(props: KiMarkdownProps) {
                     {Array.from({ length: block.header.length }, (_, column) => {
                       const header = rowIndex === 0;
                       const runs = row[column] ?? [];
-                      const columnName = header ? undefined : columns[column];
-                      const label = columnName
-                        ? withColumn(columnName, inlinePlainText(runs))
-                        : undefined;
+                      const title = columns[column];
+                      const columnName = title === '' ? undefined : title;
+                      const label =
+                        header || !columnName
+                          ? columnName
+                          : withColumn(columnName, inlinePlainText(runs));
                       const role = header ? 'heading' : 'cell';
                       const alignment = block.align[column];
                       const textAlign =
@@ -450,7 +452,7 @@ export function KiMarkdown(props: KiMarkdownProps) {
                               textAlign,
                             },
                             { role, accessibilityLabel: label },
-                            columnName,
+                            header ? undefined : columnName,
                           )}
                         </View>
                       );
