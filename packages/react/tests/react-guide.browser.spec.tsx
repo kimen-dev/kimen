@@ -112,11 +112,14 @@ it('S4: dismisses the popover on Escape and keeps it closed after a React commit
 });
 
 it('S6: focuses the collapsed select through the forwarded ref', async () => {
-  mount(<CountryPicker />);
+  const { surface } = mount(<CountryPicker />);
   const combobox = page.getByRole('combobox', { name: 'Country' });
   await expect.element(combobox).toBeVisible();
   await page.getByRole('button', { name: 'Focus country picker' }).click();
-  await expect.element(combobox).toHaveFocus();
+  const select = surface.querySelector('ki-select');
+  assert.exists(select?.shadowRoot);
+  expect(document.activeElement).toBe(select);
+  expect(select.shadowRoot.activeElement).toBe(combobox.element());
   await expect.element(combobox).toHaveAttribute('aria-expanded', 'false');
 });
 
