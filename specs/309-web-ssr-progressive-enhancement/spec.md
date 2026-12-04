@@ -68,20 +68,34 @@ contract extends [172](../172-anchor-button-classes/spec.md) for native navigati
 
 ## Shared pattern families
 
-| Pattern | Scenarios | Contract |
+| Pattern | Owning lots | Contract |
 | --- | --- | --- |
-| Native disclosure | S5 | Use a labelled `<details>` / `<summary>`. Author initial open state. Keep exclusive peers in one tree and preserve an early toggle on upgrade. |
-| Same-tree invoker | S6, S7 | Pair native buttons and targets in the same tree. Use `popovertarget` and native Popover for nonmodal surfaces, or `commandfor` / `command` on a native `<dialog>` for modal use. Verify accessible naming, Escape, dismissal and focus return. Provide an in-flow disclosure or a real destination when the primitive is unavailable. |
-| Native form ownership | S9–S12 | A named light-DOM field owns defaults, browser constraint validity, reset and submission. It can project through a slot while keeping its original form owner. Adopt it in place and preserve live state. The host contributes no duplicate entry. In enhanced FACE mode the host owns form participation through ElementInternals. |
+| Native disclosure | P2, P7 | Use labelled `<details>` / `<summary>`. Author initial open state. With scripts disabled, a keyboard activation expands `Details`, reveals its content and closes an open peer in the same exclusive group. Preserve an early toggle on upgrade. |
+| Same-tree invoker | P3, P8 | Pair the labelled native button and target in the same tree. Use `popovertarget` and native Popover for nonmodal surfaces, or `commandfor` / `command` on a native `<dialog>` for modal use. Verify keyboard activation, name, modal or nonmodal behavior, Escape, dismissal and focus return. Provide an in-flow disclosure or a real destination when the primitive is unavailable. |
+| Native form ownership | P4, P5 | A named light-DOM field owns defaults, browser constraint validity, reset and submission. It can project through a slot while keeping its original form owner. Before upgrade, a valid `topic=Kimen` submits once, an empty required field blocks submission and is identified by the browser, and reset restores authored text and checked defaults. After upgrade, the same field retains focus, selection and the dirty value, and live FormData retains the edited value and changed checked state exactly once. The enhanced FACE path uses ElementInternals. |
+
+## Phase map
+
+NJ0 has six executable scenarios. Later lots add their scenarios and tests
+together. Reserved IDs preserve the original acceptance references.
+
+| Phase | Acceptance |
+| --- | --- |
+| NJ0 | S2, S14 and S15 cover the probe. S1, S4 and S13 cover the badge pilot. |
+| NJ1 | A Node ESM consumer using the typed export from the packed Elements package gets initial styled HTML. Its browser bundle carries zero server-renderer bytes (S3). Establish the production render and upgrade path, browser evidence and budgets before promotion (S16–S18). |
+| P1 | Static content preserves meaningful text, style and semantics on first paint. |
+| P2–P5 | Adopt the disclosure, invoker and form contracts above (S5–S7, S9–S12). Preserve the specified state through upgrade. |
+| P6–P8 | Prove applicable native actions, including keyboard navigation, and named fallbacks with the same acceptance checks. An L2 widget provides its documented usable native fallback. An L3 widget exposes readable state and explains its unavailable capability (S8). |
+| P9–P10 | Validate opt-in framework and GenUI delivery. Release evidence covers the packed candidate, current and previous stable Chromium, Firefox and Safari, accessibility, visuals and budgets. Required fixtures show no framework recovery, lost first interaction or duplicate action. Promotion holds on a budget breach until measured alternatives or a founder-approved change resolve it (S16–S18). |
 
 ## Scenario Family Coverage
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S8, S13, S14 | Initial rendering, fallback and upgrade. |
-| Keyboard path | S5, S6, S7 | Native ways to disclose or reach content. |
-| Assistive-tech outcome | S4, S6 | Initial text, naming and overlay semantics. |
-| Form participation | S9, S10, S11, S12 | Submit, validity, reset and late adoption. |
+| Core behavior | S1, S2, S13, S14 | Initial rendering, serialization, upgrade and diagnostics. |
+| Keyboard path | S4, S13 | The badge adds no keyboard stop. A native link still works before upgrade. |
+| Assistive-tech outcome | S4 | Initial text is accessible with scripts disabled. |
+| Form participation | N/A | NJ0's badge has no form participation. Later lots cover native form ownership. |
 | Theming | S1, S13 | Initial token styling and appearance after upgrade. |
 
 ## Budgets and approval
@@ -123,10 +137,8 @@ confirm component scripts and sentinel remain inert. Check overlays and real
 screen readers manually. Link the packed consumer, serialization and
 diagnostic checks, baseline deltas, engine versions and results to the S-IDs.
 
-Phase 0 owns probe evidence for S2, S14 and S15, and the badge browser pilot for
-S1, S4 and S13. The remaining scenarios define acceptance for the delivery,
-pattern and release phases. A phase 0 probe result is measurement evidence.
-Release acceptance requires the full contract and the browser matrix above.
+Phase 0 probe results provide measurement evidence. Release acceptance
+requires the applicable criteria in the phase map and the browser matrix above.
 
 ## Constitutional Surface
 
@@ -159,71 +171,12 @@ Feature: Web SSR with Declarative Shadow DOM and progressive enhancement
     Then the output includes the badge, component CSS and its slotted text
     And it uses the requested shadow representation
 
-  # S3
-  Scenario: A packed consumer can render through the server-only entry
-    Given the packed Elements package and a Node ESM consumer
-    When the consumer renders a page through the typed hydrate export
-    Then the response contains initial styled component HTML
-    And the consumer's browser bundle contains zero bytes of the server renderer
-
   # S4
   Scenario: Accessible semantics are available before upgrade
     Given a server-rendered status badge labelled "Ready"
     When the page is read with scripts disabled
     Then the accessibility tree includes "Ready"
     And the badge adds no keyboard stop
-
-  # S5
-  Scenario: Native disclosure provides the L1 keyboard path
-    Given a closed disclosure named "Details" with scripts disabled
-    When the user activates its summary with the keyboard
-    Then "Details" is expanded and its content is readable
-    And an open peer in the same exclusive group closes
-
-  # S6
-  Scenario: A same-tree invoker opens a native overlay
-    Given a native overlay and its labelled invoker in the same tree
-    When the user activates the invoker with scripts disabled
-    Then the overlay opens with its name and intended modal or nonmodal behavior
-    And the applicable native dismissal and return-focus paths are available
-
-  # S7
-  Scenario: A supported fallback keeps overlay content reachable
-    Given an essential overlay whose native invoker is unavailable
-    When the user follows its fallback action with scripts disabled
-    Then the content is reachable through an inline disclosure or real destination
-
-  # S8
-  Scenario: L2 retains a useful native action and L3 retains readable state
-    Given a limited interactive widget and a widget whose core action needs JavaScript
-    When the page loads with scripts disabled
-    Then the limited widget provides its documented usable native fallback
-    And the other widget shows its readable state and explains the unavailable capability
-
-  # S9
-  Scenario: Native form ownership works before upgrade
-    Given a valid native field named "topic" with value "Kimen" and scripts disabled
-    When the user submits the form
-    Then the request contains one topic entry with value "Kimen"
-
-  # S10
-  Scenario: The native field enforces validity before upgrade
-    Given an empty required native field named "topic" and scripts disabled
-    When the user attempts to submit the form
-    Then the browser identifies the invalid field and blocks submission
-
-  # S11
-  Scenario: Reset restores the authored native defaults
-    Given a native form whose text and checked values have changed since first paint
-    When the user resets the form
-    Then the native fields restore their authored text and checked defaults
-
-  # S12
-  Scenario: Late upgrade adopts a native field without losing the first edit
-    Given the user has focused a text field, changed its value and selected text before registration
-    When the matching client runtime upgrades the form
-    Then the same field retains focus, selection and the dirty value
-    And the live FormData retains the edited value and the changed checked state exactly once
 
   # S13
   Scenario: Delayed and ordinary upgrade preserve static first paint
@@ -244,24 +197,4 @@ Feature: Web SSR with Declarative Shadow DOM and progressive enhancement
     When the probe measures the server, client and one- and twenty-instance HTML
     Then it reports raw, gzip and Brotli bytes and their comparable deltas
     And it records render diagnostics alongside measurements
-
-  # S16
-  Scenario: An SSR budget breach requires a decision
-    Given a candidate release exceeds an approved SSR ceiling or repeat-fixture tripwire
-    When release evidence is reviewed
-    Then promotion is held for measured alternatives or a founder-approved budget change
-
-  # S17
-  Scenario: First paint and upgrade are verified across supported browsers
-    Given the current and previous stable Chromium, Firefox and Safari releases
-    When the release candidate is verified
-    Then the initial and upgraded contracts pass on each supported browser
-    And each declared fallback passes the equivalent acceptance checks
-
-  # S18
-  Scenario: Release evidence links the packed candidate to the public contract
-    Given a release candidate advertising web SSR
-    When its release evidence is checked
-    Then the packed export, browser matrix, accessibility, visuals and budgets have passing evidence
-    And required fixtures show no framework recovery, lost first interaction or duplicate action
 ```
