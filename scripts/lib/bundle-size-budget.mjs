@@ -497,9 +497,12 @@ const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
 // bundles. With bundled zlib, MCP Apps now measures 1,989,495 B raw and MCP
 // startup measures 4,432,271 B raw and 757,579 B Brotli. The ten-component
 // page measures 49,413 B Brotli with split tokens and 61,271 B with the full
-// sheet. Keep 64 B above these measurements and each exceeded component cap.
+// sheet. The affected caps allow 64 B above their measured sizes.
+// With Navigation C and AI Composites merged, MCP Apps measures 476,758 B
+// gzip and 356,438 B Brotli. Keep 64 B above both compressed measurements.
+// The merged Wizard measures 32,415 B marginal and 38,707 B standalone.
 const FORMS_DIALOG_SELECT_SHARED_DELTAS = {
-  mcpApps: { raw: 1669, brotli: 103 },
+  mcpApps: { raw: 1669, gzip: 254, brotli: 365 },
   mcpServer: { raw: 1668, brotli: 465 },
   pages: { tenComponents: 177 },
   fullSheetPages: { tenComponents: 387 },
