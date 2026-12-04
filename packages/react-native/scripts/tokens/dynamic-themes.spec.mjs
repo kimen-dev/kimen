@@ -1,5 +1,6 @@
 // @spec:302-native-dynamic-themes
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   appendFileSync,
   cpSync,
@@ -15,9 +16,12 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildSync } from 'esbuild';
 import { expect, it, onTestFinished } from 'vitest';
 
+import { themeRegistry } from '../../../tokens/style-dictionary.config.mjs';
 import { bundleNativeEntry } from '../size.mjs';
+import cssReference from './fixtures/css-reference.json' with { type: 'json' };
 
 const workspace = fileURLToPath(new URL('../../../../', import.meta.url));
 const tokens = 'packages/tokens';
@@ -42,8 +46,7 @@ function themeFixture(entry, composition) {
   for (const file of [
     'node_modules',
     `${tokens}/node_modules`,
-    'packages/elements/src/components',
-    'packages/elements/src/utils',
+    'packages/elements/src',
     'packages/animation/src/player',
     'scripts/lib',
   ]) {
@@ -89,67 +92,138 @@ it.each(
   60_000,
 );
 
-it('S1 S2 S4 projects an added registry theme while preserving existing CSS bytes', () => {
-  const root = themeFixture('fixture', '{ light: orbitLightConfig, dark: orbitDarkConfig }');
-  const run = (cwd, script) =>
-    execFileSync(process.execPath, [script], { cwd: join(root, cwd), encoding: 'utf8' });
-  const declarations = join(root, native, 'dist/types/react-native/src/generated/tokens');
+const fixtureComposition = '{ light: orbitLightConfig, dark: orbitDarkConfig }';
+const run = (cwd, script, ...args) =>
+  execFileSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8' });
+const tsc = worktree('node_modules/typescript/bin/tsc');
+
+function assertReferenceCss(directory) {
+  for (const [file, hash] of Object.entries(cssReference.sha256)) {
+    const actual = createHash('sha256')
+      .update(readFileSync(join(directory, file)))
+      .digest('hex');
+    if (actual !== hash)
+      throw new Error(`CSS reference mismatch at ${cssReference.revision}: ${file}`);
+  }
+}
+
+it('S1 adding a theme preserves the fixed web stylesheet reference', () => {
+  const root = themeFixture('fixture', fixtureComposition);
+  run(join(root, tokens), 'build.mjs');
+
+  const css = join(root, tokens, 'dist/css');
+  expect(readdirSync(css)).toContain('tokens.fixture.css');
+  assertReferenceCss(css);
+
+  // The verifier catches a byte change even if both local builds would emit it.
+  appendFileSync(join(css, 'base.css'), '/* changed CSS */\n');
+  expect(() => assertReferenceCss(css)).toThrow(/CSS reference mismatch.*base\.css/u);
+}, 60_000);
+
+it('S2 S4 builds an added registry theme and resolves its JS and types from a consumer', () => {
+  const root = themeFixture('fixture', fixtureComposition);
+  const cwd = join(root, native);
+  for (const file of [
+    'tsconfig.json',
+    'shared-modules.json',
+    'wave-contract-adaptations.json',
+    'src',
+    'scripts',
+  ]) {
+    cpSync(worktree(native, file), join(cwd, file), { recursive: true });
+  }
+  const elementsSource = 'packages/elements/src';
+  rmSync(join(root, elementsSource));
+  cpSync(worktree(elementsSource), join(root, elementsSource), { recursive: true });
+  cpSync(worktree('tsconfig.base.json'), join(root, 'tsconfig.base.json'));
+  for (const file of [
+    `${native}/node_modules`,
+    'packages/catalog/src',
+    'packages/elements/dist',
+    'packages/elements/generated',
+    'packages/elements/icons',
+  ]) {
+    mkdirSync(dirname(join(root, file)), { recursive: true });
+    symlinkSync(worktree(file), join(root, file), 'dir');
+  }
+
+  const declarations = join(cwd, 'dist/types/react-native/src/generated/tokens');
   mkdirSync(declarations, { recursive: true });
   writeFileSync(join(declarations, 'onmars.d.ts'), 'kept for incremental tsc');
   writeFileSync(join(declarations, 'removed-theme.d.ts'), 'orphan declaration');
-  run(tokens, 'build.mjs');
-  run(native, 'scripts/tokens/generate-theme.mjs');
+  run(cwd, 'scripts/tokens/generate-theme.mjs');
   expect(readdirSync(declarations)).toEqual(['onmars.d.ts']);
   expect(readFileSync(join(declarations, 'onmars.d.ts'), 'utf8')).toBe('kept for incremental tsc');
+  run(cwd, 'scripts/generate.mjs');
+  run(cwd, tsc, '-p', 'tsconfig.json');
+  run(cwd, 'scripts/build.mjs');
 
-  const css = join(root, tokens, 'dist/css');
-  const existingCss = worktree(tokens, 'dist/css');
-  expect(readdirSync(css).sort()).toEqual(
-    [...readdirSync(existingCss), 'tokens.fixture.css'].sort(),
+  const { exports } = read(join(cwd, 'package.json'));
+  const tags = Object.keys(read(join(cwd, 'native-components.json')));
+  const fixtureExports = Object.entries(exports).filter(
+    ([entry]) => entry === './theme/fixture' || entry.startsWith('./theme/fixture/'),
   );
-  for (const file of readdirSync(existingCss)) {
-    expect(readFileSync(join(css, file)).equals(readFileSync(join(existingCss, file))), file).toBe(
-      true,
-    );
+  expect(fixtureExports.map(([entry]) => entry).sort()).toEqual(
+    ['./theme/fixture', ...tags.map((tag) => `./theme/fixture/${tag}`)].sort(),
+  );
+  for (const [, targets] of fixtureExports) {
+    for (const target of Object.values(targets)) {
+      expect(existsSync(join(cwd, target)), target).toBe(true);
+    }
   }
-  const sources = join(root, native, 'src/generated');
-  expect(readFileSync(join(sources, 'tokens/fixture.ts'), 'utf8')).toContain(
-    'createTheme("fixture"',
+
+  writeFileSync(
+    join(cwd, 'consumer.mts'),
+    `
+    import type { NativeThemeName } from '@kimen/react-native/theme';
+    import { selectNativeTheme } from '@kimen/react-native/theme/fixture';
+    import { tokens } from '@kimen/react-native/theme/fixture/ki-button';
+    const name: NativeThemeName = 'fixture';
+    const light = selectNativeTheme({ scheme: 'light' });
+    const dark = selectNativeTheme({ scheme: 'dark' });
+    console.log(JSON.stringify({
+      themes: [light.theme, dark.theme, name, tokens.theme],
+      component: tokens.component,
+      light: light.tokens['ki-surface-base'],
+      dark: dark.tokens['ki-surface-base'],
+      button: tokens.select({ scheme: 'light' })['ki-button-md-height'],
+    }));
+  `,
   );
-  expect(readFileSync(join(sources, 'tokens/fixture/ki-button.ts'), 'utf8')).toContain(
-    'createGroup("fixture", "ki-button"',
+  run(
+    cwd,
+    tsc,
+    '--ignoreConfig',
+    '--strict',
+    '--skipLibCheck',
+    '--module',
+    'nodenext',
+    '--target',
+    'es2022',
+    'consumer.mts',
   );
-  const { exports } = read(join(root, native, 'package.json'));
-  expect(exports['./theme/fixture']).toEqual({
-    types: './dist/types/react-native/src/generated/tokens/fixture.d.ts',
-    import: './dist/theme/fixture.js',
+  const actual = JSON.parse(run(cwd, 'consumer.mjs'));
+  expect(actual).toMatchObject({
+    themes: ['fixture', 'fixture', 'fixture', 'fixture'],
+    component: 'ki-button',
+    button: expect.any(Number),
   });
-  expect(exports['./theme/fixture/ki-button']).toEqual({
-    types: './dist/types/react-native/src/generated/tokens/fixture/ki-button.d.ts',
-    import: './dist/theme/fixture/ki-button.js',
-  });
-  const expectedNames = readdirSync(css)
-    .filter((file) => /^tokens\.[a-z0-9-]+\.css$/u.test(file))
-    .map((file) => file.split('.')[1]);
-  const types = readFileSync(join(sources, 'theme-types.ts'), 'utf8');
+  expect(actual.light).not.toBe(actual.dark);
+
+  const types = readFileSync(join(declarations, '../theme-types.d.ts'), 'utf8');
   const union = /^export type NativeThemeName = (.+);$/mu.exec(types)?.[1];
   expect(
     union
       ?.split(' | ')
       .map((name) => JSON.parse(name))
       .sort(),
-  ).toEqual(['onmars', ...expectedNames].sort());
-}, 60_000);
+  ).toEqual([...Object.keys(themeRegistry), 'fixture'].sort());
+}, 90_000);
 
 it('S5 bundles a semantic selector and component groups without unrelated theme data', () => {
   const { exports } = read(worktree(native, 'package.json'));
   const keys = Object.keys(exports);
-  const themes = [
-    'onmars',
-    ...readdirSync(worktree(tokens, 'dist/css'))
-      .filter((file) => /^tokens\.[a-z0-9-]+\.css$/u.test(file))
-      .map((file) => file.split('.')[1]),
-  ];
+  const themes = Object.keys(themeRegistry);
   for (const theme of themes) {
     const selector = `./theme/${theme}`;
     const groups = keys.filter((entry) => entry.startsWith(`${selector}/`));
@@ -165,4 +239,73 @@ it('S5 bundles a semantic selector and component groups without unrelated theme 
       }
     }
   }
+});
+
+function bundleThemeConsumer(theme, extra = '') {
+  const directory = worktree(native);
+  const pkg = read(join(directory, 'package.json'));
+  return buildSync({
+    absWorkingDir: directory,
+    bundle: true,
+    minify: true,
+    write: false,
+    format: 'esm',
+    platform: 'neutral',
+    jsx: 'automatic',
+    tsconfigRaw: {},
+    external: Object.keys(pkg.peerDependencies),
+    metafile: true,
+    stdin: {
+      loader: 'tsx',
+      resolveDir: directory,
+      contents: `
+        import { KimenThemeProvider } from '@kimen/react-native/theme';
+        import { KiButton } from '@kimen/react-native/ki-button';
+        import { selectNativeTheme } from '@kimen/react-native/theme/${theme}';
+        import { tokens as button } from '@kimen/react-native/theme/${theme}/ki-button';
+        import { tokens as spinner } from '@kimen/react-native/theme/${theme}/ki-spinner';
+        ${extra}
+        export function App() {
+          return <KimenThemeProvider theme={selectNativeTheme} groups={[button, spinner]}>
+            <KiButton>Save</KiButton>
+          </KimenThemeProvider>;
+        }
+      `,
+    },
+  });
+}
+
+function assertConsumerTheme({ metafile }, theme) {
+  const actual = Object.values(metafile.outputs)
+    .flatMap(({ inputs }) =>
+      Object.entries(inputs)
+        .filter(([file, { bytesInOutput }]) => file.startsWith('dist/theme/') && bytesInOutput > 0)
+        .map(([file]) => file),
+    )
+    .sort();
+  const expected = [
+    `dist/theme/${theme}.js`,
+    `dist/theme/${theme}/ki-button.js`,
+    `dist/theme/${theme}/ki-spinner.js`,
+  ].sort();
+  if (actual.join('\n') !== expected.join('\n')) {
+    throw new Error(`Expected only the ${theme} consumer palette, got ${actual.join(', ')}`);
+  }
+}
+
+it.each(Object.keys(themeRegistry))(
+  'S5 a provider and button consumer bundle emits only its %s palette',
+  (theme) => {
+    assertConsumerTheme(bundleThemeConsumer(theme), theme);
+  },
+);
+
+it('S5 the consumer probe detects a second live palette', () => {
+  const [theme, other] = Object.keys(themeRegistry);
+  const leaked = bundleThemeConsumer(
+    theme,
+    `import { selectNativeTheme as alternate } from '@kimen/react-native/theme/${other}';
+     export const secondPalette = alternate();`,
+  );
+  expect(() => assertConsumerTheme(leaked, theme)).toThrow(`dist/theme/${other}.js`);
 });
