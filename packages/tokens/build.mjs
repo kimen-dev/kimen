@@ -275,7 +275,10 @@ if (coreGaps.length > 0) {
 await writeFile(new URL('core.css', dist), coreCss);
 
 for (const file of await readdir(dist)) {
-  if (/^ki-[a-z0-9-]+\.css$/u.test(file)) await rm(new URL(file, dist));
+  const retiredTheme = /^tokens\.([a-z0-9-]+)\.css$/u.exec(file);
+  if (/^ki-[a-z0-9-]+\.css$/u.test(file) || (retiredTheme && !themeSheets.has(retiredTheme[1]))) {
+    await rm(new URL(file, dist));
+  }
 }
 const splitNames = new Set(coreNames);
 for (const [tag, sources] of sourcesByTag) {

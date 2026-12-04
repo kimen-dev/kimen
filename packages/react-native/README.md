@@ -20,12 +20,11 @@ export function SaveAction({ label, onSave }: { label: string; onSave: () => voi
 }
 ```
 
-Available themes come from `@kimen/tokens`. Choose one theme and import its
-semantic selector and the component groups your app uses. For Orbit, import
-`selectNativeTheme` from `@kimen/react-native/theme/orbit` and the matching
-button and spinner groups from `@kimen/react-native/theme/orbit/ki-button` and
-`@kimen/react-native/theme/orbit/ki-spinner`. Other themes use the same subpath
-shape. Each theme import carries its own light and dark scheme.
+The themes registered in `@kimen/tokens` generate matching native entries.
+Import the selector from `theme/<brand>` and the groups your screen uses from
+`theme/<brand>/<component>`. Each theme includes light and dark schemes.
+Apps can supply their own selector and matching groups to `KimenThemeProvider`
+or pass token overrides to customize a reference theme.
 
 The native contrast guarantee covers registered themes whose tokens pass the
 build gate. The gate requires an opaque `ki-surface-base` in every scheme and
@@ -45,6 +44,8 @@ Give list rows a stable `key`. In an unkeyed array, identity follows React's rec
 
 The package is private during device review. [Foundation spec](../../specs/277-react-native-foundation/spec.md) · [Component recipe](../../specs/277-react-native-foundation/plan.md#recipe-for-native-components)
 
+
+For runtime JSON surfaces, see the [native GenUI guide](../../docs/guides/react-native-genui.md).
 ## Form fields
 
 Import the view and its token group from separate entries. For a group, also
@@ -106,7 +107,7 @@ variants.
 | `KiCodeBlock` | Pass source as text children. Long lines scroll horizontally unless `wrap` is set. Use `lineNumbers` and `highlight` to point to a line. On Android, use the Copy action to copy. On iOS, individual lines also support text selection. Enable Copy with `writeClipboard` and the copy button's token groups. |
 | `KiContextMeter` | Pass `used`, `max` and optional `segments`. The breakdown opens inline, and an opt-in compaction action reports `onKiCompact`. Add button and spinner groups if compactable. |
 | `KiReasoning` | Supply progress content as children. The summary announces status changes while collapsed. Add the icon group. |
-| `KiToolCall` | Supply `input`, `output` and `error` as named content props. Set `open` for an explicit expansion choice and use the retry and status callbacks for host actions. Add icon and spinner groups and the button group for Retry. |
+| `KiToolCall` | Supply `input`, `output` and `error` as named content props. Set `open` for an explicit expansion choice. Use `passive` to show a static row while there is nothing to disclose. Use `onKiToolToggle` to follow reader activation and the retry and status callbacks for host actions. Add icon and spinner groups and the button group for Retry. |
 | `KiPlan` and `KiPlanStep` | Pass structured `steps` or author direct step children for custom labels. The plan reports progress and changes to active steps. Steps with `detail` expand on activation. Add the icon group for detail and the button and spinner groups for proposal actions. |
 | `KiSources` and `KiSource` | Pass direct sources in reading order. Give links a `sourceTitle` and `href`, or supply a local `snippet`. Use both source groups for cards and add the icon group for the disclosure. Relative references go to the provider's router. |
 | `KiSuggestions` and `KiSuggestion` | Pass a group `label` and title text children. Handle `onKiSelect` or supply an application-owned `composer`. In fill mode the composer receives the title and focus. Return `false` from `onKiSelect` to keep control of both. |
@@ -136,8 +137,10 @@ Collapsed disclosure bodies stay mounted to preserve child state. A React Native
 For host-driven transitions, pass the same host state to the disclosure's
 `open` prop and to `<Modal visible={open}>`. Components that emit
 `onKiToggle` also let the host follow summary activation.
-`KiToolCall` summary activation updates its inline disclosure. Use a
-host-owned trigger and visibility state for a tool call's overlay.
+`KiToolCall` summary activation updates its inline disclosure and calls
+`onKiToolToggle` with `{ open }`. Initialization, changes to the `open` prop,
+and automatic expansion on failure are silent. Use a host-owned trigger and
+visibility state when the overlay has its own action.
 
 See [spec 286](../../specs/286-react-native-ai-leaves/spec.md) for native behavior
 and the inherited web scenarios.

@@ -69,10 +69,19 @@ Feature: Input
     Then the field is focused and its focus indication is visible
 
   # S8
-  Scenario: Enter in the field submits its form
-    Given a form containing a focused input labeled "Email"
+  Scenario Outline: Enter in the field follows the form's default action
+    Given a form containing a focused input labeled "Email" and <action>
     When the user presses Enter
-    Then the form submits
+    Then <outcome>
+
+    Examples:
+      | action                                         | outcome                              |
+      | an enabled default submit button               | the default button receives a click  |
+      | a disabled default and a later submit button   | the form stays unsubmitted           |
+      | a submit button in a disabled fieldset         | the form stays unsubmitted           |
+      | a disabled Kimen submit button on its own      | the form stays unsubmitted           |
+      | no submit button and no other text-entry field | the form submits without a submitter |
+      | no submit button and a second text-entry field | the form submits without a submitter |
 
   # S22
   Scenario: The keyboard reaches a readonly field with visible focus

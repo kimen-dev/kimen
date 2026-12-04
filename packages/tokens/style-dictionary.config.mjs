@@ -205,26 +205,10 @@ export const material3DarkConfig = {
   platforms: { css: cssPlatform },
 };
 
-const ORBIT_FOUNDATION = 'tokens/primitive/orbit.tokens.json';
-const ORBIT_OVERRIDES = ['tokens/themes/orbit.tokens.json', 'tokens/semantic/orbit.tokens.json'];
-
-export const orbitLightConfig = {
-  ...lightConfig,
-  include: [ORBIT_FOUNDATION, ...LAYERS, ...ONMARS_OVERRIDES],
-  source: ORBIT_OVERRIDES,
-};
-
-export const orbitDarkConfig = {
-  ...darkConfig,
-  include: [...orbitLightConfig.include, ...darkConfig.source, ...ORBIT_OVERRIDES],
-  source: ['tokens/modes/orbit.dark.tokens.json'],
-};
-
 // Scheme compositions shared by the CSS build and the native projection.
 export const themeRegistry = {
   onmars: { light: lightConfig, dark: darkConfig },
   material3: { light: material3LightConfig, dark: material3DarkConfig },
-  orbit: { light: orbitLightConfig, dark: orbitDarkConfig },
 };
 
 export function readNativeThemeDictionary(config, extraSources = []) {

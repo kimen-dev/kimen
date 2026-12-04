@@ -8,6 +8,7 @@ import { nativeRoot } from './shared-logic.mjs';
 const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
 const pkg = read('../package.json');
 const entries = Object.keys(pkg.exports);
+const genUiExample = 'genui:ten-tag-app';
 const shared = {
   absWorkingDir: nativeRoot,
   bundle: true,
@@ -38,6 +39,11 @@ function measureSizes() {
       .filter((entry) => entry !== './icons/*')
       .map((entry) => [entry, gzip(bundleNativeEntry(entry).outputFiles[0].contents)]),
   );
+  const example = buildSync({
+    ...shared,
+    entryPoints: ['scripts/fixtures/genui-ten-tags.ts'],
+  });
+  sizes[genUiExample] = gzip(example.outputFiles[0].contents);
   const glyphDirectory = join(nativeRoot, 'dist/icons');
   const glyphs = readdirSync(glyphDirectory).filter((file) => file.endsWith('.js'));
   if (glyphs.length === 0) throw new Error('No built native glyph entries');
@@ -66,8 +72,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     );
   } else {
     const budgets = read('../size-budgets.json');
-    if (Object.keys(budgets).some((entry) => !entries.includes(entry)))
-      throw new Error('Native gzip budgets must refer to current package exports.');
+    if (Object.keys(budgets).some((entry) => !Object.hasOwn(sizes, entry)))
+      throw new Error('Native gzip budgets must refer to measured entries.');
     for (const [entry, size] of Object.entries(sizes)) {
       // Newly generated theme entries inherit the single-digit KB ceiling.
       // Existing entries retain their measured budgets.

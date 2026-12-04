@@ -362,7 +362,7 @@
         "../../../elements/src/utils/typeahead.ts"
       ],
       "#kimen-shared/url-scheme": [
-        "../../../elements/src/utils/url-scheme.ts"
+        "../../../elements/src/utils/url-scheme.native.ts"
       ],
       "#kimen-shared/chart-bar-list": [
         "../../../elements/src/components/ki-chart/chart-bar-list.ts"
@@ -408,6 +408,27 @@
       ],
       "#kimen-shared/table-sort": [
         "../../../elements/src/components/ki-table/ki-table.sort.ts"
+      ],
+      "#kimen-shared/catalog-prepare": [
+        "../../../catalog/src/prepare.ts"
+      ],
+      "#kimen-shared/catalog-action-budget": [
+        "../../../catalog/src/action-budget.ts"
+      ],
+      "#kimen-shared/catalog-action-detail": [
+        "../../../catalog/src/action-detail.ts"
+      ],
+      "#kimen-shared/catalog-action-payload": [
+        "../../../catalog/src/action-payload.ts"
+      ],
+      "#kimen-shared/catalog-structure": [
+        "../../../catalog/src/generated/catalog-structure.ts"
+      ],
+      "#kimen-shared/catalog-validate": [
+        "../../../catalog/src/validate.ts"
+      ],
+      "#kimen-shared/catalog-chart-props": [
+        "../../../catalog/src/chart-props.ts"
       ],
       "#kimen-glyph/*": [
         "../../../elements/icons/*.js"
@@ -1149,375 +1170,6 @@
       ],
       "@kimen/react-native/theme/material3/ki-transcript": [
         "./tokens/material3/ki-transcript.ts"
-      ],
-      "@kimen/react-native/theme/orbit": [
-        "./tokens/orbit.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-accordion": [
-        "./tokens/orbit/ki-accordion.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-alert": [
-        "./tokens/orbit/ki-alert.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-avatar": [
-        "./tokens/orbit/ki-avatar.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-avatar-group": [
-        "./tokens/orbit/ki-avatar-group.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-badge": [
-        "./tokens/orbit/ki-badge.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-breadcrumb": [
-        "./tokens/orbit/ki-breadcrumb.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-breadcrumb-item": [
-        "./tokens/orbit/ki-breadcrumb-item.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-button": [
-        "./tokens/orbit/ki-button.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-button-group": [
-        "./tokens/orbit/ki-button-group.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-calendar": [
-        "./tokens/orbit/ki-calendar.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-calendar-event": [
-        "./tokens/orbit/ki-calendar-event.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-card": [
-        "./tokens/orbit/ki-card.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-carousel": [
-        "./tokens/orbit/ki-carousel.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-carousel-item": [
-        "./tokens/orbit/ki-carousel-item.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-chart": [
-        "./tokens/orbit/ki-chart.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-checkbox": [
-        "./tokens/orbit/ki-checkbox.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-checkbox-group": [
-        "./tokens/orbit/ki-checkbox-group.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-checkpoint": [
-        "./tokens/orbit/ki-checkpoint.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-chip": [
-        "./tokens/orbit/ki-chip.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-chip-group": [
-        "./tokens/orbit/ki-chip-group.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-code-block": [
-        "./tokens/orbit/ki-code-block.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-combobox": [
-        "./tokens/orbit/ki-combobox.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-confirmation": [
-        "./tokens/orbit/ki-confirmation.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-context-meter": [
-        "./tokens/orbit/ki-context-meter.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-conversation": [
-        "./tokens/orbit/ki-conversation.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-conversation-list": [
-        "./tokens/orbit/ki-conversation-list.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-copy-button": [
-        "./tokens/orbit/ki-copy-button.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-counter": [
-        "./tokens/orbit/ki-counter.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-description": [
-        "./tokens/orbit/ki-description.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-description-list": [
-        "./tokens/orbit/ki-description-list.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-details": [
-        "./tokens/orbit/ki-details.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-dialog": [
-        "./tokens/orbit/ki-dialog.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-divider": [
-        "./tokens/orbit/ki-divider.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-drawer": [
-        "./tokens/orbit/ki-drawer.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-empty-state": [
-        "./tokens/orbit/ki-empty-state.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-fab": [
-        "./tokens/orbit/ki-fab.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-fab-menu": [
-        "./tokens/orbit/ki-fab-menu.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-fab-menu-item": [
-        "./tokens/orbit/ki-fab-menu-item.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-feature-icon": [
-        "./tokens/orbit/ki-feature-icon.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-filter-bar": [
-        "./tokens/orbit/ki-filter-bar.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-form": [
-        "./tokens/orbit/ki-form.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-format-date": [
-        "./tokens/orbit/ki-format-date.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-format-number": [
-        "./tokens/orbit/ki-format-number.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-grid": [
-        "./tokens/orbit/ki-grid.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-icon": [
-        "./tokens/orbit/ki-icon.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-icon-button": [
-        "./tokens/orbit/ki-icon-button.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-image": [
-        "./tokens/orbit/ki-image.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-indicator": [
-        "./tokens/orbit/ki-indicator.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-input": [
-        "./tokens/orbit/ki-input.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-link": [
-        "./tokens/orbit/ki-link.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-list": [
-        "./tokens/orbit/ki-list.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-list-item": [
-        "./tokens/orbit/ki-list-item.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-menu": [
-        "./tokens/orbit/ki-menu.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-menu-group": [
-        "./tokens/orbit/ki-menu-group.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-menu-item": [
-        "./tokens/orbit/ki-menu-item.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-message": [
-        "./tokens/orbit/ki-message.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-meter": [
-        "./tokens/orbit/ki-meter.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-mobile-nav": [
-        "./tokens/orbit/ki-mobile-nav.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-mobile-nav-item": [
-        "./tokens/orbit/ki-mobile-nav-item.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-note": [
-        "./tokens/orbit/ki-note.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-notification": [
-        "./tokens/orbit/ki-notification.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-notification-center": [
-        "./tokens/orbit/ki-notification-center.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-number-input": [
-        "./tokens/orbit/ki-number-input.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-option": [
-        "./tokens/orbit/ki-option.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-page-header": [
-        "./tokens/orbit/ki-page-header.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-pagination": [
-        "./tokens/orbit/ki-pagination.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-plan": [
-        "./tokens/orbit/ki-plan.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-plan-step": [
-        "./tokens/orbit/ki-plan-step.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-popover": [
-        "./tokens/orbit/ki-popover.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-progress": [
-        "./tokens/orbit/ki-progress.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-prompt-input": [
-        "./tokens/orbit/ki-prompt-input.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-qr": [
-        "./tokens/orbit/ki-qr.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-radio": [
-        "./tokens/orbit/ki-radio.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-radio-group": [
-        "./tokens/orbit/ki-radio-group.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-rating": [
-        "./tokens/orbit/ki-rating.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-reasoning": [
-        "./tokens/orbit/ki-reasoning.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-relative-time": [
-        "./tokens/orbit/ki-relative-time.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-search": [
-        "./tokens/orbit/ki-search.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-search-suggestion": [
-        "./tokens/orbit/ki-search-suggestion.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-segment": [
-        "./tokens/orbit/ki-segment.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-segmented-control": [
-        "./tokens/orbit/ki-segmented-control.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-select": [
-        "./tokens/orbit/ki-select.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-show-more": [
-        "./tokens/orbit/ki-show-more.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-skeleton": [
-        "./tokens/orbit/ki-skeleton.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-slider": [
-        "./tokens/orbit/ki-slider.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-source": [
-        "./tokens/orbit/ki-source.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-sources": [
-        "./tokens/orbit/ki-sources.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-sparkline": [
-        "./tokens/orbit/ki-sparkline.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-spinner": [
-        "./tokens/orbit/ki-spinner.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-stack": [
-        "./tokens/orbit/ki-stack.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-stat": [
-        "./tokens/orbit/ki-stat.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-status": [
-        "./tokens/orbit/ki-status.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-step": [
-        "./tokens/orbit/ki-step.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-stepper": [
-        "./tokens/orbit/ki-stepper.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-suggestion": [
-        "./tokens/orbit/ki-suggestion.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-suggestions": [
-        "./tokens/orbit/ki-suggestions.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-switch": [
-        "./tokens/orbit/ki-switch.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-tab": [
-        "./tokens/orbit/ki-tab.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-tab-panel": [
-        "./tokens/orbit/ki-tab-panel.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-table": [
-        "./tokens/orbit/ki-table.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-tabs": [
-        "./tokens/orbit/ki-tabs.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-textarea": [
-        "./tokens/orbit/ki-textarea.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-timeline": [
-        "./tokens/orbit/ki-timeline.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-timeline-item": [
-        "./tokens/orbit/ki-timeline-item.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-toast": [
-        "./tokens/orbit/ki-toast.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-toaster": [
-        "./tokens/orbit/ki-toaster.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-tool-call": [
-        "./tokens/orbit/ki-tool-call.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-toolbar": [
-        "./tokens/orbit/ki-toolbar.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-tooltip": [
-        "./tokens/orbit/ki-tooltip.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-tree": [
-        "./tokens/orbit/ki-tree.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-tree-item": [
-        "./tokens/orbit/ki-tree-item.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-date-picker": [
-        "./tokens/orbit/ki-date-picker.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-time-input": [
-        "./tokens/orbit/ki-time-input.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-time-slot-picker": [
-        "./tokens/orbit/ki-time-slot-picker.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-user-menu": [
-        "./tokens/orbit/ki-user-menu.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-wizard": [
-        "./tokens/orbit/ki-wizard.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-wizard-step": [
-        "./tokens/orbit/ki-wizard-step.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-ai-label": [
-        "./tokens/orbit/ki-ai-label.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-citation": [
-        "./tokens/orbit/ki-citation.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-file-card": [
-        "./tokens/orbit/ki-file-card.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-markdown": [
-        "./tokens/orbit/ki-markdown.ts"
-      ],
-      "@kimen/react-native/theme/orbit/ki-transcript": [
-        "./tokens/orbit/ki-transcript.ts"
       ]
     }
   }

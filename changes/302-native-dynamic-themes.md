@@ -1,5 +1,5 @@
 # @kimen/react-native · minor
 
-Import Orbit's semantic selector and component groups through `theme/orbit`.
-React Native discovers themes from `@kimen/tokens`, and `NativeThemeName`
-includes each registered theme.
+React Native discovers themes from `@kimen/tokens`. Each registered theme
+generates a semantic selector and component groups, and `NativeThemeName`
+includes its name. Apps can supply their own theme through the native provider.

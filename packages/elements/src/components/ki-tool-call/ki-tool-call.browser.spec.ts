@@ -327,3 +327,262 @@ it('S15 double-clicking the tool summary leaves it closed without selecting text
   await expect.poll(() => host.open).toBe(false);
   expectNoTextSelection(host);
 });
+
+it('S16 reports one composed notification for each reader choice', async () => {
+  const host = await mount('name="search_docs"', '<p slot="output">Matches</p>');
+  const received: { open: boolean; composed: boolean; bubbles: boolean }[] = [];
+  const listener = (event: Event) => {
+    const { detail, bubbles, composed } = event as CustomEvent<{ open: boolean }>;
+    received.push({ open: detail.open, bubbles, composed });
+  };
+  fixture.addEventListener('ki-tool-toggle', listener);
+  try {
+    summary().focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => host.open).toBe(true);
+    await userEvent.click(summary());
+    await expect.poll(() => host.open).toBe(false);
+    expect(received).toEqual([
+      { open: true, composed: true, bubbles: true },
+      { open: false, composed: true, bubbles: true },
+    ]);
+  } finally {
+    fixture.removeEventListener('ki-tool-toggle', listener);
+  }
+});
+
+it('S16 lets the host cancel a summary click during bubbling', async () => {
+  const host = await mount('name="search_docs"', '<p slot="output">Matches</p>');
+  const received: boolean[] = [];
+  host.addEventListener('ki-tool-toggle', (event) => {
+    received.push((event as CustomEvent<{ open: boolean }>).detail.open);
+  });
+  host.addEventListener(
+    'click',
+    (event) => {
+      event.preventDefault();
+    },
+    { once: true },
+  );
+
+  await userEvent.click(summary());
+  await settleFrames(2);
+  expect(disclosure().open).toBe(false);
+  expect(host.open).toBeUndefined();
+  expect(received).toEqual([]);
+
+  await userEvent.click(summary());
+  await expect.poll(() => received).toEqual([true]);
+  expect(host.open).toBe(true);
+});
+
+it('S16 S17 applies automatic failure expansion after the host cancels a summary click', async () => {
+  const host = await mount(
+    'name="search_docs" status="running"',
+    '<p slot="error">Unavailable</p>',
+  );
+  const received: boolean[] = [];
+  host.addEventListener('ki-tool-toggle', (event) => {
+    received.push((event as CustomEvent<{ open: boolean }>).detail.open);
+  });
+  host.addEventListener(
+    'click',
+    (event) => {
+      host.status = 'failed';
+      event.preventDefault();
+    },
+    { once: true },
+  );
+
+  await userEvent.click(summary());
+  await expect.element(page.getByText('Unavailable')).toBeVisible();
+  expect(host.open).toBeUndefined();
+  expect(received).toEqual([]);
+});
+
+it('S16 reports both activations before the native toggle task can run', async () => {
+  const host = await mount('name="search_docs"', '<p slot="output">Matches</p>');
+  const received: boolean[] = [];
+  host.addEventListener('ki-tool-toggle', (event) => {
+    received.push((event as CustomEvent<{ open: boolean }>).detail.open);
+  });
+
+  const control = summary();
+  control.click();
+  const opened = disclosure().open;
+  control.click();
+  expect(opened).toBe(true);
+  expect(disclosure().open).toBe(false);
+  await expect.poll(() => received).toEqual([true, false]);
+  expect(host.open).toBe(false);
+  await settleFrames(2);
+  expect(received).toEqual([true, false]);
+});
+
+it('S16 applies the choice when the native disclosure has already opened independently', async () => {
+  const host = await mount('name="search_docs" open="false"', '<p slot="output">Matches</p>');
+  const received: boolean[] = [];
+  host.addEventListener('ki-tool-toggle', (event) => {
+    received.push((event as CustomEvent<{ open: boolean }>).detail.open);
+  });
+
+  disclosure().open = true;
+  summary().click();
+
+  expect(disclosure().open).toBe(false);
+  expect(host.open).toBe(false);
+  await expect.poll(() => received).toEqual([false]);
+});
+
+it.each(['during', 'after'] as const)(
+  'S16 S17 preserves a reader opening a call when failure arrives %s click dispatch',
+  async (timing) => {
+    const host = await mount(
+      'name="search_docs" status="running"',
+      '<p slot="output">Matches</p><p slot="error">Unavailable</p>',
+    );
+    const received: boolean[] = [];
+    host.addEventListener('ki-tool-toggle', (event) => {
+      received.push((event as CustomEvent<{ open: boolean }>).detail.open);
+    });
+    const fail = () => {
+      host.status = 'failed';
+    };
+
+    if (timing === 'during') host.addEventListener('click', fail, { once: true });
+    summary().click();
+    if (timing === 'after') fail();
+    await expect.element(page.getByText('Unavailable')).toBeVisible();
+    await expect.poll(() => received).toEqual([true]);
+    expect(host.open).toBe(true);
+
+    host.status = 'done';
+    await expect.element(badge()).toHaveTextContent('Done');
+    expect(disclosure().open).toBe(true);
+    expect(received).toEqual([true]);
+  },
+);
+
+it('S16 S17 keeps a later host override while reporting the preceding reader choice', async () => {
+  const host = await mount('name="search_docs"', '<p slot="output">Matches</p>');
+  const received: boolean[] = [];
+  host.addEventListener('ki-tool-toggle', (event) => {
+    received.push((event as CustomEvent<{ open: boolean }>).detail.open);
+  });
+
+  summary().click();
+  host.open = false;
+
+  await expect.poll(() => received).toEqual([true]);
+  expect(host.open).toBe(false);
+  expect(disclosure().open).toBe(false);
+});
+
+it('S17 keeps initial, automatic and programmatic expansion silent', async () => {
+  const received: Event[] = [];
+  const listener = (event: Event) => received.push(event);
+  fixture.addEventListener('ki-tool-toggle', listener);
+  try {
+    const host = await mount(
+      'name="search_docs" status="failed"',
+      '<p slot="error">Unavailable</p>',
+    );
+    await expect.poll(() => disclosure().open).toBe(true);
+    await settleFrames(2);
+    host.status = 'running';
+    await expect.poll(() => disclosure().open).toBe(false);
+    await settleFrames(2);
+    host.status = 'failed';
+    await expect.poll(() => disclosure().open).toBe(true);
+    await settleFrames(2);
+    host.open = false;
+    await expect.poll(() => disclosure().open).toBe(false);
+    await settleFrames(2);
+    expect(received).toEqual([]);
+  } finally {
+    fixture.removeEventListener('ki-tool-toggle', listener);
+  }
+});
+
+it('S18 skips the passive row in tab order and keeps focus as the disclosure comes and goes', async () => {
+  // Explicit stops keep fixture buttons in macOS WebKit’s Tab order.
+  fixture.innerHTML =
+    '<button tabindex="0">Previous</button>' +
+    '<ki-tool-call name="search_docs" status="done" passive></ki-tool-call>' +
+    '<button tabindex="0">Next</button>';
+  const host = tool();
+  const next = page.getByRole('button', { name: 'Next' });
+  await expect.element(page.getByText('Done', { exact: true })).toBeVisible();
+  expect(host.shadowRoot?.querySelector('details, summary, .chevron')).toBeNull();
+  page.getByRole('button', { name: 'Previous' }).element().focus();
+  await userEvent.tab();
+  await expect.element(next).toHaveFocus();
+  await expectAccessible(fixture);
+
+  const output = document.createElement('p');
+  output.slot = 'output';
+  output.textContent = 'Late matches';
+  host.append(output);
+  await expect
+    .poll(() => host.shadowRoot?.querySelector('details'))
+    .toBeInstanceOf(HTMLDetailsElement);
+  summary().focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(page.getByText('Late matches')).toBeVisible();
+
+  output.remove();
+  await expect.poll(() => host.shadowRoot?.querySelector('details, summary, .chevron')).toBeNull();
+  expect(host.shadowRoot?.activeElement).toBe(summary());
+  expect(summary().tabIndex).toBe(-1);
+
+  host.append(output);
+  await expect.element(page.getByText('Late matches')).toBeVisible();
+  await expect.poll(() => host.shadowRoot?.activeElement).toBe(summary());
+  expect(summary().localName).toBe('summary');
+
+  output.remove();
+  await expect.poll(() => host.shadowRoot?.querySelector('details, summary, .chevron')).toBeNull();
+  await userEvent.tab();
+  await expect.element(next).toHaveFocus();
+});
+
+it.each([true, false])(
+  'S18 reconciles output added while the call is detached (passive=%s)',
+  async (passive) => {
+    fixture.innerHTML = `<ki-tool-call name="search_docs" status="done" open ${passive ? 'passive' : ''}></ki-tool-call>`;
+    const host = tool();
+    await expect.element(page.getByText('Done', { exact: true })).toBeVisible();
+    const slot = host.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="output"]');
+    if (!slot) throw new Error('Missing output slot');
+
+    host.remove();
+    const output = document.createElement('p');
+    output.slot = 'output';
+    output.textContent = 'Output added while detached';
+    host.append(output);
+    await expect.poll(() => slot.assignedElements()).toEqual([output]);
+    await settleFrames(2);
+    fixture.append(host);
+
+    await expect.poll(() => host.shadowRoot?.querySelector('details')?.open).toBe(true);
+    await expect.element(page.getByText('Output added while detached')).toBeVisible();
+  },
+);
+
+it('S19 discloses a slotted error only when a passive call fails', async () => {
+  fixture.innerHTML =
+    '<ki-tool-call name="search_docs" status="running" passive><p slot="error">Unavailable</p></ki-tool-call>';
+  const host = tool();
+  await expect.element(page.getByText('Running', { exact: true })).toBeVisible();
+  await settleFrames(2);
+  expect(host.shadowRoot?.querySelector('details')).toBeNull();
+  host.status = 'failed';
+  await expect.poll(() => host.shadowRoot?.querySelector('details')?.open).toBe(true);
+  await expect.element(page.getByText('Unavailable')).toBeVisible();
+});
+
+it('S20 discloses Retry when it is the only content of a failed passive call', async () => {
+  await mount('name="search_docs" status="failed" passive retryable');
+  await expect.poll(() => disclosure().open).toBe(true);
+  await expect.element(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+});

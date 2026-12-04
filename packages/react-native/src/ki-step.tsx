@@ -7,6 +7,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { AccessibilityState } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { resolveKiStepProps } from './generated/ki-step.js';
 import type { KiStepProps } from './generated/ki-step.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
@@ -229,3 +230,5 @@ export function KiStep(props: KiStepProps): ReactElement {
     </View>
   );
 }
+
+canonicalGenUiViews.set(KiStep, 'ki-step');

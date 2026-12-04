@@ -2,6 +2,7 @@ import { use, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { resolveKiTabProps } from './generated/ki-tab.js';
 import type { KiTabProps } from './generated/ki-tab.js';
 import { TabPresentationContext } from './tab-context.js';
@@ -177,3 +178,5 @@ export function KiTab(props: KiTabProps): ReactElement | null {
     </Pressable>
   );
 }
+
+canonicalGenUiViews.set(KiTab, 'ki-tab');

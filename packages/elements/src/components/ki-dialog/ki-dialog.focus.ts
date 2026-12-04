@@ -1,39 +1,92 @@
+import { overlayParent } from '../../utils/overlay-dismissal';
 import { shadowFocusTarget } from '../../utils/shadow-focus';
 
-export function resolveEntryFocusTarget(host: HTMLElement, bodyFirst = false): HTMLElement | null {
-  const focusable = resolveFocusableTargets(host, bodyFirst);
-  const chosen = focusable.find(hasAutofocus) ?? focusable[0] ?? null;
-  if (!chosen) {
-    return null;
-  }
-  // If the chosen action hosts its real control in a shadow root, focus that
-  // control directly — focusing the host is a no-op unless it delegates
-  // focus. The host stays the target for the Tab-wrap set; entry focus lands
-  // on the real control.
-  return shadowFocusTarget(chosen) ?? chosen;
+export function resolveEntryFocusTarget(
+  host: HTMLElement,
+  dialog: HTMLDialogElement,
+  bodyFirst = false,
+): HTMLElement | null {
+  const focusable = resolveFocusableTargets(host, dialog, bodyFirst);
+  return (
+    focusable.find((target) => {
+      const root = target.getRootNode();
+      return (
+        hasAutofocus(target) ||
+        (root instanceof ShadowRoot && host.contains(root.host) && hasAutofocus(root.host))
+      );
+    }) ??
+    focusable[0] ??
+    null
+  );
 }
 
 /**
  * Every focusable action inside the dialog, in document order — walking the
  * whole light-DOM subtree (not just direct children) so container-wrapped
- * actions are found, and treating a custom element whose shadow root holds a
- * focusable control (e.g. `ki-button`, `ki-alert`) as a single focus target.
+ * actions are found. A focusable host is a target itself. Other hosts can
+ * contribute their actual shadow control (e.g. `ki-button`, `ki-alert`).
  * Native `<dialog>` traps Tab across these; this set is what the
  * boundary-wrap and the entry assist operate on.
  */
-export function resolveFocusableTargets(host: HTMLElement, bodyFirst = false): HTMLElement[] {
+export function resolveFocusableTargets(
+  host: HTMLElement,
+  dialog: HTMLDialogElement,
+  bodyFirst = false,
+): HTMLElement[] {
   const targets: HTMLElement[] = [];
   const footer: HTMLElement[] = [];
   for (const el of host.querySelectorAll<HTMLElement>('*')) {
-    if (isDisabledOrHidden(el)) {
-      continue;
-    }
-    if (isNativeFocusable(el) || shadowFocusTarget(el) !== null) {
+    const control = resolveDialogFocusTarget(el, dialog);
+    if (control) {
       const inFooter = bodyFirst && el.closest('[slot="footer"]')?.parentElement === host;
-      (inFooter ? footer : targets).push(el);
+      (inFooter ? footer : targets).push(control);
     }
   }
   return targets.concat(footer);
+}
+
+export function resolveDialogFocusTarget(
+  element: HTMLElement | null,
+  dialog: HTMLDialogElement,
+): HTMLElement | null {
+  if (!element || isUnavailable(element)) return null;
+  if (isNativeFocusable(element) && isDialogFocusTarget(element, dialog)) return element;
+
+  const control = shadowFocusTarget(element);
+  return control && !isUnavailable(control) && isDialogFocusTarget(control, dialog)
+    ? control
+    : null;
+}
+
+function isDialogFocusTarget(control: HTMLElement, dialog: HTMLDialogElement): boolean {
+  const rendered = control.localName === 'area' ? imageForArea(control) : control;
+  return (
+    rendered !== null &&
+    !control.matches(':disabled') &&
+    // Offscreen content skipped by content-visibility:auto stays in the Tab order.
+    rendered.checkVisibility({ checkVisibilityCSS: true }) &&
+    // Older WebKit builds can report an unslotted element as visible (264733).
+    rendered.getClientRects().length > 0 &&
+    reachesDialog(control, dialog) &&
+    (rendered === control || reachesDialog(rendered, dialog))
+  );
+}
+
+function imageForArea(area: HTMLElement): HTMLImageElement | null {
+  const name = area.closest('map')?.name;
+  if (!name) return null;
+  const tree = area.getRootNode() as Document | ShadowRoot;
+  return tree.querySelector<HTMLImageElement>(`img[usemap="${CSS.escape(`#${name}`)}"]`);
+}
+
+function reachesDialog(element: Element, dialog: HTMLDialogElement): boolean {
+  // Inert controls still have boxes. Follow slot assignment until the modal,
+  // which escapes inertness inherited from outside it.
+  for (let node: Element | null = element; node; node = overlayParent(node)) {
+    if (node.hasAttribute('inert')) return false;
+    if (node === dialog) return true;
+  }
+  return false;
 }
 
 /** Focus stops rendered through a slot, including content forwarded by another component. */
@@ -50,7 +103,8 @@ export function resolveSlotFocusableTargets(slot: HTMLSlotElement): HTMLElement[
 
 function isFocusable(element: HTMLElement): boolean {
   return (
-    !isDisabledOrHidden(element) &&
+    !element.hidden &&
+    !isUnavailable(element) &&
     (isNativeFocusable(element) || shadowFocusTarget(element) !== null)
   );
 }
@@ -67,19 +121,18 @@ export function isNativePlayer(element: Element): boolean {
   );
 }
 
-function hasAutofocus(element: HTMLElement): boolean {
+function hasAutofocus(element: Element): boolean {
   const autofocus = (element as { autofocus?: unknown }).autofocus;
   return element.hasAttribute('autofocus') || autofocus === true;
 }
 
-function isDisabledOrHidden(element: HTMLElement): boolean {
+function isUnavailable(element: HTMLElement): boolean {
   return [
-    element.hidden,
     element.getAttribute('aria-hidden') === 'true',
-    element.getAttribute('tabindex') === '-1',
+    element.hasAttribute('tabindex') && element.tabIndex < 0,
     element.hasAttribute('disabled'),
     (element as { disabled?: unknown }).disabled === true,
-  ].some((flag) => flag === true);
+  ].some((flag) => flag);
 }
 
 function isNativeFocusable(element: HTMLElement): boolean {
@@ -96,5 +149,5 @@ function isNativeFocusable(element: HTMLElement): boolean {
   if (name === 'a' || name === 'area') {
     return element.hasAttribute('href');
   }
-  return isNativePlayer(element) || element.hasAttribute('tabindex');
+  return isNativePlayer(element) || element.tabIndex >= 0;
 }

@@ -56,9 +56,7 @@ export const packageContentRules = Object.freeze({
     // Spec 171 adds 4,212 B unpacked. Typed CSS exports add another 1,494 B.
     // The combined 0.7.2 styles and theme-checker inventory need 7,407 B unpacked.
     // Spec 264 measures 2,618,490 B unpacked with the separate scene sheet.
-    // Spec 278 adds the Orbit stylesheet and export metadata. Pack measures
-    // 337,833 B packed and 2,630,084 B unpacked.
-    budget: Object.freeze({ packed: 339_504, unpacked: 2_636_000 }),
+    budget: Object.freeze({ packed: 339_504, unpacked: 2_624_000 }),
   }),
   '@kimen/animation': Object.freeze({
     mapsEveryModule: false,
@@ -110,10 +108,14 @@ export const packageContentRules = Object.freeze({
     // Spec 306 with Data C and F3 unpacks to 5_559_277 B with bundled zlib.
     // F3 and spec 308 together measure 1_368_638 B packed and 5_559_557 B
     // unpacked. With spec 305, the merged candidate measures 1_368_734 B
-    // packed and 5_559_774 B unpacked. Keep 64 B above the unpacked size.
+    // packed and 5_559_774 B unpacked.
     // With Navigation C, the combined tarball unpacks to 5_560_098 B.
-    // Adding spec 307 brings it to 5_560_396 B. Keep 64 B above that measure.
-    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_560_460 }),
+    // Adding spec 307 brings it to 5_560_396 B.
+    // With the forms and dialog fixes merged, it unpacks to 5_562_049 B.
+    // With the ToolCall and clipboard additions on top, the combined
+    // tarball measures 1_370_453 B packed and 5_563_719 B
+    // unpacked with bundled zlib. Keep 64 B above each measurement.
+    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_563_783 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

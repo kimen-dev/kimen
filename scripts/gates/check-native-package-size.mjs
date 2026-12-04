@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 
 import { nativeThemeExports } from '../../packages/react-native/scripts/tokens/theme-entries.mjs';
 
-// The conversation, navigation and AI composites with all registered themes
-// measure 779,712 B packed with bundled zlib and 3,605,356 B unpacked.
-const limits = { size: 779_776, unpackedSize: 3_605_420 };
+// The GenUI merge measures 876,797 B packed with bundled zlib and
+// 4,101,673 B unpacked.
+const limits = { size: 876_861, unpackedSize: 4_101_737 };
 const [pack] = JSON.parse(
   execFileSync(
     'npm',

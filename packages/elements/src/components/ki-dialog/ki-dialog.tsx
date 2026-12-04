@@ -11,6 +11,7 @@ import { activeElementThroughShadow, focusThroughShadow } from '../../utils/shad
 import { isOutsideRect } from './ki-dialog.backdrop';
 import {
   isNativePlayer,
+  resolveDialogFocusTarget,
   resolveEntryFocusTarget,
   resolveFocusableTargets,
 } from './ki-dialog.focus';
@@ -144,6 +145,7 @@ export class KiDialog {
   private dialog: HTMLDialogElement | undefined;
   private releaseModal: (() => void) | undefined;
   private body: HTMLDivElement | undefined;
+  private footer: HTMLDivElement | undefined;
   private bodyObserver?: ResizeObserver;
   private backdropArmed = false;
   private pendingReason: KiDialogCloseReason = 'method';
@@ -212,7 +214,7 @@ export class KiDialog {
    */
   private arm(): void {
     document.addEventListener('keydown', this.handleKeyDown, { capture: true });
-    this.updateFooterState();
+    this.syncFooterVisibility();
     this.syncDialogToHost();
   }
 
@@ -315,6 +317,10 @@ export class KiDialog {
 
   private readonly setBodyRef = (body?: HTMLDivElement): void => {
     this.body = body;
+  };
+
+  private readonly setFooterRef = (footer?: HTMLDivElement): void => {
+    this.footer = footer;
   };
 
   private readonly handleCancel = (event: Event): void => {
@@ -425,10 +431,6 @@ export class KiDialog {
     dialog.close();
   };
 
-  private readonly handleFooterSlotChange = (): void => {
-    this.updateFooterState();
-  };
-
   private readonly handleBodySlotChange = (): void => {
     this.observeBody();
   };
@@ -461,12 +463,19 @@ export class KiDialog {
       return;
     }
 
-    const close = this.dialog.querySelector<HTMLButtonElement>('button[data-close]');
-    const confirm = this.dialog.querySelector<HTMLElement>('[data-confirm]:defined');
-    const targets = resolveFocusableTargets(this.host, Boolean(close ?? confirm));
+    const close = resolveDialogFocusTarget(
+      this.dialog.querySelector('button[data-close]'),
+      this.dialog,
+    );
+    const confirm = resolveDialogFocusTarget(
+      this.dialog.querySelector('[data-confirm]:defined'),
+      this.dialog,
+    );
+    const targets = resolveFocusableTargets(this.host, this.dialog, Boolean(close ?? confirm));
     // Measure before the browser resolves the next stop for this keystroke.
     if (this.body && this.syncBodyTabStop()) {
-      targets.unshift(this.body);
+      const body = resolveDialogFocusTarget(this.body, this.dialog);
+      if (body) targets.unshift(body);
     }
     if (close) {
       targets.unshift(close, ...(confirm ? [confirm] : []));
@@ -479,8 +488,7 @@ export class KiDialog {
       return;
     }
 
-    // Slotted actions are light DOM; the body is focused inside this shadow.
-    const active = this.host.shadowRoot?.activeElement ?? document.activeElement;
+    const active = activeElementThroughShadow(this.host.ownerDocument);
     const first = targets[0];
     const last = targets[targets.length - 1];
     if (!first || !last) {
@@ -490,25 +498,22 @@ export class KiDialog {
     // Focus on a native player may be on any of its own controls: wrapping
     // from it would skip them, so leaving it is the browser's modal trap's
     // call. The player is still a destination of the wraps below.
-    if (active && isNativePlayer(active)) {
-      return;
-    }
+    const boundary = event.shiftKey ? first : last;
+    if (active !== boundary || isNativePlayer(boundary)) return;
 
-    if (event.shiftKey && active === first) {
+    const target = event.shiftKey ? last : first;
+    target.focus();
+    if (target === active || activeElementThroughShadow(this.host.ownerDocument) !== active) {
       event.preventDefault();
-      focusThroughShadow(last);
-      return;
-    }
-
-    if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      focusThroughShadow(first);
     }
   };
 
-  private updateFooterState(): void {
-    this.footerHasContent = Boolean(this.host.querySelector('[slot="footer"]'));
-  }
+  private readonly syncFooterVisibility = (): void => {
+    const footer = this.footer;
+    if (!footer) return;
+    this.footerHasContent = Boolean(footer.querySelector('slot')?.assignedElements().length);
+    footer.hidden = !this.footerHasContent && !footer.querySelector('[data-confirm]');
+  };
 
   /**
    * Overflow observation only (the ki-scroller mechanism): while the dialog
@@ -544,6 +549,7 @@ export class KiDialog {
       // `showModal()` throws on such a dialog, and `close()` would report a
       // close that never happened, so the stale attribute is dropped first.
       this.dialog.removeAttribute('open');
+      this.syncFooterVisibility();
       this.dialog.showModal();
       this.releaseModal?.();
       this.releaseModal = registerOverlayModal(this.dialog);
@@ -570,13 +576,8 @@ export class KiDialog {
     // focus settles asynchronously, so the corrective focus is deferred to
     // win over it (FR-005 / S6: entry focus reaches the action).
     //
-    // Deferred over a BOUNDED run of frames, not one: focus() is a silent
-    // no-op while the action is not rendered, and a dialog opened within a
-    // few frames of mounting hits exactly that window — the footer region
-    // unhides one @State re-render after the slot assignment is observed, so
-    // the target exists in the tree while its box is still display:none. One
-    // retry frame lost that race deterministically; the run keeps correcting
-    // until the target actually holds focus or the budget ends.
+    // Retry across a bounded run of frames because slotted custom controls
+    // can still be rendering their focus targets when the dialog opens.
     const apply = (allowInternalFallback = false): boolean => {
       if (!dialog.open) {
         return true;
@@ -594,11 +595,14 @@ export class KiDialog {
       }
       const fullscreen = dialog.hasAttribute('data-fullscreen');
       const confirm = dialog.querySelector<HTMLElement>('[data-confirm]:defined');
-      const target = resolveEntryFocusTarget(this.host, fullscreen || Boolean(confirm));
-      const fallback = confirm ?? dialog.querySelector<HTMLButtonElement>('button[data-close]');
+      const target = resolveEntryFocusTarget(this.host, dialog, fullscreen || Boolean(confirm));
+      const fallback = resolveDialogFocusTarget(
+        confirm ?? dialog.querySelector('button[data-close]'),
+        dialog,
+      );
       if (!target && fallback) {
         // Slotted custom fields may still be upgrading. Give them the entry window.
-        if (allowInternalFallback) focusThroughShadow(fallback);
+        if (allowInternalFallback) fallback.focus();
         return allowInternalFallback;
       }
       if (!target) {
@@ -713,8 +717,13 @@ export class KiDialog {
         <div part="body" key="body" ref={this.setBodyRef}>
           <slot onSlotchange={this.handleBodySlotChange} />
         </div>
-        <div part="footer" key="footer" hidden={!this.footerHasContent && (fullscreen || !confirm)}>
-          <slot name="footer" onSlotchange={this.handleFooterSlotChange} />
+        <div
+          part="footer"
+          key="footer"
+          ref={this.setFooterRef}
+          hidden={!this.footerHasContent && (fullscreen || !confirm)}
+        >
+          <slot name="footer" onSlotchange={this.syncFooterVisibility} />
           {!fullscreen && confirmActions}
         </div>
       </dialog>

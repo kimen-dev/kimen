@@ -40,7 +40,7 @@ test('S3 native sync rejects missing exports, missing outputs and orphan outputs
 
   manifest.exports[subpath] = {
     ...original,
-    import: original.import.replaceAll('onmars', 'orbit'),
+    import: './dist/theme/orphan/ki-button.js',
   };
   await save();
   assert.throws(check, /invalid theme export .*onmars\/ki-button/u);

@@ -4,7 +4,14 @@ import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { build } from 'esbuild';
-import { nativeRoot, sharedAliases, checkSharedLogic, workspace } from './shared-logic.mjs';
+import {
+  nativeRoot,
+  sharedAliases,
+  checkSharedLogic,
+  isSharedSchemaSource,
+  sharedSchemaEntry,
+  workspace,
+} from './shared-logic.mjs';
 
 const read = async (name) => JSON.parse(await readFile(join(nativeRoot, name), 'utf8'));
 const dist = join(nativeRoot, 'dist');
@@ -22,6 +29,9 @@ const entries = Object.fromEntries(
       : [`contracts/${tag}`, join(nativeRoot, 'src/generated', `${tag}.ts`)],
   ),
 );
+entries.genui = join(nativeRoot, 'src/genui.tsx');
+entries['genui/all'] = join(nativeRoot, 'src/generated/genui-all.ts');
+entries['genui-inventory'] = join(nativeRoot, 'src/generated/genui-inventory.ts');
 entries.theme = join(nativeRoot, 'src/theme.tsx');
 for (const file of glyphNames) entries[`icons/${file.slice(0, -3)}`] = join(webIcons, file);
 for (const [alias, file] of Object.entries(sharedAliases)) {
@@ -37,6 +47,7 @@ const buildOptions = {
   absWorkingDir: nativeRoot,
   entryPoints: entries,
   bundle: true,
+  metafile: true,
   format: 'esm',
   platform: 'neutral',
   target: 'es2022',
@@ -50,6 +61,13 @@ const buildOptions = {
     {
       name: 'reviewed-source-boundary',
       setup(builder) {
+        builder.onResolve({ filter: /\/url-scheme(?:\.js)?$/ }, ({ importer }) => {
+          // Resolve the platform variant for reviewed relative imports,
+          // including the catalog's generated copy of the shared policy.
+          const nativePolicy = sharedAliases['#kimen-shared/url-scheme'];
+          if (!portableSources.has(importer) || importer === nativePolicy) return;
+          return { path: nativePolicy };
+        });
         builder.onResolve({ filter: /^#kimen-glyph\/[a-z][a-z0-9-]*$/ }, ({ path }) => {
           const glyph = join(webIcons, `${path.slice('#kimen-glyph/'.length)}.js`);
           return glyphSources.has(glyph)
@@ -72,12 +90,18 @@ const buildOptions = {
             ? { path: sharedAliases['#kimen-shared/icon-registry'] }
             : undefined,
         );
+        builder.onResolve({ filter: /^zod\// }, ({ path, importer }) => {
+          const schema = sharedSchemaEntry(path, importer);
+          if (schema) return { path: schema };
+          return { errors: [{ text: `Unreviewed native runtime dependency ${path}` }] };
+        });
         builder.onLoad({ filter: /./, namespace: 'file' }, ({ path }) => {
           const source = realpathSync(path);
           if (
             source.startsWith(nativeSource + '/') ||
             portableSources.has(source) ||
-            glyphSources.has(source)
+            glyphSources.has(source) ||
+            isSharedSchemaSource(source)
           ) {
             return undefined;
           }
@@ -104,6 +128,22 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const name of await readdir(dist)) {
     if (name !== 'types') await rm(join(dist, name), { recursive: true, force: true });
   }
-  await bundleNativePackage();
+  const result = await bundleNativePackage();
+  // Follow the core entry's emitted chunks. A registry or view import here would
+  // make every app pay for components it hasn't offered.
+  const pending = ['dist/genui.js'];
+  const visited = new Set();
+  while (pending.length > 0) {
+    const path = pending.pop();
+    if (visited.has(path)) continue;
+    visited.add(path);
+    const output = result.metafile.outputs[path];
+    if (!output) throw new Error(`Unresolved GenUI core chunk ${path}`);
+    const view = Object.keys(output.inputs).find((input) =>
+      /^src\/ki-[a-z0-9-]+\.tsx$/u.test(input),
+    );
+    if (view) throw new Error(`GenUI core bundles native view ${view}`);
+    pending.push(...output.imports.filter(({ external }) => !external).map(({ path }) => path));
+  }
   await writeFile(join(dist, 'icons/_glyph.d.ts'), 'export {};\n');
 }

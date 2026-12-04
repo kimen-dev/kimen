@@ -147,7 +147,23 @@ it.each(
   60_000,
 );
 
-const fixtureComposition = '{ light: orbitLightConfig, dark: orbitDarkConfig }';
+function consumerThemeFixture() {
+  const root = themeFixture(
+    'fixture',
+    `{
+      light: { ...lightConfig, include: [...lightConfig.include, ...lightConfig.source], source: ['tokens/fixture.light.tokens.json'] },
+      dark: { ...darkConfig, include: [...darkConfig.include, ...darkConfig.source], source: ['tokens/fixture.dark.tokens.json'] },
+    }`,
+  );
+  for (const [scheme, color] of Object.entries({ light: '#e8eef4', dark: '#17283a' })) {
+    writeFileSync(
+      join(root, tokens, `tokens/fixture.${scheme}.tokens.json`),
+      JSON.stringify({ ki: { surface: { base: { $type: 'color', $value: color } } } }),
+    );
+  }
+  return root;
+}
+
 const run = (cwd, script, ...args) =>
   execFileSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8' });
 const tsc = worktree('node_modules/typescript/bin/tsc');
@@ -163,11 +179,13 @@ function assertReferenceCss(directory) {
 }
 
 it('S1 adding a theme preserves the fixed web stylesheet reference', () => {
-  const root = themeFixture('fixture', fixtureComposition);
+  const root = consumerThemeFixture();
   run(join(root, tokens), 'build.mjs');
 
   const css = join(root, tokens, 'dist/css');
-  expect(readdirSync(css)).toContain('tokens.fixture.css');
+  expect(readdirSync(css).sort()).toEqual(
+    [...Object.keys(cssReference.sha256), 'tokens.fixture.css'].sort(),
+  );
   assertReferenceCss(css);
 
   // The verifier catches a byte change even if both local builds would emit it.
@@ -176,7 +194,7 @@ it('S1 adding a theme preserves the fixed web stylesheet reference', () => {
 }, 60_000);
 
 it('S2 S4 builds an added registry theme and resolves its JS and types from a consumer', () => {
-  const root = themeFixture('fixture', fixtureComposition);
+  const root = consumerThemeFixture();
   const cwd = join(root, native);
   for (const file of [
     'tsconfig.json',
@@ -261,9 +279,10 @@ it('S2 S4 builds an added registry theme and resolves its JS and types from a co
   expect(actual).toMatchObject({
     themes: ['fixture', 'fixture', 'fixture', 'fixture'],
     component: 'ki-button',
+    light: '#e8eef4',
+    dark: '#17283a',
     button: expect.any(Number),
   });
-  expect(actual.light).not.toBe(actual.dark);
 
   const types = readFileSync(join(declarations, '../theme-types.d.ts'), 'utf8');
   const union = /^export type NativeThemeName = (.+);$/mu.exec(types)?.[1];

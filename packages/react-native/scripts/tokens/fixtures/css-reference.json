@@ -1,5 +1,5 @@
 {
-  "revision": "74ea77f051ee8948fbf65f4519155861a392d7f3",
+  "revision": "db7d86656a48228a2d482ef6677080c51798ee4b",
   "sha256": {
     "base.css": "2530aca9815abb61a51f584bc472dcee31f3affccdc82326a2b7df05d940d26c",
     "core.css": "bf7208923ae793d2cd21ff914d3a91e82ce8b763d650a87d6fde090002a0138b",
@@ -164,7 +164,6 @@
     "ki-workflow.css": "893894792c32f9194ec1091ff1525af9d4ccd78714799c12cee2c1f5b6d8c32b",
     "ki-writing-assistant.css": "79644f6275c377d08ca04ea99d8fd42943228d52f43ad0d243ca86e021ac2168",
     "tokens.css": "26ea42d0a928bfd12e2548aa6a3a5bb23716c45101f81f992ee3c0393c369e91",
-    "tokens.material3.css": "5be787c367a85aab77a9a7453257bc6aa030dd161420d290c9f40778ec8ad6ca",
-    "tokens.orbit.css": "654bac18b8bc300e40daa4d9713c51f55c5cbe79ed7e588bb28760560c7cdabc"
+    "tokens.material3.css": "5be787c367a85aab77a9a7453257bc6aa030dd161420d290c9f40778ec8ad6ca"
   }
 }

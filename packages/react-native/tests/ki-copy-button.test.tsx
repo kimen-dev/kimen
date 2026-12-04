@@ -12,7 +12,7 @@ import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js
 const tags = ['ki-button', 'ki-icon', 'ki-icon-button', 'ki-spinner', 'ki-copy-button'] as const;
 const options = { groups: themeGroups('onmars', ...tags) };
 
-it('S1 S2 S3 S5 S6 writes the latest exact value once per activation and keeps its label', async () => {
+it('S1 S2 S3 S5 S6 S13 writes the latest exact value once per activation and keeps its label', async () => {
   const writeClipboard = jest.fn<(value: string) => Promise<void>>().mockResolvedValue(undefined);
   const onKiCopy = jest.fn();
   const view = await renderThemed(
@@ -35,7 +35,7 @@ it('S1 S2 S3 S5 S6 writes the latest exact value once per activation and keeps i
   expect(screen.getByRole('button', { name: 'Copy token' })).toBeOnTheScreen();
 });
 
-it('S4 reports an unavailable or rejecting writer and announces its failure', async () => {
+it('S4 S14 reports an unavailable or throwing writer and announces its failure', async () => {
   const onKiCopyError = jest.fn();
   const spoken = announce();
   const view = await renderThemed(

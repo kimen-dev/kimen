@@ -2309,9 +2309,12 @@ The four regions — `media`, `header`, default body and `footer`; supply the he
 
 ```html
 <ki-card>
-  <img slot="media" src="/telemetry.png" alt="Orbit trajectory plot" />
-  <h3 slot="header">Mission telemetry</h3>
-  <p>Latest downlink completed at 14:02 UTC. All systems nominal.</p>
+  <svg slot="media" role="img" aria-label="Storage usage over the last 30 days"
+       width="160" height="48" viewBox="0 0 160 48">
+    <polyline points="4,40 42,31 80,34 118,17 156,8" fill="none" stroke="currentColor" />
+  </svg>
+  <h3 slot="header">Storage usage</h3>
+  <p>Storage usage increased from 62% to 73% this month.</p>
   <ki-button slot="footer" type="button" variant="secondary">View details</ki-button>
 </ki-card>
 ```
@@ -15932,6 +15935,7 @@ Attributes:
 - `name` (string, required): Tool identifier, such as search_docs, displayed in monospace.
 - `open` (boolean | undefined): Override the disclosure state. Without an override, failed calls are open and other calls are closed. Set open="false" for an explicit collapse. Using the summary sets the property to the reader's choice.
 - `output-label` (string, default 'Output'): Caption for the output slot.
+- `passive` (boolean | undefined, default false): Show a static status row when there is no eligible payload or Retry action. Defaults to false.
 - `pending-label` (string, default 'Pending'): Status text for a call waiting to run.
 - `retry-label` (string, default 'Retry'): Visible and accessible label for the built-in retry control.
 - `retryable` (boolean, default false): Offer the built-in Retry button when the call fails.
@@ -15946,7 +15950,7 @@ Slots:
 
 Parts:
 - `body`: Content disclosed by opening the call.
-- `disclosure`: Native details surface.
+- `disclosure`: Surface around the call.
 - `error`: Error section for failed calls.
 - `input`: Input section with its caption and payload.
 - `name`: Monospaced tool identifier.
@@ -15954,11 +15958,12 @@ Parts:
 - `payload`: Surface for the input and output content.
 - `retry`: Opt-in action button for failed calls.
 - `status`: Badge that contains the status text and completed duration.
-- `summary`: Native disclosure control and its status row.
+- `summary`: Disclosure control or passive status row.
 
 Events:
 - `ki-tool-retry` (CustomEvent<{ name: string }>): A request to retry this tool call. Bind a declared surface action to handle it.
 - `ki-tool-status-change` (CustomEvent<{ name: string; status: string; label: string }>): Once per status transition after initialization. Append one entry to the conversation log.
+- `ki-tool-toggle` (CustomEvent<{ open: boolean }>): Reports the resulting open state after reader activation. Host writes and automatic expansion are silent.
 
 Methods: none
 
