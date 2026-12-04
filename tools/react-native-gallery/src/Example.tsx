@@ -10,6 +10,7 @@ import type { PressableProps } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import hills from '../assets/hills.png';
 import { components } from '../generated/registry';
+import { writeClipboard } from './clipboard';
 import { Action, GalleryText } from './controls';
 import { copy } from './copy';
 import type { Fixture, FixtureNode } from './model';
@@ -34,9 +35,11 @@ function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps)
     node.tag === 'ki-image' && node.props['src'] === 'metro-asset:hills'
       ? { ...node.props, src: metroImageUri() }
       : node.props;
+  const clipboard =
+    node.tag === 'ki-copy-button' || node.tag === 'ki-code-block' ? { writeClipboard } : undefined;
   return createElement(
     Component,
-    { key, ...props, ...slots, ...overrides },
+    { key, ...props, ...slots, ...clipboard, ...overrides },
     ...node.children.map((child, index) =>
       // The checkbox group identifies members by their native component type.
       node.tag === 'ki-checkbox-group' && typeof child !== 'string' && child.tag === 'ki-checkbox'

@@ -1,7 +1,16 @@
 // @spec:295-react-native-expo-gallery
 import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
-import { Dimensions, I18nManager, Image, Platform, StyleSheet, processColor } from 'react-native';
+import { requireNativeModule } from 'expo';
+import {
+  AccessibilityInfo,
+  Dimensions,
+  I18nManager,
+  Image,
+  Platform,
+  StyleSheet,
+  processColor,
+} from 'react-native';
 import type * as ReactNative from 'react-native';
 import manifest from '../../../packages/react-native/native-components.json';
 import { components, themes } from '../generated/registry';
@@ -12,6 +21,8 @@ import { copy } from '../src/copy';
 import { useState } from 'react';
 import type { Fixture, Page } from '../src/model';
 import { initialAppearance, schemes } from '../src/model';
+
+jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
 
 jest.mock('react-native', () => {
   const native = jest.requireActual<typeof ReactNative>('react-native');
@@ -421,3 +432,29 @@ it.each(['ios', 'android'] as const)(
     ).toHaveLength(0);
   },
 );
+
+it('S1 copies the exact authored text and announces success or the missing source', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const nativeWrite = jest
+    .fn<(text: string, options: Record<string, never>) => Promise<boolean>>()
+    .mockResolvedValue(true);
+  jest.mocked(requireNativeModule).mockReturnValueOnce({ setStringAsync: nativeWrite });
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+  await render(<Gallery />);
+  await openComponent('ki-copy-button');
+  const next = () => fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await next();
+  await next();
+  await next();
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy token' }));
+  expect(requireNativeModule).toHaveBeenCalledWith('ExpoClipboard');
+  expect(nativeWrite).toHaveBeenCalledTimes(1);
+  expect(nativeWrite).toHaveBeenCalledWith('token', {});
+  expect(announce).toHaveBeenLastCalledWith('Copied', { queue: true });
+
+  await next();
+  await next();
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy code' }));
+  expect(announce).toHaveBeenLastCalledWith("Couldn't copy", { queue: true });
+  expect(nativeWrite).toHaveBeenCalledTimes(1);
+});
