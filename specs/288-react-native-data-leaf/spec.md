@@ -211,7 +211,7 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | S18 | Applies | Authored controls own their names and selection state. |
 | S19 | Adapted | Authored native Kimen controls inherit the pagination theme treatment. A current link uses the current-page fill and ink. |
 | S20 | Not applicable | Native rendering requires JavaScript. |
-| S21 | Adapted | Generated controls return when the rendered slot has no layout content. |
+| S21 | Adapted | Generated controls return when the slot commits no native children. Out-of-flow authored actions still replace the generated controls. |
 
 ### ki-calendar
 

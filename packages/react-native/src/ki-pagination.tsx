@@ -7,10 +7,20 @@ import {
   paginationState,
 } from '#kimen-shared/ki-pagination-model';
 import { offendingScheme } from '#kimen-shared/url-scheme';
-import { Children, Fragment, isValidElement, use, useEffect, useRef, useState } from 'react';
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  use,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
-import type { AccessibilityRole, AccessibilityState } from 'react-native';
+import { AppState, Text, View, useWindowDimensions } from 'react-native';
+import type { AccessibilityRole, AccessibilityState, ViewInstance } from 'react-native';
 
 import '../../elements/icons/chevron-left.js';
 import '../../elements/icons/chevron-right.js';
@@ -30,6 +40,15 @@ import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 export type { KiPaginationProps } from './generated/ki-pagination.js';
 
 const compactBelow = 480;
+
+type ChildListObserver = new (
+  callback: () => void,
+) => {
+  observe: (host: ViewInstance, options: { childList: true }) => void;
+  disconnect: () => void;
+};
+
+const slotSampleInterval = 32;
 const currentPagePaint = 'ki-pagination-current' satisfies ControlPaint;
 
 function authoredPagePaint(
@@ -118,8 +137,42 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
   const { width: deviceWidth } = useWindowDimensions();
   const [available, setAvailable] = useState<number>();
   const [emptySlot, setEmptySlot] = useState(false);
+  const authoredHost = useRef<ViewInstance>(null);
   const { page, pages } = paginationState(resolved.page, resolved.pages);
   const authored = hasSlot(children) || hasSlot(previous) || hasSlot(next);
+  const readSlot = useCallback(() => {
+    const host = authoredHost.current;
+    if (host?.hasChildNodes) setEmptySlot(!host.hasChildNodes());
+  }, []);
+  useLayoutEffect(readSlot, [children, previous, next, readSlot]);
+  useEffect(() => {
+    const host = authoredHost.current;
+    if (!authored || !host?.hasChildNodes) return;
+    const Observer = (globalThis as { MutationObserver?: ChildListObserver }).MutationObserver;
+    if (Observer) {
+      const observer = new Observer(readSlot);
+      observer.observe(host, { childList: true });
+      return () => { observer.disconnect(); };
+    }
+
+    // Some Fabric hosts leave MutationObserver disabled. Sample the committed
+    // child list only while the app is active, even when layout stays fixed.
+    let timer: ReturnType<typeof setInterval> | undefined;
+    function observe(active: boolean) {
+      clearInterval(timer);
+      if (active) {
+        readSlot();
+        timer = setInterval(readSlot, slotSampleInterval);
+      }
+    }
+    const subscription = AppState.addEventListener('change', (state) => { observe(state === 'active'); },
+    );
+    observe(!AppState.currentState || AppState.currentState === 'active');
+    return () => {
+      clearInterval(timer);
+      subscription.remove();
+    };
+  }, [authored, readSlot]);
   const showGenerated = !authored || emptySlot;
   const more = variant === 'load-more';
   const empty = showGenerated && !more && !pages;
@@ -208,10 +261,13 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
         <GroupedControl.Provider value={{ ...inheritedControl, paint: authoredPagePaint }}>
           <Theme.Provider value={buttonTheme}>
             <View
-              onLayout={({ nativeEvent }) => {
-                setEmptySlot(nativeEvent.layout.height === 0);
-              }}
+              ref={authoredHost}
+              onLayout={readSlot}
+              accessibilityElementsHidden={emptySlot}
+              importantForAccessibility={emptySlot ? 'no-hide-descendants' : undefined}
+              pointerEvents={emptySlot ? 'none' : undefined}
               style={{
+                opacity: emptySlot ? tokens['ki-layout-spacing-zero'] : undefined,
                 flexDirection: 'row',
                 flexWrap: 'wrap',
                 alignItems: 'center',

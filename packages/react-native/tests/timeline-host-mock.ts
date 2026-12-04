@@ -16,6 +16,7 @@ interface RendererHost {
 }
 
 interface FabricNode {
+  hasChildNodes(): boolean;
   readonly nodeType: number;
   readonly nodeName: string;
   readonly childNodes: readonly FabricNode[];
@@ -79,6 +80,9 @@ function publicNode(
     },
     get childNodes() {
       return raw ? [] : node.children.map((child) => publicNode(child, text, hidden()));
+    },
+    hasChildNodes() {
+      return this.childNodes.length > 0;
     },
     get textContent(): string {
       return raw ? node : this.childNodes.map((child) => child.textContent).join('');
