@@ -10,7 +10,7 @@ const elementsDirectory = 'packages/elements/generated/public-api';
 const animationDirectory = 'packages/animation/generated/public-api';
 const publicationMarkerScript = 'scripts/release/record-publication.mjs';
 
-function* publishedReleases(git) {
+function publishedReleases(git) {
   const refs = git(
     'for-each-ref',
     '--format=%(refname)',
@@ -33,20 +33,25 @@ function* publishedReleases(git) {
   const confirmed = tags('published/').filter((ref) =>
     /^refs\/tags\/published\/v\d+\.\d+\.\d+$/u.test(ref),
   );
-  yield* confirmed;
+  const stable = tags('');
 
-  // Releases predating the marker protocol used their stable tag as evidence.
-  // A candidate with the new publisher must earn its marker, including the first one.
   const marked = new Set(confirmed.map((ref) => ref.replaceAll('/published/', '/')));
-  for (const ref of tags('')) {
-    if (
-      /^refs\/tags\/v\d+\.\d+\.\d+$/u.test(ref) &&
-      !marked.has(ref) &&
-      !git('ls-tree', ref, '--', publicationMarkerScript)
-    ) {
-      yield ref;
-    }
-  }
+  return {
+    *[Symbol.iterator]() {
+      yield* confirmed;
+      // Earlier releases used the stable tag as evidence. Candidates with
+      // the new publisher must earn their publication marker.
+      for (const ref of stable) {
+        if (
+          /^refs\/tags\/v\d+\.\d+\.\d+$/u.test(ref) &&
+          !marked.has(ref) &&
+          !git('ls-tree', ref, '--', publicationMarkerScript)
+        ) {
+          yield ref;
+        }
+      }
+    },
+  };
 }
 
 function readReleaseFiles(root, tag, paths, execute) {
@@ -135,13 +140,14 @@ export function readPublishedApiRelease(root = workspace, execute = execFileSync
   const git = (...args) =>
     execute('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
   const readFiles = (tag, paths) => readReleaseFiles(root, tag, paths, execute);
-  const tag = publishedReleases(git).next().value;
+  const releases = publishedReleases(git);
+  const [tag] = releases;
   if (!tag) throw new Error('Public API comparison requires a stable release on protected main');
   return {
     ...readRelease(git, readFiles, tag),
     previousPublications: {
       *[Symbol.iterator]() {
-        for (const previous of publishedReleases(git)) {
+        for (const previous of releases) {
           if (previous === tag) continue;
           const release = readRelease(git, readFiles, previous, { historical: true });
           if (release) yield release.baseline;

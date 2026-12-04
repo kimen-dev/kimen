@@ -423,7 +423,9 @@ test('[S10] candidate tags leave the API declaration pending until confirmed pub
   assert.equal(evaluate([declaration]).decision, 'passed');
   refs.set('refs/tags/published/v1.2.0', originalFiles);
   assert.equal(evaluate().decision, 'blocked');
+  const beforePublication = publication();
   refs.set('refs/tags/published/v1.3.0', candidateFiles);
+  assert.deepEqual([...beforePublication.previousPublications], []);
   assert.equal(evaluate([declaration]).decision, 'passed');
   assert.deepEqual(evaluate([declaration]).changes, []);
 });
