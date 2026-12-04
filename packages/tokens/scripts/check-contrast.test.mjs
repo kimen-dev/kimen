@@ -1,5 +1,4 @@
 // @spec:005-ki-select
-// @spec:278-orbit-theme
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -710,54 +709,6 @@ for (const [ink, expected] of [
     assert.ok(Math.abs(ratio - expected) < 0.0005, `expected about ${expected}:1, got ${ratio}:1`);
   });
 }
-
-test('S4 Orbit keeps controls legible across both schemes and preference modes', () => {
-  const css = `${built('tokens.css')}
-${built('tokens.orbit.css')}`;
-  assert.deepEqual(evaluateCss('orbit', css), []);
-  const surfaces = ['s0', 's1', 's2', 's3', 's4', 's5'];
-  const pairs = [
-    ['text-high-em', 4.5],
-    ['text-med-em', 4.5],
-    ['text-low-em', 4.5],
-    ['outline-control', 3],
-    ['focus-ring-color', 3],
-  ];
-  for (const [scheme, declarations] of Object.entries(collectSchemeDeclarations(css))) {
-    for (const surface of surfaces) {
-      const background = resolveColour(`--ki-surface-${surface}`, declarations);
-      for (const [role, minimum] of pairs) {
-        const foreground = resolveColour(`--ki-${role}`, declarations);
-        const ratio = contrastRatio(foreground, background);
-        assert.ok(ratio >= minimum, `${scheme} ${role} on ${surface}: ${ratio}:1`);
-      }
-    }
-  }
-});
-
-test('S4 Orbit light chart gold leaves contrast headroom in every preference mode', () => {
-  const base = built('tokens.css');
-  const css = `${base}\n${built('tokens.orbit.css')}`;
-
-  for (const context of CONTEXTS) {
-    const { light, dark } = collectSchemeDeclarations(css, context.activation);
-    const gold = resolveColour('--ki-chart-5', light);
-    const surface = resolveColour('--ki-chart-bg', light);
-    const ratio = contrastRatio(gold, surface);
-    assert.ok(ratio >= 3.05, `${context.name} chart gold: ${ratio}:1`);
-
-    for (const neighbour of ['--ki-chart-4', '--ki-chart-6']) {
-      assert.ok(contrastRatio(gold, resolveColour(neighbour, light)) > 1, neighbour);
-    }
-
-    const defaultDark = collectSchemeDeclarations(base, context.activation).dark;
-    assert.deepEqual(
-      resolveColour('--ki-chart-5', dark),
-      resolveColour('--ki-chart-5', defaultDark),
-      context.name,
-    );
-  }
-});
 
 test('the pressed text sweep includes the wash painted above the active fill', () => {
   const failures = evaluateCss(

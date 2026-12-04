@@ -33,11 +33,6 @@ export default [
     limit: `${tokenStylesheets.material3} B`,
   },
   {
-    name: 'orbit tokens stylesheet',
-    path: 'dist/css/tokens.orbit.css',
-    limit: `${tokenStylesheets.orbit} B`,
-  },
-  {
     name: 'page contract stylesheet',
     path: 'dist/css/base.css',
     limit: `${tokenStylesheets.base} B`,
