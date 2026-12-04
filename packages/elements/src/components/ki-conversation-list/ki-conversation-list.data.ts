@@ -1,4 +1,4 @@
-import { absoluteHttpDestination } from '../../utils/url-scheme';
+import { absoluteHttpDestination, escapeNavigationTail } from '../../utils/url-scheme';
 
 export interface KiConversationHistoryItem {
   id: string;
@@ -103,9 +103,9 @@ export function conversationHref(
   if (!hostItems || typeof item.href !== 'string' || /[\p{Cc}]/u.test(item.href)) return;
   const href = item.href.trim();
   if (!href) return;
-  const hasScheme = /^[a-z][a-z\d+.-]*:/iu.test(href);
+  const hasScheme = /^[A-Za-z][A-Za-z\d+.-]*:/u.test(href);
   if (hasScheme) return absoluteHttpDestination(href);
-  return /^\/\/|\\/u.test(href) ? undefined : href.replaceAll(' ', '%20');
+  return /^\/\/|\\/u.test(href) ? undefined : escapeNavigationTail(href);
 }
 
 export function conversationMetadata(item: KiConversationHistoryItem): string | undefined {

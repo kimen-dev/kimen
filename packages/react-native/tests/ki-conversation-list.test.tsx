@@ -241,6 +241,24 @@ it('S8 opens a normalized absolute destination through Linking', async () => {
   });
 });
 
+it('S8 opens an absolute destination with an unmatched path surrogate', async () => {
+  await withNativeURL(async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    open.mockClear();
+    const openConversation = jest.fn();
+    await renderNavigation(
+      <KiConversationList
+        items={[{ ...items[0], href: 'https://example.org/notes-\ud800' }]}
+        onKiOpenConversation={openConversation}
+      />,
+      groups,
+    );
+    await fireEvent.press(screen.getByRole('link', { name: 'Release notes' }));
+    expect(open.mock.calls).toEqual([['https://example.org/notes-%EF%BF%BD']]);
+    expect(openConversation).not.toHaveBeenCalled();
+  });
+});
+
 it('S8 does not route declarative or unsupported destinations', async () => {
   const route = jest.fn();
   const open = jest.fn();

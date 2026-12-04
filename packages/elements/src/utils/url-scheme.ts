@@ -55,15 +55,23 @@ export function absoluteHttpOrigin(value: string): string | null {
   return absoluteHttpUrl(value)?.origin ?? null;
 }
 
-/** Quote spaces in the tail of a single navigation URL before policy validation. */
-export function escapeHttpPathSpaces(value: string): string {
+/** Apply the URL parser's USVString replacement and space encoding to a navigation tail. */
+export function escapeNavigationTail(value: string): string {
+  // Under /u, the surrogate range matches only isolated code units.
+  return value.replaceAll(/[ \ud800-\udfff]/gu, (character) =>
+    character === ' ' ? '%20' : '%EF%BF%BD',
+  );
+}
+
+/** Leave the authority intact for strict validation. */
+export function escapeHttpTail(value: string): string {
   const authority = /^https?:\/\/[^/\\?#]*/iu.exec(value)?.[0];
-  return authority ? authority + value.slice(authority.length).replaceAll(' ', '%20') : value;
+  return authority ? authority + escapeNavigationTail(value.slice(authority.length)) : value;
 }
 
 /** Serialize one absolute HTTP(S) destination for a link. */
 export function absoluteHttpDestination(value: string): string | undefined {
-  return absoluteHttpUrl(escapeHttpPathSpaces(value))?.href;
+  return absoluteHttpUrl(escapeHttpTail(value))?.href;
 }
 
 /** Absolute, credential-free HTTPS URL for a sandboxed artifact preview. */

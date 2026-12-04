@@ -1,7 +1,8 @@
 import { parseHttpSource, readHttpSource } from '../components/ki-sources/sources-hostname.js';
-import { absoluteHttpInput, escapeHttpPathSpaces } from './url-scheme.js';
+import { absoluteHttpInput, escapeHttpTail } from './url-scheme.js';
 export {
   artifactPreviewUrl,
+  escapeNavigationTail,
   MARKDOWN_ORIGINS_ATTRIBUTE,
   offendingScheme,
   RICH_TEXT_ORIGINS_ATTRIBUTE,
@@ -15,6 +16,6 @@ export function absoluteHttpOrigin(value: string): string | null {
 
 /** Serialize a link using the same canonical authority as the native origin policy. */
 export function absoluteHttpDestination(value: string): string | undefined {
-  const input = absoluteHttpInput(escapeHttpPathSpaces(value));
+  const input = absoluteHttpInput(escapeHttpTail(value));
   return input ? parseHttpSource(input)?.destination : undefined;
 }

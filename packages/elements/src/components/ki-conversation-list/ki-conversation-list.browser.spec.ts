@@ -258,6 +258,21 @@ it('S8: exposes the browser-resolved relative path for a colon after a space', a
   expect((link.element() as HTMLAnchorElement).href).toBe(new URL(href, document.baseURI).href);
 });
 
+it('S8: links to the replacement character for an unmatched surrogate', async () => {
+  const history = mount();
+  history.items = [
+    {
+      id: 'release',
+      title: 'Release notes',
+      updated: Date.now(),
+      href: 'https://example.org/notes-\ud800',
+    },
+  ];
+  await expect
+    .element(page.getByRole('link', { name: 'Release notes', exact: true }))
+    .toHaveAttribute('href', 'https://example.org/notes-%EF%BF%BD');
+});
+
 it('S9: shows plain metadata and describes the title without renaming it', async () => {
   const history = mount();
   history.items = (history.items ?? []).map((row) =>

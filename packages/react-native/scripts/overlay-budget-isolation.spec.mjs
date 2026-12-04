@@ -6,7 +6,7 @@ import budgets from '../size-budgets.json' with { type: 'json' };
 it.each([
   ['./ki-avatar', 1_675],
   ['./ki-badge', 875],
-  ['./ki-button-group', 5_035],
+  ['./ki-button-group', 5_033],
   ['./ki-chip', 2_813],
   ['./ki-code-block', 5_697],
   ['./ki-copy-button', 4_286],
@@ -19,9 +19,9 @@ it.each([
   ['./ki-link', 2_381],
   ['./ki-markdown', 12_651],
   ['./ki-skeleton', 1_625],
-  // The source entries measure 4,030 B and 5,574 B with pinned gzip. Reserve 64 B.
+  // The source entries measure 4,030 B and 5,573 B with pinned gzip. Reserve 64 B.
   ['./ki-source', 4_094],
-  ['./ki-sources', 5_638],
+  ['./ki-sources', 5_637],
   ['./ki-spinner', 1_677],
   ['./ki-status', 1_300],
   ['./ki-suggestions', 700],
