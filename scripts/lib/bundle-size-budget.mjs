@@ -493,6 +493,14 @@ const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
   mcpServer: { raw: 806, brotli: 322 },
 };
 
+// Spec 306 reuses Elements wizard and account rules in React Native.
+// Combined with F3, Apps and startup measure 1,987,128 B and 4,429,904 B
+// raw. Keep 64 B above each measurement.
+const NATIVE_NAVIGATION_C_SHARED_DELTAS = {
+  mcpApps: { raw: 308 },
+  mcpServer: { raw: 309 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -536,6 +544,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_NAVIGATION_B_SHARED_DELTAS,
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
+    NATIVE_NAVIGATION_C_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

@@ -172,6 +172,9 @@ it('S15 S16 S17 S18 anchors within the usable frame and obtains its paint from t
   );
   const panel = () => screen.getByTestId('kimen-composite-sheet');
   const onmars = styles(panel()).backgroundColor;
+  const viewport = panel().parent;
+  if (!viewport) throw new Error('Expected the safe-area child');
+  await fireEvent(viewport, 'layout', layout(320, 300));
   await fireEvent(panel(), 'layout', layout(110, 100));
   expect(styles(panel()).position).toBe('absolute');
   expect(Number(styles(panel()).top)).toBeLessThan(260);
@@ -186,4 +189,23 @@ it('S15 S16 S17 S18 anchors within the usable frame and obtains its paint from t
   await fireEvent(panel(), 'layout', layout(110, 100));
   expect(styles(panel()).backgroundColor).not.toBe(onmars);
   expect(styles(panel()).direction).toBe('rtl');
+});
+
+it('S17 clamps to the latest safe-area layout while its window measurement is stale', async () => {
+  const anchor = <Pressable accessibilityRole="button" accessibilityLabel="Files" />;
+  const measure = measureFrames([240, 225, 44, 44], [240, 225, 44, 44], [0, 0, 320, 300]);
+  await renderOverlay(
+    <KiMenu anchor={anchor} open>
+      {choices}
+    </KiMenu>,
+  );
+  measure.mockImplementation((callback) => {
+    callback(0, 0, 320, 300);
+  });
+  const panel = screen.getByTestId('kimen-composite-sheet');
+  await fireEvent(panel, 'layout', layout(280, 200));
+  const viewport = panel.parent;
+  if (!viewport) throw new Error('Expected the safe-area child');
+  await fireEvent(viewport, 'layout', layout(205, 165));
+  expect(styles(panel)).toMatchObject({ maxWidth: 205, maxHeight: 165, start: 0, top: 0 });
 });
