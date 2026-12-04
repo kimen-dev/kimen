@@ -900,7 +900,7 @@ const TRAIN_SHARED_DELTAS = {
   mcpAppsForm: { raw: 1668, gzip: 239, brotli: 633 },
   pages: { button: 138 },
   mcpApps: { raw: 848, brotli: 216 },
-  mcpServer: { raw: 1398 },
+  mcpServer: { raw: 1562 },
 };
 
 // The Dialog presentation review and I8 merge increase the combined bundles.

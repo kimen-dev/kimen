@@ -202,8 +202,8 @@ export const packageContentRules = Object.freeze({
     // Shared shadow styles bring this to 485,007 / 2,207,127 B, with
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
-    // Use pinned gzip for the train's release archive measurements.
-    budget: Object.freeze({ packed: 755_372, unpacked: 2_989_766 }),
+    // Select localization measures 755,438 B with pinned gzip. Allow 256 B packed.
+    budget: Object.freeze({ packed: 755_694, unpacked: 2_989_766 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
