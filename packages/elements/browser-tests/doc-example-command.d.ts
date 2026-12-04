@@ -6,6 +6,11 @@ export interface ExpectedExampleGlyph {
   name?: string;
 }
 
+export interface ExampleAudit {
+  readonly ready: Promise<number>;
+  finish(): Promise<string[]>;
+}
+
 declare module 'vitest/browser' {
   interface BrowserCommands {
     auditDocExample(

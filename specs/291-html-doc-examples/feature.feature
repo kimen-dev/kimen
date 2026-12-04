@@ -25,4 +25,5 @@ Feature: Published HTML usage examples work when copied
     Given a usage example schedules work during startup
     When the examples gate runs the example
     Then startup errors are reported
+    And faults from component timer listeners and later interval ticks are reported within the same window
     And work still pending after five seconds is reported with its delay
