@@ -71,8 +71,12 @@ const gallery = {
       '<ki-radio-group value="grid" orientation="horizontal" label-hidden><ki-radio value="grid">Grid</ki-radio><ki-radio value="list">List</ki-radio></ki-radio-group>',
     ),
     pair(
-      choice('switch', 'On', 'checked', 'sm') + choice('switch', 'Off'),
-      '<ki-switch checked size="sm">On</ki-switch> <ki-switch>Off</ki-switch>',
+      [
+        choice('switch', 'On', 'checked', 'sm'),
+        choice('switch', 'Off'),
+        choice('switch', 'Disabled', 'checked disabled'),
+      ].join(' '),
+      '<ki-switch checked size="sm">On</ki-switch> <ki-switch>Off</ki-switch> <ki-switch checked disabled>Disabled</ki-switch>',
     ),
   ].join(''),
   prepare: async (wrapper) => {
