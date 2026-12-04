@@ -295,12 +295,14 @@ Feature: Select
     Given the open "Country" select with "France" highlighted
     When the user commits the highlighted option from the keyboard
     Then "France" is selected and the options close
+    And assistive technology sees a collapsed control with no active option before the input and change notifications
 
   # S9
   Scenario: Escape closes the list without changing the selection
     Given the open "Country" select where "Spain" is selected and "France" is highlighted
     When the user presses Escape
     Then the options close and "Spain" remains selected
+    And an enclosing Kimen menu stays open and can be dismissed by the next Escape
 
   # S10
   Scenario Outline: Home and End jump the highlight to the ends of the list
