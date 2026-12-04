@@ -91,11 +91,18 @@ it.each([
   expect(initialFocus).not.toHaveBeenCalled();
 });
 
-it.each([false, true])(
-  'S8 restores a lone iOS opening without entering an exiting modal (motion: %s)',
-  async (motion) => {
+it.each([
+  ['ios', false, false],
+  ['ios', true, true],
+  ['ios', true, false],
+  ['android', false, false],
+  ['android', true, true],
+  ['android', true, false],
+] as const)(
+  'S8 S25 pairs a late %s opening with one close (motion: %s, shown during exit: %s)',
+  async (platform, motion, showDuringExit) => {
     const timing = mockJavaScriptAnimations();
-    jest.replaceProperty(Platform, 'OS', 'ios');
+    jest.replaceProperty(Platform, 'OS', platform);
     const restore = jest.fn();
     const opened = jest.fn();
     const closed = jest.fn();
@@ -116,14 +123,24 @@ it.each([false, true])(
     const dismiss = modal().props.onDismiss as () => void;
     await view.rerender(overlayTheme(sample(false), settings));
     if (motion) expect(modalContainer().props.accessibilityElementsHidden).toBe(true);
-    await act(() => jest.advanceTimersByTimeAsync(17));
-
-    await act(show);
-    expect(initialFocus).not.toHaveBeenCalled();
     const exitDuration = timing.mock.lastCall?.[1].duration ?? 0;
+    if (showDuringExit) await act(show);
     await act(() => jest.advanceTimersByTimeAsync(exitDuration + 17));
-    await act(dismiss);
-    await act(dismiss);
+    expect(
+      screen.container.queryAll(({ type, props }) => type === 'Modal' && props.visible === true),
+    ).toHaveLength(0);
+    if (!showDuringExit) {
+      expect(opened).not.toHaveBeenCalled();
+      expect(closed).not.toHaveBeenCalled();
+      await act(show);
+    }
+    await act(show);
+    if (platform === 'ios') {
+      await act(dismiss);
+      await act(dismiss);
+    } else {
+      await act(() => jest.advanceTimersByTimeAsync(17));
+    }
     expect(restore).toHaveBeenCalledTimes(1);
     expect(initialFocus).not.toHaveBeenCalled();
     expect(opened.mock.calls).toEqual([[{ openingId: 1 }]]);
