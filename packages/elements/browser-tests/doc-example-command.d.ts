@@ -17,6 +17,7 @@ declare module 'vitest/browser' {
       language: string | null;
       registered: boolean;
       linkCount: number;
+      buttonCount: number;
       previous: { rel: string | null; href: string | null };
       next: { rel: string | null; href: string | null };
       numberedHref: string | null;

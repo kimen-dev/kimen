@@ -3,7 +3,7 @@ import '../../../icons/heart.js';
 
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, onTestFinished, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
@@ -596,10 +596,19 @@ it('S16 applies the changed score without motion under reduced motion', async ()
 });
 
 it('S2 S8 S9 S11: the React guide localizes, validates and submits an editable rating', async () => {
+  // Rating has no host validationMessage getter. Read the platform's message
+  // from the real internals attached to this rating.
+  const attachments = vi.spyOn(HTMLElement.prototype, 'attachInternals');
+  onTestFinished(() => {
+    attachments.mockRestore();
+  });
   const { rating, shadow } = await mount(
     reactGuideExample('score-label="Nota {value} de {max}"'),
     'Valoración',
   );
+  const attachment = attachments.mock.results[attachments.mock.contexts.indexOf(rating)];
+  if (attachment?.type !== 'return') throw new Error('Missing rating form internals');
+  const internals = attachment.value;
   const changesSeen = changes(rating);
   const form = formFixture();
   const invalid = vi.fn();
@@ -614,6 +623,8 @@ it('S2 S8 S9 S11: the React guide localizes, validates and submits an editable r
   await expect.element(group).toHaveAttribute('aria-required', 'true');
   await save.click();
   expect(invalid).toHaveBeenCalledOnce();
+  expect(internals.validity.valueMissing).toBe(true);
+  expect(internals.validationMessage).toBe('Selecciona una valoración.');
   expect(submissions).toEqual([]);
 
   const choice = group.getByRole('radio', { name: '3 estrellas' });

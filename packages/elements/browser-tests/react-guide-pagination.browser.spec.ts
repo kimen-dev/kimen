@@ -35,6 +35,7 @@ it.each([
   expect(result.registered).toBe(mode === 'authored');
   expect(result.language).toBe('es');
   expect(result.linkCount).toBe(5);
+  expect(result.buttonCount).toBe(0);
   expect(result.previous).toEqual({ rel: 'prev', href: previousHref });
   expect(result.next).toEqual({ rel: 'next', href: nextHref });
   expectCatalogDestination(result.destination);

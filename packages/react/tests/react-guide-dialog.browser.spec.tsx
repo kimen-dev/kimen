@@ -15,6 +15,10 @@ it('S6 S7 S9: fills the slotted form, contains focus and restores the opener', a
   const title = host.getByRole('textbox', { name: 'Title' });
   const save = host.getByRole('button', { name: 'Save' });
   await expect.element(modal).toBeVisible();
+  const saveButton = await save.findElement();
+  assert.instanceOf(saveButton, HTMLButtonElement);
+  // An explicit stop includes the native button in macOS WebKit's Tab order.
+  saveButton.tabIndex = 0;
   await expect.element(title).toHaveFocus();
   await title.fill('Updated decision');
   const form = title.element().closest('form');

@@ -56,6 +56,7 @@ export const followDocPagination = defineBrowserCommand(
         language: await pagination.getAttribute('lang'),
         registered: await pagination.evaluate((host) => host.matches(':defined')),
         linkCount: await pagination.getByRole('link').count(),
+        buttonCount: await pagination.getByRole('button').count(),
         previous: {
           rel: await previous.getAttribute('rel'),
           href: await previous.getAttribute('href'),

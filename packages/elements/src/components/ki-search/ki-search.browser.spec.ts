@@ -737,13 +737,18 @@ async function openGuideSearch() {
 
 it('S2: the React guide runs a clicked suggestion and keeps the view open', async () => {
   const { search, field, listener } = await openGuideSearch();
+  const result = document.createElement('p');
+  result.slot = 'results';
+  result.textContent = 'Historical fiction guide';
+  search.append(result);
+  const publishedResult = page.getByText('Historical fiction guide', { exact: true });
+
+  await expect.element(publishedResult).toBeVisible();
   await page.getByRole('option', { name: 'Historical fiction' }).click();
   expect(listener.mock.calls).toEqual([[{ value: 'historical fiction' }]]);
   await expect.element(field).toHaveValue('historical fiction');
   expect(search.open).toBe(true);
-  expect(search.shadowRoot?.querySelector('[part="results"] slot[name="results"]')).toBeInstanceOf(
-    HTMLSlotElement,
-  );
+  await expect.element(publishedResult).toBeVisible();
 });
 
 it('S7: the React guide runs the active suggestion with Enter', async () => {
