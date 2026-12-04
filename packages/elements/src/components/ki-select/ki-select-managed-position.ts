@@ -8,10 +8,8 @@ const position: OverlayPositioner = (popup, trigger, view, onMove, onDisconnect)
   return {
     update(triggerRect = trigger.getBoundingClientRect()) {
       const offset = Number.parseFloat(view.getComputedStyle(popup).scrollMarginBlockStart) || 0;
-      const room = Math.max(
-        0,
-        Math.max(triggerRect.top, view.innerHeight - triggerRect.bottom) - offset,
-      );
+      const { clientWidth: width, clientHeight: height } = popup.ownerDocument.documentElement;
+      const room = Math.max(0, Math.max(triggerRect.top, height - triggerRect.bottom) - offset);
       popup.style.inlineSize = `${String(triggerRect.width)}px`;
       popup.style.maxBlockSize = `min(var(--ki-select-listbox-max-block-size), ${String(room)}px)`;
       const { x, y } = resolveOverlayPosition({
@@ -20,7 +18,7 @@ const position: OverlayPositioner = (popup, trigger, view, onMove, onDisconnect)
         dir: view.getComputedStyle(trigger).direction === 'rtl' ? 'rtl' : 'ltr',
         triggerRect,
         popupRect: popup.getBoundingClientRect(),
-        viewport: { width: view.innerWidth, height: view.innerHeight },
+        viewport: { width, height },
       });
       popup.style.left = `${String(x)}px`;
       popup.style.top = `${String(y)}px`;

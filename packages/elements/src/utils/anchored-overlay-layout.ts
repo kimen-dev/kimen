@@ -73,13 +73,14 @@ function movePopup(
 ): void {
   const dir = viewport.getComputedStyle(anchor).direction === 'rtl' ? 'rtl' : 'ltr';
   const popupRect = popup.getBoundingClientRect();
+  const { clientWidth: width, clientHeight: height } = popup.ownerDocument.documentElement;
   const { x, y, effectivePlacement } = resolveOverlayPosition({
     placement: options.placement,
     offset: typeof options.offset === 'function' ? options.offset(popup) : (options.offset ?? 0),
     dir,
     triggerRect,
     popupRect,
-    viewport: { width: viewport.innerWidth, height: viewport.innerHeight },
+    viewport: { width, height },
   });
   const name = options.anchorName;
   const source = options.source;
