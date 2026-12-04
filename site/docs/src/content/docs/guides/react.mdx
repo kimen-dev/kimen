@@ -9,6 +9,8 @@ import notifications from '../../../../../../packages/react/tests/examples/notif
 import filters from '../../../../../../packages/react/tests/examples/filters.tsx?raw';
 import countryPicker from '../../../../../../packages/react/tests/examples/country-picker.tsx?raw';
 import archiveNotice from '../../../../../../packages/react/tests/examples/archive-notice.tsx?raw';
+import dialogFields from '../../../../../../packages/react/tests/examples/dialog-fields.tsx?raw';
+import loadingStatus from '../../../../../../packages/react/tests/examples/loading-status.tsx?raw';
 
 This guide uses the client-side `@kimen/react` wrappers. Install
 `@kimen/react` and `@kimen/tokens` at the same version. Install
@@ -252,3 +254,280 @@ user flows before and after the change.
 - The HTML form still owns validation, reset and submission. A wrapper
   click handler runs too late to cancel a `KiButton` submit. An
   icon-button needs an explicit submit action.
+
+## Test fields in dialog slots
+
+Start from the `ki-dialog` host when looking for slotted fields or
+actions. A role locator for the native dialog inside its open shadow
+root verifies the modal's name and visibility. A locator chained from
+that modal searches its DOM descendants and misses fields assigned
+from light DOM. Use the host to find those controls.
+[Playwright locators](https://playwright.dev/docs/locators#locate-in-shadow-dom)
+
+<Code code={dialogFields} lang="tsx" />
+
+In Playwright, get the host with `page.getByTestId('decision-dialog')`.
+Scope `getByRole('dialog', { name: 'Edit decision' })`,
+`getByRole('textbox', { name: 'Title' })` and
+`getByRole('button', { name: 'Save' })` to that host. Open from the
+keyboard and check that Title receives focus. Tab to Save and past it
+to check focus containment. Fill Title and activate Save, then verify
+`FormData` through the saved result and check that focus returns to
+the opener. See [Submit a form from the footer](/docs/components/dialog/#submit-a-form-from-the-footer)
+for the native `form="id"` association.
+
+## Scope loading status queries
+
+Set `KiSkeleton`'s `shape` prop to `text`, `circle` or `rect`.
+The prop does not reflect to the host attribute. Inspect the painted
+`shape` part when checking geometry or applying a part style. The
+skeletons are decorative. Keep one localized status region mounted
+for the group and update its text as loading starts and ends.
+
+`KiButton` keeps a separate status region mounted for its own
+`loadingLabel`. It fills during effective loading and clears
+afterward while the button keeps its accessible name. Scope page
+status assertions to your own container, such as
+`page.getByRole('region', { name: 'Carga de resultados' }).getByRole('status')`.
+Check actual announcements with the screen readers your app supports.
+
+<Code code={loadingStatus} lang="tsx" />
+
+## Localize rating labels
+
+In HTML, use `score-label` for the editable rating's visible score,
+including zero, and `rated-label` for the read-only rating's accessible
+name. Preserve `{value}` and `{max}` in both patterns. Give the
+editable rating a group label and localize the individual choices.
+Set `required-message` to explain how to clear a validation error. In
+React, use the corresponding camel-case props.
+
+```html
+<form lang="es">
+  <ki-rating label="Valoración" name="rating" required
+    score-label="Nota {value} de {max}"
+    option-singular-label="{value} estrella" option-label="{value} estrellas"
+    required-message="Selecciona una valoración."></ki-rating>
+  <ki-rating readonly value="4" label="Media"
+    rated-label="Nota {value} de {max}"></ki-rating>
+  <button type="submit">Guardar</button>
+</form>
+```
+
+## Explain hard and soft length limits
+
+`KiInput` forwards `maxlength` to its native input, which limits
+typing and pasting. `KiTextarea` preserves an over-limit draft and
+blocks form submission until the text fits. Set `help-text` on both
+to tell users the limit before they edit. The help is associated with
+the field as its description. A displayed validation error can take
+its place.
+
+```html
+<form>
+  <ki-input name="code" label="Reference code" maxlength="3"
+    help-text="Enter up to three characters."></ki-input>
+  <ki-textarea name="note" label="Short note" maxlength="3"
+    help-text="Shorten your draft to three characters before saving."></ki-textarea>
+  <button type="submit">Save note</button>
+</form>
+```
+
+## Use a GET form for free search
+
+For a query whose results come from submitting the page, use
+`KiInput type="search"` in a GET form with a named field and an
+enabled submit button. Enter submits once and the browser serializes
+`q`. When the page also needs suggestions or recent searches, use
+`KiSearch`. Its view opens on focus and Enter emits `ki-search`.
+Handle that event in the app, for example to navigate to a results
+URL. Read `ki-input` when you need to fetch suggestions as the query
+changes.
+
+```html
+<form action="/catalog" method="get">
+  <ki-input label="Search the catalog" type="search" name="q"></ki-input>
+  <button type="submit">Search</button>
+</form>
+```
+
+```html
+<ki-search label="Find a subject" name="q">
+  <ki-search-suggestion value="science fiction">Science fiction</ki-search-suggestion>
+  <ki-search-suggestion value="historical fiction">Historical fiction</ki-search-suggestion>
+</ki-search>
+```
+
+Use the native recipe below when search must accept input before
+JavaScript. Keep the same input through hydration so typing, focus
+and caret position carry over. When hydrating this form with React,
+render matching markup and leave the input uncontrolled while the
+user edits.
+
+## Preserve filters and language in pagination links
+
+Both link patterns are available in 0.9.0. Use `href-template` when
+Kimen should generate page links after registration. Include the
+encoded filter and language in the template. The component replaces
+`{page}` with the destination page.
+
+```html
+<ki-pagination lang="es" label="Páginas del catálogo" page="2" pages="4"
+  previous-label="Página anterior" next-label="Página siguiente" page-label="Página {page}"
+  href-template="/catalog?lang=es&amp;genre=ciencia%20ficci%C3%B3n&amp;page={page}">
+</ki-pagination>
+```
+
+For complete links in the initial response, render the numbered
+anchors and the `previous` and `next` slots on the server. Include
+`rel="prev"`, `rel="next"`, and `aria-current="page"` where they apply.
+The authored links navigate natively without a `ki-page-change` event.
+If the navigation landmark also needs to exist before registration,
+use a named native `nav` with the same anchors.
+
+```html
+<ki-pagination lang="es" label="Páginas del catálogo">
+  <a slot="previous" rel="prev" href="/catalog?lang=es&amp;genre=ciencia%20ficci%C3%B3n&amp;page=1">Anterior</a>
+  <a aria-label="Página 1" href="/catalog?lang=es&amp;genre=ciencia%20ficci%C3%B3n&amp;page=1">1</a>
+  <a aria-label="Página 2" aria-current="page" href="/catalog?lang=es&amp;genre=ciencia%20ficci%C3%B3n&amp;page=2">2</a>
+  <a aria-label="Página 3" href="/catalog?lang=es&amp;genre=ciencia%20ficci%C3%B3n&amp;page=3">3</a>
+  <a slot="next" rel="next" href="/catalog?lang=es&amp;genre=ciencia%20ficci%C3%B3n&amp;page=3">Siguiente</a>
+</ki-pagination>
+```
+
+## Keep native controls usable before JavaScript
+
+Server-render a labelled `input` and `select` with the names and
+initial state you want the browser to submit. Represent a chip as a
+`span` for display or an `a href` for navigation. Keep these nodes
+through hydration. The `data-ki-*` attributes in this example are
+app CSS hooks. Style them with your own selectors and existing tokens
+while retaining the native picker and keyboard focus. Kimen's
+`css/anchor-button` sheet styles the separate `a[data-ki-button]`
+recipe.
+
+```html
+<form action="/catalog" method="get">
+  <label for="catalog-query">Search the catalog</label>
+  <input id="catalog-query" data-ki-input type="search" name="q">
+  <label for="catalog-format">Format</label>
+  <select id="catalog-format" data-ki-select name="format">
+    <option value="">All formats</option>
+    <option value="book" selected>Book</option>
+  </select>
+  <button type="submit">Filter</button>
+  <span data-ki-chip>Book</span>
+  <a data-ki-chip href="/catalog">Clear filters</a>
+</form>
+```
+
+Test the recipe at 320 CSS pixels and in forced colors, with JavaScript
+disabled and with hydration delayed. Check tab order and visible
+focus, open the system picker, follow the chip link and submit.
+When hydration resumes, check node identity, value and focus. Submit
+one successful value per enabled field.
+
+## Discover tags and token exports
+
+Use the [Custom Elements Manifest](/docs/resources/working-with-ai/#custom-elementsjson)
+for the component inventory. Browse the [published manifest](/assets/elements/custom-elements.json)
+or read the installed, version-matched Elements package's
+`customElements` field, which points to
+`generated/custom-elements.json`. With pnpm, `@kimen/react` can resolve
+its Elements dependency even when your app has no top-level Elements
+entry. Declare Elements as a direct dependency if your tooling reads
+its package files. Use the package manager's resolution from that
+dependency to locate the manifest. The manifest is a package file,
+outside the package's public JavaScript import subpaths.
+[pnpm's dependency layout](https://pnpm.io/symlinked-node-modules-structure)
+
+The tokens export wildcard `./css/ki-*` maps
+`@kimen/tokens/css/ki-button` to `./dist/css/ki-button.css`. The
+`./css/ki-*.css` wildcard supports
+`@kimen/tokens/css/ki-button.css` for the same file. Use either public
+spelling in application imports.
+
+## Start Vitest Browser Mode with a cold cache
+
+Recommended configuration for a React consumer using the Badge and
+Checkbox subpaths. Keep React and React DOM on matching versions.
+Deduplicate them and list the exact wrapper subpaths that the tests
+import so the first run can optimize them up front.
+[Vite deduplication](https://vite.dev/config/shared-options.html#resolve-dedupe),
+[Vite dependency optimization](https://vite.dev/config/dep-optimization-options#optimizedeps-include)
+
+```ts
+import { playwright } from '@vitest/browser-playwright';
+import { defineConfig } from 'vitest/config';
+
+const cacheDir = process.env.KIMEN_VITE_CACHE_DIR;
+
+export default defineConfig({
+  ...(cacheDir ? { cacheDir } : {}),
+  resolve: { dedupe: ['react', 'react-dom'] },
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      'react-dom/client',
+      '@kimen/react/ki-badge',
+      '@kimen/react/ki-checkbox',
+    ],
+  },
+  test: {
+    browser: {
+      enabled: true,
+      provider: playwright(),
+      instances: [{ browser: 'chromium' }],
+    },
+  },
+});
+```
+
+Set `KIMEN_VITE_CACHE_DIR` to a new directory before each
+`pnpm exec vitest run` to exercise cold startup. Check
+that both tags render, clicking the checkbox updates React state, and
+the browser reports neither a hook error nor a late optimizer reload.
+Repeat in WebKit for a cross-browser check.
+
+## What to measure again after upgrading to 0.9.0
+
+**Release changes.** 0.9.0 adds Animation and its scene tokens and
+includes tooling fixes. The 0.8.0 to 0.9.0 token diff adds scene values.
+The release notes do not identify a general change to control heights,
+focus rings or elevation.
+[0.9.0 changelog](https://github.com/kimen-dev/kimen/blob/v0.9.0/CHANGELOG.md#090---2026-12-02)
+
+**App checks.** Compare the same route, theme overrides and viewport
+on both versions. Run the keyboard and overlay checks in Chromium
+and WebKit.
+
+- [ ] Measure control and row heights at default and compact density.
+- [ ] Measure keyboard focus ring width and offset. Check whether
+      nearby containers clip the ring.
+- [ ] Compare overlay shadow and surface separation after the overlay
+      settles.
+- [ ] Repeat with delayed hydration and record any shift while the
+      app becomes interactive.
+
+## Measure integration weight by route
+
+For routes with a known component set, start with direct wrapper
+imports such as `@kimen/react/ki-button` and core plus the sheets for
+the tags that the route authors. Those imports are available in 0.9.0.
+For a tag list chosen at runtime, `defineWithDependencies` requires a
+release after 0.9.0 and an ESM build with code splitting to load only
+the selected modules and their rendering dependencies.
+
+1. Produce two production builds per route with the same content,
+   images, fonts, caching, compression and bundler settings. Change
+   only the integration under measurement.
+2. Run repeated cold loads with fresh browser contexts and the same
+   viewport and network conditions. Record transferred JS and CSS
+   separately and keep the loaded chunk URLs. For partial registration
+   check a selected tag, one of its rendering dependencies, and an
+   unrelated tag with `customElements.get()`.
+3. Report the median CLS for each build and use the performance trace
+   to identify which nodes shifted around registration. Share the
+   per-route deltas alongside the raw transfers, so unrelated asset
+   changes stay out of the comparison.
