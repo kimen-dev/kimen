@@ -11,3 +11,11 @@ it('keeps decorated number formats out of the KiForm consumer bundle', () => {
   const [bundle] = bundleNativeEntry('./ki-form').outputFiles;
   expect(bundle.text).not.toMatch(/\b(?:currencySign|percentSign)\b/u);
 });
+
+it.each(['./ki-form', './ki-wizard', './ki-wizard-step'])(
+  'keeps week-start data out of the %s consumer bundle',
+  (entry) => {
+    const [bundle] = bundleNativeEntry(entry).outputFiles;
+    expect(bundle.text).not.toContain('und-adlm');
+  },
+);

@@ -1,5 +1,3 @@
-export { firstWeekday } from './ki-date-picker.week-data.js';
-
 export type DatePickerMode = 'single' | 'range';
 
 const minDate = '0001-01-01';

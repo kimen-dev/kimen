@@ -3,12 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   calendarLocale,
   daysForMonth,
-  firstWeekday,
   formatValue,
   moveDate,
   normalizeValue,
   parseEntry,
 } from './ki-date-picker.dates';
+import { firstWeekday } from './ki-date-picker.week-data';
 
 describe('date value', () => {
   it('treats a removed value attribute as empty', () => {

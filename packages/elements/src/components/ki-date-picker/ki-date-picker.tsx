@@ -20,7 +20,6 @@ import {
   clampDate,
   type DatePickerMode,
   daysForMonth,
-  firstWeekday,
   fromIso,
   formatValue,
   inBounds,
@@ -31,6 +30,7 @@ import {
   todayDate,
   weekdayDates,
 } from './ki-date-picker.dates';
+import { firstWeekday } from './ki-date-picker.week-data';
 import { calendarDraft, completedDateDraft, pickDate } from './ki-date-picker.selection';
 
 /** ISO date or date range committed by the user. */

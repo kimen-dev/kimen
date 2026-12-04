@@ -1,13 +1,13 @@
 // Week starts, territory aliases, likely subtags and formatting locales from CLDR 49.0.0.
 // https://github.com/unicode-org/cldr-json/tree/49.0.0/cldr-json/cldr-core
-const sundayRegions = (
+const sundayRegions = /*#__PURE__*/ (
   '016 028 044 050 064 072 076 084 104 116 124 158 170 212 214 222 230 231 316 320 340 344 352 356 ' +
   '360 376 388 392 404 410 418 446 470 484 508 524 558 581 584 586 591 600 604 608 620 630 682 702 ' +
   '710 716 720 764 780 840 850 862 882 886 887 ag as bd br bs bt bu bw bz ca co dm do et gt gu hk hn ' +
   'id il in is jm jp jt ke kh kr la mh mi mm mo mt mx mz ni np nt pa pe ph pk pr pt pu py pz rh sa ' +
   'sg sv th tt tw um us ve vi wk ws yd ye za zw'
 ).split(' ');
-const saturdayRegions = (
+const saturdayRegions = /*#__PURE__*/ (
   '004 012 048 262 364 368 400 414 434 512 634 729 736 760 818 af bh dj dz eg iq ir jo kw ly om qa ' +
   'sd sy'
 ).split(' ');
@@ -15,8 +15,7 @@ const saturdayRegions = (
 // Only outcomes different from the parent language or world default are needed
 // for locales with CLDR date formatting data. The host can maximize other
 // locales when it provides Intl.Locale but lacks its week-info API.
-const likelyWeekdays = new Map<string, number>();
-for (const [day, tags] of [
+const likelyWeekdayGroups = [
   [
     0,
     'af am as bal bgc bho bn brx ccp ceb chr csw dav doi dz ebu en fil gu guz haw he hi id is ja jv ' +
@@ -41,8 +40,21 @@ for (const [day, tags] of [
       'und-egyp und-elym und-hatr und-mand und-merc und-mero und-nbat und-palm und-pcun und-phli ' +
       'und-prti und-syrc und-ugar und-xpeo und-xsux uz-arab',
   ],
-] as const) {
-  for (const tag of tags.split(' ')) likelyWeekdays.set(tag, day);
+] as const;
+
+let likelyWeekdays: Map<string, number> | undefined;
+function likelyWeekday(primary: string, script?: string): number {
+  if (!likelyWeekdays) {
+    likelyWeekdays = new Map();
+    for (const [day, tags] of likelyWeekdayGroups) {
+      for (const tag of tags.split(' ')) likelyWeekdays.set(tag, day);
+    }
+  }
+  return (
+    likelyWeekdays.get(script ? `${primary}-${script}` : primary) ??
+    likelyWeekdays.get(primary) ??
+    1
+  );
 }
 const weekdays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const baseTag = /^([a-z]{2,8})(?:-[a-z]{3}){0,3}(?:-([a-z]{4}))?(?:-([a-z]{2}|\d{3}))?(?=-|$)/u;
@@ -84,11 +96,7 @@ function weekStartFromTag(source: string, language?: { maximize?(): Intl.Locale 
 
   const likely = language?.maximize?.().region?.toLowerCase();
   if (likely) return regionWeekday(likely);
-  return (
-    likelyWeekdays.get(script ? `${primary}-${script}` : primary) ??
-    likelyWeekdays.get(primary) ??
-    1
-  );
+  return likelyWeekday(primary, script);
 }
 
 interface WeekInfo {

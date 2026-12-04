@@ -11,12 +11,12 @@ import {
 import {
   calendarFormats,
   calendarLocale,
-  firstWeekday,
   fromIso,
   moveDate,
   todayDate,
   weekdayDates,
 } from '../ki-date-picker/ki-date-picker.dates';
+import { firstWeekday } from '../ki-date-picker/ki-date-picker.week-data';
 import {
   calendarAnchor,
   calendarEventSeries,
