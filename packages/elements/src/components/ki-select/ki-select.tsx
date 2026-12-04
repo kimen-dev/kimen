@@ -419,7 +419,9 @@ export class KiSelect {
   formResetCallback(): void {
     this.customErrorWithdrawn = true;
     this.userInvalid = false;
-    this.selectByValue(this.host.getAttribute('value') ?? '');
+    const declaredValue = this.host.getAttribute('value');
+    this.selectByValue(declaredValue ?? '');
+    if (declaredValue === null) this.pendingValue = undefined;
   }
 
   formDisabledCallback(disabled: boolean): void {

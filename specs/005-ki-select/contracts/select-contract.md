@@ -67,7 +67,7 @@ An explicit `value=""` attribute or an empty property write selects the
 first empty-valued option once it is available, even when the live property
 already reads `""`. The attribute establishes
 the reset value. With no reset declaration, reset selects the first option
-whose value is empty when one is available (S15, S24).
+whose value is empty if that option is present at the time of reset (S15, S24).
 
 No named slots in v1. The dropdown indicator is component-rendered (a
 part), not a slot (spec assumption; `start`/`end` trigger slots are

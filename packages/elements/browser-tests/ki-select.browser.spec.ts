@@ -167,6 +167,25 @@ describe('ki-select in a real browser', () => {
     expect(change).not.toHaveBeenCalled();
   });
 
+  it('S15 S24 leaves a select unselected when reset precedes the undeclared options', async () => {
+    const { el, form } = await mountForm('', '');
+    const declared = el.cloneNode() as KiSelectElement;
+    declared.setAttribute('name', 'declared');
+    declared.setAttribute('value', '');
+    form.append(declared);
+    await expect.poll(() => valueText(declared)).toBe('Choose a country');
+
+    form.reset();
+    expect([...new FormData(form)]).toEqual([]);
+    el.append(propertyOption('', 'All'));
+    declared.append(propertyOption('', 'All'));
+
+    await expect.poll(() => rows(el).length).toBe(1);
+    await expect.poll(() => valueText(declared)).toBe('All');
+    expect(valueText(el)).toBe('Choose a country');
+    expect([...new FormData(form)]).toEqual([['declared', '']]);
+  });
+
   it.each([false, true])(
     'S34 submits empty only for authored requests on first connection (late options: %s)',
     async (late) => {
