@@ -471,6 +471,25 @@ test('a composite takes its largest reviewed marginal ceiling without changing o
   );
 });
 
+test('a gzip ceiling declared outside Select produces an enforced check', () => {
+  const config = createSizeLimitConfig({
+    components: [{ tag: 'ki-popover', budgetGroup: 'default' }],
+    groups: [],
+    metadataByTag: new Map([['ki-popover', { sizeBudget: { marginal: { gzip: 1 } } }]]),
+  });
+
+  assert.deepEqual(
+    config.find((check) => check.gzip),
+    {
+      name: 'ki-popover marginal gzip (runtime excluded)',
+      path: 'dist/components/ki-popover.js',
+      ignore: ['./stencil-client.js'],
+      gzip: true,
+      limit: '1 B',
+    },
+  );
+});
+
 test('Spec 005 caps the Select composite startup in gzip and counts its static imports', () => {
   const groups = [{ id: 'ki-select', members: ['ki-select', 'ki-option'] }];
   const components = groups[0].members.map((tag) => ({ tag, budgetGroup: 'ki-select' }));
