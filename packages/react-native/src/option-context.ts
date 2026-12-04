@@ -1,6 +1,6 @@
-import { createContext } from 'react';
+import { Children, cloneElement, createContext, isValidElement } from 'react';
 import type { ComponentRef, ReactNode, Ref } from 'react';
-import type { View } from 'react-native';
+import type { View, ViewProps } from 'react-native';
 import { readAccessibleContent } from './accessible-name.js';
 import { isDisplayHidden } from './accessibility-visibility.js';
 import { plainSlotText } from './overlay-text.js';
@@ -16,11 +16,24 @@ interface OptionContext {
 }
 export const NativeOption = createContext<OptionContext | null>(null);
 
+function displayedContent(content: ReactNode): ReactNode {
+  if (typeof content !== 'object' || content === null) return content;
+  return Children.map(content, (child) => {
+    if (!isValidElement<ViewProps>(child)) return child;
+    if (isDisplayHidden(child.props)) return null;
+    const { children } = child.props;
+    return typeof children === 'function'
+      ? child
+      : cloneElement(child, undefined, displayedContent(children));
+  });
+}
+
 export function optionContent(
   content: ReactNode,
   value: string | undefined,
 ): { label: string; display: string; children: ReactNode } {
-  const label = readAccessibleContent(content, { inline: true }).text || (value ?? '');
-  const visible = plainSlotText(content, isDisplayHidden).trim();
-  return { label, display: visible || label, children: visible ? content : label };
+  const children = displayedContent(content);
+  const label = readAccessibleContent(children, { inline: true }).text || (value ?? '');
+  const visible = plainSlotText(children).trim();
+  return { label, display: visible || label, children: visible ? children : label };
 }

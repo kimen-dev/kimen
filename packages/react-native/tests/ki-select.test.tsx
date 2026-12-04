@@ -121,6 +121,8 @@ it('S1 S8 S27 uses the visible option label for display and typeahead', async ()
   await fireEvent.press(trigger());
   const row = screen.getByRole('option', { name: 'United States' });
   expect(within(row).getByText('US')).toBeOnTheScreen();
+  // Fabric builds the attributed string from all virtual Text runs it receives.
+  expect(within(row).queryByText(/internal/u, { includeHiddenElements: true })).toBeNull();
   await fireEvent.changeText(screen.getByDisplayValue(''), 'US');
   const typed = screen.queryByDisplayValue('US')?.props.value;
   await fireEvent.press(row);
