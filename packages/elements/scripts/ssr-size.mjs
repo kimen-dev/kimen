@@ -1,4 +1,4 @@
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 
@@ -7,11 +7,12 @@ import {
   htmlGrowthCeiling,
   referenceRouteHtmlBaseline,
 } from './ssr-policy.mjs';
-import { renderToString, tokenStylesheets } from '../dist/hydrate/index.mjs';
+import * as hydrate from '../dist/hydrate/index.mjs';
 import { PAGES, compressedSizes, measureScript, sizeGateEsbuild } from './page-weight.mjs';
 import { BADGE_HTML } from './ssr-fixtures.ts';
 import { fixtures, referenceRoute, routeComponents } from './ssr-markup.mjs';
 import { linkShadowStyles } from './ssr-shadow-css.mjs';
+import { measureServerModules, renderDeliveredDocument } from './ssr-measurement.mjs';
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 const baselinePath = new URL(
@@ -24,21 +25,13 @@ const buildOptions = {
   removeUnusedStyles: false,
   serializeShadowRoot: 'declarative-shadow-dom',
 };
-const documentFor = (markup) =>
-  `<!doctype html><html lang="en" data-ki-theme="onmars" data-ki-color-scheme="light"><head><meta charset="utf-8"><title>SSR fixture</title></head><body>${markup}</body></html>`;
-
 async function renderFixture(markup, options = buildOptions) {
   const started = performance.now();
-  const result = await renderToString(documentFor(markup), options);
-  const renderMs = performance.now() - started;
-  const stylesheets = tokenStylesheets(result.components.map(({ tag }) => tag));
-  const links = stylesheets.map(
-    (sheet) => `<link rel="stylesheet" href="/tokens/${sheet.split('/').at(-1)}.css">`,
-  );
+  const result = await renderDeliveredDocument(hydrate, markup, options);
   return {
-    html: result.html.replace(/<\/head>(?=\s*<body\b)/u, links.join('') + '</head>'),
-    stylesheets,
-    renderMs,
+    html: result.html,
+    stylesheets: result.stylesheets,
+    renderMs: performance.now() - started,
     components: result.components.map(({ tag }) => tag),
   };
 }
@@ -79,12 +72,7 @@ async function measure() {
   html.twentyButtons = compressedSizes(inline);
   const scoped = (await renderFixture(repeated, { ...buildOptions, serializeShadowRoot: 'scoped' }))
     .html;
-  const directory = new URL('../dist/hydrate/', import.meta.url);
-  const server = { raw: 0, gzip: 0, brotli: 0 };
-  for (const file of (await readdir(directory)).filter((name) => name.endsWith('.mjs')).sort()) {
-    const bytes = compressedSizes(await readFile(new URL(file, directory), 'utf8'));
-    for (const encoding of Object.keys(server)) server[encoding] += bytes[encoding];
-  }
+  const { esm: server } = await measureServerModules(new URL('../dist/hydrate/', import.meta.url));
   const client = await measureScript(PAGES.tenComponents.tags, {
     esbuild: sizeGateEsbuild(packageRoot),
     packageRoot,
