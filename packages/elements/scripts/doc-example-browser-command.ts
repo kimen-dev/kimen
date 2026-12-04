@@ -19,12 +19,6 @@ const consumerImports = {
   '@kimen/emitter/compact': `/@fs${new URL('../../emitter/dist/compact.js', import.meta.url).pathname}`,
   '@kimen/emitter/prompt': `/@fs${new URL('../../emitter/dist/prop-aware-prompt.js', import.meta.url).pathname}`,
 };
-const tokenCssImports = Object.fromEntries(
-  ['core', 'ki-button', 'ki-link', 'base'].map((sheet) => [
-    `@kimen/tokens/css/${sheet}`,
-    `/@fs${new URL(`../../tokens/dist/css/${sheet}.css`, import.meta.url).pathname}?import`,
-  ]),
-);
 
 const image = {
   contentType: 'image/png',
@@ -191,10 +185,16 @@ export const auditDocExample = defineBrowserCommand(
                   '@kimen/elements/ki-button': '/dist/components/ki-button.js',
                   '@kimen/elements/ki-icon': '/dist/components/ki-icon.js',
                   '@kimen/elements/ki-link': '/dist/components/ki-link.js',
+                  // Vite serves these sheets through the Elements workspace dependency.
+                  '@kimen/tokens/css/core': '/node_modules/@kimen/tokens/dist/css/core.css?import',
+                  '@kimen/tokens/css/ki-button':
+                    '/node_modules/@kimen/tokens/dist/css/ki-button.css?import',
+                  '@kimen/tokens/css/ki-link':
+                    '/node_modules/@kimen/tokens/dist/css/ki-link.css?import',
+                  '@kimen/tokens/css/base': '/node_modules/@kimen/tokens/dist/css/base.css?import',
                   ...consumerImports,
-                  ...tokenCssImports,
                 },
-              })}
+              }).replaceAll('<', '\\u003c')}
             </script>
             <script type="module">
               import { auditExample } from '/browser-tests/doc-example-fixture.ts';
