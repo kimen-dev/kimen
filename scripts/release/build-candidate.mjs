@@ -571,8 +571,9 @@ export async function measureCandidatePackages({ repositoryRoot, packageDirector
     for (const input of packageInputs) {
       const { name } = input.expected;
       const bytes = await packCandidatePackage(input, temporaryRoot, temporaryRoot, version);
-      const entries = packedEntries(bytes, input.expected);
-      const packed = bytes.length;
+      const tar = unpackTarball(bytes, input.expected);
+      const entries = parseTar(tar);
+      const packed = packedTarballSize(tar);
       const unpacked = entries.reduce(
         (size, entry) =>
           size + (entry.type === '0' && entry.name.startsWith('package/') ? entry.bytes.length : 0),

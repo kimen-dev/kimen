@@ -20,9 +20,11 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { gunzipSync } from 'node:zlib';
 
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { packageContentRules } from '../lib/package-contents.mjs';
+import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 import { releasePackages } from '../release/release-plan.mjs';
 import { builtManifest, embeddedSourceMap, writeBuiltPackage } from './fixtures/built-package.mjs';
 import { candidateArchive, packageRecord as packedRecord } from './fixtures/candidate-archive.mjs';
@@ -957,6 +959,22 @@ test('measurement reports every staged tarball and proposed caps even when a bud
   assert.equal(emitter.measuredPlus64.unpacked, emitter.unpacked + 64);
   assert.equal(emitter.measuredPlus64.packed, emitter.packed + 64);
   await assert.rejects(buildFixture(t, fixture), /@kimen\/emitter unpacks to/u);
+});
+
+test('measurement uses the pinned compressor for the same tarball verified by the candidate', async (t) => {
+  const fixture = await createRepositoryFixture(t);
+  const built = await buildFixture(t, fixture);
+  const { directory } = await extractCandidate(t, built.archivePath);
+  const { measureCandidatePackages } = await import(subjectUrl.href);
+  const report = await measureCandidatePackages({
+    repositoryRoot: fixture.root,
+    packageDirectories: fixture.packageDirectories,
+  });
+
+  for (const { name, packed } of report.packages) {
+    const tar = gunzipSync(await readFile(join(directory, fileOf(name))));
+    assert.equal(packed, packedTarballSize(tar), name);
+  }
 });
 
 test('S7 independent verification refuses a candidate whose tarball ships a file nothing reaches', async (t) => {
