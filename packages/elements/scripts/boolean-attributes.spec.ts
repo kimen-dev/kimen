@@ -65,3 +65,16 @@ describe('boolean attributes in the Stencil runtime', () => {
     ).toBeNull();
   });
 });
+
+it('compacts the pinned hydration walk without changing the order of its arrays', async () => {
+  const { compactStencilHydration } = await import('./stencil-client-runtime.mjs');
+  const source = await runtimeSource();
+  const id = '/node_modules/@stencil/core/internal/client/index.js';
+  const compact = compactStencilHydration.transform(source, id);
+  expect(compact?.code).toContain('for (const childRenderNode of childRenderNodes)');
+  expect(compact?.code).toContain('for (const slotGroup of slottedNodes)');
+  expect(compact?.code).toContain('for (const node of shadowRootNodes)');
+  expect(() => compactStencilHydration.transform('const other = 1;', id)).toThrow(
+    'Stencil changed the hydration walk',
+  );
+});

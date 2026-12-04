@@ -11,7 +11,7 @@
 function defaultSlotFilled(host: HTMLElement): boolean {
   const slot = host.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
   const nodes = slot
-    ? slot.assignedNodes({ flatten: true })
+    ? slot.assignedNodes({ flatten: typeof MutationObserver !== 'undefined' })
     : [...host.childNodes].filter((node) => !(node as Element).slot);
   return nodes.some(
     (node) =>

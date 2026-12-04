@@ -465,7 +465,7 @@ export class KiSelect {
       // Nothing rendered yet: there are no options to read.
       return;
     }
-    const assigned = slot.assignedElements({ flatten: true });
+    const assigned = slot.assignedElements({ flatten: Build.isBrowser });
     const options = assigned.filter(
       (element) => element.localName === 'ki-option',
     ) as HTMLElement[];
