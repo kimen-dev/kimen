@@ -144,20 +144,25 @@ describe('consumer loader bundles', () => {
     expect(await readFile(join(application, 'dist/esbuild/index.html'), 'utf8')).toBe(html);
   });
 
-  it('names the bundler that could not bundle the loader', async () => {
+  it('reports both independently broken loader builds', async () => {
     const consumerDirectory = await temporaryRoot();
-    const broken = async () => ({
+    const broken = (reason) => async () => ({
       build: async () => {
-        throw new Error('No loader is configured for ".map" files');
+        throw new Error(reason);
       },
     });
     await expect(
       bundleLoaderApplications(
         { consumerDirectory },
-        { bundlers: { esbuild: broken, vite: broken } },
+        {
+          bundlers: {
+            esbuild: broken('No loader is configured for ".map" files'),
+            vite: broken('Missing Vite import'),
+          },
+        },
       ),
     ).rejects.toThrowError(
-      'consumer-loader: esbuild could not bundle @kimen/elements/loader: No loader is configured for ".map" files',
+      /esbuild could not bundle[\s\S]*vite could not bundle[\s\S]*Missing Vite import/u,
     );
   });
 

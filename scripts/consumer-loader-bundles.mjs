@@ -208,18 +208,20 @@ export async function bundleLoaderApplications(
     writeFile(join(application, 'index.html'), LOADER_PAGE),
   ]);
   const bundles = [];
+  const failures = [];
   for (const bundler of LOADER_BUNDLERS) {
     const output = join(application, 'dist', bundler);
-    await mkdir(output, { recursive: true });
     try {
+      await mkdir(output, { recursive: true });
       const raw = await builders[bundler](await bundlers[bundler](), application, output);
       const directory = await realpath(output);
       const outputs = await classifyOutputs(raw, application, directory, consumerDirectory);
       bundles.push({ bundler, directory, outputs });
     } catch (error) {
-      fail(`${bundler} could not bundle @kimen/elements/loader: ${error.message}`);
+      failures.push(`${bundler} could not bundle @kimen/elements/loader: ${error.message}`);
     }
   }
+  if (failures.length > 0) fail(failures.join('\n'));
   return bundles;
 }
 
