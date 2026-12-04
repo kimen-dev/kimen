@@ -1,26 +1,19 @@
 <!--
 Sync Impact Report
-- Version change: 2.0.1 → 2.1.0 (mirrors constitution master v2.1.0)
-- Nature: DERIVED ARTIFACT. This file is the operational digest that Spec Kit
-  commands load, and the operative governance text of this repository. The
-  normative source is the constitution master, maintained by the founder
-  outside this repository; on any conflict, the master prevails. This digest
-  is regenerated as part of every constitutional amendment (no-drift rule,
-  Art. I applied to governance). A version-stamp mismatch against the master
-  means this digest is stale and MUST be regenerated before running any
-  /speckit.* command.
-- Modified principles (MINOR): native counterparts in the preamble and Art. I,
-  II, III, IV, VI and X, and in Technology Standards (React Native,
-  react-native-svg, Jest for native component tests only). Every web rule is
-  unchanged.
-- Added sections: Art. XII (Native Platform: One Contract, Native Views).
-- Removed sections: none
-- Templates requiring updates: plan-template.md (constitution check gains
-  Art. XII) and agents-template.md (article count, native rule); AGENTS.md
-  regenerated from it.
-- Follow-up TODOs: spec 277 (React Native foundation) implements the gates
-  Art. XII names: contract parity, token parity, DOM-free shared logic,
-  native lint and native size budgets.
+- Version change: 2.1.0 → 2.2.0 (MINOR, principle extended, none removed)
+- Modified principles: Article IV adds the script-free web guarantee and
+  native light-DOM form ownership alongside the enhanced FACE path.
+- Added sections: Technology Standards records four progressive-enhancement
+  bets with tripwires for DSD delivery, SSR cost, preservation of first
+  interaction, and Stencil maintainability.
+- Removed sections: none. The web delivery bet supersedes the SSR deferral.
+- Synchronized: digest and master at v2.2.0, AGENTS.md regenerated from
+  .specify/templates/agents-template.md, CLAUDE.md, the Constitution Check in
+  .specify/templates/overrides/plan-template.md.
+- Pending sync: frontend-best-practices, frontend-qa and gherkin-use-cases.
+  The phase 0 handoff provides the patch for the protected skills directory.
+- Follow-up: spec 309 stages the server export, first-response CSS, browser
+  evidence and component rollout. The pilot ceilings require founder approval.
 -->
 
 # Kimen Constitution
@@ -36,7 +29,7 @@ form a small, risk-focused quality core. Controls stay only while their signal
 justifies their runtime and maintenance; the founder's attention is spent only
 where leverage is highest.
 
-**Normative source**: the constitution master (v2.1.0), maintained by the
+**Normative source**: the constitution master (v2.2.0), maintained by the
 founder outside this repository. This digest is the operative in-repo text:
 Spec Kit commands load it, gates check it, and contributions are reviewed
 against it. Full rationales and the amendment log live in the master, which
@@ -90,9 +83,27 @@ engine is MAJOR). Direction- and language-agnostic by construction: CSS
 logical properties only (lint-enforced), no hardcoded user-visible strings,
 default accessible labels are overridable props, RTL showcase in CI.
 Per-component budget: single-digit KB gzipped; no barrel files; no runtime
-dependency without written KB justification. Form components use
-ElementInternals (`formAssociated`); Reference Target is never load-bearing.
+dependency without written KB justification.
+Web form controls have two first-class modes. In native form-control mode,
+a real named field in light DOM owns submission, defaults and native validity.
+The component adopts that field in place on upgrade. The enhanced
+form-associated custom element (FACE) path uses ElementInternals
+(`formAssociated`). One submission path owns each value. Duplicate
+submissions through the host and the native field are forbidden.
+Reference Target is never load-bearing.
 Performance work names its metric and measurement before changing code.
+
+**SSR with Declarative Shadow DOM and progressive enhancement.** Every
+supported web component must have an initial HTML representation that exposes
+its meaningful content, intended styles and accessible semantics with client
+JavaScript disabled. Use server rendering or prerendering and Declarative
+Shadow DOM where shadow encapsulation serves the component. Use native HTML
+and CSS for behavior they can provide while preserving the approved visual and
+accessibility contract. Keep JavaScript for behavior that requires it. Each
+affected public interaction contract defines the useful native path or
+accessible fallback and verifies that enhancement preserves focus and
+user-entered state. Supported browsers must pass the initial-render and
+upgrade contracts.
 
 ### V. Accessibility: WCAG 2.2 AA and EN 301 549 (NON-NEGOTIABLE)
 Normative target: WCAG 2.2 AA plus EN 301 549 (EAA harmonized standard).
@@ -213,10 +224,30 @@ Nx Cloud). Packages: `@kimen/tokens`, `@kimen/elements`, `@kimen/catalog`,
 generators, never by hand. Replacing a pillar (compiler, token system, test
 runner, monorepo tooling) is a constitutional amendment with a written bet;
 declared bets and their tripwires (Stencil → Lit exit path; Nx Cloud trigger;
-client-side v1 with SSR/DSD deferred; React Native for native components,
+React Native for native components,
 with Jest for native tests until React Native supports Vitest officially) live
-in the root document. License:
+in the master. License:
 Apache-2.0. External contributions pass the same gates, with DCO sign-off.
+
+### SSR with Declarative Shadow DOM and progressive enhancement
+
+1. **DSD is the standard shadow delivery path.** DSD gives encapsulated
+   components their first paint from the parsed response. A supported browser
+   failure in first paint, semantics or a required native action holds the
+   affected rollout until a native or scoped fallback passes the same tests.
+2. **SSR has a bounded cost.** Measure the server bundle, integrated client
+   delta and expanded and compressed HTML. Crossing an approved ceiling or
+   the repeat-fixture tripwire triggers measured comparison of CSS sharing,
+   scoped delivery or native HTML. Budget increases require founder approval.
+3. **Hydration preserves the first interaction.** Any unexplained server
+   diagnostic, framework recovery, replaced active control, lost edit or
+   selection, or duplicate action in a required fixture blocks promotion.
+   Add a regression test for the failure.
+4. **Stencil remains maintainable.** If a supported upgrade breaks the render,
+   registration or annotation contract, or the fixes still depend on private
+   compiler or runtime patches after two upgrade attempts, compare the pinned
+   path, the supported upgrade and the existing Lit exit path on the same
+   fixtures, budgets and browser matrix. Bring the decision to the founder.
 
 ## Development Workflow, Human Gates & Emergency Procedure
 
@@ -247,9 +278,9 @@ skill elaborates updates that skill in the same change. Amendments: the
 founder amends the constitution master and regenerates this digest in the
 same change (plus any artifacts the amendment makes stale), with written
 rationale and migration notes.
-Versioning: MAJOR = principle removed/redefined, MINOR = principle added,
+Versioning: MAJOR = principle removed/redefined, MINOR = principle added or extended,
 PATCH = clarification. Two version lines must never be confused: this
 constitution's version and the library's public API SemVer. The founder's merge
 decision verifies compliance. Complexity must always justify itself.
 
-**Version**: 2.1.0 | **Ratified**: 2026-06-12 | **Last Amended**: 2026-12-02
+**Version**: 2.2.0 | **Ratified**: 2026-06-12 | **Last Amended**: 2026-12-04
