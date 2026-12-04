@@ -25,6 +25,7 @@ export function trackOverlayPosition(
   let needsUpdate = false;
   let previousBounds: DOMRectReadOnly | undefined;
   const animations = new Set<Animation>();
+  const anchorAncestors = new Set<Node>();
   const motionEvents = ['transitionstart', 'animationstart'];
 
   function watchVisibility(): void {
@@ -108,7 +109,8 @@ export function trackOverlayPosition(
       if (
         animation.playState === 'running' &&
         effect instanceof KeyframeEffect &&
-        !popup.contains(effect.target)
+        effect.target &&
+        anchorAncestors.has(effect.target)
       ) {
         animations.add(animation);
       }
@@ -117,7 +119,9 @@ export function trackOverlayPosition(
   }
 
   function onMotionStart(event: Event): void {
-    if (event.target instanceof Element) trackAnimations(event.target.getAnimations());
+    if (event.target instanceof Element && anchorAncestors.has(event.target)) {
+      trackAnimations(event.target.getAnimations());
+    }
   }
 
   const sizes = new ResizeObserver(schedule);
@@ -164,8 +168,9 @@ export function trackOverlayPosition(
 
   function watchAncestors(): void {
     unwatchAncestors();
-    ancestors = new Set();
-    addAncestors(trigger, ancestors);
+    anchorAncestors.clear();
+    addAncestors(trigger, anchorAncestors);
+    ancestors = new Set(anchorAncestors);
     addAncestors(popup, ancestors);
     for (const node of ancestors) {
       // Scroll doesn't compose out of a shadow root.

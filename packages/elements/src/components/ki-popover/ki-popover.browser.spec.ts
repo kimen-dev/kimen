@@ -200,6 +200,49 @@ it('S8 flips an open popover when its anchor moves without resizing', async () =
   expect(surface().getBoundingClientRect().bottom).toBeLessThan(anchor.getBoundingClientRect().top);
 });
 
+it('S8 leaves a still clipped trigger idle during an unrelated infinite animation', async () => {
+  const { popover } = await mount();
+  const anchor = required(fixture, '#filters');
+  const pane = document.createElement('section');
+  pane.style.cssText =
+    'position:fixed;inset-block-start:112px;inset-inline-start:120px;inline-size:70px;block-size:120px;overflow:clip';
+  anchor.style.cssText =
+    'display:block;min-inline-size:0;inline-size:100px;position:relative;inset-inline-start:-20px';
+  anchor.before(pane);
+  pane.append(anchor);
+  const unrelated = document.createElement('div');
+  fixture.append(unrelated);
+  const animation = unrelated.animate(
+    { opacity: [1, 0.5] },
+    { duration: 500, iterations: Infinity },
+  );
+
+  try {
+    await animation.ready;
+    popover.open = true;
+    await expect.element(dialog()).toBeVisible();
+    const bounds = anchor.getBoundingClientRect();
+    const clip = pane.getBoundingClientRect();
+    expect(Math.min(bounds.right, clip.right) - Math.max(bounds.left, clip.left)).toBeCloseTo(
+      bounds.width * 0.7,
+    );
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    const reads = vi.spyOn(anchor, 'getBoundingClientRect');
+    try {
+      for (let frame = 0; frame < 8; frame++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      expect(animation.playState).toBe('running');
+      expect(reads).not.toHaveBeenCalled();
+    } finally {
+      reads.mockRestore();
+    }
+  } finally {
+    animation.cancel();
+  }
+});
+
 it('S9 follows an override of the semantic surface', async () => {
   document.documentElement.style.setProperty('--ki-surface-raised', 'rgb(240, 246, 252)');
   const { trigger } = await mount();
