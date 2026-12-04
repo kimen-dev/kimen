@@ -57,6 +57,17 @@ const cssName = (name: string) =>
     ? name
     : name.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`).replace(/^ms-/u, '-ms-');
 
+// Enumerated boolean attributes have distinct true and false string values.
+const booleanStrings = new Set([
+  'autoreverse',
+  'contenteditable',
+  'draggable',
+  'externalresourcesrequired',
+  'focusable',
+  'preservealpha',
+  'spellcheck',
+]);
+
 function setAttribute(node: HTMLElement, name: string, value: unknown) {
   if (value == null || name === 'ref' || name === 'key') return;
   if (name.startsWith('on') || name === 'dangerouslySetInnerHTML') {
@@ -91,7 +102,8 @@ function setAttribute(node: HTMLElement, name: string, value: unknown) {
   if (
     typeof value !== 'boolean' ||
     attribute.startsWith('aria-') ||
-    attribute.startsWith('data-')
+    attribute.startsWith('data-') ||
+    booleanStrings.has(attribute.toLowerCase())
   ) {
     node.setAttribute(attribute, String(value));
   } else if (value) {

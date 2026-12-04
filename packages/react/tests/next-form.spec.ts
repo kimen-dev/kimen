@@ -63,3 +63,15 @@ it('S18: whitespace-only textarea defaults survive the server serializer exactly
   const html = renderToStaticMarkup(page);
   expect(html).toContain('<textarea name="blank">\t </textarea>');
 });
+
+it('S18: static slots keep the string values of enumerated booleans', async () => {
+  const page = await KiAlert({
+    children: [
+      h('span', { key: 'drag', draggable: true }, 'Drag label'),
+      h('input', { key: 'notes', spellCheck: false, disabled: true }),
+    ],
+  });
+  const html = renderToStaticMarkup(page);
+  expect(html).toMatch(/<span draggable="true">Drag label<\/span>/u);
+  expect(html).toMatch(/<input spellcheck="false" disabled="">/iu);
+});
