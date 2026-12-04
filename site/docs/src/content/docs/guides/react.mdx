@@ -270,8 +270,9 @@ In Playwright, get the host with `page.getByTestId('decision-dialog')`.
 Scope `getByRole('dialog', { name: 'Edit decision' })`,
 `getByRole('textbox', { name: 'Title' })` and
 `getByRole('button', { name: 'Save' })` to that host. Open from the
-keyboard and check that Title receives focus. Tab to Save and past it
-to check focus containment. Fill Title and activate Save, then verify
+keyboard and check that Title receives focus. Tab to Save, then
+check that Tab wraps to Title and Shift+Tab wraps back to Save. Fill
+Title and activate Save, then verify
 `FormData` through the saved result and check that focus returns to
 the opener. See [Submit a form from the footer](/docs/components/dialog/#submit-a-form-from-the-footer)
 for the native `form="id"` association.
