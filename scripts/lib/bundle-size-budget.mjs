@@ -505,6 +505,23 @@ const FORMS_DIALOG_SELECT_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 387 },
 };
 
+// Spec 306 reuses Elements wizard and account rules in React Native.
+// Combined with F3, Apps and startup measure 1,987,128 B and 4,429,904 B
+// raw. Keep 64 B above each measurement.
+const NATIVE_NAVIGATION_C_SHARED_DELTAS = {
+  mcpApps: { raw: 308 },
+  mcpServer: { raw: 309 },
+};
+
+// Native AI composites share the Elements citation, Markdown and transcript rules.
+// With F3 merged, MCP Apps measures 1_987_102 raw bytes and startup 4_429_878.
+// Keep 64 B above the measured raw sizes. Compressed and tarball sizes fit
+// their existing limits.
+const NATIVE_AI_COMPOSITES_SHARED_DELTAS = {
+  mcpApps: { raw: 282 },
+  mcpServer: { raw: 283 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -549,6 +566,8 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
     FORMS_DIALOG_SELECT_SHARED_DELTAS,
+    NATIVE_NAVIGATION_C_SHARED_DELTAS,
+    NATIVE_AI_COMPOSITES_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

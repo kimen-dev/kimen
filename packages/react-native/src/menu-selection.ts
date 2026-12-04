@@ -17,6 +17,9 @@ export const MenuRow = createContext<{
   select: (checked: boolean) => void;
 } | null>(null);
 
+/** Checkable proxy rows reflect the control that owns their activation. */
+export const MenuHostChecked = createContext(false);
+
 export const MenuGroupedContent = createContext<ReactNode | undefined>(undefined);
 type Entry = Ref<OverlayFocusTarget> | undefined;
 export const MenuEntry: Context<Entry> = createContext<Entry>(undefined);

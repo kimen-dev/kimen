@@ -857,7 +857,7 @@
         "reason": "Describe native busy state, focus and announcement behavior."
       },
       "prop:loadingLabel": {
-        "text": "Localized status announced when loading begins. Name the work in progress, such as “Saving changes”.",
+        "text": "Localized status announced when loading begins. Name the work in progress, such as \u201cSaving changes\u201d.",
         "reason": "Describe the native announcement string."
       },
       "prop:toggle": {
@@ -865,7 +865,7 @@
         "reason": "Use native toggle semantics and public props."
       },
       "prop:href": {
-        "text": "Nonblank destinations expose link semantics. `href` takes precedence over `toggle`. Activating the link leaves `selected` unchanged and does not emit `onKiChange`. Absolute HTTP(S) opens through React Native Linking. The theme provider’s `onNavigate` receives relative paths, queries and fragments.",
+        "text": "Nonblank destinations expose link semantics. `href` takes precedence over `toggle`. Activating the link leaves `selected` unchanged and does not emit `onKiChange`. Absolute HTTP(S) opens through React Native Linking. The theme provider\u2019s `onNavigate` receives relative paths, queries and fragments.",
         "reason": "Describe both valid navigation paths for native links."
       },
       "prop:current": {
@@ -991,7 +991,7 @@
     ],
     "memberGuidance": {
       "prop:moreLabel": {
-        "text": "Localized template for a day’s inline overflow toggle. Supply {count}.",
+        "text": "Localized template for a day\u2019s inline overflow toggle. Supply {count}.",
         "reason": "The native grid expands overflow in place."
       },
       "slot:(default)": {
@@ -1529,7 +1529,7 @@
     ],
     "memberGuidance": {
       "prop:value": {
-        "text": "Selected option values. Omit to use the children’s initial checked states. Pass an empty array to clear the selection.",
+        "text": "Selected option values. Omit to use the children\u2019s initial checked states. Pass an empty array to clear the selection.",
         "reason": "Distinguish omitted and explicitly empty values on native."
       }
     }
@@ -1762,7 +1762,7 @@
       }
     ],
     "hostMembers": {
-      "writeClipboard": "Supply the application’s clipboard writer for the copy action."
+      "writeClipboard": "Supply the application\u2019s clipboard writer for the copy action."
     },
     "guidance": {
       "description": {
@@ -2382,7 +2382,7 @@
       }
     ],
     "hostMembers": {
-      "writeClipboard": "Supply the application’s clipboard writer. Omitting it reports a copy failure."
+      "writeClipboard": "Supply the application\u2019s clipboard writer. Omitting it reports a copy failure."
     },
     "guidance": {
       "whenToUse": {
@@ -3724,7 +3724,7 @@
         "reason": "Describe native busy state, focus and announcement behavior."
       },
       "prop:loadingLabel": {
-        "text": "Localized status announced when loading begins. Name the work in progress, such as “Saving changes”.",
+        "text": "Localized status announced when loading begins. Name the work in progress, such as \u201cSaving changes\u201d.",
         "reason": "Describe the native announcement string."
       },
       "prop:toggle": {
@@ -3736,7 +3736,7 @@
         "reason": "Document the supported native accessibility state."
       },
       "prop:label": {
-        "text": "Required accessible name of the action, such as “Close” or “Play”. Use `KiButton` when a visible label fits.",
+        "text": "Required accessible name of the action, such as \u201cClose\u201d or \u201cPlay\u201d. Use `KiButton` when a visible label fits.",
         "reason": "Use the native accessible name contract."
       },
       "prop:pressed": {
@@ -4054,7 +4054,7 @@
     ],
     "memberGuidance": {
       "prop:required": {
-        "text": "Adds the localized labelHint to the accessible name. The English fallback is “(required)”.",
+        "text": "Adds the localized labelHint to the accessible name. The English fallback is \u201c(required)\u201d.",
         "reason": "Describe the native required instruction without a platform-specific trait."
       },
       "slot:action": {
@@ -4152,7 +4152,7 @@
     },
     "memberGuidance": {
       "prop:href": {
-        "text": "Destination. The shared URL scheme policy gates system Linking. Relative destinations go to the theme provider’s onNavigate.",
+        "text": "Destination. The shared URL scheme policy gates system Linking. Relative destinations go to the theme provider\u2019s onNavigate.",
         "reason": "Document native navigation ownership."
       },
       "prop:external": {
@@ -5736,7 +5736,7 @@
         "reason": "Describe native traversal and host-owned selection."
       },
       "prop:required": {
-        "text": "Adds the localized labelHint to the accessible name. The English fallback is “(required)”.",
+        "text": "Adds the localized labelHint to the accessible name. The English fallback is \u201c(required)\u201d.",
         "reason": "Describe the native required instruction without a platform-specific trait."
       }
     },
@@ -6463,7 +6463,7 @@
       },
       "whenNotToUse": {
         "text": "Do not use as an unrelated navigation control.",
-        "reason": "A source belongs to an answer’s evidence list."
+        "reason": "A source belongs to an answer\u2019s evidence list."
       }
     },
     "memberGuidance": {
@@ -7568,7 +7568,7 @@
     ],
     "memberGuidance": {
       "prop:required": {
-        "text": "Adds the localized labelHint to the accessible name. The English fallback is “(required)”.",
+        "text": "Adds the localized labelHint to the accessible name. The English fallback is \u201c(required)\u201d.",
         "reason": "Describe the native required instruction without a platform-specific trait."
       },
       "prop:value": {
@@ -7869,6 +7869,56 @@
       }
     ]
   },
+  "ki-toolbar": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:toolbar"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-width",
+          "css:--ki-outline-hairline-width",
+          "css:--ki-toolbar-backdrop-filter",
+          "css:--ki-toolbar-bg",
+          "css:--ki-toolbar-bg-image",
+          "css:--ki-toolbar-border",
+          "css:--ki-toolbar-docked-padding-inline",
+          "css:--ki-toolbar-docked-radius",
+          "css:--ki-toolbar-fab-gap",
+          "css:--ki-toolbar-fg",
+          "css:--ki-toolbar-gap",
+          "css:--ki-toolbar-height",
+          "css:--ki-toolbar-padding",
+          "css:--ki-toolbar-radius",
+          "css:--ki-toolbar-scroll-duration",
+          "css:--ki-toolbar-scroll-easing",
+          "css:--ki-toolbar-shadow",
+          "css:--ki-toolbar-undocked-min-height",
+          "css:--ki-toolbar-vibrant-bg",
+          "css:--ki-toolbar-vibrant-fg",
+          "css:--ki-typography-family-body"
+        ],
+        "reason": "React Native uses generated theme values and exposes no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "306-react-native-navigation-workflows",
+        "heading": "ki-toolbar",
+        "spec": "111-ki-toolbar"
+      }
+    ],
+    "hostMembers": {
+      "closeLabel": "Localizes the overflow menu dismissal action.",
+      "overflowLabel": "Localizes the control that opens the native menu for actions that do not fit.",
+      "safeAreaInsets": "The host supplies bottom and inline insets for a docked toolbar.",
+      "scrollOffset": "Forward the host scroll position when hideOnScroll is enabled.",
+      "scrollExtent": "Supply the last scrollable offset to ignore elastic overscroll."
+    }
+  },
   "ki-tooltip": {
     "status": "landed",
     "exclusions": [
@@ -8045,7 +8095,7 @@
     ],
     "guidance": {
       "whenToUse": {
-        "text": "Nest KiTreeItem children after the row’s visible label. Give the row an itemKey unique in the full tree. The same key is used by selection, expansion and load events.",
+        "text": "Nest KiTreeItem children after the row\u2019s visible label. Give the row an itemKey unique in the full tree. The same key is used by selection, expansion and load events.",
         "reason": "Describe native composition and host responsibilities."
       },
       "description": {
@@ -8063,7 +8113,7 @@
     "hostMembers": {
       "itemKey": "Required persistent tree-wide id. Use a host id or complete path. React sibling keys are not used in event details.",
       "accessibilityLabel": "An explicit name can replace a label supplied by custom native content.",
-      "levelLabel": "Use {level} to describe this row’s depth.",
+      "levelLabel": "Use {level} to describe this row\u2019s depth.",
       "expandLabel": "Localized name of the expand action.",
       "collapseLabel": "Localized name of the collapse action.",
       "selectLabel": "Localized name of the selection action."
@@ -8429,5 +8479,540 @@
         "reason": "Native choices belong to platform traversal."
       }
     }
+  },
+  "ki-user-menu": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:identity",
+          "part:menu",
+          "part:panel",
+          "part:sign-out",
+          "part:theme",
+          "part:trigger",
+          "part:workspace"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-quaternary-neutral-active-bg",
+          "css:--ki-button-sm-height",
+          "css:--ki-button-sm-radius",
+          "css:--ki-button-xs-height",
+          "css:--ki-button-xs-radius",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xl",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-menu-border",
+          "css:--ki-menu-border-width",
+          "css:--ki-menu-font-family",
+          "css:--ki-menu-font-size",
+          "css:--ki-menu-item-hover-bg",
+          "css:--ki-menu-radius",
+          "css:--ki-menu-shadow",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
+          "css:--ki-popover-gap",
+          "css:--ki-radio-selected-hover-bg",
+          "css:--ki-radio-selected-rest-bg",
+          "css:--ki-radio-selected-rest-fg",
+          "css:--ki-text-med-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-caption-1",
+          "css:--ki-user-menu-panel-bg",
+          "css:--ki-user-menu-panel-fg",
+          "css:--ki-user-menu-panel-width"
+        ],
+        "reason": "React Native uses generated theme values and exposes no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "306-react-native-navigation-workflows",
+        "heading": "ki-user-menu",
+        "spec": "197-ki-user-menu"
+      }
+    ],
+    "portableDeclaration": "components/ki-user-menu/ki-user-menu.d.ts",
+    "hostMembers": {
+      "closeLabel": "Localizes the native menu dismissal action."
+    },
+    "guidance": {
+      "description": {
+        "text": "Open a native profile menu for account actions and appearance choices.",
+        "reason": "Describes the native avatar and menu composition."
+      }
+    },
+    "trackOmissions": {
+      "open": "Distinguish a host reset to false from an omitted open prop."
+    }
+  },
+  "ki-wizard": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:footer"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-card-bg",
+          "css:--ki-card-body-padding",
+          "css:--ki-card-border-color",
+          "css:--ki-card-border-width",
+          "css:--ki-card-fg",
+          "css:--ki-card-footer-padding",
+          "css:--ki-card-radius",
+          "css:--ki-density-space-scale",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-outline-hairline-width",
+          "css:--ki-text-med-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-wizard-footer-border",
+          "css:--ki-wizard-gap"
+        ],
+        "reason": "React Native uses generated theme values and exposes no CSS custom properties."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "306-react-native-navigation-workflows",
+        "heading": "ki-wizard",
+        "spec": "218-ki-wizard"
+      }
+    ],
+    "portableDeclaration": "components/ki-wizard/ki-wizard.d.ts",
+    "nativeTypes": {
+      "event:ki-finish": {
+        "reason": "Use the native form controller payload, preserving files and repeated values across steps. Descriptors retain the MIME type and byte count.",
+        "source": "CustomEvent<KiFormSubmission>",
+        "type": "{ values: Readonly<Record<string, string | number | boolean | { name: string; type: string; size: number; uri: string } | readonly (string | number | boolean | { name: string; type: string; size: number; uri: string })[]>> }"
+      }
+    },
+    "memberGuidance": {
+      "event:ki-finish": {
+        "text": "Reports the portable submitted values of all validated steps, including repeat values and file descriptors.",
+        "reason": "Native forms expose portable values rather than FormData."
+      }
+    }
+  },
+  "ki-wizard-step": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-text-high-em",
+          "css:--ki-text-med-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-line-height-title-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-title-2",
+          "css:--ki-typography-weight-body-semibold",
+          "css:--ki-wizard-step-gap"
+        ],
+        "reason": "React Native uses generated theme values and exposes no CSS custom properties."
+      },
+      {
+        "members": ["method:focusStep", "method:getFormData", "method:validate"],
+        "reason": "The native step exposes these methods through wizardStepRef and uses portable entries in place of FormData."
+      }
+    ],
+    "traceability": [
+      {
+        "matrix": "306-react-native-navigation-workflows",
+        "heading": "ki-wizard-step",
+        "spec": "218-ki-wizard"
+      }
+    ],
+    "portableDeclaration": "components/ki-wizard-step/ki-wizard-step.d.ts",
+    "hostMembers": {
+      "wizardStepRef": "Provides validate, screen-reader focus and native form data methods."
+    },
+    "memberGuidance": {
+      "prop:stepId": {
+        "text": "Stable identifier used by ki-wizard.current. An omitted identifier follows the mounted native step instance.",
+        "reason": "React Native has no HTML id fallback."
+      }
+    }
+  },
+  "ki-ai-label": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:explanation",
+          "part:icon",
+          "part:label",
+          "part:metadata",
+          "part:popover",
+          "part:revert",
+          "part:trigger"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-ai-label-active-overlay",
+          "css:--ki-ai-label-active-transform",
+          "css:--ki-ai-label-backdrop-filter",
+          "css:--ki-ai-label-bg",
+          "css:--ki-ai-label-bg-image",
+          "css:--ki-ai-label-border-width",
+          "css:--ki-ai-label-fg",
+          "css:--ki-ai-label-gap",
+          "css:--ki-ai-label-hover-overlay",
+          "css:--ki-ai-label-md-height",
+          "css:--ki-ai-label-md-icon-size",
+          "css:--ki-ai-label-md-padding-inline",
+          "css:--ki-ai-label-popover-backdrop-filter",
+          "css:--ki-ai-label-popover-bg",
+          "css:--ki-ai-label-popover-bg-image",
+          "css:--ki-ai-label-popover-border",
+          "css:--ki-ai-label-popover-fg",
+          "css:--ki-ai-label-popover-gap",
+          "css:--ki-ai-label-popover-padding",
+          "css:--ki-ai-label-popover-radius",
+          "css:--ki-ai-label-popover-shadow",
+          "css:--ki-ai-label-popover-width",
+          "css:--ki-ai-label-radius",
+          "css:--ki-ai-label-sm-height",
+          "css:--ki-ai-label-sm-icon-size",
+          "css:--ki-ai-label-sm-padding-inline",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-out",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-body-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Mark generated content or a suggested field value. Supply an explanation for a native disclosure and use onKiRevert to restore host-owned content.",
+        "reason": "Describe native host composition and platform behavior."
+      }
+    },
+    "hostMembers": {
+      "closeLabel": "The native explanation modal provides a named close action."
+    },
+    "trackOmissions": {
+      "label": "Authored visible text supplies the disclosure name when no explicit name is available.",
+      "triggerLabel": "Distinguish an authored accessible name from the stock disclosure name."
+    },
+    "memberGuidance": {
+      "prop:triggerLabel": {
+        "text": "Supply a name to override the mark text. The stock AI disclosure keeps its default name. A localized mark supplies its own name when this prop is omitted.",
+        "reason": "Preserve the stock announcement and allow the platform to name a localized disclosure from its text."
+      }
+    },
+    "traceability": [
+      {
+        "spec": "089-ki-ai-label",
+        "matrix": "307-react-native-ai-composites",
+        "heading": "ki-ai-label"
+      }
+    ]
+  },
+  "ki-citation": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": [
+          "part:link",
+          "part:marker",
+          "part:preview",
+          "part:preview-domain",
+          "part:preview-title"
+        ],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-citation-backdrop-filter",
+          "css:--ki-citation-bg",
+          "css:--ki-citation-bg-image",
+          "css:--ki-citation-fg",
+          "css:--ki-citation-hover-bg",
+          "css:--ki-citation-hover-fg",
+          "css:--ki-citation-padding",
+          "css:--ki-citation-preview-backdrop-filter",
+          "css:--ki-citation-preview-bg",
+          "css:--ki-citation-preview-bg-image",
+          "css:--ki-citation-preview-border",
+          "css:--ki-citation-preview-border-width",
+          "css:--ki-citation-preview-fg",
+          "css:--ki-citation-preview-max-inline-size",
+          "css:--ki-citation-preview-padding",
+          "css:--ki-citation-preview-radius",
+          "css:--ki-citation-preview-shadow",
+          "css:--ki-citation-radius",
+          "css:--ki-citation-size",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Pass the answer’s own sources and citation order to each reference marker. Activate the marker to open its named native reference panel.",
+        "reason": "Describe native host composition and platform behavior."
+      }
+    },
+    "hostMembers": {
+      "closeLabel": "The native reference panel provides a named close action.",
+      "citationSources": "Source lookup uses explicit answer-scoped data because native views have no document or shadow-root IDs.",
+      "citationOrder": "Supply reference IDs in reading order, including repeated mentions, so native markers use the same numbering as the sources model."
+    },
+    "traceability": [
+      {
+        "spec": "110-ki-sources",
+        "matrix": "307-react-native-ai-composites",
+        "heading": "ki-citation"
+      }
+    ]
+  },
+  "ki-file-card": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:card", "part:icon", "part:name", "part:status"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-sm-height",
+          "css:--ki-button-sm-radius",
+          "css:--ki-card-body-padding",
+          "css:--ki-file-card-bg",
+          "css:--ki-file-card-border",
+          "css:--ki-file-card-error-border",
+          "css:--ki-file-card-error-fg",
+          "css:--ki-file-card-fg",
+          "css:--ki-file-card-radius",
+          "css:--ki-file-card-tile-bg",
+          "css:--ki-file-card-tile-fg",
+          "css:--ki-outline-hairline-width",
+          "css:--ki-spacing-action-compact-gap",
+          "css:--ki-spacing-action-inset",
+          "css:--ki-spacing-standard-inset",
+          "css:--ki-text-med-em",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-caption-1",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "hostMembers": {
+      "onOpen": "The host can open the file from a named native action. The component does not transfer or preview the document.",
+      "openLabel": "The visible name remains static unless an open callback is supplied."
+    },
+    "traceability": [
+      {
+        "spec": "213-ki-file-card",
+        "matrix": "307-react-native-ai-composites",
+        "heading": "ki-file-card"
+      }
+    ]
+  },
+  "ki-markdown": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:content"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-checkbox-border-width",
+          "css:--ki-checkbox-checked-rest-bg",
+          "css:--ki-checkbox-checked-rest-border",
+          "css:--ki-checkbox-checked-rest-fg",
+          "css:--ki-checkbox-control-size",
+          "css:--ki-checkbox-radius",
+          "css:--ki-checkbox-unchecked-rest-bg",
+          "css:--ki-checkbox-unchecked-rest-border",
+          "css:--ki-corner-inline",
+          "css:--ki-density-space-scale",
+          "css:--ki-effect-component-primary-default-shadow",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-5xl",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-markdown-backdrop-filter",
+          "css:--ki-markdown-bg",
+          "css:--ki-markdown-bg-image",
+          "css:--ki-markdown-block-gap",
+          "css:--ki-markdown-fg",
+          "css:--ki-markdown-heading-family",
+          "css:--ki-markdown-inline-code-backdrop-filter",
+          "css:--ki-markdown-inline-code-bg",
+          "css:--ki-markdown-inline-code-bg-image",
+          "css:--ki-markdown-inline-code-fg",
+          "css:--ki-markdown-list-indent",
+          "css:--ki-markdown-muted-backdrop-filter",
+          "css:--ki-markdown-muted-bg",
+          "css:--ki-markdown-muted-bg-image",
+          "css:--ki-markdown-muted-fg",
+          "css:--ki-markdown-quote-border",
+          "css:--ki-outline-low-em",
+          "css:--ki-spacing-action-hairline",
+          "css:--ki-surface-special-dark-s0-light-s2",
+          "css:--ki-surface-special-light-s0-dark-s4",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-family-mono",
+          "css:--ki-typography-line-height-body-2",
+          "css:--ki-typography-line-height-heading-1",
+          "css:--ki-typography-line-height-heading-2",
+          "css:--ki-typography-line-height-title-1",
+          "css:--ki-typography-line-height-title-2",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-body-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-size-heading-1",
+          "css:--ki-typography-size-heading-2",
+          "css:--ki-typography-size-title-1",
+          "css:--ki-typography-size-title-2",
+          "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Show a formatted answer as native text and views. Pass allowedOrigins when the host isolates links and image origins.",
+        "reason": "Describe native host composition and platform behavior."
+      }
+    },
+    "hostMembers": {
+      "allowedOrigins": "The native host passes the renderer-owned allowlist directly because there is no DOM scope attribute.",
+      "writeClipboard": "Code samples use the host clipboard callback."
+    },
+    "traceability": [
+      {
+        "spec": "130-ki-markdown",
+        "matrix": "307-react-native-ai-composites",
+        "heading": "ki-markdown"
+      }
+    ]
+  },
+  "ki-transcript": {
+    "status": "landed",
+    "exclusions": [
+      {
+        "members": ["part:cue", "part:list", "part:panel", "part:time", "part:toolbar"],
+        "reason": "Native views have no shadow parts."
+      },
+      {
+        "members": [
+          "css:--ki-button-sm-radius",
+          "css:--ki-button-xs-font-size",
+          "css:--ki-button-xs-height",
+          "css:--ki-button-xs-line-height",
+          "css:--ki-button-xs-padding-inline",
+          "css:--ki-button-xs-radius",
+          "css:--ki-card-body-padding",
+          "css:--ki-card-gap",
+          "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
+          "css:--ki-layout-rule-width",
+          "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xs",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
+          "css:--ki-outline-low-em",
+          "css:--ki-surface-hover-overlay",
+          "css:--ki-transcript-cue-hover-color",
+          "css:--ki-transcript-current-bg",
+          "css:--ki-transcript-current-fg",
+          "css:--ki-transcript-current-marker-color",
+          "css:--ki-transcript-panel-bg",
+          "css:--ki-transcript-panel-fg",
+          "css:--ki-transcript-panel-radius",
+          "css:--ki-transcript-time-link-color",
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-family-mono",
+          "css:--ki-typography-line-height-body-1",
+          "css:--ki-typography-line-height-para",
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-size-body-2",
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-normal",
+          "css:--ki-typography-weight-body-semibold"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
+      },
+      {
+        "members": ["prop:target"],
+        "reason": "Native playback uses currentTime and onKiSeek instead of a DOM element ID."
+      }
+    ],
+    "guidance": {
+      "whenToUse": {
+        "text": "Pair a host-owned recording with timed transcript segments. Pass currentTime when playback updates and handle onKiSeek to seek.",
+        "reason": "Describe native host composition and platform behavior."
+      }
+    },
+    "memberGuidance": {
+      "prop:src": {
+        "text": "WebVTT resource. Provide loadCaptions to read it. Inline segments take precedence.",
+        "reason": "Native apps own resource loading."
+      },
+      "event:ki-seek": {
+        "text": "Requests a seek in seconds. The host performs the seek and updates currentTime.",
+        "reason": "The recording and playback state belong to the native host."
+      }
+    },
+    "hostMembers": {
+      "currentTime": "The app supplies playback position because native playback has no same-root audio or video element.",
+      "loadCaptions": "The app loads authorized WebVTT resources and enforces its own redirect and credential policy.",
+      "writeClipboard": "The app owns clipboard access on native."
+    },
+    "traceability": [
+      {
+        "spec": "228-ki-transcript",
+        "matrix": "307-react-native-ai-composites",
+        "heading": "ki-transcript"
+      }
+    ]
   }
 }

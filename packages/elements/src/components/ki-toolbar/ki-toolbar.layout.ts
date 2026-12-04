@@ -1,5 +1,3 @@
-import type { KiToolbarVariant } from './ki-toolbar';
-
-export function hasToolbarCompanion(variant: KiToolbarVariant): boolean {
+export function hasToolbarCompanion(variant: string): boolean {
   return variant === 'floating';
 }
