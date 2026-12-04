@@ -163,8 +163,8 @@ export function KiRating(props: KiRatingProps): ReactElement {
           setFocused(false);
         }}
         onAccessibilityAction={({ nativeEvent: { actionName } }) => {
-          if (actionName === 'increment') commit(value + step);
-          if (actionName === 'decrement') commit(value - step);
+          if (actionName === 'increment' && value < max) commit(value + step);
+          if (actionName === 'decrement' && value > 0) commit(value - step);
         }}
         style={{
           flexDirection: 'row',

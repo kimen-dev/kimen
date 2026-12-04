@@ -177,3 +177,26 @@ it('S28 localizes the unanswered hint, adjustable score and read-only name', asy
   await view.rerender(themed(example(3, true), theme));
   expect(screen.getByRole('image', { name: 'Nota 3 de 5' })).toBeVisible();
 });
+
+it.each([
+  { value: 5, actionName: 'increment' },
+  { value: 0, actionName: 'decrement' },
+])('S5 S26 ignores $actionName at the adjustable limit $value', async ({ value, actionName }) => {
+  const activate = jest.fn();
+  const change = jest.fn();
+  await renderThemed(
+    <KiRating
+      controlled
+      label="Quality"
+      value={value}
+      onKiActivate={activate}
+      onKiChange={change}
+    />,
+    { groups: [tokens] },
+  );
+  const rating = screen.getByRole('adjustable', { name: 'Quality' });
+  await fireEvent(rating, 'accessibilityAction', { nativeEvent: { actionName } });
+  expect(rating.props.accessibilityValue).toMatchObject({ now: value });
+  expect(activate).not.toHaveBeenCalled();
+  expect(change).not.toHaveBeenCalled();
+});

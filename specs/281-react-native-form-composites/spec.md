@@ -174,7 +174,7 @@ Feature: Native form composites expose mobile actions
 | S2 | Adapted | A native glyph surface commits a full step. |
 | S3 | Adapted | The leading half of a glyph surface commits a half step. |
 | S4 | Adapted | One adjustable element replaces the set of web radio stops. |
-| S5 | Adapted | Increment and decrement actions replace arrow navigation and clamp to the scale. |
+| S5 | Adapted | Increment and decrement actions replace arrow navigation. An adjustment beyond either end of the scale emits no proposal. |
 | S6 | Adapted | Native adjustable actions replace keyboard selection in the radio group. |
 | S7 | Adapted | Hit positions follow logical direction and accessibility steps retain numeric order. |
 | S8 | Applies | A read-only score exposes one image. |
@@ -195,7 +195,7 @@ Feature: Native form composites expose mobile actions
 | S23 | Applies | Onmars resolves each color scheme. |
 | S24 | Applies | Material 3 resolves each tone. |
 | S25 | Adapted | A repeated native press reports a proposal while the committed adjustable value stays fixed until the host writes it. |
-| S26 | Adapted | A repeat press reports the same current and proposed score. |
+| S26 | Adapted | A repeat press reports the same current and proposed score. A bounded accessibility adjustment is silent. |
 | S27 | Not applicable | Native ratings have no HTML form reset or FormData. |
 | S28 | Adapted | Score patterns name the adjustable value and read-only image, and the required message serves as the unanswered hint. Native has one adjustable control and no browser validation. |
 
