@@ -577,6 +577,13 @@ const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
   mcpServer: { gzip: 77 },
 };
 
+// Batched dev-dependency update (#789): the Stencil 4.45.6 runtime adds 33 B
+// Brotli to the ten-component page with either sheet; 64 B of headroom.
+const STENCIL_4456_RUNTIME_SHARED_DELTAS = {
+  pages: { tenComponents: 97 },
+  fullSheetPages: { tenComponents: 97 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -630,6 +637,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
+    STENCIL_4456_RUNTIME_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
