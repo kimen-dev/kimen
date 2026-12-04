@@ -11,7 +11,7 @@ export { isOutsideOverlay, setOverlayOpen } from './overlay-popover';
 type DismissReason = OverlayDismissalReason | 'disconnect';
 
 interface PositionSession {
-  update: () => void;
+  update: (bounds?: DOMRectReadOnly) => void;
   cleanup: () => void;
 }
 
@@ -19,7 +19,7 @@ export type OverlayPositioner = (
   popup: HTMLElement,
   trigger: Element,
   view: Window,
-  onMove: () => void,
+  onMove: (bounds: DOMRectReadOnly) => void,
   onDisconnect: () => void,
 ) => PositionSession;
 
@@ -96,8 +96,8 @@ export class AnchoredOverlay {
       popup,
       trigger,
       view,
-      () => {
-        this.reposition();
+      (bounds) => {
+        this.reposition(bounds);
       },
       () => {
         this.hide();
@@ -123,13 +123,13 @@ export class AnchoredOverlay {
   }
 
   /** Open the top layer if necessary and refresh managed geometry. */
-  reposition(): void {
+  reposition(bounds?: DOMRectReadOnly): void {
     const active = this.active;
     if (!active?.popup.isConnected) {
       return;
     }
     setOverlayOpen(active.popup, true);
-    active.position?.update();
+    active.position?.update(bounds);
   }
 
   /** Close without stealing focus unless the component requests a destination. */

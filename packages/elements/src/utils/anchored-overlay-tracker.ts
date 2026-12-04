@@ -14,9 +14,9 @@ export function trackOverlayPosition(
   popup: HTMLElement,
   trigger: Element,
   view: Window,
-  update: () => void,
+  update: (bounds: DOMRectReadOnly) => void,
   detached: () => void,
-  observeClippedLayout = false,
+  followOnFrame = false,
 ): () => void {
   let frame: number | undefined;
   let movement: IntersectionObserver | undefined;
@@ -24,13 +24,10 @@ export function trackOverlayPosition(
   let clipped = false;
   let needsUpdate = false;
   let previousBounds: DOMRectReadOnly | undefined;
-  let animationTimer: number | undefined;
-  let animations = new Set<Animation>();
-  const anchorAncestors = new Set<Node>();
-  const motionEvents = ['transitionstart', 'animationstart'];
+  let stopped = false;
 
   function watchVisibility(): void {
-    if (!observeClippedLayout || visibility) return;
+    if (!followOnFrame || visibility) return;
     // The fitted observer can miss position changes at a constant clipped
     // ratio. Open overlays also listen for layout and motion in that state.
     visibility = new IntersectionObserver(
@@ -89,8 +86,17 @@ export function trackOverlayPosition(
   }
 
   function requestFrame(): void {
+    if (stopped) return;
     frame ??= view.requestAnimationFrame(() => {
       frame = undefined;
+      if (
+        !trigger.isConnected ||
+        !popup.isConnected ||
+        trigger.ownerDocument !== popup.ownerDocument
+      ) {
+        detached();
+        return;
+      }
       const bounds = trigger.getBoundingClientRect();
       if (
         needsUpdate ||
@@ -101,39 +107,10 @@ export function trackOverlayPosition(
       ) {
         needsUpdate = false;
         watchMovement(bounds);
-        update();
+        update(bounds);
       }
-      if (hasRunningAnimation()) requestFrame();
+      if (followOnFrame) requestFrame();
     });
-  }
-
-  function hasRunningAnimation(): boolean {
-    for (const animation of animations) {
-      if (animation.playState === 'running') return true;
-    }
-    return false;
-  }
-
-  function scanAnimations(): void {
-    const active = new Set<Animation>();
-    for (const node of anchorAncestors) {
-      if (!(node instanceof Element)) continue;
-      for (const animation of node.getAnimations()) {
-        const effect = animation.effect;
-        if (effect instanceof KeyframeEffect && effect.target === node) active.add(animation);
-      }
-    }
-    const changed =
-      active.size !== animations.size || [...active].some((item) => !animations.has(item));
-    animations = active;
-    // Sample a new or removed effect even if it already stopped running.
-    if (changed || hasRunningAnimation()) requestFrame();
-  }
-
-  function onMotionStart(event: Event): void {
-    if (event.target instanceof Element && anchorAncestors.has(event.target)) {
-      scanAnimations();
-    }
   }
 
   const sizes = new ResizeObserver(schedule);
@@ -162,37 +139,27 @@ export function trackOverlayPosition(
     }
     watchAncestors();
     watchMovement();
-    update();
+    schedule();
   });
 
   function unwatchAncestors(): void {
     tree.disconnect();
-    if (animationTimer !== undefined) view.clearInterval(animationTimer);
-    animationTimer = undefined;
-    animations.clear();
     for (const node of ancestors) {
       if (node instanceof ShadowRoot) {
         node.removeEventListener('scroll', schedule, true);
-      }
-      if (node instanceof Document || node instanceof ShadowRoot) {
-        for (const event of motionEvents) node.removeEventListener(event, onMotionStart, true);
       }
     }
   }
 
   function watchAncestors(): void {
     unwatchAncestors();
-    anchorAncestors.clear();
-    addAncestors(trigger, anchorAncestors);
-    ancestors = new Set(anchorAncestors);
+    ancestors = new Set();
+    addAncestors(trigger, ancestors);
     addAncestors(popup, ancestors);
     for (const node of ancestors) {
       // Scroll doesn't compose out of a shadow root.
       if (node instanceof ShadowRoot) {
         node.addEventListener('scroll', schedule, { capture: true, passive: true });
-      }
-      if (clipped && (node instanceof Document || node instanceof ShadowRoot)) {
-        for (const event of motionEvents) node.addEventListener(event, onMotionStart, true);
       }
       tree.observe(
         node,
@@ -201,17 +168,13 @@ export function trackOverlayPosition(
           : { childList: true },
       );
     }
-    if (clipped) {
-      // Element.animate() has no CSS start event. Discover effects on this
-      // chain at a bounded cadence and read geometry only on a motion signal.
-      scanAnimations();
-      animationTimer = view.setInterval(scanAnimations, 50);
-    }
   }
 
   watchAncestors();
   watchMovement();
+  if (followOnFrame) requestFrame();
   return () => {
+    stopped = true;
     unwatchAncestors();
     movement?.disconnect();
     movement = undefined;

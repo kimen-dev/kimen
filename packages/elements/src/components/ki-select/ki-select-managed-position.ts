@@ -6,8 +6,7 @@ const position: OverlayPositioner = (popup, trigger, view, onMove, onDisconnect)
   popup.setAttribute('data-managed-position', '');
   const stop = trackOverlayPosition(popup, trigger, view, onMove, onDisconnect, true);
   return {
-    update() {
-      const triggerRect = trigger.getBoundingClientRect();
+    update(triggerRect = trigger.getBoundingClientRect()) {
       const offset = Number.parseFloat(view.getComputedStyle(popup).scrollMarginBlockStart) || 0;
       const room = Math.max(
         0,
