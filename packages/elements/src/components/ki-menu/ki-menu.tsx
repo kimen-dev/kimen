@@ -15,6 +15,12 @@ import {
 import { resolveOverlayAnchor, setOverlayOpen } from '../../utils/anchored-overlay';
 import { watchOverlayDismissal } from '../../utils/overlay-dismissal';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
+import {
+  buttonPopupOwners,
+  releaseButtonPopup,
+  syncButtonControls,
+  updateButtonPopup,
+} from '../../utils/button-aria';
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import { focusThroughShadow, shadowFocusTarget } from '../../utils/shadow-focus';
 import { extendTypeahead, typeaheadIndex } from '../../utils/typeahead';
@@ -35,10 +41,10 @@ export interface KiMenuSelectDetail {
 }
 
 type TriggerElement = HTMLElement & {
-  ariaControlsElements?: readonly Element[] | null;
   ariaLabelledByElements?: readonly Element[] | null;
 };
 
+const BUTTON_TAG = ['ki', 'button'].join('-');
 const triggerAttributes = ['aria-haspopup', 'aria-expanded', 'aria-controls'] as const;
 let nextId = 0;
 
@@ -187,7 +193,8 @@ export class KiMenu {
     }
 
     this.trigger = trigger;
-    this.restoreTrigger = this.saveTriggerAttributes(trigger);
+    this.restoreTrigger =
+      trigger.localName === BUTTON_TAG ? undefined : this.saveTriggerAttributes(trigger);
     this.triggerEvents = new AbortController();
     const options = { signal: this.triggerEvents.signal };
     trigger.addEventListener('click', this.onTriggerClick, options);
@@ -199,8 +206,8 @@ export class KiMenu {
 
   private unbindTrigger(): void {
     this.triggerEvents?.abort();
-    this.restoreControl?.();
     this.restoreTrigger?.();
+    this.restoreControl?.();
     this.trigger = undefined;
     this.triggerControl = undefined;
     this.restoreTrigger = undefined;
@@ -221,23 +228,32 @@ export class KiMenu {
   private updateTrigger(): void {
     const trigger = this.trigger;
     if (!trigger) return;
+    const preservesDisclosure = trigger.localName === BUTTON_TAG;
     const control: TriggerElement | undefined = shadowFocusTarget(trigger) ?? undefined;
     if (control !== this.triggerControl) {
       this.restoreControl?.();
       this.triggerControl = control;
-      this.restoreControl = control && this.saveTriggerAttributes(control);
+      this.restoreControl = undefined;
+      if (control) {
+        const restore = this.saveTriggerAttributes(control);
+        this.restoreControl = () => {
+          releaseButtonPopup(control, this.host, restore, true);
+        };
+      }
     }
 
-    trigger.setAttribute('aria-controls', this.host.id);
-    const button = control ?? trigger;
-    button.setAttribute('aria-haspopup', 'menu');
-    button.setAttribute('aria-expanded', String(this.shown));
+    if (control) buttonPopupOwners.set(control, this.host);
+    if (!preservesDisclosure && trigger.getAttribute('aria-controls') !== this.host.id) {
+      trigger.setAttribute('aria-controls', this.host.id);
+    }
+    if (preservesDisclosure && !control) return;
+    updateButtonPopup(control ?? trigger, 'menu', this.shown);
     if (control) {
-      trigger.removeAttribute('aria-haspopup');
-      trigger.removeAttribute('aria-expanded');
-      if ('ariaControlsElements' in control && control.ariaControlsElements?.[0] !== this.host) {
-        control.ariaControlsElements = [this.host];
+      if (!preservesDisclosure) {
+        trigger.removeAttribute('aria-haspopup');
+        trigger.removeAttribute('aria-expanded');
       }
+      syncButtonControls(control, [this.host]);
     }
     if (this.shown) this.labelMenu();
   }
