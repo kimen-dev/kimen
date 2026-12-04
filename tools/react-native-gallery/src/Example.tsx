@@ -19,13 +19,7 @@ function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps)
   const Component = components[node.tag as NativeComponentTag] as ComponentType<FixtureProps>;
   const slots = Object.fromEntries(
     Object.entries(node.slots).map(([name, content]) => {
-      const rendered = content.map((item, index) =>
-        node.tag === 'ki-button' && typeof item === 'string' ? (
-          <GalleryText key={index}>{item}</GalleryText>
-        ) : (
-          paint(item, index)
-        ),
-      );
+      const rendered = content.map((item, index) => paint(item, index));
       return [name, rendered.length === 1 ? rendered[0] : rendered];
     }),
   );

@@ -1,10 +1,11 @@
 // @spec:295-react-native-expo-gallery
 import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
-import { Dimensions, I18nManager, Platform, StyleSheet } from 'react-native';
+import { Dimensions, I18nManager, Platform, StyleSheet, processColor } from 'react-native';
 import type * as ReactNative from 'react-native';
 import manifest from '../../../packages/react-native/native-components.json';
 import { components, themes } from '../generated/registry';
+import { Example } from '../src/Example';
 import { ComponentPage, Gallery, pages } from '../src/Gallery';
 import { Presentation } from '../src/Presentation';
 import { copy } from '../src/copy';
@@ -302,3 +303,46 @@ it.each([
   await fireEvent.press(screen.getByRole(role, { name, checked: true }));
   expect(screen.getByRole(role, { name, checked: false })).toBeVisible();
 });
+
+it.each(appearances)(
+  'S1 keeps decorative button glyphs visible in $theme.id $scheme',
+  async ({ theme, scheme }) => {
+    const page = pages.find(({ tag }) => tag === 'ki-button');
+    const fixture = page?.examples.find(({ children }) => children.includes('Start and end'));
+    if (!fixture) throw new Error('Missing button slot fixture');
+    await render(
+      <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme }}>
+        <Example node={fixture} />
+      </Presentation>,
+    );
+    const button = screen.getByRole('button', { name: 'Start and end' });
+    const textInk = StyleSheet.flatten(screen.getByText('Start and end').props['style']).color;
+    const [surface] = button.queryAll(
+      (node) => typeof StyleSheet.flatten(node.props['style'])?.borderWidth === 'number',
+    );
+    const fill = StyleSheet.flatten(surface?.props['style'])?.backgroundColor;
+    const glyphs = button.queryAll((node) => String(node.type).startsWith('RNSVGSvg'));
+    expect(glyphs).toHaveLength(2);
+    for (const glyph of glyphs) {
+      expect(glyph.props['color']).toBe(textInk);
+      expect(contrast(glyph.props['color'], fill)).toBeGreaterThanOrEqual(3);
+    }
+  },
+);
+
+function luminance(color: ReactNative.ColorValue): number {
+  const packed = processColor(color);
+  if (typeof packed !== 'number' || packed >>> 24 !== 255)
+    throw new Error('Expected opaque button paint');
+  const linear = (shift: number) => {
+    const channel = ((packed >>> shift) & 255) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * linear(16) + 0.7152 * linear(8) + 0.0722 * linear(0);
+}
+
+function contrast(ink: ReactNative.ColorValue, fill: ReactNative.ColorValue): number {
+  const light = luminance(ink) + 0.05;
+  const dark = luminance(fill) + 0.05;
+  return Math.max(light, dark) / Math.min(light, dark);
+}

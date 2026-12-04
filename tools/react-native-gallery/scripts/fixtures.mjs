@@ -19,6 +19,10 @@ const textTags = new Set([
   'strong',
   'time',
 ]);
+const buttonSlotGlyphs = new Map([
+  ['+', 'plus'],
+  ['>', 'chevron-right'],
+]);
 const headingTag = /^h[1-6]$/u;
 const deprecatedVariants = new Set(['ki-button', 'ki-icon-button', 'ki-fab']);
 const normalize = (text) => text.replaceAll(/\s+/gu, ' ').trim();
@@ -222,7 +226,14 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       if (!slot) content.push(entry);
       else {
         const prop = manifest[tag].slotNames?.[slot]?.name ?? camel(slot);
-        if (contract.get(prop)?.type?.getText() === 'ReactNode') (slots[prop] ??= []).push(entry);
+        if (contract.get(prop)?.type?.getText() !== 'ReactNode') continue;
+        const glyph =
+          tag === 'ki-button' && (prop === 'start' || prop === 'end')
+            ? buttonSlotGlyphs.get(entry)
+            : undefined;
+        (slots[prop] ??= []).push(
+          glyph ? { tag: 'ki-icon', props: { name: glyph }, children: [], slots: {} } : entry,
+        );
       }
     }
     if (tag === 'ki-menu' && anchors.has(attributes.anchor))
