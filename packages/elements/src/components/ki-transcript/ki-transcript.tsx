@@ -8,13 +8,18 @@ import {
 } from '../../utils/keyboard-press';
 import { offendingScheme } from '../../utils/url-scheme';
 import type { KiAudio } from '../ki-audio/ki-audio';
-import { formatPlaybackTime } from '../ki-audio/ki-audio.media';
 import {
   currentCue,
   type KiTranscriptSegment,
   parseWebVtt,
   transcriptSegments,
 } from './ki-transcript.model';
+
+import {
+  transcriptCopyText,
+  transcriptCueAction,
+  transcriptMatches,
+} from './ki-transcript.playback';
 
 const timelineEvents = ['timeupdate', 'seeking', 'loadedmetadata', 'emptied'];
 
@@ -215,12 +220,12 @@ export class KiTranscript {
     this.activeCue = currentCue(this.cues, time);
   }
 
-  private async seek(time: number): Promise<void> {
+  private async seek(detail: { time: number }): Promise<void> {
     const player = this.player;
-    if (player instanceof HTMLVideoElement) player.currentTime = time;
-    else if (player?.seek) await player.seek(time);
+    if (player instanceof HTMLVideoElement) player.currentTime = detail.time;
+    else if (player?.seek) await player.seek(detail.time);
     if (this.player === player) this.syncTime();
-    this.seeked.emit({ time });
+    this.seeked.emit(detail);
   }
 
   private readonly search = (event: globalThis.Event): void => {
@@ -230,18 +235,8 @@ export class KiTranscript {
   render() {
     // WebKit removes list semantics when CSS removes the markers.
     const listRole = 'list';
-    const query = this.query.trim().toLocaleLowerCase();
-    const matches = this.cues.filter(
-      ({ text, speaker }) =>
-        !query ||
-        text.toLocaleLowerCase().includes(query) ||
-        speaker?.toLocaleLowerCase().includes(query),
-    );
-    const copy = this.cues
-      .map(({ start, speaker, text }) =>
-        [formatPlaybackTime(start), speaker, text].filter(Boolean).join(' '),
-      )
-      .join('\n');
+    const matches = transcriptMatches(this.cues, this.query);
+    const copy = transcriptCopyText(this.cues);
     const status =
       this.sourceState === 'loading'
         ? this.loadingLabel
@@ -285,7 +280,7 @@ export class KiTranscript {
         {matches.length > 0 && (
           <ol part="list" role={listRole} aria-label={this.heading}>
             {matches.map((cue, index) => {
-              const time = formatPlaybackTime(cue.start);
+              const { time, label, seek } = transcriptCueAction(cue, this.seekLabel);
               const initials = cue.speaker
                 ?.trim()
                 .split(/\s+/u)
@@ -304,9 +299,9 @@ export class KiTranscript {
                       type="button"
                       tabIndex={0}
                       dir="ltr"
-                      aria-label={this.seekLabel.replace('{time}', time)}
+                      aria-label={label}
                       onClick={() => {
-                        void this.seek(cue.start);
+                        void this.seek(seek);
                       }}
                       onKeyDown={startKeyboardPress}
                       onKeyUp={releaseKeyboardPress}

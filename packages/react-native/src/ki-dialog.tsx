@@ -84,7 +84,7 @@ export function KiDialog(props: KiDialogProps) {
           : undefined
       }
       openerRef={openerRef}
-      onClosed={() => {
+      onDismissed={() => {
         if (reason !== null) onKiClose?.({ reason });
       }}
       initialFocus={initialFocus}
