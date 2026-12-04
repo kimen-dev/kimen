@@ -510,3 +510,23 @@ export const ssrOpenDialog = defineBrowserCommand(async ({ page }, mode: 'disabl
     return errors;
   }),
 );
+
+export const ssrTranscript = defineBrowserCommand(async ({ page }) =>
+  withSsrFixture(page, 'delayed', 'transcript', async ({ fixture, errors, release }) => {
+    const status = fixture.getByRole('status');
+    await status.getByText('Loading transcript', { exact: true }).waitFor({ state: 'visible' });
+    const panel = fixture.locator('ki-transcript [part="panel"]');
+    const initialBusy = await panel.getAttribute('aria-busy');
+    let requests = 0;
+    await fixture.route('**/demo.vtt', async (route) => {
+      requests += 1;
+      await route.fulfill({
+        contentType: 'text/vtt',
+        body: 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nLoaded cue\n',
+      });
+    });
+    release();
+    await fixture.getByText('Loaded cue', { exact: true }).waitFor({ state: 'visible' });
+    return { initialBusy, requests, errors };
+  }),
+);

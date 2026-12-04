@@ -190,3 +190,17 @@ it.each(['disabled', 'delayed'] as const)(
     });
   },
 );
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrTranscript: () => Promise<{
+      initialBusy: string | null;
+      requests: number;
+      errors: string[];
+    }>;
+  }
+}
+
+it('S16: a sourced transcript loads its cues only after upgrade', async () => {
+  expect(await commands.ssrTranscript()).toEqual({ initialBusy: 'true', requests: 1, errors: [] });
+});

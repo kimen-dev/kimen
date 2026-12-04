@@ -104,6 +104,10 @@ defineCustomElement();
 document.getElementById('script-sentinel').textContent = 'Enhanced';`;
 
 export const browserFixtures = {
+  transcript: {
+    document: fixtureDocument('transcript', '<ki-transcript src="/demo.vtt"></ki-transcript>'),
+    registration: lazyRegistration,
+  },
   dialog: {
     document: fixtureDocument(
       'dialog',

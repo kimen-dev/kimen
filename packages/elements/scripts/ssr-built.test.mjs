@@ -70,3 +70,21 @@ test('S19: empty, missing and false boolean attributes survive server rendering'
   assert.equal(fragment.querySelector('#default-on').getAttribute('dismissible'), '');
   assert.equal(fragment.querySelector('#override-off').getAttribute('dismissible'), 'false');
 });
+
+test('S16: transcript SSR displays loading and inline cues without fetching', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', () => {
+    throw new Error('SSR must never fetch');
+  });
+  const result = await renderToString(
+    `<ki-transcript src="/media/demo.vtt"></ki-transcript>
+    <ki-transcript src="/media/demo.vtt" segments='[{"start":0,"end":2,"text":"Inline cue"}]'></ki-transcript>`,
+    options,
+  );
+  assert.equal(fetch.mock.callCount(), 0);
+  assert.deepEqual(result.diagnostics, []);
+  const [remote, inline] = createFragment(result.html).querySelectorAll('ki-transcript');
+  const remotePanel = remote.querySelector('template').content;
+  assert.equal(remotePanel.querySelector('[part="panel"]').getAttribute('aria-busy'), 'true');
+  assert.match(remotePanel.querySelector('[role="status"]').textContent, /Loading transcript/u);
+  assert.match(inline.querySelector('template').content.textContent, /Inline cue/u);
+});
