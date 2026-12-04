@@ -554,7 +554,7 @@ function generateComponent(tag, definition, stencil, entry) {
       ...doc(`When NOT to use: ${guidance.whenNotToUse}`),
     ]) +
     `\nexport interface ${name}Props {\n${result}\n}\n\n` +
-    `const ${name}Defaults = {\n${[...defaults].map(([key, value]) => `  ${key}: ${value},\n`).join('')}} as const satisfies Partial<${name}Props>;\n\n` +
+    `${tag === 'ki-code-block' ? 'export ' : ''}const ${name}Defaults = {\n${[...defaults].map(([key, value]) => `  ${key}: ${value},\n`).join('')}} as const satisfies Partial<${name}Props>;\n\n` +
     `export function resolve${name}Props(props: ${name}Props): ${name}Props & Required<Pick<${name}Props, ${defaultKeys}>>${trackedType}${requiredType} {\n  return {\n    ...props,\n${[...fallbackValues].map(([key, fallback]) => `    ${key}: props.${key} === undefined ? ${fallback} : props.${key},\n`).join('')}${trackedValue}${requiredValue}  };\n}\n`;
   if (output.includes('@kimen/elements'))
     throw new Error(`${tag}: replace the web import in native documentation`);

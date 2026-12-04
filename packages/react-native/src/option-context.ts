@@ -6,7 +6,7 @@ import { isDisplayHidden } from './accessibility-visibility.js';
 import type { KiOptionProps } from './generated/ki-option.js';
 import { inlineLabel } from './inline-label.js';
 
-interface OptionContext {
+export interface OptionContext {
   readonly label: string | undefined;
   readonly children: ReactNode;
   readonly surface: string;

@@ -1,7 +1,7 @@
 import { Fragment, isValidElement } from 'react';
 import type { ReactNode } from 'react';
 
-import { conversationMarkdown, hasConversationMarker } from './conversation-context.js';
+import { conversationMarkdown, hasConversationMarker } from './conversation-markers.js';
 import type { KiMarkdownProps } from './generated/ki-markdown.js';
 import { inlineLabel } from './inline-label.js';
 import { markdownAnnouncement } from './markdown-announcement.js';

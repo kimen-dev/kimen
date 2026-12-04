@@ -94,7 +94,7 @@ export interface KiCodeBlockProps {
   children?: ReactNode;
 }
 
-const KiCodeBlockDefaults = {
+export const KiCodeBlockDefaults = {
   copiedLabel: "Copied",
   copyErrorLabel: "Couldn't copy",
   copyLabel: "Copy code",
