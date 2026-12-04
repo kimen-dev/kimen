@@ -225,7 +225,7 @@ export default tseslint.config(
           allow: [
             ...moduleBoundaries.allow,
             '^\\.\\./\\.\\./packages/react-native/(?:babel|jest)\\.config\\.cjs$',
-            '^\\.\\./\\.\\./\\.\\./packages/react-native/native-components\\.json$',
+            '^\\.\\./\\.\\./\\.\\./packages/react-native/(?:native-components\\.json|tests/animation-support)$',
           ],
         },
       ],
