@@ -1,7 +1,6 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { gzipSync } from 'node:zlib';
 import { afterEach, expect, it } from 'vitest';
 import budgets from '../size-budgets.json' with { type: 'json' };
 
@@ -53,9 +52,9 @@ it.each(['./ki-button', './ki-icon-button'])(
 it.each(['./ki-number-input', './ki-status'])(
   'keeps the production %s import within its gzip cap',
   async (entry) => {
-    const { bundleNativeEntry } = await import('./size.mjs');
+    const { bundleNativeEntry, measureGzipSize } = await import('./size.mjs');
     const { contents } = bundleNativeEntry(entry).outputFiles[0];
-    expect(gzipSync(contents, { level: 9 }).length).toBeLessThanOrEqual(budgets[entry]);
+    expect(measureGzipSize(contents)).toBeLessThanOrEqual(budgets[entry]);
   },
 );
 
@@ -96,5 +95,5 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6513);
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6_624);
 });

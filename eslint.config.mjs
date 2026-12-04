@@ -194,6 +194,25 @@ export default tseslint.config(
     },
   },
   {
+    // Both size gates use the release pack checker gzip compressor.
+    files: [
+      'packages/react-native/scripts/size.mjs',
+      'packages/react-native/scripts/size-compressor.spec.mjs',
+    ],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./\\.\\./scripts/lib/packed-tarball-size\\.mjs$',
+          ],
+        },
+      ],
+    },
+  },
+  {
     // By-name glyph registrations go through the native build's reviewed source boundary.
     files: [
       'packages/react-native/src/ki-meter.tsx',

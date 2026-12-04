@@ -1566,6 +1566,8 @@
         "inputs": [
           "default",
           "^default",
+          "{workspaceRoot}/scripts/lib/packed-tarball-size.mjs",
+          "{workspaceRoot}/scripts/lib/vendor/generated/fflate-gzip.mjs",
           "{workspaceRoot}/specs/277-react-native-foundation/**/*",
           "{workspaceRoot}/specs/294-react-native-genui-renderer/**/*",
           "{workspaceRoot}/packages/catalog/tests/fixtures/guarded-specs.ts",
@@ -1580,6 +1582,14 @@
           "{workspaceRoot}/specs/308-react-native-ai-conversation/**/*",
           "{workspaceRoot}/specs/306-react-native-navigation-workflows/**/*",
           "{workspaceRoot}/specs/307-react-native-ai-composites/**/*"
+        ]
+      },
+      "size": {
+        "inputs": [
+          "default",
+          "^default",
+          "{workspaceRoot}/scripts/lib/packed-tarball-size.mjs",
+          "{workspaceRoot}/scripts/lib/vendor/generated/fflate-gzip.mjs"
         ]
       },
       "test-native": {
