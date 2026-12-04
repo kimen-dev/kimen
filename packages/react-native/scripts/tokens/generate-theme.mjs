@@ -1,5 +1,7 @@
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
@@ -303,12 +305,21 @@ for (const [theme, variants] of Object.entries(datasets)) {
     }
   }
 }
-for (const file of await readdir(output, { recursive: true, withFileTypes: true })) {
-  if (!file.isFile()) continue;
-  const relative = file.parentPath.slice(fileURLToPath(output).length).replaceAll(/^\//gu, '');
-  const key = relative ? `${relative}/${file.name}` : file.name;
-  if (!expected.has(key)) await rm(new URL(key, output));
+async function removeOrphanFiles(directory, files) {
+  if (!existsSync(directory)) return;
+  for (const file of await readdir(directory, { recursive: true, withFileTypes: true })) {
+    if (!file.isFile()) continue;
+    const path = join(file.parentPath, file.name);
+    if (!files.has(relative(fileURLToPath(directory), path))) await rm(path);
+  }
 }
+
+await removeOrphanFiles(output, expected);
+// Keep current declarations available to incremental tsc and prune removed themes.
+await removeOrphanFiles(
+  new URL('../../dist/types/react-native/src/generated/tokens/', import.meta.url),
+  new Set([...expected].map((file) => file.replaceAll(/\.ts$/gu, '.d.ts'))),
+);
 
 const packagePath = new URL('../../package.json', import.meta.url);
 const packageSource = await readFile(packagePath, 'utf8');

@@ -34,11 +34,6 @@ await Promise.all([
     JSON.stringify({ compilerOptions: { paths } }, null, 2) + '\n',
   ),
 ]);
-// The following tsc step emits all theme declarations from the current sources.
-await rm(new URL('../dist/types/react-native/src/generated/tokens/', import.meta.url), {
-  recursive: true,
-  force: true,
-});
 for (const file of await readdir(generated)) {
   if (
     file.endsWith('.ts') &&

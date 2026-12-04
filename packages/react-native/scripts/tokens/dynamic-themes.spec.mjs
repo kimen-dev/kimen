@@ -9,6 +9,7 @@ import {
   readFileSync,
   rmSync,
   symlinkSync,
+  writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -56,8 +57,14 @@ it('S1 S2 S4 projects an added registry theme while preserving existing CSS byte
   );
   const run = (cwd, script) =>
     execFileSync(process.execPath, [script], { cwd: join(root, cwd), encoding: 'utf8' });
+  const declarations = join(root, native, 'dist/types/react-native/src/generated/tokens');
+  mkdirSync(declarations, { recursive: true });
+  writeFileSync(join(declarations, 'onmars.d.ts'), 'kept for incremental tsc');
+  writeFileSync(join(declarations, 'removed-theme.d.ts'), 'orphan declaration');
   run(tokens, 'build.mjs');
   run(native, 'scripts/tokens/generate-theme.mjs');
+  expect(readdirSync(declarations)).toEqual(['onmars.d.ts']);
+  expect(readFileSync(join(declarations, 'onmars.d.ts'), 'utf8')).toBe('kept for incremental tsc');
 
   const css = join(root, tokens, 'dist/css');
   const existingCss = worktree(tokens, 'dist/css');
