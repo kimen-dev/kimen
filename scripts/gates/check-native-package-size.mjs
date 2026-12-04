@@ -1,4 +1,7 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+
+import { nativeThemeExports } from '../../packages/react-native/scripts/tokens/theme-entries.mjs';
 
 // Spec 302 with the Calendar opacity fallback measures 698,567 B packed with bundled zlib
 // and 3,261,050 B unpacked.
@@ -10,6 +13,24 @@ const [pack] = JSON.parse(
     { encoding: 'utf8' },
   ),
 );
+const components = JSON.parse(readFileSync('packages/react-native/native-components.json', 'utf8'));
+const expected = new Set(
+  Object.values(nativeThemeExports(Object.keys(components)))
+    .flatMap(Object.values)
+    .map((target) => target.slice('./'.length)),
+);
+const packed = new Set(pack.files.map(({ path }) => path));
+const isThemeArtifact = (path) =>
+  (path.startsWith('dist/theme/') && path.endsWith('.js')) ||
+  (path.startsWith('dist/types/react-native/src/generated/tokens/') && path.endsWith('.d.ts'));
+const missing = [...expected].filter((path) => !packed.has(path)).sort();
+const orphan = [...packed].filter((path) => isThemeArtifact(path) && !expected.has(path)).sort();
+if (missing.length || orphan.length) {
+  const issues = [];
+  if (missing.length) issues.push(`missing native theme artifacts: ${missing.join(', ')}`);
+  if (orphan.length) issues.push(`orphan native theme artifacts: ${orphan.join(', ')}`);
+  throw new Error(issues.join('\n'));
+}
 for (const [metric, limit] of Object.entries(limits)) {
   const size = pack[metric];
   if (!Number.isSafeInteger(size) || size > limit) {
