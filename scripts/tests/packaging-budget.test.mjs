@@ -47,6 +47,32 @@ test('the generated explainer data does not ship a duplicate copy in a source ma
   assert.ok(packageContentRules['@kimen/catalog'].unmappedModules.includes(module));
 });
 
+test('the release guide points to the source-map rules and explains the explainer exception', async () => {
+  const guide = await readFile(join(workspaceRoot, 'docs/releasing.md'), 'utf8');
+  assert.match(guide, /\[`unmappedModules`\]\(\.\.\/scripts\/lib\/package-contents\.mjs\)/u);
+  assert.match(guide, /explainer[^.]*map[^.]*duplicate/su);
+});
+
+test('S7 packaging reports both publint failures and still checks Angular types', async () => {
+  const calls = [];
+  await assert.rejects(
+    checkPackaging({
+      workspaceRoot,
+      checkInventory: () => undefined,
+      discoverInventory: () => components,
+      discoverAnimationEntrypoints: () => ['./ki-scene-process'],
+      execute(_command, args) {
+        calls.push(args);
+        if (args[1] === 'publint' && ['packages/tokens', 'packages/react'].includes(args[2])) {
+          throw new Error(`publint failed for ${args[2]}`);
+        }
+      },
+    }),
+    /publint failed for packages\/tokens[\s\S]*publint failed for packages\/react/u,
+  );
+  assert.ok(calls.some((args) => args[1] === 'attw' && args[3] === 'packages/angular/dist'));
+});
+
 test('S1: packaging invokes publint once per publishable package and checks every component in one ATTW batch', async () => {
   const calls = [];
   await checkPackaging({

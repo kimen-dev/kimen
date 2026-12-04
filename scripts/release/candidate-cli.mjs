@@ -5,7 +5,6 @@ import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { buildCandidate, measureCandidatePackages, verifyCandidate } from './build-candidate.mjs';
-import { smokeCandidate } from './consumer-smoke.mjs';
 import { releasePackages } from './release-plan.mjs';
 
 function fail(message) {
@@ -82,7 +81,7 @@ export async function runCandidateCli({
   environment = process.env,
   buildCandidateImpl = buildCandidate,
   verifyCandidateImpl = verifyCandidate,
-  smokeCandidateImpl = smokeCandidate,
+  smokeCandidateImpl,
 } = {}) {
   const [command, ...commandArguments] = arguments_;
   let result;
@@ -97,7 +96,8 @@ export async function runCandidateCli({
   } else if (command === 'verify') {
     result = await verify(commandArguments, verifyCandidateImpl, environment);
   } else if (command === 'smoke') {
-    result = await verify(commandArguments, smokeCandidateImpl, environment, command);
+    const smoke = smokeCandidateImpl ?? (await import('./consumer-smoke.mjs')).smokeCandidate;
+    result = await verify(commandArguments, smoke, environment, command);
   } else fail('usage: candidate-cli.mjs <build|measure|verify|smoke> [options]');
   stdout.write(`${JSON.stringify(result)}\n`);
   return result;

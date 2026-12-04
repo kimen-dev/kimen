@@ -10,6 +10,8 @@ import { createHash, randomBytes } from 'node:crypto';
 import {
   access,
   appendFile,
+  copyFile,
+  cp,
   mkdir,
   mkdtemp,
   readFile,
@@ -478,6 +480,50 @@ test('S7 dry-run accepts private packages, preserves versions and emits a null t
     result.manifest.packages.map(({ name }) => name),
     packageNames,
   );
+});
+
+test('S7 the verifier CLI accepts a real candidate with no workspace dependencies', async (t) => {
+  const fixture = await createRepositoryFixture(t, { tag: null });
+  const candidate = await buildFixture(t, fixture, { mode: 'dry-run', tag: null });
+  const checkout = await mkdtemp(join(tmpdir(), 'kimen-verify-only-'));
+  t.after(() => rm(checkout, { recursive: true, force: true }));
+  const animation = join(checkout, 'packages/animation');
+  await Promise.all([
+    mkdir(join(animation, 'scripts'), { recursive: true }),
+    mkdir(join(animation, 'src'), { recursive: true }),
+  ]);
+  await Promise.all([
+    cp(new URL('../release/', import.meta.url), join(checkout, 'scripts/release'), {
+      recursive: true,
+    }),
+    cp(new URL('../lib/', import.meta.url), join(checkout, 'scripts/lib'), {
+      recursive: true,
+    }),
+    copyFile(
+      new URL('../../packages/animation/scripts/scene-budgets.mjs', import.meta.url),
+      join(animation, 'scripts/scene-budgets.mjs'),
+    ),
+    cp(
+      new URL('../../packages/animation/src/components/', import.meta.url),
+      join(animation, 'src/components'),
+      { recursive: true },
+    ),
+    copyFile(candidate.archivePath, join(checkout, 'candidate.tar')),
+  ]);
+  const result = spawnSync(
+    process.execPath,
+    [
+      'scripts/release/candidate-cli.mjs',
+      'verify',
+      '--archive',
+      'candidate.tar',
+      '--sha256',
+      candidate.candidateSha256,
+    ],
+    { cwd: checkout, encoding: 'utf8', env: { PATH: checkout } },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).candidateSha256, candidate.candidateSha256);
 });
 
 test('S7 dry-run never mutates package versions, refs or the source worktree', async (t) => {
@@ -961,7 +1007,7 @@ test('measurement reports every staged tarball and proposed caps even when a bud
   await assert.rejects(buildFixture(t, fixture), /@kimen\/emitter unpacks to/u);
 });
 
-test('S7 dry run reports all package violations and continues after staging failure', async (t) => {
+test('S7 dry run reports caps and contents alongside malformed, missing, and unstaged packages', async (t) => {
   const fixture = await createRepositoryFixture(t);
   const { packed, unpacked } = packageContentRules['@kimen/emitter'].budget;
   await writeInPackage(
@@ -975,12 +1021,16 @@ test('S7 dry run reports all package violations and continues after staging fail
   );
   await writeInPackage(fixture, '@kimen/emitter', 'dist/discard.spec.js', 'export {};\n');
   await rm(join(fixture.packages['@kimen/angular'], 'dist'), { recursive: true });
+  await writeInPackage(fixture, '@kimen/react', 'package.json', '{');
+  await rm(join(fixture.packages['@kimen/vue'], 'package.json'));
 
   await assert.rejects(buildFixture(t, fixture, { mode: 'dry-run', tag: null }), (error) => {
     assert.match(error.message, /@kimen\/emitter tarball ships tests/u);
     assert.match(error.message, /@kimen\/emitter tarball is \d+ B, over/u);
     assert.match(error.message, /@kimen\/emitter unpacks to \d+ B, over/u);
     assert.match(error.message, /@kimen\/angular[^\n]*dist/u);
+    assert.match(error.message, /@kimen\/react: Cannot read candidate package manifest/u);
+    assert.match(error.message, /@kimen\/vue: Cannot read candidate package manifest/u);
     return true;
   });
 
@@ -997,6 +1047,11 @@ test('S7 dry run reports all package violations and continues after staging fail
   const angular = report.packages.find(({ name }) => name === '@kimen/angular');
   assert.equal(angular.packed, null);
   assert.match(angular.violation, /dist/u);
+  for (const name of ['@kimen/react', '@kimen/vue']) {
+    const row = report.packages.find((entry) => entry.name === name);
+    assert.equal(row.packed, null);
+    assert.match(row.violation, /Cannot read candidate package manifest/u);
+  }
 });
 
 test('measurement uses the pinned compressor for the same tarball verified by the candidate', async (t) => {

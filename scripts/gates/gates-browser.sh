@@ -111,8 +111,8 @@ export KIMEN_SSR=1
 export NX_TUI=false
 
 EVIDENCE_DIRECTORY="${KIMEN_WORKTREE_CACHE_ROOT:-$KIMEN_CACHE_ROOT}/gate-evidence"
-KIMEN_GATE_EVIDENCE_FILE="$EVIDENCE_DIRECTORY/current-run.tsv"
-mkdir -p "$EVIDENCE_DIRECTORY" || fail 'current-run evidence directory could not be created'
+KIMEN_GATE_EVIDENCE_FILE="${KIMEN_GATE_EVIDENCE_FILE:-$EVIDENCE_DIRECTORY/current-run.tsv}"
+mkdir -p "$(dirname "$KIMEN_GATE_EVIDENCE_FILE")" || fail 'current-run evidence directory could not be created'
 if [ "${KIMEN_GATE_EVIDENCE_READY:-}" != '1' ]; then
   : >"$KIMEN_GATE_EVIDENCE_FILE" || fail 'current-run evidence could not be initialized'
 fi
@@ -123,6 +123,16 @@ record_browser_evidence() {
   printf 'browser\t%s\t%s\n' "$1" "$2" >>"$KIMEN_GATE_EVIDENCE_FILE" ||
     fail 'current-run evidence could not be recorded'
 }
+
+if [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" = 1 ]; then
+  if [ "$(uname -s)" != Linux ] ||
+     [ "$(cat packages/elements/browser-tests/visual/ARMED)" != true ] ||
+     [ "${KIMEN_REQUIRE_ANIMATION_BASELINES:-}" != 1 ]; then
+    record_browser_evidence "release-visuals:$ENGINE" red
+    fail 'Release visuals not verified. Use Linux with the armed Elements and Animation baselines.'
+  fi
+  export KIMEN_RUN_VISUALS=1
+fi
 
 run_browser_gate() {
   local name="$1"
@@ -238,5 +248,8 @@ if selected mcp-server; then
   run_browser_gate "test-browser-mcp-server:$ENGINE" env \
     KIMEN_REQUIRE_ANIMATION_BROWSER=1 KIMEN_SKIP_ANIMATION_BROWSER=0 KIMEN_CHROMIUM_PATH="$BROWSER_EXECUTABLE" \
     pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1
+fi
+if [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" = 1 ]; then
+  record_browser_evidence "release-visuals:$ENGINE" green
 fi
 echo "BROWSER GATE GREEN — engine=$ENGINE shard=${SHARD:-all} executable=$BROWSER_EXECUTABLE"

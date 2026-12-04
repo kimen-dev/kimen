@@ -37,12 +37,38 @@ const COMPONENT_CHUNK = /(?:^|\/)ki-[^/]+\.js$/u;
 const BUTTON_CHUNK = /(?:^|\/)ki-button(?:2)?[.-][^/]*\.js$/u;
 const COMPONENT_MODULE =
   /(?:^|\/)@kimen\/elements\/(?:loader\/register|dist(?:\/components)?)\/(ki-[a-z][a-z0-9]*(?:-[a-z0-9]+)*)\.js$/u;
+const BUTTON_MODULE = /(?:^|\/)@kimen\/elements\/dist(?:\/components)?\/(ki-button2?)\.js$/u;
 
 function componentModules(inputs) {
   return inputs.flatMap((id) => {
     const tag = COMPONENT_MODULE.exec(id)?.[1];
     return tag === undefined ? [] : [tag];
   });
+}
+
+function outputChunk(inputs, staticImports, entry) {
+  return {
+    components: componentModules(inputs),
+    buttonModules: inputs.flatMap((id) => {
+      const name = BUTTON_MODULE.exec(id)?.[1];
+      return name === undefined ? [] : [name];
+    }),
+    staticImports,
+    entry,
+  };
+}
+
+function startupChunks(outputs) {
+  const seen = new Set();
+  function visit(path) {
+    if (seen.has(path) || !outputs.has(path)) return;
+    seen.add(path);
+    for (const dependency of outputs.get(path).staticImports) visit(dependency);
+  }
+  for (const [path, { entry }] of outputs) {
+    if (entry) visit(path);
+  }
+  return seen;
 }
 
 function fail(message) {
@@ -81,14 +107,18 @@ const builders = {
     return new Map(
       Object.entries(metafile.outputs).map(([path, chunk]) => [
         relative(output, resolve(application, path)),
-        componentModules(
+        outputChunk(
           Object.keys(chunk.inputs).filter((input) => chunk.inputs[input].bytesInOutput > 0),
+          chunk.imports
+            .filter(({ external, kind }) => !external && kind === 'import-statement')
+            .map(({ path: dependency }) => relative(output, resolve(application, dependency))),
+          chunk.entryPoint === 'main.js',
         ),
       ]),
     );
   },
   async vite(vite, application, output) {
-    const componentsByOutput = new Map();
+    const outputs = new Map();
     await vite.build({
       build: { emptyOutDir: true, outDir: output },
       cacheDir: join(application, '.vite'),
@@ -101,10 +131,12 @@ const builders = {
           generateBundle(_options, bundle) {
             for (const [file, chunk] of Object.entries(bundle)) {
               if (chunk.type !== 'chunk') continue;
-              componentsByOutput.set(
+              outputs.set(
                 file,
-                componentModules(
+                outputChunk(
                   Object.keys(chunk.modules).filter((id) => chunk.modules[id].renderedLength > 0),
+                  chunk.imports,
+                  chunk.isEntry,
                 ),
               );
             }
@@ -113,7 +145,7 @@ const builders = {
       ],
       root: application,
     });
-    return componentsByOutput;
+    return outputs;
   },
 };
 
@@ -137,12 +169,8 @@ export async function bundleLoaderApplications(
     const output = join(application, 'dist', bundler);
     await mkdir(output, { recursive: true });
     try {
-      const componentsByOutput = await builders[bundler](
-        await bundlers[bundler](),
-        application,
-        output,
-      );
-      bundles.push({ bundler, directory: await realpath(output), componentsByOutput });
+      const outputs = await builders[bundler](await bundlers[bundler](), application, output);
+      bundles.push({ bundler, directory: await realpath(output), outputs });
     } catch (error) {
       fail(`${bundler} could not bundle @kimen/elements/loader: ${error.message}`);
     }
@@ -190,20 +218,32 @@ export function loaderBundleEvidence({
   requested,
   blocked,
   errors,
-  componentsByOutput = new Map(),
+  outputs,
 }) {
   const otherComponentChunks = requested.filter(
     (path) => COMPONENT_CHUNK.test(path) && !BUTTON_CHUNK.test(path),
   );
   const otherComponents = [
-    ...new Set(requested.flatMap((file) => componentsByOutput.get(file) ?? [])),
+    ...new Set(requested.flatMap((file) => outputs.get(file)?.components ?? [])),
   ]
     .filter((name) => name !== 'ki-button' && name !== 'ki-button2')
     .sort();
+  // Stencil emits ki-button.js as a facade when the implementation lives
+  // in ki-button2.js. The standalone layout can keep both in ki-button.js.
+  const implementation = [...outputs.values()].some(({ buttonModules }) =>
+    buttonModules.includes('ki-button2'),
+  )
+    ? 'ki-button2'
+    : 'ki-button';
+  const implementationChunks = [...outputs].flatMap(([file, { buttonModules }]) =>
+    buttonModules.includes(implementation) ? [file] : [],
+  );
+  const startup = startupChunks(outputs);
+  const startupImplementation = implementationChunks.filter((file) => startup.has(file));
   const evidence = {
     bundler,
     engine,
-    componentChunkLoaded: requested.some((path) => BUTTON_CHUNK.test(path)),
+    componentChunkLoaded: implementationChunks.some((file) => requested.includes(file)),
     shadowButtonRendered: observation.shadowButtonRendered === true,
     hydrated: observation.hydrated === true,
     blockedRequests: [...blocked],
@@ -211,6 +251,8 @@ export function loaderBundleEvidence({
   };
   if (
     !evidence.componentChunkLoaded ||
+    startup.size === 0 ||
+    startupImplementation.length > 0 ||
     !evidence.shadowButtonRendered ||
     !evidence.hydrated ||
     otherComponentChunks.length > 0 ||
@@ -219,7 +261,7 @@ export function loaderBundleEvidence({
     evidence.pageErrors.length > 0
   ) {
     fail(
-      `the ${bundler} bundle did not render ki-button from its chunk: ${JSON.stringify({ ...evidence, otherComponentChunks, otherComponents })}`,
+      `the ${bundler} bundle did not render ki-button from its chunk: ${JSON.stringify({ ...evidence, otherComponentChunks, otherComponents, startupImplementation })}`,
     );
   }
   return evidence;
@@ -249,7 +291,7 @@ export async function runLoaderBundleSmoke(
   try {
     const evidence = [];
     const failures = [];
-    for (const { bundler, directory, componentsByOutput } of bundles) {
+    for (const { bundler, directory, outputs } of bundles) {
       const context = await browser.newContext({ serviceWorkers: 'block' });
       const requested = [];
       const blocked = new Set();
@@ -305,7 +347,7 @@ export async function runLoaderBundleSmoke(
             requested,
             blocked,
             errors,
-            componentsByOutput,
+            outputs,
           }),
         );
       } catch (error) {

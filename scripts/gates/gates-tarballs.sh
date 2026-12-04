@@ -53,29 +53,65 @@ run_audit() {
   if [ "$check_status" != 0 ]; then status="$check_status"; fi
 }
 
+record_release_verdict() {
+  if [ "$status" = 0 ]; then
+    printf 'release\trelease-audit\tgreen\n' >"$evidence/verdict.tsv"
+  else
+    printf 'release\trelease-audit\tred\n' >"$evidence/verdict.tsv"
+    printf 'Release audit not verified (%s)\n' "$evidence"
+  fi
+}
+
 if [ "$release" = true ]; then
-  export KIMEN_GATE_SCOPE=full KIMEN_REQUIRE_ANIMATION_BASELINES=1
-  unset KIMEN_BROWSER_SHARD
-  run_audit 'Core suites' "$candidate/core.log" bash scripts/gates/gates-core.sh
+  export KIMEN_OFFLINE_RELEASE=1 COREPACK_ENABLE_NETWORK=0 UV_OFFLINE=1 PIP_NO_INDEX=1
+  export KIMEN_GATE_SCOPE=full KIMEN_REQUIRE_ANIMATION_BASELINES=1 KIMEN_REQUIRE_RELEASE_VISUALS=1
+  evidence="$(mktemp -d "$candidate/evidence.XXXXXX")"
+  run_audit 'Offline release prerequisites' "$candidate/prerequisites.log" \
+    bash scripts/gates/check-release-prerequisites.sh
+  if [ "$status" != 0 ]; then
+    record_release_verdict
+    exit "$status"
+  fi
+  run_audit 'Core suites' "$candidate/core.log" env KIMEN_GATE_EVIDENCE_READY=0 \
+    KIMEN_GATE_EVIDENCE_FILE="$evidence/core.tsv" bash scripts/gates/gates-core.sh
+  # A build or another core prerequisite can fail before the packaging step.
+  # Still report the independent checks on the workspace output available.
+  if [ "$status" != 0 ] && ! grep -Fxq '── CORE packaging' "$candidate/core.log"; then
+    run_audit 'Packaging diagnostics' "$candidate/packaging.log" pnpm run packaging
+  fi
 fi
 
 result="$candidate/candidate-result.json"
 digest=''
 if build_candidate >"$result"; then
+  if [ "$release" = true ]; then
+    printf 'core\trelease-tarballs\tgreen\n' >>"$evidence/core.tsv"
+  fi
   digest="$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).candidateSha256' "$result")"
   archive="$candidate/candidate.tar"
   printf 'Retained dry-run candidate at %s (%s)\n' "$archive" "$digest"
+  if [ "$release" = true ]; then
+    run_audit 'Independent candidate verification' "$candidate/verify.log" \
+      node scripts/release/candidate-cli.mjs verify --archive "$archive" --sha256 "$digest"
+  fi
   run_audit 'Node consumer' "$candidate/consumer-node.log" node scripts/release/candidate-cli.mjs smoke \
     --archive "$archive" --sha256 "$digest" --npm-cache "$cache/npm"
 else
   status=$?
+  if [ "$release" = true ]; then
+    printf 'core\trelease-tarballs\tred\n' >>"$evidence/core.tsv"
+  fi
   printf 'Candidate build exit %s. Packed consumers could not run.\n' "$status" >&2
 fi
 
+browser_evidence=()
 for engine in "${engines[@]}"; do
   if [ "$release" = true ]; then
+    browser_evidence+=("$evidence/$engine.tsv")
+    # One shard covers the same files locally as the union of the release shards.
     run_audit "Browser suite $engine" "$candidate/browser-$engine.log" \
-      bash scripts/gates/gates-browser.sh "$engine"
+      env KIMEN_BROWSER_SHARD=1/1 KIMEN_GATE_EVIDENCE_READY=0 \
+      KIMEN_GATE_EVIDENCE_FILE="$evidence/$engine.tsv" bash scripts/gates/gates-browser.sh "$engine"
   fi
   if [ -n "$digest" ]; then
     run_audit "Packed consumer $engine" "$candidate/consumer-$engine.log" \
@@ -83,4 +119,15 @@ for engine in "${engines[@]}"; do
       --archive "$archive" --sha256 "$digest" --cache-dir "$cache"
   fi
 done
+if [ "$release" = true ]; then
+  run_audit 'Compose release evidence' "$candidate/compose-evidence.log" \
+    node scripts/release/compose-gate-evidence.mjs --core "$evidence/core.tsv" \
+    --output "$evidence/release-gates.tsv" "${browser_evidence[@]}"
+  if [ "$status" = 0 ]; then
+    run_audit 'Capability evidence' "$candidate/capability-evidence.log" \
+      node scripts/gates/check-capabilities.mjs --write-evidence "$evidence/capabilities.json" \
+      --gate-evidence "$evidence/release-gates.tsv"
+  fi
+  record_release_verdict
+fi
 exit "$status"

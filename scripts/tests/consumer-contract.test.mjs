@@ -606,7 +606,7 @@ test('S3 both bundlers detect an undisplayed dialog in the initial packed loader
       await executeConsumerContract(inputs, {
         runBrowserSmoke: async () => ({}),
         async runLoaderBundleSmoke({ bundles, engine }) {
-          for (const { bundler, directory, componentsByOutput } of bundles) {
+          for (const { bundler, directory, outputs } of bundles) {
             const files = await readdir(directory, { recursive: true });
             const main = files.find((path) => /(?:^|\/)(?:main|index[^/]*)\.js$/u.test(path));
             const button = files.find((path) => /(?:^|\/)ki-button[.-][^/]*\.js$/u.test(path));
@@ -616,7 +616,7 @@ test('S3 both bundlers detect an undisplayed dialog in the initial packed loader
                 loaderBundleEvidence({
                   bundler,
                   engine,
-                  componentsByOutput,
+                  outputs,
                   observation: { hydrated: true, shadowButtonRendered: true },
                   requested: ['index.html', main, button],
                   blocked: [],
@@ -633,6 +633,45 @@ test('S3 both bundlers detect an undisplayed dialog in the initial packed loader
     () => assert.fail('loader should reject the inlined dialog'),
     (error) =>
       assert.match(error.message, /^pnpm add .*: inlined dialog rejected by both bundlers$/u),
+  );
+});
+
+test('S3 both bundlers reject a packed button implementation reached by startup imports', async (t) => {
+  const fixture = await createConsumerFixture(t, { preloadButton: true });
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  await assert.rejects(
+    runPackedConsumer(options, {
+      verify,
+      runContract: (inputs) =>
+        executeConsumerContract(inputs, {
+          runBrowserSmoke: async () => ({}),
+          async runLoaderBundleSmoke({ bundles, engine }) {
+            for (const bundle of bundles) {
+              const requested = await readdir(bundle.directory, { recursive: true });
+              assert.ok(
+                requested.some((file) => /(?:^|\/)ki-button[.-].*\.js$/u.test(file)),
+                requested,
+              );
+              assert.throws(
+                () =>
+                  loaderBundleEvidence({
+                    ...bundle,
+                    engine,
+                    requested,
+                    blocked: [],
+                    errors: [],
+                    observation: { hydrated: true, shadowButtonRendered: true },
+                  }),
+                /"startupImplementation":\["[^"]+\.js"\]/u,
+                bundle.bundler,
+              );
+            }
+            throw new Error('startup button implementation rejected by both bundlers');
+          },
+        }),
+    }),
+    /startup button implementation rejected by both bundlers/u,
   );
 });
 

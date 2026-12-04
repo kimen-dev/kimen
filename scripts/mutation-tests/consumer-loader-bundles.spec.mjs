@@ -31,6 +31,16 @@ async function put(root, path, contents) {
   return target;
 }
 
+function loaderOutputs(entry, ...buttonChunks) {
+  return new Map([
+    [entry, { entry: true, staticImports: [], components: [], buttonModules: [] }],
+    ...buttonChunks.map((file) => [
+      file,
+      { entry: false, staticImports: [], components: ['ki-button'], buttonModules: ['ki-button'] },
+    ]),
+  ]);
+}
+
 const passing = {
   bundler: 'vite',
   engine: 'webkit',
@@ -38,6 +48,12 @@ const passing = {
   requested: ['index.html', 'assets/index-a.js', 'assets/ki-button.entry-b.js'],
   blocked: new Set(),
   errors: [],
+  outputs: loaderOutputs(
+    'assets/index-a.js',
+    'assets/ki-button.entry-b.js',
+    'ki-button.entry-c.js',
+    'assets/ki-button2-abc.js',
+  ),
 };
 
 describe('consumer loader bundles', () => {
@@ -80,9 +96,9 @@ describe('consumer loader bundles', () => {
       {
         bundler: 'esbuild',
         directory: join(application, 'dist/esbuild'),
-        componentsByOutput: new Map(),
+        outputs: new Map(),
       },
-      { bundler: 'vite', directory: join(application, 'dist/vite'), componentsByOutput: new Map() },
+      { bundler: 'vite', directory: join(application, 'dist/vite'), outputs: new Map() },
     ]);
     expect(calls).toEqual([
       [
@@ -293,8 +309,16 @@ describe('the loader bundle browser check', () => {
     await put(vite, 'assets/index-y.js', 'index');
     await put(vite, 'assets/ki-button.entry-z.js', 'button');
     return [
-      { bundler: 'esbuild', directory: esbuild },
-      { bundler: 'vite', directory: vite },
+      {
+        bundler: 'esbuild',
+        directory: esbuild,
+        outputs: loaderOutputs('main.js', 'ki-button.entry-x.js'),
+      },
+      {
+        bundler: 'vite',
+        directory: vite,
+        outputs: loaderOutputs('assets/index-y.js', 'assets/ki-button.entry-z.js'),
+      },
     ];
   }
   const hydrated = { hydrated: true, shadowButtonRendered: true };

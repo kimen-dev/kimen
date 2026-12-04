@@ -52,6 +52,7 @@ function shardEvidence(engine, index, count = SHARDS) {
       ['browser', 'test-browser-mcp-server:chromium', 'green'],
     );
   }
+  rows.push(['browser', `release-visuals:${engine}`, 'green']);
   return tsv(rows);
 }
 
@@ -158,6 +159,11 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
         shardEvidence('firefox', 1) + tsv([['browser', 'test-next-browser:firefox', 'green']]),
       ),
       /records Next SSR outside the final shard/u,
+    ],
+    [
+      'missing release visuals',
+      replacing('webkit', 3, shardEvidence('webkit', 3).replace(/^.*release-visuals.*\n/mu, '')),
+      /webkit-3.*release-visuals:webkit/u,
     ],
     [
       'no MCP browser evidence in the final Chromium shard',
@@ -277,7 +283,12 @@ test('@spec:018-project-integrity-hardening S6 the real gate shards of every eng
   const bin = join(root, 'bin');
   await mkdir(bin, { recursive: true });
   await writeFile(join(bin, 'pnpm'), '#!/usr/bin/env bash\nexit 0\n');
+  await writeFile(
+    join(bin, 'uname'),
+    '#!/usr/bin/env bash\nprintf "%s\\n" "${FIXTURE_KERNEL:-Linux}"\n',
+  );
   await chmod(join(bin, 'pnpm'), 0o755);
+  await chmod(join(bin, 'uname'), 0o755);
 
   const browser = [];
   for (const engine of RELEASE_BROWSER_ENGINES) {
@@ -306,7 +317,7 @@ process.stdout.write(engines[process.argv[1]].executablePath());`,
     await chmod(resolved.stdout, 0o755);
 
     for (let shard = 1; shard <= SHARDS; shard += 1) {
-      const result = spawnSync('bash', [browserGate, engine], {
+      const options = {
         cwd: repositoryRoot,
         encoding: 'utf8',
         env: {
@@ -314,10 +325,25 @@ process.stdout.write(engines[process.argv[1]].executablePath());`,
           HOME: home,
           KIMEN_BROWSER_SHARD: `${String(shard)}/${String(SHARDS)}`,
           KIMEN_CACHE_ROOT: cacheRoot,
+          KIMEN_REQUIRE_ANIMATION_BASELINES: '1',
+          KIMEN_REQUIRE_RELEASE_VISUALS: '1',
           PATH: `${bin}:${process.env.PATH}`,
           PLAYWRIGHT_BROWSERS_PATH: browsers,
         },
-      });
+      };
+      if (engine === 'webkit' && shard === 1) {
+        const blocked = spawnSync('bash', [browserGate, engine], {
+          ...options,
+          env: { ...options.env, FIXTURE_KERNEL: 'Darwin' },
+        });
+        assert.equal(blocked.status, 1, blocked.stdout);
+        assert.match(blocked.stderr, /visuals not verified/u);
+        assert.equal(
+          await readFile(join(cacheRoot, 'gate-evidence/current-run.tsv'), 'utf8'),
+          'browser\trelease-visuals:webkit\tred\n',
+        );
+      }
+      const result = spawnSync('bash', [browserGate, engine], options);
       assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
       const source = await readFile(join(cacheRoot, 'gate-evidence/current-run.tsv'), 'utf8');
       assert.equal(source, shardEvidence(engine, shard));

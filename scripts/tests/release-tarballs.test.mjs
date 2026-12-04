@@ -1,5 +1,6 @@
 // @spec:018-project-integrity-hardening#S8
 // @spec:018-project-integrity-hardening#S6
+// @spec:018-project-integrity-hardening#S13
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -26,8 +27,12 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
     ...['gates-suite.sh', 'gates-tarballs.sh'].map((name) =>
       copyFile(new URL(`scripts/gates/${name}`, root), join(gates, name)),
     ),
-    ...['cache-env.sh', 'gates-core.sh', 'gates-browser.sh'].map((name) =>
-      writeFile(join(gates, name), 'exit 0\n'),
+    ...['cache-env.sh', 'gates-core.sh', 'gates-browser.sh', 'check-release-prerequisites.sh'].map(
+      (name) => writeFile(join(gates, name), 'exit 0\n'),
+    ),
+    copyFile(
+      new URL('scripts/release/compose-gate-evidence.mjs', root),
+      join(release, 'compose-gate-evidence.mjs'),
     ),
     writeFile(
       join(release, 'candidate-cli.mjs'),
@@ -85,9 +90,9 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
         const archivePath = join(directory, 'candidate.tar');
         writeFileSync(archivePath, 'candidate');
         console.log(JSON.stringify({ archivePath, candidateSha256: 'digest' }));
-      } else {
+      } else if (args[0] === 'smoke') {
         appendFileSync(${JSON.stringify(calls)}, JSON.stringify(args) + '\\n');
-        process.exitCode = 8;
+        if (!process.env.FIXTURE_SUITES) process.exitCode = 8;
       }`,
   );
   await writeFile(
@@ -127,12 +132,43 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
   const suites = join(checkout, 'suites');
   await writeFile(
     join(gates, 'gates-core.sh'),
-    'echo "core $KIMEN_GATE_SCOPE" >>"$FIXTURE_SUITES"\n',
+    'echo "core $KIMEN_GATE_SCOPE" >>"$FIXTURE_SUITES"\n' +
+      'test -z "$KIMEN_GATE_EVIDENCE_FILE" || printf "core\\tbuild\\tgreen\\n" >"$KIMEN_GATE_EVIDENCE_FILE"\n',
   );
   await writeFile(
     join(gates, 'gates-browser.sh'),
-    'echo "$1 $KIMEN_GATE_SCOPE ${KIMEN_BROWSER_SHARD:-all}" >>"$FIXTURE_SUITES"\n' +
-      '[ "$1" != firefox ] || exit 9\n',
+    `echo "$1 $KIMEN_GATE_SCOPE $KIMEN_BROWSER_SHARD" >>"$FIXTURE_SUITES"
+     if [ "$FIXTURE_MISSING" = suite ] && [ "$1" = firefox ]; then exit 9; fi
+     if [ -n "$KIMEN_GATE_EVIDENCE_FILE" ]; then
+       {
+         printf 'browser\\tconfig-typecheck\\tgreen\\n'
+         printf 'browser\\tbrowser-executable:%s\\tgreen\\n' "$1"
+         printf 'browser\\ttest-browser:%s:%s\\tgreen\\n' "$1" "$KIMEN_BROWSER_SHARD"
+         printf 'browser\\ttest-browser-animation:%s\\tgreen\\n' "$1"
+         if [ "$1" = webkit ] && [ "$FIXTURE_MISSING" = platform ] && [ "$KIMEN_REQUIRE_RELEASE_VISUALS" = 1 ]; then
+           echo 'Linux visual baselines not verified' >&2
+           printf 'browser\\trelease-visuals:webkit\\tred\\n'
+         elif [ "$1" != webkit ] || [ "$FIXTURE_MISSING" != evidence ]; then
+           printf 'browser\\trelease-visuals:%s\\tgreen\\n' "$1"
+         fi
+         if [ "$1" = chromium ]; then
+           for goal in consumer-contract-browser test-browser-mcp-server:chromium test-browser-wrappers:chromium test-browser-catalog:chromium test-browser-adapter-mcp-apps:chromium; do
+             printf 'browser\\t%s\\tgreen\\n' "$goal"
+           done
+         fi
+       } >"$KIMEN_GATE_EVIDENCE_FILE"
+     fi
+     if [ "$FIXTURE_MISSING" = platform ] && [ "$KIMEN_REQUIRE_RELEASE_VISUALS" = 1 ] && [ "$1" = webkit ]; then exit 1; fi
+     exit 0
+    `,
+  );
+  await writeFile(
+    join(gates, 'check-capabilities.mjs'),
+    `import { readFileSync, writeFileSync } from 'node:fs';
+     const args = process.argv.slice(2);
+     if (!readFileSync(args[args.indexOf('--gate-evidence') + 1], 'utf8').includes('release\\ttest-browser\\tgreen')) process.exit(1);
+     writeFileSync(args[args.indexOf('--write-evidence') + 1], 'bound');
+    `,
   );
   await writeFile(calls, '');
   const releaseCandidate = join(checkout, 'release-candidate');
@@ -144,17 +180,18 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
       env: {
         ...options.env,
         FIXTURE_SUITES: suites,
+        FIXTURE_MISSING: 'suite',
         KIMEN_GATE_SCOPE: 'affected',
         KIMEN_BROWSER_SHARD: '1/4',
       },
     },
   );
-  assert.equal(releaseMode.status, 9, releaseMode.stderr);
+  assert.notEqual(releaseMode.status, 0, releaseMode.stdout);
   const workflowRelease = await readFile(new URL('.github/workflows/release.yml', root), 'utf8');
   const engines = /engine: \[([^\]]+)\]/u.exec(workflowRelease)[1].split(', ');
   assert.deepEqual((await readFile(suites, 'utf8')).trim().split('\n'), [
     'core full',
-    ...engines.map((engine) => `${engine} full all`),
+    ...engines.map((engine) => `${engine} full 1/1`),
   ]);
   assert.deepEqual(
     (await readFile(calls, 'utf8')).trim().split('\n').map(JSON.parse).slice(1),
@@ -173,4 +210,34 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
     /Browser suite chromium exit 0[\s\S]*Browser suite firefox exit 9[\s\S]*Browser suite webkit exit 0/u,
   );
   assert.match(releaseMode.stdout, /Packed consumer webkit exit 0/u);
+
+  for (const [missing, expected, message] of [
+    ['', 0, /Capability evidence exit 0/u],
+    ['evidence', 1, /webkit.*release-visuals/u],
+    ['platform', 1, /Linux visual baselines not verified/u],
+  ]) {
+    const result = spawnSync(
+      'bash',
+      ['scripts/gates/gates-tarballs.sh', '--release', join(checkout, `release-${missing}`), cache],
+      { ...options, env: { ...options.env, FIXTURE_SUITES: suites, FIXTURE_MISSING: missing } },
+    );
+    assert.equal(result.status, expected, result.stdout + result.stderr);
+    assert.match(result.stdout, message);
+  }
+
+  await writeFile(
+    join(gates, 'check-release-prerequisites.sh'),
+    'test "$COREPACK_ENABLE_NETWORK" = 0 && test "$UV_OFFLINE" = 1 || exit 99\n' +
+      'echo "Prepare a cross-device TMPDIR" >&2\nexit 1\n',
+  );
+  await writeFile(calls, '');
+  const blocked = spawnSync(
+    'bash',
+    ['scripts/gates/gates-tarballs.sh', '--release', join(checkout, 'unprepared'), cache],
+    { ...options, env: { ...options.env, FIXTURE_SUITES: suites, FIXTURE_MISSING: '' } },
+  );
+  assert.equal(blocked.status, 1, blocked.stdout + blocked.stderr);
+  assert.match(blocked.stdout, /Prepare a cross-device TMPDIR/u);
+  assert.match(blocked.stdout, /Release audit not verified/u);
+  assert.equal(await readFile(calls, 'utf8'), '');
 });

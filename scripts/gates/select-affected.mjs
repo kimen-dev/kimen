@@ -94,6 +94,8 @@ const elements = '@kimen/elements';
 const consumerBrowserInputs = new Set([
   'scripts/consumer-contract.mjs',
   'scripts/consumer-loader-bundles.mjs',
+  'scripts/release/consumer-install.mjs',
+  'scripts/release/packed-consumer.mjs',
   'scripts/tests/consumer-contract.browser.spec.mjs',
   'scripts/tests/consumer-contract.test.mjs',
   'scripts/tests/fixtures/consumer-contract.mjs',

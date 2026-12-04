@@ -75,13 +75,12 @@ through `workspace:*`. `npm pack`, unlike `pnpm publish`, does not rewrite
   - a source map that does not embed its sources (`sourcesContent`), or a
     `sourceMappingURL` that names a map the tarball does not ship
   - in a package whose build maps every module (the six `tsc -b` packages
-    and Angular), a module without its map. The only exceptions are the
-    generated modules named in `unmappedModules`: the catalog's
-    `dist/generated/catalog.js` and the MCP Apps adapter's
-    `dist/generated/surface-document.js`. Their maps would embed the whole
-    generated catalog and surface document. They ship with neither a map nor
-    a link to one, and `scripts/lib/generated-source-maps.mjs` removes both
-    after the build.
+    and Angular), a module without its map. The generated exceptions are
+    defined in [`unmappedModules`](../scripts/lib/package-contents.mjs).
+    The catalog explainer's map would duplicate the generated scene data
+    from `dist/generated/scenes/explainer.js`. The build removes its map and
+    `sourceMappingURL` through `scripts/lib/generated-source-maps.mjs`, which
+    reads the same rules as the packaging gate.
   - a file that nothing reaches. Reachable files are `package.json`, the
     licence, NOTICE and README, the package's declared metadata assets
     (such as the llms files and `custom-elements.json` of elements), every
@@ -150,16 +149,42 @@ lazy chunk with no request outside the bundle
 dependencies installed from the frozen pnpm lock and Chromium available.
 The core builds the packages and checks entry points, sizes, publint and
 ATTW. The tarball gate retains the candidate and runs the clean Node
-and packed Chromium consumers on its SHA-256. For local release parity,
-use `--release` with an unused output directory:
+and packed Chromium consumers on its SHA-256.
+
+For a full offline release audit, start on Linux with the pinned Node, npm
+and pnpm versions and the frozen workspace install. Before disabling egress,
+prepare the exact Semgrep executable and populate the private Corepack and
+Playwright caches. `$tooling` and `$output` are unused absolute paths.
+`$cache` may point to an empty consumer cache.
 
 ```sh
-bash scripts/gates/cache-env.sh -- bash scripts/gates/gates-tarballs.sh --release "$output" "$cache"
+bash scripts/gates/install-semgrep.sh "$tooling/semgrep"
+export PATH="$tooling/semgrep/bin:$PATH"
+bash scripts/gates/cache-env.sh -- corepack install
+bash scripts/gates/cache-env.sh -- corepack pnpm --version
+bash scripts/gates/cache-env.sh -- pnpm --filter @kimen/elements exec playwright install --with-deps chromium firefox webkit
 ```
 
-The release mode runs the full core gate, builds one candidate, and runs
-`gates-browser.sh` and the packed consumer in Chromium, Firefox and WebKit.
-It saves each log beside the archive and fails if any of the gates fails.
+Set `TMPDIR` to a writable volume on a different filesystem from the
+checkout, such as the release workflow's 4 GiB tmpfs. With egress disabled,
+keep the same tool and cache paths and run:
+
+```sh
+bash scripts/gates/cross-device-tmpdir.sh -- \
+  bash scripts/gates/cache-env.sh -- \
+  bash scripts/gates/gates-tarballs.sh --release "$output" "$cache"
+```
+
+The audit checks the prepared prerequisites before the core gate and records
+a red verdict for missing tools, browser binaries or a shared temp volume.
+Semgrep uses the prepared executable in offline mode.
+
+The release mode runs the full core gate, builds and independently verifies
+one candidate, and runs `gates-browser.sh` and the packed consumer in
+Chromium, Firefox and WebKit. It needs Linux for the armed Elements and
+Animation visual baselines. It preserves current-run evidence for each engine
+beside the archive and binds the capability claims with the same checks as
+the release workflow. Missing evidence or unverified visuals fail the audit.
 Use `--offline` on a built workspace to run the Chromium-only tarball check.
 
 Each clean consumer generates an install lockfile from the verified Kimen
@@ -169,11 +194,7 @@ from those files and runs `npm ci --offline`. For each documented install
 example, the browser contract prepares a separate lockfile, runs the
 documented command with candidate tarball paths, then compiles and renders
 the quickstart in that project. Both checks can start with empty consumer
-caches. Prepare Playwright binaries separately with:
-
-```sh
-bash scripts/gates/cache-env.sh -- pnpm --filter @kimen/elements exec playwright install chromium firefox webkit
-```
+caches.
 
 Each wrapper's `NOTICE` follows what its build contains. The Vue wrapper
 imports its Stencil output target's runtime as an installed dependency and
