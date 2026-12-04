@@ -11,11 +11,11 @@ export class MutationObserver {
   }
 }
 
-export class HTMLDetailsElement {
-  static [Symbol.hasInstance](node) {
+export const HTMLDetailsElement = {
+  [Symbol.hasInstance](node) {
     return node?.localName === 'details';
-  }
-}
+  },
+};
 
 // Quoted attribute values and escape sequences are ordinary selector text.
 const selectorTokens =
@@ -45,34 +45,38 @@ function normalizeSelector(selector, node, anchor) {
   });
 }
 
+function withScope(node, selector, read) {
+  const root = node.getRootNode();
+  let attribute = 'data-ki-ssr-scope';
+  while (
+    selector.includes(attribute) ||
+    node.hasAttribute(attribute) ||
+    root.querySelector(`[${attribute}]`)
+  ) {
+    attribute += '-x';
+  }
+  node.setAttribute(attribute, '');
+  try {
+    return read(`[${attribute}]`);
+  } finally {
+    node.removeAttribute(attribute);
+  }
+}
+
 /** Query inside the authored context with the same scope as Element.querySelectorAll. */
 export function selectServerDom(selector, context, select, match) {
-  if (!selector.includes(':scope') && !selector.includes(':dir(')) {
+  const usesScope = selector.includes(':scope');
+  if (!usesScope && !selector.includes(':dir(')) {
     return select(normalizeSelector(selector, context, ':not(*)'), context);
   }
   const scope = context.nodeType === 9 ? context.documentElement : context;
   const descendants = select('*', context);
-  if (!selector.includes(':scope') || scope.nodeType !== 1) {
-    return descendants.filter((node) => match(normalizeSelector(selector, node, ':not(*)'), node));
-  }
-
-  let attribute = 'data-ki-ssr-scope';
-  while (
-    scope.hasAttribute(attribute) ||
-    descendants.some((node) => node.hasAttribute(attribute))
-  ) {
-    attribute += '-x';
-  }
-  scope.setAttribute(attribute, '');
-  try {
-    return descendants.filter((node) =>
-      match(normalizeSelector(selector, node, `[${attribute}]`), node),
-    );
-  } finally {
-    scope.removeAttribute(attribute);
-  }
+  const read = (anchor) =>
+    descendants.filter((node) => match(normalizeSelector(selector, node, anchor), node));
+  return usesScope && scope.nodeType === 1 ? withScope(scope, selector, read) : read(':not(*)');
 }
 
 export function matchesServerDom(selector, node, match) {
-  return match(normalizeSelector(selector, node, ':not(:not(*))'), node);
+  const read = (anchor) => match(normalizeSelector(selector, node, anchor), node);
+  return selector.includes(':scope') ? withScope(node, selector, read) : read(':not(*)');
 }

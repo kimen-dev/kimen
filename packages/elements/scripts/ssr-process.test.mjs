@@ -106,6 +106,18 @@ test('S14: a scoped authored query keeps nested links and existing attributes di
   assert.doesNotMatch(html, /data-ki-ssr-scope-x/u);
 });
 
+test('S14: matches anchors scope to the element being tested', async () => {
+  const { renderToString } = await import(renderer);
+  await renderToString('<main><span class="nested">Example</span></main>', {
+    beforeHydrate(document) {
+      const nested = document.querySelector('.nested');
+      assert.equal(nested.matches(':scope.nested'), true);
+      assert.equal(nested.matches(':scope .nested'), false);
+      assert.equal(nested.hasAttribute('data-ki-ssr-scope'), false);
+    },
+  });
+});
+
 test('S14: the published renderer leaves process state and listeners untouched across requests', () => {
   execFileSync(
     process.execPath,
