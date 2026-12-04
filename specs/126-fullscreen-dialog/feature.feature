@@ -68,6 +68,7 @@ Feature: Complete a longer task in a fullscreen dialog
       When the user tabs through its controls
       Then the user can reach the header actions and the fields
       And focus wraps inside the modal in either direction
+      And a footer action added just before opening is reachable on the first Shift+Tab from Close
 
   Rule: The application controls what confirming does
 

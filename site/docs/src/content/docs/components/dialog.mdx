@@ -30,6 +30,21 @@ opening and closing. `show-modal` opens the dialog, `close` dismisses it, and
 `request-close` first gives the dialog a chance to cancel the request. Attach
 your application logic to the confirmation button to perform the deletion.
 
+### Submit a form from the footer
+
+When a form sits inside the dialog body, give it an `id` and use the same
+value in the footer button's `form` attribute. The slot places the button
+visually in the footer while `form` associates it with the form in the body.
+
+```html
+<ki-dialog id="edit-event" heading="Edit event">
+  <form id="event-form">
+    <ki-input label="Title" name="title" required></ki-input>
+  </form>
+  <button slot="footer" type="submit" form="event-form">Save</button>
+</ki-dialog>
+```
+
 ### The close contract
 
 Use a footer command or call `close()` to dismiss programmatically.

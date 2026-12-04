@@ -12,6 +12,12 @@ import {
 } from '@stencil/core';
 import type { KiFormSchema } from '../ki-form/ki-form.schema';
 import type { KiFormSubmission } from '../ki-form/ki-form';
+import {
+  readWizardEntries,
+  uniqueWizardSteps,
+  wizardActiveIndex,
+  wizardStepState,
+} from './ki-wizard.state';
 
 export interface KiWizardItem {
   readonly id: string;
@@ -156,7 +162,7 @@ export class KiWizard {
         },
       ];
     });
-    this.authored = this.uniqueIds(steps, (step, used) => {
+    this.authored = uniqueWizardSteps(steps, (step, used) => {
       const known = this.anonymousIds.get(step.element);
       if (known && !used.has(known)) return known;
       let id: string;
@@ -172,7 +178,7 @@ export class KiWizard {
   @Watch('steps')
   syncSteps(): void {
     let index = 0;
-    this.configured = this.uniqueIds(this.steps ?? [], (_step, used) => {
+    this.configured = uniqueWizardSteps(this.steps ?? [], (_step, used) => {
       let id: string;
       do {
         id = `step-${String(++index)}`;
@@ -180,23 +186,6 @@ export class KiWizard {
       return id;
     });
     this.syncCurrent();
-  }
-
-  private uniqueIds<T extends KiWizardItem>(
-    steps: readonly T[],
-    fallback: (step: T, reserved: ReadonlySet<string>) => string,
-  ): T[] {
-    const reserved = new Set(steps.map(({ id }) => id));
-    const seen = new Set<string>();
-    return steps.map((step) => {
-      if (step.id && !seen.has(step.id)) {
-        seen.add(step.id);
-        return step;
-      }
-      const id = fallback(step, reserved);
-      reserved.add(id);
-      return { ...step, id };
-    });
   }
 
   private syncCurrent(): void {
@@ -220,10 +209,7 @@ export class KiWizard {
   }
 
   private get activeIndex(): number {
-    return Math.max(
-      0,
-      this.roster.findIndex(({ id }) => id === this.current),
-    );
+    return wizardActiveIndex(this.roster, this.current);
   }
 
   private stepElement(id: string): HTMLKiWizardStepElement | undefined {
@@ -280,18 +266,16 @@ export class KiWizard {
   };
 
   private async finish(roster: readonly KiWizardItem[], current: string): Promise<void> {
-    const formData = new FormData();
-    for (const item of roster) {
-      const element = this.stepElement(item.id);
-      if (!element) return;
-      if (!(await element.validate())) {
-        this.invalid = item.id;
-        if (item.id === current) await element.focusStep(true);
-        else this.go(item.id, true);
-        return;
-      }
-      for (const [name, value] of await element.getFormData()) formData.append(name, value);
+    const result = await readWizardEntries(roster, ({ id }) => this.stepElement(id));
+    if (!result) return;
+    if ('invalid' in result) {
+      this.invalid = result.invalid;
+      if (result.invalid === current) await this.stepElement(current)?.focusStep(true);
+      else this.go(result.invalid, true);
+      return;
     }
+    const formData = new FormData();
+    for (const [name, value] of result.entries) formData.append(name, value);
     this.invalid = undefined;
     this.kiFinish.emit({ formData });
   }
@@ -316,15 +300,7 @@ export class KiWizard {
             {roster.map(({ id, label }, index) => (
               <ki-step
                 key={id}
-                state={
-                  index === active
-                    ? 'current'
-                    : this.invalid === id
-                      ? 'error'
-                      : this.completed.has(id)
-                        ? 'done'
-                        : 'upcoming'
-                }
+                state={wizardStepState(id, index === active, this.invalid, this.completed)}
                 description={index === active && this.invalid === id ? this.errorLabel : ''}
               >
                 {label}

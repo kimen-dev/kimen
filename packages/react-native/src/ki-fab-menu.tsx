@@ -146,7 +146,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
         }}
         scrim={scrim}
         onEscape={close}
-        onClosed={onKiClose}
+        onDismissed={onKiClose}
       >
         {() =>
           present && (

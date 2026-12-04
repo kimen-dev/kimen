@@ -27,6 +27,11 @@ Each item is an agent's choice, pending founder confirmation, unless it says the
 - **Confirmed by the founder on 2026-11-21 (`154-action-per-event`).** A catalog node bound by name with a nonblank confirm label fires its action on `ki-confirm`. Without a label, the action keeps its existing `ki-close` binding.
 - The API gate classifies the changed published TypeScript signatures as major. The API declaration records that classification.
 
+## Known limits
+
+Fullscreen follows the [dialog focus limits](../012-ki-dialog/spec.md#known-limits)
+for positive `tabindex`, shadow content, native media controls and image maps.
+
 ## Gherkin
 
 ```gherkin
@@ -100,6 +105,7 @@ Feature: Complete a longer task in a fullscreen dialog
       When the user tabs through its controls
       Then the user can reach the header actions and the fields
       And focus wraps inside the modal in either direction
+      And a footer action added just before opening is reachable on the first Shift+Tab from Close
 
   Rule: The application controls what confirming does
 
