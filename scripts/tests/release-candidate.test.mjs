@@ -627,10 +627,11 @@ for (const [file, contents, state] of [
       legalFiles: { '@kimen/tokens': { [file]: contents } },
     });
 
-    await assert.rejects(
-      buildFixture(t, fixture),
-      new RegExp(`@kimen/tokens tarball.*package/${file}`, 'u'),
-    );
+    await assert.rejects(buildFixture(t, fixture), (error) => {
+      assert.match(error.message, /@kimen\/tokens tarball/u);
+      assert.ok(error.message.includes(`package/${file}`), error.message);
+      return true;
+    });
   });
 }
 
@@ -940,10 +941,12 @@ test('measurement reports every staged tarball and proposed caps even when a bud
   );
 
   const { runCandidateCli } = await import('../release/candidate-cli.mjs');
+  const output = [];
   const report = await runCandidateCli({
     arguments_: ['measure', '--repository-root', fixture.root],
-    stdout: { write() {} },
+    stdout: { write: (chunk) => output.push(chunk) },
   });
+  assert.deepEqual(JSON.parse(output.join('')), report);
   assert.deepEqual(
     report.packages.map(({ name }) => name),
     packageNames,

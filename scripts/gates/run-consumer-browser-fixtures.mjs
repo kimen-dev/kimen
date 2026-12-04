@@ -6,7 +6,7 @@ import { spec } from 'node:test/reporters';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const browserFixtures = fileURLToPath(
-  new URL('../tests/consumer-contract.browser.mjs', import.meta.url),
+  new URL('../tests/consumer-contract.browser.spec.mjs', import.meta.url),
 );
 
 export async function runBrowserFixtures(file = browserFixtures) {
