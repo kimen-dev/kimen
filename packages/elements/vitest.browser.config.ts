@@ -242,6 +242,8 @@ const browserTestsDirectory = fileURLToPath(new URL('./browser-tests', import.me
 const visualBaselinePath = (spec: string, name: string, engine: string, platform: string): string =>
   join(browserTestsDirectory, '__screenshots__', spec, `${name}-${engine}-${platform}.png`);
 
+export const ssrFixtures = ssrFixturePlugin();
+
 export default defineConfig({
   ...(cacheDir ? { cacheDir } : {}),
   plugins: [
@@ -249,7 +251,7 @@ export default defineConfig({
     componentRegistrationPlugin({ includeAnimation: true }),
     siteAssetsPlugin(),
     loaderBrowserPlugin(),
-    ssrFixturePlugin(),
+    ssrFixtures,
   ],
   optimizeDeps: {
     // dist/components imports @stencil/core/internal/client at runtime.
