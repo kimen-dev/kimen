@@ -1,7 +1,7 @@
 // @spec:294-react-native-genui-renderer
 import { expect, it } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { KiGenUiView } from '@kimen/react-native/genui';
+import { TestGenUiView as KiGenUiView } from './genui-support.js';
 import { tokens as chart } from '@kimen/react-native/theme/onmars/ki-chart';
 import { chartSpec } from '../../catalog/tests/fixtures/guarded-specs.js';
 import { renderThemed } from './support.js';

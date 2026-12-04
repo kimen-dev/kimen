@@ -7,12 +7,21 @@ spec before React mounts any view. It reports failures through
 
 ```tsx
 import { KiGenUiView } from '@kimen/react-native/genui';
-import type { ActionEvent, RenderDiagnostic } from '@kimen/react-native/genui';
+import type { ActionEvent, GenUiRegistry, RenderDiagnostic } from '@kimen/react-native/genui';
+import { KiButton } from '@kimen/react-native/ki-button';
+import { KiCard } from '@kimen/react-native/ki-card';
 import { KimenThemeProvider } from '@kimen/react-native/theme';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as card } from '@kimen/react-native/theme/onmars/ki-card';
+import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
 import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
+
+const registry = {
+  'ki-button': { component: KiButton, themeGroups: ['ki-button', 'ki-spinner'] },
+  'ki-card': { component: KiCard, themeGroups: ['ki-card', 'ki-link'] },
+} satisfies GenUiRegistry;
+const options = { registry };
 
 const spec = {
   version: 1,
@@ -40,8 +49,13 @@ export function Review({
   onDiagnostic: (diagnostic: RenderDiagnostic) => void;
 }) {
   return (
-    <KimenThemeProvider theme={selectNativeTheme} groups={[card, button, spinner]}>
-      <KiGenUiView spec={spec} onAction={onAction} onDiagnostic={onDiagnostic} />
+    <KimenThemeProvider theme={selectNativeTheme} groups={[card, button, link, spinner]}>
+      <KiGenUiView
+        spec={spec}
+        options={options}
+        onAction={onAction}
+        onDiagnostic={onDiagnostic}
+      />
     </KimenThemeProvider>
   );
 }
@@ -55,11 +69,19 @@ deliver its projected data. The application owns the effect of an action.
 ## Choose a vocabulary for the surface
 
 Read `nativeGenUiTags` from `@kimen/react-native/genui-inventory` without
-loading the renderer. Intersect it with the tags the screen themes and let
-the model use only that subset. Each native component may require token
-groups for its own component dependencies, such as the button's spinner.
-Import only the groups the screen uses. Theme selection, layout,
+loading the renderer. Register the tags and views the screen offers in
+`options.registry`, and give the model the same vocabulary. The renderer
+loads views from this registry. Every node must have a registration, and
+the active provider must supply its theme groups, including dependencies
+such as the button's spinner. Preflight reports an unregistered tag or a
+missing group before mounting the spec. Theme selection, layout,
 accessibility and focus behavior come from the provider and native views.
+
+Import `nativeGenUiRegistry` from `@kimen/react-native/genui/all` when you
+want every audited native tag. This optional entry bundles all the views.
+Its registrations list their required groups, which the provider still
+needs to load. For a smaller surface, build the registry from individual
+component entries as in the example above.
 
 The inventory lists tags. A node also needs supported props, slots and
 events. Browser primitives, dialog command targets, cross-node `collect`
@@ -79,11 +101,13 @@ The action channel has a configurable burst and refill interval.
 
 ## Progressively display complete subtrees
 
-Create a stream with `createGenUiStream({ actions: ['continue'] })` and
+Create a stream with `createGenUiStream({ registry, actions: ['continue'] })` and
 render `<KiGenUiStreamView stream={stream} onAction={onAction} />` inside
 the provider. Call `stream.push(node)` when a complete top-level neutral
-node arrives. Each successful push becomes visible immediately. A rejected
-push halts the stream and keeps earlier accepted content. The stream counts
+node arrives. On a mounted surface, each successful push becomes visible
+immediately. A rejected subtree halts the stream and keeps the accepted
+prefix. Subtrees buffered before mounting pass the theme check when the
+provider becomes available. The stream counts
 nodes and bytes across pushes. Call `stream.close()` at the end of the
 document. To start over, create a new stream. For updates to an existing
 tree, pass a replacement spec to `KiGenUiView`.

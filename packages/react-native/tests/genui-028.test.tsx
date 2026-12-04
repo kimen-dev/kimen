@@ -3,11 +3,17 @@ import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
-import { createGenUiStream, KiGenUiStreamView, KiGenUiView } from '@kimen/react-native/genui';
+import { KiGenUiStreamView } from '@kimen/react-native/genui';
+import {
+  createTestGenUiStream as createGenUiStream,
+  TestGenUiView as KiGenUiView,
+} from './genui-support.js';
 import type { ActionEvent, RenderDiagnostic } from '@kimen/react-native/genui';
+import { tokens as icon } from '@kimen/react-native/theme/onmars/ki-icon';
 import { tokens as alert } from '@kimen/react-native/theme/onmars/ki-alert';
 import { tokens as avatarTokens } from '@kimen/react-native/theme/onmars/ki-avatar';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
 import { tokens as card } from '@kimen/react-native/theme/onmars/ki-card';
 import { tokens as checkbox } from '@kimen/react-native/theme/onmars/ki-checkbox';
 import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
@@ -31,7 +37,20 @@ import {
 } from '../../catalog/tests/fixtures/guarded-specs.js';
 import { hosts, paint, renderThemed, state, styles, themed as themedView } from './support.js';
 
-const groups = [alert, avatarTokens, button, card, checkbox, spinner, toggle, tab, tabPanel, tabs];
+const groups = [
+  alert,
+  avatarTokens,
+  button,
+  card,
+  link,
+  icon,
+  checkbox,
+  spinner,
+  toggle,
+  tab,
+  tabPanel,
+  tabs,
+];
 const spec = (component: string, props?: Record<string, unknown>) => ({
   version: 1,
   root: { component, props: props ?? {} },

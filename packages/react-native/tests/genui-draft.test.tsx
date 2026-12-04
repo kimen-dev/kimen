@@ -1,7 +1,7 @@
 // @spec:294-react-native-genui-renderer
 import { expect, it } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { KiGenUiView } from '@kimen/react-native/genui';
+import { TestGenUiView as KiGenUiView } from './genui-support.js';
 import { tokens as input } from '@kimen/react-native/theme/onmars/ki-input';
 import { themed } from './support.js';
 

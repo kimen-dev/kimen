@@ -12,8 +12,9 @@ import {
   promptInputActivations,
   toDiagnostic,
 } from '#kimen-shared/catalog-prepare';
-import type { ComponentType } from 'react';
 import { nativeSlotMode } from './genui-slots.js';
+import type { NativeComponentTag } from './generated/theme-types.js';
+import type { GenUiRegistry } from './genui-registry.js';
 import { nativeGenUiMap } from './generated/genui-map.js';
 import type { Catalog, CatalogEntry, UiSpec, UiSpecNode } from '../../catalog/src/validate.js';
 import type { PreflightOptions, RenderDiagnostic } from '../../catalog/src/prepare.js';
@@ -21,13 +22,13 @@ import type { PreflightOptions, RenderDiagnostic } from '../../catalog/src/prepa
 type Scalar = boolean | number | string;
 type Props = Readonly<Record<string, Scalar>>;
 interface NativeEntry {
-  readonly component: ComponentType<Record<string, unknown>>;
+  readonly themeGroups: readonly NativeComponentTag[];
   readonly props: Readonly<Record<string, string | null>>;
   readonly slots: Readonly<Record<string, string>>;
   readonly events: Readonly<Record<string, string>>;
 }
 
-const nativeEntries = nativeGenUiMap as unknown as Readonly<Record<string, NativeEntry>>;
+const nativeEntries = nativeGenUiMap as Readonly<Record<string, NativeEntry>>;
 
 function own<T>(record: Readonly<Record<string, T>>, key: string): T | undefined {
   return Object.hasOwn(record, key) ? record[key] : undefined;
@@ -73,7 +74,7 @@ export function nativeBindings(
   return { [entry.activationEvent ?? events[0] ?? 'click']: action };
 }
 
-function nativeNodeGuard(catalog: Catalog, icons: ReadonlySet<string>) {
+function nativeNodeGuard(catalog: Catalog, registry: GenUiRegistry, icons: ReadonlySet<string>) {
   return (node: UiSpecNode, path: string, parent?: UiSpecNode): RenderDiagnostic[] => {
     const tag = node.component;
     const native = nativeEntry(tag);
@@ -87,7 +88,7 @@ function nativeNodeGuard(catalog: Catalog, icons: ReadonlySet<string>) {
         message: `${tag} has no native mapping for "${value}"`,
       });
     }
-    if (!native || !entry) {
+    if (!native || !entry || !own(registry, tag)) {
       reject('unsupported-native-tag', '.component', tag);
       return issues;
     }
@@ -135,28 +136,62 @@ function nativeNodeGuard(catalog: Catalog, icons: ReadonlySet<string>) {
   };
 }
 
-/** Resolves only capabilities implemented by native views after shared preparation. */
+type NodeGuard = (node: UiSpecNode, path: string, parent?: UiSpecNode) => RenderDiagnostic[];
+
+function guardTree(root: UiSpecNode, path: string, guard: NodeGuard): RenderDiagnostic[] {
+  const diagnostics: RenderDiagnostic[] = [];
+  function visit(node: UiSpecNode, path: string, parent?: UiSpecNode) {
+    diagnostics.push(...guard(node, path, parent));
+    for (const [slot, children] of Object.entries(node.slots ?? {})) {
+      children.forEach((child, index) => {
+        if (typeof child !== 'string')
+          visit(child, `${path}.slots.${slot}[${String(index)}]`, node);
+      });
+    }
+  }
+  visit(root, path);
+  return diagnostics;
+}
+
+/** Resolves only capabilities available in the surface's native registry. */
 export function nativeSpecGuard(
-  options: PreflightOptions & { readonly icons?: readonly string[] } = {},
-) {
-  const catalog = options.catalog ?? catalogStructure;
-  const guard = nativeNodeGuard(catalog, new Set(options.icons));
-  return (spec: UiSpec): RenderDiagnostic[] => {
+  options?: PreflightOptions & {
+    readonly icons?: readonly string[];
+    readonly registry: GenUiRegistry;
+  },
+): (spec: UiSpec) => RenderDiagnostic[] {
+  const catalog = options?.catalog ?? catalogStructure;
+  const guard = nativeNodeGuard(catalog, options?.registry ?? {}, new Set(options?.icons));
+  return (spec) => {
     if (catalog !== catalogStructure) {
       const canonical = validatePlainData(spec, { ...options, catalog: catalogStructure });
       if (!canonical.ok) return canonical.issues.map(toDiagnostic);
     }
-    const diagnostics: RenderDiagnostic[] = [];
-    function visit(node: UiSpecNode, path: string, parent?: UiSpecNode) {
-      diagnostics.push(...guard(node, path, parent));
-      for (const [slot, children] of Object.entries(node.slots ?? {})) {
-        children.forEach((child, index) => {
-          if (typeof child !== 'string')
-            visit(child, `${path}.slots.${slot}[${String(index)}]`, node);
-        });
-      }
-    }
-    visit(spec.root, 'root');
-    return diagnostics;
+    return guardTree(spec.root, 'root', guard);
   };
+}
+
+export type NativeThemeGroups = Pick<ReadonlySet<NativeComponentTag>, 'has'>;
+
+/** Check the loaded groups before React can call any registered native view. */
+export function nativeThemeDiagnostics(
+  root: UiSpecNode,
+  path: string,
+  registry: GenUiRegistry,
+  loaded: NativeThemeGroups | undefined,
+): RenderDiagnostic[] {
+  return guardTree(root, path, (node, at) => {
+    const required = new Set([
+      ...(nativeEntry(node.component)?.themeGroups ?? []),
+      ...(own(registry, node.component)?.themeGroups ?? []),
+    ]);
+    return [...required]
+      .filter((group) => !loaded?.has(group))
+      .map((group) => ({
+        rule: 'missing-native-theme-group',
+        path: `${at}.component`,
+        value: group,
+        message: `${node.component} requires loaded theme group "${group}"`,
+      }));
+  });
 }

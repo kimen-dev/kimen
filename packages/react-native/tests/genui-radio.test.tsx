@@ -1,7 +1,7 @@
 // @spec:294-react-native-genui-renderer
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { KiGenUiView } from '@kimen/react-native/genui';
+import { TestGenUiView as KiGenUiView } from './genui-support.js';
 import { tokens as radio } from '@kimen/react-native/theme/onmars/ki-radio';
 import { tokens as radioGroup } from '@kimen/react-native/theme/onmars/ki-radio-group';
 import { renderThemed, state } from './support.js';

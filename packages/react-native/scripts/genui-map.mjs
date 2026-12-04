@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { basename, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { catalogStructure } from '../../catalog/src/generated/catalog-structure.ts';
 
@@ -24,6 +27,70 @@ const metadata = {
   'ki-textarea': ['name'],
 };
 
+const sourceDir = fileURLToPath(new URL('../src/', import.meta.url));
+
+// Find theme hooks reachable through the native view and its runtime helpers.
+// A component's own group also covers dynamic tags such as TextField's tag.
+function themeRequirements(manifest) {
+  const modules = new Map();
+
+  function readModule(path) {
+    if (modules.has(path)) return modules.get(path);
+    const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest);
+    const dependencies = [];
+    const groups = new Set();
+    const tag = basename(path, '.tsx');
+    if (manifest[tag]?.status === 'landed') groups.add(tag);
+
+    function visit(node) {
+      if (
+        ts.isImportDeclaration(node) &&
+        !node.importClause?.isTypeOnly &&
+        ts.isStringLiteral(node.moduleSpecifier)
+      ) {
+        const name = node.moduleSpecifier.text;
+        if (name.startsWith('./') && !name.startsWith('./generated/')) {
+          const stem = resolve(dirname(path), name.replaceAll(/\.js$/gu, ''));
+          const dependency = [stem + '.tsx', stem + '.ts'].find(existsSync);
+          if (dependency) dependencies.push(dependency);
+        }
+      }
+      if (
+        ts.isCallExpression(node) &&
+        ts.isIdentifier(node.expression) &&
+        node.expression.text === 'useComponentTheme'
+      ) {
+        function collect(arg) {
+          if (ts.isStringLiteral(arg) && Object.hasOwn(manifest, arg.text)) groups.add(arg.text);
+          ts.forEachChild(arg, collect);
+        }
+        node.arguments.forEach(collect);
+      }
+      ts.forEachChild(node, visit);
+    }
+
+    visit(source);
+    const result = { dependencies, groups };
+    modules.set(path, result);
+    return result;
+  }
+
+  return (tag) => {
+    const found = new Set();
+    const visited = new Set();
+    const pending = [resolve(sourceDir, tag + '.tsx')];
+    while (pending.length > 0) {
+      const file = pending.pop();
+      if (visited.has(file)) continue;
+      visited.add(file);
+      const { dependencies, groups } = readModule(file);
+      pending.push(...dependencies);
+      for (const group of groups) found.add(group);
+    }
+    return [...found].sort();
+  };
+}
+
 /** Maps the closed catalog vocabulary to generated React Native fields. */
 export function generateGenUiMap(cem, manifest, contracts) {
   const declarations = new Map(
@@ -36,6 +103,7 @@ export function generateGenUiMap(cem, manifest, contracts) {
   const tags = Object.keys(catalogStructure.components).filter(
     (tag) => manifest[tag]?.status === 'landed',
   );
+  const requiredThemes = themeRequirements(manifest);
   const entries = tags.map((tag) => {
     const name = pascal(tag);
     const contract = ts.createSourceFile(tag, contracts[tag], ts.ScriptTarget.Latest);
@@ -76,10 +144,12 @@ export function generateGenUiMap(cem, manifest, contracts) {
       const field = 'on' + pascal(event);
       if (fields.has(field)) events[event] = field;
     }
+    const themeGroups = requiredThemes(tag);
     return {
       tag,
       name,
-      source: `  ${JSON.stringify(tag)}: { component: ${name}, props: ${JSON.stringify(propMap)}, slots: ${JSON.stringify(slots)}, events: ${JSON.stringify(events)} },`,
+      themeGroups,
+      source: `  ${JSON.stringify(tag)}: { props: ${JSON.stringify(propMap)}, slots: ${JSON.stringify(slots)}, events: ${JSON.stringify(events)}, themeGroups: ${JSON.stringify(themeGroups)} },`,
     };
   });
 
@@ -90,7 +160,19 @@ export function generateGenUiMap(cem, manifest, contracts) {
       `export const nativeGenUiTags = Object.freeze(${json(tags)} as const);\n`,
     'genui-map':
       generated +
+      `export const nativeGenUiMap = {\n${entries.map(({ source }) => source).join('\n')}\n} as const;\n`,
+    'genui-all':
+      generated +
+      "import type { GenUiRegistry } from '../genui-registry.js';\n" +
       entries.map(({ name, tag }) => `import { ${name} } from '../${tag}.js';\n`).join('') +
-      `\nexport const nativeGenUiMap = {\n${entries.map(({ source }) => source).join('\n')}\n} as const;\n`,
+      '\n/** Optional registry containing every shipped native catalog component. */\n' +
+      'export const nativeGenUiRegistry: GenUiRegistry = Object.freeze({\n' +
+      entries
+        .map(
+          ({ tag, name, themeGroups }) =>
+            `  ${JSON.stringify(tag)}: Object.freeze({ component: ${name}, themeGroups: Object.freeze(${JSON.stringify(themeGroups)} as const) }),\n`,
+        )
+        .join('') +
+      '});\n',
   };
 }

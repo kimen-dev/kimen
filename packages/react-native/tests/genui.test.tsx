@@ -3,17 +3,18 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
-import { KiGenUiView } from '@kimen/react-native/genui';
+import { TestGenUiView as KiGenUiView } from './genui-support.js';
 import { nativeGenUiTags } from '@kimen/react-native/genui-inventory';
 import '@kimen/react-native/icons/circle-check';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
 import { tokens as card } from '@kimen/react-native/theme/onmars/ki-card';
 import { tokens as input } from '@kimen/react-native/theme/onmars/ki-input';
 import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { payAction, payButton } from '../../catalog/tests/fixtures/guarded-specs.js';
 import { renderThemed, themed } from './support.js';
 
-const groups = [card, button, spinner, input];
+const groups = [card, link, button, spinner, input];
 
 it('S1 keeps the same input and its edit across a keyed replacement', async () => {
   const email = { component: 'ki-input', id: 'email', props: { label: 'Email' } };

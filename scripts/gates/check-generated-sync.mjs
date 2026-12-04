@@ -218,6 +218,7 @@ export const generatedGroups = Object.freeze({
       ...nativeContracts,
       'packages/react-native/src/generated/shared-paths.json',
       'packages/react-native/src/generated/genui-map.ts',
+      'packages/react-native/src/generated/genui-all.ts',
       'packages/react-native/src/generated/genui-inventory.ts',
       'packages/react-native/src/generated/theme-types.ts',
       ...['onmars', 'material3'].flatMap((theme) => [

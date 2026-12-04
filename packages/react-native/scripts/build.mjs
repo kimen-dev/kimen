@@ -29,6 +29,7 @@ const entries = Object.fromEntries(
   ),
 );
 entries.genui = join(nativeRoot, 'src/genui.tsx');
+entries['genui/all'] = join(nativeRoot, 'src/generated/genui-all.ts');
 entries['genui-inventory'] = join(nativeRoot, 'src/generated/genui-inventory.ts');
 entries.theme = join(nativeRoot, 'src/theme.tsx');
 for (const subpath of Object.keys(pkg.exports).filter((entry) => entry.startsWith('./theme/'))) {
@@ -44,11 +45,12 @@ await mkdir(dist, { recursive: true });
 for (const name of await readdir(dist)) {
   if (name !== 'types') await rm(join(dist, name), { recursive: true, force: true });
 }
-await build({
+const result = await build({
   absWorkingDir: nativeRoot,
   entryPoints: entries,
   outdir: dist,
   bundle: true,
+  metafile: true,
   format: 'esm',
   platform: 'neutral',
   target: 'es2022',
@@ -113,5 +115,19 @@ await build({
   ],
   alias: sharedAliases,
 });
+// Follow the core entry's emitted chunks. A registry or view import here would
+// make every app pay for components it hasn't offered.
+const pending = ['dist/genui.js'];
+const visited = new Set();
+while (pending.length > 0) {
+  const path = pending.pop();
+  if (visited.has(path)) continue;
+  visited.add(path);
+  const output = result.metafile.outputs[path];
+  if (!output) throw new Error(`Unresolved GenUI core chunk ${path}`);
+  const view = Object.keys(output.inputs).find((input) => /^src\/ki-[a-z0-9-]+\.tsx$/u.test(input));
+  if (view) throw new Error(`GenUI core bundles native view ${view}`);
+  pending.push(...output.imports.filter(({ external }) => !external).map(({ path }) => path));
+}
 await mkdir(join(nativeRoot, 'dist/icons'), { recursive: true });
 await writeFile(join(nativeRoot, 'dist/icons/_glyph.d.ts'), 'export {};\n');

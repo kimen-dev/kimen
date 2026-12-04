@@ -22,6 +22,12 @@ Partial JSON parsing and ID-addressed live operations belong to other contracts.
 Appearance and accessibility come from the resolved Kimen native components
 and the host's theme. Diagnostics are data. The host can show them using text.
 
+Each surface supplies a trusted registry of native components and their theme
+groups. Preflight rejects tags outside that registry and verifies the required
+groups against the active theme provider before mounting a view. The optional
+full registry is a separate entry. A stream buffered before mounting is checked
+against the provider before any buffered subtree is displayed.
+
 ## Derived from
 
 - [028 guarded renderer](../028-guarded-renderer/feature.feature) for validation, diagnostics, streaming and actions.
@@ -68,11 +74,11 @@ and the host's theme. Diagnostics are data. The host can show them using text.
 
 | Family | Coverage | Reason where inapplicable |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S6 | |
+| Core behavior | S1, S2, S3, S4, S6, S7 | |
 | Keyboard path | N/A | Existing native controls own keyboard input and focus traversal. |
 | Assistive-tech outcome | S5 | |
 | Form participation | N/A | Native rendering delegates application form ownership to its controls and host. |
-| Theming | N/A | The renderer inherits the existing native provider. |
+| Theming | S8 | |
 
 ## Founder review
 
@@ -132,4 +138,20 @@ Feature: Native generative UI renderer
       When the application submits dialog footer text and a Markdown slot containing a badge in separate specs
       Then the dialog displays its footer text
       And the Markdown spec is rejected with a diagnostic at the badge's slot position
+
+  Rule: A native surface has a closed registry with loaded theme groups
+
+    # S7
+    Scenario: A surface rejects a tag outside its registry
+      Given the application registers cards for a surface
+      When the surface receives a spec containing a badge
+      Then no element from the spec is mounted
+      And the diagnostic names the unregistered tag
+
+    # S8
+    Scenario: A surface rejects a view with missing theme groups
+      Given the application registers badges without loading its badge theme group
+      When the surface receives a spec containing a badge
+      Then no element from the spec is mounted
+      And the diagnostic names the missing badge theme group
 ```

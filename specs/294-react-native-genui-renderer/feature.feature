@@ -48,3 +48,19 @@ Feature: Native generative UI renderer
       When the application submits dialog footer text and a Markdown slot containing a badge in separate specs
       Then the dialog displays its footer text
       And the Markdown spec is rejected with a diagnostic at the badge's slot position
+
+  Rule: A native surface has a closed registry with loaded theme groups
+
+    # S7
+    Scenario: A surface rejects a tag outside its registry
+      Given the application registers cards for a surface
+      When the surface receives a spec containing a badge
+      Then no element from the spec is mounted
+      And the diagnostic names the unregistered tag
+
+    # S8
+    Scenario: A surface rejects a view with missing theme groups
+      Given the application registers badges without loading its badge theme group
+      When the surface receives a spec containing a badge
+      Then no element from the spec is mounted
+      And the diagnostic names the missing badge theme group

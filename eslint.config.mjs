@@ -231,7 +231,10 @@ export default tseslint.config(
   },
   {
     // Exercise public package specifiers as a native app resolves them.
-    files: ['packages/react-native/tests/**/*.{ts,tsx}'],
+    files: [
+      'packages/react-native/tests/**/*.{ts,tsx}',
+      'packages/react-native/scripts/fixtures/genui-ten-tags.mjs',
+    ],
     rules: {
       '@nx/enforce-module-boundaries': [
         'error',
@@ -239,7 +242,7 @@ export default tseslint.config(
           ...moduleBoundaries,
           allow: [
             ...moduleBoundaries.allow,
-            '^@kimen/react-native/(?:genui(?:-inventory)?|ki-[a-z0-9-]+|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
+            '^@kimen/react-native/(?:genui(?:-inventory|/all)?|ki-[a-z0-9-]+|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
             '^\\.\\./\\.\\./catalog/tests/fixtures/guarded-specs\\.js$',
           ],
         },

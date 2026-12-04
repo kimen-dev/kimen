@@ -1,7 +1,7 @@
 // @spec:294-react-native-genui-renderer
 import { expect, it, jest } from '@jest/globals';
 import { screen } from '@testing-library/react-native';
-import { KiGenUiView } from '@kimen/react-native/genui';
+import { TestGenUiView as KiGenUiView } from './genui-support.js';
 import { tokens as badge } from '@kimen/react-native/theme/onmars/ki-badge';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as checkbox } from '@kimen/react-native/theme/onmars/ki-checkbox';

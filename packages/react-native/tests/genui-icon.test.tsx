@@ -3,9 +3,10 @@
 import { expect, it, jest } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 
-import { KiGenUiView } from '@kimen/react-native/genui';
+import { TestGenUiView as KiGenUiView } from './genui-support.js';
 import '@kimen/react-native/icons/circle-check';
 import '@kimen/react-native/icons/triangle-alert';
+import { tokens as card } from '@kimen/react-native/theme/onmars/ki-card';
 import { tokens as emptyState } from '@kimen/react-native/theme/onmars/ki-empty-state';
 import { tokens as iconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
 import { renderThemed, svgHost, themed } from './support.js';
@@ -82,7 +83,7 @@ it('S14 accepts an offered component icon-name independently of a realm-wide sel
         onDiagnostic={onDiagnostic}
       />
     );
-    const groups = [emptyState, iconTokens];
+    const groups = [emptyState, card, iconTokens];
     const result = await renderThemed(make('circle-check'), { groups });
     expect(screen.getByText('Ready')).toBeVisible();
     expect(svgHost()).toBeTruthy();

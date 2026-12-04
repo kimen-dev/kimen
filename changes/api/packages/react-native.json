@@ -85,7 +85,19 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface GenUiOptions extends PreflightOptions {\n    readonly icons?: readonly string[];\n}"
+          "signature": "interface GenUiOptions extends PreflightOptions {\n    readonly registry: GenUiRegistry;\n    readonly icons?: readonly string[];\n}"
+        },
+        "GenUiRegistration": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface GenUiRegistration {\n    readonly component: ComponentType<never>;\n    readonly themeGroups: readonly NativeComponentTag[];\n}"
+        },
+        "GenUiRegistry": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type GenUiRegistry = Readonly<Partial<Record<string, GenUiRegistration>>>;"
         },
         "KiGenUiStream": {
           "kinds": [
@@ -115,7 +127,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiGenUiViewProps extends ActionChannels {\n    readonly spec: unknown;\n    readonly options?: GenUiOptions;\n}"
+          "signature": "interface KiGenUiViewProps extends ActionChannels {\n    readonly spec: unknown;\n    readonly options: GenUiOptions;\n}"
         },
         "PreflightOptions": {
           "kinds": [
@@ -157,7 +169,7 @@
           "kinds": [
             "value"
           ],
-          "signature": "export declare function createGenUiStream(options?: GenUiOptions & {\n    readonly actions?: readonly string[];\n}): KiGenUiStream;"
+          "signature": "export declare function createGenUiStream(options: GenUiOptions & {\n    readonly actions?: readonly string[];\n}): KiGenUiStream;"
         }
       },
       "target": "./dist/genui.js"
@@ -173,6 +185,18 @@
         }
       },
       "target": "./dist/genui-inventory.js"
+    },
+    "./genui/all": {
+      "declaration": "./dist/types/react-native/src/generated/genui-all.d.ts",
+      "symbols": {
+        "nativeGenUiRegistry": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const nativeGenUiRegistry: GenUiRegistry;"
+        }
+      },
+      "target": "./dist/genui/all.js"
     },
     "./icons/*": {
       "declaration": "./dist/icons/_glyph.d.ts",

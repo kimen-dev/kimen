@@ -10,6 +10,7 @@ import { chartProperty, readChartProp } from '#kimen-shared/catalog-chart-props'
 import { catalogStructure } from '#kimen-shared/catalog-structure';
 import {
   createElement,
+  use,
   useEffect,
   useEffectEvent,
   useInsertionEffect,
@@ -19,7 +20,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import type { ComponentType, ReactElement, ReactNode } from 'react';
 import { Text } from 'react-native';
 
 import type {
@@ -29,11 +30,20 @@ import type {
   RenderResult,
 } from '../../catalog/src/prepare.js';
 import type { Catalog, UiSpecNode } from '../../catalog/src/validate.js';
-import { controlledFields, nativeBindings, nativeEntry, nativeSpecGuard } from './genui-plan.js';
+import {
+  controlledFields,
+  nativeBindings,
+  nativeEntry,
+  nativeSpecGuard,
+  nativeThemeDiagnostics,
+} from './genui-plan.js';
+import type { NativeThemeGroups } from './genui-plan.js';
+import type { GenUiRegistry } from './genui-registry.js';
 import { nativeSlotMode } from './genui-slots.js';
 import { cancelNavigationFor } from './navigation.js';
-import { useThemeContext } from './theme-context.js';
+import { Theme, useThemeContext } from './theme-context.js';
 
+export type { GenUiRegistration, GenUiRegistry } from './genui-registry.js';
 export type {
   ActionEvent,
   PreflightOptions,
@@ -61,6 +71,8 @@ export type {
 
 /** Trusted settings for the guarded native surface. */
 export interface GenUiOptions extends PreflightOptions {
+  /** Native views and theme group requirements explicitly offered by this surface. */
+  readonly registry: GenUiRegistry;
   /** Names explicitly offered to a spec. Import each corresponding native glyph. */
   readonly icons?: readonly string[];
 }
@@ -78,17 +90,23 @@ export interface ActionChannels {
 /** Properties for a guarded complete-spec surface inside KimenThemeProvider. */
 export interface KiGenUiViewProps extends ActionChannels {
   readonly spec: unknown;
-  readonly options?: GenUiOptions;
+  readonly options: GenUiOptions;
 }
 
 /** Validate a replacement before rendering. React preserves matching native view identities. */
 export function KiGenUiView({ spec, options, ...channels }: KiGenUiViewProps): ReactElement | null {
+  const groups = use(Theme)?.groups;
   const result = useMemo(() => {
-    const prepared = prepareUiSpec(spec, options, new Set(options?.icons));
+    const prepared = prepareUiSpec(spec, options, new Set(options.icons));
     if (!prepared.ok) return prepared;
     const diagnostics = nativeSpecGuard(options)(prepared.spec);
+    if (diagnostics.length === 0) {
+      diagnostics.push(
+        ...nativeThemeDiagnostics(prepared.spec.root, 'root', options.registry, groups),
+      );
+    }
     return diagnostics.length ? { ok: false as const, diagnostics } : prepared;
-  }, [spec, options]);
+  }, [spec, options, groups]);
   const onDiagnostic = useEffectEvent((diagnostic: RenderDiagnostic) =>
     channels.onDiagnostic?.(diagnostic),
   );
@@ -119,6 +137,8 @@ interface StreamState {
   readonly options: GenUiOptions;
   readonly subscribe: (listener: () => void) => () => void;
   readonly snapshot: () => StreamSnapshot;
+  readonly connect: (groups: NativeThemeGroups | undefined) => () => void;
+  readonly rejectTheme: (index: number, diagnostic: RenderDiagnostic) => void;
 }
 
 const streamState = new WeakMap<KiGenUiStream, StreamState>();
@@ -134,9 +154,12 @@ export interface KiGenUiStream {
 
 /** Creates an empty guarded stream. Options and declared actions are fixed for its lifetime. */
 export function createGenUiStream(
-  options: GenUiOptions & { readonly actions?: readonly string[] } = {},
+  options: GenUiOptions & { readonly actions?: readonly string[] },
 ): KiGenUiStream {
   const listeners = new Set<() => void>();
+  const surfaces = new Set<{ readonly groups: NativeThemeGroups | undefined }>();
+  const registry = { ...options.registry };
+  const guard = nativeSpecGuard({ ...options, registry });
   let snapshot: StreamSnapshot = { roots: [], diagnostic: undefined };
   const publish = () => {
     for (const listener of listeners) listener();
@@ -147,7 +170,15 @@ export function createGenUiStream(
       snapshot = { ...snapshot, roots: [...snapshot.roots, { node, path }] };
       publish();
     },
-    nativeSpecGuard(options),
+    (spec, path) => {
+      const diagnostics = guard(spec);
+      if (diagnostics.length > 0) return diagnostics;
+      for (const { groups } of surfaces) {
+        const missing = nativeThemeDiagnostics(spec.root, path, registry, groups);
+        if (missing.length > 0) return missing;
+      }
+      return [];
+    },
     new Set(options.icons),
   );
   const stream: KiGenUiStream = {
@@ -166,8 +197,21 @@ export function createGenUiStream(
   nextStreamKey += 1;
   streamState.set(stream, {
     key: nextStreamKey,
-    options,
+    options: { ...options, registry },
     snapshot: () => snapshot,
+    connect(groups) {
+      const surface = { groups };
+      surfaces.add(surface);
+      return () => {
+        surfaces.delete(surface);
+      };
+    },
+    rejectTheme(index, diagnostic) {
+      if (index >= snapshot.roots.length) return;
+      guarded.close();
+      snapshot = { roots: snapshot.roots.slice(0, index), diagnostic };
+      publish();
+    },
     subscribe(listener) {
       listeners.add(listener);
       return () => {
@@ -192,13 +236,31 @@ export function KiGenUiStreamView({ stream, ...channels }: KiGenUiStreamViewProp
 
 function StreamSurface({ state, channels }: { state: StreamState; channels: ActionChannels }) {
   const snapshot = useSyncExternalStore(state.subscribe, state.snapshot, state.snapshot);
+  const groups = use(Theme)?.groups;
+  const blocked = useMemo(() => {
+    for (const [index, root] of snapshot.roots.entries()) {
+      const diagnostics = nativeThemeDiagnostics(
+        root.node,
+        root.path,
+        state.options.registry,
+        groups,
+      );
+      if (diagnostics[0]) return { index, diagnostic: diagnostics[0] };
+    }
+    return undefined;
+  }, [snapshot.roots, state, groups]);
+  useInsertionEffect(() => state.connect(groups), [state, groups]);
+  useLayoutEffect(() => {
+    if (blocked) state.rejectTheme(blocked.index, blocked.diagnostic);
+  }, [state, blocked]);
   const onDiagnostic = useEffectEvent((diagnostic: RenderDiagnostic) =>
     channels.onDiagnostic?.(diagnostic),
   );
   useEffect(() => {
     if (snapshot.diagnostic) onDiagnostic(snapshot.diagnostic);
   }, [snapshot.diagnostic]);
-  return <Surface roots={snapshot.roots} options={state.options} channels={channels} />;
+  const roots = blocked ? snapshot.roots.slice(0, blocked.index) : snapshot.roots;
+  return <Surface roots={roots} options={state.options} channels={channels} />;
 }
 
 type Scalar = boolean | number | string;
@@ -227,12 +289,12 @@ function Surface({
   channels,
 }: {
   roots: readonly Root[];
-  options: GenUiOptions | undefined;
+  options: GenUiOptions;
   channels: ActionChannels;
 }) {
-  const catalog: Catalog = options?.catalog ?? catalogStructure;
-  const maxActionBurst = options?.budgets?.maxActionBurst ?? DEFAULT_ACTION_BURST;
-  const actionRefillMs = options?.budgets?.actionRefillMs ?? DEFAULT_ACTION_REFILL_MS;
+  const catalog: Catalog = options.catalog ?? catalogStructure;
+  const maxActionBurst = options.budgets?.maxActionBurst ?? DEFAULT_ACTION_BURST;
+  const actionRefillMs = options.budgets?.actionRefillMs ?? DEFAULT_ACTION_REFILL_MS;
   const [edits, setEdits] = useState<ReadonlyMap<string, Edit>>(() => new Map());
   const committed = useRef<{
     frame: Frame;
@@ -279,7 +341,11 @@ function Surface({
   ): ReactElement {
     const native = nativeEntry(node.component);
     const entry = catalog.components[node.component];
-    if (!native || !entry) throw new Error('Native GenUI requires a prepared node.');
+    const registration = Object.hasOwn(options.registry, node.component)
+      ? options.registry[node.component]
+      : undefined;
+    if (!native || !entry || !registration)
+      throw new Error('Native GenUI requires a prepared node.');
     const props = node.props ?? {};
     const mapped: Record<string, unknown> = {};
     for (const [name, value] of Object.entries(props)) {
@@ -319,7 +385,7 @@ function Surface({
       });
       mapped[name] = content.length === 1 ? content[0] : content;
     }
-    if (node.component === 'ki-markdown' && options?.allowedUrlOrigins !== undefined) {
+    if (node.component === 'ki-markdown' && options.allowedUrlOrigins !== undefined) {
       mapped['allowedOrigins'] = options.allowedUrlOrigins;
     }
 
@@ -427,7 +493,10 @@ function Surface({
     ) {
       mapped['interactive'] = true;
     }
-    return createElement(native.component, { ...mapped, key: reactKey });
+    return createElement(registration.component as ComponentType<Record<string, unknown>>, {
+      ...mapped,
+      key: reactKey,
+    });
   }
 
   return (
