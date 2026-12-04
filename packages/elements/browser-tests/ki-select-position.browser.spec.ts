@@ -1,10 +1,17 @@
 // @spec:005-ki-select
 import tokensCss from '@kimen/tokens/css?raw';
 import { expect, it, vi } from 'vitest';
+import { commands, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiOption } from '../dist/components/ki-option.js';
 import { defineCustomElement as defineKiSelect } from '../dist/components/ki-select.js';
 
-it('S32 downloads managed positioning only when CSS anchoring is unavailable', async () => {
+const browserCommands = commands as unknown as {
+  holdSelectPositionImport: () => Promise<void>;
+  waitForSelectPositionImport: () => Promise<string>;
+  releaseSelectPositionImport: () => Promise<void>;
+};
+
+it('S7 S8 S9 S12 S32 keeps the Select collapsed until lazy positioning can show the list', async () => {
   const requests = () =>
     performance
       .getEntriesByType('resource')
@@ -16,9 +23,9 @@ it('S32 downloads managed positioning only when CSS anchoring is unavailable', a
   const style = document.createElement('style');
   style.textContent = tokensCss;
   document.head.append(style);
-  const fixture = document.createElement('main');
+  const fixture = document.createElement('form');
   fixture.innerHTML = `
-    <ki-select label="Country" value="es">
+    <ki-select label="Country" name="country" value="es">
       <ki-option value="es">Spain</ki-option>
       <ki-option value="fr">France</ki-option>
     </ki-select>
@@ -54,14 +61,39 @@ it('S32 downloads managed positioning only when CSS anchoring is unavailable', a
     }
 
     const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+    await browserCommands.holdSelectPositionImport();
     try {
-      await open();
-      expect(list.hasAttribute('data-managed-position')).toBe(true);
+      const change = vi.fn();
+      select?.addEventListener('change', change);
+      trigger.focus();
+      await userEvent.keyboard('{ArrowDown}');
+      const positionModule = await browserCommands.waitForSelectPositionImport();
+      expect.soft(trigger.getAttribute('aria-expanded')).toBe('false');
+      expect.soft(trigger.hasAttribute('aria-activedescendant')).toBe(false);
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+      expect(list.matches(':popover-open')).toBe(false);
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
+      expect(new FormData(fixture).get('country')).toBe('es');
+      expect(change).not.toHaveBeenCalled();
+
+      await userEvent.keyboard('{Escape}');
+      await browserCommands.releaseSelectPositionImport();
+      await import(/* @vite-ignore */ positionModule);
       await expect.poll(() => requests().length).toBeGreaterThan(0);
-      const france = list.querySelector<HTMLElement>('[role="option"]:last-child');
-      france?.click();
-      await expect.poll(() => select?.value).toBe('fr');
+      expect(list.matches(':popover-open')).toBe(false);
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.poll(() => trigger.getAttribute('aria-expanded')).toBe('true');
+      expect(list.hasAttribute('data-managed-position')).toBe(true);
+      expect(list.matches(':popover-open')).toBe(true);
+      expect(trigger.getAttribute('aria-activedescendant')).toBe(list.firstElementChild?.id);
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+      expect(new FormData(fixture).get('country')).toBe('fr');
+      expect(change).toHaveBeenCalledTimes(1);
     } finally {
+      await browserCommands.releaseSelectPositionImport();
       supports.mockRestore();
     }
   } finally {

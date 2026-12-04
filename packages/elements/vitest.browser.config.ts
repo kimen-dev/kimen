@@ -85,6 +85,11 @@ if (visualExcludes.length > 0) {
 // through a session when that session detaches, so a detach-per-call would
 // undo the emulation before the test could read it.
 const cdpSessions = new WeakMap<object, Promise<{ send: CdpSend }>>();
+const selectPositionImportPath = /\/ki-select-managed-position\.js(?:\?|$)/u;
+const heldSelectPositionImports = new WeakMap<
+  Page,
+  { started: Promise<string>; release: () => void }
+>();
 type CdpSend = (method: string, params: Record<string, unknown>) => Promise<unknown>;
 
 const cacheRoot = process.env['KIMEN_WORKTREE_CACHE_ROOT'] ?? process.env['KIMEN_CACHE_ROOT'];
@@ -262,6 +267,36 @@ export default defineConfig({
         },
       },
       commands: {
+        holdSelectPositionImport: defineBrowserCommand(async ({ page }) => {
+          let markStarted: (url: string) => void = () => undefined;
+          let release: () => void = () => undefined;
+          const started = new Promise<string>((resolve) => {
+            markStarted = resolve;
+          });
+          const held = new Promise<void>((resolve) => {
+            release = resolve;
+          });
+          heldSelectPositionImports.set(page, { started, release });
+          await page.route(
+            selectPositionImportPath,
+            async (route) => {
+              markStarted(route.request().url());
+              await held;
+              await route.continue();
+            },
+            { times: 1 },
+          );
+        }),
+        waitForSelectPositionImport: defineBrowserCommand(async ({ page }) => {
+          const hold = heldSelectPositionImports.get(page);
+          if (!hold) throw new Error('The Select positioning request is not held');
+          return await hold.started;
+        }),
+        releaseSelectPositionImport: defineBrowserCommand(async ({ page }) => {
+          heldSelectPositionImports.get(page)?.release();
+          heldSelectPositionImports.delete(page);
+          await page.unroute(selectPositionImportPath);
+        }),
         auditDocExample,
         followDocPagination,
         ssrBadgePilot,

@@ -297,6 +297,7 @@ Feature: Select
     Given a focused closed select "Country" with "Spain" selected
     When the user presses Arrow Down
     Then the options open with "Spain" highlighted
+    And while positioning loads, the control remains collapsed and cannot commit an option
 
   # S8
   Scenario: The keyboard commits the highlighted option and closes the list

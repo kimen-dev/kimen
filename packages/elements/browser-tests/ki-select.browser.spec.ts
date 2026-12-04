@@ -760,7 +760,9 @@ describe('ki-select in a real browser', () => {
         }
 
         control.focus({ preventScroll: true });
-        await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+        await userEvent.keyboard('{ArrowDown}');
+        await expect.poll(() => control.getAttribute('aria-expanded')).toBe('true');
+        await userEvent.keyboard('{ArrowDown}');
         const gap = 0.75 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
         const checkPlacement = () =>
           expect
@@ -826,7 +828,9 @@ describe('ki-select in a real browser', () => {
       pane.append(banner, el);
 
       control.focus({ preventScroll: true });
-      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.poll(() => control.getAttribute('aria-expanded')).toBe('true');
+      await userEvent.keyboard('{ArrowDown}');
       const initial = control.getBoundingClientRect();
       await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(initial.bottom);
       // Let the initial size observation finish before the position-only shift.
@@ -877,7 +881,9 @@ describe('ki-select in a real browser', () => {
         );
       };
       control.focus({ preventScroll: true });
-      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.poll(() => control.getAttribute('aria-expanded')).toBe('true');
+      await userEvent.keyboard('{ArrowDown}');
       const initial = control.getBoundingClientRect();
       expect(visibleRatio()).toBeCloseTo(0.7);
       await expect

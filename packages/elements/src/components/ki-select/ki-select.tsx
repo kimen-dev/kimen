@@ -212,6 +212,9 @@ export class KiSelect {
   private triggerElement?: HTMLButtonElement;
   private listboxElement?: HTMLElement;
   private listboxOverlay?: ReturnType<typeof createManagedListbox>;
+  private pendingPosition:
+    | Promise<{ createManagedListbox: typeof createManagedListbox }>
+    | undefined;
   private donorElement?: HTMLSelectElement;
   // Distinguishes "options never slotted yet" (retain a pending value for the
   // framework property-before-children path) from "options were present and
@@ -306,7 +309,7 @@ export class KiSelect {
     this.host.addEventListener('focusout', this.handleFocusOut);
     // Removal from the document hides a popover; a select moved while open
     // shows its list again where it lands. Only an explicit opening arms outside-pointer dismiss.
-    if (this.open) this.showListbox();
+    if (this.open) this.showListbox(this.highlightedIndex);
     // disconnectedCallback released the options observer, and the options may
     // have changed while the select was out of the document: a select that is
     // moved (a keyed reorder, a drag between lists) connects again without
@@ -321,6 +324,7 @@ export class KiSelect {
   }
 
   disconnectedCallback(): void {
+    this.pendingPosition = undefined;
     this.host.removeEventListener('focusout', this.handleFocusOut);
     document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
     this.mutationObserver?.disconnect();
@@ -425,7 +429,7 @@ export class KiSelect {
     if (this.effectiveDisabled) {
       return;
     }
-    if (this.open) {
+    if (this.open || this.pendingPosition) {
       this.close();
       return;
     }
@@ -437,7 +441,7 @@ export class KiSelect {
       return;
     }
 
-    const intent = keyIntent(event.key, this.open);
+    const intent = keyIntent(event.key, this.open || this.pendingPosition !== undefined);
     if (!intent) {
       return;
     }
@@ -446,12 +450,13 @@ export class KiSelect {
       event.preventDefault();
     }
 
-    if (intent === 'type') {
-      this.typeahead(event.key);
-      return;
-    }
     if (intent === 'close' || intent === 'tab') {
       this.close();
+      return;
+    }
+    if (this.pendingPosition) return;
+    if (intent === 'type') {
+      this.typeahead(event.key);
       return;
     }
     if (!this.open && intent !== 'first' && intent !== 'last') {
@@ -590,6 +595,7 @@ export class KiSelect {
   }
 
   private commit(index: number): void {
+    if (!this.open || !this.listboxElement?.matches(':popover-open')) return;
     // Select-only combobox: DOM focus belongs on the trigger. A pointer press
     // moves it onto the pressed row, which is then hidden with the popup (focus
     // falls to the body) or, for a disabled row, stays open with the keyboard
@@ -640,13 +646,11 @@ export class KiSelect {
   }
 
   private openWithHighlight(index: number): void {
-    this.open = true;
-    this.showListbox();
-    this.highlight(index);
     document.addEventListener('pointerdown', this.handleOutsidePointerDown);
+    this.showListbox(index);
   }
 
-  private showListbox(): void {
+  private showListbox(index: number): void {
     const popup = this.listboxElement;
     const trigger = this.triggerElement;
     if (!popup || !trigger) return;
@@ -655,25 +659,37 @@ export class KiSelect {
       CSS.supports('position-anchor', '--ki-select-trigger') &&
       CSS.supports('position-area', 'block-end span-inline-end')
     ) {
+      popup.hidden = false;
       setOverlayOpen(popup, true);
     } else if (this.listboxOverlay) {
       this.listboxOverlay.show(popup, trigger);
     } else {
-      void import('./ki-select-managed-position').then(
+      const option = this.roster[index]?.element;
+      const pending = import('./ki-select-managed-position');
+      this.pendingPosition = pending;
+      void pending.then(
         ({ createManagedListbox }) => {
-          if (!this.open || !this.host.isConnected) return;
+          if (this.pendingPosition !== pending) return;
+          this.pendingPosition = undefined;
           this.listboxOverlay ??= createManagedListbox();
-          this.listboxOverlay.show(popup, trigger);
-          this.scrollHighlightedIntoView();
+          const current = this.roster.findIndex(
+            (entry) => entry.element === option && !entry.disabled,
+          );
+          this.showListbox(current < 0 ? openHighlight(this.roster, this.selectedIndex) : current);
         },
         () => {
-          if (this.open && this.host.isConnected) this.close();
+          if (this.pendingPosition === pending) this.close();
         },
       );
+      return;
     }
+    this.open = popup.matches(':popover-open');
+    if (this.open) this.highlight(index);
+    else this.close();
   }
 
   private close(): void {
+    this.pendingPosition = undefined;
     this.open = false;
     this.listboxOverlay?.hide();
     setOverlayOpen(this.listboxElement, this.open);
