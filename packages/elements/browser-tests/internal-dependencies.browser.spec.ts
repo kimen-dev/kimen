@@ -31,15 +31,23 @@ function register(realm: FixtureWindow, source: string): Promise<void> {
   });
 }
 
+const steppers = [
+  { label: 'Increase Seats', name: 'plus', paths: ['M5 12h14', 'M12 5v14'] },
+  { label: 'Decrease Seats', name: 'minus', paths: ['M5 12h14'] },
+];
+
 function readGlyph(realm: Window, input: HTMLElement, label: string) {
   const button = input.shadowRoot?.querySelector(`button[aria-label="${label}"]`);
-  const svg = button?.querySelector('ki-icon')?.shadowRoot?.querySelector('svg');
-  const path = svg?.querySelector('path[d]');
-  if (!svg || !path) return undefined;
+  const icon = button?.querySelector('ki-icon');
+  const svg = icon?.shadowRoot?.querySelector('svg');
+  if (!icon || !svg?.querySelector('path')) return undefined;
 
   const { width, height } = svg.getBoundingClientRect();
-  const { stroke, strokeWidth, strokeOpacity, visibility } = realm.getComputedStyle(path);
-  return { width, height, stroke, strokeWidth, strokeOpacity, visibility };
+  const paths = Array.from(svg.querySelectorAll('path'), (path) => {
+    const { stroke, strokeWidth, strokeOpacity, visibility } = realm.getComputedStyle(path);
+    return { geometry: path.getAttribute('d'), stroke, strokeWidth, strokeOpacity, visibility };
+  });
+  return { name: icon.name, width, height, paths };
 }
 
 it.each(Object.entries(registrations))(
@@ -62,24 +70,30 @@ it.each(Object.entries(registrations))(
       input.steppers = true;
       realm.document.body.append(input);
 
-      const labels = ['Increase Seats', 'Decrease Seats'];
       const splitGlyphs = [];
-      for (const label of labels) {
+      for (const { label, name, paths } of steppers) {
         const glyph = () => readGlyph(realm, input, label);
         await expect.poll(glyph).toBeDefined();
         const paint = glyph();
         assert.isDefined(paint, label);
+        expect(paint.name, label).toBe(name);
         expect(paint.width, label).toBeGreaterThan(0);
         expect(paint.height, label).toBeGreaterThan(0);
-        expect(paint.stroke, label).not.toMatch(/^(?:none|transparent|rgba\([^)]*, 0\))$/u);
-        expect(Number.parseFloat(paint.strokeWidth), label).toBeGreaterThan(0);
-        expect(Number(paint.strokeOpacity), label).toBeGreaterThan(0);
-        expect(paint.visibility, label).toBe('visible');
+        expect(
+          paint.paths.map(({ geometry }) => geometry),
+          label,
+        ).toEqual(paths);
+        for (const { stroke, strokeWidth, strokeOpacity, visibility } of paint.paths) {
+          expect(stroke, label).not.toMatch(/^(?:none|transparent|rgba\([^)]*, 0\))$/u);
+          expect(Number.parseFloat(strokeWidth), label).toBeGreaterThan(0);
+          expect(Number(strokeOpacity), label).toBeGreaterThan(0);
+          expect(visibility, label).toBe('visible');
+        }
         splitGlyphs.push(paint);
       }
 
       styles.textContent = tokensCss;
-      expect(labels.map((label) => readGlyph(realm, input, label))).toEqual(splitGlyphs);
+      expect(steppers.map(({ label }) => readGlyph(realm, input, label))).toEqual(splitGlyphs);
       expect(realm.customElements.get('ki-dialog')).toBeUndefined();
     } finally {
       frame.remove();
