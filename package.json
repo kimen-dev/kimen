@@ -84,6 +84,7 @@
   },
   "workspaces": [
     "packages/*",
+    "packages/react/tests/fixtures/next",
     "tools/*",
     "site/docs"
   ]

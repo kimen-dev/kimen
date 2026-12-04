@@ -522,11 +522,14 @@ export class KiMenu {
   }
 
   render() {
+    const initialAnchor =
+      !Build.isBrowser && this.open && this.anchor && resolveOverlayAnchor(this.host, this.anchor);
+    const inFlow = initialAnchor && initialAnchor !== this.host;
     return (
       <div
         key="popup"
         part="popup"
-        popover="manual"
+        {...(!inFlow && { popover: 'manual' as const })}
         ref={(panel) => {
           this.panel = panel;
         }}

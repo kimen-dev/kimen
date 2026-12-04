@@ -98,20 +98,53 @@ const registerForm = `import { defineCustomElements } from '@kimen/elements/load
 await defineCustomElements();
 ${formReady}`;
 
+const fieldAppearances = ['ki-input', 'ki-textarea']
+  .flatMap((tag) =>
+    ['filled', 'outlined'].map(
+      (appearance) => `
+    <${tag} id="${tag}-${appearance}-invalid" label="Check value" appearance="${appearance}" custom-error="Correct this value"></${tag}>
+    <${tag} id="${tag}-${appearance}-valid" label="Value" appearance="${appearance}"></${tag}>`,
+    ),
+  )
+  .join('');
+
 const twentyButtons = '<ki-button>Save</ki-button>'.repeat(20);
 const registerButtons = `import { defineCustomElement } from '@kimen/elements/ki-button';
 defineCustomElement();
 document.getElementById('script-sentinel').textContent = 'Enhanced';`;
 
 export const browserFixtures = {
+  fieldsets: {
+    document: fixtureDocument(
+      'fieldsets',
+      `<fieldset disabled="false">
+         <legend><ki-input id="legend-input" label="Legend input" custom-error="Correct legend input"></ki-input>
+           <ki-checkbox id="legend-checkbox" custom-error="Correct legend checkbox">Legend checkbox</ki-checkbox>
+           <fieldset disabled><ki-input id="nested-input" label="Nested input" custom-error="Hidden nested error"></ki-input></fieldset>
+         </legend>
+         <legend><ki-input id="later-input" label="Later legend" custom-error="Hidden later error"></ki-input></legend>
+         <ki-input id="disabled-input" label="Disabled input" custom-error="Hidden input error"></ki-input>
+         <ki-checkbox id="disabled-checkbox" custom-error="Hidden checkbox error">Disabled checkbox</ki-checkbox>
+       </fieldset>`,
+    ),
+    registration: lazyRegistration,
+  },
+  'anchored-overlays': {
+    document: fixtureDocument(
+      'anchored-overlays',
+      `<button id="options">Options</button>
+       <ki-menu id="open-menu" anchor="options" open><ki-menu-item value="edit">Edit entry</ki-menu-item></ki-menu>
+       <button id="more">More</button>
+       <ki-popover id="open-popover" for="more" open><a href="/details">Read entry</a></ki-popover>`,
+    ),
+    registration: lazyRegistration,
+  },
   textarea: {
     document: fixtureDocument(
       'textarea',
       '<form><ki-textarea label="Notes" name="notes" value="Original notes"></ki-textarea><ki-textarea label="Whitespace" value="&#10;&#9; "></ki-textarea></form>',
     ),
-    registration: `${lazyRegistration}
-await document.querySelector('ki-textarea').componentOnReady();
-document.getElementById('script-sentinel').setAttribute('data-ready', '');`,
+    registration: lazyRegistration,
   },
   transcript: {
     document: fixtureDocument('transcript', '<ki-transcript src="/demo.vtt"></ki-transcript>'),
@@ -153,7 +186,8 @@ document.getElementById('script-sentinel').setAttribute('data-ready', '');`,
       <ki-switch id="enabled" custom-error="Check this setting">Enabled</ki-switch>
       <ki-select id="country" label="Country" value="es" custom-error="Choose another country"><ki-option value="es">Spain</ki-option></ki-select>
       <ki-select id="valid-country" label="Valid country"><ki-option value="es">Spain</ki-option></ki-select>
-      <ki-radio-group id="plan" label="Plan" custom-error="Change your plan"><ki-radio value="standard">Standard</ki-radio></ki-radio-group>`,
+      <ki-radio-group id="plan" label="Plan" custom-error="Change your plan"><ki-radio value="standard">Standard</ki-radio></ki-radio-group>
+      ${fieldAppearances}`,
     ),
     registration: lazyRegistration,
   },

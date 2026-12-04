@@ -10,6 +10,12 @@ const documentation = [
   'packages/elements/src/components/*/docs/**/*.{md,mdx}',
   'site/docs/src/content/docs/components/**/*.{md,mdx}',
 ];
+const publishedDocumentation = [
+  'docs/**/*.{md,mdx}',
+  'plugins/kimen/**/*.{md,mdx}',
+  'site/docs/src/content/docs/**/*.{md,mdx}',
+];
+const kimenMarkup = /<ki-[a-z][a-z0-9-]*[\s/>]/u;
 
 function htmlExamples(file) {
   return exampleCodeBlocks(readFileSync(join(workspace, file), 'utf8'))
@@ -20,9 +26,14 @@ function htmlExamples(file) {
     }));
 }
 
-export const documentedExamples = [...new Set(globSync(documentation, { cwd: workspace }))]
+const componentDocs = new Set(globSync(documentation, { cwd: workspace }));
+export const documentedExamples = [
+  ...new Set([...componentDocs, ...globSync(publishedDocumentation, { cwd: workspace })]),
+]
   .sort()
-  .flatMap(htmlExamples);
+  .flatMap((file) =>
+    htmlExamples(file).filter(({ markup }) => componentDocs.has(file) || kimenMarkup.test(markup)),
+  );
 
 // The catalog's intrinsic entries use authored document markup directly.
 const nativeExample = {
@@ -37,6 +48,7 @@ const nativeExample = {
 
 const firstPaintScenarios = [
   'dialog',
+  'anchored-overlays',
   'drawer-modal',
   'drawer-nonmodal',
   'validation',

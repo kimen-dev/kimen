@@ -5,6 +5,9 @@ import { test } from 'node:test';
 
 import { chromium, firefox, webkit } from 'playwright';
 
+const browserHarness = new URL('../../../scripts/lib/elements-playwright.mjs', import.meta.url);
+const { browserLaunchOptions } = await import(browserHarness.href);
+
 async function checkFormDefaults(page) {
   const form = page.locator('#native-form');
   assert.equal(await page.getByText('Drag label').evaluate((node) => node.draggable), true);
@@ -50,9 +53,10 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
   assert.match(html, /slot="actions"/u);
   assert.match(html, /<ki-alert\b[^>]*style="[^"]*padding-top:12px;opacity:0\.8/u);
 
-  const engine = { chromium, firefox, webkit }[process.env.KIMEN_BROWSER_ENGINE ?? 'chromium'];
+  const engineName = process.env.KIMEN_BROWSER_ENGINE ?? 'chromium';
+  const engine = { chromium, firefox, webkit }[engineName];
   assert.ok(engine, 'Select chromium, firefox or webkit');
-  const browser = await engine.launch();
+  const browser = await engine.launch(browserLaunchOptions(engineName));
   try {
     const page = await browser.newPage();
     const errors = [];

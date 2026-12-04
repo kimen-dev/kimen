@@ -957,6 +957,14 @@ const DIALOG_PRESENTATION_QUEUE_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 107 },
 };
 
+// Spec 309's form and overlay styles bring MCP startup to 4,449,824 B raw
+// and 762,868 B Brotli. Allow 64 B above the bundled-zlib overruns.
+const SSR_FORM_AND_OVERLAY_SHARED_DELTAS = {
+  // The full MCP Apps resource measures 2,007,191 / 482,536 / 361,280 B.
+  mcpApps: { raw: 845, gzip: 127, brotli: 126 },
+  mcpServer: { raw: 508, brotli: 199 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1050,6 +1058,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DIALOG_CONFIRMED_PRESENTATION_SHARED_DELTAS,
     OVERLAY_STYLE_TRACKING_SHARED_DELTAS,
     DIALOG_PRESENTATION_QUEUE_SHARED_DELTAS,
+    SSR_FORM_AND_OVERLAY_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

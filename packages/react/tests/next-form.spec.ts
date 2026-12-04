@@ -75,3 +75,20 @@ it('S18: static slots keep the string values of enumerated booleans', async () =
   expect(html).toMatch(/<span draggable="true">Drag label<\/span>/u);
   expect(html).toMatch(/<input spellcheck="false" disabled="">/iu);
 });
+
+it('S18: static SVG slots preserve intrinsic spelling and presentation', async () => {
+  const page = await KiAlert({
+    children: h(
+      'svg',
+      { viewBox: '0 0 16 16', width: 16 },
+      h('defs', null, h('linearGradient', { id: 'gradient' })),
+      h('path', { strokeWidth: 2, fillRule: 'evenodd', strokeLinecap: 'round', d: 'M0 0h8' }),
+      h('use', { xlinkHref: '#gradient' }),
+    ),
+  });
+  const html = renderToStaticMarkup(page);
+  expect(html).toMatch(/<svg viewBox="0 0 16 16" width="16">/u);
+  expect(html).toMatch(/<linearGradient id="gradient"(?:><\/linearGradient>|[^>]*\/>)/u);
+  expect(html).toMatch(/<path stroke-width="2" fill-rule="evenodd" stroke-linecap="round"/u);
+  expect(html).toMatch(/<use xlink:href="#gradient"/u);
+});

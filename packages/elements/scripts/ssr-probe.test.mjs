@@ -114,3 +114,32 @@ test('S2, S15: the CLI reports both shadow modes and comparable byte counts', {
     assert.ok(Array.isArray(report.diagnostics.disabledFalse[mode].diagnostics));
   }
 });
+
+test('S15, S16: release measurements include the shipped server modules and the styled table', {
+  timeout: 180_000,
+}, async (t) => {
+  const script = fileURLToPath(new URL('./ssr-probe.mjs', import.meta.url));
+  const { stdout } = await exec(process.execPath, [script, '--release']);
+  const report = JSON.parse(stdout);
+  for (const mode of ['dsd', 'scoped']) {
+    assert.deepEqual(report.html.referenceRoute[1][mode].table, { visible: true, styled: true });
+    assert.deepEqual(report.html.referenceRoute[1][mode].diagnostics, []);
+  }
+  assert.ok(report.server.modules['renderer.mjs']);
+  assert.ok(report.server.modules['index.mjs']);
+  assert.ok(report.server.modules['token-sheets.mjs']);
+  t.diagnostic(
+    JSON.stringify({
+      buildMilliseconds: report.buildMilliseconds,
+      server: report.server.esm,
+      route: report.html.referenceRoute[1].dsd.bytes,
+      client: report.client.referenceRoute,
+    }),
+  );
+  for (const encoding of ['raw', 'gzip', 'brotli']) {
+    assert.equal(
+      report.server.esm[encoding],
+      Object.values(report.server.modules).reduce((sum, module) => sum + module[encoding], 0),
+    );
+  }
+});

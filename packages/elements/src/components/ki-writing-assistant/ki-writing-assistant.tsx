@@ -8,6 +8,7 @@ import '../../../icons/sparkles.js';
 import '../../../icons/square.js';
 import '../../../icons/wand-sparkles.js';
 import {
+  Build,
   Component,
   Element,
   Event,
@@ -205,6 +206,7 @@ export class KiWritingAssistant {
   private focusAfterRender: 'stop' | 'return' | undefined;
 
   connectedCallback(): void {
+    if (!Build.isBrowser) return;
     this.observer = new MutationObserver(this.bindEditor);
     this.observer.observe(this.host.getRootNode(), {
       subtree: true,
@@ -311,10 +313,10 @@ export class KiWritingAssistant {
     if (editor === this.editor) return;
     this.releaseEditor();
     this.editor = editor;
-    this.hasEditor = editor !== undefined;
+    this.hasEditor = Build.isBrowser && editor !== undefined;
     this.setHistory();
     this.readDraft();
-    if (!editor) return;
+    if (!Build.isBrowser || !editor) return;
     const events = new AbortController();
     this.editorEvents = events;
     const options = { signal: events.signal };

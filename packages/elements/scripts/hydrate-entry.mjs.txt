@@ -1,7 +1,34 @@
+import { randomBytes } from 'node:crypto';
 import { renderToString as stencilRender } from './renderer.mjs';
 import { lightTableCss, tagSheets } from './token-sheets.mjs';
 
 export { serializeProperty } from './renderer.mjs';
+
+function namespaceAnnotations(document) {
+  const namespace = randomBytes(12).toString('base64url');
+  const hostId = (id) => `${namespace}_${id}`;
+  function annotate(parts, owner) {
+    // Stencil accepts zero as the owner of any authored slot child. Its
+    // ordinal must still begin with the original number for slot ordering.
+    if (parts[owner] === '0') parts[owner + 1] += `_${namespace}`;
+    else parts[owner] = hostId(parts[owner]);
+    return parts.join('.');
+  }
+  function visit(node) {
+    if (node.nodeType === 1) {
+      const owner = node.getAttribute('s-id');
+      const child = node.getAttribute('c-id');
+      if (owner && /^\d+$/u.test(owner)) node.setAttribute('s-id', hostId(owner));
+      if (child && /^\d+\.\d+/u.test(child)) node.setAttribute('c-id', annotate(child.split('.'), 0));
+      if (node.shadowRoot) visit(node.shadowRoot);
+      if (node.localName === 'template' && node.content) visit(node.content);
+    } else if (node.nodeType === 8 && /^[corst]\.\d+(?:\.|$)/u.test(node.nodeValue)) {
+      node.nodeValue = annotate(node.nodeValue.split('.'), 1);
+    }
+    for (const child of node.childNodes) visit(child);
+  }
+  visit(document.body);
+}
 
 export async function renderToString(html, options) {
   const visibleTables = [];
@@ -15,6 +42,7 @@ export async function renderToString(html, options) {
       // The light-DOM table has no virtual children. Stencil hides its authored
       // table during SSR, so restore the visibility captured before rendering.
       for (const table of visibleTables) table.removeAttribute('hidden');
+      namespaceAnnotations(document);
       await options?.afterHydrate?.(document);
       if (options?.fullDocument !== false) return;
       const table = document.querySelector('ki-table');

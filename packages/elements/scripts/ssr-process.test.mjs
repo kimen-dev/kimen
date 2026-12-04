@@ -1,6 +1,7 @@
 // @spec:309-web-ssr-progressive-enhancement
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { containsOpeningTag } from './ssr-example-fixtures.mjs';
@@ -15,6 +16,23 @@ test('SSR fixtures match literal opening tag names with a tag boundary', () => {
   assert.equal(containsOpeningTag('<ki-badge', 'ki-badge'), false);
 });
 
+test('S14: published guide and plugin HTML examples enter the SSR sweep', async () => {
+  const { documentedExamples } = await import('./ssr-example-fixtures.mjs');
+  assert.ok(
+    documentedExamples.some(
+      ({ name, markup }) =>
+        name.includes('/guides/react.mdx') &&
+        markup.includes('<ki-input name="code"') &&
+        markup.includes('<ki-textarea name="note"'),
+    ),
+  );
+  assert.ok(
+    documentedExamples.some(
+      ({ name, markup }) => name.startsWith('plugins/kimen/') && /<ki-[a-z]/u.test(markup),
+    ),
+  );
+});
+
 test('S14: every documented example renders as a document and fragment', (t) => {
   const script = fileURLToPath(new URL('ssr-example-acceptance.mjs', import.meta.url));
   const counts = execFileSync(process.execPath, ['--unhandled-rejections=strict', script], {
@@ -23,6 +41,103 @@ test('S14: every documented example renders as a document and fragment', (t) => 
     stdio: 'pipe',
   });
   t.diagnostic(counts.trim());
+});
+
+test('S2: scoped form rendering leaves concurrent requests and timers responsive', () => {
+  execFileSync(
+    process.execPath,
+    [
+      '--unhandled-rejections=strict',
+      '--input-type=module',
+      '-e',
+      `
+      import assert from 'node:assert/strict';
+      import { renderToString } from ${JSON.stringify(renderer)};
+      for (const [tag, mode] of [
+        ['ki-input', 'scoped'],
+        ['ki-textarea', { default: 'declarative-shadow-dom', scoped: ['ki-textarea'] }],
+      ]) {
+        let ticks = 0;
+        const timer = setInterval(() => ticks++, 1);
+        const start = performance.now();
+        try {
+          const [{ html }, badge] = await Promise.all([
+            renderToString('<' + tag + ' label="Notes"></' + tag + '>', {
+              fullDocument: false, serializeShadowRoot: mode, removeUnusedStyles: false,
+              beforeHydrate: () => new Promise(resolve => setTimeout(resolve, 5)),
+            }),
+            renderToString('<ki-badge>Ready</ki-badge>', { fullDocument: false }),
+          ]);
+          assert.match(html, new RegExp('sc-' + tag + '-h'));
+          assert.match(badge.html, /Ready/u);
+          assert.ok(performance.now() - start < 200, tag + ' exceeded 200 ms');
+          assert.ok(ticks > 0, 'timer did not run during scoped rendering');
+        } finally {
+          clearInterval(timer);
+        }
+      }
+      `,
+    ],
+    { timeout: 2_000, stdio: 'pipe' },
+  );
+});
+
+test('S2: independently rendered scoped fragments retain their own nodes after registration', () => {
+  const fragments = ['one', 'two'].map((name) =>
+    execFileSync(
+      process.execPath,
+      [
+        '--input-type=module',
+        '-e',
+        `import { renderToString } from ${JSON.stringify(renderer)};
+        const result = await renderToString(
+          ${JSON.stringify(`<ki-alert><p>Body ${name}</p><a slot="actions" href="/${name}">Link ${name}</a></ki-alert>`)},
+          { fullDocument: false, serializeShadowRoot: 'scoped', removeUnusedStyles: false },
+        );
+        process.stdout.write(result.html);`,
+      ],
+      { encoding: 'utf8', timeout: 2_000 },
+    ),
+  );
+  const happyDom = createRequire(import.meta.resolve('vitest')).resolve('happy-dom');
+  const loader = new URL('../loader/index.js', import.meta.url).href;
+  execFileSync(
+    process.execPath,
+    [
+      '--unhandled-rejections=strict',
+      '--input-type=module',
+      '-e',
+      `
+      import assert from 'node:assert/strict';
+      import { Window } from ${JSON.stringify(happyDom)};
+      const window = new Window({ settings: { disableCSSFileLoading: true } });
+      for (const name of ['document', 'HTMLElement', 'Node', 'CustomEvent', 'Event', 'MutationObserver', 'customElements', 'requestAnimationFrame']) {
+        Object.defineProperty(globalThis, name, { value: window[name], configurable: true });
+      }
+      globalThis.window = window;
+      document.body.innerHTML = ${JSON.stringify(fragments.join(''))};
+      const hosts = Array.from(document.querySelectorAll('ki-alert'));
+      const original = hosts.map(host => ({
+        id: host.getAttribute('s-id'),
+        body: host.querySelector('p'),
+        link: host.querySelector('a'),
+      }));
+      const { defineCustomElements } = await import(${JSON.stringify(loader)});
+      await defineCustomElements();
+      await new Promise(resolve => setTimeout(resolve, 50));
+      for (const [index, host] of hosts.entries()) {
+        const { body, link } = original[index];
+        assert.equal(host.hasAttribute('s-id'), false);
+        assert.ok(host.querySelector('p') === body, 'authored body stays with its original host');
+        assert.ok(host.querySelector('a') === link, 'authored action stays with its original host');
+        assert.equal(host.querySelectorAll('a').length, 1);
+      }
+      assert.equal(new Set(original.map(({ id }) => id)).size, 2);
+      await window.happyDOM.close();
+      `,
+    ],
+    { timeout: 5_000, stdio: 'pipe' },
+  );
 });
 
 test('S14: the SSR subprocess serves another request after a scheduled render failure', () => {

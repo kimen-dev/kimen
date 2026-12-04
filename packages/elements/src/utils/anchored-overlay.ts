@@ -37,10 +37,8 @@ export function resolveOverlayAnchor(host: Element, anchor: Element | string): E
   if (typeof anchor !== 'string') {
     return anchor;
   }
-  const root = host.getRootNode();
-  return root instanceof Document || root instanceof DocumentFragment
-    ? root.getElementById(anchor)
-    : null;
+  const root = host.getRootNode() as Document | DocumentFragment | Element;
+  return 'getElementById' in root ? root.getElementById(anchor) : null;
 }
 
 /** Stencil's DOM declarations predate the Popover API's source option. */

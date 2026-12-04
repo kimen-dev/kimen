@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import { defineBrowserCommand, playwright } from '@vitest/browser-playwright';
 import type { Page } from 'playwright';
+import { browserLaunchOptions } from './scripts/browser-launch-options.mjs';
 import { defineConfig } from 'vitest/config';
 
 import { componentRegistrationPlugin } from './scripts/component-registration-plugin.mjs';
@@ -21,6 +22,8 @@ import {
   ssrBadgePilot,
   ssrBooleans,
   ssrOpenDialog,
+  ssrAnchoredOverlays,
+  ssrFieldsets,
   ssrOpenDrawer,
   ssrTable,
   ssrTableVariants,
@@ -115,9 +118,8 @@ const cacheDir = cacheRoot ? join(cacheRoot, `vite/elements-browser-${browser}`)
 // Playwright's default headless Chromium selects a separate headless-shell
 // binary. Selecting the installed `chromium` channel makes the executable that
 // gates-browser verifies via the public executablePath() API the one launched.
-const provider = playwright(
-  browser === 'chromium' ? { launchOptions: { channel: 'chromium' } } : undefined,
-);
+const launchOptions = browserLaunchOptions(browser);
+const provider = playwright(launchOptions && { launchOptions });
 
 // Once Playwright has named an element through `aria-labelledby`, the Gecko
 // build it ships segfaults its content process on the next read of that
@@ -325,6 +327,8 @@ export default defineConfig({
         ssrBadgePilot,
         ssrBooleans,
         ssrOpenDialog,
+        ssrAnchoredOverlays,
+        ssrFieldsets,
         ssrOpenDrawer,
         ssrTable,
         ssrTableVariants,
@@ -981,7 +985,7 @@ export default defineConfig({
           name: `${browser}-overlay-arrow-${deviceScaleFactor}`,
           include: [overlayArrowSpec],
           provider: playwright({
-            ...(browser === 'chromium' ? { launchOptions: { channel: 'chromium' } } : {}),
+            ...(launchOptions && { launchOptions }),
             contextOptions: { deviceScaleFactor, viewport: { width: 640, height: 480 } },
           }),
           provide: { overlayDeviceScale: deviceScaleFactor },

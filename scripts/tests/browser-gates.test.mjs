@@ -160,7 +160,7 @@ test('S6 browser config accepts exactly one validated engine per invocation', as
 
   assert.match(source, /KIMEN_BROWSER_ENGINE/);
   assert.match(source, /chromium.*firefox.*webkit/s);
-  assert.match(source, /launchOptions:\s*\{\s*channel:\s*'chromium'/);
+  assert.match(source, /const launchOptions = browserLaunchOptions\(browser\)/u);
   assert.doesNotMatch(source, /KIMEN_BROWSER_MATRIX/);
 });
 
@@ -675,4 +675,21 @@ test('S18 the final shard runs Next SSR acceptance without an opt-in flag', asyn
       new RegExp(`browser\\ttest-next-browser:${engine}\\tgreen`, 'u'),
     );
   }
+});
+
+test('S18 the Next smoke launches Chromium with the same full executable preflight validates', async () => {
+  const next = await readFile(
+    join(repositoryRoot, 'packages/react/tests/next.browser.spec.mjs'),
+    'utf8',
+  );
+  assert.match(next, /engine\.launch\(browserLaunchOptions\(engineName\)\)/u);
+  const { browserLaunchOptions } = await import('../lib/elements-playwright.mjs');
+  const executable = '/prepared/chromium';
+  const launch = async (options) => {
+    if (options?.channel !== 'chromium') throw new Error('Chromium Headless Shell is absent');
+    return executable;
+  };
+  assert.equal(await launch(browserLaunchOptions('chromium')), executable);
+  assert.equal(browserLaunchOptions('firefox'), undefined);
+  assert.equal(browserLaunchOptions('webkit'), undefined);
 });

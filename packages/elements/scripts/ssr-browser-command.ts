@@ -429,8 +429,20 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
       }
       const border = (selector: string) =>
         fixture.locator(selector).evaluate((node) => getComputedStyle(node).borderColor);
+      const variantPaint = [];
+      for (const tag of ['ki-input', 'ki-textarea']) {
+        for (const appearance of ['filled', 'outlined']) {
+          const id = `${tag}-${appearance}`;
+          const bottomBorder = (state: string) =>
+            fixture
+              .locator(`#${id}-${state} [part="field"]`)
+              .evaluate((node) => getComputedStyle(node).borderBlockEndColor);
+          variantPaint.push((await bottomBorder('invalid')) !== (await bottomBorder('valid')));
+        }
+      }
       return {
         corrections,
+        variantPaint,
         inputPaint:
           (await border('#topic [part="field"]')) !== (await border('#valid-topic [part="field"]')),
         checkboxPaint:
@@ -591,7 +603,9 @@ export const ssrTextarea = defineBrowserCommand(async ({ page }, mode: 'disabled
     await notes.fill('Early edit');
     await notes.evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(1, 5));
     release();
-    await fixture.locator('#script-sentinel[data-ready]').waitFor({ state: 'attached' });
+    await fixture.waitForFunction(() =>
+      new FormData(document.querySelector('form') ?? undefined).has('notes'),
+    );
     const edited = await notes.evaluate(
       (field: HTMLTextAreaElement, before) => ({
         sameNode: field === before,
@@ -603,5 +617,56 @@ export const ssrTextarea = defineBrowserCommand(async ({ page }, mode: 'disabled
       original,
     );
     return { initial, edited, errors };
+  }),
+);
+
+export const ssrAnchoredOverlays = defineBrowserCommand(
+  async ({ page }, mode: 'disabled' | 'delayed') =>
+    withSsrFixture(page, mode, 'anchored-overlays', async ({ fixture, errors, release }) => {
+      const item = fixture.getByText('Edit entry', { exact: true });
+      const link = fixture.getByRole('link', { name: 'Read entry' });
+      await item.waitFor({ state: 'visible' });
+      await link.waitFor({ state: 'visible' });
+      if (mode === 'delayed') {
+        release();
+        await fixture.locator('ki-menu [part="popup"]:popover-open').waitFor({ state: 'visible' });
+        await fixture
+          .locator('ki-popover [part="surface"]:popover-open')
+          .waitFor({ state: 'visible' });
+        await item.waitFor({ state: 'visible' });
+        await link.waitFor({ state: 'visible' });
+      }
+      return errors;
+    }),
+);
+
+export const ssrFieldsets = defineBrowserCommand(async ({ page }, mode: 'disabled' | 'delayed') =>
+  withSsrFixture(page, mode, 'fieldsets', async ({ fixture, errors, release }) => {
+    const read = async () => {
+      const current = [];
+      for (const id of [
+        'disabled-input',
+        'disabled-checkbox',
+        'nested-input',
+        'later-input',
+        'legend-input',
+        'legend-checkbox',
+      ]) {
+        const host = fixture.locator(`#${id}`);
+        const field = host.locator('input');
+        const message = host.locator('[part="error"]');
+        current.push({
+          disabled: (await field.getAttribute('disabled')) !== null,
+          invalid: await field.getAttribute('aria-invalid'),
+          correction: (await message.isVisible()) ? await message.textContent() : null,
+        });
+      }
+      return current;
+    };
+    const first = await read();
+    if (mode === 'disabled') return { first, upgraded: null, errors };
+    release();
+    await waitForUpgrade(fixture, ['ki-input', 'ki-checkbox']);
+    return { first, upgraded: await read(), errors };
   }),
 );

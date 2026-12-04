@@ -336,13 +336,17 @@ export class KiPopover {
   };
 
   render() {
+    const initialAnchor =
+      !Build.isBrowser && this.open && this.for && resolveOverlayAnchor(this.host, this.for);
+    const inFlow =
+      initialAnchor && initialAnchor !== this.host && !this.host.contains(initialAnchor);
     const toggletip = this.isTextToggletip;
     const label = this.label?.trim() ?? '';
     return [
       <div
         class={{ popup: true, rich: this.appearance === 'rich' }}
         part="surface"
-        popover="manual"
+        {...(!inFlow && { popover: 'manual' as const })}
         role={toggletip ? 'presentation' : 'dialog'}
         aria-label={toggletip ? undefined : label || 'Popover'}
         {...(this.isRichToggletip ? { tabIndex: -1 } : {})}

@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
+import { createFragment } from '@stencil/core/mock-doc';
 
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
 import { generateIconModules } from './generate-icons.mjs';
@@ -24,6 +25,7 @@ import { BADGE_HTML, SSR_ARTIFACT, browserFixtures } from './ssr-fixtures.ts';
 import { alert, card, fixtures, input, inputFalse, referenceRoute } from './ssr-markup.mjs';
 import { buildReleaseVariants } from './ssr-release-build.mjs';
 import { linkShadowStyles } from './ssr-shadow-css.mjs';
+import { measureServerModules, renderDeliveredDocument, ssrDocument } from './ssr-measurement.mjs';
 
 const exec = promisify(execFile);
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -129,22 +131,47 @@ async function render(renderToString, html, mode) {
   return { html: result.html, diagnostics: diagnosticMessages(result.diagnostics) };
 }
 
-async function measureHtml(renderToString) {
+function requireVisibleStyledTable(html) {
+  const fragment = createFragment(html);
+  const table = fragment.querySelector('ki-table > table:not([hidden])');
+  const css = fragment.querySelector('style[data-ki-ssr-table]')?.textContent ?? '';
+  const visible = Boolean(table?.querySelector('tbody > tr'));
+  const styled = /border-spacing:\s*0\b/u.test(css);
+  if (!visible || !styled)
+    throw new Error('SSR release route must include a visible, styled table');
+  return { visible, styled };
+}
+
+async function measureHtml(hydrate, releaseBuild) {
   const measurements = {};
   for (const [name, markup] of Object.entries({ ...fixtures, referenceRoute })) {
     measurements[name] = {};
     for (const count of name === 'referenceRoute' ? [1] : [1, 20]) {
-      const plain = document(markup.repeat(count));
+      const content = markup.repeat(count);
+      const plain = releaseBuild ? ssrDocument(content) : document(content);
       const plainBytes = compressedSizes(plain);
       const instance = { plain: plainBytes };
       for (const mode of Object.keys(modes)) {
-        const { html, diagnostics } = await render(renderToString, plain, mode);
+        const { html, diagnostics } = releaseBuild
+          ? await renderDeliveredDocument(hydrate, content, {
+              serializeShadowRoot: modes[mode],
+              buildId: 'kimen-ssr',
+              removeUnusedStyles: false,
+            })
+          : await render(hydrate.renderToString, plain, mode);
         const bytes = compressedSizes(html);
         const styleBytes = [...html.matchAll(stylePattern)].reduce(
           (sum, match) => sum + Buffer.byteLength(match[1]),
           0,
         );
-        instance[mode] = { bytes, delta: delta(plainBytes, bytes), styleBytes, diagnostics };
+        instance[mode] = {
+          bytes,
+          delta: delta(plainBytes, bytes),
+          styleBytes,
+          diagnostics,
+          ...(releaseBuild &&
+            name === 'referenceRoute' && { table: requireVisibleStyledTable(html) }),
+        };
       }
       measurements[name][count] = instance;
     }
@@ -267,13 +294,13 @@ async function runProbe({ prepareBrowser, releaseBuild }) {
       ? await buildReleaseVariants(workspaceRoot, scratch)
       : await buildProbeVariants(scratch);
     const { clientOnly, hydrateReady } = builds;
-    const serverEntry = join(
-      hydrateReady,
-      'dist/hydrate',
-      releaseBuild ? 'renderer.mjs' : 'index.mjs',
-    );
-    const { renderToString } = await import(pathToFileURL(serverEntry).href);
-    const diagnostics = await probeDiagnostics(renderToString);
+    const serverDirectory = pathToFileURL(join(hydrateReady, 'dist/hydrate', '/'));
+    const serverEntry = new URL('index.mjs', serverDirectory);
+    const hydrate = await import(serverEntry.href);
+    const diagnostics = await probeDiagnostics(hydrate.renderToString);
+    const server = releaseBuild
+      ? await measureServerModules(serverDirectory)
+      : { esm: compressedSizes(await readFile(serverEntry)) };
     const measureRuntime = async (directory) =>
       compressedSizes(await readFile(join(directory, 'dist/components', RUNTIME_CHUNK), 'utf8'));
     const esbuild = sizeGateEsbuild(packageRoot);
@@ -291,7 +318,7 @@ async function runProbe({ prepareBrowser, releaseBuild }) {
         zlib: process.versions.zlib,
         brotli: process.versions.brotli,
       },
-      server: { esm: compressedSizes(await readFile(serverEntry, 'utf8')) },
+      server,
       client: {
         standaloneRuntime: comparison(
           await measureRuntime(clientOnly),
@@ -302,7 +329,7 @@ async function runProbe({ prepareBrowser, releaseBuild }) {
           await measureReference(hydrateReady),
         ),
       },
-      html: await measureHtml(renderToString),
+      html: await measureHtml(hydrate, releaseBuild),
       diagnostics,
     };
   } finally {

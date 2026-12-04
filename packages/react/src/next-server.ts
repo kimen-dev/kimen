@@ -59,6 +59,48 @@ const cssName = (name: string) =>
     ? name
     : name.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`).replace(/^ms-/u, '-ms-');
 
+const svgNamespace = 'http://www.w3.org/2000/svg';
+// SVG keeps attributes such as viewBox case-sensitive. Only presentation
+// attributes with a hyphenated spelling use the property-to-CSS conversion.
+const hyphenatedSvgAttributes = new Set(
+  `
+accentHeight alignmentBaseline arabicForm baselineShift capHeight clipPath clipRule
+colorInterpolation colorInterpolationFilters colorProfile colorRendering dominantBaseline
+enableBackground fillOpacity fillRule floodColor floodOpacity fontFamily fontSize fontSizeAdjust
+fontStretch fontStyle fontVariant fontWeight glyphName glyphOrientationHorizontal
+glyphOrientationVertical horizAdvX horizOriginX imageRendering letterSpacing lightingColor
+markerEnd markerMid markerStart maskType overlinePosition overlineThickness paintOrder
+pointerEvents renderingIntent shapeRendering stopColor stopOpacity strikethroughPosition
+strikethroughThickness strokeDasharray strokeDashoffset strokeLinecap strokeLinejoin
+strokeMiterlimit strokeOpacity strokeWidth textAnchor textDecoration textRendering transformOrigin
+underlinePosition underlineThickness unicodeBidi unicodeRange unitsPerEm vAlphabetic vHanging
+vIdeographic vMathematical vectorEffect vertAdvY vertOriginX vertOriginY wordSpacing writingMode xHeight
+`
+    .trim()
+    .split(/\s+/u),
+);
+const qualifiedSvgAttributes = {
+  xlinkActuate: 'xlink:actuate',
+  xlinkArcrole: 'xlink:arcrole',
+  xlinkHref: 'xlink:href',
+  xlinkRole: 'xlink:role',
+  xlinkShow: 'xlink:show',
+  xlinkTitle: 'xlink:title',
+  xlinkType: 'xlink:type',
+  xmlBase: 'xml:base',
+  xmlLang: 'xml:lang',
+  xmlSpace: 'xml:space',
+  xmlnsXlink: 'xmlns:xlink',
+};
+
+function slotAttributeName(node: HTMLElement | SVGElement, name: string) {
+  if (Object.hasOwn(nativeAliases, name)) return nativeAliases[name as keyof typeof nativeAliases];
+  if (node.namespaceURI !== svgNamespace) return name;
+  if (Object.hasOwn(qualifiedSvgAttributes, name))
+    return qualifiedSvgAttributes[name as keyof typeof qualifiedSvgAttributes];
+  return hyphenatedSvgAttributes.has(name) ? cssName(name) : name;
+}
+
 // Enumerated boolean attributes have distinct true and false string values.
 const booleanStrings = new Set([
   'autoreverse',
@@ -70,7 +112,7 @@ const booleanStrings = new Set([
   'spellcheck',
 ]);
 
-function setAttribute(node: HTMLElement, name: string, value: unknown) {
+function setAttribute(node: HTMLElement | SVGElement, name: string, value: unknown) {
   if (value == null || name === 'ref' || name === 'key') return;
   if (name.startsWith('on') || name === 'dangerouslySetInnerHTML') {
     throw new TypeError('Server-rendered slots accept static markup');
@@ -89,9 +131,7 @@ function setAttribute(node: HTMLElement, name: string, value: unknown) {
     }
     return;
   }
-  const attribute = Object.hasOwn(nativeAliases, name)
-    ? nativeAliases[name as keyof typeof nativeAliases]
-    : name;
+  const attribute = slotAttributeName(node, name);
   if (
     typeof value !== 'string' &&
     typeof value !== 'number' &&
@@ -115,7 +155,11 @@ function setAttribute(node: HTMLElement, name: string, value: unknown) {
 
 // The RSC renderer owns the surrounding tree. Stencil receives the authored
 // intrinsic slot elements before its first render and serializes them with DSD.
-function appendSlots(host: HTMLElement, children: ReactNode, selected?: ReadonlySet<string>) {
+function appendSlots(
+  host: HTMLElement | SVGElement,
+  children: ReactNode,
+  selected?: ReadonlySet<string>,
+) {
   Children.forEach(children, (child) => {
     if (typeof child === 'string' || typeof child === 'number' || typeof child === 'bigint') {
       host.appendChild(host.ownerDocument.createTextNode(String(child)));
@@ -129,7 +173,11 @@ function appendSlots(host: HTMLElement, children: ReactNode, selected?: Readonly
         throw new TypeError('Server-rendered slots accept text, fragments and intrinsic elements');
       }
       const tag = child.type;
-      const node = host.ownerDocument.createElement(tag);
+      const svg =
+        tag === 'svg' || (host.namespaceURI === svgNamespace && host.localName !== 'foreignObject');
+      const node = svg
+        ? host.ownerDocument.createElementNS(svgNamespace, tag)
+        : host.ownerDocument.createElement(tag);
       const initialValue = props['value'] ?? props['defaultValue'];
       if (tag === 'textarea' || tag === 'select' || tag === 'input') {
         delete props['value'];

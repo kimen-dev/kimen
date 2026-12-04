@@ -158,6 +158,7 @@ it.each(['disabled', 'delayed'] as const)(
 );
 
 interface ValidationPaint {
+  variantPaint: boolean[];
   corrections: (string | null)[];
   inputPaint: boolean;
   checkboxPaint: boolean;
@@ -189,6 +190,7 @@ it.each(['disabled', 'delayed'] as const)(
         'Choose another country',
         'Change your plan',
       ],
+      variantPaint: [true, true, true, true],
       inputPaint: true,
       checkboxPaint: true,
       groupPaint: true,
@@ -263,6 +265,45 @@ it.each(['disabled', 'delayed'] as const)(
               submitted: 'Early edit',
             }
           : null,
+      errors: [],
+    });
+  },
+);
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrAnchoredOverlays: (mode: 'disabled' | 'delayed') => Promise<string[]>;
+  }
+}
+
+it.each(['disabled', 'delayed'] as const)(
+  'S16: initially open anchored overlays are readable in %s mode',
+  async (mode) => {
+    expect(await commands.ssrAnchoredOverlays(mode)).toEqual([]);
+  },
+);
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrFieldsets: (mode: 'disabled' | 'delayed') => Promise<{
+      first: { disabled: boolean; invalid: string | null; correction: string | null }[];
+      upgraded: { disabled: boolean; invalid: string | null; correction: string | null }[] | null;
+      errors: string[];
+    }>;
+  }
+}
+
+it.each(['disabled', 'delayed'] as const)(
+  'S16: native fieldset rules govern shadow inputs in %s mode',
+  async (mode) => {
+    const expected = [
+      ...Array.from({ length: 4 }, () => ({ disabled: true, invalid: 'false', correction: null })),
+      { disabled: false, invalid: 'true', correction: 'Correct legend input' },
+      { disabled: false, invalid: 'true', correction: 'Correct legend checkbox' },
+    ];
+    expect(await commands.ssrFieldsets(mode)).toEqual({
+      first: expected,
+      upgraded: mode === 'delayed' ? expected : null,
       errors: [],
     });
   },
