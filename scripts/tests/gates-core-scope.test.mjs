@@ -281,6 +281,40 @@ test('native-affecting file changes keep Jest in the affected project set', asyn
   );
 });
 
+test('published guide and plugin edits invalidate and select the Elements size sweep', {
+  timeout: 30_000,
+}, () => {
+  const options = {
+    cwd: repository,
+    encoding: 'utf8',
+    env: { ...process.env, NX_DAEMON: 'false', NX_TUI: 'false' },
+  };
+  const project = '@kimen/elements';
+  const docs = [
+    'docs/guides/web-ssr.md',
+    'site/docs/src/content/docs/guides/react.mdx',
+    'plugins/kimen/skills/kimen-genui/references/react.md',
+  ];
+  assert.deepEqual(
+    docs.map((file) => {
+      const affected = JSON.parse(
+        execFileSync(
+          'pnpm',
+          ['exec', 'nx', 'show', 'projects', '--affected', `--files=${file}`, '--json'],
+          options,
+        ),
+      );
+      const input = spawnSync(
+        'pnpm',
+        ['exec', 'nx', 'show', 'target', 'inputs', `${project}:size`, '--check', file],
+        options,
+      );
+      return [file, affected.includes(project), input.status === 0];
+    }),
+    docs.map((file) => [file, true, true]),
+  );
+});
+
 test('the real Nx graph keeps native as a build dependent and excludes it from README verification', {
   timeout: 30_000,
 }, async (t) => {

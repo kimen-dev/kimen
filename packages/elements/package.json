@@ -119,6 +119,9 @@
           "default",
           "^default",
           "componentBudget",
+          "{workspaceRoot}/docs/**/*.{md,mdx}",
+          "{workspaceRoot}/plugins/kimen/**/*.{md,mdx}",
+          "{workspaceRoot}/site/docs/src/content/docs/**/*.{md,mdx}",
           "{workspaceRoot}/packages/catalog/src/generated/catalog-structure.ts",
           "{workspaceRoot}/specs/309-web-ssr-progressive-enhancement/baselines.json",
           "{workspaceRoot}/specs/309-web-ssr-progressive-enhancement/release-baseline.json"
