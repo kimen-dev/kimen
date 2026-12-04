@@ -59,6 +59,10 @@ app that wants a pre-selected option sets the SELECT's `value`.
 | `ki-select` | (default) | The `ki-option` choices, as children; document order is list order. The children are DATA — they never paint; the select renders them as popup rows (research D1). Options inserted/removed/mutated at runtime reconcile silently (S25, spec edge cases). |
 | `ki-option` | (default) | The option label — TEXT content in v1 (rich markup is not part of the v1 contract): the human-facing label shown in the popup and in the trigger when selected (S1), and the `value` fallback (FR-002). Mandatory for valid usage. |
 
+An option's HTML `lang` and `dir` apply to its popup row and selected label.
+Updates and removals are mirrored silently. Absent attributes inherit from
+the surrounding select (S33).
+
 No named slots in v1. The dropdown indicator is component-rendered (a
 part), not a slot (spec assumption; `start`/`end` trigger slots are
 post-v1 additive).

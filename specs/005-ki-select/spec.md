@@ -369,6 +369,13 @@ Feature: Select
     Then it exposes an expanded combobox and a listbox where "France" is marked selected
 
   # Family: form participation
+  # S33
+  Scenario: An option keeps its language and text direction
+    Given a Spanish select with an English option whose text direction is left to right
+    When the user chooses the English option
+    Then the option and its selected label expose English and left-to-right text
+    And the field label remains Spanish
+
   # S13
   Scenario: The select submits its value with the form
     Given a form containing a select named "country"
@@ -446,7 +453,7 @@ Feature: Select
 |---|---|---|
 | Core behavior | S1, S2, S3, S4, S5, S20, S25, S28, S32 | |
 | Keyboard path | S6, S7, S8, S9, S10, S21, S22, S23, S27 | |
-| Assistive-tech outcome | S11, S12 | |
+| Assistive-tech outcome | S11, S12, S33 | |
 | Form participation | S13, S14, S15, S16, S24 | |
 | Theming | S17, S18, S19, S29, S30, S31 | |
 

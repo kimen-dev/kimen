@@ -37,6 +37,7 @@ export type KiSelectSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 type RosterOption = SelectOptionRecord & {
   element: HTMLElement;
   id: string;
+  language: { lang?: string; dir?: string };
 };
 
 const listboxGap = (popup: HTMLElement): number =>
@@ -507,8 +508,10 @@ export class KiSelect {
     this.roster = options.map((element, index) => {
       const text = optionLabelText(element);
       const label = text.trim();
+      const lang = element.getAttribute('lang');
+      const dir = element.getAttribute('dir');
       this.mutationObserver?.observe(element, {
-        attributeFilter: ['value', 'disabled'],
+        attributeFilter: ['value', 'disabled', 'lang', 'dir'],
         attributes: true,
         characterData: true,
         childList: true,
@@ -518,6 +521,10 @@ export class KiSelect {
         element,
         id: `option-${String(index)}`,
         label,
+        language: {
+          ...(lang === null ? {} : { lang }),
+          ...(dir === null ? {} : { dir }),
+        },
         value: optionValue(childValue(element), text),
         disabled: childDisabled(element),
       };
@@ -742,6 +749,7 @@ export class KiSelect {
         id={option.id}
         part="option"
         role="option"
+        {...option.language}
         aria-selected={this.selectedIndex === index ? 'true' : 'false'}
         aria-disabled={option.disabled ? 'true' : null}
         data-highlighted={highlighted ? 'true' : null}
@@ -802,7 +810,12 @@ export class KiSelect {
           onClick={this.handleTriggerClick}
           onKeyDown={this.handleKeyDown}
         >
-          <span key="value" part="value" data-placeholder={selected ? null : 'true'}>
+          <span
+            key="value"
+            part="value"
+            {...selected?.language}
+            data-placeholder={selected ? null : 'true'}
+          >
             {displayValue}
           </span>
           <span key="indicator" part="indicator" aria-hidden="true" />

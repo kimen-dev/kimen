@@ -254,6 +254,7 @@ Feature: Native form composites expose mobile actions
 | S30 | Adapted | The modal list uses the select surface token. |
 | S31 | Adapted | A native token controls trigger minimum width. |
 | S32 | Not applicable | A native modal lays out the picker without browser anchors or overflow clipping. |
+| S33 | Not applicable | The native option contract has no per-option language or direction props. The platform supplies language and direction for the picker. |
 
 ### ki-option
 

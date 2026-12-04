@@ -25,6 +25,7 @@ type KiSelectElement = HTMLElement & {
 };
 
 const browserCommands = commands as unknown as {
+  ariaSnapshot: (selector: string) => Promise<string>;
   emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
   installClock: () => Promise<void>;
   pauseClock: () => Promise<void>;
@@ -643,6 +644,60 @@ describe('ki-select in a real browser', () => {
 
     await mountSelect('disabled');
     await expectAccessible(main());
+  });
+
+  it('S33 exposes localized option text and keeps its metadata on the committed value', async () => {
+    const root = document.documentElement;
+    const oldLanguage = root.lang;
+    root.lang = 'es';
+    try {
+      const el = await mountSelect(
+        '',
+        '<ki-option value="all" lang="en" dir="ltr">All countries</ki-option>' +
+          '<ki-option value="other" lang="" dir="auto">العربية / Spanish</ki-option>',
+      );
+      el.setAttribute('label', 'País');
+      trigger(el).focus();
+      await userEvent.keyboard('{ArrowDown}');
+      await expect
+        .poll(() => browserCommands.ariaSnapshot('ki-select'))
+        .toContain('option "All countries"');
+      const option = rowAt(el, 0);
+      const mixed = rowAt(el, 1);
+      expect(option.lang).toBe('en');
+      expect(option.dir).toBe('ltr');
+      expect(mixed.getAttribute('lang')).toBe('');
+      expect(mixed.dir).toBe('auto');
+      expect(getComputedStyle(mixed).direction).toBe('rtl');
+
+      await userEvent.keyboard('{Enter}');
+      await expect.poll(() => valueText(el)).toBe('All countries');
+      expect(await browserCommands.ariaSnapshot('ki-select')).toContain('combobox "País"');
+      const label = el.shadowRoot?.querySelector('[part="value"]');
+      expect(label?.getAttribute('lang')).toBe('en');
+      expect(label?.getAttribute('dir')).toBe('ltr');
+      expect(trigger(el).hasAttribute('lang')).toBe(false);
+
+      const authored = el.querySelector('ki-option[value="all"]');
+      if (!authored || !label) throw new Error('missing selected label');
+      authored.setAttribute('lang', 'ar');
+      authored.setAttribute('dir', 'rtl');
+      await expect.poll(() => label.getAttribute('lang')).toBe('ar');
+      expect(getComputedStyle(label).direction).toBe('rtl');
+      expect(rowAt(el, 0).lang).toBe('ar');
+      authored.removeAttribute('lang');
+      authored.removeAttribute('dir');
+      await expect.poll(() => label.hasAttribute('lang')).toBe(false);
+      expect(label.hasAttribute('dir')).toBe(false);
+      expect(getComputedStyle(label).direction).toBe('ltr');
+      expect(rowAt(el, 0).hasAttribute('lang')).toBe(false);
+      expect(rowAt(el, 0).hasAttribute('dir')).toBe(false);
+      expect(el.value).toBe('all');
+    } finally {
+      if (oldLanguage) root.lang = oldLanguage;
+      else root.removeAttribute('lang');
+      cleanup();
+    }
   });
 
   it('S6 S7 opens from keyboard with aria-activedescendant in the same shadow scope', async () => {
