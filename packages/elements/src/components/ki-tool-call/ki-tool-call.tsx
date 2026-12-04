@@ -1,4 +1,4 @@
-import { Component, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
 
 import '../../../icons/chevron-down.js';
 import '../../../icons/wrench.js';
@@ -36,6 +36,8 @@ type KiToolCallStatus = KiToolCall['status'];
  */
 @Component({ tag: 'ki-tool-call', styleUrl: 'ki-tool-call.css', shadow: true })
 export class KiToolCall {
+  @Element() private host!: HTMLElement;
+
   /** Tool identifier, such as search_docs, displayed in monospace. */
   @Prop() name!: string;
 
@@ -109,6 +111,10 @@ export class KiToolCall {
   @State() private populatedSlots = new Set<string>();
   private details: HTMLDetailsElement | undefined;
 
+  connectedCallback(): void {
+    this.reconcileSlots();
+  }
+
   @Watch('open')
   protected syncExpansion(): void {
     const expanded = this.expanded;
@@ -163,15 +169,21 @@ export class KiToolCall {
 
   private readonly syncSlot = (event: Event): void => {
     const slot = event.currentTarget as HTMLSlotElement;
-    if (!slot.isConnected) return;
-    const occupied = slot.assignedElements().length > 0;
-    if (occupied === this.populatedSlots.has(slot.name)) return;
-
-    const slots = new Set(this.populatedSlots);
-    if (occupied) slots.add(slot.name);
-    else slots.delete(slot.name);
-    this.populatedSlots = slots;
+    if (slot.getRootNode() === this.host.shadowRoot) this.reconcileSlots();
   };
+
+  private reconcileSlots(): void {
+    const occupied = new Set<string>();
+    for (const slot of this.host.shadowRoot?.querySelectorAll('slot') ?? []) {
+      if (slot.assignedElements().length > 0) occupied.add(slot.name);
+    }
+    if (
+      occupied.size !== this.populatedSlots.size ||
+      [...occupied].some((name) => !this.populatedSlots.has(name))
+    ) {
+      this.populatedSlots = occupied;
+    }
+  }
 
   private readonly requestRetry = (): void => {
     if (canRetryToolCall(this.status, this.retryable)) this.kiToolRetry.emit({ name: this.name });

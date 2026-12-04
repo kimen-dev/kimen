@@ -460,6 +460,29 @@ it('S18 skips the empty passive row in tab order and restores the disclosure for
   await expect.poll(() => host.shadowRoot?.querySelector('details, summary, .chevron')).toBeNull();
 });
 
+it.each([true, false])(
+  'S18 reconciles output added while the call is detached (passive=%s)',
+  async (passive) => {
+    fixture.innerHTML = `<ki-tool-call name="search_docs" status="done" open ${passive ? 'passive' : ''}></ki-tool-call>`;
+    const host = tool();
+    await expect.element(page.getByText('Done', { exact: true })).toBeVisible();
+    const slot = host.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="output"]');
+    if (!slot) throw new Error('Missing output slot');
+
+    host.remove();
+    const output = document.createElement('p');
+    output.slot = 'output';
+    output.textContent = 'Output added while detached';
+    host.append(output);
+    await expect.poll(() => slot.assignedElements()).toEqual([output]);
+    await settleFrames(2);
+    fixture.append(host);
+
+    await expect.poll(() => host.shadowRoot?.querySelector('details')?.open).toBe(true);
+    await expect.element(page.getByText('Output added while detached')).toBeVisible();
+  },
+);
+
 it('S19 discloses a slotted error only when a passive call fails', async () => {
   fixture.innerHTML =
     '<ki-tool-call name="search_docs" status="running" passive><p slot="error">Unavailable</p></ki-tool-call>';
