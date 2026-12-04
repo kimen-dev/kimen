@@ -1,4 +1,4 @@
-import { cp, mkdir, mkdtemp, realpath, symlink } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, symlink } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -7,22 +7,31 @@ import { fileURLToPath } from 'node:url';
 import { tokenStylesheets } from '@kimen/elements/hydrate';
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
-const require = createRequire(import.meta.url);
-if (!process.argv[2]) throw new Error('Pass the directory of the installed Next package');
-const nextPackage = resolve(process.argv[2]);
-await realpath(join(nextPackage, 'dist/bin/next'));
+const source = join(packageRoot, 'tests/fixtures/next');
+const require = createRequire(join(source, 'package.json'));
+const dependencies = ['next', 'react', 'react-dom'].map((name) => {
+  try {
+    return [name, dirname(require.resolve(`${name}/package.json`))];
+  } catch (error) {
+    throw new Error(
+      `Missing ${name} in the Next browser fixture. Run pnpm install --offline --frozen-lockfile from the workspace root.`,
+      { cause: error },
+    );
+  }
+});
 
 const fixture = await mkdtemp(join(tmpdir(), 'kimen-next-fixture-'));
 const modules = join(fixture, 'node_modules');
-await cp(join(packageRoot, 'tests/fixtures/next'), fixture, { recursive: true });
-await mkdir(join(modules, '@kimen'), { recursive: true });
+await Promise.all([
+  ...['app', 'next.config.mjs', 'package.json'].map((file) =>
+    cp(join(source, file), join(fixture, file), { recursive: true }),
+  ),
+  mkdir(join(modules, '@kimen'), { recursive: true }),
+]);
 await Promise.all([
   symlink(packageRoot, join(modules, '@kimen/react'), 'dir'),
   symlink(resolve(packageRoot, '../elements'), join(modules, '@kimen/elements'), 'dir'),
-  symlink(nextPackage, join(modules, 'next'), 'dir'),
-  ...['react', 'react-dom'].map((name) =>
-    symlink(dirname(require.resolve(`${name}/package.json`)), join(modules, name), 'dir'),
-  ),
+  ...dependencies.map(([name, directory]) => symlink(directory, join(modules, name), 'dir')),
 ]);
 const tokens = join(fixture, 'public/tokens');
 await mkdir(tokens, { recursive: true });

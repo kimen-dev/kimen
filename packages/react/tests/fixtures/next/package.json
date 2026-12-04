@@ -1,4 +1,10 @@
 {
+  "name": "@kimen/next-browser-fixture",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
 }

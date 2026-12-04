@@ -1,5 +1,6 @@
 packages:
   - 'packages/*'
+  - 'packages/react/tests/fixtures/next'
   - 'tools/*'
   - 'site/docs'
 # Transitive dependencies may not be installed from exotic/untrusted sources.
