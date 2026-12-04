@@ -16,7 +16,8 @@ it.each([
   ['./ki-icon', 800],
   ['./ki-icon-button', 3_108],
   ['./ki-indicator', 1_200],
-  ['./ki-link', 2_381],
+  // Pagination observes links created by independently committed slots. 2,383 B gzip + 64 B.
+  ['./ki-link', 2_447],
   ['./ki-skeleton', 1_625],
   ['./ki-source', 3_921],
   ['./ki-sources', 5_460],
