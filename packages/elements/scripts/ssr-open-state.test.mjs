@@ -140,3 +140,9 @@ test('S16: a carousel counts authored slides without measuring them on the serve
   assert.deepEqual([...calls], []);
   assert.match(html, /aria-label="Slide position, 1 \/ 2"/u);
 });
+
+test('S19: a disabled menu item has a disabled native button before upgrade', async () => {
+  const page = await firstPaint('<ki-menu-item disabled>Unavailable</ki-menu-item>', modes[0]);
+  const button = surface(page.querySelector('ki-menu-item')).querySelector('button');
+  assert.equal(button.hasAttribute('disabled'), true);
+});
