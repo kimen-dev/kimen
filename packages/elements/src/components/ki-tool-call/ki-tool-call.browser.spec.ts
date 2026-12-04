@@ -434,16 +434,19 @@ it('S17 keeps initial, automatic and programmatic expansion silent', async () =>
   }
 });
 
-it('S18 skips the empty passive row in tab order and restores the disclosure for late output', async () => {
+it('S18 skips the passive row in tab order and keeps focus when the disclosure disappears', async () => {
+  // Explicit stops keep fixture buttons in macOS WebKit’s Tab order.
   fixture.innerHTML =
-    '<button>Previous</button><ki-tool-call name="search_docs" status="done" passive></ki-tool-call>' +
-    '<button>Next</button>';
+    '<button tabindex="0">Previous</button>' +
+    '<ki-tool-call name="search_docs" status="done" passive></ki-tool-call>' +
+    '<button tabindex="0">Next</button>';
   const host = tool();
+  const next = page.getByRole('button', { name: 'Next' });
   await expect.element(page.getByText('Done', { exact: true })).toBeVisible();
   expect(host.shadowRoot?.querySelector('details, summary, .chevron')).toBeNull();
   page.getByRole('button', { name: 'Previous' }).element().focus();
   await userEvent.tab();
-  await expect.element(page.getByRole('button', { name: 'Next' })).toHaveFocus();
+  await expect.element(next).toHaveFocus();
   await expectAccessible(fixture);
 
   const output = document.createElement('p');
@@ -453,11 +456,16 @@ it('S18 skips the empty passive row in tab order and restores the disclosure for
   await expect
     .poll(() => host.shadowRoot?.querySelector('details'))
     .toBeInstanceOf(HTMLDetailsElement);
-  await userEvent.click(summary());
+  summary().focus();
+  await userEvent.keyboard('{Enter}');
   await expect.element(page.getByText('Late matches')).toBeVisible();
 
   output.remove();
   await expect.poll(() => host.shadowRoot?.querySelector('details, summary, .chevron')).toBeNull();
+  expect(host.shadowRoot?.activeElement).toBe(summary());
+  expect(summary().tabIndex).toBe(-1);
+  await userEvent.tab();
+  await expect.element(next).toHaveFocus();
 });
 
 it.each([true, false])(

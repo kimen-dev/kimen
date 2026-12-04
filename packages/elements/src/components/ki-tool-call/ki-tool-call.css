@@ -125,7 +125,7 @@ details:not([open]) > [part="body"] {
   cursor: pointer;
 }
 
-summary:focus-visible,
+[part="summary"]:focus-visible,
 [part="retry"]:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
@@ -154,7 +154,7 @@ summary:focus-visible,
     border-color: CanvasText;
   }
 
-  summary:focus-visible,
+  [part="summary"]:focus-visible,
   [part="retry"]:focus-visible {
     outline-color: CanvasText;
   }

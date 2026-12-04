@@ -155,6 +155,10 @@ export class KiToolCall {
     this.syncExpansion();
   };
 
+  private readonly focusPassiveSummary = (element?: HTMLElement): void => {
+    element?.focus({ preventScroll: true });
+  };
+
   private readonly activateSummary = (event: Event): void => {
     const details = this.details;
     if (event.defaultPrevented || !details) return;
@@ -212,7 +216,12 @@ export class KiToolCall {
     const interactive = !this.passive || hasContent;
     const Surface = interactive ? 'details' : 'div';
     const Summary = interactive ? 'summary' : 'div';
-    const summaryProps = interactive ? { tabindex: '0', onClick: this.activateSummary } : {};
+    const summaryProps = interactive
+      ? { tabindex: '0', onClick: this.activateSummary }
+      : {
+          tabindex: '-1',
+          ...(this.details?.matches(':focus-within') && { ref: this.focusPassiveSummary }),
+        };
     return (
       <Surface key="disclosure" part="disclosure" ref={this.connectDetails}>
         <Summary key="summary" part="summary" {...summaryProps}>
