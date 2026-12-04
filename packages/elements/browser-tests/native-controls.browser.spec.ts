@@ -536,16 +536,21 @@ it('S11 blocks an invalid submission and leaves the authored error visible', asy
   });
   const region = mount();
   setContrastContext(region, 'onmars', 'light', 'default');
-  const expected = document.createElement('span');
-  expected.style.color = 'var(--ki-text-danger-high-em)';
-  expected.style.backgroundColor = 'var(--ki-input-invalid-bg)';
-  region.append(expected);
-  const errorPaint = getComputedStyle(expected);
-  expect(result.beforePaint?.border).not.toBe(errorPaint.color);
-  expect(result.beforePaint?.fill).not.toBe(errorPaint.backgroundColor);
+  const rest = document.createElement('span');
+  rest.style.color = 'var(--ki-input-rest-border)';
+  rest.style.backgroundColor = 'var(--ki-input-rest-bg)';
+  const invalid = document.createElement('span');
+  invalid.style.color = 'var(--ki-text-danger-high-em)';
+  invalid.style.backgroundColor = 'var(--ki-input-invalid-bg)';
+  region.append(rest, invalid);
+  const restPaint = getComputedStyle(rest);
+  const errorPaint = getComputedStyle(invalid);
   expect(result.beforePaint?.borderWidth).toBeGreaterThan(0);
+  expect(result.beforePaint?.border).toBe(restPaint.color);
+  expect(result.beforePaint?.fill).toBe(restPaint.backgroundColor);
   expect(result.afterPaint?.borderWidth).toBeGreaterThan(0);
   expect(result.afterPaint?.border).toBe(errorPaint.color);
+  expect(result.afterPaint?.border).not.toBe(result.beforePaint?.border);
   expect(result.afterPaint?.fill).toBe(errorPaint.backgroundColor);
 
   expect(select(region, '#notes-error')).toBeVisible();
