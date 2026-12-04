@@ -7,7 +7,13 @@ import { Animated, Platform } from 'react-native';
 import { KiAlert } from '@kimen/react-native/ki-alert';
 import { KiDialog } from '@kimen/react-native/ki-dialog';
 import type { KiDialogCloseDetail } from '@kimen/react-native/ki-dialog';
-import { action, modal, modalContainer, overlayTests } from './overlay-support.js';
+import {
+  action,
+  mockJavaScriptAnimations,
+  modal,
+  modalContainer,
+  overlayTests,
+} from './overlay-support.js';
 
 const { renderOverlay, overlayTheme } = overlayTests('ki-alert', 'ki-dialog');
 
@@ -35,10 +41,56 @@ it('S19 does not announce a native dialog until it receives onShow', async () =>
   expect(confirm).toHaveBeenCalledTimes(1);
 });
 
-it.each([false, true])(
-  'S8 restores a lone iOS opening when onShow is late (after a frame: %s)',
-  async (afterFrame) => {
+it.each(['confirm then close', 'close then confirm'] as const)(
+  'S19 S25 queues %s requested from the native opening callback',
+  async (order) => {
     jest.useFakeTimers();
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const events: string[] = [];
+    const initialFocus = jest.fn();
+    await renderOverlay(
+      <KiDialog
+        heading="Archive"
+        open
+        confirmLabel="Apply"
+        initialFocus={initialFocus}
+        onKiOpen={() => {
+          events.push('open');
+          if (order === 'close then confirm') {
+            close();
+            confirm();
+          } else {
+            confirm();
+            close();
+          }
+          events.push('announced');
+        }}
+        onKiConfirm={() => events.push('confirm')}
+        onKiClose={() => events.push('close')}
+      />,
+    );
+    const confirm = action('Apply').props.onAccessibilityTap as () => void;
+    const close = action('Close').props.onAccessibilityTap as () => void;
+    await fireEvent(modal(), 'show');
+    await act(() => jest.runOnlyPendingTimersAsync());
+    expect(events).toEqual(
+      order === 'close then confirm'
+        ? ['open', 'announced', 'close']
+        : ['open', 'announced', 'confirm', 'close'],
+    );
+    expect(initialFocus).not.toHaveBeenCalled();
+  },
+);
+
+it.each([
+  [false, false],
+  [false, true],
+  [true, false],
+  [true, true],
+])(
+  'S8 restores a lone iOS opening without entering an exiting modal (motion: %s, after a frame: %s)',
+  async (motion, afterFrame) => {
+    const timing = mockJavaScriptAnimations();
     jest.replaceProperty(Platform, 'OS', 'ios');
     const restore = jest.fn();
     const opened = jest.fn();
@@ -54,13 +106,18 @@ it.each([false, true])(
         restoreFocus={restore}
       />
     );
-    const view = await renderOverlay(sample(true));
+    const settings = { motion };
+    const view = await renderOverlay(sample(true), settings);
     const show = modal().props.onShow as () => void;
     const dismiss = modal().props.onDismiss as () => void;
-    await view.rerender(overlayTheme(sample(false)));
+    await view.rerender(overlayTheme(sample(false), settings));
+    if (motion) expect(modalContainer().props.accessibilityElementsHidden).toBe(true);
     if (afterFrame) await act(() => jest.advanceTimersByTimeAsync(17));
 
     await act(show);
+    expect(initialFocus).not.toHaveBeenCalled();
+    const exitDuration = timing.mock.lastCall?.[1].duration ?? 0;
+    await act(() => jest.advanceTimersByTimeAsync(exitDuration + 17));
     await act(dismiss);
     await act(dismiss);
     expect(restore).toHaveBeenCalledTimes(1);

@@ -930,6 +930,16 @@ const OVERLAY_STYLE_TRACKING_SHARED_DELTAS = {
   mcpServer: { brotli: 156 },
 };
 
+// The modal presentation queue measures 480,377 B gzip for MCP Apps,
+// 1,053,039 B gzip and 760,581 B Brotli for MCP startup, and 51,707 B /
+// 63,565 B Brotli for the ten-component pages. Keep 64 B above each.
+const DIALOG_PRESENTATION_QUEUE_SHARED_DELTAS = {
+  mcpApps: { gzip: 85 },
+  mcpServer: { gzip: 103, brotli: 211 },
+  pages: { tenComponents: 107 },
+  fullSheetPages: { tenComponents: 107 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1020,6 +1030,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SSR_DOCUMENTED_EXAMPLES_SHARED_DELTAS,
     DIALOG_CONFIRMED_PRESENTATION_SHARED_DELTAS,
     OVERLAY_STYLE_TRACKING_SHARED_DELTAS,
+    DIALOG_PRESENTATION_QUEUE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

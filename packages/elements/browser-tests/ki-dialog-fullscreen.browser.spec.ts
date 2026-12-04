@@ -19,7 +19,11 @@ const confirm = () => page.getByRole('button', { name: 'Save' });
 const dismiss = () => page.getByRole('button', { name: 'Discard and close' });
 const trigger = () => page.getByRole('button', { name: 'Add event' });
 
-type TestDialog = HTMLElement & { open: boolean; show: () => Promise<void> };
+type TestDialog = HTMLElement & {
+  open: boolean;
+  show: () => Promise<void>;
+  close: () => Promise<void>;
+};
 
 beforeAll(() => {
   defineKiButton();
@@ -213,6 +217,70 @@ it.each([
       reason,
     });
     await expect.element(modal()).toBeVisible();
+  },
+);
+
+it('S19 S25 announces the opening before processing Confirm from autofocus', async () => {
+  const dialog = mount('always', 'Save');
+  const field = dialog.querySelector('input');
+  if (!field) throw new Error('Missing autofocus field');
+  field.autofocus = true;
+  const saveButton = () => dialog.shadowRoot?.querySelector<HTMLElement>('[data-confirm]');
+  await expect.poll(saveButton).toBeTruthy();
+  field.addEventListener('focus', () => saveButton()?.click(), { once: true });
+
+  const events: string[] = [];
+  let openingId: number | undefined;
+  const save = vi.fn();
+  dialog.addEventListener('ki-open', (event) => {
+    openingId = (event as CustomEvent<{ openingId: number }>).detail.openingId;
+    events.push('open');
+  });
+  dialog.addEventListener('ki-confirm', () => {
+    events.push('confirm');
+    if (openingId !== undefined) save(openingId);
+  });
+
+  await dialog.show();
+  expect(events).toEqual(['open', 'confirm']);
+  expect(save.mock.calls).toEqual([[openingId]]);
+});
+
+it.each([
+  ['confirm then close', false, ['open', 'confirm', 'close']],
+  ['close then confirm', false, ['open', 'close']],
+  ['confirm then close', true, []],
+  ['close then confirm', true, []],
+] as const)(
+  'S25 handles %s during opening beforetoggle (veto: %s)',
+  async (order, veto, expected) => {
+    const dialog = mount('always', 'Save');
+    await expect.poll(() => dialog.shadowRoot?.querySelector('[data-confirm]')).toBeTruthy();
+    const modal = part(dialog, 'dialog');
+    const events: string[] = [];
+    dialog.addEventListener('ki-open', () => events.push('open'));
+    dialog.addEventListener('ki-confirm', () => events.push('confirm'));
+    dialog.addEventListener('ki-close', () => events.push('close'));
+    modal.addEventListener(
+      'beforetoggle',
+      (event) => {
+        if (veto) event.preventDefault();
+        const confirm = () =>
+          dialog.shadowRoot?.querySelector<HTMLElement>('[data-confirm]')?.click();
+        if (order === 'close then confirm') {
+          void dialog.close();
+          confirm();
+        } else {
+          confirm();
+          void dialog.close();
+        }
+      },
+      { once: true },
+    );
+
+    await dialog.show();
+    expect(modal.matches(':modal')).toBe(false);
+    await expect.poll(() => events).toEqual(expected);
   },
 );
 

@@ -3,6 +3,8 @@ import type { ComponentRef, RefObject } from 'react';
 import { AccessibilityInfo, Platform, findNodeHandle } from 'react-native';
 import type { View } from 'react-native';
 
+import { nativePresentations } from './overlay-presentation-queue.js';
+
 export type OverlayFocusTarget = ComponentRef<typeof View>;
 export type OverlayOpenerRef = RefObject<OverlayFocusTarget | null>;
 
@@ -68,6 +70,7 @@ export function useOverlayFocus({
   retained: readonly number[];
 } {
   const target = useRef<OverlayFocusTarget>(null);
+  const [shownId, setShownId] = useState<number>();
   const active = useRef<Presentation | null>(null);
   const [retained, setRetained] = useState<readonly number[]>([]);
   const latest = useRef<Presentation | null>(null);
@@ -151,10 +154,11 @@ export function useOverlayFocus({
     }
     const presentation = active.current;
     presentation.onShow = onShow;
-    enter(presentation);
+    if (shownId === presentation.id) enter(presentation);
   }, [
     present,
     presentationId,
+    shownId,
     moveFocus,
     openerRef,
     restoreFocus,
@@ -182,11 +186,14 @@ export function useOverlayFocus({
     target,
     retained,
     show: (id) => {
-      const presentation = latest.current;
-      if (presentation?.id !== id || presentation.phase !== 'presenting') return;
-      presentation.phase = 'shown';
-      presentation.onShow?.();
-      if (active.current === presentation) enter(presentation);
+      nativePresentations.run(() => {
+        const presentation = latest.current;
+        if (presentation?.id !== id || presentation.phase !== 'presenting') return;
+        presentation.phase = 'shown';
+        presentation.onShow?.();
+        // Focus from the committed render after the host has handled the announcement.
+        if (active.current === presentation) setShownId(id);
+      });
     },
     dismiss: (id) => {
       const index = pending.current.findIndex(({ presentation }) => presentation.id === id);

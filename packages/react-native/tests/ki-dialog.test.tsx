@@ -27,6 +27,7 @@ it.each(['Confirm', 'Close', 'Escape'] as const)(
   async (queuedAction) => {
     const savedA = jest.fn();
     const savedB = jest.fn();
+    const opened = jest.fn();
     const onKiRequestClose = jest.fn<() => void>();
     const dialog = (open: boolean, decision: string, onKiConfirm: () => void) => (
       <KiDialog
@@ -34,6 +35,7 @@ it.each(['Confirm', 'Close', 'Escape'] as const)(
         fullscreen="always"
         heading={decision}
         confirmLabel="Confirm"
+        onKiOpen={opened}
         onKiConfirm={onKiConfirm}
         onKiRequestClose={onKiRequestClose}
       />
@@ -47,12 +49,13 @@ it.each(['Confirm', 'Close', 'Escape'] as const)(
     ) as () => void;
     await view.rerender(overlayTheme(dialog(false, 'Decision A', savedA)));
     await view.rerender(overlayTheme(dialog(true, 'Decision B', savedB)));
+    await fireEvent(modal(), 'show');
+    expect(opened.mock.calls).toEqual([[{ openingId: 1 }], [{ openingId: 2 }]]);
     await act(queued);
 
     expect(savedA).not.toHaveBeenCalled();
     expect(onKiRequestClose).not.toHaveBeenCalled();
     expect(screen.getByText('Decision B')).toBeOnTheScreen();
-    await fireEvent(modal(), 'show');
     await fireEvent.press(action('Confirm'));
     expect(savedB).toHaveBeenCalledTimes(1);
   },

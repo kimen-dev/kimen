@@ -244,6 +244,14 @@ Feature: Dialog
     Then only decision B is saved, exactly once
     And the Escape notification carries the ID announced when decision A opened
 
+  # S25
+  Scenario: Requests during presentation wait for the presentation to settle
+    Given a dialog is being presented
+    When a presentation callback requests Confirm, Close, or another modal
+    Then the original dialog announces its opening once if the platform presented it
+    And requests run in order, discarding actions for a closing or unpresented opening
+    And another modal opens above it and owns its keyboard cycle
+
   # S17
   Scenario Outline: Boolean attributes read consistently from markup and script
     Given a dialog
@@ -367,7 +375,7 @@ Feature: Dialog
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S15, S17, S19 | |
+| Core behavior | S1, S2, S3, S4, S5, S15, S17, S19, S25 | |
 | Keyboard path | S6, S7, S8, S21, S22, S23, S24 | |
 | Assistive-tech outcome | S9, S10, S20 | |
 | Form participation | | N/A — ki-dialog is not a form control and carries no name/value; the charter's form-associated set for this batch is input, textarea, select, checkbox, radio-group and switch. Forms compose inside the dialog's slots and keep their native behavior untouched. |

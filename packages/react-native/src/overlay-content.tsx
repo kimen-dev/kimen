@@ -70,7 +70,6 @@ export function OverlayAction({
     >
       {children ?? (
         <Text
-          numberOfLines={maxWidth === undefined ? undefined : 2}
           style={{
             color,
             fontSize: tokens['ki-typography-size-body'],

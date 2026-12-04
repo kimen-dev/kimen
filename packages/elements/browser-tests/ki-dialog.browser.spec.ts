@@ -33,6 +33,7 @@ const STYLE_ID = 'ki-dialog-browser-token-style';
 const MATERIAL3_STYLE_ID = 'ki-dialog-browser-material3-token-style';
 const browserCommands = commands as unknown as {
   emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
+  accessibilityTree: () => Promise<{ role: string; name: string; focused: boolean }[] | null>;
 };
 beforeAll(() => {
   defineCustomElement();
@@ -788,6 +789,89 @@ describe('ki-dialog in a real browser', () => {
     await expect.poll(() => closed).toEqual([1]);
   });
 
+  it.each([
+    ['close()', false],
+    ['open=false', false],
+    ['close()', true],
+  ] as const)(
+    'S1 S19 S25 drains requests made during beforetoggle (%s, veto: %s)',
+    async (close, veto) => {
+      cleanup();
+      const el = await mountDialog();
+      const dialog = internalDialog(el);
+      const events: [string, number][] = [];
+      el.addEventListener('ki-open', (event) => {
+        expect(el.open).toBe(true);
+        expect(dialog.matches(':modal')).toBe(true);
+        events.push(['open', (event as KiOpenEvent).detail.openingId]);
+      });
+      el.addEventListener('ki-close', (event) => {
+        events.push(['close', (event as KiCloseEvent).detail.openingId]);
+      });
+      dialog.addEventListener(
+        'beforetoggle',
+        (event) => {
+          if (veto) event.preventDefault();
+          if (close === 'close()') void el.close();
+          else el.open = false;
+        },
+        { once: true },
+      );
+
+      await el.show();
+      expect(dialog.matches(':modal')).toBe(false);
+      expect(el.open).toBe(false);
+
+      await el.show();
+      expect(dialog.matches(':modal')).toBe(true);
+      await el.close();
+      await expect
+        .poll(() => events)
+        .toEqual(
+          veto
+            ? [
+                ['open', 1],
+                ['close', 1],
+              ]
+            : [
+                ['open', 1],
+                ['open', 2],
+                ['close', 1],
+                ['close', 2],
+              ],
+        );
+    },
+  );
+
+  it('S25 runs reentrant close and show-modal commands in arrival order', async () => {
+    cleanup();
+    const el = await mountDialog();
+    const dialog = internalDialog(el);
+    const opened: number[] = [];
+    const closed: KiCloseEvent['detail'][] = [];
+    el.addEventListener('ki-open', (event) => {
+      opened.push((event as KiOpenEvent).detail.openingId);
+    });
+    el.addEventListener('ki-close', (event) => {
+      closed.push((event as KiCloseEvent).detail);
+    });
+    dialog.addEventListener(
+      'beforetoggle',
+      () => {
+        for (const command of ['close', 'show-modal']) {
+          el.dispatchEvent(Object.assign(new Event('command', { cancelable: true }), { command }));
+        }
+      },
+      { once: true },
+    );
+
+    await el.show();
+    expect(opened).toEqual([1, 2]);
+    expect(el.open && dialog.matches(':modal')).toBe(true);
+    await expect.poll(() => closed).toEqual([{ openingId: 1, reason: 'command' }]);
+    await el.close();
+  });
+
   it.each(['host', 'native'] as const)(
     'S19 announces both openings when autofocus closes A through %s',
     async (path) => {
@@ -1039,24 +1123,49 @@ describe('ki-dialog in a real browser', () => {
     await expect.poll(() => activeElementDeep()).toBe(target);
   }
 
-  it('S7 wraps both ways in a dialog opened during another modal’s autofocus', async () => {
-    cleanup();
-    const outer = await mountDialog({}, document.body, '<button autofocus>Open details</button>');
-    const inner = await mountDialog(
-      {},
-      outer,
-      '<button tabindex="0">First</button><button tabindex="0">Last</button>',
-    );
-    requireEl(outer, 'button').addEventListener('focus', () => void inner.show(), { once: true });
+  it.each(['autofocus', 'beforetoggle'] as const)(
+    'S7 S25 presents a dialog requested during another modal’s %s on top and wraps both ways',
+    async (reentry) => {
+      cleanup();
+      const outer = await mountDialog(
+        {},
+        document.body,
+        '<button tabindex="0" autofocus>Open details</button><button tabindex="0">Finish</button>',
+      );
+      const inner = await mountDialog(
+        {},
+        outer,
+        '<button tabindex="0">First</button><button tabindex="0">Last</button>',
+      );
+      const order: string[] = [];
+      outer.addEventListener('ki-open', (event) => {
+        if (event.target === outer) order.push('outer');
+      });
+      inner.addEventListener('ki-open', () => order.push('inner'));
+      const duringPresentation = () => void inner.show();
+      if (reentry === 'autofocus') {
+        requireEl(outer, 'button').addEventListener('focus', duringPresentation, { once: true });
+      } else {
+        internalDialog(outer).addEventListener('beforetoggle', duringPresentation, { once: true });
+      }
 
-    await outer.show();
-    await expect.poll(() => internalDialog(inner).matches(':modal')).toBe(true);
-    const first = requireEl(inner, 'button:first-child');
-    const last = requireEl(inner, 'button:last-child');
-    last.focus();
-    await tabTo(first);
-    await tabTo(last, true);
-  });
+      await outer.show();
+      await expect.poll(() => internalDialog(inner).matches(':modal')).toBe(true);
+      expect(order).toEqual(['outer', 'inner']);
+      const first = requireEl(inner, 'button:first-child');
+      const last = requireEl(inner, 'button:last-child');
+      last.focus();
+      await tabTo(first);
+      await tabTo(last, true);
+
+      await inner.close();
+      const opener = requireEl(outer, 'button:first-child');
+      const finish = requireEl(outer, 'button:nth-of-type(2)');
+      finish.focus();
+      await tabTo(opener);
+      await tabTo(finish, true);
+    },
+  );
 
   it.each([true, false])(
     'S7 wraps across an inline SVG link (link first: %s)',
@@ -1135,6 +1244,34 @@ describe('ki-dialog in a real browser', () => {
     await tabTo(last, true);
   });
 
+  async function traverseMediaControls(player: HTMLMediaElement, backward: boolean): Promise<void> {
+    const focusedControl = (nodes: Awaited<ReturnType<typeof browserCommands.accessibilityTree>>) =>
+      nodes?.find(({ focused, role }) => focused && /^(button|slider|toggleButton)$/u.test(role));
+    const tree = await browserCommands.accessibilityTree();
+    const entry = focusedControl(tree);
+    let visitedControl = false;
+
+    for (let step = 0; step < 20 && activeElementDeep() === player; step++) {
+      if (!visitedControl && tree && step > 0) {
+        const control = focusedControl(await browserCommands.accessibilityTree());
+        visitedControl = Boolean(
+          control && (control.name !== entry?.name || control.role !== entry.role),
+        );
+      } else if (!visitedControl && !tree && step > 0) {
+        // Firefox and WebKit do not expose focused UA shadow nodes to the
+        // harness. A keyboard-operated play or seek is the observable witness.
+        player.pause();
+        player.currentTime = 0;
+        await userEvent.keyboard('{ArrowRight}');
+        if (player.currentTime === 0) await userEvent.keyboard(' ');
+        visitedControl = !player.paused || player.currentTime > 0;
+        player.pause();
+      }
+      await userEvent.tab({ shift: backward });
+    }
+    expect(visitedControl, 'Tab reaches an operable native media control').toBe(true);
+  }
+
   it.each(['audio', 'video'] as const)(
     'S23 traverses native %s controls on either edge in both directions',
     async (tag) => {
@@ -1151,11 +1288,12 @@ describe('ki-dialog in a real browser', () => {
           document.body,
           leading ? playerMarkup + actionMarkup : actionMarkup + playerMarkup,
         );
-        const player = requireEl(el, tag);
+        const player = el.querySelector(tag);
+        if (!player) throw new Error('Missing native player');
         const action = requireEl(el, 'button');
         await openDialog(el);
         await waitFor(
-          () => (player as HTMLMediaElement).readyState >= HTMLMediaElement.HAVE_METADATA,
+          () => player.readyState >= HTMLMediaElement.HAVE_METADATA,
           'native media controls have loaded',
         );
 
@@ -1171,14 +1309,7 @@ describe('ki-dialog in a real browser', () => {
           );
           await tabTo(player, backward);
           expect(defaultTab).toBe(true);
-          // A real Tab must reach another stop retargeted to the same player.
-          // Reaching Details here would allow a focus wrap to skip its controls.
-          await tabTo(player, backward);
-          // Engines expose different numbers of internal stops. None may
-          // send focus to the page or browser chrome before reaching Details.
-          for (let step = 0; step < 20 && activeElementDeep() === player; step++) {
-            await userEvent.tab({ shift: backward });
-          }
+          await traverseMediaControls(player, backward);
           expect(activeElementDeep()).toBe(action);
         }
         await el.close();
