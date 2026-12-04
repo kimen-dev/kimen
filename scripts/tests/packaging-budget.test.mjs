@@ -542,3 +542,15 @@ test('size budget derivation fails closed on orphaned or partial groups', () => 
     /unknown.*ki-missing/iu,
   );
 });
+
+test('S15: Elements size checks the built SSR output without rebuilding the probe or packing', async () => {
+  const elements = JSON.parse(
+    await readFile(join(workspaceRoot, 'packages/elements/package.json')),
+  );
+  const size = elements.scripts.size;
+  assert.match(size, /node --test scripts\/ssr-built\.test\.mjs/u);
+  assert.match(size, /ssr-process\.test\.mjs/u);
+  assert.match(size, /ssr-route-budget\.test\.mjs/u);
+  assert.match(size, /node scripts\/ssr-size\.mjs/u);
+  assert.doesNotMatch(size, /(?:ssr-\*|ssr-probe|ssr-packed)/u);
+});
