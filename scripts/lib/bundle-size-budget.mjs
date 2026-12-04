@@ -609,6 +609,12 @@ const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
   mcpServer: { gzip: 77 },
 };
 
+// Lot I9 merged with the native GenUI renderer (#774), using bundled zlib.
+// MCP startup measures 758,431 B Brotli; 64 B above the measurement.
+const INITIAL_HTML_GENUI_MERGE_SHARED_DELTAS = {
+  mcpServer: { brotli: 169 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -665,6 +671,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
     INITIAL_HTML_GEOMETRY_MERGE_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
+    INITIAL_HTML_GENUI_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
