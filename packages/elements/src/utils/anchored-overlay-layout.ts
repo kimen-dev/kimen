@@ -127,10 +127,43 @@ export function trackOverlayPosition(
 ): () => void {
   let frame: number | undefined;
   let movement: IntersectionObserver | undefined;
+  let visibility: IntersectionObserver | undefined;
+  let clippedFrame: number | undefined;
+  let observedBounds: DOMRect;
+
+  function stopClippedCheck(): void {
+    if (clippedFrame !== undefined) view.cancelAnimationFrame(clippedFrame);
+    clippedFrame = undefined;
+  }
+
+  function checkClippedPosition(): void {
+    const { x, y } = trigger.getBoundingClientRect();
+    if (x !== observedBounds.x || y !== observedBounds.y) schedule();
+    clippedFrame = view.requestAnimationFrame(checkClippedPosition);
+  }
+
+  function watchVisibility(): void {
+    if (visibility) return;
+    // The fitted observer can miss movement along a clipping edge. Read
+    // the anchor rectangle only while the real viewport sees part of it.
+    visibility = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry || !visibility) return;
+        if (entry.intersectionRatio > 0 && entry.intersectionRatio < 1) {
+          clippedFrame ??= view.requestAnimationFrame(checkClippedPosition);
+        } else {
+          stopClippedCheck();
+        }
+      },
+      { root: trigger.ownerDocument, threshold: [Number.EPSILON, 1] },
+    );
+    visibility.observe(trigger);
+  }
 
   // A root fitted to the trigger turns motion into an intersection change,
   // including reflow that leaves the trigger, panel and viewport sizes intact.
   function watchMovement(bounds = trigger.getBoundingClientRect(), threshold = 1): void {
+    observedBounds = bounds;
     movement?.disconnect();
     const root = trigger.ownerDocument;
     const { clientWidth, clientHeight } = root.documentElement;
@@ -153,6 +186,7 @@ export function trackOverlayPosition(
         } else if (threshold === 1 && entry.intersectionRatio < 1) {
           // A clipped trigger can start below a full intersection. Use its
           // actual ratio, or wait for visibility if it is entirely clipped.
+          watchVisibility();
           watchMovement(bounds, entry.intersectionRatio);
         }
       },
@@ -227,6 +261,9 @@ export function trackOverlayPosition(
     unwatchAncestors();
     movement?.disconnect();
     movement = undefined;
+    visibility?.disconnect();
+    visibility = undefined;
+    stopClippedCheck();
     sizes.disconnect();
     view.removeEventListener('resize', schedule);
     view.removeEventListener('scroll', schedule, true);

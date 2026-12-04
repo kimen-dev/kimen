@@ -824,6 +824,55 @@ describe('ki-select in a real browser', () => {
     }
   });
 
+  it('S32 follows a clipped trigger that moves without changing its visible area', async () => {
+    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+    try {
+      const el = await mountSelect('value="es"');
+      const control = trigger(el);
+      const popup = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+      if (!popup) throw new Error('missing listbox');
+      const pane = document.createElement('section');
+      pane.style.cssText =
+        'position:fixed;inset-block-start:112px;inset-inline-start:120px;inline-size:70px;block-size:120px;overflow:clip';
+      el.style.cssText =
+        'min-inline-size:0;inline-size:100px;position:relative;inset-inline-start:-20px';
+      el.before(pane);
+      pane.append(el);
+
+      const visibleRatio = () => {
+        const anchor = control.getBoundingClientRect();
+        const clip = pane.getBoundingClientRect();
+        return (
+          (Math.min(anchor.right, clip.right) - Math.max(anchor.left, clip.left)) / anchor.width
+        );
+      };
+      control.focus({ preventScroll: true });
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      const initial = control.getBoundingClientRect();
+      expect(visibleRatio()).toBeCloseTo(0.7);
+      await expect
+        .poll(() => Math.abs(popup.getBoundingClientRect().left - initial.left))
+        .toBeLessThan(1);
+      // Let the trigger-sized observer switch to its clipped threshold.
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+      el.style.insetInlineStart = '-8px';
+      const moved = control.getBoundingClientRect();
+      expect(moved.left - initial.left).toBeCloseTo(12);
+      expect(moved.top).toBe(initial.top);
+      expect(visibleRatio()).toBeCloseTo(0.7);
+      expect(pane.scrollLeft).toBe(0);
+      await expect
+        .poll(() => Math.abs(popup.getBoundingClientRect().left - moved.left))
+        .toBeLessThan(1);
+      await userEvent.keyboard('{Enter}');
+      expect(el.value).toBe('fr');
+    } finally {
+      supports.mockRestore();
+      cleanup();
+    }
+  });
+
   it('S11 S12 exposes combobox and listbox roles in the real accessibility path', async () => {
     const el = await mountSelect('value="fr"');
 
