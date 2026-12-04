@@ -594,7 +594,7 @@ export class KiTextarea {
             }}
             part="textarea"
             id={this.controlId}
-            value={Build.isBrowser ? this.value : undefined}
+            {...(Build.isBrowser && { value: this.value })}
             rows={this.normalizedRows}
             {...(minimum === undefined ? {} : { minlength: minimum })}
             required={this.required}

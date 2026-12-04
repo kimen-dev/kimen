@@ -421,7 +421,7 @@ export class KiDrawer {
         <section
           part="dialog"
           data-ssr-fallback=""
-          role={this.modal ? undefined : 'dialog'}
+          {...(!this.modal && { role: 'dialog' })}
           aria-labelledby={heading ? 'drawer-heading' : undefined}
         >
           <div part="header">
