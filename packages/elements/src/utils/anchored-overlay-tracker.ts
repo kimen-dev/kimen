@@ -29,29 +29,9 @@ export function trackOverlayPosition(
 ): () => void {
   let frame: number | undefined;
   let movement: IntersectionObserver | undefined;
-  let visibility: IntersectionObserver | undefined;
-  let clipped = false;
   let needsUpdate = false;
   let previousBounds: DOMRectReadOnly | undefined;
   let stopped = false;
-
-  function watchVisibility(): void {
-    if (!followOnFrame || visibility) return;
-    // The fitted observer can miss position changes at a constant clipped
-    // ratio. Open overlays also listen for layout and motion in that state.
-    visibility = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry || !visibility) return;
-        const partlyVisible = entry.intersectionRatio > 0 && entry.intersectionRatio < 1;
-        if (partlyVisible !== clipped) {
-          clipped = partlyVisible;
-          watchAncestors();
-        }
-      },
-      { root: trigger.ownerDocument, threshold: [Number.EPSILON, 1] },
-    );
-    visibility.observe(trigger);
-  }
 
   // A root fitted to the trigger turns motion into an intersection change,
   // including reflow that leaves the trigger, panel and viewport sizes intact.
@@ -78,7 +58,6 @@ export function trackOverlayPosition(
         } else if (threshold === 1 && entry.intersectionRatio < 1) {
           // A clipped trigger can start below a full intersection. Use its
           // actual ratio, or wait for visibility if it is entirely clipped.
-          watchVisibility();
           watchMovement(bounds, entry.intersectionRatio);
         }
       },
@@ -105,10 +84,12 @@ export function trackOverlayPosition(
         detached();
         return;
       }
+      if (followOnFrame && !popup.matches(':popover-open')) return;
       const bounds = trigger.getBoundingClientRect();
       if (needsUpdate || boundsChanged(bounds, previousBounds)) {
         needsUpdate = false;
-        watchMovement(bounds);
+        if (!followOnFrame) watchMovement(bounds);
+        previousBounds = bounds;
         update(bounds);
       }
       if (followOnFrame) requestFrame();
@@ -116,36 +97,33 @@ export function trackOverlayPosition(
   }
 
   const sizes = new ResizeObserver(schedule);
-  sizes.observe(trigger);
   sizes.observe(popup);
   view.addEventListener('resize', schedule);
-  view.addEventListener('scroll', schedule, { capture: true, passive: true });
 
   let ancestors = new Set<Node>();
-  const tree = new MutationObserver((records) => {
-    // A probe, a changing option list or another sibling is not a reparent.
-    const moved = records.some((record) =>
-      Array.from(record.removedNodes).some((node) => ancestors.has(node)),
-    );
-    if (!moved) {
-      if (clipped && records.some(({ target }) => !popup.contains(target))) schedule();
-      return;
-    }
-    if (
-      !trigger.isConnected ||
-      !popup.isConnected ||
-      trigger.ownerDocument !== popup.ownerDocument
-    ) {
-      detached();
-      return;
-    }
-    watchAncestors();
-    watchMovement();
-    schedule();
-  });
+  const tree = followOnFrame
+    ? undefined
+    : new MutationObserver((records) => {
+        // A probe, a changing option list or another sibling is not a reparent.
+        const moved = records.some((record) =>
+          Array.from(record.removedNodes).some((node) => ancestors.has(node)),
+        );
+        if (!moved) return;
+        if (
+          !trigger.isConnected ||
+          !popup.isConnected ||
+          trigger.ownerDocument !== popup.ownerDocument
+        ) {
+          detached();
+          return;
+        }
+        watchAncestors();
+        watchMovement();
+        schedule();
+      });
 
   function unwatchAncestors(): void {
-    tree.disconnect();
+    tree?.disconnect();
     for (const node of ancestors) {
       if (node instanceof ShadowRoot) {
         node.removeEventListener('scroll', schedule, true);
@@ -163,26 +141,29 @@ export function trackOverlayPosition(
       if (node instanceof ShadowRoot) {
         node.addEventListener('scroll', schedule, { capture: true, passive: true });
       }
-      tree.observe(
-        node,
-        clipped && (node instanceof Document || node instanceof ShadowRoot)
-          ? { subtree: true, attributes: true, characterData: true, childList: true }
-          : { childList: true },
-      );
+      tree?.observe(node, { childList: true });
     }
   }
 
-  watchAncestors();
-  watchMovement();
-  if (followOnFrame) requestFrame();
+  if (followOnFrame) {
+    // Positioning takes one anchor snapshot per open frame. Popup and viewport
+    // resizes can still change placement even when the anchor stays stationary.
+    previousBounds = trigger.getBoundingClientRect();
+    popup.addEventListener('toggle', requestFrame);
+    requestFrame();
+  } else {
+    sizes.observe(trigger);
+    view.addEventListener('scroll', schedule, { capture: true, passive: true });
+    watchAncestors();
+    watchMovement();
+  }
   return () => {
     stopped = true;
     unwatchAncestors();
     movement?.disconnect();
     movement = undefined;
-    visibility?.disconnect();
-    visibility = undefined;
     sizes.disconnect();
+    popup.removeEventListener('toggle', requestFrame);
     view.removeEventListener('resize', schedule);
     view.removeEventListener('scroll', schedule, true);
     if (frame !== undefined) {

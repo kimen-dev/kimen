@@ -200,8 +200,8 @@ it('S8 flips an open popover when its anchor moves without resizing', async () =
   expect(surface().getBoundingClientRect().bottom).toBeLessThan(anchor.getBoundingClientRect().top);
 });
 
-it('S8 leaves a still clipped trigger idle during an unrelated infinite animation', async () => {
-  const { popover } = await mount();
+it('S8 skips placement for unrelated DOM updates and stops sampling after close', async () => {
+  const { popover, trigger } = await mount();
   const anchor = required(fixture, '#filters');
   const pane = document.createElement('section');
   pane.style.cssText =
@@ -210,36 +210,42 @@ it('S8 leaves a still clipped trigger idle during an unrelated infinite animatio
     'display:block;min-inline-size:0;inline-size:100px;position:relative;inset-inline-start:-20px';
   anchor.before(pane);
   pane.append(anchor);
-  const unrelated = document.createElement('div');
-  fixture.append(unrelated);
-  const animation = unrelated.animate(
-    { opacity: [1, 0.5] },
-    { duration: 500, iterations: Infinity },
+  const log = document.createElement('div');
+  log.style.position = 'fixed';
+  fixture.append(log);
+
+  popover.open = true;
+  await expect.element(dialog()).toBeVisible();
+  const popup = surface();
+  const bounds = anchor.getBoundingClientRect();
+  const clip = pane.getBoundingClientRect();
+  expect(Math.min(bounds.right, clip.right) - Math.max(bounds.left, clip.left)).toBeCloseTo(
+    bounds.width * 0.7,
   );
+  const nextFrame = async () => await new Promise((resolve) => requestAnimationFrame(resolve));
+  await nextFrame();
+  await nextFrame();
 
+  const anchorReads = vi.spyOn(anchor, 'getBoundingClientRect');
+  const placementReads = vi.spyOn(popup, 'getBoundingClientRect');
   try {
-    await animation.ready;
-    popover.open = true;
-    await expect.element(dialog()).toBeVisible();
-    const bounds = anchor.getBoundingClientRect();
-    const clip = pane.getBoundingClientRect();
-    expect(Math.min(bounds.right, clip.right) - Math.max(bounds.left, clip.left)).toBeCloseTo(
-      bounds.width * 0.7,
-    );
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-
-    const reads = vi.spyOn(anchor, 'getBoundingClientRect');
-    try {
-      for (let frame = 0; frame < 8; frame++) {
-        await new Promise((resolve) => requestAnimationFrame(resolve));
-      }
-      expect(animation.playState).toBe('running');
-      expect(reads).not.toHaveBeenCalled();
-    } finally {
-      reads.mockRestore();
+    for (let frame = 0; frame < 8; frame++) {
+      log.append(document.createElement('span'));
+      await nextFrame();
     }
+    expect(anchorReads).toHaveBeenCalledTimes(8);
+    expect(placementReads).not.toHaveBeenCalled();
+
+    popover.open = false;
+    await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(popup.matches(':popover-open')).toBe(false);
+    anchorReads.mockClear();
+    await nextFrame();
+    await nextFrame();
+    expect(anchorReads).not.toHaveBeenCalled();
   } finally {
-    animation.cancel();
+    placementReads.mockRestore();
+    anchorReads.mockRestore();
   }
 });
 
