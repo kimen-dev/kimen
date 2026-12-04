@@ -510,3 +510,9 @@ it.each([
   expect(Object.keys(entry?.events ?? {})).toEqual([commit]);
   expect(entry?.props['controlled']).toBeUndefined();
 });
+
+it('keeps disclosure panel references app-owned', () => {
+  const button = builtIn.components['ki-button'];
+  expect(button?.props['aria-controls']).toBeUndefined();
+  expect(button?.props['aria-expanded']).toBeUndefined();
+});

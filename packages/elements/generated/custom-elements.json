@@ -5521,6 +5521,15 @@
               "catalogExclude": true
             },
             {
+              "name": "aria-controls",
+              "fieldName": "controls",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Space-separated IDs of panels in the button host's document or shadow tree.",
+              "catalogExclude": true
+            },
+            {
               "name": "current",
               "fieldName": "current",
               "type": {
@@ -5545,6 +5554,15 @@
                 "text": "string | undefined"
               },
               "description": "File name to download `href` as; empty lets the browser choose."
+            },
+            {
+              "name": "aria-expanded",
+              "fieldName": "expanded",
+              "type": {
+                "text": "\"false\" | \"true\" | undefined"
+              },
+              "description": "Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.",
+              "catalogExclude": true
             },
             {
               "name": "href",
@@ -5700,6 +5718,17 @@
             },
             {
               "kind": "field",
+              "name": "controls",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Space-separated IDs of panels in the button host's document or shadow tree.",
+              "attribute": "aria-controls",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "current",
               "privacy": "public",
               "type": {
@@ -5732,6 +5761,17 @@
               "description": "File name to download `href` as; empty lets the browser choose.",
               "attribute": "download",
               "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "expanded",
+              "privacy": "public",
+              "type": {
+                "text": "\"false\" | \"true\" | undefined"
+              },
+              "description": "Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.",
+              "attribute": "aria-expanded",
+              "reflects": true
             },
             {
               "kind": "field",

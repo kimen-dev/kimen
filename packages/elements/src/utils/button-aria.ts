@@ -1,3 +1,19 @@
+// Stencil's bundled DOM types predate ARIA element reflection.
+export function supportsAriaControls(
+  control: HTMLElement,
+): control is HTMLElement & { ariaControlsElements: readonly Element[] | null } {
+  return 'ariaControlsElements' in control;
+}
+
+export const buttonPopupOwners = new WeakMap<HTMLElement, HTMLElement>();
+export const buttonDisclosureRefresh = new WeakMap<HTMLElement, () => void>();
+
+export function releaseButtonPopup(button: HTMLElement, owner: HTMLElement): void {
+  if (buttonPopupOwners.get(button) !== owner) return;
+  buttonPopupOwners.delete(button);
+  buttonDisclosureRefresh.get(button)?.();
+}
+
 // Global ARIA on the shadow host also applies to its native focus target.
 export function syncButtonAria(
   host: HTMLElement,
@@ -6,6 +22,6 @@ export function syncButtonAria(
 ): void {
   if (!button) return;
   button.ariaDescription = host.ariaDescription;
-  button.ariaHasPopup = host.ariaHasPopup;
+  if (!buttonPopupOwners.has(button)) button.ariaHasPopup = host.ariaHasPopup;
   button.ariaLabel = name;
 }

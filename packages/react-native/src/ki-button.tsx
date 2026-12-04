@@ -26,6 +26,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
     controlled,
     current,
     disabled,
+    expanded,
     loading,
     loadingLabel,
     selected,
@@ -55,9 +56,10 @@ export function KiButton(props: KiButtonProps): ReactElement {
       state={
         destination
           ? { selected: current }
-          : interactiveToggle
-            ? { checked: selection.selected }
-            : {}
+          : {
+              ...(interactiveToggle ? { checked: selection.selected } : {}),
+              ...(expanded === undefined ? {} : { expanded: expanded === 'true' }),
+            }
       }
       disabled={disabled}
       loading={loading}

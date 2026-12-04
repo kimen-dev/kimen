@@ -1,0 +1,132 @@
+// @spec:002-ki-button
+import tokensCss from '@kimen/tokens/css?raw';
+import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { commands, page, userEvent } from 'vitest/browser';
+import { defineAllComponents } from './all-components';
+
+const browserCommands = commands as unknown as {
+  ariaSnapshotByRole: (role: 'button', name: string) => Promise<string>;
+};
+
+const style = document.createElement('style');
+style.textContent = tokensCss;
+
+beforeAll(() => {
+  defineAllComponents();
+  document.head.append(style);
+});
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+afterAll(() => {
+  style.remove();
+});
+
+function mount(markup: string): HTMLElement {
+  const fixture = document.createElement('main');
+  fixture.innerHTML = markup;
+  document.body.append(fixture);
+  return fixture;
+}
+
+async function controlOf(host: Element | null): Promise<HTMLButtonElement> {
+  const control = () => host?.shadowRoot?.querySelector('button');
+  await expect.poll(control).toBeInstanceOf(HTMLButtonElement);
+  const target = control();
+  if (!target) throw new Error('Expected the inner button');
+  return target;
+}
+
+it('S40 follows application disclosure state on Enter and Space, including removal', async () => {
+  const fixture = mount(`
+    <ki-button type="button" aria-expanded="false" aria-controls="details">Details</ki-button>
+    <section id="details" aria-label="Order details" hidden>Ships tomorrow</section>
+  `);
+  const host = fixture.querySelector('ki-button');
+  const panel = fixture.querySelector<HTMLElement>('#details');
+  const control = await controlOf(host);
+  if (!host || !panel) throw new Error('Expected a disclosure trigger and panel');
+
+  host.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+    host.setAttribute('aria-expanded', String(!panel.hidden));
+  });
+
+  const button = page.getByRole('button', { name: 'Details' });
+  const region = page.getByRole('region', { name: 'Order details' });
+  await expect.element(button).toHaveAttribute('aria-expanded', 'false');
+  control.focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(page.getByRole('button', { name: 'Details', expanded: true })).toBeVisible();
+  expect(await browserCommands.ariaSnapshotByRole('button', 'Details')).toContain('[expanded]');
+  await expect.element(region).toBeVisible();
+  if ('ariaControlsElements' in control) expect(control.ariaControlsElements).toEqual([panel]);
+  await userEvent.keyboard(' ');
+  await expect.element(button).toHaveAttribute('aria-expanded', 'false');
+  await expect.element(region).not.toBeVisible();
+  await expect.element(button).toHaveFocus();
+
+  host.removeAttribute('aria-expanded');
+  await expect.element(button).not.toHaveAttribute('aria-expanded');
+});
+
+it('S40 resolves ID references in the host tree after replacement, ID changes and removal', async () => {
+  const fixture = mount('<div id="panel"></div>');
+  const tree = fixture.attachShadow({ mode: 'open' });
+  tree.innerHTML = `
+    <ki-button type="button" aria-controls="panel absent note">Details</ki-button>
+    <section id="panel">Original panel</section><p id="note">Note</p>
+  `;
+  const host = tree.querySelector('ki-button');
+  const original = tree.getElementById('panel');
+  const note = tree.getElementById('note');
+  const control = await controlOf(host);
+  if (!host || !original || !note) throw new Error('Expected shadow-tree disclosure targets');
+  if (!Reflect.has(control, 'ariaControlsElements')) {
+    expect(control.getAttribute('aria-controls')).toBeNull();
+    return;
+  }
+  await expect.poll(() => control.ariaControlsElements).toEqual([original, note]);
+
+  const replacement = original.cloneNode(true) as HTMLElement;
+  original.replaceWith(replacement);
+  await expect.poll(() => control.ariaControlsElements?.[0]).toBe(replacement);
+
+  replacement.id = 'renamed';
+  await expect.poll(() => control.ariaControlsElements).toEqual([note]);
+  replacement.id = 'absent';
+  await expect.poll(() => control.ariaControlsElements?.[0]).toBe(replacement);
+  replacement.remove();
+  await expect.poll(() => control.ariaControlsElements).toEqual([note]);
+
+  host.removeAttribute('aria-controls');
+  await expect.poll(() => control.ariaControlsElements).toBeNull();
+});
+
+it('S40 gives the dialog and menu ownership of their expanded state', async () => {
+  const fixture = mount(`
+    <ki-button id="dialog-trigger" commandfor="draft" command="show-modal">Draft</ki-button>
+    <ki-dialog id="draft" heading="Draft">Preview</ki-dialog>
+    <ki-button id="menu-trigger" type="button">Actions</ki-button>
+    <ki-menu id="actions" anchor="menu-trigger"><ki-menu-item value="rename">Rename</ki-menu-item></ki-menu>
+  `);
+  for (const [triggerId, popup, name] of [
+    ['dialog-trigger', 'dialog', 'Draft'],
+    ['menu-trigger', 'menu', 'Actions'],
+  ] as const) {
+    const host = fixture.querySelector(`#${triggerId}`);
+    const control = await controlOf(host);
+    if (!host) throw new Error('Expected a popup trigger');
+    await expect.poll(() => control.ariaHasPopup).toBe(popup);
+    host.setAttribute('aria-expanded', 'true');
+    await expect.poll(() => control.ariaExpanded).toBe('false');
+    await page.getByRole('button', { name }).click();
+    await expect.poll(() => control.ariaExpanded).toBe('true');
+    host.removeAttribute('aria-expanded');
+    await expect.poll(() => control.ariaExpanded).toBe('true');
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => control.ariaExpanded).toBe('false');
+  }
+});

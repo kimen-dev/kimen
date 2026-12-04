@@ -262,6 +262,15 @@ Feature: Button
       and it tracks later changes to and removal of the host description
 
   # Family: form participation
+
+  # S40
+  Scenario: A disclosure button exposes the visible state and controls its panel
+    Given a focused disclosure button controlling a separate collapsed details panel
+    When the person activates the disclosure with Enter or Space
+    Then the details panel toggles visibility and the focused button exposes its expanded state
+    And the relationship follows the panel if the application replaces or removes it
+    And the application can remove the expanded state when the action stops being a disclosure
+
   # S7
   Scenario: A submit button submits its form with the form data
     Given a form holding a named text field with a value and a submit button
@@ -474,8 +483,8 @@ Feature: Button
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
 | Core behavior | S1, S2, S11, S17, S18, S19, S20, S21, S27, S28, S29, S38, S39 | |
-| Keyboard path | S3, S4, S22, S39 | |
-| Assistive-tech outcome | S5, S6, S14, S23, S39 | |
+| Keyboard path | S3, S4, S22, S39, S40 | |
+| Assistive-tech outcome | S5, S6, S14, S23, S39, S40 | |
 | Form participation | S7, S8, S12, S24, S39 | |
 | Theming | S9, S10, S13, S15, S16, S25, S26, S30, S31, S32, S33, S34, S35, S36, S37 | |
 

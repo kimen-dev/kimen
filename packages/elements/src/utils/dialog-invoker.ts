@@ -1,3 +1,5 @@
+import { buttonPopupOwners, releaseButtonPopup } from './button-aria';
+
 /** The native invoker commands supported by Kimen dialogs. */
 export type KiDialogCommand = 'show-modal' | 'close' | 'request-close';
 
@@ -20,7 +22,6 @@ interface InvokerHost extends HTMLElement {
 const DIALOG_TAG = ['ki', 'dialog'].join('-');
 const BUTTON_TAG = ['ki', 'button'].join('-');
 const ICON_BUTTON_TAG = ['ki', 'icon', 'button'].join('-');
-const popupOwners = new WeakMap<HTMLButtonElement, HTMLElement>();
 
 function isInvokerHost(element: Element): element is InvokerHost {
   return element.localName === BUTTON_TAG || element.localName === ICON_BUTTON_TAG;
@@ -110,10 +111,10 @@ export function connectDialogInvokers(dialog: HTMLElement): (() => void) | undef
 
   let openers = new Set<HTMLButtonElement>();
   const clearPopup = (button: HTMLButtonElement): void => {
-    if (popupOwners.get(button) === dialog) {
-      popupOwners.delete(button);
+    if (buttonPopupOwners.get(button) === dialog) {
       button.removeAttribute('aria-expanded');
       button.removeAttribute('aria-haspopup');
+      releaseButtonPopup(button, dialog);
     }
   };
 
@@ -143,7 +144,7 @@ export function connectDialogInvokers(dialog: HTMLElement): (() => void) | undef
           continue;
         }
         next.add(button);
-        popupOwners.set(button, dialog);
+        buttonPopupOwners.set(button, dialog);
         button.setAttribute('aria-haspopup', 'dialog');
         button.setAttribute('aria-expanded', expanded);
       }

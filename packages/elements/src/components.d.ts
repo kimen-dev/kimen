@@ -908,6 +908,11 @@ export namespace Components {
          */
         "controlled"?: boolean;
         /**
+          * Space-separated IDs of panels in the button host's document or shadow tree.
+          * @catalogExclude ID references belong to the application that owns the panel.
+         */
+        "controls"?: string;
+        /**
           * Mark the internal control as the current page when it represents a navigation destination.
           * @default false
          */
@@ -921,6 +926,11 @@ export namespace Components {
           * File name to download `href` as; empty lets the browser choose.
          */
         "download"?: string;
+        /**
+          * Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.
+          * @catalogExclude Disclosure visibility is owned by the application.
+         */
+        "expanded"?: 'true' | 'false';
         /**
           * Destination URL. Nonblank, it renders a native link with the same look; toggle, form and dialog props are then ignored.
           * @format url
@@ -13566,6 +13576,11 @@ declare namespace LocalJSX {
          */
         "controlled"?: boolean;
         /**
+          * Space-separated IDs of panels in the button host's document or shadow tree.
+          * @catalogExclude ID references belong to the application that owns the panel.
+         */
+        "controls"?: string;
+        /**
           * Mark the internal control as the current page when it represents a navigation destination.
           * @default false
          */
@@ -13579,6 +13594,11 @@ declare namespace LocalJSX {
           * File name to download `href` as; empty lets the browser choose.
          */
         "download"?: string;
+        /**
+          * Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.
+          * @catalogExclude Disclosure visibility is owned by the application.
+         */
+        "expanded"?: 'true' | 'false';
         /**
           * The `id` of a `<form>` element to associate this element with.
          */
@@ -22550,6 +22570,8 @@ declare namespace LocalJSX {
         "size": KiButtonSize;
         "toggle": boolean;
         "controlled"?: boolean;
+        "expanded"?: 'true' | 'false';
+        "controls"?: string;
         "selected": boolean;
         "type": KiButtonType;
         "name": string;

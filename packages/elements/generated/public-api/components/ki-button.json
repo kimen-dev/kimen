@@ -1,6 +1,22 @@
 {
   "component": {
     "attributes": {
+      "aria-controls": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space-separated IDs of panels in the button host's document or shadow tree.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "aria-expanded": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.",
+        "replacement": null,
+        "required": false,
+        "type": "\"false\" | \"true\" | undefined"
+      },
       "command": {
         "default": null,
         "deprecatedSince": null,
@@ -2627,6 +2643,14 @@
         "required": false,
         "type": "boolean | undefined"
       },
+      "controls": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space-separated IDs of panels in the button host's document or shadow tree.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "current": {
         "default": "false",
         "deprecatedSince": null,
@@ -2650,6 +2674,14 @@
         "replacement": null,
         "required": false,
         "type": "string | undefined"
+      },
+      "expanded": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.",
+        "replacement": null,
+        "required": false,
+        "type": "\"false\" | \"true\" | undefined"
       },
       "href": {
         "default": null,

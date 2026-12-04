@@ -504,14 +504,14 @@ export declare interface KiBreadcrumbItem extends Components.KiBreadcrumbItem {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiButton,
-  inputs: ['command', 'commandfor', 'controlled', 'current', 'disabled', 'download', 'href', 'loading', 'loadingLabel', 'name', 'rel', 'selected', 'size', 'target', 'toggle', 'tone', 'type', 'value', 'variant']
+  inputs: ['command', 'commandfor', 'controlled', 'controls', 'current', 'disabled', 'download', 'expanded', 'href', 'loading', 'loadingLabel', 'name', 'rel', 'selected', 'size', 'target', 'toggle', 'tone', 'type', 'value', 'variant']
 })
 @Component({
   selector: 'ki-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['command', 'commandfor', 'controlled', 'current', 'disabled', 'download', 'href', 'loading', 'loadingLabel', 'name', 'rel', 'selected', 'size', 'target', 'toggle', 'tone', 'type', 'value', 'variant'],
+  inputs: ['command', 'commandfor', 'controlled', 'controls', 'current', 'disabled', 'download', 'expanded', 'href', 'loading', 'loadingLabel', 'name', 'rel', 'selected', 'size', 'target', 'toggle', 'tone', 'type', 'value', 'variant'],
 })
 export class KiButton {
   protected el: HTMLKiButtonElement;

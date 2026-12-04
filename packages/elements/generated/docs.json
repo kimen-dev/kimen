@@ -7209,6 +7209,37 @@
           "setter": false
         },
         {
+          "name": "controls",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "aria-controls",
+          "reflectToAttr": true,
+          "docs": "Space-separated IDs of panels in the button host's document or shadow tree.",
+          "docsTags": [
+            {
+              "name": "catalogExclude",
+              "text": "ID references belong to the application that owns the panel."
+            }
+          ],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "current",
           "type": "boolean",
           "complexType": {
@@ -7281,6 +7312,42 @@
           "docsTags": [],
           "values": [
             {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "expanded",
+          "type": "\"false\" | \"true\" | undefined",
+          "complexType": {
+            "original": "'true' | 'false'",
+            "resolved": "\"false\" | \"true\" | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "aria-expanded",
+          "reflectToAttr": true,
+          "docs": "Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.",
+          "docsTags": [
+            {
+              "name": "catalogExclude",
+              "text": "Disclosure visibility is owned by the application."
+            }
+          ],
+          "values": [
+            {
+              "value": "false",
+              "type": "string"
+            },
+            {
+              "value": "true",
               "type": "string"
             },
             {

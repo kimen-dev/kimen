@@ -385,9 +385,11 @@ describe('agent surfaces', () => {
       'command',
       'commandfor',
       'controlled',
+      'controls',
       'current',
       'disabled',
       'download',
+      'expanded',
       'href',
       'loading',
       'loadingLabel',
@@ -402,7 +404,7 @@ describe('agent surfaces', () => {
       'value',
       'variant',
     ]);
-    expect(declaration.attributes).toHaveLength(19);
+    expect(declaration.attributes).toHaveLength(21);
     expect(declaration.slots).toHaveLength(3);
     expect(declaration.cssParts.map((part: { name: string }) => part.name)).toEqual([
       'button',

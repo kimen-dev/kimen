@@ -15,6 +15,11 @@ import {
 import { resolveOverlayAnchor, setOverlayOpen } from '../../utils/anchored-overlay';
 import { watchOverlayDismissal } from '../../utils/overlay-dismissal';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
+import {
+  buttonPopupOwners,
+  releaseButtonPopup,
+  supportsAriaControls,
+} from '../../utils/button-aria';
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import { focusThroughShadow, shadowFocusTarget } from '../../utils/shadow-focus';
 import { extendTypeahead, typeaheadIndex } from '../../utils/typeahead';
@@ -35,7 +40,6 @@ export interface KiMenuSelectDetail {
 }
 
 type TriggerElement = HTMLElement & {
-  ariaControlsElements?: readonly Element[] | null;
   ariaLabelledByElements?: readonly Element[] | null;
 };
 
@@ -199,8 +203,8 @@ export class KiMenu {
 
   private unbindTrigger(): void {
     this.triggerEvents?.abort();
-    this.restoreControl?.();
     this.restoreTrigger?.();
+    this.restoreControl?.();
     this.trigger = undefined;
     this.triggerControl = undefined;
     this.restoreTrigger = undefined;
@@ -225,9 +229,18 @@ export class KiMenu {
     if (control !== this.triggerControl) {
       this.restoreControl?.();
       this.triggerControl = control;
-      this.restoreControl = control && this.saveTriggerAttributes(control);
+      const restore = control && this.saveTriggerAttributes(control);
+      this.restoreControl =
+        control &&
+        (() => {
+          if (buttonPopupOwners.get(control) === this.host) {
+            restore?.();
+            releaseButtonPopup(control, this.host);
+          }
+        });
     }
 
+    if (control) buttonPopupOwners.set(control, this.host);
     trigger.setAttribute('aria-controls', this.host.id);
     const button = control ?? trigger;
     button.setAttribute('aria-haspopup', 'menu');
@@ -235,7 +248,7 @@ export class KiMenu {
     if (control) {
       trigger.removeAttribute('aria-haspopup');
       trigger.removeAttribute('aria-expanded');
-      if ('ariaControlsElements' in control && control.ariaControlsElements?.[0] !== this.host) {
+      if (supportsAriaControls(control) && control.ariaControlsElements?.[0] !== this.host) {
         control.ariaControlsElements = [this.host];
       }
     }

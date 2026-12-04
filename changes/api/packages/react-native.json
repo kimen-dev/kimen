@@ -144,7 +144,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiButtonProps {\n    controlled?: boolean | undefined;\n    current?: boolean;\n    disabled?: boolean;\n    href?: string | undefined;\n    loading?: boolean;\n    loadingLabel?: string;\n    selected?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    toggle?: boolean;\n    tone?: \"danger\" | \"neutral\" | \"success\";\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\" | \"tertiary\";\n    onKiActivate?: (detail: {\n        current: boolean;\n        proposed: boolean;\n    }) => void;\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    children?: ReactNode;\n    end?: ReactNode;\n    start?: ReactNode;\n    onClick?: () => void;\n    accessibilityHint?: string;\n}"
+          "signature": "interface KiButtonProps {\n    controlled?: boolean | undefined;\n    current?: boolean;\n    disabled?: boolean;\n    expanded?: \"false\" | \"true\" | undefined;\n    href?: string | undefined;\n    loading?: boolean;\n    loadingLabel?: string;\n    selected?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    toggle?: boolean;\n    tone?: \"danger\" | \"neutral\" | \"success\";\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\" | \"tertiary\";\n    onKiActivate?: (detail: {\n        current: boolean;\n        proposed: boolean;\n    }) => void;\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    children?: ReactNode;\n    end?: ReactNode;\n    start?: ReactNode;\n    onClick?: () => void;\n    accessibilityHint?: string;\n}"
         }
       },
       "target": "./dist/ki-button.js"

@@ -28,6 +28,10 @@ export interface KiButtonProps {
    */
   disabled?: boolean;
   /**
+   * Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.
+   */
+  expanded?: "false" | "true" | undefined;
+  /**
    * Nonblank destinations expose link semantics. `href` takes precedence over `toggle`. Activating the link leaves `selected` unchanged and does not emit `onKiChange`. Absolute HTTP(S) opens through React Native Linking. The theme provider’s `onNavigate` receives relative paths, queries and fragments.
    */
   href?: string | undefined;

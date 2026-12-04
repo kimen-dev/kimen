@@ -56,6 +56,15 @@ Feature: Button
       and it tracks later changes to and removal of the host description
 
   # Family: form participation
+
+  # S40
+  Scenario: A disclosure button exposes the visible state and controls its panel
+    Given a focused disclosure button controlling a separate collapsed details panel
+    When the person activates the disclosure with Enter or Space
+    Then the details panel toggles visibility and the focused button exposes its expanded state
+    And the relationship follows the panel if the application replaces or removes it
+    And the application can remove the expanded state when the action stops being a disclosure
+
   # S7
   Scenario: A submit button submits its form with the form data
     Given a form holding a named text field with a value and a submit button
