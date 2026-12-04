@@ -32,12 +32,12 @@ import {
   resolveFocusableTargets,
 } from './ki-dialog.focus';
 import { COMPACT_VIEWPORT, usesFullscreen } from './ki-dialog.fullscreen';
-import { PresentationQueue } from './ki-dialog.presentation';
+import { DialogPresentationQueue } from './ki-dialog.render-queue';
 
 // Optional composition: direct consumers can register the Kimen button
 // separately. A native action covers single-element imports.
 const CONFIRM_BUTTON_TAG = ['ki', 'button'].join('-');
-const modalPresentations = new WeakMap<Document, PresentationQueue>();
+const modalPresentations = new WeakMap<Document, DialogPresentationQueue>();
 
 /** Close reason reported by `ki-close`. */
 export type KiDialogCloseReason = 'method' | 'escape' | 'backdrop' | 'command';
@@ -214,19 +214,19 @@ export class KiDialog {
   private mediaNeighbor: HTMLSpanElement | undefined;
   private renderingInputs = '';
   private renderedInputs = '';
-  private deferredOpen:
-    | { promise: Promise<void>; complete: () => void; invoker: Opening['invoker'] }
-    | undefined;
+  private deferredOpen: { commit: () => void; cancel: () => void } | undefined;
   private disconnectInvokers: (() => void) | undefined;
 
   @Watch('open')
   protected handleOpenChange(): void {
     if (this.writingOpen) return;
-    const { open } = this;
-    this.presentationQueue().run(() => {
-      if (open) void this.present();
-      else this.closeWithReason('method');
-    });
+    if (this.open) {
+      this.presentationQueue().run(() => {
+        void this.present();
+      });
+    } else {
+      void this.enqueueClose('method');
+    }
   }
 
   @Watch('fullscreen')
@@ -274,19 +274,11 @@ export class KiDialog {
     this.renderedInputs = this.renderingInputs;
     const deferred = this.deferredOpen;
     if (!deferred || this.renderedInputs !== this.modalInputs()) return;
-    this.presentationQueue().run(() => {
-      if (this.deferredOpen !== deferred || this.renderedInputs !== this.modalInputs()) return;
-      this.deferredOpen = undefined;
-      try {
-        void this.present(deferred.invoker);
-      } finally {
-        deferred.complete();
-      }
-    });
+    this.deferredOpen = undefined;
+    deferred.commit();
   }
 
   disconnectedCallback(): void {
-    this.cancelDeferredOpen();
     this.releaseModal?.();
     this.releaseModal = undefined;
     this.stopWatchingCompactViewport();
@@ -297,6 +289,9 @@ export class KiDialog {
     this.bodyObserver?.disconnect();
     this.mediaNeighbor?.remove();
     document.removeEventListener('keydown', this.handleKeyDown, { capture: true });
+    const deferred = this.deferredOpen;
+    this.deferredOpen = undefined;
+    deferred?.cancel();
   }
 
   /**
@@ -332,9 +327,7 @@ export class KiDialog {
    */
   @Method()
   close(): Promise<void> {
-    return this.enqueueRequest(() => {
-      this.closeWithReason('method');
-    });
+    return this.enqueueClose('method');
   }
 
   @Listen('command')
@@ -345,9 +338,7 @@ export class KiDialog {
     }
 
     if (command === 'close') {
-      this.presentationQueue().run(() => {
-        this.closeWithReason('command');
-      });
+      void this.enqueueClose('command');
       return;
     }
 
@@ -372,9 +363,21 @@ export class KiDialog {
     });
   }
 
-  private closeWithReason(reason: KiDialogCloseReason): void {
-    this.cancelDeferredOpen();
-    if (!this.acceptClose(reason)) this.setHostOpen(false);
+  private enqueueClose(reason: KiDialogCloseReason): Promise<void> {
+    const close = () => {
+      if (!this.acceptClose(reason)) this.setHostOpen(false);
+    };
+    const deferred = this.deferredOpen;
+    if (deferred) {
+      this.deferredOpen = undefined;
+      try {
+        close();
+      } finally {
+        deferred.cancel();
+      }
+      return Promise.resolve();
+    }
+    return this.enqueueRequest(close);
   }
 
   private requestCommandClose(): void {
@@ -721,19 +724,24 @@ export class KiDialog {
     this.syncBodyTabStop();
   }
 
-  private presentationQueue(): PresentationQueue {
+  private presentationQueue(): DialogPresentationQueue {
     const doc = this.host.ownerDocument;
     let queue = modalPresentations.get(doc);
     if (!queue) {
-      queue = new PresentationQueue();
+      queue = new DialogPresentationQueue();
       modalPresentations.set(doc, queue);
     }
     return queue;
   }
 
-  private enqueueRequest(request: () => void | Promise<void>): Promise<void> {
+  private enqueueRequest(
+    request: () => void | Promise<void>,
+    run = (task: () => void) => {
+      this.presentationQueue().run(task);
+    },
+  ): Promise<void> {
     return new Promise((resolve, reject) => {
-      this.presentationQueue().run(() => {
+      run(() => {
         try {
           resolve(request());
         } catch (error) {
@@ -758,14 +766,19 @@ export class KiDialog {
     const dialog = this.dialog;
     if (!dialog || !this.host.isConnected || dialog.matches(':modal')) return;
     if (this.renderedInputs !== this.modalInputs()) {
-      if (!this.deferredOpen) {
-        let complete!: () => void;
-        const promise = new Promise<void>((resolve) => {
-          complete = resolve;
-        });
-        this.deferredOpen = { promise, complete, invoker };
-      }
-      return this.deferredOpen.promise;
+      const resume = this.presentationQueue().hold();
+      return new Promise((resolve) => {
+        this.deferredOpen = {
+          commit: () => {
+            resolve(this.enqueueRequest(() => this.present(invoker), resume));
+          },
+          cancel: () => {
+            resume(() => {
+              resolve();
+            });
+          },
+        };
+      });
     }
 
     // Removing a modal from the document leaves a stale native open
@@ -800,11 +813,6 @@ export class KiDialog {
     if (attempt && !attempt.opening && this.dialog?.open && this.dialog.matches(':modal')) {
       this.opening = attempt.opening = { id: ++this.lastOpeningId, invoker: attempt.invoker };
     }
-  }
-
-  private cancelDeferredOpen(): void {
-    this.deferredOpen?.complete();
-    this.deferredOpen = undefined;
   }
 
   private modalInputs(): string {

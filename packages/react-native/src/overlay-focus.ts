@@ -51,6 +51,11 @@ interface Dismissal {
   onDismissed: OverlayFocusOptions['onDismissed'];
 }
 
+function takeDismissal(pending: Dismissal[], id: number): Dismissal | undefined {
+  const index = pending.findIndex(({ presentation }) => presentation.id === id);
+  return index < 0 ? undefined : pending.splice(index, 1)[0];
+}
+
 export function useOverlayFocus({
   present,
   presentationId,
@@ -125,9 +130,9 @@ export function useOverlayFocus({
         onDismissed,
       };
       active.current = null;
-      if (Platform.OS === 'ios') {
+      if (Platform.OS === 'ios' || previous.phase === 'presenting') {
         pending.current.push(dismissal);
-      } else if (previous.phase !== 'presenting') {
+      } else {
         finishOnFrame(dismissal);
       }
     }
@@ -192,15 +197,20 @@ export function useOverlayFocus({
         presentation.phase = 'shown';
         presentation.onShow?.();
         // Focus from the committed render after the host has handled the announcement.
-        if (active.current === presentation) setShownId(id);
+        if (active.current === presentation) {
+          setShownId(id);
+        } else if (Platform.OS !== 'ios') {
+          // Android has no dismissal callback. A late Show confirms that
+          // this already-hidden attempt needs the usual frame completion.
+          const dismissal = takeDismissal(pending.current, id);
+          if (dismissal) finishOnFrame(dismissal);
+        }
       });
     },
     dismiss: (id) => {
-      const index = pending.current.findIndex(({ presentation }) => presentation.id === id);
-      if (index < 0) return;
-      const [dismissal] = pending.current.splice(index, 1);
-      release(id);
+      const dismissal = takeDismissal(pending.current, id);
       if (!dismissal) return;
+      release(id);
       if (dismissal.presentation.phase !== 'presenting') finish(dismissal);
       else if (latest.current === dismissal.presentation) latest.current = null;
     },

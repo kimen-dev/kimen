@@ -106,3 +106,44 @@ typeof openDecision === 'function' ? openDecision : undefined;`,
     assert.equal(dialog.open, false);
   });
 }
+
+test('the fullscreen Save example vetoes only the current open decision', async () => {
+  class Dialog extends globalThis.EventTarget {
+    open = true;
+    async close() {
+      this.open = false;
+      return this.notice('ki-close', 1);
+    }
+    notice(type, openingId) {
+      const event = new globalThis.CustomEvent(type, {
+        cancelable: type === 'ki-close',
+        detail: { openingId },
+      });
+      this.dispatchEvent(event);
+      return event;
+    }
+  }
+
+  const dialog = new Dialog();
+  let guardCalls = 0;
+  runInNewContext(ts.transpileModule(snippet, {}).outputText, {
+    document: { querySelector: () => dialog },
+    hasUnsavedChanges() {
+      guardCalls++;
+      return true;
+    },
+  });
+  dialog.notice('ki-open', 1);
+  assert.equal(dialog.notice('ki-close', 1).defaultPrevented, true);
+  assert.equal(dialog.open, true);
+
+  const completed = await dialog.close();
+  assert.equal(completed.cancelable, true);
+  assert.equal(completed.defaultPrevented, false);
+
+  dialog.open = true;
+  dialog.notice('ki-open', 2);
+  assert.equal(dialog.notice('ki-close', 1).defaultPrevented, false);
+  assert.equal(dialog.notice('ki-close', 2).defaultPrevented, true);
+  assert.equal(guardCalls, 2);
+});
