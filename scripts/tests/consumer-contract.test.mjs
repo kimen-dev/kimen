@@ -2,7 +2,16 @@
 // @spec:167-loader-on-component-modules
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -11,12 +20,14 @@ import { fileURLToPath } from 'node:url';
 import {
   browserSnippetContract,
   createBrowserModuleGraph,
+  executeConsumerContract,
   executableBrowserSnippets,
   extractExecutableSnippets,
   extractInstallExamples,
   moduleSpecifiers,
   readPackedLlmsFromTarball,
 } from '../consumer-contract.mjs';
+import { loaderBundleEvidence } from '../consumer-loader-bundles.mjs';
 import {
   createConsumerFixture,
   diagnostic,
@@ -506,6 +517,45 @@ test('S8 both release and PR reject Yarn in otherwise complete packed consumer e
   assert.throws(
     () => extractInstallExamples('`yarn add @kimen/elements @kimen/tokens`'),
     /unsupported installation command: yarn/u,
+  );
+});
+
+test('S3 both bundlers detect an undisplayed dialog in the initial packed loader output', async (t) => {
+  const fixture = await createConsumerFixture(t, { preloadDialog: 'inline' });
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  await runPackedConsumer(options, {
+    verify,
+    runContract: async (inputs) => {
+      await executeConsumerContract(inputs, {
+        runBrowserSmoke: async () => ({}),
+        async runLoaderBundleSmoke({ bundles, engine }) {
+          for (const { bundler, directory, componentsByOutput } of bundles) {
+            const files = await readdir(directory, { recursive: true });
+            const main = files.find((path) => /(?:^|\/)(?:main|index[^/]*)\.js$/u.test(path));
+            const button = files.find((path) => /(?:^|\/)ki-button[.-][^/]*\.js$/u.test(path));
+            assert.ok(main && button, `${bundler}: ${files.join(', ')}`);
+            assert.throws(
+              () =>
+                loaderBundleEvidence({
+                  bundler,
+                  engine,
+                  componentsByOutput,
+                  observation: { hydrated: true, shadowButtonRendered: true },
+                  requested: ['index.html', main, button],
+                  blocked: [],
+                  errors: [],
+                }),
+              /"otherComponents":\["ki-dialog"\]/u,
+            );
+          }
+          throw new Error('inlined dialog rejected by both bundlers');
+        },
+      });
+    },
+  }).then(
+    () => assert.fail('loader should reject the inlined dialog'),
+    (error) => assert.match(error.message, /^inlined dialog rejected by both bundlers$/u),
   );
 });
 

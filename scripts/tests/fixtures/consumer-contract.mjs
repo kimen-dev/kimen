@@ -76,6 +76,15 @@ export async function defineCustomElements() {
 }
 `;
 
+const inlineDialogLoader = `
+import { defineCustomElement } from '../dist/ki-dialog.js';
+
+export function defineCustomElements() {
+  defineCustomElement();
+  return import('../dist/ki-button.js').then((button) => button.defineCustomElement());
+}
+`;
+
 const tokensCss = `
 :root {
   --ki-button-secondary-neutral-rest-bg: rgb(12, 34, 56);
@@ -236,7 +245,11 @@ export async function createConsumerFixture(
     writeFixtureFile(
       fixture.elementsPackage,
       'loader/index.js',
-      preloadDialog ? eagerDialogLoader : elementsLoader,
+      preloadDialog === 'inline'
+        ? inlineDialogLoader
+        : preloadDialog
+          ? eagerDialogLoader
+          : elementsLoader,
     ),
     ...(preloadDialog
       ? [
