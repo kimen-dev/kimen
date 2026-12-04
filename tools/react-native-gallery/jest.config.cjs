@@ -1,9 +1,10 @@
-const { join } = require('node:path');
+const { dirname, join } = require('node:path');
 const {
   moduleNameMapper,
   transformIgnorePatterns,
 } = require('../../packages/react-native/jest.config.cjs');
 const nativeDist = join(__dirname, '../../packages/react-native/dist');
+const appNative = dirname(require.resolve('react-native/package.json'));
 
 module.exports = {
   preset: '@react-native/jest-preset',
@@ -15,7 +16,11 @@ module.exports = {
     '^@kimen/react-native/(.*)$': join(nativeDist, '$1.js'),
     '^react$': require.resolve('react'),
     '^react/(.*)$': join(__dirname, 'node_modules/react/$1'),
-    '^react-native$': require.resolve('react-native'),
+    // Keep the preset's native mock targets in the same peer installation as
+    // the gallery. The workspace also installs a different React patch for the library.
+    '^react-native/react-private-interface$': join(appNative, 'src/react-private-interface.js'),
+    '^react-native/setup-env$': join(appNative, 'src/setup-env.js'),
+    '^react-native($|/.*)': join(appNative, '$1'),
     '^react-native-svg$': require.resolve('react-native-svg'),
   },
   transformIgnorePatterns,
