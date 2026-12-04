@@ -1005,7 +1005,7 @@ test('measurement reports every staged tarball and proposed caps even when a bud
   await assert.rejects(buildFixture(t, fixture), /@kimen\/emitter unpacks to/u);
 });
 
-test('S7 dry run reports all package violations and continues after staging failure', async (t) => {
+test('S7 dry run reports caps and contents alongside malformed, missing, and unstaged packages', async (t) => {
   const fixture = await createRepositoryFixture(t);
   const { packed, unpacked } = packageContentRules['@kimen/emitter'].budget;
   await writeInPackage(
@@ -1019,12 +1019,16 @@ test('S7 dry run reports all package violations and continues after staging fail
   );
   await writeInPackage(fixture, '@kimen/emitter', 'dist/discard.spec.js', 'export {};\n');
   await rm(join(fixture.packages['@kimen/angular'], 'dist'), { recursive: true });
+  await writeInPackage(fixture, '@kimen/react', 'package.json', '{');
+  await rm(join(fixture.packages['@kimen/vue'], 'package.json'));
 
   await assert.rejects(buildFixture(t, fixture, { mode: 'dry-run', tag: null }), (error) => {
     assert.match(error.message, /@kimen\/emitter tarball ships tests/u);
     assert.match(error.message, /@kimen\/emitter tarball is \d+ B, over/u);
     assert.match(error.message, /@kimen\/emitter unpacks to \d+ B, over/u);
     assert.match(error.message, /@kimen\/angular[^\n]*dist/u);
+    assert.match(error.message, /@kimen\/react: Cannot read candidate package manifest/u);
+    assert.match(error.message, /@kimen\/vue: Cannot read candidate package manifest/u);
     return true;
   });
 
@@ -1041,6 +1045,11 @@ test('S7 dry run reports all package violations and continues after staging fail
   const angular = report.packages.find(({ name }) => name === '@kimen/angular');
   assert.equal(angular.packed, null);
   assert.match(angular.violation, /dist/u);
+  for (const name of ['@kimen/react', '@kimen/vue']) {
+    const row = report.packages.find((entry) => entry.name === name);
+    assert.equal(row.packed, null);
+    assert.match(row.violation, /Cannot read candidate package manifest/u);
+  }
 });
 
 test('S7 independent verification refuses a candidate whose tarball ships a file nothing reaches', async (t) => {

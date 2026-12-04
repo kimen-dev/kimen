@@ -57,6 +57,11 @@ if [ "$release" = true ]; then
   export KIMEN_GATE_SCOPE=full KIMEN_REQUIRE_ANIMATION_BASELINES=1
   unset KIMEN_BROWSER_SHARD
   run_audit 'Core suites' "$candidate/core.log" bash scripts/gates/gates-core.sh
+  # A build or another core prerequisite can fail before the packaging step.
+  # Still report the independent checks on the workspace output available.
+  if [ "$status" != 0 ] && ! grep -Fxq '── CORE packaging' "$candidate/core.log"; then
+    run_audit 'Packaging diagnostics' "$candidate/packaging.log" pnpm run packaging
+  fi
 fi
 
 result="$candidate/candidate-result.json"

@@ -491,7 +491,7 @@ function checksumDocument(files) {
     .join('\n')}\n`;
 }
 
-async function readPackageInputs({ repositoryRoot, packageDirectories }) {
+async function readPackageInputs({ repositoryRoot, packageDirectories, mode }) {
   if (
     !Array.isArray(packageDirectories) ||
     packageDirectories.length !== REQUIRED_PACKAGES.length
@@ -501,39 +501,53 @@ async function readPackageInputs({ repositoryRoot, packageDirectories }) {
 
   const packageInputs = [];
   for (const directory of packageDirectories) {
-    const manifestPath = join(directory, 'package.json');
-    let manifest;
-    try {
-      manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-    } catch (error) {
-      fail(`Cannot read candidate package manifest ${manifestPath}: ${error.message}`);
-    }
-    const expected = packageDefinition(manifest.name);
+    const expected = REQUIRED_PACKAGES.find(
+      (item) => item.directory === basename(resolve(directory)),
+    );
     if (expected === undefined || packageInputs.some((input) => input.expected === expected)) {
       fail(
-        `Candidate package set must be exactly ${PACKAGE_NAMES}; unexpected or duplicate ${String(manifest.name)}`,
+        `Candidate package set must be exactly ${PACKAGE_NAMES}; unexpected or duplicate ${directory}`,
       );
     }
-    const validatedDirectory = await validatePackageDirectory(repositoryRoot, directory, expected);
-    packageInputs.push({ directory: validatedDirectory, expected, manifest });
+    const manifestPath = join(directory, 'package.json');
+    try {
+      const validatedDirectory = await validatePackageDirectory(
+        repositoryRoot,
+        directory,
+        expected,
+      );
+      let manifest;
+      try {
+        manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+      } catch (error) {
+        fail(`Cannot read candidate package manifest ${manifestPath}: ${error.message}`);
+      }
+      assertPlainObject(manifest, `${expected.name} package manifest`);
+      if (typeof manifest.version !== 'string' || !VERSION_PATTERN.test(manifest.version)) {
+        fail(`${expected.name} package version must be an exact X.Y.Z version`);
+      }
+      packageInputs.push({ directory: validatedDirectory, expected, manifest });
+    } catch (error) {
+      if (mode === 'release') throw error;
+      packageInputs.push({ expected, error });
+    }
   }
   packageInputs.sort(
     (left, right) =>
       REQUIRED_PACKAGES.indexOf(left.expected) - REQUIRED_PACKAGES.indexOf(right.expected),
   );
 
-  const versions = new Set(packageInputs.map(({ manifest }) => manifest.version));
-  if (versions.size !== 1) {
-    fail('Candidate package versions must match exactly');
-  }
-  const [version] = versions;
-  if (typeof version !== 'string' || !VERSION_PATTERN.test(version)) {
-    fail('Candidate package version must be an exact X.Y.Z version');
-  }
-  return { packageInputs, version };
+  const versions = new Set(
+    packageInputs.flatMap(({ manifest }) => (manifest ? [manifest.version] : [])),
+  );
+  const version = versions.size === 1 ? [...versions][0] : null;
+  const versionFailure = versions.size > 1 ? 'Candidate package versions must match exactly' : null;
+  if (mode === 'release' && versionFailure !== null) fail(versionFailure);
+  return { packageInputs, version, versionFailure };
 }
 
 async function packCandidatePackage(input, temporaryRoot, staging, { mode, version }) {
+  if (input.error) throw input.error;
   validateSourcePackageManifest(input.manifest, input.expected, { mode, version });
   const expectedFile = expectedPackageFile(input.expected, version);
   const isolatedHome = join(temporaryRoot, `home-${input.expected.directory}`);
@@ -558,9 +572,10 @@ async function packCandidatePackage(input, temporaryRoot, staging, { mode, versi
 
 /** Measure the same staged npm archives as the candidate build, without producing a candidate. */
 export async function measureCandidatePackages({ repositoryRoot, packageDirectories }) {
-  const { packageInputs, version } = await readPackageInputs({
+  const { packageInputs, version, versionFailure } = await readPackageInputs({
     repositoryRoot,
     packageDirectories,
+    mode: 'dry-run',
   });
   const temporaryRoot = await mkdtemp(join(tmpdir(), 'kimen-measure-candidate-'));
   try {
@@ -571,7 +586,7 @@ export async function measureCandidatePackages({ repositoryRoot, packageDirector
       try {
         const bytes = await packCandidatePackage(input, temporaryRoot, temporaryRoot, {
           mode: 'dry-run',
-          version,
+          version: input.manifest?.version,
         });
         const entries = packedEntries(bytes, input.expected);
         const packed = bytes.length;
@@ -600,7 +615,13 @@ export async function measureCandidatePackages({ repositoryRoot, packageDirector
         });
       }
     }
-    return { version, node: process.version, zlib: process.versions.zlib, packages };
+    return {
+      version,
+      node: process.version,
+      zlib: process.versions.zlib,
+      packages,
+      ...(versionFailure === null ? {} : { violation: versionFailure }),
+    };
   } finally {
     await rm(temporaryRoot, { force: true, recursive: true });
   }
@@ -629,9 +650,10 @@ export async function buildCandidate(options) {
   if (mode === 'dry-run' && tag !== null) {
     fail('A dry-run candidate tag must be null');
   }
-  const { packageInputs, version } = await readPackageInputs({
+  const { packageInputs, version, versionFailure } = await readPackageInputs({
     repositoryRoot,
     packageDirectories,
+    mode,
   });
   if (mode === 'release' && tag !== `v${version}`) {
     fail(`Release tag ${tag} does not match package version ${version}`);
@@ -645,10 +667,14 @@ export async function buildCandidate(options) {
   try {
     const records = [];
     const packageFiles = new Map();
-    const failures = [];
+    const failures = versionFailure === null ? [] : [versionFailure];
     for (const input of packageInputs) {
       try {
-        const bytes = await packCandidatePackage(input, temporaryRoot, staging, { mode, version });
+        const packageVersion = input.manifest?.version;
+        const bytes = await packCandidatePackage(input, temporaryRoot, staging, {
+          mode,
+          version: packageVersion,
+        });
         const expected = input.expected;
         const violations = [];
         if (mode === 'dry-run') {
@@ -657,15 +683,15 @@ export async function buildCandidate(options) {
           );
         } else verifyPackedFiles(bytes, expected);
         try {
-          verifyPackedManifest(bytes, expected, { mode, version });
-          if (expected.name === MCP_PACKAGE) await verifyMcpTarball(bytes, version);
+          verifyPackedManifest(bytes, expected, { mode, version: packageVersion });
+          if (expected.name === MCP_PACKAGE) await verifyMcpTarball(bytes, packageVersion);
         } catch (error) {
           if (mode !== 'dry-run') throw error;
           violations.push(error.message);
         }
         if (violations.length > 0) fail(violations.join('\n'));
-        packageFiles.set(expectedPackageFile(expected, version), bytes);
-        records.push(packageRecordFromBytes(expected, version, bytes));
+        packageFiles.set(expectedPackageFile(expected, packageVersion), bytes);
+        records.push(packageRecordFromBytes(expected, packageVersion, bytes));
       } catch (error) {
         if (mode !== 'dry-run') throw error;
         failures.push(`${input.expected.name}: ${error.message}`);
