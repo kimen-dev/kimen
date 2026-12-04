@@ -17,7 +17,7 @@ import { promisify } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 
 import { canonicalJson } from '../lib/canonical-json.mjs';
-import { packageContentBudget, packageContentViolation } from '../lib/package-contents.mjs';
+import { packageContentBudget, packageContentViolations } from '../lib/package-contents.mjs';
 import {
   MCP_BINARY,
   MCP_PACKAGE,
@@ -490,7 +490,7 @@ function checksumDocument(files) {
     .join('\n')}\n`;
 }
 
-async function readPackageInputs({ mode, repositoryRoot, packageDirectories }) {
+async function readPackageInputs({ repositoryRoot, packageDirectories }) {
   if (
     !Array.isArray(packageDirectories) ||
     packageDirectories.length !== REQUIRED_PACKAGES.length
@@ -529,13 +529,11 @@ async function readPackageInputs({ mode, repositoryRoot, packageDirectories }) {
   if (typeof version !== 'string' || !VERSION_PATTERN.test(version)) {
     fail('Candidate package version must be an exact X.Y.Z version');
   }
-  for (const input of packageInputs) {
-    validateSourcePackageManifest(input.manifest, input.expected, { mode, version });
-  }
   return { packageInputs, version };
 }
 
-async function packCandidatePackage(input, temporaryRoot, staging, version) {
+async function packCandidatePackage(input, temporaryRoot, staging, { mode, version }) {
+  validateSourcePackageManifest(input.manifest, input.expected, { mode, version });
   const expectedFile = expectedPackageFile(input.expected, version);
   const isolatedHome = join(temporaryRoot, `home-${input.expected.directory}`);
   await mkdir(isolatedHome, { recursive: true, mode: 0o700 });
@@ -560,7 +558,6 @@ async function packCandidatePackage(input, temporaryRoot, staging, version) {
 /** Measure the same staged npm archives as the candidate build, without producing a candidate. */
 export async function measureCandidatePackages({ repositoryRoot, packageDirectories }) {
   const { packageInputs, version } = await readPackageInputs({
-    mode: 'dry-run',
     repositoryRoot,
     packageDirectories,
   });
@@ -569,22 +566,38 @@ export async function measureCandidatePackages({ repositoryRoot, packageDirector
     const packages = [];
     for (const input of packageInputs) {
       const { name } = input.expected;
-      const bytes = await packCandidatePackage(input, temporaryRoot, temporaryRoot, version);
-      const entries = packedEntries(bytes, input.expected);
-      const packed = bytes.length;
-      const unpacked = entries.reduce(
-        (size, entry) =>
-          size + (entry.type === '0' && entry.name.startsWith('package/') ? entry.bytes.length : 0),
-        0,
-      );
-      packages.push({
-        name,
-        packed,
-        unpacked,
-        budget: packageContentBudget(name),
-        measuredPlus64: { packed: packed + 64, unpacked: unpacked + 64 },
-        violation: packageContentViolation(name, entries, packed) ?? null,
-      });
+      const budget = packageContentBudget(name);
+      try {
+        const bytes = await packCandidatePackage(input, temporaryRoot, temporaryRoot, {
+          mode: 'dry-run',
+          version,
+        });
+        const entries = packedEntries(bytes, input.expected);
+        const packed = bytes.length;
+        const unpacked = entries.reduce(
+          (size, entry) =>
+            size +
+            (entry.type === '0' && entry.name.startsWith('package/') ? entry.bytes.length : 0),
+          0,
+        );
+        packages.push({
+          name,
+          packed,
+          unpacked,
+          budget,
+          measuredPlus64: { packed: packed + 64, unpacked: unpacked + 64 },
+          violation: [...packedFileViolations(entries, input.expected, packed)].join('\n') || null,
+        });
+      } catch (error) {
+        packages.push({
+          name,
+          packed: null,
+          unpacked: null,
+          budget,
+          measuredPlus64: null,
+          violation: error.message,
+        });
+      }
     }
     return { version, node: process.version, zlib: process.versions.zlib, packages };
   } finally {
@@ -616,7 +629,6 @@ export async function buildCandidate(options) {
     fail('A dry-run candidate tag must be null');
   }
   const { packageInputs, version } = await readPackageInputs({
-    mode,
     repositoryRoot,
     packageDirectories,
   });
@@ -632,15 +644,33 @@ export async function buildCandidate(options) {
   try {
     const records = [];
     const packageFiles = new Map();
+    const failures = [];
     for (const input of packageInputs) {
-      const expectedFile = expectedPackageFile(input.expected, version);
-      const bytes = await packCandidatePackage(input, temporaryRoot, staging, version);
-      verifyPackedFiles(bytes, input.expected);
-      verifyPackedManifest(bytes, input.expected, { mode, version });
-      if (input.expected.name === MCP_PACKAGE) await verifyMcpTarball(bytes, version);
-      packageFiles.set(expectedFile, bytes);
-      records.push(packageRecordFromBytes(input.expected, version, bytes));
+      try {
+        const bytes = await packCandidatePackage(input, temporaryRoot, staging, { mode, version });
+        const expected = input.expected;
+        const violations = [];
+        if (mode === 'dry-run') {
+          violations.push(
+            ...packedFileViolations(packedEntries(bytes, expected), expected, bytes.length),
+          );
+        } else verifyPackedFiles(bytes, expected);
+        try {
+          verifyPackedManifest(bytes, expected, { mode, version });
+          if (expected.name === MCP_PACKAGE) await verifyMcpTarball(bytes, version);
+        } catch (error) {
+          if (mode !== 'dry-run') throw error;
+          violations.push(error.message);
+        }
+        if (violations.length > 0) fail(violations.join('\n'));
+        packageFiles.set(expectedPackageFile(expected, version), bytes);
+        records.push(packageRecordFromBytes(expected, version, bytes));
+      } catch (error) {
+        if (mode !== 'dry-run') throw error;
+        failures.push(`${input.expected.name}: ${error.message}`);
+      }
     }
+    if (failures.length > 0) fail(failures.join('\n'));
 
     const manifest = validateCandidateManifest({
       schemaVersion: CANDIDATE_SCHEMA_VERSION,
@@ -706,20 +736,25 @@ function packedEntries(bytes, expected) {
   return parseTar(packageTar);
 }
 
-function verifyPackedFiles(bytes, expected) {
-  const entries = packedEntries(bytes, expected);
+function* packedFileViolations(entries, expected, packedSize) {
   for (const file of REQUIRED_LEGAL_FILES) {
     const entry = entries.find(({ name, type }) => name === `package/${file}` && type === '0');
     if (entry === undefined || entry.bytes.length === 0) {
-      fail(
-        `${expected.name} tarball is missing package/${file}; a published package carries its licence and its notices`,
-      );
+      yield `${expected.name} tarball is missing package/${file}; a published package carries its licence and its notices`;
     }
   }
   // Only what a consumer uses: no build cache, test or story artefact, no
   // absolute build path, no map without its sources, nothing no entry point
   // reaches, and within the package's size budget.
-  const violation = packageContentViolation(expected.name, entries, bytes.length);
+  yield* packageContentViolations(expected.name, entries, packedSize);
+}
+
+function verifyPackedFiles(bytes, expected) {
+  const violation = packedFileViolations(
+    packedEntries(bytes, expected),
+    expected,
+    bytes.length,
+  ).next().value;
   if (violation !== undefined) fail(violation);
 }
 
