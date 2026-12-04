@@ -19,6 +19,7 @@
 #     the workflow policy and every infrastructure test that reads a workflow
 #     (scripts/run-infra-tests.mjs --workflows); sandbox dependency
 #     maintenance belongs to containment.yml.
+# Every scope validates the same release tarballs from the resulting build.
 # A push to main runs nothing here: the merge queue already tested the exact
 # tree that lands. The nightly run, and any manual dispatch, runs the
 # complete suite on main, the safety net for what the Nx graph does not model.
@@ -117,28 +118,16 @@ jobs:
           printf 'TMPDIR=%s\n' /mnt/kimen-tmp >>"$GITHUB_ENV"
 
       - name: Allocate isolated writable caches
-        if: >-
-          steps.scope.outputs.scope == 'full' ||
-          steps.scope.outputs.scope == 'affected' ||
-          steps.scope.outputs.scope == 'dependencies'
         run: bash scripts/gates/cache-env.sh --github-env "$GITHUB_ENV"
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        if: >-
-          steps.scope.outputs.scope == 'full' ||
-          steps.scope.outputs.scope == 'affected' ||
-          steps.scope.outputs.scope == 'dependencies'
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: packages/mcp-server/.node-version
-          cache: ${{ (steps.scope.outputs.scope == 'full' || steps.scope.outputs.scope == 'affected' || steps.scope.outputs.scope == 'dependencies') && 'pnpm' || '' }}
+          cache: pnpm
 
       - name: Install
-        if: >-
-          steps.scope.outputs.scope == 'full' ||
-          steps.scope.outputs.scope == 'affected' ||
-          steps.scope.outputs.scope == 'dependencies'
         run: pnpm install --frozen-lockfile
 
       # Exports KIMEN_GATE_SCOPE and the affected lists to the steps below; it
@@ -188,7 +177,7 @@ jobs:
           "${{ steps.scope.outputs.head }}"
 
       # The workflow policy and every infrastructure test that reads a
-      # workflow: what a workflow-only change can break. They need no install.
+      # workflow: what a workflow-only change can break.
       - name: Workflow maintenance quality
         if: steps.scope.outputs.scope == 'workflows'
         run: |
@@ -198,6 +187,28 @@ jobs:
       - name: Sandbox dependency handoff quality
         if: steps.scope.outputs.scope == 'sandbox'
         run: node --test scripts/tests/sandbox-static-contract.test.mjs
+
+      # The other scopes already built the whole workspace and ran packaging.
+      - name: Build publishable packages
+        if: >-
+          steps.scope.outputs.scope == 'workflows' ||
+          steps.scope.outputs.scope == 'sandbox'
+        run: |
+          projects="$(node --input-type=module -e 'import { releasePackages } from "./scripts/release/release-plan.mjs"; process.stdout.write([...releasePackages.keys()].join(","))')"
+          pnpm exec nx run-many -t build --projects="$projects"
+          pnpm run packaging
+
+      - name: Validate release tarballs
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate="$(mktemp -d)"
+          trap 'rm -rf -- "$candidate"' EXIT
+          node scripts/release/candidate-cli.mjs build \
+            --mode dry-run \
+            --repository-root "$GITHUB_WORKSPACE" \
+            --output-directory "$candidate" \
+            --source-sha "$GITHUB_SHA"
 
   # The browser gate of the suite, its elements files split in four: each
   # shard runs a quarter of them, and the last one also the Chromium-only

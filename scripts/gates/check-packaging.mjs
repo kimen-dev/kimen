@@ -141,34 +141,6 @@ export async function checkPackaging({
   ]) {
     execute('pnpm', ['exec', 'publint', packageDirectory], root);
   }
-  execute(
-    'pnpm',
-    [
-      'exec',
-      'attw',
-      '--pack',
-      'packages/elements',
-      '--profile',
-      'esm-only',
-      '--entrypoints',
-      ...plan.rootEntrypoints,
-    ],
-    root,
-  );
-  execute(
-    'pnpm',
-    [
-      'exec',
-      'attw',
-      '--pack',
-      'packages/elements',
-      '--profile',
-      'esm-only',
-      '--entrypoints',
-      ...plan.loaderEntrypoints,
-    ],
-    root,
-  );
   await checkAnimationPackaging({ workspaceRoot: root, execute, discoverAnimationEntrypoints });
   execute('pnpm', ['exec', 'attw', '--pack', 'packages/catalog', '--profile', 'esm-only'], root);
   // Single-entrypoint ESM packages: type-resolution correctness for the
@@ -219,6 +191,8 @@ export async function checkPackaging({
       '--profile',
       'esm-only',
       '--entrypoints',
+      ...plan.rootEntrypoints,
+      ...plan.loaderEntrypoints,
       ...plan.componentEntrypoints,
       // Every glyph uses this generated ESM/declaration shape. Cover a
       // canonical spelling and an alias without probing 2,193 entrypoints.

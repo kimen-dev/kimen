@@ -207,6 +207,9 @@ fi
 if selected next-ssr; then
   run_browser_gate "test-next-browser:$ENGINE" pnpm exec nx run @kimen/react:test-next-browser --skipNxCache
 fi
+if [ "$ENGINE" = chromium ] && [ "$SHARD_INDEX" = "$SHARD_COUNT" ] && selected elements; then
+  run_browser_gate consumer-contract-browser pnpm exec node --test --test-name-pattern='^browser: ' scripts/tests/consumer-contract.test.mjs
+fi
 if [ "$SCOPE" = full ] && selected wrappers; then
   run_browser_gate "test-browser-wrappers:$ENGINE" pnpm exec nx run-many -t test-browser-wrapper --skipNxCache
 elif selected wrappers; then

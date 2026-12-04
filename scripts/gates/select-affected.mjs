@@ -90,6 +90,12 @@ const nativeTraceabilityInputs = new Set(
 );
 
 const native = '@kimen/react-native';
+const elements = '@kimen/elements';
+const consumerBrowserInputs = new Set([
+  'scripts/consumer-contract.mjs',
+  'scripts/consumer-loader-bundles.mjs',
+  'scripts/tests/consumer-contract.test.mjs',
+]);
 const nativeInputs = [
   /^packages\/react-native\//u,
   /^packages\/tokens\/(?:tokens\/|style-dictionary\.config\.mjs$|scripts\/(?:component-sheets|theme-stylesheet)\.mjs$)/u,
@@ -102,6 +108,9 @@ export function selectAffected({ files, roots, affected, exists = existsSync }) 
   const selected = new Set(affected);
   for (const project of selected) {
     if (!roots.has(project)) throw new Error(`Nx reported an unknown project: ${project}`);
+  }
+  if (roots.has(elements) && files.some((path) => consumerBrowserInputs.has(path))) {
+    selected.add(elements);
   }
   if (roots.has(native)) {
     if (

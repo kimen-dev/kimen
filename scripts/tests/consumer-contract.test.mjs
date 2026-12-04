@@ -630,7 +630,7 @@ function runConsumerContract(fixture, environment = {}) {
   );
 }
 
-test('@spec:018-project-integrity-hardening S8 compiles every exported llms snippet from tarballs and renders a themed ki-button', async (t) => {
+test('browser: @spec:018-project-integrity-hardening S8 compiles every exported llms snippet from tarballs and renders a themed ki-button', async (t) => {
   const fixture = await createConsumerFixture(t);
 
   const result = runConsumerContract(fixture);
@@ -835,7 +835,7 @@ test('@spec:018-project-integrity-hardening S8 rejects a minified bare runtime i
   assert.match(diagnostic(result), /runtime.*(?:absent|missing|export target)/iu);
 });
 
-test('@spec:018-project-integrity-hardening S8 loads every documented token stylesheet before rendering the button', async (t) => {
+test('browser: @spec:018-project-integrity-hardening S8 loads every documented token stylesheet before rendering the button', async (t) => {
   // Each stylesheet carries one of the two tokens the button consumes, so the
   // theme only resolves when both documented imports reach the page.
   const fixture = await createConsumerFixture(t, {
@@ -850,7 +850,7 @@ test('@spec:018-project-integrity-hardening S8 loads every documented token styl
   assert.equal(report.browser.themeResolved, true);
 });
 
-test('@spec:018-project-integrity-hardening S8 observes a token override on a button that fades its background', async (t) => {
+test('browser: @spec:018-project-integrity-hardening S8 observes a token override on a button that fades its background', async (t) => {
   assert.notEqual(animatedElementsModule, elementsModule);
   const fixture = await createConsumerFixture(t, { buttonModule: animatedElementsModule });
 
@@ -861,7 +861,7 @@ test('@spec:018-project-integrity-hardening S8 observes a token override on a bu
   assert.equal(report.browser.themeTokenOverrideResolved, true);
 });
 
-test('@spec:018-project-integrity-hardening S8 rejects a documented theme stylesheet without the consumed button tokens', async (t) => {
+test('browser: @spec:018-project-integrity-hardening S8 rejects a documented theme stylesheet without the consumed button tokens', async (t) => {
   const fixture = await createConsumerFixture(t, {
     tokenStyles:
       '/* --ki-button-secondary-neutral-rest-bg: hotpink; --ki-button-secondary-neutral-rest-fg: white; */\n:root { --unrelated-token: hotpink; }\n',
@@ -873,7 +873,7 @@ test('@spec:018-project-integrity-hardening S8 rejects a documented theme styles
   assert.match(diagnostic(result), /theme.*(?:token|stylesheet)|button.*token/iu);
 });
 
-test('@spec:018-project-integrity-hardening S8 rejects a snippet that tries to manufacture missing theme sentinels', async (t) => {
+test('browser: @spec:018-project-integrity-hardening S8 rejects a snippet that tries to manufacture missing theme sentinels', async (t) => {
   const fixture = await createConsumerFixture(t, {
     javascriptSnippet: [
       "document.documentElement.style.setProperty('--ki-button-secondary-neutral-rest-bg', 'rgb(12, 34, 56)');",
@@ -889,7 +889,7 @@ test('@spec:018-project-integrity-hardening S8 rejects a snippet that tries to m
   assert.match(diagnostic(result), /theme.*(?:sentinel|token|stylesheet)|button.*token/iu);
 });
 
-test('@spec:018-project-integrity-hardening S8 rejects an unhandled asynchronous snippet error even after registration', async (t) => {
+test('browser: @spec:018-project-integrity-hardening S8 rejects an unhandled asynchronous snippet error even after registration', async (t) => {
   const fixture = await createConsumerFixture(t, {
     javascriptSnippet: [
       "document.body.append(document.createElement('ki-button'));",
@@ -931,7 +931,7 @@ test('@spec:018-project-integrity-hardening S8 rejects an elements tarball that 
 
 // Run the production builders on the actual package before testing how the
 // installed tarballs behave in the isolated consumer.
-test('S3: esbuild and Vite request only the displayed button component', async (t) => {
+test('browser: S3: esbuild and Vite request only the displayed button component', async (t) => {
   const consumerDirectory = await mkdtemp(join(tmpdir(), 'kimen-loader-contract-'));
   t.after(() => rm(consumerDirectory, { force: true, recursive: true }));
   const packages = join(consumerDirectory, 'node_modules/@kimen');

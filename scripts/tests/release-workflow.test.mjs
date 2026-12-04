@@ -36,7 +36,9 @@ const consumerDependencies = (
 ).flat();
 
 function readJob(source, jobName) {
-  const heading = new RegExp(`^  ${jobName}:\\s*$`, 'm').exec(source);
+  const heading = [...source.matchAll(/^ {2}([\w-]+):[ \t]*$/gmu)].find(
+    ([, name]) => name === jobName,
+  );
   assert.ok(heading, `release workflow must declare jobs.${jobName}`);
 
   const bodyStart = heading.index + heading[0].length;
@@ -46,10 +48,12 @@ function readJob(source, jobName) {
 }
 
 function readYamlList(source, key) {
-  const keyMatch = new RegExp(`^(\\s*)${key}:\\s*(.*)$`, 'm').exec(source);
+  const keyMatch = [...source.matchAll(/^([ \t]*)([\w-]+):[ \t]*(.*)$/gmu)].find(
+    ([, , name]) => name === key,
+  );
   assert.ok(keyMatch, `expected ${key} in YAML block`);
 
-  const inlineValue = keyMatch[2].trim();
+  const inlineValue = keyMatch[3].trim();
   if (inlineValue.startsWith('[') && inlineValue.endsWith(']')) {
     return inlineValue
       .slice(1, -1)
@@ -326,15 +330,15 @@ test('@spec:018-project-integrity-hardening S6 every workflow installs Semgrep f
   assert.match(job, /^ {12}files\.pythonhosted\.org:443$/m);
 });
 
-test('@spec:018-project-integrity-hardening S8 release validation proves the packaging contract before the candidate is built', () => {
+test('@spec:018-project-integrity-hardening S8 release validates packaging in core before building the candidate', async () => {
   const validateCore = readJob(releaseWorkflow, 'validate-core');
   const coreGate = 'run: bash scripts/gates/gates-core.sh';
-  const packagingGate = 'pnpm run packaging';
   const candidateBuild = 'node scripts/release/candidate-cli.mjs build';
+  const core = await readFile(new URL('../gates/gates-core.sh', import.meta.url), 'utf8');
 
-  assert.equal(occurrenceCount(validateCore, packagingGate), 1);
-  assert.ok(validateCore.indexOf(packagingGate) > validateCore.indexOf(coreGate));
-  assert.ok(validateCore.indexOf(packagingGate) < validateCore.indexOf(candidateBuild));
+  assert.equal(occurrenceCount(core, 'run_core_gate packaging pnpm run packaging'), 1);
+  assert.equal(occurrenceCount(validateCore, 'pnpm run packaging'), 0);
+  assert.ok(validateCore.indexOf(coreGate) < validateCore.indexOf(candidateBuild));
 });
 
 // validate-core runs the core gates and each browser job one shard of the

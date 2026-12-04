@@ -149,6 +149,7 @@ export const packageContentRules = Object.freeze({
       'dist/generated/catalog.js',
       // These generated data tables are already readable in the emitted JavaScript.
       'dist/generated/chart-contract.js',
+      'dist/generated/scenes/explainer.js',
       'dist/generated/scenes/prop-guidance.js',
     ]),
     assets: Object.freeze([]),
