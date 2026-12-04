@@ -343,11 +343,7 @@ export function KiConversationList(props: KiConversationListProps) {
                             onKiOpenConversation?.({ id: item.id });
                             return;
                           }
-                          const scheme = /^https?:/iu.exec(href)?.[0];
-                          const destination = scheme
-                            ? scheme.toLowerCase() + href.slice(scheme.length)
-                            : href;
-                          dispatchNativeLink(destination, scheme !== undefined, route);
+                          dispatchNativeLink(href, /^https?:/u.test(href), route);
                         }}
                       >
                         {(color) => (

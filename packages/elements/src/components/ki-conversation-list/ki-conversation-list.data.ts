@@ -1,4 +1,4 @@
-import { hasHttpDestination } from '../ki-sources/sources-hostname';
+import { absoluteHttpDestination } from '../../utils/url-scheme';
 
 export interface KiConversationHistoryItem {
   id: string;
@@ -102,10 +102,10 @@ export function conversationHref(
 ): string | undefined {
   if (!hostItems || typeof item.href !== 'string') return undefined;
   const href = item.href.trim();
-  if (!href || /^\/\/|[\\\t\n\r]/u.test(href)) return;
+  if (!href) return;
   const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(href.replaceAll(/[\p{Cc} ]/gu, ''));
-  if (hasScheme && !hasHttpDestination(href)) return;
-  return href;
+  if (hasScheme) return absoluteHttpDestination(href);
+  return /^\/\/|[\\\t\n\r]/u.test(href) ? undefined : href;
 }
 
 export function conversationMetadata(item: KiConversationHistoryItem): string | undefined {
