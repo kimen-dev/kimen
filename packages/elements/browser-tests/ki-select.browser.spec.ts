@@ -639,21 +639,23 @@ describe('ki-select in a real browser', () => {
     expect(unselected.value).toBe('');
   });
 
-  it('S8 publishes the collapsed state and the new submitted value before change', async () => {
+  it('S8 publishes the collapsed state and the new submitted value before input and change', async () => {
     const { el, form } = await mountForm('value="es"');
     const button = trigger(el);
     const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
     const events: unknown[] = [];
-    el.addEventListener('input', () => events.push('input'));
-    el.addEventListener('change', () => {
+    const capture = (event: Event): void => {
       events.push({
+        type: event.type,
         open: listbox?.matches(':popover-open'),
         expanded: button.getAttribute('aria-expanded'),
         active: button.getAttribute('aria-activedescendant'),
         value: el.value,
         submitted: new FormData(form).get('country'),
       });
-    });
+    };
+    el.addEventListener('input', capture);
+    el.addEventListener('change', capture);
 
     button.focus();
     await userEvent.keyboard('{ArrowDown}{ArrowDown}');
@@ -662,9 +664,16 @@ describe('ki-select in a real browser', () => {
     expect(listbox?.matches(':popover-open')).toBe(true);
     await userEvent.keyboard('{Enter}');
 
+    const committed = {
+      open: false,
+      expanded: 'false',
+      active: null,
+      value: 'fr',
+      submitted: 'fr',
+    };
     expect(events).toEqual([
-      'input',
-      { open: false, expanded: 'false', active: null, value: 'fr', submitted: 'fr' },
+      { type: 'input', ...committed },
+      { type: 'change', ...committed },
     ]);
   });
 

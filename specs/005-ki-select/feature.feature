@@ -82,7 +82,7 @@ Feature: Select
     Given the open "Country" select with "France" highlighted
     When the user commits the highlighted option from the keyboard
     Then "France" is selected and the options close
-    And assistive technology sees a collapsed control with no active option by the change notification
+    And assistive technology sees a collapsed control with no active option before the input and change notifications
 
   # S9
   Scenario: Escape closes the list without changing the selection
