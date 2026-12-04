@@ -1,5 +1,6 @@
 import { Children, Fragment, isValidElement } from 'react';
 import type { ReactNode } from 'react';
+import type { ViewProps } from 'react-native';
 
 type TextRun = string | { key: string; node: ReactNode };
 
@@ -36,11 +37,11 @@ export function overlayTextRuns(children: ReactNode): TextRun[] {
 }
 
 /** The label of a text-only slot, including authored Text and fragments. */
-export function plainSlotText(content: ReactNode): string {
+export function plainSlotText(content: ReactNode, exclude?: (props: ViewProps) => boolean): string {
   return Children.toArray(content)
     .map((child) => {
-      if (isValidElement<{ children?: ReactNode }>(child))
-        return plainSlotText(child.props.children);
+      if (isValidElement<ViewProps>(child))
+        return exclude?.(child.props) ? '' : plainSlotText(child.props.children, exclude);
       return typeof child === 'string' || typeof child === 'number' || typeof child === 'bigint'
         ? String(child)
         : '';
