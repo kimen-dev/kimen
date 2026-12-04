@@ -13,21 +13,13 @@ import { tokens as fabMenuItemBase } from '@kimen/react-native/theme/onmars/ki-f
 import { tokens as fabMenuItemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
 import { compositeTests } from './composite-support.js';
 import { action, first, hosts, styles } from './overlay-support.js';
+import { yogaNode } from './yoga-bounds.js';
 
 const { renderOverlay } = compositeTests(
   [fabBase, fabMd],
   [fabMenuBase, fabMenuMd],
   [fabMenuItemBase, fabMenuItemMd],
 );
-
-function yogaNode(parent: number, style: ReturnType<typeof styles>) {
-  const fields = Object.entries(style).flatMap(([name, value]) =>
-    typeof value === 'string' || typeof value === 'number'
-      ? [`${name} ${JSON.stringify(String(value))}`]
-      : [],
-  );
-  return [parent, 'view', fields.length, ...fields].join(' ');
-}
 
 const probe = process.env.KIMEN_NOTE_YOGA;
 const sizes = (['ltr', 'rtl'] as const).flatMap((direction) =>

@@ -35,6 +35,7 @@ import {
   overlayTests,
   styles,
 } from './overlay-support.js';
+import { measureYoga, yogaNode } from './yoga-bounds.js';
 
 const { renderOverlay } = overlayTests(
   [baseDialog, dialogMaterial],
@@ -219,19 +220,39 @@ it('S9 keeps default iOS modal content inside the system safe area', async () =>
   expect(screen.getByText('Archive report')).toBeOnTheScreen();
 });
 
-it('S4 leaves an Android modal inside the system-fitted window', async () => {
-  jest.replaceProperty(Platform, 'OS', 'android');
-  await renderOverlay(<KiDialog heading="Archive report" open />, {
-    safeAreaInsets: { top: 24, bottom: 16 },
-  });
-  const frame = first(
-    modalContainer().queryAll(
-      ({ props, type }) => type === 'View' && props.pointerEvents === 'box-none',
-    ),
-  );
-  expect(styles(frame).paddingTop).toBeUndefined();
-  expect(styles(frame).paddingBottom).toBeUndefined();
-});
+it.each(['fitted', 'edge-to-edge'] as const)(
+  'S10 keeps the bottom drawer above the navigation bar in the %s Android window',
+  async (windowMode) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const insets = { top: 24, bottom: 24, start: 5, end: 9 };
+    const edgeToEdge = windowMode === 'edge-to-edge';
+    await renderOverlay(
+      <KiDrawer heading="Archive report" open placement="bottom" />,
+      edgeToEdge ? { safeAreaInsets: insets } : undefined,
+    );
+    const modalArea = modalContainer();
+    const area = first(modalArea.queryAll(({ props }) => props.pointerEvents === 'box-none'));
+    const panel = first(modalArea.queryAll(({ props }) => props.role === 'dialog'));
+    const container = first([panel.parent].filter((node) => node !== null));
+
+    expect(styles(area).paddingBottom).toBe(edgeToEdge ? 24 : undefined);
+    expect(Boolean(modal().props.navigationBarTranslucent)).toBe(edgeToEdge);
+    expect(Boolean(modal().props.statusBarTranslucent)).toBe(edgeToEdge);
+
+    const probe = process.env.KIMEN_NOTE_YOGA;
+    if (!probe) return;
+    // The fitted window starts below the status bar and ends above the navigation bar.
+    const [viewport, offset] = edgeToEdge ? [600, 0] : [552, 24];
+    const [, , drawer] = measureYoga(probe, edgeToEdge ? 320 : 306, viewport, [
+      yogaNode(-1, styles(area)),
+      yogaNode(0, styles(container)),
+      yogaNode(1, { ...styles(panel), minHeight: 100 }),
+    ]);
+    if (!drawer) throw new Error('Yoga did not report the drawer bounds');
+    expect(drawer.y + drawer.height + offset).toBe(576);
+    expect(drawer.width).toBe(306);
+  },
+);
 
 it.each(['native', 'host'] as const)(
   'S9 keeps an inline popover inside the %s safe area as the screen rotates',

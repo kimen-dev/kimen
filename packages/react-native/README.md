@@ -44,8 +44,10 @@ const { isRTL } = I18nManager;
 
 Nested Kimen theme providers inherit these insets. On iOS, overlays use React
 Native’s core `SafeAreaView` by default. Passing `safeAreaInsets` uses the host
-insets and avoids that deprecated view. React Native fits Android modal windows
-to the system bars.
+insets and avoids that deprecated view. On Android, supplying insets presents
+modal windows edge to edge and pads their content within the system bars. Use
+insets relative to the full window. Omitting insets uses the Android modal
+window defaults.
 
 The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
 The [display composites guide](docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.
