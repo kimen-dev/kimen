@@ -543,9 +543,8 @@ export class KiDialog {
 
     const active = activeElementThroughShadow(dialog.ownerDocument);
     const boundary = event.shiftKey ? first : last;
-    if (active !== boundary) return;
 
-    if (isNativePlayer(boundary)) {
+    if (active === boundary && isNativePlayer(boundary)) {
       // The media controls live in a closed UA shadow tree. Let the browser
       // finish traversing them, then catch the first stop outside the player.
       const edge = event.shiftKey ? 'start' : 'end';
@@ -557,7 +556,17 @@ export class KiDialog {
       return;
     }
 
-    const target = event.shiftKey ? last : first;
+    let target: (typeof targets)[number] | undefined;
+    if (active === boundary) {
+      target = event.shiftKey ? last : first;
+    } else if (active && !isNativePlayer(active)) {
+      const position = targets.findIndex((stop) => stop === active);
+      if (position < 0) return;
+      const next = targets[position + (event.shiftKey ? -1 : 1)];
+      // Some engines traverse areas at the map instead of the associated image.
+      if (active instanceof HTMLAreaElement || next instanceof HTMLAreaElement) target = next;
+    }
+    if (!target) return;
     target.focus();
     if (target === active || activeElementThroughShadow(dialog.ownerDocument) !== active) {
       event.preventDefault();

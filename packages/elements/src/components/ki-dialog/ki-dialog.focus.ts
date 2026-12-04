@@ -43,6 +43,7 @@ function focusScope(nodes: Iterable<Node>, dialog: HTMLDialogElement): FocusTarg
   function visit(element: Node): void {
     if (!(element instanceof Element) || element.hasAttribute('inert')) return;
     if (element === dialog || element.matches(':modal, [data-focus-boundary]')) return;
+    if (element instanceof HTMLAreaElement) return;
     const shadow = element.shadowRoot;
     const slot = element instanceof HTMLSlotElement ? element : undefined;
     const ownsScope = shadow ?? slot;
@@ -74,6 +75,26 @@ function focusScope(nodes: Iterable<Node>, dialog: HTMLDialogElement): FocusTarg
         priority: tabIndex > 0 ? tabIndex : Number.POSITIVE_INFINITY,
         targets,
       });
+    }
+    if (element instanceof HTMLImageElement && element.useMap.startsWith('#')) {
+      const name = element.useMap.slice(1);
+      const tree = element.getRootNode() as Document | ShadowRoot;
+      const map = tree.querySelector<HTMLMapElement>(`map[name="${CSS.escape(name)}"]`);
+      // The image anchors the map's focusable shapes in this scope.
+      for (const area of map?.areas ?? []) {
+        if (
+          area instanceof HTMLAreaElement &&
+          !isUnavailable(area) &&
+          isNativeFocusable(area) &&
+          imageForArea(area) === element &&
+          isDialogFocusTarget(area, dialog)
+        ) {
+          entries.push({
+            priority: area.tabIndex > 0 ? area.tabIndex : Number.POSITIVE_INFINITY,
+            targets: [area],
+          });
+        }
+      }
     }
     if (!ownsScope) for (const child of element.children) visit(child);
   }

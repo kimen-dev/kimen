@@ -1085,7 +1085,7 @@ describe('ki-dialog in a real browser', () => {
     },
   );
 
-  it('S24 cycles to and from an image-map link inside an open shadow root', async () => {
+  it('S24 visits an image-map link before the button between its image and map', async () => {
     cleanup();
     const el = await mountDialog(
       {},
@@ -1099,17 +1099,21 @@ describe('ki-dialog in a real browser', () => {
     root.innerHTML = `
       <img alt="Venue map" width="64" height="64" usemap="#venue"
         src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJklEQVR42mNIKFmBFblFtGBFDKMaaKKhZ84RrMjEKQUrGtVAEw0AykRZEK3RLr0AAAAASUVORK5CYII=">
+      <button tabindex="0">Open venue details</button>
       <map name="venue">
         <area alt="Hall" shape="rect" coords="0,0,64,64" href="#hall" tabindex="0">
       </map>`;
     await root.querySelector('img')?.decode();
     const area = requireEl(root, 'area');
     const button = requireEl(el, 'button');
+    const details = requireEl(root, 'button');
     await openDialog(el);
     button.focus();
-    await tabTo(area, true);
-    await tabTo(button);
     await tabTo(area);
+    await tabTo(details);
+    await tabTo(button);
+    await tabTo(details, true);
+    await tabTo(area, true);
     await tabTo(button, true);
   });
 
