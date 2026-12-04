@@ -171,8 +171,12 @@ describe('consumer loader bundles', () => {
     await put(directory, 'assets/a.js.map', '{}');
     await put(root, 'outside.js', 'export {};');
     await symlink(join(root, 'outside.js'), join(directory, 'escape.js'));
+    await mkdir(join(directory, 'assets/folder.js'));
+    const alias = join(root, 'linked-bundle');
+    await symlink(directory, alias);
 
     expect(await bundleFile(directory, `${origin}/`)).toBe(join(directory, 'index.html'));
+    expect(await bundleFile(alias, `${origin}/assets/a.js`)).toBe(join(directory, 'assets/a.js'));
     expect(await bundleFile(directory, `${origin}/index.html`)).toBe(join(directory, 'index.html'));
     expect(await bundleFile(directory, `${origin}/assets/a.js`)).toBe(
       join(directory, 'assets/a.js'),
@@ -188,6 +192,7 @@ describe('consumer loader bundles', () => {
       `${origin}/assets/a.js#x`,
       `${origin}/assets/a.js.map`,
       `${origin}/assets/missing.js`,
+      `${origin}/assets/folder.js`,
       `${origin}/escape.js`,
       `${origin}/%2E%2E/outside.js`,
       `${origin}/assets`,

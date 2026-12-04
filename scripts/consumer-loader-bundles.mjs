@@ -4,7 +4,7 @@
 // Bundle the installed loader with esbuild and Vite, then serve each build
 // to a browser that can fetch only its own output. A one-button page must
 // render that button from its own chunk and leave other component chunks idle.
-import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -249,10 +249,13 @@ export async function bundleFile(directory, url) {
   } catch {
     return null;
   }
-  const candidate = resolve(directory, `.${path === '/' ? '/index.html' : path}`);
-  const real = await realpath(candidate).catch(() => null);
-  if (real === null || !real.startsWith(`${directory}${sep}`)) return null;
-  return CONTENT_TYPES.has(extname(real)) ? real : null;
+  const root = await physicalPath(directory);
+  if (root === null) return null;
+  const real = await physicalPath(resolve(root, `.${path === '/' ? '/index.html' : path}`));
+  if (real === null || subpathWithin(root, real) === null || !CONTENT_TYPES.has(extname(real))) {
+    return null;
+  }
+  return (await stat(real, { throwIfNoEntry: false }))?.isFile() ? real : null;
 }
 
 /** The evidence of one bundle; refuses anything short of a rendered button loaded from its chunk. */
