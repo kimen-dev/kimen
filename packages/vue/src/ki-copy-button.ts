@@ -11,6 +11,7 @@ import { defineCustomElement as defineKiCopyButton } from '@kimen/elements/compo
 
 export const KiCopyButton: StencilVueComponent<JSX.KiCopyButton> = /*@__PURE__*/ defineContainer<JSX.KiCopyButton>('ki-copy-button', defineKiCopyButton, [
   'value',
+  'writeClipboard',
   'from',
   'label',
   'iconName',

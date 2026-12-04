@@ -129,6 +129,9 @@ split takes 35 to 45 % off each change. This is indicative only: one
 machine, one engine, synthetic hosts. Real components, Firefox and WebKit
 are not measured.
 
+First-response token delivery and SSR budget evidence belong to a later
+phase of [spec 309](../309-web-ssr-progressive-enhancement/spec.md).
+
 ## Options weighed
 
 | | (a) Tag sheets replace the full sheet | (b) Elements adopt their own token sheet | (c) Full sheet kept; core and tag sheets beside it |
@@ -137,7 +140,7 @@ are not measured.
 | Existing pages | Every `@kimen/tokens/css` import must change: a major | CSS unchanged, but each element module grows by its tokens (`ki-button` +18.7 KB min, ≈1.5 KB br), paid twice by every page that keeps the full sheet | Unchanged: the full sheet and the page contract byte-for-byte, material3 value for value (D1) |
 | An override on `:root`, no `!important` | Works when loaded after Kimen's sheets | Declared on `:host`, it breaks: the host's own declaration beats the inherited override. Adopted into the document, it works only at zero specificity | Works; for component tokens in any load order (D4) |
 | Themes and modes | Same selectors as today | On `:host`, material3's component overrides and `[data-ki-contrast]` on an ancestor no longer reach the host (`:host-context()` is not cross-engine) | Same selectors as today |
-| SSR and Declarative Shadow DOM (a deferred bet) | Static CSS ships with the HTML | Component tokens exist only once the script defines the element | Static CSS ships with the HTML |
+| SSR and Declarative Shadow DOM ([spec 309](../309-web-ssr-progressive-enhancement/spec.md), later phase) | Static CSS ships with the HTML | Component tokens exist only once the script defines the element | Static CSS ships with the HTML |
 | CSP | Plain stylesheet files, `style-src 'self'` | Constructable sheets are created by script; a `<style>` fallback would need a nonce | Plain stylesheet files, `style-src 'self'` |
 | Caching | The core is cached once across routes, tag sheets per chunk; unbundled pages make one request per sheet | Tokens travel with the element's JS | As (a), and the full sheet stays one file |
 | Package coupling | None | `@kimen/elements` embeds `@kimen/tokens` build output: a new build dependency | None |
