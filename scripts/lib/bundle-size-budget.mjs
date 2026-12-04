@@ -849,6 +849,16 @@ const NATIVE_LOCALE_SUBDIVISIONS_SHARED_DELTAS = {
   mcpApps: { brotli: 87 },
 };
 
+// Shared overlay motion tracking and the Select opening state add to the
+// self-contained documents. Each exceeded cap gets measured plus 64 B.
+const SELECT_CLIPPED_MOTION_SHARED_DELTAS = {
+  mcpApps: { raw: 1124, gzip: 317, brotli: 254 },
+  mcpAppsForm: { raw: 160, brotli: 150 },
+  mcpServer: { raw: 1124, gzip: 482, brotli: 266 },
+  pages: { tenComponents: 66 },
+  fullSheetPages: { tenComponents: 66 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -930,6 +940,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_LAZY_POSITION_SHARED_DELTAS,
     SSR_REVIEW_MERGE_SHARED_DELTAS,
     SSR_REVIEW_FOLLOWUP_SHARED_DELTAS,
+    SELECT_CLIPPED_MOTION_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

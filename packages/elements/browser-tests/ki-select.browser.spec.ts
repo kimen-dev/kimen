@@ -27,7 +27,7 @@ type KiSelectElement = HTMLElement & {
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
-  linuxAccessibilityTree: () => Promise<string[]>;
+  inspectChromiumAccessibility: (format: 'blink' | 'linux') => Promise<string[]>;
   accessibilityTree: (languageNames: string[]) => Promise<
     | {
         role: string;
@@ -140,11 +140,37 @@ function propertyOption(value: string, label: string): HTMLElement {
   return Object.assign(document.createElement('ki-option'), { value, textContent: label });
 }
 
-function localizedText(tree: string[], label: string): string[] {
-  const languages = tree
-    .filter((node) => node.includes(`text='${label}'`))
-    .flatMap((node) => [...node.matchAll(/\blanguage=([^\s]+)/gu)].map((match) => match[1] ?? ''));
-  return [...new Set(languages)];
+function blinkLanguages(tree: string[], role: RegExp, name: string): string[] {
+  const nodes = tree.filter((line) => {
+    const nodeRole = /^\+*(?:id#=-?\d+ )?(\w+)/u.exec(line)?.[1];
+    return nodeRole && role.test(nodeRole) && line.includes(` name='${name}'`);
+  });
+  return [...new Set(nodes.map((line) => /\blanguage='([^']+)'/u.exec(line)?.[1] ?? ''))];
+}
+
+async function expectChromiumLanguages(...runs: [role: RegExp, text: string, language: string][]) {
+  let blink: string[] = [];
+  const expected = runs.map(([, , language]) => [language]);
+  const actual = () => runs.map(([role, text]) => blinkLanguages(blink, role, text));
+  try {
+    await expect
+      .poll(
+        async () => {
+          blink = await browserCommands.inspectChromiumAccessibility('blink');
+          return actual();
+        },
+        { timeout: 5000 },
+      )
+      .toEqual(expected);
+  } catch (error) {
+    const linux = await browserCommands.inspectChromiumAccessibility('linux').catch(String);
+    console.error('S33 Chromium accessibility trees', {
+      runs: runs.map((run) => run.slice(1)),
+      linux,
+      blink,
+    });
+    expect.soft(actual(), String(error)).toEqual(expected);
+  }
 }
 
 describe('ki-select in a real browser', () => {
@@ -760,7 +786,9 @@ describe('ki-select in a real browser', () => {
         }
 
         control.focus({ preventScroll: true });
-        await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+        await userEvent.keyboard('{ArrowDown}');
+        await expect.poll(() => control.getAttribute('aria-expanded')).toBe('true');
+        await userEvent.keyboard('{ArrowDown}');
         const gap = 0.75 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
         const checkPlacement = () =>
           expect
@@ -826,7 +854,9 @@ describe('ki-select in a real browser', () => {
       pane.append(banner, el);
 
       control.focus({ preventScroll: true });
-      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.poll(() => control.getAttribute('aria-expanded')).toBe('true');
+      await userEvent.keyboard('{ArrowDown}');
       const initial = control.getBoundingClientRect();
       await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(initial.bottom);
       // Let the initial size observation finish before the position-only shift.
@@ -854,54 +884,67 @@ describe('ki-select in a real browser', () => {
     }
   });
 
-  it('S32 follows a clipped trigger that moves without changing its visible area', async () => {
-    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
-    try {
-      const el = await mountSelect('value="es"');
-      const control = trigger(el);
-      const popup = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
-      if (!popup) throw new Error('missing listbox');
-      const pane = document.createElement('section');
-      pane.style.cssText =
-        'position:fixed;inset-block-start:112px;inset-inline-start:120px;inline-size:70px;block-size:120px;overflow:clip';
-      el.style.cssText =
-        'min-inline-size:0;inline-size:100px;position:relative;inset-inline-start:-20px';
-      el.before(pane);
-      pane.append(el);
+  it.each(['immediately', 'during a transition'])(
+    'S32 follows a clipped trigger moving %s at the same visible ratio',
+    async (motion) => {
+      const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+      try {
+        const el = await mountSelect('value="es"');
+        const control = trigger(el);
+        const popup = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+        if (!popup) throw new Error('missing listbox');
+        const pane = document.createElement('section');
+        pane.style.cssText =
+          'position:fixed;inset-block-start:112px;inset-inline-start:120px;inline-size:70px;block-size:120px;overflow:clip';
+        el.style.cssText =
+          'min-inline-size:0;inline-size:100px;position:relative;inset-inline-start:-20px';
+        el.before(pane);
+        pane.append(el);
 
-      const visibleRatio = () => {
-        const anchor = control.getBoundingClientRect();
-        const clip = pane.getBoundingClientRect();
-        return (
-          (Math.min(anchor.right, clip.right) - Math.max(anchor.left, clip.left)) / anchor.width
-        );
-      };
-      control.focus({ preventScroll: true });
-      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
-      const initial = control.getBoundingClientRect();
-      expect(visibleRatio()).toBeCloseTo(0.7);
-      await expect
-        .poll(() => Math.abs(popup.getBoundingClientRect().left - initial.left))
-        .toBeLessThan(1);
-      // Let the trigger-sized observer switch to its clipped threshold.
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const visibleRatio = () => {
+          const anchor = control.getBoundingClientRect();
+          const clip = pane.getBoundingClientRect();
+          return (
+            (Math.min(anchor.right, clip.right) - Math.max(anchor.left, clip.left)) / anchor.width
+          );
+        };
+        control.focus({ preventScroll: true });
+        await userEvent.keyboard('{ArrowDown}');
+        await expect.poll(() => control.getAttribute('aria-expanded')).toBe('true');
+        await userEvent.keyboard('{ArrowDown}');
+        const initial = control.getBoundingClientRect();
+        expect(visibleRatio()).toBeCloseTo(0.7);
+        await expect
+          .poll(() => Math.abs(popup.getBoundingClientRect().left - initial.left))
+          .toBeLessThan(1);
+        // Let the trigger-sized observer switch to its clipped threshold.
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
-      el.style.insetInlineStart = '-8px';
-      const moved = control.getBoundingClientRect();
-      expect(moved.left - initial.left).toBeCloseTo(12);
-      expect(moved.top).toBe(initial.top);
-      expect(visibleRatio()).toBeCloseTo(0.7);
-      expect(pane.scrollLeft).toBe(0);
-      await expect
-        .poll(() => Math.abs(popup.getBoundingClientRect().left - moved.left))
-        .toBeLessThan(1);
-      await userEvent.keyboard('{Enter}');
-      expect(el.value).toBe('fr');
-    } finally {
-      supports.mockRestore();
-      cleanup();
-    }
-  });
+        const finished =
+          motion === 'during a transition'
+            ? new Promise((resolve) => {
+                el.style.transition = 'inset-inline-start 240ms linear';
+                el.addEventListener('transitionend', resolve, { once: true });
+              })
+            : undefined;
+        el.style.insetInlineStart = '-8px';
+        await finished;
+        const moved = control.getBoundingClientRect();
+        expect(moved.left - initial.left).toBeCloseTo(12);
+        expect(moved.top).toBe(initial.top);
+        expect(visibleRatio()).toBeCloseTo(0.7);
+        expect(pane.scrollLeft).toBe(0);
+        await expect
+          .poll(() => Math.abs(popup.getBoundingClientRect().left - moved.left))
+          .toBeLessThan(1);
+        await userEvent.keyboard('{Enter}');
+        expect(el.value).toBe('fr');
+      } finally {
+        supports.mockRestore();
+        cleanup();
+      }
+    },
+  );
 
   it('S11 S12 exposes combobox and listbox roles in the real accessibility path', async () => {
     const el = await mountSelect('value="fr"');
@@ -963,11 +1006,18 @@ describe('ki-select in a real browser', () => {
 
       const linuxChromium = navigator.userAgent.includes('Linux') && optionTree !== null;
       if (linuxChromium) {
-        await expect
-          .poll(async () =>
-            localizedText(await browserCommands.linuxAccessibilityTree(), 'All countries'),
-          )
-          .toEqual(['en']);
+        const optionRun = /^(?:listBoxOption|menuListOption|staticText)$/u;
+        await expectChromiumLanguages([optionRun, 'All countries', 'en']);
+        const platform = await browserCommands.inspectChromiumAccessibility('linux');
+        console.info(
+          'S33 Linux open option',
+          platform.filter((line) => line.includes('All countries')),
+        );
+        // Simulate removing the rendered language mirror while keeping the
+        // accessible text and the authored option intact.
+        option.removeAttribute('lang');
+        await expectChromiumLanguages([optionRun, 'All countries', 'es']);
+        option.lang = 'en';
       }
 
       await userEvent.keyboard('{Enter}');
@@ -1006,15 +1056,15 @@ describe('ki-select in a real browser', () => {
       }
 
       if (linuxChromium) {
-        await expect
-          .poll(async () => {
-            const tree = await browserCommands.linuxAccessibilityTree();
-            return {
-              fieldLabel: localizedText(tree, 'País'),
-              committed: localizedText(tree, 'All countries'),
-            };
-          })
-          .toEqual({ fieldLabel: ['es'], committed: ['en'] });
+        await expectChromiumLanguages(
+          [/^(?:comboBox\w*|labelText|staticText)$/u, 'País', 'es'],
+          [/^staticText$/u, 'All countries', 'en'],
+        );
+        const platform = await browserCommands.inspectChromiumAccessibility('linux');
+        console.info(
+          'S33 Linux committed value and label',
+          platform.filter((line) => line.includes('All countries') || line.includes('País')),
+        );
       }
 
       const authored = el.querySelector('ki-option[value="all"]');
@@ -1032,6 +1082,9 @@ describe('ki-select in a real browser', () => {
       expect(rowAt(el, 0).hasAttribute('lang')).toBe(false);
       expect(rowAt(el, 0).querySelector('span')?.hasAttribute('dir')).toBe(false);
       expect(el.value).toBe('all');
+      if (linuxChromium) {
+        await expectChromiumLanguages([/^staticText$/u, 'All countries', 'es']);
+      }
     } finally {
       if (oldLanguage) root.lang = oldLanguage;
       else root.removeAttribute('lang');

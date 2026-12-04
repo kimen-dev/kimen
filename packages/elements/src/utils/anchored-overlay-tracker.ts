@@ -22,11 +22,15 @@ export function trackOverlayPosition(
   let movement: IntersectionObserver | undefined;
   let visibility: IntersectionObserver | undefined;
   let clipped = false;
+  let needsUpdate = false;
+  let previousBounds: DOMRectReadOnly | undefined;
+  const animations = new Set<Animation>();
+  const motionEvents = ['transitionstart', 'animationstart'];
 
   function watchVisibility(): void {
     if (!observeClippedLayout || visibility) return;
     // The fitted observer can miss position changes at a constant clipped
-    // ratio. Open overlays also listen for layout mutations in that state.
+    // ratio. Open overlays also listen for layout and motion in that state.
     visibility = new IntersectionObserver(
       ([entry]) => {
         if (!entry || !visibility) return;
@@ -44,6 +48,7 @@ export function trackOverlayPosition(
   // A root fitted to the trigger turns motion into an intersection change,
   // including reflow that leaves the trigger, panel and viewport sizes intact.
   function watchMovement(bounds = trigger.getBoundingClientRect(), threshold = 1): void {
+    previousBounds = bounds;
     movement?.disconnect();
     const root = trigger.ownerDocument;
     const { clientWidth, clientHeight } = root.documentElement;
@@ -77,11 +82,42 @@ export function trackOverlayPosition(
   }
 
   function schedule(): void {
+    needsUpdate = true;
+    requestFrame();
+  }
+
+  function requestFrame(): void {
     frame ??= view.requestAnimationFrame(() => {
       frame = undefined;
-      watchMovement();
-      update();
+      const bounds = trigger.getBoundingClientRect();
+      if (needsUpdate || bounds.x !== previousBounds?.x || bounds.y !== previousBounds.y) {
+        needsUpdate = false;
+        watchMovement(bounds);
+        update();
+      }
+      for (const animation of animations) {
+        if (animation.playState !== 'running') animations.delete(animation);
+      }
+      if (animations.size > 0) requestFrame();
     });
+  }
+
+  function trackAnimations(active: Animation[]): void {
+    for (const animation of active) {
+      const effect = animation.effect;
+      if (
+        animation.playState === 'running' &&
+        effect instanceof KeyframeEffect &&
+        !popup.contains(effect.target)
+      ) {
+        animations.add(animation);
+      }
+    }
+    if (animations.size > 0) requestFrame();
+  }
+
+  function onMotionStart(event: Event): void {
+    if (event.target instanceof Element) trackAnimations(event.target.getAnimations());
   }
 
   const sizes = new ResizeObserver(schedule);
@@ -115,9 +151,13 @@ export function trackOverlayPosition(
 
   function unwatchAncestors(): void {
     tree.disconnect();
+    animations.clear();
     for (const node of ancestors) {
       if (node instanceof ShadowRoot) {
         node.removeEventListener('scroll', schedule, true);
+      }
+      if (node instanceof Document || node instanceof ShadowRoot) {
+        for (const event of motionEvents) node.removeEventListener(event, onMotionStart, true);
       }
     }
   }
@@ -131,6 +171,10 @@ export function trackOverlayPosition(
       // Scroll doesn't compose out of a shadow root.
       if (node instanceof ShadowRoot) {
         node.addEventListener('scroll', schedule, { capture: true, passive: true });
+      }
+      if (clipped && (node instanceof Document || node instanceof ShadowRoot)) {
+        for (const event of motionEvents) node.addEventListener(event, onMotionStart, true);
+        trackAnimations(node.getAnimations());
       }
       tree.observe(
         node,

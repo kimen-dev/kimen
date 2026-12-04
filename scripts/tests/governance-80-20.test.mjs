@@ -25,10 +25,16 @@ test('PR quality is one required result without mutation or containment', async 
 
 test('PR Chromium wrapper coverage runs the complete wrapper suite with pinned React 18', async () => {
   const workflow = await readRepositoryFile('.github/workflows/ci.yml');
-  const step =
-    workflow.split('- name: React 18 wrapper and hydration coverage')[1]?.split('\n      - ')[0] ??
-    '';
+  const browser = workflow.split('\n  browser:')[1]?.split('\n  quality:')[0] ?? '';
+  const stepName = '- name: React 18 wrapper and hydration coverage';
+  const step = browser.split(stepName)[1]?.split('\n      - ')[0] ?? '';
 
+  assert.ok(
+    browser.indexOf('- name: Install Chromium') < browser.indexOf(stepName) &&
+      browser.indexOf(stepName) < browser.indexOf('- name: Browser quality'),
+    'run the React 18 wrapper phase before the general browser gate can stop the shard',
+  );
+  assert.match(step, /pnpm exec nx run @kimen\/react:build/u);
   assert.match(step, /contains\(steps\.plan\.outputs\.suites, 'wrappers'\)/u);
   assert.match(step, /react@18\.3\.1 react-dom@18\.3\.1/u);
   assert.match(step, /export KIMEN_REACT_TEST_PEER_ROOT="\$react_fixture"/u);
@@ -223,7 +229,6 @@ test('browser shards prepare a browser only for planned suites', async () => {
     'Resolve the pinned Playwright version',
     'Restore the Chromium build of this Playwright',
     'Install Chromium',
-    'Browser quality',
   ]) {
     const block = browser.slice(browser.indexOf(`- name: ${step}`));
     assert.match(
@@ -232,6 +237,10 @@ test('browser shards prepare a browser only for planned suites', async () => {
       step,
     );
   }
+  assert.match(
+    browser,
+    /- name: Browser quality\n {8}if: \$\{\{ !cancelled\(\) && steps\.plan\.outputs\.suites != '' && \(success\(\) \|\| steps\.react18\.outcome == 'failure'\) \}\}/u,
+  );
   // Neither part may be skipped as a whole: `quality` reads a skipped part as
   // a failure, so a part with nothing to do has to run and succeed.
   for (const name of ['core', 'browser']) {

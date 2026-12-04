@@ -25,7 +25,7 @@ const budgetFields = {
   pages: ['button', 'tenComponents'],
   fullSheetPages: ['button', 'tenComponents'],
   // Reviewed per-component ceilings of run-size-limit.mjs.
-  marginal: ['brotli', 'gzip'],
+  marginal: ['brotli', 'gzip', 'managedPositionFallbackGzip'],
   worstCase: ['brotli'],
 };
 
@@ -111,7 +111,12 @@ export function readComponentMetadata(componentRoot, tag) {
         invalid(`sizeBudget.${target}`);
       }
       for (const [metric, bytes] of Object.entries(limits)) {
-        if (!budgetFields[target].includes(metric) || !Number.isSafeInteger(bytes) || bytes <= 0) {
+        if (
+          !budgetFields[target].includes(metric) ||
+          !Number.isSafeInteger(bytes) ||
+          bytes <= 0 ||
+          (metric === 'managedPositionFallbackGzip' && tag !== 'ki-select')
+        ) {
           invalid(`sizeBudget.${target}.${metric}`);
         }
       }

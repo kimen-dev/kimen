@@ -491,7 +491,26 @@ test('a composite takes its largest reviewed marginal ceiling without changing o
   );
 });
 
-test('Spec 005 caps the Select composite startup in gzip and counts its static imports', () => {
+test('a gzip ceiling declared outside Select produces an enforced check', () => {
+  const config = createSizeLimitConfig({
+    components: [{ tag: 'ki-popover', budgetGroup: 'default' }],
+    groups: [],
+    metadataByTag: new Map([['ki-popover', { sizeBudget: { marginal: { gzip: 1 } } }]]),
+  });
+
+  assert.deepEqual(
+    config.find((check) => check.gzip),
+    {
+      name: 'ki-popover marginal gzip (runtime excluded)',
+      path: 'dist/components/ki-popover.js',
+      ignore: ['./stencil-client.js'],
+      gzip: true,
+      limit: '1 B',
+    },
+  );
+});
+
+test('Spec 005 caps the startup pair and managed-position entry independently', () => {
   const groups = [{ id: 'ki-select', members: ['ki-select', 'ki-option'] }];
   const components = groups[0].members.map((tag) => ({ tag, budgetGroup: 'ki-select' }));
   const config = createSizeLimitConfig({
@@ -499,15 +518,36 @@ test('Spec 005 caps the Select composite startup in gzip and counts its static i
     groups,
     compositeEntries: { 'ki-select': '/tmp/ki-select-composite.ts' },
     metadataByTag: new Map([
-      ['ki-select', { sizeBudget: { marginal: { brotli: 6_200, gzip: 9_500 } } }],
+      [
+        'ki-select',
+        {
+          sizeBudget: {
+            marginal: { brotli: 6_200, gzip: 9_500, managedPositionFallbackGzip: 3_240 },
+          },
+        },
+      ],
     ]),
   });
 
   assert.equal(config[0].limit, '6200 B');
-  assert.ok(config.every(({ entry }) => entry?.join() === 'ki-select-composite'));
-  const gzip = config.find((check) => check.gzip);
-  assert.equal(gzip?.limit, '9000 B');
-  assert.deepEqual(gzip?.ignore, ['./stencil-client.js']);
+  const gzip = config.filter((check) => check.gzip);
+  assert.deepEqual(
+    gzip.map(({ path, entry, ignore, limit }) => ({ path, entry, ignore, limit })),
+    [
+      {
+        path: '/tmp/ki-select-composite.ts',
+        entry: ['ki-select-composite'],
+        ignore: ['./stencil-client.js'],
+        limit: '9000 B',
+      },
+      {
+        path: '/tmp/ki-select-composite.ts',
+        entry: ['ki-select-managed-position'],
+        ignore: ['./stencil-client.js'],
+        limit: '3240 B',
+      },
+    ],
+  );
 });
 
 test('number-input Brotli limits reject both audited regression sizes', () => {

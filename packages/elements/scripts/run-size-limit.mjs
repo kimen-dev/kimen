@@ -154,7 +154,17 @@ export function createSizeLimitConfig({
     // Measure the initial composite entry and all of its static imports.
     const selectEntry = subject.id === 'ki-select' && typeof path === 'string';
     const budget = selectEntry ? metadataByTag.get(subject.id)?.sizeBudget : undefined;
+    const fallbackGzip = budget?.marginal?.managedPositionFallbackGzip;
+    if (selectEntry && !fallbackGzip) {
+      throw new Error('The Select composite requires a managed position fallback gzip ceiling');
+    }
     const entry = selectEntry ? { entry: [parse(path).name] } : {};
+    const gzipCeiling = Math.min(
+      selectEntry ? 9_000 : Infinity,
+      ...subject.members.map(
+        (tag) => metadataByTag.get(tag)?.sizeBudget?.marginal?.gzip ?? Infinity,
+      ),
+    );
     const marginal = {
       name: `${subject.id} marginal cost (runtime excluded)`,
       path,
@@ -174,13 +184,24 @@ export function createSizeLimitConfig({
           ? `${String(budget.worstCase.brotli)} B`
           : componentLimit(subject.members, metadataByTag, 'worstCase', WORST_CASE_CEILING),
       },
-      ...(selectEntry
+      ...(Number.isFinite(gzipCeiling)
         ? [
             {
               ...marginal,
-              name: 'ki-select marginal gzip (runtime excluded)',
+              name: `${subject.id} marginal gzip (runtime excluded)`,
               gzip: true,
-              limit: `${String(Math.min(budget?.marginal?.gzip ?? 9_000, 9_000))} B`,
+              limit: `${String(gzipCeiling)} B`,
+            },
+          ]
+        : []),
+      ...(fallbackGzip
+        ? [
+            {
+              ...marginal,
+              name: 'ki-select managed-position fallback gzip (runtime excluded)',
+              entry: ['ki-select-managed-position'],
+              gzip: true,
+              limit: `${String(fallbackGzip)} B`,
             },
           ]
         : []),

@@ -69,7 +69,7 @@ Feature: Select
     Given a select in a browser without CSS anchor positioning
     When the user opens the list with the keyboard
     Then the list aligns with its trigger even outside a clipping container
-    And it stays aligned as the container scrolls or room runs out below the trigger
+    And it stays aligned during scrolling, clipping and layout changes
     And the highlighted option can be committed from the keyboard
 
   # Family: keyboard path
@@ -84,6 +84,7 @@ Feature: Select
     Given a focused closed select "Country" with "Spain" selected
     When the user presses Arrow Down
     Then the options open with "Spain" highlighted
+    And while positioning loads, the control remains collapsed and cannot commit an option
 
   # S8
   Scenario: The keyboard commits the highlighted option and closes the list
