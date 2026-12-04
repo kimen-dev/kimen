@@ -117,3 +117,20 @@ test('S16: disabled fieldsets suppress native editing and errors except in the f
     );
   }
 });
+
+test('S16: native invalid fields override the shared filled and outlined appearance colors', async () => {
+  for (const tag of ['ki-input', 'ki-textarea']) {
+    const { html } = await renderToString(
+      `<${tag} appearance="filled" custom-error="Correct this field"></${tag}>`,
+      { fullDocument: false, removeUnusedStyles: false },
+    );
+    const shadow = createFragment(html).querySelector('template')?.content;
+    assert.ok(shadow?.querySelector('[part="field"] > [aria-invalid="true"]'), tag);
+    const css = shadow.querySelector('style').textContent;
+    assert.match(
+      css,
+      /:has\([^{}]+aria-invalid[^{}]+\)\s*\{[^{}]*--_ki-field-appearance-border:\s*initial/u,
+      tag,
+    );
+  }
+});

@@ -158,6 +158,7 @@ it.each(['disabled', 'delayed'] as const)(
 );
 
 interface ValidationPaint {
+  variantPaint: boolean[];
   corrections: (string | null)[];
   inputPaint: boolean;
   checkboxPaint: boolean;
@@ -189,6 +190,7 @@ it.each(['disabled', 'delayed'] as const)(
         'Choose another country',
         'Change your plan',
       ],
+      variantPaint: [true, true, true, true],
       inputPaint: true,
       checkboxPaint: true,
       groupPaint: true,

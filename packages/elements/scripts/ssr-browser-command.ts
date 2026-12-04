@@ -429,8 +429,20 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
       }
       const border = (selector: string) =>
         fixture.locator(selector).evaluate((node) => getComputedStyle(node).borderColor);
+      const variantPaint = [];
+      for (const tag of ['ki-input', 'ki-textarea']) {
+        for (const appearance of ['filled', 'outlined']) {
+          const id = `${tag}-${appearance}`;
+          const bottomBorder = (state: string) =>
+            fixture
+              .locator(`#${id}-${state} [part="field"]`)
+              .evaluate((node) => getComputedStyle(node).borderBlockEndColor);
+          variantPaint.push((await bottomBorder('invalid')) !== (await bottomBorder('valid')));
+        }
+      }
       return {
         corrections,
+        variantPaint,
         inputPaint:
           (await border('#topic [part="field"]')) !== (await border('#valid-topic [part="field"]')),
         checkboxPaint:

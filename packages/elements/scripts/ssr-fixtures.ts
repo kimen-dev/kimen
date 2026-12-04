@@ -98,6 +98,16 @@ const registerForm = `import { defineCustomElements } from '@kimen/elements/load
 await defineCustomElements();
 ${formReady}`;
 
+const fieldAppearances = ['ki-input', 'ki-textarea']
+  .flatMap((tag) =>
+    ['filled', 'outlined'].map(
+      (appearance) => `
+    <${tag} id="${tag}-${appearance}-invalid" label="Check value" appearance="${appearance}" custom-error="Correct this value"></${tag}>
+    <${tag} id="${tag}-${appearance}-valid" label="Value" appearance="${appearance}"></${tag}>`,
+    ),
+  )
+  .join('');
+
 const twentyButtons = '<ki-button>Save</ki-button>'.repeat(20);
 const registerButtons = `import { defineCustomElement } from '@kimen/elements/ki-button';
 defineCustomElement();
@@ -176,7 +186,8 @@ export const browserFixtures = {
       <ki-switch id="enabled" custom-error="Check this setting">Enabled</ki-switch>
       <ki-select id="country" label="Country" value="es" custom-error="Choose another country"><ki-option value="es">Spain</ki-option></ki-select>
       <ki-select id="valid-country" label="Valid country"><ki-option value="es">Spain</ki-option></ki-select>
-      <ki-radio-group id="plan" label="Plan" custom-error="Change your plan"><ki-radio value="standard">Standard</ki-radio></ki-radio-group>`,
+      <ki-radio-group id="plan" label="Plan" custom-error="Change your plan"><ki-radio value="standard">Standard</ki-radio></ki-radio-group>
+      ${fieldAppearances}`,
     ),
     registration: lazyRegistration,
   },
