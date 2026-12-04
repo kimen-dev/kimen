@@ -21,6 +21,8 @@ import { resolveKiMenuProps } from './generated/ki-menu.js';
 import type { KiMenuGroupProps } from './generated/ki-menu-group.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import { markGroupedAnchor } from './grouped-anchor.js';
+import { GroupedOverlayTrigger } from './grouped-overlay-trigger.js';
+import { isOverlayControl } from './overlay-control.js';
 import { KiMenuGroup } from './ki-menu-group.js';
 import { KiMenuItem } from './ki-menu-item.js';
 import type { MenuRowState, RegisterMenuRow } from './menu-row-owner.js';
@@ -202,11 +204,23 @@ export function KiMenu(props: KiMenuProps) {
     }
   }
 
+  const control =
+    isValidElement<{
+      accessibilityLabel?: string;
+      label?: string;
+      children?: ReactNode;
+    }>(anchor) && isOverlayControl(anchor.type)
+      ? anchor.props
+      : undefined;
+  const anchorName =
+    control && (control.accessibilityLabel ?? control.label ?? feedbackText(control.children));
+
   return (
     <>
       {actions.owners}
       <MenuSurface
-        label={label?.trim() ? label : accessibilityLabel}
+        label={label?.trim() ? label : (accessibilityLabel ?? anchorName)}
+        Trigger={GroupedOverlayTrigger}
         open={open}
         setOpen={updateOpen}
         anchor={anchor}

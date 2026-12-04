@@ -1,7 +1,9 @@
 import { parseDelay } from '#kimen-shared/ki-tooltip-delay';
 import { normalizePlacement } from '#kimen-shared/ki-tooltip-position';
 import { readRichTooltipText } from '#kimen-shared/ki-tooltip-rich-text';
-import { Children, use, useEffect, useRef, useState } from 'react';
+import { Children, cloneElement, use, useEffect, useRef, useState } from 'react';
+import type { ReactElement } from 'react';
+import type { GestureResponderEvent } from 'react-native';
 import { Animated, BackHandler, Text, View, useWindowDimensions } from 'react-native';
 
 import type { KiTooltipProps } from './generated/ki-tooltip.js';
@@ -10,7 +12,9 @@ import { GroupedAnchorPresentation, markGroupedAnchor } from './grouped-anchor.j
 import { inlineAnchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import { OverlayArrow } from './overlay-arrow.js';
 import { useOverlayMotion } from './overlay-motion.js';
-import { OverlayTrigger } from './overlay-trigger.js';
+import { GroupedOverlayTrigger } from './grouped-overlay-trigger.js';
+import { isOverlayPressDisabled } from './overlay-activation.js';
+import type { TriggerProps } from './overlay-trigger.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiTooltipProps } from './generated/ki-tooltip.js';
@@ -84,6 +88,49 @@ export function KiTooltip(props: KiTooltipProps) {
     };
   }, [open]);
 
+  function prepareTrigger(trigger: ReactElement<TriggerProps>, pilot: boolean) {
+    const original = trigger.props;
+    const disabled =
+      isOverlayPressDisabled(original) || (pilot && original.accessibilityState?.busy);
+    return cloneElement(trigger, {
+      onBlur: (event) => {
+        original.onBlur?.(event);
+        cancelHide();
+        setFocused(false);
+        setHeld(false);
+      },
+      ...(hint && !disabled
+        ? {
+            ...(hint !== original.accessibilityLabel
+              ? { accessibilityHint: [original.accessibilityHint, hint].filter(Boolean).join(' ') }
+              : {}),
+            onFocus: (event: Parameters<NonNullable<TriggerProps['onFocus']>>[0]) => {
+              original.onFocus?.(event);
+              setFocused(true);
+            },
+            delayLongPress:
+              original.delayLongPress ?? parseDelay(`${String(tokens['ki-tooltip-show-delay'])}ms`),
+            onLongPress: (event: GestureResponderEvent) => {
+              original.onLongPress?.(event);
+              if (event.defaultPrevented === true) return;
+              cancelHide();
+              setHeld(true);
+            },
+            onPressOut: (event: GestureResponderEvent) => {
+              original.onPressOut?.(event);
+              cancelHide();
+              timer.current = setTimeout(
+                () => {
+                  setHeld(false);
+                },
+                parseDelay(`${String(tokens['ki-tooltip-hide-delay'])}ms`),
+              );
+            },
+          }
+        : {}),
+    });
+  }
+
   return (
     <View
       pointerEvents="box-none"
@@ -93,47 +140,13 @@ export function KiTooltip(props: KiTooltipProps) {
         flexGrow: joined ? 1 : undefined,
       }}
     >
-      <OverlayTrigger
+      <GroupedOverlayTrigger
         anchorRef={anchor.ref}
         onLayout={anchor.measure}
-        hint={hint === '' ? undefined : hint}
-        onFocus={
-          hint
-            ? () => {
-                setFocused(true);
-              }
-            : undefined
-        }
-        onBlur={() => {
-          cancelHide();
-          setFocused(false);
-          setHeld(false);
-        }}
-        delayLongPress={parseDelay(`${String(tokens['ki-tooltip-show-delay'])}ms`)}
-        onHold={
-          hint
-            ? () => {
-                cancelHide();
-                setHeld(true);
-              }
-            : undefined
-        }
-        onRelease={
-          hint
-            ? () => {
-                cancelHide();
-                timer.current = setTimeout(
-                  () => {
-                    setHeld(false);
-                  },
-                  parseDelay(`${String(tokens['ki-tooltip-hide-delay'])}ms`),
-                );
-              }
-            : undefined
-        }
+        prepare={prepareTrigger}
       >
         {external ?? children}
-      </OverlayTrigger>
+      </GroupedOverlayTrigger>
       {present && (
         <Animated.View
           pointerEvents="none"

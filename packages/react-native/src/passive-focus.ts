@@ -30,11 +30,11 @@ export function fieldPassiveFocus(platform: string): PassiveFocusProps {
 }
 
 export function graphicPassiveFocus(platform: string, named: boolean): PassiveFocusProps {
-  if (named && platform === 'android') return androidNamed;
+  const android = platform === 'android';
   return {
     ...passive,
-    accessible: named,
-    screenReaderFocusable: false,
+    accessible: named && !android,
+    screenReaderFocusable: named && android,
     importantForAccessibility: named ? 'yes' : 'no-hide-descendants',
   };
 }

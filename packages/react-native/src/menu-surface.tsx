@@ -5,11 +5,13 @@ import { CompositeSheet } from './composite-sheet.js';
 import type { KiMenuProps, KiMenuSelectDetail } from './generated/ki-menu.js';
 import { MenuActions } from './menu-selection.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
+import type { OverlayTrigger } from './overlay-trigger.js';
 import type { OverlayOpenerRef } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
 
 export interface MenuSurfaceProps {
   anchor: ReactNode;
+  Trigger?: typeof OverlayTrigger | undefined;
   label?: string | undefined;
   closeLabel: string;
   placement: NonNullable<KiMenuProps['placement']>;
@@ -24,6 +26,7 @@ export interface MenuSurfaceProps {
 
 export function MenuSurface({
   anchor,
+  Trigger,
   label,
   closeLabel,
   placement,
@@ -50,6 +53,7 @@ export function MenuSurface({
       open={open}
       setOpen={setOpen}
       trigger={anchor}
+      Trigger={Trigger}
       role="menu"
       placement={placement}
       closeLabel={closeLabel}

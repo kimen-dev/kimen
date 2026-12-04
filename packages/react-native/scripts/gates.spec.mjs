@@ -50,18 +50,30 @@ it.each(['./ki-button', './ki-icon-button'])(
   },
 );
 
-it.each(['./ki-button', './ki-icon-button'])(
-  'bundles %s without the overlay trigger registry',
+it.each([
+  './ki-button',
+  './ki-icon-button',
+  './ki-popover',
+  './ki-conversation-list',
+  './ki-notification-center',
+])('bundles %s without ButtonGroup overlay support', async (entry) => {
+  const { bundleNativeEntry } = await import('./size.mjs');
+  const { metafile } = bundleNativeEntry(entry, { metafile: true });
+  const chunks = Object.keys(metafile.inputs).filter((path) => path.startsWith('dist/'));
+  const overlayChunks = chunks.filter((path) =>
+    /^\/\/ src\/(?:overlay-control|grouped-anchor|grouped-overlay-trigger)\.tsx?$/mu.test(
+      readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'),
+    ),
+  );
+  expect(overlayChunks).toEqual([]);
+});
+
+it.each(['./ki-menu', './ki-popover'])(
+  'keeps Tooltip long-press decoration out of the %s bundle',
   async (entry) => {
     const { bundleNativeEntry } = await import('./size.mjs');
-    const { metafile } = bundleNativeEntry(entry, { metafile: true });
-    const chunks = Object.keys(metafile.inputs).filter((path) => path.startsWith('dist/'));
-    const overlayChunks = chunks.filter((path) =>
-      /^\/\/ src\/(?:overlay-control|grouped-anchor)\.ts$/mu.test(
-        readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'),
-      ),
-    );
-    expect(overlayChunks).toEqual([]);
+    const { text } = bundleNativeEntry(entry).outputFiles[0];
+    expect(text).not.toContain('delayLongPress:');
   },
 );
 
