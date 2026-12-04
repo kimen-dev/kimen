@@ -46,9 +46,10 @@ test('the required result is green only when the core job and every browser shar
     readRepositoryFile('scripts/gates/gates-suite.sh'),
   ]);
   const job = (name) => {
-    const start = workflow.search(new RegExp(`^ {2}${name}:$`, 'mu'));
+    const heading = `\n  ${name}:\n`;
+    const start = workflow.indexOf(heading);
     assert.notEqual(start, -1, `ci.yml must declare jobs.${name}`);
-    const rest = workflow.slice(start + 1);
+    const rest = workflow.slice(start + heading.length);
     const end = rest.search(/^ {2}\S[^\n]*:$/mu);
     return end === -1 ? rest : rest.slice(0, end);
   };
