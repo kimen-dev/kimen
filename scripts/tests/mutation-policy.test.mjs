@@ -158,6 +158,7 @@ test('@spec:018 S3 outputs the generated-sync contract declares are excluded, ha
     { path: 'packages/angular/src/index.ts', classification: 'core', runner: 'node' },
     { path: 'packages/react/src/index.ts', classification: 'core', runner: 'node' },
     { path: 'packages/react/src/runtime.ts', classification: 'core', runner: 'node' },
+    { path: 'packages/vue/src/dialog-container.ts', classification: 'core', runner: 'node' },
   ]);
 });
 
