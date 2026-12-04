@@ -1,6 +1,7 @@
 import { use, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import type { KiMenuGroupProps } from './generated/ki-menu-group.js';
 import { resolveKiMenuGroupProps } from './generated/ki-menu-group.js';
 import { MenuGroupedContent, MenuRadios } from './menu-selection.js';
@@ -44,3 +45,5 @@ export function KiMenuGroup(props: KiMenuGroupProps) {
     </MenuRadios.Provider>
   );
 }
+
+canonicalGenUiViews.set(KiMenuGroup, 'ki-menu-group');
