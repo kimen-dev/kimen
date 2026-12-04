@@ -1,6 +1,7 @@
 import { use } from 'react';
 import type { ReactElement } from 'react';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { ChoiceRow } from './choice-row.js';
 import { resolveKiOptionProps } from './generated/ki-option.js';
 import type { KiOptionProps } from './generated/ki-option.js';
@@ -26,3 +27,5 @@ export function KiOption(props: KiOptionProps): ReactElement | null {
     </ChoiceRow>
   );
 }
+
+canonicalGenUiViews.set(KiOption, 'ki-option');

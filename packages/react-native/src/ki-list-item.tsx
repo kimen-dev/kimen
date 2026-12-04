@@ -30,6 +30,7 @@ import {
   hasAuthoredName,
   isAuthoredControl,
 } from './authored-interaction.js';
+import { canonicalGenUiViews } from './genui-registry.js';
 import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
@@ -403,3 +404,5 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     surface
   );
 }
+
+canonicalGenUiViews.set(KiListItem, 'ki-list-item');
