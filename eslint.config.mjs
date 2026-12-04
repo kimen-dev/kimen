@@ -87,6 +87,7 @@ export default tseslint.config(
       // Stencil output targets, drift-gated by wrappers-sync, never
       // hand-edited — the hand-written entry shells stay linted.
       'packages/react/src/components.ts',
+      'packages/react/src/next.ts',
       'packages/react/src/ki-*.ts',
       'packages/vue/src/index.ts',
       'packages/vue/src/ki-*.ts',

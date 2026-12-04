@@ -145,6 +145,9 @@ const wrapperShells = Object.freeze([
   'packages/angular/src/index.ts',
   'packages/react/src/index.ts',
   'packages/react/src/runtime.ts',
+  'packages/react/src/next.ts',
+  'packages/react/src/next-client.ts',
+  'packages/react/src/next-server.ts',
 ]);
 
 const wrappers = Object.freeze([

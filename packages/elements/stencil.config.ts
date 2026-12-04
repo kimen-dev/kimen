@@ -22,12 +22,12 @@ const formValueBindings = readComponentFormBindings(resolve(__dirname, 'src/comp
 // HMR can diff against the previous build's VNodes, where the same ordinal
 // short key may have belonged to another element.
 const { dev, prod, watch } = parseFlags(process.argv.slice(2));
+const serverBuild = !watch && process.env['KIMEN_SSR_CLIENT_ONLY'] !== '1';
 
 // Kimen elements build (constitution Art. I, IV).
 // docs-json output feeds the Art. I pipeline: docs-json → CEM → catalog → llms.txt.
 // The three framework output targets generate the wrapper packages (spec 034):
-// committed sources, drift-gated, client-side only (no hydrate options — the
-// SSR/DSD bet stays deferred).
+// committed sources and drift-gated (spec 034).
 export const config: Config = {
   namespace: 'kimen',
   // Component-local browser specs consume dist, which does not exist on a
@@ -66,6 +66,16 @@ export const config: Config = {
       customElementsExportBehavior: 'single-export-module',
       externalRuntime: false,
     },
+    ...(serverBuild
+      ? [
+          {
+            type: 'dist-hydrate-script' as const,
+            dir: 'dist/hydrate',
+            minify: true,
+            generatePackageJson: false,
+          },
+        ]
+      : []),
     { type: 'docs-json', file: 'generated/docs.json' },
     reactOutputTarget({
       outDir: '../react/src',

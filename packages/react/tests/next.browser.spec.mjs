@@ -1,0 +1,73 @@
+/* global document, window */
+// @spec:309-web-ssr-progressive-enhancement
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { chromium, firefox, webkit } from 'playwright';
+
+test('S18: the App Router hydrates React and upgrades the original Stencil host and nested root', async () => {
+  const url = process.env.KIMEN_NEXT_URL;
+  assert.ok(url, 'Set KIMEN_NEXT_URL to the running App Router fixture');
+  const response = await globalThis.fetch(url);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<ki-alert\b[^>]*\bs-id="/u);
+  assert.match(html, /<template shadowrootmode="open"/u);
+  assert.match(html, /<ki-icon\b/u);
+  assert.match(html, /slot="actions"/u);
+
+  const engine = { chromium, firefox, webkit }[process.env.KIMEN_BROWSER_ENGINE ?? 'chromium'];
+  assert.ok(engine, 'Select chromium, firefox or webkit');
+  const browser = await engine.launch();
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text());
+    });
+    let unblock;
+    const pending = new Promise((resolve) => {
+      unblock = resolve;
+    });
+    await page.route(/\/_next\/static\/.*\.js(?:\?|$)/u, async (route) => {
+      await pending;
+      await route.continue();
+    });
+    try {
+      await page.goto(url, { waitUntil: 'commit' });
+      const link = page.getByRole('link', { name: 'Read details' });
+      await link.waitFor({ state: 'visible' });
+      await page.evaluate(() => {
+        const host = document.querySelector('#status');
+        const icon = host.shadowRoot.querySelector('ki-icon');
+        window.__ssrOriginal = [host, host.querySelector('a'), icon, icon.shadowRoot];
+      });
+      unblock();
+      await page.waitForFunction(() => {
+        const [host, , icon] = window.__ssrOriginal;
+        return !host.hasAttribute('s-id') && !icon.hasAttribute('s-id');
+      });
+      await page.getByRole('button', { name: 'React interactions 0' }).click();
+      await page.getByRole('button', { name: 'React interactions 1' }).waitFor();
+      assert.equal(
+        await page.evaluate(() => {
+          const [host, link, icon, root] = window.__ssrOriginal;
+          return (
+            host === document.querySelector('#status') &&
+            link === host.querySelector('a') &&
+            icon === host.shadowRoot.querySelector('ki-icon') &&
+            root === icon.shadowRoot &&
+            host.classList.contains('fixture')
+          );
+        }),
+        true,
+      );
+      assert.deepEqual(errors, []);
+    } finally {
+      unblock();
+    }
+  } finally {
+    await browser.close();
+  }
+});

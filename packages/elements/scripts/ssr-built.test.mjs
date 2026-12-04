@@ -1,0 +1,72 @@
+// @spec:309-web-ssr-progressive-enhancement
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { renderToString, tokenStylesheets } from '@kimen/elements/hydrate';
+import { createFragment } from '@stencil/core/mock-doc';
+
+import { PAGES } from './page-weight.mjs';
+import { referenceRoute } from './ssr-markup.mjs';
+
+const options = {
+  fullDocument: false,
+  serializeShadowRoot: 'declarative-shadow-dom',
+  removeUnusedStyles: false,
+};
+
+test('S14: the published renderer rejects diagnostics even if Stencil returns HTML', async () => {
+  await assert.rejects(
+    renderToString('<ki-badge>Ready</ki-badge>', {
+      ...options,
+      beforeHydrate() {
+        throw new Error('Rejected render');
+      },
+    }),
+    (error) =>
+      error instanceof AggregateError &&
+      /Rejected render/u.test(error.message) &&
+      error.errors.length === 1,
+  );
+});
+
+test('S16: a complete production response supplies the mixed route and shadow-only token sheets', async () => {
+  const result = await renderToString(referenceRoute, options);
+  assert.deepEqual(result.diagnostics, []);
+  const tags = result.components.map(({ tag }) => tag);
+  for (const tag of PAGES.tenComponents.tags) assert.ok(tags.includes(tag), tag);
+  assert.match(result.html, /<template shadowrootmode="open">.*<style/isu);
+  assert.match(result.html, /<ki-icon\b/u);
+  assert.ok(!referenceRoute.includes('<ki-icon'));
+  const sheets = tokenStylesheets(tags);
+  assert.equal(sheets[0], '@kimen/tokens/css/core');
+  assert.equal(new Set(sheets).size, sheets.length);
+  assert.ok(sheets.includes('@kimen/tokens/css/ki-icon'));
+  assert.ok(tokenStylesheets(['ki-alert']).includes('@kimen/tokens/css/ki-icon'));
+});
+
+test('S19: empty, missing and false boolean attributes survive server rendering', async () => {
+  const { html } = await renderToString(
+    `
+    <ki-input id="missing" label="Missing"></ki-input>
+    <ki-input id="empty" label="Empty" disabled></ki-input>
+    <ki-input id="false" label="False" disabled="false"></ki-input>
+    <ki-toast id="default-on" duration="0">Default</ki-toast>
+    <ki-toast id="override-off" duration="0" dismissible="false">Override</ki-toast>`,
+    options,
+  );
+  const fragment = createFragment(html);
+  for (const [id, disabled] of [
+    ['missing', false],
+    ['empty', true],
+    ['false', false],
+  ]) {
+    const host = fragment.querySelector(`#${id}`);
+    const field =
+      host.shadowRoot?.querySelector('input') ??
+      host.querySelector('template')?.content.querySelector('input');
+    assert.ok(field, id);
+    assert.equal(field.hasAttribute('disabled'), disabled, id);
+  }
+  assert.equal(fragment.querySelector('#default-on').getAttribute('dismissible'), '');
+  assert.equal(fragment.querySelector('#override-off').getAttribute('dismissible'), 'false');
+});

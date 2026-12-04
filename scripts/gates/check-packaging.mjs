@@ -88,6 +88,7 @@ export async function checkPackaging({
   await checkInventory({ workspaceRoot: root });
   const inventory = await discoverInventory({ workspaceRoot: root });
   const plan = createAttwPlan(inventory);
+  execute('node', ['--test', 'packages/elements/scripts/ssr-packed.test.mjs'], root);
 
   // Every publishable workspace package (the release workflow claims full
   // coverage — review finding: emitter and the two adapters were unlinted).

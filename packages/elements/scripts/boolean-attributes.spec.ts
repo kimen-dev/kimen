@@ -47,7 +47,7 @@ describe('boolean attributes in the Stencil runtime', () => {
   it('refuses a runtime whose branches changed shape, and transforms only the runtime', async () => {
     const source = await runtimeSource();
     expect(() => kimenBooleanAttributes('const a = 1;')).toThrow(
-      /expected one form-associated boolean parse in Stencil's client runtime, found 0/u,
+      /expected one form-associated boolean parse in Stencil's runtime, found 0/u,
     );
     expect(() =>
       kimenBooleanAttributes(source.replace('newValue === "false" && !isFormAssociated', 'x')),

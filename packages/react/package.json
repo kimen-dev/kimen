@@ -22,6 +22,12 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./next": {
+      "types": "./dist/next.d.ts",
+      "node": {
+        "import": "./dist/next.js"
+      }
+    },
     "./ki-*": {
       "types": "./dist/ki-*.d.ts",
       "import": "./dist/ki-*.js"

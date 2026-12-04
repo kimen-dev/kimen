@@ -24,6 +24,11 @@
             "replacement": null,
             "target": "./dist/components/*.js"
           },
+          "./hydrate": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./dist/hydrate/index.mjs"
+          },
           "./icons/*": {
             "deprecatedSince": null,
             "replacement": null,
@@ -2000,6 +2005,42 @@
             "declaration": null,
             "symbols": {},
             "target": "./dist/components/*.js"
+          },
+          "./hydrate": {
+            "declaration": "./dist/hydrate/index.d.mts",
+            "symbols": {
+              "HydrateResults": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "interface HydrateResults {\n    buildId: string;\n    diagnostics: Diagnostic[];\n    url: string;\n    host: string | null;\n    hostname: string | null;\n    href: string | null;\n    port: string | null;\n    pathname: string | null;\n    search: string | null;\n    hash: string | null;\n    html: string | null;\n    components: HydrateComponent[];\n    anchors: HydrateAnchorElement[];\n    imgs: HydrateImgElement[];\n    scripts: HydrateScriptElement[];\n    styles: HydrateStyleElement[];\n    staticData: HydrateStaticData[];\n    title: string | null;\n    hydratedCount: number;\n    httpStatus: number | null;\n}"
+              },
+              "SerializeDocumentOptions": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "interface SerializeDocumentOptions extends HydrateDocumentOptions {\n    afterHydrate?(document: any): any | Promise<any>;\n    approximateLineWidth?: number;\n    beforeHydrate?(document: any): any | Promise<any>;\n    prettyHtml?: boolean;\n    removeAttributeQuotes?: boolean;\n    removeBooleanAttributeQuotes?: boolean;\n    removeEmptyAttributes?: boolean;\n    removeHtmlComments?: boolean;\n    fullDocument?: boolean;\n    modes?: ResolutionHandler[];\n}"
+              },
+              "renderToString": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export declare function renderToString(html: string, options?: SerializeDocumentOptions): Promise<HydrateResults & {\n    html: string;\n}>;"
+              },
+              "serializeProperty": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export declare function serializeProperty(value: unknown): string | number | boolean;"
+              },
+              "tokenStylesheets": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export declare function tokenStylesheets(tags: Iterable<string>): string[];"
+              }
+            },
+            "target": "./dist/hydrate/index.mjs"
           },
           "./icons/*": {
             "declaration": null,
@@ -180265,5 +180306,5 @@
       }
     }
   },
-  "surfaceSha256": "55bd5decfdc7b494ef0a2e1330e2e57b28dd6897f5f81b9ea0fb49812125ee3c"
+  "surfaceSha256": "cf4020eac1e714b7d752776a533082f922e15fd23fd6e390951c166f9d843630"
 }
