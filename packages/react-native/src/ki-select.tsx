@@ -10,6 +10,7 @@ import { Children, isValidElement, useCallback, useLayoutEffect, useRef, useStat
 import type { ComponentRef, ReactElement } from 'react';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 
+import { isDisplayHidden } from './accessibility-visibility.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { formPressed } from './form-contrast.js';
 import { fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
@@ -31,6 +32,7 @@ interface OptionRow {
   child: ReactElement<KiOptionProps>;
   identity: string;
   label: string;
+  accessibleLabel: string;
   value: string;
   disabled: boolean;
 }
@@ -65,7 +67,11 @@ export function KiSelect(props: KiSelectProps): ReactElement {
     roster.push({
       child,
       identity: child.key,
-      label: optionLabel(option.children, option.value),
+      label:
+        option.children == null
+          ? (option.value ?? '')
+          : plainSlotText(option.children, isDisplayHidden).trim(),
+      accessibleLabel: optionLabel(option.children, option.value),
       value: optionValue(option.value, plainSlotText(option.children)),
       disabled: option.disabled,
     });
@@ -176,7 +182,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
         accessibilityLabel={name}
         accessibilityHint={fieldHint(error ?? options.helpText)}
         accessibilityState={{ disabled: options.disabled, expanded: presented }}
-        accessibilityValue={{ text }}
+        accessibilityValue={{ text: selected?.accessibleLabel ?? options.placeholder }}
         onFocus={() => {
           setFocused(true);
         }}

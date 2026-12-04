@@ -2,7 +2,7 @@
 // @spec:005-ki-select
 
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import { I18nManager, Text } from 'react-native';
 import { KiOption } from '@kimen/react-native/ki-option';
 import { KiSelect } from '@kimen/react-native/ki-select';
@@ -126,6 +126,32 @@ it.each([
     });
   },
 );
+
+it('S1 S8 S27 uses the visible option label for display and typeahead', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiSelect label="Region" onChange={change}>
+      <KiOption value="country-001">
+        <Text accessibilityLabel="United States">US</Text>
+        <Text style={{ display: 'none' }}> (internal)</Text>
+      </KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  const trigger = () => screen.getByRole('combobox', { name: 'Region' });
+  await fireEvent.press(trigger());
+  const row = screen.getByRole('option', { name: 'United States' });
+  expect(within(row).getByText('US')).toBeOnTheScreen();
+  await fireEvent.changeText(screen.getByDisplayValue(''), 'US');
+  const typed = screen.queryByDisplayValue('US')?.props.value;
+  await fireEvent.press(row);
+  expect(change).toHaveBeenCalledWith({ value: 'country-001' });
+  expect(trigger()).toHaveAccessibilityValue({ text: 'United States' });
+  expect({
+    visible: within(trigger()).queryByText('US')?.props.children,
+    typed,
+  }).toEqual({ visible: 'US', typed: 'US' });
+});
 
 it('S9 S20 S27 discards on scrim, Back, accessibility escape and explicit close', async () => {
   const change = jest.fn();

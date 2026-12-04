@@ -10,10 +10,12 @@ import { offendingScheme } from '#kimen-shared/url-scheme';
 import {
   Children,
   createContext,
+  Fragment,
   use,
+  useCallback,
   useEffect,
   useLayoutEffect,
-  useMemo,
+  isValidElement,
   useRef,
   useState,
 } from 'react';
@@ -42,29 +44,31 @@ const compactBelow = 480;
 
 const currentPagePaint = 'ki-pagination-current' satisfies ControlPaint;
 
-type SlotName = 'previous' | 'children' | 'next';
+const PaginationSlotPresence = createContext<(() => () => void) | null>(null);
 
-interface SlotReport {
-  readonly slot: SlotName;
-  readonly present: boolean;
-}
-
-const PaginationSlotPresence = createContext<((present: boolean) => () => void) | null>(null);
-
-/** Overrides presence for the containing pagination slot until this reporter unmounts. */
+/** Hides this authored pagination child while it reports false. */
 export function usePaginationSlotPresence(present: boolean): void {
   const register = use(PaginationSlotPresence);
-  useLayoutEffect(() => register?.(present), [present, register]);
+  useLayoutEffect(() => (present ? undefined : register?.()), [present, register]);
 }
 
-function slotIsPresent(slot: SlotName, reports: ReadonlySet<SlotReport>): boolean {
-  let reported = false;
-  for (const report of reports) {
-    if (report.slot !== slot) continue;
-    if (report.present) return true;
-    reported = true;
-  }
-  return !reported;
+function PaginationChild({
+  identity,
+  present,
+  reportAbsence,
+  children,
+}: {
+  identity: string;
+  present: boolean;
+  reportAbsence: (identity: string) => () => void;
+  children: ReactNode;
+}): ReactElement {
+  const register = useCallback(() => reportAbsence(identity), [identity, reportAbsence]);
+  return (
+    <PaginationSlotPresence.Provider value={register}>
+      <View style={{ display: present ? 'contents' : 'none' }}>{children}</View>
+    </PaginationSlotPresence.Provider>
+  );
 }
 
 function authoredPagePaint(
@@ -152,24 +156,17 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
   const { tokens, typography, direction, boldText } = theme;
   const { width: deviceWidth } = useWindowDimensions();
   const [available, setAvailable] = useState<number>();
-  const [reports, setReports] = useState<ReadonlySet<SlotReport>>(() => new Set());
+  const [reports, setReports] = useState<ReadonlySet<{ identity: string }>>(() => new Set());
   const { page, pages } = paginationState(resolved.page, resolved.pages);
-  const registrars = useMemo(() => {
-    function register(slot: SlotName, present: boolean): () => void {
-      const report = { slot, present };
-      setReports((current) => new Set(current).add(report));
-      return () => {
-        setReports((current) => {
-          const next = new Set(current);
-          next.delete(report);
-          return next;
-        });
-      };
-    }
-    return {
-      previous: (present: boolean) => register('previous', present),
-      children: (present: boolean) => register('children', present),
-      next: (present: boolean) => register('next', present),
+  const reportAbsence = useCallback((identity: string) => {
+    const report = { identity };
+    setReports((current) => new Set(current).add(report));
+    return () => {
+      setReports((current) => {
+        const next = new Set(current);
+        next.delete(report);
+        return next;
+      });
     };
   }, []);
   const slots = [
@@ -177,8 +174,9 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
     ['children', children],
     ['next', next],
   ] as const;
-  const authored = slots.filter(([, content]) => hasSlot(content));
-  const showGenerated = !authored.some(([slot]) => slotIsPresent(slot, reports));
+  const authored = slots.flatMap(([slot, content]) => authoredChildren(content, slot));
+  const absent = new Set(Array.from(reports, ({ identity }) => identity));
+  const showGenerated = authored.every(({ identity }) => absent.has(identity));
   const more = variant === 'load-more';
   const empty = showGenerated && !more && !pages;
   if (authored.length === 0 && !more && !pages) return null;
@@ -273,10 +271,15 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
                 gap: tokens['ki-pagination-gap'],
               }}
             >
-              {authored.map(([slot, content]) => (
-                <PaginationSlotPresence.Provider key={slot} value={registrars[slot]}>
-                  {nativeContent(content, text)}
-                </PaginationSlotPresence.Provider>
+              {authored.map(({ identity, child }) => (
+                <PaginationChild
+                  key={identity}
+                  identity={identity}
+                  present={!absent.has(identity)}
+                  reportAbsence={reportAbsence}
+                >
+                  {nativeContent(child, text)}
+                </PaginationChild>
               ))}
             </View>
           </Theme.Provider>
@@ -326,8 +329,15 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
   );
 }
 
-function hasSlot(children: ReactNode): boolean {
-  return Children.toArray(children).some(
-    (child) => typeof child !== 'string' || child.trim() !== '',
-  );
+function authoredChildren(
+  children: ReactNode,
+  ...path: (string | number)[]
+): { identity: string; child: ReactNode }[] {
+  return Children.toArray(children).flatMap((child, index) => {
+    if (typeof child === 'string' && !child.trim()) return [];
+    const element = isValidElement<{ children?: ReactNode }>(child) ? child : undefined;
+    const childPath = [...path, element?.key ?? index];
+    if (element?.type === Fragment) return authoredChildren(element.props.children, ...childPath);
+    return [{ identity: JSON.stringify(childPath), child }];
+  });
 }

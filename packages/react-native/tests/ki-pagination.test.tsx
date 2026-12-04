@@ -298,6 +298,58 @@ it('S21 uses a mounted slot report without overriding other authored slots', asy
   expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
 });
 
+it('S21 hides only the child that opts out among siblings in the same slot', async () => {
+  function CustomAction({ present }: { present: boolean }) {
+    usePaginationSlotPresence(present);
+    return <KiButton href="?page=7">More results</KiButton>;
+  }
+  const viewOf = (present: boolean, sibling: boolean) => (
+    <KiPagination {...page}>
+      <CustomAction present={present} />
+      {sibling && <KiLink href="?page=6">Next results</KiLink>}
+    </KiPagination>
+  );
+  const view = await renderData(viewOf(false, true), [...groups, link]);
+  expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('link', { name: 'More results' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+
+  await view.rerender(dataView(viewOf(true, true), [...groups, link]));
+  expect(screen.getByRole('link', { name: 'More results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+
+  await view.rerender(dataView(viewOf(false, false), [...groups, link]));
+  expect(screen.queryByRole('link')).toBeNull();
+  expect(next()).toBeOnTheScreen();
+
+  await view.rerender(dataView(viewOf(true, false), [...groups, link]));
+  expect(screen.getByRole('link', { name: 'More results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+});
+
+it('S16 S18 S21 restores generated actions as nested fragments lose their last action', async () => {
+  const viewOf = (shown: boolean) => (
+    <KiPagination
+      {...page}
+      next={
+        <>
+          <>
+            {['', null, false, undefined]}
+            {shown && <KiLink href="?page=6">Next results</KiLink>}
+          </>
+        </>
+      }
+    />
+  );
+  const view = await renderData(viewOf(false), [...groups, link]);
+  expect(next()).toBeOnTheScreen();
+  await view.rerender(dataView(viewOf(true), [...groups, link]));
+  expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+  await view.rerender(dataView(viewOf(false), [...groups, link]));
+  expect(next()).toBeOnTheScreen();
+});
+
 it('S1 S16 keeps generated actions when the author leaves slots empty', async () => {
   const view = await renderData(<KiPagination {...page} />, groups);
   await layout(480);
@@ -599,7 +651,8 @@ it('S16 S21 restores generated actions while the authored layout wrapper remains
   await act(() => {
     setVisible(false);
   });
-  expect(screen.getByTestId('retained-wrapper')).toBeOnTheScreen();
+  expect(screen.queryByTestId('retained-wrapper')).toBeNull();
+  expect(screen.getByTestId('retained-wrapper', { includeHiddenElements: true })).toBeOnTheScreen();
   expect(next()).toBeOnTheScreen();
   await act(() => {
     setVisible(true);
