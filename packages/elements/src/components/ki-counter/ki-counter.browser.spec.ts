@@ -122,6 +122,21 @@ it('S4: follows a named link through ancestor scroll and hides when it disappear
     .poll(() => indicator.getBoundingClientRect().top - link.getBoundingClientRect().top)
     .toBeCloseTo(0);
 
+  // Isolate one scroll frame after native scroll and observer events settle.
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const target = link.getBoundingClientRect();
+  const reads = vi.spyOn(link, 'getBoundingClientRect');
+  try {
+    scroller.dispatchEvent(new Event('scroll'));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(reads).toHaveBeenCalledTimes(1);
+    const badge = indicator.getBoundingClientRect();
+    expect(badge.top).toBeCloseTo(target.top);
+    expect(badge.right).toBeCloseTo(target.right);
+  } finally {
+    reads.mockRestore();
+  }
+
   // Equal trailing padding and scrollport height leave the link touching
   // the clip edge at the scroll limit, with no visible area.
   scroller.scrollTop = scroller.scrollHeight;
