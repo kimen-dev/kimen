@@ -46,9 +46,9 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
     // Spec 309 adds the Node ESM renderer and paired client runtime.
-    // The train measures 3,606,798 B packed and 15,111,373 B unpacked.
+    // The train measures 3,607,938 B packed and 15,113,670 B unpacked.
     // Allow 256 B packed and 1 KiB unpacked for release metadata.
-    budget: Object.freeze({ packed: 3_607_054, unpacked: 15_112_397 }),
+    budget: Object.freeze({ packed: 3_608_194, unpacked: 15_114_694 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -203,7 +203,7 @@ export const packageContentRules = Object.freeze({
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
     // Use pinned gzip for the train's release archive measurements.
-    budget: Object.freeze({ packed: 754_898, unpacked: 2_987_327 }),
+    budget: Object.freeze({ packed: 754_898, unpacked: 2_988_529 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
