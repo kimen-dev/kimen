@@ -1,9 +1,21 @@
 import { createContext } from 'react';
 import type { ReactNode } from 'react';
+import type { HostInstance } from 'react-native';
 import type { KiMarkdownProps } from './generated/ki-markdown.js';
 
-/** Whether a transcript row precedes the latest assistant reply. */
-export const ConversationTranscript = createContext<boolean | undefined>(undefined);
+export interface TranscriptSpeech {
+  register(key: string, read: () => string | undefined): () => void;
+  changed: () => void;
+}
+
+export const ConversationTranscript = createContext<
+  { earlier: boolean; key: string; speech: TranscriptSpeech } | undefined
+>(undefined);
+
+export const ConversationBodySpeech = createContext<{
+  hold(): () => void;
+  describe(host: HostInstance, text: string): () => void;
+} | null>(null);
 
 export const conversationMessage = Symbol();
 

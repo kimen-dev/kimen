@@ -12,6 +12,7 @@ import {
   cloneElement,
   Fragment,
   isValidElement,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -64,6 +65,50 @@ function itemKey(item: TranscriptItem, index: number): string {
 
 function useTranscriptAnnouncements(items: readonly TranscriptItem[]) {
   const prior = useRef<ReadonlyMap<string, boolean> | undefined>(undefined);
+  const mounted = useRef(new Map<string, () => string | undefined>());
+  const pending = useRef(
+    new Map<
+      string,
+      {
+        message: NonNullable<ReturnType<typeof transcriptMessage>>;
+        requiresMounted: boolean;
+      }
+    >(),
+  );
+  const flush = useCallback(() => {
+    for (const [
+      key,
+      {
+        message: { props, read },
+        requiresMounted,
+      },
+    ] of pending.current) {
+      const readMounted = mounted.current.get(key);
+      if (requiresMounted && !readMounted && props.announcementText === undefined) continue;
+      const body =
+        props.announcementText ?? (readMounted ? readMounted() : (read(props.children) ?? ''));
+      if (body === undefined) continue;
+      pending.current.delete(key);
+      const name = messageAuthor(props.messageRole ?? 'assistant', props.author);
+      announceFeedback(body ? `${name}. ${body}` : name, false);
+    }
+  }, []);
+
+  const speech = useMemo(() => {
+    const changed = () => {
+      if (pending.current.size) void Promise.resolve().then(flush);
+    };
+    return {
+      changed,
+      register(key: string, read: () => string | undefined) {
+        mounted.current.set(key, read);
+        changed();
+        return () => {
+          mounted.current.delete(key);
+        };
+      },
+    };
+  }, [flush]);
 
   useEffect(() => {
     const previous = prior.current;
@@ -72,17 +117,31 @@ function useTranscriptAnnouncements(items: readonly TranscriptItem[]) {
     items.forEach((item, index) => {
       const message = transcriptMessage(item);
       if (!message) return;
-      const { props, read } = message;
+      const { props } = message;
       const key = itemKey(item, index);
       const streaming = props.streaming === true;
       committed.set(key, streaming);
-      if (previous && !streaming && previous.get(key) !== false) {
-        const name = messageAuthor(props.messageRole ?? 'assistant', props.author);
-        const body = props.announcementText ?? read(props.children);
-        announceFeedback(body ? `${name}. ${body}` : name, false);
+      const waiting = pending.current.get(key);
+      if (!streaming && (waiting || (previous && previous.get(key) !== false))) {
+        pending.current.set(key, {
+          message,
+          requiresMounted: waiting?.requiresMounted ?? mounted.current.has(key),
+        });
       }
     });
-  }, [items]);
+    for (const key of pending.current.keys()) {
+      if (committed.get(key) !== false) pending.current.delete(key);
+    }
+    flush();
+  }, [items, flush]);
+
+  useEffect(() => {
+    const queued = pending.current;
+    return () => {
+      queued.clear();
+    };
+  }, []);
+  return speech;
 }
 
 export function KiConversation(props: KiConversationProps) {
@@ -103,7 +162,7 @@ export function KiConversation(props: KiConversationProps) {
   });
   const [away, setAway] = useState(false);
   const items = useMemo(() => transcriptItems(children), [children]);
-  useTranscriptAnnouncements(items);
+  const speech = useTranscriptAnnouncements(items);
   let latest = -1;
   items.forEach((item, index) => {
     const message = transcriptMessage(item)?.props;
@@ -199,7 +258,9 @@ export function KiConversation(props: KiConversationProps) {
         data={items}
         keyExtractor={itemKey}
         renderItem={({ item, index }) => (
-          <ConversationTranscript.Provider value={index < latest}>
+          <ConversationTranscript.Provider
+            value={{ earlier: index < latest, key: itemKey(item, index), speech }}
+          >
             {nativeContent(item)}
           </ConversationTranscript.Provider>
         )}

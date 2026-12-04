@@ -70,7 +70,7 @@ Feature: Native conversation and composition
 | S7 | Applies | Returning to the end resumes following. |
 | S8 | Adapted | Platform activation jumps and restores screen-reader focus to the transcript name. Hardware restoration belongs to the platform. |
 | S9 | Adapted | A separate accessible heading immediately before the native list carries the transcript name. The list preserves individual access to the messages and their controls. The composer is a sibling. |
-| S10 | Adapted | The transcript queues the completed reply for screen readers even when its cell is offscreen. Announcements include the localized state of explicitly composed Markdown tasks. Each message renders its own streaming caret. |
+| S10 | Adapted | The transcript queues the committed text of mounted replies after any authored Suspense fallback clears. Offscreen replies use their declared content. Announcements include the localized state of explicitly composed Markdown tasks. |
 | S11 | Not applicable | The message owns bubble tokens. |
 | S12 | Not applicable | The message owns logical avatar and bubble placement. |
 | S13 | Not applicable | The message owns caret presentation. |
