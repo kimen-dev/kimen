@@ -7,13 +7,14 @@ import type { ReactElement } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { readAccessibleContent } from './accessible-name.js';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { ChipGroupItemContext } from './chip-group-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import { resolveKiChipProps } from './generated/ki-chip.js';
 import type { KiChipProps } from './generated/ki-chip.js';
-import { overlayTextRuns, plainSlotText } from './overlay-text.js';
+import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiChipProps } from './generated/ki-chip.js';
@@ -29,7 +30,7 @@ export function KiChip(props: KiChipProps): ReactElement | null {
   const input = kind === 'input';
   const selected = kind === 'filter' && (options.provided.selected ? options.selected : picked);
   const removable = input && options.removable;
-  const label = plainSlotText(options.children).trim() || options.value;
+  const label = readAccessibleContent(options.children).text || options.value;
   const target = tokens['ki-control-size-touch'];
   const disabled = options.disabled;
   const actions = [
