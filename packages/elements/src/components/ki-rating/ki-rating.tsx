@@ -263,6 +263,7 @@ export class KiRating {
   };
 
   private onChoiceKeyDown = (event: KeyboardEvent): void => {
+    if (event.defaultPrevented) return;
     const current = event.currentTarget as HTMLInputElement;
     const direction = getComputedStyle(current).direction === 'rtl' ? 'rtl' : 'ltr';
     const intent = getKeyboardIntent(event.key, 'both', direction);

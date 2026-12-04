@@ -764,41 +764,45 @@ it('S29 holds mixed state and form data through rejection and retry', async () =
   }
 });
 
-it('S29 commits checked, mixed and form state during synchronous app acceptance', async () => {
-  try {
-    const form = document.createElement('form');
-    document.body.append(form);
-    const checkbox = await mount(
-      'Europe',
-      { controlled: true, indeterminate: true, name: 'region' },
-      form,
-    );
-    const input = inputOf(checkbox);
-    const commits: string[] = [];
-    for (const name of ['input', 'change', 'ki-change']) {
-      form.addEventListener(name, () => commits.push(name));
-    }
-    const snapshot = () => [input.checked, input.indeterminate, new FormData(form).get('region')];
-    const accepted = new Promise<ReturnType<typeof snapshot>>((resolve) => {
-      form.addEventListener(
-        'ki-activate',
-        (event) => {
-          checkbox.checked = (event as CustomEvent<{ proposed: boolean }>).detail.proposed;
-          checkbox.indeterminate = false;
-          resolve(snapshot());
-        },
-        { once: true },
+it.each(['scripted', 'trusted'])(
+  'S29 commits checked, mixed and form state after a %s click',
+  async (kind) => {
+    try {
+      const form = document.createElement('form');
+      document.body.append(form);
+      const checkbox = await mount(
+        'Europe',
+        { controlled: true, indeterminate: true, name: 'region' },
+        form,
       );
-    });
+      const input = inputOf(checkbox);
+      const commits: string[] = [];
+      for (const name of ['input', 'change', 'ki-change']) {
+        form.addEventListener(name, () => commits.push(name));
+      }
+      const snapshot = () => [input.checked, input.indeterminate, new FormData(form).get('region')];
+      const accepted = new Promise<ReturnType<typeof snapshot>>((resolve) => {
+        form.addEventListener(
+          'ki-activate',
+          (event) => {
+            checkbox.checked = (event as CustomEvent<{ proposed: boolean }>).detail.proposed;
+            checkbox.indeterminate = false;
+            resolve(snapshot());
+          },
+          { once: true },
+        );
+      });
 
-    input.click();
-    expect(await accepted).toEqual([true, false, 'on']);
-    expect(snapshot()).toEqual([true, false, 'on']);
-    expect(commits).toEqual([]);
-  } finally {
-    cleanup();
-  }
-});
+      if (kind === 'trusted') await userEvent.click(input);
+      else input.click();
+      expect(await accepted).toEqual([true, false, 'on']);
+      expect(snapshot()).toEqual([true, false, 'on']);
+      expect(commits).toEqual([]);
+    } finally {
+      cleanup();
+    }
+  },
+);
 
 it('S30 resets the committed checkbox and form value immediately and silently', async () => {
   try {
