@@ -27,8 +27,12 @@ const groups = [calendar, date, form, input];
 const november = { locale: 'en-GB', min: '2026-11-01', max: '2026-11-30' };
 const editor = () => screen.getByLabelText('Departure');
 const trigger = () => screen.getByRole('button', { name: /^(Choose date|Change date,)/ });
-const day = (number: number) =>
-  screen.getByRole('button', { name: new RegExp(`^${String(number)} November 2026`) });
+const day = (number: number) => {
+  const name = `${String(number)} November 2026`;
+  return (
+    screen.queryByRole('button', { name }) ?? screen.getByRole('button', { name: `${name}, Today` })
+  );
+};
 
 type Host = ReturnType<typeof screen.getByText>;
 
