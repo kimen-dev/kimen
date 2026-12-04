@@ -91,10 +91,10 @@ export class KiCard {
   /**
    * Surface treatment. Choose elevated for a raised panel, filled for a
    * tinted group or outlined for a bordered surface. Use default to follow
-   * the theme's existing card treatment.
+   * the theme's existing card treatment. On web, the host attribute reflects this property.
    * @default 'default'
    */
-  @Prop() variant?: 'default' | 'elevated' | 'filled' | 'outlined' = 'default';
+  @Prop({ reflect: true }) variant?: 'default' | 'elevated' | 'filled' | 'outlined' = 'default';
 
   /**
    * Destination for the card's title link. Supply a text heading in the

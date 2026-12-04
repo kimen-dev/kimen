@@ -6,11 +6,12 @@
 // define ki-dialog).
 import { type ComponentRef, createRef, StrictMode, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { afterEach, assert, describe, expect, it, vi } from 'vitest';
 // S11 requires direct imports that leave ki-dialog unregistered.
 import { KiAlert } from '../src/ki-alert';
 import { KiButton } from '../src/ki-button';
+import { KiCard } from '../src/ki-card';
 import { KiInput } from '../src/ki-input';
 import { KiOption } from '../src/ki-option';
 import { KiRadio } from '../src/ki-radio';
@@ -195,6 +196,58 @@ describe('react wrapper', () => {
     flushSync(() => root?.render(<KiButton>Save</KiButton>));
     expect([...button.classList]).toEqual(expect.arrayContaining(['hydrated', 'external']));
     expect(button.classList.contains('updated')).toBe(false);
+  });
+
+  it('S13 hydrates initial presentation and preserves independent host classes', async () => {
+    const activate = vi.fn();
+    const error = vi.spyOn(console, 'error');
+    const warn = vi.spyOn(console, 'warn');
+    const recoverable = vi.fn();
+    const element = createRef<ComponentRef<typeof KiCard>>();
+    const initial = (
+      <KiCard ref={element} className="tile picked" variant="outlined" onKiActivate={activate}>
+        Quarterly report
+      </KiCard>
+    );
+    host = document.createElement('div');
+    try {
+      host.innerHTML = '<ki-card class="tile picked" variant="outlined">Quarterly report</ki-card>';
+      const card = host.querySelector('ki-card');
+      assert.exists(card);
+      expect(card.getAttribute('class')).toBe('tile picked');
+      expect(card.getAttribute('variant')).toBe('outlined');
+      card.classList.add('app-owned');
+      document.body.append(host);
+      root = hydrateRoot(host, initial, { onRecoverableError: recoverable });
+      await expect.poll(() => element.current).toBe(card);
+      await expect.poll(() => card.classList.contains('hydrated')).toBe(true);
+
+      const event = new CustomEvent('ki-activate');
+      card.dispatchEvent(event);
+      expect(activate).toHaveBeenCalledExactlyOnceWith(event);
+
+      flushSync(() =>
+        root?.render(
+          <KiCard className="tile updated" variant="filled">
+            Quarterly report
+          </KiCard>,
+        ),
+      );
+      await expect.poll(() => card.getAttribute('variant')).toBe('filled');
+      expect([...card.classList].sort()).toEqual(['app-owned', 'hydrated', 'tile', 'updated']);
+
+      flushSync(() => root?.render(<KiCard>Quarterly report</KiCard>));
+      await expect.poll(() => card.hasAttribute('variant')).toBe(false);
+      expect([...card.classList].sort()).toEqual(['app-owned', 'hydrated']);
+      card.dispatchEvent(event);
+      expect(activate).toHaveBeenCalledTimes(1);
+      expect(recoverable).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+      warn.mockRestore();
+    }
   });
 
   it('hands through HTML attributes and releases deferred hydration at mount', async () => {

@@ -1144,7 +1144,7 @@ export namespace Components {
          */
         "interactive"?: boolean;
         /**
-          * Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment.
+          * Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment. On web, the host attribute reflects this property.
           * @default 'default'
          */
         "variant"?: 'default' | 'elevated' | 'filled' | 'outlined';
@@ -13787,7 +13787,7 @@ declare namespace LocalJSX {
          */
         "onKi-activate"?: (event: KiCardCustomEvent<void>) => void;
         /**
-          * Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment.
+          * Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment. On web, the host attribute reflects this property.
           * @default 'default'
          */
         "variant"?: 'default' | 'elevated' | 'filled' | 'outlined';

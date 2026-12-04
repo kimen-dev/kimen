@@ -298,6 +298,12 @@ Feature: Card
     Given a card with a direct header link named "Project" and a footer button named "Bookmark"
     When the reader clicks "Bookmark"
     Then the footer action runs once and the reader stays on the current page
+
+  # S16
+  Scenario: The host reflects the selected surface variant
+    Given an outlined card whose presentation is styled by the page
+    When the application selects the filled surface
+    Then the host's variant attribute reports "filled"
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -308,7 +314,7 @@ Feature: Card
 | Keyboard path | S4, S11 | |
 | Assistive-tech outcome | S5, S12 | |
 | Form participation | | The passive card holds no form value. See CardVariants S7 for activation inside a form. |
-| Theming | S6, S7, S13 | |
+| Theming | S6, S7, S13, S16 | |
 
 ## Requirements *(mandatory)*
 

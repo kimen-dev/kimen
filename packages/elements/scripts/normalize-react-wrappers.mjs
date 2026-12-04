@@ -8,7 +8,32 @@ import ts from 'typescript';
 
 import { COMPONENT_TAG } from './component-metadata.mjs';
 
-export function normalizeReactWrapper(source, file) {
+// A reflected prop can still be application state. Only these presentation
+// props are approved for initial HTML. Read their attribute names from CEM.
+const initialPresentation = {
+  'ki-avatar': ['size'],
+  'ki-card': ['variant'],
+  'ki-empty-state': ['size', 'surface'],
+};
+
+export function initialPresentationByTag(manifest) {
+  const declarations = manifest.modules.flatMap((module) => module.declarations ?? []);
+  return new Map(
+    Object.entries(initialPresentation).map(([tag, keys]) => {
+      const declaration = declarations.find((entry) => entry.tagName === tag);
+      const attributes = keys.map((key) => {
+        const field = declaration?.members?.find((member) => member.name === key);
+        if (field?.reflects !== true || typeof field.attribute !== 'string') {
+          throw new Error(`React initial HTML: ${tag}.${key} must reflect a CEM attribute`);
+        }
+        return [key, field.attribute];
+      });
+      return [tag, Object.fromEntries(attributes)];
+    }),
+  );
+}
+
+export function normalizeReactWrapper(source, file, initialAttributes) {
   const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const replacements = [];
   for (const statement of parsed.statements) {
@@ -33,21 +58,35 @@ export function normalizeReactWrapper(source, file) {
   for (const [start, end, value] of replacements.reverse()) {
     normalized = normalized.slice(0, start) + value + normalized.slice(end);
   }
-  return normalized
+  normalized = normalized
     .replace(/^import React from 'react';\n/mu, '')
     .replace(
       /^ {4}\/\/ @ts-ignore - ignore potential React type mismatches[^\n]*\n {4}react: React,\n/mu,
       '',
-    );
+    )
+    .replace(/^ {4}initialAttributes: [^\n]*\n/mu, '');
+  if (initialAttributes === undefined) return normalized;
+  const anchor = /^ {4}defineCustomElement: /mu;
+  if (!anchor.test(normalized)) {
+    throw new Error(`React wrapper ${file} has no createComponent registration argument`);
+  }
+  return normalized.replace(
+    anchor,
+    (line) => `    initialAttributes: ${JSON.stringify(initialAttributes)},\n${line}`,
+  );
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const wrappersDirectory = fileURLToPath(new URL('../../react/src/', import.meta.url));
+  const manifest = JSON.parse(
+    readFileSync(new URL('../generated/custom-elements.json', import.meta.url), 'utf8'),
+  );
+  const attributes = initialPresentationByTag(manifest);
   for (const file of readdirSync(wrappersDirectory).sort()) {
     if (!file.endsWith('.ts') || !COMPONENT_TAG.test(file.slice(0, -3))) continue;
     const path = join(wrappersDirectory, file);
     const source = readFileSync(path, 'utf8');
-    const normalized = normalizeReactWrapper(source, file);
+    const normalized = normalizeReactWrapper(source, file, attributes.get(file.slice(0, -3)));
     if (normalized !== source) writeFileSync(path, normalized);
   }
 }

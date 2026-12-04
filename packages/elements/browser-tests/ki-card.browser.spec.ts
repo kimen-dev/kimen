@@ -140,6 +140,17 @@ function cardPart(el: HTMLElement): HTMLElement {
   return part;
 }
 
+it('S16 updates the host variant attribute when the surface changes', async () => {
+  try {
+    const card = (await mount('<ki-card variant="outlined">Report</ki-card>')) as HTMLKiCardElement;
+    expect(card.getAttribute('variant')).toBe('outlined');
+    card.variant = 'filled';
+    await expect.poll(() => card.getAttribute('variant')).toBe('filled');
+  } finally {
+    cleanup();
+  }
+});
+
 function regionPart(
   el: HTMLElement,
   partName: 'media' | 'header' | 'body' | 'footer',

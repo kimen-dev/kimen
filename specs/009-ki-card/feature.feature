@@ -102,3 +102,9 @@ Feature: Card
     Given a card with a direct header link named "Project" and a footer button named "Bookmark"
     When the reader clicks "Bookmark"
     Then the footer action runs once and the reader stays on the current page
+
+  # S16
+  Scenario: The host reflects the selected surface variant
+    Given an outlined card whose presentation is styled by the page
+    When the application selects the filled surface
+    Then the host's variant attribute reports "filled"

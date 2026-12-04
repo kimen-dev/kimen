@@ -119,6 +119,7 @@ behind the default-off imperative-focus flag.
 | S13 | Adapted | The native theme paints the card and its native link. |
 | S14 | Not applicable | Native React views mount without custom-element registration. |
 | S15 | Adapted | An independent footer control keeps its own activation. A blocked footer control consumes the tap without activating the card. |
+| S16 | Not applicable | Native Card uses the variant to select native styles directly, without reflecting a DOM attribute. |
 
 ### ki-description
 

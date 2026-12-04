@@ -80,3 +80,11 @@ Feature: Framework wrappers
     Given the three packed wrapper packages
     When the packaging validators run
     Then each package passes with its declared entry points and framework peer ranges
+
+  # S13
+  Scenario: React renders initial host presentation and preserves it through hydration
+    Given a server-rendered React view with a host class and explicitly supported presentation props
+    When React hydrates the view
+    Then the initial HTML already contains the class and presentation attributes
+    And React reuses the hosts without hydration warnings
+    And later updates preserve classes added by the component or the application
