@@ -48,7 +48,7 @@ export const packageContentRules = Object.freeze({
     // Spec 309 adds the Node ESM renderer and paired client runtime.
     // The candidate measures approximately 3.41 MB packed and 14.88 MB unpacked.
     // The integration train uses the pinned gzip measurement and 64 B over each overrun.
-    budget: Object.freeze({ packed: 3_597_551, unpacked: 15_084_663 }),
+    budget: Object.freeze({ packed: 3_599_497, unpacked: 15_089_639 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -139,7 +139,7 @@ export const packageContentRules = Object.freeze({
     // tarball to 1,372,829 B packed with bundled zlib and 5,568,169 B
     // unpacked. Keep 64 B above each measurement.
     // The integration train uses the pinned gzip measurement and 64 B over each overrun.
-    budget: Object.freeze({ packed: 1_430_380, unpacked: 5_607_980 }),
+    budget: Object.freeze({ packed: 1_430_634, unpacked: 5_608_607 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -202,7 +202,7 @@ export const packageContentRules = Object.freeze({
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
     // The integration train uses the pinned gzip measurement and 64 B over each overrun.
-    budget: Object.freeze({ packed: 753_117, unpacked: 2_981_749 }),
+    budget: Object.freeze({ packed: 753_445, unpacked: 2_982_680 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,

@@ -880,7 +880,7 @@ const SELECT_SCRIPTED_MOTION_SHARED_DELTAS = {
 
 // Integration train measurements with bundled zlib, with 64 B above each overrun.
 const TRAIN_SHARED_DELTAS = {
-  mcpAppsForm: { raw: 1549, gzip: 139, brotli: 639 },
+  mcpAppsForm: { raw: 1668, gzip: 239, brotli: 633 },
   pages: { button: 138 },
 };
 
