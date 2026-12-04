@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const deviceOutcome =
-  /\b(?:device|hardware|voiceover|talkback|screen.reader|200\s*%|text scal|full keyboard|d-pad|actual speech)\b/iu;
+  /\b(?:device|hardware|voiceover|talkback|screen.reader|full keyboard|d-pad|actual speech|(?:font|text)[ -]scal(?:e|ing))\b|\b200\s*%/iu;
 
 export function deviceChecks(tag, traceability, workspace) {
   const checks = new Map();
