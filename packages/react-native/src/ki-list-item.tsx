@@ -25,6 +25,7 @@ import type { ViewProps, ViewStyle } from 'react-native';
 
 import { accessibleIconName } from './accessible-icon-name.js';
 import { readAccessibleContent } from './accessible-name.js';
+import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
 import {
   countAuthoredControls,
   hasAuthoredName,
@@ -69,6 +70,8 @@ function rowText(content: ReactNode): string {
 function nameTrailingControl(content: ReactNode, rowLabel: string): ReactNode {
   if (Array.isArray(content))
     return content.map((child: ReactNode) => nameTrailingControl(child, rowLabel));
+  if (isValidElement<ViewProps>(content) && isAccessibilitySubtreeHidden(content.props))
+    return content;
   if (
     isValidElement<ViewProps>(content) &&
     (content.type === Fragment ||
