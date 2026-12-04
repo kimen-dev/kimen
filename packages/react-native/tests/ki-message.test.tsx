@@ -14,6 +14,8 @@ import { messageGroups } from './message-support.js';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { announce, state } from './support.js';
 
+jest.unmock('react-native/Libraries/Components/View/View');
+
 it('S1 S2 S9 S11 S12 S14 renders role-specific content, author and custom actions in RTL', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   await renderNavigation(
@@ -182,6 +184,30 @@ it.each([
     ]);
   },
 );
+
+it('S10 announces content when aria-hidden overrides the legacy visibility prop', async () => {
+  const spoken = announce();
+  const reply = (streaming: boolean) => (
+    <KiConversation>
+      <KiMessage streaming={streaming}>
+        <View accessibilityElementsHidden aria-hidden={false}>
+          <KiMarkdown srcText="Build ready" />
+        </View>
+        <View accessibilityElementsHidden aria-hidden={false} style={{ display: 'none' }}>
+          <KiMarkdown srcText="Hidden draft" />
+        </View>
+        <View aria-hidden={false} importantForAccessibility="no-hide-descendants">
+          <KiMarkdown srcText="Private checklist" />
+        </View>
+      </KiMessage>
+    </KiConversation>
+  );
+  const view = await renderNavigation(reply(true), markdownGroups);
+  expect(screen.getByText('Build ready')).toBeOnTheScreen();
+  expect(spoken).not.toHaveBeenCalled();
+  await view.rerender(navigationThemed(reply(false), markdownGroups));
+  expect(spoken.mock.calls).toEqual([['Assistant said. Build ready', { queue: true }]]);
+});
 
 it.each([undefined, 'Release confirmed'])(
   'S10 omits hidden Markdown on completion with override %s',
