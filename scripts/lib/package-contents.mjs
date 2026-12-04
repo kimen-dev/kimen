@@ -111,7 +111,9 @@ export const packageContentRules = Object.freeze({
     // F3 and spec 308 together measure 1_368_638 B packed and 5_559_557 B
     // unpacked. With spec 305, the merged candidate measures 1_368_734 B
     // packed and 5_559_774 B unpacked. Keep 64 B above the unpacked size.
-    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_559_838 }),
+    // With Navigation C, the combined tarball unpacks to 5_560_098 B.
+    // Keep 64 B above the combined unpacked measurement.
+    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_560_162 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
