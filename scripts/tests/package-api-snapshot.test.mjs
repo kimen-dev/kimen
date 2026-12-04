@@ -310,13 +310,24 @@ test('S18 the React server subpath requires a minor declaration that pins Node a
         entrypoint,
       }),
     );
-  const checked = () => checkPackageApi({ root, packages: [], checkReactNext: true });
+  const checked = (write = false) =>
+    checkPackageApi({ root, packages: [], checkReactNext: true, write });
   await manifest(entrypoint);
   assert.match((await checked()).problems.join('\n'), /React.*minor declaration/iu);
   await declare('patch');
   assert.match((await checked()).problems.join('\n'), /minor declaration/iu);
   await declare();
+  const types = `packages/react/${entrypoint.types}`;
+  const api =
+    'type Props = { tone?: "neutral" | "danger" }; export declare function KiAlert(props: Props): Promise<string>;';
+  await put(root, types, api);
+  assert.deepEqual((await checked(true)).problems, []);
   assert.deepEqual((await checked()).problems, []);
+  await put(root, types, api.replace(' | "danger"', ''));
+  assert.match((await checked()).problems.join('\n'), /changed KiAlert/u);
+  await put(root, types, 'export {};');
+  assert.match((await checked()).problems.join('\n'), /removed KiAlert/u);
+  await put(root, types, api);
   await manifest({ import: './dist/next.js', types: './dist/next.d.ts' });
   assert.match((await checked()).problems.join('\n'), /Node import and type entry/iu);
   await manifest({ ...entrypoint, types: './dist/index.d.ts' });

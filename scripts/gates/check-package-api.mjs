@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import {
   buildPackageApiSnapshot,
+  buildReactServerApi,
   describeSnapshotChanges,
   GENERATIVE_PACKAGES,
 } from '../lib/package-api-snapshot.mjs';
@@ -27,7 +28,7 @@ async function readCommitted(path) {
 
 const reactNextDeclaration = 'changes/api/packages/react-next.release.json';
 
-async function checkReactNextRelease(root) {
+async function checkReactNextRelease(root, write) {
   const declaration = JSON.parse((await readCommitted(join(root, reactNextDeclaration))) ?? 'null');
   if (
     declaration?.package !== '@kimen/react' ||
@@ -48,7 +49,26 @@ async function checkReactNextRelease(root) {
   ) {
     return '@kimen/react/next changed its declared Node import and type entry';
   }
-  return null;
+  const path = join(root, 'changes/api/packages/react-next.json');
+  const current = buildReactServerApi(resolve(root, 'packages/react', entrypoint.types));
+  if (write) {
+    await writeFile(path, canonicalJson(current), 'utf8');
+    return null;
+  }
+  const committed = await readCommitted(path);
+  if (committed === null)
+    return `@kimen/react/next is missing its API snapshot. Run ${WRITE_COMMAND}`;
+  if (committed === canonicalJson(current)) return null;
+  const previous = JSON.parse(committed);
+  const names = [...new Set([...Object.keys(current), ...Object.keys(previous)])].sort();
+  const changes = names.flatMap((name) => {
+    if (!Object.hasOwn(previous, name)) return [`added ${name}`];
+    if (!Object.hasOwn(current, name)) return [`removed ${name}`];
+    return canonicalJson(current[name]) === canonicalJson(previous[name])
+      ? []
+      : [`changed ${name}`];
+  });
+  return `@kimen/react/next public API ${changes.join(', ') || 'snapshot bytes differ'}. Run ${WRITE_COMMAND}`;
 }
 
 export async function checkPackageApi({
@@ -59,7 +79,7 @@ export async function checkPackageApi({
 }) {
   const problems = [];
   if (checkReactNext) {
-    const problem = await checkReactNextRelease(root);
+    const problem = await checkReactNextRelease(root, write);
     if (problem) problems.push(problem);
   }
   for (const { name, directory, snapshot: snapshotPath, dataExports } of packages) {
