@@ -74,6 +74,7 @@ Feature: Native conversation and composition
 | S17 | Adapted | Native scrolling animates until arrival without transferring hardware focus. |
 | S18 | Adapted | Reduced motion jumps immediately and requests screen-reader focus on the transcript name. |
 | S19 | Adapted | Native jump offset and shadow tokens set the floating placement. |
+| S20 | Not applicable | The message renders its Markdown body. |
 
 ### ki-conversation-list
 
@@ -96,7 +97,7 @@ Feature: Native conversation and composition
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | The user bubble trails, events center and assistant replies lead with their avatar. |
-| S2 | Adapted | The avatar, native text or authored native content and actions follow reading order. |
+| S2 | Adapted | The avatar, Markdown or authored native content and actions follow reading order. |
 | S3 | Not applicable | The transcript owns follow behavior. |
 | S4 | Not applicable | The transcript owns follow behavior. |
 | S5 | Not applicable | The transcript owns scrollback. |
@@ -114,6 +115,7 @@ Feature: Native conversation and composition
 | S17 | Not applicable | The transcript owns animated scrolling. |
 | S18 | Not applicable | The transcript owns reduced-motion scrolling. |
 | S19 | Not applicable | The transcript owns jump tokens. |
+| S20 | Adapted | The native Markdown renderer supplies the heading and approved link action. |
 
 ### ki-message actions
 

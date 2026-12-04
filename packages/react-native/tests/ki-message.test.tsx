@@ -5,7 +5,7 @@
 import { KiConversation } from '@kimen/react-native/ki-conversation';
 import { KiMessage } from '@kimen/react-native/ki-message';
 import { expect, it, jest } from '@jest/globals';
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, I18nManager, Text, View } from 'react-native';
 import { messageGroups } from './message-support.js';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
@@ -63,4 +63,30 @@ it('S10 S13 streams a static caret and queues one full reply on completion', asy
   expect(spoken).toHaveBeenCalledTimes(1);
   expect(spoken).toHaveBeenCalledWith('Assistant said. Build ready', { queue: true });
   expect(focus).not.toHaveBeenCalled();
+});
+
+it('S20 formats a Markdown message and gives only approved links a navigation action', async () => {
+  const onNavigate = jest.fn();
+  const source = '# Release ready\n\n[Read the guide](/guide)\n\n[Blocked](javascript&colon;alert)';
+  await renderNavigation(<KiMessage>{source}</KiMessage>, messageGroups, { onNavigate });
+  expect(screen.getByRole('header', { name: 'Release ready' })).toBeOnTheScreen();
+  expect(screen.getByText('Blocked')).toBeOnTheScreen();
+  expect(screen.queryByRole('link', { name: 'Blocked' })).toBeNull();
+  await fireEvent.press(screen.getByRole('link', { name: 'Read the guide' }));
+  expect(onNavigate.mock.calls).toEqual([['/guide']]);
+});
+
+it('S10 announces the readable Markdown body once when a reply completes', async () => {
+  const spoken = announce();
+  const reply = (streaming: boolean, source: string) => (
+    <KiConversation>
+      <KiMessage streaming={streaming}>{source}</KiMessage>
+    </KiConversation>
+  );
+  const view = await renderNavigation(reply(true, '## Status'), messageGroups);
+  expect(spoken).not.toHaveBeenCalled();
+  await view.rerender(
+    navigationThemed(reply(false, '## Status\n\n[Read the guide](/guide)'), messageGroups),
+  );
+  expect(spoken.mock.calls).toEqual([['Assistant said. Status Read the guide', { queue: true }]]);
 });

@@ -22,6 +22,11 @@ import { announceFeedback } from './feedback-announcement.js';
 import { formInk } from './form-contrast.js';
 import { resolveKiMessageProps } from './generated/ki-message.js';
 import type { KiMessageProps } from './generated/ki-message.js';
+import {
+  MessageMarkdown,
+  messageMarkdownAnnouncement,
+  messageMarkdownSource,
+} from './message-markdown.js';
 import { nativeContent } from './native-content.js';
 import { separatorBoundary } from './separator-paint.js';
 import { useOverlayValue } from './overlay-value.js';
@@ -59,6 +64,7 @@ export function KiMessage(props: KiMessageProps) {
   const [selected, setSelected] = useOverlayValue(feedback, Object.hasOwn(props, 'feedback'));
   const [pendingFeedback, setPendingFeedback] = useState<KiMessageProps['feedback']>();
   const name = messageAuthor(role, author);
+  const markdown = messageMarkdownSource(children);
   const assistant = role === 'assistant';
   const event = role === 'event';
   const toolbar = assistant && actionsLabel?.trim();
@@ -211,11 +217,15 @@ export function KiMessage(props: KiMessageProps) {
           }}
         >
           {event && !!iconName && glyph(iconName, ink)}
-          {nativeContent(children, {
-            ...text,
-            flexShrink: 1,
-            textAlign: event ? 'center' : 'auto',
-          })}
+          {markdown ? (
+            <MessageMarkdown source={markdown} streaming={streaming} ink={ink} />
+          ) : (
+            nativeContent(children, {
+              ...text,
+              flexShrink: 1,
+              textAlign: event ? 'center' : 'auto',
+            })
+          )}
           {streaming && (
             <View
               testID="kimen-message-caret"
@@ -314,4 +324,4 @@ export function KiMessage(props: KiMessageProps) {
   );
 }
 
-Object.defineProperty(KiMessage, conversationMessage, { value: true });
+Object.defineProperty(KiMessage, conversationMessage, { value: messageMarkdownAnnouncement });

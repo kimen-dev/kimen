@@ -24,7 +24,7 @@ import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 import { passiveAccessibility } from './ai-passive-focus.js';
 import { CompositeAction } from './composite-action.js';
-import { ConversationTranscript, isConversationMessage } from './conversation-context.js';
+import { ConversationTranscript, conversationMessageReader } from './conversation-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { announceFeedback } from './feedback-announcement.js';
 import { resolveKiConversationProps } from './generated/ki-conversation.js';
@@ -74,9 +74,10 @@ function transcriptItems(children: ReactNode, scope = ''): TranscriptItem[] {
   });
 }
 
-function messageProps(item: TranscriptItem): KiMessageProps | undefined {
-  if (isValidElement<KiMessageProps>(item) && isConversationMessage(item.type)) return item.props;
-  return undefined;
+function transcriptMessage(item: TranscriptItem) {
+  if (!isValidElement<KiMessageProps>(item)) return undefined;
+  const read = conversationMessageReader(item.type);
+  return read ? { props: item.props, read } : undefined;
 }
 
 function itemKey(item: TranscriptItem, index: number): string {
@@ -91,14 +92,16 @@ function useTranscriptAnnouncements(items: readonly TranscriptItem[]) {
     const committed = new Map<string, boolean>();
     prior.current = committed;
     items.forEach((item, index) => {
-      const props = messageProps(item);
-      if (!props) return;
+      const message = transcriptMessage(item);
+      if (!message) return;
+      const { props, read } = message;
       const key = itemKey(item, index);
       const streaming = props.streaming === true;
       committed.set(key, streaming);
       if (previous && !streaming && previous.get(key) !== false) {
         const name = messageAuthor(props.messageRole ?? 'assistant', props.author);
-        const body = props.announcementText ?? transcriptText(props.children);
+        const body =
+          props.announcementText ?? read(props.children) ?? transcriptText(props.children);
         announceFeedback(body ? `${name}. ${body}` : name, false);
       }
     });
@@ -126,7 +129,7 @@ export function KiConversation(props: KiConversationProps) {
   useTranscriptAnnouncements(items);
   let latest = -1;
   items.forEach((item, index) => {
-    const message = messageProps(item);
+    const message = transcriptMessage(item)?.props;
     if (message && isAssistantReplyRole(message.messageRole)) latest = index;
   });
 

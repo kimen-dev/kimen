@@ -472,6 +472,8 @@ export function KiPromptInput(props: KiPromptInputProps) {
         borderRadius: radius,
         boxShadow: ring?.boxShadow,
         padding: tokens['ki-prompt-input-padding'],
+        // eslint-disable-next-line native/styles -- Start with the available parent width, then shrink beside siblings.
+        width: '100%',
         flexShrink: 1,
         minWidth: zero,
         gap,

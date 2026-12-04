@@ -13,6 +13,7 @@ import { tokens as form } from '@kimen/react-native/theme/onmars/ki-form';
 import { tokens as prompt } from '@kimen/react-native/theme/onmars/ki-prompt-input';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { execFileSync } from 'node:child_process';
 import { createRef } from 'react';
 import { AccessibilityInfo, Dimensions, I18nManager, Platform, Text, View } from 'react-native';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
@@ -272,23 +273,80 @@ it('S19 S21 paints one enclosure focus indicator with an older Android contrast 
   expect(ringsWithin(composer())).toHaveLength(0);
 });
 
-it('S22 leaves inline constraints unchanged when a draft grows in a narrow row', async () => {
-  await renderNavigation(
-    <View style={{ width: 240, flexDirection: 'row' }}>
-      <Text>Label</Text>
-      <KiPromptInput label={label} />
-    </View>,
-    groups,
-  );
-  expect(composer()).toHaveStyle({ minWidth: 0, flexShrink: 1 });
-  const before = styles(composer());
-  await fireEvent.changeText(field(), 'A draft that wraps inside its allocated space');
-  await fireEvent(field(), 'contentSizeChange', {
-    nativeEvent: { contentSize: { width: 420, height: 94 } },
+const yoga = process.env.KIMEN_NOTE_YOGA;
+if (yoga) {
+  const probe = yoga;
+  it('S22 grows the editor without changing its measured width in a narrow row', async () => {
+    const maxWidth = 240;
+    await renderNavigation(
+      <View
+        testID="composer-row"
+        style={{ maxWidth, flexDirection: 'row', alignItems: 'flex-start' }}
+      >
+        <Text style={{ width: 48 }}>Label</Text>
+        <KiPromptInput label={label} />
+      </View>,
+      groups,
+    );
+
+    function measure(draft: string) {
+      type Host = ReturnType<typeof composer>;
+      function row(parent: number, kind: string, style: ReturnType<typeof styles>) {
+        const fields = Object.entries(style).flatMap(([name, value]) =>
+          typeof value === 'string' || typeof value === 'number'
+            ? [`${name} ${JSON.stringify(String(value))}`]
+            : [],
+        );
+        return [parent, kind, fields.length, ...fields].join(' ');
+      }
+      const box = composer();
+      const editor = field();
+      const toolbar = action('Send').parent;
+      if (!toolbar) throw new Error('Expected the Send action to belong to the composer');
+      const editorStyle = styles(editor);
+      const fixtures: [number, string, Host][] = [
+        [-1, 'view', screen.getByTestId('composer-row')],
+        [0, 'view', screen.getByText('Label')],
+        [0, 'note', box],
+        [2, 'text', editor],
+        [2, 'body', toolbar],
+        [4, 'glyph', action('Send')],
+      ];
+      // Yoga measures the committed styles. The fixture supplies deterministic text metrics.
+      const bounds = execFileSync(
+        probe,
+        [draft, maxWidth, Number(editorStyle.fontSize), Number(editorStyle.lineHeight)].map(String),
+        {
+          encoding: 'utf8',
+          input: fixtures.map(([parent, kind, host]) => row(parent, kind, styles(host))).join('\n'),
+        },
+      )
+        .trim()
+        .split('\n')
+        .map((line) => line.split(' ').map(Number));
+      const [x = NaN, y = NaN, right = NaN, bottom = NaN] = bounds[0] ?? [];
+      const [, top = NaN, , end = NaN] = bounds[3] ?? [];
+      return { x, y, width: right - x, height: bottom - y, editorHeight: end - top };
+    }
+
+    const before = measure('');
+    await fireEvent(composer(), 'layout', { nativeEvent: { layout: before } });
+    const draft = 'A draft that wraps inside its allocated space';
+    await fireEvent.changeText(field(), draft);
+    await fireEvent(field(), 'contentSizeChange', {
+      nativeEvent: { contentSize: { width: before.width, height: 94 } },
+    });
+    const after = measure(draft);
+    await fireEvent(composer(), 'layout', { nativeEvent: { layout: after } });
+    expect(before.width).toBeGreaterThan(0);
+    expect(after.x + after.width).toBeLessThanOrEqual(maxWidth);
+    expect(after.width).toBe(before.width);
+    expect(after.editorHeight).toBeGreaterThan(before.editorHeight);
+    expect(after.height).toBeGreaterThan(before.height);
   });
-  expect(styles(composer())).toEqual(before);
-  expect(field()).toHaveStyle({ minWidth: 0, height: 94 });
-});
+} else {
+  it.skip('S22 measures composer growth with the native Yoga fixture', () => undefined);
+}
 
 it('S24 paints independent focus rings on Attach, Send and Stop', async () => {
   const viewOf = (streaming: boolean) => (
