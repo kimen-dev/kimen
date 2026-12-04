@@ -15,6 +15,7 @@ import { defineCustomElement as defineChip } from '../dist/components/ki-chip.js
 import { defineCustomElement as defineInput } from '../dist/components/ki-input.js';
 import { defineCustomElement as defineOption } from '../dist/components/ki-option.js';
 import { defineCustomElement as defineSelect } from '../dist/components/ki-select.js';
+import { defineCustomElement as defineSwitch } from '../dist/components/ki-switch.js';
 import { defineCustomElement as defineTextarea } from '../dist/components/ki-textarea.js';
 import type { nativeControlsWithoutJavaScript } from '../scripts/native-controls-browser-command';
 import { expectAccessible, parkPointer } from './axe';
@@ -289,6 +290,52 @@ it.each(['checkbox', 'radio', 'switch'] as const)(
   },
 );
 
+it.each(themeCases.filter(({ contrast }) => contrast === 'default'))(
+  'S3 $theme $scheme centers the registered check on the native switch thumb',
+  async ({ theme, scheme }) => {
+    defineSwitch();
+    const region = mount(
+      ['', 'disabled']
+        .map(
+          (state) => `
+        <label data-ki-choice="switch">
+          <input type="checkbox" role="switch" checked ${state}>
+          <span data-ki-indicator aria-hidden="true"></span> Alerts
+        </label>
+        <ki-switch checked ${state}>Alerts</ki-switch>`,
+        )
+        .join(''),
+    );
+    setContrastContext(region, theme, scheme, 'default');
+    for (const component of region.querySelectorAll('ki-switch')) {
+      await expect
+        .poll(() => Boolean(component.shadowRoot?.querySelector('.glyph-check')))
+        .toBe(true);
+      const shadow = component.shadowRoot;
+      const label = component.previousElementSibling;
+      if (!shadow || !label) throw new Error('Expected paired switches');
+      const indicator = select(label, '[data-ki-indicator]');
+      const thumb = getComputedStyle(indicator, '::before');
+      const check = getComputedStyle(indicator, '::after');
+      const reference = shadow.querySelector('.glyph-check');
+      if (!reference) throw new Error('Expected a registered switch check');
+      const referencePaint = getComputedStyle(reference);
+      expect(check.maskImage).toContain('data:image/svg+xml');
+      expect(check.inlineSize).toBe(referencePaint.inlineSize);
+      expect(check.blockSize).toBe(referencePaint.blockSize);
+      expect(check.backgroundColor).toBe(referencePaint.color);
+      for (const [inset, size] of [
+        ['insetInlineStart', 'inlineSize'],
+        ['insetBlockStart', 'blockSize'],
+      ] as const) {
+        const checkCenter = Number.parseFloat(check[inset]) + Number.parseFloat(check[size]) / 2;
+        const thumbCenter = Number.parseFloat(thumb[inset]) + Number.parseFloat(thumb[size]) / 2;
+        expect(Math.abs(checkCenter - thumbCenter)).toBeLessThanOrEqual(1);
+      }
+    }
+  },
+);
+
 it('S3 pressed choices and filters use their active palette while the pointer hovers', async () => {
   const region = mount();
   await browserCommands.emulateReducedMotion('reduce');
@@ -495,6 +542,14 @@ it.each(themeCases)(
           ? mark.borderBlockEndColor
           : mark.backgroundColor;
       expect(paintContrast(markInk, paint.backgroundColor), choice).toBeGreaterThanOrEqual(3);
+      if (choice === 'switch') {
+        const glyph = getComputedStyle(indicator, '::after');
+        if (alphaOf(glyph.backgroundColor) > 0) {
+          expect(paintContrast(glyph.backgroundColor, mark.backgroundColor)).toBeGreaterThanOrEqual(
+            3,
+          );
+        }
+      }
     }
     const query = select(region, '#query');
     query.focus({ focusVisible: true });
@@ -592,6 +647,16 @@ it('S9 preserves a forced-palette boundary, mark and visible focus', async (cont
     expect(invalidFilterPaint.borderBlockStartStyle).toBe('dashed');
     expect(invalidFilterPaint.backgroundClip).toBe('padding-box');
     expect(invalidFilterPaint.backgroundColor).toBe(checkedFill);
+
+    const switchIndicator = select(region, '#alerts + [data-ki-indicator]');
+    const switchCheck = getComputedStyle(switchIndicator, '::after');
+    expect(switchCheck.maskImage).toContain('data:image/svg+xml');
+    expect(
+      paintContrast(
+        switchCheck.backgroundColor,
+        getComputedStyle(switchIndicator, '::before').backgroundColor,
+      ),
+    ).toBeGreaterThanOrEqual(3);
 
     expect(getComputedStyle(radio).backgroundColor).not.toBe(
       getComputedStyle(radioOff).backgroundColor,
