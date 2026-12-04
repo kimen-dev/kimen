@@ -75,3 +75,17 @@ test('S19: disabled checkbox groups disable their authored options without clear
     );
   }
 });
+
+test('S16: a toaster exposes only its active queue on first paint', async () => {
+  for (const mode of modes) {
+    const page = await firstPaint(
+      '<ki-toaster max="1"><ki-toast duration="0">Earlier</ki-toast><ki-toast duration="0">Settings saved</ki-toast></ki-toaster>',
+      mode,
+    );
+    visible(surface(page.querySelector('ki-toaster')).querySelector('[part="stack"]'));
+    const [earlier, saved] = page.querySelectorAll('ki-toast');
+    assert.equal(earlier.hasAttribute('queued'), true);
+    assert.equal(saved.hasAttribute('queued'), false);
+    visible(saved);
+  }
+});
