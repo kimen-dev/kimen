@@ -120,7 +120,9 @@ export const packageContentRules = Object.freeze({
     // The merged Dialog lot unpacks to 5_564_669 B. Keep 64 B of unpacked headroom.
     // The dialog lifecycle and focus fixes measure 1_371_598 B packed and
     // 5_566_301 B unpacked with bundled zlib. Keep 64 B above each measurement.
-    budget: Object.freeze({ packed: 1_371_662, unpacked: 5_566_365 }),
+    // With native GenUI merged, the packed tarball measures 1_371_784 B.
+    // Keep 64 B above that measurement.
+    budget: Object.freeze({ packed: 1_371_848, unpacked: 5_566_365 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
