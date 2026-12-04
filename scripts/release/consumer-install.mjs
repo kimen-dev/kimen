@@ -194,28 +194,26 @@ export async function installLockedConsumer({
     }
   }
   const files = new Map();
-  for (const [id, { archive }] of graph.packages) {
-    if (archive === undefined) continue;
-    const destination = join(archiveDirectory, basename(archive));
-    await copyFile(archive, destination);
-    files.set(id, destination);
-  }
-  const directories = [...graph.packages.values()]
-    .map(({ directory }) => directory)
-    .filter(Boolean);
-  if (directories.length > 0) {
+  for (const [id, { archive, directory }] of graph.packages) {
+    const staging = join(archiveDirectory, Buffer.from(id).toString('base64url'));
+    await mkdir(staging, { recursive: true });
+    if (archive !== undefined) {
+      const destination = join(staging, basename(archive));
+      await copyFile(archive, destination);
+      files.set(id, destination);
+      continue;
+    }
     const output = await run('npm', [
       'pack',
       '--json',
       '--ignore-scripts',
       '--offline',
       '--pack-destination',
-      archiveDirectory,
-      ...directories,
+      staging,
+      directory,
     ]);
-    for (const { name, version, filename } of JSON.parse(output)) {
-      files.set(`${name}@${version}`, join(archiveDirectory, basename(filename)));
-    }
+    const [{ filename }] = JSON.parse(output);
+    files.set(id, join(staging, basename(filename)));
   }
   const resolutions = consumerResolutions(
     graph,

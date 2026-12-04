@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
+  copyFile,
   mkdir,
   mkdtemp,
   readFile,
@@ -408,6 +409,29 @@ test('@spec:018-project-integrity-hardening S8 rejects a physically packed llms 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /not exported|non-exported|package exports/i);
   assert.match(diagnostic(result), new RegExp(hiddenImport.replaceAll('.', '\\.')));
+});
+
+test('S8 installs distinct candidate tarballs with identical input basenames', async (t) => {
+  const fixture = await createConsumerFixture(t, {
+    importPath: hiddenImport,
+    installCommands: ['npm install @kimen/elements @kimen/tokens'],
+  });
+  for (const key of ['elementsTarball', 'tokensTarball']) {
+    const path = join(fixture.root, key, 'package.tgz');
+    await mkdir(dirname(path));
+    await copyFile(fixture[key], path);
+    fixture[key] = path;
+  }
+  const result = runConsumerContract(fixture);
+  assert.notEqual(result.status, 0);
+  // The missing export is checked only after both tarballs were installed.
+  assert.match(diagnostic(result), /non-exported|not exported/iu);
+  for (const name of ['@kimen/elements', '@kimen/tokens']) {
+    const installed = JSON.parse(
+      await readFile(join(fixture.consumer, 'node_modules', name, 'package.json'), 'utf8'),
+    );
+    assert.equal(installed.name, name);
+  }
 });
 
 test('@spec:018-project-integrity-hardening S8 rejects unknown browser engines before consuming the candidate', async (t) => {

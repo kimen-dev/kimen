@@ -97,6 +97,6 @@ it('S8 locks a pnpm consumer when an optional dependency is absent from the work
     managers: ['pnpm'],
   });
   const lock = await readFile(join(root, 'pnpm-lock.yaml'), 'utf8');
-  expect(lock).toContain('tarball: file:tarballs/tokens.tgz');
+  expect(lock).toMatch(/tarball: file:tarballs\/[^/]+\/tokens\.tgz/u);
   expect(lock).not.toContain('fixture-optional');
 });
