@@ -4,8 +4,14 @@ import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
 const cacheRoot = process.env['KIMEN_WORKTREE_CACHE_ROOT'] ?? process.env['KIMEN_CACHE_ROOT'];
-const cacheDir = cacheRoot ? join(cacheRoot, 'vite/react-wrapper') : undefined;
 const reactModules = process.env['KIMEN_REACT_TEST_NODE_MODULES'];
+const reactMajor = process.env['KIMEN_REACT_TEST_MAJOR'] ?? '19';
+if (reactMajor !== '19' && (reactMajor !== '18' || !reactModules)) {
+  throw new Error(
+    'React wrapper tests require a React 18 module directory or the workspace React 19',
+  );
+}
+const cacheDir = cacheRoot ? join(cacheRoot, `vite/react-wrapper-${reactMajor}`) : undefined;
 const engine = process.env['KIMEN_BROWSER_ENGINE'] ?? 'chromium';
 if (engine !== 'chromium' && engine !== 'firefox' && engine !== 'webkit') {
   throw new Error(`Unsupported React wrapper browser: ${engine}`);
@@ -14,6 +20,9 @@ if (engine !== 'chromium' && engine !== 'firefox' && engine !== 'webkit') {
 // Run one real browser per invocation and run structural scenarios in Node.
 export default defineConfig({
   ...(cacheDir ? { cacheDir } : {}),
+  define: {
+    __KIMEN_EXPECTED_REACT_MAJOR__: JSON.stringify(reactMajor),
+  },
   ...(reactModules
     ? {
         resolve: {
@@ -25,7 +34,7 @@ export default defineConfig({
       }
     : {}),
   optimizeDeps: {
-    include: ['@stencil/core/internal/client', 'react', 'react-dom/client'],
+    include: ['@stencil/core/internal/client', 'react', 'react-dom', 'react-dom/client'],
   },
   test: {
     projects: [

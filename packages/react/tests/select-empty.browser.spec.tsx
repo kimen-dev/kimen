@@ -2,12 +2,14 @@
 import type { Components } from '@kimen/elements/components';
 import { KiSelect as SelectElement } from '@kimen/elements/components/ki-select.js';
 import { createElement, version } from 'react';
-import { flushSync } from 'react-dom';
+import { flushSync, version as domVersion } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
 import { KiOption } from '../src/ki-option';
 import type { KiSelectEvents } from '../src/ki-select';
 import { createComponent } from '../src/runtime';
+
+declare const __KIMEN_EXPECTED_REACT_MAJOR__: string;
 
 const BeforeUpgradeSelect = createComponent<
   SelectElement,
@@ -121,6 +123,8 @@ afterEach(() => {
 });
 
 it(`S34 preserves the React ${version} property through custom element upgrade`, async () => {
+  expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
   expect(customElements.get('ki-select')).toBeUndefined();
   const form = renderSelects(BeforeUpgradeSelect, true, true, true);
   const property = form.querySelector('ki-select[name="property"]');
