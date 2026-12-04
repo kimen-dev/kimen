@@ -118,3 +118,19 @@ test('S16: a textarea initializes from text, including whitespace and a leading 
     assert.ok(!field.hasAttribute('value'));
   }
 });
+
+test('S16: an open sources list shows its authored and relative destinations', async () => {
+  const { html } = await renderToString(
+    `<ki-sources open>
+       <ki-source id="methods" href="/methods" title="Study design"></ki-source>
+       <ki-source id="report"><a href="https://example.org/study">Report</a></ki-source>
+     </ki-sources>`,
+    options,
+  );
+  const host = createFragment(html).querySelector('ki-sources');
+  const list = host.querySelector('template').content.querySelector('details[open]:not([hidden])');
+  assert.ok(list);
+  assert.equal(list.querySelectorAll('li').length, 2);
+  assert.ok(list.querySelector('a[href="/methods"]'));
+  assert.ok(list.querySelector('slot[name="source-report"]'));
+});
