@@ -8,6 +8,7 @@ import {
 } from '../../utils/dialog-invoker';
 import {
   isWithinOverlay,
+  overlayModalForPath,
   registerOverlayModal,
   topOverlayModal,
 } from '../../utils/overlay-dismissal';
@@ -317,7 +318,9 @@ export class KiDialog {
    */
   @Method()
   close(): Promise<void> {
-    return this.enqueueRequest(() => { this.closeWithReason('method'); });
+    return this.enqueueRequest(() => {
+      this.closeWithReason('method');
+    });
   }
 
   @Listen('command')
@@ -328,12 +331,16 @@ export class KiDialog {
     }
 
     if (command === 'close') {
-      this.presentationQueue().run(() => { this.closeWithReason('command'); });
+      this.presentationQueue().run(() => {
+        this.closeWithReason('command');
+      });
       return;
     }
 
     if (command === 'request-close') {
-      this.withOpening(() => { this.requestCommandClose(); });
+      this.withOpening(() => {
+        this.requestCommandClose();
+      });
       return;
     }
 
@@ -563,7 +570,7 @@ export class KiDialog {
     if (event.key !== 'Tab' || event.defaultPrevented || !dialog?.open) {
       return;
     }
-    const top = topOverlayModal(dialog.ownerDocument);
+    const top = overlayModalForPath(event.composedPath(), dialog.ownerDocument);
     if (top && dialog !== top) return;
 
     // Measure before the browser resolves the next stop for this keystroke.
@@ -811,7 +818,11 @@ export class KiDialog {
     // Retry across a bounded run of frames because slotted custom controls
     // can still be rendering their focus targets when the dialog opens.
     const apply = (allowInternalFallback = false): boolean => {
-      if (!dialog.open || this.opening !== opening) {
+      if (
+        !dialog.open ||
+        this.opening !== opening ||
+        topOverlayModal(dialog.ownerDocument) !== dialog
+      ) {
         return true;
       }
       // An application or keyboard gesture may already have focused a child

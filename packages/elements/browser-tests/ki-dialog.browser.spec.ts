@@ -1086,24 +1086,49 @@ describe('ki-dialog in a real browser', () => {
     await expect.poll(() => activeElementDeep()).toBe(target);
   }
 
-  it('S7 wraps both ways in a dialog opened during another modal’s autofocus', async () => {
-    cleanup();
-    const outer = await mountDialog({}, document.body, '<button autofocus>Open details</button>');
-    const inner = await mountDialog(
-      {},
-      outer,
-      '<button tabindex="0">First</button><button tabindex="0">Last</button>',
-    );
-    requireEl(outer, 'button').addEventListener('focus', () => void inner.show(), { once: true });
+  it.each(['autofocus', 'beforetoggle'] as const)(
+    'S7 presents a dialog requested during another modal’s %s on top and wraps both ways',
+    async (reentry) => {
+      cleanup();
+      const outer = await mountDialog(
+        {},
+        document.body,
+        '<button tabindex="0" autofocus>Open details</button><button tabindex="0">Finish</button>',
+      );
+      const inner = await mountDialog(
+        {},
+        outer,
+        '<button tabindex="0">First</button><button tabindex="0">Last</button>',
+      );
+      const order: string[] = [];
+      outer.addEventListener('ki-open', (event) => {
+        if (event.target === outer) order.push('outer');
+      });
+      inner.addEventListener('ki-open', () => order.push('inner'));
+      const duringPresentation = () => void inner.show();
+      if (reentry === 'autofocus') {
+        requireEl(outer, 'button').addEventListener('focus', duringPresentation, { once: true });
+      } else {
+        internalDialog(outer).addEventListener('beforetoggle', duringPresentation, { once: true });
+      }
 
-    await outer.show();
-    await expect.poll(() => internalDialog(inner).matches(':modal')).toBe(true);
-    const first = requireEl(inner, 'button:first-child');
-    const last = requireEl(inner, 'button:last-child');
-    last.focus();
-    await tabTo(first);
-    await tabTo(last, true);
-  });
+      await outer.show();
+      await expect.poll(() => internalDialog(inner).matches(':modal')).toBe(true);
+      expect(order).toEqual(['outer', 'inner']);
+      const first = requireEl(inner, 'button:first-child');
+      const last = requireEl(inner, 'button:last-child');
+      last.focus();
+      await tabTo(first);
+      await tabTo(last, true);
+
+      await inner.close();
+      const opener = requireEl(outer, 'button:first-child');
+      const finish = requireEl(outer, 'button:nth-of-type(2)');
+      finish.focus();
+      await tabTo(opener);
+      await tabTo(finish, true);
+    },
+  );
 
   it.each([true, false])(
     'S7 wraps across an inline SVG link (link first: %s)',
