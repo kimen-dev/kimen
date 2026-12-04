@@ -10,6 +10,7 @@ import { offendingScheme } from '#kimen-shared/url-scheme';
 import {
   Children,
   createContext,
+  Fragment,
   use,
   useCallback,
   useEffect,
@@ -328,10 +329,15 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
   );
 }
 
-function authoredChildren(children: ReactNode, slot: string) {
+function authoredChildren(
+  children: ReactNode,
+  ...path: (string | number)[]
+): { identity: string; child: ReactNode }[] {
   return Children.toArray(children).flatMap((child, index) => {
     if (typeof child === 'string' && !child.trim()) return [];
-    const key = isValidElement(child) ? child.key : index;
-    return [{ identity: JSON.stringify([slot, key]), child }];
+    const element = isValidElement<{ children?: ReactNode }>(child) ? child : undefined;
+    const childPath = [...path, element?.key ?? index];
+    if (element?.type === Fragment) return authoredChildren(element.props.children, ...childPath);
+    return [{ identity: JSON.stringify(childPath), child }];
   });
 }

@@ -331,6 +331,29 @@ it('S21 hides only the child that opts out among siblings in the same slot', asy
   expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
 });
 
+it('S16 S18 S21 restores generated actions as nested fragments lose their last action', async () => {
+  const viewOf = (shown: boolean) => (
+    <KiPagination
+      {...page}
+      next={
+        <>
+          <>
+            {['', null, false, undefined]}
+            {shown && <KiLink href="?page=6">Next results</KiLink>}
+          </>
+        </>
+      }
+    />
+  );
+  const view = await renderData(viewOf(false), [...groups, link]);
+  expect(next()).toBeOnTheScreen();
+  await view.rerender(dataView(viewOf(true), [...groups, link]));
+  expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+  await view.rerender(dataView(viewOf(false), [...groups, link]));
+  expect(next()).toBeOnTheScreen();
+});
+
 it('S1 S16 keeps generated actions when the author leaves slots empty', async () => {
   const view = await renderData(<KiPagination {...page} />, groups);
   await layout(480);
