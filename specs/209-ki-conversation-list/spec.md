@@ -15,7 +15,7 @@ A valid `href` on a typed host item gives the row native link activation. Relati
 | Family | Scenarios | Notes |
 | --- | --- | --- |
 | Core behavior | S1, S2, S5, S6, S8, S9 | |
-| Keyboard path | S3, S5, S8 | |
+| Keyboard path | S3, S5, S8, S10 | |
 | Assistive-tech outcome | S4, S8, S9 | |
 | Form participation | N/A | This surface does not contribute a value to a form. |
 | Theming | S7 | |
@@ -80,4 +80,10 @@ Feature: ki-conversation-list find and manage previous conversations
     When the reader views the history
     Then "4 Dec · Ada" appears under Release notes and is available to assistive technology
     And Chart review still shows its title
+
+  # S10
+  Scenario: A focused row keeps focus when its destination changes
+    Given a focused Release notes row
+    When the application adds or removes its destination
+    Then keyboard focus stays on the Release notes row
 ```

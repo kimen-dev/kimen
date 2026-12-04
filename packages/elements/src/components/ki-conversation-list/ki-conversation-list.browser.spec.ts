@@ -232,3 +232,24 @@ it('S9: shows plain metadata and describes the title without renaming it', async
     .element(page.getByRole('button', { name: 'Chart review', exact: true }))
     .not.toHaveAccessibleDescription();
 });
+
+it('S10: keeps keyboard focus when a row changes from a button to a link and back', async () => {
+  const history = mount();
+  const items = history.items ?? [];
+  const name = 'Release notes';
+  const button = page.getByRole('button', { name, exact: true });
+  const link = page.getByRole('link', { name, exact: true });
+  await expect.element(button).toBeVisible();
+  (button.element() as HTMLElement).focus();
+  history.items = items.map((item) =>
+    item.id === 'release' ? { ...item, href: '#release-thread' } : item,
+  );
+  await expect.poll(() => link.query()?.matches(':focus')).toBe(true);
+  history.items = items;
+  await expect.poll(() => button.query()?.matches(':focus')).toBe(true);
+
+  const opened = vi.fn<(event: Event) => void>();
+  history.addEventListener('ki-open-conversation', opened);
+  await userEvent.keyboard('{Enter}');
+  expect(opened).toHaveBeenCalledOnce();
+});

@@ -90,6 +90,7 @@ Feature: Native conversation and composition
 | S7 | Adapted | The generated history surface token paints the enclosure. |
 | S8 | Adapted | A typed destination gives the current Pressable a link role. The app router handles relative destinations and Linking opens HTTP(S). Button rows keep the open request. |
 | S9 | Adapted | Plain metadata uses the supporting typography and is exposed as the row accessibility hint. |
+| S10 | Not applicable | Native rows change role on the same focus target. This scenario covers replacement of the web control. |
 
 ### ki-message
 

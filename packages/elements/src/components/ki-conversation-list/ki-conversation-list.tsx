@@ -150,8 +150,11 @@ export class KiConversationList {
   }
 
   componentWillRender(): void {
-    this.focusEditor ||=
-      this.host.shadowRoot?.activeElement?.hasAttribute('data-history-editor') === true;
+    const focused = this.host.shadowRoot?.activeElement;
+    this.focusEditor ||= focused?.hasAttribute('data-history-editor') === true;
+    if (focused?.classList.contains('open')) {
+      this.focusRow ??= focused.getAttribute('data-conversation-id') ?? undefined;
+    }
   }
 
   componentDidRender(): void {
@@ -161,8 +164,9 @@ export class KiConversationList {
       if (editor && this.host.shadowRoot?.activeElement !== editor) focusThroughShadow(editor);
     }
     if (this.focusRow !== undefined) {
-      this.rows.find((row) => row.dataset.conversationId === this.focusRow)?.focus();
+      const row = this.rows.find((row) => row.dataset.conversationId === this.focusRow);
       this.focusRow = undefined;
+      if (row && this.host.shadowRoot?.activeElement !== row) row.focus();
     }
   }
 

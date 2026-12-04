@@ -55,3 +55,9 @@ Feature: ki-conversation-list find and manage previous conversations
     When the reader views the history
     Then "4 Dec · Ada" appears under Release notes and is available to assistive technology
     And Chart review still shows its title
+
+  # S10
+  Scenario: A focused row keeps focus when its destination changes
+    Given a focused Release notes row
+    When the application adds or removes its destination
+    Then keyboard focus stays on the Release notes row
