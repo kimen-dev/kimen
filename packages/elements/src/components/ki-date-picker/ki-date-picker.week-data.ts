@@ -98,6 +98,7 @@ function weekStartFromTag(
   source: string,
   language: { maximize?(): Intl.Locale } | undefined,
   findSubdivision: SubdivisionLookup,
+  engineFirstDay?: number,
 ): number {
   const tag = canonicalTag(source).toLowerCase().split('-x-')[0] ?? '';
   const unicode = /-u((?:-[a-z0-9]{2,8})+)/u.exec(tag)?.[1] ?? '';
@@ -105,6 +106,7 @@ function weekStartFromTag(
   for (const [, key = '', type = ''] of unicode.matchAll(/-([a-z0-9]{2})((?:-[a-z0-9]{3,8})*)/gu)) {
     keywords[key] ??= type.slice(1);
   }
+  if (engineFirstDay !== undefined && !keywords.rg && !keywords.sd) return engineFirstDay % 7;
   const firstDay = weekdays.indexOf(keywords.fw ?? '');
   if (firstDay >= 0) return firstDay;
 
@@ -131,6 +133,7 @@ export function firstWeekday(
   override?: number,
   source = language,
   findSubdivision: SubdivisionLookup = subdivisionLookup,
+  validateOverrides = false,
 ): number {
   if (override !== undefined && Number.isInteger(override) && override >= 0 && override <= 6) {
     return override;
@@ -142,5 +145,6 @@ export function firstWeekday(
       })
     | undefined = typeof Intl.Locale === 'function' ? new Intl.Locale(language) : undefined;
   const first = (locale?.getWeekInfo?.() ?? locale?.weekInfo)?.firstDay;
-  return first === undefined ? weekStartFromTag(source, locale, findSubdivision) : first % 7;
+  if (first !== undefined && !validateOverrides) return first % 7;
+  return weekStartFromTag(source, locale, findSubdivision, first);
 }
