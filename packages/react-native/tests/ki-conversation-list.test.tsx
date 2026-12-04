@@ -192,6 +192,22 @@ it('S8 keeps a relative destination on the open button without a provider router
   expect(open.mock.calls).toEqual([[{ id: 'release' }]]);
 });
 
+it('S8 routes a relative path with a colon after a space', async () => {
+  const route = jest.fn();
+  const open = jest.fn();
+  await renderNavigation(
+    <KiConversationList
+      items={[{ ...items[0], href: 'Release notes: v2' }]}
+      onKiOpenConversation={open}
+    />,
+    groups,
+    { onNavigate: route },
+  );
+  await fireEvent.press(screen.getByRole('link', { name: 'Release notes' }));
+  expect(route.mock.calls).toEqual([['Release%20notes:%20v2']]);
+  expect(open).not.toHaveBeenCalled();
+});
+
 async function withNativeURL(run: () => Promise<void>): Promise<void> {
   const { URL: NativeURL } = jest.requireActual<{ URL: typeof URL }>(
     'react-native/Libraries/Blob/URL',
@@ -221,6 +237,24 @@ it('S8 opens a normalized absolute destination through Linking', async () => {
     await fireEvent.press(screen.getByRole('link', { name: 'Release notes' }));
     expect(open).toHaveBeenCalledWith('https://example.org:8443/Draft%20notes');
     expect(route).not.toHaveBeenCalled();
+    expect(openConversation).not.toHaveBeenCalled();
+  });
+});
+
+it('S8 opens an absolute destination with an unmatched path surrogate', async () => {
+  await withNativeURL(async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    open.mockClear();
+    const openConversation = jest.fn();
+    await renderNavigation(
+      <KiConversationList
+        items={[{ ...items[0], href: 'https://example.org/notes-\ud800' }]}
+        onKiOpenConversation={openConversation}
+      />,
+      groups,
+    );
+    await fireEvent.press(screen.getByRole('link', { name: 'Release notes' }));
+    expect(open.mock.calls).toEqual([['https://example.org/notes-%EF%BF%BD']]);
     expect(openConversation).not.toHaveBeenCalled();
   });
 });

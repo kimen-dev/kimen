@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { checkPublicApi } from '../gates/check-public-api.mjs';
 
 import {
   canonicalJson,
@@ -230,6 +231,47 @@ test('[S10] the gate has no implicit repository candidate or declaration', async
   assert.match(output(result), /explicit --baseline, --candidate, and --declaration/u);
 });
 
+test('[S10] published comparison retires only exact released declaration records', async (t) => {
+  const root = await createFixture(t);
+  const declarations = join(root, 'declarations');
+  const candidatePath = join(root, 'candidate.json');
+  const declarationPath = join(declarations, 'button.json');
+  const original = createPublicApiSnapshot(aSurface('1.2.0'));
+  const next = aSurface('1.3.0');
+  next.packages[elementsPackage].components['ki-button'].description = 'Run an action.';
+  const published = createPublicApiSnapshot(next);
+  const declaration = createPublicApiDeclaration({
+    baseline: original,
+    candidate: published,
+    release: 'patch',
+    reason: 'Explain what activating the button does.',
+  });
+  await Promise.all([
+    writeCanonicalJsonFile(candidatePath, published),
+    writeCanonicalJsonFile(declarationPath, declaration),
+  ]);
+  const run = () =>
+    checkPublicApi({
+      arguments_: [
+        '--baseline',
+        'published',
+        '--candidate',
+        candidatePath,
+        '--declarations',
+        declarations,
+      ],
+      readPublication: () => ({ baseline: published, publishedDeclarations: [declaration] }),
+    });
+  assert.equal((await run()).decision, 'passed');
+  await writeCanonicalJsonFile(candidatePath, original);
+  assert.equal((await run()).decision, 'blocked');
+  await writeCanonicalJsonFile(declarationPath, {
+    ...declaration,
+    reason: 'An unreleased edit to the record.',
+  });
+  await assert.rejects(run, /baseline digest is stale/u);
+});
+
 const publishedComponentsCases = [
   ['required addition', '"nextLabel": string;', 'major', 'minor'],
   ['type change', '"anchor": number;', 'major', 'minor'],
@@ -238,13 +280,13 @@ const publishedComponentsCases = [
 ];
 
 for (const [name, member, release, undersized] of publishedComponentsCases) {
-  test(`[S10] bootstrap classifies a published ./components ${name} as ${release}`, async (t) => {
+  test(`[S10] classifies a published ./components ${name} as ${release}`, async (t) => {
     const root = await createFixture(t);
     const baselinePath = join(root, 'baseline.json');
     const candidatePath = join(root, 'candidate.json');
     const declarationsPath = join(root, 'declarations');
     const declarationPath = join(declarationsPath, 'components.json');
-    const surface = aSurface('0.0.0');
+    const surface = aSurface('1.2.0');
     const elements = surface.packages[elementsPackage];
     const target = './dist/index.js';
     const releasedNamespaces = readPublishedElementsNamespaces();
@@ -256,13 +298,6 @@ for (const [name, member, release, undersized] of publishedComponentsCases) {
         symbols: releasedNamespaces['./loader'],
       },
     };
-    for (const [subpath, symbols] of Object.entries(releasedNamespaces)) {
-      if (!subpath.startsWith('./ki-')) continue;
-      const componentTarget = `./dist/components/${subpath.slice(2)}.js`;
-      elements.exports[subpath] = publicExport(componentTarget);
-      elements.modules[subpath] = { target: componentTarget, declaration: null, symbols };
-    }
-    const baseline = createPublicApiSnapshot(surface);
     const published = releasedNamespaces['./components'];
     const start = 'interface KiMenuAttributes {\n';
     const anchor = '        "anchor": string;\n';
@@ -277,13 +312,7 @@ for (const [name, member, release, undersized] of publishedComponentsCases) {
       declaration: './dist/types/components.d.ts',
       symbols: published,
     };
-    const previous = createPublicApiDeclaration({
-      baseline,
-      candidate: createPublicApiSnapshot(surface),
-      release: 'minor',
-      releasedNamespaces,
-      reason: 'Publish the components export.',
-    });
+    const baseline = createPublicApiSnapshot(surface);
     elements.modules['./components'].symbols = {
       ...published,
       JSX: {
@@ -295,15 +324,12 @@ for (const [name, member, release, undersized] of publishedComponentsCases) {
     const declaration = createPublicApiDeclaration({
       baseline,
       candidate,
-      declarations: [previous],
       release,
-      releasedNamespaces,
       reason: 'Edit a generated namespace.',
     });
     await Promise.all([
       writeCanonicalJsonFile(baselinePath, baseline),
       writeCanonicalJsonFile(candidatePath, candidate),
-      writeCanonicalJsonFile(join(declarationsPath, 'published.json'), previous),
       writeCanonicalJsonFile(declarationPath, { ...declaration, release: undersized }),
     ]);
 
@@ -331,12 +357,12 @@ for (const [name, member, release, undersized] of publishedComponentsCases) {
   });
 }
 
-test('[S10] bootstrap rejects dropping the entire published ./components export', async (t) => {
+test('[S10] rejects dropping the entire published ./components export', async (t) => {
   const root = await createFixture(t);
   const baselinePath = join(root, 'baseline.json');
   const candidatePath = join(root, 'candidate.json');
   const declarationsPath = join(root, 'declarations');
-  const surface = aSurface('0.0.0');
+  const surface = aSurface('1.2.0');
   const elements = surface.packages[elementsPackage];
   const target = './dist/index.js';
   elements.exports['./loader'] = publicExport(target);
@@ -347,10 +373,17 @@ test('[S10] bootstrap rejects dropping the entire published ./components export'
       symbols: readPublishedElementsNamespaces()['./loader'],
     },
   };
-  const snapshot = createPublicApiSnapshot(surface);
+  const candidate = createPublicApiSnapshot(surface);
+  elements.exports['./components'] = publicExport(target);
+  elements.modules['./components'] = {
+    target,
+    declaration: './dist/types/components.d.ts',
+    symbols: readPublishedElementsNamespaces()['./components'],
+  };
+  const baseline = createPublicApiSnapshot(surface);
   await Promise.all([
-    writeCanonicalJsonFile(baselinePath, snapshot),
-    writeCanonicalJsonFile(candidatePath, snapshot),
+    writeCanonicalJsonFile(baselinePath, baseline),
+    writeCanonicalJsonFile(candidatePath, candidate),
     mkdir(declarationsPath),
   ]);
   const result = runGate(

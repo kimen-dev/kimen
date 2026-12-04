@@ -19,9 +19,9 @@ it.each([
   ['./ki-link', 2_447],
   ['./ki-markdown', 12_812],
   ['./ki-skeleton', 1_625],
-  // The source entries measure 4,030 B and 5,574 B with pinned gzip. Reserve 64 B.
+  // The source entries measure 4,030 B and 5,573 B with pinned gzip. Reserve 64 B.
   ['./ki-source', 4_094],
-  ['./ki-sources', 5_638],
+  ['./ki-sources', 5_637],
   ['./ki-spinner', 1_677],
   ['./ki-status', 1_300],
   ['./ki-suggestions', 700],

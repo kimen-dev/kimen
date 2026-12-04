@@ -1,119 +1,123 @@
 import { execFileSync } from 'node:child_process';
-import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { createPublicApiSnapshot } from './public-api.mjs';
+import { assemblePublicApiSnapshot } from './public-api-storage.mjs';
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
-const directory = 'packages/elements/generated/public-api';
-const snapshot = `${directory}/index.json`;
+const elements = '@kimen/elements';
+const animation = '@kimen/animation';
+const elementsDirectory = 'packages/elements/generated/public-api';
+const animationDirectory = 'packages/animation/generated/public-api';
 
-export function readPublishedElementsNamespaces(root = workspace) {
-  return readPublishedElementsSignatures(root).releasedNamespaces;
-}
-
-/** Read the stable release reference and look up its predecessor on protected main. */
-export function readPublishedElementsSignatures(root = workspace) {
-  const git = (...args) =>
-    execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+function stableRelease(git) {
   const refs = git(
     'for-each-ref',
     '--format=%(refname)',
     'refs/remotes/origin/main',
     'refs/heads/main',
-  )
-    .trim()
-    .split('\n');
-  const main = ['refs/remotes/origin/main', 'refs/heads/main'].find((name) => refs.includes(name));
+  );
+  const main = ['refs/remotes/origin/main', 'refs/heads/main'].find((name) =>
+    refs.split('\n').includes(name),
+  );
   if (!main) throw new Error('Public API comparison requires a protected main ref');
 
-  const [latestTag, ...olderTags] = git(
+  const tag = git(
     'for-each-ref',
     `--merged=${main}`,
     '--sort=-version:refname',
     '--format=%(refname)',
     'refs/tags/v*',
   )
-    .trim()
     .split('\n')
-    .filter((ref) => /^refs\/tags\/v\d+\.\d+\.\d+$/u.test(ref));
-  if (!latestTag)
-    throw new Error('Public API comparison requires a stable release on protected main');
-
-  function readRelease(tag) {
-    const version = tag.slice('refs/tags/v'.length);
-    const elements = JSON.parse(git('show', `${tag}:${snapshot}`)).surface?.packages?.[
-      '@kimen/elements'
-    ];
-    if (elements?.version !== version) {
-      throw new Error(`The elements API snapshot at ${tag} does not match release ${version}`);
-    }
-    const componentDirectory = `${directory}/components/`;
-    const paths = git('ls-tree', '-r', '--name-only', tag, '--', componentDirectory)
-      .split('\n')
-      .filter((path) => path.endsWith('.json'));
-    const componentSymbols = paths.length
-      ? readComponentSymbols(root, tag, paths, componentDirectory)
-      : {};
-    return { elements, componentSymbols };
-  }
-
-  const { elements, componentSymbols } = readRelease(latestTag);
-  const releasedNamespaces = {};
-  for (const [entry, module] of Object.entries(elements.modules ?? {})) {
-    const interfaces = Object.entries(module.symbols ?? {}).filter(([, symbol]) =>
-      /^(?:export )?(?:declare )?interface\s/u.test(symbol.signature),
-    );
-    if (interfaces.length) releasedNamespaces[entry] = Object.fromEntries(interfaces);
-  }
-  for (const entry of ['./loader', './components']) {
-    const { Components, JSX } = elements.modules?.[entry]?.symbols ?? {};
-    if (!Components?.signature || !JSX?.signature) {
-      throw new Error(
-        `The elements API snapshot at ${latestTag} is missing the ${entry} namespaces`,
-      );
-    }
-    releasedNamespaces[entry] = { ...releasedNamespaces[entry], Components, JSX };
-  }
-  Object.assign(releasedNamespaces, componentSymbols);
-  releasedNamespaces['.'] = elements.modules?.['.']?.symbols ?? {};
-  const releases = new Map();
-  function previousPublishedSignature(subpath, symbol) {
-    const current = releasedNamespaces[subpath]?.[symbol];
-    if (!current) return undefined;
-    for (const tag of olderTags) {
-      if (!releases.has(tag)) {
-        const published = git('ls-tree', tag, '--', snapshot).length > 0;
-        releases.set(tag, published ? readRelease(tag) : undefined);
-      }
-      const release = releases.get(tag);
-      const previous =
-        release?.componentSymbols[subpath]?.[symbol] ??
-        release?.elements.modules?.[subpath]?.symbols?.[symbol];
-      if (!isDeepStrictEqual(previous, current)) return previous;
-    }
-    return undefined;
-  }
-  return { releasedNamespaces, previousPublishedSignature };
+    .find((ref) => /^refs\/tags\/v\d+\.\d+\.\d+$/u.test(ref));
+  if (!tag) throw new Error('Public API comparison requires a stable release on protected main');
+  return tag;
 }
 
-function readComponentSymbols(root, tag, paths, directory) {
+function readReleaseFiles(root, tag, paths) {
   const output = execFileSync('git', ['cat-file', '--batch'], {
     cwd: root,
     input: paths.map((path) => `${tag}:${path}\n`).join(''),
     maxBuffer: 32 * 1024 * 1024,
   });
-  const published = {};
+  const files = new Map();
   let offset = 0;
   for (const path of paths) {
     const headerEnd = output.indexOf(10, offset);
     const header = /^\w+ blob (\d+)$/u.exec(output.toString('utf8', offset, headerEnd));
-    if (!header) throw new Error(`The elements API snapshot at ${tag} is missing ${path}`);
+    if (!header) throw new Error(`The API snapshot at ${tag} is missing ${path}`);
     const start = headerEnd + 1;
     const end = start + Number(header[1]);
-    const { modules } = JSON.parse(output.toString('utf8', start, end));
-    if (modules?.symbols) {
-      published[`./${path.slice(directory.length, -'.json'.length)}`] = modules.symbols;
-    }
+    files.set(path, JSON.parse(output.toString('utf8', start, end)));
     offset = end + 1;
   }
-  return published;
+  return files;
+}
+
+function packageSnapshot(files, directory, name) {
+  const index = files.get(`${directory}/index.json`);
+  if (!index) throw new Error(`The published API snapshot is missing the index for ${name}`);
+  const prefix = `${directory}/components/`;
+  const shards = [];
+  for (const [path, value] of files) {
+    if (path.startsWith(prefix)) shards.push([path.slice(prefix.length, -'.json'.length), value]);
+  }
+  return assemblePublicApiSnapshot(index, shards, name);
+}
+
+/** Load the verified index and shards, with the declarations shipped at the same protected tag. */
+export function readPublishedApiRelease(root = workspace) {
+  const git = (...args) =>
+    execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+  const tag = stableRelease(git);
+  const paths = git(
+    'ls-tree',
+    '-r',
+    '-z',
+    '--name-only',
+    tag,
+    '--',
+    elementsDirectory,
+    animationDirectory,
+    'changes/api/',
+  )
+    .split('\0')
+    .filter(
+      (path) =>
+        path.startsWith(`${elementsDirectory}/`) ||
+        path.startsWith(`${animationDirectory}/`) ||
+        /^changes\/api\/[^/]+\.json$/u.test(path),
+    );
+  const files = readReleaseFiles(root, tag, paths);
+  const snapshot = packageSnapshot(files, elementsDirectory, elements);
+  const version = tag.slice('refs/tags/v'.length);
+  if (snapshot.surface.packages[elements].version !== version) {
+    throw new Error(`The Elements API snapshot at ${tag} does not match release ${version}`);
+  }
+
+  const packages = { ...snapshot.surface.packages };
+  if (files.has(`${animationDirectory}/index.json`)) {
+    const published = packageSnapshot(files, animationDirectory, animation);
+    packages[animation] = published.surface.packages[animation];
+    if (packages[animation].version !== version) {
+      throw new Error(`The Animation API snapshot at ${tag} does not match release ${version}`);
+    }
+  }
+  const publishedDeclarations = [...files]
+    .filter(([path]) => path.startsWith('changes/api/'))
+    .map(([, record]) => record);
+  return {
+    baseline: createPublicApiSnapshot({ ...snapshot.surface, packages }),
+    publishedDeclarations,
+  };
+}
+
+export function readPublishedElementsNamespaces(root = workspace) {
+  const { baseline } = readPublishedApiRelease(root);
+  return Object.fromEntries(
+    Object.entries(baseline.surface.packages[elements].modules ?? {}).map(([path, module]) => [
+      path,
+      module.symbols,
+    ]),
+  );
 }

@@ -1,13 +1,13 @@
 {
-  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
   "baselineVersions": {
-    "@kimen/elements": "0.0.0"
+    "@kimen/elements": "0.9.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "aae24a46657d391742494967e46227e889b7755892d572be9963c40f46f22da0",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "5d1ddec779a36e0cbe1adfeb87ce630b9cee5f1b9752968b4fa14652a519f830",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "317fccce100ef49d00ecf1b7e8c6c15db972452d719e08bdd828d6f014cfc6bc",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "48632d35b092997952ec8c4a7f28695becd1a54ec467841fbb9f51cebb989cc6"
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5"
   },
   "packages": [
     "@kimen/elements"

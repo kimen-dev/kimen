@@ -1,18 +1,18 @@
 {
-  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
   "baselineVersions": {
-    "@kimen/elements": "0.0.0"
+    "@kimen/elements": "0.9.0"
   },
   "deltas": {
     "/packages/@kimen~1elements/components/ki-button/attributes/aria-controls": "588a054f4ede4661ac252652cf3913bfb3273d0211bf6afce0ed2d3a504582e5",
     "/packages/@kimen~1elements/components/ki-button/attributes/aria-expanded": "80c40748720480b3a114091c6723e3e3fa9bcfbcffc553020f6a5c556b0166b9",
     "/packages/@kimen~1elements/components/ki-button/properties/controls": "588a054f4ede4661ac252652cf3913bfb3273d0211bf6afce0ed2d3a504582e5",
     "/packages/@kimen~1elements/components/ki-button/properties/expanded": "80c40748720480b3a114091c6723e3e3fa9bcfbcffc553020f6a5c556b0166b9",
-    "/packages/@kimen~1elements/modules/./symbols/KiButton": "26e4d9a63d29367a78e1eba69b1d16d51677e9c03e127c14473228b0b68eb528",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "e84a9c50f4bd33da91fd1f28f638c70e4bf56c954d3f8aed4d1a4ece7bad8c6d",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "9206d9e55d8ef043dcd9d29443ab66805c1e457d199a02f8aea77336f3e88cf4",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "07b67985670b8642311982d1de0118e8ee224301802350305f5b3d6a18011812",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "85a5f3eaa40e25a8829656d499c86f9b56c09dfa5dc22742dab19c3c45ead7ce"
+    "/packages/@kimen~1elements/modules/./symbols/KiButton": "e79f488b6d50571c240ea1b6693b7ebdb78d28a452e808442e6344c3e1dd34e9",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5"
   },
   "packages": [
     "@kimen/elements"

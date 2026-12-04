@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { absoluteHttpDestination as nativeDestination } from '../../utils/url-scheme.native';
 import {
   conversationDeleteFocus,
   conversationHref,
@@ -101,4 +102,49 @@ it('S8 rejects control characters before classifying a destination', () => {
   expect(
     conversationHref({ id: 'release', title: 'Release notes', updated: 0, href }, true),
   ).toBeUndefined();
+});
+
+it('S8 treats a colon after a space as a relative path', () => {
+  const base = 'https://app.example.org/history/';
+  const href = 'Release notes: v2';
+  const destination = conversationHref(
+    { id: 'release', title: 'Release notes', updated: 0, href },
+    true,
+  );
+  expect(destination).toBe('Release%20notes:%20v2');
+  expect(new URL(destination ?? '', base).href).toBe(new URL(href, base).href);
+});
+
+it('S8 matches browser serialization on a web and native destination corpus', () => {
+  const item = { id: 'release', title: 'Release notes', updated: 0 };
+  for (const href of [
+    'https://example.com/notes-\ud800',
+    'https://example.com/notes-\udc00',
+    'https://example.com/notes?draft=\ud800&author=\udc00#preview-\ud800',
+    'https://example.com/notes-😀',
+    'HTTPS://example.com:443/a/../Draft notes',
+    'https://[::1]:8080/a%20b',
+    'https://%65xample.com/help',
+    'https://münich.example/help',
+  ]) {
+    const expected = new URL(href).href;
+    expect(conversationHref({ ...item, href }, true), href).toBe(expected);
+    expect(nativeDestination(href), href).toBe(expected);
+  }
+  const base = 'https://app.example.org/history/';
+  for (const href of [
+    'Release notes: v2',
+    '123:release',
+    'K:release',
+    'ſ:status',
+    '../Draft notes: v2',
+    './notes-\ud800?q=\udc00#end-\ud800',
+    '/archive?q=release notes',
+    '#release notes',
+  ]) {
+    const destination = conversationHref({ ...item, href }, true);
+    expect(destination, href).toBeDefined();
+    expect(new URL(destination ?? '', base).href).toBe(new URL(href, base).href);
+    expect(destination).not.toMatch(/[\ud800-\udfff]/u);
+  }
 });
