@@ -16,7 +16,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildSync } from 'esbuild';
 import { expect, it, onTestFinished } from 'vitest';
 
@@ -209,14 +209,21 @@ function assertReferenceCss(directory) {
   }
 }
 
-it('S1 adding a theme preserves the fixed web stylesheet reference', () => {
+it('S1 adding a theme preserves the fixed web stylesheet reference', async () => {
   const root = consumerThemeFixture();
+  const config = join(root, tokens, 'style-dictionary.config.mjs');
+  appendFileSync(config, '\nthemeRegistry.review = themeRegistry.fixture;\n');
   run(join(root, tokens), 'build.mjs');
 
   const css = join(root, tokens, 'dist/css');
-  expect(readdirSync(css).sort()).toEqual(
-    [...Object.keys(cssReference.sha256), 'tokens.fixture.css'].sort(),
+  const { themeRegistry: registered } = await import(pathToFileURL(config).href);
+  const themeFiles = Object.keys(registered)
+    .filter((name) => name !== 'onmars')
+    .map((name) => `tokens.${name}.css`);
+  const baseFiles = Object.keys(cssReference.sha256).filter(
+    (file) => !/^tokens\.[a-z0-9-]+\.css$/u.test(file),
   );
+  expect(readdirSync(css).sort()).toEqual([...baseFiles, ...themeFiles].sort());
   assertReferenceCss(css);
 
   // The verifier catches a byte change even if both local builds would emit it.
