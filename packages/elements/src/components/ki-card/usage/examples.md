@@ -2,7 +2,10 @@ The four regions — `media`, `header`, default body and `footer`; supply the he
 
 ```html
 <ki-card>
-  <img slot="media" src="/usage-chart.png" alt="Line chart of storage usage over the last 30 days" />
+  <svg slot="media" role="img" aria-label="Storage usage over the last 30 days"
+       width="160" height="48" viewBox="0 0 160 48">
+    <polyline points="4,40 42,31 80,34 118,17 156,8" fill="none" stroke="currentColor" />
+  </svg>
   <h3 slot="header">Storage usage</h3>
   <p>Storage usage increased from 62% to 73% this month.</p>
   <ki-button slot="footer" type="button" variant="secondary">View details</ki-button>
