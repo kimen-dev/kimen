@@ -48,6 +48,21 @@ export default [
     limit: `${tokenSheets.anchorButton} B`,
   },
   {
+    name: 'native fields stylesheet',
+    path: 'css/native-fields.css',
+    limit: `${tokenSheets.nativeFields} B`,
+  },
+  {
+    name: 'native chip stylesheet',
+    path: 'css/native-chip.css',
+    limit: `${tokenSheets.nativeChip} B`,
+  },
+  {
+    name: 'native choices stylesheet',
+    path: 'css/native-choices.css',
+    limit: `${tokenSheets.nativeChoices} B`,
+  },
+  {
     name: 'core tokens stylesheet',
     path: 'dist/css/core.css',
     limit: `${tokenSheets.core} B`,

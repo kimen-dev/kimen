@@ -156,6 +156,10 @@ const BASE_BUDGETS = {
     tenComponentPage: 11_448,
     tagSheet: 2_200,
     anchorButton: 1_691,
+    // Spec 310: each minified Brotli stylesheet measurement plus 64 B.
+    nativeFields: 2_093,
+    nativeChip: 951,
+    nativeChoices: 1_781,
   },
   // Whole pages, script and token stylesheets, in brotli bytes
   // (packages/elements/scripts/page-weight.mjs): one ki-button, and the ten
