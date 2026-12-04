@@ -3,6 +3,7 @@ import { defineCustomElement as defineChip } from '../../dist/components/ki-chip
 import { defineCustomElement as defineInput } from '../../dist/components/ki-input.js';
 import { defineCustomElement as defineOption } from '../../dist/components/ki-option.js';
 import { defineCustomElement as defineRadioGroup } from '../../dist/components/ki-radio-group.js';
+import { defineCustomElement as defineRadio } from '../../dist/components/ki-radio.js';
 import { defineCustomElement as defineSelect } from '../../dist/components/ki-select.js';
 import { defineCustomElement as defineSwitch } from '../../dist/components/ki-switch.js';
 import { defineCustomElement as defineTextarea } from '../../dist/components/ki-textarea.js';
@@ -104,6 +105,7 @@ export function runNativeControlGallery(scheme: 'light' | 'dark'): void {
       defineChip,
       defineInput,
       defineOption,
+      defineRadio,
       defineRadioGroup,
       defineSelect,
       defineSwitch,
