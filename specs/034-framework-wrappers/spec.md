@@ -147,9 +147,9 @@ packaging validators on the three packed packages.
   React 19's native custom-element handling) remain supported WITHOUT
   wrappers; the wrappers add typing and idiom, never a requirement — the
   no-wrapper path stays documented.
-- Client-side only: the wrappers register real custom elements; SSR/DSD
-  remains the repository's deferred bet, and the wrappers must not claim
-  otherwise (documented limitation).
+- The existing wrappers register real custom elements on the client.
+  Opt-in server entries and each framework’s hydration behavior belong to later
+  phases of [spec 309](../309-web-ssr-progressive-enhancement/spec.md).
 - The wrapper packages depend on `@kimen/elements` and their framework
   peer only; no other Kimen package leaks in (module boundaries).
 
@@ -294,7 +294,9 @@ specs (002–026) and are unchanged by wrapping.
   framework peer ranges explicitly; they depend on `@kimen/elements` and
   their framework peer only (module boundaries enforced).
 - **FR-008**: Wrappers are client-side: they MUST NOT advertise SSR
-  support (deferred bet), and the no-wrapper usage path per framework
+  support until the applicable phase of
+  [spec 309](../309-web-ssr-progressive-enhancement/spec.md) passes, and the
+  no-wrapper usage path per framework
   remains documented.
 - **FR-009**: A capability claim for framework wrappers MUST flip from
   `planned` to `available` only in the change that lands green evidence

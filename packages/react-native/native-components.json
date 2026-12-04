@@ -1761,9 +1761,6 @@
         "reason": "React Native reads generated token values in place of CSS custom properties."
       }
     ],
-    "hostMembers": {
-      "writeClipboard": "Supply the application\u2019s clipboard writer for the copy action."
-    },
     "guidance": {
       "description": {
         "text": "Presents named, monospaced source with line controls and clipboard feedback.",
@@ -1778,6 +1775,10 @@
       "prop:language": {
         "text": "Language label shown in the header.",
         "reason": "Native source uses a single syntax ink."
+      },
+      "prop:writeClipboard": {
+        "text": "Supply the application's clipboard writer. Throw or reject to report a failed copy. Omitting the writer reports a copy failure.",
+        "reason": "React Native delegates clipboard writes to the host application."
       },
       "slot:(default)": {
         "text": "Plain source text. Pass a string or adjacent text fragments.",
@@ -2381,8 +2382,11 @@
         "reason": "Native has no DOM source lookup. Pass the current source through value."
       }
     ],
-    "hostMembers": {
-      "writeClipboard": "Supply the application\u2019s clipboard writer. Omitting it reports a copy failure."
+    "memberGuidance": {
+      "prop:writeClipboard": {
+        "text": "Supply the application's clipboard writer. Throw or reject to report a failed copy. Omitting the writer reports a copy failure.",
+        "reason": "React Native delegates clipboard writes to the host application."
+      }
     },
     "guidance": {
       "whenToUse": {

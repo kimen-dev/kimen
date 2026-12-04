@@ -1,4 +1,4 @@
-import { Component, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
 
 import '../../../icons/chevron-down.js';
 import '../../../icons/wrench.js';
@@ -23,8 +23,8 @@ type KiToolCallStatus = KiToolCall['status'];
  * @slot input - Arguments supplied to the tool. Use ki-code-block for structured text.
  * @slot output - Result returned by the tool. Use ki-code-block for structured text.
  * @slot error - A failure message or a consumer-owned retry control, visible on failed calls.
- * @part disclosure - Native details surface.
- * @part summary - Native disclosure control and its status row.
+ * @part disclosure - Surface around the call.
+ * @part summary - Disclosure control or passive status row.
  * @part name - Monospaced tool identifier.
  * @part status - Badge that contains the status text and completed duration.
  * @part body - Content disclosed by opening the call.
@@ -36,6 +36,8 @@ type KiToolCallStatus = KiToolCall['status'];
  */
 @Component({ tag: 'ki-tool-call', styleUrl: 'ki-tool-call.css', shadow: true })
 export class KiToolCall {
+  @Element() private host!: HTMLElement;
+
   /** Tool identifier, such as search_docs, displayed in monospace. */
   @Prop() name!: string;
 
@@ -57,6 +59,9 @@ export class KiToolCall {
    * Using the summary sets the property to the reader's choice.
    */
   @Prop({ mutable: true }) open: boolean | undefined;
+
+  /** Show a static status row when there is no eligible payload or Retry action. Defaults to false. */
+  @Prop() passive?: boolean = false;
 
   /** Language tag used to format the completed duration. Defaults to English. */
   @Prop() locale = 'en';
@@ -99,21 +104,40 @@ export class KiToolCall {
   @Event({ eventName: 'ki-tool-retry', bubbles: true, composed: true, cancelable: false })
   kiToolRetry!: EventEmitter<{ name: string }>;
 
+  /** Reports the resulting open state after reader activation. Host writes and automatic expansion are silent. */
+  @Event({ eventName: 'ki-tool-toggle', bubbles: true, composed: true, cancelable: false })
+  kiToolToggle!: EventEmitter<{ open: boolean }>;
+
   @State() private populatedSlots = new Set<string>();
   private details: HTMLDetailsElement | undefined;
+  private summaryActivation:
+    | { click: Event; details: HTMLDetailsElement; syncOnCancel: boolean }
+    | undefined;
+
+  connectedCallback(): void {
+    this.reconcileSlots();
+  }
 
   @Watch('open')
-  protected syncExpansion(): void {
+  protected openChanged(): void {
+    // A host override supersedes the earlier reader choice after it is reported.
+    this.finishSummaryActivation(false);
+    this.syncExpansion();
+  }
+
+  private syncExpansion(): void {
     const expanded = this.expanded;
     if (this.details && this.details.open !== expanded) this.details.open = expanded;
   }
 
   @Watch('status')
   protected statusChanged(value: KiToolCallStatus, previous: KiToolCallStatus): void {
+    this.finishSummaryActivation();
     const status = visibleStatus(value);
     const previousStatus = visibleStatus(previous);
     if (this.open === undefined && (status === 'failed') !== (previousStatus === 'failed')) {
-      this.syncExpansion();
+      if (this.summaryActivation) this.summaryActivation.syncOnCancel = true;
+      else this.syncExpansion();
     }
     if (status !== previousStatus) {
       this.kiToolStatusChange.emit({ name: this.name, status, label: this.labelFor(status) });
@@ -138,24 +162,59 @@ export class KiToolCall {
   private readonly connectDetails = (element?: HTMLElement): void => {
     const details = element instanceof HTMLDetailsElement ? element : undefined;
     if (details === this.details) return;
+    this.finishSummaryActivation();
     this.details = details;
     this.syncExpansion();
   };
 
-  private readonly captureToggle = (): void => {
-    if (this.details && this.details.open !== this.expanded) this.open = this.details.open;
+  private readonly focusSummary = (element?: HTMLElement): void => {
+    element?.focus({ preventScroll: true });
   };
+
+  private readonly activateSummary = (click: Event): void => {
+    // Settle a previous click before the next default action can change the DOM again.
+    this.finishSummaryActivation();
+    const details = this.details;
+    if (!details || click.defaultPrevented) return;
+    this.summaryActivation = { click, details, syncOnCancel: false };
+    // The native default action runs after ancestor listeners have had a chance to cancel.
+    window.setTimeout(() => {
+      this.finishSummaryActivation();
+    }, 0);
+  };
+
+  private finishSummaryActivation(applyChoice = true): void {
+    const activation = this.summaryActivation;
+    if (!activation || activation.click.eventPhase !== activation.click.NONE) return;
+    this.summaryActivation = undefined;
+
+    if (activation.click.defaultPrevented) {
+      if (applyChoice && activation.syncOnCancel) this.syncExpansion();
+      return;
+    }
+
+    const { open } = activation.details;
+    if (applyChoice) this.open = open;
+    this.kiToolToggle.emit({ open });
+  }
 
   private readonly syncSlot = (event: Event): void => {
     const slot = event.currentTarget as HTMLSlotElement;
-    const occupied = slot.assignedElements().length > 0;
-    if (occupied === this.populatedSlots.has(slot.name)) return;
-
-    const slots = new Set(this.populatedSlots);
-    if (occupied) slots.add(slot.name);
-    else slots.delete(slot.name);
-    this.populatedSlots = slots;
+    if (slot.getRootNode() === this.host.shadowRoot) this.reconcileSlots();
   };
+
+  private reconcileSlots(): void {
+    const occupied = new Set<string>();
+    for (const slot of this.host.shadowRoot?.querySelectorAll('slot') ?? []) {
+      if (slot.assignedElements().length > 0) occupied.add(slot.name);
+    }
+    if (
+      occupied.size !== this.populatedSlots.size ||
+      [...occupied].some((name) => !this.populatedSlots.has(name))
+    ) {
+      this.populatedSlots = occupied;
+    }
+  }
 
   private readonly requestRetry = (): void => {
     if (canRetryToolCall(this.status, this.retryable)) this.kiToolRetry.emit({ name: this.name });
@@ -180,15 +239,24 @@ export class KiToolCall {
     const showError = status === 'failed' && this.populatedSlots.has('error');
     const showRetry = canRetryToolCall(status, this.retryable);
     const hasPayload = this.populatedSlots.has('input') || this.populatedSlots.has('output');
-    // Native toggles and synchronous property updates share the same element state.
+    const hasContent = hasPayload || showError || showRetry;
+    const interactive = !this.passive || hasContent;
+    const Surface = interactive ? 'details' : 'div';
+    const Summary = interactive ? 'summary' : 'div';
+    const preserveFocus = interactive
+      ? this.host.shadowRoot?.activeElement?.matches('div[part="summary"]')
+      : this.details?.matches(':focus-within');
+    const summaryProps = interactive
+      ? { tabindex: '0', onClick: this.activateSummary }
+      : { tabindex: '-1' };
     return (
-      <details
-        key="disclosure"
-        part="disclosure"
-        ref={this.connectDetails}
-        onToggle={this.captureToggle}
-      >
-        <summary key="summary" part="summary" tabindex="0">
+      <Surface key="disclosure" part="disclosure" ref={this.connectDetails}>
+        <Summary
+          key="summary"
+          part="summary"
+          {...summaryProps}
+          {...(preserveFocus && { ref: this.focusSummary })}
+        >
           <ki-icon key="wrench" class="glyph" name="wrench" />
           <span key="identity" class="identity">
             {this.toolTitle && <bdi>{this.toolTitle}</bdi>}
@@ -203,9 +271,9 @@ export class KiToolCall {
               {elapsed ? [label, elapsed].join(' · ') : label}
             </ki-badge>
           </span>
-          <ki-icon key="chevron" class="glyph chevron" name="chevron-down" />
-        </summary>
-        <div key="body" part="body" hidden={!hasPayload && !showError && !showRetry}>
+          {interactive && <ki-icon key="chevron" class="glyph chevron" name="chevron-down" />}
+        </Summary>
+        <div key="body" part="body" hidden={!hasContent}>
           {this.renderPayload('input', this.inputLabel)}
           {this.renderPayload('output', this.outputLabel)}
           <div key="error" part="error" hidden={!showError}>
@@ -218,7 +286,7 @@ export class KiToolCall {
             </button>
           )}
         </div>
-      </details>
+      </Surface>
     );
   }
 }
