@@ -273,15 +273,19 @@
      the panel's own. */
   border: none;
   color: inherit;
-  inline-size: anchor-size(inline);
   inset: auto;
   margin: 0;
+  min-inline-size: min-content;
+  position: fixed;
+}
+
+[part="listbox"]:not([data-managed-position]) {
+  inline-size: anchor-size(inline);
   margin-block-start: var(--ki-select-listbox-offset);
   max-block-size: min(
     var(--ki-select-listbox-max-block-size),
     calc(100% - var(--ki-select-listbox-offset))
   );
-  min-inline-size: min-content;
   position-anchor: --ki-select-trigger;
   position-area: block-end span-inline-end;
   position-try-fallbacks:
@@ -289,6 +293,10 @@
     flip-inline,
     flip-block flip-inline;
   position-try-order: most-block-size;
+}
+
+[part="listbox"][data-managed-position] {
+  scroll-margin-block-start: var(--ki-select-listbox-offset);
 }
 
 [part="option"] {
@@ -411,6 +419,9 @@
   @starting-style {
     [part="listbox"]:not([hidden]) {
       opacity: 0;
+    }
+
+    [part="listbox"]:not([hidden], [data-managed-position]) {
       transform: translateY(calc(-1 * var(--ki-motion-distance-sm))) scale(0.98);
     }
   }

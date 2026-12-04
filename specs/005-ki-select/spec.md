@@ -277,6 +277,14 @@ Feature: Select
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
 
+  # S32
+  Scenario: The open list follows the trigger without browser anchor positioning
+    Given a select in a browser without CSS anchor positioning
+    When the user opens the list with the keyboard
+    Then the list aligns with its trigger even outside a clipping container
+    And it stays aligned as the container scrolls or room runs out below the trigger
+    And the highlighted option can be committed from the keyboard
+
   # Family: keyboard path
   # S6
   Scenario: The keyboard reaches the select with visible focus
@@ -436,7 +444,7 @@ Feature: Select
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S20, S25, S28 | |
+| Core behavior | S1, S2, S3, S4, S5, S20, S25, S28, S32 | |
 | Keyboard path | S6, S7, S8, S9, S10, S21, S22, S23, S27 | |
 | Assistive-tech outcome | S11, S12 | |
 | Form participation | S13, S14, S15, S16, S24 | |
@@ -560,8 +568,8 @@ Feature: Select
   Catalog and llms.txt regenerate with both entries.
 - **Bundle budget** (Art. IV): single-digit KB gzipped marginal cost,
   expected at the upper end of the form-control batch (popup + highlight
-  machinery); no new runtime dependency ("none" — positioning stays CSS-only
-  in v1, see Assumptions).
+  machinery). The managed placement fallback reuses the internal overlay
+  positioner without adding a runtime dependency.
 - **Accessibility** (Art. V): APG combobox pattern, select-only variant with
   listbox popup. NEW interaction pattern in the repo → manual APG
   walkthrough REQUIRED and documented in the PR (charter flags select's
@@ -641,9 +649,9 @@ Feature: Select
 - The dropdown indicator is component-rendered (a part, themable via
   tokens), not a slot; `start`/`end` trigger slots for icons are post-v1
   additive (Art. VII — no scenario needs them).
-- Popup placement in v1 is below the trigger with CSS-only positioning;
-  viewport collision handling (flipping) is a post-v1 concern, keeping the
-  bundle free of positioning dependencies.
+- The popup opens in the top layer and stays anchored when a containing
+  region scrolls. It can flip near a viewport edge. Browsers without the
+  required CSS use the internal managed positioner (S32, research D4).
 - Printable-character type-ahead (jump to the option that starts with what
   was typed) was first read as part of the charter's "NO typeahead"
   exclusion and left out; the founder later included it, as the APG lists it

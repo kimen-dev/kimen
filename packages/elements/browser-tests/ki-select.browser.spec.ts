@@ -5,7 +5,7 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 // Real-browser tests consume the BUILT custom-elements output (what ships is
 // what is asserted), never internals (Art. III).
 import tokensCss from '@kimen/tokens/css?raw';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiInput } from '../dist/components/ki-input.js';
 import { defineCustomElement as defineKiMenu } from '../dist/components/ki-menu.js';
@@ -544,6 +544,84 @@ describe('ki-select in a real browser', () => {
       await page.viewport(414, 896);
     }
   });
+
+  it.each(['scroll pane', 'viewport edge'])(
+    'S32 positions the top-layer list without CSS anchors at a %s',
+    async (location) => {
+      await page.viewport(480, 520);
+      const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+      try {
+        const el = await mountSelect('style="--ki-select-listbox-offset: 0.75rem"');
+        const control = trigger(el);
+        const listbox = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+        if (!listbox) throw new Error('missing listbox');
+        // Disable CSS placement on anchor-capable test engines as well.
+        listbox.style.setProperty('position-anchor', 'auto');
+        listbox.style.setProperty('position-area', 'none');
+
+        const pane = document.createElement('div');
+        const above = location === 'viewport edge';
+        pane.style.cssText = `position: fixed; inset-inline-start: 96px; inline-size: 192px;
+          ${above ? 'inset-block-end: 8px' : 'inset-block-start: 112px; block-size: 112px'};
+          overflow: auto`;
+        el.before(pane);
+        pane.append(el);
+        if (!above) {
+          const spacer = document.createElement('div');
+          spacer.style.blockSize = '80px';
+          el.before(spacer);
+          el.after(spacer.cloneNode());
+          pane.scrollTop = 64;
+        }
+
+        control.focus({ preventScroll: true });
+        await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+        const gap = 0.75 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const checkPlacement = () =>
+          expect
+            .poll(() => {
+              const anchor = control.getBoundingClientRect();
+              const popup = listbox.getBoundingClientRect();
+              return {
+                topLayer: listbox.matches(':popover-open'),
+                start: Math.abs(popup.left - anchor.left) < 1,
+                width: Math.abs(popup.width - anchor.width) < 1,
+                gap:
+                  Math.abs((above ? anchor.top - popup.bottom : popup.top - anchor.bottom) - gap) <
+                  1,
+                onScreen: popup.top >= 0 && popup.bottom <= window.innerHeight,
+              };
+            })
+            .toEqual({ topLayer: true, start: true, width: true, gap: true, onScreen: true });
+
+        await checkPlacement();
+        if (!above) {
+          const oldTop = listbox.getBoundingClientRect().top;
+          pane.scrollTop += 32;
+          await expect
+            .poll(() => Math.abs(listbox.getBoundingClientRect().top - oldTop + 32))
+            .toBeLessThan(1);
+          await checkPlacement();
+          const last = rowAt(el, 2);
+          const box = last.getBoundingClientRect();
+          expect(box.bottom).toBeGreaterThan(pane.getBoundingClientRect().bottom);
+          const hit = el.shadowRoot?.elementFromPoint(
+            box.left + box.width / 2,
+            box.top + box.height / 2,
+          );
+          expect(hit).toBe(last);
+        }
+        await userEvent.keyboard('{Enter}');
+        await expect.poll(() => valueText(el)).toBe('France');
+        expect(el.value).toBe('fr');
+        expect(listbox.matches(':popover-open')).toBe(false);
+      } finally {
+        supports.mockRestore();
+        cleanup();
+        await page.viewport(414, 896);
+      }
+    },
+  );
 
   it('S11 S12 exposes combobox and listbox roles in the real accessibility path', async () => {
     const el = await mountSelect('value="fr"');

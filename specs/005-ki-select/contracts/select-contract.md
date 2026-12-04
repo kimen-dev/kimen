@@ -2,7 +2,7 @@
 
 Boolean attributes follow the [2026-11-27 founder decision](../spec.md).
 
-The behavior contract is `specs/005-ki-select/feature.feature` (S1–S25).
+The behavior contract is `specs/005-ki-select/feature.feature` (including placement fallback in S32).
 This document freezes the public API surface the scenarios observe — for
 BOTH elements of the composite (the sub-component belongs to the parent's
 spec per the batch charter). Any deviation discovered during
@@ -123,14 +123,15 @@ Guarantees:
   (001 contract). Switching the theme declaration restyles trigger, popup
   and options — closed and open — with zero markup changes (S17, S18).
 
-## Positioning (documented v1 limitation)
+## Positioning
 
-The popup positions below the trigger with CSS alone, scrolling
-internally beyond `--ki-select-listbox-max-block-size` (research D4). An
-ancestor that clips overflow can clip the open popup; there is no
-viewport-edge flipping in v1 (spec assumption). The recorded upgrade path
-(popover/top-layer + CSS anchor positioning once baseline) is a rendering
-implementation detail with no API impact.
+The listbox opens as a manual popover in the top layer. It stays aligned to
+the trigger during scrolling and can extend beyond containers with clipped
+overflow. It can flip near a viewport edge and scrolls internally when its
+options exceed the available space or `--ki-select-listbox-max-block-size`.
+Browsers with the required CSS anchor syntax position it in CSS. The shared
+managed positioner supplies viewport coordinates on other browsers with
+Popover API support (research D4, S32).
 
 ## Agent-facing metadata (Art. I, carried as JSDoc → generated docs/catalog)
 
@@ -153,13 +154,11 @@ existing API changes. Removing or renaming anything above after first
 publish is MAJOR per Art. IX. The option-mirroring mechanism, the roster
 observers and the validity donor are internal implementation details,
 explicitly outside this contract. Deferred additive candidates recorded
-by the spec and research: printable-character typeahead (gate-1 open
-question — FR-007 exception), commit-on-Tab (gate-1 open question — S21
+by the spec and research: commit-on-Tab (gate-1 open question — S21
 default is discard), a `size` axis (if a design source ever demands one),
 multiselect, option grouping (optgroup analog), rich option content (slot
 projection into the rows — research D1), `start`/`end` trigger slots, a
 `ki-` open/close event, an invalid visual treatment (custom state +
 tokens, 003 alignment), validation-message display (batch-wide v1
 exclusion, 003 precedent), an `autocomplete`/SC 1.3.5 surface (spec
-Assumptions — deferral with recorded path back), and top-layer popup
-positioning (research D4).
+Assumptions — deferral with recorded path back).

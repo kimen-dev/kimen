@@ -64,6 +64,14 @@ Feature: Select
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
 
+  # S32
+  Scenario: The open list follows the trigger without browser anchor positioning
+    Given a select in a browser without CSS anchor positioning
+    When the user opens the list with the keyboard
+    Then the list aligns with its trigger even outside a clipping container
+    And it stays aligned as the container scrolls or room runs out below the trigger
+    And the highlighted option can be committed from the keyboard
+
   # Family: keyboard path
   # S6
   Scenario: The keyboard reaches the select with visible focus

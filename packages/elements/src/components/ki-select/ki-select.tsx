@@ -9,7 +9,8 @@ import {
   State,
   Watch,
 } from '@stencil/core';
-import { isOutsideOverlay, setOverlayOpen } from '../../utils/anchored-overlay';
+import { AnchoredOverlay, isOutsideOverlay, setOverlayOpen } from '../../utils/anchored-overlay';
+import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import { childDisabled, childValue } from '../../utils/child-props';
 import {
   FieldMessage,
@@ -36,6 +37,32 @@ export type KiSelectSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 type RosterOption = SelectOptionRecord & {
   element: HTMLElement;
   id: string;
+};
+
+const listboxGap = (popup: HTMLElement): number =>
+  Number.parseFloat(getComputedStyle(popup).scrollMarginBlockStart) || 0;
+const positionListbox = anchoredOverlayPosition({ placement: 'bottom-start', offset: listboxGap });
+const managedListbox = {
+  position: (...args: Parameters<typeof positionListbox>) => {
+    const [popup, trigger, view] = args;
+    popup.setAttribute('data-managed-position', '');
+    const session = positionListbox(...args);
+    return {
+      update() {
+        const { top, bottom, width } = trigger.getBoundingClientRect();
+        const room = Math.max(0, Math.max(top, view.innerHeight - bottom) - listboxGap(popup));
+        popup.style.inlineSize = `${String(width)}px`;
+        popup.style.maxBlockSize = `min(var(--ki-select-listbox-max-block-size), ${String(room)}px)`;
+        session.update();
+      },
+      cleanup() {
+        session.cleanup();
+        popup.removeAttribute('data-managed-position');
+        popup.style.removeProperty('inline-size');
+        popup.style.removeProperty('max-block-size');
+      },
+    };
+  },
 };
 
 /**
@@ -201,6 +228,7 @@ export class KiSelect {
   private mutationObserver: MutationObserver | undefined;
   private triggerElement?: HTMLButtonElement;
   private listboxElement?: HTMLElement;
+  private readonly listboxOverlay = new AnchoredOverlay();
   private donorElement?: HTMLSelectElement;
   // Distinguishes "options never slotted yet" (retain a pending value for the
   // framework property-before-children path) from "options were present and
@@ -304,7 +332,7 @@ export class KiSelect {
     this.host.addEventListener('focusout', this.handleFocusOut);
     // Removal from the document hides a popover; a select moved while open
     // shows its list again where it lands. Only an explicit opening arms outside-pointer dismiss.
-    setOverlayOpen(this.listboxElement, this.open);
+    if (this.open) this.showListbox();
     // disconnectedCallback released the options observer, and the options may
     // have changed while the select was out of the document: a select that is
     // moved (a keyed reorder, a drag between lists) connects again without
@@ -322,6 +350,7 @@ export class KiSelect {
     this.host.removeEventListener('focusout', this.handleFocusOut);
     document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
     this.mutationObserver?.disconnect();
+    this.listboxOverlay.hide();
   }
 
   @Watch('value')
@@ -609,13 +638,31 @@ export class KiSelect {
 
   private openWithHighlight(index: number): void {
     this.open = true;
-    setOverlayOpen(this.listboxElement, this.open);
+    this.showListbox();
     this.highlight(index);
     document.addEventListener('pointerdown', this.handleOutsidePointerDown);
   }
 
+  private showListbox(): void {
+    const popup = this.listboxElement;
+    const trigger = this.triggerElement;
+    if (!popup || !trigger) return;
+    if (
+      CSS.supports('inline-size', 'anchor-size(inline)') &&
+      CSS.supports('position-anchor', '--ki-select-trigger') &&
+      CSS.supports('position-area', 'block-end span-inline-end')
+    ) {
+      setOverlayOpen(popup, true);
+    } else {
+      // Measure the visible panel before Stencil applies the open state.
+      popup.hidden = false;
+      this.listboxOverlay.show(popup, trigger, managedListbox);
+    }
+  }
+
   private close(): void {
     this.open = false;
+    this.listboxOverlay.hide();
     setOverlayOpen(this.listboxElement, this.open);
     this.highlightedIndex = -1;
     document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
