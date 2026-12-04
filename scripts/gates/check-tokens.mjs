@@ -19,10 +19,7 @@ export function normalizePath(path) {
 }
 
 export function sourceMetadata(sourcePath) {
-  if (
-    sourcePath === 'tokens/primitive.tokens.json' ||
-    sourcePath === 'tokens/primitive/orbit.tokens.json'
-  ) {
+  if (sourcePath === 'tokens/primitive.tokens.json') {
     return { layer: 'primitive', component: null, overlay: false };
   }
   if (sourcePath === 'tokens/themes/onmars.tokens.json') {
@@ -257,8 +254,6 @@ export async function checkTokens({
     ['onmars-dark', 'onmars', 'dark', configs.darkConfig],
     ['material3-light', 'material3', 'light', configs.material3LightConfig],
     ['material3-dark', 'material3', 'dark', configs.material3DarkConfig],
-    ['orbit-light', 'orbit', 'light', configs.orbitLightConfig],
-    ['orbit-dark', 'orbit', 'dark', configs.orbitDarkConfig],
   ];
   const compositions = [];
   for (const [id, theme, scheme, config] of definitions) {
