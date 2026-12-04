@@ -7,14 +7,12 @@ import { recognizeSelectEmptyWrites, selectValueWrites } from './select-value-wr
 const require = createRequire(import.meta.url);
 
 describe('same-empty Select value writes in Stencil', () => {
-  it('patches both client builds and guards the upstream equality and construction paths', async () => {
+  it('passes value writes to the Select hook before the unchanged Stencil comparison', async () => {
     const source = await readFile(require.resolve('@stencil/core/internal/client'), 'utf8');
     const rewritten = recognizeSelectEmptyWrites(source);
     expect(rewritten).toContain(
-      'oldVal === "" && propName === "value" && cmpMeta.$tagName$ === "ki-select"',
+      'if (propName === "value") instance?.captureSelectValueRequest?.(newVal, oldVal); const didValueChange = newVal !== oldVal && !areBothNaN;',
     );
-    expect(rewritten).toContain('selectEmptyWrite && !(flags & 128) && !(flags & 8)');
-    expect(rewritten).toContain('|| (selectEmptyWrite && (flags & 128))');
     expect(rewritten.split('\n')).toHaveLength(source.split('\n').length);
     expect(
       selectValueWrites.transform(
@@ -24,7 +22,7 @@ describe('same-empty Select value writes in Stencil', () => {
     ).toEqual({ code: rewritten, map: null });
     expect(selectValueWrites.transform(source, '/r/ki-select.tsx')).toBeNull();
     expect(() =>
-      recognizeSelectEmptyWrites(source.replace('const didValueChange', 'const different')),
+      recognizeSelectEmptyWrites(source.replaceAll('const didValueChange', 'const different')),
     ).toThrow('Stencil changed its property write path');
   });
 });

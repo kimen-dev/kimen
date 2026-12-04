@@ -217,6 +217,25 @@ describe('ki-select in a real browser', () => {
     },
   );
 
+  it.each([
+    { earlier: '', latest: 'fr', label: 'France' },
+    { earlier: 'fr', latest: '', label: 'All' },
+  ])(
+    'S34 honors the latest bare property request before first render ($label)',
+    async ({ earlier, latest, label }) => {
+      cleanup();
+      const el = document.createElement('ki-select');
+      el.setAttribute('label', 'Country');
+      el.value = earlier;
+      el.value = latest;
+      el.append(propertyOption('', 'All'), propertyOption('fr', 'France'));
+      document.body.append(el);
+
+      await expect.poll(() => valueText(el)).toBe(label);
+      expect(el.value).toBe(latest);
+    },
+  );
+
   it('S1 selects France by pointer and emits composed input before change', async () => {
     const el = await mountSelect();
     const events: string[] = [];

@@ -362,6 +362,20 @@ export class KiSelect {
     this.selectByValue(nextValue);
   }
 
+  // The client runtime calls this before Stencil drops equal writes. Before
+  // the first render, keep only the latest request and leave internals alone.
+  private captureSelectValueRequest(
+    next: string | null | undefined,
+    previous: string | undefined,
+  ): void {
+    if (this.projecting || previous === undefined) return;
+    if (!this.listboxElement) {
+      this.pendingValue = next ?? undefined;
+    } else if (next === '' && next === previous) {
+      this.valueChanged(next);
+    }
+  }
+
   @AttrDeserialize('value')
   private readValueAttribute(value: string | null): string | null {
     // Stencil otherwise drops an attribute write equal to the current prop.
