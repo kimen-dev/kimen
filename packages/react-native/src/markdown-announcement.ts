@@ -9,7 +9,18 @@ import type { KiMarkdownProps } from './generated/ki-markdown.js';
 export function markdownAnnouncement(props: KiMarkdownProps): string {
   const { children, srcText, streaming, taskCheckedLabel, taskUncheckedLabel } =
     resolveKiMarkdownProps(props);
+  return spokenMarkdown(
+    parseMarkdown(markdownSource(srcText, plainText(children)), streaming),
+    taskCheckedLabel,
+    taskUncheckedLabel,
+  );
+}
 
+export function spokenMarkdown(
+  blocks: readonly MarkdownBlock[],
+  taskCheckedLabel: string,
+  taskUncheckedLabel: string,
+): string {
   function spokenBlock(block: MarkdownBlock): string {
     switch (block.type) {
       case 'heading':
@@ -38,9 +49,5 @@ export function markdownAnnouncement(props: KiMarkdownProps): string {
     }
   }
 
-  return parseMarkdown(markdownSource(srcText, plainText(children)), streaming)
-    .map(spokenBlock)
-    .join(' ')
-    .replace(/\s+/gu, ' ')
-    .trim();
+  return blocks.map(spokenBlock).join(' ').replace(/\s+/gu, ' ').trim();
 }

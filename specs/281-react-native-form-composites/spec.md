@@ -238,7 +238,7 @@ Feature: Native form composites expose mobile actions
 | S28 | Not applicable | React boolean props replace markup attribute coercion. |
 | S6 | Adapted | The platform focuses the trigger and native theme supplies a visible focus ring. |
 | S7 | Adapted | Activating the trigger opens a native modal and focuses the current enabled option. |
-| S8 | Adapted | Native activation of a focusable row commits its value and dismisses. The trigger displays the visible option label and exposes the row's accessible label as its value for assistive technology. |
+| S8 | Adapted | Native activation of a focusable row commits its value and dismisses. The row, trigger and typeahead use the visible label, falling back to the option name or value when there is no visible text. The trigger exposes the row's accessible label as its value for assistive technology. |
 | S9 | Adapted | Android Back and Escape, iOS accessibility escape, and the explicit close action discard the draft. |
 | S10 | Not applicable | Platform focus traversal replaces the web Home and End key handlers. |
 | S21 | Not applicable | Native Tab traverses the presented modal. The close action dismisses it. |

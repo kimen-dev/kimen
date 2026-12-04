@@ -142,6 +142,8 @@ it('S1 S8 S27 uses the visible option label for display and typeahead', async ()
   await fireEvent.press(trigger());
   const row = screen.getByRole('option', { name: 'United States' });
   expect(within(row).getByText('US')).toBeOnTheScreen();
+  // Fabric builds the attributed string from all virtual Text runs it receives.
+  expect(within(row).queryByText(/internal/u, { includeHiddenElements: true })).toBeNull();
   await fireEvent.changeText(screen.getByDisplayValue(''), 'US');
   const typed = screen.queryByDisplayValue('US')?.props.value;
   await fireEvent.press(row);
@@ -151,6 +153,60 @@ it('S1 S8 S27 uses the visible option label for display and typeahead', async ()
     visible: within(trigger()).queryByText('US')?.props.children,
     typed,
   }).toEqual({ visible: 'US', typed: 'US' });
+});
+
+it.each([
+  { first: 'AC', label: 'ACME' },
+  { first: 'AC ', label: 'AC ME' },
+])(
+  'S1 S8 preserves rendered whitespace in the inline option name $label',
+  async ({ first, label }) => {
+    const change = jest.fn();
+    await renderThemed(
+      <KiSelect label="Company" onChange={change}>
+        <KiOption value="company-001">
+          <Text>{first}</Text>
+          <Text>ME</Text>
+        </KiOption>
+      </KiSelect>,
+      { groups },
+    );
+    const trigger = () => screen.getByRole('combobox', { name: 'Company' });
+    await fireEvent.press(trigger());
+    expect(screen.getByText(label)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('option', { name: label }));
+    expect(change).toHaveBeenCalledWith({ value: 'company-001' });
+    expect(within(trigger()).getByText(label)).toBeOnTheScreen();
+    expect(trigger()).toHaveAccessibilityValue({ text: label });
+  },
+);
+
+it.each([
+  { kind: 'omitted', children: undefined },
+  { kind: 'conditional', children: false },
+  { kind: 'empty fragment', children: <>{null}</> },
+])('S1 S8 S27 uses the same value label for $kind option content', async ({ children }) => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiSelect label="Company" onChange={change}>
+      <KiOption value="ACME">{children}</KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  const trigger = () => screen.getByRole('combobox', { name: 'Company' });
+  await fireEvent.press(trigger());
+  const row = screen.getByRole('option', { name: 'ACME' });
+  const visible = within(row).queryByText('ACME')?.props.children;
+  await fireEvent.changeText(screen.getByDisplayValue(''), 'AC');
+  const typed = screen.queryByDisplayValue('AC')?.props.value;
+  await fireEvent.press(row);
+  expect(change).toHaveBeenCalledWith({ value: 'ACME' });
+  expect(trigger()).toHaveAccessibilityValue({ text: 'ACME' });
+  expect({
+    row: visible,
+    trigger: within(trigger()).queryByText('ACME')?.props.children,
+    typed,
+  }).toEqual({ row: 'ACME', trigger: 'ACME', typed: 'AC' });
 });
 
 it('S9 S20 S27 discards on scrim, Back, accessibility escape and explicit close', async () => {

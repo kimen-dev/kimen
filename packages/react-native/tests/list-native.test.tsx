@@ -162,3 +162,37 @@ it.each([
     expect(remove).toHaveBeenCalledTimes(1);
   },
 );
+
+it.each([{ style: { display: 'none' } as const }, { accessibilityElementsHidden: true }])(
+  'S10 names the sole visible trailing action beside a hidden sibling %#',
+  async (hidden) => {
+    const remove = jest.fn();
+    await renderThemed(
+      <KiList>
+        <KiListItem
+          end={
+            <>
+              <Pressable role="button" onPress={remove}>
+                <Text>Remove</Text>
+                <Text accessibilityRole="link" onPress={jest.fn()}>
+                  Preview
+                </Text>
+              </Pressable>
+              <View {...hidden}>
+                <Pressable role="button" onPress={jest.fn()}>
+                  <Text>Archive</Text>
+                </Pressable>
+              </View>
+            </>
+          }
+        >
+          North
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    expect(screen.queryByRole('button', { name: 'Archive' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
+    expect(remove).toHaveBeenCalledTimes(1);
+  },
+);

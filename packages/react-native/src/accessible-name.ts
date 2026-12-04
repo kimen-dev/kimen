@@ -10,6 +10,7 @@ interface NameOptions {
   readonly exclude?: (node: ReactElement<ViewProps>) => boolean;
   readonly iconName?: (node: ReactElement<ViewProps>) => string | undefined;
   readonly textOnly?: boolean;
+  readonly inline?: boolean;
 }
 
 /** Read slot labels and flag opaque content that can supply a name at the native host. */
@@ -39,12 +40,12 @@ export function readAccessibleContent(
           if (options?.textOnly) return '';
           hasNativeName = true;
         }
-        return read(props.children, type === Text);
+        return read(props.children, inline || type === Text);
       })
       .filter((run) => run !== '')
       .join(inline ? '' : ' ');
   }
 
-  const text = read(children).trim();
+  const text = read(children, options?.inline).trim();
   return { text, hasNativeName };
 }
