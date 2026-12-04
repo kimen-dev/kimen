@@ -7,6 +7,7 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
+import { defineCustomElement as defineKiDialog } from '../dist/components/ki-dialog.js';
 import { defineCustomElement as defineKiInput } from '../dist/components/ki-input.js';
 import { defineCustomElement as defineKiMenu } from '../dist/components/ki-menu.js';
 import { defineCustomElement as defineKiOption } from '../dist/components/ki-option.js';
@@ -48,6 +49,7 @@ beforeAll(() => {
   defineKiOption();
   defineKiInput();
   defineKiMenu();
+  defineKiDialog();
 });
 
 function cleanup(): void {
@@ -1046,6 +1048,53 @@ describe('ki-select in a real browser', () => {
 
     await userEvent.keyboard('{Escape}');
     await expect.poll(() => menu.hasAttribute('open')).toBe(false);
+  });
+
+  it('S9 dismisses Select, Menu and Dialog one layer per Escape', async () => {
+    const el = await mountSelect('value="es"');
+    const dialog = document.createElement('ki-dialog');
+    dialog.setAttribute('heading', 'Preferences');
+    const opener = Object.assign(document.createElement('button'), {
+      id: 'preferences-menu',
+      textContent: 'Settings',
+    });
+    const menu = document.createElement('ki-menu');
+    menu.setAttribute('anchor', opener.id);
+    const header = document.createElement('div');
+    header.slot = 'header';
+    header.append(el);
+    menu.append(header);
+    dialog.append(opener, menu);
+    main().append(dialog);
+    const closed = vi.fn();
+    dialog.addEventListener('ki-close', closed);
+    dialog.setAttribute('open', '');
+    const modalOpen = () => dialog.shadowRoot?.querySelector('dialog')?.matches(':modal');
+    await expect.poll(modalOpen).toBe(true);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect.poll(() => menu.hasAttribute('open')).toBe(true);
+    trigger(el).focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    const listOpen = () =>
+      el.shadowRoot?.querySelector('[role="listbox"]')?.matches(':popover-open');
+    await expect.poll(listOpen).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+    expect(listOpen()).toBe(false);
+    expect(menu.hasAttribute('open')).toBe(true);
+    expect(modalOpen()).toBe(true);
+    expect(el.value).toBe('es');
+    expect(closed).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => menu.hasAttribute('open')).toBe(false);
+    expect(modalOpen()).toBe(true);
+    expect(closed).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(modalOpen).toBe(false);
+    await expect.poll(() => closed.mock.calls.length).toBe(1);
+    expect(closed).toHaveBeenCalledWith(expect.objectContaining({ detail: { reason: 'escape' } }));
   });
 
   it.each([true, false])(

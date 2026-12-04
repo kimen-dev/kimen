@@ -97,7 +97,7 @@ Feature: Select
     Given the open "Country" select where "Spain" is selected and "France" is highlighted
     When the user presses Escape
     Then the options close and "Spain" remains selected
-    And an enclosing Kimen menu stays open and can be dismissed by the next Escape
+    And successive Escape presses dismiss the enclosing Kimen menu and dialog one at a time
 
   # S10
   Scenario Outline: Home and End jump the highlight to the ends of the list
