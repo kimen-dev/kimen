@@ -1,4 +1,5 @@
 import { processColor } from 'react-native';
+import { contrastEndpoints } from './generated/contrast-endpoints.js';
 import type { NativeScheme, NativeTokens } from './generated/theme-types.js';
 
 function channels(color: string) {
@@ -37,9 +38,9 @@ export function formComposite(ink: string, surface: string): string {
 export function formOpaqueBase(color: string, scheme: NativeScheme): string {
   const base = channels(color);
   if (base?.alpha === 1) return color;
-  const channel = scheme === 'dark' ? 0 : 255;
-  const fallback = { red: channel, green: channel, blue: channel, alpha: 1 };
-  return rgb(base ? over(base, fallback) : fallback);
+  const fallback = scheme === 'dark' ? contrastEndpoints.black : contrastEndpoints.white;
+  const backdrop = channels(fallback);
+  return base && backdrop ? rgb(over(base, backdrop)) : fallback;
 }
 
 function linear(channel: number): number {
@@ -115,8 +116,7 @@ function formReadableInk(
   const ink = themeInk(tokens, preferred, contrast, minimum);
   if (contrast(ink) >= minimum) return ink;
   // For a single opaque backdrop, one absolute endpoint always reaches 4.5:1.
-  const black = formOpaqueBase('transparent', 'dark');
-  const white = formOpaqueBase('transparent', 'light');
+  const { black, white } = contrastEndpoints;
   return contrast(black) >= contrast(white) ? black : white;
 }
 

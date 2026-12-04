@@ -199,6 +199,26 @@ function run(cwd, script, ...args) {
 }
 const tsc = worktree('node_modules/typescript/bin/tsc');
 
+it('S1 generates private immutable contrast endpoints from the DTCG primitives', async () => {
+  const root = consumerThemeFixture();
+  const primitivesFile = join(root, tokens, 'tokens/primitive.tokens.json');
+  const primitives = read(primitivesFile);
+  primitives.ki.color.black['100'].$value = '#000';
+  primitives.ki.color.white['100'].$value = '#FFF';
+  writeFileSync(primitivesFile, JSON.stringify(primitives));
+
+  const cwd = join(root, native);
+  run(cwd, 'scripts/tokens/generate-theme.mjs');
+  const generated = join(cwd, 'src/generated/contrast-endpoints.ts');
+  expect(existsSync(generated)).toBe(true);
+  const { contrastEndpoints } = await import(pathToFileURL(generated).href);
+  expect(contrastEndpoints).toEqual({ black: '#000', white: '#FFF' });
+  expect(Object.isFrozen(contrastEndpoints)).toBe(true);
+  expect(JSON.stringify(read(join(cwd, 'package.json')).exports)).not.toContain(
+    'contrast-endpoints',
+  );
+}, 60_000);
+
 function assertReferenceCss(directory) {
   for (const [file, hash] of Object.entries(cssReference.sha256)) {
     const actual = createHash('sha256')
@@ -270,6 +290,7 @@ it('S2 S4 builds an added registry theme and resolves its JS and types from a co
   run(cwd, 'scripts/generate.mjs');
   run(cwd, tsc, '-p', 'tsconfig.json');
   run(cwd, 'scripts/build.mjs');
+  expect(existsSync(join(declarations, '../contrast-endpoints.d.ts'))).toBe(true);
 
   const { exports } = read(join(cwd, 'package.json'));
   const tags = Object.keys(read(join(cwd, 'native-components.json')));

@@ -120,6 +120,14 @@ const ownerOf = (token) => {
   return undefined;
 };
 const shared = (await dictionary(sharedConfig)).allTokens;
+const contrastEndpoints = Object.fromEntries(
+  ['black', 'white'].map((color) => {
+    const name = `ki-color-${color}-100`;
+    const value = shared.find((token) => token.name === name)?.$value;
+    if (typeof value !== 'string') throw new Error(`Missing native contrast endpoint ${name}`);
+    return [color, value];
+  }),
+);
 const owners = new Map(
   shared
     .filter((token) => ['semantic', ...components].includes(ownerOf(token)))
@@ -257,6 +265,11 @@ const write = async (file, contents) => {
 await writeFile(
   new URL('../../src/generated/theme-types.ts', import.meta.url),
   generated + declarations,
+);
+await writeFile(
+  new URL('../../src/generated/contrast-endpoints.ts', import.meta.url),
+  generated +
+    `export const contrastEndpoints = /* @__PURE__ */ Object.freeze(${record(contrastEndpoints)} as const);\n`,
 );
 for (const [theme, variants] of Object.entries(datasets)) {
   await mkdir(new URL(`${theme}/`, output), { recursive: true });
