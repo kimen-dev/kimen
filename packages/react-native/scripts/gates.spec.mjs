@@ -148,3 +148,11 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   });
   expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6_606);
 });
+
+it('keeps expanded-trigger accessibility actions out of the production Tooltip bundle', async () => {
+  const { bundleNativeEntry } = await import('./size.mjs');
+  expect(bundleNativeEntry('./ki-tooltip').outputFiles[0].text).not.toContain(
+    'accessibilityActions:',
+  );
+  expect(bundleNativeEntry('./ki-menu').outputFiles[0].text).toContain('accessibilityActions:');
+});

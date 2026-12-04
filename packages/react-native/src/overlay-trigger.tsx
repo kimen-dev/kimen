@@ -1,10 +1,9 @@
 import { cloneElement, isValidElement, useCallback } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
-import { Platform, View } from 'react-native';
-import type { AccessibilityActionEvent, PressableProps, ViewProps } from 'react-native';
+import { View } from 'react-native';
+import type { PressableProps, ViewProps } from 'react-native';
 
-import { disclosureActions } from './disclosure-actions.js';
-import { isOverlayPressDisabled, overlayActivation } from './overlay-activation.js';
+import { overlayActivation } from './overlay-activation.js';
 import type { OverlayPressProps } from './overlay-activation.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 
@@ -22,7 +21,6 @@ export interface OverlayTriggerProps extends Pick<ViewProps, 'onLayout'> {
   ) => ReactElement;
   anchorRef: Ref<OverlayFocusTarget>;
   triggerRef?: Ref<OverlayFocusTarget> | undefined;
-  expanded?: boolean | undefined;
   onActivate?: (() => void) | undefined;
   prepare?: (control: ReactElement<TriggerProps>, pilot: boolean) => ReactElement<TriggerProps>;
 }
@@ -33,7 +31,6 @@ export function OverlayTrigger({
   joined,
   decorate,
   triggerRef,
-  expanded,
   onActivate,
   prepare,
   onLayout,
@@ -65,42 +62,8 @@ export function OverlayTrigger({
     const element = prepare?.(trigger, pilot) ?? trigger;
     const original = element.props;
     const loading = pilot && original.accessibilityState?.busy === true;
-    const unavailable = loading || isOverlayPressDisabled(original);
-    const clearExpanded = expanded !== undefined && unavailable && Platform.OS === 'android';
-    const disclosure =
-      expanded !== undefined &&
-      onActivate &&
-      disclosureActions(expanded, unavailable, (requested) => {
-        if (requested !== expanded) onActivate();
-      });
-    const extraActions = original.accessibilityActions?.filter(
-      (action) => action.name !== 'expand' && action.name !== 'collapse',
-    );
     return cloneElement(element, {
-      // Android keeps the synthesized disclosure action on its host after the state is removed.
-      ...(clearExpanded && { key: `${element.key ?? ''}:unavailable` }),
       ...(triggerRef ? { ref: bindTrigger } : {}),
-      ...(expanded === undefined
-        ? {}
-        : {
-            accessibilityState: {
-              ...original.accessibilityState,
-              expanded: clearExpanded ? undefined : expanded,
-            },
-          }),
-      ...disclosure,
-      ...(disclosure &&
-        extraActions?.length && {
-          accessibilityActions: [...extraActions, ...(disclosure.accessibilityActions ?? [])],
-          onAccessibilityAction(event: AccessibilityActionEvent) {
-            const { actionName } = event.nativeEvent;
-            if (actionName === 'expand' || actionName === 'collapse') {
-              disclosure.onAccessibilityAction?.(event);
-            } else {
-              original.onAccessibilityAction?.(event);
-            }
-          },
-        }),
       ...(onActivate && !loading ? overlayActivation(original, onActivate) : {}),
     });
   }
