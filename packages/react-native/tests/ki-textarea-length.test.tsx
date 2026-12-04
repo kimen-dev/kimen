@@ -8,22 +8,29 @@ import { Platform } from 'react-native';
 import { announce } from './support.js';
 import { fields, renderFields } from './fields-support.js';
 
-it('S5 S8 S9 defaults to soft editing and applies the native cap when hard mode is selected', async () => {
-  const view = await renderFields(<KiTextarea label="Notes" maxlength={3} />, [tokens]);
-  const editor = () => screen.getByLabelText('Notes');
-  expect(editor().props.maxLength).toBeUndefined();
-  await fireEvent.changeText(editor(), 'ABCD');
-  expect(editor()).toHaveProp('value', 'ABCD');
-  expect(editor()).toHaveProp('accessibilityHint', 'Shorten the text to fit the character limit.');
+it.each(['android', 'ios'] as const)(
+  'S5 S8 S9 defaults to soft editing and applies the native hard cap on %s',
+  async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const view = await renderFields(<KiTextarea label="Notes" maxlength={3} />, [tokens]);
+    const editor = () => screen.getByLabelText('Notes');
+    expect(editor().props.maxLength).toBeUndefined();
+    await fireEvent.changeText(editor(), 'ABCD');
+    expect(editor()).toHaveProp('value', 'ABCD');
+    expect(editor()).toHaveProp(
+      'accessibilityHint',
+      'Shorten the text to fit the character limit.',
+    );
 
-  await view.rerender(
-    fields(<KiTextarea label="Notes" maxlength={3} maxlengthMode="hard" />, [tokens]),
-  );
-  expect(editor()).toHaveProp('maxLength', 4);
-  expect(editor()).toHaveProp('value', 'ABCD');
-  await fireEvent.changeText(editor(), 'AB');
-  expect(editor()).toHaveProp('maxLength', 3);
-});
+    await view.rerender(
+      fields(<KiTextarea label="Notes" maxlength={3} maxlengthMode="hard" />, [tokens]),
+    );
+    expect(editor()).toHaveProp('maxLength', 4);
+    expect(editor()).toHaveProp('value', 'ABCD');
+    await fireEvent.changeText(editor(), 'AB');
+    expect(editor()).toHaveProp('maxLength', 3);
+  },
+);
 
 it('S2 S10 preserves a host draft through the Android text filter', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');

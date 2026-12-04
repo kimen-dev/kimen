@@ -513,30 +513,52 @@ it.for(['typing', 'pasting'] as const)(
 
 it('S9 replaces a selection and counts a supplementary character as two UTF-16 units', async () => {
   const fixture = await mount(`
-    <ki-textarea label="Code" maxlength="3" maxlength-mode="hard" value="Axy"></ki-textarea>
+    <form>
+      <ki-textarea name="code" label="Code" maxlength="3" maxlength-mode="hard" value="Axy"></ki-textarea>
+    </form>
   `);
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
   const textbox = page.getByRole('textbox', { name: 'Code' });
   await textbox.click();
   const control = textbox.element() as HTMLTextAreaElement;
   control.setSelectionRange(1, 3);
   await pasteText(fixture, control, '😀B');
   await expect.element(textbox).toHaveValue('A😀');
-  expect(control.validity.valid).toBe(true);
+  expect(host.validity.valid).toBe(true);
+  expect(form.checkValidity()).toBe(true);
+  expect(new FormData(form).get('code')).toBe('A😀');
 });
 
-it('S10 preserves an assigned over-limit draft and removes the native cap when switched to soft', async () => {
+it('S10 lets the user shorten an assigned over-limit draft in hard mode', async () => {
   const fixture = await mount(`
-    <ki-textarea name="draft" label="Draft" maxlength="3" maxlength-mode="hard"></ki-textarea>
+    <form><ki-textarea name="draft" label="Draft" maxlength="3" maxlength-mode="hard"></ki-textarea></form>
   `);
+  const form = fixture.querySelector('form');
   const host = fixture.querySelector<TextField>('ki-textarea');
-  if (!host) throw new Error('Missing textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
   const textbox = page.getByRole('textbox', { name: 'Draft' });
   await expect.element(textbox).toHaveAttribute('maxlength', '3');
   host.value = 'ABCD';
   await expect.element(textbox).toHaveValue('ABCD');
   expect(host.validity.tooLong).toBe(true);
+  expect(form.checkValidity()).toBe(false);
+
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  control.setSelectionRange(4, 4);
+  await userEvent.keyboard('{Backspace}');
+  await expect.element(textbox).toHaveValue('ABC');
+  expect(host.validity.valid).toBe(true);
+  expect(form.checkValidity()).toBe(true);
+  await userEvent.keyboard('D');
+  await expect.element(textbox).toHaveValue('ABC');
+
   host.setAttribute('maxlength-mode', 'soft');
   await expect.element(textbox).not.toHaveAttribute('maxlength');
+  await userEvent.keyboard('D');
+  await expect.element(textbox).toHaveValue('ABCD');
   expect(host.validity.tooLong).toBe(true);
 });
 
