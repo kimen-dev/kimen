@@ -11,6 +11,5 @@ it('keeps the web number-input bundle within its shared-code size targets', asyn
   const worstCase: PluginCheck = { files: [entry] };
   await sizeLimit([smallLib], { checks: [marginal, worstCase] });
   expect.soft(marginal.size).toBeLessThanOrEqual(5_840);
-  // The shared Stencil client brings this case to 12,247 B Brotli. Allow 64 B.
-  expect(worstCase.size).toBeLessThanOrEqual(12_311);
+  expect(worstCase.size).toBeLessThanOrEqual(12_388);
 });

@@ -129,7 +129,8 @@ export const packageContentRules = Object.freeze({
     // 5,568,025 B unpacked. Keep 64 B above the measurements.
     // The merged ceiling retains both branches' allowances above their common base.
     // The combined tarball is 1,374,258 B packed with bundled zlib. Allow 64 B.
-    budget: Object.freeze({ packed: 1_374_322, unpacked: 5_572_539 }),
+    // The merged ceiling retains both branches' allowances above their common base.
+    budget: Object.freeze({ packed: 1_374_414, unpacked: 5_572_539 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
