@@ -243,6 +243,12 @@ night blocks no pull request and no merge group.
    parallel shards, then publishes
    through npm trusted publishing under the `npm` environment policy.
 
+After npm publication succeeds for every package, the `record-publication`
+job creates `published/vX.Y.Z` at the verified candidate commit. The API
+gate uses the newest such marker reachable from protected main. Releases
+from before the marker protocol remain eligible via their stable tags until
+the first marker exists. A failed publication leaves the reference in place.
+
 Both automation workflows require `RELEASE_APP_ID` and
 `RELEASE_APP_PRIVATE_KEY`. Their repository tokens have only `contents: read`.
 The App writes to `release/next`, the release pull request, the annotated tag

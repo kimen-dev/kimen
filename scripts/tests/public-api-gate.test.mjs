@@ -21,7 +21,11 @@ import {
   createPublicApiSnapshot,
   evaluatePublicApiChange,
 } from '../lib/public-api.mjs';
-import { readPublishedElementsNamespaces } from '../lib/published-elements-namespaces.mjs';
+import { splitPublicApiSnapshot } from '../lib/public-api-storage.mjs';
+import {
+  readPublishedApiRelease,
+  readPublishedElementsNamespaces,
+} from '../lib/published-elements-namespaces.mjs';
 
 const gatePath = fileURLToPath(new URL('../gates/check-public-api.mjs', import.meta.url));
 const packageJsonPath = fileURLToPath(new URL('../../package.json', import.meta.url));
@@ -270,6 +274,75 @@ test('[S10] published comparison retires only exact released declaration records
     reason: 'An unreleased edit to the record.',
   });
   await assert.rejects(run, /baseline digest is stale/u);
+});
+
+test('[S10] candidate tags leave the API declaration pending until confirmed publication', () => {
+  const directory = 'packages/elements/generated/public-api/';
+  const markerScript = 'scripts/release/record-publication.mjs';
+  const original = createPublicApiSnapshot(aSurface('1.2.0'));
+  const next = aSurface('1.3.0');
+  next.packages[elementsPackage].components['ki-button'].description = 'Run an action.';
+  const candidate = createPublicApiSnapshot(next);
+  const declaration = createPublicApiDeclaration({
+    baseline: original,
+    candidate,
+    release: 'patch',
+    reason: 'Explain what activating the button does.',
+  });
+  const snapshotFiles = (snapshot) =>
+    new Map(
+      [...splitPublicApiSnapshot(snapshot)].map(([path, bytes]) => [directory + path, bytes]),
+    );
+  const originalFiles = snapshotFiles(original);
+  const candidateFiles = snapshotFiles(candidate);
+  candidateFiles.set(markerScript, '/* publication marker support */');
+  candidateFiles.set('changes/api/button.json', canonicalJson(declaration));
+  const refs = new Map([
+    ['refs/tags/v1.3.0', candidateFiles],
+    ['refs/tags/v1.2.0', originalFiles],
+  ]);
+  const tags = () => [...refs.keys()];
+  function execute(command, args, { input } = {}) {
+    assert.equal(command, 'git');
+    if (args[0] === 'for-each-ref') {
+      if (args.includes('refs/remotes/origin/main')) return 'refs/remotes/origin/main\n';
+      const prefix = args.at(-1).slice(0, -1);
+      return tags()
+        .filter((tag) => tag.startsWith(prefix))
+        .sort()
+        .reverse()
+        .join('\n');
+    }
+    if (args[0] === 'ls-tree') {
+      if (!args.includes('-z')) {
+        return refs.get(args[1]).has(args.at(-1)) ? markerScript : '';
+      }
+      return [...refs.get(args[4]).keys()].join('\0');
+    }
+    assert.deepEqual(args, ['cat-file', '--batch']);
+    return Buffer.concat(
+      input
+        .trimEnd()
+        .split('\n')
+        .flatMap((key) => {
+          const [tag, path] = key.split(':');
+          const bytes = Buffer.from(refs.get(tag).get(path));
+          return [Buffer.from(`0 blob ${bytes.length}\n`), bytes, Buffer.from('\n')];
+        }),
+    );
+  }
+  const publication = () => readPublishedApiRelease('.', execute);
+  const evaluate = (declarations = []) =>
+    evaluatePublicApiChange({ ...publication(), candidate, declarations });
+  // The candidate has been tagged, including its declaration, but npm has
+  // failed. This also covers the first release using publication markers.
+  assert.equal(evaluate().decision, 'blocked');
+  assert.equal(evaluate([declaration]).decision, 'passed');
+  refs.set('refs/tags/published/v1.2.0', originalFiles);
+  assert.equal(evaluate().decision, 'blocked');
+  refs.set('refs/tags/published/v1.3.0', candidateFiles);
+  assert.equal(evaluate([declaration]).decision, 'passed');
+  assert.deepEqual(evaluate([declaration]).changes, []);
 });
 
 const publishedComponentsCases = [

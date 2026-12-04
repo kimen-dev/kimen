@@ -8,8 +8,9 @@ const elements = '@kimen/elements';
 const animation = '@kimen/animation';
 const elementsDirectory = 'packages/elements/generated/public-api';
 const animationDirectory = 'packages/animation/generated/public-api';
+const publicationMarkerScript = 'scripts/release/record-publication.mjs';
 
-function stableRelease(git) {
+function publishedRelease(git) {
   const refs = git(
     'for-each-ref',
     '--format=%(refname)',
@@ -21,21 +22,32 @@ function stableRelease(git) {
   );
   if (!main) throw new Error('Public API comparison requires a protected main ref');
 
-  const tag = git(
-    'for-each-ref',
-    `--merged=${main}`,
-    '--sort=-version:refname',
-    '--format=%(refname)',
-    'refs/tags/v*',
-  )
-    .split('\n')
-    .find((ref) => /^refs\/tags\/v\d+\.\d+\.\d+$/u.test(ref));
+  const tags = (prefix) =>
+    git(
+      'for-each-ref',
+      `--merged=${main}`,
+      '--sort=-version:refname',
+      '--format=%(refname)',
+      `refs/tags/${prefix}v*`,
+    ).split('\n');
+  const confirmed = tags('published/').find((ref) =>
+    /^refs\/tags\/published\/v\d+\.\d+\.\d+$/u.test(ref),
+  );
+  if (confirmed) return confirmed;
+
+  // Releases predating the marker protocol used their stable tag as evidence.
+  // A candidate with the new publisher must earn its marker, including the first one.
+  const tag = tags('').find(
+    (ref) =>
+      /^refs\/tags\/v\d+\.\d+\.\d+$/u.test(ref) &&
+      !git('ls-tree', ref, '--', publicationMarkerScript),
+  );
   if (!tag) throw new Error('Public API comparison requires a stable release on protected main');
   return tag;
 }
 
-function readReleaseFiles(root, tag, paths) {
-  const output = execFileSync('git', ['cat-file', '--batch'], {
+function readReleaseFiles(root, tag, paths, execute) {
+  const output = execute('git', ['cat-file', '--batch'], {
     cwd: root,
     input: paths.map((path) => `${tag}:${path}\n`).join(''),
     maxBuffer: 32 * 1024 * 1024,
@@ -66,10 +78,10 @@ function packageSnapshot(files, directory, name) {
 }
 
 /** Load the verified index and shards, with the declarations shipped at the same protected tag. */
-export function readPublishedApiRelease(root = workspace) {
+export function readPublishedApiRelease(root = workspace, execute = execFileSync) {
   const git = (...args) =>
-    execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
-  const tag = stableRelease(git);
+    execute('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+  const tag = publishedRelease(git);
   const paths = git(
     'ls-tree',
     '-r',
@@ -88,9 +100,9 @@ export function readPublishedApiRelease(root = workspace) {
         path.startsWith(`${animationDirectory}/`) ||
         /^changes\/api\/[^/]+\.json$/u.test(path),
     );
-  const files = readReleaseFiles(root, tag, paths);
+  const files = readReleaseFiles(root, tag, paths, execute);
   const snapshot = packageSnapshot(files, elementsDirectory, elements);
-  const version = tag.slice('refs/tags/v'.length);
+  const version = tag.slice(tag.lastIndexOf('/') + 2);
   if (snapshot.surface.packages[elements].version !== version) {
     throw new Error(`The Elements API snapshot at ${tag} does not match release ${version}`);
   }
