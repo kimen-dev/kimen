@@ -2,7 +2,7 @@ import { use, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { BreadcrumbItemContext, breadcrumbItem } from './breadcrumb-item-context.js';
 import { resolveKiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
 import type { KiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';

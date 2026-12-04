@@ -4,6 +4,7 @@ import { Platform, Text, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 
 import { useAnnouncement } from './activity.js';
+import { passiveFocus } from './passive-focus.js';
 import { useComponentTheme } from './theme-context.js';
 
 export function useFieldError(customError: string | undefined) {
@@ -81,17 +82,13 @@ export function FieldGroupLabel({
   readonly labelDetailGap?: number;
   readonly style?: TextStyle;
 }): ReactElement {
-  // On Android, accessible also makes a View hardware-focusable. Keep the
-  // heading in TalkBack with an explicit importance instead.
   return (
     <View
-      accessible={Platform.OS !== 'android'}
-      importantForAccessibility="yes"
+      {...passiveFocus(Platform.OS, 'field')}
       role={role}
       accessibilityState={{ disabled }}
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={hint}
-      focusable={false}
       style={
         !hidden && labelDetail
           ? { flexDirection: 'row', flexWrap: 'wrap', gap: labelDetailGap }

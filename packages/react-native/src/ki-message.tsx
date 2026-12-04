@@ -14,7 +14,7 @@ import { use, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { CompositeAction } from './composite-action.js';
 import { ConversationTranscript, conversationMessage } from './conversation-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
