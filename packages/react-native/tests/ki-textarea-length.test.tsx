@@ -8,7 +8,7 @@ import { Platform } from 'react-native';
 import { announce } from './support.js';
 import { fields, renderFields } from './fields-support.js';
 
-it('S5 S8 S9 delegates the hard limit to native editing and leaves soft edits intact', async () => {
+it('S5 S8 S9 defaults to soft editing and applies the native cap when hard mode is selected', async () => {
   const view = await renderFields(<KiTextarea label="Notes" maxlength={3} />, [tokens]);
   const editor = () => screen.getByLabelText('Notes');
   expect(editor().props.maxLength).toBeUndefined();

@@ -58,8 +58,7 @@ Supply the form token group. In schema mode, the controller validates and reads 
 
 ## Multiline character limits
 
-`KiTextarea` defaults to `maxlengthMode="soft"`. Set `maxlengthMode="hard"`
-to give the native multiline editor a typing and paste limit. This opts into
-the native cap that earlier versions applied whenever `maxlength` was set.
-Both modes preserve a host-supplied draft and expose a length error when it
-exceeds the maximum. The app owns submission.
+`KiTextarea` uses the same soft default on web and native. On native, set
+`maxlengthMode="hard"` to cap typing and pasting. Both modes preserve a
+host-supplied draft and expose a length error when it exceeds the maximum.
+The app owns submission.

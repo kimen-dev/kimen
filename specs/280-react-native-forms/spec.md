@@ -300,8 +300,8 @@ Feature: Native form controls participate in mobile accessibility
 | S4 | Adapted | The platform exposes the help hint and announces limit transitions. |
 | S6 | Not applicable | The application owns native form validation and submission. |
 | S7 | Not applicable | Native theme and focus treatment are mapped under the textarea contract. |
-| S5 | Adapted | Soft mode retains edits and exposes the length error. The host owns submission. |
-| S8 | Adapted | Hard mode applies the normalized maximum to the native TextInput and keeps its accessible help hint. |
+| S5 | Adapted | Soft is the default on web and native. It retains edits and exposes the length error. The host owns submission. |
+| S8 | Adapted | On native, set `maxlengthMode="hard"` to cap typing and pasting through TextInput. The help hint remains available. |
 | S9 | Adapted | Selection replacement and paste limits are delegated to the platform TextInput. Verify the UTF-16 boundary on iOS and Android. |
 | S10 | Adapted | The editor accommodates the length of an existing over-limit draft and exposes the error. The cap returns to the configured maximum as the user shortens the draft. |
 
