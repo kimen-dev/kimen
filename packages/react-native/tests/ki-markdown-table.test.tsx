@@ -7,7 +7,7 @@ import { tokens as markdown } from '@kimen/react-native/theme/onmars/ki-markdown
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { Platform } from 'react-native';
-import { first, hosts, renderThemed } from './support.js';
+import { first, hosts, renderThemed, themed } from './support.js';
 
 const groups = [markdown, checkbox, link];
 const header = '| Name | Value |\n| --- | --- |';
@@ -47,6 +47,23 @@ it('S8 gives an image-only Android column heading its native content description
     screenReaderFocusable: true,
     accessibilityLabel: 'Status',
   });
+});
+
+it('S8 clears the native label when an Android column heading is emptied', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const options = { groups };
+  const table = (headingRow: string) => (
+    <KiMarkdown srcText={`${headingRow}\n| --- | --- |\n| Ready | First |`} />
+  );
+  const view = await renderThemed(table('| Status | Value |'), options);
+  const heading = screen.getByRole('heading', { name: 'Status' });
+  expect(heading.props.accessibilityLabel).toBe('Status');
+
+  await view.rerender(themed(table('| | Value |'), options));
+
+  expect(first(screen.getAllByRole('heading'))).toBe(heading);
+  // Android leaves the old contentDescription in place when Fabric sends null.
+  expect(heading.props.accessibilityLabel).toBe('');
 });
 
 it.each(platforms)('S8 names a readable cell with its column on %s', async (os) => {

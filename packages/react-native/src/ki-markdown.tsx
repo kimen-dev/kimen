@@ -420,12 +420,12 @@ export function KiMarkdown(props: KiMarkdownProps) {
                     {Array.from({ length: block.header.length }, (_, column) => {
                       const header = rowIndex === 0;
                       const runs = row[column] ?? [];
-                      const title = columns[column];
+                      const title = columns[column] ?? '';
                       const columnName = title === '' ? undefined : title;
-                      const label =
-                        header || !columnName
-                          ? columnName
-                          : withColumn(columnName, inlinePlainText(runs));
+                      // An empty heading clears Android's previous content description.
+                      const label = header
+                        ? title
+                        : columnName && withColumn(columnName, inlinePlainText(runs));
                       const role = header ? 'heading' : 'cell';
                       const alignment = block.align[column];
                       const textAlign =
