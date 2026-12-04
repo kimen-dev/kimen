@@ -8,7 +8,16 @@ import { tokens as baseDialog } from '@kimen/react-native/theme/onmars/ki-dialog
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Dimensions, I18nManager, Text } from 'react-native';
 
-import { action, first, hosts, material, modal, overlayTests, styles } from './overlay-support.js';
+import {
+  action,
+  first,
+  hosts,
+  layout,
+  material,
+  modal,
+  overlayTests,
+  styles,
+} from './overlay-support.js';
 
 const { renderOverlay } = overlayTests([baseDialog, materialDialog]);
 const dimensions = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
@@ -140,6 +149,39 @@ it('S4 S13 S14 keeps the heading and localized actions readable at 200 percent',
   expect(dismiss).toHaveBeenCalledWith({ reason: 'method', openingId: 1 });
   await fireEvent.press(action(save));
   expect(confirm).toHaveBeenCalledTimes(1);
+});
+
+it('S4 pins the fullscreen header at 200 percent until the measured body would be too short', async () => {
+  resize(320, 2);
+  await renderOverlay(
+    <KiDialog open heading={heading} fullscreen="always" confirmLabel="Save">
+      {Array.from({ length: 20 }, (_, line) => (
+        <Text key={line}>Event form field {line + 1}</Text>
+      ))}
+    </KiDialog>,
+  );
+  const scroll = () => first(hosts('RCTScrollView'));
+  const headerFrame = header().parent;
+  const viewport = headerFrame?.parent;
+  if (!headerFrame || !viewport) throw new Error('Missing fullscreen layout');
+  await fireEvent(headerFrame, 'layout', layout(320, 176));
+  await fireEvent(viewport, 'layout', layout(320, 680));
+  await fireEvent.scroll(scroll(), { nativeEvent: { contentOffset: { x: 0, y: 460 } } });
+  expect(
+    scroll().queryAll((node) => node === screen.getByText('Event form field 20')),
+  ).toHaveLength(1);
+  expect(
+    scroll().queryAll((node) => node === action('Close') || node === action('Save')),
+  ).toHaveLength(0);
+
+  await fireEvent(viewport, 'layout', layout(320, 200));
+  expect(scroll().queryAll((node) => node === header())).toHaveLength(1);
+  expect(
+    scroll().queryAll((node) => node === action('Close') || node === action('Save')),
+  ).toHaveLength(2);
+
+  await fireEvent(viewport, 'layout', layout(320, 680));
+  expect(scroll().queryAll((node) => node === header())).toHaveLength(0);
 });
 
 it.each(['always', 'never'] as const)(
