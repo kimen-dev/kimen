@@ -414,65 +414,6 @@ test('[S1] the gate combines declarations for independently changed public value
   assert.match(output(rejected), /undeclared.*ki-button\/description/iu);
 });
 
-test('[S2] only the approved Select value accessor signature qualifies as a patch', async () => {
-  const protectedBaseline = JSON.parse(await readFile(bootstrapBaselinePath, 'utf8'));
-  const root = protectedBaseline.surface.packages[elementsPackage].modules['.'];
-  const before = aSurface();
-  before.packages[elementsPackage].modules = {
-    '.': { ...root, symbols: { KiSelect: root.symbols.KiSelect } },
-  };
-  const baseline = createPublicApiSnapshot(before);
-  const after = JSON.parse(JSON.stringify(before));
-  const symbol = after.packages[elementsPackage].modules['.'].symbols.KiSelect;
-  symbol.signature = `export declare class KiSelect {
-    label: string;
-    labelHint?: string;
-    placeholder: string;
-    size: KiSelectSize;
-    name?: string;
-    get value(): string;
-    set value(value: string);
-    disabled: boolean;
-    required: boolean;
-    helpText?: string;
-    errorText?: string;
-    customError?: string;
-    get validity(): ValidityState;
-    get validationMessage(): string;
-    get willValidate(): boolean;
-    checkValidity(): boolean;
-    reportValidity(): boolean;
-    setCustomValidity(message: string): void;
-    connectedCallback(): void;
-    componentDidLoad(): void;
-    disconnectedCallback(): void;
-    protected errorTextChanged(): void;
-    protected customErrorChanged(): void;
-    protected stateAttributeChanged(): void;
-    protected handleInvalid(): void;
-    formResetCallback(): void;
-    formDisabledCallback(disabled: boolean): void;
-    render(): any;
-}`;
-  const candidate = createPublicApiSnapshot(after);
-  const declaration = createPublicApiDeclaration({
-    baseline,
-    candidate,
-    release: 'patch',
-    reason: 'Retain the same readable and writable Select value type.',
-  });
-  const approved = evaluatePublicApiChange({ baseline, candidate, declarations: [declaration] });
-  assert.equal(approved.decision, 'passed', approved.reasons.join('\n'));
-  assert.equal(approved.release, 'patch');
-
-  symbol.signature = symbol.signature.replaceAll(
-    'set value(value: string)',
-    'set value(value: number)',
-  );
-  const incompatible = createPublicApiSnapshot(after);
-  assert.equal(classifyPublicApiChange({ baseline, candidate: incompatible }).release, 'major');
-});
-
 test('[S2] an unrelated MAJOR cannot cover a public delta declared as PATCH', () => {
   const baseline = createPublicApiSnapshot(aSurface());
   const property = aSurface();

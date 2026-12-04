@@ -9,11 +9,6 @@ const DECLARATION_SCHEMA_VERSION = 2;
 const SHA256_PATTERN = /^[0-9a-f]{64}$/u;
 const ACCEPTED_DECLARATION = Symbol('accepted public API declaration');
 const ELEMENTS_PACKAGE = '@kimen/elements';
-// Lot I4 keeps the string read/write contract of KiSelect.value through a
-// Stencil accessor and removes its internal watcher. Bind the patch floor to
-// the exact protected-baseline and candidate signatures for that root export.
-const SELECT_VALUE_ACCESSOR_SHA256 =
-  '9a616677e6bd255d697f8d228b4e07813b468032cd71b46efff2b291d505b9ef';
 const SEMVER_PATTERN =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 const PACKAGE_KEYS = new Set([
@@ -650,18 +645,11 @@ function compareModules(
           packageName === ELEMENTS_PACKAGE &&
           (subpath === './loader' || subpath === './components') &&
           (symbol === 'Components' || symbol === 'JSX');
-        const sameSelectValueContract =
-          packageName === ELEMENTS_PACKAGE &&
-          subpath === '.' &&
-          symbol === 'KiSelect' &&
-          canonicalJsonSha256({ before: beforeSymbols[symbol], after: afterSymbols[symbol] }) ===
-            SELECT_VALUE_ACCESSOR_SHA256;
-        const release = sameSelectValueContract
-          ? 'patch'
-          : (released ??
-            (generatedNamespace && !historical
-              ? namespaceRelease(symbol, beforeSymbols[symbol], afterSymbols[symbol])
-              : 'major'));
+        const release =
+          released ??
+          (generatedNamespace && !historical
+            ? namespaceRelease(symbol, beforeSymbols[symbol], afterSymbols[symbol])
+            : 'major');
         // Keep the historical ledger's fingerprint after a candidate ships.
         const bindingRelease = generatedNamespace && historical ? 'major' : undefined;
         addChange(release, symbolPath, 'signature', packageName, { bindingRelease });
