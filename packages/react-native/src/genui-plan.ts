@@ -13,6 +13,7 @@ import {
   toDiagnostic,
 } from '#kimen-shared/catalog-prepare';
 import type { ComponentType } from 'react';
+import { nativeSlotMode } from './genui-slots.js';
 import { nativeGenUiMap } from './generated/genui-map.js';
 import type { Catalog, CatalogEntry, UiSpec, UiSpecNode } from '../../catalog/src/validate.js';
 import type { PreflightOptions, RenderDiagnostic } from '../../catalog/src/prepare.js';
@@ -108,9 +109,28 @@ function nativeNodeGuard(catalog: Catalog, icons: ReadonlySet<string>) {
         }
       }
     }
-    for (const slot of Object.keys(node.slots ?? {})) {
-      if (!Object.hasOwn(native.slots, slot))
+    for (const [slot, children] of Object.entries(node.slots ?? {})) {
+      if (!Object.hasOwn(native.slots, slot)) {
         reject('unsupported-native-slot', `.slots.${slot}`, slot);
+        continue;
+      }
+      const mode = nativeSlotMode(tag, slot);
+      if (mode === undefined || mode === 'view-text') continue;
+      children.forEach((child, index) => {
+        if (
+          typeof child === 'string'
+            ? mode !== 'text-only'
+            : mode === 'single-element'
+              ? index > 0
+              : mode === 'text-only' || !mode.includes(child.component)
+        ) {
+          reject(
+            'unsupported-native-slot-content',
+            `.slots.${slot}[${String(index)}]`,
+            typeof child === 'string' ? child : child.component,
+          );
+        }
+      });
     }
     for (const name of Object.keys(nativeBindings(node, entry, parent))) {
       if (!Object.hasOwn(native.events, name)) reject('unsupported-native-event', '.action', name);

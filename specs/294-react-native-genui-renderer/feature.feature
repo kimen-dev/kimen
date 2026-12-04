@@ -39,3 +39,12 @@ Feature: Native generative UI renderer
       Given an accessible button named "Pay now" bound to "submit-order"
       When the person activates the button through its accessibility action
       Then the application receives one "submit-order" report
+
+  Rule: Native slots accept only content their views can display
+
+    # S6
+    Scenario: A slot displays supported text and rejects unsupported children
+      Given the application can display dialog and Markdown content
+      When the application submits dialog footer text and a Markdown slot containing a badge in separate specs
+      Then the dialog displays its footer text
+      And the Markdown spec is rejected with a diagnostic at the badge's slot position

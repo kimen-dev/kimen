@@ -28,6 +28,7 @@ import type {
 } from '../../catalog/src/prepare.js';
 import type { Catalog, UiSpecNode } from '../../catalog/src/validate.js';
 import { controlledFields, nativeBindings, nativeEntry, nativeSpecGuard } from './genui-plan.js';
+import { nativeSlotMode } from './genui-slots.js';
 import { cancelNavigationFor } from './navigation.js';
 import { useThemeContext } from './theme-context.js';
 
@@ -198,17 +199,6 @@ function StreamSurface({ state, channels }: { state: StreamState; channels: Acti
 }
 
 type Scalar = boolean | number | string;
-const viewTextSlots: Readonly<Record<string, readonly string[]>> = {
-  'ki-stack': [''],
-  'ki-button': ['start', 'end'],
-  'ki-link': ['end'],
-  'ki-grid': [''],
-  'ki-carousel-item': [''],
-  'ki-alert': ['actions', 'icon'],
-  'ki-drawer': ['', 'footer'],
-  'ki-input': ['action'],
-};
-
 function SlotText({ children }: { children: string }) {
   const {
     value: { typography, tokens },
@@ -302,7 +292,7 @@ function Surface({
     for (const [slot, children] of Object.entries(node.slots ?? {})) {
       const name = native.slots[slot];
       if (name === undefined) continue;
-      const wrapText = viewTextSlots[node.component]?.includes(slot) ?? false;
+      const wrapText = nativeSlotMode(node.component, slot) === 'view-text';
       const content = children.map((child, index): ReactNode => {
         if (typeof child === 'string')
           return wrapText ? <SlotText key={index}>{child}</SlotText> : child;
