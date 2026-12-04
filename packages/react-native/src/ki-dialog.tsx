@@ -47,6 +47,7 @@ export function KiDialog(props: KiDialogProps) {
   const full = usesFullscreen(fullscreen, width < compactWidth);
   const [dismissed, setDismissed] = useState<(() => void) | undefined>();
   const activeOpening = useRef<number | undefined>(undefined);
+  const announcedOpening = useRef(0);
   const { close, open, openingId } = useOverlayDismissal<KiDialogCloseReason>(
     requested,
     (reason, fromProp) => {
@@ -68,7 +69,8 @@ export function KiDialog(props: KiDialogProps) {
   useLayoutEffect(() => {
     if (!open) {
       activeOpening.current = undefined;
-    } else if (activeOpening.current !== openingId) {
+    } else if (announcedOpening.current !== openingId) {
+      announcedOpening.current = openingId;
       activeOpening.current = openingId;
       onKiOpen?.({ openingId });
     }

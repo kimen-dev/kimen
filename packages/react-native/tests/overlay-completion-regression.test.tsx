@@ -54,6 +54,22 @@ it('S15 S19 completes an unpresented opening without taking the next iOS dismiss
   expect(restore).toHaveBeenCalledTimes(1);
 });
 
+it('S19 does not announce a closing dialog again when the host changes its callback', async () => {
+  const first = jest.fn();
+  const next = jest.fn();
+  const view = await renderOverlay(<KiDialog heading="Archive report" open onKiOpen={first} />);
+  expect(first).toHaveBeenCalledWith({ openingId: 1 });
+
+  await view.rerender(
+    overlayTheme(<KiDialog heading="Archive report" open={false} onKiOpen={next} />),
+  );
+  expect(next).not.toHaveBeenCalled();
+
+  await view.rerender(overlayTheme(<KiDialog heading="Archive report" open onKiOpen={next} />));
+  expect(next).toHaveBeenCalledTimes(1);
+  expect(next).toHaveBeenCalledWith({ openingId: 2 });
+});
+
 it('S19 reports A by opening ID and saves B once when reopened during motion', async () => {
   jest.useFakeTimers();
   jest.replaceProperty(Platform, 'OS', 'ios');
