@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import type { OverlayFocusRestoration } from './overlay-focus.js';
+import { nativePresentations } from './overlay-presentation-queue.js';
 
 interface OverlayAttempt {
   id: number;
@@ -35,20 +36,23 @@ export function useOverlayDismissal<Reason>(
 
   const close = useCallback(
     (reason: Reason, fromProp = false) => {
-      if (active.current !== attempt || requesting.current) return;
-      requesting.current = true;
-      try {
-        if (onClose(reason, fromProp, attempt) === false) return;
+      if (requesting.current) return;
+      nativePresentations.run(() => {
         if (active.current !== attempt) return;
-        active.current = undefined;
-        setPresentation({
-          open: false,
-          attempt,
-          restoration: { openingId: attempt.id, restoreFocus },
-        });
-      } finally {
-        requesting.current = false;
-      }
+        requesting.current = true;
+        try {
+          if (onClose(reason, fromProp, attempt) === false) return;
+          if (active.current !== attempt) return;
+          active.current = undefined;
+          setPresentation({
+            open: false,
+            attempt,
+            restoration: { openingId: attempt.id, restoreFocus },
+          });
+        } finally {
+          requesting.current = false;
+        }
+      });
     },
     [attempt, onClose, restoreFocus],
   );

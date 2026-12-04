@@ -246,7 +246,7 @@ export function KiDrawer(props: KiDrawerProps) {
           attempt.openingId = attempt.id;
         }}
         interactive={open}
-        focusReady={open}
+        focusReady={open && requested}
         label={heading}
         onEscape={() => {
           dismiss('escape');

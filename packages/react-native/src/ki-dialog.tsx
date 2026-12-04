@@ -9,6 +9,7 @@ import { OverlayAction, OverlayContent } from './overlay-content.js';
 import { useOverlayDismissal } from './overlay-dismissal.js';
 import { KeyedOverlayModal } from './overlay-keyed-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
+import { nativePresentations } from './overlay-presentation-queue.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type {
@@ -127,7 +128,9 @@ export function KiDialog(props: KiDialogProps) {
       color={ink}
       maxWidth={maxActionWidth}
       onPress={() => {
-        if (isCurrent() && attempt.openingId !== undefined) onKiConfirm?.();
+        nativePresentations.run(() => {
+          if (isCurrent() && attempt.openingId !== undefined) onKiConfirm?.();
+        });
       }}
     />
   );
@@ -138,7 +141,7 @@ export function KiDialog(props: KiDialogProps) {
       presentationId={attempt.id}
       onShow={announce}
       interactive={open}
-      focusReady={open}
+      focusReady={open && requested}
       label={heading}
       onEscape={() => {
         closeOpening('escape');

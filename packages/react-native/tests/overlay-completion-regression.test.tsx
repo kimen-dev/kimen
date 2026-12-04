@@ -11,7 +11,13 @@ import { tokens as alertMaterial } from '@kimen/react-native/theme/material3/ki-
 import { tokens as dialogMaterial } from '@kimen/react-native/theme/material3/ki-dialog';
 import { tokens as alert } from '@kimen/react-native/theme/onmars/ki-alert';
 import { tokens as dialog } from '@kimen/react-native/theme/onmars/ki-dialog';
-import { action, modal, modalContainer, overlayTests } from './overlay-support.js';
+import {
+  action,
+  mockJavaScriptAnimations,
+  modal,
+  modalContainer,
+  overlayTests,
+} from './overlay-support.js';
 
 const { renderOverlay, overlayTheme } = overlayTests(
   [alert, alertMaterial],
@@ -42,10 +48,30 @@ it('S19 does not announce a native dialog until it receives onShow', async () =>
   expect(confirm).toHaveBeenCalledTimes(1);
 });
 
+it('S19 finishes announcing an opening before draining actions from onShow', async () => {
+  const events: string[] = [];
+  await renderOverlay(
+    <KiDialog
+      heading="Archive"
+      open
+      confirmLabel="Apply"
+      onKiOpen={() => {
+        events.push('open');
+        confirm();
+        events.push('announced');
+      }}
+      onKiConfirm={() => events.push('confirm')}
+    />,
+  );
+  const confirm = action('Apply').props.onAccessibilityTap as () => void;
+  await fireEvent(modal(), 'show');
+  expect(events).toEqual(['open', 'announced', 'confirm']);
+});
+
 it.each([false, true])(
-  'S8 restores a lone iOS opening when onShow is late (after a frame: %s)',
-  async (afterFrame) => {
-    jest.useFakeTimers();
+  'S8 restores a lone iOS opening without entering an exiting modal (motion: %s)',
+  async (motion) => {
+    const timing = mockJavaScriptAnimations();
     jest.replaceProperty(Platform, 'OS', 'ios');
     const restore = jest.fn();
     const opened = jest.fn();
@@ -61,13 +87,18 @@ it.each([false, true])(
         restoreFocus={restore}
       />
     );
-    const view = await renderOverlay(sample(true));
+    const settings = { motion };
+    const view = await renderOverlay(sample(true), settings);
     const show = modal().props.onShow as () => void;
     const dismiss = modal().props.onDismiss as () => void;
-    await view.rerender(overlayTheme(sample(false)));
-    if (afterFrame) await act(() => jest.advanceTimersByTimeAsync(17));
+    await view.rerender(overlayTheme(sample(false), settings));
+    if (motion) expect(modalContainer().props.accessibilityElementsHidden).toBe(true);
+    await act(() => jest.advanceTimersByTimeAsync(17));
 
     await act(show);
+    expect(initialFocus).not.toHaveBeenCalled();
+    const exitDuration = timing.mock.lastCall?.[1].duration ?? 0;
+    await act(() => jest.advanceTimersByTimeAsync(exitDuration + 17));
     await act(dismiss);
     await act(dismiss);
     expect(restore).toHaveBeenCalledTimes(1);
