@@ -1,10 +1,11 @@
+import type { KiPaginationProps } from '@kimen/react-native/ki-pagination';
 import type { KiSwitchProps } from '@kimen/react-native/ki-switch';
 import { KiTableContent } from '@kimen/react-native/ki-table';
 import type { KiTableContentProps } from '@kimen/react-native/ki-table';
-import { useKimenTheme } from '@kimen/react-native/theme';
+import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
 import type { NativeComponentTag } from '@kimen/react-native/theme';
 import { createElement, useRef, useState } from 'react';
-import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
+import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import type { PressableProps } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -55,6 +56,8 @@ function paint(node: Fixture, key: number): ReactNode {
     case 'ki-checkbox':
     case 'ki-switch':
       return <CheckedExample key={key} node={node} />;
+    case 'ki-pagination':
+      return <PaginationExample key={key} node={node} />;
     case 'table':
       return <KiTableContent key={key} {...(node.props as unknown as KiTableContentProps)} />;
     case 'svg':
@@ -81,6 +84,11 @@ function paint(node: Fixture, key: number): ReactNode {
         </View>
       );
     default:
+      if (
+        hasValueEvent(node.tag) &&
+        (Object.hasOwn(node.props, 'value') || node.tag === 'ki-radio-group')
+      )
+        return <ValueExample key={key} node={node} event={valueEvents[node.tag]} />;
       return nativeExample(node, key);
   }
 }
@@ -186,10 +194,17 @@ function Media({ node }: { readonly node: FixtureNode }) {
   );
 }
 
-const modalExamples = new Set(['ki-dialog', 'ki-drawer']);
+type ValueEvent = 'onChange' | 'onInput' | 'onKiChange';
+type ValueEvents = {
+  [Tag in keyof typeof components]?: Extract<
+    keyof ComponentProps<(typeof components)[Tag]>,
+    ValueEvent
+  >;
+};
+type FixtureValue = string | string[] | number | undefined;
 
-// Echo the native value event for fixtures whose authored state is controlled.
-const valueEvents: Readonly<Partial<Record<string, string>>> = {
+// Each event name is checked against the component that emits it.
+const valueEvents = {
   'ki-combobox': 'onChange',
   'ki-date-picker': 'onInput',
   'ki-input': 'onInput',
@@ -204,7 +219,65 @@ const valueEvents: Readonly<Partial<Record<string, string>>> = {
   'ki-textarea': 'onInput',
   'ki-time-input': 'onInput',
   'ki-time-slot-picker': 'onKiChange',
-};
+} satisfies ValueEvents;
+
+function hasValueEvent(tag: string): tag is keyof typeof valueEvents {
+  return Object.hasOwn(valueEvents, tag);
+}
+
+function fixtureValue(value: unknown): FixtureValue {
+  if (typeof value === 'string' || typeof value === 'number') return value;
+  if (Array.isArray(value) && value.every((item) => typeof item === 'string')) return value;
+  return undefined;
+}
+
+function destinationPage(href: unknown): number | undefined {
+  if (typeof href !== 'string') return undefined;
+  const page = Number(/^\?page=([1-9]\d*)$/u.exec(href)?.[1]);
+  return Number.isSafeInteger(page) ? page : undefined;
+}
+
+function PaginationExample({ node }: { readonly node: FixtureNode }) {
+  const theme = useKimenTheme();
+  const authoredCurrent = node.children.find(
+    (child): child is FixtureNode => typeof child !== 'string' && child.props['current'] === true,
+  );
+  const initialPage = typeof node.props['page'] === 'number' ? node.props['page'] : undefined;
+  const initialShown = typeof node.props['shown'] === 'number' ? node.props['shown'] : undefined;
+  const total = typeof node.props['total'] === 'number' ? node.props['total'] : undefined;
+  const [page, setPage] = useState(
+    initialPage ?? destinationPage(authoredCurrent?.props['href']) ?? 1,
+  );
+  const [shown, setShown] = useState(initialShown);
+  const controls: Pick<KiPaginationProps, 'page' | 'shown' | 'onKiPageChange' | 'onKiLoadMore'> = {
+    page,
+    shown,
+    onKiPageChange: ({ page: next }) => setPage(next),
+    onKiLoadMore: () => {
+      if (total !== undefined && initialShown !== undefined)
+        setShown((previous) => Math.min(total, (previous ?? 0) + Math.max(1, initialShown)));
+    },
+  };
+  const children = node.children.map((child) =>
+    typeof child !== 'string' && child.tag === 'ki-button' && Object.hasOwn(child.props, 'href')
+      ? {
+          ...child,
+          props: { ...child.props, current: destinationPage(child.props['href']) === page },
+        }
+      : child,
+  );
+  return (
+    <KimenThemeProvider
+      theme={() => theme}
+      onNavigate={(href) => {
+        const next = destinationPage(href);
+        if (next !== undefined) setPage(next);
+      }}
+    >
+      {nativeExample({ ...node, children }, 0, controls)}
+    </KimenThemeProvider>
+  );
+}
 
 function CheckedExample({ node }: { readonly node: FixtureNode }) {
   const [checked, setChecked] = useState(node.props['checked'] === true);
@@ -215,36 +288,82 @@ function CheckedExample({ node }: { readonly node: FixtureNode }) {
   return <>{nativeExample(node, 0, control)}</>;
 }
 
-function ValueExample({ node, event }: { readonly node: FixtureNode; readonly event: string }) {
-  const [value, setValue] = useState(node.props['value']);
+function ValueExample({ node, event }: { readonly node: FixtureNode; readonly event: ValueEvent }) {
+  const [value, setValue] = useState(() => fixtureValue(node.props['value']));
   return (
     <>
       {nativeExample(node, 0, {
         value,
-        [event]: (detail: { readonly value: unknown }) => setValue(detail.value),
+        [event]: (detail: { readonly value: FixtureValue }) => setValue(detail.value),
+      })}
+    </>
+  );
+}
+
+function OverlayExample({ node }: { readonly node: FixtureNode }) {
+  const [open, setOpen] = useState(node.props['open'] === true);
+  const [pageSelected, setPageSelected] = useState(false);
+  const [status, setStatus] = useState<string>();
+  const openerRef = useRef<ComponentRef<typeof Pressable>>(null);
+  const close = () => setOpen(false);
+  const finish = (message: string) => {
+    setStatus(message);
+    close();
+  };
+  const drawerActions: Record<string, () => void> = {
+    Cancel: close,
+    Save: close,
+    Email: () => finish(copy.drawerEmail),
+    'Copy link': () => {
+      void writeClipboard(copy.drawerDemoLink).then(
+        () => finish(copy.drawerLinkCopied),
+        () => finish(copy.drawerLinkFailed),
+      );
+    },
+  };
+  const footer = node.slots['footer']?.map((item, index) => {
+    if (typeof item !== 'string' && item.tag === 'ki-button') {
+      const action =
+        drawerActions[item.children.filter((text) => typeof text === 'string').join(' ')];
+      if (action) return nativeExample(item, index, { onClick: action });
+    }
+    return paint(item, index);
+  });
+  return (
+    <>
+      {node.tag === 'ki-drawer' && node.props['modal'] === false && (
+        <Action
+          label={copy.drawerPageAction}
+          selected={pageSelected}
+          onPress={() => setPageSelected((selected) => !selected)}
+        />
+      )}
+      <Action
+        label={copy.open}
+        onPress={() => {
+          setStatus(undefined);
+          setOpen(true);
+        }}
+        ref={openerRef}
+      />
+      {status && (
+        <View accessibilityLiveRegion="polite">
+          <GalleryText>{status}</GalleryText>
+        </View>
+      )}
+      {nativeExample(node, 0, {
+        ...(node.tag === 'ki-dialog' ? dialogFooter(node, close) : { footer }),
+        open,
+        openerRef,
+        onKiClose: close,
+        onKiConfirm: close,
       })}
     </>
   );
 }
 
 export function Example({ node }: { readonly node: FixtureNode }) {
-  const [open, setOpen] = useState(false);
-  const openerRef = useRef<ComponentRef<typeof Pressable>>(null);
-  if (modalExamples.has(node.tag)) {
-    const close = () => setOpen(false);
-    return (
-      <>
-        <Action label={copy.open} onPress={() => setOpen(true)} ref={openerRef} />
-        {nativeExample(node, 0, {
-          ...(node.tag === 'ki-dialog' ? dialogFooter(node, close) : {}),
-          open,
-          openerRef,
-          onKiClose: close,
-          onKiConfirm: close,
-        })}
-      </>
-    );
-  }
+  if (node.tag === 'ki-dialog' || node.tag === 'ki-drawer') return <OverlayExample node={node} />;
   if (node.tag === 'ki-popover' || node.tag === 'ki-menu') {
     const slot = node.tag === 'ki-menu' ? 'anchor' : 'for';
     const props = { ...node.props };
@@ -255,8 +374,5 @@ export function Example({ node }: { readonly node: FixtureNode }) {
       node.slots[slot] ? {} : { [slot]: <FixtureTrigger label={copy.open} /> },
     );
   }
-  const valueEvent = valueEvents[node.tag];
-  if (valueEvent && (Object.hasOwn(node.props, 'value') || node.tag === 'ki-radio-group'))
-    return <ValueExample node={node} event={valueEvent} />;
   return <>{paint(node, 0)}</>;
 }

@@ -27,26 +27,36 @@ Open **Device checklist** and mark a check only after observing the result on yo
 
 ## Review right-to-left layout
 
-By default, the gallery follows the phone's language direction. To check both directions on the same phone, leave the project in Expo Go and stop Metro. From the gallery directory start it again with the direction you want, then scan the new QR code.
+On iOS, Expo Go may open in LTR even when the phone uses an RTL language. Automatic direction depends on Expo Go's supported localizations. Use the explicit launch commands for device verification on iOS and Android. [Expo SDK 58 RTL guide](https://docs.expo.dev/guides/localization/#rtl-support)
+
+From the gallery directory, start Metro in RTL mode, scan the QR code, and open `ki-breadcrumb`. The items should begin on the right, with separators pointing left.
 
 ```sh
 KIMEN_GALLERY_DIRECTION=rtl npx expo start --go
 ```
 
-Search for `ki-breadcrumb`. The items should begin on the right, and their separators should point left. To compare, leave the project and restart Metro with `KIMEN_GALLERY_DIRECTION=ltr npx expo start --go`. The items should begin on the left and their separators should point right. Repeat on iOS and Android.
+Leave the gallery in Expo Go and stop Metro. Launch again in LTR mode and scan the new QR code. The items should begin on the left, with separators pointing right. Record both directions on each platform.
+
+```sh
+KIMEN_GALLERY_DIRECTION=ltr npx expo start --go
+```
+
+## Review non-modal drawer focus
+
+On iOS with VoiceOver and Android with TalkBack, open `ki-drawer` on its first state. Focus and activate **Next state**. The **Non-modal drawer** should already be open, with screen-reader focus still on **Next state**. Move to **Page action** and activate it. The action should become selected while the drawer stays open. Record each result under `103-ki-drawer S19` in the device checklist.
 
 ## Review image fixtures
 
 On iOS and Android, open `ki-image`. **Square crop** fills its square with the hills image. **Whole image** shows the entire wide image inside the square. **Source refused** shows the fallback. Expo Go loads the hills PNG from the Metro server used for the QR code.
 
-If the authored artwork changes, regenerate the private PNG from the same source.
+If the authored artwork changes, regenerate the private PNG from the gallery directory.
 
 ```sh
-rsvg-convert packages/elements/src/components/ki-image/fixtures/hills.svg   -o tools/react-native-gallery/assets/hills.png
+rsvg-convert ../../packages/elements/src/components/ki-image/fixtures/hills.svg -o assets/hills.png
 ```
 
 ## Update the gallery
 
 `pnpm exec nx build @kimen/react-native-gallery` regenerates the index, fixtures, and import registry. Theme choices come from the native package's exported theme entries. Component pages use the native manifest and the existing per-component visual galleries. The generator projects portable states and slots onto their native contracts. It imports the existing chart data and projects fixture tables to `KiTableContent`. Browser setup steps such as simulated pointer hover and focus are exercised through native interaction where applicable.
 
-Run `pnpm exec nx test @kimen/react-native-gallery` for the Jest and React Native Testing Library smoke tests, and `pnpm exec nx typecheck @kimen/react-native-gallery` for the standalone typecheck. The smoke tests render each component page with every registered theme and both schemes, and check inventory coverage independently from page generation.
+Run `pnpm exec nx test @kimen/react-native-gallery` for the Jest and React Native Testing Library smoke tests, and `pnpm exec nx typecheck @kimen/react-native-gallery` for the standalone typecheck. The smoke tests visit every state with every registered theme and both schemes, verify the mounted example against its generated fixture data, and check inventory coverage against the native manifest.

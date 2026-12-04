@@ -20,6 +20,11 @@ export const copy = {
   previous: 'Previous state',
   next: 'Next state',
   open: 'Open example',
+  drawerEmail: 'Email demo prepared for this incident.',
+  drawerDemoLink: 'https://example.com/incidents/demo',
+  drawerLinkCopied: 'Incident link copied.',
+  drawerLinkFailed: 'Could not copy the incident link.',
+  drawerPageAction: 'Page action',
   state: (index: number, total: number) => `State ${index + 1} of ${total}`,
   completion: (done: number, total: number) => `${done} of ${total} checked`,
 };

@@ -178,6 +178,17 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       }
       if (tag === 'br') return '\n';
       if (tag === 'button') return trigger(attributes['aria-label'] ?? textOf(node));
+      if (subject === 'ki-pagination' && tag === 'a' && attributes.href)
+        return {
+          tag: 'ki-button',
+          props: {
+            href: attributes.href,
+            current: attributes['aria-current'] === 'page',
+            variant: 'quaternary',
+          },
+          children: [textOf(node)],
+          slots: {},
+        };
       if (tag === 'img' && attributes.src)
         return {
           tag: 'image',
