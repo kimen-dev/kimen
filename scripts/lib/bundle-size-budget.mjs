@@ -564,6 +564,15 @@ const TOOL_CALL_FORMS_MERGE_SHARED_DELTAS = {
   mcpServer: { gzip: 383, brotli: 154 },
 };
 
+// The textarea limit, conversation links and file previews affect both MCP
+// bundles. With bundled zlib, Apps measures 1,993,486 raw, 477,720 gzip
+// and 357,036 Brotli bytes. Server startup measures 4,436,628 raw,
+// 1,049,859 gzip and 758,390 Brotli bytes. Each revised cap has 64 B reserve.
+const TEXTAREA_CONVERSATION_FILE_SHARED_DELTAS = {
+  mcpApps: { raw: 1870, gzip: 533, brotli: 220 },
+  mcpServer: { raw: 2080, gzip: 540, brotli: 570 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -615,6 +624,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS,
     TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
+    TEXTAREA_CONVERSATION_FILE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
