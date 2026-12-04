@@ -50,3 +50,14 @@ test('S16: both initially open drawer variants expose authored content before en
     assert.ok(modal.querySelector('[part="footer"]:not([hidden]) slot[name="footer"]'));
   }
 });
+
+test('S16: initially open native disclosures deliver an open details element', async () => {
+  const { html } = await renderToString(
+    '<ki-details open summary="More"><p>Details body</p></ki-details><ki-reasoning open>Reasoning body</ki-reasoning>',
+    { fullDocument: false, removeUnusedStyles: false },
+  );
+  for (const tag of ['ki-details', 'ki-reasoning']) {
+    const host = createFragment(html).querySelector(tag);
+    assert.ok(host?.querySelector('template')?.content.querySelector('details[open]'), tag);
+  }
+});
