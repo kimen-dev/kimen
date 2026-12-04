@@ -5,6 +5,7 @@ import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 
 import { canonicalJsonSha256 } from '../lib/canonical-json.mjs';
+import { readPublishedElementsNamespaces } from '../lib/published-elements-namespaces.mjs';
 
 const subjectUrl = new URL('../lib/public-api.mjs', import.meta.url);
 const elementsPackage = '@kimen/elements';
@@ -765,6 +766,74 @@ test('[S10] bootstrap compares additive legacy class fields with their published
       release,
     );
   }
+});
+
+test('[S10] rejects a legacy class reverted to its bootstrap signature', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const bootstrap = JSON.parse(
+    readFileSync(new URL('../../changes/api/baselines/0.0.0.json', import.meta.url), 'utf8'),
+  );
+  const baseline = createPublicApiSnapshot(bootstrap.surface);
+  const releasedNamespaces = readPublishedElementsNamespaces();
+  const published = releasedNamespaces['.'].KiTextarea;
+  const legacy = bootstrap.surface.packages[elementsPackage].modules['.'].symbols.KiTextarea;
+  assert.match(published.signature, /checkValidity\(\)/u);
+  assert.doesNotMatch(legacy.signature, /checkValidity\(\)/u);
+
+  const result = classifyPublicApiChange({ baseline, candidate: baseline, releasedNamespaces });
+  assert.ok(
+    result.changes.some(
+      (change) =>
+        change.release === 'major' &&
+        change.path === 'packages.@kimen/elements.modules...symbols.KiTextarea',
+    ),
+  );
+});
+
+test('[S10] uses shipped event details for type changes and reversions to bootstrap', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const detail = (fields) => ({
+    kinds: ['type'],
+    signature: `interface CloseDetail {\n    ${fields}\n}`,
+  });
+  const original = detail('reason: string;');
+  const shipped = detail('reason: string;\n    openingId?: number;');
+  for (const subpath of ['.', './loader', './components']) {
+    const surface = aSurface({ elementsVersion: '0.0.0' });
+    const module = {
+      target: './dist/index.js',
+      declaration: './dist/index.d.ts',
+      symbols: { CloseDetail: original },
+    };
+    const elements = surface.packages[elementsPackage];
+    elements.modules = subpath === './components' ? {} : { [subpath]: module };
+    const baseline = createPublicApiSnapshot(surface);
+    const releasedNamespaces = { [subpath]: { CloseDetail: shipped } };
+    for (const [candidateDetail, expected] of [
+      [detail('reason: string;\n    openingId?: string;'), 'major'],
+      [original, 'major'],
+      [detail('reason: string;\n    openingId?: number;\n    extra?: string;'), 'minor'],
+    ]) {
+      elements.modules[subpath] = {
+        ...module,
+        symbols: { CloseDetail: candidateDetail },
+      };
+      const candidate = createPublicApiSnapshot(surface);
+      assert.equal(
+        classifyPublicApiChange({ baseline, candidate, releasedNamespaces }).release,
+        expected,
+        subpath,
+      );
+    }
+  }
+});
+
+test('[S10] reads event detail signatures from the protected release', () => {
+  const published = readPublishedElementsNamespaces();
+  assert.match(
+    published['./loader'].KiDialogCloseDetail.signature,
+    /interface KiDialogCloseDetail/u,
+  );
 });
 
 test('[S10] bootstrap classifies namespace edits against the latest published signature', async () => {

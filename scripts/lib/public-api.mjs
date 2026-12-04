@@ -556,6 +556,14 @@ function namespaceRelease(symbol, before, after) {
     : 'major';
 }
 
+function publishedSymbolRelease(subpath, symbol, before, after) {
+  if (isDeepStrictEqual(before, after)) return 'patch';
+  if (!after) return 'major';
+  if (hasCompatibleInterfaceAddition(before, after)) return 'minor';
+  if (subpath === '.') return hasCompatibleClassAddition(before, after) ? 'minor' : 'major';
+  return namespaceRelease(symbol, before, after);
+}
+
 function compareModules(
   before,
   after,
@@ -568,19 +576,20 @@ function compareModules(
 ) {
   const beforeModules = assertRecord(before ?? {}, `${path.join('.')} baseline`);
   const afterModules = assertRecord(after ?? {}, `${path.join('.')} candidate`);
-  const { '.': publishedRoot, ...publishedNamespaces } =
+  const published =
     historical && packageName === ELEMENTS_PACKAGE ? (releasedNamespaces ?? {}) : {};
   const subpaths = new Set([
     ...Object.keys(beforeModules),
     ...Object.keys(afterModules),
-    ...Object.keys(publishedNamespaces),
+    ...Object.keys(published).filter((subpath) => subpath !== '.'),
   ]);
   for (const subpath of subpaths) {
     const modulePath = [...path, subpath];
+    const publishedSymbols = published[subpath] ?? {};
     const publishedChanges = new Map(
-      Object.entries(publishedNamespaces[subpath] ?? {}).map(([symbol, entry]) => [
+      Object.entries(publishedSymbols).map(([symbol, entry]) => [
         symbol,
-        namespaceRelease(symbol, entry, afterModules[subpath]?.symbols?.[symbol]),
+        publishedSymbolRelease(subpath, symbol, entry, afterModules[subpath]?.symbols?.[symbol]),
       ]),
     );
     if (!Object.hasOwn(afterModules, subpath)) {
@@ -601,7 +610,7 @@ function compareModules(
           removals.push({
             path: symbolPath.join('.'),
             packageName,
-            entry: publishedNamespaces[subpath]?.[symbol],
+            entry: publishedSymbols[symbol],
           });
         }
       }
@@ -636,8 +645,11 @@ function compareModules(
       const released = publishedChanges.get(symbol);
       if (!hasSymbol) {
         addChange('major', symbolPath, 'removed', packageName);
-        if (hadSymbol)
-          removals.push({ path: symbolPath.join('.'), packageName, entry: beforeSymbols[symbol] });
+        removals.push({
+          path: symbolPath.join('.'),
+          packageName,
+          entry: publishedSymbols[symbol] ?? beforeSymbols[symbol],
+        });
       } else if (!hadSymbol) {
         addChange(released === 'major' ? 'major' : 'minor', symbolPath, 'added', packageName, {
           bindingRelease: 'minor',
@@ -656,20 +668,17 @@ function compareModules(
         const additiveClass =
           packageName === ELEMENTS_PACKAGE &&
           subpath === '.' &&
-          hasCompatibleClassAddition(
-            publishedRoot?.[symbol] ?? beforeSymbols[symbol],
-            afterSymbols[symbol],
-          );
-        const release =
-          released ??
-          (additiveInterface || additiveClass
+          hasCompatibleClassAddition(beforeSymbols[symbol], afterSymbols[symbol]);
+        const bootstrapRelease =
+          additiveInterface || additiveClass
             ? 'minor'
             : generatedNamespace && !historical
               ? namespaceRelease(symbol, beforeSymbols[symbol], afterSymbols[symbol])
-              : 'major');
-        // Keep the historical ledger's fingerprint after a candidate ships.
-        const bindingRelease =
-          (generatedNamespace || additiveClass) && historical ? 'major' : undefined;
+              : 'major';
+        const release = released ?? bootstrapRelease;
+        // Published compatibility determines the release. Ledger fingerprints
+        // still describe the delta from bootstrap, including optional interfaces.
+        const bindingRelease = historical ? (additiveInterface ? 'minor' : 'major') : undefined;
         addChange(release, symbolPath, 'signature', packageName, { bindingRelease });
       }
     }
