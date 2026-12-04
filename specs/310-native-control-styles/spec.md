@@ -24,6 +24,8 @@ region's minimum target. For a switch use `input[type="checkbox"][role="switch"]
 For a filter, put the input and its immediately following label inside
 `span[data-ki-chip-filter]` and associate them through `for` and `id`. The
 wrapper keeps the focus target on the chip when the row wraps.
+Put native radio group labels directly in a `fieldset` to stack the options
+with the registered radio group's gap. Standalone choice labels flow inline.
 
 A field may sit in a `div[data-ki-field]` with a direct `label`, the control,
 and optional `data-ki-description` and `data-ki-error` elements. The wrapper
@@ -83,6 +85,7 @@ Feature: Kimen styling for native form controls and chips
     When the reader changes the active choices
     Then the appearance communicates each checked and unchecked state
     And a disabled choice stays unavailable
+    And radio options in a fieldset stack with the group spacing
 
   # S4
   Scenario: Keyboard focus is visible in a narrow form

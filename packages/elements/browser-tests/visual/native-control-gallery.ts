@@ -68,8 +68,11 @@ const gallery = {
       '<ki-checkbox checked>Checked</ki-checkbox> <ki-checkbox disabled size="sm">Disabled</ki-checkbox>',
     ),
     pair(
-      choice('radio', 'Grid', 'checked') + choice('radio', 'List'),
-      '<ki-radio-group value="grid" orientation="horizontal" label-hidden><ki-radio value="grid">Grid</ki-radio><ki-radio value="list">List</ki-radio></ki-radio-group>',
+      `<fieldset class="comparison-radio" aria-label="View">
+        ${choice('radio', 'Grid', 'name="view" value="grid" checked')}
+        ${choice('radio', 'List', 'name="view" value="list"')}
+      </fieldset>`,
+      '<ki-radio-group value="grid" label="View" label-hidden><ki-radio value="grid">Grid</ki-radio><ki-radio value="list">List</ki-radio></ki-radio-group>',
     ),
     pair(
       [
@@ -85,6 +88,7 @@ const gallery = {
     style.textContent = `${nativeControlCss}
       .comparison-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ki-space-xl); }
       .comparison-row > div { min-inline-size: 0; }
+      .comparison-radio { border: 0; margin: 0; min-inline-size: 0; padding: 0; }
       .comparison-row ki-input { display: block; }
       /* Stretch the select to the column while keeping its label gap. */
       .comparison-row ki-select { display: grid; }

@@ -21,6 +21,7 @@ Feature: Kimen styling for native form controls and chips
     When the reader changes the active choices
     Then the appearance communicates each checked and unchecked state
     And a disabled choice stays unavailable
+    And radio options in a fieldset stack with the group spacing
 
   # S4
   Scenario: Keyboard focus is visible in a narrow form

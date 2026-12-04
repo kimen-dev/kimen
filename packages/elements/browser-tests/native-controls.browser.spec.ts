@@ -3,6 +3,7 @@ import coreCss from '@kimen/tokens/css/core?raw';
 import checkboxTokens from '@kimen/tokens/css/ki-checkbox?raw';
 import chipTokens from '@kimen/tokens/css/ki-chip?raw';
 import inputTokens from '@kimen/tokens/css/ki-input?raw';
+import radioGroupTokens from '@kimen/tokens/css/ki-radio-group?raw';
 import radioTokens from '@kimen/tokens/css/ki-radio?raw';
 import selectTokens from '@kimen/tokens/css/ki-select?raw';
 import switchTokens from '@kimen/tokens/css/ki-switch?raw';
@@ -14,6 +15,8 @@ import { commands } from 'vitest/browser';
 import { defineCustomElement as defineChip } from '../dist/components/ki-chip.js';
 import { defineCustomElement as defineInput } from '../dist/components/ki-input.js';
 import { defineCustomElement as defineOption } from '../dist/components/ki-option.js';
+import { defineCustomElement as defineRadioGroup } from '../dist/components/ki-radio-group.js';
+import { defineCustomElement as defineRadio } from '../dist/components/ki-radio.js';
 import { defineCustomElement as defineSelect } from '../dist/components/ki-select.js';
 import { defineCustomElement as defineSwitch } from '../dist/components/ki-switch.js';
 import { defineCustomElement as defineTextarea } from '../dist/components/ki-textarea.js';
@@ -42,6 +45,7 @@ const staticCss = [
   checkboxTokens,
   chipTokens,
   inputTokens,
+  radioGroupTokens,
   radioTokens,
   selectTokens,
   switchTokens,
@@ -289,6 +293,26 @@ it.each(['checkbox', 'radio', 'switch'] as const)(
     }
   },
 );
+
+it('S3 stacks fieldset radios with the registered group spacing', async () => {
+  defineRadioGroup();
+  defineRadio();
+  const region = mount(`${nativeControlsForm}
+    <ki-radio-group label="View" value="grid" label-hidden>
+      <ki-radio value="grid">Grid</ki-radio><ki-radio value="list">List</ki-radio>
+    </ki-radio-group>`);
+  const group = select(region, 'ki-radio-group');
+  const first = select(group, 'ki-radio:first-child');
+  const second = select(group, 'ki-radio:last-child');
+  await expect.poll(() => Boolean(first.shadowRoot?.querySelector('[part="control"]'))).toBe(true);
+  const grid = select(region, 'label:has(> #grid)').getBoundingClientRect();
+  const list = select(region, 'label:has(> #list)').getBoundingClientRect();
+  const referenceGap = second.getBoundingClientRect().top - first.getBoundingClientRect().bottom;
+  const nativeGap = list.top - grid.bottom;
+  expect(Math.abs(list.left - grid.left)).toBeLessThanOrEqual(1);
+  expect(nativeGap).toBeGreaterThan(0);
+  expect(Math.abs(nativeGap - referenceGap)).toBeLessThanOrEqual(1);
+});
 
 it.each(themeCases.filter(({ contrast }) => contrast === 'default'))(
   'S3 $theme $scheme matches the registered switch track, thumb, well and check',

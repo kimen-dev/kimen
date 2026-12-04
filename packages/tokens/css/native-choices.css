@@ -168,6 +168,15 @@ label[data-ki-choice]:has(+ :where(label[data-ki-choice]:not([hidden]))) {
   margin-inline-end: var(--ki-checkbox-group-gap, var(--ki-spacing-action-gap));
 }
 
+label[data-ki-choice="radio"]:where(fieldset > :not([hidden])) {
+  display: flex;
+  margin-inline-end: 0;
+}
+
+label[data-ki-choice="radio"]:where(fieldset > label[data-ki-choice="radio"]:not([hidden]) ~ :not([hidden])) {
+  margin-block-start: var(--ki-radio-group-gap, var(--ki-layout-spacing-sm));
+}
+
 label[data-ki-choice="checkbox"] > input[type="checkbox"]:has(+ [data-ki-indicator]),
 label[data-ki-choice="radio"] > input[type="radio"]:has(+ [data-ki-indicator]),
 label[data-ki-choice="switch"] > input[type="checkbox"][role="switch"]:has(+ [data-ki-indicator]) {
