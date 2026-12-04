@@ -269,6 +269,7 @@ it('S6 S7 S9 the first Shift+Tab reaches a footer action added as the dialog ope
     .toBe(true);
   const footer = part(dialog, 'footer');
   const record = Object.assign(document.createElement('button'), {
+    autofocus: true,
     slot: 'footer',
     tabIndex: 0,
     textContent: 'Record',
@@ -283,6 +284,7 @@ it('S6 S7 S9 the first Shift+Tab reaches a footer action added as the dialog ope
 
     expect(part(dialog, 'dialog').matches(':modal')).toBe(true);
     expect.soft(footer.hidden).toBe(false);
+    expect.soft(document.activeElement).toBe(record);
     const close = dismiss().element() as HTMLElement;
     close.focus();
     expect(hasShadowFocus(close)).toBe(true);
@@ -292,6 +294,30 @@ it('S6 S7 S9 the first Shift+Tab reaches a footer action added as the dialog ope
     frame.mockRestore();
     for (const callback of heldFrames) requestAnimationFrame(callback);
   }
+});
+
+it('S7 S9 Shift+Tab reaches the last body control after the footer action loses its slot', async () => {
+  const dialog = mount('always');
+  const notes = Object.assign(document.createElement('input'), { tabIndex: 0 });
+  notes.setAttribute('aria-label', 'Notes');
+  const record = Object.assign(document.createElement('button'), {
+    slot: 'footer',
+    tabIndex: 0,
+    textContent: 'Record',
+  });
+  dialog.append(notes, record);
+  await openDialog();
+  await expect.element(page.getByRole('button', { name: 'Record' })).toBeVisible();
+
+  record.slot = 'unmatched';
+  expect(record.assignedSlot).toBeNull();
+  await expect.poll(() => part(dialog, 'footer').hidden).toBe(true);
+
+  const close = dismiss().element() as HTMLElement;
+  close.focus();
+  expect(hasShadowFocus(close)).toBe(true);
+  await userEvent.tab({ shift: true });
+  expect(document.activeElement).toBe(notes);
 });
 
 it.each(['hidden', 'inert'])(

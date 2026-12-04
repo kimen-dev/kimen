@@ -1,8 +1,12 @@
 import { overlayParent } from '../../utils/overlay-dismissal';
 import { shadowFocusTarget } from '../../utils/shadow-focus';
 
-export function resolveEntryFocusTarget(host: HTMLElement, bodyFirst = false): HTMLElement | null {
-  const focusable = resolveFocusableTargets(host, bodyFirst);
+export function resolveEntryFocusTarget(
+  host: HTMLElement,
+  dialog: HTMLDialogElement,
+  bodyFirst = false,
+): HTMLElement | null {
+  const focusable = resolveFocusableTargets(host, dialog, bodyFirst);
   const chosen = focusable.find(hasAutofocus) ?? focusable[0] ?? null;
   if (!chosen) {
     return null;
@@ -22,15 +26,19 @@ export function resolveEntryFocusTarget(host: HTMLElement, bodyFirst = false): H
  * Native `<dialog>` traps Tab across these; this set is what the
  * boundary-wrap and the entry assist operate on.
  */
-export function resolveFocusableTargets(host: HTMLElement, bodyFirst = false): HTMLElement[] {
+export function resolveFocusableTargets(
+  host: HTMLElement,
+  dialog: HTMLDialogElement,
+  bodyFirst = false,
+): HTMLElement[] {
   const targets: HTMLElement[] = [];
   const footer: HTMLElement[] = [];
   for (const el of host.querySelectorAll<HTMLElement>('*')) {
     if (isDisabledOrHidden(el)) {
       continue;
     }
-    const control = isNativeFocusable(el) ? el : shadowFocusTarget(el);
-    if (control && !hasHiddenOrInertAncestor(control, host)) {
+    const control = shadowFocusTarget(el) ?? (isNativeFocusable(el) ? el : null);
+    if (control && reachesVisibleDialog(control, dialog)) {
       const inFooter = bodyFirst && el.closest('[slot="footer"]')?.parentElement === host;
       (inFooter ? footer : targets).push(el);
     }
@@ -38,9 +46,11 @@ export function resolveFocusableTargets(host: HTMLElement, bodyFirst = false): H
   return targets.concat(footer);
 }
 
-function hasHiddenOrInertAncestor(element: Element, host: HTMLElement): boolean {
-  for (let node: Element | null = element; node && node !== host; node = overlayParent(node)) {
-    if (node.matches('[hidden], [inert]')) return true;
+function reachesVisibleDialog(element: Element, dialog: HTMLDialogElement): boolean {
+  // A light-DOM child can stay under the host after it loses its slot.
+  for (let node: Element | null = element; node; node = overlayParent(node)) {
+    if (node.matches('[hidden], [inert]')) return false;
+    if (node === dialog) return true;
   }
   return false;
 }

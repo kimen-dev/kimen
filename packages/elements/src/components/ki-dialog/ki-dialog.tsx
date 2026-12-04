@@ -464,7 +464,7 @@ export class KiDialog {
 
     const close = this.dialog.querySelector<HTMLButtonElement>('button[data-close]');
     const confirm = this.dialog.querySelector<HTMLElement>('[data-confirm]:defined');
-    const targets = resolveFocusableTargets(this.host, Boolean(close ?? confirm));
+    const targets = resolveFocusableTargets(this.host, this.dialog, Boolean(close ?? confirm));
     // Measure before the browser resolves the next stop for this keystroke.
     if (this.body && this.syncBodyTabStop()) {
       targets.unshift(this.body);
@@ -594,7 +594,7 @@ export class KiDialog {
       }
       const fullscreen = dialog.hasAttribute('data-fullscreen');
       const confirm = dialog.querySelector<HTMLElement>('[data-confirm]:defined');
-      const target = resolveEntryFocusTarget(this.host, fullscreen || Boolean(confirm));
+      const target = resolveEntryFocusTarget(this.host, dialog, fullscreen || Boolean(confirm));
       const fallback = confirm ?? dialog.querySelector<HTMLButtonElement>('button[data-close]');
       if (!target && fallback) {
         // Slotted custom fields may still be upgrading. Give them the entry window.
