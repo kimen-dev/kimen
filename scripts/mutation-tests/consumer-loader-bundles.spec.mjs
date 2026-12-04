@@ -8,6 +8,7 @@ import {
   bundleFile,
   bundleLoaderApplications,
   LOADER_APPLICATION,
+  LOADER_PROBE_APPLICATION,
   LOADER_BUNDLERS,
   LOADER_PAGE,
   loaderBundleEvidence,
@@ -44,7 +45,8 @@ function loaderOutputs(entry, ...buttonChunks) {
 const passing = {
   bundler: 'vite',
   engine: 'webkit',
-  observation: { hydrated: true, shadowButtonRendered: true },
+  observation: { hydrated: true, shadowButtonRendered: true, startupPageEmpty: true },
+  startupRequested: ['assets/index-a.js'],
   requested: ['index.html', 'assets/index-a.js', 'assets/ki-button.entry-b.js'],
   blocked: new Set(),
   errors: [],
@@ -78,7 +80,7 @@ describe('consumer loader bundles', () => {
     const fake = (name) => async () => ({
       build: async (options) => {
         calls.push([name, options]);
-        expect(await readFile(join(application, 'main.js'), 'utf8')).toBe(LOADER_APPLICATION);
+        expect(await readFile(join(application, 'main.js'), 'utf8')).toBe(LOADER_PROBE_APPLICATION);
         return { metafile: { outputs: {} } };
       },
     });
@@ -233,8 +235,14 @@ describe('consumer loader bundles', () => {
   });
 });
 
-// A Playwright stand-in: `goto` sends each context's script through its routes.
-function fakePlaywright({ scripts, observation, launchError = null, waitError = false }) {
+// A Playwright stand-in with separate startup and component-mount requests.
+function fakePlaywright({
+  scripts,
+  observation,
+  launchError = null,
+  waitError = false,
+  startupCount = 2,
+}) {
   const state = {
     closedBrowser: false,
     closedContexts: 0,
@@ -258,36 +266,48 @@ function fakePlaywright({ scripts, observation, launchError = null, waitError = 
           on: (name, listener) => listeners.set(name, listener),
           goto: async (url, options) => {
             context.goto = { url, options };
-            for (const step of script) {
-              if (step.webSocket) {
-                await context.sockets[0].handler({
-                  url: () => step.webSocket,
-                  close: async ({ code }) => state.aborted.push(`ws:${String(code)}`),
-                });
-              } else if (step.pageError) {
-                listeners.get('pageerror')(new Error(step.pageError));
-              } else if (step.console) {
-                listeners.get('console')({
-                  type: () => step.console[0],
-                  text: () => step.console[1],
-                });
-              } else {
-                await context.routes[0].handler({
-                  request: () => ({ url: () => step }),
-                  abort: async (reason) => state.aborted.push(`${reason}:${step}`),
-                  fulfill: async ({ body, contentType, status }) =>
-                    state.fulfilled.push({ url: step, body: String(body), contentType, status }),
-                });
-              }
-            }
+            await routeSteps(script.slice(0, startupCount));
+          },
+          waitForLoadState: async (stateName) => {
+            context.loadState = stateName;
           },
           waitForFunction: async (predicate, argument, options) => {
             context.wait = { argument, options, predicate: typeof predicate };
-            if (waitError) throw new Error('timed out');
+            if (waitError && context.mounted) throw new Error('timed out');
           },
-          evaluate: async () => observation,
+          evaluate: async () => {
+            if (context.mounted) return observation;
+            context.mounted = true;
+            await routeSteps(script.slice(startupCount));
+            return true;
+          },
         }),
       };
+
+      async function routeSteps(steps) {
+        for (const step of steps) {
+          if (step.webSocket) {
+            await context.sockets[0].handler({
+              url: () => step.webSocket,
+              close: async ({ code }) => state.aborted.push(`ws:${String(code)}`),
+            });
+          } else if (step.pageError) {
+            listeners.get('pageerror')(new Error(step.pageError));
+          } else if (step.console) {
+            listeners.get('console')({
+              type: () => step.console[0],
+              text: () => step.console[1],
+            });
+          } else {
+            await context.routes[0].handler({
+              request: () => ({ url: () => step }),
+              abort: async (reason) => state.aborted.push(`${reason}:${step}`),
+              fulfill: async ({ body, contentType, status }) =>
+                state.fulfilled.push({ url: step, body: String(body), contentType, status }),
+            });
+          }
+        }
+      }
     },
     close: async () => {
       state.closedBrowser = true;
@@ -388,7 +408,11 @@ describe('the loader bundle browser check', () => {
       { serviceWorkers: 'block' },
     ]);
     for (const context of fake.state.contexts) {
-      expect(context.goto).toEqual({ url: `${origin}/`, options: { waitUntil: 'load' } });
+      expect(context.goto).toEqual({
+        url: `${origin}/`,
+        options: { waitUntil: 'load', timeout: 1234 },
+      });
+      expect(context.loadState).toBe('networkidle');
       expect(context.wait).toEqual({
         argument: null,
         options: { timeout: 1234 },

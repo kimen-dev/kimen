@@ -262,21 +262,27 @@ test('S3: the packed consumer rejects code for an undisplayed component in both 
   });
 });
 
-test('S3: both packed loader bundles reject a button implementation downloaded at startup', async (t) => {
-  const fixture = await createConsumerFixture(t, { preloadButton: true });
-  const { verify, ...options } = await packConsumerCandidate(fixture);
-  await assert.rejects(runPackedConsumer(options, { verify }), (error) => {
-    for (const bundler of ['esbuild', 'vite']) {
-      const line = error.message
-        .split('\n')
-        .find((entry) => entry.includes(`the ${bundler} bundle`));
-      assert.ok(line, error.message);
-      const evidence = JSON.parse(line.slice(line.indexOf('{')));
-      assert.equal(evidence.componentChunkLoaded, true);
-      assert.equal(evidence.shadowButtonRendered, true);
-      assert.deepEqual(evidence.pageErrors, []);
-      assert.ok(evidence.startupImplementation.length > 0, line);
-    }
-    return true;
+for (const [imports, preloadButton] of [
+  ['static', true],
+  ['dynamic', 'dynamic'],
+]) {
+  test(`S3: both packed loader bundles reject a button fetched by ${imports} startup imports`, async (t) => {
+    const fixture = await createConsumerFixture(t, { preloadButton });
+    const { verify, ...options } = await packConsumerCandidate(fixture);
+    await assert.rejects(runPackedConsumer(options, { verify }), (error) => {
+      for (const bundler of ['esbuild', 'vite']) {
+        const line = error.message
+          .split('\n')
+          .find((entry) => entry.includes(`the ${bundler} bundle`));
+        assert.ok(line, error.message);
+        const evidence = JSON.parse(line.slice(line.indexOf('{')));
+        assert.equal(evidence.componentChunkLoaded, true);
+        assert.equal(evidence.shadowButtonRendered, true);
+        assert.deepEqual(evidence.pageErrors, []);
+        assert.ok(evidence.startupImplementation.length > 0, line);
+        assert.equal(evidence.startupPageEmpty, true);
+      }
+      return true;
+    });
   });
-});
+}

@@ -30,7 +30,7 @@ import {
 } from '../consumer-contract.mjs';
 import {
   bundleLoaderApplications,
-  LOADER_APPLICATION,
+  LOADER_PROBE_APPLICATION,
   loaderBundleEvidence,
 } from '../consumer-loader-bundles.mjs';
 import {
@@ -55,7 +55,7 @@ test('S3 esbuild and Vite identify the implementation in a symlinked workspace p
   await writeFixtureFile(consumerDirectory, foreign, 'globalThis.fixtureStarted = true;');
   for (const bundle of await bundleLoaderApplications({
     consumerDirectory,
-    source: `import "../${foreign}";\n${LOADER_APPLICATION}`,
+    source: `import "../${foreign}";\n${LOADER_PROBE_APPLICATION}`,
   })) {
     const requested = [...bundle.outputs]
       .filter(([, chunk]) => chunk.entry || chunk.buttonModules.length > 0)
@@ -65,14 +65,58 @@ test('S3 esbuild and Vite identify the implementation in a symlinked workspace p
         ...bundle,
         engine: 'chromium',
         requested,
+        startupRequested: [],
         blocked: [],
         errors: [],
-        observation: { hydrated: true, shadowButtonRendered: true },
+        observation: { hydrated: true, shadowButtonRendered: true, startupPageEmpty: true },
       }).componentChunkLoaded,
       true,
       bundle.bundler,
     );
   }
+});
+
+test('S3 both bundlers reject an implementation dynamically fetched before the button is mounted', async (t) => {
+  const fixture = await createConsumerFixture(t, { preloadButton: 'dynamic' });
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  await assert.rejects(
+    runPackedConsumer(options, {
+      verify,
+      runContract: (inputs) =>
+        executeConsumerContract(inputs, {
+          runBrowserSmoke: async () => ({}),
+          async runLoaderBundleSmoke({ bundles, engine }) {
+            for (const bundle of bundles) {
+              const implementation = [...bundle.outputs]
+                .filter(([, chunk]) => chunk.buttonModules.includes('ki-button2'))
+                .map(([file]) => file);
+              assert.ok(implementation.length > 0, bundle.bundler);
+              assert.throws(
+                () =>
+                  loaderBundleEvidence({
+                    ...bundle,
+                    engine,
+                    startupRequested: implementation,
+                    requested: [...bundle.outputs.keys()],
+                    blocked: [],
+                    errors: [],
+                    observation: {
+                      hydrated: true,
+                      shadowButtonRendered: true,
+                      startupPageEmpty: true,
+                    },
+                  }),
+                /"startupImplementation":\["[^"]+\.js"\]/u,
+                bundle.bundler,
+              );
+            }
+            throw new Error('dynamic startup import rejected by both bundlers');
+          },
+        }),
+    }),
+    /dynamic startup import rejected by both bundlers/u,
+  );
 });
 
 test('@spec:018-project-integrity-hardening S8 parses minified, re-exported, and dynamic ESM specifiers', () => {
@@ -650,8 +694,13 @@ test('S3 both bundlers detect an undisplayed dialog in the initial packed loader
                   bundler,
                   engine,
                   outputs,
-                  observation: { hydrated: true, shadowButtonRendered: true },
+                  observation: {
+                    hydrated: true,
+                    shadowButtonRendered: true,
+                    startupPageEmpty: true,
+                  },
                   requested,
+                  startupRequested: [],
                   blocked: [],
                   errors: [],
                 }),
@@ -681,20 +730,21 @@ test('S3 both bundlers reject a packed button implementation reached by startup 
           runBrowserSmoke: async () => ({}),
           async runLoaderBundleSmoke({ bundles, engine }) {
             for (const bundle of bundles) {
-              const requested = await readdir(bundle.directory, { recursive: true });
-              assert.ok(
-                requested.some((file) => /(?:^|\/)ki-button[.-].*\.js$/u.test(file)),
-                requested,
-              );
+              const requested = [...bundle.outputs.keys()];
               assert.throws(
                 () =>
                   loaderBundleEvidence({
                     ...bundle,
                     engine,
                     requested,
+                    startupRequested: [],
                     blocked: [],
                     errors: [],
-                    observation: { hydrated: true, shadowButtonRendered: true },
+                    observation: {
+                      hydrated: true,
+                      shadowButtonRendered: true,
+                      startupPageEmpty: true,
+                    },
                   }),
                 /"startupImplementation":\["[^"]+\.js"\]/u,
                 bundle.bundler,

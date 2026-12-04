@@ -14,12 +14,22 @@ const origin = 'https://loader.kimen.invalid';
 
 export const LOADER_BUNDLERS = Object.freeze(['esbuild', 'vite']);
 
-export const LOADER_APPLICATION = `import { defineCustomElements } from '@kimen/elements/loader';
+const LOADER_IMPORT = "import { defineCustomElements } from '@kimen/elements/loader';";
+const CREATE_BUTTON = `const button = document.createElement('ki-button');
+button.textContent = 'Continue';
+document.body.append(button);`;
+
+export const LOADER_APPLICATION = `${LOADER_IMPORT}
 
 defineCustomElements();
-const button = document.createElement('ki-button');
-button.textContent = 'Continue';
-document.body.append(button);
+${CREATE_BUTTON}
+`;
+
+export const LOADER_PROBE_APPLICATION = `${LOADER_IMPORT}
+await defineCustomElements();
+globalThis.kimenMountButton = () => {
+${CREATE_BUTTON}
+};
 `;
 
 // The page of the application and of its esbuild bundle (Vite writes its own).
@@ -88,7 +98,7 @@ async function classifyOutputs(raw, application, directory, consumerDirectory) {
   );
 }
 
-function startupChunks(outputs) {
+function startupChunks(outputs, observed = []) {
   const seen = new Set();
   function visit(path) {
     if (seen.has(path) || !outputs.has(path)) return;
@@ -98,6 +108,7 @@ function startupChunks(outputs) {
   for (const [path, { entry }] of outputs) {
     if (entry) visit(path);
   }
+  for (const path of observed) visit(path);
   return seen;
 }
 
@@ -187,7 +198,7 @@ const builders = {
  * bundle was written.
  */
 export async function bundleLoaderApplications(
-  { consumerDirectory, name = 'loader-application', source = LOADER_APPLICATION },
+  { consumerDirectory, name = 'loader-application', source = LOADER_PROBE_APPLICATION },
   { bundlers = workspaceBundlers() } = {},
 ) {
   const application = join(consumerDirectory, name);
@@ -250,6 +261,7 @@ export function loaderBundleEvidence({
   engine,
   observation,
   requested,
+  startupRequested,
   blocked,
   errors,
   outputs,
@@ -273,7 +285,9 @@ export function loaderBundleEvidence({
   const implementationChunks = [...outputs].flatMap(([file, { buttonModules }]) =>
     buttonModules.includes(implementation) ? [file] : [],
   );
-  const startupImplementation = implementationChunks.filter((file) => startup.has(file));
+  if (!Array.isArray(startupRequested)) fail(`the ${bundler} bundle has no startup observations`);
+  const startupReachable = startupChunks(outputs, startupRequested);
+  const startupImplementation = implementationChunks.filter((file) => startupReachable.has(file));
   const evidence = {
     bundler,
     engine,
@@ -286,6 +300,7 @@ export function loaderBundleEvidence({
   if (
     !evidence.componentChunkLoaded ||
     startup.size === 0 ||
+    observation.startupPageEmpty !== true ||
     startupImplementation.length > 0 ||
     !evidence.shadowButtonRendered ||
     !evidence.hydrated ||
@@ -295,7 +310,7 @@ export function loaderBundleEvidence({
     evidence.pageErrors.length > 0
   ) {
     fail(
-      `the ${bundler} bundle did not render ki-button from its chunk: ${JSON.stringify({ ...evidence, otherComponentChunks, otherComponents, startupImplementation })}`,
+      `the ${bundler} bundle did not render ki-button from its chunk: ${JSON.stringify({ ...evidence, otherComponentChunks, otherComponents, startupImplementation, startupPageEmpty: observation.startupPageEmpty === true })}`,
     );
   }
   return evidence;
@@ -326,66 +341,81 @@ export async function runLoaderBundleSmoke(
     const evidence = [];
     const failures = [];
     for (const { bundler, directory, outputs } of bundles) {
-      const context = await browser.newContext({ serviceWorkers: 'block' });
-      const requested = [];
-      const blocked = new Set();
-      const errors = [];
-      await context.routeWebSocket(/.*/u, async (webSocket) => {
-        blocked.add(webSocket.url());
-        await webSocket.close({ code: 1008, reason: 'the loader check blocks browser egress' });
-      });
-      await context.route('**/*', async (route) => {
-        const url = route.request().url();
-        const file = await bundleFile(directory, url);
-        if (file === null) {
-          blocked.add(url);
-          await route.abort('blockedbyclient');
-          return;
-        }
-        requested.push(relative(directory, file).split(sep).join('/'));
-        await route.fulfill({
-          body: await readFile(file),
-          contentType: CONTENT_TYPES.get(extname(file)),
-          status: 200,
-        });
-      });
-      const tab = await context.newPage();
-      tab.on('pageerror', (error) => errors.push(error.message));
-      tab.on('console', (message) => {
-        if (message.type() === 'error') errors.push(message.text());
-      });
-      await tab.goto(`${origin}/`, { waitUntil: 'load' });
-      await tab
-        .waitForFunction(
-          () =>
-            globalThis.document.querySelector('ki-button')?.shadowRoot?.querySelector('button') !=
-            null,
-          null,
-          { timeout },
-        )
-        .catch(() => undefined);
-      const observation = await tab.evaluate(() => {
-        const host = globalThis.document.querySelector('ki-button');
-        return {
-          hydrated: host?.classList.contains('hydrated') ?? false,
-          shadowButtonRendered: host?.shadowRoot?.querySelector('button') != null,
-        };
-      });
-      await context.close();
+      let context;
       try {
+        context = await browser.newContext({ serviceWorkers: 'block' });
+        const requested = [];
+        const blocked = new Set();
+        const errors = [];
+        await context.routeWebSocket(/.*/u, async (webSocket) => {
+          blocked.add(webSocket.url());
+          await webSocket.close({ code: 1008, reason: 'the loader check blocks browser egress' });
+        });
+        await context.route('**/*', async (route) => {
+          const url = route.request().url();
+          const file = await bundleFile(directory, url);
+          if (file === null) {
+            blocked.add(url);
+            await route.abort('blockedbyclient');
+            return;
+          }
+          requested.push(relative(directory, file).split(sep).join('/'));
+          await route.fulfill({
+            body: await readFile(file),
+            contentType: CONTENT_TYPES.get(extname(file)),
+            status: 200,
+          });
+        });
+        const tab = await context.newPage();
+        tab.on('pageerror', (error) => errors.push(error.message));
+        tab.on('console', (message) => {
+          if (message.type() === 'error') errors.push(message.text());
+        });
+        await tab.goto(`${origin}/`, { waitUntil: 'load', timeout });
+        await tab.waitForFunction(() => typeof globalThis.kimenMountButton === 'function', null, {
+          timeout,
+        });
+        // Start on an empty page and observe the requests from load, including
+        // dynamically imported modules. Mount only after that phase settles.
+        await tab.waitForLoadState('networkidle', { timeout });
+        const startupRequested = [...requested];
+        const startupPageEmpty = await tab.evaluate(() => {
+          const empty = globalThis.document.querySelector('ki-button') === null;
+          globalThis.kimenMountButton();
+          return empty;
+        });
+        await tab
+          .waitForFunction(
+            () =>
+              globalThis.document.querySelector('ki-button')?.shadowRoot?.querySelector('button') !=
+              null,
+            null,
+            { timeout },
+          )
+          .catch(() => undefined);
+        const observation = await tab.evaluate(() => {
+          const host = globalThis.document.querySelector('ki-button');
+          return {
+            hydrated: host?.classList.contains('hydrated') ?? false,
+            shadowButtonRendered: host?.shadowRoot?.querySelector('button') != null,
+          };
+        });
         evidence.push(
           loaderBundleEvidence({
             bundler,
             engine,
-            observation,
+            observation: { ...observation, startupPageEmpty },
             requested,
+            startupRequested,
             blocked,
             errors,
             outputs,
           }),
         );
       } catch (error) {
-        failures.push(error.message);
+        failures.push(`${bundler}: ${error.message}`);
+      } finally {
+        await context?.close();
       }
     }
     if (failures.length > 0) throw new Error(failures.join('\n'));

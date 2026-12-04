@@ -59,17 +59,34 @@ export function installButton(buttonStyles) {
 
 const elementsDeclaration = `export declare function defineCustomElement(): void;\n`;
 
-// The lazy loader as the package ships it: a static import of each
-// component bundle, which an application's bundler emits as a chunk.
-const elementsLoader = `
+const watchButton = `
+function watchButton() {
+  const observer = new MutationObserver(load);
+  function load() {
+    if (!document.querySelector('ki-button')) return;
+    observer.disconnect();
+    return import('../dist/ki-button.js').then(({ defineCustomElement }) => defineCustomElement());
+  }
+  observer.observe(document, { childList: true, subtree: true });
+  return load();
+}
+`;
+
+// Like the shipped loader, this waits for the component to enter the DOM.
+const elementsLoader = `${watchButton}
 export function defineCustomElements() {
-  return import('../dist/ki-button.js').then(({ defineCustomElement }) => defineCustomElement());
+  return watchButton();
 }
 `;
 
 const eagerButtonLoader = `
 import { defineCustomElement } from '../dist/ki-button2.js';
 globalThis.installedButtonImplementation = defineCustomElement;
+${elementsLoader}
+`;
+
+const eagerDynamicButtonLoader = `
+void import('../dist/ki-button2.js');
 ${elementsLoader}
 `;
 
@@ -80,21 +97,20 @@ export function defineCustomElement() {
 }
 `;
 
-const eagerDialogLoader = `
+const eagerDialogLoader = `${watchButton}
 export async function defineCustomElements() {
   const dialog = await import('../dist/ki-dialog.js');
   dialog.defineCustomElement();
-  const button = await import('../dist/ki-button.js');
-  button.defineCustomElement();
+  return watchButton();
 }
 `;
 
-const inlineDialogLoader = `
+const inlineDialogLoader = `${watchButton}
 import { defineCustomElement } from '../dist/ki-dialog.js';
 
 export function defineCustomElements() {
   defineCustomElement();
-  return import('../dist/ki-button.js').then((button) => button.defineCustomElement());
+  return watchButton();
 }
 `;
 
@@ -267,13 +283,15 @@ export async function createConsumerFixture(
     writeFixtureFile(
       fixture.elementsPackage,
       'loader/index.js',
-      preloadButton
-        ? eagerButtonLoader
-        : preloadDialog === 'inline'
-          ? inlineDialogLoader
-          : preloadDialog
-            ? eagerDialogLoader
-            : elementsLoader,
+      preloadButton === 'dynamic'
+        ? eagerDynamicButtonLoader
+        : preloadButton
+          ? eagerButtonLoader
+          : preloadDialog === 'inline'
+            ? inlineDialogLoader
+            : preloadDialog
+              ? eagerDialogLoader
+              : elementsLoader,
     ),
     ...(preloadDialog
       ? [
