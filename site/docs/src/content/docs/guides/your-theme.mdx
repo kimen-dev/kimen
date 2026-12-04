@@ -1,0 +1,171 @@
+---
+title: Your theme with Kimen
+description: Build an app-owned web theme with Kimen's public CSS tokens and verify it in your own suite.
+---
+
+Keep your theme stylesheet and fonts in your app’s repository. You can give
+Kimen components your own palette, typography, spacing and shape by assigning
+public tokens in CSS. The [token reference](/docs/tokens/reference/) lists
+published names, and each component page lists its styling properties.
+
+## Load and scope your CSS
+
+In a bundled app, load the core, the sheets for the tags you use, and the
+page stylesheet. The standalone example uses these four imports.
+
+```js setup
+import '@kimen/tokens/css/core';
+import '@kimen/tokens/css/ki-button';
+import '@kimen/tokens/css/ki-link';
+import '@kimen/tokens/css/base';
+```
+
+For a standalone page, register the two tags used below in the browser entry
+point. If your app already registers them, use its existing setup.
+
+```js setup
+import { defineCustomElement as defineButton } from '@kimen/elements/ki-button';
+import { defineCustomElement as defineLink } from '@kimen/elements/ki-link';
+
+defineButton();
+defineLink();
+```
+
+Use `:root` for your app’s default overrides. For a selectable theme, use
+`[data-ki-theme='my-brand']` and put `data-ki-theme="my-brand"` on `<html>`
+or on the region you want to theme.
+
+| Layer | What to set |
+| --- | --- |
+| Primitive and palette | Set published ramp steps or foundations when every alias that reads them should follow. The example changes `--ki-color-gray-50`. |
+| Semantic | Start here for system-wide roles such as surfaces, text, focus and typography. Assign each role the value you want across components. |
+| Component | Override a tag’s public token for a targeted change, such as `--ki-button-md-height`. Set it on the theme root for every button in that theme, or on an individual button for one instance. |
+
+### Try a theme
+
+The example defines its overrides in a `<style>` block. To keep them in a
+separate `theme.css` in your app, move the contents there and import that file
+after the Kimen sheets. You can also use `@kimen/tokens/css` in place of the
+core and per-tag sheets to load all tokens. Keep units on dimensions,
+including `0px` for zero when a token takes a length.
+
+```html
+<style>
+  [data-ki-theme='my-brand'] {
+    --ki-color-gray-50: #edf4f0;
+    --ki-surface-s0: light-dark(var(--ki-color-gray-50), #18241f);
+    --ki-text-high-em: light-dark(#142b22, #f0faf4);
+    --ki-typography-family-body: Georgia, serif;
+    --ki-button-md-height: 2.75rem;
+    --ki-contrast-more-outline-control: light-dark(#254537, #c0e0d0);
+    --ki-reduced-transparency-surface-primary-tint: light-dark(#dceee4, #304a3d);
+  }
+
+  .theme-panel {
+    background-color: var(--ki-surface-s0);
+    color: var(--ki-text-high-em);
+    font-family: var(--ki-typography-family-body);
+    padding: var(--ki-space-lg);
+  }
+
+  .theme-note {
+    background-color: var(--ki-surface-primary-tint);
+    border: var(--ki-outline-hairline-width) solid var(--ki-outline-control);
+    padding: var(--ki-space-sm);
+  }
+</style>
+
+<section class="theme-panel" data-ki-theme="my-brand" data-ki-density="compact">
+  <h2>Delivery options</h2>
+  <p class="theme-note">Standard shipping is available.</p>
+  <p><ki-link><a href="#delivery-details">Delivery details</a></ki-link></p>
+  <div data-ki-theme="my-brand" data-ki-density="default">
+    <p id="delivery-details">You can review your selection before continuing.</p>
+    <ki-button type="button">Continue</ki-button>
+  </div>
+</section>
+```
+
+## Understand the cascade
+
+Kimen declares token defaults on the document and on theme roots. Custom
+properties that refer to other tokens resolve where they are declared. Set
+upstream values on `:root` or the theme root so aliases resolve with your
+values there. A palette override on an ordinary descendant reaches direct
+readers of that token. An inherited semantic or component alias still carries
+its already-computed value. The per-tag defaults use zero specificity, so
+ordinary theme-root overrides also win against a later per-tag sheet.
+
+A nested `data-ki-theme` starts a fresh token context. Repeat
+`data-ki-theme="my-brand"` when the nested region should keep the brand. To
+vary a few values there, add a class and scope those overrides to the nested
+root. Select a different theme name for a region that needs its own tokens.
+Give each region an explicit surface if it needs to paint its own background.
+
+## Before components register
+
+`@kimen/tokens/css/base` paints the page from the active tokens even before
+components register. It also lays out supported unregistered group items and
+styles an authored link inside an unregistered `ki-link`, as in the example.
+Those fallback selectors stop matching as their tags are defined. For tags
+you own, ship fallback markup and CSS with the page. See
+[Your components with Kimen](/docs/guides/your-components/).
+
+## Color scheme and preferences
+
+- **Light and dark.** Set scheme-dependent colors with `light-dark(light, dark)`.
+  The token sheet follows the system by default. Set `data-ki-color-scheme="dark"`
+  or `"light"` on the document or a region to pin the scheme. Leave `color-scheme`
+  to the token sheet so a higher-specificity or later rule cannot override the switch.
+- **More contrast.** The system’s `prefers-contrast: more` or
+  `data-ki-contrast="more"` activates the mode. Override the public
+  `--ki-contrast-more-*` value for the role you want to change in that mode.
+- **Reduced transparency.** The system’s `prefers-reduced-transparency: reduce`,
+  `data-ki-transparency="reduce"`, or more contrast activates this mode. Give
+  `--ki-reduced-transparency-*` content fills opaque values in both schemes.
+  Kimen’s mode rules apply the mode values with `!important`. Put your
+  preferred values on the mode tokens themselves.
+- **Density.** `data-ki-density="compact"` tightens the region and `"touch"`
+  raises the minimum pointer target to 44 CSS px. Density inherits independently
+  of theme, so a nested theme keeps the nearest density. Use `"default"` on a
+  nested region to reset it, as in the example. Set `--ki-density-control-offset`
+  or `--ki-density-space-scale` on the density region to tune control heights
+  or spacing. Check pointer targets after changing either value.
+
+Put explicit contrast and transparency attributes on the document or a theme
+root. Nested theme roots follow those settings. The attributes turn modes on
+in addition to the person’s system preferences.
+
+## Fonts
+
+Serve your own font files and declare them with `@font-face` in the app.
+Assign the family with fallbacks to the appropriate public typography role,
+such as `--ki-typography-family-body`, `--ki-typography-family-heading`,
+`--ki-typography-family-display` or `--ki-typography-family-mono`. Test with
+and without the font loaded so labels and controls stay usable during loading.
+
+## Check the theme in your suite
+
+Run `kimen-tokens check-theme theme.css` with the installed `@kimen/tokens`
+version. It checks token names, value shapes, units and mode usage. Measure
+contrast on rendered UI in your browser suite.
+
+1. Render representative controls and content in both pinned schemes. Run
+   axe for text contrast and cover colors axe cannot measure with explicit
+   assertions. Check rendered text at 4.5:1 and meaningful UI boundaries,
+   focus rings and icons at 3:1 against their adjacent colors. Include the
+   hover, focus and selected states your app uses.
+2. Repeat with `data-ki-contrast="more"`. Use Kimen’s more-contrast targets
+   of 7:1 for neutral text, 4.5:1 for neutral control boundaries and 3:1 for
+   separators. Assert the colors after the cascade and alpha compositing.
+3. Test `data-ki-transparency="reduce"` separately and check the same content
+   fills under more contrast. Assert that the fills are opaque in both
+   schemes and that relevant surfaces drop their backdrop blur.
+
+## Coming soon: build from DTCG
+
+The supported route for a consumer-owned theme today is the CSS workflow above.
+
+## Coming soon: native themes
+
+This guide’s theme stylesheet applies to web components.

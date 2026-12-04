@@ -569,12 +569,64 @@ const TOOL_CALL_FORMS_MERGE_SHARED_DELTAS = {
   mcpServer: { gzip: 383, brotli: 154 },
 };
 
+// Lot I8. Measured from the complete bundles with bundled zlib. Each
+// delta raises an exceeded limit to measured bytes plus 64.
+const CONTROL_STATE_SHARED_DELTAS = {
+  mcpApps: { raw: 2562, brotli: 378 },
+  mcpAppsForm: { raw: 438 },
+  mcpServer: { raw: 2600, brotli: 361 },
+  pages: { button: 362, tenComponents: 284 },
+  fullSheetPages: { button: 492, tenComponents: 494 },
+};
+
+// Lot I8 review. Menu teardown and controlled input cancellation raised
+// the shared bundles and seven component entries. Updated ceilings are
+// measured bytes plus 64, using bundled zlib.
+const CONTROL_STATE_REVIEW_SHARED_DELTAS = {
+  mcpApps: { raw: 993, gzip: 289, brotli: 110 },
+  mcpAppsForm: { raw: 91 },
+  mcpServer: { raw: 993, brotli: 136 },
+};
+
+// Lot I8 browser follow-up. Checked-star keyboard and pointer handling raises
+// the full MCP bundle ceilings to measured bytes plus 64 with bundled zlib.
+const CONTROL_STATE_BROWSER_SHARED_DELTAS = {
+  mcpApps: { raw: 1175, gzip: 349, brotli: 115 },
+  mcpServer: { raw: 1175, gzip: 322, brotli: 260 },
+};
+
+// Lot I8 closing review. Popup ownership moves the exceeded page, MCP and
+// component ceilings to the bundled-zlib measurements plus 64 bytes.
+const CONTROL_STATE_OWNERSHIP_SHARED_DELTAS = {
+  mcpAppsForm: { raw: 183 },
+  mcpServer: { brotli: 235 },
+  pages: { tenComponents: 96 },
+  fullSheetPages: { tenComponents: 96 },
+};
+
+// Lot I8 merged with the forms, dialog and ToolCall changes. Only exceeded
+// ceilings rise to the combined bundled-zlib measurement plus 64 bytes.
+const CONTROL_STATE_MAIN_MERGE_SHARED_DELTAS = {
+  mcpApps: { gzip: 617, brotli: 237 },
+  mcpAppsForm: { raw: 787, gzip: 132 },
+  mcpServer: { gzip: 883 },
+  pages: { tenComponents: 211 },
+};
+
 // Spec 294 merged with I6a (#770), using bundled zlib. MCP Apps measures
 // 356,965 B Brotli, and MCP startup measures 1,049,396 B gzip.
 // Add room only for those overruns, with 64 B above each measurement.
 const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
   mcpApps: { brotli: 149 },
   mcpServer: { gzip: 77 },
+};
+
+// Lot I8 merged with the native GenUI renderer (#774), using bundled zlib.
+// MCP Apps measures 478,509 B gzip and 357,921 B Brotli; 64 B above each.
+const CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS = {
+  mcpApps: { gzip: 67, brotli: 116 },
+  // The «form» subset document measures 87,987 B gzip and 73,822 B Brotli.
+  mcpAppsForm: { gzip: 191, brotli: 259 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
@@ -629,7 +681,13 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS,
     TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
+    CONTROL_STATE_SHARED_DELTAS,
+    CONTROL_STATE_REVIEW_SHARED_DELTAS,
+    CONTROL_STATE_BROWSER_SHARED_DELTAS,
+    CONTROL_STATE_OWNERSHIP_SHARED_DELTAS,
+    CONTROL_STATE_MAIN_MERGE_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
+    CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

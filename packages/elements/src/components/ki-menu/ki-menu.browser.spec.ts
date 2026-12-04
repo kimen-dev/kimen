@@ -461,7 +461,7 @@ it('S14 exposes a named menu, groups and check states and passes axe', async () 
   const button = trigger().element();
   if (!(button instanceof HTMLButtonElement)) throw new Error('Missing native trigger');
   const host = fixture.querySelector('#actions');
-  expect(host?.getAttribute('aria-controls')).toBe(menu.id);
+  expect(host?.hasAttribute('aria-controls')).toBe(false);
   expect(host?.hasAttribute('aria-expanded')).toBe(false);
   await expect.element(button).toHaveAttribute('aria-haspopup', 'menu');
   await expect.element(button).toHaveAttribute('aria-expanded', 'true');

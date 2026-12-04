@@ -15,10 +15,11 @@ interface ExampleInput {
   modules: readonly string[];
   setupPath?: string;
   location?: ExampleLocation;
+  standalone?: boolean;
 }
 
 async function prepareExample(
-  { html, modules, setupPath }: ExampleInput,
+  { html, modules, setupPath, standalone }: ExampleInput,
   issues: string[],
 ): Promise<void> {
   const root = document.getElementById('kimen-doc-example');
@@ -29,12 +30,14 @@ async function prepareExample(
   const tags = new Set(
     [...authoredElements, ...root.querySelectorAll('*')].map(({ localName }) => localName),
   );
-  const style = document.createElement('style');
-  style.textContent = `${tokensCss}\n${baseCss}\n
+  if (!standalone) {
+    const style = document.createElement('style');
+    style.textContent = `${tokensCss}\n${baseCss}\n
     body { background: var(--ki-surface-s0); color: var(--ki-text-high-em);
       font-family: var(--ki-typography-family-body); }
     #kimen-doc-example { padding: var(--ki-space-10xl); }`;
-  document.head.append(style);
+    document.head.append(style);
+  }
 
   if (setupPath) {
     try {
@@ -45,23 +48,25 @@ async function prepareExample(
     }
   }
 
-  // show() creates these two components. The toaster guide calls out both registrations.
-  if (tags.has('ki-toaster')) {
-    tags.add('ki-toast');
-    tags.add('ki-button');
+  if (!standalone) {
+    // show() creates these two components. The toaster guide calls out both registrations.
+    if (tags.has('ki-toaster')) {
+      tags.add('ki-toast');
+      tags.add('ki-button');
+    }
+    await Promise.all([
+      defineWithDependencies(
+        [...tags].filter((tag) => contracts.get(tag)?.packageName === 'elements'),
+      ),
+      ...[...tags]
+        .filter((tag) => contracts.get(tag)?.packageName === 'animation')
+        .map(async (tag) => {
+          const load = sceneModules[`../../animation/dist/components/${tag}.js`];
+          if (!load) throw new Error(`Missing built module for <${tag}>`);
+          (await load()).defineCustomElement();
+        }),
+    ]);
   }
-  await Promise.all([
-    defineWithDependencies(
-      [...tags].filter((tag) => contracts.get(tag)?.packageName === 'elements'),
-    ),
-    ...[...tags]
-      .filter((tag) => contracts.get(tag)?.packageName === 'animation')
-      .map(async (tag) => {
-        const load = sceneModules[`../../animation/dist/components/${tag}.js`];
-        if (!load) throw new Error(`Missing built module for <${tag}>`);
-        (await load()).defineCustomElement();
-      }),
-  ]);
 
   // The parsed template stays inert. The registry supplies only the built constructor metadata.
   issues.push(

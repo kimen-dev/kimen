@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
 const snapshot = 'packages/elements/generated/public-api/index.json';
 
-/** Read the namespace reference from the newest stable release on protected main. */
+/** Read the generated namespaces and legacy classes from the newest stable release on main. */
 export function readPublishedElementsNamespaces(root = workspace) {
   const git = (...args) =>
     execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
@@ -38,7 +38,7 @@ export function readPublishedElementsNamespaces(root = workspace) {
   if (elements?.version !== version) {
     throw new Error(`The elements API snapshot at ${tag} does not match release ${version}`);
   }
-  return Object.fromEntries(
+  const namespaces = Object.fromEntries(
     ['./loader', './components'].map((entry) => {
       const { Components, JSX } = elements.modules?.[entry]?.symbols ?? {};
       if (!Components?.signature || !JSX?.signature) {
@@ -47,4 +47,8 @@ export function readPublishedElementsNamespaces(root = workspace) {
       return [entry, { Components, JSX }];
     }),
   );
+  const rootClasses = Object.entries(elements.modules?.['.']?.symbols ?? {}).filter(([, symbol]) =>
+    symbol.signature.startsWith('export declare class '),
+  );
+  return { ...namespaces, '.': Object.fromEntries(rootClasses) };
 }

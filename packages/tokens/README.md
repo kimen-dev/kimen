@@ -407,6 +407,10 @@ for a separately hosted Roboto file.
 
 ## Theme authoring
 
+Follow [Your theme with Kimen](https://kimen.dev/docs/guides/your-theme/) to
+set up and test a theme in your app. See [Your components with Kimen](https://kimen.dev/docs/guides/your-components/)
+to make your own elements use the same public tokens.
+
 Give dimensions a unit, including zero (`0px`), and use keywords such as
 `auto` where the token allows them. Components use tokens in `calc()`, and
 `calc(8px - 0)` is invalid, so the browser silently drops the declaration

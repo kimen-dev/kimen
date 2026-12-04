@@ -91,7 +91,7 @@ it.each([
   ['./ki-avatar', 3_746, 1_675],
   ['./ki-indicator', 2_637, 1_200],
   ['./ki-status', 2_682, 1_300],
-  ['./ki-checkbox', 6_127, 2_450],
+  ['./ki-checkbox', 6_279, 2_553],
   ['./ki-number-input', 10_684, 4_300],
   ['./ki-radio-group', 7_221, 2_725],
   ['./ki-switch', 5_924, 2_425],
@@ -108,10 +108,11 @@ it.each([
   },
 );
 
-it('keeps disclosure-specific code out of the production button import', async () => {
+it('ships the native expanded state without browser panel relationship code', async () => {
   const { bundleNativeEntry } = await import('./size.mjs');
   const { text } = bundleNativeEntry('./ki-button').outputFiles[0];
-  expect(text.match(/\b(?:disclosure|expanded)\b/u)?.[0]).toBeUndefined();
+  expect(text).toContain('expanded');
+  expect(text).not.toMatch(/\b(?:ariaControlsElements|aria-controls)\b/u);
 });
 
 it('bundles Toast dismissal without the Icon Button component', async () => {
