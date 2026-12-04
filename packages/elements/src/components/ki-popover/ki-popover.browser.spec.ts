@@ -185,6 +185,21 @@ it('S8 flips above a bottom-edge trigger and keeps the arrow on the facing edge'
   );
 });
 
+it('S8 flips an open popover when its anchor moves without resizing', async () => {
+  const { trigger } = await mount();
+  const anchor = required(fixture, '#filters');
+  anchor.style.cssText = 'position:fixed;inset-block-start:48px;inset-inline-start:48px';
+  await trigger.click();
+  await expect.element(dialog()).toBeVisible();
+  await expect.poll(() => surface().getAttribute('data-side')).toBe('bottom');
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const height = anchor.getBoundingClientRect().height;
+  anchor.style.insetBlockStart = `${String(window.innerHeight - height - 1)}px`;
+  await expect.poll(() => surface().getAttribute('data-side')).toBe('top');
+  expect(anchor.getBoundingClientRect().height).toBe(height);
+  expect(surface().getBoundingClientRect().bottom).toBeLessThan(anchor.getBoundingClientRect().top);
+});
+
 it('S9 follows an override of the semantic surface', async () => {
   document.documentElement.style.setProperty('--ki-surface-raised', 'rgb(240, 246, 252)');
   const { trigger } = await mount();

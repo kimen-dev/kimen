@@ -671,6 +671,52 @@ describe('ki-select in a real browser', () => {
     },
   );
 
+  it('S32 flips an open managed list after a sibling expands without scrolling', async () => {
+    await page.viewport(480, 520);
+    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+    try {
+      const el = await mountSelect('value="es"');
+      const control = trigger(el);
+      const popup = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+      if (!popup) throw new Error('missing listbox');
+      popup.style.setProperty('position-anchor', 'auto');
+      popup.style.setProperty('position-area', 'none');
+      const pane = document.createElement('section');
+      pane.style.cssText = 'position:fixed;inset:24px 96px 0;overflow:hidden';
+      const banner = document.createElement('div');
+      banner.style.blockSize = '24px';
+      el.before(pane);
+      pane.append(banner, el);
+
+      control.focus({ preventScroll: true });
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      const initial = control.getBoundingClientRect();
+      await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(initial.bottom);
+      // Let the initial size observation finish before the position-only shift.
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const shift = window.innerHeight - initial.bottom - 12;
+      banner.style.blockSize = `${String(24 + shift)}px`;
+      const moved = control.getBoundingClientRect();
+      expect(moved.top - initial.top).toBeCloseTo(shift);
+      expect(moved.width).toBe(initial.width);
+      expect(moved.height).toBe(initial.height);
+      expect(pane.scrollTop).toBe(0);
+
+      await expect
+        .poll(() => {
+          const box = popup.getBoundingClientRect();
+          return popup.matches(':popover-open') && box.bottom < moved.top && box.top >= 0;
+        })
+        .toBe(true);
+      await userEvent.keyboard('{Enter}');
+      expect(el.value).toBe('fr');
+    } finally {
+      supports.mockRestore();
+      cleanup();
+      await page.viewport(414, 896);
+    }
+  });
+
   it('S11 S12 exposes combobox and listbox roles in the real accessibility path', async () => {
     const el = await mountSelect('value="fr"');
 

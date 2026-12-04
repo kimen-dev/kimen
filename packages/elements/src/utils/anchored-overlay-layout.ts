@@ -126,9 +126,46 @@ export function trackOverlayPosition(
   detached: () => void,
 ): () => void {
   let frame: number | undefined;
+  let movement: IntersectionObserver | undefined;
+
+  // A root fitted to the trigger turns motion into an intersection change,
+  // including reflow that leaves the trigger, panel and viewport sizes intact.
+  function watchMovement(bounds = trigger.getBoundingClientRect(), threshold = 1): void {
+    movement?.disconnect();
+    const root = trigger.ownerDocument;
+    const { clientWidth, clientHeight } = root.documentElement;
+    const rootMargin = [
+      -bounds.top,
+      bounds.right - clientWidth,
+      bounds.bottom - clientHeight,
+      -bounds.left,
+    ]
+      .map((inset) => `${String(inset)}px`)
+      .join(' ');
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry || observer !== movement) return;
+        const { x, y } = entry.boundingClientRect;
+        if (x !== bounds.x || y !== bounds.y) {
+          schedule();
+        } else if (threshold === 0 && entry.intersectionRatio > 0) {
+          watchMovement();
+        } else if (threshold === 1 && entry.intersectionRatio < 1) {
+          // A clipped trigger can start below a full intersection. Use its
+          // actual ratio, or wait for visibility if it is entirely clipped.
+          watchMovement(bounds, entry.intersectionRatio);
+        }
+      },
+      threshold === 0 ? { root, threshold: Number.EPSILON } : { root, rootMargin, threshold },
+    );
+    movement = observer;
+    observer.observe(trigger);
+  }
+
   function schedule(): void {
     frame ??= view.requestAnimationFrame(() => {
       frame = undefined;
+      watchMovement();
       update();
     });
   }
@@ -157,6 +194,7 @@ export function trackOverlayPosition(
       return;
     }
     watchAncestors();
+    watchMovement();
     update();
   });
 
@@ -184,8 +222,11 @@ export function trackOverlayPosition(
   }
 
   watchAncestors();
+  watchMovement();
   return () => {
     unwatchAncestors();
+    movement?.disconnect();
+    movement = undefined;
     sizes.disconnect();
     view.removeEventListener('resize', schedule);
     view.removeEventListener('scroll', schedule, true);
