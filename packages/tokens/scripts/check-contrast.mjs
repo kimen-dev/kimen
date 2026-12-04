@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { selectScheme } from './theme-stylesheet.mjs';
+import { themeRegistry } from '../style-dictionary.config.mjs';
 
 const MIN_RATIO = 4.5;
 // WCAG 1.4.11: a non-text UI graphic needs only 3:1, not the 4.5:1 text bar.
@@ -28,17 +29,13 @@ const NON_TEXT_RATING_INKS = new Set([
 // A theme is the default stylesheet plus, for an opt-in theme, the stylesheet of
 // its overrides loaded after it — exactly what a consumer page loads.
 const DEFAULT_STYLESHEET = new URL('../dist/css/tokens.css', import.meta.url);
-const THEMES = [
-  { name: 'onmars', stylesheets: [DEFAULT_STYLESHEET] },
-  {
-    name: 'material3',
-    stylesheets: [DEFAULT_STYLESHEET, new URL('../dist/css/tokens.material3.css', import.meta.url)],
-  },
-  {
-    name: 'orbit',
-    stylesheets: [DEFAULT_STYLESHEET, new URL('../dist/css/tokens.orbit.css', import.meta.url)],
-  },
-];
+const THEMES = Object.keys(themeRegistry).map((name) => ({
+  name,
+  stylesheets:
+    name === 'onmars'
+      ? [DEFAULT_STYLESHEET]
+      : [DEFAULT_STYLESHEET, new URL(`../dist/css/tokens.${name}.css`, import.meta.url)],
+}));
 const CONTRAST_PAIRS = [
   { text: '--ki-text-high-em', surface: '--ki-surface-s0' },
   { text: '--ki-text-med-em', surface: '--ki-surface-s0' },
