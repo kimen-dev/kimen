@@ -115,19 +115,21 @@ test('a prepared fixture survives generated changes and expires on a source edit
     }),
   );
 
-  assert.doesNotThrow(() => ssrFixturePlugin(workspace));
+  const configure = () =>
+    ssrFixturePlugin(workspace).configureServer({ middlewares: { use() {} } });
+  assert.doesNotThrow(configure);
   write(
     'pnpm-lock.yaml',
     'lockfileVersion: "9.0"\npackageManagerDependencies: { "@pnpm/exe": "12.24.0" }',
   );
-  assert.doesNotThrow(() => ssrFixturePlugin(workspace));
+  assert.doesNotThrow(configure);
   write('packages/elements/src/components.d.ts', '// regenerated declarations');
   write(badgeTokens, '/* regenerated badge CSS */');
   write('reports/cache/example', 'cache content');
-  assert.doesNotThrow(() => ssrFixturePlugin(workspace));
+  assert.doesNotThrow(configure);
 
   write(badgeSource, ':host { display: block; }');
-  assert.throws(() => ssrFixturePlugin(workspace), /Stale SSR badge fixture/u);
+  assert.throws(configure, /Stale SSR badge fixture/u);
 });
 
 test('the SSR badge is between explicit tab stops and its native link stays outside them', () => {
@@ -218,4 +220,13 @@ test('S17: a late enhancement overwrite is still observable in the form sample',
   });
   assert.equal(result.field.value, 'Late overwrite');
   assert.equal(result.values[0][1], 'Late overwrite');
+});
+
+test('S18: browser config refuses to serve an unprepared SSR fixture', (context) => {
+  const workspace = mkdtempSync(join(tmpdir(), 'kimen-ssr-unprepared-'));
+  context.after(() => rmSync(workspace, { recursive: true, force: true }));
+  assert.throws(
+    () => ssrFixturePlugin(workspace).configureServer({ middlewares: { use() {} } }),
+    /Prepare the built SSR fixtures/u,
+  );
 });

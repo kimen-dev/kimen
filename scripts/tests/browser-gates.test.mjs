@@ -362,6 +362,7 @@ test('S6 browser gate typechecks then runs only the requested prepared engine', 
   assert.deepEqual(commands, [
     'firefox|exec tsc -p packages/elements/scripts/tsconfig.json --noEmit --pretty false',
     'firefox|exec nx run @kimen/elements:test-browser --skipNxCache',
+    'firefox|exec nx run @kimen/react:test-next-browser --skipNxCache',
     'firefox|exec nx run @kimen/animation:test-browser --skipNxCache',
   ]);
   assert.match(evidence, /^browser\tconfig-typecheck\tgreen$/m);
@@ -395,6 +396,7 @@ test('S6 the last browser shard also runs the Chromium-only suites, once', async
   assert.deepEqual(commands, [
     'chromium|exec tsc -p packages/elements/scripts/tsconfig.json --noEmit --pretty false',
     'chromium|exec nx run @kimen/elements:test-browser --skipNxCache -- --shard=2/2',
+    'chromium|exec nx run @kimen/react:test-next-browser --skipNxCache',
     'chromium|exec nx run-many -t test-browser-wrapper --skipNxCache',
     'chromium|exec nx run @kimen/animation:test-browser --skipNxCache',
     'chromium|exec nx run @kimen/catalog:test-browser --skipNxCache',
@@ -440,14 +442,14 @@ test('S6 every suite is planned for every shard of the complete gate', async (t)
 
   assert.equal(
     planBrowserGate(fixture),
-    'suites=elements,animation,wrappers,catalog,adapter-mcp-apps,mcp-server\n',
+    'suites=elements,animation,next-ssr,wrappers,catalog,adapter-mcp-apps,mcp-server\n',
   );
   for (const shard of ['1/4', '2/4', '3/4']) {
     assert.equal(planBrowserGate(fixture, { KIMEN_BROWSER_SHARD: shard }), 'suites=elements\n');
   }
   assert.equal(
     planBrowserGate(fixture, { KIMEN_BROWSER_SHARD: '4/4' }),
-    'suites=elements,animation,wrappers,catalog,adapter-mcp-apps,mcp-server\n',
+    'suites=elements,animation,next-ssr,wrappers,catalog,adapter-mcp-apps,mcp-server\n',
   );
   await assert.rejects(readFile(fixture.commandLog, 'utf8'), /ENOENT/u);
 });
@@ -481,7 +483,7 @@ test('S6 the affected scope plans only the suites of affected projects', async (
   // A component or a token: elements and everything that depends on it.
   const elements = '@kimen/elements,@kimen/react,@kimen/vue,@kimen/adapter-mcp-apps';
   assert.equal(plan(elements, '2/4'), 'suites=elements\n');
-  assert.equal(plan(elements, '4/4'), 'suites=elements,wrappers,adapter-mcp-apps\n');
+  assert.equal(plan(elements, '4/4'), 'suites=elements,next-ssr,wrappers,adapter-mcp-apps\n');
   // A wrapper alone.
   assert.equal(plan('@kimen/vue', '4/4'), 'suites=wrappers\n');
 });
@@ -647,4 +649,29 @@ test('S6 MCP export belongs to the Chromium target even when Core inherits an op
   const browser = inspectVitestConfig(join(packageRoot, 'vitest.browser.config.ts'), environment);
   assert.deepEqual(browser.include, [spec]);
   assert.ok(discovers(browser, spec));
+});
+
+test('S18 the final shard runs Next SSR acceptance without an opt-in flag', async (t) => {
+  for (const engine of ['chromium', 'firefox', 'webkit']) {
+    const light = inspectBrowserInstances({
+      KIMEN_BROWSER_ENGINE: engine,
+      KIMEN_SSR: '',
+      KIMEN_SSR_PILOT: '',
+    }).find(({ name }) => name === `${engine}-light`);
+    for (const name of ['ssr-badge', 'ssr-upgrade']) {
+      const file = `browser-tests/${name}.browser.spec.ts`;
+      assert.ok(!light.exclude.some((pattern) => matchesGlob(file, pattern)), file);
+    }
+    const fixture = await browserFixture(t, { preparedEngine: engine });
+    const result = runBrowserGate(fixture, engine, { KIMEN_BROWSER_SHARD: '2/2', KIMEN_SSR: '' });
+    assert.equal(result.status, 0, diagnostic(result));
+    assert.match(
+      await readFile(fixture.commandLog, 'utf8'),
+      /exec nx run @kimen\/react:test-next-browser --skipNxCache/u,
+    );
+    assert.match(
+      await readBrowserEvidence(fixture),
+      new RegExp(`browser\\ttest-next-browser:${engine}\\tgreen`, 'u'),
+    );
+  }
 });

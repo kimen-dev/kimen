@@ -30,13 +30,13 @@ export async function withIsolatedPage<T>(
   }
 }
 
-export function ssrFixturePlugin(workspace = SSR_WORKSPACE_ROOT): Plugin {
+function loadSsrAssets(workspace: string) {
   const tokenCss = join(workspace, 'packages/tokens/dist/css');
   let serialized: string;
   try {
     serialized = readFileSync(join(workspace, SSR_ARTIFACT), 'utf8');
   } catch (error) {
-    throw new Error('Run ssr-probe.mjs --prepare-browser before enabling the SSR pilot', {
+    throw new Error('Prepare the built SSR fixtures with ssr-probe.mjs --prepare-browser', {
       cause: error,
     });
   }
@@ -66,9 +66,14 @@ export function ssrFixturePlugin(workspace = SSR_WORKSPACE_ROOT): Plugin {
     assets.set(path, { body, mime: 'text/css' });
   }
 
+  return assets;
+}
+
+export function ssrFixturePlugin(workspace = SSR_WORKSPACE_ROOT): Plugin {
   return {
     name: 'kimen-ssr-fixtures',
     configureServer(server) {
+      const assets = loadSsrAssets(workspace);
       server.middlewares.use((request, response, next) => {
         const path = request.url?.split('?', 1)[0] ?? '';
         const asset = assets.get(path);
