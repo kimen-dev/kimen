@@ -843,6 +843,35 @@ describe('ki-dialog in a real browser', () => {
     },
   );
 
+  it('S25 runs reentrant close and show-modal commands in arrival order', async () => {
+    cleanup();
+    const el = await mountDialog();
+    const dialog = internalDialog(el);
+    const opened: number[] = [];
+    const closed: KiCloseEvent['detail'][] = [];
+    el.addEventListener('ki-open', (event) => {
+      opened.push((event as KiOpenEvent).detail.openingId);
+    });
+    el.addEventListener('ki-close', (event) => {
+      closed.push((event as KiCloseEvent).detail);
+    });
+    dialog.addEventListener(
+      'beforetoggle',
+      () => {
+        for (const command of ['close', 'show-modal']) {
+          el.dispatchEvent(Object.assign(new Event('command', { cancelable: true }), { command }));
+        }
+      },
+      { once: true },
+    );
+
+    await el.show();
+    expect(opened).toEqual([1, 2]);
+    expect(el.open && dialog.matches(':modal')).toBe(true);
+    await expect.poll(() => closed).toEqual([{ openingId: 1, reason: 'command' }]);
+    await el.close();
+  });
+
   it.each(['host', 'native'] as const)(
     'S19 announces both openings when autofocus closes A through %s',
     async (path) => {

@@ -346,14 +346,15 @@ export class KiDialog {
     }
 
     if (
+      // Check for a prior command at arrival so requests made during the
+      // same presentation can still drain in order.
+      this.dismissals.some(({ reason }) => reason === 'command') ||
       hasDialogAncestor(this.host, false) ||
       (source instanceof HTMLElement && hasDialogAncestor(source, true))
     ) {
       return;
     }
     this.presentationQueue().run(() => {
-      // Let the previous command finish before accepting a fresh opener.
-      if (this.dismissals.some(({ reason }) => reason === 'command')) return;
       void this.present(source instanceof HTMLElement ? source : undefined);
     });
   }
