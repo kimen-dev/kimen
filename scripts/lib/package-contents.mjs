@@ -119,7 +119,9 @@ export const packageContentRules = Object.freeze({
     // unpacked with bundled zlib. Each cap adds 64 B.
     // The compact CLDR validity data and rail styles bring the tarball to
     // 1_381_136 B packed and 5_581_583 B unpacked. Keep 64 B above each.
-    budget: Object.freeze({ packed: 1_381_200, unpacked: 5_581_647 }),
+    // The form and week-data fixes bring it to 1_381_270 B packed and
+    // 5_581_953 B unpacked with bundled zlib. Each cap adds 64 B.
+    budget: Object.freeze({ packed: 1_381_334, unpacked: 5_582_017 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

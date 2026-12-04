@@ -604,6 +604,15 @@ const NATIVE_LOCALE_SUBDIVISIONS_SHARED_DELTAS = {
   mcpApps: { brotli: 87 },
 };
 
+// Eager Date Picker form state, exact web week starts, and mixed field
+// blocking bring the MCP Apps document to 2_010_200 B raw and 487_483 B
+// gzip, and MCP startup to 4_452_797 B raw and 1_060_499 B gzip with
+// bundled zlib. Each increased cap leaves 64 B above the measurement.
+const IMPLICIT_ENTRY_AND_WEEK_DATA_SHARED_DELTAS = {
+  mcpApps: { raw: 370, gzip: 116 },
+  mcpServer: { raw: 370, gzip: 120 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -659,6 +668,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     WEB_COMPONENT_FIXES_SHARED_DELTAS,
     CLDR_VALIDITY_SHARED_DELTAS,
     NATIVE_LOCALE_SUBDIVISIONS_SHARED_DELTAS,
+    IMPLICIT_ENTRY_AND_WEEK_DATA_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {

@@ -474,12 +474,12 @@ test('number-input Brotli limits reject both audited regression sizes', () => {
   assert.ok(Number.parseInt(standalone.limit, 10) < 12_192);
 });
 
-test('calendar consumer caps reserve 64 bytes above the split weekday-data measurements', async () => {
+test('calendar and form consumer caps reserve 64 bytes above their reviewed measurements', async () => {
   const measurements = {
     'ki-calendar': [24_229, 30_574],
-    'ki-date-picker': [13_951, 20_433],
+    'ki-date-picker': [14_021, 20_613],
     'ki-form': [39_485, 45_787],
-    'ki-wizard': [40_159, 46_498],
+    'ki-wizard': [40_261, 46_498],
   };
   const groups = [{ id: 'ki-calendar', members: ['ki-calendar', 'ki-calendar-event'] }];
   const tags = [...Object.keys(measurements), 'ki-calendar-event'];
