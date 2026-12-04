@@ -12,8 +12,15 @@ interface OverlayPositionOptions {
   anchorName?: AnchorName;
   /** The native popover invoker when CSS uses the implicit anchor. */
   source?: HTMLElement;
+  /** The component supplies its own measurement on each frame. */
+  externalFrames?: boolean;
   /** The resolved side and trigger centre relative to the popup's edges. */
-  onPosition?: (placement: OverlayPlacement, inlineCenter: number, blockCenter: number) => void;
+  onPosition?: (
+    placement: OverlayPlacement,
+    inlineCenter: number,
+    blockCenter: number,
+    anchor: DOMRectReadOnly,
+  ) => void;
 }
 
 /**
@@ -109,6 +116,7 @@ function movePopup(
       effectivePlacement,
       popupDirection === 'rtl' ? popupRect.width - center : center,
       triggerRect.top + triggerRect.height / 2 - y,
+      triggerRect,
     );
   }
 }
@@ -120,15 +128,22 @@ export function anchoredOverlayPosition(options: OverlayPositionOptions): Overla
     const originalTop = popup.style.top;
     const readGap = () =>
       typeof options.offset === 'function' ? options.offset(popup) : (options.offset ?? 0);
-    const stop = trackOverlayPosition(popup, trigger, view, onMove, onDisconnect, () =>
-      overlayPlacementKey(popup, trigger, view, readGap()),
+    const tracker = trackOverlayPosition(
+      popup,
+      trigger,
+      view,
+      onMove,
+      onDisconnect,
+      () => overlayPlacementKey(popup, trigger, view, readGap()),
+      options.externalFrames,
     );
     return {
       update(bounds = trigger.getBoundingClientRect()) {
         movePopup(popup, trigger, view, options, bounds, readGap());
       },
+      sample: tracker.sample,
       cleanup() {
-        stop();
+        tracker.stop();
         popup.style.left = originalLeft;
         popup.style.top = originalTop;
       },

@@ -47,8 +47,9 @@ export function trackOverlayPosition(
   update: (bounds: DOMRectReadOnly) => void,
   detached: () => void,
   readPlacementKey?: () => string,
-): () => void {
-  const followOnFrame = readPlacementKey !== undefined;
+  externalFrames = false,
+): { stop: () => void; sample: (bounds: DOMRectReadOnly) => void } {
+  const managed = readPlacementKey !== undefined;
   let frame: number | undefined;
   let movement: IntersectionObserver | undefined;
   let needsUpdate = false;
@@ -95,8 +96,20 @@ export function trackOverlayPosition(
     requestFrame();
   }
 
-  function requestFrame(): void {
+  function sample(bounds: DOMRectReadOnly): void {
     if (stopped) return;
+    const key = readPlacementKey?.();
+    if (needsUpdate || boundsChanged(bounds, previousBounds) || key !== previousKey) {
+      needsUpdate = false;
+      if (!managed) watchMovement(bounds);
+      previousBounds = bounds;
+      previousKey = key;
+      update(bounds);
+    }
+  }
+
+  function requestFrame(): void {
+    if (stopped || externalFrames) return;
     frame ??= view.requestAnimationFrame(() => {
       frame = undefined;
       if (
@@ -107,17 +120,9 @@ export function trackOverlayPosition(
         detached();
         return;
       }
-      if (followOnFrame && !popup.matches(':popover-open')) return;
-      const bounds = trigger.getBoundingClientRect();
-      const key = readPlacementKey?.();
-      if (needsUpdate || boundsChanged(bounds, previousBounds) || key !== previousKey) {
-        needsUpdate = false;
-        if (!followOnFrame) watchMovement(bounds);
-        previousBounds = bounds;
-        previousKey = key;
-        update(bounds);
-      }
-      if (followOnFrame) requestFrame();
+      if (managed && !popup.matches(':popover-open')) return;
+      sample(trigger.getBoundingClientRect());
+      if (managed) requestFrame();
     });
   }
 
@@ -126,7 +131,7 @@ export function trackOverlayPosition(
   view.addEventListener('resize', schedule);
 
   let ancestors = new Set<Node>();
-  const tree = followOnFrame
+  const tree = managed
     ? undefined
     : new MutationObserver((records) => {
         // A probe, a changing option list or another sibling is not a reparent.
@@ -170,19 +175,19 @@ export function trackOverlayPosition(
     }
   }
 
-  if (followOnFrame) {
+  if (managed && !externalFrames) {
     // Positioning takes one anchor snapshot per open frame. Popup and viewport
     // resizes can still change placement even when the anchor stays stationary.
     previousBounds = trigger.getBoundingClientRect();
     popup.addEventListener('toggle', requestFrame);
     requestFrame();
-  } else {
+  } else if (!managed) {
     sizes.observe(trigger);
     view.addEventListener('scroll', schedule, { capture: true, passive: true });
     watchAncestors();
     watchMovement();
   }
-  return () => {
+  function stop(): void {
     stopped = true;
     unwatchAncestors();
     movement?.disconnect();
@@ -194,5 +199,6 @@ export function trackOverlayPosition(
     if (frame !== undefined) {
       view.cancelAnimationFrame(frame);
     }
-  };
+  }
+  return { stop, sample };
 }

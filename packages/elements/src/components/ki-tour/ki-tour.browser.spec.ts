@@ -205,6 +205,38 @@ it('S10: dismisses the tour before its modal when Escape is pressed on the spotl
   await expectFocused(target);
 });
 
+it('S14: samples an open step once per frame and moves its panel and spotlight together', async () => {
+  const tour = mount();
+  const target = page.getByRole('button', { name: 'Create', exact: true }).element() as HTMLElement;
+  target.style.cssText = 'position:fixed;left:140px;top:56px';
+  tour.open = true;
+  await expect.element(page.getByRole('dialog', { name: 'Create a run' })).toBeVisible();
+  expectSpotlight(tour, target);
+  const panel = tour.shadowRoot?.querySelector('[part="panel"]');
+  if (!panel) throw new Error('Missing fixture panel.');
+  const initialPanel = panel.getBoundingClientRect();
+  const nextFrame = async () => await new Promise((resolve) => requestAnimationFrame(resolve));
+  await nextFrame();
+  await nextFrame();
+  const reads = vi.spyOn(target, 'getBoundingClientRect');
+  try {
+    for (let frame = 0; frame < 8; frame++) await nextFrame();
+    expect(reads).toHaveBeenCalledTimes(8);
+  } finally {
+    reads.mockRestore();
+  }
+
+  target.style.transform = 'translate(32px, 24px)';
+  await expect.poll(() => panel.getBoundingClientRect().top - initialPanel.top).toBeCloseTo(24);
+  await expect
+    .poll(() => {
+      const spotlight = tour.shadowRoot?.querySelector('[part="spotlight"]');
+      return spotlight?.getBoundingClientRect().left;
+    })
+    .toBeCloseTo(target.getBoundingClientRect().left);
+  expectSpotlight(tour, target);
+});
+
 it('S14: follows a transformed ancestor and advances after the live target is removed', async () => {
   const tour = mount();
   const target = page.getByRole('button', { name: 'Create', exact: true }).element();

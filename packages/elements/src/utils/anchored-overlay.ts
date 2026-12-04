@@ -12,6 +12,7 @@ type DismissReason = OverlayDismissalReason | 'disconnect';
 
 interface PositionSession {
   update: (bounds?: DOMRectReadOnly) => void;
+  sample?: (bounds: DOMRectReadOnly) => void;
   cleanup: () => void;
 }
 
@@ -63,7 +64,12 @@ const DEFAULT_OPTIONS: AnchoredOverlayOptions = {};
 export class AnchoredOverlay {
   private active: ActiveOverlay | undefined;
 
-  show(popup: HTMLElement | undefined, trigger: Element, options = DEFAULT_OPTIONS): boolean {
+  show(
+    popup: HTMLElement | undefined,
+    trigger: Element,
+    options = DEFAULT_OPTIONS,
+    bounds?: DOMRectReadOnly,
+  ): boolean {
     const doc = trigger.ownerDocument;
     const view = doc.defaultView;
     if (
@@ -81,7 +87,7 @@ export class AnchoredOverlay {
       this.active.trigger === trigger &&
       this.active.options === options
     ) {
-      this.reposition();
+      this.reposition(bounds);
       return true;
     }
     if (this.active?.popup !== popup) this.hide();
@@ -118,7 +124,7 @@ export class AnchoredOverlay {
     if (options.source && !popup.matches(':popover-open')) {
       showOverlayPopover(popup, options.source);
     }
-    this.reposition();
+    this.reposition(bounds);
     return true;
   }
 
@@ -130,6 +136,11 @@ export class AnchoredOverlay {
     }
     setOverlayOpen(active.popup, true);
     active.position?.update(bounds);
+  }
+
+  /** Feed placement from a component that already measures its target each frame. */
+  sample(bounds: DOMRectReadOnly): void {
+    this.active?.position?.sample?.(bounds);
   }
 
   /** Close without stealing focus unless the component requests a destination. */

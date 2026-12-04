@@ -54,7 +54,9 @@ export function observeCounterAnchor(host: HTMLElement, id: string): (() => void
       intersects = false;
       anchor = target;
       if (anchor) visibility.observe(anchor);
-      stopTracking = anchor ? trackOverlayPosition(host, anchor, viewport, move, bind) : undefined;
+      stopTracking = anchor
+        ? trackOverlayPosition(host, anchor, viewport, move, bind).stop
+        : undefined;
     }
     move();
   };

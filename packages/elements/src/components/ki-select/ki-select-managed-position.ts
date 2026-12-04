@@ -5,7 +5,7 @@ import { overlayPlacementKey, trackOverlayPosition } from '../../utils/anchored-
 const position: OverlayPositioner = (popup, trigger, view, onMove, onDisconnect) => {
   popup.setAttribute('data-managed-position', '');
   const readGap = () => Number.parseFloat(view.getComputedStyle(popup).scrollMarginBlockStart) || 0;
-  const stop = trackOverlayPosition(popup, trigger, view, onMove, onDisconnect, () =>
+  const { stop } = trackOverlayPosition(popup, trigger, view, onMove, onDisconnect, () =>
     overlayPlacementKey(popup, trigger, view, readGap()),
   );
   return {
