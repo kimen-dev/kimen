@@ -618,6 +618,13 @@ const SELECT_REPLAY_AND_CLIPPING_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 227 },
 };
 
+// MCP Apps embeds the fallback in its self-contained document. Keep 64 B
+// above the measured raw and compressed overruns with bundled zlib.
+const SELECT_LAZY_POSITION_SHARED_DELTAS = {
+  mcpApps: { raw: 392, gzip: 205, brotli: 89 },
+  mcpServer: { raw: 447, gzip: 191 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -675,6 +682,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
     SELECT_GENUI_MERGE_SHARED_DELTAS,
     SELECT_REPLAY_AND_CLIPPING_SHARED_DELTAS,
+    SELECT_LAZY_POSITION_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
