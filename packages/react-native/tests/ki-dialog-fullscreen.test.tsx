@@ -102,11 +102,23 @@ it.each([
 it('S4 S13 S14 keeps the heading and localized actions readable at 200 percent', async () => {
   resize(280, 2);
   jest.replaceProperty(I18nManager, 'isRTL', true);
-  const close = 'تجاهل جميع التغييرات وأغلق نافذة تحرير الموعد';
-  const save = 'احفظ تغييرات الموعد في التقويم المشترك';
+  const shared = 'جميع التغييرات التي أجريتها على هذا الموعد في التقويم المشترك';
+  const close = `${shared} — تجاهل`;
+  const save = `${shared} — احفظ`;
+  const dismiss = jest.fn(() => false as const);
+  const confirm = jest.fn();
   await renderOverlay(
-    <KiDialog open heading={heading} fullscreen="always" closeLabel={close} confirmLabel={save} />,
+    <KiDialog
+      open
+      heading={heading}
+      fullscreen="always"
+      closeLabel={close}
+      confirmLabel={save}
+      onKiRequestClose={dismiss}
+      onKiConfirm={confirm}
+    />,
   );
+  await fireEvent(modal(), 'show');
 
   const titleAndActions = header().parent;
   const actionRow = action(close).parent;
@@ -114,15 +126,20 @@ it('S4 S13 S14 keeps the heading and localized actions readable at 200 percent',
   expect(titleAndActions && styles(titleAndActions).flexDirection).toBe('column');
   expect(titleAndActions?.children).toEqual([header(), actionRow]);
   expect(actionRow?.children).toEqual([action(close), action(save)]);
-  expect(actionRow && styles(actionRow).flexWrap).toBe('wrap');
+  expect(actionRow && styles(actionRow).flexDirection).toBe('column');
   for (const label of [close, save]) {
     const { maxWidth, minHeight, minWidth } = styles(action(label));
-    expect(maxWidth).toBeLessThan(140);
+    expect(maxWidth).toBeGreaterThan(140);
+    expect(maxWidth).toBeLessThan(280);
     expect(minHeight).toBeGreaterThanOrEqual(44);
     expect(minWidth).toBeGreaterThanOrEqual(44);
-    expect(screen.getByText(label).props.numberOfLines).toBe(2);
+    expect(screen.getByText(label).props.numberOfLines).toBeUndefined();
   }
   expect(screen.getByText(heading)).toBeOnTheScreen();
+  await fireEvent.press(action(close));
+  expect(dismiss).toHaveBeenCalledWith({ reason: 'method', openingId: 1 });
+  await fireEvent.press(action(save));
+  expect(confirm).toHaveBeenCalledTimes(1);
 });
 
 it.each(['always', 'never'] as const)(

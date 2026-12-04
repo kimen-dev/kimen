@@ -103,12 +103,15 @@ export function KiDialog(props: KiDialogProps) {
 
   const headerPadding = tokens['ki-dialog-heading-padding-inline'];
   const headerGap = tokens['ki-dialog-gap'];
-  const stackActions = full && (width < tokens['ki-dialog-max-width'] || fontScale >= 2);
+  const largeText = full && fontScale >= 2;
+  const stackActions = full && (width < tokens['ki-dialog-max-width'] || largeText);
   const maxActionWidth = full
     ? Math.max(
         tokens['ki-layout-touch-target'],
-        (width - 2 * headerPadding - (stackActions ? headerGap : 2 * headerGap)) /
-          (stackActions ? 2 : 3),
+        largeText
+          ? width - 2 * headerPadding
+          : (width - 2 * headerPadding - (stackActions ? headerGap : 2 * headerGap)) /
+              (stackActions ? 2 : 3),
       )
     : undefined;
 
@@ -158,122 +161,131 @@ export function KiDialog(props: KiDialogProps) {
       initialFocus={initialFocus}
       restoration={restoration}
     >
-      {(entry, panel) => (
-        <OverlayClosing.Provider value={closing}>
+      {(entry, panel) => {
+        const header = (
           <View
-            pointerEvents="box-none"
-            style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding }}
+            style={{
+              flexDirection: stackActions ? 'column' : 'row',
+              alignItems: stackActions ? 'stretch' : 'center',
+              gap: headerGap,
+              paddingHorizontal: headerPadding,
+              paddingTop: tokens['ki-dialog-heading-padding-block-start'],
+              paddingBottom: tokens['ki-dialog-heading-padding-block-end'],
+            }}
           >
-            <Animated.View
-              ref={panel}
-              collapsable={false}
-              role="dialog"
+            {full && !stackActions && closeAction}
+            <View
+              ref={entry}
+              accessible={Platform.OS !== 'android'}
+              focusable={false}
+              importantForAccessibility="yes"
+              accessibilityRole="header"
               accessibilityLabel={heading}
               accessibilityHint={description}
-              style={{
-                opacity: exitOpacity,
-                transform: reducedMotion ? undefined : [{ translateY }],
-                direction,
-                flex: full ? 1 : undefined,
-                flexShrink: 1,
-                alignSelf: full ? 'stretch' : undefined,
-                width: full
-                  ? undefined
-                  : Math.min(tokens['ki-dialog-max-width'], width - 2 * padding),
-                backgroundColor: tokens[full ? 'ki-dialog-fullscreen-bg' : 'ki-dialog-bg'],
-                borderRadius: full ? undefined : tokens['ki-dialog-radius'],
-                borderColor: border?.color,
-                borderWidth: border?.width,
-                boxShadow: full ? undefined : [...tokens['ki-dialog-shadow']],
-              }}
+              style={{ flex: stackActions ? undefined : 1 }}
             >
-              <View
+              <Text
                 style={{
-                  flexDirection: stackActions ? 'column' : 'row',
-                  alignItems: stackActions ? 'stretch' : 'center',
-                  gap: headerGap,
-                  paddingHorizontal: headerPadding,
-                  paddingTop: tokens['ki-dialog-heading-padding-block-start'],
-                  paddingBottom: tokens['ki-dialog-heading-padding-block-end'],
+                  color: ink,
+                  fontFamily: tokens['ki-dialog-heading-font-family'],
+                  fontSize: tokens['ki-dialog-heading-font-size'],
+                  fontWeight: tokens['ki-dialog-heading-font-weight'],
+                  lineHeight: tokens['ki-dialog-heading-line-height'],
+                  letterSpacing: tokens['ki-dialog-heading-letter-spacing'],
                 }}
               >
-                {full && !stackActions && closeAction}
-                <View
-                  ref={entry}
-                  accessible={Platform.OS !== 'android'}
-                  focusable={false}
-                  importantForAccessibility="yes"
-                  accessibilityRole="header"
-                  accessibilityLabel={heading}
-                  accessibilityHint={description}
-                  style={{ flex: stackActions ? undefined : 1 }}
+                {heading}
+              </Text>
+            </View>
+            {stackActions && (
+              <View
+                style={{
+                  flexDirection: largeText ? 'column' : 'row',
+                  justifyContent: 'space-between',
+                  flexWrap: largeText ? undefined : 'wrap',
+                  gap: headerGap,
+                }}
+              >
+                {closeAction}
+                {confirmAction}
+              </View>
+            )}
+            {!stackActions && (full ? confirmAction : closeAction)}
+          </View>
+        );
+        return (
+          <OverlayClosing.Provider value={closing}>
+            <View
+              pointerEvents="box-none"
+              style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding }}
+            >
+              <Animated.View
+                ref={panel}
+                collapsable={false}
+                role="dialog"
+                accessibilityLabel={heading}
+                accessibilityHint={description}
+                style={{
+                  opacity: exitOpacity,
+                  transform: reducedMotion ? undefined : [{ translateY }],
+                  direction,
+                  flex: full ? 1 : undefined,
+                  flexShrink: 1,
+                  alignSelf: full ? 'stretch' : undefined,
+                  width: full
+                    ? undefined
+                    : Math.min(tokens['ki-dialog-max-width'], width - 2 * padding),
+                  backgroundColor: tokens[full ? 'ki-dialog-fullscreen-bg' : 'ki-dialog-bg'],
+                  borderRadius: full ? undefined : tokens['ki-dialog-radius'],
+                  borderColor: border?.color,
+                  borderWidth: border?.width,
+                  boxShadow: full ? undefined : [...tokens['ki-dialog-shadow']],
+                }}
+              >
+                {!largeText && header}
+                <ScrollView
+                  keyboardShouldPersistTaps="handled"
+                  style={{ flexGrow: full ? 1 : 0, flexShrink: 1 }}
                 >
-                  <Text
+                  {largeText && header}
+                  <View
                     style={{
-                      color: ink,
-                      fontFamily: tokens['ki-dialog-heading-font-family'],
-                      fontSize: tokens['ki-dialog-heading-font-size'],
-                      fontWeight: tokens['ki-dialog-heading-font-weight'],
-                      lineHeight: tokens['ki-dialog-heading-line-height'],
-                      letterSpacing: tokens['ki-dialog-heading-letter-spacing'],
+                      paddingHorizontal: tokens['ki-dialog-body-padding-inline'],
+                      paddingTop: tokens['ki-dialog-body-padding-block-start'],
+                      paddingBottom: tokens['ki-dialog-body-padding-block-end'],
                     }}
                   >
-                    {heading}
-                  </Text>
-                </View>
-                {stackActions && (
+                    {description && (
+                      <Text style={{ ...bodyText, marginBottom: tokens['ki-dialog-gap'] }}>
+                        {description}
+                      </Text>
+                    )}
+                    <OverlayContent style={bodyText}>{children}</OverlayContent>
+                  </View>
+                </ScrollView>
+                {(footer != null || (!full && confirmLabel)) && (
                   <View
                     style={{
                       flexDirection: 'row',
-                      justifyContent: 'space-between',
                       flexWrap: 'wrap',
-                      gap: headerGap,
+                      justifyContent: 'flex-end',
+                      gap: tokens['ki-dialog-gap'],
+                      borderTopColor: tokens['ki-dialog-divider-color'],
+                      borderTopWidth: tokens['ki-dialog-divider-width'],
+                      paddingHorizontal: tokens['ki-dialog-footer-padding-inline'],
+                      paddingTop: tokens['ki-dialog-footer-padding-block-start'],
+                      paddingBottom: tokens['ki-dialog-footer-padding-block-end'],
                     }}
                   >
-                    {closeAction}
-                    {confirmAction}
+                    {footer}
+                    {!full && confirmAction}
                   </View>
                 )}
-                {!stackActions && (full ? confirmAction : closeAction)}
-              </View>
-              <ScrollView
-                keyboardShouldPersistTaps="handled"
-                style={{ flexGrow: full ? 1 : 0, flexShrink: 1 }}
-                contentContainerStyle={{
-                  paddingHorizontal: tokens['ki-dialog-body-padding-inline'],
-                  paddingTop: tokens['ki-dialog-body-padding-block-start'],
-                  paddingBottom: tokens['ki-dialog-body-padding-block-end'],
-                }}
-              >
-                {description && (
-                  <Text style={{ ...bodyText, marginBottom: tokens['ki-dialog-gap'] }}>
-                    {description}
-                  </Text>
-                )}
-                <OverlayContent style={bodyText}>{children}</OverlayContent>
-              </ScrollView>
-              {(footer != null || (!full && confirmLabel)) && (
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    flexWrap: 'wrap',
-                    justifyContent: 'flex-end',
-                    gap: tokens['ki-dialog-gap'],
-                    borderTopColor: tokens['ki-dialog-divider-color'],
-                    borderTopWidth: tokens['ki-dialog-divider-width'],
-                    paddingHorizontal: tokens['ki-dialog-footer-padding-inline'],
-                    paddingTop: tokens['ki-dialog-footer-padding-block-start'],
-                    paddingBottom: tokens['ki-dialog-footer-padding-block-end'],
-                  }}
-                >
-                  {footer}
-                  {!full && confirmAction}
-                </View>
-              )}
-            </Animated.View>
-          </View>
-        </OverlayClosing.Provider>
-      )}
+              </Animated.View>
+            </View>
+          </OverlayClosing.Provider>
+        );
+      }}
     </KeyedOverlayModal>
   );
 }
