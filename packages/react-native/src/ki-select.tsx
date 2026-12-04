@@ -7,10 +7,9 @@ import {
 } from '#kimen-shared/ki-select-selection';
 import { typeaheadIndex } from '#kimen-shared/typeahead';
 import { Children, isValidElement, useCallback, useLayoutEffect, useRef, useState } from 'react';
-import type { ComponentRef, ReactElement } from 'react';
+import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 
-import { isDisplayHidden } from './accessibility-visibility.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { formPressed } from './form-contrast.js';
 import { fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
@@ -19,7 +18,7 @@ import type { KiOptionProps } from './generated/ki-option.js';
 import { resolveKiSelectProps } from './generated/ki-select.js';
 import type { KiSelectProps } from './generated/ki-select.js';
 import { KiOption } from './ki-option.js';
-import { NativeOption, optionLabel } from './option-context.js';
+import { NativeOption, optionContent } from './option-context.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
@@ -33,6 +32,7 @@ interface OptionRow {
   identity: string;
   label: string;
   accessibleLabel: string;
+  content: ReactNode;
   value: string;
   disabled: boolean;
 }
@@ -64,14 +64,13 @@ export function KiSelect(props: KiSelectProps): ReactElement {
     if (!isValidElement<KiOptionProps>(child) || child.type !== KiOption || child.key === null)
       continue;
     const option = resolveKiOptionProps(child.props);
+    const text = optionContent(option.children, option.value);
     roster.push({
       child,
       identity: child.key,
-      label:
-        option.children == null
-          ? (option.value ?? '')
-          : plainSlotText(option.children, isDisplayHidden).trim(),
-      accessibleLabel: optionLabel(option.children, option.value),
+      label: text.display,
+      accessibleLabel: text.label,
+      content: text.children,
       value: optionValue(option.value, plainSlotText(option.children)),
       disabled: option.disabled,
     });
@@ -310,10 +309,12 @@ export function KiSelect(props: KiSelectProps): ReactElement {
           )
         }
       >
-        {roster.map(({ child, identity }, index) => (
+        {roster.map(({ child, identity, accessibleLabel, content }, index) => (
           <NativeOption.Provider
             key={identity}
             value={{
+              label: accessibleLabel,
+              children: content,
               surface: tokens['ki-select-listbox-bg'],
               selected: index === selectedIndex,
               highlighted: index === highlight,

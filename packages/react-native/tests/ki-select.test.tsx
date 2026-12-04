@@ -158,6 +158,34 @@ it.each([
   },
 );
 
+it.each([
+  { kind: 'omitted', children: undefined },
+  { kind: 'conditional', children: false },
+  { kind: 'empty fragment', children: <>{null}</> },
+])('S1 S8 S27 uses the same value label for $kind option content', async ({ children }) => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiSelect label="Company" onChange={change}>
+      <KiOption value="ACME">{children}</KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  const trigger = () => screen.getByRole('combobox', { name: 'Company' });
+  await fireEvent.press(trigger());
+  const row = screen.getByRole('option', { name: 'ACME' });
+  const visible = within(row).queryByText('ACME')?.props.children;
+  await fireEvent.changeText(screen.getByDisplayValue(''), 'AC');
+  const typed = screen.queryByDisplayValue('AC')?.props.value;
+  await fireEvent.press(row);
+  expect(change).toHaveBeenCalledWith({ value: 'ACME' });
+  expect(trigger()).toHaveAccessibilityValue({ text: 'ACME' });
+  expect({
+    row: visible,
+    trigger: within(trigger()).queryByText('ACME')?.props.children,
+    typed,
+  }).toEqual({ row: 'ACME', trigger: 'ACME', typed: 'AC' });
+});
+
 it('S9 S20 S27 discards on scrim, Back, accessibility escape and explicit close', async () => {
   const change = jest.fn();
   await renderThemed(
