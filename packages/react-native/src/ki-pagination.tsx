@@ -16,6 +16,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -53,12 +54,34 @@ type ChildListObserver = new (
 
 const currentPagePaint = 'ki-pagination-current' satisfies ControlPaint;
 
-const PaginationSlotPresence = createContext<(() => () => void) | null>(null);
+type SlotName = 'previous' | 'children' | 'next';
+
+interface SlotReport {
+  readonly slot: SlotName;
+  readonly present: boolean;
+}
+
+const PaginationSlotPresence = createContext<((present: boolean) => () => void) | null>(null);
 
 /** Reports whether a custom pagination slot is rendering content in this commit. */
 export function usePaginationSlotPresence(present: boolean): void {
   const register = use(PaginationSlotPresence);
-  useLayoutEffect(() => (present ? register?.() : undefined), [present, register]);
+  useLayoutEffect(() => register?.(present), [present, register]);
+}
+
+function slotIsPresent(
+  slot: SlotName,
+  content: ReactNode,
+  reports: ReadonlySet<SlotReport>,
+): boolean {
+  if (!hasSlot(content)) return false;
+  let reported = false;
+  for (const report of reports) {
+    if (report.slot !== slot) continue;
+    if (report.present) return true;
+    reported = true;
+  }
+  return !reported;
 }
 
 const nativeLayoutHosts = new Set([
@@ -199,17 +222,34 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
   const { width: deviceWidth } = useWindowDimensions();
   const [available, setAvailable] = useState<number>();
   const [committedContent, setCommittedContent] = useState(false);
-  const [registeredSlots, setRegisteredSlots] = useState(0);
+  const [reports, setReports] = useState<ReadonlySet<SlotReport>>(() => new Set());
   const authoredHost = useRef<ViewInstance>(null);
   const { page, pages } = paginationState(resolved.page, resolved.pages);
   const authored = hasSlot(children) || hasSlot(previous) || hasSlot(next);
   const authoredContent = authoredSlotContent([previous, children, next]);
-  const registerSlot = useCallback(() => {
-    setRegisteredSlots((count) => count + 1);
-    return () => {
-      setRegisteredSlots((count) => count - 1);
+  const registrars = useMemo(() => {
+    function register(slot: SlotName, present: boolean): () => void {
+      const report = { slot, present };
+      setReports((current) => new Set(current).add(report));
+      return () => {
+        setReports((current) => {
+          const next = new Set(current);
+          next.delete(report);
+          return next;
+        });
+      };
+    }
+    return {
+      previous: (present: boolean) => register('previous', present),
+      children: (present: boolean) => register('children', present),
+      next: (present: boolean) => register('next', present),
     };
   }, []);
+  const slots = [
+    ['previous', previous],
+    ['children', children],
+    ['next', next],
+  ] as const;
   const readSlot = useCallback(() => {
     setCommittedContent(Array.from(authoredHost.current?.childNodes ?? []).some(nativeSlotContent));
   }, []);
@@ -228,7 +268,9 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
       observer.disconnect();
     };
   }, [Observer, authored, readSlot]);
-  const showGenerated = !(authoredContent ?? committedContent) && registeredSlots === 0;
+  const showGenerated = reports.size
+    ? !slots.some(([slot, content]) => slotIsPresent(slot, content, reports))
+    : !(authoredContent ?? committedContent);
   const more = variant === 'load-more';
   const empty = showGenerated && !more && !pages;
   if (!authored && !more && !pages) return null;
@@ -339,11 +381,11 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
                 gap: tokens['ki-pagination-gap'],
               }}
             >
-              <PaginationSlotPresence.Provider value={registerSlot}>
-                {nativeContent(previous, text)}
-                {nativeContent(children, text)}
-                {nativeContent(next, text)}
-              </PaginationSlotPresence.Provider>
+              {slots.map(([slot, content]) => (
+                <PaginationSlotPresence.Provider key={slot} value={registrars[slot]}>
+                  {nativeContent(content, text)}
+                </PaginationSlotPresence.Provider>
+              ))}
             </View>
           </Theme.Provider>
         </GroupedControl.Provider>

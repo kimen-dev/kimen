@@ -225,6 +225,55 @@ it('S16 S17 S18 S19 renders authored actions in reading order with their own rou
   expect(generated).not.toHaveBeenCalled();
 });
 
+it('S21 uses a mounted slot report without overriding other authored slots', async () => {
+  function Presence({ shown }: { shown: boolean }) {
+    usePaginationSlotPresence(shown);
+    return null;
+  }
+  function Authored({ shown, report }: { shown: boolean; report: boolean }) {
+    return (
+      <>
+        {report && <Presence shown={shown} />}
+        <Pressable
+          role="button"
+          onPress={jest.fn()}
+          style={{ position: 'absolute', display: shown || !report ? 'flex' : 'none' }}
+        >
+          <Text>Next results</Text>
+        </Pressable>
+      </>
+    );
+  }
+  const viewOf = (shown: boolean, other = false, report = true) => (
+    <KiPagination
+      {...page}
+      previous={other && <KiButton href="?page=4">Previous results</KiButton>}
+      next={<Authored shown={shown} report={report} />}
+    />
+  );
+  const view = await renderData(viewOf(true), groups);
+  expect(screen.getByRole('button', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+
+  await view.rerender(dataView(viewOf(false), groups));
+  expect(screen.queryByRole('button', { name: 'Next results' })).toBeNull();
+  expect(next()).toBeOnTheScreen();
+
+  await view.rerender(dataView(viewOf(false, true), groups));
+  expect(screen.getByRole('link', { name: 'Previous results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+
+  await view.rerender(dataView(viewOf(true), groups));
+  expect(screen.getByRole('button', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+
+  await view.rerender(dataView(viewOf(false), groups));
+  expect(next()).toBeOnTheScreen();
+  await view.rerender(dataView(viewOf(false, false, false), groups));
+  expect(screen.getByRole('button', { name: 'Next results' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+});
+
 it('S1 S16 keeps generated actions when slots contain no renderable content', async () => {
   const view = await renderData(<KiPagination {...page} />, groups);
   await layout(480);
