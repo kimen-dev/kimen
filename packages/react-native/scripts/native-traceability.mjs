@@ -32,37 +32,88 @@ function jestCalls(source) {
       }
     }
   }
-  return (expression) => {
-    const members = [];
-    let root = expression;
-    for (;;) {
-      if (ts.isCallExpression(root) || ts.isParenthesizedExpression(root)) {
-        root = root.expression;
-      } else if (ts.isTaggedTemplateExpression(root)) {
-        root = root.tag;
-      } else if (ts.isPropertyAccessExpression(root)) {
-        members.unshift(root.name.text);
-        root = root.expression;
-      } else if (
-        ts.isElementAccessExpression(root) &&
-        ts.isStringLiteralLike(root.argumentExpression)
-      ) {
-        members.unshift(root.argumentExpression.text);
-        root = root.expression;
-      } else {
-        break;
-      }
+  function memberName(expression) {
+    if (ts.isStringLiteralLike(expression)) return expression.text;
+    if (!ts.isIdentifier(expression)) return undefined;
+    const declaration = checker.getSymbolAtLocation(expression)?.declarations?.[0];
+    if (
+      declaration &&
+      ts.isVariableDeclaration(declaration) &&
+      declaration.parent.flags & ts.NodeFlags.Const &&
+      declaration.initializer &&
+      ts.isStringLiteralLike(declaration.initializer)
+    )
+      return declaration.initializer.text;
+    return undefined;
+  }
+
+  function resolve(expression, members = [], seen = new Set()) {
+    if (
+      ts.isCallExpression(expression) ||
+      ts.isParenthesizedExpression(expression) ||
+      ts.isAsExpression(expression) ||
+      ts.isSatisfiesExpression(expression) ||
+      ts.isTypeAssertionExpression(expression) ||
+      ts.isNonNullExpression(expression)
+    )
+      return resolve(expression.expression, members, seen);
+    if (ts.isTaggedTemplateExpression(expression)) return resolve(expression.tag, members, seen);
+    if (ts.isPropertyAccessExpression(expression))
+      return resolve(expression.expression, [expression.name.text, ...members], seen);
+    if (ts.isElementAccessExpression(expression)) {
+      const member = memberName(expression.argumentExpression);
+      return resolve(expression.expression, [member, ...members], seen);
     }
-    if (!ts.isIdentifier(root)) return null;
-    const symbol = checker.getSymbolAtLocation(root);
+    if (!ts.isIdentifier(expression)) return null;
+
+    const symbol = checker.getSymbolAtLocation(expression);
     const declaration = symbol?.declarations?.[0];
-    const name = !symbol
-      ? root.text
-      : namespaces.has(declaration)
-        ? members.shift()
-        : imports.get(declaration);
-    return jestNames.has(name) ? { name, members } : null;
-  };
+    if (!symbol) return { name: expression.text, members };
+    if (namespaces.has(declaration))
+      return {
+        name: members[0],
+        members: members.slice(1),
+        namespace: true,
+        unresolved: members.length > 0 && members[0] === undefined,
+      };
+    if (imports.has(declaration)) return { name: imports.get(declaration), members };
+    if (!declaration || seen.has(declaration)) return null;
+    seen.add(declaration);
+
+    if (ts.isVariableDeclaration(declaration) && declaration.initializer)
+      return resolve(declaration.initializer, members, seen);
+    if (
+      ts.isBindingElement(declaration) &&
+      !declaration.dotDotDotToken &&
+      ts.isObjectBindingPattern(declaration.parent)
+    ) {
+      let binding = declaration;
+      let owner = binding.parent.parent;
+      while (ts.isBindingElement(binding) && ts.isObjectBindingPattern(binding.parent)) {
+        const name = binding.propertyName ?? binding.name;
+        if (ts.isComputedPropertyName(name)) members = [memberName(name.expression), ...members];
+        else if (ts.isIdentifier(name) || ts.isStringLiteralLike(name))
+          members = [name.text, ...members];
+        else return null;
+        owner = binding.parent.parent;
+        binding = owner;
+      }
+      if (ts.isVariableDeclaration(owner) && owner.initializer)
+        return resolve(owner.initializer, members, seen);
+    }
+    return null;
+  }
+
+  function identify(expression) {
+    const call = resolve(expression);
+    if (!call) return null;
+    const dynamic = call.unresolved || call.members.includes(undefined);
+    if (dynamic && (call.namespace || jestNames.has(call.name)))
+      throw new Error(`${source.fileName}: use a static Jest registration member`);
+    return jestNames.has(call.name) ? call : null;
+  }
+
+  return identify;
 }
 
 export function testEvidence(text, file = 'test.tsx') {
@@ -79,16 +130,33 @@ export function testEvidence(text, file = 'test.tsx') {
   const identify = jestCalls(source);
   let focused = false;
   function visit(node) {
+    if (
+      ts.isBinaryExpression(node) &&
+      node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+      node.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
+      (identify(node.left) || identify(node.right))
+    ) {
+      throw new Error(`${file}: use a declaration for a Jest registration alias`);
+    }
     if (ts.isCallExpression(node)) {
       const call = identify(node.expression);
       if (call) {
         const { name, members } = call;
+        const [title, run] = node.arguments;
+        if (
+          (name === 'describe' || name === 'xdescribe' || name === 'fdescribe') &&
+          run &&
+          title &&
+          ts.isStringLiteralLike(title) &&
+          !ts.isArrowFunction(run) &&
+          !ts.isFunctionExpression(run)
+        )
+          throw new Error(`${file}: use an inline Jest suite callback for traceability`);
         if (skippedNames.has(name) || members.includes('skip') || members.includes('todo')) return;
         if (focusedNames.has(name) || members.includes('only')) {
           focused = true;
           return;
         }
-        const [title, run] = node.arguments;
         if ((name === 'it' || name === 'test') && run && title && ts.isStringLiteralLike(title)) {
           const prefix = /^(?:S\d+(?:\s+|$))+/u.exec(title.text)?.[0] ?? '';
           for (const id of prefix.matchAll(/\bS\d+\b/gu)) ids.add(id[0]);

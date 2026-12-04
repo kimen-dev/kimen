@@ -59,3 +59,50 @@ it('keeps test evidence when local helpers or parameters shadow Jest names', asy
   `;
   expect(testEvidence(source).ids).toEqual(new Set(['S1', 'S2', 'S3']));
 });
+
+it('ignores scenarios inside an aliased skipped suite', async () => {
+  const { testEvidence } = await import('./native-traceability.mjs');
+  const source = `
+    import * as cases from '@jest/globals';
+    const { describe: suite } = cases;
+    const { skip: omit } = suite;
+    omit('skipped suite', () => test('S1 skipped', () => null));
+    const scenario = test;
+    scenario('S2 runs', () => null);
+  `;
+  expect(testEvidence(source).ids).toEqual(new Set(['S2']));
+});
+
+it('discards all evidence when an aliased focused test filters the file', async () => {
+  const { testEvidence } = await import('./native-traceability.mjs');
+  const source = `
+    import { test as scenario } from '@jest/globals';
+    const focused = scenario.only;
+    const focus = focused;
+    test('S1 filtered', () => null);
+    focus('S2 focused', () => null);
+  `;
+  expect(testEvidence(source).ids).toEqual(new Set());
+});
+
+it('rejects assignments that make Jest aliases depend on execution order', async () => {
+  const { testEvidence } = await import('./native-traceability.mjs');
+  expect(() =>
+    testEvidence(`
+      let runSuite;
+      runSuite = describe.skip;
+      runSuite('skipped suite', () => test('S1 skipped', () => null));
+    `),
+  ).toThrow('Jest registration alias');
+});
+
+it('requires suite callbacks inline so skipped aliases cannot lend coverage', async () => {
+  const { testEvidence } = await import('./native-traceability.mjs');
+  expect(() =>
+    testEvidence(`
+      const register = () => test('S1 skipped', () => null);
+      const omit = describe.skip;
+      omit('skipped suite', register);
+    `),
+  ).toThrow('inline');
+});
