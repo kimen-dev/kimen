@@ -11,6 +11,10 @@ import { componentRegistrationPlugin } from './scripts/component-registration-pl
 import { auditDocExample } from './scripts/doc-example-browser-command.ts';
 import { loaderBrowserPlugin } from './scripts/loader-browser-plugin.mjs';
 import { measureThemeFonts } from './scripts/measure-theme-fonts.ts';
+import {
+  type NativeControlProbe,
+  nativeControlsWithoutJavaScript,
+} from './scripts/native-controls-browser-command.ts';
 import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
 
 // The explicit .ts extension keeps this config importable by plain Node type
@@ -693,6 +697,10 @@ export default defineConfig({
         resetPointer: defineBrowserCommand(async ({ page }) => {
           await page.mouse.move(0, 0);
         }),
+        nativeControlsWithoutJavaScript: defineBrowserCommand(
+          ({ page }, css: string, markup: string, probe: NativeControlProbe) =>
+            nativeControlsWithoutJavaScript(page, css, markup, probe),
+        ),
         nativeAnchorWithoutJavaScript: defineBrowserCommand(async ({ page }, css: string) => {
           const browser = page.context().browser();
           if (browser === null) throw new Error('Expected a Playwright browser');

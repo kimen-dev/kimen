@@ -231,14 +231,18 @@ function validateStylesheets(packageName, packageSurface) {
       );
     }
     // The opt-in style contracts consume tokens and publish no token contexts.
-    if (stylesheet.pageContract === true || stylesheet.anchorButton === true) {
+    if (
+      stylesheet.pageContract === true ||
+      stylesheet.anchorButton === true ||
+      stylesheet.nativeControls === true
+    ) {
       if (stylesheet.contexts !== undefined) {
         throw new TypeError(
           `${packageName}.stylesheets.${subpath} is a style contract and must publish no token contexts`,
         );
       }
       // The first anchor button snapshot had only the stylesheet marker.
-      if (stylesheet.anchorButton === true && stylesheet.attributeValues !== undefined) {
+      if (stylesheet.nativeControls === true || stylesheet.attributeValues !== undefined) {
         const path = `${packageName}.stylesheets.${subpath}.attributeValues`;
         for (const [name, values] of Object.entries(
           assertRecord(stylesheet.attributeValues, path),
@@ -736,8 +740,13 @@ function compareStylesheets(before, after, path, packageName, addChange) {
       );
       continue;
     }
-    if (beforeStylesheet.anchorButton === true || afterStylesheet.anchorButton === true) {
-      compareAnchorButtonStylesheets(
+    if (
+      beforeStylesheet.anchorButton === true ||
+      afterStylesheet.anchorButton === true ||
+      beforeStylesheet.nativeControls === true ||
+      afterStylesheet.nativeControls === true
+    ) {
+      compareOptInStylesheets(
         beforeStylesheet,
         afterStylesheet,
         stylesheetPath,
@@ -801,10 +810,12 @@ function compareStylesheets(before, after, path, packageName, addChange) {
   }
 }
 
-function compareAnchorButtonStylesheets(before, after, path, packageName, addChange) {
-  if (before.anchorButton !== after.anchorButton) {
-    addChange('major', [...path, 'anchorButton'], 'signature', packageName);
-    return;
+function compareOptInStylesheets(before, after, path, packageName, addChange) {
+  for (const marker of ['anchorButton', 'nativeControls']) {
+    if (before[marker] !== after[marker]) {
+      addChange('major', [...path, marker], 'signature', packageName);
+      return;
+    }
   }
   const beforeValues = before.attributeValues ?? {};
   const afterValues = after.attributeValues ?? {};
@@ -812,6 +823,14 @@ function compareAnchorButtonStylesheets(before, after, path, packageName, addCha
     const previous = new Set(beforeValues[name]);
     const next = new Set(afterValues[name]);
     const attributePath = [...path, 'attributeValues', name];
+    if (before.nativeControls === true && !Object.hasOwn(afterValues, name)) {
+      addChange('major', attributePath, 'removed', packageName);
+      continue;
+    }
+    if (after.nativeControls === true && !Object.hasOwn(beforeValues, name)) {
+      addChange('minor', attributePath, 'added', packageName);
+      continue;
+    }
     for (const value of previous) {
       if (!next.has(value)) addChange('major', [...attributePath, value], 'removed', packageName);
     }
@@ -822,7 +841,7 @@ function compareAnchorButtonStylesheets(before, after, path, packageName, addCha
   changedUnknownKeys(
     before,
     after,
-    new Set(['target', 'anchorButton', 'attributeValues']),
+    new Set(['target', 'anchorButton', 'nativeControls', 'attributeValues']),
     path,
     addChange,
     packageName,

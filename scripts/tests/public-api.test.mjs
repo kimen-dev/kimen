@@ -241,6 +241,25 @@ test('anchor button attribute additions are MINOR and removals or renames are MA
   assert.equal(classify(baseline, createPublicApiSnapshot(surface)), 'major');
 });
 
+test('native control opt-in attributes are public even without an enumerated value', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface();
+  const sheet = './css/native-fields';
+  const target = './css/native-fields.css';
+  const tokens = surface.packages[tokensPackage];
+  tokens.exports[sheet] = publicExport(target);
+  const contract = { target, nativeControls: true, attributeValues: { 'data-ki-input': [] } };
+  tokens.stylesheets = { [sheet]: contract };
+  const baseline = createPublicApiSnapshot(surface);
+  contract.attributeValues['data-ki-field'] = [];
+  const candidate = createPublicApiSnapshot(surface);
+  assert.equal(classifyPublicApiChange({ baseline, candidate }).release, 'minor');
+  assert.equal(
+    classifyPublicApiChange({ baseline: candidate, candidate: baseline }).release,
+    'major',
+  );
+});
+
 test('[S10] a description-only delta is PATCH', async () => {
   const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
   const baseline = createPublicApiSnapshot(aSurface());

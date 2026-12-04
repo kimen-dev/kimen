@@ -1,0 +1,132 @@
+import type { Page } from 'playwright';
+
+const fixtureUrl = 'https://native-controls.test/';
+async function editForm(page: Page) {
+  await page.getByRole('searchbox').fill('atardecer');
+  await page.getByRole('textbox').fill('Revisado');
+  await page.getByRole('combobox').selectOption('en');
+  await page.getByRole('listbox').selectOption(['audio', 'video']);
+  await page.locator('label[for="tag-local"]').click();
+  await page.locator('label[for="oldest"]').click();
+  await page.getByText('Solo disponibles', { exact: true }).click();
+  await page.getByText('Lista', { exact: true }).click();
+  await page.getByText('Avisos', { exact: true }).click();
+}
+
+async function entries(page: Page, withSubmitter = false) {
+  return page.locator('form').evaluate((element, useSubmitter) => {
+    if (!(element instanceof HTMLFormElement)) throw new TypeError('Expected a form');
+    const submitter = useSubmitter ? element.querySelector<HTMLButtonElement>('#export') : null;
+    return Array.from(new FormData(element, submitter), ([name, value]) => [name, String(value)]);
+  }, withSubmitter);
+}
+
+async function readKeyboardPath(page: Page) {
+  await page.getByRole('searchbox').focus();
+  const stops: { id: string; outlined: boolean }[] = [];
+  // The path includes the navigation chip and skips disabled controls.
+  for (let index = 0; index < 11; index += 1) {
+    if (index > 0) await page.keyboard.press('Tab');
+    stops.push(
+      await page.locator(':focus').evaluate((control) => {
+        const label = control.nextElementSibling;
+        const paint =
+          control.parentElement?.querySelector('[data-ki-indicator]') ??
+          (label?.matches('label[data-ki-chip]') === true ? label : control);
+        const style = getComputedStyle(paint);
+        return {
+          id: control.id || (control instanceof HTMLAnchorElement ? 'link' : ''),
+          outlined: style.outlineStyle === 'solid' && Number.parseFloat(style.outlineWidth) > 0,
+        };
+      }),
+    );
+  }
+  return stops;
+}
+
+export type NativeControlProbe = 'edit' | 'keyboard' | 'validation' | 'link';
+
+export async function nativeControlsWithoutJavaScript(
+  runner: Page,
+  css: string,
+  markup: string,
+  probe: NativeControlProbe,
+) {
+  const browser = runner.context().browser();
+  if (browser === null) throw new Error('Expected a Playwright browser');
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 320, height: 900 },
+    colorScheme: 'light',
+    reducedMotion: 'reduce',
+  });
+  const requests: string[] = [];
+  try {
+    await context.route(`${fixtureUrl}**`, async (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname !== '/') {
+        if (route.request().isNavigationRequest()) requests.push(url.href);
+        await route.fulfill({
+          contentType: 'text/html',
+          body: '<title>Results</title><p>Results</p>',
+        });
+        return;
+      }
+      await route.fulfill({
+        contentType: 'text/html',
+        body: `<!doctype html>
+          <html lang="es"><meta charset="utf-8"><title>Búsqueda</title>
+          <style>${css}
+            body { background: var(--ki-surface-base); color: var(--ki-text-high-em); }
+            form { display: grid; gap: var(--ki-space-md); }
+            fieldset { min-inline-size: 0; }
+            .filters { display: flex; flex-wrap: wrap; gap: var(--ki-space-md); }
+          </style>
+          <noscript><p>JavaScript desactivado</p></noscript>
+          ${markup}</html>`,
+      });
+    });
+    const page = await context.newPage();
+    await page.goto(fixtureUrl);
+    const scriptsDisabled = await page.getByText('JavaScript desactivado').isVisible();
+    if (probe === 'keyboard') {
+      return {
+        scriptsDisabled,
+        stops: await readKeyboardPath(page),
+        fits: await page
+          .locator('html')
+          .evaluate((element) => element.scrollWidth <= element.clientWidth),
+      };
+    }
+    if (probe === 'validation') {
+      const required = page.getByRole('searchbox');
+      await required.fill('');
+      await page.getByRole('button', { name: 'Buscar' }).click();
+      return {
+        scriptsDisabled,
+        requests,
+        focused: await required.evaluate((element) => element === document.activeElement),
+        userInvalid: await required.evaluate((element) => element.matches(':user-invalid')),
+      };
+    }
+    if (probe === 'link') {
+      await page.getByRole('link', { name: 'Ayuda' }).press('Enter');
+      return { scriptsDisabled, hash: new URL(page.url()).hash };
+    }
+
+    const defaults = await entries(page);
+    await editForm(page);
+    const edited = await entries(page);
+    await page.getByRole('button', { name: 'Restablecer' }).click();
+    const reset = await entries(page);
+    await editForm(page);
+    const withSubmitter = await entries(page, true);
+    await Promise.all([
+      page.waitForURL((url) => url.pathname === '/export'),
+      page.getByRole('button', { name: 'Exportar' }).click(),
+    ]);
+    return { scriptsDisabled, defaults, edited, reset, withSubmitter, requests };
+  } finally {
+    await context.close();
+  }
+}

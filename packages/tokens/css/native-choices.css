@@ -1,0 +1,412 @@
+/* Native choice input with a token-painted, decorative sibling indicator. */
+
+label[data-ki-choice="checkbox"] {
+  --_ki-native-choice-width: var(--ki-checkbox-control-size);
+  --_ki-native-choice-height: var(--ki-checkbox-control-size);
+  --_ki-native-choice-radius: var(--ki-checkbox-radius);
+  --_ki-native-choice-label-weight: var(--ki-checkbox-label-font-weight);
+  --_ki-native-choice-target: var(--ki-checkbox-min-target);
+  --_ki-native-choice-gap: var(--ki-checkbox-gap);
+  --_ki-native-choice-label-size: var(--ki-checkbox-label-font-size);
+  --_ki-native-choice-label-line: var(--ki-checkbox-label-line-height);
+  --_ki-native-choice-focus-width: var(--ki-checkbox-focus-ring-width);
+  --_ki-native-choice-focus-offset: var(--ki-checkbox-focus-ring-offset);
+  --_ki-native-choice-focus-color: var(--ki-checkbox-focus-ring-color);
+  --_ki-native-choice-focus-shadow: var(--ki-checkbox-focus-ring-shadow);
+  --_ki-native-choice-border-width: var(--ki-checkbox-border-width);
+  --_ki-native-choice-bg: var(--ki-checkbox-unchecked-rest-bg);
+  --_ki-native-choice-border: var(--ki-checkbox-unchecked-rest-border);
+  --_ki-native-choice-mark: var(--ki-checkbox-unchecked-rest-fg);
+}
+
+label[data-ki-choice="checkbox"][data-ki-size="sm"] {
+  --_ki-native-choice-width: var(--ki-checkbox-sm-control-size);
+  --_ki-native-choice-height: var(--ki-checkbox-sm-control-size);
+  --_ki-native-choice-target: var(--ki-checkbox-sm-min-target);
+  --_ki-native-choice-gap: var(--ki-checkbox-sm-gap);
+  --_ki-native-choice-label-size: var(--ki-checkbox-sm-label-font-size);
+  --_ki-native-choice-label-line: var(--ki-checkbox-sm-label-line-height);
+}
+
+label[data-ki-choice="checkbox"][data-ki-size="lg"] {
+  --_ki-native-choice-width: var(--ki-checkbox-lg-control-size);
+  --_ki-native-choice-height: var(--ki-checkbox-lg-control-size);
+  --_ki-native-choice-target: var(--ki-checkbox-lg-min-target);
+}
+
+label[data-ki-choice="radio"] {
+  --_ki-native-choice-width: var(--ki-radio-control-size);
+  --_ki-native-choice-height: var(--ki-radio-control-size);
+  --_ki-native-choice-radius: var(--ki-radio-control-radius);
+  --_ki-native-choice-mark-size: var(--ki-radio-dot-size);
+  --_ki-native-choice-label-weight: var(--ki-radio-label-font-weight);
+  --_ki-native-choice-target: var(--ki-radio-min-target);
+  --_ki-native-choice-gap: var(--ki-radio-gap);
+  --_ki-native-choice-label-size: var(--ki-radio-label-font-size);
+  --_ki-native-choice-label-line: var(--ki-radio-label-line-height);
+  --_ki-native-choice-focus-width: var(--ki-radio-focus-ring-width);
+  --_ki-native-choice-focus-offset: var(--ki-radio-focus-ring-offset);
+  --_ki-native-choice-focus-color: var(--ki-radio-focus-ring-color);
+  --_ki-native-choice-focus-shadow: var(--ki-radio-focus-ring-shadow);
+  --_ki-native-choice-border-width: var(--ki-radio-border-width);
+  --_ki-native-choice-bg: var(--ki-radio-unselected-rest-bg);
+  --_ki-native-choice-border: var(--ki-radio-unselected-rest-border);
+  --_ki-native-choice-mark: var(--ki-radio-unselected-rest-fg);
+}
+
+label[data-ki-choice="radio"][data-ki-size="sm"] {
+  --_ki-native-choice-width: var(--ki-radio-sm-control-size);
+  --_ki-native-choice-height: var(--ki-radio-sm-control-size);
+  --_ki-native-choice-mark-size: var(--ki-radio-sm-dot-size);
+  --_ki-native-choice-target: var(--ki-radio-sm-min-target);
+  --_ki-native-choice-gap: var(--ki-radio-sm-gap);
+  --_ki-native-choice-label-size: var(--ki-radio-sm-label-font-size);
+  --_ki-native-choice-label-line: var(--ki-radio-sm-label-line-height);
+}
+
+label[data-ki-choice="switch"] {
+  --_ki-native-choice-width: var(--ki-switch-track-width);
+  --_ki-native-choice-height: var(--ki-switch-track-height);
+  --_ki-native-choice-radius: var(--ki-switch-track-radius);
+  --_ki-native-choice-thumb-width: var(--ki-switch-thumb-width);
+  --_ki-native-choice-thumb-height: var(--ki-switch-thumb-size);
+  --_ki-native-choice-thumb-radius: var(--ki-switch-thumb-radius);
+  --_ki-native-choice-thumb-inset: var(--ki-switch-thumb-inset);
+  --_ki-native-choice-switch-footprint: var(--ki-switch-control-height);
+  --_ki-native-choice-target: var(--ki-switch-min-target);
+  --_ki-native-choice-gap: var(--ki-switch-gap);
+  --_ki-native-choice-label-size: var(--ki-switch-label-font-size);
+  --_ki-native-choice-label-line: var(--ki-switch-label-line-height);
+  --_ki-native-choice-focus-width: var(--ki-switch-focus-ring-width);
+  --_ki-native-choice-focus-offset: var(--ki-switch-focus-ring-offset);
+  --_ki-native-choice-focus-color: var(--ki-switch-focus-ring-color);
+  --_ki-native-choice-focus-shadow: var(--ki-switch-focus-ring-shadow);
+  --_ki-native-choice-border-width: var(--ki-switch-border-width);
+  --_ki-native-choice-bg: var(--ki-switch-unchecked-rest-track);
+  --_ki-native-choice-border: var(--ki-switch-unchecked-rest-border);
+  --_ki-native-choice-mark: var(--ki-switch-unchecked-rest-thumb);
+}
+
+label[data-ki-choice="switch"][data-ki-size="sm"] {
+  --_ki-native-choice-width: var(--ki-switch-sm-track-width);
+  --_ki-native-choice-height: var(--ki-switch-sm-track-height);
+  --_ki-native-choice-radius: var(--ki-switch-sm-track-radius);
+  --_ki-native-choice-thumb-width: var(--ki-switch-sm-thumb-width);
+  --_ki-native-choice-thumb-height: var(--ki-switch-sm-thumb-size);
+  --_ki-native-choice-thumb-radius: var(--ki-switch-sm-thumb-radius);
+  --_ki-native-choice-thumb-inset: var(--ki-switch-sm-thumb-inset);
+  --_ki-native-choice-switch-footprint: var(--ki-switch-sm-control-height);
+  --_ki-native-choice-target: var(--ki-switch-sm-min-target);
+  --_ki-native-choice-gap: var(--ki-switch-sm-gap);
+  --_ki-native-choice-label-size: var(--ki-switch-sm-label-font-size);
+  --_ki-native-choice-label-line: var(--ki-switch-sm-label-line-height);
+}
+
+label[data-ki-choice="switch"][data-ki-size="lg"] {
+  --_ki-native-choice-width: var(--ki-switch-lg-track-width);
+  --_ki-native-choice-height: var(--ki-switch-lg-track-height);
+  --_ki-native-choice-radius: var(--ki-switch-lg-track-radius);
+  --_ki-native-choice-thumb-width: var(--ki-switch-lg-thumb-width);
+  --_ki-native-choice-thumb-height: var(--ki-switch-lg-thumb-size);
+  --_ki-native-choice-thumb-radius: var(--ki-switch-lg-thumb-radius);
+  --_ki-native-choice-thumb-inset: var(--ki-switch-lg-thumb-inset);
+  --_ki-native-choice-switch-footprint: var(--ki-switch-lg-control-height);
+  --_ki-native-choice-target: var(--ki-switch-lg-min-target);
+  --_ki-native-choice-label-size: var(--ki-switch-lg-label-font-size);
+  --_ki-native-choice-label-line: var(--ki-switch-lg-label-line-height);
+}
+
+label[data-ki-choice="switch"][data-ki-size="xl"] {
+  --_ki-native-choice-width: var(--ki-switch-xl-track-width);
+  --_ki-native-choice-height: var(--ki-switch-xl-track-height);
+  --_ki-native-choice-radius: var(--ki-switch-xl-track-radius);
+  --_ki-native-choice-thumb-width: var(--ki-switch-xl-thumb-width);
+  --_ki-native-choice-thumb-height: var(--ki-switch-xl-thumb-size);
+  --_ki-native-choice-thumb-radius: var(--ki-switch-xl-thumb-radius);
+  --_ki-native-choice-thumb-inset: var(--ki-switch-xl-thumb-inset);
+  --_ki-native-choice-switch-footprint: var(--ki-switch-xl-control-height);
+  --_ki-native-choice-target: var(--ki-switch-xl-min-target);
+  --_ki-native-choice-label-size: var(--ki-switch-xl-label-font-size);
+  --_ki-native-choice-label-line: var(--ki-switch-xl-label-line-height);
+}
+
+label[data-ki-choice]:where(:not([hidden])) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  min-block-size: max(var(--ki-density-target-min), var(--_ki-native-choice-target), var(--_ki-native-choice-switch-footprint, 0px));
+  min-inline-size: var(--ki-density-target-min);
+  gap: var(--_ki-native-choice-gap);
+  cursor: pointer;
+  color: var(--ki-text-high-em);
+  font-family: var(--ki-typography-family-body);
+  font-size: var(--_ki-native-choice-label-size);
+  line-height: var(--_ki-native-choice-label-line);
+  font-weight: var(--_ki-native-choice-label-weight, var(--ki-typography-weight-body-medium));
+}
+
+label[data-ki-choice="checkbox"] > input[type="checkbox"]:has(+ [data-ki-indicator]),
+label[data-ki-choice="radio"] > input[type="radio"]:has(+ [data-ki-indicator]),
+label[data-ki-choice="switch"] > input[type="checkbox"][role="switch"]:has(+ [data-ki-indicator]) {
+  position: absolute;
+  inline-size: var(--ki-density-target-min);
+  block-size: var(--ki-density-target-min);
+  inset-inline-start: 0;
+  margin: 0;
+  opacity: 0;
+}
+
+label[data-ki-choice] > [data-ki-indicator] {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  pointer-events: none;
+  inline-size: var(--_ki-native-choice-width);
+  block-size: var(--_ki-native-choice-height);
+  background-color: var(--_ki-native-choice-bg);
+  border: var(--_ki-native-choice-border-width) solid var(--_ki-native-choice-border);
+  border-radius: var(--_ki-native-choice-radius);
+}
+
+label[data-ki-choice="switch"] > [data-ki-indicator]::before {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  inline-size: var(--_ki-native-choice-thumb-width);
+  block-size: var(--_ki-native-choice-thumb-height);
+  inset-inline-start: calc(var(--_ki-native-choice-thumb-inset) - var(--_ki-native-choice-border-width));
+  background-color: var(--_ki-native-choice-mark);
+  border-radius: var(--_ki-native-choice-thumb-radius);
+  box-shadow: var(--ki-switch-thumb-shadow);
+}
+
+label[data-ki-choice="checkbox"]:has(> input:checked) > [data-ki-indicator]::before {
+  content: "";
+  box-sizing: border-box;
+  inline-size: calc(var(--_ki-native-choice-width) / 2);
+  block-size: calc(var(--_ki-native-choice-height) / 3);
+  border-block-end: var(--_ki-native-choice-border-width) solid var(--_ki-native-choice-mark);
+  border-inline-start: var(--_ki-native-choice-border-width) solid var(--_ki-native-choice-mark);
+  transform: rotate(-45deg);
+}
+
+label[data-ki-choice="checkbox"]:where(:dir(rtl)):has(> input:checked) > [data-ki-indicator]::before {
+  transform: rotate(45deg);
+}
+
+label[data-ki-choice="radio"]:has(> input:checked) > [data-ki-indicator]::before {
+  content: "";
+  border-radius: var(--ki-radio-control-radius);
+  inline-size: var(--_ki-native-choice-mark-size);
+  block-size: var(--_ki-native-choice-mark-size);
+  background-color: var(--_ki-native-choice-mark);
+}
+
+label[data-ki-choice="switch"]:has(> input:checked) > [data-ki-indicator]::before {
+  inset-inline-start: calc(100% - var(--_ki-native-choice-thumb-width) - var(--_ki-native-choice-thumb-inset) + var(--_ki-native-choice-border-width));
+}
+
+label[data-ki-choice="switch"]:has(> input:enabled:not(:checked)) > [data-ki-indicator]::before {
+  border: var(--_ki-native-choice-border-width) solid var(--ki-text-high-em);
+}
+
+label[data-ki-choice="checkbox"]:has(> input:checked) {
+  --_ki-native-choice-bg: var(--ki-checkbox-checked-rest-bg);
+  --_ki-native-choice-border: var(--ki-checkbox-checked-rest-border);
+  --_ki-native-choice-mark: var(--ki-checkbox-checked-rest-fg);
+}
+
+label[data-ki-choice="radio"]:has(> input:checked) {
+  --_ki-native-choice-bg: var(--ki-radio-selected-rest-bg);
+  --_ki-native-choice-border: var(--ki-radio-selected-rest-border);
+  --_ki-native-choice-mark: var(--ki-radio-selected-rest-fg);
+}
+
+label[data-ki-choice="switch"]:has(> input:checked) {
+  --_ki-native-choice-bg: var(--ki-switch-checked-rest-track);
+  --_ki-native-choice-border: var(--ki-switch-checked-rest-border);
+  --_ki-native-choice-mark: var(--ki-switch-checked-rest-thumb);
+}
+
+@media (hover: hover) {
+  label[data-ki-choice="checkbox"]:where(:hover):has(> input:where(:enabled):not(:checked)) {
+    --_ki-native-choice-bg: var(--ki-checkbox-unchecked-hover-bg);
+    --_ki-native-choice-border: var(--ki-checkbox-unchecked-hover-border);
+    --_ki-native-choice-mark: var(--ki-checkbox-unchecked-hover-fg);
+  }
+
+  label[data-ki-choice="checkbox"]:where(:hover):has(> input:where(:enabled):checked) {
+    --_ki-native-choice-bg: var(--ki-checkbox-checked-hover-bg);
+    --_ki-native-choice-border: var(--ki-checkbox-checked-hover-border);
+    --_ki-native-choice-mark: var(--ki-checkbox-checked-hover-fg);
+  }
+
+  label[data-ki-choice="radio"]:where(:hover):has(> input:where(:enabled):not(:checked)) {
+    --_ki-native-choice-bg: var(--ki-radio-unselected-hover-bg);
+    --_ki-native-choice-border: var(--ki-radio-unselected-hover-border);
+    --_ki-native-choice-mark: var(--ki-radio-unselected-hover-fg);
+  }
+
+  label[data-ki-choice="radio"]:where(:hover):has(> input:where(:enabled):checked) {
+    --_ki-native-choice-bg: var(--ki-radio-selected-hover-bg);
+    --_ki-native-choice-border: var(--ki-radio-selected-hover-border);
+    --_ki-native-choice-mark: var(--ki-radio-selected-hover-fg);
+  }
+
+  label[data-ki-choice="switch"]:where(:hover):has(> input:where(:enabled):not(:checked)) {
+    --_ki-native-choice-bg: var(--ki-switch-unchecked-hover-track);
+    --_ki-native-choice-border: var(--ki-switch-unchecked-hover-border);
+    --_ki-native-choice-mark: var(--ki-switch-unchecked-hover-thumb);
+  }
+
+  label[data-ki-choice="switch"]:where(:hover):has(> input:where(:enabled):checked) {
+    --_ki-native-choice-bg: var(--ki-switch-checked-hover-track);
+    --_ki-native-choice-border: var(--ki-switch-checked-hover-border);
+    --_ki-native-choice-mark: var(--ki-switch-checked-hover-thumb);
+  }
+}
+
+label[data-ki-choice="checkbox"]:has(> input:where(:enabled):active:not(:checked)),
+label[data-ki-choice="checkbox"]:where(:active):has(> input:enabled:not(:checked)) {
+  --_ki-native-choice-bg: var(--ki-checkbox-unchecked-active-bg);
+  --_ki-native-choice-border: var(--ki-checkbox-unchecked-active-border);
+  --_ki-native-choice-mark: var(--ki-checkbox-unchecked-active-fg);
+}
+
+label[data-ki-choice="checkbox"]:has(> input:disabled:not(:checked)) {
+  --_ki-native-choice-bg: var(--ki-checkbox-unchecked-disabled-bg);
+  --_ki-native-choice-border: var(--ki-checkbox-unchecked-disabled-border);
+  --_ki-native-choice-mark: var(--ki-checkbox-unchecked-disabled-fg);
+}
+
+label[data-ki-choice="checkbox"]:has(> input:where(:enabled):active:checked),
+label[data-ki-choice="checkbox"]:where(:active):has(> input:enabled:checked) {
+  --_ki-native-choice-bg: var(--ki-checkbox-checked-active-bg);
+  --_ki-native-choice-border: var(--ki-checkbox-checked-active-border);
+  --_ki-native-choice-mark: var(--ki-checkbox-checked-active-fg);
+}
+
+label[data-ki-choice="checkbox"]:has(> input:disabled:checked) {
+  --_ki-native-choice-bg: var(--ki-checkbox-checked-disabled-bg);
+  --_ki-native-choice-border: var(--ki-checkbox-checked-disabled-border);
+  --_ki-native-choice-mark: var(--ki-checkbox-checked-disabled-fg);
+}
+
+label[data-ki-choice="radio"]:has(> input:where(:enabled):active:not(:checked)),
+label[data-ki-choice="radio"]:where(:active):has(> input:enabled:not(:checked)) {
+  --_ki-native-choice-bg: var(--ki-radio-unselected-active-bg);
+  --_ki-native-choice-border: var(--ki-radio-unselected-active-border);
+  --_ki-native-choice-mark: var(--ki-radio-unselected-active-fg);
+}
+
+label[data-ki-choice="radio"]:has(> input:disabled:not(:checked)) {
+  --_ki-native-choice-bg: var(--ki-radio-unselected-disabled-bg);
+  --_ki-native-choice-border: var(--ki-radio-unselected-disabled-border);
+  --_ki-native-choice-mark: var(--ki-radio-unselected-disabled-fg);
+}
+
+label[data-ki-choice="radio"]:has(> input:where(:enabled):active:checked),
+label[data-ki-choice="radio"]:where(:active):has(> input:enabled:checked) {
+  --_ki-native-choice-bg: var(--ki-radio-selected-active-bg);
+  --_ki-native-choice-border: var(--ki-radio-selected-active-border);
+  --_ki-native-choice-mark: var(--ki-radio-selected-active-fg);
+}
+
+label[data-ki-choice="radio"]:has(> input:disabled:checked) {
+  --_ki-native-choice-bg: var(--ki-radio-selected-disabled-bg);
+  --_ki-native-choice-border: var(--ki-radio-selected-disabled-border);
+  --_ki-native-choice-mark: var(--ki-radio-selected-disabled-fg);
+}
+
+label[data-ki-choice="switch"]:has(> input:where(:enabled):active:not(:checked)),
+label[data-ki-choice="switch"]:where(:active):has(> input:enabled:not(:checked)) {
+  --_ki-native-choice-bg: var(--ki-switch-unchecked-active-track);
+  --_ki-native-choice-border: var(--ki-switch-unchecked-active-border);
+  --_ki-native-choice-mark: var(--ki-switch-unchecked-active-thumb);
+}
+
+label[data-ki-choice="switch"]:has(> input:disabled:not(:checked)) {
+  --_ki-native-choice-bg: var(--ki-switch-unchecked-disabled-track);
+  --_ki-native-choice-border: var(--ki-switch-unchecked-disabled-border);
+  --_ki-native-choice-mark: var(--ki-switch-unchecked-disabled-thumb);
+}
+
+label[data-ki-choice="switch"]:has(> input:where(:enabled):active:checked),
+label[data-ki-choice="switch"]:where(:active):has(> input:enabled:checked) {
+  --_ki-native-choice-bg: var(--ki-switch-checked-active-track);
+  --_ki-native-choice-border: var(--ki-switch-checked-active-border);
+  --_ki-native-choice-mark: var(--ki-switch-checked-active-thumb);
+}
+
+label[data-ki-choice="switch"]:has(> input:disabled:checked) {
+  --_ki-native-choice-bg: var(--ki-switch-checked-disabled-track);
+  --_ki-native-choice-border: var(--ki-switch-checked-disabled-border);
+  --_ki-native-choice-mark: var(--ki-switch-checked-disabled-thumb);
+}
+
+label[data-ki-choice]:has(> input:disabled) {
+  color: var(--ki-text-med-em);
+  cursor: default;
+}
+
+label[data-ki-choice]:has(> input:focus-visible) > [data-ki-indicator] {
+  outline: var(--_ki-native-choice-focus-width) solid var(--_ki-native-choice-focus-color);
+  outline-offset: var(--_ki-native-choice-focus-offset);
+  box-shadow: var(--_ki-native-choice-focus-shadow);
+}
+
+label[data-ki-choice]:has(> input:enabled:is([aria-invalid="true"], :user-invalid)) > [data-ki-indicator] {
+  border-color: var(--ki-outline-danger-high-em);
+  border-style: dashed;
+}
+
+label[data-ki-choice="checkbox"]:has(> input:enabled:is([aria-invalid="true"], :user-invalid)) {
+  --_ki-native-choice-bg: var(--ki-checkbox-invalid-bg);
+  --_ki-native-choice-mark: var(--ki-checkbox-invalid-fg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  label[data-ki-choice] > [data-ki-indicator],
+  label[data-ki-choice="switch"] > [data-ki-indicator]::before {
+    transition-duration: var(--ki-motion-duration-fast);
+    transition-property: background-color, border-color, box-shadow, inset-inline-start;
+    transition-timing-function: var(--ki-motion-easing-out);
+  }
+}
+
+@media (forced-colors: active) {
+  label[data-ki-choice] > [data-ki-indicator] {
+    forced-color-adjust: none;
+    background-color: Canvas;
+    border-color: CanvasText;
+
+    --_ki-native-choice-mark: CanvasText;
+  }
+
+  label[data-ki-choice]:has(> input:checked) > [data-ki-indicator] {
+    background-color: Highlight;
+    border-color: Highlight;
+
+    --_ki-native-choice-mark: HighlightText;
+  }
+
+  label[data-ki-choice]:has(> input:disabled) > [data-ki-indicator] {
+    background-color: Canvas;
+    border-color: GrayText;
+
+    --_ki-native-choice-mark: GrayText;
+  }
+
+  label[data-ki-choice]:has(> input:focus-visible) > [data-ki-indicator] {
+    outline-color: Highlight;
+  }
+
+  label[data-ki-choice="switch"]:has(> input:enabled:not(:checked)) > [data-ki-indicator]::before {
+    border-color: CanvasText;
+  }
+}

@@ -363,6 +363,29 @@ test('the anchor button sheet consumes public button tokens on scoped links', ()
   assert.throws(() => build(rule.replace('background-color', token)), /must not publish token/u);
 });
 
+test('native control sheets record only opted-in selectors and read public tokens', () => {
+  const subpath = './css/native-chip';
+  const target = './css/native-chip.css';
+  const token = '--ki-chip-bg';
+  const rule = `input:is([type="checkbox"], [type="radio"]):checked
+    + label[data-ki-chip="filter"][data-ki-size="sm"] { background-color: var(${token}); }`;
+  const build = (css) =>
+    buildPublicStylesheetSurface({
+      packageExports: { [subpath]: publicExport(target) },
+      publicTokenNames: [token],
+      stylesheetSources: { [subpath]: css },
+    });
+
+  assert.deepEqual(build(rule)[subpath], {
+    target,
+    nativeControls: true,
+    attributeValues: { 'data-ki-chip': ['filter'], 'data-ki-size': ['sm'] },
+  });
+  assert.throws(() => build(rule.replace('] {', '], label {')), /unscoped selector/u);
+  assert.throws(() => build(rule.replace(token, '--ki-unknown')), /reads unknown token/u);
+  assert.throws(() => build(rule.replace('background-color', token)), /must not publish token/u);
+});
+
 test('[S10] the page contract may only consume public tokens', () => {
   assert.throws(
     () =>

@@ -1,0 +1,403 @@
+// @spec:310-native-control-styles
+import coreCss from '@kimen/tokens/css/core?raw';
+import checkboxTokens from '@kimen/tokens/css/ki-checkbox?raw';
+import chipTokens from '@kimen/tokens/css/ki-chip?raw';
+import inputTokens from '@kimen/tokens/css/ki-input?raw';
+import radioTokens from '@kimen/tokens/css/ki-radio?raw';
+import selectTokens from '@kimen/tokens/css/ki-select?raw';
+import switchTokens from '@kimen/tokens/css/ki-switch?raw';
+import textareaTokens from '@kimen/tokens/css/ki-textarea?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
+import orbitCss from '@kimen/tokens/css/orbit?raw';
+import { afterEach, expect, it } from 'vitest';
+import { commands } from 'vitest/browser';
+import type { nativeControlsWithoutJavaScript } from '../scripts/native-controls-browser-command';
+import { expectAccessible, parkPointer } from './axe';
+import { alphaOf, paintContrast, textMeasurements } from './contracts';
+import { nativeControlCss, nativeControlsForm } from './fixtures/native-controls';
+
+const browserCommands = commands as unknown as {
+  ariaSnapshot: (selector: string) => Promise<string>;
+  emulateForcedColors: (mode: 'active' | null) => Promise<void>;
+  emulateReducedMotion: (mode: 'reduce' | null) => Promise<void>;
+  setMousePressed: (selector: string | null) => Promise<void>;
+  nativeControlsWithoutJavaScript: (
+    css: string,
+    markup: string,
+    probe: Parameters<typeof nativeControlsWithoutJavaScript>[3],
+  ) => ReturnType<typeof nativeControlsWithoutJavaScript>;
+};
+const staticCss = [
+  coreCss,
+  checkboxTokens,
+  chipTokens,
+  inputTokens,
+  radioTokens,
+  selectTokens,
+  switchTokens,
+  textareaTokens,
+  nativeControlCss,
+].join('\n');
+const stylesheet = document.createElement('style');
+stylesheet.textContent = [staticCss, material3Css, orbitCss].join('\n');
+const themeCases = ['onmars', 'material3', 'orbit'].flatMap((theme) =>
+  ['light', 'dark'].flatMap((scheme) =>
+    ['default', 'more'].map((contrast) => ({ theme, scheme, contrast })),
+  ),
+);
+const fields = 'input[data-ki-input], textarea[data-ki-textarea], select[data-ki-select]';
+
+function mount(markup = nativeControlsForm) {
+  const region = document.createElement('main');
+  region.lang = 'es';
+  region.style.backgroundColor = 'var(--ki-surface-base)';
+  region.style.color = 'var(--ki-text-high-em)';
+  region.innerHTML = markup;
+  document.head.append(stylesheet);
+  document.body.append(region);
+  return region;
+}
+
+function select(root: ParentNode, selector: string): HTMLElement {
+  const element = root.querySelector<HTMLElement>(selector);
+  if (!element) throw new Error(`Fixture is missing ${selector}`);
+  return element;
+}
+
+function selectInput(root: ParentNode, selector: string): HTMLInputElement {
+  const element = select(root, selector);
+  if (!(element instanceof HTMLInputElement))
+    throw new TypeError(`Expected an input at ${selector}`);
+  return element;
+}
+
+function probe(action: Parameters<typeof browserCommands.nativeControlsWithoutJavaScript>[2]) {
+  return browserCommands.nativeControlsWithoutJavaScript(staticCss, nativeControlsForm, action);
+}
+
+afterEach(async () => {
+  document.body.replaceChildren();
+  stylesheet.remove();
+  await parkPointer();
+});
+
+it('S1 uses the field sizes on both kinds of select and on text editors', () => {
+  const sizes = ['xs', 'sm', 'md', 'lg', 'xl'];
+  const options = '<option selected>Text</option><option>Audio</option>';
+  const region = mount(
+    sizes
+      .map(
+        (size) => `
+    <input data-ki-input type="email" data-ki-size="${size}">
+    <textarea data-ki-textarea rows="2" data-ki-size="${size}"></textarea>
+    <select data-ki-select data-ki-size="${size}">${options}</select>
+    <select data-ki-select data-ki-size="${size}" multiple size="2">${options}</select>`,
+      )
+      .join(''),
+  );
+  for (const selector of ['input', 'textarea', 'select:not([multiple])', 'select[multiple]']) {
+    const controls = Array.from(region.querySelectorAll(selector));
+    const radii = controls.map((control) =>
+      Number.parseFloat(getComputedStyle(control).borderStartStartRadius),
+    );
+    expect(radii.every((radius) => radius > 0)).toBe(true);
+    expect(radii).toEqual([...radii].sort((a, b) => a - b));
+    expect(radii[0]).toBeLessThan(radii.at(-1) ?? 0);
+  }
+  expect(getComputedStyle(select(region, 'select')).appearance).toBe('auto');
+});
+
+it('S2 activates an ordinary destination and paints checked filters', async () => {
+  expect(await probe('link')).toEqual({ scriptsDisabled: true, hash: '#help' });
+  const region = mount();
+  const local = selectInput(region, '#tag-local');
+  const label = select(region, 'label[for="tag-local"]');
+  expect(getComputedStyle(label, '::before').content).toBe('none');
+  label.click();
+  expect(local.checked).toBe(true);
+  expect(getComputedStyle(label, '::before').content).toBe('""');
+});
+
+it('S3 paints checked choices and honors a disabled fieldset', () => {
+  const region = mount();
+  const checkbox = selectInput(region, '#available');
+  const checkedRadio = selectInput(region, '#grid');
+  const otherRadio = selectInput(region, '#list');
+  const switchInput = selectInput(region, '#alerts');
+  const restricted = selectInput(region, 'input[name="restricted"]');
+  for (const control of [checkbox, otherRadio, switchInput]) {
+    const paint = control.nextElementSibling;
+    if (!paint) throw new Error('Expected choice artwork');
+    const wasChecked = control.checked;
+    control.click();
+    expect(control.checked).toBe(!wasChecked);
+    // Compare the tokens selected by the state immediately, before any paint transition.
+    const expectedToken =
+      control === switchInput
+        ? '--ki-switch-unchecked-rest-track'
+        : control === otherRadio
+          ? '--ki-radio-selected-rest-bg'
+          : '--ki-checkbox-checked-rest-bg';
+    const currentToken = getComputedStyle(paint).getPropertyValue('--_ki-native-choice-bg');
+    expect(currentToken.trim()).toBe(
+      getComputedStyle(paint).getPropertyValue(expectedToken).trim(),
+    );
+  }
+  expect(checkedRadio.checked).toBe(false);
+  expect(restricted.matches(':disabled')).toBe(true);
+  restricted.click();
+  expect(restricted.checked).toBe(true);
+});
+
+it('S3 pressed choices and filters use their active palette while the pointer hovers', async () => {
+  const region = mount();
+  await browserCommands.emulateReducedMotion('reduce');
+  try {
+    const indicator = select(region, '#available + span');
+    await browserCommands.setMousePressed('label:has(> #available)');
+    const paint = getComputedStyle(indicator);
+    expect(paint.getPropertyValue('--_ki-native-choice-bg').trim()).toBe(
+      paint.getPropertyValue('--ki-checkbox-unchecked-active-bg').trim(),
+    );
+    await browserCommands.setMousePressed(null);
+
+    const reference = document.createElement('span');
+    reference.style.backgroundColor = 'var(--ki-chip-pressed-bg)';
+    region.append(reference);
+    const filter = 'label[for="tag-local"]';
+    await browserCommands.setMousePressed(filter);
+    expect(getComputedStyle(select(region, filter)).backgroundColor).toBe(
+      getComputedStyle(reference).backgroundColor,
+    );
+  } finally {
+    await browserCommands.setMousePressed(null);
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
+
+it('S4 the script-disabled keyboard path is visible at 320 CSS pixels', async () => {
+  const ids = [
+    'query',
+    'notes',
+    'language',
+    'format',
+    'link',
+    'tag-news',
+    'tag-local',
+    'recent',
+    'available',
+    'grid',
+    'alerts',
+  ];
+  expect(await probe('keyboard')).toEqual({
+    scriptsDisabled: true,
+    fits: true,
+    stops: ids.map((id) => ({ id, outlined: true })),
+  });
+});
+
+it('S5 exposes native names, descriptions, states and error text and passes axe', async () => {
+  const region = mount();
+  expect(select(region, '#query')).toHaveAccessibleName('Búsqueda');
+  expect(select(region, '#query')).toHaveAccessibleDescription('Busca por título.');
+  expect(select(region, '#notes')).toHaveAccessibleName('Notas');
+  expect(select(region, '#notes')).toHaveAccessibleDescription('Añade contexto. Revisa la nota.');
+  expect(select(region, '#notes')).toHaveAttribute('aria-invalid', 'true');
+  expect(select(region, '#tag-news')).toHaveRole('checkbox');
+  expect(select(region, '#tag-news')).toBeChecked();
+  expect(select(region, '#tag-news')).toHaveAccessibleName('Noticias');
+  expect(select(region, '#recent')).toHaveRole('radio');
+  expect(select(region, '#alerts')).toHaveAccessibleName('Avisos');
+  expect(select(region, '#alerts')).toHaveRole('switch');
+  expect(select(region, '#format')).toHaveRole('listbox');
+  expect(await browserCommands.ariaSnapshot('#alerts')).toContain('switch "Avisos"');
+  await expectAccessible(region);
+});
+
+it('S6 S7 submits successful entries and resets authored defaults with scripts disabled', async () => {
+  const result = await probe('edit');
+  const defaults = [
+    ['query', 'amanecer'],
+    ['notes', 'Inicial'],
+    ['language', 'es'],
+    ['format', 'text'],
+    ['tag', 'news'],
+    ['order', 'recent'],
+    ['view', 'grid'],
+    ['alerts', 'on'],
+  ];
+  const edited = [
+    ['query', 'atardecer'],
+    ['notes', 'Revisado'],
+    ['language', 'en'],
+    ['format', 'audio'],
+    ['format', 'video'],
+    ['tag', 'news'],
+    ['tag', 'local'],
+    ['order', 'oldest'],
+    ['available', 'yes'],
+    ['view', 'list'],
+  ];
+  const submitted = [...edited, ['intent', 'export']];
+  expect(result.scriptsDisabled).toBe(true);
+  expect(result.defaults).toEqual(defaults);
+  expect(result.edited).toEqual(edited);
+  expect(result.reset).toEqual(defaults);
+  expect(result.withSubmitter).toEqual(submitted);
+  expect(result.requests).toHaveLength(1);
+  const destination = new URL(result.requests?.[0] ?? '');
+  expect(destination.pathname).toBe('/export');
+  expect([...destination.searchParams]).toEqual(submitted);
+});
+
+function expectBoundary(paint: CSSStyleDeclaration, outside: string, label: string) {
+  // A solid checked fill can itself delineate the edge when its border is transparent.
+  const ratio = Math.max(
+    paintContrast(paint.borderInlineStartColor, outside),
+    paintContrast(paint.backgroundColor, outside),
+  );
+  expect(ratio, `${label} boundary`).toBeGreaterThanOrEqual(3);
+}
+
+it.each(themeCases)(
+  'S8 $theme $scheme $contrast clears text and non-text contrast',
+  ({ theme, scheme, contrast }) => {
+    const region = mount(`${nativeControlsForm}
+      <label data-ki-choice="switch">
+        <input type="checkbox" role="switch">
+        <span data-ki-indicator aria-hidden="true"></span> Off
+      </label>`);
+    region.dataset.kiTheme = theme;
+    region.dataset.kiColorScheme = scheme;
+    region.dataset.kiContrast = contrast;
+    const surface = getComputedStyle(region).backgroundColor;
+    for (const measurement of textMeasurements(region, {
+      exclude: [...region.querySelectorAll('label:has(> input:disabled), input:disabled + label')],
+    })) {
+      expect(measurement.ratio, measurement.text).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const field of region.querySelectorAll(fields)) {
+      const paint = getComputedStyle(field);
+      expectBoundary(paint, surface, field.id);
+      expect(paintContrast(paint.color, paint.backgroundColor), field.id).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
+    for (const chip of region.querySelectorAll('[data-ki-chip]:not(input:disabled + label)')) {
+      if (chip instanceof HTMLSpanElement) continue;
+      const paint = getComputedStyle(chip);
+      expectBoundary(paint, surface, chip.textContent);
+      if (chip.matches('input:checked + label')) {
+        const mark = getComputedStyle(chip, '::before');
+        expect(
+          paintContrast(mark.borderBlockEndColor, paint.backgroundColor),
+        ).toBeGreaterThanOrEqual(3);
+      }
+    }
+    for (const indicator of region.querySelectorAll(
+      'label:not(:has(> input:disabled)) > [data-ki-indicator]',
+    )) {
+      const paint = getComputedStyle(indicator);
+      const mark = getComputedStyle(indicator, '::before');
+      const choice = indicator.parentElement?.dataset.kiChoice;
+      expectBoundary(paint, surface, choice ?? 'choice');
+      if (mark.content === 'none') continue;
+      const markInk =
+        choice === 'checkbox' || (choice === 'switch' && mark.borderBlockEndStyle === 'solid')
+          ? mark.borderBlockEndColor
+          : mark.backgroundColor;
+      expect(paintContrast(markInk, paint.backgroundColor), choice).toBeGreaterThanOrEqual(3);
+    }
+    const query = select(region, '#query');
+    query.focus({ focusVisible: true });
+    expect(paintContrast(getComputedStyle(query).outlineColor, surface)).toBeGreaterThanOrEqual(3);
+  },
+);
+
+it('S8 tracks compact field density and reserves touch targets for chips and choices', () => {
+  const region = mount();
+  const field = select(region, '#query');
+  const regular = field.getBoundingClientRect().height;
+  region.dataset.kiDensity = 'compact';
+  expect(field.getBoundingClientRect().height).toBeLessThan(regular);
+  region.dataset.kiDensity = 'touch';
+  for (const selector of ['#query', 'label[for="tag-news"]', 'label[data-ki-choice="checkbox"]']) {
+    const control = select(region, selector);
+    expect(control.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+it('S9 preserves a forced-palette boundary, mark and visible focus', async (context) => {
+  await browserCommands.emulateForcedColors('active');
+  try {
+    if (!matchMedia('(forced-colors: active)').matches) {
+      context.skip('This engine does not expose forced colors through Playwright');
+      return;
+    }
+    const region = mount();
+    const field = select(region, '#query');
+    const chip = select(region, 'label[for="tag-news"]');
+    const radio = select(region, '#grid + [data-ki-indicator]');
+    const radioOff = select(region, '#list + [data-ki-indicator]');
+    field.focus({ focusVisible: true });
+    expect(getComputedStyle(field).outlineStyle).toBe('solid');
+    expect(alphaOf(getComputedStyle(field).borderInlineStartColor)).toBe(1);
+    expect(getComputedStyle(select(region, '#notes')).borderBlockStartStyle).toBe('dashed');
+    expect(getComputedStyle(chip, '::before').content).toBe('""');
+    expect(getComputedStyle(radio).backgroundColor).not.toBe(
+      getComputedStyle(radioOff).backgroundColor,
+    );
+    expect(
+      paintContrast(
+        getComputedStyle(radio, '::before').backgroundColor,
+        getComputedStyle(radio).backgroundColor,
+      ),
+    ).toBeGreaterThanOrEqual(3);
+  } finally {
+    await browserCommands.emulateForcedColors(null);
+  }
+});
+
+it('S10 applies state feedback without transitions when motion is reduced', async () => {
+  const region = mount();
+  const targets = ['#query', 'label[for="tag-news"]', '#alerts + span'];
+  await browserCommands.emulateReducedMotion('reduce');
+  try {
+    for (const selector of targets) {
+      expect(getComputedStyle(select(region, selector)).transitionDuration).toBe('0s');
+    }
+    const checkbox = selectInput(region, '#tag-news');
+    checkbox.click();
+    expect(getComputedStyle(select(region, targets[1] ?? ''), '::before').content).toBe('none');
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
+
+it('S11 blocks an invalid submission and leaves the authored error visible', async () => {
+  expect(await probe('validation')).toEqual({
+    scriptsDisabled: true,
+    requests: [],
+    focused: true,
+    userInvalid: true,
+  });
+  const region = mount();
+  expect(select(region, '#notes-error')).toBeVisible();
+  expect(select(region, '#notes')).toHaveAccessibleDescription('Añade contexto. Revisa la nota.');
+  expect(getComputedStyle(select(region, '#notes')).borderInlineStartColor).not.toBe(
+    getComputedStyle(select(region, '#query')).borderInlineStartColor,
+  );
+});
+
+it('S12 only applies styling to opted-in markup', () => {
+  document.body.innerHTML =
+    '<input><textarea></textarea><select><option>One</option></select><span>Tag</span>';
+  const appearance = () =>
+    [...document.body.children].map((element) => {
+      const paint = getComputedStyle(element);
+      return [paint.display, paint.backgroundColor, paint.borderRadius, paint.fontFamily];
+    });
+  const before = appearance();
+  document.head.append(stylesheet);
+  expect(appearance()).toEqual(before);
+});
