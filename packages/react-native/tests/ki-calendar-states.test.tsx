@@ -6,7 +6,7 @@ import { expect, it, jest } from '@jest/globals';
 import { KiCalendar } from '@kimen/react-native/ki-calendar';
 import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, processColor } from 'react-native';
+import { AccessibilityInfo, processColor, View } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { first, state, styles } from './support.js';
 import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
@@ -222,11 +222,16 @@ it.each(appearanceProfiles)(
   },
 );
 
-function eventMarkPaint(
-  event: ReturnType<typeof screen.getByRole>,
-  size: unknown,
-  surface: number[],
-) {
+function eventMarkPaint(event: ReturnType<typeof screen.getByRole>, size: unknown) {
+  const layers: string[] = [];
+  for (let parent = event.parent; parent; parent = parent.parent) {
+    const color = styles(parent).backgroundColor;
+    if (typeof color === 'string') layers.unshift(color);
+  }
+  const surface = layers.reduce(
+    (canvas, color) => painted(color, canvas),
+    paintColor('#ffffff').rgb,
+  );
   const views = event.queryAll((node) => node.type.startsWith('View'));
   const mark = first(
     views.filter(
@@ -243,7 +248,7 @@ function eventMarkPaint(
     backdrop = painted(color, backdrop);
     return ratio;
   });
-  return { colors, ratios, fill };
+  return { colors, ratios, fill, surface };
 }
 
 it.each(appearanceProfiles)(
@@ -269,7 +274,6 @@ it.each(appearanceProfiles)(
       { theme, scheme },
     );
     const tokenValues = group.select({ scheme, ...settings });
-    const surface = paintColor(tokenValues['ki-calendar-bg']).rgb;
     const pairs: [string, number][] = [];
     for (const [index, category] of categories.entries()) {
       const event = () => screen.getByRole('button', { name: `Review, All day, ${category}` });
@@ -280,7 +284,6 @@ it.each(appearanceProfiles)(
         const { colors, ratios, fill } = eventMarkPaint(
           event(),
           tokenValues['ki-calendar-event-mark-size'],
-          surface,
         );
         expect(colors.at(-1)).toBe(tokenValues[token]);
         const label = screen.getByText(`Review, All day, ${category}`);
@@ -319,11 +322,7 @@ it('S5 separates the category mark when its fill and the pressed row need differ
   const event = screen.getByRole('button', { name: 'Review, All day, D' });
   await fireEvent(event, 'pressIn');
   const tokens = calendar.select({ scheme: 'light' });
-  const result = eventMarkPaint(
-    event,
-    tokens['ki-calendar-event-mark-size'],
-    paintColor(tokens['ki-calendar-bg']).rgb,
-  );
+  const result = eventMarkPaint(event, tokens['ki-calendar-event-mark-size']);
   expect(contrast(color, result.fill)).toBeLessThan(3);
   expect(Math.min(...result.ratios)).toBeGreaterThanOrEqual(3);
   expect(result.colors).toHaveLength(3);
@@ -361,23 +360,65 @@ it.each([
     const event = screen.getByRole('button', { name: 'Review, All day, D' });
     await fireEvent(event, 'pressIn');
     const tokens = calendar.select({ scheme: 'light' });
-    const calendarBackdrop = painted(surface, paintColor(page).rgb);
-    const result = eventMarkPaint(event, tokens['ki-calendar-event-mark-size'], calendarBackdrop);
-    expect(result.fill).toEqual(painted(fill, calendarBackdrop));
+    const result = eventMarkPaint(event, tokens['ki-calendar-event-mark-size']);
+    expect(result.fill).toEqual(painted(fill, result.surface));
     expect(Math.min(...result.ratios)).toBeGreaterThanOrEqual(3);
     expect(result.colors.length).toBeGreaterThan(1);
     expect(result.colors.every((ink) => paintColor(ink).opacity === 1)).toBe(true);
   },
 );
 
-it('S5 meets non-text contrast across varied alpha stacks', async () => {
+it('S5 keeps a dark Calendar event mark visible over a white host', async () => {
+  const date = '2026-11-18';
+  const theme = themeSelector('onmars');
+  await renderData(
+    <View style={{ backgroundColor: '#ffffff' }}>
+      <KiCalendar
+        date={date}
+        view="day"
+        locale="en-US"
+        events={[{ id: 'release', title: 'Review', start: date, calendar: 'D' }]}
+      />
+    </View>,
+    [calendar],
+    {
+      theme,
+      scheme: 'dark',
+      tokens: {
+        'ki-calendar-series-1': '#ffffff',
+        'ki-calendar-bg': '#00000000',
+        'ki-surface-s0': '#ffffff33',
+        'ki-button-quaternary-neutral-active-bg': '#ffffff33',
+      },
+    },
+  );
+  const event = screen.getByRole('button', { name: 'Review, All day, D' });
+  await fireEvent(event, 'pressIn');
+  const result = eventMarkPaint(
+    event,
+    calendar.select({ scheme: 'dark' })['ki-calendar-event-mark-size'],
+  );
+  expect(Math.min(...result.ratios)).toBeGreaterThanOrEqual(3);
+  expect(result.surface).toEqual(
+    paintColor(theme({ scheme: 'dark' }).tokens['ki-surface-base']).rgb,
+  );
+});
+
+it('S5 meets non-text contrast over arbitrary host backgrounds', async () => {
   const toHex = (channels: number[]) =>
     `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
   const byte = fc.integer({ min: 0, max: 255 });
   const alpha = fc.oneof(fc.constant(0), fc.constant(255), byte);
   const rgba = fc.tuple(byte, byte, byte, alpha).map(toHex);
   const rgb = fc.tuple(byte, byte, byte).map(toHex);
-  const stacks = fc.record({ mark: rgba, fill: rgba, surface: rgba, page: rgba, canvas: rgb });
+  const stacks = fc.record({
+    mark: rgba,
+    fill: rgba,
+    surface: rgba,
+    page: rgba,
+    canvas: rgb,
+    host: rgba,
+  });
   const date = '2026-11-18';
   const component = (
     <KiCalendar
@@ -387,15 +428,15 @@ it('S5 meets non-text contrast across varied alpha stacks', async () => {
       events={[{ id: 'release', title: 'Review', start: date, calendar: 'D' }]}
     />
   );
-  const view = await render(dataView(component, [calendar], { scheme: 'light' }));
+  const view = await render(dataView(<View>{component}</View>, [calendar], { scheme: 'light' }));
   const event = () => screen.getByRole('button', { name: 'Review, All day, D' });
   await fireEvent(event(), 'pressIn');
   const size = calendar.select({ scheme: 'light' })['ki-calendar-event-mark-size'];
 
   await fc.assert(
-    fc.asyncProperty(stacks, async ({ mark, fill, surface, page, canvas }) => {
+    fc.asyncProperty(stacks, async ({ mark, fill, surface, page, canvas, host }) => {
       await view.rerender(
-        dataView(component, [calendar], {
+        dataView(<View style={{ backgroundColor: host }}>{component}</View>, [calendar], {
           scheme: 'light',
           tokens: {
             'ki-calendar-series-1': mark,
@@ -406,11 +447,11 @@ it('S5 meets non-text contrast across varied alpha stacks', async () => {
           },
         }),
       );
-      const calendarBackdrop = painted(surface, painted(page, paintColor(canvas).rgb));
-      const result = eventMarkPaint(event(), size, calendarBackdrop);
-      expect(result.fill).toEqual(painted(fill, calendarBackdrop));
+      const result = eventMarkPaint(event(), size);
       expect(result.ratios.length).toBeGreaterThan(0);
       expect(Math.min(...result.ratios)).toBeGreaterThanOrEqual(3);
+      expect(result.surface).toEqual(painted(surface, paintColor(canvas).rgb).map(Math.round));
+      expect(result.fill).toEqual(painted(fill, result.surface));
     }),
     { numRuns: 2_000, seed: 234_005 },
   );

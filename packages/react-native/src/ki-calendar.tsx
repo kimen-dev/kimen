@@ -25,7 +25,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Control } from './control.js';
 import { useDisclosurePresentation } from './disclosure-presentation.js';
-import { formBackdrop, formComposite, formContrast, formInk } from './form-contrast.js';
+import { formComposite, formContrast, formInk } from './form-contrast.js';
 import { resolveKiCalendarEventProps } from './generated/ki-calendar-event.js';
 import type { KiCalendarEventProps } from './generated/ki-calendar-event.js';
 import { resolveKiCalendarProps } from './generated/ki-calendar.js';
@@ -64,38 +64,34 @@ const calendarAction = {
   size: 'sm',
 } as const;
 
-function eventMarkPaint(tokens: NativeTokens, mark: string, fill: string) {
-  const backdrop = formBackdrop(
-    tokens['ki-surface-base'],
-    tokens['ki-surface-s0'],
-    tokens['ki-calendar-bg'],
-    fill,
-  );
-  if (backdrop.contrast(mark) >= 3) return { color: mark, keylines: [] };
+function eventMarkPaint(tokens: NativeTokens, mark: string, fill: string, surface: string) {
+  const contrast = (ink: string) => formContrast(ink, fill, surface);
+  if (contrast(mark) >= 3) return { color: mark, keylines: [] };
 
   // The farther opaque endpoint from the row always clears 3:1.
   const light = tokens['ki-surface-white'];
   const dark = tokens['ki-surface-black'];
-  const [keyline, opposite] =
-    backdrop.contrast(dark) >= backdrop.contrast(light) ? [dark, light] : [light, dark];
+  const [keyline, opposite] = contrast(dark) >= contrast(light) ? [dark, light] : [light, dark];
   if (formContrast(mark, keyline, keyline) >= 3) return { color: mark, keylines: [keyline] };
   if (formContrast(mark, opposite, opposite) >= 3)
     return { color: mark, keylines: [keyline, opposite] };
-  return { color: backdrop.color, keylines: [keyline] };
+  return { color: formComposite(fill, surface), keylines: [keyline] };
 }
 
 function CalendarEventMark({
   tokens,
   color,
   fill,
+  surface,
 }: {
   readonly tokens: NativeTokens;
   readonly color: string;
   readonly fill: string;
+  readonly surface: string;
 }): ReactElement {
   const size = tokens['ki-calendar-event-mark-size'];
   const band = tokens['ki-control-border-width'];
-  const paint = eventMarkPaint(tokens, color, fill);
+  const paint = eventMarkPaint(tokens, color, fill, surface);
   return (
     <View
       accessibilityElementsHidden
@@ -137,6 +133,7 @@ interface DayProps {
   time: Intl.DateTimeFormat;
   number: Intl.NumberFormat;
   calendar: CalendarProps;
+  surface: string;
   select: (day: string) => void;
 }
 
@@ -150,6 +147,7 @@ function CalendarDay({
   time,
   number,
   calendar,
+  surface,
   select,
 }: DayProps) {
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-calendar');
@@ -162,7 +160,7 @@ function CalendarDay({
     ? tokens['ki-surface-primary-med-em']
     : today
       ? tokens['ki-calendar-today-bg']
-      : tokens['ki-calendar-bg'];
+      : surface;
   const ink = selected
     ? tokens['ki-text-primary-on-primary']
     : today
@@ -176,7 +174,6 @@ function CalendarDay({
   const hairline = tokens['ki-control-border-width'];
   const ringWidth = tokens['ki-focus-ring-width'];
   const ringOffset = tokens['ki-focus-ring-offset'];
-  const surface = tokens['ki-calendar-bg'];
   const pressLayer = tokens['ki-state-layer-pressed'];
   const moreCount = month ? Math.max(0, events.length - monthEventLimit) : 0;
   const visible = moreCount ? events.slice(0, monthEventLimit) : events;
@@ -211,6 +208,7 @@ function CalendarDay({
               tokens={tokens}
               color={tokens[`ki-calendar-series-${series}`]}
               fill={eventFill}
+              surface={surface}
             />
             <Text style={{ ...text, color, flexShrink: 1 }}>{label}</Text>
           </>
@@ -384,6 +382,8 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   const borderColor = tokens['ki-calendar-line-color'];
   const borderWidth = tokens['ki-control-border-width'];
   const gridWidth = (mode === 'day' ? 1 : 7) * dayWidth;
+  // Every event row, including overflow rows, has this opaque backing.
+  const surface = formComposite(tokens['ki-calendar-bg'], tokens['ki-surface-base']);
 
   return (
     <View
@@ -391,7 +391,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
         direction,
         gap: tokens['ki-layout-spacing-md'],
         padding: tokens['ki-calendar-padding'],
-        backgroundColor: tokens['ki-calendar-bg'],
+        backgroundColor: surface,
         borderRadius: tokens['ki-calendar-radius'],
         borderColor,
         borderWidth,
@@ -488,6 +488,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
                     time={time}
                     number={number}
                     calendar={calendar}
+                    surface={surface}
                     select={select}
                   />
                 ),

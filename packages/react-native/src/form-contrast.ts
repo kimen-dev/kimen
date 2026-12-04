@@ -43,27 +43,6 @@ function luminance({ red, green, blue }: Channels): number {
   return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
 }
 
-/** Compose a stack over its canvas without rounding between paint layers. */
-export function formBackdrop(
-  canvas: string,
-  ...layers: string[]
-): { color: string; contrast: (ink: string) => number } {
-  const backdrop = layers.reduce((base, color) => {
-    const layer = channels(color);
-    return base && layer ? over(layer, base) : undefined;
-  }, channels(canvas));
-  return {
-    color: backdrop ? rgb(backdrop) : canvas,
-    contrast(ink: string) {
-      const foreground = channels(ink);
-      if (!foreground || !backdrop) return 0;
-      const a = luminance(over(foreground, backdrop));
-      const b = luminance(backdrop);
-      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    },
-  };
-}
-
 export function formContrast(ink: string, surface: string, underlay: string): number {
   const foreground = channels(ink);
   const background = channels(surface);
