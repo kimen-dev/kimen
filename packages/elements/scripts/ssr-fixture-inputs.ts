@@ -19,6 +19,10 @@ const fixtureBuildScripts = [
   'ssr-fixture-inputs.ts',
   'ssr-fixtures.ts',
   'ssr-probe.mjs',
+  'ssr-markup.mjs',
+  'ssr-shadow-css.mjs',
+  'hydrate-entry.mjs',
+  'write-hydrate-entry.mjs',
   'stencil-client-runtime.mjs',
 ].map((file) => `packages/elements/scripts/${file}`);
 

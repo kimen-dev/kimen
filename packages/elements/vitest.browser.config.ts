@@ -14,6 +14,9 @@ import { measureThemeFonts } from './scripts/measure-theme-fonts.ts';
 import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
 import {
   ssrBadgePilot,
+  ssrBooleans,
+  ssrCssExperiment,
+  ssrForm,
   ssrFixturePlugin,
   withIsolatedPage,
 } from './scripts/ssr-browser-command.ts';
@@ -39,7 +42,10 @@ if (!supportedBrowsers.some((browser) => browser === configuredBrowser)) {
 const browser = configuredBrowser as SupportedBrowser;
 const pointerCapabilitySpec = 'browser-tests/pointer-capability.browser.spec.ts';
 const ssrPilotEnabled = process.env['KIMEN_SSR_PILOT'] === '1';
-const ssrBadgeSpec = 'browser-tests/ssr-badge.browser.spec.ts';
+const ssrSpecs = [
+  'browser-tests/ssr-badge.browser.spec.ts',
+  'browser-tests/ssr-upgrade.browser.spec.ts',
+];
 const overlayArrowSpec = 'browser-tests/overlay-arrow-seam.browser.spec.ts';
 const browserSpecPatterns = (suffix: string): string[] =>
   ['browser-tests', 'src/components/ki-*'].map(
@@ -263,6 +269,9 @@ export default defineConfig({
       commands: {
         auditDocExample,
         ssrBadgePilot,
+        ssrBooleans,
+        ssrCssExperiment,
+        ssrForm,
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {
           const button = iframe.getByRole('button', { name, exact: true });
           const [download] = await Promise.all([
@@ -744,7 +753,7 @@ export default defineConfig({
             ...browserSpecPatterns('*.dark'),
             ...browserSpecPatterns('*.motion'),
             ...inputDeviceSpecs,
-            ...(!ssrPilotEnabled ? [ssrBadgeSpec] : []),
+            ...(!ssrPilotEnabled ? ssrSpecs : []),
             overlayArrowSpec,
             ...visualExcludes,
           ],

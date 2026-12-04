@@ -1,0 +1,95 @@
+// @spec:309-web-ssr-progressive-enhancement
+import { commands } from 'vitest/browser';
+import { expect, it } from 'vitest';
+
+import type {
+  BooleanFixtureResult,
+  FormFixture,
+  FormFixtureResult,
+  SsrMode,
+} from '../scripts/ssr-fixtures';
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrForm: (mode: SsrMode, contract: FormFixture) => Promise<FormFixtureResult>;
+    ssrBooleans: (mode: SsrMode) => Promise<BooleanFixtureResult>;
+  }
+}
+
+it.each([
+  ['disabled', 'form'],
+  ['delayed', 'form'],
+  ['normal', 'form'],
+  ['delayed', 'form-direct'],
+] as const)('S17: native form state in %s mode (%s)', async (mode, name) => {
+  const result = await commands.ssrForm(mode, {
+    name,
+    tags: ['ki-card', 'ki-alert'],
+    nested: 'ki-alert ki-icon',
+    form: '#native-form',
+    text: '[data-ssr-text]',
+    check: '[data-ssr-check]',
+  });
+  expect(result.field).toEqual({
+    sameNode: true,
+    focused: true,
+    value: 'Early edit',
+    selection: [1, 5],
+  });
+  expect(result.checkbox).toEqual({ sameNode: true, checked: true });
+  expect(result.values).toEqual([
+    ['topic', 'Early edit'],
+    ['updates', 'yes'],
+  ]);
+  expect(result.inert).toBe(mode === 'normal' ? 'Enhanced' : 'Awaiting enhancement');
+  expect(result.sameNested).toBe(true);
+  expect(result.errors).toEqual([]);
+});
+
+it('S19: DSD and the lazy runtime agree on false, empty, absent and default-true', async () => {
+  for (const mode of ['disabled', 'normal'] as const) {
+    expect(await commands.ssrBooleans(mode)).toEqual({
+      disabled: [false, true, false],
+      dismissible: [true, false],
+      errors: [],
+    });
+  }
+});
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrCssExperiment: (
+      fixture: 'inline' | 'linked',
+      mode: 'disabled' | 'normal',
+    ) => Promise<{
+      cold: {
+        appearance: string[] | null;
+        inlineStyles: number;
+        links: number;
+        parserMs: number;
+        shadowRequests: number[];
+      };
+      warm: {
+        appearance: string[] | null;
+        inlineStyles: number;
+        links: number;
+        parserMs: number;
+        shadowRequests: number[];
+      };
+      errors: string[];
+    }>;
+  }
+}
+
+it('S16: records cold and cached shadow stylesheet behavior on the repeated control', async () => {
+  const inline = await commands.ssrCssExperiment('inline', 'disabled');
+  const inlineUpgraded = await commands.ssrCssExperiment('inline', 'normal');
+  const linked = await commands.ssrCssExperiment('linked', 'disabled');
+  const linkedUpgraded = await commands.ssrCssExperiment('linked', 'normal');
+  expect(inline.cold.inlineStyles).toBeGreaterThan(0);
+  expect(inline.cold.appearance).toEqual(inlineUpgraded.cold.appearance);
+  expect(inline.errors).toEqual([]);
+  expect(inlineUpgraded.errors).toEqual([]);
+  // The linked alternative is evidence for a later delivery decision.
+  console.info('Shadow CSS comparison', { inline, inlineUpgraded, linked, linkedUpgraded });
+});

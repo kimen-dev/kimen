@@ -1,0 +1,49 @@
+# Render Kimen on Node
+
+Import `renderToString` and `tokenStylesheets` from `@kimen/elements/hydrate` in the
+Node server. The renderer returns HTML and the tags it rendered, including
+components inside shadow roots. It rejects any hydrate diagnostic. The
+`AggregateError.errors` array contains the original diagnostics.
+
+```ts
+import { renderToString, tokenStylesheets } from '@kimen/elements/hydrate';
+
+const response = await renderToString(
+  '<!doctype html><html lang="en" data-ki-theme="onmars"><head><title>Status</title></head><body><ki-badge tone="success">Ready</ki-badge></body></html>',
+  { serializeShadowRoot: 'declarative-shadow-dom', removeUnusedStyles: false },
+);
+const sheets = tokenStylesheets(response.components.map(({ tag }) => tag));
+```
+
+Resolve the stylesheet specifiers to URLs served by the site and put one
+`<link rel="stylesheet">` per URL in the response head before sending the HTML.
+The resolver includes the core sheet first and expands dependencies using
+the Elements build. The full token stylesheet is also supported. Preserve
+the declarative templates, slotted content, comments and hydration attributes
+when processing the response.
+
+Register components in the browser using the Elements build that rendered the
+HTML. Use the per-tag entry points or `defineCustomElements()` from
+`@kimen/elements/loader`. For native form ownership, place the named native
+fields in light DOM so they retain their original form owner.
+
+## Next App Router
+
+Import server wrappers from `@kimen/react/next` in a Node Server Component.
+
+```tsx
+import { KiBadge } from '@kimen/react/next';
+
+export default function Page() {
+  return <KiBadge tone="success">Ready</KiBadge>;
+}
+```
+
+Server slots accept text, fragments and static intrinsic elements. The existing
+`@kimen/react` client entry supplies interactive React children and callback
+props. Include the same token sheets in the initial response. The server
+wrappers deliver declarative shadow roots and use React's commit to start
+Stencil registration of the rendered hosts and their nested components.
+
+The first delivery covers the spec 309 fixtures. Component-specific script-free
+interactions and fallbacks are tracked in the subsequent pattern contracts.
