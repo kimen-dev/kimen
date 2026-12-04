@@ -600,12 +600,11 @@ instant (D4); logical properties only, value leads / indicator trails in
 RTL (S19).
 
 S33 checks the open option, committed text and field label in Chromium's
-Blink accessibility tree on Linux. The Linux formatter exports language
-for ATK text runs. An accessible name on the option can appear without
-a matching text run on that object. The test records the Linux output
-and checks the engine's effective language on the option or its text.
-It also removes the rendered option language and checks that the
-accessibility tree reports the page language.
+Blink and Linux accessibility trees. The Linux formatter exports language
+for ATK text runs. It can expose the accessible name separately from the
+text, so the test reads the character offsets of the matching text runs.
+It checks both trees after removing the language mirror to verify
+inheritance from the field's page language.
 [Linux formatter](https://chromium.googlesource.com/chromium/src/+/1537787b7a76faf5b79086230f2e788fc66f7390/ui/accessibility/platform/inspect/ax_tree_formatter_auralinux.cc)
 [Blink formatter](https://raw.githubusercontent.com/chromium/chromium/main/content/browser/accessibility/accessibility_tree_formatter_blink.cc)
 
