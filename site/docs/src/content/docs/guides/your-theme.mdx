@@ -22,6 +22,17 @@ import '@kimen/tokens/css/base';
 import './theme.css';
 ```
 
+For a standalone page, register the two tags used below in the browser entry
+point. If your app already registers them, use its existing setup.
+
+```ts
+import { defineCustomElement as defineButton } from '@kimen/elements/ki-button';
+import { defineCustomElement as defineLink } from '@kimen/elements/ki-link';
+
+defineButton();
+defineLink();
+```
+
 Use `:root` for your app’s default overrides. For a selectable theme, use
 `[data-ki-theme='my-brand']` and put `data-ki-theme="my-brand"` on `<html>`
 or on the region you want to theme.

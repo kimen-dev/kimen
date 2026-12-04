@@ -61,7 +61,8 @@ events it may use. A slot keyed by `''` is the default slot. This example
 offers no action events. An app that exposes actions must declare the event
 contract and decide which dispatches its host will handle.
 
-Install `@kimen/catalog` and `@kimen/emitter` for the following module.
+Install `@kimen/catalog` and `@kimen/emitter` and run the following as a
+browser module once the example’s markup is in the document.
 `{ extend: catalogData }` keeps the built-ins and rejects collisions. Omit
 that option for a standalone catalog. Registration returns a frozen catalog
 on success or structured issues on failure. The implementation uses a static
