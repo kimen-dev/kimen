@@ -116,7 +116,7 @@ test('a prepared fixture survives generated changes and expires on a source edit
   );
 
   const configure = () =>
-    ssrFixturePlugin(workspace).configureServer({ middlewares: { use() {} } });
+    ssrFixturePlugin(workspace).configureServer({ middlewares: { use: () => undefined } });
   assert.doesNotThrow(configure);
   write(
     'pnpm-lock.yaml',
@@ -198,15 +198,15 @@ test('S17: a late enhancement overwrite is still observable in the form sample',
   const fixture = {
     goto: async () => ({ ok: () => true }),
     locator: (selector) => locators[selector],
-    on() {},
-    async route() {},
-    async waitForFunction() {},
+    on: () => undefined,
+    route: async () => undefined,
+    waitForFunction: async () => undefined,
   };
   const page = {
     url: () => 'http://localhost',
     context: () => ({
       browser: () => ({
-        newContext: async () => ({ newPage: async () => fixture, async close() {} }),
+        newContext: async () => ({ newPage: async () => fixture, close: async () => undefined }),
       }),
     }),
   };
@@ -226,7 +226,7 @@ test('S18: browser config refuses to serve an unprepared SSR fixture', (context)
   const workspace = mkdtempSync(join(tmpdir(), 'kimen-ssr-unprepared-'));
   context.after(() => rmSync(workspace, { recursive: true, force: true }));
   assert.throws(
-    () => ssrFixturePlugin(workspace).configureServer({ middlewares: { use() {} } }),
+    () => ssrFixturePlugin(workspace).configureServer({ middlewares: { use: () => undefined } }),
     /Prepare the built SSR fixtures/u,
   );
 });

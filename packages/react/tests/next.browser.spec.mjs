@@ -1,4 +1,4 @@
-/* global document, getComputedStyle, window */
+/* global document, FormData, getComputedStyle, window */
 // @spec:309-web-ssr-progressive-enhancement
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
