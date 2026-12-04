@@ -58,8 +58,6 @@ import {
   lightConfig,
   material3DarkConfig,
   material3LightConfig,
-  orbitDarkConfig,
-  orbitLightConfig,
   sharedConfig,
   withDensity,
 } from './style-dictionary.config.mjs';
@@ -95,7 +93,6 @@ await mkdir(dist, { recursive: true });
 const themes = {
   onmars: { light: lightConfig, dark: darkConfig },
   material3: { light: material3LightConfig, dark: material3DarkConfig },
-  orbit: { light: orbitLightConfig, dark: orbitDarkConfig },
 };
 // One theme's two schemes merged into one expression per token, optionally
 // varied (a density level) in both.
@@ -112,10 +109,16 @@ async function theme(name, variant = (config) => config) {
 
 const onmars = await theme('onmars');
 const optInThemes = await Promise.all(
-  ['material3', 'orbit'].map(async (name) => {
-    const declarations = await theme(name);
-    return { name, declarations, overrides: themeOverrides({ base: onmars, theme: declarations }) };
-  }),
+  Object.keys(themes)
+    .filter((name) => name !== 'onmars')
+    .map(async (name) => {
+      const declarations = await theme(name);
+      return {
+        name,
+        declarations,
+        overrides: themeOverrides({ base: onmars, theme: declarations }),
+      };
+    }),
 );
 
 // Each mode re-points the tokens that have a value for it to that value, in
@@ -288,7 +291,10 @@ if (coreGaps.length > 0) {
 await writeFile(new URL('core.css', dist), coreCss);
 
 for (const file of await readdir(dist)) {
-  if (/^ki-[a-z0-9-]+\.css$/u.test(file)) await rm(new URL(file, dist));
+  const retiredTheme = /^tokens\.([a-z0-9-]+)\.css$/u.exec(file);
+  if (/^ki-[a-z0-9-]+\.css$/u.test(file) || (retiredTheme && !themeSheets.has(retiredTheme[1]))) {
+    await rm(new URL(file, dist));
+  }
 }
 const splitNames = new Set(coreNames);
 for (const [tag, sources] of sourcesByTag) {

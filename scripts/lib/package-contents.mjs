@@ -56,9 +56,7 @@ export const packageContentRules = Object.freeze({
     // Spec 171 adds 4,212 B unpacked. Typed CSS exports add another 1,494 B.
     // The combined 0.7.2 styles and theme-checker inventory need 7,407 B unpacked.
     // Spec 264 measures 2,618,490 B unpacked with the separate scene sheet.
-    // Spec 278 adds the Orbit stylesheet and export metadata. Pack measures
-    // 337,833 B packed and 2,630,084 B unpacked.
-    budget: Object.freeze({ packed: 339_504, unpacked: 2_636_000 }),
+    budget: Object.freeze({ packed: 339_504, unpacked: 2_624_000 }),
   }),
   '@kimen/animation': Object.freeze({
     mapsEveryModule: false,

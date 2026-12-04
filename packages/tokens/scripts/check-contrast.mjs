@@ -32,10 +32,6 @@ const THEMES = [
     name: 'material3',
     stylesheets: [DEFAULT_STYLESHEET, new URL('../dist/css/tokens.material3.css', import.meta.url)],
   },
-  {
-    name: 'orbit',
-    stylesheets: [DEFAULT_STYLESHEET, new URL('../dist/css/tokens.orbit.css', import.meta.url)],
-  },
 ];
 const CONTRAST_PAIRS = [
   { text: '--ki-text-high-em', surface: '--ki-surface-s0' },
