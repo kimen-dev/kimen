@@ -570,6 +570,14 @@ const TOOL_CALL_FORMS_MERGE_SHARED_DELTAS = {
   mcpServer: { gzip: 383, brotli: 154 },
 };
 
+// Spec 294 merged with I6a (#770), using bundled zlib. MCP Apps measures
+// 356,965 B Brotli, and MCP startup measures 1,049,396 B gzip.
+// Add room only for those overruns, with 64 B above each measurement.
+const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
+  mcpApps: { brotli: 149 },
+  mcpServer: { gzip: 77 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -622,6 +630,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS,
     TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
+    NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
