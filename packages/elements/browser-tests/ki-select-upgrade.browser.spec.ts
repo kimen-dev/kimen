@@ -14,13 +14,20 @@ it('S34 preserves a bare property authored before definition with eager and dela
       <ki-option value="">All</ki-option>
     </ki-select>
     <ki-select name="delayed" label="Country" placeholder="Choose"></ki-select>
+    <ki-select name="declared" value="fr" label="Country" placeholder="Choose">
+      <ki-option value="">All</ki-option>
+      <ki-option value="fr">France</ki-option>
+    </ki-select>
+    <ki-select name="updated" value="fr" label="Country" placeholder="Choose">
+      <ki-option value="">All</ki-option>
+      <ki-option value="fr">France</ki-option>
+      <ki-option value="es">Spain</ki-option>
+    </ki-select>
   `;
   const controls = [...form.querySelectorAll<HTMLElement & { value: string }>('ki-select')];
-  const before = controls[1];
-  const delayed = controls[2];
-  if (!before || !delayed) throw new Error('missing pre-upgrade controls');
-  before.value = '';
-  delayed.value = '';
+  const [, before, delayed, declared, updated] = controls;
+  if (!before || !delayed || !declared || !updated) throw new Error('missing pre-upgrade controls');
+  for (const control of [before, delayed, declared, updated]) control.value = '';
   const labels = () =>
     controls.map((el) => el.shadowRoot?.querySelector('[part="value"]')?.textContent);
 
@@ -28,17 +35,29 @@ it('S34 preserves a bare property authored before definition with eager and dela
   try {
     expect(customElements.get('ki-select')).toBeUndefined();
     defineKiSelect();
-    await expect.poll(labels).toEqual(['Choose', 'All', 'Choose']);
-    expect([...new FormData(form)]).toEqual([['before', '']]);
+    updated.setAttribute('value', 'es');
+    await expect.poll(labels).toEqual(['Choose', 'All', 'Choose', 'All', 'Spain']);
+    expect([...new FormData(form)]).toEqual([
+      ['before', ''],
+      ['declared', ''],
+      ['updated', 'es'],
+    ]);
+    expect(declared.getAttribute('value')).toBe('fr');
 
     delayed.append(
       Object.assign(document.createElement('ki-option'), { value: '', textContent: 'All' }),
     );
-    await expect.poll(labels).toEqual(['Choose', 'All', 'All']);
+    await expect.poll(labels).toEqual(['Choose', 'All', 'All', 'All', 'Spain']);
     expect([...new FormData(form)]).toEqual([
       ['before', ''],
       ['delayed', ''],
+      ['declared', ''],
+      ['updated', 'es'],
     ]);
+
+    form.reset();
+    await expect.poll(() => labels()[3]).toBe('France');
+    expect(new FormData(form).get('declared')).toBe('fr');
   } finally {
     form.remove();
   }

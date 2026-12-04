@@ -489,8 +489,10 @@ Feature: Select
   placeholder state) without breaking rendering; after the fallback,
   reading `value` returns the empty string. An explicit empty HTML value or
   property write selects the matching option once available, including
-  when the property already reads the empty string. Omission
-  leaves the placeholder and no submitted form entry (S34).
+  when the property already reads the empty string. A property written before
+  definition determines the live selection on upgrade. The authored attribute
+  supplies the reset value. Omission leaves the placeholder and no submitted
+  form entry (S34).
 - **FR-005**: A user commit MUST dispatch composed `input` and `change`
   events that cross the shadow boundary, with native-select parity;
   no component-specific `ki-` events are introduced in v1. Only user
