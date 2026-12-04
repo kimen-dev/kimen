@@ -50,25 +50,43 @@ export function resolveDialogFocusTarget(
   dialog: HTMLDialogElement,
 ): HTMLElement | null {
   if (!element || isUnavailable(element)) return null;
-  const control = isNativeFocusable(element) ? element : shadowFocusTarget(element);
-  if (
-    !control ||
-    isUnavailable(control) ||
-    control.matches(':disabled') ||
-    !control.checkVisibility({ checkVisibilityCSS: true, contentVisibilityAuto: true }) ||
-    // Older WebKit builds can report an unslotted element as visible (264733).
-    !control.getClientRects().length
-  ) {
-    return null;
-  }
+  if (isNativeFocusable(element) && isDialogFocusTarget(element, dialog)) return element;
 
+  const control = shadowFocusTarget(element);
+  return control && !isUnavailable(control) && isDialogFocusTarget(control, dialog)
+    ? control
+    : null;
+}
+
+function isDialogFocusTarget(control: HTMLElement, dialog: HTMLDialogElement): boolean {
+  const rendered = control.localName === 'area' ? imageForArea(control) : control;
+  return (
+    rendered !== null &&
+    !control.matches(':disabled') &&
+    // Offscreen content skipped by content-visibility:auto stays in the Tab order.
+    rendered.checkVisibility({ checkVisibilityCSS: true }) &&
+    // Older WebKit builds can report an unslotted element as visible (264733).
+    rendered.getClientRects().length > 0 &&
+    reachesDialog(control, dialog) &&
+    (rendered === control || reachesDialog(rendered, dialog))
+  );
+}
+
+function imageForArea(area: HTMLElement): HTMLImageElement | null {
+  const name = area.closest('map')?.name;
+  if (!name) return null;
+  const tree = area.getRootNode() as Document | ShadowRoot;
+  return tree.querySelector<HTMLImageElement>(`img[usemap="${CSS.escape(`#${name}`)}"]`);
+}
+
+function reachesDialog(element: Element, dialog: HTMLDialogElement): boolean {
   // Inert controls still have boxes. Follow slot assignment until the modal,
   // which escapes inertness inherited from outside it.
-  for (let node: Element | null = control; node; node = overlayParent(node)) {
-    if (node.hasAttribute('inert')) return null;
-    if (node === dialog) return control;
+  for (let node: Element | null = element; node; node = overlayParent(node)) {
+    if (node.hasAttribute('inert')) return false;
+    if (node === dialog) return true;
   }
-  return null;
+  return false;
 }
 
 /** Focus stops rendered through a slot, including content forwarded by another component. */

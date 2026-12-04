@@ -167,6 +167,16 @@ documented defaults (closed, default appearance).
    **When** the page renders, **Then** the dialog renders closed with its
    default appearance.
 
+### Known limits
+
+The focus wrap follows DOM order for ordinary Tab stops. Positive `tabindex`
+ordering is outside this contract. The wrap can use a slotted host or one
+control in its open shadow root. The browser handles navigation within closed
+shadow roots and native media controls.
+
+An image-map link participates in the wrap when its named map and matching
+image are in the same DOM tree and inside the dialog.
+
 ### Edge Cases
 
 - `show()` on an already-open dialog and `close()` on an already-closed one
