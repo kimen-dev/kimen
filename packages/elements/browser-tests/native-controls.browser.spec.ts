@@ -11,7 +11,7 @@ import textareaTokens from '@kimen/tokens/css/ki-textarea?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import orbitCss from '@kimen/tokens/css/orbit?raw';
 import { afterEach, expect, it } from 'vitest';
-import { commands } from 'vitest/browser';
+import { commands, server } from 'vitest/browser';
 import { defineCustomElement as defineCheckbox } from '../dist/components/ki-checkbox.js';
 import { defineCustomElement as defineChip } from '../dist/components/ki-chip.js';
 import { defineCustomElement as defineInput } from '../dist/components/ki-input.js';
@@ -23,7 +23,7 @@ import { defineCustomElement as defineSwitch } from '../dist/components/ki-switc
 import { defineCustomElement as defineTextarea } from '../dist/components/ki-textarea.js';
 import type { nativeControlsWithoutJavaScript } from '../scripts/native-controls-browser-command';
 import { expectAccessible, parkPointer } from './axe';
-import { alphaOf, paintContrast, textMeasurements } from './contracts';
+import { alphaOf, hasVisibleShadow, paintContrast, textMeasurements } from './contracts';
 import {
   autofillForm,
   nativeControlCss,
@@ -120,12 +120,16 @@ it('S1 uses the field sizes on both kinds of select and on text editors', () => 
     expect(radii).toEqual([...radii].sort((a, b) => a - b));
     expect(radii[0]).toBeLessThan(radii.at(-1) ?? 0);
   }
-  expect(getComputedStyle(select(region, 'select')).appearance).toBe('auto');
+  expect(getComputedStyle(select(region, 'select:not([multiple])')).appearance).toBe(
+    'menulist-button',
+  );
+  expect(getComputedStyle(select(region, 'select[multiple]')).appearance).toBe('auto');
 });
 
 it.each([
   { theme: 'onmars', scheme: 'light', size: 'sm' },
   { theme: 'onmars', scheme: 'light', size: 'lg' },
+  { theme: 'material3', scheme: 'light', size: 'lg' },
   { theme: 'material3', scheme: 'dark', size: 'lg' },
   { theme: 'orbit', scheme: 'light', size: 'md' },
 ])(
@@ -165,7 +169,8 @@ it.each([
         .toBe(true);
       const shadow = host.shadowRoot;
       if (!shadow) throw new Error(`Expected rendered ${componentTag}`);
-      const nativePaint = getComputedStyle(select(region, nativeSelector));
+      const native = select(region, nativeSelector);
+      const nativePaint = getComputedStyle(native);
       const componentText = getComputedStyle(select(shadow, `[part="${textPart}"]`));
       const componentPaint = getComputedStyle(select(shadow, `[part="${paintPart}"]`));
       for (const property of ['font-family', 'font-size', 'font-weight', 'line-height', 'color']) {
@@ -181,6 +186,27 @@ it.each([
         expect(nativePaint.getPropertyValue(property), `${nativeSelector} ${property}`).toBe(
           componentPaint.getPropertyValue(property),
         );
+      }
+      if (nativeSelector === 'select:not([multiple])') {
+        if (theme === 'material3') expect(hasVisibleShadow(componentPaint.boxShadow)).toBe(true);
+        expect(nativePaint.boxShadow).toBe(componentPaint.boxShadow);
+        if (server.browser !== 'webkit') {
+          const properties = [
+            'background-color',
+            'box-shadow',
+            'border-block-end-color',
+            'inline-size',
+            'block-size',
+          ];
+          const paint = () =>
+            properties.map((property) => getComputedStyle(native).getPropertyValue(property));
+          const current = paint();
+          native.style.transition = 'none';
+          native.style.appearance = 'auto';
+          expect(paint()).toEqual(current);
+          native.style.removeProperty('appearance');
+          native.style.removeProperty('transition');
+        }
       }
     }
   },
@@ -852,6 +878,17 @@ it('S9 preserves a forced-palette boundary, mark and visible focus', async (cont
         getComputedStyle(radio).backgroundColor,
       ),
     ).toBeGreaterThanOrEqual(3);
+
+    const dropdown = select(region, '#language');
+    const dropdownPaint = getComputedStyle(dropdown);
+    systemInk.style.color = 'FieldText';
+    expect(dropdownPaint.borderBlockEndColor).toBe(getComputedStyle(systemInk).color);
+    expect(dropdownPaint.boxShadow).toBe('none');
+    dropdown.focus({ focusVisible: true });
+    systemInk.style.color = 'Highlight';
+    expect(dropdownPaint.outlineStyle).toBe('solid');
+    expect(dropdownPaint.outlineColor).toBe(getComputedStyle(systemInk).color);
+    expect(dropdownPaint.boxShadow).toBe('none');
 
     systemInk.style.color = 'GrayText';
     for (const selector of ['input[name="restricted"]', '#grid', '#alerts']) {
