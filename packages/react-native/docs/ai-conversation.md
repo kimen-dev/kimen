@@ -73,6 +73,7 @@ when their cells are off screen. Opening a transcript leaves existing history si
 Pass an `href` on a typed `KiConversationList` item to expose a link. The
 theme provider's `onNavigate` handles relative destinations. Absolute
 HTTP(S) destinations use React Native Linking. The selected row retains
-its localized current-page name. Rows without destinations call
-`onKiOpenConversation`. Optional `metadata` is host-formatted text shown
+its localized current-page name. Rows without destinations and relative
+rows without a router use buttons that call `onKiOpenConversation`.
+Optional `metadata` is host-formatted text shown
 beneath the title and included in the accessible row name.

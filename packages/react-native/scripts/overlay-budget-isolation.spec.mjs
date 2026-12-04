@@ -7,7 +7,7 @@ it.each([
   ['./ki-avatar', 1_675],
   ['./ki-badge', 875],
   ['./ki-button-group', 4_908],
-  ['./ki-chip', 2_725],
+  ['./ki-chip', 2_813],
   ['./ki-code-block', 5_754],
   ['./ki-copy-button', 4_356],
   ['./ki-counter', 1_150],
@@ -18,12 +18,12 @@ it.each([
   ['./ki-indicator', 1_200],
   // Pagination observes links created by independently committed slots. 2,383 B gzip + 64 B.
   ['./ki-link', 2_447],
-  ['./ki-markdown', 12_445],
+  ['./ki-markdown', 12_651],
   ['./ki-skeleton', 1_625],
-  // The merged source entries measure 3,964 B and 5,461 B, with 64 B reserve.
-  ['./ki-source', 4_028],
-  ['./ki-sources', 5_525],
-  ['./ki-spinner', 1_600],
+  // The source entries measure 4,030 B and 5,574 B with pinned gzip. Reserve 64 B.
+  ['./ki-source', 4_094],
+  ['./ki-sources', 5_638],
+  ['./ki-spinner', 1_677],
   ['./ki-status', 1_300],
   ['./ki-suggestions', 700],
 ])('retains the approved %s cap', (entry, cap) => {

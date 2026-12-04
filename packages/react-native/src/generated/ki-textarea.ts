@@ -86,7 +86,7 @@ export interface KiTextareaProps {
    */
   labelHint?: string | undefined;
   /**
-   * Maximum length in UTF-16 code units. Longer values are kept and exposed as a length error. The application owns submission.
+   * Maximum length in UTF-16 code units. Soft mode keeps longer user edits. Hard mode caps user edits. Both modes keep host-supplied drafts and expose a length error when the draft exceeds the maximum. The application owns submission.
    */
   maxlength?: number | undefined;
   /**

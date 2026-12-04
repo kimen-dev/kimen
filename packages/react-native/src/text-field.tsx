@@ -134,7 +134,7 @@ export function TextField(options: TextFieldProps): ReactElement {
   const short = min !== undefined && draft.length > 0 && draft.length < min;
   const validation = editable
     ? over
-      ? (fieldHint(options.maxlengthErrorText) ?? options.errorText)
+      ? (fieldHint(options.errorText) ?? fieldHint(options.maxlengthErrorText))
       : touched && (missing || short)
         ? options.errorText
         : undefined

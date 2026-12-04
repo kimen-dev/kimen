@@ -179,6 +179,19 @@ it('S8 marks the current native link and routes it independently of button reque
   expect(open.mock.calls).toEqual([[{ id: 'chart' }]]);
 });
 
+it('S8 keeps a relative destination on the open button without a provider router', async () => {
+  const open = jest.fn();
+  await renderNavigation(
+    <KiConversationList
+      items={[{ ...items[0], href: '/chats/release' }]}
+      onKiOpenConversation={open}
+    />,
+    groups,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Release notes' }));
+  expect(open.mock.calls).toEqual([[{ id: 'release' }]]);
+});
+
 async function withNativeURL(run: () => Promise<void>): Promise<void> {
   const { URL: NativeURL } = jest.requireActual<{ URL: typeof URL }>(
     'react-native/Libraries/Blob/URL',

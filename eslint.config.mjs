@@ -197,6 +197,41 @@ export default tseslint.config(
     },
   },
   {
+    // Both size gates use the release pack checker gzip compressor.
+    files: [
+      'packages/react-native/scripts/size.mjs',
+      'packages/react-native/scripts/size-compressor.spec.mjs',
+    ],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./\\.\\./scripts/lib/packed-tarball-size\\.mjs$',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // By-name glyph registrations go through the native build's reviewed source boundary.
+    files: [
+      'packages/react-native/src/ki-meter.tsx',
+      'packages/react-native/src/ki-pagination.tsx',
+    ],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [...moduleBoundaries.allow, '^\\.\\./\\.\\./elements/icons/[a-z][a-z0-9-]*\\.js$'],
+        },
+      ],
+    },
+  },
+  {
     // These private type references are emitted inside the native package.
     // Runtime imports still resolve through the reviewed shared source boundary.
     files: ['packages/react-native/src/genui.tsx', 'packages/react-native/src/genui-plan.ts'],

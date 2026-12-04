@@ -993,6 +993,15 @@ function addedCollections(path) {
   return null;
 }
 
+function deltaDigest(classification, before, after, container = false) {
+  return canonicalJsonSha256({
+    ...classification,
+    before: before === undefined ? [] : [before],
+    after: after === undefined ? [] : [after],
+    container,
+  });
+}
+
 function bindDelta(
   deltas,
   path,
@@ -1007,13 +1016,12 @@ function bindDelta(
     if (deltas.has(pointer) && publishedBefore === undefined) {
       throw new Error(`Duplicate public API delta at ${pointer}`);
     }
-    const sha256 = canonicalJsonSha256({
-      ...classification,
-      release: bindingRelease,
-      before: before === undefined ? [] : [before],
-      after: after === undefined ? [] : [after],
+    const sha256 = deltaDigest(
+      { ...classification, release: bindingRelease },
+      before,
+      after,
       container,
-    });
+    );
     deltas.set(pointer, { ...classification, sha256 });
   };
 
@@ -1232,7 +1240,7 @@ function validateFirstReleaseDeclaration(declaration, candidate) {
   return record;
 }
 
-function validateAdditiveDeclaration(declaration, baseline, deltas) {
+function validateAdditiveDeclaration(declaration, baseline, deltas, shippedPackage) {
   const { record, packages } = validateDeclarationCommon(declaration, DECLARATION_SCHEMA_VERSION);
   const fields = new Set([
     'baselineSha256',
@@ -1264,10 +1272,13 @@ function validateAdditiveDeclaration(declaration, baseline, deltas) {
     }
     const delta = deltas.get(pointer);
     if (accepted && !delta) return false;
-    if (!delta?.packageName) {
+    const owner =
+      delta?.packageName ??
+      (record.release === 'major' ? shippedPackage?.(pointer, sha256) : undefined);
+    if (!owner) {
       throw new Error(`API change declaration delta is stale at ${pointer}`);
     }
-    affectedPackages.add(delta.packageName);
+    affectedPackages.add(owner);
     return true;
   });
   if (
@@ -1286,13 +1297,68 @@ function highestRelease(left, right) {
   return RELEASE_RANK[right] > RELEASE_RANK[left] ? right : left;
 }
 
-function declarationCoverage(declarations, baseline, deltas) {
+/** Recover a binding only when protected release history proves the exact shipped delta. */
+function shippedSignaturePackage(
+  baseline,
+  candidate,
+  releasedNamespaces,
+  previousPublishedSignature,
+) {
+  if (
+    baseline.surface.packages[ELEMENTS_PACKAGE]?.version !== '0.0.0' ||
+    !previousPublishedSignature
+  ) {
+    return undefined;
+  }
+  const modules = candidate.surface.packages[ELEMENTS_PACKAGE]?.modules;
+  return (pointer, sha256) => {
+    const segments = pointer
+      .split('/')
+      .slice(1)
+      .map((part) => part.replaceAll('~1', '/').replaceAll('~0', '~'));
+    const [scope, packageName, facet, subpath, members, symbol] = segments;
+    if (
+      segments.length !== 6 ||
+      jsonPointer(segments) !== pointer ||
+      scope !== 'packages' ||
+      packageName !== ELEMENTS_PACKAGE ||
+      facet !== 'modules' ||
+      members !== 'symbols'
+    )
+      return undefined;
+
+    const current = releasedNamespaces?.[subpath]?.[symbol];
+    if (!current || !isDeepStrictEqual(modules?.[subpath]?.symbols?.[symbol], current)) {
+      return undefined;
+    }
+
+    const previous = previousPublishedSignature(subpath, symbol);
+    const classification = { release: 'major', kind: 'signature', packageName };
+    if (
+      previous &&
+      elementsModuleRelease(subpath, symbol, previous, current) === 'major' &&
+      deltaDigest(classification, previous, current) === sha256
+    )
+      return packageName;
+    return undefined;
+  };
+}
+
+function declarationCoverage(declarations, baseline, deltas, shippedPackage) {
   const coverage = new Map();
   const stale = new Set();
   for (const declaration of declarations) {
-    const { entries, release } = validateAdditiveDeclaration(declaration, baseline, deltas);
+    const { entries, release } = validateAdditiveDeclaration(
+      declaration,
+      baseline,
+      deltas,
+      shippedPackage,
+    );
     for (const [pointer, sha256] of entries) {
-      if (deltas.get(pointer).sha256 === sha256) {
+      if (
+        deltas.get(pointer)?.sha256 === sha256 ||
+        (release === 'major' && shippedPackage?.(pointer, sha256))
+      ) {
         coverage.set(pointer, highestRelease(coverage.get(pointer) ?? 'patch', release));
       } else {
         stale.add(pointer);
@@ -1366,6 +1432,7 @@ export function createPublicApiDeclaration({
   reason,
   legacy,
   releasedNamespaces,
+  previousPublishedSignature,
 }) {
   const validBaseline = validateSnapshot(baseline, 'baseline');
   const validCandidate = validateSnapshot(candidate, 'candidate');
@@ -1374,7 +1441,13 @@ export function createPublicApiDeclaration({
     releasedNamespaces,
   });
   const { deltas } = classification;
-  const { coverage } = declarationCoverage(declarations, validBaseline, deltas);
+  const shippedPackage = shippedSignaturePackage(
+    validBaseline,
+    validCandidate,
+    releasedNamespaces,
+    previousPublishedSignature,
+  );
+  const { coverage } = declarationCoverage(declarations, validBaseline, deltas, shippedPackage);
   const uncovered = [...deltas].filter(([path]) => !coverage.has(path));
   if (uncovered.length === 0) throw new Error('No undeclared public API deltas');
 
@@ -1435,6 +1508,7 @@ export function evaluatePublicApiChange({
   declarations,
   publishedTokens,
   releasedNamespaces,
+  previousPublishedSignature,
 }) {
   if (declaration !== undefined && declarations !== undefined) {
     throw new TypeError('Pass either a fixture declaration or active declarations');
@@ -1459,7 +1533,18 @@ export function evaluatePublicApiChange({
   const reasons = [];
   let release = classification.release;
   if (declarations !== undefined) {
-    const { coverage, stale } = declarationCoverage(declarations, validBaseline, deltas);
+    const shippedPackage = shippedSignaturePackage(
+      validBaseline,
+      validCandidate,
+      releasedNamespaces,
+      previousPublishedSignature,
+    );
+    const { coverage, stale } = declarationCoverage(
+      declarations,
+      validBaseline,
+      deltas,
+      shippedPackage,
+    );
     for (const [pointer, delta] of deltas) {
       const declared = coverage.get(pointer);
       if (!declared) {

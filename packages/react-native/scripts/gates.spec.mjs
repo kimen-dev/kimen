@@ -93,9 +93,10 @@ it.each([
 it.each(['./ki-menu', './ki-popover'])(
   'keeps Tooltip long-press decoration out of the %s bundle',
   async (entry) => {
-    const { bundleNativeEntry } = await import('./size.mjs');
-    const { text } = bundleNativeEntry(entry).outputFiles[0];
+    const { bundleNativeEntry, measureGzipSize } = await import('./size.mjs');
+    const { contents, text } = bundleNativeEntry(entry).outputFiles[0];
     expect(text).not.toContain('delayLongPress:');
+    expect(measureGzipSize(contents)).toBeLessThanOrEqual(budgets[entry]);
   },
 );
 
