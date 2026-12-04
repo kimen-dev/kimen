@@ -44,7 +44,10 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
     // The 0.6.0 batch measures +58,259 B packed and +618,552 B unpacked.
-    budget: Object.freeze({ packed: 2_958_682, unpacked: 12_901_850 }),
+    // The merged build unpacks to 13,014,401 B with the component code,
+    // debugger sources, declarations, and consumer metadata. Allow 64 B
+    // for the version and manifest changes made when cutting the release.
+    budget: Object.freeze({ packed: 2_958_682, unpacked: 13_014_465 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
