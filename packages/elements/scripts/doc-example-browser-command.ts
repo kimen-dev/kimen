@@ -11,6 +11,15 @@ import { exampleContainer } from '../browser-tests/doc-example-markup.ts';
 const animationRuntime = new URL('../../animation/dist/components/', import.meta.url).pathname;
 const animationRuntimePrefixes = [`/@fs${animationRuntime}`, `/@fs/${animationRuntime}`];
 
+// Inline example setup runs as a native module in the standalone page.
+// Map public entry names to Vite-served package builds for its bare imports.
+const consumerImports = {
+  '@kimen/catalog': `/@fs${new URL('../../catalog/dist/index.js', import.meta.url).pathname}`,
+  '@kimen/emitter': `/@fs${new URL('../../emitter/dist/index.js', import.meta.url).pathname}`,
+  '@kimen/emitter/compact': `/@fs${new URL('../../emitter/dist/compact.js', import.meta.url).pathname}`,
+  '@kimen/emitter/prompt': `/@fs${new URL('../../emitter/dist/prop-aware-prompt.js', import.meta.url).pathname}`,
+};
+
 const image = {
   contentType: 'image/png',
   path: fileURLToPath(new URL('../../../site/og-image.png', import.meta.url)),
@@ -166,12 +175,15 @@ export const auditDocExample = defineBrowserCommand(
               globalThis.__vitest_browser_runner__ = { wrapDynamicImport: load => load() };
             </script>
             <script type="importmap">
-              {"imports":{
-                "@kimen/elements/icons/bell":"/icons/bell.js",
-                "@kimen/elements/icons/circle-check":"/icons/circle-check.js",
-                "@kimen/elements/icons/triangle-alert":"/icons/triangle-alert.js",
-                "@kimen/elements/ki-icon":"/dist/components/ki-icon.js"
-              }}
+              ${JSON.stringify({
+                imports: {
+                  '@kimen/elements/icons/bell': '/icons/bell.js',
+                  '@kimen/elements/icons/circle-check': '/icons/circle-check.js',
+                  '@kimen/elements/icons/triangle-alert': '/icons/triangle-alert.js',
+                  '@kimen/elements/ki-icon': '/dist/components/ki-icon.js',
+                  ...consumerImports,
+                },
+              })}
             </script>
             <script type="module">
               import { auditExample } from '/browser-tests/doc-example-fixture.ts';

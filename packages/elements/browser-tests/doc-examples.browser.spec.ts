@@ -15,14 +15,19 @@ const files = {
     import: 'default',
     eager: true,
   }),
+  ...import.meta.glob<string>(
+    '../../../site/docs/src/content/docs/guides/{your-theme,your-components}.mdx',
+    { query: '?raw', import: 'default', eager: true },
+  ),
 };
 const examples = Object.entries(files)
   .sort(([first], [second]) => first.localeCompare(second))
   .flatMap(([path, markdown]) => {
     // No relative literal here: select-affected reads quoted ../ paths as inputs.
-    const file = path.includes('/animation/src/components/')
-      ? path.replace(/^\.\.\/\.\.\//u, 'packages/')
-      : path.replace(/^\.\.\//u, 'packages/elements/');
+    const file = path
+      .replace(/^\.\.\/\.\.\/\.\.\//u, '')
+      .replace(/^\.\.\/\.\.\//u, 'packages/')
+      .replace(/^\.\.\//u, 'packages/elements/');
     const blocks = exampleCodeBlocks(markdown);
     const setup = blocks
       .filter(({ lang, meta }) => lang === 'js' && meta === 'setup')

@@ -229,6 +229,9 @@ export default defineConfig({
     // re-execute a failed test inside the same run and mask a genuine
     // failure (observed while validating the visual-regression harness).
     include: ['@stencil/core/internal/client'],
+    // The catalog's ESM dependencies can load when a guide's setup runs.
+    // Serve them directly so discovery cannot reload the browser mid-example.
+    exclude: ['@kimen/catalog', 'zod'],
   },
   test: {
     name: `elements-browser-${browser}`,
