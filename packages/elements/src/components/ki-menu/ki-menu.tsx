@@ -43,6 +43,7 @@ type TriggerElement = HTMLElement & {
   ariaLabelledByElements?: readonly Element[] | null;
 };
 
+const BUTTON_TAG = ['ki', 'button'].join('-');
 const triggerAttributes = ['aria-haspopup', 'aria-expanded', 'aria-controls'] as const;
 let nextId = 0;
 
@@ -108,6 +109,7 @@ export class KiMenu {
   private resize: ResizeObserver | undefined;
   private restoreTrigger: (() => void) | undefined;
   private restoreControl: (() => void) | undefined;
+  private controlsFallback: string | undefined;
   private available: MenuItem[] = [];
   private filtered = new Set<HTMLElement>();
   private separators = new Set<HTMLElement>();
@@ -191,7 +193,10 @@ export class KiMenu {
     }
 
     this.trigger = trigger;
-    this.restoreTrigger = this.saveTriggerAttributes(trigger);
+    this.restoreTrigger =
+      trigger.localName === BUTTON_TAG
+        ? this.preserveButtonDisclosure(trigger as HTMLKiButtonElement)
+        : this.saveTriggerAttributes(trigger);
     this.triggerEvents = new AbortController();
     const options = { signal: this.triggerEvents.signal };
     trigger.addEventListener('click', this.onTriggerClick, options);
@@ -209,12 +214,41 @@ export class KiMenu {
     this.triggerControl = undefined;
     this.restoreTrigger = undefined;
     this.restoreControl = undefined;
+    this.controlsFallback = undefined;
   }
 
-  private saveTriggerAttributes(element: TriggerElement): () => void {
-    const original = triggerAttributes.map((attribute) => element.getAttribute(attribute));
+  private preserveButtonDisclosure(trigger: HTMLKiButtonElement): () => void {
+    const restore = this.saveTriggerAttributes(trigger, ['aria-haspopup']);
+    if (trigger.controls == null && !trigger.hasAttribute('aria-controls')) {
+      this.controlsFallback = this.host.id;
+      trigger.setAttribute('aria-controls', this.host.id);
+    }
     return () => {
-      for (const [index, attribute] of triggerAttributes.entries()) {
+      restore();
+      // Remove only the menu's fallback. The host can write a new IDREF
+      // even in the same task as teardown, before Stencil reflects it.
+      if (this.hasControlsFallback(trigger)) {
+        trigger.removeAttribute('aria-controls');
+      }
+    };
+  }
+
+  private hasControlsFallback(trigger: HTMLKiButtonElement): boolean {
+    const fallback = this.controlsFallback;
+    return (
+      fallback !== undefined &&
+      (!Reflect.has(trigger, 'controls') || trigger.controls === fallback) &&
+      trigger.getAttribute('aria-controls') === fallback
+    );
+  }
+
+  private saveTriggerAttributes(
+    element: TriggerElement,
+    attributes: readonly string[] = triggerAttributes,
+  ): () => void {
+    const original = attributes.map((attribute) => element.getAttribute(attribute));
+    return () => {
+      for (const [index, attribute] of attributes.entries()) {
         const value = original[index];
         if (value === null || value === undefined) element.removeAttribute(attribute);
         else element.setAttribute(attribute, value);
@@ -225,29 +259,47 @@ export class KiMenu {
   private updateTrigger(): void {
     const trigger = this.trigger;
     if (!trigger) return;
+    const preservesDisclosure = trigger.localName === BUTTON_TAG;
     const control: TriggerElement | undefined = shadowFocusTarget(trigger) ?? undefined;
     if (control !== this.triggerControl) {
       this.restoreControl?.();
       this.triggerControl = control;
-      const restore = control && this.saveTriggerAttributes(control);
+      const restore =
+        control &&
+        this.saveTriggerAttributes(
+          control,
+          preservesDisclosure ? ['aria-haspopup'] : triggerAttributes,
+        );
       this.restoreControl =
         control &&
         (() => {
           if (buttonPopupOwners.get(control) === this.host) {
             restore?.();
+            if (preservesDisclosure) {
+              control.removeAttribute('aria-expanded');
+              if (supportsAriaControls(control)) control.ariaControlsElements = null;
+            }
             releaseButtonPopup(control, this.host);
           }
         });
     }
 
     if (control) buttonPopupOwners.set(control, this.host);
-    trigger.setAttribute('aria-controls', this.host.id);
+    if (
+      !preservesDisclosure ||
+      (this.controlsFallback !== this.host.id &&
+        this.hasControlsFallback(trigger as HTMLKiButtonElement))
+    ) {
+      if (preservesDisclosure) this.controlsFallback = this.host.id;
+      trigger.setAttribute('aria-controls', this.host.id);
+    }
+    if (preservesDisclosure && !control) return;
     const button = control ?? trigger;
     button.setAttribute('aria-haspopup', 'menu');
     button.setAttribute('aria-expanded', String(this.shown));
     if (control) {
       trigger.removeAttribute('aria-haspopup');
-      trigger.removeAttribute('aria-expanded');
+      if (!preservesDisclosure) trigger.removeAttribute('aria-expanded');
       if (supportsAriaControls(control) && control.ariaControlsElements?.[0] !== this.host) {
         control.ariaControlsElements = [this.host];
       }

@@ -130,3 +130,39 @@ it('S40 gives the dialog and menu ownership of their expanded state', async () =
     await expect.poll(() => control.ariaExpanded).toBe('false');
   }
 });
+
+it.each([true, false])(
+  'S40 restores the latest app-owned disclosure after a menu is removed (authored initially: %s)',
+  async (authoredInitially) => {
+    const disclosure = authoredInitially ? 'aria-expanded="false" aria-controls="before"' : '';
+    const fixture = mount(`
+      <ki-button id="details" type="button" ${disclosure}>Details</ki-button>
+      <section id="before">Old panel</section><section id="after">New panel</section>
+      <ki-menu id="attached-menu" anchor="details"><ki-menu-item value="edit">Edit</ki-menu-item></ki-menu>
+    `);
+    const host = fixture.querySelector('ki-button');
+    const menu = fixture.querySelector('ki-menu');
+    const next = fixture.querySelector('#after');
+    if (!host || !menu || !next)
+      throw new Error('Expected the trigger, menu and replacement panel');
+    const control = await controlOf(host);
+    control.focus();
+    await expect.poll(() => control.ariaHasPopup).toBe('menu');
+
+    host.expanded = 'true';
+    host.controls = 'after';
+    expect(control.ariaExpanded).toBe('false');
+    if (Reflect.has(control, 'ariaControlsElements')) {
+      expect(control.ariaControlsElements).toEqual([menu]);
+    }
+    menu.remove();
+
+    await expect.poll(() => control.ariaHasPopup).toBeNull();
+    expect(host.expanded).toBe('true');
+    expect(host.controls).toBe('after');
+    expect(control.ariaExpanded).toBe('true');
+    if (Reflect.has(control, 'ariaControlsElements')) {
+      expect(control.ariaControlsElements).toEqual([next]);
+    }
+  },
+);
