@@ -6,7 +6,7 @@
 // render that button from its own chunk and leave other component chunks idle.
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { extname, join, relative, resolve, sep } from 'node:path';
+import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repositoryRoot = resolve(fileURLToPath(new URL('../', import.meta.url)));
@@ -32,30 +32,60 @@ export const LOADER_PAGE = [
   '',
 ].join('\n');
 
-// Both bundlers retain the component name before the hash.
-const COMPONENT_CHUNK = /(?:^|\/)ki-[^/]+\.js$/u;
-const BUTTON_CHUNK = /(?:^|\/)ki-button(?:2)?[.-][^/]*\.js$/u;
 const COMPONENT_MODULE =
-  /(?:^|\/)@kimen\/elements\/(?:loader\/register|dist(?:\/components)?)\/(ki-[a-z][a-z0-9]*(?:-[a-z0-9]+)*)\.js$/u;
-const BUTTON_MODULE = /(?:^|\/)@kimen\/elements\/dist(?:\/components)?\/(ki-button2?)\.js$/u;
+  /^(?:loader\/register|dist(?:\/components)?)\/(ki-[a-z][a-z0-9]*(?:-[a-z0-9]+)*)\.js$/u;
+const BUTTON_MODULE = /^dist(?:\/components)?\/(ki-button2?)\.js$/u;
 
-function componentModules(inputs) {
-  return inputs.flatMap((id) => {
-    const tag = COMPONENT_MODULE.exec(id)?.[1];
-    return tag === undefined ? [] : [tag];
+async function physicalPath(path) {
+  if (path.includes('\0')) return null;
+  return realpath(path).catch((error) => {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return null;
+    throw error;
   });
 }
 
-function outputChunk(inputs, staticImports, entry) {
-  return {
-    components: componentModules(inputs),
-    buttonModules: inputs.flatMap((id) => {
-      const name = BUTTON_MODULE.exec(id)?.[1];
-      return name === undefined ? [] : [name];
-    }),
-    staticImports,
-    entry,
-  };
+function subpathWithin(root, file) {
+  const path = relative(root, file);
+  if (!path || path === '..' || path.startsWith(`..${sep}`) || isAbsolute(path)) return null;
+  return path.split(sep).join('/');
+}
+
+async function classifyOutputs(raw, application, directory, consumerDirectory) {
+  if (raw.size === 0) return new Map();
+  const packageRoot = await realpath(join(consumerDirectory, 'node_modules/@kimen/elements'));
+  const manifest = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
+  if (manifest.name !== '@kimen/elements')
+    fail(`unexpected Elements package identity ${manifest.name}`);
+  const applicationEntry = await realpath(join(application, 'main.js'));
+  return new Map(
+    await Promise.all(
+      [...raw].map(async ([file, chunk]) => {
+        const output = subpathWithin(directory, await realpath(file));
+        if (output === null) fail(`output escapes the bundle: ${file}`);
+        const paths = await Promise.all(
+          chunk.inputs.map((id) => physicalPath(resolve(application, id))),
+        );
+        const modules = paths.flatMap((path) => {
+          const subpath = path === null ? null : subpathWithin(packageRoot, path);
+          return subpath === null ? [] : [subpath];
+        });
+        const imports = await Promise.all(chunk.staticImports.map(physicalPath));
+        return [
+          output,
+          {
+            components: modules.flatMap((subpath) => COMPONENT_MODULE.exec(subpath)?.[1] ?? []),
+            buttonModules: modules.flatMap((subpath) => BUTTON_MODULE.exec(subpath)?.[1] ?? []),
+            staticImports: imports.flatMap((path) =>
+              path === null ? [] : (subpathWithin(directory, path) ?? []),
+            ),
+            entry:
+              chunk.entryPoint !== undefined &&
+              (await physicalPath(chunk.entryPoint)) === applicationEntry,
+          },
+        ];
+      }),
+    ),
+  );
 }
 
 function startupChunks(outputs) {
@@ -106,14 +136,17 @@ const builders = {
     await writeFile(join(output, 'index.html'), LOADER_PAGE);
     return new Map(
       Object.entries(metafile.outputs).map(([path, chunk]) => [
-        relative(output, resolve(application, path)),
-        outputChunk(
-          Object.keys(chunk.inputs).filter((input) => chunk.inputs[input].bytesInOutput > 0),
-          chunk.imports
+        resolve(application, path),
+        {
+          inputs: Object.keys(chunk.inputs).filter(
+            (input) => chunk.inputs[input].bytesInOutput > 0,
+          ),
+          staticImports: chunk.imports
             .filter(({ external, kind }) => !external && kind === 'import-statement')
-            .map(({ path: dependency }) => relative(output, resolve(application, dependency))),
-          chunk.entryPoint === 'main.js',
-        ),
+            .map(({ path: dependency }) => resolve(application, dependency)),
+          entryPoint:
+            chunk.entryPoint === undefined ? undefined : resolve(application, chunk.entryPoint),
+        },
       ]),
     );
   },
@@ -131,14 +164,13 @@ const builders = {
           generateBundle(_options, bundle) {
             for (const [file, chunk] of Object.entries(bundle)) {
               if (chunk.type !== 'chunk') continue;
-              outputs.set(
-                file,
-                outputChunk(
-                  Object.keys(chunk.modules).filter((id) => chunk.modules[id].renderedLength > 0),
-                  chunk.imports,
-                  chunk.isEntry,
+              outputs.set(join(output, file), {
+                inputs: Object.keys(chunk.modules).filter(
+                  (id) => chunk.modules[id].renderedLength > 0,
                 ),
-              );
+                staticImports: chunk.imports.map((dependency) => resolve(output, dependency)),
+                entryPoint: chunk.isEntry ? join(application, 'main.js') : undefined,
+              });
             }
           },
         },
@@ -169,8 +201,10 @@ export async function bundleLoaderApplications(
     const output = join(application, 'dist', bundler);
     await mkdir(output, { recursive: true });
     try {
-      const outputs = await builders[bundler](await bundlers[bundler](), application, output);
-      bundles.push({ bundler, directory: await realpath(output), outputs });
+      const raw = await builders[bundler](await bundlers[bundler](), application, output);
+      const directory = await realpath(output);
+      const outputs = await classifyOutputs(raw, application, directory, consumerDirectory);
+      bundles.push({ bundler, directory, outputs });
     } catch (error) {
       fail(`${bundler} could not bundle @kimen/elements/loader: ${error.message}`);
     }
@@ -220,14 +254,15 @@ export function loaderBundleEvidence({
   errors,
   outputs,
 }) {
+  const startup = startupChunks(outputs);
+  const otherComponentsIn = (path) =>
+    (outputs.get(path)?.components ?? []).filter(
+      (name) => name !== 'ki-button' && name !== 'ki-button2',
+    );
   const otherComponentChunks = requested.filter(
-    (path) => COMPONENT_CHUNK.test(path) && !BUTTON_CHUNK.test(path),
+    (path) => !startup.has(path) && otherComponentsIn(path).length > 0,
   );
-  const otherComponents = [
-    ...new Set(requested.flatMap((file) => outputs.get(file)?.components ?? [])),
-  ]
-    .filter((name) => name !== 'ki-button' && name !== 'ki-button2')
-    .sort();
+  const otherComponents = [...new Set(requested.flatMap(otherComponentsIn))].sort();
   // Stencil emits ki-button.js as a facade when the implementation lives
   // in ki-button2.js. The standalone layout can keep both in ki-button.js.
   const implementation = [...outputs.values()].some(({ buttonModules }) =>
@@ -238,7 +273,6 @@ export function loaderBundleEvidence({
   const implementationChunks = [...outputs].flatMap(([file, { buttonModules }]) =>
     buttonModules.includes(implementation) ? [file] : [],
   );
-  const startup = startupChunks(outputs);
   const startupImplementation = implementationChunks.filter((file) => startup.has(file));
   const evidence = {
     bundler,

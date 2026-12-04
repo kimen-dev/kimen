@@ -28,7 +28,11 @@ import {
   moduleSpecifiers,
   readPackedLlmsFromTarball,
 } from '../consumer-contract.mjs';
-import { loaderBundleEvidence } from '../consumer-loader-bundles.mjs';
+import {
+  bundleLoaderApplications,
+  LOADER_APPLICATION,
+  loaderBundleEvidence,
+} from '../consumer-loader-bundles.mjs';
 import {
   createConsumerFixture,
   diagnostic,
@@ -40,6 +44,36 @@ import {
 
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const hiddenImport = '@kimen/elements/dist/private.js';
+
+test('S3 esbuild and Vite identify the implementation in a symlinked workspace package', async (t) => {
+  const consumerDirectory = await mkdtemp(join(tmpdir(), 'kimen-linked-loader-'));
+  t.after(() => rm(consumerDirectory, { force: true, recursive: true }));
+  const scope = join(consumerDirectory, 'node_modules/@kimen');
+  await mkdir(scope, { recursive: true });
+  await symlink(join(repositoryRoot, 'packages/elements'), join(scope, 'elements'));
+  const foreign = 'fixture/@kimen/elements/dist/ki-dialog.js';
+  await writeFixtureFile(consumerDirectory, foreign, 'globalThis.fixtureStarted = true;');
+  for (const bundle of await bundleLoaderApplications({
+    consumerDirectory,
+    source: `import "../${foreign}";\n${LOADER_APPLICATION}`,
+  })) {
+    const requested = [...bundle.outputs]
+      .filter(([, chunk]) => chunk.entry || chunk.buttonModules.length > 0)
+      .map(([file]) => file);
+    assert.equal(
+      loaderBundleEvidence({
+        ...bundle,
+        engine: 'chromium',
+        requested,
+        blocked: [],
+        errors: [],
+        observation: { hydrated: true, shadowButtonRendered: true },
+      }).componentChunkLoaded,
+      true,
+      bundle.bundler,
+    );
+  }
+});
 
 test('@spec:018-project-integrity-hardening S8 parses minified, re-exported, and dynamic ESM specifiers', () => {
   assert.deepEqual(
@@ -606,11 +640,10 @@ test('S3 both bundlers detect an undisplayed dialog in the initial packed loader
       await executeConsumerContract(inputs, {
         runBrowserSmoke: async () => ({}),
         async runLoaderBundleSmoke({ bundles, engine }) {
-          for (const { bundler, directory, outputs } of bundles) {
-            const files = await readdir(directory, { recursive: true });
-            const main = files.find((path) => /(?:^|\/)(?:main|index[^/]*)\.js$/u.test(path));
-            const button = files.find((path) => /(?:^|\/)ki-button[.-][^/]*\.js$/u.test(path));
-            assert.ok(main && button, `${bundler}: ${files.join(', ')}`);
+          for (const { bundler, outputs } of bundles) {
+            const requested = [...outputs]
+              .filter(([, chunk]) => chunk.entry || chunk.buttonModules.length > 0)
+              .map(([file]) => file);
             assert.throws(
               () =>
                 loaderBundleEvidence({
@@ -618,7 +651,7 @@ test('S3 both bundlers detect an undisplayed dialog in the initial packed loader
                   engine,
                   outputs,
                   observation: { hydrated: true, shadowButtonRendered: true },
-                  requested: ['index.html', main, button],
+                  requested,
                   blocked: [],
                   errors: [],
                 }),

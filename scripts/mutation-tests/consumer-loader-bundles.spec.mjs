@@ -55,6 +55,12 @@ const passing = {
     'assets/ki-button2-abc.js',
   ),
 };
+passing.outputs.set('assets/ki-card-def.js', {
+  entry: false,
+  staticImports: [],
+  components: ['ki-card'],
+  buttonModules: [],
+});
 
 describe('consumer loader bundles', () => {
   it('bundles the loader application with the workspace esbuild and Vite', async () => {
@@ -335,9 +341,15 @@ describe('the loader bundle browser check', () => {
   it('reports an undisplayed component requested by both application bundles', async () => {
     const list = await bundles();
     const scripts = await Promise.all(
-      list.map(async ({ bundler, directory }, index) => {
+      list.map(async ({ bundler, directory, outputs }, index) => {
         const path = bundler === 'vite' ? 'assets/ki-dialog-b.js' : 'ki-dialog-a.js';
         await put(directory, path, 'undisplayed dialog');
+        outputs.set(path, {
+          entry: false,
+          staticImports: [],
+          components: ['ki-dialog'],
+          buttonModules: [],
+        });
         return [...working[index], `${origin}/${path}`];
       }),
     );
