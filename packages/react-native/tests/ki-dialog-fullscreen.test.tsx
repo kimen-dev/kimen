@@ -1,0 +1,131 @@
+// @native:ki-dialog
+// @spec:126-fullscreen-dialog
+import { afterEach, expect, it, jest } from '@jest/globals';
+import { KiDialog } from '@kimen/react-native/ki-dialog';
+import type { KiDialogCloseDetail } from '@kimen/react-native/ki-dialog';
+import { tokens as materialDialog } from '@kimen/react-native/theme/material3/ki-dialog';
+import { tokens as baseDialog } from '@kimen/react-native/theme/onmars/ki-dialog';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { Dimensions, I18nManager, Text } from 'react-native';
+
+import { action, first, hosts, material, modal, overlayTests, styles } from './overlay-support.js';
+
+const { renderOverlay } = overlayTests([baseDialog, materialDialog]);
+const dimensions = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+
+function resize(width: number) {
+  Dimensions.set({
+    window: { ...dimensions.window, width },
+    screen: { ...dimensions.screen, width },
+  });
+}
+
+afterEach(() => {
+  Dimensions.set(dimensions);
+});
+
+const heading = 'New event';
+const header = () => screen.getByRole('header', { name: heading });
+const panel = () => first(hosts('View').filter((node) => node.props.role === 'dialog'));
+const headerHas = (label: string) =>
+  header().parent?.queryAll((node) => node === action(label)).length === 1;
+
+it('S1 S4 S10 S11 moves Save across the compact breakpoint and keeps authored content', async () => {
+  resize(599);
+  const confirm = jest.fn();
+  await renderOverlay(
+    <KiDialog
+      open
+      heading={heading}
+      fullscreen="compact"
+      confirmLabel="Save"
+      onKiConfirm={confirm}
+      footer={<Text>Authored footer</Text>}
+    >
+      <Text>Event form</Text>
+    </KiDialog>,
+  );
+  expect(headerHas('Save')).toBe(true);
+  expect(headerHas('Close')).toBe(true);
+  expect(header().parent?.queryAll((node) => node === screen.getByText('Event form'))).toHaveLength(
+    0,
+  );
+  expect(styles(panel())).toMatchObject({ flex: 1, transform: undefined });
+  await fireEvent.press(action('Save'));
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(modal().props.visible).toBe(true);
+  await act(() => {
+    resize(600);
+  });
+  expect(headerHas('Save')).toBe(false);
+  expect(
+    action('Save').parent?.queryAll((node) => node === screen.getByText('Authored footer')),
+  ).toHaveLength(1);
+  expect(panel().props.accessibilityLabel).toBe(heading);
+  expect(screen.getByText('Event form')).toBeOnTheScreen();
+});
+
+it('S13 S14 orders Close, heading and Save from inline start in RTL', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  await renderOverlay(<KiDialog open heading={heading} fullscreen="always" confirmLabel="Save" />);
+  const children = header().parent?.children;
+  expect(styles(panel()).direction).toBe('rtl');
+  expect(children).toEqual([action('Close'), header(), action('Save')]);
+  for (const label of ['Close', 'Save']) {
+    const { minWidth, minHeight } = styles(action(label));
+    expect(minWidth).toBeGreaterThanOrEqual(44);
+    expect(minHeight).toBeGreaterThanOrEqual(44);
+  }
+});
+
+it.each([
+  ['always', 800, true],
+  ['never', 480, false],
+  ['compact', 480, true],
+  ['compact', 800, false],
+] as const)(
+  'S2 S3 S15 uses the %s layout at %d dp with the selected theme',
+  async (fullscreen, width, full) => {
+    resize(width);
+    await renderOverlay(<KiDialog open heading={heading} fullscreen={fullscreen} />, {
+      theme: material,
+      scheme: 'dark',
+    });
+    expect(styles(panel()).flex === 1).toBe(full);
+    expect(styles(panel()).backgroundColor).toBe(full ? '#1d1b20' : '#2b2930');
+    expect(screen.getByText('Close')).toHaveStyle({ color: '#e6e0e9' });
+  },
+);
+
+it('S5 S6 S7 S8 gives native focus priority and honors a dismissal veto', async () => {
+  const initialFocus = jest.fn();
+  const restoreFocus = jest.fn();
+  const request = jest
+    .fn<(detail: KiDialogCloseDetail) => false | undefined>()
+    .mockReturnValue(false);
+  await renderOverlay(
+    <KiDialog
+      open
+      heading={heading}
+      fullscreen="always"
+      closeLabel="Discard"
+      initialFocus={initialFocus}
+      restoreFocus={restoreFocus}
+      onKiRequestClose={request}
+    />,
+  );
+  await fireEvent(modal(), 'show');
+  expect(initialFocus).toHaveBeenCalledTimes(1);
+  const dismiss = modal().props.onDismiss as () => void;
+  await fireEvent(modal(), 'requestClose');
+  expect(request).toHaveBeenNthCalledWith(1, { reason: 'escape', openingId: 1 });
+  expect(modal().props.visible).toBe(true);
+  await fireEvent.press(action('Discard'));
+  expect(request).toHaveBeenNthCalledWith(2, { reason: 'method', openingId: 1 });
+  expect(modal().props.visible).toBe(true);
+  request.mockReturnValue(undefined);
+  await fireEvent.press(action('Discard'));
+  await act(dismiss);
+  expect(restoreFocus).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole('header', { name: heading })).toBeNull();
+});

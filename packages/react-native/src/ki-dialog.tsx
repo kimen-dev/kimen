@@ -95,6 +95,19 @@ export function KiDialog(props: KiDialogProps) {
     outputRange: [tokens['ki-motion-distance-md'], tokens['ki-layout-spacing-zero']],
   });
 
+  const closeAction = (
+    <OverlayAction label={closeLabel} color={ink} onPress={() => { closeOpening('method'); }} />
+  );
+  const confirmAction = confirmLabel && (
+    <OverlayAction
+      label={confirmLabel}
+      color={ink}
+      onPress={() => {
+        if (isCurrent()) onKiConfirm?.();
+      }}
+    />
+  );
+
   return (
     <OverlayModal
       present={present}
@@ -156,6 +169,7 @@ export function KiDialog(props: KiDialogProps) {
                   paddingBottom: tokens['ki-dialog-heading-padding-block-end'],
                 }}
               >
+                {full && closeAction}
                 <View
                   ref={entry}
                   accessible={Platform.OS !== 'android'}
@@ -179,13 +193,7 @@ export function KiDialog(props: KiDialogProps) {
                     {heading}
                   </Text>
                 </View>
-                <OverlayAction
-                  label={closeLabel}
-                  color={ink}
-                  onPress={() => {
-                    closeOpening('method');
-                  }}
-                />
+                {full ? confirmAction : closeAction}
               </View>
               <ScrollView
                 keyboardShouldPersistTaps="handled"
@@ -203,7 +211,7 @@ export function KiDialog(props: KiDialogProps) {
                 )}
                 <OverlayContent style={bodyText}>{children}</OverlayContent>
               </ScrollView>
-              {(footer != null || confirmLabel) && (
+              {(footer != null || (!full && confirmLabel)) && (
                 <View
                   style={{
                     flexDirection: 'row',
@@ -218,15 +226,7 @@ export function KiDialog(props: KiDialogProps) {
                   }}
                 >
                   {footer}
-                  {confirmLabel && (
-                    <OverlayAction
-                      label={confirmLabel}
-                      color={ink}
-                      onPress={() => {
-                        if (isCurrent()) onKiConfirm?.();
-                      }}
-                    />
-                  )}
+                  {!full && confirmAction}
                 </View>
               )}
             </Animated.View>
