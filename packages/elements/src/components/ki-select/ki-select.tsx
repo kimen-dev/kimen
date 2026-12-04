@@ -607,6 +607,7 @@ export class KiSelect {
 
   private openWithHighlight(index: number): void {
     this.open = true;
+    this.triggerElement?.setAttribute('aria-expanded', 'true');
     setOverlayOpen(this.listboxElement, this.open);
     this.highlight(index);
     document.addEventListener('pointerdown', this.handleOutsidePointerDown);
@@ -614,13 +615,21 @@ export class KiSelect {
 
   private close(): void {
     this.open = false;
-    setOverlayOpen(this.listboxElement, this.open);
     this.highlightedIndex = -1;
+    this.triggerElement?.setAttribute('aria-expanded', 'false');
+    this.triggerElement?.removeAttribute('aria-activedescendant');
+    setOverlayOpen(this.listboxElement, this.open);
     document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
   }
 
   private highlight(index: number): void {
     this.highlightedIndex = index;
+    const activeId = this.roster[index]?.id;
+    if (activeId) {
+      this.triggerElement?.setAttribute('aria-activedescendant', activeId);
+    } else {
+      this.triggerElement?.removeAttribute('aria-activedescendant');
+    }
     requestAnimationFrame(() => {
       this.scrollHighlightedIntoView();
     });
@@ -709,7 +718,6 @@ export class KiSelect {
   render() {
     const selected = this.selectedOption;
     const displayValue = selected?.label ?? this.placeholder;
-    const activeId = this.open ? this.roster[this.highlightedIndex]?.id : undefined;
     const messages = {
       help: fieldText(this.helpText),
       error: this.userInvalid ? this.message : '',
@@ -730,9 +738,8 @@ export class KiSelect {
           type="button"
           tabIndex={this.effectiveDisabled ? -1 : 0}
           role="combobox"
-          aria-expanded={this.open ? 'true' : 'false'}
+          aria-expanded="false"
           aria-controls={this.listboxId}
-          aria-activedescendant={activeId}
           aria-required={this.required ? 'true' : null}
           aria-invalid={fieldInvalid(messages)}
           aria-describedby={fieldDescribedBy(messages)}

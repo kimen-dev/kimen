@@ -635,6 +635,35 @@ describe('ki-select in a real browser', () => {
     expect(unselected.value).toBe('');
   });
 
+  it('S8 publishes the collapsed state and the new submitted value before change', async () => {
+    const { el, form } = await mountForm('value="es"');
+    const button = trigger(el);
+    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    const events: unknown[] = [];
+    el.addEventListener('input', () => events.push('input'));
+    el.addEventListener('change', () => {
+      events.push({
+        open: listbox?.matches(':popover-open'),
+        expanded: button.getAttribute('aria-expanded'),
+        active: button.getAttribute('aria-activedescendant'),
+        value: el.value,
+        submitted: new FormData(form).get('country'),
+      });
+    });
+
+    button.focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    await expect.element(button).toHaveAttribute('aria-activedescendant', rowAt(el, 1).id);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(listbox?.matches(':popover-open')).toBe(true);
+    await userEvent.keyboard('{Enter}');
+
+    expect(events).toEqual([
+      'input',
+      { open: false, expanded: 'false', active: null, value: 'fr', submitted: 'fr' },
+    ]);
+  });
+
   it('S9 Escape dismisses the select before the enclosing Kimen menu', async () => {
     const el = await mountSelect('value="es"');
     const menu = document.createElement('ki-menu');
