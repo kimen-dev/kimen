@@ -1186,6 +1186,45 @@ describe('ki-dialog in a real browser', () => {
     },
   );
 
+  it('S23 S24 traverses an interior player beside a separated image-map link', async () => {
+    cleanup();
+    const source = new URL('../src/components/ki-audio/fixtures/three-tones.wav', import.meta.url);
+    const el = await mountDialog(
+      {},
+      document.body,
+      `
+      <button tabindex="0">Start</button>
+      <img alt="Venue map" width="64" height="64" usemap="#venue"
+        src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJklEQVR42mNIKFmBFblFtGBFDKMaaKKhZ84RrMjEKQUrGtVAEw0AykRZEK3RLr0AAAAASUVORK5CYII=">
+      <audio src="${source.href}" controls tabindex="0"></audio>
+      <button tabindex="0">End</button>
+      <map name="venue">
+        <area alt="Hall" shape="rect" coords="0,0,64,64" href="#hall" tabindex="0">
+      </map>`,
+    );
+    const player = el.querySelector('audio');
+    if (!player) throw new Error('Missing native player');
+    const start = requireEl(el, 'button:first-child');
+    const end = requireEl(el, 'button:nth-of-type(2)');
+    const area = requireEl(el, 'area');
+    await el.querySelector('img')?.decode();
+    await openDialog(el);
+    await waitFor(() => player.readyState >= HTMLMediaElement.HAVE_METADATA, 'player has loaded');
+
+    for (const backward of [false, true]) {
+      (backward ? end : start).focus();
+      if (!backward) await tabTo(area);
+      await tabTo(player, backward);
+      await tabTo(player, backward);
+      for (let step = 0; step < 20 && activeElementDeep() === player; step++) {
+        await userEvent.tab({ shift: backward });
+      }
+      expect(activeElementDeep()).toBe(backward ? area : end);
+      if (backward) await tabTo(start, true);
+    }
+    await el.close();
+  });
+
   it('S24 visits an image-map link before the button between its image and map', async () => {
     cleanup();
     const el = await mountDialog(

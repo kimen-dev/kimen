@@ -194,6 +194,7 @@ export class KiDialog {
   private bodyObserver?: ResizeObserver;
   private armedFocusGuard: HTMLElement | undefined;
   private backdropOpening: Opening | undefined;
+  private mediaNeighbor: HTMLSpanElement | undefined;
   private renderingInputs = '';
   private renderedInputs = '';
   private deferredOpen: { promise: Promise<void>; complete: () => void } | undefined;
@@ -266,6 +267,7 @@ export class KiDialog {
     this.backdropOpening = undefined;
     this.disarmFocusGuard();
     this.bodyObserver?.disconnect();
+    this.mediaNeighbor?.remove();
     document.removeEventListener('keydown', this.handleKeyDown, { capture: true });
   }
 
@@ -462,7 +464,7 @@ export class KiDialog {
     return dismissal;
   }
 
-  private readonly handleBeforeToggle = (event: ToggleEvent): void => {
+  private readonly handleBeforeToggle = (event: Pick<ToggleEvent, 'target' | 'newState'>): void => {
     if (event.target === this.dialog && event.newState === 'closed') {
       this.acceptClose(this.requestingCommandClose ? 'command' : 'method', 'pending');
     }
@@ -588,21 +590,37 @@ export class KiDialog {
       return;
     }
 
-    let target: (typeof targets)[number] | undefined;
-    if (active === boundary) {
-      target = event.shiftKey ? last : first;
-    } else if (active && !isNativePlayer(active)) {
-      const position = targets.findIndex((stop) => stop === active);
-      if (position < 0) return;
-      const next = targets[position + (event.shiftKey ? -1 : 1)];
-      // Some engines traverse areas at the map instead of the associated image.
-      if (active instanceof HTMLAreaElement || next instanceof HTMLAreaElement) target = next;
+    const wrapping = active === boundary;
+    const position = targets.findIndex((stop) => stop === active);
+    if (position < 0) return;
+    const next = targets[position + (event.shiftKey ? -1 : 1)];
+    if (active && isNativePlayer(active) && next instanceof HTMLAreaElement) {
+      // Let the browser reach the end of the player before correcting the
+      // image-map order. The adjacent stop follows its private controls.
+      const exit = this.playerNeighbor(active, !event.shiftKey, 0);
+      exit.addEventListener(
+        'focus',
+        () => {
+          next.focus();
+        },
+        { once: true },
+      );
+      return;
     }
+    const target = wrapping
+      ? event.shiftKey
+        ? last
+        : first
+      : active instanceof HTMLAreaElement || next instanceof HTMLAreaElement
+        ? next
+        : undefined;
     if (!target) return;
     if (isNativePlayer(target)) {
-      // Start on the other side so the same native Tab enters the player's
-      // internal controls in the requested direction.
-      const entry = this.focusBoundary(dialog, !event.shiftKey);
+      // A real Tab reaches the private controls in the right direction.
+      // The dialog edge is only a starting point for an actual wrap.
+      const entry = wrapping
+        ? this.focusBoundary(dialog, !event.shiftKey)
+        : this.playerNeighbor(target, event.shiftKey, target.tabIndex > 0 ? target.tabIndex : -1);
       if (entry) {
         entry.focus({ preventScroll: true });
         return;
@@ -613,6 +631,24 @@ export class KiDialog {
       event.preventDefault();
     }
   };
+
+  private playerNeighbor(player: Element, after: boolean, tabIndex: number): HTMLSpanElement {
+    this.mediaNeighbor?.remove();
+    const neighbor = player.ownerDocument.createElement('span');
+    neighbor.dataset.focusBoundary = '';
+    neighbor.slot = player.getAttribute('slot') ?? '';
+    neighbor.style.position = 'absolute';
+    neighbor.tabIndex = tabIndex;
+    if (after) player.after(neighbor);
+    else player.before(neighbor);
+    this.mediaNeighbor = neighbor;
+    // Keep the stop through this keystroke's default action only.
+    requestAnimationFrame(() => {
+      if (this.mediaNeighbor === neighbor) this.mediaNeighbor = undefined;
+      neighbor.remove();
+    });
+    return neighbor;
+  }
 
   private focusBoundary(dialog: HTMLDialogElement, start: boolean): HTMLElement | null {
     return dialog.querySelector<HTMLElement>(`[data-focus-boundary="${start ? 'start' : 'end'}"]`);
