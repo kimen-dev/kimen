@@ -8,9 +8,9 @@
     "bundledZlib": true
   },
   "server": {
-    "raw": 1836512,
-    "gzip": 483900,
-    "brotli": 356563
+    "raw": 1836528,
+    "gzip": 483915,
+    "brotli": 356613
   },
   "serverCeilings": {
     "raw": 1892000,

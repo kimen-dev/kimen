@@ -24,7 +24,6 @@ export interface BooleanFixtureResult {
   errors: string[];
 }
 
-export const SSR_FIXTURE_PATH = '/__kimen_ssr__/badge';
 export const SSR_SCRIPT_PATH = '/__kimen_ssr__/register.js';
 export const SSR_ARTIFACT = 'reports/ssr-probe/badge.json';
 export const BADGE_HTML = '<ki-badge tone="success">Ready</ki-badge>';
@@ -52,13 +51,13 @@ export const badgeDocument = `<!doctype html>
 </body>
 </html>`;
 
-export const badgeRegistration = `import { defineCustomElement } from '@kimen/elements/ki-badge';
+const badgeRegistration = `import { defineCustomElement } from '@kimen/elements/ki-badge';
 const host = document.querySelector('ki-badge[s-id]');
 globalThis.__kimenSsrBadgeNodes = { host, part: host?.shadowRoot?.querySelector('[part="badge"]') };
 defineCustomElement();
 document.getElementById('script-sentinel').textContent = ${JSON.stringify(SENTINEL_ENHANCED)};`;
 
-export function fixtureDocument(name: string, content: string): string {
+function fixtureDocument(name: string, content: string): string {
   return `<!doctype html><html lang="en" data-ki-theme="onmars" data-ki-color-scheme="light">
 <head><meta charset="utf-8"><title>SSR fixture</title><link rel="icon" href="data:,">
 <script type="module" src="/__kimen_ssr__/${name}.js"></script></head>

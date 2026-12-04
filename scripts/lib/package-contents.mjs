@@ -115,8 +115,9 @@ export const packageContentRules = Object.freeze({
     // With Navigation C, the combined tarball unpacks to 5_560_098 B.
     // Adding spec 307 brings it to 5_560_396 B. Keep 64 B above that measure.
     // With the forms and dialog fixes merged, it unpacks to 5_562_049 B.
-    // Keep 64 B above the merged measurement.
-    budget: Object.freeze({ packed: 1_371_248, unpacked: 5_562_113 }),
+    // The hydration-ready browser runtime is embedded in the Spec 309 candidate.
+    // With bundled zlib it packs to 1,374,661 B and unpacks to 5,573,056 B.
+    budget: Object.freeze({ packed: 1_376_000, unpacked: 5_573_200 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

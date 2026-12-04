@@ -31,7 +31,7 @@ async function renderFixture(markup, options = buildOptions) {
     (sheet) => `<link rel="stylesheet" href="/tokens/${sheet.split('/').at(-1)}.css">`,
   );
   return {
-    html: result.html.replace('</head>', links.join('') + '</head>'),
+    html: result.html.replace(/<\/head>(?=\s*<body\b)/u, links.join('') + '</head>'),
     stylesheets,
     renderMs,
     components: result.components.map(({ tag }) => tag),

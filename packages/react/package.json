@@ -35,6 +35,7 @@
   },
   "scripts": {
     "build": "tsc -b --pretty false && node scripts/check-runtime-imports.mjs",
+    "prepare-next-fixture": "node scripts/prepare-next-fixture.mjs",
     "test": "vitest run --project react-wrapper-node",
     "test-browser-wrapper": "vitest run --project react-wrapper-browser"
   },

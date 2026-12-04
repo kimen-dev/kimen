@@ -216,7 +216,7 @@ async function prepareBrowserFixtures() {
     const links = sheets.map(
       (sheet) => `<link rel="stylesheet" href="/__kimen_ssr__/tokens/${sheet}.css">`,
     );
-    let html = result.html.replace('</head>', links.join('') + '</head>');
+    let html = result.html.replace(/<\/head>(?=\s*<body\b)/u, links.join('') + '</head>');
     if (name === 'linked') {
       const linked = linkShadowStyles(html);
       html = linked.html;

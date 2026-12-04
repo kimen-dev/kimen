@@ -532,6 +532,19 @@ const NATIVE_AI_COMPOSITES_SHARED_DELTAS = {
   mcpServer: { raw: 283 },
 };
 
+// These artifacts carry the same hydration-ready Elements browser runtime.
+const SSR_CLIENT_EMBEDDED_DELTA = Object.freeze({
+  raw: 10_000,
+  gzip: 3_900,
+  brotli: SSR_CLIENT_BROTLI_ALLOWANCE,
+});
+const SSR_CLIENT_SHARED_DELTAS = {
+  mcpApps: SSR_CLIENT_EMBEDDED_DELTA,
+  mcpAppsData: SSR_CLIENT_EMBEDDED_DELTA,
+  mcpAppsForm: SSR_CLIENT_EMBEDDED_DELTA,
+  mcpServer: SSR_CLIENT_EMBEDDED_DELTA,
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -578,6 +591,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     FORMS_DIALOG_SELECT_SHARED_DELTAS,
     NATIVE_NAVIGATION_C_SHARED_DELTAS,
     NATIVE_AI_COMPOSITES_SHARED_DELTAS,
+    SSR_CLIENT_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

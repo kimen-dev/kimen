@@ -14,7 +14,7 @@ export async function renderToString(html, options) {
   if (!result.html) throw new Error('SSR render returned no HTML');
   if (options?.fullDocument !== false && result.components.some(({ tag }) => tag === 'ki-table')) {
     result.html = result.html.replace(
-      '</head>',
+      /<\/head>(?=\s*<body\b)/u,
       `<style data-ki-ssr-table>${lightTableCss}</style></head>`,
     );
   }

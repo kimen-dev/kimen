@@ -26,7 +26,7 @@ if (process.env.KIMEN_SSR_CLIENT_ONLY !== '1') {
     ),
   ]);
   await Promise.all([
-    copyFile(new URL('hydrate-entry.mjs', import.meta.url), new URL('index.mjs', dist)),
-    copyFile(new URL('hydrate-entry.d.mts', import.meta.url), new URL('index.d.mts', dist)),
+    copyFile(new URL('hydrate-entry.mjs.txt', import.meta.url), new URL('index.mjs', dist)),
+    copyFile(new URL('hydrate-entry.d.mts.txt', import.meta.url), new URL('index.d.mts', dist)),
   ]);
 }
