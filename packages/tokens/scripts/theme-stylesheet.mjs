@@ -150,6 +150,48 @@ export function compositionDeclarations(dictionary) {
   return declarations;
 }
 
+// Replace every `light-dark(a, b)` in a value with the branch of one scheme
+// (0 = light, 1 = dark). Parenthesis-aware: the branches are themselves
+// `var()` and `rgba()` calls, and a composite value can carry several.
+export function selectScheme(value, branch) {
+  const opener = 'light-dark(';
+  const start = value.indexOf(opener);
+
+  if (start === -1) {
+    return value;
+  }
+
+  let depth = 1;
+  let comma = -1;
+  let end = start + opener.length;
+
+  for (; end < value.length; end += 1) {
+    if (value[end] === '(') {
+      depth += 1;
+    } else if (value[end] === ')') {
+      depth -= 1;
+      if (depth === 0) {
+        break;
+      }
+    } else if (value[end] === ',' && depth === 1 && comma === -1) {
+      comma = end;
+    }
+  }
+
+  if (depth !== 0 || comma === -1) {
+    throw new Error(`Malformed light-dark() in: ${value}`);
+  }
+
+  const selected =
+    branch === 0 ? value.slice(start + opener.length, comma) : value.slice(comma + 1, end);
+
+  return (
+    value.slice(0, start) +
+    selectScheme(selected.trim(), branch) +
+    selectScheme(value.slice(end + 1), branch)
+  );
+}
+
 /**
  * Split an expression into its top-level components and the separators between
  * them (whitespace and commas), leaving function calls such as `rgba(0, 0, 0,

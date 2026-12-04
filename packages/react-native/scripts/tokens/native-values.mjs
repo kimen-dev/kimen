@@ -1,4 +1,4 @@
-import { modeValueName, MODES } from '../../../tokens/scripts/theme-stylesheet.mjs';
+import { modeValueName, MODES, selectScheme } from '../../../tokens/scripts/theme-stylesheet.mjs';
 
 const reference = /\{([^{}]+)\}/gu;
 const variable = /var\(--([a-z0-9-]+)\)/gu;
@@ -6,7 +6,6 @@ const numberWithUnit = /^(-?(?:\d+(?:\.\d+)?|\.\d+))(px|r?em|ms|s)?$/u;
 const standaloneReference = /^\{([^{}]+)\}$/u;
 const dimensionUnit = /^(?:-?(?:\d+(?:\.\d+)?|\.\d+))(?:px|r?em)$/u;
 const CSS_BASE_DP = 16;
-const schemeColor = /^light-dark\(\s*(#[\da-f]+)\s*,\s*(#[\da-f]+)\s*\)$/iu;
 
 function numeric(value, em = CSS_BASE_DP) {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
@@ -193,9 +192,10 @@ export function resolveNativeComposition(dictionary, mode, resolveMix, included,
       return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, expand(item)]));
     }
     if (typeof value !== 'string') return value;
-    const direct = standaloneReference.exec(value);
+    const selected = selectScheme(value, scheme === 'dark' ? 1 : 0);
+    const direct = standaloneReference.exec(selected);
     if (direct) return tokenValue(paths.get(direct[1])).value;
-    return value
+    return selected
       .replaceAll(reference, (_, path) => String(tokenValue(paths.get(path)).value))
       .replaceAll(variable, (_, name) => String(tokenValue(name).value));
   }
@@ -205,9 +205,7 @@ export function resolveNativeComposition(dictionary, mode, resolveMix, included,
   const failures = [];
   for (const name of entries) {
     try {
-      const { type, value: raw } = tokenValue(name);
-      const pair = typeof raw === 'string' ? schemeColor.exec(raw) : null;
-      const value = pair ? pair[scheme === 'dark' ? 2 : 1] : raw;
+      const { type, value } = tokenValue(name);
       const prefix = name.endsWith('-letter-spacing')
         ? name.slice(0, -'-letter-spacing'.length)
         : '';

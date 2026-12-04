@@ -59,6 +59,24 @@ it('selects the scheme of a light-dark color through an alias', () => {
   ).toBe('#dd6f48');
 });
 
+it('resolves a scheme branch that references a scheme-dependent palette token', () => {
+  const dictionary = {
+    allTokens: [
+      token('palette', 'light-dark(#bc4c26, #dd6f48)', 'color'),
+      token('series', 'light-dark(#b78515, var(--palette))', 'color'),
+      token('ink', '{series}', 'color'),
+    ],
+  };
+  const names = new Set(['ink']);
+  const identity = (value) => value;
+  expect(resolveNativeComposition(dictionary, 'default', identity, names, 'light').tokens.ink).toBe(
+    '#b78515',
+  );
+  expect(resolveNativeComposition(dictionary, 'default', identity, names, 'dark').tokens.ink).toBe(
+    '#dd6f48',
+  );
+});
+
 it('ships independently selectable semantic and component entries, including meaningful deltas', async () => {
   const { selectNativeTheme: onmars } = await import('../../dist/theme/onmars.js');
   const { selectNativeTheme: material } = await import('../../dist/theme/material3.js');
