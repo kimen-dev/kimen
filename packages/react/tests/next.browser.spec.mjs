@@ -11,19 +11,25 @@ async function checkFormDefaults(page) {
   const initial = [
     ['topic', 'Original'],
     ['notes', 'Initial notes'],
+    ['blank', '\t '],
     ['region', 'eu'],
     ['updates', 'yes'],
   ];
   assert.deepEqual(await submission(), initial);
-  await page.getByRole('textbox', { name: 'Notes' }).fill('Edited');
+  const blank = page.getByRole('textbox', { name: 'Blank notes' });
+  assert.equal(await blank.inputValue(), '\t ');
+  await blank.fill('Edited whitespace');
+  await page.getByRole('textbox', { name: 'Notes', exact: true }).fill('Edited');
   await page.getByRole('combobox', { name: 'Region' }).selectOption('us');
   await page.getByRole('checkbox', { name: 'Updates' }).uncheck();
   assert.deepEqual(await submission(), [
     ['topic', 'Original'],
     ['notes', 'Edited'],
+    ['blank', 'Edited whitespace'],
     ['region', 'us'],
   ]);
   await form.evaluate((node) => node.reset());
+  assert.equal(await blank.inputValue(), '\t ');
   assert.deepEqual(await submission(), initial);
 }
 

@@ -55,3 +55,11 @@ it('S18: a text-only option keeps meaningful non-breaking spaces in its native v
   const html = renderToStaticMarkup(page);
   expect(html).toMatch(/<option value="(?:\u00a0|&nbsp;)Shared(?:\u00a0|&nbsp;)" selected="">/u);
 });
+
+it('S18: whitespace-only textarea defaults survive the server serializer exactly', async () => {
+  const page = await KiAlert({
+    children: h('textarea', { name: 'blank', defaultValue: '\t ' }),
+  });
+  const html = renderToStaticMarkup(page);
+  expect(html).toContain('<textarea name="blank">\t </textarea>');
+});

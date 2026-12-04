@@ -27,6 +27,9 @@ export default async function Page() {
             Notes <textarea name="notes" defaultValue="Initial notes" />
           </label>
           <label>
+            Blank notes <textarea name="blank" defaultValue={'\t '} />
+          </label>
+          <label>
             Region
             <select name="region" defaultValue="eu">
               <option value="us">North America</option>

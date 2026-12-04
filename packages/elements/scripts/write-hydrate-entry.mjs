@@ -24,8 +24,21 @@ if (process.env.KIMEN_SSR_CLIENT_ONLY !== '1') {
   if (renderer.match(globalRejectionHandler)?.length !== 1) {
     throw new Error('Review Stencil hydrate runner rejection handling before publishing');
   }
+  // The mock serializer skips sole blank text children before emitting RCDATA.
+  // A textarea's blank text is itself its native default form value.
+  const blankTextChild =
+    /(const [\w$]+=([\w$]+)==="template"\?[\w$]+\.content\.childNodes:[\w$]+\([\w$]+\);const [\w$]+=[\w$]+\.length;if\([\w$]+>0\)\{if\([\w$]+===1&&[\w$]+\[0\]\.nodeType===3&&\(typeof [\w$]+\[0\]\.nodeValue!=="string"\|\|)([\w$]+\[0\]\.nodeValue\.trim\(\)==="")/gu;
+  if (renderer.match(blankTextChild)?.length !== 1) {
+    throw new Error('Review Stencil textarea serialization before publishing');
+  }
+  const patchedRenderer = renderer
+    .replaceAll(globalRejectionHandler, '')
+    .replaceAll(
+      blankTextChild,
+      (_match, prefix, tag, blank) => `${prefix}${tag}!=="textarea"&&${blank}`,
+    );
   await Promise.all([
-    writeFile(new URL('renderer.mjs', dist), renderer.replaceAll(globalRejectionHandler, '')),
+    writeFile(new URL('renderer.mjs', dist), patchedRenderer),
     rename(new URL('index.d.ts', dist), new URL('renderer.d.mts', dist)),
     rm(new URL('index.js', dist), { force: true }),
     writeFile(
