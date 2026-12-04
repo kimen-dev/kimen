@@ -41,7 +41,7 @@ through s3, rising to at least 4.5:1 in more-contrast mode.
 | --- | --- |
 | Spec 172 | Optional package subpaths, scoped attributes, native operation and scheme, density and accessibility preferences. |
 | 003 Input, 004 Textarea, 005 Select | Reuse field and label tokens. Browser text affordances, multiline sizing, picker and multi-select listbox vary by platform. Application markup supplies messages and selects HTML constraints. |
-| 075 Chip | Reuse outline, small and medium sizes, and checked fill and radius. A display chip is text, a link has a destination, and a filter uses checked state from the real field. |
+| 075 Chip | Reuse outline, small and medium sizes, and checked fill and radius. A display chip uses the filled input-chip palette. Links and unchecked filters use the resting outline palette. A filter uses checked state from the real field. |
 | 006 Checkbox, 007 Radio group, 008 Switch | Reuse geometry, label, active and disabled palettes, and focus tokens. The HTML input owns activation and submission. Decorative marks are CSS. The native switch uses a plain thumb whose position shows selection. The registered switch can also show a check in its on thumb. |
 
 The React Native applicability matrix is outside this contract. The seven

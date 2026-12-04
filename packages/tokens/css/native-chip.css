@@ -51,6 +51,13 @@ label[data-ki-chip="filter"]:where(:not([hidden])) {
   text-decoration: none;
 }
 
+/* Display chips use the filled, non-action appearance of an input chip. */
+span[data-ki-chip] {
+  border-width: 0;
+  background-color: var(--ki-chip-input-bg);
+  color: var(--ki-chip-input-fg);
+}
+
 /* The real input remains in the tab order and the accessibility tree. */
 input:is([type="checkbox"], [type="radio"]):has(+ label[data-ki-chip="filter"]:not([hidden])) {
   position: absolute;
@@ -148,7 +155,11 @@ input:is([type="checkbox"], [type="radio"]):focus-visible + label[data-ki-chip="
 }
 
 @media (forced-colors: active) {
-  span[data-ki-chip],
+  span[data-ki-chip] {
+    border-width: var(--ki-chip-border-width);
+    border-color: CanvasText;
+  }
+
   label[data-ki-chip="filter"] {
     border-color: CanvasText;
   }

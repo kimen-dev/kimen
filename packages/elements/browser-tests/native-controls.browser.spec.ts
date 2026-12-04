@@ -11,6 +11,7 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 import orbitCss from '@kimen/tokens/css/orbit?raw';
 import { afterEach, expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
+import { defineCustomElement as defineChip } from '../dist/components/ki-chip.js';
 import { defineCustomElement as defineInput } from '../dist/components/ki-input.js';
 import { defineCustomElement as defineOption } from '../dist/components/ki-option.js';
 import { defineCustomElement as defineSelect } from '../dist/components/ki-select.js';
@@ -188,6 +189,42 @@ it('S2 activates an ordinary destination and paints checked filters', async () =
   expect(local.checked).toBe(true);
   expect(getComputedStyle(label, '::before').content).toBe('""');
 });
+
+it.each([
+  { theme: 'onmars', scheme: 'light' },
+  { theme: 'material3', scheme: 'dark' },
+])(
+  'S2 $theme $scheme display and unchecked filter chips match their component paint',
+  async ({ theme, scheme }) => {
+    defineChip();
+    const region = mount(`
+    <span data-ki-chip>Topic</span>
+    <ki-chip type="input">Topic</ki-chip>
+    <span data-ki-chip-filter>
+      <input id="topic-filter" type="checkbox">
+      <label data-ki-chip="filter" for="topic-filter">Filter</label>
+    </span>
+    <ki-chip type="filter">Filter</ki-chip>
+  `);
+    setContrastContext(region, theme, scheme, 'default');
+    for (const [native, type] of [
+      ['span[data-ki-chip]', 'input'],
+      ['label[data-ki-chip="filter"]', 'filter'],
+    ] as const) {
+      const chip = select(region, `ki-chip[type="${type}"]`);
+      await expect.poll(() => Boolean(chip.shadowRoot?.querySelector('[part="chip"]'))).toBe(true);
+      const shadow = chip.shadowRoot;
+      if (!shadow) throw new Error(`Expected rendered ${type} chip`);
+      const componentPaint = getComputedStyle(select(shadow, '[part="chip"]'));
+      const nativePaint = getComputedStyle(select(region, native));
+      for (const property of ['background-color', 'color', 'border-inline-start-width']) {
+        expect(nativePaint.getPropertyValue(property), `${type} ${property}`).toBe(
+          componentPaint.getPropertyValue(property),
+        );
+      }
+    }
+  },
+);
 
 it('S3 paints checked choices and honors a disabled fieldset', () => {
   const region = mount();
