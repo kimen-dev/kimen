@@ -35,21 +35,8 @@ export function offendingScheme(value: string): string | null {
 
 /** Require an explicit HTTP(S) URL without embedded spaces or controls. */
 export function absoluteHttpInput(value: string): string | undefined {
-  let start = 0;
-  let end = value.length;
-  while (start < end && value.charCodeAt(start) <= 0x20) {
-    start += 1;
-  }
-  while (end > start && value.charCodeAt(end - 1) <= 0x20) {
-    end -= 1;
-  }
-  const trimmed = value.slice(start, end);
-  for (const character of trimmed) {
-    if (isControlOrSpace(character.codePointAt(0) ?? 0)) {
-      return;
-    }
-  }
-  return /^https?:\/\//iu.test(trimmed) ? trimmed : undefined;
+  if (/[\u007f-\u009f]/u.test(value)) return;
+  return /^[\p{Cc} ]*(https?:\/\/[^\p{Cc} ]*)[\p{Cc} ]*$/iu.exec(value)?.[1];
 }
 
 /** An unambiguous absolute HTTP(S) URL parsed by the browser. */
