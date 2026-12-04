@@ -88,10 +88,23 @@ it.each([
   async ({ hadCallback, openFirst }) => {
     const ref = createRef<ComponentRef<typeof KiDialog>>();
     const old = vi.fn();
-    const reopened = vi.fn(() => ({
-      heading: ref.current?.heading,
-      description: ref.current?.description,
-    }));
+    const veto = vi.fn((event: Event) => {
+      event.preventDefault();
+    });
+    const reopened = vi.fn(() => {
+      const shadow = ref.current?.shadowRoot;
+      const native = shadow?.querySelector('dialog');
+      if (!shadow || !native) throw new Error('Missing native dialog at open');
+      native.dispatchEvent(new Event('cancel', { cancelable: true }));
+      return {
+        heading: ref.current?.heading,
+        description: ref.current?.description,
+        name: shadow.getElementById(native.getAttribute('aria-labelledby') ?? '')?.textContent,
+        describedBy: shadow.getElementById(native.getAttribute('aria-describedby') ?? '')
+          ?.textContent,
+        fullscreen: native.hasAttribute('data-fullscreen'),
+      };
+    });
     flushSync(() => {
       root.render(
         <KiDialog
@@ -125,24 +138,39 @@ it.each([
             open
             heading="Review B"
             description="Decision B"
+            fullscreen="always"
             ref={ref}
             onKiOpen={reopened}
+            onKiClose={veto}
           />
         ) : (
           <KiDialog
             heading="Review B"
             description="Decision B"
+            fullscreen="always"
             open
             ref={ref}
             onKiOpen={reopened}
+            onKiClose={veto}
           />
         ),
       );
     });
     expect(old).not.toHaveBeenCalled();
+    await expect.poll(() => reopened.mock.calls.length).toBe(1);
     expect(reopened).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ detail: { openingId: 2 } }),
     );
-    expect(reopened).toHaveReturnedWith({ heading: 'Review B', description: 'Decision B' });
+    expect(reopened).toHaveReturnedWith({
+      heading: 'Review B',
+      description: 'Decision B',
+      name: 'Review B',
+      describedBy: 'Decision B',
+      fullscreen: true,
+    });
+    expect(veto).toHaveBeenCalledWith(
+      expect.objectContaining({ cancelable: true, detail: { reason: 'escape', openingId: 2 } }),
+    );
+    expect(ref.current?.shadowRoot?.querySelector('dialog')?.open).toBe(true);
   },
 );

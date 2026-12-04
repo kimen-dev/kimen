@@ -82,6 +82,43 @@ it('S4 S7 requests dismissal through the same gate for Android back and iOS acce
   expect(restore).toHaveBeenCalledTimes(1);
 });
 
+it('S7 keeps a canceled drawer presentation from consuming the next iOS dismissal', async () => {
+  jest.useFakeTimers();
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const initialFocus = jest.fn();
+  const restoreFocus = jest.fn();
+  const sample = (open: boolean) => drawer({ open, initialFocus, restoreFocus });
+  const view = await renderOverlay(sample(true));
+  const dismissA = modal().props.onDismiss as () => void;
+  await view.rerender(overlayTheme(sample(false)));
+  await view.rerender(overlayTheme(sample(true)));
+  await act(modal().props.onShow as () => void);
+  await act(() => jest.advanceTimersByTimeAsync(17));
+  expect(initialFocus).toHaveBeenCalledTimes(1);
+  const dismissB = modal().props.onDismiss as () => void;
+  await fireEvent(modalContainer(), 'accessibilityEscape');
+  await act(dismissA);
+  expect(restoreFocus).not.toHaveBeenCalled();
+  await act(dismissB);
+  expect(restoreFocus).toHaveBeenCalledTimes(1);
+});
+
+it('S4 S7 ignores an earlier drawer opening’s queued Escape and Close', async () => {
+  const close = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>();
+  const view = await renderOverlay(drawer());
+  const escapeA = modal().props.onRequestClose as () => void;
+  const closeA = action('Close').props.onAccessibilityTap as () => void;
+  await view.rerender(overlayTheme(drawer({ open: false })));
+  await view.rerender(overlayTheme(drawer({ onKiClose: close })));
+
+  await act(escapeA);
+  await act(closeA);
+  expect(close).not.toHaveBeenCalled();
+  expect(screen.getByText(heading)).toBeOnTheScreen();
+  await fireEvent(modal(), 'requestClose');
+  expect(close.mock.calls).toEqual([[{ reason: 'escape' }]]);
+});
+
 it('S4 S5 S6 S16 S17 distinguishes swipe, aborted gesture and disabled scrim', async () => {
   const close = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>().mockReturnValue(false);
   const view = await renderOverlay(
@@ -113,7 +150,7 @@ it('S9 S11 keeps the drawer panel opaque during its entrance slide', async () =>
   expect(styles(panel).transform).toBeDefined();
 });
 
-it('S11 keeps the outgoing drawer visible while its opacity fades', async () => {
+it('S11 fades from full opacity when a close interrupts drawer entry', async () => {
   const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
   const timing = jest.spyOn(Animated, 'timing').mockReturnValue({
     start,
@@ -128,15 +165,16 @@ it('S11 keeps the outgoing drawer visible while its opacity fades', async () => 
     progress.setValue(0.5);
   });
   expect(styles(panel()).opacity ?? 1).toBe(1);
-  await act(() => {
-    progress.setValue(1);
-  });
 
   await fireEvent.press(action('Close'));
   expect(modal().props.visible).toBe(true);
+  expect(styles(panel()).opacity).toBe(1);
+  const fade = timing.mock.calls.at(-2)?.[0];
+  if (!(fade instanceof Animated.Value)) throw new Error('Missing drawer exit fade');
+  expect(fade).not.toBe(progress);
   expect(timing).toHaveBeenLastCalledWith(progress, expect.objectContaining({ toValue: 0 }));
   await act(() => {
-    progress.setValue(0.5);
+    fade.setValue(0.5);
   });
   expect(styles(panel()).opacity).toBe(0.5);
 

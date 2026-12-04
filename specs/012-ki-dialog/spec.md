@@ -296,6 +296,7 @@ Feature: Dialog
     When the user tabs through the player in either direction
     Then the player handles traversal of its own controls
     And focus continues inside the dialog after its last stop in that direction
+    And focus reaches the player controls again when the cycle wraps into the player
 
   # S24
   Scenario: An image-map link is included in the cycle

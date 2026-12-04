@@ -184,6 +184,27 @@ to measure and clamp to the resulting content area.
 | S14 | Adapted | Use token-driven transitions and skip motion when the device requests it. |
 | S18 | Applies | The compact onmars footer leaves room for the keyboard focus indicator. |
 
+### ki-dialog fullscreen
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | The layout switches at 600 dp and keeps authored content while moving Confirm. |
+| S2 | Applies | Always-fullscreen fills a wide modal window. |
+| S3 | Applies | The default modal remains centered in a narrow window. |
+| S4 | Adapted | Only the native body ScrollView scrolls. The header actions are siblings of the scroll view. |
+| S5 | Adapted | The native presentation requests screen-reader focus through initialFocus or the heading target. |
+| S6 | Adapted | The platform dismissal callback asks the host before closing. |
+| S7 | Adapted | The fullscreen close action asks the host before closing. |
+| S8 | Adapted | Completion restores screen-reader focus to the opener or through restoreFocus. |
+| S9 | Not applicable | Sequential hardware navigation is owned by the native modal and the platform. There are no DOM footer insertion or Shift+Tab hooks. |
+| S10 | Adapted | Confirm calls the host once and leaves the modal open. Native views have no form submission default. |
+| S11 | Applies | Reduced motion presents the final layout immediately. |
+| S12 | Not applicable | CSS forced colors and its focus indicator rules are web platform features. |
+| S13 | Applies | Native layout direction places Close at inline start and Confirm at inline end. |
+| S14 | Applies | Both header actions meet the native touch size minimum. |
+| S15 | Adapted | The fullscreen and centered panels and their actions use native theme tokens at both widths. |
+| S16 | Not applicable | Native views have no HTML image maps or shadow-root focus scopes. |
+
 ### ki-drawer
 
 | Web S-ID | Native applicability | Outcome or reason |

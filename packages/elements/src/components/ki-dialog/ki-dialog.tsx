@@ -204,6 +204,9 @@ export class KiDialog {
   private bodyObserver?: ResizeObserver;
   private armedFocusGuard: HTMLElement | undefined;
   private backdropArmed = false;
+  private renderingInputs = '';
+  private renderedInputs = '';
+  private deferredOpen: { promise: Promise<void>; complete: () => void } | undefined;
   private commandInvoker: HTMLElement | undefined;
   private disconnectInvokers: (() => void) | undefined;
 
@@ -253,7 +256,20 @@ export class KiDialog {
     else this.syncFooterVisibility();
   }
 
+  private componentDidRender(): void {
+    this.renderedInputs = this.renderingInputs;
+    const deferred = this.deferredOpen;
+    if (!deferred || this.renderedInputs !== this.modalInputs()) return;
+    this.deferredOpen = undefined;
+    try {
+      this.syncDialogToHost();
+    } finally {
+      deferred.complete();
+    }
+  }
+
   disconnectedCallback(): void {
+    this.cancelDeferredOpen();
     this.releaseModal?.();
     this.releaseModal = undefined;
     this.stopWatchingCompactViewport();
@@ -286,7 +302,7 @@ export class KiDialog {
   @Method()
   show(): Promise<void> {
     if (!this.open) this.host.setAttribute('open', '');
-    return Promise.resolve();
+    return this.deferredOpen?.promise ?? Promise.resolve();
   }
 
   /**
@@ -560,8 +576,7 @@ export class KiDialog {
     if (active === boundary && isNativePlayer(boundary)) {
       // The media controls live in a closed UA shadow tree. Let the browser
       // finish traversing them, then catch the first stop outside the player.
-      const edge = event.shiftKey ? 'start' : 'end';
-      const guard = dialog.querySelector<HTMLElement>(`[data-focus-boundary="${edge}"]`);
+      const guard = this.focusBoundary(dialog, event.shiftKey);
       if (guard) {
         guard.tabIndex = 0;
         this.armedFocusGuard = guard;
@@ -580,11 +595,24 @@ export class KiDialog {
       if (active instanceof HTMLAreaElement || next instanceof HTMLAreaElement) target = next;
     }
     if (!target) return;
+    if (isNativePlayer(target)) {
+      // Start on the other side so the same native Tab enters the player's
+      // internal controls in the requested direction.
+      const entry = this.focusBoundary(dialog, !event.shiftKey);
+      if (entry) {
+        entry.focus({ preventScroll: true });
+        return;
+      }
+    }
     target.focus();
     if (target === active || activeElementThroughShadow(dialog.ownerDocument) !== active) {
       event.preventDefault();
     }
   };
+
+  private focusBoundary(dialog: HTMLDialogElement, start: boolean): HTMLElement | null {
+    return dialog.querySelector<HTMLElement>(`[data-focus-boundary="${start ? 'start' : 'end'}"]`);
+  }
 
   private disarmFocusGuard(): void {
     if (this.armedFocusGuard) this.armedFocusGuard.tabIndex = -1;
@@ -631,11 +659,23 @@ export class KiDialog {
 
   private syncDialogToHost(): void {
     if (!this.open) {
+      this.cancelDeferredOpen();
       this.acceptClose('method');
       return;
     }
 
-    if (this.dialog && this.host.isConnected && !this.dialog.matches(':modal')) {
+    const dialog = this.dialog;
+    if (dialog && this.host.isConnected && !dialog.matches(':modal')) {
+      if (this.renderedInputs !== this.modalInputs()) {
+        if (!this.deferredOpen) {
+          let complete!: () => void;
+          const promise = new Promise<void>((resolve) => {
+            complete = resolve;
+          });
+          this.deferredOpen = { promise, complete };
+        }
+        return;
+      }
       const newOpening = !this.opening;
       const opening = (this.opening ??= { id: ++this.lastOpeningId, invoker: this.commandInvoker });
       this.commandInvoker = undefined;
@@ -644,21 +684,50 @@ export class KiDialog {
       // the page flow, open and not modal, with the page behind it live.
       // `showModal()` throws on such a dialog, and `close()` would report a
       // close that never happened, so the stale attribute is dropped first.
-      this.dialog.removeAttribute('open');
+      dialog.removeAttribute('open');
       this.syncFooterVisibility();
+      this.releaseModal?.();
+      const release = registerOverlayModal(dialog);
+      this.releaseModal = release;
       // showModal can synchronously focus an authored target that dismisses
       // or reopens the dialog. Announce both openings in creation order.
       if (newOpening) this.openingAnnouncements.push(opening.id);
-      this.dialog.showModal();
+      try {
+        dialog.showModal();
+      } catch (error) {
+        release();
+        if (this.opening === opening) {
+          this.releaseModal = undefined;
+          this.opening = undefined;
+          this.open = false;
+        }
+        const index = this.openingAnnouncements.indexOf(opening.id);
+        if (index >= 0) this.openingAnnouncements.splice(index, 1);
+        throw error;
+      }
       if (this.opening === opening) {
-        this.releaseModal?.();
-        this.releaseModal = registerOverlayModal(this.dialog);
         this.observeBody();
         if (!this.host.hasAttribute('open')) this.host.setAttribute('open', '');
       }
       this.announceOpenings();
       if (this.opening === opening) this.assistFocusEntry(opening);
     }
+  }
+
+  private cancelDeferredOpen(): void {
+    this.deferredOpen?.complete();
+    this.deferredOpen = undefined;
+  }
+
+  private modalInputs(): string {
+    return JSON.stringify([
+      this.heading,
+      this.description,
+      this.fullscreen,
+      this.compactViewport,
+      this.closeLabel,
+      this.confirmLabel,
+    ]);
   }
 
   private announceOpenings(): void {
@@ -761,6 +830,7 @@ export class KiDialog {
   }
 
   render() {
+    this.renderingInputs = this.modalInputs();
     // Required by contract (catalog, typed wrappers), yet hand-written HTML can
     // still omit it: the dialog then renders unnamed instead of throwing.
     const heading = (this.heading as string | undefined)?.trim();

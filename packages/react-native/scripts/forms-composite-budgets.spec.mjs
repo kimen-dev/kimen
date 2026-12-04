@@ -4,9 +4,9 @@ import budgets from '../size-budgets.json' with { type: 'json' };
 import { bundleNativeEntry } from './size.mjs';
 
 it.each([
-  ['./ki-form', 12_577],
-  ['./ki-wizard', 15_992],
-  ['./ki-wizard-step', 13_163],
+  ['./ki-form', 12_723],
+  ['./ki-wizard', 16_138],
+  ['./ki-wizard-step', 13_314],
   ['./ki-calendar', 11_322],
   ['./ki-date-picker', 13_715],
 ])('enforces the %s consumer cap', (entry, cap) => {

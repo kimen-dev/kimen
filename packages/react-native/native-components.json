@@ -2638,6 +2638,11 @@
         "matrix": "282-react-native-overlay-primitives",
         "heading": "ki-dialog",
         "spec": "012-ki-dialog"
+      },
+      {
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-dialog fullscreen",
+        "spec": "126-fullscreen-dialog"
       }
     ],
     "guidance": {

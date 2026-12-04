@@ -969,6 +969,25 @@ describe('ki-dialog in a real browser', () => {
     await expect.poll(() => activeElementDeep()).toBe(target);
   }
 
+  it('S7 wraps both ways in a dialog opened during another modal’s autofocus', async () => {
+    cleanup();
+    const outer = await mountDialog({}, document.body, '<button autofocus>Open details</button>');
+    const inner = await mountDialog(
+      {},
+      outer,
+      '<button tabindex="0">First</button><button tabindex="0">Last</button>',
+    );
+    requireEl(outer, 'button').addEventListener('focus', () => void inner.show(), { once: true });
+
+    await outer.show();
+    await expect.poll(() => internalDialog(inner).matches(':modal')).toBe(true);
+    const first = requireEl(inner, 'button:first-child');
+    const last = requireEl(inner, 'button:last-child');
+    last.focus();
+    await tabTo(first);
+    await tabTo(last, true);
+  });
+
   it.each([true, false])(
     'S7 wraps across an inline SVG link (link first: %s)',
     async (linkFirst) => {
@@ -1072,13 +1091,19 @@ describe('ki-dialog in a real browser', () => {
 
         for (const backward of [false, true]) {
           action.focus();
+          let defaultTab = false;
+          action.addEventListener(
+            'keydown',
+            (event) => {
+              defaultTab = event.key === 'Tab' && !event.defaultPrevented;
+            },
+            { once: true },
+          );
           await tabTo(player, backward);
-          if (leading === backward) {
-            // This direction enters the player through native sequential
-            // focus and wraps when it leaves. A second real Tab must reach a
-            // control in the same UA shadow tree before the dialog can wrap.
-            await tabTo(player, backward);
-          }
+          expect(defaultTab).toBe(true);
+          // A real Tab must reach another stop retargeted to the same player.
+          // Reaching Details here would allow a focus wrap to skip its controls.
+          await tabTo(player, backward);
           // Engines expose different numbers of internal stops. None may
           // send focus to the page or browser chrome before reaching Details.
           for (let step = 0; step < 20 && activeElementDeep() === player; step++) {

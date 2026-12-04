@@ -884,6 +884,15 @@ const TRAIN_SHARED_DELTAS = {
   pages: { button: 138 },
 };
 
+// The Dialog presentation review and I8 merge increase the combined bundles.
+// These deltas put each exceeded cap 64 B above the bundled-zlib measurement.
+const DIALOG_PRESENTATION_REVIEW_SHARED_DELTAS = {
+  mcpApps: { raw: 594, gzip: 224, brotli: 277 },
+  mcpServer: { raw: 595, gzip: 793, brotli: 276 },
+  pages: { tenComponents: 267 },
+  fullSheetPages: { tenComponents: 268 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -969,6 +978,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_CLIPPED_MOTION_SHARED_DELTAS,
     SELECT_SCRIPTED_MOTION_SHARED_DELTAS,
     TRAIN_SHARED_DELTAS,
+    DIALOG_PRESENTATION_REVIEW_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

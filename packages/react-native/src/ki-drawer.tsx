@@ -50,16 +50,22 @@ export function KiDrawer(props: KiDrawerProps) {
   } = resolveKiDrawerProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-drawer');
   const { height, width } = useWindowDimensions();
-  const { close, open } = useOverlayDismissal<KiDrawerCloseReason>(
+  const { close, open, openingId, restoration } = useOverlayDismissal<KiDrawerCloseReason>(
     requested,
     (reason) => onKiClose?.({ reason }),
     'method',
+    restoreFocus,
   );
-  const { present, opacity: progress } = useOverlayMotion(
+  const {
+    present,
+    opacity: progress,
+    exitOpacity,
+  } = useOverlayMotion(
     open,
     reducedMotion,
     tokens['ki-motion-duration-medium-2'],
     tokens['ki-motion-easing-standard'],
+    true,
   );
   const gesture = useRef<{ identifier: number; x: number; y: number } | null>(null);
   const bottom = placement === 'bottom';
@@ -90,7 +96,7 @@ export function KiDrawer(props: KiDrawerProps) {
         role="dialog"
         accessibilityLabel={heading}
         style={{
-          opacity: open || reducedMotion ? undefined : progress,
+          opacity: exitOpacity,
           transform: reducedMotion
             ? undefined
             : bottom
@@ -215,6 +221,9 @@ export function KiDrawer(props: KiDrawerProps) {
     return (
       <OverlayModal
         present={present}
+        presentationId={openingId}
+        interactive={open}
+        focusReady={open}
         label={heading}
         onEscape={() => {
           close('escape');
@@ -228,7 +237,7 @@ export function KiDrawer(props: KiDrawerProps) {
         }
         openerRef={openerRef}
         initialFocus={initialFocus}
-        restoreFocus={restoreFocus}
+        restoration={restoration}
       >
         {panel}
       </OverlayModal>

@@ -48,7 +48,7 @@ export function KiDialog(props: KiDialogProps) {
   const [dismissed, setDismissed] = useState<(() => void) | undefined>();
   const activeOpening = useRef<number | undefined>(undefined);
   const announcedOpening = useRef(0);
-  const { close, open, openingId } = useOverlayDismissal<KiDialogCloseReason>(
+  const { close, open, openingId, restoration } = useOverlayDismissal<KiDialogCloseReason>(
     requested,
     (reason, fromProp) => {
       const openingId = activeOpening.current;
@@ -65,6 +65,7 @@ export function KiDialog(props: KiDialogProps) {
       setDismissed(() => () => onKiClose?.({ reason, openingId }));
     },
     'method',
+    restoreFocus,
   );
   useLayoutEffect(() => {
     if (!open) {
@@ -80,11 +81,16 @@ export function KiDialog(props: KiDialogProps) {
   const closeOpening = (reason: KiDialogCloseReason) => {
     if (isCurrent()) close(reason);
   };
-  const { opacity: progress, present } = useOverlayMotion(
+  const {
+    opacity: progress,
+    present,
+    exitOpacity,
+  } = useOverlayMotion(
     open,
     reducedMotion,
     tokens['ki-dialog-motion-duration'],
     tokens['ki-dialog-motion-easing'],
+    true,
   );
   const ink = tokens[full ? 'ki-dialog-fullscreen-fg' : 'ki-dialog-fg'];
   const border = tokens['ki-dialog-border'];
@@ -94,6 +100,25 @@ export function KiDialog(props: KiDialogProps) {
     inputRange: [0, 1],
     outputRange: [tokens['ki-motion-distance-md'], tokens['ki-layout-spacing-zero']],
   });
+
+  const closeAction = (
+    <OverlayAction
+      label={closeLabel}
+      color={ink}
+      onPress={() => {
+        closeOpening('method');
+      }}
+    />
+  );
+  const confirmAction = confirmLabel && (
+    <OverlayAction
+      label={confirmLabel}
+      color={ink}
+      onPress={() => {
+        if (isCurrent()) onKiConfirm?.();
+      }}
+    />
+  );
 
   return (
     <OverlayModal
@@ -115,7 +140,7 @@ export function KiDialog(props: KiDialogProps) {
       openerRef={openerRef}
       onDismissed={dismissed}
       initialFocus={initialFocus}
-      restoreFocus={restoreFocus}
+      restoration={restoration}
     >
       {(entry, panel) => (
         <OverlayClosing.Provider value={closing}>
@@ -130,7 +155,7 @@ export function KiDialog(props: KiDialogProps) {
               accessibilityLabel={heading}
               accessibilityHint={description}
               style={{
-                opacity: open || reducedMotion ? undefined : progress,
+                opacity: exitOpacity,
                 transform: reducedMotion ? undefined : [{ translateY }],
                 direction,
                 flex: full ? 1 : undefined,
@@ -156,6 +181,7 @@ export function KiDialog(props: KiDialogProps) {
                   paddingBottom: tokens['ki-dialog-heading-padding-block-end'],
                 }}
               >
+                {full && closeAction}
                 <View
                   ref={entry}
                   accessible={Platform.OS !== 'android'}
@@ -179,13 +205,7 @@ export function KiDialog(props: KiDialogProps) {
                     {heading}
                   </Text>
                 </View>
-                <OverlayAction
-                  label={closeLabel}
-                  color={ink}
-                  onPress={() => {
-                    closeOpening('method');
-                  }}
-                />
+                {full ? confirmAction : closeAction}
               </View>
               <ScrollView
                 keyboardShouldPersistTaps="handled"
@@ -203,7 +223,7 @@ export function KiDialog(props: KiDialogProps) {
                 )}
                 <OverlayContent style={bodyText}>{children}</OverlayContent>
               </ScrollView>
-              {(footer != null || confirmLabel) && (
+              {(footer != null || (!full && confirmLabel)) && (
                 <View
                   style={{
                     flexDirection: 'row',
@@ -218,15 +238,7 @@ export function KiDialog(props: KiDialogProps) {
                   }}
                 >
                   {footer}
-                  {confirmLabel && (
-                    <OverlayAction
-                      label={confirmLabel}
-                      color={ink}
-                      onPress={() => {
-                        if (isCurrent()) onKiConfirm?.();
-                      }}
-                    />
-                  )}
+                  {!full && confirmAction}
                 </View>
               )}
             </Animated.View>

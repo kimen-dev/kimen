@@ -50,7 +50,8 @@ export function overlayTests(...tags: readonly NativeComponentTag[]) {
 }
 
 export function modal() {
-  return first(screen.container.queryAll(({ type }) => type === 'Modal'));
+  const modals = screen.container.queryAll(({ type }) => type === 'Modal');
+  return modals.find(({ props }) => props.visible === true) ?? first(modals);
 }
 
 export function modalContainer() {
