@@ -8,16 +8,16 @@
     "bundledZlib": true
   },
   "server": {
-    "raw": 1837986,
-    "gzip": 484511,
-    "brotli": 357182
+    "raw": 1838343,
+    "gzip": 484654,
+    "brotli": 357203
   },
   "serverCeilings": {
     "raw": 1892000,
     "gzip": 499000,
     "brotli": 368000
   },
-  "clientWithoutHydrateBrotli": 39441,
+  "clientWithoutHydrateBrotli": 37634,
   "html": {
     "ki-button": {
       "raw": 29565,
@@ -85,5 +85,5 @@
       "brotli": 3403
     }
   },
-  "pairedSourceCommit": "3341229d2bf580361d9542fb6e0a908c36e3e617"
+  "pairedSourceCommit": "7e325b7fd42ff9184972c419029f3e3d6d971dda"
 }

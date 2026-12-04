@@ -597,6 +597,13 @@ const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
   mcpServer: { gzip: 77 },
 };
 
+// The merged spec 309 build with bundled zlib measures 360,198 B Brotli for
+// MCP Apps and 1,053,402 B gzip for MCP startup. Allow 64 B above the overruns.
+const SSR_REVIEW_MERGE_SHARED_DELTAS = {
+  mcpApps: { brotli: 158 },
+  mcpServer: { gzip: 106 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -651,6 +658,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
+    SSR_REVIEW_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

@@ -999,7 +999,7 @@
       "referenceRoute": {
         "1": {
           "status": "final",
-          "sourceCommit": "3341229d2bf580361d9542fb6e0a908c36e3e617",
+          "sourceCommit": "7e325b7fd42ff9184972c419029f3e3d6d971dda",
           "plain": {
             "raw": 752,
             "gzip": 379,
@@ -1007,37 +1007,37 @@
           },
           "dsd": {
             "bytes": {
-              "raw": 138611,
-              "gzip": 18782,
-              "brotli": 13506
+              "raw": 145108,
+              "gzip": 20079,
+              "brotli": 14597
             },
             "delta": {
-              "raw": 137859,
-              "gzip": 18403,
-              "brotli": 13242
+              "raw": 144356,
+              "gzip": 19700,
+              "brotli": 14333
             },
-            "styleBytes": 127155,
+            "styleBytes": 133889,
             "diagnostics": []
           },
           "scoped": {
             "bytes": {
-              "raw": 166960,
-              "gzip": 21434,
-              "brotli": 15952
+              "raw": 173501,
+              "gzip": 22731,
+              "brotli": 17004
             },
             "delta": {
-              "raw": 166208,
-              "gzip": 21055,
-              "brotli": 15688
+              "raw": 172749,
+              "gzip": 22352,
+              "brotli": 16740
             },
-            "styleBytes": 156653,
+            "styleBytes": 163387,
             "diagnostics": []
           },
           "delivery": {
             "bytes": {
-              "raw": 146121,
-              "gzip": 20247,
-              "brotli": 14676
+              "raw": 146072,
+              "gzip": 20221,
+              "brotli": 14715
             },
             "diagnostics": []
           }
