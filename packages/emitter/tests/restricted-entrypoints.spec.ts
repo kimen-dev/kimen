@@ -179,6 +179,23 @@ it('S12 declines a proxy around a known catalog without calling its read trap', 
   expect(read).not.toHaveBeenCalled();
 });
 
+it('S12 does not read an inherited restriction marker on an issued catalog', () => {
+  const inherited = vi.fn(() => true);
+  const prior = Object.getOwnPropertyDescriptor(Object.prototype, 'restricted');
+  Object.defineProperty(Object.prototype, 'restricted', { configurable: true, get: inherited });
+  let available: boolean[];
+  try {
+    available = rootDerivations.map(
+      ([derive]) => derive(catalogData, { components: ['ki-card'] }).ok,
+    );
+  } finally {
+    if (prior) Object.defineProperty(Object.prototype, 'restricted', prior);
+    else Reflect.deleteProperty(Object.prototype, 'restricted');
+  }
+  expect(inherited).not.toHaveBeenCalled();
+  expect(available).toEqual([true, true, true]);
+});
+
 it('S13 refuses a rebuilt narrowed registration even after another registration extends it', () => {
   const tag = 'host-status';
   const entry = {

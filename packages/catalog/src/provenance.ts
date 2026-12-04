@@ -8,7 +8,10 @@ export function freezeCatalog<T extends Catalog>(catalog: T, rootEligible = true
   deepFreeze(catalog);
   if (rootEligible) {
     verifiedCatalogs.add(catalog);
-    verifiedComponents.set(catalog.components, catalog.restricted === true);
+    verifiedComponents.set(
+      catalog.components,
+      Object.getOwnPropertyDescriptor(catalog, 'restricted')?.value === true,
+    );
   }
   return catalog;
 }
@@ -19,10 +22,10 @@ export function inspectCatalog<T>(
   derive: (restricted: boolean) => T,
 ): T | undefined {
   try {
-    if (verifiedCatalogs.has(catalog)) return derive((catalog as Catalog).restricted === true);
     const marker = Object.getOwnPropertyDescriptor(catalog, 'restricted');
     if (marker && !('value' in marker)) return undefined;
     if (marker?.value === true) return derive(true);
+    if (verifiedCatalogs.has(catalog)) return derive(false);
     const descriptors = Object.getOwnPropertyDescriptors(catalog);
     const components: unknown = descriptors['components']?.value;
     if (components === null || typeof components !== 'object') return undefined;
