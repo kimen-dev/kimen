@@ -16,6 +16,45 @@ test('S14: every documented example renders as a document and fragment', (t) => 
   t.diagnostic(counts.trim());
 });
 
+test('S2: scoped form rendering leaves concurrent requests and timers responsive', () => {
+  execFileSync(
+    process.execPath,
+    [
+      '--unhandled-rejections=strict',
+      '--input-type=module',
+      '-e',
+      `
+      import assert from 'node:assert/strict';
+      import { renderToString } from ${JSON.stringify(renderer)};
+      for (const [tag, mode] of [
+        ['ki-input', 'scoped'],
+        ['ki-textarea', { default: 'declarative-shadow-dom', scoped: ['ki-textarea'] }],
+      ]) {
+        let ticks = 0;
+        const timer = setInterval(() => ticks++, 1);
+        const start = performance.now();
+        try {
+          const [{ html }, badge] = await Promise.all([
+            renderToString('<' + tag + ' label="Notes"></' + tag + '>', {
+              fullDocument: false, serializeShadowRoot: mode, removeUnusedStyles: false,
+              beforeHydrate: () => new Promise(resolve => setTimeout(resolve, 5)),
+            }),
+            renderToString('<ki-badge>Ready</ki-badge>', { fullDocument: false }),
+          ]);
+          assert.match(html, new RegExp('sc-' + tag + '-h'));
+          assert.match(badge.html, /Ready/u);
+          assert.ok(performance.now() - start < 200, tag + ' exceeded 200 ms');
+          assert.ok(ticks > 0, 'timer did not run during scoped rendering');
+        } finally {
+          clearInterval(timer);
+        }
+      }
+      `,
+    ],
+    { timeout: 2_000, stdio: 'pipe' },
+  );
+});
+
 test('S14: the SSR subprocess serves another request after a scheduled render failure', () => {
   execFileSync(
     process.execPath,

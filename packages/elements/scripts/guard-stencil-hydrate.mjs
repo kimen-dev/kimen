@@ -9,6 +9,29 @@ export const guardStencilHydrate = {
     // When hydrating an authored property, custom deserializers and accessors
     // need the initialized component instance rather than its prototype or host.
     const patches = [
+      // An unfinished :host() match could repartition a run of non-parenthesis
+      // characters exponentially. Each loop now consumes one character or
+      // one balanced group, with no overlapping alternatives.
+      [String.raw`(?:\\([^)(]*\\)|[^)(]*)+?`, String.raw`(?:\\([^)(]*\\)|[^)(])*?`],
+      [
+        'var computeMode = (elm) =>',
+        `// The registered stylesheet map belongs to the current document.
+        // Cache translations of the compiled, immutable styles across renders.
+        var scopedStyles = new Map();
+        var scopedStyleFor = (style, scopeId, applyScope) => {
+          const key = (applyScope ? 'scope:' : 'parts:') + scopeId;
+          if (!scopedStyles.has(key)) {
+            scopedStyles.set(key, applyScope ? scopeCss(style, scopeId, true) : expandPartSelectors(style));
+          }
+          return scopedStyles.get(key);
+        };
+        var computeMode = (elm) =>`,
+      ],
+      [
+        'style = scopeCss(style, scopeId2, true);',
+        'style = scopedStyleFor(style, scopeId2, true);',
+      ],
+      ['style = expandPartSelectors(style);', 'style = scopedStyleFor(style, scopeId2, false);'],
       [
         'var scheduleUpdate = (hostRef, isInitialLoad) => {',
         `var failHydrateUpdate = (hostRef, error) => {
