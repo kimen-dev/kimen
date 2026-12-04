@@ -63,6 +63,7 @@ Supply the form token group. In schema mode, the controller validates and reads 
 host-supplied draft and expose a length error when it exceeds the maximum.
 The length error uses nonblank `errorText`, then nonblank
 `maxlengthErrorText`, then the shared default message.
+The textarea normalizes CRLF and CR to LF before counting UTF-16 units.
 In hard mode, the user can delete text from an over-limit draft. Text typed
 or pasted into a selection fits within the space left by the unselected text.
 The app owns submission.

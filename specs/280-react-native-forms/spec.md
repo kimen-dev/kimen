@@ -305,7 +305,7 @@ Feature: Native form controls participate in mobile accessibility
 | S5 | Adapted | Soft is the default on web and native. It retains edits. The error uses nonblank errorText, then nonblank maxlengthErrorText, then the shared default. The host owns submission. |
 | S8 | Adapted | On native, set `maxlengthMode="hard"` to cap typing and pasting through TextInput. The help hint remains available. |
 | S9 | Adapted | Selection replacement and paste limits are delegated to the platform TextInput. Verify the UTF-16 boundary on iOS and Android. |
-| S10 | Adapted | The editor displays the host draft and exposes the length error. While the draft exceeds the hard limit, corrective edits can remove text and replacement text fits within the remaining UTF-16 capacity. The native length filter resumes once the draft fits. |
+| S10 | Adapted | The editor normalizes CRLF and CR to LF before counting the draft or fitting an edit. It displays the host draft and exposes the length error. While the draft exceeds the hard limit, corrective edits can remove text and replacement text fits within the remaining UTF-16 capacity. The native length filter resumes once the draft fits. |
 
 ### ki-number-input
 

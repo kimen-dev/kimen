@@ -79,6 +79,40 @@ it('S5 shows and announces the default length error for a blank override', async
 });
 
 it.each(['android', 'ios'] as const)(
+  'S10 counts CRLF as one unit and fits a replacement at the limit on %s',
+  async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const onInput = jest.fn();
+    await renderFields(
+      <KiTextarea
+        label="Notes"
+        maxlength={3}
+        maxlengthMode="hard"
+        showCount
+        value={'A\r\nB'}
+        onInput={onInput}
+      />,
+      [tokens],
+    );
+    const editor = () => screen.getByLabelText('Notes');
+    expect(editor()).toHaveProp('value', 'A\nB');
+    expect(editor()).toHaveProp('maxLength', 3);
+    expect(screen.getByText('3 / 3')).toBeOnTheScreen();
+    expect(editor().props.accessibilityHint).toBeUndefined();
+    expect(screen.queryByText('Shorten the text to fit the character limit.')).toBeNull();
+
+    await fireEvent(editor(), 'selectionChange', {
+      nativeEvent: { selection: { start: 2, end: 3 } },
+    });
+    await fireEvent.changeText(editor(), 'A\r\nCD');
+    expect(editor()).toHaveProp('value', 'A\nC');
+    expect(screen.getByText('3 / 3')).toBeOnTheScreen();
+    expect(onInput).toHaveBeenCalledTimes(1);
+    expect(onInput).toHaveBeenCalledWith({ value: 'A\nC' });
+  },
+);
+
+it.each(['android', 'ios'] as const)(
   'S8 S9 S10 limits native replacement edits in a host-supplied draft on %s',
   async (os) => {
     jest.replaceProperty(Platform, 'OS', os);
