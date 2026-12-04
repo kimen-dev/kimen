@@ -1,6 +1,6 @@
 // @spec:295-react-native-expo-gallery
 import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { requireNativeModule } from 'expo';
 import { useState } from 'react';
 import {
@@ -10,7 +10,6 @@ import {
   Image,
   Platform,
   StyleSheet,
-  View,
   processColor,
 } from 'react-native';
 import type * as ReactNative from 'react-native';
@@ -20,9 +19,10 @@ import { Example } from '../src/Example';
 import { ComponentPage, Gallery, pages } from '../src/Gallery';
 import { Presentation } from '../src/Presentation';
 import { copy } from '../src/copy';
-import type { Fixture, FixtureNode, Page } from '../src/model';
+import type { Fixture, Page } from '../src/model';
 import { initialAppearance, schemes } from '../src/model';
 import { expectNoDiagnostics } from './diagnostics';
+import { expectFixture } from './fixture-outcome';
 
 jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
 
@@ -74,46 +74,9 @@ it('S1 has a real example and a native view for every manifest entry', () => {
   }
 });
 
-function TestPage({
-  page,
-  reference,
-  referenceIndex,
-}: {
-  readonly page: Page;
-  readonly reference: FixtureNode;
-  readonly referenceIndex: number;
-}) {
+function TestPage({ page }: { readonly page: Page }) {
   const [active, setActive] = useState(0);
-  return (
-    <>
-      <ComponentPage page={page} active={active} setActive={setActive} />
-      <View testID="direct-fixture">
-        <Example key={referenceIndex} node={reference} />
-      </View>
-    </>
-  );
-}
-
-// Compare the mounted host output with the same authored fixture mounted directly.
-// Capture stable content and paint rather than instance refs or animated values.
-function renderedOutcome(host: ReturnType<typeof screen.getByTestId> | string): unknown {
-  if (typeof host === 'string') return host;
-  const props = host.props;
-  const style = StyleSheet.flatten(props['style']);
-  return {
-    type: host.type,
-    role: props['role'] ?? props['accessibilityRole'],
-    label: props['accessibilityLabel'],
-    state: props['accessibilityState'],
-    value: props['accessibilityValue'] ?? props['value'],
-    source: props['source'],
-    path: props['d'],
-    background: style?.backgroundColor,
-    ink: style?.color ?? props['color'],
-    width: style?.width ?? props['width'],
-    height: style?.height ?? props['height'],
-    children: host.children.map(renderedOutcome),
-  };
+  return <ComponentPage page={page} active={active} setActive={setActive} />;
 }
 
 const appearances = themes.flatMap((theme) => schemes.map((scheme) => ({ theme, scheme })));
@@ -130,25 +93,24 @@ const combinations = pages.flatMap((page) =>
 it.each(combinations)(
   'S1 renders every $tag state with $themeId $scheme without diagnostics',
   async ({ theme, scheme, page }) => {
-    const [first] = page.examples;
-    if (!first) throw new Error(`Missing fixture for ${page.tag}`);
-    const withReference = (reference: FixtureNode, referenceIndex: number) => (
+    await render(
       <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme }}>
-        <TestPage page={page} reference={reference} referenceIndex={referenceIndex} />
-      </Presentation>
+        <TestPage page={page} />
+      </Presentation>,
     );
-    const view = await render(withReference(first, 0));
     expect(screen.getByRole('header', { name: page.tag })).toBeVisible();
     const total = page.examples.length;
     for (const [state, fixture] of page.examples.entries()) {
-      if (state > 0) await view.rerender(withReference(fixture, state));
       await act(async () => {
         await jest.runOnlyPendingTimersAsync();
       });
       const example = screen.getByTestId(`example:${page.tag}`);
-      const reference = screen.getByTestId('direct-fixture').children.map(renderedOutcome);
-      expect(reference.length).toBeGreaterThan(0);
-      expect(example.children.map(renderedOutcome)).toEqual(reference);
+      if (fixture.tag === 'ki-spinner') {
+        expect(
+          within(example).getByRole('progressbar', { name: String(fixture.props['label']) }),
+        ).toBeVisible();
+      }
+      expectFixture(example, fixture);
       if (total === 1) continue;
       const last = state === total - 1;
       expect(screen.getByText(copy.state(state, total))).toBeVisible();
