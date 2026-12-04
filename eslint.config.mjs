@@ -233,7 +233,7 @@ export default tseslint.config(
     // Exercise public package specifiers as a native app resolves them.
     files: [
       'packages/react-native/tests/**/*.{ts,tsx}',
-      'packages/react-native/scripts/fixtures/genui-ten-tags.mjs',
+      'packages/react-native/scripts/fixtures/genui-ten-tags.ts',
     ],
     rules: {
       '@nx/enforce-module-boundaries': [

@@ -41,7 +41,7 @@ function measureSizes() {
   );
   const example = buildSync({
     ...shared,
-    entryPoints: ['scripts/fixtures/genui-ten-tags.mjs'],
+    entryPoints: ['scripts/fixtures/genui-ten-tags.ts'],
   });
   sizes[genUiExample] = gzip(example.outputFiles[0].contents);
   const glyphDirectory = join(nativeRoot, 'dist/icons');

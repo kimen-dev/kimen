@@ -1,5 +1,6 @@
 import { createElement } from 'react';
 import { KiGenUiView } from '@kimen/react-native/genui';
+import type { GenUiRegistry, KiGenUiViewProps } from '@kimen/react-native/genui';
 import { KiAlert } from '@kimen/react-native/ki-alert';
 import { KiAvatar } from '@kimen/react-native/ki-avatar';
 import { KiBadge } from '@kimen/react-native/ki-badge';
@@ -8,7 +9,9 @@ import { KiCard } from '@kimen/react-native/ki-card';
 import { KiCheckbox } from '@kimen/react-native/ki-checkbox';
 import { KiInput } from '@kimen/react-native/ki-input';
 import { KiList } from '@kimen/react-native/ki-list';
+import { KiListItem } from '@kimen/react-native/ki-list-item';
 import { KiMarkdown } from '@kimen/react-native/ki-markdown';
+import { KiOption } from '@kimen/react-native/ki-option';
 import { KiSelect } from '@kimen/react-native/ki-select';
 import { KimenThemeProvider } from '@kimen/react-native/theme';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
@@ -41,6 +44,7 @@ const registry = {
   'ki-checkbox': { component: KiCheckbox, themeGroups: ['ki-checkbox'] },
   'ki-input': { component: KiInput, themeGroups: ['ki-input'] },
   'ki-list': { component: KiList, themeGroups: ['ki-link', 'ki-list', 'ki-list-item'] },
+  'ki-list-item': { component: KiListItem, themeGroups: ['ki-link', 'ki-list', 'ki-list-item'] },
   'ki-markdown': {
     component: KiMarkdown,
     themeGroups: [
@@ -53,8 +57,9 @@ const registry = {
       'ki-note',
     ],
   },
+  'ki-option': { component: KiOption, themeGroups: ['ki-option'] },
   'ki-select': { component: KiSelect, themeGroups: ['ki-option', 'ki-select'] },
-};
+} satisfies GenUiRegistry;
 const groups = [
   alert,
   avatar,
@@ -77,11 +82,11 @@ const groups = [
   spinner,
 ];
 
-/** Measures an application importing the renderer, its ten views and their theme groups. */
-export function GenUiApp({ spec, onAction, onDiagnostic }) {
+/** Measures ten common views and the child registrations needed by list and select. */
+export function GenUiApp(props: Pick<KiGenUiViewProps, 'spec' | 'onAction' | 'onDiagnostic'>) {
   return createElement(
     KimenThemeProvider,
     { theme: selectNativeTheme, groups },
-    createElement(KiGenUiView, { options: { registry }, spec, onAction, onDiagnostic }),
+    createElement(KiGenUiView, { ...props, options: { registry } }),
   );
 }
