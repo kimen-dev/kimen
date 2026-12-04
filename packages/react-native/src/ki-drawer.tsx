@@ -90,6 +90,7 @@ export function KiDrawer(props: KiDrawerProps) {
         role="dialog"
         accessibilityLabel={heading}
         style={{
+          opacity: open || reducedMotion ? undefined : progress,
           transform: reducedMotion
             ? undefined
             : bottom
