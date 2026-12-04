@@ -468,9 +468,7 @@ export function prepareUiSpec(
     if (typeof field === 'string') {
       declaredVersion = field;
     }
-    if ('catalogSchemaVersion' in record) {
-      delete record['catalogSchemaVersion'];
-    }
+    delete record['catalogSchemaVersion'];
   }
   const skew = versionDiagnostic(declaredVersion, catalog.catalogSchemaVersion);
   if (skew !== null) {
