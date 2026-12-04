@@ -1,0 +1,105 @@
+// @spec:309-web-ssr-progressive-enhancement
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+
+import { requireCleanRender } from './ssr-probe.mjs';
+
+const exec = promisify(execFile);
+
+function assertBytes(sizes, delta = false) {
+  assert.deepEqual(Object.keys(sizes), ['raw', 'gzip', 'brotli']);
+  for (const size of Object.values(sizes)) {
+    assert.ok(Number.isSafeInteger(size) && (delta || size > 0));
+  }
+}
+
+test('S14: HTML with a diagnostic cannot be used as a successful response', () => {
+  const clean = { html: '<ki-badge>Ready</ki-badge>', diagnostics: [] };
+  assert.equal(requireCleanRender(clean), clean.html);
+  assert.throws(
+    () => requireCleanRender({ ...clean, diagnostics: [{ messageText: 'Render failed' }] }),
+    /Render failed/u,
+  );
+  assert.throws(() => requireCleanRender({ ...clean, html: null }), /no HTML/u);
+});
+
+test('S2, S15: the CLI reports both shadow modes and comparable byte counts', {
+  timeout: 180_000,
+}, async () => {
+  const script = fileURLToPath(new URL('./ssr-probe.mjs', import.meta.url));
+  const { stdout } = await exec(process.execPath, [script]);
+  const report = JSON.parse(stdout);
+  assert.deepEqual(Object.keys(report), [
+    'schemaVersion',
+    'environment',
+    'server',
+    'client',
+    'html',
+    'diagnostics',
+  ]);
+  assert.equal(report.schemaVersion, 1);
+  assert.deepEqual(Object.keys(report.environment), ['node', 'stencil', 'zlib', 'brotli']);
+  assertBytes(report.server.esm);
+  assert.deepEqual(Object.keys(report.client), ['standaloneRuntime', 'referenceRoute']);
+  for (const client of Object.values(report.client)) {
+    assert.deepEqual(Object.keys(client), ['withoutHydrate', 'withHydrate', 'delta']);
+    assertBytes(client.withoutHydrate);
+    assertBytes(client.withHydrate);
+    assertBytes(client.delta, true);
+    for (const encoding of Object.keys(client.delta)) {
+      assert.equal(
+        client.delta[encoding],
+        client.withHydrate[encoding] - client.withoutHydrate[encoding],
+      );
+    }
+  }
+
+  assert.deepEqual(Object.keys(report.html), ['button', 'mixed', 'dialog']);
+  for (const fixture of Object.values(report.html)) {
+    assert.deepEqual(Object.keys(fixture), ['1', '20']);
+    for (const instance of Object.values(fixture)) {
+      assertBytes(instance.plain);
+      assert.deepEqual(Object.keys(instance), ['plain', 'dsd', 'scoped']);
+      for (const mode of [instance.dsd, instance.scoped]) {
+        assertBytes(mode.bytes);
+        assertBytes(mode.delta, true);
+        for (const encoding of Object.keys(mode.delta)) {
+          assert.equal(mode.delta[encoding], mode.bytes[encoding] - instance.plain[encoding]);
+        }
+        assert.equal(typeof mode.styleBytes, 'number');
+        assert.ok(mode.styleBytes > 0);
+        assert.ok(Array.isArray(mode.diagnostics));
+      }
+    }
+  }
+
+  assert.deepEqual(Object.keys(report.diagnostics), [
+    'badge',
+    'mutationObserver',
+    'scopeSelector',
+    'setCustomValidity',
+    'disabledFalse',
+  ]);
+  for (const result of Object.values(report.diagnostics)) {
+    assert.deepEqual(Object.keys(result), ['dsd', 'scoped']);
+  }
+  for (const mode of ['dsd', 'scoped']) {
+    assert.deepEqual(report.diagnostics.badge[mode].diagnostics, []);
+    assert.deepEqual(report.diagnostics.badge[mode].content, {
+      host: true,
+      slottedText: true,
+      styles: true,
+      representation: mode,
+    });
+    for (const name of ['mutationObserver', 'scopeSelector', 'setCustomValidity']) {
+      assert.equal(typeof report.diagnostics[name][mode].observed, 'boolean');
+      assert.ok(Array.isArray(report.diagnostics[name][mode].diagnostics));
+    }
+    assert.equal(typeof report.diagnostics.disabledFalse[mode].absentAttributeDisabled, 'boolean');
+    assert.equal(typeof report.diagnostics.disabledFalse[mode].falseAttributeDisabled, 'boolean');
+    assert.ok(Array.isArray(report.diagnostics.disabledFalse[mode].diagnostics));
+  }
+});
