@@ -145,6 +145,34 @@ serves each bundle alone and requires a `ki-button` rendered from its own
 lazy chunk with no request outside the bundle
 (`scripts/consumer-loader-bundles.mjs`).
 
+**Offline dry run.** With the workspace dependencies, Chromium and the
+consumer caches prepared, run `bash scripts/gates/gates-suite.sh`. The core
+builds the packages and checks their entry points, sizes, publint and ATTW.
+The tarball gate keeps the candidate in the temporary directory it prints
+and runs both packed consumers on that archive. To repeat the tarball gate
+after a build, pass an unused output directory and the prepared cache:
+
+```sh
+bash scripts/gates/gates-tarballs.sh --offline "$output" "$cache"
+```
+
+The Node smoke uses stock npm in offline mode and adds the verified local
+tarballs to its cache before installing. Provisioning third-party
+dependencies and the Chromium binary is a separate, network-enabled step.
+Use the archive and digest from a candidate build and set
+`KIMEN_CONSUMER_CACHE_DIR` to the prepared cache when running the full suite.
+
+```sh
+node scripts/release/candidate-cli.mjs prime-smoke-cache \
+  --archive "$archive" --sha256 "$digest" --npm-cache "$cache/npm"
+mkdir -p "$cache/pnpm-prime" "$cache/xdg"
+npm cache add --cache "$cache/npm" @csstools/css-tokenizer@4.0.3
+printf '%s\n' '{"private":true}' >"$cache/pnpm-prime/package.json"
+XDG_CACHE_HOME="$cache/xdg" pnpm --dir "$cache/pnpm-prime" \
+  --store-dir "$cache/pnpm-store" add --ignore-scripts --save-exact @csstools/css-tokenizer@4.0.3
+bash scripts/gates/cache-env.sh -- pnpm --filter @kimen/elements exec playwright install chromium
+```
+
 Each wrapper's `NOTICE` follows what its build contains. The Vue wrapper
 imports its Stencil output target's runtime as an installed dependency and
 carries the header alone. Stencil generates the React wrappers during the

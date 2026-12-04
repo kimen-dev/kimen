@@ -76,6 +76,28 @@ test('S7 a tarball that still carries a workspace range is refused before anythi
   );
 });
 
+test('offline smoke populates its npm cache from the candidate tarballs', async (t) => {
+  const npmCache = await temporaryDirectory(t, 'kimen-consumer-smoke-cache-');
+  const tarballs = new Map();
+  for (const name of GENERATIVE_CONSUMER) {
+    tarballs.set(name, await packTarball(t, generativeManifest(name)));
+  }
+  // These tarballs deliberately have no smoke entry points. Reaching the
+  // missing-module error proves the real npm installation ran first.
+  await assert.rejects(
+    smokeGenerativeConsumer({ tarballs, version, cache: { npmCache, offline: true } }),
+    /Cannot find package|Cannot find module/u,
+  );
+  const cached = spawnSync('npm', ['cache', 'ls', '--offline', '--cache', npmCache], {
+    cwd: npmCache,
+    encoding: 'utf8',
+  });
+  assert.equal(cached.status, 0, cached.stderr);
+  for (const tarball of tarballs.values()) {
+    assert.ok(cached.stdout.includes(`file:${tarball}`), cached.stdout);
+  }
+});
+
 test('S7 a tarball is refused unless it is the named package at the candidate version with candidate Kimen dependencies', async (t) => {
   const accepted = await packTarball(t, generativeManifest('@kimen/emitter'));
   const { manifest, bytes } = await inspectTarball(accepted, { name: '@kimen/emitter', version });
