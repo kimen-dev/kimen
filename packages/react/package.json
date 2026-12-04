@@ -54,6 +54,11 @@
       "scope:wrapper"
     ],
     "targets": {
+      "test-browser-wrapper": {
+        "dependsOn": [
+          "build"
+        ]
+      },
       "build": {
         "dependsOn": [
           "^build"
@@ -64,11 +69,6 @@
         "outputs": [
           "{projectRoot}/dist",
           "{projectRoot}/tsconfig.tsbuildinfo"
-        ]
-      },
-      "test-browser-wrapper": {
-        "dependsOn": [
-          "build"
         ]
       }
     }

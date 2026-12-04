@@ -119,6 +119,9 @@ behind the default-off imperative-focus flag.
 | S13 | Adapted | The native theme paints the card and its native link. |
 | S14 | Not applicable | Native React views mount without custom-element registration. |
 | S15 | Adapted | An independent footer control keeps its own activation. A blocked footer control consumes the tap without activating the card. |
+| S16 | Not applicable | Native Card uses the variant to select native styles directly, without reflecting a DOM attribute. |
+| S17 | Not applicable | Native Card renders its token-painted surface and controls immediately, with no entry animation or opacity transition. |
+| S18 | Not applicable | Native Card selects the default treatment from its props directly. Attribute absence is a web host contract. |
 
 ### ki-description
 
@@ -166,6 +169,7 @@ behind the default-off imperative-focus flag.
 | S12 | Applies | Embedded content leaves the surrounding surface visible. |
 | S13 | Applies | Card surface uses the themed fill. |
 | S14 | Applies | Card surface uses the card inset. |
+| S15 | Not applicable | Native EmptyState lays out translated content when it mounts, without a pre-registration HTML phase. |
 
 ### ki-image
 

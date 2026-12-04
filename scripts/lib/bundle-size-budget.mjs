@@ -492,6 +492,23 @@ const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
   mcpServer: { raw: 806, brotli: 322 },
 };
 
+// The standalone avatar reservation measures 520 B Brotli in base.css and
+// 34,665 B / 60,997 B on the full-sheet fixture pages. MCP embeds the same
+// CSS: 1,988,888 B raw in Apps and 4,431,715 B in startup. Keep 64 B headroom.
+const INITIAL_HTML_GEOMETRY_SHARED_DELTAS = {
+  tokenStylesheets: { base: 184 },
+  fullSheetPages: { button: 149, tenComponents: 113 },
+  mcpApps: { raw: 1062 },
+  mcpServer: { raw: 1112 },
+};
+
+// Explicit Card reflection and equal Avatar host boxes reach the shared MCP
+// artifacts. Measured raw: 1,989,407 B Apps and 4,432,234 B startup, plus 64 B.
+const INITIAL_HTML_GEOMETRY_REVIEW_SHARED_DELTAS = {
+  mcpApps: { raw: 519 },
+  mcpServer: { raw: 519 },
+};
+
 // Form default activation, Dialog focus and Select ARIA run in the shared web
 // bundles. With bundled zlib, MCP Apps now measures 1,989,495 B raw and MCP
 // startup measures 4,432,271 B raw and 757,579 B Brotli. The ten-component
@@ -613,6 +630,20 @@ const CONTROL_STATE_MAIN_MERGE_SHARED_DELTAS = {
   pages: { tenComponents: 211 },
 };
 
+// Lot I9 merged with I4 (#768) and I6a (#770). With bundled zlib, MCP Apps
+// measures 477,427 B gzip and 356,889 B Brotli, and MCP startup measures
+// 1,049,566 B gzip and 758,097 B Brotli. The ten-component page measures
+// 49,732 B Brotli with split tokens and 61,535 B with the full sheet.
+// The MCP Apps form profile measures 386,161 B raw.
+// Keep 64 B above each combined measurement.
+const INITIAL_HTML_GEOMETRY_MERGE_SHARED_DELTAS = {
+  mcpApps: { gzip: 240, brotli: 73 },
+  mcpAppsForm: { raw: 679 },
+  mcpServer: { gzip: 247, brotli: 277 },
+  pages: { tenComponents: 319 },
+  fullSheetPages: { tenComponents: 151 },
+};
+
 // Spec 294 merged with I6a (#770), using bundled zlib. MCP Apps measures
 // 356,965 B Brotli, and MCP startup measures 1,049,396 B gzip.
 // Add room only for those overruns, with 64 B above each measurement.
@@ -627,6 +658,14 @@ const CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS = {
   mcpApps: { gzip: 67, brotli: 116 },
   // The «form» subset document measures 87,987 B gzip and 73,822 B Brotli.
   mcpAppsForm: { gzip: 191, brotli: 259 },
+};
+
+// Lot I9 merged with the native GenUI renderer (#774), using bundled zlib.
+// MCP startup measures 758,431 B Brotli; 64 B above the measurement.
+const INITIAL_HTML_GENUI_MERGE_SHARED_DELTAS = {
+  mcpServer: { brotli: 169 },
+  // The «data» subset document measures 58,584 B Brotli after the merge.
+  mcpAppsData: { brotli: 113 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
@@ -672,6 +711,8 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_NAVIGATION_B_SHARED_DELTAS,
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
+    INITIAL_HTML_GEOMETRY_SHARED_DELTAS,
+    INITIAL_HTML_GEOMETRY_REVIEW_SHARED_DELTAS,
     FORMS_DIALOG_SELECT_SHARED_DELTAS,
     NATIVE_NAVIGATION_C_SHARED_DELTAS,
     NATIVE_AI_COMPOSITES_SHARED_DELTAS,
@@ -688,6 +729,8 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     CONTROL_STATE_MAIN_MERGE_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
+    INITIAL_HTML_GEOMETRY_MERGE_SHARED_DELTAS,
+    INITIAL_HTML_GENUI_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

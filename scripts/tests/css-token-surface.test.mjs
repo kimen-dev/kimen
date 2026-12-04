@@ -422,6 +422,25 @@ test('[S10] the pre-registration rule declares display: block on unregistered Ki
   }
 });
 
+test('the page contract permits square layout for pending standalone avatars only', () => {
+  const pending =
+    ':where(ki-avatar:is(:not(:defined), :not(.hydrated)):not([hidden], ki-avatar-group > ki-avatar))';
+  const layout =
+    '{ display: inline-flex; flex: none; vertical-align: middle; inline-size: var(--ki-avatar-md-size); }';
+  assert.deepEqual(buildPageContract(`${pageContract}${pending} ${layout}`)['./css/base'], {
+    pageContract: true,
+    target: './dist/css/base.css',
+  });
+  assert.throws(
+    () => buildPageContract(`${pageContract}:where(ki-avatar) ${layout}`),
+    /display: inline-flex/u,
+  );
+  assert.throws(
+    () => buildPageContract(`${pageContract}${pending} { inline-size: 40px; }`),
+    /inline-size: 40px/u,
+  );
+});
+
 test('the page contract permits the confirmation details grid as scoped layout', () => {
   const grid =
     ':where(ki-confirmation > dl:has(> dt)) { display: grid; grid-template-columns: fit-content(50%) minmax(0, 1fr); }';
