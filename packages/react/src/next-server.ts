@@ -148,10 +148,13 @@ function appendSlots(host: HTMLElement, children: ReactNode, selected?: Readonly
             : selected;
         appendSlots(node, content as ReactNode, options);
       }
-      if (tag === 'option' && selected) {
+      if (tag === 'option') {
+        const explicitValue = node.getAttribute('value');
         const value =
-          node.getAttribute('value') ?? node.textContent.replace(/[\t\n\f\r ]+/gu, ' ').trim();
-        if (selected.has(value)) node.setAttribute('selected', '');
+          explicitValue ?? node.textContent.replace(/[\t\n\f\r ]+/gu, ' ').replace(/^ | $/gu, '');
+        // The hydrate serializer normalizes edge whitespace in text nodes.
+        if (explicitValue === null && value !== value.trim()) node.setAttribute('value', value);
+        if (selected?.has(value)) node.setAttribute('selected', '');
       }
       host.appendChild(node);
     }
