@@ -148,3 +148,20 @@ it('S8 matches browser serialization on a web and native destination corpus', ()
     expect(destination).not.toMatch(/[\ud800-\udfff]/u);
   }
 });
+
+it('S8 matches browser serialization for isolated surrogates in credentials', () => {
+  const item = { id: 'release', title: 'Release notes', updated: 0 };
+  for (const href of [
+    'https://name\ud800@example.org/notes',
+    'https://name:pw\udc00@example.org/notes',
+    'https://👋\ud800:pw\udc00@example.org/notes',
+  ]) {
+    const expected = new URL(href).href;
+    expect(conversationHref({ ...item, href }, true), href).toBe(expected);
+    expect(nativeDestination(href), href).toBe(expected);
+  }
+  for (const href of ['https://name@examp\ud800le.org/notes', 'https://a b@example.org/notes']) {
+    expect(conversationHref({ ...item, href }, true), href).toBeUndefined();
+    expect(nativeDestination(href), href).toBeUndefined();
+  }
+});

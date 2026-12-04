@@ -259,6 +259,25 @@ it('S8 opens an absolute destination with an unmatched path surrogate', async ()
   });
 });
 
+it('S8 opens a destination with unmatched surrogates in the username and password', async () => {
+  const href = `https://name${String.fromCharCode(0xd800)}:pw${String.fromCharCode(0xdc00)}@example.org/notes`;
+  await withNativeURL(async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    open.mockClear();
+    const openConversation = jest.fn();
+    await renderNavigation(
+      <KiConversationList
+        items={[{ ...items[0], href }]}
+        onKiOpenConversation={openConversation}
+      />,
+      groups,
+    );
+    await fireEvent.press(screen.getByRole('link', { name: 'Release notes' }));
+    expect(open.mock.calls).toEqual([['https://name%EF%BF%BD:pw%EF%BF%BD@example.org/notes']]);
+    expect(openConversation).not.toHaveBeenCalled();
+  });
+});
+
 it('S8 does not route declarative or unsupported destinations', async () => {
   const route = jest.fn();
   const open = jest.fn();
