@@ -124,7 +124,9 @@ export const packageContentRules = Object.freeze({
     // unpacked with bundled zlib. Keep 64 B above each measurement.
     // With I8 merged, the combined tarball measures 1,372,022 B packed and
     // 5,568,025 B unpacked. Keep 64 B above the measurements.
-    budget: Object.freeze({ packed: 1_372_334, unpacked: 5_568_089 }),
+    // The third Dialog review and I8 measure 1,374,059 B packed and
+    // 5,572,194 B unpacked. Keep 64 B above each measurement.
+    budget: Object.freeze({ packed: 1_374_123, unpacked: 5_572_258 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

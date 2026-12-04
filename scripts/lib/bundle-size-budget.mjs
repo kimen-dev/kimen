@@ -673,6 +673,15 @@ const CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS = {
   mcpAppsForm: { gzip: 191, brotli: 259 },
 };
 
+// The Dialog presentation review and I8 merge increase the combined bundles.
+// These deltas put each exceeded cap 64 B above the bundled-zlib measurement.
+const DIALOG_PRESENTATION_REVIEW_SHARED_DELTAS = {
+  mcpApps: { raw: 594, gzip: 224, brotli: 277 },
+  mcpServer: { raw: 595, gzip: 793, brotli: 276 },
+  pages: { tenComponents: 267 },
+  fullSheetPages: { tenComponents: 268 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -736,6 +745,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     CONTROL_STATE_OWNERSHIP_SHARED_DELTAS,
     CONTROL_STATE_MAIN_MERGE_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
+    DIALOG_PRESENTATION_REVIEW_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
