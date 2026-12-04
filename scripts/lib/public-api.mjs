@@ -2,8 +2,10 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { canonicalJson, canonicalJsonSha256 } from './canonical-json.mjs';
 import {
+  hasCompatibleClassAddition,
+  hasCompatibleElementsClassAddition,
   hasCompatibleElementsNamespaceAddition,
-  hasCompatibleLegacyClassAddition,
+  hasCompatibleInterfaceAddition,
 } from './public-api-namespaces.mjs';
 
 const RELEASE_RANK = Object.freeze({ patch: 0, minor: 1, major: 2 });
@@ -550,10 +552,12 @@ function compareRootSymbols(before, after, path, packageName, addChange, removal
 
 function elementsModuleRelease(subpath, symbol, before, after) {
   if (isDeepStrictEqual(before, after)) return 'patch';
+  if (!before || !after) return 'major';
+  if (hasCompatibleInterfaceAddition(before, after)) return 'minor';
   const compatible =
     subpath === '.'
-      ? hasCompatibleLegacyClassAddition(before, after)
-      : before && after && hasCompatibleElementsNamespaceAddition(symbol, before, after);
+      ? hasCompatibleElementsClassAddition(before, after)
+      : hasCompatibleElementsNamespaceAddition(symbol, before, after);
   return compatible ? 'minor' : 'major';
 }
 
@@ -568,20 +572,23 @@ function compareModules(
 ) {
   const beforeModules = assertRecord(before ?? {}, `${path.join('.')} baseline`);
   const afterModules = assertRecord(after ?? {}, `${path.join('.')} candidate`);
-  const published = historical && packageName === ELEMENTS_PACKAGE ? releasedNamespaces : undefined;
+  const published =
+    historical && packageName === ELEMENTS_PACKAGE ? (releasedNamespaces ?? {}) : {};
   const subpaths = new Set([
     ...Object.keys(beforeModules),
     ...Object.keys(afterModules),
-    ...Object.keys(published ?? {}).filter((subpath) => subpath !== '.'),
+    ...Object.keys(published ?? {}).filter(
+      (subpath) => subpath !== '.' || subpath in beforeModules || subpath in afterModules,
+    ),
   ]);
   for (const subpath of subpaths) {
     const modulePath = [...path, subpath];
-    const publishedSymbols = published?.[subpath] ?? {};
+    const publishedSymbols = published[subpath] ?? {};
     const publishedChanges = new Map(
-      Object.entries(publishedSymbols).map(([symbol, entry]) => {
-        const candidate = afterModules[subpath]?.symbols?.[symbol];
-        return [symbol, elementsModuleRelease(subpath, symbol, entry, candidate)];
-      }),
+      Object.entries(publishedSymbols).map(([symbol, entry]) => [
+        symbol,
+        elementsModuleRelease(subpath, symbol, entry, afterModules[subpath]?.symbols?.[symbol]),
+      ]),
     );
     if (!Object.hasOwn(afterModules, subpath)) {
       addChange('major', modulePath, 'removed', packageName);
@@ -656,20 +663,41 @@ function compareModules(
           packageName === ELEMENTS_PACKAGE &&
           (subpath === './loader' || subpath === './components') &&
           (symbol === 'Components' || symbol === 'JSX');
+        const additiveInterface =
+          packageName === ELEMENTS_PACKAGE &&
+          hasCompatibleInterfaceAddition(beforeSymbols[symbol], afterSymbols[symbol]);
         const legacyClass =
           packageName === ELEMENTS_PACKAGE &&
           subpath === '.' &&
           Object.hasOwn(legacyRootSymbols, symbol);
         const versionedReference = !historical && (generatedNamespace || legacyClass);
-        const release =
-          released ??
-          (versionedReference
-            ? elementsModuleRelease(subpath, symbol, beforeSymbols[symbol], afterSymbols[symbol])
-            : 'major');
-        // Keep the historical ledger's fingerprint for compatible changes.
-        const bindingRelease =
-          (generatedNamespace && historical) || (subpath === '.' && released) ? 'major' : undefined;
-        addChange(release, symbolPath, 'signature', packageName, {
+        const historicalRootAddition =
+          historical &&
+          packageName === ELEMENTS_PACKAGE &&
+          subpath === '.' &&
+          hasCompatibleElementsClassAddition(beforeSymbols[symbol], afterSymbols[symbol]);
+        const baselineRelease =
+          additiveInterface || historicalRootAddition
+            ? 'minor'
+            : versionedReference
+              ? legacyClass &&
+                hasCompatibleClassAddition(beforeSymbols[symbol], afterSymbols[symbol])
+                ? 'minor'
+                : elementsModuleRelease(
+                    subpath,
+                    symbol,
+                    beforeSymbols[symbol],
+                    afterSymbols[symbol],
+                  )
+              : 'major';
+        // Compatible changes keep their historical ledger fingerprint.
+        // Breaking changes bind to the signature that actually shipped.
+        const bindingRelease = historical
+          ? additiveInterface && !publishedBefore
+            ? 'minor'
+            : 'major'
+          : undefined;
+        addChange(released ?? baselineRelease, symbolPath, 'signature', packageName, {
           bindingRelease,
           publishedBefore,
         });

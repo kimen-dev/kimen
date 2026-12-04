@@ -951,7 +951,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     readonly "ki-button": {
       readonly description: "A token-styled action button with native button semantics.";
       readonly events: {
-        readonly "ki-change": "Emitted after toggle activation with the new selected state.";
+        readonly "ki-change": "Emitted after a toggle commits its new selected state in default mode.";
       };
       readonly props: {
         readonly command: {
@@ -1017,7 +1017,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly toggle: {
           readonly type: "boolean";
-          readonly description: "Enables persistent press state for an action such as Bold. The native\nbutton exposes `aria-pressed` and each activation switches `selected`.\nUse the same label in both states. A toggle does not submit or reset a form.";
+          readonly description: "Enables persistent press state for an action such as Bold. The native\nbutton exposes `aria-pressed` and in default mode activation switches `selected`.\nUse the same label in both states. A toggle does not submit or reset a form.";
           readonly default: false;
         };
         readonly tone: {
@@ -1660,7 +1660,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly indeterminate: {
           readonly type: "boolean";
-          readonly description: "Presentation-only mixed state. It renders the dash mark, is forwarded to\nthe internal native input for mixed assistive-technology exposure, and\nnever changes the submitted value. Any user toggle clears it and removes\nthe reflected attribute.\nWhen NOT to use: do not submit or persist `indeterminate` as a third\nvalue; model data remains binary through `checked`.";
+          readonly description: "Presentation-only mixed state. It renders the dash mark, is forwarded to\nthe internal native input for mixed assistive-technology exposure, and\nnever changes the submitted value. A user toggle clears it and removes the\nreflected attribute in default mode.\nWhen NOT to use: do not submit or persist `indeterminate` as a third\nvalue; model data remains binary through `checked`.";
           readonly default: false;
         };
         readonly "label-hint": {

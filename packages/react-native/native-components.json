@@ -480,6 +480,10 @@
     "status": "landed",
     "exclusions": [
       {
+        "members": ["prop:controls"],
+        "reason": "The aria-controls IDREF relationship is resolved in a browser tree. React Native instead exposes the app-owned expanded state."
+      },
+      {
         "members": ["part:button", "part:label", "part:spinner"],
         "reason": "Native views have no shadow parts."
       },

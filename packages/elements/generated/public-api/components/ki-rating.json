@@ -1,6 +1,14 @@
 {
   "component": {
     "attributes": {
+      "controlled": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Let the application commit user proposals by writing `value`, for example after saving.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
+      },
       "disabled": {
         "default": "false",
         "deprecatedSince": null,
@@ -334,6 +342,14 @@
     },
     "description": "Displays a score or collects one choice on a small rating scale.",
     "events": {
+      "ki-activate": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports the committed and proposed scores on every user activation, including repeats.\nUse a repeat to request clearing, then write zero when accepted. Fires before any\nautomatic commit. Programmatic writes and form resets are silent.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ current: number; proposed: number }>"
+      },
       "ki-change": {
         "default": null,
         "deprecatedSince": null,
@@ -387,6 +403,14 @@
       }
     },
     "properties": {
+      "controlled": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Let the application commit user proposals by writing `value`, for example after saving.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
+      },
       "disabled": {
         "default": "false",
         "deprecatedSince": null,

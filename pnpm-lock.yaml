@@ -697,8 +697,8 @@ importers:
   tools/kimen-plugin:
     dependencies:
       '@nx/devkit':
-        specifier: 24.0.7
-        version: 24.0.7(nx@24.0.6)
+        specifier: 24.1.0
+        version: 24.1.0(nx@24.0.6)
 
 packages:
 
@@ -3053,8 +3053,8 @@ packages:
     peerDependencies:
       nx: '>= 23 <= 25 || ^24.0.0-0'
 
-  '@nx/devkit@24.0.7':
-    resolution: {integrity: sha512-HH9IguvOgsICb1S5pxjjmt/qTwZDjAnaNE2o6VMuke0EY4mPVtYH/eYYsp2RJ0akNqEA4FwZ3wuWxINZu2775g==}
+  '@nx/devkit@24.1.0':
+    resolution: {integrity: sha512-PTKU2Er+++6KBcNe6+RWUt/FYs6snrxRW/k8pPIv3dl6Lrp2eObdRjnq1r5zjvsjDvDJ/CYDesQ4hPgSnk9mQg==}
     peerDependencies:
       nx: '>= 23 <= 25 || ^24.0.0-0'
 
@@ -12045,7 +12045,7 @@ snapshots:
       tslib: 2.9.1
       yargs-parser: 21.1.1
 
-  '@nx/devkit@24.0.7(nx@24.0.6)':
+  '@nx/devkit@24.1.0(nx@24.0.6)':
     dependencies:
       ejs: 5.0.1
       minimatch: 11.0.8

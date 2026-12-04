@@ -115,9 +115,9 @@ export const packageContentRules = Object.freeze({
     // With the ToolCall and clipboard additions on top, the combined
     // tarball measures 1_370_453 B packed and 5_563_719 B
     // unpacked with bundled zlib. Keep 64 B above each measurement.
-    // The Textarea, Conversation List and File Card lot with #773 and #774
-    // measures 1_372_351 B packed and 5_566_785 B unpacked. Keep 64 B reserve.
-    budget: Object.freeze({ packed: 1_372_415, unpacked: 5_566_849 }),
+    // Retain the greater measured bound for each metric when merging I8
+    // with Textarea, Conversation List and File Card.
+    budget: Object.freeze({ packed: 1_372_415, unpacked: 5_568_089 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

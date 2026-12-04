@@ -242,6 +242,25 @@ test('anchor button attribute additions are MINOR and removals or renames are MA
   assert.equal(classify(baseline, createPublicApiSnapshot(surface)), 'major');
 });
 
+test('native control opt-in attributes are public even without an enumerated value', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface();
+  const sheet = './css/native-fields';
+  const target = './css/native-fields.css';
+  const tokens = surface.packages[tokensPackage];
+  tokens.exports[sheet] = publicExport(target);
+  const contract = { target, nativeControls: true, attributeValues: { 'data-ki-input': [] } };
+  tokens.stylesheets = { [sheet]: contract };
+  const baseline = createPublicApiSnapshot(surface);
+  contract.attributeValues['data-ki-field'] = [];
+  const candidate = createPublicApiSnapshot(surface);
+  assert.equal(classifyPublicApiChange({ baseline, candidate }).release, 'minor');
+  assert.equal(
+    classifyPublicApiChange({ baseline: candidate, candidate: baseline }).release,
+    'major',
+  );
+});
+
 test('[S10] a description-only delta is PATCH', async () => {
   const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
   const baseline = createPublicApiSnapshot(aSurface());
@@ -713,6 +732,165 @@ test('adding optional members to the elements loader namespaces is minor', async
   }
 });
 
+test('[S10] optional fields on exported event detail interfaces are additive', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface();
+  const entry = {
+    kinds: ['type'],
+    signature: 'interface CloseDetail {\n    reason: string;\n}',
+  };
+  surface.packages[elementsPackage].modules = {
+    './ki-dialog': {
+      target: './dist/components/ki-dialog.js',
+      declaration: './dist/components/ki-dialog.d.ts',
+      symbols: { CloseDetail: entry },
+    },
+  };
+  const baseline = createPublicApiSnapshot(surface);
+  for (const [members, release] of [
+    ['reason: string;\n    openingId?: number;', 'minor'],
+    ['reason: string;\n    openingId: number;', 'major'],
+    ['reason: boolean;\n    openingId?: number;', 'major'],
+  ]) {
+    entry.signature = `interface CloseDetail {\n    ${members}\n}`;
+    const candidate = createPublicApiSnapshot(surface);
+    assert.equal(classifyPublicApiChange({ baseline, candidate }).release, release);
+  }
+});
+
+test('[S10] bootstrap compares additive legacy class fields with their published signature', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface({ elementsVersion: '0.0.0' });
+  const signature = (members) => `export declare class KiDialog {\n    ${members}\n}`;
+  const entry = { kinds: ['type', 'value'], signature: signature('heading?: string;') };
+  surface.packages[elementsPackage].modules = {
+    '.': {
+      target: './dist/index.js',
+      declaration: './dist/index.d.ts',
+      symbols: { KiDialog: entry },
+    },
+  };
+  const baseline = createPublicApiSnapshot(surface);
+  const published = { ...entry, signature: signature('heading: string;') };
+  const releasedNamespaces = { '.': { KiDialog: published } };
+  for (const [member, release] of [
+    ['description?: string;', 'minor'],
+    ['description: string;', 'major'],
+    ['protected description?: string;', 'major'],
+  ]) {
+    entry.signature = signature(`heading: string;\n    ${member}`);
+    const candidate = createPublicApiSnapshot(surface);
+    assert.equal(
+      classifyPublicApiChange({ baseline, candidate, releasedNamespaces }).release,
+      release,
+    );
+  }
+});
+
+test('[S10] rejects a legacy class reverted to its bootstrap signature', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const bootstrap = JSON.parse(
+    readFileSync(new URL('../../changes/api/baselines/0.0.0.json', import.meta.url), 'utf8'),
+  );
+  const baseline = createPublicApiSnapshot(bootstrap.surface);
+  const releasedNamespaces = readPublishedElementsNamespaces();
+  const published = releasedNamespaces['.'].KiTextarea;
+  const legacy = bootstrap.surface.packages[elementsPackage].modules['.'].symbols.KiTextarea;
+  assert.match(published.signature, /checkValidity\(\)/u);
+  assert.doesNotMatch(legacy.signature, /checkValidity\(\)/u);
+
+  const result = classifyPublicApiChange({ baseline, candidate: baseline, releasedNamespaces });
+  assert.ok(
+    result.changes.some(
+      (change) =>
+        change.release === 'major' &&
+        change.path === 'packages.@kimen/elements.modules...symbols.KiTextarea',
+    ),
+  );
+});
+
+test('[S10] uses shipped event details for type changes and reversions to bootstrap', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const detail = (fields) => ({
+    kinds: ['type'],
+    signature: `interface CloseDetail {\n    ${fields}\n}`,
+  });
+  const original = detail('reason: string;');
+  const shipped = detail('reason: string;\n    openingId?: number;');
+  for (const subpath of ['.', './loader', './components']) {
+    const surface = aSurface({ elementsVersion: '0.0.0' });
+    const module = {
+      target: './dist/index.js',
+      declaration: './dist/index.d.ts',
+      symbols: { CloseDetail: original },
+    };
+    const elements = surface.packages[elementsPackage];
+    elements.modules = subpath === './components' ? {} : { [subpath]: module };
+    const baseline = createPublicApiSnapshot(surface);
+    const releasedNamespaces = { [subpath]: { CloseDetail: shipped } };
+    for (const [candidateDetail, expected] of [
+      [detail('reason: string;\n    openingId?: string;'), 'major'],
+      [original, 'major'],
+      [detail('reason: string;\n    openingId?: number;\n    extra?: string;'), 'minor'],
+    ]) {
+      elements.modules[subpath] = {
+        ...module,
+        symbols: { CloseDetail: candidateDetail },
+      };
+      const candidate = createPublicApiSnapshot(surface);
+      assert.equal(
+        classifyPublicApiChange({ baseline, candidate, releasedNamespaces }).release,
+        expected,
+        subpath,
+      );
+    }
+  }
+});
+
+test('[S10] reads event detail signatures from the protected release', () => {
+  const published = readPublishedElementsNamespaces();
+  assert.match(
+    published['./loader'].KiDialogCloseDetail.signature,
+    /interface KiDialogCloseDetail/u,
+  );
+});
+
+test('[S10] uses the published component shard when only a direct import changes', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface({ elementsVersion: '0.0.0' });
+  const subpath = './ki-dialog';
+  const module = {
+    target: './dist/components/ki-dialog.js',
+    declaration: './dist/components/ki-dialog.d.ts',
+    symbols: {},
+  };
+  surface.packages[elementsPackage].modules = { [subpath]: module };
+  const baseline = createPublicApiSnapshot(surface);
+  const releasedNamespaces = readPublishedElementsNamespaces();
+
+  Object.assign(module.symbols, releasedNamespaces[subpath]);
+  for (const [type, expected] of [
+    ['KiDialogCloseReason', 'minor'],
+    ['string', 'major'],
+  ]) {
+    module.symbols.KiDialogCloseDetail = {
+      kinds: ['type'],
+      signature: `interface KiDialogCloseDetail {
+    reason: ${type};
+    openingId?: number;
+}`,
+    };
+    const publishedDialogOnly = { [subpath]: releasedNamespaces[subpath] };
+    const candidate = createPublicApiSnapshot(surface);
+    assert.equal(
+      classifyPublicApiChange({ baseline, candidate, releasedNamespaces: publishedDialogOnly })
+        .release,
+      expected,
+      type,
+    );
+  }
+});
+
 test('[S10] bootstrap classifies namespace edits against the latest published signature', async () => {
   const {
     classifyPublicApiChange,
@@ -794,26 +972,34 @@ test('[S10] bootstrap classifies namespace edits against the latest published si
   assert.equal(classifyPublicApiChange({ baseline, candidate }).release, 'major');
 });
 
-test('[S10] rejects a legacy class reverted to its bootstrap signature', async () => {
+test('optional instance properties on existing elements root classes are minor additions', async () => {
   const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
-  const bootstrap = JSON.parse(
-    readFileSync(new URL('../../changes/api/baselines/0.0.0.json', import.meta.url), 'utf8'),
-  );
-  const baseline = createPublicApiSnapshot(bootstrap.surface);
-  const releasedNamespaces = readPublishedElementsNamespaces();
-  const published = releasedNamespaces['.'].KiTextarea;
-  const legacy = bootstrap.surface.packages[elementsPackage].modules['.'].symbols.KiTextarea;
-  assert.match(published.signature, /checkValidity\(\)/u);
-  assert.doesNotMatch(legacy.signature, /checkValidity\(\)/u);
+  const surface = aSurface();
+  const button = {
+    kinds: ['type', 'value'],
+    signature: 'export declare class KiButton {\n    toggle: boolean;\n}',
+  };
+  surface.packages[elementsPackage].modules = {
+    '.': {
+      target: './dist/index.js',
+      declaration: './dist/types/index.d.ts',
+      symbols: { KiButton: button },
+    },
+  };
+  const baseline = createPublicApiSnapshot(surface);
 
-  const result = classifyPublicApiChange({ baseline, candidate: baseline, releasedNamespaces });
-  assert.ok(
-    result.changes.some(
-      (change) =>
-        change.release === 'major' &&
-        change.path === 'packages.@kimen/elements.modules...symbols.KiTextarea',
-    ),
-  );
+  for (const [member, release] of [
+    ['controlled?: boolean;', 'minor'],
+    ['controlled: boolean;', 'major'],
+    ['static controlled?: boolean;', 'major'],
+    ['protected controlled?: boolean;', 'major'],
+  ]) {
+    const next = clone(surface);
+    next.packages[elementsPackage].modules['.'].symbols.KiButton.signature =
+      button.signature.replace('\n}', `\n    ${member}\n}`);
+    const changed = classifyPublicApiChange({ baseline, candidate: createPublicApiSnapshot(next) });
+    assert.equal(changed.release, release, member);
+  }
 });
 
 test('[S10] bootstrap classifies optional instance fields against the released elements class', async () => {

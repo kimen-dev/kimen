@@ -58,10 +58,11 @@ it.each(['./ki-number-input', './ki-status'])(
   },
 );
 
-it('keeps disclosure-specific code out of the production button import', async () => {
+it('ships the native expanded state without browser panel relationship code', async () => {
   const { bundleNativeEntry } = await import('./size.mjs');
   const { text } = bundleNativeEntry('./ki-button').outputFiles[0];
-  expect(text.match(/\b(?:disclosure|expanded)\b/u)?.[0]).toBeUndefined();
+  expect(text).toContain('expanded');
+  expect(text).not.toMatch(/\b(?:ariaControlsElements|aria-controls)\b/u);
 });
 
 it('bundles Toast dismissal without the Icon Button component', async () => {
