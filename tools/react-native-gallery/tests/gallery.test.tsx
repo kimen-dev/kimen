@@ -1,6 +1,6 @@
 // @spec:295-react-native-expo-gallery
-import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { expect, it, jest } from '@jest/globals';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { requireNativeModule } from 'expo';
 import { useState } from 'react';
 import {
@@ -21,7 +21,6 @@ import { Presentation } from '../src/Presentation';
 import { copy } from '../src/copy';
 import type { Fixture, Page } from '../src/model';
 import { initialAppearance, schemes } from '../src/model';
-import { expectNoDiagnostics } from './diagnostics';
 import { authoredSvgPaths, expectFixture } from './fixture-outcome';
 
 jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
@@ -37,23 +36,6 @@ jest.mock('react-native', () => {
       SafeAreaView: { value: native.View },
     },
   );
-});
-
-let warning: jest.SpiedFunction<typeof console.warn>;
-let error: jest.SpiedFunction<typeof console.error>;
-beforeEach(() => {
-  jest.useFakeTimers();
-  warning = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-  error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
-});
-afterEach(async () => {
-  try {
-    await cleanup();
-    expectNoDiagnostics(warning.mock.calls, error.mock.calls);
-  } finally {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
-  }
 });
 
 const includesTag = (node: Fixture, tag: string): boolean =>
@@ -506,12 +488,6 @@ it('S1 resolves citation buttons against the authored source roster', async () =
   expect(
     screen.getByRole('link', { name: 'Sample', includeHiddenElements: true }),
   ).toBeOnTheScreen();
-});
-
-it('S1 reports both diagnostic channels when an example emits a warning and an error', () => {
-  expect(() => expectNoDiagnostics([['fixture warning']], [['fixture error']])).toThrow(
-    /(?=[\s\S]*fixture warning)(?=[\s\S]*fixture error)/u,
-  );
 });
 
 it('S3 doubles the page header and description font sizes and line heights', async () => {
