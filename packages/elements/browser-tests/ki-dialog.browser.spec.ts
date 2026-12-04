@@ -33,6 +33,7 @@ const STYLE_ID = 'ki-dialog-browser-token-style';
 const MATERIAL3_STYLE_ID = 'ki-dialog-browser-material3-token-style';
 const browserCommands = commands as unknown as {
   emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
+  accessibilityTree: () => Promise<{ role: string; name: string; focused: boolean }[] | null>;
 };
 beforeAll(() => {
   defineCustomElement();
@@ -1207,6 +1208,34 @@ describe('ki-dialog in a real browser', () => {
     await tabTo(last, true);
   });
 
+  async function traverseMediaControls(player: HTMLMediaElement, backward: boolean): Promise<void> {
+    const focusedControl = (nodes: Awaited<ReturnType<typeof browserCommands.accessibilityTree>>) =>
+      nodes?.find(({ focused, role }) => focused && /^(button|slider|toggleButton)$/u.test(role));
+    const tree = await browserCommands.accessibilityTree();
+    const entry = focusedControl(tree);
+    let visitedControl = false;
+
+    for (let step = 0; step < 20 && activeElementDeep() === player; step++) {
+      if (!visitedControl && tree && step > 0) {
+        const control = focusedControl(await browserCommands.accessibilityTree());
+        visitedControl = Boolean(
+          control && (control.name !== entry?.name || control.role !== entry.role),
+        );
+      } else if (!visitedControl && !tree && step > 0) {
+        // Firefox and WebKit do not expose focused UA shadow nodes to the
+        // harness. A keyboard-operated play or seek is the observable witness.
+        player.pause();
+        player.currentTime = 0;
+        await userEvent.keyboard('{ArrowRight}');
+        if (player.currentTime === 0) await userEvent.keyboard(' ');
+        visitedControl = !player.paused || player.currentTime > 0;
+        player.pause();
+      }
+      await userEvent.tab({ shift: backward });
+    }
+    expect(visitedControl, 'Tab reaches an operable native media control').toBe(true);
+  }
+
   it.each(['audio', 'video'] as const)(
     'S23 traverses native %s controls on either edge in both directions',
     async (tag) => {
@@ -1223,11 +1252,12 @@ describe('ki-dialog in a real browser', () => {
           document.body,
           leading ? playerMarkup + actionMarkup : actionMarkup + playerMarkup,
         );
-        const player = requireEl(el, tag);
+        const player = el.querySelector(tag);
+        if (!player) throw new Error('Missing native player');
         const action = requireEl(el, 'button');
         await openDialog(el);
         await waitFor(
-          () => (player as HTMLMediaElement).readyState >= HTMLMediaElement.HAVE_METADATA,
+          () => player.readyState >= HTMLMediaElement.HAVE_METADATA,
           'native media controls have loaded',
         );
 
@@ -1243,14 +1273,7 @@ describe('ki-dialog in a real browser', () => {
           );
           await tabTo(player, backward);
           expect(defaultTab).toBe(true);
-          // A real Tab must reach another stop retargeted to the same player.
-          // Reaching Details here would allow a focus wrap to skip its controls.
-          await tabTo(player, backward);
-          // Engines expose different numbers of internal stops. None may
-          // send focus to the page or browser chrome before reaching Details.
-          for (let step = 0; step < 20 && activeElementDeep() === player; step++) {
-            await userEvent.tab({ shift: backward });
-          }
+          await traverseMediaControls(player, backward);
           expect(activeElementDeep()).toBe(action);
         }
         await el.close();
