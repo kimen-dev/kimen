@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import type { TextProps } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { isAuthoredControl } from './authored-interaction.js';
 import { accessibleGraphic } from './accessible-graphic.js';
 import { DescriptionFlowContext } from './description-flow.js';
@@ -82,3 +83,5 @@ export function KiDescription(props: KiDescriptionProps): ReactElement {
     </View>
   );
 }
+
+canonicalGenUiViews.set(KiDescription, 'ki-description');

@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { Platform, View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { useAnnouncement } from './activity.js';
 import { markInteractive } from './interactive-mark.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
@@ -72,3 +73,5 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
 }
 
 markInteractive(KiIconButton);
+
+canonicalGenUiViews.set(KiIconButton, 'ki-icon-button');

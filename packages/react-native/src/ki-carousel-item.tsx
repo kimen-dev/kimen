@@ -1,6 +1,7 @@
 import { use } from 'react';
 import { View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { carouselItem, CarouselItemContext } from './carousel-item-context.js';
 import { resolveKiCarouselItemProps } from './generated/ki-carousel-item.js';
 import type { KiCarouselItemProps } from './generated/ki-carousel-item.js';
@@ -45,3 +46,5 @@ export function KiCarouselItem(props: KiCarouselItemProps) {
 }
 
 Object.defineProperty(KiCarouselItem, carouselItem, { value: true });
+
+canonicalGenUiViews.set(KiCarouselItem, 'ki-carousel-item');
