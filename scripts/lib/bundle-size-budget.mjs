@@ -604,6 +604,12 @@ const SSR_REVIEW_MERGE_SHARED_DELTAS = {
   mcpServer: { gzip: 106 },
 };
 
+// The spec 309 review fixes leave MCP startup at 1,053,486 B gzip and
+// 761,185 B Brotli with bundled zlib. Keep 64 B above each measurement.
+const SSR_REVIEW_FOLLOWUP_SHARED_DELTAS = {
+  mcpServer: { gzip: 84, brotli: 125 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -659,6 +665,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
     SSR_REVIEW_MERGE_SHARED_DELTAS,
+    SSR_REVIEW_FOLLOWUP_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
