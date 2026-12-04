@@ -11,6 +11,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { afterCanceledClick } from '../../utils/after-canceled-click';
 import { preventMultiClickSelection } from '../../utils/prevent-multi-click-selection';
 import { checkboxGroupFor, checkboxGroupOptions } from '../../utils/checkbox-group-context';
 import {
@@ -398,16 +399,17 @@ export class KiCheckbox {
 
   private readonly handleClick = (event: MouseEvent): void => {
     if (this.effectiveDisabled) return;
+    const detail = { current: this.checked, proposed: !this.checked };
     if (this.controlled) {
       // Native checkbox preactivation toggles checked and clears mixed before
-      // click. Restore both now and reapply app writes after native rollback.
-      event.preventDefault();
+      // click. Restore both now and let the app write after native rollback.
       this.syncInputState();
-      requestAnimationFrame(() => {
-        this.syncInputState();
+      afterCanceledClick(event, () => {
+        this.kiActivate.emit(detail);
       });
+      return;
     }
-    this.kiActivate.emit({ current: this.checked, proposed: !this.checked });
+    this.kiActivate.emit(detail);
   };
 
   private readonly handleChange = (): void => {

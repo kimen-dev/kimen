@@ -52,6 +52,10 @@ update `indeterminate` if needed. A rejected request leaves both as they were.
 Use `onKiActivate` in React, where the proposal is `event.detail.proposed`,
 and in React Native, where the callback receives the detail directly.
 
+In controlled mode, the component cancels the native checkbox toggle before
+emitting `ki-activate`. If you accept in that listener, the checked and mixed
+states and form value update during those writes.
+
 In default mode, `ki-activate` precedes the existing `input` and `change`
 events. Controlled activations and programmatic writes send neither commit
 event. A form reset restores the initial checked state silently.

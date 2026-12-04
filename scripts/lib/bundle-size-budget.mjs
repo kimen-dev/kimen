@@ -503,6 +503,15 @@ const CONTROL_STATE_SHARED_DELTAS = {
   fullSheetPages: { button: 492, tenComponents: 494 },
 };
 
+// Lot I8 review. Menu teardown and controlled input cancellation raised
+// the shared bundles and seven component entries. Updated ceilings are
+// measured bytes plus 64, using bundled zlib.
+const CONTROL_STATE_REVIEW_SHARED_DELTAS = {
+  mcpApps: { raw: 993, gzip: 289, brotli: 110 },
+  mcpAppsForm: { raw: 91 },
+  mcpServer: { raw: 993, brotli: 136 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -547,6 +556,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
     CONTROL_STATE_SHARED_DELTAS,
+    CONTROL_STATE_REVIEW_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

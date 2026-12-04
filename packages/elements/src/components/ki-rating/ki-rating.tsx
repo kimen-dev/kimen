@@ -2,6 +2,7 @@ import '../../../icons/star.js';
 
 import { AttachInternals, Component, Element, Event, h, Prop, State, Watch } from '@stencil/core';
 import type { EventEmitter } from '@stencil/core';
+import { afterCanceledClick } from '../../utils/after-canceled-click';
 import { getKeyboardIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
 import { changedRating, ratingArtwork, ratingLabel } from './ki-rating.selection.js';
@@ -132,6 +133,7 @@ export class KiRating {
     if (normalized !== this.value) {
       this.value = normalized;
     }
+    if (this.controlled) this.syncRadioSelection();
     this.syncForm();
   }
 
@@ -158,7 +160,8 @@ export class KiRating {
     this.value = this.initialValue;
     // Reapply the live score after the browser resets native checked state.
     // Stencil can coalesce a selection and its reset into the same render.
-    requestAnimationFrame(this.syncRadioSelection);
+    if (this.controlled) this.syncRadioSelection();
+    else requestAnimationFrame(this.syncRadioSelection);
   }
 
   formDisabledCallback(disabled: boolean): void {
@@ -191,14 +194,17 @@ export class KiRating {
   private onChoiceClick = (event: MouseEvent): void => {
     if (this.unavailable || this.readonly) return;
     const radio = event.currentTarget as HTMLInputElement;
+    const detail = { current: this.value, proposed: Number(radio.value) };
     if (this.controlled) {
-      // The radio preselects before click listeners. Show the committed choice
-      // to listeners and reapply any app write after native click rollback.
-      event.preventDefault();
+      // The radio preselects before click listeners. Restore the committed
+      // choice and let the app write after native rollback.
       this.syncRadioSelection();
-      requestAnimationFrame(this.syncRadioSelection);
+      afterCanceledClick(event, () => {
+        this.kiActivate.emit(detail);
+      });
+      return;
     }
-    this.kiActivate.emit({ current: this.value, proposed: Number(radio.value) });
+    this.kiActivate.emit(detail);
   };
 
   private onChoiceChange = (event: Event): void => {

@@ -594,7 +594,7 @@ it('S16 applies the changed score without motion under reduced motion', async ()
   }
 });
 
-it('S25 S27 holds checked state and form data through rejection and retry, then resets silently', async () => {
+it('S25 holds checked state and form data through rejection and retry', async () => {
   const { rating, shadow } = await mount(
     '<form><ki-rating controlled name="quality" label="Usefulness" value="1" max="3"></ki-rating></form>',
     'Usefulness',
@@ -623,22 +623,70 @@ it('S25 S27 holds checked state and form data through rejection and retry, then 
   await userEvent.keyboard('{ArrowLeft}');
   expect(shadow.activeElement).toBe(radio('3 stars').element());
   await held();
-  expect(respond).toBeDefined();
+  await expect.poll(() => proposals.length).toBe(1);
   respond?.(false);
   await held();
 
   await radio('3 stars').click();
   await held();
+  await expect.poll(() => proposals.length).toBe(2);
   respond?.(true);
   await expect.element(radio('3 stars')).toBeChecked();
   expect(new FormData(form).get('quality')).toBe('3');
 
-  form.reset();
-  await held();
   expect(proposals).toEqual([
     { current: 1, proposed: 3 },
     { current: 1, proposed: 3 },
   ]);
+  expect(events).toEqual([]);
+});
+
+it('S25 commits the radio and form value during synchronous app acceptance', async () => {
+  const { rating, shadow } = await mount(
+    '<form><ki-rating controlled name="quality" label="Usefulness" value="1" max="3"></ki-rating></form>',
+    'Usefulness',
+  );
+  const form = formFixture();
+  const events = changes(rating);
+  const third = radio('3 stars').element() as HTMLInputElement;
+  const snapshot = () => [
+    shadow.querySelector<HTMLInputElement>('input:checked')?.value,
+    new FormData(form).get('quality'),
+  ];
+  const accepted = new Promise<ReturnType<typeof snapshot>>((resolve) => {
+    rating.addEventListener(
+      'ki-activate',
+      (event) => {
+        rating.value = (event as CustomEvent<{ proposed: number }>).detail.proposed;
+        resolve(snapshot());
+      },
+      { once: true },
+    );
+  });
+
+  third.click();
+  expect(await accepted).toEqual(['3', '3']);
+  expect(snapshot()).toEqual(['3', '3']);
+  expect(events).toEqual([]);
+});
+
+it('S27 resets the committed radio and form value immediately and silently', async () => {
+  const { rating, shadow } = await mount(
+    '<form><ki-rating controlled name="quality" label="Usefulness" value="1" max="3"></ki-rating></form>',
+    'Usefulness',
+  );
+  const form = formFixture();
+  const events = changes(rating);
+  const activated = vi.fn();
+  rating.addEventListener('ki-activate', activated);
+  rating.value = 3;
+  await expect.element(radio('3 stars')).toBeChecked();
+
+  form.reset();
+
+  expect(shadow.querySelector<HTMLInputElement>('input:checked')?.value).toBe('1');
+  expect(new FormData(form).get('quality')).toBe('1');
+  expect(activated).not.toHaveBeenCalled();
   expect(events).toEqual([]);
 });
 

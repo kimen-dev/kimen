@@ -4,7 +4,7 @@
 import '../icons/bookmark.js';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiButton } from '../dist/components/ki-button.js';
 import { defineCustomElement as defineKiIcon } from '../dist/components/ki-icon.js';
@@ -647,7 +647,7 @@ it('S35 the inline-size token fills a grid cell for both button and link', async
   });
 });
 
-it('S39 S13 keeps a controlled toggle app-owned and out of form data through retry and reset', async () => {
+it('S39 keeps a controlled toggle app-owned and out of form data through retry', async () => {
   const form = document.createElement('form');
   fixture().append(form);
   const { host, control } = await mount(
@@ -684,14 +684,33 @@ it('S39 S13 keeps a controlled toggle app-owned and out of form data through ret
   await expectSelection(host, control, true);
   expect(new FormData(form).has('bookmark')).toBe(false);
 
-  form.reset();
-  await expectSelection(host, control, true);
-  expect(new FormData(form).has('bookmark')).toBe(false);
   expect(submissions).toBe(0);
   expect(proposals).toEqual([
     { current: false, proposed: true },
     { current: false, proposed: true },
   ]);
+  expect(commits).toEqual([]);
+});
+
+it('S13 leaves the app-owned button toggle selected on form reset without events', async () => {
+  const form = document.createElement('form');
+  fixture().append(form);
+  const { host, control } = await mount(
+    'ki-button',
+    'toggle controlled name="bookmark" value="yes"',
+    form,
+  );
+  const commits = changeEvents();
+  const activated = vi.fn();
+  host.addEventListener('ki-activate', activated);
+  host.selected = true;
+  await expectSelection(host, control, true);
+
+  form.reset();
+
+  await expectSelection(host, control, true);
+  expect(new FormData(form).has('bookmark')).toBe(false);
+  expect(activated).not.toHaveBeenCalled();
   expect(commits).toEqual([]);
 });
 
