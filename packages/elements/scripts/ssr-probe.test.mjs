@@ -57,9 +57,9 @@ test('S2, S15: the CLI reports both shadow modes and comparable byte counts', {
     }
   }
 
-  assert.deepEqual(Object.keys(report.html), ['button', 'mixed', 'dialog']);
-  for (const fixture of Object.values(report.html)) {
-    assert.deepEqual(Object.keys(fixture), ['1', '20']);
+  assert.deepEqual(Object.keys(report.html), ['button', 'mixed', 'dialog', 'referenceRoute']);
+  for (const [name, fixture] of Object.entries(report.html)) {
+    assert.deepEqual(Object.keys(fixture), name === 'referenceRoute' ? ['1'] : ['1', '20']);
     for (const instance of Object.values(fixture)) {
       assertBytes(instance.plain);
       assert.deepEqual(Object.keys(instance), ['plain', 'dsd', 'scoped']);

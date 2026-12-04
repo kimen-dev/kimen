@@ -20,6 +20,7 @@ import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
 import { generateIconModules } from './generate-icons.mjs';
 import { PAGES, compressedSizes, measureScript, sizeGateEsbuild } from './page-weight.mjs';
 import { BADGE_HTML, SSR_ARTIFACT, badgeDocument, badgeRegistration } from './ssr-fixtures.ts';
+import { buildReleaseVariants } from './ssr-release-build.mjs';
 
 const exec = promisify(execFile);
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -38,6 +39,19 @@ const inputFalse = '<ki-input label="Topic" value="Kimen" disabled="false"></ki-
 const alert = '<ki-alert tone="danger" heading="Notice">Check the settings.</ki-alert>';
 const card = '<ki-card heading="Settings">Account preferences</ki-card>';
 const button = '<ki-button>Save</ki-button>';
+// The registrations and initial markup follow the same settings route as size.
+const referenceRoute = [
+  button,
+  input,
+  '<ki-select label="Region"><ki-option value="eu">Europe</ki-option></ki-select>',
+  '<ki-checkbox>Notifications</ki-checkbox>',
+  '<ki-dialog heading="Confirm">Confirm settings</ki-dialog>',
+  card,
+  '<ki-tabs><ki-tab value="general">General</ki-tab><ki-tab-panel value="general">Account</ki-tab-panel></ki-tabs>',
+  alert,
+  '<ki-toast>Settings saved</ki-toast>',
+  '<ki-table><table><thead><tr><th>Setting</th></tr></thead><tbody><tr><td>Language</td></tr></tbody></table></ki-table>',
+].join('');
 const fixtures = {
   button,
   mixed: `<section>${BADGE_HTML}${card}${input}${alert}${button}</section>`,
@@ -138,9 +152,9 @@ async function render(renderToString, html, mode) {
 
 async function measureHtml(renderToString) {
   const measurements = {};
-  for (const [name, markup] of Object.entries(fixtures)) {
+  for (const [name, markup] of Object.entries({ ...fixtures, referenceRoute })) {
     measurements[name] = {};
-    for (const count of [1, 20]) {
+    for (const count of name === 'referenceRoute' ? [1] : [1, 20]) {
       const plain = document(markup.repeat(count));
       const plainBytes = compressedSizes(plain);
       const instance = { plain: plainBytes };
@@ -231,14 +245,22 @@ async function prepareBadge(hydrateReady, renderToString) {
   return { fixture: SSR_ARTIFACT };
 }
 
-async function runProbe(prepareBrowser) {
+async function buildProbeVariants(scratch, prepareBrowser) {
+  return {
+    clientOnly: prepareBrowser ? undefined : await buildSandbox(join(scratch, 'client'), false),
+    hydrateReady: await buildSandbox(join(scratch, 'server'), true),
+  };
+}
+
+async function runProbe({ prepareBrowser, releaseBuild }) {
   const scratch = await realpath(await mkdtemp(join(tmpdir(), 'kimen-ssr-probe-')));
   try {
-    const clientOnly = prepareBrowser
-      ? undefined
-      : await buildSandbox(join(scratch, 'client'), false);
-    const hydrateReady = await buildSandbox(join(scratch, 'server'), true);
-    const serverEntry = join(hydrateReady, 'dist/hydrate/index.mjs');
+    const builds = releaseBuild
+      ? await buildReleaseVariants(workspaceRoot, scratch)
+      : await buildProbeVariants(scratch, prepareBrowser);
+    const { clientOnly, hydrateReady } = builds;
+    const hydrateDirectory = releaseBuild ? 'hydrate-measurement' : 'dist/hydrate';
+    const serverEntry = join(hydrateReady, hydrateDirectory, 'index.mjs');
     const { renderToString } = await import(pathToFileURL(serverEntry).href);
     if (clientOnly === undefined) return await prepareBadge(hydrateReady, renderToString);
     const diagnostics = await probeDiagnostics(renderToString);
@@ -250,6 +272,7 @@ async function runProbe(prepareBrowser) {
 
     return {
       schemaVersion: 1,
+      ...(releaseBuild ? { sourceCommit: builds.sourceCommit } : {}),
       environment: {
         node: process.version,
         stencil: require(join(stencilRoot, 'package.json')).version,
@@ -277,9 +300,12 @@ async function runProbe(prepareBrowser) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  if (args.length > 1 || (args.length === 1 && args[0] !== '--prepare-browser')) {
-    throw new Error('Usage: node ssr-probe.mjs [--prepare-browser]');
+  if (args.length > 1 || args.some((arg) => arg !== '--prepare-browser' && arg !== '--release')) {
+    throw new Error('Usage: node ssr-probe.mjs [--prepare-browser | --release]');
   }
-  const report = await runProbe(args[0] === '--prepare-browser');
+  const report = await runProbe({
+    prepareBrowser: args[0] === '--prepare-browser',
+    releaseBuild: args[0] === '--release',
+  });
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
 }

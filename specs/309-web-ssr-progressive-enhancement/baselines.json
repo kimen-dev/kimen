@@ -1,192 +1,580 @@
 {
-  "schemaVersion": 1,
-  "environment": {
-    "node": "v22.23.0",
-    "stencil": "4.45.5",
-    "zlib": "1.3.1-e00f703",
-    "brotli": "1.1.0"
-  },
-  "server": {
-    "esm": {
-      "raw": 1766737,
-      "gzip": 471815,
-      "brotli": 344215
-    }
-  },
-  "client": {
-    "standaloneRuntime": {
-      "withoutHydrate": {
-        "raw": 17651,
-        "gzip": 7591,
-        "brotli": 6806
-      },
-      "withHydrate": {
-        "raw": 26577,
-        "gzip": 10871,
-        "brotli": 9790
-      },
-      "delta": {
-        "raw": 8926,
-        "gzip": 3280,
-        "brotli": 2984
+  "schemaVersion": 2,
+  "probe": {
+    "schemaVersion": 1,
+    "environment": {
+      "node": "v22.23.0",
+      "stencil": "4.45.5",
+      "zlib": "1.3.1-e00f703",
+      "brotli": "1.1.0"
+    },
+    "server": {
+      "esm": {
+        "raw": 1766737,
+        "gzip": 471815,
+        "brotli": 344215
       }
     },
-    "referenceRoute": {
-      "withoutHydrate": {
-        "raw": 186866,
-        "gzip": 44026,
-        "brotli": 36758
-      },
-      "withHydrate": {
-        "raw": 195642,
-        "gzip": 47382,
-        "brotli": 39852
-      },
-      "delta": {
-        "raw": 8776,
-        "gzip": 3356,
-        "brotli": 3094
-      }
-    }
-  },
-  "html": {
-    "button": {
-      "1": {
-        "plain": {
-          "raw": 137,
-          "gzip": 125,
-          "brotli": 75
+    "client": {
+      "standaloneRuntime": {
+        "withoutHydrate": {
+          "raw": 17651,
+          "gzip": 7591,
+          "brotli": 6806
         },
-        "dsd": {
-          "bytes": {
-            "raw": 29411,
-            "gzip": 3794,
-            "brotli": 3095
-          },
-          "delta": {
-            "raw": 29274,
-            "gzip": 3669,
-            "brotli": 3020
-          },
-          "styleBytes": 28583,
-          "diagnostics": []
+        "withHydrate": {
+          "raw": 26577,
+          "gzip": 10871,
+          "brotli": 9790
         },
-        "scoped": {
-          "bytes": {
-            "raw": 35148,
-            "gzip": 4258,
-            "brotli": 3458
-          },
-          "delta": {
-            "raw": 35011,
-            "gzip": 4133,
-            "brotli": 3383
-          },
-          "styleBytes": 34445,
-          "diagnostics": []
+        "delta": {
+          "raw": 8926,
+          "gzip": 3280,
+          "brotli": 2984
         }
       },
-      "20": {
-        "plain": {
-          "raw": 650,
-          "gzip": 132,
-          "brotli": 77
+      "referenceRoute": {
+        "withoutHydrate": {
+          "raw": 186866,
+          "gzip": 44026,
+          "brotli": 36758
         },
-        "dsd": {
-          "bytes": {
-            "raw": 585237,
-            "gzip": 8871,
-            "brotli": 3387
-          },
-          "delta": {
-            "raw": 584587,
-            "gzip": 8739,
-            "brotli": 3310
-          },
-          "styleBytes": 571660,
-          "diagnostics": []
+        "withHydrate": {
+          "raw": 195642,
+          "gzip": 47382,
+          "brotli": 39852
         },
-        "scoped": {
-          "bytes": {
-            "raw": 44849,
-            "gzip": 4956,
-            "brotli": 3819
-          },
-          "delta": {
-            "raw": 44199,
-            "gzip": 4824,
-            "brotli": 3742
-          },
-          "styleBytes": 34445,
-          "diagnostics": []
+        "delta": {
+          "raw": 8776,
+          "gzip": 3356,
+          "brotli": 3094
         }
       }
     },
-    "mixed": {
-      "1": {
-        "plain": {
-          "raw": 374,
-          "gzip": 249,
-          "brotli": 159
+    "html": {
+      "button": {
+        "1": {
+          "plain": {
+            "raw": 137,
+            "gzip": 125,
+            "brotli": 75
+          },
+          "dsd": {
+            "bytes": {
+              "raw": 29411,
+              "gzip": 3794,
+              "brotli": 3095
+            },
+            "delta": {
+              "raw": 29274,
+              "gzip": 3669,
+              "brotli": 3020
+            },
+            "styleBytes": 28583,
+            "diagnostics": []
+          },
+          "scoped": {
+            "bytes": {
+              "raw": 35148,
+              "gzip": 4258,
+              "brotli": 3458
+            },
+            "delta": {
+              "raw": 35011,
+              "gzip": 4133,
+              "brotli": 3383
+            },
+            "styleBytes": 34445,
+            "diagnostics": []
+          }
         },
+        "20": {
+          "plain": {
+            "raw": 650,
+            "gzip": 132,
+            "brotli": 77
+          },
+          "dsd": {
+            "bytes": {
+              "raw": 585237,
+              "gzip": 8871,
+              "brotli": 3387
+            },
+            "delta": {
+              "raw": 584587,
+              "gzip": 8739,
+              "brotli": 3310
+            },
+            "styleBytes": 571660,
+            "diagnostics": []
+          },
+          "scoped": {
+            "bytes": {
+              "raw": 44849,
+              "gzip": 4956,
+              "brotli": 3819
+            },
+            "delta": {
+              "raw": 44199,
+              "gzip": 4824,
+              "brotli": 3742
+            },
+            "styleBytes": 34445,
+            "diagnostics": []
+          }
+        }
+      },
+      "mixed": {
+        "1": {
+          "plain": {
+            "raw": 374,
+            "gzip": 249,
+            "brotli": 159
+          },
+          "dsd": {
+            "bytes": {
+              "raw": 65511,
+              "gzip": 9467,
+              "brotli": 7823
+            },
+            "delta": {
+              "raw": 65137,
+              "gzip": 9218,
+              "brotli": 7664
+            },
+            "styleBytes": 61009,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "ReferenceError: MutationObserver is not defined",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 1
+              }
+            ]
+          },
+          "scoped": {
+            "bytes": {
+              "raw": 77954,
+              "gzip": 10828,
+              "brotli": 8910
+            },
+            "delta": {
+              "raw": 77580,
+              "gzip": 10579,
+              "brotli": 8751
+            },
+            "styleBytes": 73956,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "ReferenceError: MutationObserver is not defined",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "Flattening is not supported for Stencil non-shadow slots.",
+                "count": 5
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 1
+              }
+            ]
+          }
+        },
+        "20": {
+          "plain": {
+            "raw": 5390,
+            "gzip": 290,
+            "brotli": 169
+          },
+          "dsd": {
+            "bytes": {
+              "raw": 1308005,
+              "gzip": 173315,
+              "brotli": 9479
+            },
+            "delta": {
+              "raw": 1302615,
+              "gzip": 173025,
+              "brotli": 9310
+            },
+            "styleBytes": 1220180,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "ReferenceError: MutationObserver is not defined",
+                "count": 20
+              },
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 20
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 20
+              }
+            ]
+          },
+          "scoped": {
+            "bytes": {
+              "raw": 147926,
+              "gzip": 15500,
+              "brotli": 10617
+            },
+            "delta": {
+              "raw": 142536,
+              "gzip": 15210,
+              "brotli": 10448
+            },
+            "styleBytes": 73956,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "ReferenceError: MutationObserver is not defined",
+                "count": 20
+              },
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 20
+              },
+              {
+                "level": "error",
+                "messageText": "Flattening is not supported for Stencil non-shadow slots.",
+                "count": 100
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 20
+              }
+            ]
+          }
+        }
+      },
+      "dialog": {
+        "1": {
+          "plain": {
+            "raw": 302,
+            "gzip": 214,
+            "brotli": 143
+          },
+          "dsd": {
+            "bytes": {
+              "raw": 65286,
+              "gzip": 9494,
+              "brotli": 7915
+            },
+            "delta": {
+              "raw": 64984,
+              "gzip": 9280,
+              "brotli": 7772
+            },
+            "styleBytes": 61160,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 1
+              }
+            ]
+          },
+          "scoped": {
+            "bytes": {
+              "raw": 77726,
+              "gzip": 10827,
+              "brotli": 9076
+            },
+            "delta": {
+              "raw": 77424,
+              "gzip": 10613,
+              "brotli": 8933
+            },
+            "styleBytes": 73936,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 1
+              }
+            ]
+          }
+        },
+        "20": {
+          "plain": {
+            "raw": 3950,
+            "gzip": 243,
+            "brotli": 140
+          },
+          "dsd": {
+            "bytes": {
+              "raw": 1302737,
+              "gzip": 175867,
+              "brotli": 9324
+            },
+            "delta": {
+              "raw": 1298787,
+              "gzip": 175624,
+              "brotli": 9184
+            },
+            "styleBytes": 1223200,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 20
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 20
+              }
+            ]
+          },
+          "scoped": {
+            "bytes": {
+              "raw": 143314,
+              "gzip": 14943,
+              "brotli": 10420
+            },
+            "delta": {
+              "raw": 139364,
+              "gzip": 14700,
+              "brotli": 10280
+            },
+            "styleBytes": 73936,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 20
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 20
+              }
+            ]
+          }
+        }
+      },
+      "referenceRoute": {
+        "1": {
+          "plain": {
+            "raw": 752,
+            "gzip": 379,
+            "brotli": 264
+          },
+          "dsd": {
+            "bytes": {
+              "raw": 138210,
+              "gzip": 18668,
+              "brotli": 13424
+            },
+            "delta": {
+              "raw": 137458,
+              "gzip": 18289,
+              "brotli": 13160
+            },
+            "styleBytes": 127108,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "ReferenceError: MutationObserver is not defined",
+                "count": 4
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: t.adoptedStyleSheets is not iterable",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 3
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 2
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: t.toggleAttribute is not a function",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "Error: Syntax error, unrecognized expression: unsupported pseudo: hover",
+                "count": 1
+              }
+            ]
+          },
+          "scoped": {
+            "bytes": {
+              "raw": 166650,
+              "gzip": 21350,
+              "brotli": 15824
+            },
+            "delta": {
+              "raw": 165898,
+              "gzip": 20971,
+              "brotli": 15560
+            },
+            "styleBytes": 156544,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "ReferenceError: MutationObserver is not defined",
+                "count": 3
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: t.adoptedStyleSheets is not iterable",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 3
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 2
+              },
+              {
+                "level": "error",
+                "messageText": "Flattening is not supported for Stencil non-shadow slots.",
+                "count": 5
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: t.toggleAttribute is not a function",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "Error: Syntax error, unrecognized expression: unsupported pseudo: hover",
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    "diagnostics": {
+      "badge": {
         "dsd": {
-          "bytes": {
-            "raw": 65511,
-            "gzip": 9467,
-            "brotli": 7823
-          },
-          "delta": {
-            "raw": 65137,
-            "gzip": 9218,
-            "brotli": 7664
-          },
-          "styleBytes": 61009,
+          "diagnostics": [],
+          "content": {
+            "host": true,
+            "slottedText": true,
+            "styles": true,
+            "representation": "dsd"
+          }
+        },
+        "scoped": {
+          "diagnostics": [],
+          "content": {
+            "host": true,
+            "slottedText": true,
+            "styles": true,
+            "representation": "scoped"
+          }
+        }
+      },
+      "mutationObserver": {
+        "dsd": {
+          "observed": true,
           "diagnostics": [
             {
               "level": "error",
               "messageText": "ReferenceError: MutationObserver is not defined",
-              "count": 1
-            },
-            {
-              "level": "error",
-              "messageText": "Error: At present jQuery does not support the :scope selector.",
-              "count": 1
-            },
-            {
-              "level": "error",
-              "messageText": "TypeError: this.input?.setCustomValidity is not a function",
               "count": 1
             }
           ]
         },
         "scoped": {
-          "bytes": {
-            "raw": 77954,
-            "gzip": 10828,
-            "brotli": 8910
-          },
-          "delta": {
-            "raw": 77580,
-            "gzip": 10579,
-            "brotli": 8751
-          },
-          "styleBytes": 73956,
+          "observed": true,
           "diagnostics": [
             {
               "level": "error",
               "messageText": "ReferenceError: MutationObserver is not defined",
-              "count": 1
-            },
-            {
-              "level": "error",
-              "messageText": "Error: At present jQuery does not support the :scope selector.",
               "count": 1
             },
             {
               "level": "error",
               "messageText": "Flattening is not supported for Stencil non-shadow slots.",
               "count": 5
-            },
+            }
+          ]
+        }
+      },
+      "scopeSelector": {
+        "dsd": {
+          "observed": true,
+          "diagnostics": [
+            {
+              "level": "error",
+              "messageText": "Error: At present jQuery does not support the :scope selector.",
+              "count": 1
+            }
+          ]
+        },
+        "scoped": {
+          "observed": true,
+          "diagnostics": [
+            {
+              "level": "error",
+              "messageText": "Error: At present jQuery does not support the :scope selector.",
+              "count": 1
+            }
+          ]
+        }
+      },
+      "setCustomValidity": {
+        "dsd": {
+          "observed": true,
+          "diagnostics": [
+            {
+              "level": "error",
+              "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+              "count": 1
+            }
+          ]
+        },
+        "scoped": {
+          "observed": true,
+          "diagnostics": [
             {
               "level": "error",
               "messageText": "TypeError: this.input?.setCustomValidity is not a function",
@@ -195,104 +583,598 @@
           ]
         }
       },
-      "20": {
-        "plain": {
-          "raw": 5390,
-          "gzip": 290,
-          "brotli": 169
-        },
+      "disabledFalse": {
         "dsd": {
-          "bytes": {
-            "raw": 1308005,
-            "gzip": 173315,
-            "brotli": 9479
-          },
-          "delta": {
-            "raw": 1302615,
-            "gzip": 173025,
-            "brotli": 9310
-          },
-          "styleBytes": 1220180,
+          "absentAttributeDisabled": false,
+          "falseAttributeDisabled": true,
           "diagnostics": [
             {
               "level": "error",
-              "messageText": "ReferenceError: MutationObserver is not defined",
-              "count": 20
-            },
-            {
-              "level": "error",
-              "messageText": "Error: At present jQuery does not support the :scope selector.",
-              "count": 20
-            },
-            {
-              "level": "error",
               "messageText": "TypeError: this.input?.setCustomValidity is not a function",
-              "count": 20
+              "count": 1
             }
           ]
         },
         "scoped": {
-          "bytes": {
-            "raw": 147926,
-            "gzip": 15500,
-            "brotli": 10617
+          "absentAttributeDisabled": false,
+          "falseAttributeDisabled": true,
+          "diagnostics": [
+            {
+              "level": "error",
+              "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+              "count": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "releaseBuild": {
+    "schemaVersion": 1,
+    "sourceCommit": "5bf8b3ea940d7f316a78d8e1c4b9394c36e1edc0",
+    "environment": {
+      "node": "v22.23.0",
+      "stencil": "4.45.5",
+      "zlib": "1.3.1-e00f703",
+      "brotli": "1.1.0"
+    },
+    "server": {
+      "esm": {
+        "raw": 1825991,
+        "gzip": 481761,
+        "brotli": 353607
+      }
+    },
+    "client": {
+      "standaloneRuntime": {
+        "withoutHydrate": {
+          "raw": 20443,
+          "gzip": 8185,
+          "brotli": 7354
+        },
+        "withHydrate": {
+          "raw": 30377,
+          "gzip": 11635,
+          "brotli": 10474
+        },
+        "delta": {
+          "raw": 9934,
+          "gzip": 3450,
+          "brotli": 3120
+        }
+      },
+      "referenceRoute": {
+        "withoutHydrate": {
+          "raw": 188718,
+          "gzip": 44420,
+          "brotli": 37187
+        },
+        "withHydrate": {
+          "raw": 197691,
+          "gzip": 47847,
+          "brotli": 40262
+        },
+        "delta": {
+          "raw": 8973,
+          "gzip": 3427,
+          "brotli": 3075
+        }
+      }
+    },
+    "html": {
+      "button": {
+        "1": {
+          "plain": {
+            "raw": 137,
+            "gzip": 125,
+            "brotli": 75
           },
-          "delta": {
-            "raw": 142536,
-            "gzip": 15210,
-            "brotli": 10448
+          "dsd": {
+            "bytes": {
+              "raw": 29411,
+              "gzip": 3794,
+              "brotli": 3095
+            },
+            "delta": {
+              "raw": 29274,
+              "gzip": 3669,
+              "brotli": 3020
+            },
+            "styleBytes": 28583,
+            "diagnostics": []
           },
-          "styleBytes": 73956,
+          "scoped": {
+            "bytes": {
+              "raw": 35148,
+              "gzip": 4258,
+              "brotli": 3458
+            },
+            "delta": {
+              "raw": 35011,
+              "gzip": 4133,
+              "brotli": 3383
+            },
+            "styleBytes": 34445,
+            "diagnostics": []
+          }
+        },
+        "20": {
+          "plain": {
+            "raw": 650,
+            "gzip": 132,
+            "brotli": 77
+          },
+          "dsd": {
+            "bytes": {
+              "raw": 585237,
+              "gzip": 8871,
+              "brotli": 3387
+            },
+            "delta": {
+              "raw": 584587,
+              "gzip": 8739,
+              "brotli": 3310
+            },
+            "styleBytes": 571660,
+            "diagnostics": []
+          },
+          "scoped": {
+            "bytes": {
+              "raw": 44849,
+              "gzip": 4956,
+              "brotli": 3819
+            },
+            "delta": {
+              "raw": 44199,
+              "gzip": 4824,
+              "brotli": 3742
+            },
+            "styleBytes": 34445,
+            "diagnostics": []
+          }
+        }
+      },
+      "mixed": {
+        "1": {
+          "plain": {
+            "raw": 374,
+            "gzip": 249,
+            "brotli": 159
+          },
+          "dsd": {
+            "bytes": {
+              "raw": 65511,
+              "gzip": 9467,
+              "brotli": 7823
+            },
+            "delta": {
+              "raw": 65137,
+              "gzip": 9218,
+              "brotli": 7664
+            },
+            "styleBytes": 61009,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "ReferenceError: MutationObserver is not defined",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 1
+              }
+            ]
+          },
+          "scoped": {
+            "bytes": {
+              "raw": 77954,
+              "gzip": 10828,
+              "brotli": 8910
+            },
+            "delta": {
+              "raw": 77580,
+              "gzip": 10579,
+              "brotli": 8751
+            },
+            "styleBytes": 73956,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "ReferenceError: MutationObserver is not defined",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "Flattening is not supported for Stencil non-shadow slots.",
+                "count": 5
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 1
+              }
+            ]
+          }
+        },
+        "20": {
+          "plain": {
+            "raw": 5390,
+            "gzip": 290,
+            "brotli": 169
+          },
+          "dsd": {
+            "bytes": {
+              "raw": 1308005,
+              "gzip": 173315,
+              "brotli": 9479
+            },
+            "delta": {
+              "raw": 1302615,
+              "gzip": 173025,
+              "brotli": 9310
+            },
+            "styleBytes": 1220180,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "ReferenceError: MutationObserver is not defined",
+                "count": 20
+              },
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 20
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 20
+              }
+            ]
+          },
+          "scoped": {
+            "bytes": {
+              "raw": 147926,
+              "gzip": 15500,
+              "brotli": 10617
+            },
+            "delta": {
+              "raw": 142536,
+              "gzip": 15210,
+              "brotli": 10448
+            },
+            "styleBytes": 73956,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "ReferenceError: MutationObserver is not defined",
+                "count": 20
+              },
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 20
+              },
+              {
+                "level": "error",
+                "messageText": "Flattening is not supported for Stencil non-shadow slots.",
+                "count": 100
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 20
+              }
+            ]
+          }
+        }
+      },
+      "dialog": {
+        "1": {
+          "plain": {
+            "raw": 302,
+            "gzip": 214,
+            "brotli": 143
+          },
+          "dsd": {
+            "bytes": {
+              "raw": 65286,
+              "gzip": 9494,
+              "brotli": 7915
+            },
+            "delta": {
+              "raw": 64984,
+              "gzip": 9280,
+              "brotli": 7772
+            },
+            "styleBytes": 61160,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 1
+              }
+            ]
+          },
+          "scoped": {
+            "bytes": {
+              "raw": 77726,
+              "gzip": 10827,
+              "brotli": 9076
+            },
+            "delta": {
+              "raw": 77424,
+              "gzip": 10613,
+              "brotli": 8933
+            },
+            "styleBytes": 73936,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 1
+              }
+            ]
+          }
+        },
+        "20": {
+          "plain": {
+            "raw": 3950,
+            "gzip": 243,
+            "brotli": 140
+          },
+          "dsd": {
+            "bytes": {
+              "raw": 1302737,
+              "gzip": 175867,
+              "brotli": 9324
+            },
+            "delta": {
+              "raw": 1298787,
+              "gzip": 175624,
+              "brotli": 9184
+            },
+            "styleBytes": 1223200,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 20
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 20
+              }
+            ]
+          },
+          "scoped": {
+            "bytes": {
+              "raw": 143314,
+              "gzip": 14943,
+              "brotli": 10420
+            },
+            "delta": {
+              "raw": 139364,
+              "gzip": 14700,
+              "brotli": 10280
+            },
+            "styleBytes": 73936,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 20
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 20
+              }
+            ]
+          }
+        }
+      },
+      "referenceRoute": {
+        "1": {
+          "plain": {
+            "raw": 752,
+            "gzip": 379,
+            "brotli": 264
+          },
+          "dsd": {
+            "bytes": {
+              "raw": 138210,
+              "gzip": 18668,
+              "brotli": 13424
+            },
+            "delta": {
+              "raw": 137458,
+              "gzip": 18289,
+              "brotli": 13160
+            },
+            "styleBytes": 127108,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "ReferenceError: MutationObserver is not defined",
+                "count": 4
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: t.adoptedStyleSheets is not iterable",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 3
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 2
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: t.toggleAttribute is not a function",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "Error: Syntax error, unrecognized expression: unsupported pseudo: hover",
+                "count": 1
+              }
+            ]
+          },
+          "scoped": {
+            "bytes": {
+              "raw": 166650,
+              "gzip": 21350,
+              "brotli": 15824
+            },
+            "delta": {
+              "raw": 165898,
+              "gzip": 20971,
+              "brotli": 15560
+            },
+            "styleBytes": 156544,
+            "diagnostics": [
+              {
+                "level": "error",
+                "messageText": "ReferenceError: MutationObserver is not defined",
+                "count": 3
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: t.adoptedStyleSheets is not iterable",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "Error: At present jQuery does not support the :scope selector.",
+                "count": 3
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: this.input?.setCustomValidity is not a function",
+                "count": 2
+              },
+              {
+                "level": "error",
+                "messageText": "Flattening is not supported for Stencil non-shadow slots.",
+                "count": 5
+              },
+              {
+                "level": "error",
+                "messageText": "TypeError: t.toggleAttribute is not a function",
+                "count": 1
+              },
+              {
+                "level": "error",
+                "messageText": "Error: Syntax error, unrecognized expression: unsupported pseudo: hover",
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    "diagnostics": {
+      "badge": {
+        "dsd": {
+          "diagnostics": [],
+          "content": {
+            "host": true,
+            "slottedText": true,
+            "styles": true,
+            "representation": "dsd"
+          }
+        },
+        "scoped": {
+          "diagnostics": [],
+          "content": {
+            "host": true,
+            "slottedText": true,
+            "styles": true,
+            "representation": "scoped"
+          }
+        }
+      },
+      "mutationObserver": {
+        "dsd": {
+          "observed": true,
           "diagnostics": [
             {
               "level": "error",
               "messageText": "ReferenceError: MutationObserver is not defined",
-              "count": 20
-            },
+              "count": 1
+            }
+          ]
+        },
+        "scoped": {
+          "observed": true,
+          "diagnostics": [
             {
               "level": "error",
-              "messageText": "Error: At present jQuery does not support the :scope selector.",
-              "count": 20
+              "messageText": "ReferenceError: MutationObserver is not defined",
+              "count": 1
             },
             {
               "level": "error",
               "messageText": "Flattening is not supported for Stencil non-shadow slots.",
-              "count": 100
-            },
-            {
-              "level": "error",
-              "messageText": "TypeError: this.input?.setCustomValidity is not a function",
-              "count": 20
+              "count": 5
             }
           ]
         }
-      }
-    },
-    "dialog": {
-      "1": {
-        "plain": {
-          "raw": 302,
-          "gzip": 214,
-          "brotli": 143
-        },
+      },
+      "scopeSelector": {
         "dsd": {
-          "bytes": {
-            "raw": 65286,
-            "gzip": 9494,
-            "brotli": 7915
-          },
-          "delta": {
-            "raw": 64984,
-            "gzip": 9280,
-            "brotli": 7772
-          },
-          "styleBytes": 61160,
+          "observed": true,
           "diagnostics": [
             {
               "level": "error",
               "messageText": "Error: At present jQuery does not support the :scope selector.",
               "count": 1
-            },
+            }
+          ]
+        },
+        "scoped": {
+          "observed": true,
+          "diagnostics": [
+            {
+              "level": "error",
+              "messageText": "Error: At present jQuery does not support the :scope selector.",
+              "count": 1
+            }
+          ]
+        }
+      },
+      "setCustomValidity": {
+        "dsd": {
+          "observed": true,
+          "diagnostics": [
             {
               "level": "error",
               "messageText": "TypeError: this.input?.setCustomValidity is not a function",
@@ -301,23 +1183,8 @@
           ]
         },
         "scoped": {
-          "bytes": {
-            "raw": 77726,
-            "gzip": 10827,
-            "brotli": 9076
-          },
-          "delta": {
-            "raw": 77424,
-            "gzip": 10613,
-            "brotli": 8933
-          },
-          "styleBytes": 73936,
+          "observed": true,
           "diagnostics": [
-            {
-              "level": "error",
-              "messageText": "Error: At present jQuery does not support the :scope selector.",
-              "count": 1
-            },
             {
               "level": "error",
               "messageText": "TypeError: this.input?.setCustomValidity is not a function",
@@ -326,192 +1193,42 @@
           ]
         }
       },
-      "20": {
-        "plain": {
-          "raw": 3950,
-          "gzip": 243,
-          "brotli": 140
-        },
+      "disabledFalse": {
         "dsd": {
-          "bytes": {
-            "raw": 1302737,
-            "gzip": 175867,
-            "brotli": 9324
-          },
-          "delta": {
-            "raw": 1298787,
-            "gzip": 175624,
-            "brotli": 9184
-          },
-          "styleBytes": 1223200,
+          "absentAttributeDisabled": false,
+          "falseAttributeDisabled": true,
           "diagnostics": [
             {
               "level": "error",
-              "messageText": "Error: At present jQuery does not support the :scope selector.",
-              "count": 20
-            },
-            {
-              "level": "error",
               "messageText": "TypeError: this.input?.setCustomValidity is not a function",
-              "count": 20
+              "count": 1
             }
           ]
         },
         "scoped": {
-          "bytes": {
-            "raw": 143314,
-            "gzip": 14943,
-            "brotli": 10420
-          },
-          "delta": {
-            "raw": 139364,
-            "gzip": 14700,
-            "brotli": 10280
-          },
-          "styleBytes": 73936,
+          "absentAttributeDisabled": false,
+          "falseAttributeDisabled": true,
           "diagnostics": [
             {
               "level": "error",
-              "messageText": "Error: At present jQuery does not support the :scope selector.",
-              "count": 20
-            },
-            {
-              "level": "error",
               "messageText": "TypeError: this.input?.setCustomValidity is not a function",
-              "count": 20
+              "count": 1
             }
           ]
         }
-      }
-    }
-  },
-  "diagnostics": {
-    "badge": {
-      "dsd": {
-        "diagnostics": [],
-        "content": {
-          "host": true,
-          "slottedText": true,
-          "styles": true,
-          "representation": "dsd"
-        }
-      },
-      "scoped": {
-        "diagnostics": [],
-        "content": {
-          "host": true,
-          "slottedText": true,
-          "styles": true,
-          "representation": "scoped"
-        }
-      }
-    },
-    "mutationObserver": {
-      "dsd": {
-        "observed": true,
-        "diagnostics": [
-          {
-            "level": "error",
-            "messageText": "ReferenceError: MutationObserver is not defined",
-            "count": 1
-          }
-        ]
-      },
-      "scoped": {
-        "observed": true,
-        "diagnostics": [
-          {
-            "level": "error",
-            "messageText": "ReferenceError: MutationObserver is not defined",
-            "count": 1
-          },
-          {
-            "level": "error",
-            "messageText": "Flattening is not supported for Stencil non-shadow slots.",
-            "count": 5
-          }
-        ]
-      }
-    },
-    "scopeSelector": {
-      "dsd": {
-        "observed": true,
-        "diagnostics": [
-          {
-            "level": "error",
-            "messageText": "Error: At present jQuery does not support the :scope selector.",
-            "count": 1
-          }
-        ]
-      },
-      "scoped": {
-        "observed": true,
-        "diagnostics": [
-          {
-            "level": "error",
-            "messageText": "Error: At present jQuery does not support the :scope selector.",
-            "count": 1
-          }
-        ]
-      }
-    },
-    "setCustomValidity": {
-      "dsd": {
-        "observed": true,
-        "diagnostics": [
-          {
-            "level": "error",
-            "messageText": "TypeError: this.input?.setCustomValidity is not a function",
-            "count": 1
-          }
-        ]
-      },
-      "scoped": {
-        "observed": true,
-        "diagnostics": [
-          {
-            "level": "error",
-            "messageText": "TypeError: this.input?.setCustomValidity is not a function",
-            "count": 1
-          }
-        ]
-      }
-    },
-    "disabledFalse": {
-      "dsd": {
-        "absentAttributeDisabled": false,
-        "falseAttributeDisabled": true,
-        "diagnostics": [
-          {
-            "level": "error",
-            "messageText": "TypeError: this.input?.setCustomValidity is not a function",
-            "count": 1
-          }
-        ]
-      },
-      "scoped": {
-        "absentAttributeDisabled": false,
-        "falseAttributeDisabled": true,
-        "diagnostics": [
-          {
-            "level": "error",
-            "messageText": "TypeError: this.input?.setCustomValidity is not a function",
-            "count": 1
-          }
-        ]
       }
     }
   },
   "measurement": {
-    "sourceCommit": "1a3dd782",
-    "command": "PATH=$HOME/.local/bin:$PATH node packages/elements/scripts/ssr-probe.mjs",
+    "probeCommand": "PATH=$HOME/.local/bin:$PATH node packages/elements/scripts/ssr-probe.mjs",
+    "releaseBuildCommand": "With Node 26.5.0 on PATH: $HOME/.local/bin/node packages/elements/scripts/ssr-probe.mjs --release",
     "compression": {
       "gzipLevel": 9,
       "brotliQuality": 11,
       "units": "bytes"
     },
-    "referenceRoute": "Elements size gate tenComponents fixture, JavaScript only",
-    "htmlComparison": "Complete serialized documents over identical plain hosts. Token CSS is excluded. Rows with diagnostics measure partial output."
+    "referenceRoute": "Elements size gate tenComponents fixture. JavaScript and complete HTML are measured separately.",
+    "htmlComparison": "Complete serialized documents over identical plain hosts. Token CSS is excluded. Rows with diagnostics measure partial output. Use the complete release route after diagnostics are resolved to enforce the proposed 5% growth ceiling."
   },
   "needsFounderApproval": {
     "status": "Proposed by the lead under delegation. Founder approval is pending.",
@@ -527,8 +1244,12 @@
     },
     "twentyButtonAddedRawHtmlTripwireBytes": 524288,
     "observations": {
-      "serverWithinProposedCeilings": true,
-      "referenceRouteClientBrotliBytesOver": 22,
+      "serverEsmBytesOver": {
+        "raw": 25991,
+        "gzip": 1761,
+        "brotli": 3607
+      },
+      "referenceRouteClientBrotliBytesOver": 3,
       "twentyButtonDsdRawHtmlBytesOver": 60299
     }
   }
