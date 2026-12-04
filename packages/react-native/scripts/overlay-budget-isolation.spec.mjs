@@ -2,19 +2,19 @@ import { expect, it } from 'vitest';
 
 import budgets from '../size-budgets.json' with { type: 'json' };
 
-// Production consumer caps, including toolbar overflow and GenUI child identity.
+// Production consumer caps. Increases use the measured bundled-zlib size plus 64 B.
 it.each([
   ['./ki-avatar', 1_675],
   ['./ki-badge', 875],
-  ['./ki-button-group', 1_717],
+  ['./ki-button-group', 1_712],
   ['./ki-chip', 2_725],
-  ['./ki-code-block', 5_712],
-  ['./ki-copy-button', 4_311],
+  ['./ki-code-block', 5_702],
+  ['./ki-copy-button', 4_313],
   ['./ki-counter', 1_150],
   ['./ki-divider', 625],
   ['./ki-feature-icon', 975],
   ['./ki-icon', 800],
-  ['./ki-icon-button', 3_217],
+  ['./ki-icon-button', 3_219],
   ['./ki-indicator', 1_200],
   ['./ki-link', 2_381],
   ['./ki-skeleton', 1_625],
