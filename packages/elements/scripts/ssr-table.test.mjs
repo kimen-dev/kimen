@@ -1,6 +1,7 @@
 // @spec:309-web-ssr-progressive-enhancement
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFile } from 'node:fs/promises';
 import { createFragment } from '@stencil/core/mock-doc';
 import { renderToString } from '../dist/hydrate/index.mjs';
 import { referenceRoute } from './ssr-markup.mjs';
@@ -23,4 +24,12 @@ test('S16: native table rows remain visible and styled in a document and a fragm
     { fullDocument: false },
   );
   assert.equal(createFragment(html).querySelector('table')?.hasAttribute('hidden'), true);
+});
+
+test('S16: serving a native table adds no light-DOM slot relocation runtime to client bundles', async () => {
+  const runtime = await readFile(
+    new URL('../dist/components/stencil-client.js', import.meta.url),
+    'utf8',
+  );
+  assert.ok(!/\bslotRelocation:\s*true/u.test(runtime));
 });

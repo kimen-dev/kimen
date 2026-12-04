@@ -4,23 +4,27 @@ import { lightTableCss, tagSheets } from './token-sheets.mjs';
 export { serializeProperty } from './renderer.mjs';
 
 export async function renderToString(html, options) {
-  const result = await stencilRender(
-    html,
-    options?.fullDocument === false
-      ? {
-          ...options,
-          async afterHydrate(document) {
-            await options.afterHydrate?.(document);
-            const table = document.querySelector('ki-table');
-            if (!table) return;
-            const style = document.createElement('style');
-            style.setAttribute('data-ki-ssr-table', '');
-            style.textContent = lightTableCss;
-            table.prepend(style);
-          },
-        }
-      : options,
-  );
+  const visibleTables = [];
+  const result = await stencilRender(html, {
+    ...options,
+    async beforeHydrate(document) {
+      await options?.beforeHydrate?.(document);
+      visibleTables.push(...document.querySelectorAll('ki-table > table:not([hidden])'));
+    },
+    async afterHydrate(document) {
+      // The light-DOM table has no virtual children. Stencil hides its authored
+      // table during SSR, so restore the visibility captured before rendering.
+      for (const table of visibleTables) table.removeAttribute('hidden');
+      await options?.afterHydrate?.(document);
+      if (options?.fullDocument !== false) return;
+      const table = document.querySelector('ki-table');
+      if (!table) return;
+      const style = document.createElement('style');
+      style.setAttribute('data-ki-ssr-table', '');
+      style.textContent = lightTableCss;
+      table.prepend(style);
+    },
+  });
   if (result.diagnostics.length > 0) {
     throw new AggregateError(
       result.diagnostics,

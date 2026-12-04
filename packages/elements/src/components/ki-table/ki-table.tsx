@@ -3,6 +3,7 @@ import '../../../icons/arrow-up.js';
 import '../../../icons/arrow-up-down.js';
 import {
   Build,
+  Host,
   Component,
   Element,
   Event,
@@ -317,6 +318,6 @@ export class KiTable {
   }
 
   render() {
-    return <slot />;
+    return <Host />;
   }
 }
