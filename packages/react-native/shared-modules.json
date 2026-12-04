@@ -140,5 +140,6 @@
   "catalog-action-detail": "packages/catalog/src/action-detail.ts",
   "catalog-action-payload": "packages/catalog/src/action-payload.ts",
   "catalog-structure": "packages/catalog/src/generated/catalog-structure.ts",
-  "catalog-validate": "packages/catalog/src/validate.ts"
+  "catalog-validate": "packages/catalog/src/validate.ts",
+  "catalog-chart-props": "packages/catalog/src/chart-props.ts"
 }

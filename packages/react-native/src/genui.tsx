@@ -6,6 +6,7 @@ import {
   DEFAULT_ACTION_BURST,
   DEFAULT_ACTION_REFILL_MS,
 } from '#kimen-shared/catalog-action-budget';
+import { chartProperty, readChartProp } from '#kimen-shared/catalog-chart-props';
 import { catalogStructure } from '#kimen-shared/catalog-structure';
 import {
   createElement,
@@ -280,7 +281,14 @@ function Surface({
     const mapped: Record<string, unknown> = {};
     for (const [name, value] of Object.entries(props)) {
       const field = native.props[name];
-      if (field) mapped[field] = value;
+      if (!field) continue;
+      const profile = chartProperty(node.component, name);
+      mapped[field] =
+        profile !== undefined &&
+        entry.props[name]?.structured === profile &&
+        typeof value === 'string'
+          ? readChartProp(value, profile)
+          : value;
     }
     const field = controlledFields[node.component];
     const authored = field === undefined ? undefined : props[field];

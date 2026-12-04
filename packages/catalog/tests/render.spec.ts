@@ -20,6 +20,7 @@ import {
 import {
   allowedUrlOrigins,
   avatar,
+  chartSpec,
   executableUrls,
   hostileMarkup,
   hostileTextSpec,
@@ -38,6 +39,16 @@ beforeEach(() => {
 });
 
 describe('renderUiSpec — only catalog components render', () => {
+  it('S1 exposes the compiled row and channels of the shared chart fixture', () => {
+    expect(renderUiSpec(chartSpec(), { surface }).ok).toBe(true);
+    const chart = surface.querySelector('ki-chart');
+    expect(chart).toMatchObject({
+      data: { rows: [{ month: 'April', revenue: 52 }] },
+      x: { field: 'month', type: 'nominal' },
+      y: { field: 'revenue', type: 'quantitative' },
+    });
+  });
+
   it('S1 renders catalog components with their declared props', () => {
     const result = renderUiSpec(payButton(), { surface });
     expect(result.ok).toBe(true);

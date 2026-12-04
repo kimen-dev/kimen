@@ -66,3 +66,18 @@ export const avatar = (src: string): UiSpecNode => ({
   props: { label: 'Avatar', src },
 });
 export const streamChunk = { component: 'ki-card', slots: { '': ['padding text for the chunk'] } };
+
+export const chartSpec = (): UiSpec => ({
+  version: 1,
+  root: {
+    component: 'ki-chart',
+    props: {
+      type: 'bar',
+      heading: 'Monthly revenue',
+      description: 'Revenue by month',
+      x: JSON.stringify({ field: 'month', type: 'nominal' }),
+      y: JSON.stringify({ field: 'revenue', type: 'quantitative' }),
+      data: JSON.stringify({ rows: [{ month: 'April', revenue: 52 }] }),
+    },
+  },
+});

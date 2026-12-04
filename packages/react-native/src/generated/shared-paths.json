@@ -427,6 +427,9 @@
       "#kimen-shared/catalog-validate": [
         "../../../catalog/src/validate.ts"
       ],
+      "#kimen-shared/catalog-chart-props": [
+        "../../../catalog/src/chart-props.ts"
+      ],
       "#kimen-glyph/*": [
         "../../../elements/icons/*.js"
       ],
