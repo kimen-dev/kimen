@@ -24,7 +24,7 @@
 
 - **API declaration** (agent's choice, pending founder confirmation). Use the major declaration required by the API gate for the regenerated loader Components and JSX namespaces.
 
-- **Reader activation.** `ki-tool-toggle` bubbles and crosses shadow boundaries with `{ open }` after a reader changes the state. Initialization, app writes to `open`, and automatic expansion or collapse after a status change are silent.
+- **Reader activation.** `ki-tool-toggle` bubbles and crosses shadow boundaries with `{ open }` after a reader changes the state. Canceling the summary click during dispatch suppresses reader activation. Initialization, app writes to `open`, and automatic expansion or collapse after a status change are silent.
 - **Passive mode.** The opt-in `passive` property defaults to false. With no input, output, visible error, or Retry action, the call shows its identity and status as a static row. The disclosure returns when eligible content arrives and uses the existing expansion rules. If the web disclosure owns focus when the call becomes passive, focus moves to the static row, which is skipped during sequential navigation. The static row derives its surface and typography from the disclosure and its status from the same badge.
 
 ## Gherkin

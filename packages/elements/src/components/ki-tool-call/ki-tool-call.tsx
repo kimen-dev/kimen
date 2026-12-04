@@ -110,23 +110,34 @@ export class KiToolCall {
 
   @State() private populatedSlots = new Set<string>();
   private details: HTMLDetailsElement | undefined;
+  private summaryActivation:
+    | { click: Event; details: HTMLDetailsElement; syncOnCancel: boolean }
+    | undefined;
 
   connectedCallback(): void {
     this.reconcileSlots();
   }
 
   @Watch('open')
-  protected syncExpansion(): void {
+  protected openChanged(): void {
+    // A host override supersedes the earlier reader choice after it is reported.
+    this.finishSummaryActivation(false);
+    this.syncExpansion();
+  }
+
+  private syncExpansion(): void {
     const expanded = this.expanded;
     if (this.details && this.details.open !== expanded) this.details.open = expanded;
   }
 
   @Watch('status')
   protected statusChanged(value: KiToolCallStatus, previous: KiToolCallStatus): void {
+    this.finishSummaryActivation();
     const status = visibleStatus(value);
     const previousStatus = visibleStatus(previous);
     if (this.open === undefined && (status === 'failed') !== (previousStatus === 'failed')) {
-      this.syncExpansion();
+      if (this.summaryActivation) this.summaryActivation.syncOnCancel = true;
+      else this.syncExpansion();
     }
     if (status !== previousStatus) {
       this.kiToolStatusChange.emit({ name: this.name, status, label: this.labelFor(status) });
@@ -151,6 +162,7 @@ export class KiToolCall {
   private readonly connectDetails = (element?: HTMLElement): void => {
     const details = element instanceof HTMLDetailsElement ? element : undefined;
     if (details === this.details) return;
+    this.finishSummaryActivation();
     this.details = details;
     this.syncExpansion();
   };
@@ -159,17 +171,30 @@ export class KiToolCall {
     element?.focus({ preventScroll: true });
   };
 
-  private readonly activateSummary = (event: Event): void => {
+  private readonly activateSummary = (click: Event): void => {
+    // Settle a previous click before the next default action can change the DOM again.
+    this.finishSummaryActivation();
     const details = this.details;
-    if (event.defaultPrevented || !details) return;
-    // The native summary turns keyboard and pointer activation into a click.
-    // Commit here because the later toggle task can coalesce multiple activations.
-    event.preventDefault();
-    const open = !details.open;
-    details.open = open;
-    this.open = open;
-    this.kiToolToggle.emit({ open });
+    if (!details || click.defaultPrevented) return;
+    this.summaryActivation = { click, details, syncOnCancel: false };
+    // The native default action runs after ancestor listeners have had a chance to cancel.
+    window.setTimeout(() => { this.finishSummaryActivation(); }, 0);
   };
+
+  private finishSummaryActivation(applyChoice = true): void {
+    const activation = this.summaryActivation;
+    if (!activation || activation.click.eventPhase !== activation.click.NONE) return;
+    this.summaryActivation = undefined;
+
+    if (activation.click.defaultPrevented) {
+      if (applyChoice && activation.syncOnCancel) this.syncExpansion();
+      return;
+    }
+
+    const { open } = activation.details;
+    if (applyChoice) this.open = open;
+    this.kiToolToggle.emit({ open });
+  }
 
   private readonly syncSlot = (event: Event): void => {
     const slot = event.currentTarget as HTMLSlotElement;

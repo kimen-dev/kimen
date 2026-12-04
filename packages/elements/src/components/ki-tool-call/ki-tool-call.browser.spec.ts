@@ -351,6 +351,49 @@ it('S16 reports one composed notification for each reader choice', async () => {
   }
 });
 
+it('S16 lets the host cancel a summary click during bubbling', async () => {
+  const host = await mount('name="search_docs"', '<p slot="output">Matches</p>');
+  const received: boolean[] = [];
+  host.addEventListener('ki-tool-toggle', (event) => {
+    received.push((event as CustomEvent<{ open: boolean }>).detail.open);
+  });
+  host.addEventListener('click', (event) => { event.preventDefault(); }, { once: true });
+
+  await userEvent.click(summary());
+  await settleFrames(2);
+  expect(disclosure().open).toBe(false);
+  expect(host.open).toBeUndefined();
+  expect(received).toEqual([]);
+
+  await userEvent.click(summary());
+  await expect.poll(() => received).toEqual([true]);
+  expect(host.open).toBe(true);
+});
+
+it('S16 S17 applies automatic failure expansion after the host cancels a summary click', async () => {
+  const host = await mount(
+    'name="search_docs" status="running"',
+    '<p slot="error">Unavailable</p>',
+  );
+  const received: boolean[] = [];
+  host.addEventListener('ki-tool-toggle', (event) => {
+    received.push((event as CustomEvent<{ open: boolean }>).detail.open);
+  });
+  host.addEventListener(
+    'click',
+    (event) => {
+      host.status = 'failed';
+      event.preventDefault();
+    },
+    { once: true },
+  );
+
+  await userEvent.click(summary());
+  await expect.element(page.getByText('Unavailable')).toBeVisible();
+  expect(host.open).toBeUndefined();
+  expect(received).toEqual([]);
+});
+
 it('S16 reports both activations before the native toggle task can run', async () => {
   const host = await mount('name="search_docs"', '<p slot="output">Matches</p>');
   const received: boolean[] = [];
@@ -364,8 +407,8 @@ it('S16 reports both activations before the native toggle task can run', async (
   control.click();
   expect(opened).toBe(true);
   expect(disclosure().open).toBe(false);
+  await expect.poll(() => received).toEqual([true, false]);
   expect(host.open).toBe(false);
-  expect(received).toEqual([true, false]);
   await settleFrames(2);
   expect(received).toEqual([true, false]);
 });
@@ -382,30 +425,51 @@ it('S16 applies the choice when the native disclosure has already opened indepen
 
   expect(disclosure().open).toBe(false);
   expect(host.open).toBe(false);
-  expect(received).toEqual([false]);
+  await expect.poll(() => received).toEqual([false]);
 });
 
-it('S16 S17 records a reader opening a running call before a failure is reported', async () => {
-  const host = await mount(
-    'name="search_docs" status="running"',
-    '<p slot="output">Matches</p><p slot="error">Unavailable</p>',
-  );
+it.each(['during', 'after'] as const)(
+  'S16 S17 preserves a reader opening a call when failure arrives %s click dispatch',
+  async (timing) => {
+    const host = await mount(
+      'name="search_docs" status="running"',
+      '<p slot="output">Matches</p><p slot="error">Unavailable</p>',
+    );
+    const received: boolean[] = [];
+    host.addEventListener('ki-tool-toggle', (event) => {
+      received.push((event as CustomEvent<{ open: boolean }>).detail.open);
+    });
+    const fail = () => {
+      host.status = 'failed';
+    };
+
+    if (timing === 'during') host.addEventListener('click', fail, { once: true });
+    summary().click();
+    if (timing === 'after') fail();
+    await expect.element(page.getByText('Unavailable')).toBeVisible();
+    await expect.poll(() => received).toEqual([true]);
+    expect(host.open).toBe(true);
+
+    host.status = 'done';
+    await expect.element(badge()).toHaveTextContent('Done');
+    expect(disclosure().open).toBe(true);
+    expect(received).toEqual([true]);
+  },
+);
+
+it('S16 S17 keeps a later host override while reporting the preceding reader choice', async () => {
+  const host = await mount('name="search_docs"', '<p slot="output">Matches</p>');
   const received: boolean[] = [];
   host.addEventListener('ki-tool-toggle', (event) => {
     received.push((event as CustomEvent<{ open: boolean }>).detail.open);
   });
 
   summary().click();
-  host.status = 'failed';
-  await expect.element(page.getByText('Unavailable')).toBeVisible();
-  await settleFrames(2);
-  expect(host.open).toBe(true);
-  expect(received).toEqual([true]);
+  host.open = false;
 
-  host.status = 'done';
-  await expect.element(badge()).toHaveTextContent('Done');
-  expect(disclosure().open).toBe(true);
-  expect(received).toEqual([true]);
+  await expect.poll(() => received).toEqual([true]);
+  expect(host.open).toBe(false);
+  expect(disclosure().open).toBe(false);
 });
 
 it('S17 keeps initial, automatic and programmatic expansion silent', async () => {
