@@ -122,7 +122,10 @@ export const packageContentRules = Object.freeze({
     // tarball measures 1,372,346 B packed and 5,566,900 B unpacked. Allow 64 B.
     // Managed overlay motion and Select opening measure 1,372,725 B packed
     // after release staging with bundled zlib and 5,568,024 B unpacked.
-    budget: Object.freeze({ packed: 1_372_789, unpacked: 5_568_088 }),
+    // Scripted anchor motion and pending Select input bring the release
+    // tarball to 1,372,829 B packed with bundled zlib and 5,568,169 B
+    // unpacked. Keep 64 B above each measurement.
+    budget: Object.freeze({ packed: 1_372_893, unpacked: 5_568_233 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

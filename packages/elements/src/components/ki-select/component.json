@@ -14,7 +14,7 @@
     "marginal": {
       "brotli": 6438,
       "gzip": 7190,
-      "managedPositionFallbackGzip": 3240
+      "managedPositionFallbackGzip": 3325
     },
     "worstCase": {
       "brotli": 12824
