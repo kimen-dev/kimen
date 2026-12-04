@@ -20,7 +20,17 @@ export function SaveAction({ label, onSave }: { label: string; onSave: () => voi
 }
 ```
 
-For Material 3, import the selector and groups from `theme/material3`. Install the matching `ki-icon` group when rendering a `KiIcon`. Register each glyph with a side-effect import such as `@kimen/react-native/icons/x`. The app owns native font registration and handles relative links through the provider's `onNavigate` callback.
+Available themes come from `@kimen/tokens`. Choose one theme and import its
+semantic selector and the component groups your app uses. For Orbit, import
+`selectNativeTheme` from `@kimen/react-native/theme/orbit` and the matching
+button and spinner groups from `@kimen/react-native/theme/orbit/ki-button` and
+`@kimen/react-native/theme/orbit/ki-spinner`. Other themes use the same subpath
+shape. Each theme import carries its own light and dark scheme.
+
+Install the matching `ki-icon` group when rendering a `KiIcon`. Register each
+glyph with a side-effect import such as `@kimen/react-native/icons/x`. The app
+owns native font registration and handles relative links through the provider's
+`onNavigate` callback.
 
 The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
 The [display composites guide](docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.
