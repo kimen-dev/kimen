@@ -890,75 +890,136 @@ describe('ki-select in a real browser', () => {
     }
   });
 
-  it.each(['immediately', 'during a transition', 'during a scripted animation'])(
-    'S32 follows a clipped trigger moving %s at the same visible ratio',
-    async (motion) => {
-      const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
-      try {
-        const el = await mountSelect('value="es"');
-        const control = trigger(el);
-        const popup = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
-        if (!popup) throw new Error('missing listbox');
-        const pane = document.createElement('section');
-        pane.style.cssText =
-          'position:fixed;inset-block-start:112px;inset-inline-start:120px;inline-size:70px;block-size:120px;overflow:clip';
-        el.style.cssText =
-          'min-inline-size:0;inline-size:100px;position:relative;inset-inline-start:-20px';
-        el.before(pane);
-        pane.append(el);
+  it('S32 matches the visual width and gap of a scaled trigger in a managed list', async () => {
+    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+    try {
+      const el = await mountSelect(
+        'style="position:fixed;inset:100px auto auto 90px;inline-size:160px"',
+      );
+      const control = trigger(el);
+      const popup = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+      if (!popup) throw new Error('missing listbox');
 
-        const visibleRatio = () => {
-          const anchor = control.getBoundingClientRect();
-          const clip = pane.getBoundingClientRect();
-          return (
-            (Math.min(anchor.right, clip.right) - Math.max(anchor.left, clip.left)) / anchor.width
+      control.focus({ preventScroll: true });
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.poll(() => control.getAttribute('aria-expanded')).toBe('true');
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const initial = control.getBoundingClientRect();
+      const gap = popup.getBoundingClientRect().top - initial.bottom;
+      expect(gap).toBeGreaterThan(0);
+
+      control.style.transformOrigin = 'left top';
+      control.style.transform = 'scaleX(1.12)';
+      const scaled = control.getBoundingClientRect();
+      expect(scaled.x).toBe(initial.x);
+      expect(scaled.y).toBe(initial.y);
+      expect(scaled.width).toBeCloseTo(initial.width * 1.12, 1);
+      expect(control.offsetWidth).toBeCloseTo(initial.width, 0);
+
+      await expect
+        .poll(() => {
+          const placed = popup.getBoundingClientRect();
+          return Math.max(
+            Math.abs(placed.width - scaled.width),
+            Math.abs(placed.top - scaled.bottom - gap),
           );
-        };
-        control.focus({ preventScroll: true });
-        await userEvent.keyboard('{ArrowDown}');
-        await expect.poll(() => control.getAttribute('aria-expanded')).toBe('true');
-        await userEvent.keyboard('{ArrowDown}');
-        const initial = control.getBoundingClientRect();
+        })
+        .toBeLessThan(1);
+    } finally {
+      supports.mockRestore();
+      cleanup();
+    }
+  });
+
+  it.each([
+    'immediately',
+    'during a transition',
+    'during a scripted animation',
+    'during a sibling animation',
+  ])('S32 follows a clipped trigger moving %s at the same visible ratio', async (motion) => {
+    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+    try {
+      const el = await mountSelect('value="es"');
+      const control = trigger(el);
+      const popup = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+      if (!popup) throw new Error('missing listbox');
+      const pane = document.createElement('section');
+      pane.style.cssText =
+        'position:fixed;inset-block-start:112px;inset-inline-start:120px;inline-size:70px;block-size:120px;overflow:clip';
+      const row = document.createElement('div');
+      row.style.cssText =
+        'display:flex;inline-size:max-content;position:relative;inset-inline-start:-40px';
+      const sibling = document.createElement('div');
+      sibling.style.cssText = 'flex:none;inline-size:20px';
+      el.style.cssText = 'flex:none;min-inline-size:0;inline-size:100px;position:relative';
+      el.before(pane);
+      row.append(sibling, el);
+      pane.append(row);
+
+      const visibleRatio = () => {
+        const anchor = control.getBoundingClientRect();
+        const clip = pane.getBoundingClientRect();
+        return (
+          (Math.min(anchor.right, clip.right) - Math.max(anchor.left, clip.left)) / anchor.width
+        );
+      };
+      control.focus({ preventScroll: true });
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.poll(() => control.getAttribute('aria-expanded')).toBe('true');
+      await userEvent.keyboard('{ArrowDown}');
+      const initial = control.getBoundingClientRect();
+      expect(visibleRatio()).toBeCloseTo(0.7);
+      await expect
+        .poll(() => Math.abs(popup.getBoundingClientRect().left - initial.left))
+        .toBeLessThan(1);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+      if (motion === 'during a sibling animation') {
+        const animation = sibling.animate(
+          { inlineSize: ['20px', '32px'] },
+          { duration: 240, fill: 'forwards' },
+        );
+        animation.pause();
+        await animation.ready;
+        animation.currentTime = 120;
+        expect(control.getBoundingClientRect().left - initial.left).toBeCloseTo(6);
         expect(visibleRatio()).toBeCloseTo(0.7);
         await expect
-          .poll(() => Math.abs(popup.getBoundingClientRect().left - initial.left))
+          .poll(() => Math.abs(popup.getBoundingClientRect().left - initial.left - 6))
           .toBeLessThan(1);
-        // Let the trigger-sized observer switch to its clipped threshold.
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-
-        if (motion === 'during a scripted animation') {
-          const animation = el.animate(
-            { transform: ['translateX(0px)', 'translateX(12px)'] },
-            { duration: 240, fill: 'forwards' },
-          );
-          await animation.finished;
-        } else {
-          const finished =
-            motion === 'during a transition'
-              ? new Promise((resolve) => {
-                  el.style.transition = 'inset-inline-start 240ms linear';
-                  el.addEventListener('transitionend', resolve, { once: true });
-                })
-              : undefined;
-          el.style.insetInlineStart = '-8px';
-          await finished;
-        }
-        const moved = control.getBoundingClientRect();
-        expect(moved.left - initial.left).toBeCloseTo(12);
-        expect(moved.top).toBe(initial.top);
-        expect(visibleRatio()).toBeCloseTo(0.7);
-        expect(pane.scrollLeft).toBe(0);
-        await expect
-          .poll(() => Math.abs(popup.getBoundingClientRect().left - moved.left))
-          .toBeLessThan(1);
-        await userEvent.keyboard('{Enter}');
-        expect(el.value).toBe('fr');
-      } finally {
-        supports.mockRestore();
-        cleanup();
+        animation.finish();
+      } else if (motion === 'during a scripted animation') {
+        const animation = el.animate(
+          { transform: ['translateX(0px)', 'translateX(12px)'] },
+          { duration: 240, fill: 'forwards' },
+        );
+        await animation.finished;
+      } else {
+        const finished =
+          motion === 'during a transition'
+            ? new Promise((resolve) => {
+                el.style.transition = 'inset-inline-start 240ms linear';
+                el.addEventListener('transitionend', resolve, { once: true });
+              })
+            : undefined;
+        el.style.insetInlineStart = '12px';
+        await finished;
       }
-    },
-  );
+      const moved = control.getBoundingClientRect();
+      expect(moved.left - initial.left).toBeCloseTo(12);
+      expect(moved.top).toBe(initial.top);
+      expect(visibleRatio()).toBeCloseTo(0.7);
+      expect(pane.scrollLeft).toBe(0);
+      await expect
+        .poll(() => Math.abs(popup.getBoundingClientRect().left - moved.left))
+        .toBeLessThan(1);
+      await userEvent.keyboard('{Enter}');
+      expect(el.value).toBe('fr');
+    } finally {
+      supports.mockRestore();
+      cleanup();
+    }
+  });
 
   it('S11 S12 exposes combobox and listbox roles in the real accessibility path', async () => {
     const el = await mountSelect('value="fr"');

@@ -893,6 +893,15 @@ const DIALOG_PRESENTATION_REVIEW_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 268 },
 };
 
+// Merging controlled inputs into the Select lot raises a few combined sizes.
+// Bundled-zlib measurements set exceeded caps to measured bytes plus 64.
+const SELECT_CONTROL_STATE_MERGE_SHARED_DELTAS = {
+  mcpAppsForm: { raw: 791, gzip: 209, brotli: 376 },
+  mcpServer: { gzip: 258 },
+  pages: { button: 90 },
+  fullSheetPages: { button: 90 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -979,6 +988,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_SCRIPTED_MOTION_SHARED_DELTAS,
     TRAIN_SHARED_DELTAS,
     DIALOG_PRESENTATION_REVIEW_SHARED_DELTAS,
+    SELECT_CONTROL_STATE_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

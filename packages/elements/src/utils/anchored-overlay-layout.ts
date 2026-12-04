@@ -69,9 +69,9 @@ function movePopup(
   anchor: Element,
   viewport: Window,
   options: OverlayPositionOptions,
+  triggerRect: DOMRectReadOnly,
 ): void {
   const dir = viewport.getComputedStyle(anchor).direction === 'rtl' ? 'rtl' : 'ltr';
-  const triggerRect = anchor.getBoundingClientRect();
   const popupRect = popup.getBoundingClientRect();
   const { x, y, effectivePlacement } = resolveOverlayPosition({
     placement: options.placement,
@@ -83,7 +83,11 @@ function movePopup(
   });
   const name = options.anchorName;
   const source = options.source;
-  const cssAnchor = name ? measureCssAnchor(popup, name) : source?.getBoundingClientRect();
+  const cssAnchor = name
+    ? measureCssAnchor(popup, name)
+    : source === anchor
+      ? triggerRect
+      : source?.getBoundingClientRect();
   if (cssAnchor) {
     const prefix = name ? `${name} ` : '';
     popup.style.left = `calc(anchor(${prefix}left) + ${String(x - cssAnchor.left)}px)`;
@@ -114,8 +118,8 @@ export function anchoredOverlayPosition(options: OverlayPositionOptions): Overla
     const originalTop = popup.style.top;
     const stop = trackOverlayPosition(popup, trigger, view, onMove, onDisconnect, true);
     return {
-      update() {
-        movePopup(popup, trigger, view, options);
+      update(bounds = trigger.getBoundingClientRect()) {
+        movePopup(popup, trigger, view, options, bounds);
       },
       cleanup() {
         stop();

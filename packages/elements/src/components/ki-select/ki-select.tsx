@@ -136,6 +136,8 @@ export class KiSelect {
   private pendingValue = Object.getOwnPropertyDescriptor(this, 'value')?.value as
     | string
     | undefined;
+  private upgradeValueAttribute =
+    this.pendingValue === undefined ? null : this.host.getAttribute('value');
 
   /**
    * Live projection of the selected option value, or `""` when unselected.
@@ -363,6 +365,12 @@ export class KiSelect {
 
   @AttrDeserialize('value')
   private readValueAttribute(value: string | null): string | null {
+    // Upgrade replays the authored attribute after construction. Keep the
+    // application's property write live and leave the attribute for reset.
+    const authoredValue = this.upgradeValueAttribute;
+    this.upgradeValueAttribute = null;
+    if (authoredValue !== null && value === authoredValue) return this.pendingValue ?? value;
+
     // Stencil otherwise drops an attribute write equal to the current prop.
     // Before the first render, roster initialization reads the declaration.
     if (value === '' && value === this.value && this.listboxElement) this.selectByValue(value);
