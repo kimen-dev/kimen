@@ -780,6 +780,12 @@ test('S14 a green runner without executed acceptance tests fails discovery', asy
     'passed',
   ]);
   const badge = spec('ssr-badge', [[badgeTitle, 'passed']]);
+  const styles = spec('ssr-slot-styles', [
+    [
+      'S2: documented slots keep their computed styles and focus appearance in scoped HTML',
+      'passed',
+    ],
+  ]);
   const upgrade = spec('ssr-upgrade', formCases);
   const forms = spec('ssr-forms', [
     [
@@ -789,7 +795,7 @@ test('S14 a green runner without executed acceptance tests fails discovery', asy
   ]);
   assert.match(verifyBrowserDiscovery([]), /ran zero tests/u);
   assert.match(verifyBrowserDiscovery([unrelated, badge], true), /ssr-upgrade/u);
-  assert.equal(verifyBrowserDiscovery([badge, upgrade, forms], true), undefined);
+  assert.equal(verifyBrowserDiscovery([badge, upgrade, forms, styles], true), undefined);
   for (const [title] of formCases) {
     const skipped = spec(
       'ssr-upgrade',

@@ -13,6 +13,59 @@ export const guardStencilHydrate = {
       // characters exponentially. Each loop now consumes one character or
       // one balanced group, with no overlapping alternatives.
       [String.raw`(?:\\([^)(]*\\)|[^)(]*)+?`, String.raw`(?:\\([^)(]*\\)|[^)(])*?`],
+      [
+        '  cssText = insertPolyfillHostInCssText(cssText);',
+        `  cssText = insertPolyfillHostInCssText(translateProjectedSlots(cssText, scopeId2));`,
+      ],
+      ['selector.split(",").map((shallowPart)', 'splitScopedSelectors(selector).map((shallowPart)'],
+      ['rule.selector.split(",").map((sel)', 'splitScopedSelectors(rule.selector).map((sel)'],
+      [
+        'var computeMode = (elm) =>',
+        String.raw`var splitScopedSelectors = (selector) => {
+          const selectors = [];
+          let depth = 0;
+          let start = 0;
+          for (const token of selector.matchAll(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[()[\],]/g)) {
+            if (token[0] === "(" || token[0] === "[") depth++;
+            if (token[0] === ")" || token[0] === "]") depth--;
+            if (token[0] === "," && depth === 0) {
+              selectors.push(selector.slice(start, token.index));
+              start = token.index + 1;
+            }
+          }
+          selectors.push(selector.slice(start));
+          return selectors;
+        };
+        var projectedSlotAttribute = "data-ki-ssr-slots";
+        var projectedSlotKey = (scope, name) => scope + ":" + encodeURIComponent(name);
+        // Keep the slot's scope and name on the actual relocated elements.
+        // A parent can own several slots, including the default projection.
+        var recordProjectedSlot = (element, scope, name) => {
+          const keys = new Set((element.getAttribute(projectedSlotAttribute) || "").split(/\s+/).filter(Boolean));
+          keys.add(scope);
+          keys.add(projectedSlotKey(scope, name));
+          element.setAttribute(projectedSlotAttribute, Array.from(keys).join(" "));
+        };
+        var translateProjectedSlots = (style, scope) => style.replace(
+          /(slot(?:\[name(?:=(?:"[^"]*"|'[^']*'|[\w-]+))?\]|:not\(\[name\]\)|:is\((?:\[name=(?:"[^"]*"|'[^']*'|[\w-]+)\]\s*,?\s*)+\))?)?::slotted\(((?:[^()]|\([^()]*\))+)\)/g,
+          (_, qualifier, subject) => {
+            const names = Array.from((qualifier || "").matchAll(/\[name=(?:"([^"]*)"|'([^']*)'|([\w-]+))\]/g),
+              (match) => match[1] ?? match[2] ?? match[3]);
+            if (qualifier === "slot:not([name])") names.push("");
+            const keys = names.length ? names.map((name) => projectedSlotKey(scope, name)) : [scope];
+            const marker = keys.map((key) => "[" + projectedSlotAttribute + '~="' + key + '"]').join(",");
+            return "::slotted(" + subject + (qualifier === "slot[name]" ? "[slot]" : "") + ":where(" + marker + "))";
+          },
+        );
+        var computeMode = (elm) =>`,
+      ],
+      [
+        '          const parentNodeRef = slotRefNode.parentNode;',
+        `          const parentNodeRef = slotRefNode.parentNode;
+          if (cmpMeta.$flags$ & 128 && !hostElm.shadowRoot && nodeToRelocate.nodeType === 1) {
+            recordProjectedSlot(nodeToRelocate, scopeId, slotRefNode["s-sn"]);
+          }`,
+      ],
       ['    connectedElements.clear();', ''],
       [
         '        if (opts.clientHydrateAnnotations) {',

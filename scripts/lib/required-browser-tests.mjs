@@ -5,6 +5,9 @@ const requiredSsrTests = {
   'ssr-forms.browser.spec.ts': [
     'S16: native forms keep their ownership, validity and submitted values without scripts',
   ],
+  'ssr-slot-styles.browser.spec.ts': [
+    'S2: documented slots keep their computed styles and focus appearance in scoped HTML',
+  ],
   'ssr-upgrade.browser.spec.ts': [
     ...['disabled', 'delayed', 'normal'].map(
       (mode) => `S17: native form state in ${mode} mode (form)`,
