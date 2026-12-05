@@ -28,7 +28,7 @@ People can narrow a list by typing, choose an available option, and optionally e
 | Core behavior | S1–S4, S18, S19 |
 | Keyboard path | S5–S7 |
 | Assistive-tech outcome | S8–S9 |
-| Form participation | S10–S12 |
+| Form participation | S10–S12, S20 |
 | Theming | S13–S17 |
 
 ## Gherkin scenarios
@@ -175,4 +175,18 @@ Feature: Searchable single and multiple choice
       | set to exactly "false"   | after the first render | false        |
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
+
+  # S20
+  Scenario Outline: Enter resolves the query before implicit form submission
+    Given a form with a selected option and an uncommitted <query> in its combobox
+    When the user presses Enter without an active suggestion
+    Then the editor displays <display>
+    And the form submits <selection>
+
+    Examples:
+      | query                              | display                      | selection           |
+      | exact match for another option     | that option's label          | that option's value |
+      | text from an editable custom field | the trimmed custom text      | the custom value    |
+      | invalid text in a restricted field | the selected option's label  | the selected value  |
+      | exact match for a new tag          | an empty query and both tags | both tag values     |
 ```

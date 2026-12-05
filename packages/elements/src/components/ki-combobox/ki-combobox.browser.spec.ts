@@ -140,6 +140,46 @@ it('S6 preserves the query on the first Escape and clears it on the second', asy
   await expect.element(combo).toHaveValue('');
 });
 
+it.each([
+  { attributes: '', query: 'Beta', text: 'Beta', values: ['b'], closed: true },
+  { attributes: '', query: ' BeTa ', text: 'Beta', values: ['b'], closed: false },
+  { attributes: '', query: 'Be', text: 'Alpha', values: ['a'], closed: true },
+  { attributes: 'allow-custom', query: ' Gamma ', text: 'Gamma', values: ['Gamma'], closed: true },
+  { attributes: 'allow-custom', query: 'Unavailable', text: 'Alpha', values: ['a'], closed: true },
+  { attributes: 'multiple', query: 'Beta', text: '', values: ['a', 'b'], closed: true },
+])(
+  'S20 resolves "$query" before submitting the form',
+  async ({ attributes, query, text, values, closed }) => {
+    const { form, input, combo } = await mount(
+      `name="assignee" value="a" ${attributes}`,
+      `<ki-option value="a">Alpha</ki-option>
+        <ki-option value="b">Beta</ki-option>
+        <ki-option value="c" disabled>Unavailable</ki-option>`,
+    );
+    const save = document.createElement('button');
+    save.type = 'submit';
+    save.textContent = 'Save';
+    form.append(save);
+    const submissions: { text: string; values: FormDataEntryValue[] }[] = [];
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submissions.push({ text: input.value, values: new FormData(form).getAll('assignee') });
+    });
+
+    await combo.fill(query);
+    await expect.element(combo).toHaveAttribute('aria-expanded', 'true');
+    if (closed) {
+      await userEvent.keyboard('{Escape}');
+      await expect.element(combo).toHaveAttribute('aria-expanded', 'false');
+      expect(input.value).toBe(query);
+    }
+    await userEvent.keyboard('{Enter}');
+
+    expect(submissions).toEqual([{ text, values }]);
+    await expect.element(combo).toHaveValue(text);
+  },
+);
+
 it('S6 clears a native edit when input and both Escape presses share one render', async () => {
   const { input, combo } = await mount();
   input.focus();
