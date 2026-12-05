@@ -150,7 +150,7 @@ to measure and clamp to the resulting content area.
 | S6 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
 | S7 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
 | S8 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
-| S16 | Not applicable | The inline alert cannot enumerate neighboring native focus targets owned by the app. |
+| S16 | Applies | The app supplies the successor through onDismissFocus. On iOS, activating Dismiss requests it after the alert leaves even without a focus event. |
 | S9 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
 | S10 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
 | S17 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
@@ -169,7 +169,7 @@ to measure and clamp to the resulting content area.
 | S26 | Applies | Every tone keeps the same anatomy and wears its own colors. |
 | S35 | Applies | Without an icon the heading leaves room for the dismiss control. |
 | S27 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
-| S28 | Not applicable | The inline alert cannot enumerate neighboring native focus targets owned by the app. |
+| S28 | Adapted | When a focus event identified the authored action, prop-driven dismissal requests the successor without emitting ki-dismiss. On stock iOS the host owns that handoff because generic view focus events are feature-gated. [iOS focus events](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1739) [Default flags](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/ReactCommon/react/featureflags/ReactNativeFeatureFlagsDefaults.h#L151) |
 | S29 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
 | S30 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
 | S31 | Applies | A theme flattens the shell and the card into one box through tokens alone. |
@@ -241,7 +241,7 @@ to measure and clamp to the resulting content area.
 | S4 | Adapted | Use the open prop and native controls. Ask the host for synchronous permission before closing. |
 | S5 | Adapted | Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder. |
 | S6 | Adapted | Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder. |
-| S7 | Adapted | Use a native modal for isolation and restore screen-reader focus to the explicit opener. Android Back and Escape use the close guard. iOS uses the close action and VoiceOver escape. Hardware focus return remains platform-owned and is checked on device. |
+| S7 | Adapted | The native modal contains traversal. The first enabled authored action receives screen-reader focus, and a TextInput also receives input focus. Back closes through the overlay guard. |
 | S8 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S9 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S10 | Adapted | Override the native theme or pass a supported dp, px, rem or percentage length. Side drawers use the requested width. A bottom drawer applies the cap on the block axis. Percentages use the inset content box. |
@@ -263,10 +263,10 @@ to measure and clamp to the resulting content area.
 | --- | --- | --- |
 | S1 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
 | S2 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
-| S3 | Adapted | Interactive presentation requests screen-reader focus on entry. Verify native keyboard entry and traversal on device. |
+| S3 | Adapted | Once positioned, the first enabled editor or action receives screen-reader focus. An editor also receives input focus. The named close button is the screen-reader fallback. |
 | S4 | Adapted | Restore screen-reader focus to the owned trigger after Android Back or Escape, or iOS close and VoiceOver escape. Hardware return remains platform-owned and is checked on device. |
-| S5 | Not applicable | The native Modal backplane owns traversal while the popover is visible. |
-| S6 | Adapted | Expose the dialog name or announce text from a toggletip without requesting focus. |
+| S5 | Applies | A host portal keeps the anchored surface and neighboring controls in the same native window. |
+| S6 | Applies | A host portal exposes the named dialog without OS modality. The invoker exposes its expanded state. |
 | S7 | Adapted | A plain toggletip stays inline and announces its text. The same trigger remains available and keeps focus. |
 | S8 | Adapted | Measure the usable viewport and resolve logical placement for inline and modal panels. An iOS toggletip stays inside the measured safe area. |
 | S9 | Applies | Follow a semantic surface override. |
@@ -324,7 +324,7 @@ to measure and clamp to the resulting content area.
 | S22 | Adapted | Native controls retain reading order and support platform activation. |
 | S23 | Adapted | Pause remaining time for native interaction or when the app leaves the foreground. |
 | S24 | Not applicable | The toaster owns this stack behavior. See its matrix. |
-| S25 | Adapted | iOS hardware Escape is unavailable in the pure-JavaScript baseline. Use the named dismiss action. |
+| S25 | Applies | Android Back dismisses the focused toast once. VoiceOver escape dismisses it and requests the successor even without a focus event. The named Dismiss control is also available. |
 | S26 | Not applicable | The toaster owns this stack behavior. See its matrix. |
 | S44 | Not applicable | The toaster owns this stack behavior. See its matrix. |
 | S45 | Not applicable | The toaster owns this stack behavior. See its matrix. |
@@ -377,8 +377,8 @@ to measure and clamp to the resulting content area.
 | S22 | Not applicable | The individual toast owns this behavior. See its matrix. |
 | S23 | Not applicable | The individual toast owns this behavior. See its matrix. |
 | S24 | Not applicable | The Expo Go baseline has no global F6 shortcut. |
-| S25 | Adapted | iOS hardware Escape is unavailable in the pure-JavaScript baseline. Use the named dismiss action. |
-| S26 | Not applicable | The native app owns focus outside individual toast controls. |
+| S25 | Adapted | Android Back or VoiceOver escape requests screen-reader focus on the next visible dismiss action and calls the screen-owned keyboard handoff. VoiceOver escape works without a focus event. |
+| S26 | Adapted | After the queue commits an explicit iOS dismissal or a dismissal with recorded focus, the outlet requests screen-reader focus on the next visible dismiss action and calls the screen-owned keyboard handoff. |
 | S44 | Adapted | Pin the focused native toast until its control loses focus. |
 | S45 | Adapted | Pin the focused native toast until its control loses focus. |
 | S27 | Not applicable | The individual toast owns this behavior. See its matrix. |
@@ -412,10 +412,10 @@ to measure and clamp to the resulting content area.
 | S13 | Applies | An empty label never shows a tooltip. |
 | S14 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |
 | S4 | Adapted | Android hardware focus reveals the tooltip. On iOS, long press reveals it and the trigger retains its accessibility hint. iPhone Fabric gates View focus events behind the internal `enableImperativeFocus` flag. |
-| S5 | Adapted | iOS hardware Escape is unavailable in the pure-JavaScript baseline. Release or move focus to dismiss the preview. |
+| S5 | Applies | Android Back, VoiceOver escape and the named accessibility action dismiss the active preview. |
 | S6 | Adapted | Android blur hides the focused tooltip. On iOS, releasing a touch hold hides the preview after its delay. iPhone Fabric gates View blur events behind the internal `enableImperativeFocus` flag. |
 | S15 | Not applicable | A touch bubble has no page-wide keyboard shortcut. |
-| S16 | Not applicable | A touch bubble has no global keyboard listener that can intercept a dialog dismissal. |
+| S16 | Applies | Android Modal consumes the first Back on the active tooltip and preserves the dialog. A second Back can close the dialog. |
 | S7 | Adapted | Android hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
 | S8 | Adapted | The duplicate visual preview stays out of the accessibility tree. The trigger owns the hint. |
 | S9 | Applies | A second theme restyles the tooltip through tokens alone. |

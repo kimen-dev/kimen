@@ -375,6 +375,15 @@ function generateComponent(tag, definition, stencil, entry) {
     ],
     accessibilityLabel: ['string', 'Accessible name for the control.'],
     label: ['string', 'Plain label for custom native content.'],
+    questionLabel: ['string', 'Text of the authored question that precedes the group label.'],
+    onDismissFocus: [
+      '() => void',
+      'Request the screen-owned successor after dismissal removes the focused action.',
+    ],
+    portal: [
+      '(content: ReactNode) => ReactNode',
+      'Render the anchored surface in a host-managed non-modal overlay above the screen.',
+    ],
     onEnlarge: [
       '(source: string, restoreFocus: () => void) => void',
       'Called once to enlarge the loaded image. Call restoreFocus after the viewer closes to return screen-reader focus to its invoker.',
@@ -480,7 +489,7 @@ function generateComponent(tag, definition, stencil, entry) {
   const result = [...fields.values()].join('\n');
   const opener = hostMembersUsed.includes('openerRef');
   const reactTypes = [
-    ...(result.includes(': ReactNode;') ? ['ReactNode'] : []),
+    ...(result.includes('ReactNode') ? ['ReactNode'] : []),
     ...(opener ? ['ComponentRef', 'RefObject'] : []),
     ...(hostMembersUsed.some(
       (field) => field === 'formRef' || field === 'carouselRef' || field === 'wizardStepRef',

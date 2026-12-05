@@ -7,14 +7,13 @@ import {
   isValidElement,
   use,
   useCallback,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react';
 import type { ReactElement } from 'react';
 import type { GestureResponderEvent, PointerEvent } from 'react-native';
-import { Animated, BackHandler, Platform, Text, View } from 'react-native';
+import { Animated, Platform, Text, View } from 'react-native';
 
 import type { KiTooltipProps } from './generated/ki-tooltip.js';
 import { resolveKiTooltipProps } from './generated/ki-tooltip.js';
@@ -25,6 +24,7 @@ import type { Frame } from './overlay-anchor.js';
 import { InlineOverlayViewport } from './inline-overlay-viewport.js';
 import { insetWindow, useOverlayInsets } from './overlay-insets.js';
 import { OverlayArrow } from './overlay-arrow.js';
+import { useOverlayEscape } from './overlay-escape.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { GroupedOverlayTrigger } from './grouped-overlay-trigger.js';
 import { isOverlayPressDisabled } from './overlay-activation.js';
@@ -71,7 +71,7 @@ function hoverBridge(
 
 export function KiTooltip(props: KiTooltipProps) {
   const resolved = resolveKiTooltipProps(props);
-  const { children, heading, label, placement } = resolved;
+  const { children, closeLabel, heading, label, placement } = resolved;
   const slot = tooltipTriggerSlot(resolved);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-tooltip');
   const { window, insets } = useOverlayInsets();
@@ -158,19 +158,13 @@ export function KiTooltip(props: KiTooltipProps) {
       ? hoverBridge(anchor.frame, panel, position)
       : undefined;
 
-  useEffect(() => {
-    if (!open) return;
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      cancelHide();
-      setHeld(false);
-      setFocused(false);
-      setHovered(false);
-      return true;
-    });
-    return () => {
-      back.remove();
-    };
-  }, [open, cancelHide]);
+  const dismiss = useCallback(() => {
+    cancelHide();
+    setHeld(false);
+    setFocused(false);
+    setHovered(false);
+  }, [cancelHide]);
+  useOverlayEscape(open, dismiss);
 
   const hideDelay = parseDelay(`${String(tokens['ki-tooltip-hide-delay'])}ms`);
   function enterHover(event: PointerEvent): void {
@@ -197,6 +191,24 @@ export function KiTooltip(props: KiTooltipProps) {
     const repeatsName = !labelledBy && name?.trim() === hint;
     const repeatsHint = original.accessibilityHint?.trim() === hint;
     return cloneElement(trigger, {
+      ...(open && !disabled
+        ? {
+            onAccessibilityEscape: () => {
+              original.onAccessibilityEscape?.();
+              dismiss();
+            },
+            accessibilityActions: [
+              ...(original.accessibilityActions ?? []).filter(({ name }) => name !== 'dismiss'),
+              { name: 'dismiss', label: closeLabel },
+            ],
+            onAccessibilityAction: (
+              event: Parameters<NonNullable<TriggerProps['onAccessibilityAction']>>[0],
+            ) => {
+              if (event.nativeEvent.actionName === 'dismiss') dismiss();
+              else original.onAccessibilityAction?.(event);
+            },
+          }
+        : {}),
       onBlur: (event) => {
         original.onBlur?.(event);
         cancelHide();

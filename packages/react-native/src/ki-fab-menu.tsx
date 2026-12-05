@@ -2,6 +2,7 @@ import '#kimen-glyph/plus';
 import '#kimen-glyph/x';
 import { FAB_MENU_MAX_ACTIONS, FAB_MENU_MIN_ACTIONS } from '#kimen-shared/ki-fab-menu-actions';
 import { Children, isValidElement, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ReactElement } from 'react';
 import {
   Animated,
   Platform,
@@ -14,11 +15,13 @@ import {
 import type { LayoutChangeEvent } from 'react-native';
 
 import { FabControl, FabPosition } from './fab-control.js';
-import { FabMenuSelection } from './fab-menu-selection.js';
+import { ActionFocusOrder, useDirectionalFocus } from './directional-focus.js';
+import { FabMenuEntry, FabMenuSelection } from './fab-menu-selection.js';
 import { surfaceOutlineInk } from './form-contrast.js';
 import type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
 import { resolveKiFabMenuProps } from './generated/ki-fab-menu.js';
 import { KiFabMenuItem } from './ki-fab-menu-item.js';
+import type { KiFabMenuItemProps } from './ki-fab-menu-item.js';
 import { useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
@@ -41,6 +44,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
     onKiOpen,
     onKiSelect,
     open: requested,
+    portal,
     position,
     provided,
     scrim,
@@ -62,7 +66,10 @@ export function KiFabMenu(props: KiFabMenuProps) {
   const [visible, setOpen] = useOverlayValue(requested, provided.open);
   const [selection, setSelection] = useState<KiFabMenuSelectDetail>();
   const actions = Children.toArray(children)
-    .filter((child) => isValidElement(child) && child.type === KiFabMenuItem)
+    .filter(
+      (child): child is ReactElement<KiFabMenuItemProps> =>
+        isValidElement(child) && child.type === KiFabMenuItem,
+    )
     .slice(0, FAB_MENU_MAX_ACTIONS);
   const available = actions.length >= FAB_MENU_MIN_ACTIONS;
   const open = visible && available;
@@ -73,7 +80,6 @@ export function KiFabMenu(props: KiFabMenuProps) {
     tokens['ki-motion-easing-standard'],
   );
   const [presented, setPresented] = useState(false);
-  const wasOpen = useRef(open);
   const { ref: openerRef, frame: opener, measure: measureOpener } = useMeasuredFrame(present);
   const { ref: stackRef, frame: viewport, measure: measureViewport } = useMeasuredFrame(present);
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -92,7 +98,12 @@ export function KiFabMenu(props: KiFabMenuProps) {
     setStackLayout({ width: layout.width, height: layout.height, windowWidth, windowHeight });
     measureStack();
   };
+  const [restoreOnClose, setRestoreOnClose] = useState(!open || !portal);
+  const opening = useRef(!open);
+  const requestedEntry = useRef(false);
   const closeRef = useRef<OverlayFocusTarget>(null);
+  const firstAction = useRef<OverlayFocusTarget>(null);
+  const focusOrder = useDirectionalFocus();
   const closing = useOverlayClosing(open);
   const zero = tokens['ki-layout-spacing-zero'];
   const offset = tokens['ki-fab-offset'];
@@ -151,19 +162,29 @@ export function KiFabMenu(props: KiFabMenuProps) {
   }, [available, setOpen, visible]);
 
   useLayoutEffect(() => {
-    const previous = wasOpen.current;
-    wasOpen.current = open;
-    if (open && !previous) onKiOpen?.();
     if (selection) {
       setSelection(undefined);
       onKiSelect?.(selection);
     }
-  }, [open, onKiOpen, onKiSelect, selection]);
+  }, [onKiSelect, selection]);
 
   useLayoutEffect(() => {
     // A logical opening can reuse the native modal while its exit animation is running.
-    if (open && presented) focusOverlayTarget(closeRef.current);
-  }, [open, presented]);
+    if (!open) {
+      opening.current = true;
+      requestedEntry.current = false;
+      setRestoreOnClose(true);
+      return;
+    }
+    if (!presented || requestedEntry.current) return;
+    requestedEntry.current = true;
+    if (opening.current || !portal) {
+      focusOverlayTarget(
+        opening.current ? (firstAction.current ?? closeRef.current) : closeRef.current,
+      );
+    }
+    if (opening.current) onKiOpen?.();
+  }, [open, presented, onKiOpen, portal]);
 
   return (
     <Theme.Provider value={modalTheme}>
@@ -203,11 +224,13 @@ export function KiFabMenu(props: KiFabMenuProps) {
         present={present}
         interactive={open}
         focusReady={open}
+        moveFocus={restoreOnClose}
+        portal={portal}
         label={label}
         openerRef={openerRef}
         presentation={{ supportedOrientations: ['portrait', 'portrait-upside-down', 'landscape'] }}
-        onShow={measureStack}
-        initialFocus={() => {
+        onShow={() => {
+          measureStack();
           setPresented(true);
         }}
         scrim={scrim}
@@ -290,7 +313,29 @@ export function KiFabMenu(props: KiFabMenuProps) {
                       setSelection(detail);
                     }}
                   >
-                    {actions}
+                    {actions.map((action, index) => (
+                      <FabMenuEntry.Provider
+                        key={action.key}
+                        value={index === 0 ? firstAction : null}
+                      >
+                        <ActionFocusOrder.Provider
+                          value={{
+                            key: String(index),
+                            record: focusOrder.record,
+                            navigation: {
+                              nextFocusUp: focusOrder.targets.get(
+                                String((index + actions.length - 1) % actions.length),
+                              ),
+                              nextFocusDown: focusOrder.targets.get(
+                                String((index + 1) % actions.length),
+                              ),
+                            },
+                          }}
+                        >
+                          {action}
+                        </ActionFocusOrder.Provider>
+                      </FabMenuEntry.Provider>
+                    ))}
                   </FabMenuSelection.Provider>
                 </ScrollView>
                 <View style={{ ...spacing, maxHeight: tokens['ki-fab-menu-trigger-gap'] }} />

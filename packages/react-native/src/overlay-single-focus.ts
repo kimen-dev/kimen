@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 
-import { focusOverlayTarget } from './overlay-focus.js';
+import { focusOverlayField } from './overlay-focus.js';
 import type { OverlayFocusOptions, OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 
 interface Presentation {
@@ -15,6 +15,7 @@ interface Presentation {
 export function useSingleOverlayFocus({
   present,
   moveFocus,
+  nativeModal = true,
   ready,
   openerRef,
   initialFocus,
@@ -38,7 +39,7 @@ export function useSingleOverlayFocus({
     if (!presentation?.shown || presentation.entered || !ready || !moveFocus) return;
     presentation.entered = true;
     if (initialFocus) initialFocus();
-    else focusOverlayTarget(target.current);
+    else focusOverlayField(target.current);
   }
 
   useLayoutEffect(() => {
@@ -61,13 +62,13 @@ export function useSingleOverlayFocus({
     const finish = () => {
       if (latest.current === presentation) {
         if (presentation.openerRef?.current === presentation.opener)
-          focusOverlayTarget(presentation.opener);
+          focusOverlayField(presentation.opener);
         if (latest.current === presentation) restoreFocus?.();
         if (latest.current === presentation) onClosed?.();
       }
       onDismissed?.();
     };
-    if (Platform.OS === 'ios') {
+    if (nativeModal && Platform.OS === 'ios') {
       pending.current.push(finish);
     } else {
       const scheduled = frames.current;

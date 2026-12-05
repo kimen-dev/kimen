@@ -14,6 +14,12 @@ export function focusOverlayTarget(target: OverlayFocusTarget | null | undefined
   AccessibilityInfo.setAccessibilityFocus(handle);
 }
 
+/** TextInput exposes isFocused publicly. Stock React Native gates focus() on generic views. */
+export function focusOverlayField(target: OverlayFocusTarget | null | undefined): void {
+  if (target && 'isFocused' in target && typeof target.isFocused === 'function') target.focus();
+  focusOverlayTarget(target);
+}
+
 export interface OverlayFocusRestoration {
   openingId: number;
   restoreFocus: (() => void) | undefined;
@@ -23,6 +29,7 @@ export interface OverlayFocusRestoration {
 export interface OverlayFocusOptions {
   present: boolean;
   moveFocus: boolean;
+  nativeModal?: boolean;
   ready?: boolean;
   openerRef?: OverlayOpenerRef | undefined;
   initialFocus?: (() => void) | undefined;
@@ -58,6 +65,7 @@ export function useOverlayFocus({
   present,
   presentationId,
   moveFocus,
+  nativeModal = true,
   ready = true,
   openerRef,
   initialFocus,
@@ -84,7 +92,7 @@ export function useOverlayFocus({
     try {
       if (latest.current === presentation && (shouldRestore?.() ?? true)) {
         if (presentation.openerRef?.current === presentation.opener)
-          focusOverlayTarget(presentation.opener);
+          focusOverlayField(presentation.opener);
         if (latest.current === presentation) restoreFocus?.();
         if (latest.current === presentation) onClosed?.();
       }
@@ -125,7 +133,7 @@ export function useOverlayFocus({
         shouldRestore: restoration?.shouldRestore,
       };
       active.current = null;
-      if (Platform.OS === 'ios' || previous.phase === 'presenting') {
+      if ((nativeModal && Platform.OS === 'ios') || previous.phase === 'presenting') {
         pending.current.set(previous.id, dismissal);
         // An unconfirmed presentation may never get a native dismissal.
         // Keep its late evidence until a successor owns the window.
@@ -157,6 +165,7 @@ export function useOverlayFocus({
     present,
     presentationId,
     moveFocus,
+    nativeModal,
     openerRef,
     restoreFocus,
     restoration,
@@ -189,7 +198,7 @@ export function useOverlayFocus({
       if (latest.current !== presentation) return;
       presentation.onShow?.();
       const dismissal = pending.current.get(id);
-      if (Platform.OS !== 'ios' && dismissal) {
+      if ((!nativeModal || Platform.OS !== 'ios') && dismissal) {
         pending.current.delete(id);
         finishOnFrame(dismissal);
       }

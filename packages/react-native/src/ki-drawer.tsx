@@ -11,6 +11,8 @@ import type { OverlayFocusTarget } from './overlay-focus.js';
 import { fullUsableExtent, useOverlayInsets } from './overlay-insets.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
 import { KeyedOverlayModal } from './overlay-keyed-modal.js';
+import { useAuthoredOverlayEntry } from './overlay-authored-entry.js';
+import { focusOverlayField } from './overlay-focus.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -89,6 +91,9 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
   const gesture = useRef<{ openingId: number; identifier: number; x: number; y: number } | null>(
     null,
   );
+  const body = useAuthoredOverlayEntry(children, modal && !initialFocus);
+  const namedEntry = useRef<OverlayFocusTarget>(null);
+  const closeEntry = useRef<OverlayFocusTarget>(null);
   const bottom = placement === 'bottom';
   const zero = tokens['ki-layout-spacing-zero'];
   const padding = tokens['ki-layout-spacing-md'];
@@ -216,6 +221,7 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
           {headerActions}
           {closeLabel && (
             <OverlayAction
+              controlRef={modal ? closeEntry : undefined}
               label={closeLabel}
               onPress={() => {
                 dismiss('button');
@@ -231,7 +237,7 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
           keyboardShouldPersistTaps="handled"
         >
           <OverlayContent style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>
-            {children}
+            {body.children}
           </OverlayContent>
         </ScrollView>
         {footer != null && (
@@ -275,10 +281,15 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
             : undefined
         }
         openerRef={openerRef}
-        initialFocus={initialFocus}
+        initialFocus={
+          initialFocus ??
+          (() => {
+            focusOverlayField(body.target.current ?? closeEntry.current ?? namedEntry.current);
+          })
+        }
         restoration={restoration}
       >
-        {panel}
+        {(_entry, surface) => panel(namedEntry, surface)}
       </KeyedOverlayModal>
     );
   }

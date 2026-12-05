@@ -71,7 +71,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S9 | Adapted | Each press target is at least 44 dp. |
 | S10 | Adapted | Increased contrast uses native tokens. The modal appears without animation. |
 | S11 | Adapted | A native row exposes one destination via href and the provider router. |
-| S12 | Adapted | Individual links follow platform traversal. Modal entry moves screen-reader focus. |
+| S12 | Adapted | Modal entry requests screen-reader focus on the first enabled overflow destination. Stock React Native owns keyboard focus for generic controls. |
 | S13 | Adapted | An authored name remains available. The final row is announced as current text. |
 | S14 | Adapted | Native routes use one link treatment. |
 

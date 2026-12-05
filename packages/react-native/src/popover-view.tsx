@@ -12,6 +12,8 @@ import {
   usePanelLayout,
 } from './overlay-anchor.js';
 import { OverlayArrow } from './overlay-arrow.js';
+import { useAuthoredOverlayEntry } from './overlay-authored-entry.js';
+import { focusOverlayField } from './overlay-focus.js';
 import { OverlayContent } from './overlay-content.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { insetWindow, useOverlayInsets } from './overlay-insets.js';
@@ -41,6 +43,7 @@ export function usePopoverView(
     onKiOpen,
     open: requested,
     placement,
+    portal,
   } = resolved;
   const rich = appearance === 'rich';
   const plain = kind === 'toggletip' && !rich;
@@ -82,6 +85,8 @@ export function usePopoverView(
   const { disclosureLabels } = useThemeContext();
   const { node: namedTrigger, name: triggerName } = useNamedOverlayTrigger(trigger);
   const opener = useRef<OverlayFocusTarget>(null);
+  const closeTarget = useRef<OverlayFocusTarget>(null);
+  const body = useAuthoredOverlayEntry(children, !plain && !initialFocus);
   const { window, insets } = useOverlayInsets();
   const windowBounds = insetWindow(window, insets, direction);
   const { ref: anchorRef, measure: measureAnchor, frame: anchor } = useMeasuredFrame(present);
@@ -209,7 +214,14 @@ export function usePopoverView(
         closeLabel={closeLabel}
         label={label}
         opener={opener}
-        initialFocus={initialFocus}
+        closeRef={closeTarget}
+        portal={portal}
+        initialFocus={
+          initialFocus ??
+          (() => {
+            focusOverlayField(body.target.current ?? closeTarget.current);
+          })
+        }
         onClosed={onClosed}
         onDismissed={onKiClose}
         viewport={viewport}
@@ -220,7 +232,7 @@ export function usePopoverView(
         ink={text.color}
         arrow={arrowElement}
       >
-        <OverlayContent style={text}>{children}</OverlayContent>
+        <OverlayContent style={text}>{body.children}</OverlayContent>
       </AnchoredPopoverModal>
     </>
   );

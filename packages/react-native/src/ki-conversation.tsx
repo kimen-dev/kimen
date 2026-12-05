@@ -191,7 +191,7 @@ export function KiConversation(props: KiConversationProps) {
       <FlatList
         ref={list}
         accessible={false}
-        focusable={false}
+        focusable={stickToBottom}
         role="log"
         accessibilityLabel={ios ? undefined : label}
         importantForAccessibility={Platform.OS === 'android' ? 'yes' : undefined}

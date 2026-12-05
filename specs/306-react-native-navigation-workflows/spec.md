@@ -100,8 +100,8 @@ The toolbar uses the toolbar surface tokens with the native menu palette for ove
 | --- | --- | --- |
 | S1 | Applies | Next validates and advances, then reports the new current step and exposes the previous step as complete. The example with an authored HTML submit button applies on the web. |
 | S2 | Adapted | Platform activation of Back works through the native action. |
-| S3 | Adapted | The named step exposes a heading; navigation moves screen-reader focus to it. Hardware focus belongs to the platform. |
-| S4 | Adapted | Native form validation exposes feedback and focuses the invalid field for screen readers. |
+| S3 | Adapted | After committing the new step, the wizard requests screen-reader focus on its mounted heading. Stock React Native owns keyboard focus for generic views. |
+| S4 | Applies | The first invalid TextInput receives native input focus. The first invalid field receives screen-reader focus. |
 | S5 | Adapted | The native wizard group supplies the footer boundary. |
 | S6 | Adapted | Finish reports the portable form values from every validated step, including repeat values and file descriptors. |
 | S7 | Applies | The first step can arrive after mount without moving focus. |
@@ -112,8 +112,8 @@ The toolbar uses the toolbar surface tokens with the native menu palette for ove
 | --- | --- | --- |
 | S1 | Applies | The step remains mounted and keeps answers when the wizard advances or goes back. |
 | S2 | Not applicable | The wizard owns the Back action. |
-| S3 | Adapted | The visible step supplies the named heading and a native screen-reader focus target. |
-| S4 | Adapted | The native form context validates a step and exposes the first invalid field. |
+| S3 | Adapted | The active step provides a named heading for screen-reader focus. |
+| S4 | Applies | Validation keeps the active step and requests focus on its first invalid editor. |
 | S5 | Not applicable | The wizard owns the footer. |
 | S6 | Adapted | The step provides portable form entries, including files, through its native controller. |
 | S7 | Applies | Making an initial step visible does not focus its title. |
@@ -129,6 +129,6 @@ The toolbar uses the toolbar surface tokens with the native menu palette for ove
 | S5 | Adapted | The native component group supplies the panel surface. |
 | S6 | Adapted | Platform activation of the final item reports sign-out. |
 | S7 | Applies | Authored actions are plain menu items. |
-| S8 | Adapted | An initially open OS modal does not request screen-reader focus. The OS owns focus when presenting a native window. |
-| S9 | Adapted | Opening a mounted menu requests screen-reader focus on its first enabled action. Hardware order belongs to the platform. |
+| S8 | Applies | An initially open account menu in a host portal leaves the screen’s keyboard and accessibility traversal available. |
+| S9 | Adapted | A loaded menu requests screen-reader focus on its first available action once positioned. Stock React Native owns keyboard focus for generic controls. |
 | S10 | Adapted | The native menu anchors to the current trigger layout and enters at the first enabled action. |

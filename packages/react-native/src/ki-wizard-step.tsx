@@ -86,7 +86,7 @@ export function KiWizardStep(props: KiWizardStepProps) {
         accessibilityRole="header"
         accessibilityLabel={label}
         accessible={!android}
-        focusable={false}
+        focusable={shown}
         screenReaderFocusable
         importantForAccessibility="yes"
       >

@@ -9,6 +9,7 @@ import {
   I18nManager,
   Platform,
   Pressable,
+  TextInput,
   Text,
   View,
 } from 'react-native';
@@ -427,4 +428,20 @@ it('S2 S3 S9 retains focus on the same drawer surface across sizing and placemen
       Dimensions.set({ window, screen: screenSize });
     });
   }
+});
+
+it('S7 gives the first enabled field input focus when the modal drawer is shown', async () => {
+  const focus = jest.spyOn(
+    (TextInput as unknown as { prototype: { focus: () => void } }).prototype,
+    'focus',
+  );
+  await renderOverlay(
+    <KiDrawer open heading="Review">
+      <TextInput accessibilityLabel="Unavailable" editable={false} />
+      <TextInput accessibilityLabel="Notes" />
+    </KiDrawer>,
+  );
+  await fireEvent(modal(), 'show');
+  expect(focus).toHaveBeenCalledTimes(1);
+  expect(focus.mock.instances[0]).toMatchObject({ props: { accessibilityLabel: 'Notes' } });
 });

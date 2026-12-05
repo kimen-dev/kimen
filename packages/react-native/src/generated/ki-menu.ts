@@ -68,6 +68,12 @@ export interface KiMenuProps {
    */
   header?: ReactNode;
   /**
+   * Render the anchored surface in a host-managed non-modal overlay above the screen.
+   *
+   * The host mounts the anchored surface in the screen window so neighboring controls remain traversable.
+   */
+  portal?: (content: ReactNode) => ReactNode;
+  /**
    * Accessible name of the native close action.
    *
    * Localize the action that closes the native menu.

@@ -23,6 +23,7 @@ export interface MenuSurfaceProps {
   setOpen: (open: boolean) => void;
   firstAction: boolean;
   initialFocus?: (() => void) | undefined;
+  portal?: KiMenuProps['portal'];
   onSelect: KiMenuProps['onKiSelect'];
   header?: (closing: OverlayClosingRef) => ReactNode;
   children: (
@@ -42,6 +43,7 @@ export function MenuSurface({
   setOpen,
   firstAction,
   initialFocus,
+  portal,
   onSelect,
   header,
   children,
@@ -77,6 +79,7 @@ export function MenuSurface({
       scrim={!anchor}
       ink={tokens['ki-menu-fg']}
       initialFocus={initialFocus}
+      portal={portal}
       childEntry={firstAction}
       surface={{
         backgroundColor: tokens['ki-menu-bg'],

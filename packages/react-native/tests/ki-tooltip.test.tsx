@@ -5,6 +5,7 @@ import { act, fireEvent, screen, userEvent } from '@testing-library/react-native
 import { BackHandler, I18nManager, Platform, Pressable, Text, View } from 'react-native';
 
 import { KiButton } from '@kimen/react-native/ki-button';
+import { KiDialog } from '@kimen/react-native/ki-dialog';
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
 
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
@@ -15,6 +16,7 @@ import {
   layout,
   material,
   measureFrames,
+  modal,
   overlayTests,
   styles,
 } from './overlay-support.js';
@@ -215,6 +217,7 @@ it('S4 S6 shows the measured tooltip on focus and removes it on blur on Android'
 });
 
 it('S5 handles Android Back without claiming the iOS hardware Escape key', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
   const back = jest.spyOn(BackHandler, 'addEventListener');
   await renderOverlay(tooltip());
   await fireEvent(action('Graph'), 'longPress', { defaultPrevented: false });
@@ -289,6 +292,42 @@ it('a real press sequence invokes either long press or tap', async () => {
   expect(tap).toHaveBeenCalledTimes(1);
 });
 
+it('S16 the Android modal dismisses a tooltip first and stays open until the next Back', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.useFakeTimers();
+  const close = jest.fn();
+  const { renderOverlay } = overlayTests('ki-tooltip', 'ki-dialog');
+  await renderOverlay(
+    <KiDialog open heading="Review" onKiClose={close}>
+      {tooltip()}
+    </KiDialog>,
+  );
+  await fireEvent(action('Graph'), 'longPress', { defaultPrevented: false });
+  expect(hasPreview()).not.toBeNull();
+  await fireEvent(modal(), 'requestClose');
+  expect(hasPreview()).toBeNull();
+  expect(action('Graph')).toBeOnTheScreen();
+  expect(close).not.toHaveBeenCalled();
+  await fireEvent(modal(), 'requestClose');
+  await act(() => jest.runOnlyPendingTimersAsync());
+  expect(close).toHaveBeenCalledTimes(1);
+});
+
+it('S5 S15 dismisses a visible hint through the trigger’s named VoiceOver action', async () => {
+  await renderOverlay(tooltip({ closeLabel: 'Hide help' }));
+  await fireEvent(action('Graph'), 'longPress', { defaultPrevented: false });
+  expect(action('Graph')).toHaveProp('accessibilityActions', [
+    { name: 'dismiss', label: 'Hide help' },
+  ]);
+  await fireEvent(action('Graph'), 'accessibilityAction', {
+    nativeEvent: { actionName: 'dismiss' },
+  });
+  expect(hasPreview()).toBeNull();
+  expect(action('Graph')).toBeOnTheScreen();
+  await fireEvent(action('Graph'), 'longPress', { defaultPrevented: false });
+  await fireEvent(action('Graph'), 'accessibilityEscape');
+  expect(hasPreview()).toBeNull();
+});
 it.each(['replacement', 'disabled', 'loading'] as const)(
   'S2 S6 dismisses a focused preview and cancels release on trigger %s',
   async (change) => {

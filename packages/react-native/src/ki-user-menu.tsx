@@ -43,6 +43,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
     name,
     onKiSelect,
     open,
+    portal,
     provided,
     signOutLabel,
     systemLabel,
@@ -100,6 +101,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
         <MenuHostChecked.Provider value>
           <AccountMenu
             menu={{
+              portal,
               anchor: (
                 <MenuAnchor
                   accessibilityLabel={initials ? `${triggerName}, ${initials}` : triggerName}

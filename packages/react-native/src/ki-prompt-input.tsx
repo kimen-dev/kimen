@@ -31,6 +31,7 @@ import { resolveKiPromptInputProps } from './generated/ki-prompt-input.js';
 import type { KiPromptInputProps, KiPromptMentionSuggestion } from './generated/ki-prompt-input.js';
 import { NavigationName } from './navigation-accessibility.js';
 import { nativeContent } from './native-content.js';
+import { useOverlayEscape } from './overlay-escape.js';
 import { separatorPaint } from './separator-paint.js';
 import { editedRange } from './text-edits.js';
 import type { DraftSelection } from './text-edits.js';
@@ -428,6 +429,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
     closeResults();
     input.current?.focus();
   }
+  useOverlayEscape(Boolean(results), dismiss);
 
   const body = (
     <View
@@ -513,7 +515,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
         />
       </View>
       {results && (
-        <View role="list" onAccessibilityEscape={dismiss} style={{ gap }}>
+        <View role="list" style={{ gap }}>
           <NavigationName label={results.request.label} role="group" />
           {results.items.map((item) => (
             <CompositeAction
@@ -599,6 +601,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
     <View
       ref={enclosure}
       testID="kimen-prompt-input"
+      onAccessibilityEscape={results ? dismiss : undefined}
       onLayout={field.onLayout}
       style={{
         direction,

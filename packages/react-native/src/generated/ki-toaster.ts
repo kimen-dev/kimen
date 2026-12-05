@@ -49,6 +49,12 @@ export interface KiToasterProps {
    * counted, queued or placed.
    */
   children?: ReactNode;
+  /**
+   * Request the screen-owned successor after dismissal removes the focused action.
+   *
+   * The screen owns keyboard focus after a focused toast leaves, even when another dismiss action remains.
+   */
+  onDismissFocus?: () => void;
 }
 
 const KiToasterDefaults = {

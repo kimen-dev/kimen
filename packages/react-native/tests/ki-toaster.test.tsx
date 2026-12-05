@@ -2,12 +2,28 @@
 // @spec:049-ki-toast
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { DeviceInfo, Dimensions, I18nManager, Platform, Pressable, View } from 'react-native';
+import {
+  BackHandler,
+  DeviceInfo,
+  Dimensions,
+  I18nManager,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 
 import { KiToast } from '@kimen/react-native/ki-toast';
 import { KiToaster } from '@kimen/react-native/ki-toaster';
 import type { KiToasterProps } from '@kimen/react-native/ki-toaster';
-import { action, first, hosts, queuedSpeech, overlayTests, styles } from './overlay-support.js';
+import {
+  action,
+  first,
+  hosts,
+  mockScreenReaderTarget,
+  queuedSpeech,
+  overlayTests,
+  styles,
+} from './overlay-support.js';
 
 const { overlayTheme, renderOverlay } = overlayTests('ki-toaster', 'ki-toast');
 
@@ -117,18 +133,74 @@ it('S15 S16 S17 S21 S31 S32 S37 S38 lays out the named outlet independently of s
   expect(styles(box())).toMatchObject({ justifyContent: 'flex-end', alignItems: 'center' });
 });
 
-it('S25 dismisses an active message through accessibility escape without consuming the next one', async () => {
+it('S25 S26 hands off after iOS accessibility escape without a focus event', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const onDismissFocus = jest.fn();
+  const reader = mockScreenReaderTarget('Dismiss Two');
+  try {
+    await renderOverlay(
+      <KiToaster onDismissFocus={onDismissFocus}>
+        {notice('One')}
+        {notice('Two')}
+      </KiToaster>,
+    );
+    const firstItem = first(
+      hosts('View').filter((node) => typeof node.props.onAccessibilityEscape === 'function'),
+    );
+    await fireEvent(firstItem, 'accessibilityEscape');
+    expect(names()).toEqual(['Two']);
+    expect(reader.focus.mock.calls).toEqual([[reader.nativeTag]]);
+    expect(onDismissFocus).toHaveBeenCalledTimes(1);
+  } finally {
+    reader.restore();
+  }
+});
+
+it('S26 requests the next dismiss action for the screen reader and delegates keyboard handoff', async () => {
+  const hardware = jest
+    .spyOn((View as unknown as { prototype: { focus: () => void } }).prototype, 'focus')
+    .mockClear();
+  const onDismissFocus = jest.fn();
+  const reader = mockScreenReaderTarget('Dismiss Two');
+  try {
+    await renderOverlay(
+      <KiToaster onDismissFocus={onDismissFocus}>
+        {notice('One')}
+        {notice('Two')}
+      </KiToaster>,
+    );
+    await fireEvent(action('Dismiss One'), 'focusCapture');
+    await fireEvent.press(action('Dismiss One'));
+    expect(screen.queryByRole('button', { name: 'Dismiss One' })).toBeNull();
+    expect(reader.focus.mock.calls).toEqual([[reader.nativeTag]]);
+    expect(hardware).not.toHaveBeenCalled();
+    expect(onDismissFocus).toHaveBeenCalledTimes(1);
+  } finally {
+    reader.restore();
+  }
+});
+
+it('S25 dismisses only the focused toast on Android Back and calls the screen fallback once', async () => {
+  jest.useFakeTimers();
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const back = jest.spyOn(BackHandler, 'addEventListener');
+  const onKiDismiss = jest.fn();
+  const onDismissFocus = jest.fn();
   await renderOverlay(
-    <KiToaster>
-      {notice('One')}
-      {notice('Two')}
+    <KiToaster onDismissFocus={onDismissFocus}>
+      <KiToast heading="Saved" onKiDismiss={onKiDismiss} />
     </KiToaster>,
   );
-  const firstItem = first(
-    hosts('View').filter((node) => typeof node.props.onAccessibilityEscape === 'function'),
-  );
-  await fireEvent(firstItem, 'accessibilityEscape');
-  expect(names()).toEqual(['Two']);
+  expect(back).not.toHaveBeenCalled();
+  await fireEvent(action('Dismiss'), 'focusCapture');
+  const handle = back.mock.calls.at(-1)?.[1];
+  expect(handle).toBeDefined();
+  await act(() => {
+    expect(handle?.({ type: 'hardwareBackPress', timeStamp: 0 })).toBe(true);
+  });
+  expect(screen.queryByRole('button', { name: 'Dismiss' })).toBeNull();
+  expect(onKiDismiss.mock.calls).toEqual([[{ reason: 'escape' }]]);
+  expect(onDismissFocus).toHaveBeenCalledTimes(1);
 });
 
 it('S37 S38 offsets the fixed outlet at Android system bars and keeps the inline width', async () => {

@@ -2,7 +2,7 @@
 // @spec:070-ki-link
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Linking, Text } from 'react-native';
+import { Linking, Pressable, Text } from 'react-native';
 import { KiLink } from '@kimen/react-native/ki-link';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/x';
@@ -143,4 +143,56 @@ it('S10 shares the route scheme policy and still reports ordinary activation', a
   expect(onNavigate).not.toHaveBeenCalled();
   await view.rerender(themed(display(), options));
   expect(screen.queryByRole('link')).toBeNull();
+});
+
+it('S14 S15 S16 S17 S18 gives the authored link sole ownership of content, focus, theme and route', async () => {
+  const onNavigate = jest.fn();
+  const onClick = jest.fn();
+  const settings = { ...options, onNavigate };
+  const specimen = (authored: boolean) => (
+    <>
+      <KiLink href="/reference" variant="neutral">
+        Reference
+      </KiLink>
+      <KiLink href="/fallback" onClick={onClick}>
+        {authored ? (
+          <KiLink href="/authored" variant="neutral">
+            {label}
+          </KiLink>
+        ) : (
+          'Fallback'
+        )}
+      </KiLink>
+    </>
+  );
+  const view = await renderThemed(specimen(true), settings);
+  expect(screen.getAllByRole('link')).toEqual([link('Reference'), link()]);
+  expect(link()).toHaveProp('focusable', true);
+  await fireEvent(link(), 'focus');
+  expect(styles(link()).outlineWidth).toBeGreaterThan(0);
+  expect(styles(screen.getByText(label)).color).toBe(styles(screen.getByText('Reference')).color);
+  await fireEvent.press(link());
+  expect(onNavigate.mock.calls).toEqual([['/authored']]);
+  expect(onClick).not.toHaveBeenCalled();
+  await view.rerender(themed(specimen(false), settings));
+  expect(screen.queryByRole('link', { name: label })).toBeNull();
+  await fireEvent.press(link('Fallback'));
+  expect(onNavigate.mock.calls).toEqual([['/authored'], ['/fallback']]);
+  expect(onClick).toHaveBeenCalledTimes(1);
+});
+
+it('S14 S15 S16 preserves a native Pressable link owned by the app router', async () => {
+  const route = jest.fn();
+  const fallback = jest.fn();
+  await renderThemed(
+    <KiLink href="/fallback" onClick={fallback}>
+      <Pressable accessibilityRole="link" accessibilityLabel="Account" focusable onPress={route} />
+    </KiLink>,
+    options,
+  );
+  expect(screen.getAllByRole('link')).toEqual([link('Account')]);
+  expect(link('Account')).toHaveProp('focusable', true);
+  await fireEvent.press(link('Account'));
+  expect(route).toHaveBeenCalledTimes(1);
+  expect(fallback).not.toHaveBeenCalled();
 });

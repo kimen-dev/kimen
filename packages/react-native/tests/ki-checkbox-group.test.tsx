@@ -3,7 +3,7 @@
 
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager } from 'react-native';
+import { I18nManager, Text } from 'react-native';
 
 import { KiCheckbox } from '@kimen/react-native/ki-checkbox';
 import { KiCheckboxGroup } from '@kimen/react-native/ki-checkbox-group';
@@ -134,4 +134,23 @@ it('S11 accepts a controlled child proposal through the explicit group value', a
   await view.rerender(fields(example([], false), groups));
   expect(state(europe()).checked).toBe(false);
   expect(change).not.toHaveBeenCalled();
+});
+
+it('S14 S15 combines the authored question with the visible label and keeps options reachable', async () => {
+  const question = 'Where do you ship?';
+  const contents = (label: string) => (
+    <>
+      <Text accessibilityRole="header">{question}</Text>
+      <KiCheckboxGroup label={label} questionLabel={question}>
+        <KiCheckbox value="eu">Europe</KiCheckbox>
+      </KiCheckboxGroup>
+    </>
+  );
+  const view = await renderFields(contents(''), groups);
+  expect(screen.getByRole('header', { name: question })).toBeOnTheScreen();
+  expect(screen.getByRole('group', { name: question })).toBeOnTheScreen();
+  await view.rerender(fields(contents('Pick all that apply'), groups));
+  expect(screen.getByRole('group', { name: `${question} Pick all that apply` })).toBeOnTheScreen();
+  expect(screen.getByText('Pick all that apply')).toBeOnTheScreen();
+  expect(screen.getByRole('checkbox', { name: 'Europe' })).toBeEnabled();
 });

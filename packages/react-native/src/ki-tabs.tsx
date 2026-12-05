@@ -1,10 +1,11 @@
 import { resolveIconLayout } from '#kimen-shared/tabs-presentation';
 import { buildPairing, resolveTabSelectionState } from '#kimen-shared/tabs-selection';
-import { findFocusableIndex } from '#kimen-shared/roving-focus';
-import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
+import { findFocusableIndex, rovingFocusIndex } from '#kimen-shared/roving-focus';
+import { Children, isValidElement, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { directions, useDirectionalFocus } from './directional-focus.js';
 import { resolveKiTabPanelProps } from './generated/ki-tab-panel.js';
 import { resolveKiTabProps } from './generated/ki-tab.js';
 import { resolveKiTabsProps } from './generated/ki-tabs.js';
@@ -13,11 +14,14 @@ import { KiTabPanel } from './ki-tab-panel.js';
 import type { KiTabPanelProps } from './ki-tab-panel.js';
 import { KiTab } from './ki-tab.js';
 import type { KiTabProps } from './ki-tab.js';
+import type { OverlayFocusTarget } from './overlay-focus.js';
 import { TabPanelContext, TabPresentationContext } from './tab-context.js';
 import { tabName } from './tab-name.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiTabsProps } from './generated/ki-tabs.js';
+
+const panelFocusKey = 'active-panel';
 
 function isTab(child: ReactNode): child is ReactElement<KiTabProps> {
   return isValidElement(child) && child.type === KiTab;
@@ -39,6 +43,13 @@ export function KiTabs(props: KiTabsProps): ReactElement {
   });
   const activation = useRef<string | undefined>(undefined);
   const committed = useRef<string | undefined>(undefined);
+  const { targets, record } = useDirectionalFocus();
+  const panelFocusRef = useCallback(
+    (target: OverlayFocusTarget | null) => {
+      record(panelFocusKey, target);
+    },
+    [record],
+  );
   const authoredValue = provided.value ? value : undefined;
   const hostChanged = selection.propValue !== authoredValue;
   const items = Children.toArray(children);
@@ -114,9 +125,13 @@ export function KiTabs(props: KiTabsProps): ReactElement {
           contentContainerStyle={{ direction, flexDirection: 'row', gap: tabGap }}
         >
           {tabs.map((tab, index) => {
-            const focusable =
-              findFocusableIndex(tabs, index, 1, (item) => !item.disabled && !item.duplicate) ===
-              index;
+            const isFocusable = (item: (typeof tabs)[number]) => !item.disabled && !item.duplicate;
+            const focusable = findFocusableIndex(tabs, index, 1, isFocusable) === index;
+            const adjacent = (intent: 'previous' | 'next') => {
+              const next = rovingFocusIndex(tabs, index, intent, { isFocusable, wrap: true });
+              const key = next === null ? null : tabs[next]?.node.key;
+              return key && key !== tab.node.key ? targets.get(key) : undefined;
+            };
             return (
               <TabPresentationContext.Provider
                 key={tab.node.key}
@@ -126,6 +141,18 @@ export function KiTabs(props: KiTabsProps): ReactElement {
                   size,
                   iconLayout: layout,
                   focusable,
+                  targetKey: String(tab.node.key),
+                  recordTarget: record,
+                  navigation: {
+                    ...directions(
+                      adjacent('previous'),
+                      adjacent('next'),
+                      direction === 'rtl',
+                      false,
+                    ),
+                    nextFocusForward:
+                      tab === current && pairing ? targets.get(panelFocusKey) : undefined,
+                  },
                   selected: tab === current,
                   onActivate: () => {
                     if (!focusable) return;
@@ -155,6 +182,7 @@ export function KiTabs(props: KiTabsProps): ReactElement {
           value={{
             label: current?.label ?? '',
             visible: pairing?.panelIndex === index,
+            focusRef: panelFocusRef,
           }}
         >
           {node}

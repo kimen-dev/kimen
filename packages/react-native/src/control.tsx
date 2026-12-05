@@ -1,5 +1,5 @@
 import { use, useEffect, useState } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode, Ref } from 'react';
 import { Platform, Pressable, View, processColor } from 'react-native';
 import type {
   PointerEvent,
@@ -9,6 +9,7 @@ import type {
   ViewStyle,
 } from 'react-native';
 import { useNativeFocus } from './native-focus.js';
+import type { OverlayFocusTarget } from './overlay-focus.js';
 
 import type { DisclosureHandlers } from './clearable-disclosure.js';
 import { ActivityRing } from './activity.js';
@@ -74,6 +75,7 @@ interface ControlProps {
   readonly hint?: string | undefined;
   readonly label?: string | undefined;
   readonly disclosure?: DisclosureHandlers | undefined;
+  readonly controlRef?: Ref<OverlayFocusTarget> | undefined;
   readonly state?: AccessibilityState;
   readonly disabled?: boolean;
   readonly loading?: boolean;
@@ -99,6 +101,7 @@ export function Control({
   hint,
   label,
   disclosure,
+  controlRef,
   state,
   disabled,
   loading,
@@ -227,6 +230,7 @@ export function Control({
 
   const control = (
     <Pressable
+      ref={controlRef}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityHint={hint}

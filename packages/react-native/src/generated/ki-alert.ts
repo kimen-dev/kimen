@@ -101,6 +101,12 @@ export interface KiAlertProps {
    * for the message.
    */
   icon?: ReactNode;
+  /**
+   * Request the screen-owned successor after dismissal removes the focused action.
+   *
+   * The screen owns focusable siblings of an inline alert.
+   */
+  onDismissFocus?: () => void;
 }
 
 const KiAlertDefaults = {

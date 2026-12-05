@@ -100,6 +100,12 @@ export interface KiCheckboxGroupProps {
    * Put form naming and constraints on the group.
    */
   children?: ReactNode;
+  /**
+   * Text of the authored question that precedes the group label.
+   *
+   * Cross-platform text association includes the optional visible group label.
+   */
+  questionLabel?: string;
 }
 
 const KiCheckboxGroupDefaults = {

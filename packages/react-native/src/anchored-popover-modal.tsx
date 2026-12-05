@@ -13,6 +13,8 @@ interface AnchoredPopoverModalProps {
   closeLabel: string;
   label?: string | undefined;
   opener: OverlayOpenerRef;
+  closeRef?: OverlayOpenerRef;
+  portal?: ((content: ReactNode) => ReactNode) | undefined;
   initialFocus?: (() => void) | undefined;
   onClosed?: (() => void) | undefined;
   onDismissed?: (() => void) | undefined;
@@ -36,6 +38,8 @@ export function AnchoredPopoverModal({
   closeLabel,
   label,
   opener,
+  closeRef,
+  portal,
   initialFocus,
   onClosed,
   onDismissed,
@@ -57,6 +61,7 @@ export function AnchoredPopoverModal({
       label={label}
       initialFocus={initialFocus}
       openerRef={opener}
+      portal={portal}
       focusReady={usablePosition}
       onClosed={onClosed}
       onDismissed={onDismissed}
@@ -89,7 +94,12 @@ export function AnchoredPopoverModal({
               </View>
             </ScrollView>
             <View style={{ alignSelf: 'flex-end', paddingHorizontal }}>
-              <OverlayAction controlRef={entry} label={closeLabel} color={ink} onPress={close} />
+              <OverlayAction
+                controlRef={closeRef ?? entry}
+                label={closeLabel}
+                color={ink}
+                onPress={close}
+              />
             </View>
           </Animated.View>
         </View>

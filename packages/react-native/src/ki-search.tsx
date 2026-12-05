@@ -31,7 +31,8 @@ import type { KiSearchSuggestionProps } from './generated/ki-search-suggestion.j
 import { resolveKiSearchProps } from './generated/ki-search.js';
 import type { KiSearchProps } from './generated/ki-search.js';
 import { KiSearchSuggestion } from './ki-search-suggestion.js';
-import { focusOverlayTarget } from './overlay-focus.js';
+import { useOverlayEscape } from './overlay-escape.js';
+import { focusOverlayField } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
 import { SearchSuggestionOwner } from './search-suggestion-context.js';
@@ -162,7 +163,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     // Keep accepted removals whose updates have not committed at this priority.
     setRemovals((items) => items.filter((item) => !removals.includes(item)));
     if (presentation.active()) {
-      focusOverlayTarget(fullscreen ? inputRef.current : opener.current);
+      focusOverlayField(fullscreen ? inputRef.current : opener.current);
     }
     for (const { value, notify } of removals) notify?.({ value });
   });
@@ -204,6 +205,11 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     if (dismissSearch(value) === 'clear') clear();
     else dismiss();
   }
+
+  useOverlayEscape(!fullscreen && open, escape);
+  useLayoutEffect(() => {
+    if (!fullscreen && !open && didClose.current) focusOverlayField(opener.current);
+  }, [fullscreen, open]);
 
   function slot(content: ReactNode) {
     return overlayTextRuns(content).map((run, index) =>
@@ -415,6 +421,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     <View
       role="region"
       accessibilityLabel={options.label}
+      onAccessibilityEscape={!fullscreen && open ? escape : undefined}
       style={{ direction, gap: tokens['ki-search-view-gap'] }}
     >
       {bar(false)}
@@ -441,7 +448,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           openerRef={opener}
           label={options.label}
           initialFocus={() => {
-            focusOverlayTarget(inputRef.current);
+            focusOverlayField(inputRef.current);
           }}
         >
           {(_entry, panel) => (

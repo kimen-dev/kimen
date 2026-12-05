@@ -2,7 +2,7 @@
 // @spec:115-ki-conversation
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, FlatList, StyleSheet } from 'react-native';
+import { AccessibilityInfo, FlatList, StyleSheet, View } from 'react-native';
 import { KiConversation } from '@kimen/react-native/ki-conversation';
 import { tokens as conversation } from '@kimen/react-native/theme/onmars/ki-conversation';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
@@ -25,7 +25,10 @@ function mockTranscriptFocus() {
       : null;
   });
   const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
-  return { focus, nativeTag };
+  const hardware = jest
+    .spyOn((View as unknown as { prototype: { focus: () => void } }).prototype, 'focus')
+    .mockClear();
+  return { focus, hardware, nativeTag };
 }
 
 const scroll = (offset: number, height: number) => ({
@@ -96,6 +99,7 @@ it('S8 S15 S16 S17 S19 floats a themed touch target and keeps it through the scr
   await fireEvent.scroll(viewport(), scroll(100, 200));
   expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
   expect(target.focus.mock.calls).toEqual([[target.nativeTag]]);
+  expect(target.hardware).not.toHaveBeenCalled();
 });
 
 it('S18 jumps without animation under reduced motion', async () => {
@@ -115,6 +119,7 @@ it('S18 jumps without animation under reduced motion', async () => {
   expect(follow).toHaveBeenLastCalledWith({ animated: false });
   expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
   expect(target.focus.mock.calls).toEqual([[target.nativeTag]]);
+  expect(target.hardware).not.toHaveBeenCalled();
 });
 
 it('S5 suspends following before the first drag scroll event and resumes at the end', async () => {

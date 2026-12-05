@@ -43,11 +43,20 @@ export interface KiTooltipProps {
    * `for` and `heading` are provided. Rich tooltips accept text only.
    */
   children?: ReactNode;
+  /**
+   * Accessible name of the native close action.
+   *
+   * Names the accessibility action used to dismiss an open hint.
+   *
+   * @defaultValue "Close"
+   */
+  closeLabel?: string;
 }
 
 const KiTooltipDefaults = {
   label: "",
   placement: "top",
+  closeLabel: "Close",
 } as const satisfies Partial<KiTooltipProps>;
 
 export function resolveKiTooltipProps(props: KiTooltipProps): KiTooltipProps & Required<Pick<KiTooltipProps, keyof typeof KiTooltipDefaults>> {
@@ -55,5 +64,6 @@ export function resolveKiTooltipProps(props: KiTooltipProps): KiTooltipProps & R
     ...props,
     label: props.label === undefined ? KiTooltipDefaults.label : props.label,
     placement: props.placement === undefined ? KiTooltipDefaults.placement : props.placement,
+    closeLabel: props.closeLabel === undefined ? KiTooltipDefaults.closeLabel : props.closeLabel,
   };
 }

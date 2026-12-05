@@ -17,6 +17,7 @@ export interface MenuSurfaceProps {
   open: boolean;
   setOpen: (open: boolean) => void;
   firstAction: boolean;
+  portal?: ((content: ReactNode) => ReactNode) | undefined;
   initialFocus?: (() => void) | undefined;
   onSelect: KiMenuProps['onKiSelect'];
   header?: (closing: OverlayClosingRef) => ReactNode;
@@ -32,6 +33,7 @@ export function useDeferredMenuSurface({
   open,
   setOpen,
   firstAction,
+  portal,
   initialFocus,
   onSelect,
   header,
@@ -60,6 +62,7 @@ export function useDeferredMenuSurface({
       ink={tokens['ki-menu-fg']}
       initialFocus={initialFocus}
       childEntry={firstAction}
+      portal={portal}
       surface={{
         backgroundColor: tokens['ki-menu-bg'],
         maxWidth: tokens['ki-menu-max-inline-size'],

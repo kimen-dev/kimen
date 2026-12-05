@@ -132,6 +132,12 @@ export interface KiRadioGroupProps {
    * After the user selects a different available option.
    */
   onChange?: (detail: { value: string }) => void;
+  /**
+   * Text of the authored question that precedes the group label.
+   *
+   * Cross-platform text association includes the optional visible group label and required instruction.
+   */
+  questionLabel?: string;
 }
 
 const KiRadioGroupDefaults = {

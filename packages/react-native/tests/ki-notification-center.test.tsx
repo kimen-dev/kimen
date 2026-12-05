@@ -35,6 +35,9 @@ it.each([true, false])(
   'S10 S11 requests screen-reader entry to the native close action with initial open=%s',
   async (initiallyOpen) => {
     const { focus, nativeTag, restore } = mockScreenReaderTarget('Close feed');
+    const hardware = jest
+      .spyOn((View as unknown as { prototype: { focus: () => void } }).prototype, 'focus')
+      .mockClear();
     const center = (open: boolean) => (
       <KiNotificationCenter open={open} closeLabel="Close feed" items={feed} />
     );
@@ -48,6 +51,7 @@ it.each([true, false])(
       expect(focus).not.toHaveBeenCalled();
       await fireEvent(modal(), 'show');
       expect(focus).toHaveBeenCalledWith(nativeTag);
+      expect(hardware).not.toHaveBeenCalled();
     } finally {
       restore();
     }

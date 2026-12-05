@@ -99,8 +99,8 @@ Feature: Native form controls participate in mobile accessibility
 | S11 | Adapted | Supplying a new selection silently updates matching options. An explicit empty selection clears checked children. With value omitted, a controlled child uses its checked prop even after the group cached an earlier selection. |
 | S12 | Not applicable | Native catalog and protocol rendering belong to a later lot. |
 | S13 | Applies | A hidden legend still names the group, and is announced once. |
-| S14 | Not applicable | Browser IDREF naming is replaced by the authored native group label. |
-| S15 | Not applicable | Browser IDREF naming is replaced by the authored native group label. |
+| S14 | Applies | The authored question names the group on both platforms. |
+| S15 | Applies | The group name combines the authored question and its visible label in order. |
 | S16 | Not applicable | React props replace browser attribute coercion and DOM click APIs. |
 
 ### ki-radio
@@ -155,20 +155,20 @@ Feature: Native form controls participate in mobile accessibility
 | S31 | Not applicable | React props replace browser attribute coercion and DOM click APIs. |
 | S34 | Not applicable | Native labels use platform touch and focus conventions. |
 | S5 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
-| S6 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
-| S7 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
+| S6 | Adapted | Android Down and Right target the next enabled option. Press or keyboard activation changes selection. |
+| S7 | Adapted | Android directional focus wraps and skips disabled options. Selection waits for activation. |
 | S8 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
 | S9 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
 | S20 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
-| S21 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
+| S21 | Adapted | Android mirrors horizontal directions in RTL and retains vertical order. Selection waits for activation. |
 | S25 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
 | S10 | Applies | The group exposes its name, role and the selected state. |
 | S11 | Applies | A disabled option is exposed as unavailable. |
 | S22 | Adapted | The group name includes the localized required instruction. |
 | S23 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
 | S28 | Applies | A hidden label still names the group, and is announced once. |
-| S29 | Not applicable | Browser IDREF naming is replaced by the authored native group label. |
-| S30 | Not applicable | Browser IDREF naming is replaced by the authored native group label. |
+| S29 | Applies | The authored question names the group on both platforms. |
+| S30 | Applies | The group name combines the authored question with the group label and any required instruction. |
 | S12 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
 | S13 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
 | S14 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |

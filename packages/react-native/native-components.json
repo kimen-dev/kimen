@@ -33,6 +33,9 @@
   },
   "ki-alert": {
     "status": "landed",
+    "hostMembers": {
+      "onDismissFocus": "The screen owns focusable siblings of an inline alert."
+    },
     "exclusions": [
       {
         "members": [
@@ -1483,6 +1486,9 @@
   },
   "ki-checkbox-group": {
     "status": "landed",
+    "hostMembers": {
+      "questionLabel": "Cross-platform text association includes the optional visible group label."
+    },
     "exclusions": [
       {
         "members": ["part:error", "part:help", "part:label"],
@@ -3077,6 +3083,7 @@
       }
     },
     "hostMembers": {
+      "portal": "The app can mount the menu in its screen window to retain traversal of neighboring controls.",
       "bottomInset": "Provide the bottom safe-area inset in dp when the parent does not already consume it."
     },
     "trackOmissions": {
@@ -4424,6 +4431,7 @@
       }
     },
     "hostMembers": {
+      "portal": "The host mounts the anchored surface in the screen window so neighboring controls remain traversable.",
       "closeLabel": "Localize the action that closes the native menu.",
       "accessibilityLabel": "Supply a native name for the menu surface when label is omitted. An authored invoker can provide the name instead."
     },
@@ -5409,6 +5417,7 @@
       }
     },
     "hostMembers": {
+      "portal": "The host mounts the anchored surface in the screen window so neighboring controls remain traversable.",
       "initialFocus": "The host can focus the first appropriate control when native presentation completes.",
       "closeLabel": "A native modal backplane needs a named close control because iOS has no general hardware Escape event."
     }
@@ -5721,6 +5730,9 @@
   },
   "ki-radio-group": {
     "status": "landed",
+    "hostMembers": {
+      "questionLabel": "Cross-platform text association includes the optional visible group label and required instruction."
+    },
     "exclusions": [
       {
         "members": ["part:error", "part:help", "part:label", "part:label-hint"],
@@ -7728,6 +7740,9 @@
   },
   "ki-toast": {
     "status": "landed",
+    "hostMembers": {
+      "onDismissFocus": "A standalone toast delegates its successor to the host screen."
+    },
     "exclusions": [
       {
         "members": [
@@ -7820,6 +7835,9 @@
   },
   "ki-toaster": {
     "status": "landed",
+    "hostMembers": {
+      "onDismissFocus": "The screen owns keyboard focus after a focused toast leaves, even when another dismiss action remains."
+    },
     "exclusions": [
       {
         "members": ["part:stack"],
@@ -7982,6 +8000,9 @@
   },
   "ki-tooltip": {
     "status": "landed",
+    "hostMembers": {
+      "closeLabel": "Names the accessibility action used to dismiss an open hint."
+    },
     "exclusions": [
       {
         "members": ["part:tooltip"],
@@ -8605,6 +8626,7 @@
     ],
     "portableDeclaration": "components/ki-user-menu/ki-user-menu.d.ts",
     "hostMembers": {
+      "portal": "The app can mount the menu in its screen window to retain traversal of neighboring controls.",
       "closeLabel": "Localizes the native menu dismissal action."
     },
     "guidance": {

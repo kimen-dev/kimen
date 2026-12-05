@@ -1,7 +1,8 @@
 // @native:ki-popover
 // @spec:080-ki-popover
+import type { ReactNode } from 'react';
 import { expect, it, jest } from '@jest/globals';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { I18nManager, Platform, Pressable, Text, TextInput } from 'react-native';
 import type { AccessibilityActionEvent, GestureResponderEvent } from 'react-native';
 
@@ -365,4 +366,55 @@ it('S4 provides a named iOS action and routes it through the same close path', a
   await act(complete);
   expect(close).toHaveBeenCalledTimes(1);
   expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: false });
+});
+
+it('S3 puts input focus on the first enabled authored field when the anchored panel is ready', async () => {
+  const focus = jest
+    .spyOn((TextInput as unknown as { prototype: { focus: () => void } }).prototype, 'focus')
+    .mockClear();
+  measureFrames([40, 100, 40, 20], [0, 0, 320, 600]);
+  await renderOverlay(popover());
+  await fireEvent.press(action('Filters'));
+  await fireEvent(box(), 'layout', layout(110, 80));
+  await fireEvent(modal(), 'show');
+  expect(
+    focus.mock.instances.filter(
+      (target) =>
+        (target as unknown as { props: { accessibilityLabel?: string } }).props
+          .accessibilityLabel === 'Search',
+    ),
+  ).toHaveLength(1);
+});
+
+it('S5 S6 keeps the named dialog and the surrounding actions traversable through a host portal', async () => {
+  const portal = jest.fn((content: ReactNode) => content);
+  measureFrames([40, 100, 40, 20], [0, 0, 320, 600]);
+  await renderOverlay(
+    <>
+      {popover({ open: true, portal })}
+      {trigger(jest.fn())}
+    </>,
+  );
+  await fireEvent(box(), 'layout', layout(110, 80));
+  expect(portal).toHaveBeenCalled();
+  expect(hosts('Modal')).toHaveLength(0);
+  expect(hosts('View').some(({ props }) => props.accessibilityViewIsModal)).toBe(false);
+  expect(action('Close')).toBeOnTheScreen();
+  expect(screen.getAllByRole('button', { name: 'Filters' })).toHaveLength(2);
+});
+
+it('S5 S6 carries its originating theme into a separate host without a provider', async () => {
+  const portal = jest.fn<(content: ReactNode) => null>(() => null);
+  measureFrames([40, 100, 40, 20], [0, 0, 320, 600]);
+  await renderOverlay(popover({ open: true, portal }), {
+    tokens: { 'ki-popover-bg': '#112233' },
+  });
+  const content = portal.mock.lastCall?.[0];
+  expect(content).toBeDefined();
+  const host = await render(<>{content}</>);
+  expect(styles(box()).backgroundColor).toBe('#112233');
+  expect(host.getByLabelText(label, { includeHiddenElements: true })).toBeOnTheScreen();
+  expect(
+    host.getByRole('button', { name: 'Close', includeHiddenElements: true }),
+  ).toBeOnTheScreen();
 });

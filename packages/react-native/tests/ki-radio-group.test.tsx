@@ -5,7 +5,7 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager } from 'react-native';
+import { I18nManager, Platform, Text } from 'react-native';
 
 import { KiRadio } from '@kimen/react-native/ki-radio';
 import { KiRadioGroup } from '@kimen/react-native/ki-radio-group';
@@ -16,6 +16,7 @@ import { tokens as materialRadio } from '@kimen/react-native/theme/material3/ki-
 import { tokens as materialGroup } from '@kimen/react-native/theme/material3/ki-radio-group';
 import { fields, renderFields } from './fields-support.js';
 import { first, hosts, state, styles } from './support.js';
+import { mockScreenReaderTarget } from './overlay-support.js';
 
 const groups = [radio, group];
 const option = (name: string) => screen.getByRole('radio', { name });
@@ -106,4 +107,93 @@ it('S16 S17 S18 S22 S34 S35 reapplies generated themes and retains names with la
   expect(styles(dot()).backgroundColor).not.toBe(daylight);
   expect(styles(option('Europe')).minHeight).toBeGreaterThanOrEqual(44);
   expect(screen.queryByText('Europe')).toBeNull();
+});
+
+it('S29 S30 combines the authored question with the visible label and keeps options reachable', async () => {
+  const question = 'Which plan suits you?';
+  const contents = (label: string) => (
+    <>
+      <Text accessibilityRole="header">{question}</Text>
+      <KiRadioGroup label={label} questionLabel={question}>
+        <KiRadio value="eu">Europe</KiRadio>
+      </KiRadioGroup>
+    </>
+  );
+  const view = await renderFields(contents(''), groups);
+  expect(screen.getByRole('header', { name: question })).toBeOnTheScreen();
+  expect(screen.getByRole('radiogroup', { name: question })).toBeOnTheScreen();
+  await view.rerender(fields(contents('Choose one'), groups));
+  expect(screen.getByRole('radiogroup', { name: `${question} Choose one` })).toBeOnTheScreen();
+  expect(screen.getByText('Choose one')).toBeOnTheScreen();
+  expect(screen.getByRole('radio', { name: 'Europe' })).toBeEnabled();
+});
+
+it('S6 S7 S21 maps Android arrow destinations and commits only on activation', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const { restore, nativeTag } = mockScreenReaderTarget('Americas');
+  const change = jest.fn();
+  try {
+    const view = await renderFields(
+      <KiRadioGroup label="Regions" value="eu" onChange={change}>
+        <KiRadio value="eu" accessibilityLabel="Europe" />
+        <KiRadio value="ap" accessibilityLabel="Asia-Pacific" disabled />
+        <KiRadio value="am" accessibilityLabel="Americas" />
+      </KiRadioGroup>,
+      groups,
+    );
+    expect(option('Europe')).toHaveProp('nextFocusDown', nativeTag);
+    expect(option('Europe')).toHaveProp('nextFocusUp', nativeTag);
+    await fireEvent(option('Americas'), 'focus');
+    expect(change).not.toHaveBeenCalled();
+    await fireEvent.press(option('Americas'));
+    expect(change.mock.calls).toEqual([[{ value: 'am' }]]);
+    expect(option('Europe')).toBeChecked();
+    jest.replaceProperty(I18nManager, 'isRTL', true);
+    await view.rerender(
+      fields(
+        <KiRadioGroup label="Regions" value="am" onChange={change}>
+          <KiRadio value="eu" accessibilityLabel="Europe" />
+          <KiRadio value="ap" accessibilityLabel="Asia-Pacific" disabled />
+          <KiRadio value="am" accessibilityLabel="Americas" />
+        </KiRadioGroup>,
+        groups,
+      ),
+    );
+    expect(option('Europe')).toHaveProp('nextFocusLeft', nativeTag);
+    expect(option('Americas')).toBeChecked();
+  } finally {
+    restore();
+  }
+});
+
+it('S5 S9 leaves an unanswered Android group unchanged during forward and backward traversal', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const change = jest.fn();
+  function Example() {
+    const [value, setValue] = useState('');
+    return (
+      <KiRadioGroup
+        label="Regions"
+        value={value}
+        onChange={(detail) => {
+          change(detail);
+          setValue(detail.value);
+        }}
+      >
+        <KiRadio value="eu">Europe</KiRadio>
+        <KiRadio value="am">Americas</KiRadio>
+      </KiRadioGroup>
+    );
+  }
+  await renderFields(<Example />, groups);
+  for (const name of ['Europe', 'Americas', 'Europe']) {
+    await fireEvent(option(name), 'focus');
+    expect(option('Europe')).not.toBeChecked();
+    expect(option('Americas')).not.toBeChecked();
+    expect(change).not.toHaveBeenCalled();
+    await fireEvent(option(name), 'blur');
+  }
+  await fireEvent.press(option('Europe'));
+  expect(option('Europe')).toBeChecked();
+  expect(change).toHaveBeenCalledTimes(1);
 });

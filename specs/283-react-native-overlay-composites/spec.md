@@ -86,20 +86,20 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S3 | Applies | A radio action replaces the group's selection. |
 | S4 | Applies | A pointer can dismiss the menu from outside. |
 | S5 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
-| S6 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
+| S6 | Applies | Android directional focus follows visible enabled actions and wraps at the edges. |
 | S7 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S8 | Adapted | Android Back and Escape, iOS accessibility escape or the named close action dismiss. The overlay restores screen-reader focus to its mounted opener. |
-| S9 | Not applicable | An OS modal contains platform traversal until dismissed. |
+| S9 | Applies | A host portal keeps menu actions and surrounding app controls in the same native window. |
 | S10 | Adapted | The native filter can be edited directly and receives screen-reader focus on presentation. |
 | S11 | Applies | Filtering announces the number of matches. |
-| S12 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
+| S12 | Applies | Android Down from the filter targets the first available match without committing an action. |
 | S13 | Adapted | The row exposes disabled state and cannot activate. Platform traversal decides whether to visit it. |
 | S14 | Adapted | The invoker exposes iOS expanded state or a labeled Android disclosure action from the menu’s state. The menu runs the authored click callback and takes precedence over a canonical invoker’s destination and toggle state. The native surface exposes its menu role and uses the invoker’s resolved name when the menu has no label. This includes plain text in nested Views produced by a Pressable render function. Supply a menu or trigger label for opaque content. |
 | S15 | Applies | The menu surface follows the theme. |
 | S16 | Applies | The menu flips when the preferred side has no room. |
 | S17 | Applies | The menu aligns to the logical inline edge. |
 | S18 | Adapted | Native theme tokens style the corresponding surface and states. |
-| S19 | Adapted | Clear restores the actions and requests screen-reader focus on the filter. |
+| S19 | Applies | Clearing the filter restores the actions and requests actual editor focus. |
 | S20 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S21 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S22 | Not applicable | Covered by the native menu group. |
@@ -233,7 +233,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S4 | Applies | The stack shows at most six actions. |
 | S5 | Applies | With fewer than two actions, the named trigger stays visible, disabled and available to screen readers. Hardware traversal skips it, and the menu stays closed. |
 | S6 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
-| S7 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
+| S7 | Applies | Android directional focus follows visible actions and wraps without invoking them. |
 | S8 | Adapted | Android Back and Escape, iOS accessibility escape or the named close action dismiss. The overlay restores screen-reader focus to its mounted opener. |
 | S9 | Not applicable | An OS modal contains platform traversal until dismissed. |
 | S10 | Adapted | Native link actions use the host router or Linking. |
@@ -256,10 +256,10 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S27 | Adapted | The native item exposes link semantics. |
 | S28 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S29 | Not applicable | There is no pre-registration HTML. |
-| S30 | Adapted | The native modal requests screen-reader focus on the close control once per logical opening, including reopening during exit. |
-| S31 | Adapted | Programmatic opening uses the same modal entry. The close control receives the screen-reader focus request and native traversal reaches the actions. |
+| S30 | Applies | An initially open menu in a host portal leaves the screen’s existing focus in place. |
+| S31 | Adapted | Opening a loaded menu requests screen-reader focus on its registered first action. Stock React Native owns keyboard focus for generic controls. |
 | S32 | Not applicable | Native React children mount with the action list. Opening requires at least two authored actions. |
-| S33 | Adapted | The open event reports the state change. The operating system's modal show event controls accessibility entry, and the platform owns hardware focus. |
+| S33 | Adapted | The screen-reader focus request precedes the open callback. The host can request focus on its own editor in that callback. |
 
 ### ki-fab-menu-item
 
@@ -331,7 +331,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S8 | Applies | An authored notification supplies its title. |
 | S9 | Adapted | Use a native invoker element for an external bell. Its resolved name supplies the disclosure action label, including text from a Pressable render function. The sheet stays open when the invoker changes. |
 | S10 | Adapted | A native modal contains platform traversal from its first presentation and requests screen-reader entry on the close action. |
-| S11 | Adapted | A programmatic opening exposes the named dialog and requests screen-reader entry on its close action. |
+| S11 | Adapted | When the modal is ready it requests screen-reader focus on its named entry once. Stock React Native owns keyboard focus for generic controls. |
 | S12 | Not applicable | Moving to another React parent remounts the center. Replacing the bell on the same instance is covered by S9. |
 | S13 | Adapted | Native filter buttons keep their selected state and the platform owns hardware focus. On show, the modal leaves screen-reader focus alone if a filter already received focus or activation in that opening. |
 

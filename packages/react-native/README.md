@@ -348,6 +348,52 @@ quaternary button, then check press feedback on a default build.
 [Android pointer dispatch flag](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/config/ReactFeatureFlags.kt)
 · [iOS pointer handler](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/React/Fabric/RCTSurfaceTouchHandler.mm#L162-L164)
 
+### Keyboard and screen-reader focus
+
+Pass `onDismissFocus` to an inline `KiAlert` or standalone `KiToast` to focus the
+next control owned by the screen. On iOS, an explicit dismiss action or
+VoiceOver escape on a toast requests the handoff even without a focus event.
+When the app dismisses an alert by changing its prop, the app owns the handoff
+if iOS has supplied no focus event. [React Native iOS focus events](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1739)
+`KiToaster` requests screen-reader focus on the next visible dismiss action and
+calls the same hook for the screen-owned keyboard handoff, even when a
+dismiss action remains. An editor target can use its React Native
+`TextInput` ref. On stock React Native 0.88, a generic `View` or `Pressable`
+does not support imperative hardware focus. The OS handles traversal for
+those controls. Android arrow destinations use `nextFocus*`, and tabs and
+radio options select on activation.
+
+`KiPopover`, `KiMenu`, `KiFabMenu`, and `KiUserMenu` accept a `portal` function. Mount its content in your
+screen's full-window overlay host so the anchored panel shares keyboard and
+screen-reader traversal with neighboring controls. The content retains the
+theme of the declaring component, including any local overrides. Dialogs and modal drawers
+use the native modal window.
+
+Use the named close action, Android Back, or VoiceOver's escape gesture to
+dismiss an overlay. A tooltip inside a modal handles the first Android Back
+while its preview is visible. Localize the tooltip's accessibility action with
+`closeLabel`. On opening a loaded FAB menu, `onKiOpen` runs after the first
+action receives its screen-reader focus request.
+
+### Accessible names in composed content
+
+Use `questionLabel` on `KiCheckboxGroup` and `KiRadioGroup` for the text of a
+question rendered elsewhere on the screen. The group combines that text with
+its own label, and each option keeps its individual name.
+
+A single direct `KiLink` child with an `href` supplies the route, appearance,
+content, and focus stop of an outer `KiLink`. A direct native `Pressable` or
+`Text` link can also run the app router through its own press handler. The
+outer link's destination and content provide the fallback when the child is absent.
+
+On Android, forward keyboard focus from the selected tab reaches its named
+passive panel. On iOS, VoiceOver reads the panel name as a heading. Full
+Keyboard Access skips the passive heading. Panels with controls keep those
+controls in the focus order. [React Native iOS focus eligibility](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1435)
+
+Table values include the available row and column names, and cell controls
+keep their own activation.
+
 ## Data and time views
 
 See [date and time composites](docs/date-time-composites.md) for localized entry, appointments and form integration.

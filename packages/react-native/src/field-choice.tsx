@@ -1,7 +1,9 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode, Ref } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useNativeFocus } from './native-focus.js';
 import type { TextStyle } from 'react-native';
+import type { DirectionalFocus } from './directional-focus.js';
+import type { OverlayFocusTarget } from './overlay-focus.js';
 
 import { useComponentTheme } from './theme-context.js';
 
@@ -18,6 +20,8 @@ interface ChoiceProps {
   readonly labelDetailGap?: number;
   readonly children: ReactNode;
   readonly onActivate?: (() => void) | undefined;
+  readonly controlRef?: Ref<OverlayFocusTarget> | undefined;
+  readonly navigation?: DirectionalFocus | undefined;
   readonly indicator: (pressed: boolean, focused: boolean) => ReactNode;
 }
 
@@ -34,6 +38,8 @@ export function FieldChoice({
   labelDetailGap,
   children,
   onActivate,
+  controlRef,
+  navigation,
   indicator,
 }: ChoiceProps): ReactElement {
   const { tokens, direction } = useComponentTheme();
@@ -50,6 +56,8 @@ export function FieldChoice({
 
   return (
     <Pressable
+      ref={controlRef}
+      {...navigation}
       accessible
       accessibilityRole={role}
       accessibilityLabel={label}

@@ -121,7 +121,8 @@ it.each([
   ['./ki-status', 2_682, 1_300],
   ['./ki-checkbox', 6_279, 2_647],
   ['./ki-number-input', 10_684, 4_407],
-  ['./ki-radio-group', 7_221, 2_931],
+  // Directional focus and group names measure 8,111 B raw plus 64 B.
+  ['./ki-radio-group', 8_175, 3_314],
   ['./ki-switch', 6_068, 2_549],
   // Use measured raw bytes plus 64 B after adding the shared role reader.
   ['./ki-description', 4_527, 2_021],
@@ -190,10 +191,13 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
 
 it('keeps expanded-trigger accessibility actions out of the production Tooltip bundle', async () => {
   const { bundleNativeEntry } = await import('./size.mjs');
-  expect(bundleNativeEntry('./ki-tooltip').outputFiles[0].text).not.toContain(
-    'accessibilityActions:',
-  );
-  expect(bundleNativeEntry('./ki-menu').outputFiles[0].text).toContain('accessibilityActions:');
+  const tooltip = bundleNativeEntry('./ki-tooltip').outputFiles[0].text;
+  const menu = bundleNativeEntry('./ki-menu').outputFiles[0].text;
+  expect(tooltip).toContain('"dismiss"');
+  for (const action of ['"expand"', '"collapse"']) {
+    expect(tooltip).not.toContain(action);
+    expect(menu).toContain(action);
+  }
 });
 
 it.each(['./ki-card', './ki-description'])(

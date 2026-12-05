@@ -74,7 +74,7 @@ Feature: Native conversation and composition
 | S5 | Applies | Scrolled-back readers keep their offset and can jump to the end. |
 | S6 | Applies | Turning following off preserves the offset and removes the jump control. |
 | S7 | Applies | Returning to the end resumes following. |
-| S8 | Adapted | Platform activation jumps and restores screen-reader focus to the transcript name. Hardware restoration belongs to the platform. |
+| S8 | Adapted | When the jump reaches the latest reply, request screen-reader focus on the transcript. Stock React Native owns keyboard focus for generic views. |
 | S9 | Adapted | The named transcript scrollport carries the log role and contains independently traversable messages. Native accessibility does not expose the web log and article roles. On iOS a separate text entry preserves the name outside the ungrouped scrollport. Completed updates are announced politely, and the composer is a sibling. |
 | S10 | Adapted | The transcript announces the declared reply source when completion is committed, including for offscreen replies. The host can supply the complete announcement or localize the generic reply notice. |
 | S11 | Not applicable | The message owns bubble tokens. |
@@ -84,7 +84,7 @@ Feature: Native conversation and composition
 | S15 | Adapted | The native jump action itself is at least 44 dp on each axis. |
 | S16 | Applies | The down-arrow action overlays the bottom of the full-height list. |
 | S17 | Adapted | Native scrolling animates until arrival without transferring hardware focus. |
-| S18 | Adapted | Reduced motion jumps immediately and requests screen-reader focus on the transcript name. |
+| S18 | Adapted | Reduced motion jumps immediately and requests screen-reader focus on the transcript. Stock React Native owns keyboard focus for generic views. |
 | S19 | Adapted | Native jump offset and shadow tokens set the floating placement. |
 | S20 | Not applicable | Message content is composed by the host. |
 
@@ -185,5 +185,5 @@ Feature: Native conversation and composition
 | S27 | Adapted | The platform traverses suggestions and inserts the activated option. |
 | S28 | Adapted | An edit that removes part of a mention removes the entire token. |
 | S29 | Applies | Sending reports the text and structured mention identity. |
-| S30 | Adapted | A named close action or platform accessibility escape dismisses results and preserves the draft. |
+| S30 | Applies | Android Back, VoiceOver escape and the named close action dismiss results, preserve the draft and return editor focus. |
 | S31 | Adapted | KiForm submits plain text for the mention draft. |

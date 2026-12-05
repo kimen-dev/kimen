@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import budgets from '../size-budgets.json' with { type: 'json' };
 import { bundleNativeEntry, measureGzipSize } from './size.mjs';
 
+// Merged focus entries that exceeded their caps use the measured gzip sizes plus 64 B.
 it.each([
   ['./ki-form', 13_320],
   ['./ki-wizard', 16_639],

@@ -1,10 +1,10 @@
 import '#kimen-glyph/external-link';
 
-import { useState } from 'react';
+import { cloneElement, isValidElement, useState } from 'react';
 import type { ReactElement } from 'react';
 import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
 import { useNativeFocus } from './native-focus.js';
-import type { GestureResponderEvent, TextStyle } from 'react-native';
+import type { GestureResponderEvent, PressableProps, TextStyle } from 'react-native';
 
 import { canonicalGenUiViews } from './genui-registry.js';
 import { markInteractive } from './interactive-mark.js';
@@ -21,8 +21,17 @@ const defaultExternalLabel = resolveKiLinkProps({}).externalLabel;
 
 /** Navigates an inline or standalone link through native Linking or the app router. */
 export function KiLink(props: KiLinkProps): ReactElement {
-  const { children, end, external, externalLabel, href, inline, onClick, underline, variant } =
-    resolveKiLinkProps(props);
+  const {
+    children: content,
+    end,
+    external,
+    externalLabel,
+    href,
+    inline,
+    onClick,
+    underline,
+    variant,
+  } = resolveKiLinkProps(props);
   const { route } = useThemeContext();
   const { boldText, direction, tokens, fontScale } = useComponentTheme('ki-link');
   const [hovered, setHovered] = useState(false);
@@ -40,6 +49,19 @@ export function KiLink(props: KiLinkProps): ReactElement {
   const iconSize = tokens['ki-link-icon-size'].em * size;
   const iconGap = tokens['ki-link-icon-gap'].em * size;
   const target = Math.max(tokens['ki-density-target-min'], tokens['ki-control-size-touch']);
+  if (
+    isValidElement<PressableProps>(content) &&
+    (content.type === Pressable || content.type === Text) &&
+    (content.props.role ?? content.props.accessibilityRole) === 'link' &&
+    content.props.onPress
+  ) {
+    return content;
+  }
+  const authored = isValidElement<KiLinkProps>(content) && content.type === KiLink ? content : null;
+  if (authored?.props.href?.trim()) {
+    return inline ? cloneElement(authored, { inline: true }) : authored;
+  }
+  const children = authored ? authored.props.children : content;
 
   function activate(): void {
     if (href === undefined) return;
