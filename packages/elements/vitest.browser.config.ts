@@ -12,6 +12,10 @@ import { auditDocExample } from './scripts/doc-example-browser-command.ts';
 import { followDocPagination } from './scripts/doc-pagination-browser-command.ts';
 import { loaderBrowserPlugin } from './scripts/loader-browser-plugin.mjs';
 import { measureThemeFonts } from './scripts/measure-theme-fonts.ts';
+import {
+  inspectSelectAccessibility,
+  testerFrame,
+} from './scripts/select-accessibility-browser-command.ts';
 import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
 import {
   ssrBadgePilot,
@@ -631,12 +635,12 @@ export default defineConfig({
         // itself instead of reading what the engine exposes across shadow
         // roots (spec 042). CDP exists on Chromium alone: elsewhere this
         // returns null so a spec can report the engine it could not measure.
-        accessibilityTree: defineBrowserCommand(async ({ page }, languageNames: string[] = []) => {
+        accessibilityTree: defineBrowserCommand(async (context, languageNames: string[] = []) => {
+          const { page, iframe } = context;
           if (browser !== 'chromium') {
             return null;
           }
-          const tester = await page.locator('[data-vitest="true"]').elementHandle();
-          const testerUrl = (await tester?.contentFrame())?.url();
+          const testerUrl = (await testerFrame(iframe)).url();
           const session = await page.context().newCDPSession(page);
           try {
             interface FrameTree {
@@ -650,12 +654,12 @@ export default defineConfig({
             const { frameTree } = (await session.send('Page.getFrameTree')) as {
               frameTree: FrameTree;
             };
-            const frameId = find(frameTree);
+            const frameId = frameTree.childFrames?.map(find).find((id) => id !== undefined);
+            if (frameId === undefined) throw new Error('missing Chromium tester frame');
             await session.send('Accessibility.enable');
-            const { nodes } = (await session.send(
-              'Accessibility.getFullAXTree',
-              frameId === undefined ? {} : { frameId },
-            )) as {
+            const { nodes } = (await session.send('Accessibility.getFullAXTree', {
+              frameId,
+            })) as {
               nodes: {
                 nodeId: string;
                 parentId?: string;
@@ -686,15 +690,15 @@ export default defineConfig({
                 objectId: object.objectId,
                 returnByValue: true,
                 functionDeclaration: `function () {
-                  let element = this instanceof Element ? this : this.parentElement;
-                  while (element) {
-                    const language = element.closest('[lang]');
-                    if (language) return language.getAttribute('lang');
-                    const root = element.getRootNode();
-                    element = root instanceof ShadowRoot ? root.host : null;
-                  }
-                  return null;
-                }`,
+                let element = this instanceof Element ? this : this.parentElement;
+                while (element) {
+                  const language = element.closest('[lang]');
+                  if (language) return language.getAttribute('lang');
+                  const root = element.getRootNode();
+                  element = root instanceof ShadowRoot ? root.host : null;
+                }
+                return null;
+              }`,
               });
               return result.value as unknown;
             };
@@ -745,62 +749,8 @@ export default defineConfig({
             await session.detach();
           }
         }),
-        // CDP omits language. The Blink dump includes effective AX language,
-        // and the Linux dump shows the text and runs exported through ATK.
-        inspectChromiumAccessibility: defineBrowserCommand(
-          async ({ page }, format: 'blink' | 'linux') => {
-            if (browser !== 'chromium' || process.platform !== 'linux') {
-              throw new Error('The Linux accessibility inspector requires Chromium on Linux');
-            }
-            const context = page.context();
-            const pageSession = await context.newCDPSession(page);
-            const { targetInfo } = await pageSession.send('Target.getTargetInfo');
-            await pageSession.detach();
-            const inspectorSession = await context.browser()?.newBrowserCDPSession();
-            if (!inspectorSession) throw new Error('Chromium has no browser CDP session');
-            // Opening the inspector must leave focus in the combobox.
-            const [inspector] = await Promise.all([
-              context.waitForEvent('page'),
-              inspectorSession.send('Target.createTarget', {
-                url: 'about:blank',
-                background: true,
-                ...(targetInfo.browserContextId
-                  ? { browserContextId: targetInfo.browserContextId }
-                  : {}),
-              }),
-            ]).finally(() => inspectorSession.detach());
-            try {
-              await inspector.goto('chrome://accessibility/');
-              const api = inspector.locator('#apiType');
-              if ((await api.inputValue()) !== format) {
-                await Promise.all([inspector.waitForNavigation(), api.selectOption(format)]);
-              }
-              await inspector.locator('#filter-allow').fill('*');
-              // The inspector abbreviates long target URLs to 100 characters.
-              const url = page.url();
-              const displayUrl = url.length > 100 ? `${url.slice(0, 100)}…` : url;
-              const row = inspector.locator('#pages .row').filter({
-                has: inspector.getByText(displayUrl, { exact: true }),
-              });
-              const refresh = row.locator('button[id$="-showOrRefreshTree"]');
-              const output = row.locator('pre[id$="-tree"]');
-              // The first request enables complete accessibility mode. Keep
-              // that mode active when asking the inspector for an updated tree.
-              await refresh.evaluate((button: HTMLButtonElement) => button.click(), undefined, {
-                timeout: 3000,
-              });
-              const first = await output.elementHandle({ timeout: 3000 });
-              await refresh.evaluate((button: HTMLButtonElement) => button.click(), undefined, {
-                timeout: 3000,
-              });
-              await inspector.waitForFunction((node) => !node.isConnected, first, {
-                timeout: 3000,
-              });
-              return await output.locator('div').allTextContents();
-            } finally {
-              await inspector.close();
-            }
-          },
+        inspectSelectAccessibility: defineBrowserCommand(async ({ page, iframe }) =>
+          browser === 'chromium' ? inspectSelectAccessibility(page, iframe) : null,
         ),
         // Resolving the role and name reads the same getter as the snapshot.
         ariaSnapshotByRole: defineBrowserCommand(

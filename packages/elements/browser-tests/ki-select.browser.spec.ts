@@ -29,7 +29,11 @@ type KiSelectElement = HTMLElement & {
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
-  inspectChromiumAccessibility: (format: 'blink' | 'linux') => Promise<string[]>;
+  inspectSelectAccessibility: () => Promise<{
+    blink: string[];
+    platform: string[];
+    format: 'linux' | 'mac';
+  } | null>;
   accessibilityTree: (languageNames: string[]) => Promise<
     | {
         role: string;
@@ -150,34 +154,28 @@ function blinkLanguages(tree: string[], role: RegExp, name: string): string[] {
   return [...new Set(nodes.map((line) => /\blanguage='([^']+)'/u.exec(line)?.[1] ?? ''))];
 }
 
+function macLanguages(tree: string[], text: string): (string | null)[] {
+  const matches = tree.filter(
+    (line) =>
+      ['AXTitle', 'AXDescription', 'AXLabel'].some((key) => line.includes(`${key}='${text}'`)) ||
+      (line.includes(`AXValue='${text}'`) && !line.includes('AXComboBox')),
+  );
+  return [...new Set(matches.map((line) => /\bAXLanguage='([^']+)'/u.exec(line)?.[1] ?? null))];
+}
+
 async function expectChromiumLanguages(...runs: [role: RegExp, text: string, language: string][]) {
-  let blink: string[] = [];
-  let linux: string[] = [];
-  const expected = runs.map(([, , language]) => ({ blink: [language], linux: [language] }));
-  const actual = () =>
-    runs.map(([role, text]) => ({
-      blink: blinkLanguages(blink, role, text),
-      linux: atkTextLanguages(linux, text),
-    }));
-  try {
-    await expect
-      .poll(
-        async () => {
-          blink = await browserCommands.inspectChromiumAccessibility('blink');
-          linux = await browserCommands.inspectChromiumAccessibility('linux');
-          return actual();
-        },
-        { timeout: 5000 },
-      )
-      .toEqual(expected);
-  } catch (error) {
-    console.error('S33 Chromium accessibility trees', {
-      runs: runs.map((run) => run.slice(1)),
-      linux,
-      blink,
-    });
-    expect.soft(actual(), String(error)).toEqual(expected);
-  }
+  const trees = await browserCommands.inspectSelectAccessibility();
+  if (!trees) return;
+  const { blink, platform, format } = trees;
+  const actual = runs.map(([role, text]) => ({
+    blink: blinkLanguages(blink, role, text),
+    platform: format === 'linux' ? atkTextLanguages(platform, text) : macLanguages(platform, text),
+  }));
+  const expected = runs.map(([, , language]) => ({ blink: [language], platform: [language] }));
+  expect(
+    actual,
+    JSON.stringify({ format, runs: runs.map((run) => run.slice(1)), blink, platform }),
+  ).toEqual(expected);
 }
 
 describe('shared Select value model', () => {
@@ -1455,13 +1453,17 @@ describe('ki-select in a real browser', () => {
         expect([null, 'en']).toContain(row?.language);
       }
 
-      const linuxChromium = navigator.userAgent.includes('Linux') && optionTree !== null;
-      if (linuxChromium) {
+      if (optionTree) {
         const optionRun = /^(?:listBoxOption|menuListOption|staticText)$/u;
         await expectChromiumLanguages([optionRun, 'All countries', 'en']);
         // Simulate removing the rendered language mirror while keeping the
         // accessible text and the authored option intact.
         option.removeAttribute('lang');
+        expect(
+          (await browserCommands.accessibilityTree(['All countries']))?.find(
+            ({ role, name }) => role === 'option' && name === 'All countries',
+          )?.domLanguage,
+        ).toBe('es');
         await expectChromiumLanguages([optionRun, 'All countries', 'es']);
         option.lang = 'en';
       }
@@ -1483,28 +1485,16 @@ describe('ki-select in a real browser', () => {
         const selectedText = fieldTree.find(
           ({ role, name }) => role === 'StaticText' && name === 'All countries',
         );
-        if (selectedText) {
-          expect(selectedText.domLanguage).toBe('en');
-          expect([null, 'en']).toContain(selectedText.language);
-        }
-        console.info('S33 Chromium language fields', {
-          option: optionTree?.find(
-            ({ role, name }) => role === 'option' && name === 'All countries',
-          )?.language,
-          field: field?.language,
-          selectedText: selectedText ? selectedText.language : 'no separate AX text node',
-          fieldValue: field?.value,
-        });
-      } else {
-        console.info(
-          'S33 language evidence uses DOM metadata and role/name snapshots on this engine',
-        );
-      }
-
-      if (linuxChromium) {
+        expect(field?.value).toBe('All countries');
+        expect(selectedText?.domLanguage).toBe('en');
+        expect([null, 'en']).toContain(selectedText?.language);
         await expectChromiumLanguages(
           [/^(?:comboBox\w*|labelText|staticText)$/u, 'País', 'es'],
           [/^staticText$/u, 'All countries', 'en'],
+        );
+      } else {
+        console.info(
+          'S33 language evidence uses DOM metadata and role/name snapshots on this engine',
         );
       }
 
@@ -1523,7 +1513,12 @@ describe('ki-select in a real browser', () => {
       expect(rowAt(el, 0).hasAttribute('lang')).toBe(false);
       expect(rowAt(el, 0).querySelector('span')?.hasAttribute('dir')).toBe(false);
       expect(el.value).toBe('all');
-      if (linuxChromium) {
+      if (fieldTree) {
+        expect(
+          (await browserCommands.accessibilityTree(['All countries']))?.find(
+            ({ role, name }) => role === 'StaticText' && name === 'All countries',
+          )?.domLanguage,
+        ).toBe('es');
         await expectChromiumLanguages([/^staticText$/u, 'All countries', 'es']);
       }
     } finally {
