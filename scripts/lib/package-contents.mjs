@@ -119,9 +119,9 @@ export const packageContentRules = Object.freeze({
     // unpacked with bundled zlib. Keep 64 B above each measurement.
     // With I8 merged, the combined tarball measures 1,372,022 B packed and
     // 5,568,025 B unpacked. Keep 64 B above the measurements.
-    // The dynamic-theme merge with main measures 1,413,413 B with pinned
-    // gzip and 5,569,490 B unpacked. Keep 64 B above the combined measurements.
-    budget: Object.freeze({ packed: 1_413_477, unpacked: 5_569_554 }),
+    // The staged release after the dynamic-theme merge measures 1,412,875 B
+    // with pinned gzip and 5,567,585 B unpacked. Retain the I8 unpacked allowance.
+    budget: Object.freeze({ packed: 1_412_939, unpacked: 5_568_089 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
