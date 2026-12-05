@@ -416,16 +416,30 @@ it.each([
   async ({ component, optionValue, label, name, value }) => {
     const onChange = jest.fn();
     const Picker = component === 'Select' ? KiSelect : KiCombobox;
-    const picker = (saved = false) => (
-      <Picker label="Company" onChange={onChange} {...(saved ? { value } : {})}>
-        <KiOption label="Acme" />
-        <KiOption
-          label={label}
-          accessibilityLabel={name}
-          {...(optionValue === undefined ? {} : { value: optionValue })}
-        />
-      </Picker>
-    );
+    const picker = (saved = false) => {
+      const options = (
+        <>
+          <KiOption label="Acme" />
+          <KiOption
+            label={label}
+            accessibilityLabel={name}
+            {...(optionValue === undefined ? {} : { value: optionValue })}
+          />
+        </>
+      );
+      if (component === 'Combobox' && saved && value === '') {
+        return (
+          <KiCombobox label="Company" onChange={onChange} value={['']}>
+            {options}
+          </KiCombobox>
+        );
+      }
+      return (
+        <Picker label="Company" onChange={onChange} {...(saved ? { value } : {})}>
+          {options}
+        </Picker>
+      );
+    };
     const view = await renderThemed(picker(), theme);
     const field = () => screen.getByRole('combobox', { name: 'Company' });
     const open = async () => {

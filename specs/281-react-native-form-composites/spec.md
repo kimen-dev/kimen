@@ -57,13 +57,24 @@ Feature: Native form composites expose mobile actions
     Given a removable chip with custom visual content and a supplied spoken name
     When assistive technology reads the removal action
     Then the action name includes the supplied spoken name
+
+  # S9
+  Scenario Outline: A controlled combobox distinguishes clearing from restoring an empty-valued choice
+    Given the native combobox has "Acme" selected and "No company" has an empty value
+    When the app writes <value>
+    Then the field <result> without a selection event
+
+    Examples:
+      | value                        | result                 |
+      | an empty string              | clears its text        |
+      | an array with an empty entry | displays "No company"  |
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3, S4, S5, S7 | Native reorder, adjustment, dismissal, and selection. |
+| Core behavior | S1, S3, S4, S5, S7, S9 | Native reorder, adjustment, dismissal, and selection. |
 | Keyboard path | S2, S5 | The platform owns hardware traversal and the dismissal path. |
 | Assistive-tech outcome | S1, S2, S3, S4, S5, S7, S8 | Native focus and actions expose equivalent outcomes. |
 | Form participation | S6 | Portable file descriptors survive collection and submission. |
@@ -315,7 +326,7 @@ Feature: Native form composites expose mobile actions
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | Text input filters on the displayed option text or the explicit KiOption label. |
-| S2 | Applies | Choosing a row commits its value and projects the display label. An omitted value follows the existing authored-text concatenation, with the explicit KiOption label as the fallback. An explicit empty value stays empty. |
+| S2 | Applies | Choosing a row commits its value and projects the display label. An omitted value follows the existing authored-text concatenation, with the explicit KiOption label as the fallback. A controlled empty string clears the field. A controlled array with an empty first entry restores an explicitly empty choice. |
 | S3 | Applies | An enabled custom choice becomes a removable tag. |
 | S4 | Applies | Loading replaces the suggestions. |
 | S5 | Adapted | Each available option receives native traversal and native activation commits it. |

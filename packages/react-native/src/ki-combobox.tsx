@@ -82,7 +82,9 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
   });
   const value = options.provided.value ? options.value : picked;
   const selected =
-    value === '' && unique.has(value) ? [value] : normalizedValues(value, options.multiple);
+    !options.multiple && Array.isArray(value) && value[0] === '' && unique.has('')
+      ? ['']
+      : normalizedValues(value, options.multiple);
   const choices: ComboChoice[] = comboboxChoices(
     roster,
     query ?? '',
@@ -135,7 +137,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     custom.withdraw();
     const value = options.multiple ? values : (values[0] ?? '');
     pendingNotification.current = { value };
-    setPicked(value);
+    setPicked(!options.multiple && values[0] === '' ? [''] : value);
   }
 
   function choose(choice: ComboChoice) {

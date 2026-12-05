@@ -1,5 +1,6 @@
 // @native:ki-combobox
 // @spec:095-ki-combobox
+// @spec:281-react-native-form-composites
 
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
@@ -28,6 +29,26 @@ const editor = () => {
   if (!input) throw new Error('Missing modal editor');
   return input;
 };
+
+it('S2 S9 clears a controlled empty string and restores an empty choice explicitly', async () => {
+  const onChange = jest.fn();
+  const picker = (value: string | string[]) => (
+    <KiCombobox label="Company" value={value} onChange={onChange}>
+      <KiOption value="acme">Acme</KiOption>
+      <KiOption value="">No company</KiOption>
+    </KiCombobox>
+  );
+  const view = await renderThemed(picker('acme'), { groups });
+  const field = () => screen.getByRole('combobox');
+  expect(field()).toHaveProp('value', 'Acme');
+  await view.rerender(themed(picker(''), { groups }));
+  expect(field()).toHaveProp('value', '');
+  await view.rerender(themed(picker(['']), { groups }));
+  expect(field()).toHaveProp('value', 'No company');
+  await fireEvent(field(), 'focus');
+  expect(screen.getByRole('option', { name: 'No company', selected: true })).toBeOnTheScreen();
+  expect(onChange).not.toHaveBeenCalled();
+});
 
 it('S1 S2 S8 filters by the option label, speaks its accessible label and submits its ID', async () => {
   const onChange = jest.fn();
