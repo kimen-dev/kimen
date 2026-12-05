@@ -228,10 +228,6 @@ it.each([false, true])(
       property.value = 'fr';
       renderSelects(KiSelect, false);
       renderSelects(KiSelect, true);
-      await expect.poll(() => labels(form)[0]).toBe('France');
-      expect(new FormData(form).get('property')).toBe('fr');
-      renderSelects(KiSelect, true, false);
-      renderSelects(KiSelect, true);
     }
     await expect.poll(() => labels(form)).toEqual(['All', placeholder, 'All']);
     expect([...new FormData(form)]).toEqual([
@@ -256,7 +252,7 @@ it.each([false, true])(
     property?.setAttribute('value', 'fr');
     await expect.poll(() => labels(form)[0]).toBe('France');
     renderSelects(KiSelect, true);
-    await expect.poll(() => labels(form)[0]).toBe('France');
+    await expect.poll(() => labels(form)[0]).toBe('All');
     expect(property?.getAttribute('value')).toBe('fr');
     form.reset();
     await expect.poll(() => labels(form)[0]).toBe('France');
@@ -300,23 +296,53 @@ it(`S1 S34 keeps a chosen empty duplicate through an unrelated React ${version} 
   field.addEventListener('input', input);
   field.addEventListener('change', change);
   const write = vi.spyOn(field, 'value', 'set');
+  const writeLabel = vi.spyOn(field, 'label', 'set');
   try {
     render('Destination', '');
     await expect
       .poll(() => field.shadowRoot?.querySelector('[part="label"]')?.textContent.trim())
       .toBe('Destination');
     expect(write).not.toHaveBeenCalled();
+    expect(writeLabel).toHaveBeenCalledExactlyOnceWith('Destination');
     expect(labels(fieldForm)).toEqual(['Everywhere']);
     expect(row()?.getAttribute('aria-selected')).toBe('true');
     expect(new FormData(fieldForm).get('country')).toBe('');
 
     render('Destination', 'fr');
     expect(write).toHaveBeenCalledWith('fr');
+    expect(writeLabel).toHaveBeenCalledExactlyOnceWith('Destination');
     await expect.poll(() => labels(fieldForm)).toEqual(['France']);
     expect(new FormData(fieldForm).get('country')).toBe('fr');
     expect(input).not.toHaveBeenCalled();
     expect(change).not.toHaveBeenCalled();
   } finally {
+    writeLabel.mockRestore();
     write.mockRestore();
   }
+});
+
+it(`S7 restores a rejected KiInput edit on a React ${version} parent commit`, async () => {
+  expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  const { KiInput } = await import('../src/ki-input');
+  const fieldForm = document.createElement('form');
+  document.body.append(fieldForm);
+  form = fieldForm;
+  root = createRoot(fieldForm);
+  const render = (label: string) => {
+    flushSync(() => root?.render(<KiInput label={label} name="entry" value="approved" />));
+  };
+  render('Before');
+  const field = fieldForm.querySelector('ki-input');
+  const input = () => field?.shadowRoot?.querySelector('input');
+  await expect.poll(() => input()?.value).toBe('approved');
+  const editor = input();
+  if (!editor) throw new Error('missing KiInput editor');
+  editor.value = 'rejected';
+  editor.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+  expect(new FormData(fieldForm).get('entry')).toBe('rejected');
+
+  render('After');
+  await expect.poll(() => input()?.value).toBe('approved');
+  expect(new FormData(fieldForm).get('entry')).toBe('approved');
 });

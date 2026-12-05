@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import ts from 'typescript';
 
-import { COMPONENT_TAG } from './component-metadata.mjs';
+import { COMPONENT_TAG, readComponentFormBindings } from './component-metadata.mjs';
 import requiredEvents from './react-required-events.json' with { type: 'json' };
 
 // Required keys from the pre-controlled-controls wrapper contract remain
@@ -46,7 +46,7 @@ function optionalEventKeys(parsed, replacements) {
   if (optionalMaps.size) visit(parsed);
 }
 
-export function normalizeReactWrapper(source, file) {
+export function normalizeReactWrapper(source, file, formValue) {
   const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const replacements = [];
   for (const statement of parsed.statements) {
@@ -72,6 +72,12 @@ export function normalizeReactWrapper(source, file) {
   for (const [start, end, value] of replacements.sort(([a], [b]) => b - a)) {
     normalized = normalized.slice(0, start) + value + normalized.slice(end);
   }
+  if (formValue) {
+    normalized = normalized.replace(
+      /^( {4}tagName: '[^']+',\n)(?: {4}formValue: '[^']+',\n)?/mu,
+      `$1    formValue: '${formValue}',\n`,
+    );
+  }
   return normalized
     .replace(/^import React from 'react';\n/mu, '')
     .replace(
@@ -82,11 +88,18 @@ export function normalizeReactWrapper(source, file) {
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const wrappersDirectory = fileURLToPath(new URL('../../react/src/', import.meta.url));
+  const componentDirectory = fileURLToPath(new URL('../src/components/', import.meta.url));
+  const formValues = new Map(
+    readComponentFormBindings(componentDirectory).flatMap(({ prop, tags }) =>
+      tags.map((tag) => [tag, prop]),
+    ),
+  );
   for (const file of readdirSync(wrappersDirectory).sort()) {
-    if (!file.endsWith('.ts') || !COMPONENT_TAG.test(file.slice(0, -3))) continue;
+    const tag = file.slice(0, -3);
+    if (!file.endsWith('.ts') || !COMPONENT_TAG.test(tag)) continue;
     const path = join(wrappersDirectory, file);
     const source = readFileSync(path, 'utf8');
-    const normalized = normalizeReactWrapper(source, file);
+    const normalized = normalizeReactWrapper(source, file, formValues.get(tag));
     if (normalized !== source) writeFileSync(path, normalized);
   }
 }

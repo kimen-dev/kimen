@@ -39,6 +39,9 @@ import {
 
 export type KiSelectSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
+// The React bridge must distinguish an empty-valued selection from omission.
+const selectFormValueKey = Symbol.for('kimen.select.form-value.v1');
+
 type RosterOption = SelectOptionRecord & {
   identity: HTMLElement;
   id: string;
@@ -86,7 +89,7 @@ type RosterOption = SelectOptionRecord & {
   formAssociated: true,
 })
 export class KiSelect {
-  @Element() private readonly host!: HTMLElement;
+  @Element() private readonly host!: HTMLElement & { [selectFormValueKey]?: string | null };
   @AttachInternals() private readonly internals!: ElementInternals;
 
   /**
@@ -698,6 +701,8 @@ export class KiSelect {
   }
 
   private syncValidity(): void {
+    const submittedValue = selectFormValue(this.selectedOption);
+    this.host[selectFormValueKey] = submittedValue;
     // Disabled controls are barred from constraint validation, so a disabled
     // required-but-empty select must not stay value-missing / user-invalid
     // (codex review).
@@ -709,7 +714,6 @@ export class KiSelect {
       return;
     }
 
-    const submittedValue = selectFormValue(this.selectedOption);
     this.internals.setFormValue(submittedValue);
 
     // `required` is read from the property, never from the host attribute:

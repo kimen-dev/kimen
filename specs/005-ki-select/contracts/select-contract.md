@@ -73,8 +73,8 @@ Removing the selected option clears the selection and pending request, including
 when a duplicate remains.
 
 An assignment equal to the selected option's effective value preserves its
-identity. This includes duplicate empty values. The React wrapper writes its
-`value` prop on mount and when the prop changes between renders.
+identity. This includes duplicate empty values. On each React commit the wrapper
+compares a supplied `value` with the live choice and writes only when they differ.
 
 An explicit `value=""` attribute or an empty property write selects the
 first empty-valued option once it is available, even when the live property

@@ -50,6 +50,17 @@ function publishedTags(): string[] {
 }
 
 describe('wrapper generation', () => {
+  it.each([
+    ['ki-input', 'value'],
+    ['ki-select', 'value'],
+    ['ki-checkbox', 'checked'],
+    ['ki-dialog', undefined],
+  ])('S7 generates the form property for %s', (tag, formValue) => {
+    const wrapper = readFileSync(join(repoRoot, `packages/react/src/${tag}.ts`), 'utf8');
+    if (formValue) expect(wrapper).toContain(`formValue: '${formValue}',`);
+    else expect(wrapper).not.toContain('formValue:');
+  });
+
   it('S8 exports every published component from every wrapper', () => {
     const tags = publishedTags();
     expect(tags.length).toBeGreaterThanOrEqual(29);

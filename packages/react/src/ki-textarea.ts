@@ -16,6 +16,7 @@ export type KiTextareaEvents = NonNullable<unknown>;
 
 export const KiTextarea: StencilReactComponent<KiTextareaElement, KiTextareaEvents, Components.KiTextarea, 'label'> = /*@__PURE__*/ createComponent<KiTextareaElement, KiTextareaEvents, Components.KiTextarea, 'label'>({
     tagName: 'ki-textarea',
+    formValue: 'value',
     elementClass: KiTextareaElement,
     events: {} as KiTextareaEvents,
     defineCustomElement: defineKiTextarea,

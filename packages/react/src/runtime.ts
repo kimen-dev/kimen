@@ -28,6 +28,7 @@ export type StencilReactComponent<
 const useCommitEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const reactOnly = new Set(['children', 'localName', 'style']);
 const classTokens = (value: string): string[] => value.match(/\S+/gu) ?? [];
+const selectFormValueKey = Symbol.for('kimen.select.form-value.v1');
 
 export function createComponent<
   I extends HTMLElement,
@@ -39,11 +40,13 @@ export function createComponent<
   elementClass,
   events,
   defineCustomElement,
+  formValue,
 }: {
   tagName: string;
   elementClass: { prototype: I };
   events: E;
   defineCustomElement: () => void;
+  formValue?: string;
 }): StencilReactComponent<I, E, C, R> {
   defineCustomElement();
   const eventNames: EventNames = events;
@@ -67,7 +70,7 @@ export function createComponent<
     useCommitEffect(() => {
       const node = host.current;
       if (!node) return;
-      const properties = node as unknown as Record<string, unknown>;
+      const properties = node as unknown as Record<PropertyKey, unknown>;
       const old = previous.current;
       for (const key of new Set([...Object.keys(elementProps), ...Object.keys(old)])) {
         const value = elementProps[key];
@@ -87,8 +90,17 @@ export function createComponent<
             node.removeEventListener(event, listener);
             listeners.current.delete(event);
           }
-        } else if (key !== 'value' || !Object.hasOwn(old, key) || !Object.is(value, old[key])) {
-          // A stable value prop leaves the element's current value in place.
+        } else {
+          const controlled = key === 'value' || key === 'checked' || key === formValue;
+          if (controlled) {
+            // Select projects both an empty option and no selection as `''`.
+            const live = properties[key];
+            const current =
+              key === 'value' && tagName === 'ki-select' && live === ''
+                ? properties[selectFormValueKey]
+                : live;
+            if (value == null || Object.is(value, current)) continue;
+          } else if (Object.is(value, old[key])) continue;
           properties[key] = value;
           if (value == null && key in HTMLElement.prototype) node.removeAttribute(key);
         }

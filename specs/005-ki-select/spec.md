@@ -500,7 +500,8 @@ Feature: Select
   change requests a value once. A selected option keeps its identity and submits
   its current effective value through relabeling or an explicit value edit.
   A write equal to that effective value leaves the selected option in place.
-  The React wrapper writes when its `value` prop changes.
+  On each React commit the wrapper writes a supplied `value` only if it differs
+  from the live choice.
   A controlled native selection resolves the host's value again if the option's
   effective value changes. Removing the selected option clears both selection
   and pending request (S24, S25, S33).

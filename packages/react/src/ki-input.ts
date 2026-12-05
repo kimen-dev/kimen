@@ -16,6 +16,7 @@ export type KiInputEvents = NonNullable<unknown>;
 
 export const KiInput: StencilReactComponent<KiInputElement, KiInputEvents, Components.KiInput, 'label'> = /*@__PURE__*/ createComponent<KiInputElement, KiInputEvents, Components.KiInput, 'label'>({
     tagName: 'ki-input',
+    formValue: 'value',
     elementClass: KiInputElement,
     events: {} as KiInputEvents,
     defineCustomElement: defineKiInput,
