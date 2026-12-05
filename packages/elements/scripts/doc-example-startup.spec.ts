@@ -14,8 +14,11 @@ function install() {
   const context = createContext({ Event, EventTarget, URL, location: url, performance, fired });
   const window = {
     top: context,
-    setTimeout: (callback: () => void, delay: number): number =>
-      Number(setTimeout(callback, delay)),
+    setTimeout: (
+      callback: (...args: unknown[]) => void,
+      delay: number,
+      ...args: unknown[]
+    ): number => Number(setTimeout(callback, delay, ...args)),
     setInterval: (callback: () => void, delay: number): number => {
       intervalDelay(delay);
       return Number(setInterval(callback, delay));
@@ -55,6 +58,28 @@ it.each(['0', '', '-1'])('S4: advances the clock between interval ticks with del
   const startup = install();
   startup.run(`setInterval(() => {}, ${delay})`);
   expect(startup.intervalDelay.mock.calls[0]?.[0]).toBeGreaterThan(0);
+});
+
+it('S4: invokes strict timer callbacks on the window and collects every thrown error', async () => {
+  const startup = install();
+  startup.run(`
+    setTimeout(function (value) {
+      'use strict';
+      fired(this === window ? value : 'wrong receiver');
+    }, 10, 'window receiver');
+    let tick = 0;
+    const interval = setInterval(() => {
+      if (++tick === 2) clearInterval(interval);
+      throw new Error('interval failed');
+    }, 20);
+  `);
+  const result = startup.finish(Promise.resolve());
+  await vi.advanceTimersByTimeAsync(60);
+  expect(startup.fired).toHaveBeenCalledExactlyOnceWith('window receiver');
+  expect(await result).toEqual([
+    'Page error: interval failed',
+    'Page error: interval failed (occurrence 2)',
+  ]);
 });
 
 it('S4: drains example timers and ignores component-origin timers', async () => {
@@ -160,9 +185,8 @@ it('S4: keeps startup open for work scheduled by a component timer listener', as
   await vi.advanceTimersByTimeAsync(1049);
   expect(startup.fired).toHaveBeenCalledExactlyOnceWith('tour ended');
   expect(completed).not.toHaveBeenCalled();
-  await expect(vi.advanceTimersByTimeAsync(1)).rejects.toThrow('tour listener failed');
-  await vi.advanceTimersByTimeAsync(20);
-  expect(completed).toHaveBeenCalledExactlyOnceWith([]);
+  await vi.advanceTimersByTimeAsync(21);
+  expect(completed).toHaveBeenCalledExactlyOnceWith(['Page error: tour listener failed']);
   await result;
 });
 
@@ -179,9 +203,8 @@ it('S4: observes a later tick and bounds an interval that keeps repeating', asyn
   const result = startup.finish(Promise.resolve()).then(completed);
   await vi.advanceTimersByTimeAsync(1999);
   expect(completed).not.toHaveBeenCalled();
-  await expect(vi.advanceTimersByTimeAsync(1)).rejects.toThrow('second tick failed');
-  await vi.advanceTimersByTimeAsync(3000);
+  await vi.advanceTimersByTimeAsync(3001);
   expect(startup.fired).toHaveBeenCalledTimes(5);
-  expect(completed).toHaveBeenCalledExactlyOnceWith([]);
+  expect(completed).toHaveBeenCalledExactlyOnceWith(['Page error: second tick failed']);
   await result;
 });

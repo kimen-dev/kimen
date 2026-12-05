@@ -192,6 +192,27 @@ it('S4: reports an error on the second tick of a repeating interval', async () =
   expectSingleTimerError(issues, 'second interval tick failed');
 });
 
+it('S4: preserves the receiver and reports two errors from one repeating interval', async () => {
+  const issues = await commands.auditDocExample(`
+    <p>Example content</p>
+    <script>
+      setTimeout(function (expected) {
+        'use strict';
+        if (this !== expected) throw new Error('wrong timer receiver');
+      }, 50, window);
+      let ticks = 0;
+      const interval = setInterval(() => {
+        if (++ticks === 2) clearInterval(interval);
+        throw new Error('repeating error');
+      }, 100);
+    </script>
+  `);
+  expect(issues).toEqual([
+    'Page error: repeating error',
+    'Page error: repeating error (occurrence 2)',
+  ]);
+});
+
 it('S4: reports the delay of startup work pending at the five-second cap', async () => {
   const issues = await commands.auditDocExample(`
     <p>Example content</p>

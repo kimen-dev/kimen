@@ -11,6 +11,8 @@
   const nativeCancelFrame = window.cancelAnimationFrame.bind(window);
   const timers = new Map();
   const frames = new Set();
+  const callbackIssues = [];
+  const occurrences = new Map();
   const startupLimit = 5000;
   // Browsers clamp deeply nested timers to 4 ms. Playwright otherwise puts
   // zero-delay recurrences back at the same virtual instant indefinitely.
@@ -46,8 +48,23 @@
     const source = timerSource();
     const milliseconds = Number(delay) || 0;
     const scheduledDelay = kind === 'setInterval' ? Math.max(minimumInterval, milliseconds) : delay;
+    const invoke = (parameters) => {
+      try {
+        callback.apply(window, parameters);
+      } catch (error) {
+        if (!tracking || !source) throw error;
+        const issue = `Page error: ${error instanceof Error ? error.message : String(error)}`;
+        const count = (occurrences.get(issue) ?? 0) + 1;
+        occurrences.set(issue, count);
+        callbackIssues.push(count === 1 ? issue : `${issue} (occurrence ${String(count)})`);
+      }
+    };
     if (!source || (source === 'component' && milliseconds > startupLimit))
-      return schedule(callback, scheduledDelay, ...args);
+      return schedule(
+        typeof callback === 'function' ? (...parameters) => invoke(parameters) : callback,
+        scheduledDelay,
+        ...args,
+      );
     const work = { kind, delay: milliseconds, source, ticked: false };
     const tick = () => {
       work.ticked = true;
@@ -55,9 +72,9 @@
     };
     const id = schedule(
       typeof callback === 'function'
-        ? function (...parameters) {
+        ? (...parameters) => {
             tick();
-            callback.apply(this, parameters);
+            invoke(parameters);
           }
         : callback,
       scheduledDelay,
@@ -120,14 +137,14 @@
           while (!expired && pending()) {
             await Promise.race([new Promise((resolve) => nativeTimeout(resolve, 20)), cap]);
           }
-          if (!expired) return [];
+          if (!expired) return callbackIssues;
           const issues = [...timers.values()]
             .filter(({ source, ticked }) => source === 'example' && !ticked)
             .map(({ kind, delay }) => `Detached startup work: ${kind} (${String(delay)} ms)`);
           if (frames.size) issues.push('Detached startup work: requestAnimationFrame (next frame)');
           if (!prepared && !issues.length)
             issues.push(`Detached startup work: setup exceeded ${startupLimit} ms`);
-          return issues;
+          return [...callbackIssues, ...issues];
         } finally {
           notifyReady(0);
           tracking = false;

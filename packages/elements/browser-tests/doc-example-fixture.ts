@@ -117,8 +117,9 @@ export function auditExample(input: ExampleInput): ExampleAudit {
   return {
     ready: startup.ready,
     async finish() {
-      const detached = await startupIssues;
-      if (detached.length) return [...issues, ...detached];
+      const observed = await startupIssues;
+      issues.push(...observed);
+      if (observed.some((issue) => issue.startsWith('Detached startup work:'))) return issues;
       const findings = await auditExampleAccessibility(document.body, input.location);
       return [...new Set([...issues, ...findings])];
     },
