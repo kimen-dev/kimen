@@ -55,10 +55,11 @@ it.each(['android', 'ios'] as const)(
         [tokens],
       ),
     );
-    expect(editor()).toHaveProp('maxLength', 3);
+    expect(editor()).toHaveProp('maxLength', 4);
     expect(editor()).toHaveProp('value', 'ABCD');
     await fireEvent.changeText(editor(), 'ABC');
     expect(editor()).toHaveProp('value', 'ABC');
+    expect(editor()).toHaveProp('maxLength', 3);
     expect(editor()).toHaveProp('accessibilityHint', 'Keep it short');
   },
 );
@@ -70,11 +71,52 @@ it('S2 S10 passes an over-limit host draft to TextInput and reports the error on
     [tokens],
   );
   const editor = screen.getByLabelText('Notes');
-  expect(editor).toHaveProp('maxLength', 3);
+  expect(editor).toHaveProp('maxLength', 4);
   expect(screen.getByText('4 / 3')).toBeOnTheScreen();
   expect(editor).toHaveProp('value', 'ABCD');
   expect(editor).toHaveProp('accessibilityHint', 'Shorten the text to fit the character limit.');
 });
+
+it.each(['android', 'ios'] as const)(
+  'S10 displays and lets the user shorten a host draft on %s',
+  async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const onInput = jest.fn();
+    const field = (value: string) => (
+      <KiTextarea
+        label="Notes"
+        value={value}
+        maxlength={3}
+        maxlengthMode="hard"
+        showCount
+        onInput={onInput}
+      />
+    );
+    const view = await renderFields(field('AB'), [tokens]);
+    const editor = () => screen.getByLabelText('Notes');
+    await view.rerender(fields(field('ABCD'), [tokens]));
+
+    const draft = editor().props.value as string;
+    const ceiling = editor().props.maxLength as number;
+    const displayed = os === 'android' ? draft.slice(0, ceiling) : draft;
+    expect(displayed).toBe('ABCD');
+    expect(screen.getByText('4 / 3')).toBeOnTheScreen();
+    expect(editor()).toHaveProp(
+      'accessibilityHint',
+      'Shorten the text to fit the character limit.',
+    );
+    const backspaceCapacity = ceiling - displayed.length + 1;
+    if (os === 'android' || backspaceCapacity > 0) {
+      await fireEvent.changeText(editor(), displayed.slice(0, -1));
+    }
+
+    expect(editor()).toHaveProp('value', 'ABC');
+    expect(editor()).toHaveProp('maxLength', 3);
+    expect(screen.getByText('3 / 3')).toBeOnTheScreen();
+    expect(editor().props.accessibilityHint).toBeUndefined();
+    expect(onInput.mock.calls).toEqual([[{ value: 'ABC' }]]);
+  },
+);
 
 it('S5 shows and announces the host error for a soft edit beyond the maximum', async () => {
   const message = 'Reduce el texto a tres caracteres.';

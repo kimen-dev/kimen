@@ -69,5 +69,8 @@ In hard mode, `TextInput.maxLength` handles typing, paste, selection, and IME.
 Kimen normalizes CRLF and CR to LF when it receives the edit. The platform can
 count the CR before normalization, so a three-unit limit can leave `A\n`
 after pasting `A\r\nB`, one character earlier than on the web. The displayed
-count and validation use the normalized value. The platform also owns how it
-displays and corrects an over-limit draft. The app owns submission.
+count and validation use the normalized value. An over-limit host draft stays
+visible in full and reports an error. The temporary ceiling is the draft's
+current length, so users can delete text or replace it with text of the same
+length. The configured limit resumes as soon as the draft fits. The app owns
+submission.

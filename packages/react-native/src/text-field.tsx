@@ -126,6 +126,8 @@ export function TextField(options: TextFieldProps): ReactElement {
   const multiline = options.rows !== undefined;
   const max = normalizeLengthLimit(options.maxlength);
   const length = fieldTextLength(draft);
+  // An over-limit textarea stays intact while the platform permits corrections.
+  const nativeMax = tag === 'ki-textarea' && max !== undefined ? Math.max(max, length) : max;
   const min = normalizeLengthLimit(options.minlength);
   const over = max !== undefined && length > max;
   const missing = options.required && length === 0;
@@ -290,7 +292,7 @@ export function TextField(options: TextFieldProps): ReactElement {
             secureTextEntry={options.secureTextEntry}
             placeholder={options.placeholder}
             placeholderTextColor={paint.placeholder}
-            maxLength={options.softMaxlength ? undefined : max}
+            maxLength={options.softMaxlength ? undefined : nativeMax}
             multiline={multiline}
             submitBehavior={multiline ? 'newline' : 'blurAndSubmit'}
             onChangeText={edit}

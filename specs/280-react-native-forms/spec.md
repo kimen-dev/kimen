@@ -305,7 +305,7 @@ Feature: Native form controls participate in mobile accessibility
 | S5 | Adapted | Soft is the default on web and native. It retains edits. The error uses nonblank errorText, then nonblank maxlengthErrorText, then the shared default. The host owns submission. |
 | S8 | Adapted | On native, set `maxlengthMode="hard"` to cap typing and pasting. `TextInput.maxLength` owns the limit, selection, and IME. The help hint remains available. |
 | S9 | Adapted | `TextInput` can count both CR and LF toward the hard limit before Kimen normalizes the delivered value to LF. For example, a three-unit limit can leave `A\n` after pasting `A\r\nB`, one character earlier than on the web. Soft mode still accepts the full edit. |
-| S10 | Adapted | Kimen passes the LF-normalized host draft to `TextInput` and validates it, including when it exceeds the maximum. The platform owns display and correction. It can count CR and LF separately before Kimen normalizes the delivered edit. The count and messages use the normalized value. |
+| S10 | Adapted | `TextInput` shows the entire host draft and Kimen validates against the configured maximum. While the draft exceeds the maximum, its current length is the platform ceiling, permitting deletion and same-length replacement. The configured limit resumes once the draft fits. The platform can count CR and LF separately before Kimen normalizes the edit. The count and messages use the normalized value. |
 
 ### ki-number-input
 
