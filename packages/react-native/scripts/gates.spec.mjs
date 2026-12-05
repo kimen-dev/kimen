@@ -87,15 +87,15 @@ it.each(['./ki-avatar', './ki-qr'])(
   },
 );
 
-// Pin the original gzip cap and check raw bytes here so the test is independent of zlib.
+// Pin reviewed gzip caps and check raw bytes here so the test is independent of zlib.
 it.each([
   ['./ki-avatar', 3_746, 1_675],
   ['./ki-indicator', 2_637, 1_200],
   ['./ki-status', 2_682, 1_300],
   ['./ki-checkbox', 6_279, 2_582],
   ['./ki-number-input', 10_684, 4_407],
-  ['./ki-radio-group', 7_221, 2_818],
-  ['./ki-switch', 5_924, 2_425],
+  ['./ki-radio-group', 7_221, 2_906], // Copy action measured 2,842 B gzip.
+  ['./ki-switch', 6_063, 2_515], // Copy action measured 5,999 B raw and 2,451 B gzip.
   ['./ki-description', 4_322, 1_925],
   ['./ki-description-list', 5_578, 2_368],
   ['./ki-image', 7_062, 3_130],

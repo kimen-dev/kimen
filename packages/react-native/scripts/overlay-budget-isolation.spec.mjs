@@ -8,9 +8,9 @@ it.each([
   ['./ki-badge', 875],
   ['./ki-button-group', 5_033],
   ['./ki-chip', 3_132], // Accessible chip names. 3,068 B gzip + 64 B.
-  ['./ki-code-block', 6_287], // Approved CodeBlock cap with pinned gzip.
+  ['./ki-code-block', 6_798], // Native syntax measured 6,734 B gzip.
   ['./ki-copy-button', 4_907], // Approved CopyButton cap with pinned gzip.
-  ['./ki-counter', 1_150],
+  ['./ki-counter', 1_713], // External anchoring measured 1,649 B gzip.
   ['./ki-divider', 625],
   ['./ki-feature-icon', 975],
   ['./ki-icon', 800],
