@@ -398,7 +398,11 @@ export class KiSelect {
   @Watch('disabled')
   @Watch('required')
   protected stateAttributeChanged(): void {
-    if (this.effectiveDisabled) {
+    const disabled = this.effectiveDisabled;
+    // Close updates the trigger's ARIA immediately. Its native interaction
+    // state must change in the same task, before Stencil renders again.
+    if (this.triggerElement) this.triggerElement.disabled = disabled;
+    if (disabled) {
       this.close();
     }
     this.syncValidity();
@@ -422,10 +426,7 @@ export class KiSelect {
 
   formDisabledCallback(disabled: boolean): void {
     this.formDisabled = disabled;
-    if (disabled) {
-      this.close();
-    }
-    this.syncValidity();
+    this.stateAttributeChanged();
   }
 
   private readonly setTriggerRef = (element?: HTMLButtonElement): void => {

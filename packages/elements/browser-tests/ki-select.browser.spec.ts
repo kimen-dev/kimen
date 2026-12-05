@@ -475,8 +475,8 @@ describe('ki-select in a real browser', () => {
     await expect.element(button).toHaveAttribute('aria-activedescendant', rowAt(el, 0).id);
     el.disabled = true;
 
-    await expect.element(button).toHaveAttribute('aria-expanded', 'false');
     expect(button.disabled).toBe(true);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(button.hasAttribute('aria-activedescendant')).toBe(false);
     expect(listbox?.matches(':popover-open')).toBe(false);
   });
