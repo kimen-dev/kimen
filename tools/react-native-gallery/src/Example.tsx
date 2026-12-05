@@ -84,10 +84,7 @@ function paint(node: Fixture, key: number): ReactNode {
         </View>
       );
     default:
-      if (
-        hasValueEvent(node.tag) &&
-        (Object.hasOwn(node.props, 'value') || node.tag === 'ki-radio-group')
-      )
+      if (hasValueEvent(node.tag))
         return <ValueExample key={key} node={node} event={valueEvents[node.tag]} />;
       return nativeExample(node, key);
   }
@@ -195,7 +192,7 @@ function Media({ node }: { readonly node: FixtureNode }) {
   );
 }
 
-type ValueEvent = 'onChange' | 'onInput' | 'onKiChange';
+type ValueEvent = 'onChange' | 'onInput' | 'onKiChange' | 'onKiInput';
 type ValueEvents = {
   [Tag in keyof typeof components]?: Extract<
     keyof ComponentProps<(typeof components)[Tag]>,
@@ -213,6 +210,7 @@ const valueEvents = {
   'ki-prompt-input': 'onInput',
   'ki-radio-group': 'onChange',
   'ki-rating': 'onKiChange',
+  'ki-search': 'onKiInput',
   'ki-segmented-control': 'onKiChange',
   'ki-select': 'onChange',
   'ki-slider': 'onInput',
@@ -296,6 +294,7 @@ function ValueExample({ node, event }: { readonly node: FixtureNode; readonly ev
       {nativeExample(node, 0, {
         value,
         [event]: (detail: { readonly value: FixtureValue }) => setValue(detail.value),
+        ...(node.tag === 'ki-search' ? { onKiClear: () => setValue('') } : {}),
       })}
     </>
   );

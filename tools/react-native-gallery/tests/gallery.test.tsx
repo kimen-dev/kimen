@@ -560,6 +560,22 @@ it('S1 keeps edits in the composed dialog title after blur', async () => {
   expect(title()).toHaveProp('value', 'Revised title');
 });
 
+it('S1 keeps an edit in the initially empty Tickets field and lets it be cleared', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-number-input');
+  await advanceExamples(6);
+  const field = () => screen.getByLabelText('Tickets');
+  expect(field()).toHaveDisplayValue('');
+  await fireEvent(field(), 'focus');
+  await fireEvent.changeText(field(), '12');
+  await fireEvent(field(), 'blur');
+  expect(field()).toHaveDisplayValue('12');
+  await fireEvent(field(), 'focus');
+  await fireEvent.changeText(field(), '');
+  await fireEvent(field(), 'blur');
+  expect(field()).toHaveDisplayValue('');
+});
+
 async function advanceExamples(count: number) {
   for (let index = 0; index < count; index += 1)
     await fireEvent.press(screen.getByRole('button', { name: copy.next }));
