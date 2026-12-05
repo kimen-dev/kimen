@@ -23,6 +23,7 @@ import { Presentation } from '../src/Presentation';
 import { copy } from '../src/copy';
 import type { Fixture, Page } from '../src/model';
 import { densities, fixtureNodes, initialAppearance, schemes } from '../src/model';
+import { inspectFixtureIdentity } from './fixture-identity';
 import { authoredSvgShapes, expectSvgOutput } from './fixture-outcome';
 import { inspectFixtureValue, readFields } from './fixture-value';
 import { layoutOverlay, measureOverlays } from './overlay-layout';
@@ -126,6 +127,8 @@ it.each(combinations)(
       });
       checked.states += 1;
       const stateViolations: string[] = [];
+      if (theme === themes[0] && scheme === 'light' && density === 'default')
+        inspectFixtureIdentity(example, fixture, stateViolations);
       const text: string[] = [];
       const fieldReadings: ReturnType<typeof readFields> = [];
       const inspect = async () => {
@@ -1229,4 +1232,21 @@ it('S1 rejects a native editor that replaces an authored initial value with a di
   const violations: string[] = [];
   inspectFixtureValue(screen.container, fixture, violations);
   expect(violations).toContain('value: Name ki-input native field value should be “Ada Lovelace”');
+});
+
+it('S1 keeps the authored details in their exclusive accordion', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-accordion');
+  const first = { name: 'Who can see my workspace?' };
+  const second = { name: 'Can I export my data?' };
+  expect(screen.getByRole('button', { ...first, expanded: true })).toBeVisible();
+  expect(screen.getByRole('button', { ...second, expanded: false })).toBeVisible();
+  expect(screen.getByText('Only people you invite.')).toBeVisible();
+  expect(screen.queryByText('Export your data as a CSV.')).toBeNull();
+
+  await fireEvent.press(screen.getByRole('button', second));
+  expect(screen.getByRole('button', { ...first, expanded: false })).toBeVisible();
+  expect(screen.getByRole('button', { ...second, expanded: true })).toBeVisible();
+  expect(screen.queryByText('Only people you invite.')).toBeNull();
+  expect(screen.getByText('Export your data as a CSV.')).toBeVisible();
 });

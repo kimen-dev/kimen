@@ -168,8 +168,6 @@ function paint(node: Fixture, key: number): ReactNode {
       if (hasValueEvent(node.tag))
         return <ValueExample key={key} node={node} event={valueEvents[node.tag]} />;
       if (hasSelection(node)) return <SelectionExample key={key} node={node} />;
-      if (hasOpenEvent(node.tag))
-        return <DisclosureExample key={key} node={node} event={openEvents[node.tag]} />;
       return nativeExample(node, key);
   }
 }
@@ -209,39 +207,6 @@ function ChipGroupExample({ node }: { readonly node: FixtureNode }) {
     return { ...child, props: { ...child.props, ...control } };
   });
   return nativeExample({ ...node, children }, 0);
-}
-
-type OpenEvent = 'onKiToggle' | 'onKiToolToggle';
-const openEvents = {
-  'ki-details': 'onKiToggle',
-  'ki-reasoning': 'onKiToggle',
-  'ki-show-more': 'onKiToggle',
-  'ki-tool-call': 'onKiToolToggle',
-} satisfies {
-  [Tag in keyof typeof components]?: Extract<
-    keyof ComponentProps<(typeof components)[Tag]>,
-    OpenEvent
-  >;
-};
-
-function hasOpenEvent(tag: string): tag is keyof typeof openEvents {
-  return Object.hasOwn(openEvents, tag);
-}
-
-function DisclosureExample({
-  node,
-  event,
-}: {
-  readonly node: FixtureNode;
-  readonly event: OpenEvent;
-}) {
-  const [open, setOpen] = useState(node.props['open'] === true);
-  return nativeExample(node, 0, {
-    open,
-    [event]: (detail: { readonly open: boolean }) => {
-      setOpen(detail.open);
-    },
-  });
 }
 
 function FabMenuExample({ node }: { readonly node: FixtureNode }) {
