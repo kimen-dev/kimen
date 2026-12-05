@@ -41,6 +41,10 @@ if [ "$offline" = false ]; then
   exit
 fi
 
+if [ "$release" = true ]; then
+  candidate="$(node scripts/gates/audit-output-path.mjs "$candidate")"
+  cache="$(node scripts/gates/audit-output-path.mjs "$cache")"
+fi
 mkdir -p "$candidate"
 export NPM_CONFIG_OFFLINE=true npm_config_offline=true pnpm_config_offline=true
 status=0

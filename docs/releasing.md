@@ -155,8 +155,8 @@ and packed Chromium consumers on its SHA-256.
 For a full offline release audit, start on Linux with the pinned Node, npm
 and pnpm versions and the frozen workspace install. Before disabling egress,
 prepare the exact Semgrep executable and populate the private Corepack and
-Playwright caches. `$tooling` and `$output` are unused absolute paths.
-`$cache` may point to an empty consumer cache.
+Playwright caches. Use an unused absolute path for `$tooling`. Put `$output`
+and `$cache` outside the checkout or in Git-ignored directories.
 
 ```sh
 bash scripts/gates/install-semgrep.sh "$tooling/semgrep"

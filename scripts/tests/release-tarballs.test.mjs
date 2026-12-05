@@ -3,7 +3,7 @@
 // @spec:018-project-integrity-hardening#S13
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -11,7 +11,7 @@ import test from 'node:test';
 const root = new URL('../../', import.meta.url);
 
 test('S6 and S8 the local dry run checks both consumers in the required release engines', async (t) => {
-  const checkout = await mkdtemp(join(tmpdir(), 'kimen-tarball-gate-'));
+  const checkout = await mkdtemp(join(await realpath(tmpdir()), 'kimen-tarball-gate-'));
   t.after(() => rm(checkout, { recursive: true, force: true }));
   const workflow = await readFile(new URL('.github/workflows/ci.yml', root), 'utf8');
   const step = workflow
@@ -24,7 +24,7 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
   const release = join(checkout, 'scripts/release');
   await Promise.all([mkdir(gates, { recursive: true }), mkdir(release, { recursive: true })]);
   await Promise.all([
-    ...['gates-suite.sh', 'gates-tarballs.sh'].map((name) =>
+    ...['gates-suite.sh', 'gates-tarballs.sh', 'audit-output-path.mjs'].map((name) =>
       copyFile(new URL(`scripts/gates/${name}`, root), join(gates, name)),
     ),
     ...['cache-env.sh', 'gates-core.sh', 'gates-browser.sh', 'check-release-prerequisites.sh'].map(
@@ -103,6 +103,18 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
       `,
   );
   const cache = options.env.KIMEN_CONSUMER_CACHE_DIR;
+  await writeFile(calls, '');
+  const unsafe = join(checkout, 'unignored-audit');
+  const rejected = spawnSync(
+    'bash',
+    ['scripts/gates/gates-tarballs.sh', '--release', unsafe, cache],
+    options,
+  );
+  assert.equal(rejected.status, 1, rejected.stdout + rejected.stderr);
+  assert.match(rejected.stderr, /outside the checkout or Git-ignored/u);
+  await assert.rejects(readFile(join(unsafe, 'candidate.tar')), { code: 'ENOENT' });
+  assert.equal(await readFile(calls, 'utf8'), '');
+  await writeFile(join(checkout, '.gitignore'), '/release-*/\n/unprepared/\n/consumer-cache/\n');
   const offline = spawnSync('bash', ['scripts/gates/gates-suite.sh'], options);
   assert.equal(offline.status, 1, offline.stdout);
   const [clean, chromium] = (await readFile(calls, 'utf8')).trim().split('\n').map(JSON.parse);
