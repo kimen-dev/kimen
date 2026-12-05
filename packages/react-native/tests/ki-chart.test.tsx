@@ -229,13 +229,34 @@ function labelCoordinate(label: string, axis: 'x' | 'y') {
   return Number(geometry[axis][0]) * (geometry.matrix?.[component] ?? 1);
 }
 
+function outerArcSpan(path: string, [cx, cy]: readonly [number, number]) {
+  const match = /^M([^A]+)A([^L]+)L/u.exec(path);
+  const move = match?.[1];
+  const arc = match?.[2];
+  if (!move || !arc) throw new Error('Expected the outer arc of a donut slice');
+  const [startX, startY] = coordinates(move);
+  const [, , , large, sweep, endX, endY] = coordinates(arc);
+  const angle = (x: number | undefined, y: number | undefined) =>
+    Math.atan2(Number(x) - cx, cy - Number(y));
+  const turn = 2 * Math.PI;
+  const span = (angle(endX, endY) - angle(startX, startY) + turn) % turn;
+  expect(sweep).toBe(1);
+  expect(large).toBe(Number(span > Math.PI));
+  return span;
+}
+
 it('S3 draws a ring, centers the total and names every donut share', async () => {
   await renderData(
     <KiChart
       {...props}
       centerLabel="Total revenue"
       type="donut"
-      data={{ rows: [april, { month: 'May', revenue: 48 }] }}
+      data={{
+        rows: [
+          { month: 'April', revenue: 75 },
+          { month: 'May', revenue: 25 },
+        ],
+      }}
     />,
     [nativeTokenGroup],
   );
@@ -252,10 +273,13 @@ it('S3 draws a ring, centers the total and names every donut share', async () =>
 
   const center = labelCoordinate('100', 'x');
   expect(center).toBeCloseTo(Number(svgHost().props.vbWidth) / 2);
+  const centerY = Number(svgHost().props.vbHeight) / 2;
+  const spans = arcs.map((arc) => outerArcSpan(arc, [center, centerY]));
+  expect(spans).toEqual([expect.closeTo(1.5 * Math.PI), expect.closeTo(0.5 * Math.PI)]);
   expect(labelCoordinate('Total revenue', 'x')).toBe(center);
   expect(labelCoordinate('100', 'y')).toBeLessThan(labelCoordinate('Total revenue', 'y'));
-  expect(screen.getByText('April · 52 · 52%')).toBeOnTheScreen();
-  expect(screen.getByText('May · 48 · 48%')).toBeOnTheScreen();
+  expect(screen.getByText('April · 75 · 75%')).toBeOnTheScreen();
+  expect(screen.getByText('May · 25 · 25%')).toBeOnTheScreen();
 });
 
 it('S9 remeasures the mounted RTL plot and keeps April to the right of May', async () => {
