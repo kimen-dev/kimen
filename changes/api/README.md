@@ -84,8 +84,10 @@ pnpm check:api
 
 The commit argument defaults to `ORIG_HEAD` after a merge. Use the explicit
 pre-merge branch tip after rebasing or amending. The command checks the legacy
-declaration against its sealed candidate and the current published baseline.
-Its output covers only matching deltas. If an intervening release or source
+declaration against its original baseline and sealed candidate. That baseline
+can be the frozen bootstrap snapshot or a verified release. Migration
+requires the uncovered deltas to match the latest published comparison.
+If an intervening release or source
 conflict changed a declared delta, review the new transition,
 retire the cumulative file to the archive and author a fresh declaration
 with `pnpm api:declare`.

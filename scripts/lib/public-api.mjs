@@ -1333,15 +1333,19 @@ export function createPublicApiDeclaration({
 
   if (legacy) {
     const { candidate: oldCandidate, declaration } = legacy;
+    const original = legacy.baseline
+      ? validateSnapshot(legacy.baseline, 'legacy baseline')
+      : publishedReferences(validBaseline, previousPublications ?? [])(declaration.baselineSha256)
+          .baseline;
     const old =
       oldCandidate === candidate
         ? validCandidate
         : validateSnapshot(oldCandidate, 'legacy candidate');
     const previous =
-      old === validCandidate
+      old === validCandidate && original.surfaceSha256 === validBaseline.surfaceSha256
         ? classification
-        : classifySnapshots(validBaseline, old, { bind: true });
-    validateBoundDeclaration(declaration, validBaseline, old, previous);
+        : classifySnapshots(original, old, { bind: true });
+    validateBoundDeclaration(declaration, original, old, previous);
     if (RELEASE_RANK[declaration.release] < RELEASE_RANK[previous.release]) {
       throw new Error('Legacy API change declaration release is lower than its actual release');
     }
