@@ -185,23 +185,26 @@ it.for([
   },
 );
 
-it('S9 uses native paste data when the new text shares the selection prefix', () => {
-  const { field, handlers, control } = textareaFixture();
-  field.maxlength = 4;
-  field.maxlengthMode = 'hard';
-  field.value = 'ABCD';
-  handlers.valueChanged();
-  control.selectionEnd = 2;
-  handlers.handlePaste(pasteEvent('CXYZ'));
-  handlers.handleBeforeInput(editingEvent('beforeinput', 'insertFromPaste'));
+it.for(['CXY', 'CXYZ', null])(
+  'S9 corrects a shared-prefix paste when the native payload is %s',
+  (data) => {
+    const { field, handlers, control } = textareaFixture();
+    field.maxlength = 4;
+    field.maxlengthMode = 'hard';
+    field.value = 'ABCD';
+    handlers.valueChanged();
+    control.selectionEnd = 2;
+    handlers.handlePaste(pasteEvent('CXYZ'));
+    handlers.handleBeforeInput(editingEvent('beforeinput', 'insertFromPaste'));
 
-  control.value = 'ABCXY';
-  control.selectionStart = control.selectionEnd = 5;
-  handlers.handleInput(editingEvent('input', 'insertFromPaste', 'CXY'));
+    control.value = 'ABCXY';
+    control.selectionStart = control.selectionEnd = 5;
+    handlers.handleInput(editingEvent('input', 'insertFromPaste', data));
 
-  expect(field.value).toBe('ABCX');
-  expect(control.setSelectionRange).toHaveBeenCalledExactlyOnceWith(4, 4);
-});
+    expect(field.value).toBe('ABCX');
+    expect(control.setSelectionRange).toHaveBeenCalledExactlyOnceWith(4, 4);
+  },
+);
 
 it('S9 collapses the moved selection when an unchanged paste emits no input', () => {
   vi.useFakeTimers();

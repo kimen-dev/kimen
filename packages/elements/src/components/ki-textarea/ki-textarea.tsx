@@ -49,7 +49,8 @@ function appliedPasteRange(
   // The text after the live caret is the suffix the browser did not replace.
   const end = previous.length - (current.length - caret);
   if (end < 0 || previous.slice(end) !== current.slice(caret)) return undefined;
-  const inserted = normalizeKiTextareaNewlines(data ?? clipboard);
+  const text = normalizeKiTextareaNewlines(clipboard);
+  const inserted = data == null ? text : normalizeKiTextareaNewlines(data);
   const start = caret - inserted.length;
   if (
     start >= 0 &&
@@ -59,9 +60,17 @@ function appliedPasteRange(
   ) {
     return { start, end };
   }
-  const change = changedRange(previous, current, Math.min(end, caret), end);
-  if (normalizeKiTextareaNewlines(clipboard).startsWith(current.slice(change.start, caret))) {
-    return { start: change.start, end };
+  const { start: changedStart } = changedRange(previous, current, Math.min(end, caret), end);
+  // The actual insertion may start with the same text as the old selection.
+  // Verify a clipboard prefix that ends at the native caret before fitting it.
+  const changedText = current.slice(changedStart, caret);
+  for (
+    let offset = text.indexOf(changedText);
+    offset >= 0 && offset <= changedStart;
+    offset = text.indexOf(changedText, offset + 1)
+  ) {
+    const start = changedStart - offset;
+    if (text.startsWith(current.slice(start, caret))) return { start, end };
   }
   return undefined;
 }
