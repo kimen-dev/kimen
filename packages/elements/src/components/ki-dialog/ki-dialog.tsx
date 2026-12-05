@@ -278,10 +278,13 @@ export class KiDialog {
     this.backdropOpening = undefined;
     this.bodyObserver?.disconnect();
     document.removeEventListener('keydown', this.handleKeyDown, { capture: true });
-    if (this.actual === 'closing' && !this.dialog?.open && this.dismissal) {
-      this.finishDismissal(this.dismissal);
-    }
-    this.scheduleReconciliation();
+    this.presentationAttempt = undefined;
+    this.opening = undefined;
+    this.dismissal = undefined;
+    this.exiting = undefined;
+    this.actual = 'closed';
+    this.dialog?.removeAttribute('open');
+    this.releaseSettlement();
   }
 
   /**
@@ -464,7 +467,9 @@ export class KiDialog {
           openingId: opening.id,
           phase: 'request',
         }).defaultPrevented;
+        if (this.opening !== opening) return;
         if (accepted) this.beginDismissal(reason, { reported: true, revision });
+        else this.open = true;
       } finally {
         this.requestingFullscreenClose = false;
       }
@@ -486,10 +491,7 @@ export class KiDialog {
     this.backdropOpening = undefined;
     this.releaseModal?.();
     this.releaseModal = undefined;
-    if (!this.host.isConnected) {
-      dialog.removeAttribute('open');
-      this.finishDismissal(dismissal);
-    } else if (!nativeAlreadyClosing) {
+    if (!nativeAlreadyClosing) {
       if (dialog.open) dialog.close();
       else this.finishDismissal(dismissal);
     }
@@ -745,9 +747,7 @@ export class KiDialog {
       return;
     }
 
-    // Moving a modal out of the document removes its top-layer entry.
-    const reattaching = this.actual === 'open' && !dialog?.matches(':modal');
-    if (!dialog || !this.host.isConnected || (!transition && !reattaching)) {
+    if (!dialog || !this.host.isConnected || !transition) {
       this.releaseSettlement();
       return;
     }
@@ -775,34 +775,37 @@ export class KiDialog {
   }
 
   private present(dialog: HTMLDialogElement): void {
-    const revision = this.revision;
     this.actual = 'opening';
     dialog.removeAttribute('open');
     this.syncFooterVisibility();
-    const attempt: PresentationAttempt | undefined = this.opening
-      ? undefined
-      : { invoker: this.invoker };
+    const attempt: PresentationAttempt = { invoker: this.invoker };
     this.presentationAttempt = attempt;
+    let interrupted: boolean;
     try {
       dialog.showModal();
     } finally {
-      this.confirmPresentation();
-      this.presentationAttempt = undefined;
-      if (dialog.open && dialog.matches(':modal')) {
-        this.actual = 'open';
-        this.releaseModal?.();
-        this.releaseModal = registerOverlayModal(dialog);
-      } else if (!this.dismissal) {
-        this.actual = 'closed';
-        this.opening = undefined;
-        // A veto discards this attempt. A newer instruction still gets a turn.
-        if (this.revision === revision) this.open = false;
+      interrupted = this.presentationAttempt !== attempt;
+      if (interrupted) {
+        // The native call can still be on the stack when disconnection cancels it.
+        dialog.removeAttribute('open');
+      } else {
+        this.confirmPresentation();
+        this.presentationAttempt = undefined;
+        if (dialog.open && dialog.matches(':modal')) {
+          this.actual = 'open';
+          this.releaseModal = registerOverlayModal(dialog);
+        } else if (!this.dismissal) {
+          this.actual = 'closed';
+          this.opening = undefined;
+          this.open = false;
+        }
       }
     }
+    if (interrupted) return;
 
     const opening = this.opening;
     if (opening && this.releaseModal) this.observeBody();
-    if (attempt?.opening) this.emitLifecycle(this.kiOpen, { openingId: attempt.opening.id });
+    if (attempt.opening) this.emitLifecycle(this.kiOpen, { openingId: attempt.opening.id });
     if (opening && this.desiredOpen && this.releaseModal) this.assistFocusEntry(opening);
   }
 

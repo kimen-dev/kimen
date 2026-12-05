@@ -702,7 +702,7 @@ describe('ki-dialog in a real browser', () => {
     }
   });
 
-  it('S1 a dialog moved to another parent while open stays modal and closes once', async () => {
+  it('S1 a moved dialog reconciles its open request and closes once', async () => {
     cleanup();
     const el = await mountDialog();
     const openings: number[] = [];
@@ -723,7 +723,7 @@ describe('ki-dialog in a real browser', () => {
     expect(el.open).toBe(true);
     expect(el.hasAttribute('open')).toBe(true);
     expect(events).toEqual([]);
-    expect(openings).toHaveLength(1);
+    expect(openings).toEqual([1, 2]);
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => events.length === 1, 'moved dialog reported its close');
@@ -751,13 +751,60 @@ describe('ki-dialog in a real browser', () => {
     document.body.append(el);
 
     await waitFor(() => internalDialog(el).matches(':modal'), 'B becomes modal');
-    await expect.poll(() => dismissals).toEqual([openings[0]]);
+    expect(dismissals).toEqual([]);
     expect(openings).toHaveLength(2);
     expect(openings[1]).not.toBe(openings[0]);
     expect(el.open).toBe(true);
 
     await el.close();
-    await expect.poll(() => dismissals).toEqual(openings);
+    await expect.poll(() => dismissals).toEqual([openings[1]]);
+  });
+
+  it('S1 S19 S25 carries a pending opening through removal during beforetoggle', async () => {
+    cleanup();
+    const el = await mountDialog();
+    const dialog = internalDialog(el);
+    const opened = vi.fn();
+    const closed = vi.fn();
+    el.addEventListener('ki-open', opened);
+    el.addEventListener('ki-close', closed);
+    dialog.addEventListener('beforetoggle', () => { el.remove(); }, { once: true });
+
+    await el.show();
+    expect(el.isConnected).toBe(false);
+    expect(el.open).toBe(true);
+    expect(opened).not.toHaveBeenCalled();
+    expect(closed).not.toHaveBeenCalled();
+
+    document.body.append(el);
+    await expect.poll(() => dialog.matches(':modal')).toBe(true);
+    expect(opened).toHaveBeenCalledOnce();
+    await el.close();
+    expect(closed).toHaveBeenCalledOnce();
+  });
+
+  it('S1 S19 S25 consumes an open reasserted during a beforetoggle veto', async () => {
+    cleanup();
+    const el = await mountDialog();
+    const dialog = internalDialog(el);
+    let attempts = 0;
+    const veto = (event: ToggleEvent) => {
+      if (event.newState !== 'open') return;
+      event.preventDefault();
+      attempts++;
+      // Bound the old microtask loop so a regression reports an assertion.
+      if (attempts < 3) el.open = true;
+    };
+    dialog.addEventListener('beforetoggle', veto);
+
+    await el.show();
+    expect(attempts).toBe(1);
+    expect(el.open).toBe(false);
+    expect(dialog.open).toBe(false);
+    dialog.removeEventListener('beforetoggle', veto);
+
+    await el.show();
+    expect(dialog.matches(':modal')).toBe(true);
   });
 
   it('S1 S19 discards a beforetoggle veto and closes the next presentation with its own ID', async () => {
@@ -1032,7 +1079,7 @@ describe('ki-dialog in a real browser', () => {
     expect(activeElementDeep()).toBe(b);
   });
 
-  it('S15 a dialog closed while out of the document is closed when it returns and reports it once', async () => {
+  it('S15 a dialog closed while out of the document is closed when it returns without a dismissal', async () => {
     cleanup();
     const el = await mountDialog();
     const events: CloseReason[] = [];
@@ -1046,12 +1093,11 @@ describe('ki-dialog in a real browser', () => {
     document.body.append(el);
 
     await waitFor(() => !internalDialog(el).open, 'dialog closed while detached is not shown');
-    await waitFor(() => events.length === 1, 'close while detached reported once');
-    expect(events).toEqual(['method']);
+    expect(events).toEqual([]);
     expect(el.open).toBe(false);
   });
 
-  it('S15 reports one native close after the dialog is removed before delivery', async () => {
+  it('S15 S25 suppresses a native close interrupted by removal', async () => {
     cleanup();
     const el = await mountDialog();
     const notices: CloseReason[] = [];
@@ -1063,10 +1109,10 @@ describe('ki-dialog in a real browser', () => {
     internalDialog(el).close();
     el.remove();
 
-    await waitFor(() => notices.length > 0, 'detached native close reported');
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
-    expect(notices).toEqual(['method']);
-    expect(el.open).toBe(false);
+    expect(el.open).toBe(true);
+    document.body.append(el);
+    await waitFor(() => internalDialog(el).matches(':modal'), 'requested presentation reconciled');
+    expect(notices).toEqual([]);
   });
 
   it('S6 opening from the keyboard follows focus-entry priority with visible focus', async () => {
