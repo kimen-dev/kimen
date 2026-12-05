@@ -26,6 +26,7 @@
     "NOTICE"
   ],
   "scripts": {
+    "generate:formatting": "node scripts/generate-compact-number-data.mjs && node scripts/generate-relative-time-data.mjs",
     "build": "node scripts/generate-icons.mjs && stencil build && node scripts/write-loader.mjs && node scripts/normalize-react-wrappers.mjs && node scripts/normalize-angular-proxies.mjs && node scripts/sync-components.mjs && node scripts/normalize-declaration-specifiers.mjs && node scripts/prune-package-outputs.mjs && node scripts/build-surfaces.mjs",
     "test": "node --test scripts/icon-modules.test.mjs scripts/prune-package-outputs.test.mjs && vitest run && vitest run --config vitest.node.config.ts",
     "test-browser": "vitest run --config vitest.browser.config.ts",
