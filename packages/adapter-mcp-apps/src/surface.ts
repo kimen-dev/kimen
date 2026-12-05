@@ -18,6 +18,11 @@ import {
   type RenderResult,
 } from '@kimen/catalog';
 
+import {
+  ICON_REGISTRY,
+  type KimenSurfaceArtifact,
+  surfaceArtifactManifest,
+} from './artifact-manifest.js';
 import { SURFACE_DOCUMENT, SURFACE_DOCUMENT_ICONS } from './generated/surface-document.js';
 import {
   declareActionTool,
@@ -51,8 +56,16 @@ export interface SurfaceProfile {
 export interface KimenSurfaceOptions {
   /** The surface name: `ui://kimen/<name>`. Default: the profile's name, else `surface`. */
   readonly name?: string;
-  /** The published profile to serve. Absent, the surface serves the full document. */
+  /** The consumer artifact to serve. Mutually exclusive with profile. */
+  readonly artifact?: KimenSurfaceArtifact;
+  /** The published profile to serve. Absent an artifact or profile, serves the full document. */
   readonly profile?: SurfaceProfile;
+}
+
+/** Host policy bound into a consumer View and its server verdict. */
+export interface KimenSurfacePolicy {
+  readonly closedTree: boolean;
+  readonly allowedUrlOrigins?: readonly string[];
 }
 
 /** Everything a server declares for one Kimen surface (spec 165 FR-009). */
@@ -67,6 +80,8 @@ export interface KimenSurface {
   readonly catalog: Catalog;
   /** The glyph names the served document offers specs: no other glyph passes `validate`. */
   readonly icons: readonly string[];
+  /** The policy bound into a consumer artifact, available for the agent offer. */
+  readonly policy?: KimenSurfacePolicy;
   /**
    * The document's verdict on a spec, without rendering (S8): the same
    * preflight, over the same catalog and the same glyphs, that the surface
@@ -98,7 +113,6 @@ function subsetCatalog(profile: SurfaceProfile): Catalog {
 // The shared keys through which a realm tells the catalog which glyphs it can
 // draw: the registry the elements' icon modules fill, and the selection a
 // surface declares (render.ts, spec 069 S14).
-const ICON_REGISTRY = Symbol.for('kimen.icon-registry.v1');
 const SPEC_ICONS = Symbol.for('kimen.spec-icons.v1');
 
 /**
@@ -147,21 +161,44 @@ function withDocumentIcons<T>(icons: readonly string[], check: () => T): T {
  * that name it, and the catalog and preflight that judge its specs.
  */
 export function defineKimenSurface(options: KimenSurfaceOptions = {}): KimenSurface {
-  const { profile } = options;
-  const name = options.name ?? profile?.name ?? 'surface';
-  const catalog = profile === undefined ? fullCatalog : subsetCatalog(profile);
-  const icons = Object.freeze([
-    ...(profile === undefined ? SURFACE_DOCUMENT_ICONS : profile.icons),
-  ]);
+  const { artifact, profile } = options;
+  if (artifact !== undefined && profile !== undefined) {
+    throw new TypeError('defineKimenSurface accepts either an artifact or a profile');
+  }
+  const manifest = artifact === undefined ? undefined : surfaceArtifactManifest(artifact);
+  const baseName = options.name ?? profile?.name ?? 'surface';
+  const name =
+    artifact === undefined ? baseName : `${encodeURIComponent(baseName)}/${artifact.version}`;
+  const catalog =
+    manifest?.catalog ?? (profile === undefined ? fullCatalog : subsetCatalog(profile));
+  const icons =
+    manifest?.icons ??
+    Object.freeze([...(profile === undefined ? SURFACE_DOCUMENT_ICONS : profile.icons)]);
+  const document = artifact?.document ?? profile?.document ?? SURFACE_DOCUMENT;
+  const policy =
+    manifest === undefined
+      ? undefined
+      : Object.freeze({
+          closedTree: manifest.closedTree,
+          ...(manifest.allowedUrlOrigins === undefined
+            ? {}
+            : { allowedUrlOrigins: manifest.allowedUrlOrigins }),
+        });
   return Object.freeze({
     actionTool: declareActionTool(name),
     catalog,
     icons,
-    resource: surfaceResource(name, profile === undefined ? SURFACE_DOCUMENT : profile.document),
+    ...(policy === undefined ? {} : { policy }),
+    resource: surfaceResource(name, document),
     toolMeta: declareToolSurface(name),
     validate: (spec: unknown): RenderResult =>
       withDocumentIcons(icons, () =>
-        preflightUiSpec(spec, { catalog, inlineTranscriptsOnly: true, requireBlockIds: true }),
+        preflightUiSpec(spec, {
+          catalog,
+          inlineTranscriptsOnly: true,
+          ...policy,
+          requireBlockIds: true,
+        }),
       ),
   });
 }

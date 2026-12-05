@@ -39,7 +39,9 @@
     "packages/adapter-mcp-apps": {
       "entry": [
         "src/index.ts",
-        "surface/surface-runtime.ts",
+        "src/view.ts",
+        "src/surface-artifact.ts",
+        "browser-tests/*.global-setup.mjs",
         "scripts/generate-surface.mjs",
         "*.config.{ts,mjs}"
       ],
