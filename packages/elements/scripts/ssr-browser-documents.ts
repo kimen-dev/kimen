@@ -3,14 +3,16 @@ import { join } from 'node:path';
 
 import type { Page } from 'playwright';
 
+import type * as Hydrate from './hydrate-entry.mjs';
 import { SSR_WORKSPACE_ROOT } from './ssr-fixture-inputs.ts';
 
 const fixtureUrl = 'http://ssr.test/';
 const stylesheetPath = '/tokens/';
+const hydrateUrl = new URL('../dist/hydrate/index.mjs', import.meta.url).href;
 
 /** Serve documents to the browser's HTML parser without a listener or authored scripts. */
 export async function firstPaintDocuments(page: Page) {
-  const renderer = await import('../dist/hydrate/index.mjs');
+  const renderer: typeof Hydrate = await import(/* @vite-ignore */ hydrateUrl);
   let document = '';
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
@@ -38,6 +40,7 @@ export async function firstPaintDocuments(page: Page) {
 
   return {
     load,
+    renderToString: renderer.renderToString,
     async render(input: string, shadow: 'declarative-shadow-dom' | 'scoped') {
       const result = await renderer.renderToString(input, {
         fullDocument: true,

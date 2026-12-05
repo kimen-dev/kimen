@@ -17,8 +17,7 @@ const externalForm = {
 export const ssrNativeForms = defineBrowserCommand(async ({ page }) =>
   withIsolatedPage(page, { javaScriptEnabled: false }, async (fixture) => {
     const documents = await firstPaintDocuments(fixture);
-    const { renderToString } = await import('../dist/hydrate/index.mjs');
-    const fragment = await renderToString(
+    const fragment = await documents.renderToString(
       '<ki-input label="Draft" name="draft" required></ki-input><ki-switch name="notify" checked>Notify</ki-switch>',
       { fullDocument: false, serializeShadowRoot: 'scoped' },
     );
@@ -104,12 +103,11 @@ export const ssrScriptedActionContent = defineBrowserCommand(async ({ page }) =>
 export const ssrRadioGroups = defineBrowserCommand(async ({ page }) =>
   withIsolatedPage(page, { javaScriptEnabled: false }, async (fixture) => {
     const documents = await firstPaintDocuments(fixture);
-    const { renderToString } = await import('../dist/hydrate/index.mjs');
     const render = (id: string, value: number) =>
-      renderToString(`<ki-rating id="${id}" label="Score" value="${value}"></ki-rating>`, {
-        fullDocument: false,
-        serializeShadowRoot: 'scoped',
-      });
+      documents.renderToString(
+        `<ki-rating id="${id}" label="Score" value="${value}"></ki-rating>`,
+        { fullDocument: false, serializeShadowRoot: 'scoped' },
+      );
     const first = await render('first-score', 2);
     const second = await render('second-score', 4);
     await documents.load(`<!doctype html>${first.html}${second.html}`);

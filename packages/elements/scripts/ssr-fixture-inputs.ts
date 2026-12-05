@@ -24,7 +24,7 @@ const fixtureBuildScripts = [
   'ssr-shadow-css.mjs',
   'hydrate-entry.mjs.txt',
   'guard-stencil-hydrate.mjs',
-  'hydrate-entry.d.mts.txt',
+  'hydrate-entry.d.mts',
   'patch-hydrate-dom.mjs',
   'ssr-dom.mjs',
   'write-hydrate-entry.mjs',
