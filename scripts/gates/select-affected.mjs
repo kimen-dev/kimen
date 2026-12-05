@@ -22,6 +22,7 @@ import { pathToFileURL } from 'node:url';
 import nativeManifest from '../../packages/react-native/native-components.json' with {
   type: 'json',
 };
+import { nativeSpecForPath } from '../lib/native-spec-path.mjs';
 import { changedFiles, requiresFullSuite } from './classify-ci-scope.mjs';
 
 const SHA = /^[a-f0-9]{40}$/u;
@@ -103,18 +104,18 @@ export function selectAffected({ files, roots, affected, exists = existsSync }) 
   for (const project of selected) {
     if (!roots.has(project)) throw new Error(`Nx reported an unknown project: ${project}`);
   }
-  if (roots.has(native)) {
-    if (
-      files.some(
-        (path) =>
-          nativeTraceabilityInputs.has(path) || nativeInputs.some((pattern) => pattern.test(path)),
-      )
-    ) {
-      selected.add(native);
-    } else {
-      // Nx follows build edges even when an upstream edit cannot change native inputs.
-      selected.delete(native);
-    }
+  const requiresNative = files.some(
+    (path) =>
+      nativeSpecForPath(path) !== undefined ||
+      nativeTraceabilityInputs.has(path) ||
+      nativeInputs.some((pattern) => pattern.test(path)),
+  );
+  if (requiresNative) {
+    if (!roots.has(native)) return { scope: 'full' };
+    selected.add(native);
+  } else {
+    // Nx follows build edges even when an upstream edit cannot change native inputs.
+    selected.delete(native);
   }
   const projects = [...selected].sort((left, right) => left.localeCompare(right));
   const paths = lintPaths({ files, roots, projects, exists });

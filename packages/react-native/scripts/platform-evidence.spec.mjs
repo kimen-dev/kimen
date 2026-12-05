@@ -39,4 +39,6 @@ it('requires a passed case for every native overlay scenario', async () => {
   expect(() => checkNativeTraceability({})).toThrow('282-react-native-overlay-primitives');
   suites.at(-1).assertionResults.at(-1).status = 'passed';
   expect(() => checkNativeTraceability({})).not.toThrow();
+  writeFileSync(join(nativeRoot, 'tests', 'unreported.test.ts'), 'test("runs", () => {});');
+  expect(() => checkNativeTraceability({})).toThrow('unreported.test.ts');
 });

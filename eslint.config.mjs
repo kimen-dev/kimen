@@ -244,6 +244,22 @@ export default tseslint.config(
     },
   },
   {
+    // The affected selector and native evidence gate share native-only spec discovery.
+    files: ['packages/react-native/scripts/native-traceability.mjs'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./\\.\\./scripts/lib/native-spec-path\\.mjs$',
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: [`packages/react-native/${nativeTests.pattern}`],
     plugins: { native: nativeLint },
     rules: { 'native/direct-jest-registration': 'error' },

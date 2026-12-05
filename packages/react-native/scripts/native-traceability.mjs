@@ -3,6 +3,7 @@ import { globSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import ts from 'typescript';
+import { nativeSpecForPath } from '../../../scripts/lib/native-spec-path.mjs';
 import discovery from '../native-test-discovery.json' with { type: 'json' };
 
 import { nativeRoot, workspace } from './shared-logic.mjs';
@@ -81,23 +82,30 @@ function runJest(root) {
 
 export function checkNativeTraceability(manifest) {
   const root = realpathSync(nativeRoot);
-  const discovered = new Set(nativeTestPaths(root));
-  const tests = runJest(root)
-    .filter(({ name }) => discovered.has(relative(root, name)))
-    .map(({ name, assertionResults }) =>
-      testEvidence(readFileSync(name, 'utf8'), assertionResults),
-    );
+  const reports = new Map(runJest(root).map((suite) => [relative(root, suite.name), suite]));
+  const paths = nativeTestPaths(root);
+  const missing = paths.filter((path) => !reports.has(path));
+  if (missing.length) {
+    throw new Error(`Native Jest did not report expected suites: ${missing.join(', ')}`);
+  }
+  const tests = paths.map((path) =>
+    testEvidence(readFileSync(join(root, path), 'utf8'), reports.get(path).assertionResults),
+  );
   for (const [tag, { status, traceability }] of Object.entries(manifest)) {
     if (status !== 'landed') continue;
     if (!traceability?.length) throw new Error(`${tag} lacks native applicability metadata`);
     for (const matrix of traceability)
       requireEvidence(tests, tag, matrix.spec, verifyMatrix(matrix));
   }
-  const specs = join(workspace, 'specs');
-  for (const feature of globSync('[0-9][0-9][0-9]-react-native-*/feature.feature', {
-    cwd: specs,
-  })) {
-    const [spec] = feature.split('/');
-    requireEvidence(tests, null, spec, scenarioIds(readFileSync(join(specs, feature), 'utf8')));
+  for (const feature of globSync('specs/*/feature.feature', { cwd: workspace })) {
+    const spec = nativeSpecForPath(feature);
+    if (spec) {
+      requireEvidence(
+        tests,
+        null,
+        spec,
+        scenarioIds(readFileSync(join(workspace, feature), 'utf8')),
+      );
+    }
   }
 }

@@ -297,6 +297,22 @@ test('native-affecting file changes keep Jest in the affected project set', asyn
   );
 });
 
+test('a spec 294-only or native README-only change requires the native Jest target', async () => {
+  const { selectAffected } = await import('../gates/select-affected.mjs');
+  const native = '@kimen/react-native';
+  const roots = new Map([[native, 'packages/react-native']]);
+  for (const file of [
+    'specs/294-react-native-genui-renderer/feature.feature',
+    'packages/react-native/README.md',
+  ]) {
+    const files = [file];
+    for (const affected of [[], [native]]) {
+      assert.deepEqual(selectAffected({ files, roots, affected }).projects, [native]);
+    }
+    assert.equal(selectAffected({ files, roots: new Map(), affected: [] }).scope, 'full');
+  }
+});
+
 test('the real Nx graph keeps native as a build dependent and excludes it from README verification', {
   timeout: 30_000,
 }, async (t) => {
