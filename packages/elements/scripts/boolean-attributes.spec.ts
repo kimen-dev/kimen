@@ -82,7 +82,7 @@ describe('boolean attributes in the Stencil runtime', () => {
 
 it('compacts the pinned hydration walk without changing the order of its arrays', async () => {
   const { compactStencilHydration } = await import('./stencil-client-runtime.mjs');
-  const source = await runtimeSource();
+  const { source } = await builtRuntime();
   const id = '/node_modules/@stencil/core/internal/client/index.js';
   const compact = compactStencilHydration.transform(source, id);
   expect(compact?.code).toContain('for (const childRenderNode of childRenderNodes)');
