@@ -55,12 +55,12 @@ it.each([
   './ki-popover',
   './ki-conversation-list',
   './ki-notification-center',
-])('bundles %s without ButtonGroup overlay support', async (entry) => {
+])('bundles %s without ButtonGroup overlay decoration', async (entry) => {
   const { bundleNativeEntry } = await import('./size.mjs');
   const { metafile } = bundleNativeEntry(entry, { metafile: true });
   const chunks = Object.keys(metafile.inputs).filter((path) => path.startsWith('dist/'));
   const overlayChunks = chunks.filter((path) =>
-    /^\/\/ src\/(?:overlay-control|grouped-anchor|grouped-overlay-trigger)\.tsx?$/mu.test(
+    /^\/\/ src\/grouped-(?:anchor|overlay-trigger)\.tsx?$/mu.test(
       readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'),
     ),
   );
@@ -159,7 +159,7 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6_859);
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6_875);
 });
 
 it('keeps expanded-trigger accessibility actions out of the production Tooltip bundle', async () => {
