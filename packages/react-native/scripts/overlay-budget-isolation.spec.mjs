@@ -18,8 +18,9 @@ it.each([
   ['./ki-indicator', 1_200],
   ['./ki-link', 2_381],
   ['./ki-skeleton', 1_625],
-  ['./ki-source', 3_921],
-  ['./ki-sources', 5_460],
+  // Full Unicode 17 host validation measured 9,486 and 11,046 B gzip.
+  ['./ki-source', 9_550],
+  ['./ki-sources', 11_110],
   ['./ki-spinner', 1_600],
   ['./ki-status', 1_300],
   ['./ki-suggestions', 700],
