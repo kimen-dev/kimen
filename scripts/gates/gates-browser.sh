@@ -199,43 +199,48 @@ record_browser_evidence "browser-executable:$ENGINE" green
 # Browser targets are deliberately uncached: KIMEN_BROWSER_ENGINE is a runtime
 # input and independent prerelease jobs must execute rather than reuse another
 # engine's Nx result.
+BROWSER_REPORTERS=(--reporter=default "--reporter=$PWD/scripts/lib/required-browser-tests.mjs")
 if ! selected elements; then
   record_browser_evidence "test-browser:$ENGINE${SHARD:+:$SHARD}" skipped
-elif [ -n "$SHARD" ]; then
-  run_browser_gate "test-browser:$ENGINE:$SHARD" pnpm exec nx run @kimen/elements:test-browser --skipNxCache -- "--shard=$SHARD"
 else
-  run_browser_gate "test-browser:$ENGINE" pnpm exec nx run @kimen/elements:test-browser --skipNxCache
+  ELEMENTS_ARGS=(--exclude='**/ssr-*.browser.spec.ts')
+  if [ -n "$SHARD" ]; then ELEMENTS_ARGS+=("--shard=$SHARD"); fi
+  run_browser_gate "test-browser:$ENGINE${SHARD:+:$SHARD}" pnpm exec nx run @kimen/elements:test-browser --skipNxCache -- "${ELEMENTS_ARGS[@]}" "${BROWSER_REPORTERS[@]}"
+  if [ "$SHARD_INDEX" = "$SHARD_COUNT" ]; then
+    run_browser_gate "test-browser-ssr:$ENGINE" env KIMEN_REQUIRE_SSR_DISCOVERY=1 \
+      pnpm exec nx run @kimen/elements:test-browser --skipNxCache -- "--project=$ENGINE-light" ssr- "${BROWSER_REPORTERS[@]}"
+  fi
 fi
 if selected next-ssr; then
   run_browser_gate "test-next-browser:$ENGINE" pnpm exec nx run @kimen/react:test-next-browser --skipNxCache
 fi
 if [ "$SCOPE" = full ] && selected wrappers; then
-  run_browser_gate "test-browser-wrappers:$ENGINE" pnpm exec nx run-many -t test-browser-wrapper --skipNxCache
+  run_browser_gate "test-browser-wrappers:$ENGINE" pnpm exec nx run-many -t test-browser-wrapper --skipNxCache -- "${BROWSER_REPORTERS[@]}"
 elif selected wrappers; then
   run_browser_gate "test-browser-wrappers:$ENGINE" pnpm exec nx run-many -t test-browser-wrapper --skipNxCache \
-    "--projects=$(comma_list "${AFFECTED_WRAPPERS[@]}")"
+    "--projects=$(comma_list "${AFFECTED_WRAPPERS[@]}")" -- "${BROWSER_REPORTERS[@]}"
 fi
 # The guarded renderer's interaction contract (spec 028 S17) needs real
 # native-control activation; like the wrapper glue it runs on the ordinary
 # PR engine — the controls themselves carry the three-engine matrix.
 if selected animation; then
-  run_browser_gate "test-browser-animation:$ENGINE" pnpm exec nx run @kimen/animation:test-browser --skipNxCache
+  run_browser_gate "test-browser-animation:$ENGINE" pnpm exec nx run @kimen/animation:test-browser --skipNxCache -- "${BROWSER_REPORTERS[@]}"
 fi
 if selected catalog; then
-  run_browser_gate "test-browser-catalog:$ENGINE" pnpm exec nx run @kimen/catalog:test-browser --skipNxCache
+  run_browser_gate "test-browser-catalog:$ENGINE" pnpm exec nx run @kimen/catalog:test-browser --skipNxCache -- "${BROWSER_REPORTERS[@]}"
 fi
 # The packaged MCP Apps surface document (spec 030 S16–S21) is only proven
 # where it runs: inside a sandboxed frame, driven by postMessage alone, under
 # its own content policy. Chromium-scoped for now — its content-policy probe
 # is verified on this engine only (packages/adapter-mcp-apps/COMPAT.md).
 if selected adapter-mcp-apps; then
-  run_browser_gate "test-browser-adapter-mcp-apps:$ENGINE" pnpm exec nx run @kimen/adapter-mcp-apps:test-browser --skipNxCache
+  run_browser_gate "test-browser-adapter-mcp-apps:$ENGINE" pnpm exec nx run @kimen/adapter-mcp-apps:test-browser --skipNxCache -- "${BROWSER_REPORTERS[@]}"
 fi
 if selected mcp-server; then
   # The dedicated Chromium config is outside Core's Node test collection.
   # Require the prepared executable here so a skipped browser cannot go green.
   run_browser_gate "test-browser-mcp-server:$ENGINE" env \
     KIMEN_REQUIRE_ANIMATION_BROWSER=1 KIMEN_SKIP_ANIMATION_BROWSER=0 KIMEN_CHROMIUM_PATH="$BROWSER_EXECUTABLE" \
-    pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1
+    pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1 -- "${BROWSER_REPORTERS[@]}"
 fi
 echo "BROWSER GATE GREEN — engine=$ENGINE shard=${SHARD:-all} executable=$BROWSER_EXECUTABLE"
