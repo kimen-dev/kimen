@@ -44,7 +44,12 @@ export function recognizeSelectEmptyWrites(source) {
         registration,
         // Move the pre-definition property through the setter before the lazy
         // host receives its initial attribute callback.
-        `if (${build}.lazyLoad && cmpMeta.$tagName$ === "ki-select" && Object.hasOwn(hostElement, "value")) {`,
+        `if (${build}.lazyLoad && cmpMeta.$tagName$ === "ki-select") {`,
+        'hostElement.setCustomValidity = (message) => {',
+        'if (hostRef.$lazyInstance$) hostRef.$lazyInstance$.setCustomValidity(message);',
+        'else hostRef.$selectCustomValidity$ = message;',
+        '};',
+        'if (Object.hasOwn(hostElement, "value")) {',
         'const value = hostElement.value;',
         'delete hostElement.value;',
         'if (value !== void 0) {',
@@ -52,7 +57,7 @@ export function recognizeSelectEmptyWrites(source) {
         'hostRef.$selectValueReplayOrder$ = hostElement[Symbol.for("kimen.select.value-sequence.v1")];',
         'hostElement.value = value;',
         'hostRef.$selectValueReplayOrder$ = void 0;',
-        '} }',
+        '} } }',
       ].join(' '),
     )
     .replace(ATTRIBUTE_REPLAY, (replay, build) =>
@@ -74,10 +79,11 @@ export function recognizeSelectEmptyWrites(source) {
         'if (!instance) {',
         [
           'if (!instance) {',
-          'if (cmpMeta.$tagName$ === "ki-select" && cbName === "formResetCallback" && hostRef) {',
+          `if (${valueInstance[1]}.lazyLoad && cmpMeta.$tagName$ === "ki-select" && cbName === "formResetCallback" && hostRef) {`,
           'const sequence = Symbol.for("kimen.select.value-sequence.v1");',
           'const order = this[sequence] = (this[sequence] ?? 0) + 1;',
-          'hostRef.$selectValueRequest$ = { value: this.getAttribute("value"), order, reset: true };',
+          'hostRef.$selectResetRequest$ = { value: this.getAttribute("value"), order, customError: this.customError ?? null };',
+          'hostRef.$selectCustomValidity$ = void 0;',
           'return; }',
         ].join(' '),
       ),
@@ -86,11 +92,15 @@ export function recognizeSelectEmptyWrites(source) {
       [
         ready,
         // Internals are attached now and the component has yet to render.
-        'if (cmpMeta.$tagName$ === "ki-select" && hostRef.$selectValueRequest$) {',
-        'const { value, order, reset } = hostRef.$selectValueRequest$;',
-        'if (reset) hostRef.$lazyInstance$?.requestReset?.(value, order);',
-        'else hostRef.$lazyInstance$?.captureSelectValueRequest?.(value, void 0, order);',
-        'hostRef.$selectValueRequest$ = void 0;',
+        'if (cmpMeta.$tagName$ === "ki-select") {',
+        'const reset = hostRef.$selectResetRequest$;',
+        'const write = hostRef.$selectValueRequest$;',
+        'const message = hostRef.$selectCustomValidity$;',
+        'const instance = hostRef.$lazyInstance$;',
+        'if (reset) instance?.requestReset(reset.value, reset.order, reset.customError);',
+        'if (write) instance?.captureSelectValueRequest(write.value, void 0, write.order);',
+        'if (message !== void 0) instance?.setCustomValidity(message);',
+        'hostRef.$selectResetRequest$ = hostRef.$selectValueRequest$ = hostRef.$selectCustomValidity$ = void 0;',
         '}',
       ].join(' '),
     )

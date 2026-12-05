@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 
 type Realm = Window & typeof globalThis & { selectFixtureReady: () => void };
 type Select = HTMLElement & { value: string };
+type ValidatingSelect = Select & { setCustomValidity(message: string): void };
 
 const entrypoints = {
   'per-tag modules': `
@@ -17,6 +18,19 @@ const entrypoints = {
   `,
   'site lazy bundle': "import '/kimen-loader-fixture/dist/kimen/kimen.esm.js';",
 };
+
+async function registerDelivery(realm: Realm, entrypoint: string): Promise<void> {
+  const script = realm.document.createElement('script');
+  script.type = 'module';
+  script.textContent = `${entrypoint}\nglobalThis.selectFixtureReady();`;
+  const loaded = new Promise<void>((resolve, reject) => {
+    realm.selectFixtureReady = resolve;
+    script.addEventListener('error', reject, { once: true });
+  });
+  realm.document.head.append(script);
+  await loaded;
+  await realm.customElements.whenDefined('ki-select');
+}
 
 it.each(Object.entries(entrypoints))(
   'S34 preserves empty property writes across definition and first render with %s',
@@ -54,16 +68,7 @@ it.each(Object.entries(entrypoints))(
       realm.document.body.append(form);
 
       expect(realm.customElements.get('ki-select')).toBeUndefined();
-      const script = realm.document.createElement('script');
-      script.type = 'module';
-      script.textContent = `${entrypoint}\nglobalThis.selectFixtureReady();`;
-      const loaded = new Promise<void>((resolve, reject) => {
-        realm.selectFixtureReady = resolve;
-        script.addEventListener('error', reject, { once: true });
-      });
-      realm.document.head.append(script);
-      await loaded;
-      await realm.customElements.whenDefined('ki-select');
+      await registerDelivery(realm, entrypoint);
       updated.setAttribute('value', 'es');
 
       const after = addSelect('after');
@@ -98,6 +103,73 @@ it.each(Object.entries(entrypoints))(
         .toEqual(['France', 'France']);
       expect(new realm.FormData(form).get('declared')).toBe('fr');
       expect(new realm.FormData(form).get('after-declared')).toBe('fr');
+    } finally {
+      frame.remove();
+    }
+  },
+);
+
+it.each(Object.entries(entrypoints))(
+  'S14 S15 S34 clears reset errors before applying a newer value with %s',
+  async (_, entrypoint) => {
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    try {
+      const realm = frame.contentWindow as Realm;
+      // The npm loader registers tags found in the document.
+      const witness = realm.document.createElement('div');
+      witness.hidden = true;
+      witness.innerHTML = '<ki-select></ki-select><ki-option></ki-option>';
+      realm.document.body.append(witness);
+      await registerDelivery(realm, entrypoint);
+      witness.remove();
+
+      const form = realm.document.createElement('form');
+      form.innerHTML = `
+        <ki-select name="country" label="Country" value="es" required custom-error="Server error">
+          <ki-option value="">All</ki-option>
+          <ki-option value="es">Spain</ki-option>
+          <ki-option value="fr">France</ki-option>
+        </ki-select>
+      `;
+      const select = form.querySelector<ValidatingSelect>('ki-select');
+      if (!select) throw new Error('missing Select');
+      const label = () => select.shadowRoot?.querySelector('[part="value"]')?.textContent;
+      const invalid = () =>
+        select.shadowRoot?.querySelector('[role="combobox"]')?.getAttribute('aria-invalid');
+      const submitted = () => new realm.FormData(form).get('country');
+      const events: string[] = [];
+      form.addEventListener('input', (event) => events.push(event.type));
+      form.addEventListener('change', (event) => events.push(event.type));
+      realm.document.body.append(form);
+
+      expect(label()).toBeUndefined();
+      select.setCustomValidity('Early application error');
+      form.reset();
+      select.value = 'fr';
+
+      await expect.poll(label).toBe('France');
+      expect(submitted()).toBe('fr');
+      expect(select.matches(':valid')).toBe(true);
+      expect(invalid()).toBe('false');
+
+      select.setCustomValidity('Application error');
+      expect(select.matches(':invalid')).toBe(true);
+      form.reset();
+      await expect.poll(label).toBe('Spain');
+      expect(submitted()).toBe('es');
+      expect(select.matches(':valid')).toBe(true);
+
+      select.setCustomValidity('Another error');
+      form.reset();
+      select.value = '';
+      await expect.poll(label).toBe('All');
+      expect(submitted()).toBe('');
+      expect(select.matches(':invalid')).toBe(true);
+      select.value = 'fr';
+      await expect.poll(label).toBe('France');
+      expect(select.matches(':valid')).toBe(true);
+      expect(events).toEqual([]);
     } finally {
       frame.remove();
     }

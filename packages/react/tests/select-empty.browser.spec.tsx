@@ -700,7 +700,7 @@ it.each([
   { reassert: false, value: 'es', label: 'Spain' },
   { reassert: true, value: 'fr', label: 'France' },
 ])(
-  `S7 S15 S34 orders a React ${version} commit after a pre-render reset ($reassert)`,
+  `S7 S14 S15 S34 orders a React ${version} commit after a pre-render reset ($reassert)`,
   async ({ reassert, value, label }) => {
     expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
     expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
@@ -712,7 +712,10 @@ it.each([
     const changed = vi.fn();
     fieldForm.addEventListener('input', changed);
     fieldForm.addEventListener('change', changed);
-    const authorDefault = (node: SelectElement | null) => node?.setAttribute('value', 'es');
+    const authorDefault = (node: SelectElement | null) => {
+      node?.setAttribute('value', 'es');
+      node?.setAttribute('custom-error', 'Server error');
+    };
     const render = (hint: string) => {
       flushSync(() =>
         root?.render(
@@ -725,15 +728,20 @@ it.each([
     };
 
     render('Before reset');
-    const field = fieldForm.querySelector('ki-select');
-    expect(field?.value).toBe('fr');
-    expect(field?.shadowRoot?.querySelector('[part="value"]') ?? null).toBeNull();
+    const field = fieldForm.querySelector<
+      SelectElement & { setCustomValidity(message: string): void }
+    >('ki-select');
+    if (!field) throw new Error('missing Select');
+    expect(field.value).toBe('fr');
+    expect(field.shadowRoot?.querySelector('[part="value"]') ?? null).toBeNull();
+    field.setCustomValidity('Application error');
     fieldForm.reset();
     if (reassert) render('After reset');
 
     await expect.poll(() => labels(fieldForm)).toEqual([label]);
     expect(new FormData(fieldForm).get('country')).toBe(value);
-    expect(field?.getAttribute('value')).toBe('es');
+    expect(field.getAttribute('value')).toBe('es');
+    expect(field.matches(':valid')).toBe(true);
     expect(changed).not.toHaveBeenCalled();
   },
 );

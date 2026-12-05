@@ -58,10 +58,10 @@ interface HighlightGeometry {
 
 type CommitRequest =
   | { kind: 'value'; value: string | null | undefined; sequence: number }
-  | { kind: 'reset'; value: string | null; sequence: number }
   | { kind: 'choice'; option: HTMLElement };
 interface CommitState {
   desired?: CommitRequest;
+  reset?: { value: string | null; sequence: number; customError: string | null };
   rosterChanged?: boolean;
 }
 
@@ -482,15 +482,25 @@ export class KiSelect {
     this.requestReset(this.host.getAttribute('value'));
   }
 
-  private requestReset(value: string | null, sequence = this.nextValueSequence()): void {
-    if (sequence !== this.host[selectValueSequence]) return;
-    if (this.committing) this.committing.desired = { kind: 'reset', value, sequence };
-    else this.resetValue(value, sequence);
-  }
-
-  private resetValue(declaredValue: string | null, sequence: number): void {
-    this.customErrorWithdrawn = true;
+  private requestReset(
+    declaredValue: string | null,
+    sequence = this.nextValueSequence(),
+    customError = this.customError ?? null,
+  ): void {
+    if (this.committing) {
+      this.committing.reset = { value: declaredValue, sequence, customError };
+      delete this.committing.desired;
+      return;
+    }
+    // A newer selection request supersedes the reset's value, while the
+    // reset still withdraws the errors present when it was requested.
+    this.customErrorWithdrawn = customError === (this.customError ?? null);
+    this.customValidity = '';
     this.userInvalid = false;
+    if (sequence !== this.host[selectValueSequence]) {
+      this.syncValidity();
+      return;
+    }
     this.selection = undefined;
     this.requestValue(declaredValue ?? '', sequence);
     if (declaredValue === null) this.selection = selectRequest(undefined, this.selection);
@@ -762,9 +772,9 @@ export class KiSelect {
       }
     } finally {
       this.committing = undefined;
-      const { desired, rosterChanged } = committing;
-      if (desired?.kind === 'reset') this.requestReset(desired.value, desired.sequence);
-      else if (desired?.kind === 'value') this.requestValue(desired.value, desired.sequence);
+      const { desired, reset, rosterChanged } = committing;
+      if (reset) this.requestReset(reset.value, reset.sequence, reset.customError);
+      if (desired?.kind === 'value') this.requestValue(desired.value, desired.sequence);
       else if (desired?.kind === 'choice') this.commit(desired.option);
       else if (rosterChanged) this.reconcileRoster();
     }
