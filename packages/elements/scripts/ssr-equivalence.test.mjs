@@ -97,3 +97,25 @@ test('S2: the composed comparison detects projection order, visibility, inertnes
     assert.ok(treeDifference(expected, flattenedTree(createFragment(change))));
   }
 });
+
+test('S2: the scoped colour picker styles its generated value after ID rewriting', async () => {
+  const { Window } = await import(
+    createRequire(import.meta.resolve('vitest')).resolve('happy-dom')
+  );
+  const window = new Window();
+  try {
+    const scoped = await render(
+      '<ki-color-picker label="Accent" value="#0055aa"></ki-color-picker>',
+      'scoped',
+    );
+    window.document.body.innerHTML = scoped.innerHTML;
+    const picker = window.document.querySelector('ki-color-picker');
+    const trigger = picker.querySelector('[part="trigger"]');
+    const valueId = trigger.getAttribute('aria-labelledby').split(' ')[1];
+    const value = window.document.getElementById(valueId);
+    assert.ok(value);
+    assert.equal(window.getComputedStyle(value).flexGrow, '1');
+  } finally {
+    await window.happyDOM.close();
+  }
+});
