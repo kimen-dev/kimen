@@ -192,5 +192,6 @@ it.each(fieldSizes.map(([size]) => size))(
     expectMaterialFieldGeometry(
       (appearance) => <KiInput label="Geometry" size={size} appearance={appearance} />,
       [materialTokens],
+      'ki-input',
     ),
 );

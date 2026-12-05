@@ -12,12 +12,14 @@ import {
   parseColor,
   resetRoot,
   SCHEMES,
+  settleAnimations,
   surfaceOf,
   THEMES,
   themeDocument,
   uninstallKimen,
   unmountAll,
 } from './modes';
+import { resolvedColorToken } from './resolved-token';
 
 type TextField = HTMLElement & {
   maxlength: number | undefined;
@@ -189,6 +191,7 @@ for (const { tag, control, onmarsId, materialId, invalidId } of geometryCases) {
         const restShadow = style.boxShadow;
 
         part(host, control).focus();
+        await settleAnimations();
         expect(
           focusPaintContrast(field, restShadow, surfaceOf(fixture)),
           `${tag} ${appearance} ${size}`,
@@ -235,6 +238,7 @@ for (const { tag, control, onmarsId, materialId, invalidId } of geometryCases) {
 
       const restIndicator = colorChannels(style.borderBlockEndColor);
       part(host, control).focus();
+      await settleAnimations();
       expect(cornersOf(field)).toEqual(['4px', '4px', '0px', '0px']);
       expect(
         edgesOf(style)
@@ -243,9 +247,13 @@ for (const { tag, control, onmarsId, materialId, invalidId } of geometryCases) {
       ).toEqual(['0px', '0px', '0px']);
       expect(style.borderBlockEndWidth).toBe('2px');
       expect(colorChannels(style.borderBlockEndColor)).not.toEqual(restIndicator);
-      expect(colorChannels(style.borderBlockEndColor)).toEqual(
-        colorChannels(ringOf(field).outlineColor),
-      );
+      const expected = resolvedColorToken(`--${tag}-focus-ring-color`, 'light');
+      const surface = over(parseColor(style.backgroundColor), surfaceOf(fixture));
+      const focusedInk = parseColor(style.borderBlockEndColor);
+      expect(colorChannels(style.borderBlockEndColor)).toEqual(colorChannels(expected));
+      expect(colorChannels(ringOf(field).outlineColor)).toEqual(colorChannels(expected));
+      expect(contrast(over(focusedInk, surface), surface)).toBeGreaterThanOrEqual(3);
+      part(host, control).blur();
     }
   });
 

@@ -137,5 +137,6 @@ it.each(fieldSizes.map(([size]) => size))(
     expectMaterialFieldGeometry(
       (appearance) => <KiTextarea label="Geometry" size={size} appearance={appearance} />,
       [materialTokens],
+      'ki-textarea',
     ),
 );

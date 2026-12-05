@@ -125,13 +125,21 @@ export async function expectOnmarsFieldGeometry(
   expect(focusContrast(focused, resting, backdrop)).toBeGreaterThanOrEqual(3);
 }
 
-export async function expectMaterialFieldGeometry(field: FieldFixture, groups: Groups) {
+export async function expectMaterialFieldGeometry(
+  field: FieldFixture,
+  groups: Groups,
+  tag: 'ki-input' | 'ki-textarea',
+) {
   const settings = { scheme: 'light', theme: material } as const;
-  const view = await renderFields(field('outlined'), groups, settings);
+  const backdrop = '#ffffff';
+  const example = (appearance: FieldAppearance) => (
+    <View style={{ backgroundColor: backdrop }}>{field(appearance)}</View>
+  );
+  const view = await renderFields(example('outlined'), groups, settings);
   expect(corners(fieldShell())).toEqual([8, 8, 8, 8]);
   expect(edges(fieldShell())).toEqual([1, 1, 1, 1]);
 
-  await view.rerender(fields(field('filled'), groups, settings));
+  await view.rerender(fields(example('filled'), groups, settings));
   const resting = fieldShell();
   expect(corners(resting)).toEqual([4, 4, 0, 0]);
   expect(edges(resting)).toEqual([0, 0, 0, 1]);
@@ -140,6 +148,13 @@ export async function expectMaterialFieldGeometry(field: FieldFixture, groups: G
   const focused = fieldShell();
   expect(corners(focused)).toEqual([4, 4, 0, 0]);
   expect(edges(focused)).toEqual([0, 0, 0, 2]);
-  expect(paint(focused.borderBottomColor)).toBe(paint(focused.outlineColor));
+  const expected = first(groups).select(settings)[`${tag}-focus-ring-color`];
+  const { borderBottomColor: ink, backgroundColor: surface } = focused;
+  if (typeof ink !== 'string' || typeof surface !== 'string' || typeof expected !== 'string') {
+    throw new Error('Expected the focus ink and filled field surface');
+  }
+  expect(paint(ink)).toBe(paint(expected));
+  expect(paint(focused.outlineColor)).toBe(paint(expected));
+  expect(formContrast(ink, surface, backdrop)).toBeGreaterThanOrEqual(3);
   expect(paint(focused.borderBottomColor)).not.toBe(paint(resting.borderColor));
 }
