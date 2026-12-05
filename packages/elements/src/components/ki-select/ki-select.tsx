@@ -449,6 +449,7 @@ export class KiSelect {
   private readonly setTriggerRef = (element?: HTMLButtonElement): void => {
     if (element) {
       this.triggerElement = element;
+      this.syncDisclosureAttributes();
     }
   };
 
@@ -602,8 +603,12 @@ export class KiSelect {
       const activeIndex = this.roster.findIndex(
         (option) => option.identity === activeElement && !option.disabled,
       );
-      if (activeIndex >= 0) this.highlightedIndex = activeIndex;
-      else this.highlight(openHighlight(this.roster, this.selectedIndex));
+      if (activeIndex >= 0) {
+        this.highlightedIndex = activeIndex;
+        this.syncDisclosureAttributes();
+      } else {
+        this.highlight(openHighlight(this.roster, this.selectedIndex));
+      }
     }
   }
 
@@ -652,8 +657,6 @@ export class KiSelect {
     }
 
     const changed = this.selectedIndex !== liveIndex;
-    this.triggerElement?.setAttribute('aria-expanded', 'false');
-    this.triggerElement?.removeAttribute('aria-activedescendant');
     if (changed) {
       this.selection = { identity: option.identity };
       this.customErrorWithdrawn = true;
@@ -702,51 +705,71 @@ export class KiSelect {
   }
 
   private showListbox(index: number): void {
-    const popup = this.listboxElement;
-    const trigger = this.triggerElement;
-    if (!popup || !trigger) return;
-    if (
+    if (!this.listboxElement || !this.triggerElement) return;
+    const anchored =
       CSS.supports('inline-size', 'anchor-size(inline)') &&
       CSS.supports('position-anchor', '--ki-select-trigger') &&
-      CSS.supports('position-area', 'block-end span-inline-end')
-    ) {
-      popup.hidden = false;
-      setOverlayOpen(popup, true);
-    } else if (this.listboxOverlay) {
-      this.listboxOverlay.show(popup, trigger);
-    } else {
-      const pending = import('./ki-select-managed-position');
-      this.pendingPosition = pending;
-      this.highlightedIndex = index;
-      void pending.then(
-        ({ createManagedListbox }) => {
-          if (this.pendingPosition !== pending) return;
-          this.pendingPosition = undefined;
-          this.listboxOverlay ??= createManagedListbox();
-          this.showListbox(this.highlightedIndex);
-        },
-        () => {
-          if (this.pendingPosition === pending) this.close();
-        },
-      );
+      CSS.supports('position-area', 'block-end span-inline-end');
+    if (anchored || this.listboxOverlay) {
+      this.setDisclosure(index, anchored);
       return;
     }
-    this.open = popup.matches(':popover-open');
-    if (this.open) this.highlight(index);
-    else this.close();
+    const pending = import('./ki-select-managed-position');
+    this.pendingPosition = pending;
+    this.highlightedIndex = index;
+    void pending.then(
+      ({ createManagedListbox }) => {
+        if (this.pendingPosition !== pending) return;
+        this.pendingPosition = undefined;
+        this.listboxOverlay ??= createManagedListbox();
+        this.showListbox(this.highlightedIndex);
+      },
+      () => {
+        if (this.pendingPosition === pending) this.close();
+      },
+    );
   }
 
   private close(): void {
-    this.pendingPosition = undefined;
-    this.open = false;
-    this.listboxOverlay?.hide();
-    setOverlayOpen(this.listboxElement, this.open);
-    this.highlightedIndex = -1;
-    document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
+    this.setDisclosure();
+  }
+
+  private setDisclosure(index?: number, anchored = true): void {
+    const popup = this.listboxElement;
+    const trigger = this.triggerElement;
+    if (index !== undefined && popup && trigger) {
+      popup.hidden = false;
+      if (anchored) setOverlayOpen(popup, true);
+      else this.listboxOverlay?.show(popup, trigger);
+    } else {
+      this.listboxOverlay?.hide();
+      setOverlayOpen(popup, false);
+    }
+
+    this.open = popup?.matches(':popover-open') ?? false;
+    if (popup) popup.hidden = !this.open;
+    if (this.open && index !== undefined) {
+      this.highlight(index);
+    } else {
+      this.pendingPosition = undefined;
+      this.highlightedIndex = -1;
+      document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
+      this.syncDisclosureAttributes();
+    }
+  }
+
+  private syncDisclosureAttributes(): void {
+    const trigger = this.triggerElement;
+    if (!trigger) return;
+    trigger.setAttribute('aria-expanded', this.open ? 'true' : 'false');
+    const activeId = this.open ? this.roster[this.highlightedIndex]?.id : undefined;
+    if (activeId) trigger.setAttribute('aria-activedescendant', activeId);
+    else trigger.removeAttribute('aria-activedescendant');
   }
 
   private highlight(index: number): void {
     this.highlightedIndex = index;
+    this.syncDisclosureAttributes();
     if (!this.open) return;
     requestAnimationFrame(() => {
       this.scrollHighlightedIntoView();
@@ -840,20 +863,6 @@ export class KiSelect {
   render() {
     const selected = this.selectedOption;
     const displayValue = selected?.label ?? this.placeholder;
-    const activeId = this.open ? this.roster[this.highlightedIndex]?.id : undefined;
-    // A listener can reopen during the commit before Stencil renders the
-    // collapsed state. Repair the imperative update if the rendered values
-    // stayed the same and Stencil skipped writing them.
-    const triggerRef =
-      this.open && this.triggerElement?.ariaExpanded === 'false'
-        ? (element?: HTMLButtonElement) => {
-            this.setTriggerRef(element);
-            if (element?.ariaExpanded === 'false') {
-              element.ariaExpanded = 'true';
-              if (activeId) element.setAttribute('aria-activedescendant', activeId);
-            }
-          }
-        : this.setTriggerRef;
     const messages = {
       help: fieldText(this.helpText),
       error: this.userInvalid ? this.message : '',
@@ -868,15 +877,14 @@ export class KiSelect {
         </label>
         <button
           key="trigger"
-          ref={triggerRef}
+          ref={this.setTriggerRef}
           id={this.triggerId}
           part="trigger"
           type="button"
           tabIndex={this.effectiveDisabled ? -1 : 0}
           role="combobox"
-          aria-expanded={this.open ? 'true' : 'false'}
+          aria-expanded="false"
           aria-controls={this.listboxId}
-          aria-activedescendant={activeId}
           aria-required={this.required ? 'true' : null}
           aria-invalid={fieldInvalid(messages)}
           aria-describedby={fieldDescribedBy(messages)}
@@ -903,7 +911,7 @@ export class KiSelect {
           role="listbox"
           aria-labelledby={this.labelId}
           popover="manual"
-          hidden={!this.open}
+          hidden
         >
           {this.roster.map((option, index) => this.renderOption(option, index))}
         </div>

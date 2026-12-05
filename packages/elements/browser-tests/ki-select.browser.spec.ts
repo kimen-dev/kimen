@@ -1696,6 +1696,37 @@ describe('ki-select in a real browser', () => {
     ]);
   });
 
+  it('S7 S9 S12 updates disclosure immediately on toggle, Escape, and outside dismissal', async () => {
+    const el = await mountSelect('value="fr"');
+    const button = trigger(el);
+    const popup = el.shadowRoot?.querySelector('[role="listbox"]');
+    const expectCollapsed = () => {
+      expect(popup?.matches(':popover-open')).toBe(false);
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+      expect(button.hasAttribute('aria-activedescendant')).toBe(false);
+    };
+    const expectExpanded = () => {
+      expect(popup?.matches(':popover-open')).toBe(true);
+      expect(button.getAttribute('aria-expanded')).toBe('true');
+      expect(button.getAttribute('aria-activedescendant')).toBe(rowAt(el, 1).id);
+    };
+
+    button.click();
+    await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+    expectExpanded();
+    button.click();
+    expectCollapsed();
+    button.click();
+    expectExpanded();
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expectCollapsed();
+    button.click();
+    expectExpanded();
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    expectCollapsed();
+    expect(el.value).toBe('fr');
+  });
+
   it('S1 S8 restores focus before dispatch and preserves focus moved by a change listener', async () => {
     const { el, form } = await mountForm('value="es"');
     const button = trigger(el);

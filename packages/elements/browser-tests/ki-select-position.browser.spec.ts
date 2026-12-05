@@ -47,34 +47,39 @@ it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async
         )
         .toBeLessThan(1);
     };
-    expect(requests()).toHaveLength(0);
-    if (
-      CSS.supports('inline-size', 'anchor-size(inline)') &&
-      CSS.supports('position-anchor', '--ki-select-trigger') &&
-      CSS.supports('position-area', 'block-end span-inline-end')
-    ) {
-      await open();
-      expect(list.hasAttribute('data-managed-position')).toBe(false);
-      expect(requests()).toHaveLength(0);
-      trigger.click();
-      await expect.poll(() => list.matches(':popover-open')).toBe(false);
-    }
-
-    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
-    try {
-      await browserCommands.holdSelectPositionImport();
-      const change = vi.fn();
-      select?.addEventListener('input', change);
-      select?.addEventListener('change', change);
-      trigger.focus();
-      await userEvent.keyboard('{ArrowDown}');
-      const positionModule = await browserCommands.waitForSelectPositionImport();
-      expect.soft(trigger.getAttribute('aria-expanded')).toBe('false');
-      expect.soft(trigger.hasAttribute('aria-activedescendant')).toBe(false);
-      await userEvent.keyboard('{ArrowDown}{Enter}');
+    const expectCollapsed = () => {
       expect(list.matches(':popover-open')).toBe(false);
       expect(trigger.getAttribute('aria-expanded')).toBe('false');
       expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
+    };
+    const supports = vi.spyOn(CSS, 'supports');
+    try {
+      await browserCommands.holdSelectPositionImport();
+      trigger.focus();
+      expect(requests()).toHaveLength(0);
+      if (
+        CSS.supports('inline-size', 'anchor-size(inline)') &&
+        CSS.supports('position-anchor', '--ki-select-trigger') &&
+        CSS.supports('position-area', 'block-end span-inline-end')
+      ) {
+        await open();
+        expect(list.hasAttribute('data-managed-position')).toBe(false);
+        expect(requests()).toHaveLength(0);
+        trigger.click();
+        expectCollapsed();
+      }
+
+      const change = vi.fn();
+      select?.addEventListener('input', change);
+      select?.addEventListener('change', change);
+      supports.mockReturnValue(false);
+      // Reopen in the same task as the CSS popup closed, before Stencil renders.
+      trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      expectCollapsed();
+      const positionModule = await browserCommands.waitForSelectPositionImport();
+      expectCollapsed();
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+      expectCollapsed();
       expect(new FormData(fixture).get('country')).toBe('es');
       expect(change).not.toHaveBeenCalled();
 
@@ -85,9 +90,7 @@ it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async
       await expect.poll(() => requests().length).toBeGreaterThan(0);
       await new Promise((resolve) => requestAnimationFrame(resolve));
       expect(select?.shadowRoot?.activeElement).toBe(trigger);
-      expect(list.matches(':popover-open')).toBe(false);
-      expect(trigger.getAttribute('aria-expanded')).toBe('false');
-      expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
+      expectCollapsed();
       expect(new FormData(fixture).get('country')).toBe('es');
       expect(change).not.toHaveBeenCalled();
 
