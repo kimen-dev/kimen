@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
+import { resolveAccessibilityProps } from './accessibility-props.js';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { useAnnouncement } from './activity.js';
 import { standaloneDisclosure } from './clearable-disclosure.js';
@@ -45,7 +46,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
   const selection = useSelection(selected, interactiveToggle, onKiChange, controlled, onKiActivate);
   const resolvedSize = controlSize(size);
   const { tokens, boldText } = theme;
-  const label = (resolved as typeof resolved & { accessibilityLabel?: string }).accessibilityLabel;
+  const label = resolveAccessibilityProps(resolved).name;
   function activate() {
     if (!destination) selection.activate();
     else if (allowsNavigation(onClick)) navigateNative(destination, route);

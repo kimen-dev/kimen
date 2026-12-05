@@ -90,6 +90,38 @@ it('S1 S6 clears an authored Android aria-expanded alias on the same anchor', as
   expect(enabled).toEqual(['kimen-expand']);
 });
 
+it('S1 S6 follows authored Android aliases on the same host through availability changes', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const render = (unavailable: boolean) =>
+    popover({
+      for: (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Edit"
+          aria-label="Filters"
+          aria-disabled={unavailable}
+          accessibilityState={{ disabled: !unavailable }}
+        />
+      ),
+    });
+  const view = await renderOverlay(render(false));
+  const anchor = action('Filters');
+  const node = androidDisclosureNode();
+  expect(anchor.props.accessibilityActions).toEqual([{ name: 'kimen-expand', label: 'Filters' }]);
+
+  await view.rerender(overlayTheme(render(true)));
+  expect(action('Filters')).toBe(anchor);
+  expect(anchor).toBeDisabled();
+  expect(node.actions(anchor.props)).toEqual([]);
+  await fireEvent(anchor, 'accessibilityAction', { nativeEvent: { actionName: 'kimen-expand' } });
+  expect(hosts('Modal')).toHaveLength(0);
+
+  await view.rerender(overlayTheme(render(false)));
+  expect(action('Filters')).toBe(anchor);
+  expect(anchor).toBeEnabled();
+  expect(node.actions(anchor.props)).toEqual(['kimen-expand']);
+});
+
 it('S1 S2 applies repeated Android Expand requests made before the next render', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   await renderOverlay(popover());

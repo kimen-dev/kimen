@@ -4,6 +4,8 @@ import { Animated, ScrollView, Text, View } from 'react-native';
 import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
 
+import { resolveAccessibilityProps } from './accessibility-props.js';
+import type { NativeAccessibilityProps } from './accessibility-props.js';
 import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import type { Frame } from './overlay-anchor.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
@@ -70,7 +72,7 @@ export function CompositeSheet({
     tokens['ki-motion-duration-fast'],
     tokens['ki-motion-easing-standard'],
   );
-  const external = isValidElement<{ accessibilityLabel?: string }>(trigger);
+  const external = isValidElement<NativeAccessibilityProps>(trigger);
   const ownRef = useRef<OverlayFocusTarget>(null);
   const [anchorReady, setAnchorReady] = useState(false);
   const awaitingAnchor = useRef(false);
@@ -138,7 +140,7 @@ export function CompositeSheet({
     if (next) setOpen(true);
     else close();
   };
-  const name = label ?? (external ? trigger.props.accessibilityLabel : undefined);
+  const name = label ?? (external ? resolveAccessibilityProps(trigger.props).name : undefined);
 
   return (
     <>

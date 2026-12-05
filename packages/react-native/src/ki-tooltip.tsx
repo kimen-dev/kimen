@@ -28,6 +28,7 @@ import { GroupedOverlayTrigger } from './grouped-overlay-trigger.js';
 import { isOverlayPressDisabled } from './overlay-activation.js';
 import { isOverlayControl } from './overlay-control.js';
 import type { TriggerProps } from './overlay-trigger.js';
+import { resolveAccessibilityProps } from './accessibility-props.js';
 import { plainText } from './plain-text.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -127,7 +128,7 @@ export function KiTooltip(props: KiTooltipProps) {
   function prepareTrigger(trigger: ReactElement<TriggerProps>, pilot: boolean) {
     const original = trigger.props;
     const disabled =
-      isOverlayPressDisabled(original) || (pilot && original.accessibilityState?.busy);
+      isOverlayPressDisabled(original) || (pilot && resolveAccessibilityProps(original).state.busy);
     const repeatsName = [
       original.accessibilityLabel,
       authored?.label,

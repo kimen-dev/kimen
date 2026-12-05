@@ -3,6 +3,7 @@ import { Children, Fragment, isValidElement } from 'react';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { ViewProps } from 'react-native';
+import { resolveAccessibilityProps } from './accessibility-props.js';
 import { hasAuthoredName } from './authored-interaction.js';
 import type { KiIconProps } from './generated/ki-icon.js';
 import { iconAccessibilityLabel, isAccessibilityIcon } from './icon-accessibility.js';
@@ -14,8 +15,7 @@ export function hasTabContent(content: ReactNode): boolean {
       return typeof node === 'number' || typeof node === 'bigint';
     const { type, props } = node;
     if (
-      props['aria-hidden'] ||
-      props.accessibilityElementsHidden ||
+      resolveAccessibilityProps(props).hidden ||
       props.importantForAccessibility === 'no-hide-descendants' ||
       props.importantForAccessibility === 'no' ||
       StyleSheet.flatten(props.style)?.display === 'none'

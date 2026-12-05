@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { View } from 'react-native';
 import type { AccessibilityState, PressableProps } from 'react-native';
 
+import { resolveAccessibilityProps } from './accessibility-props.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface ToolbarControlProps {
@@ -55,7 +56,7 @@ export function ToolbarControl({
   const zero = tokens['ki-layout-spacing-zero'];
   const stroke = tokens['ki-control-border-width'];
   const shown =
-    !control.props.accessibilityState?.disabled &&
+    !resolveAccessibilityProps(control.props).state.disabled &&
     control.props.importantForAccessibility !== 'no-hide-descendants';
   const full = pressed || focused;
   const width = focused ? tokens['ki-focus-ring-width'] : stroke;

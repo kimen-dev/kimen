@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { Platform } from 'react-native';
 import type { AccessibilityActionEvent } from 'react-native';
 
+import { resolveAccessibilityProps } from './accessibility-props.js';
 import { clearableDisclosureAction } from './clearable-disclosure.js';
 import { isOverlayPressDisabled } from './overlay-activation.js';
 import type { TriggerProps } from './overlay-trigger.js';
@@ -16,11 +17,12 @@ export function prepareOverlayDisclosure(
   closeLabel: string,
 ): ReactElement<TriggerProps> {
   const original = element.props;
-  const loading = pilot && original.accessibilityState?.busy === true;
+  const accessibility = resolveAccessibilityProps(original);
+  const loading = pilot && accessibility.state.busy === true;
   const unavailable = loading || isOverlayPressDisabled(original);
   const android = Platform.OS === 'android';
   const triggerLabel =
-    original.accessibilityLabel ??
+    accessibility.name ??
     (typeof original.children === 'function' ? undefined : textContent(original.children));
   const label = expanded ? closeLabel || triggerLabel : triggerLabel;
   const action =
@@ -29,9 +31,8 @@ export function prepareOverlayDisclosure(
   return cloneElement(element, {
     'aria-expanded': undefined,
     accessibilityState: {
-      ...original.accessibilityState,
+      ...accessibility.state,
       expanded: android || unavailable ? undefined : expanded,
-      selected: original.accessibilityState?.selected,
     },
     ...(android && {
       accessibilityActions: [...(extraActions ?? []), ...(action ? [action] : [])],

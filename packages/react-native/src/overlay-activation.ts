@@ -1,14 +1,18 @@
 import type { GestureResponderEvent, PressableProps } from 'react-native';
 
+import { resolveAccessibilityProps } from './accessibility-props.js';
+import type { NativeAccessibilityProps } from './accessibility-props.js';
+
 export interface OverlayPressProps
-  extends Pick<PressableProps, 'onPress' | 'disabled' | 'accessibilityState'> {
+  extends NativeAccessibilityProps,
+    Pick<PressableProps, 'onPress'> {
   onAccessibilityTap?: (() => void) | undefined;
 }
 
 type Preventable = Pick<GestureResponderEvent, 'defaultPrevented'>;
 
 export function isOverlayPressDisabled(props: OverlayPressProps): boolean {
-  return props.disabled === true || props.accessibilityState?.disabled === true;
+  return resolveAccessibilityProps(props).state.disabled === true;
 }
 
 export function overlayActivation(
