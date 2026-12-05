@@ -539,8 +539,9 @@ describe('ki-toaster focus keeps its toast', () => {
 
     const photo = await arrive(toaster, { message: 'Photo uploaded', duration: 0 });
 
-    await expect.element(page.getByText('Draft saved', { exact: true })).toBeVisible();
-    await expect.element(page.getByText('Photo uploaded', { exact: true })).not.toBeInTheDocument();
+    await expect.element(draft).toBeVisible();
+    await expect.element(photo).not.toBeVisible();
+    expect(named(toaster, 'Photo uploaded')).toBe(photo);
     expect(part(draft, 'dismiss').shadowRoot?.activeElement).toBe(dismissButton(draft));
     expect(draft.queued).toBe(false);
     expect(photo.queued).toBe(true);
@@ -559,8 +560,9 @@ describe('ki-toaster focus keeps its toast', () => {
     save.focus();
     await settle();
 
-    await expect.element(page.getByText('Photo uploaded', { exact: true })).toBeVisible();
-    await expect.element(page.getByText('Draft saved', { exact: true })).not.toBeInTheDocument();
+    await expect.element(photo).toBeVisible();
+    await expect.element(draft).not.toBeVisible();
+    expect(named(toaster, 'Draft saved')).toBe(draft);
     await expect.element(save).toHaveFocus();
     expect(draft.queued).toBe(true);
     expect(draft.dismissed).toBe(false);
