@@ -164,7 +164,7 @@ Feature: Native navigation and structure primitives
 | S13 | Adapted | Android horizontal focus wraps around the strip and skips disabled tabs. Activation selects. |
 | S5 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
 | S14 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
-| S6 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
+| S6 | Adapted | Android forward focus from the selected tab targets a paired passive panel. Other transitions follow platform traversal, and activation alone selects. |
 | S15 | Not applicable | Panel semantics and focus are covered at the panel entry. |
 | S16 | Adapted | Android horizontal focus mirrors the reading direction. Activation selects. |
 | S7 | Adapted | The native tab list and tabs expose a name, role and selected state. |
@@ -215,7 +215,7 @@ Feature: Native navigation and structure primitives
 | S5 | Not applicable | These are tab list and tab contracts. |
 | S14 | Not applicable | These are tab list and tab contracts. |
 | S6 | Not applicable | These are tab list and tab contracts. |
-| S15 | Applies | A passive active panel exposes a named hardware focus stop. Panels with controls retain separate traversal. |
+| S15 | Adapted | Android uses nextFocusForward from the selected tab to its named passive panel target. iOS presents the name as a VoiceOver heading. Its explicit focusable flag only applies to tvOS, and a passive heading lacks an interactive trait. Panels with controls retain separate traversal. [Android forward focus](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewManager.kt#L234) [iOS focusable flag](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L545) [iOS focus eligibility](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1435) |
 | S16 | Not applicable | These are tab list and tab contracts. |
 | S7 | Not applicable | These are tab list and tab contracts. |
 | S8 | Applies | The active panel exposes its tab name and leaves its interactive descendants reachable. |

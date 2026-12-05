@@ -1,6 +1,6 @@
 import { use } from 'react';
 import type { ReactElement } from 'react';
-import { View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { canonicalGenUiViews } from './genui-registry.js';
 import { countAuthoredControls } from './authored-interaction.js';
@@ -30,13 +30,22 @@ export function KiTabPanel(props: KiTabPanelProps): ReactElement {
         paddingInline: tokens['ki-tab-panel-padding-inline'],
       }}
     >
-      {visible && panel?.label && (
-        <NavigationName
-          role="heading"
-          label={panel.label}
-          focusable={countAuthoredControls(children) === 0}
-        />
-      )}
+      {visible &&
+        panel?.label &&
+        (Platform.OS === 'android' && countAuthoredControls(children) === 0 ? (
+          <View
+            ref={panel.focusRef}
+            accessible
+            focusable
+            screenReaderFocusable
+            collapsable={false}
+            accessibilityLabel={panel.label}
+            pointerEvents="none"
+            style={StyleSheet.absoluteFill}
+          />
+        ) : (
+          <NavigationName role="heading" label={panel.label} />
+        ))}
       <TabPanelContext.Provider value={null}>
         {textSegments(children, {
           color: tokens['ki-tab-panel-fg'],

@@ -1,6 +1,6 @@
 {
   "./genui": 73471,
-  "./genui/all": 200698,
+  "./genui/all": 200862,
   "genui:ten-tag-app": 119648,
   "./genui-inventory": 699,
   "./locale-subdivisions": 5168,
@@ -120,7 +120,7 @@
   "./ki-stepper": 4300,
   "./ki-tab": 2187,
   "./ki-tab-panel": 1798,
-  "./ki-tabs": 4852,
+  "./ki-tabs": 4958,
   "./theme/onmars/ki-accordion": 500,
   "./theme/onmars/ki-button-group": 675,
   "./theme/onmars/ki-details": 775,

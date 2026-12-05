@@ -318,9 +318,13 @@ content, and focus stop of an outer `KiLink`. A direct native `Pressable` or
 `Text` link can also run the app router through its own press handler. The
 outer link's destination and content provide the fallback when the child is absent.
 
-An active tab panel with passive content has a named focus stop. Panels with
-controls keep those controls in the focus order. Table values include the
-available row and column names, and cell controls keep their own activation.
+On Android, forward keyboard focus from the selected tab reaches its named
+passive panel. On iOS, VoiceOver reads the panel name as a heading. Full
+Keyboard Access skips the passive heading. Panels with controls keep those
+controls in the focus order. [React Native iOS focus eligibility](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1435)
+
+Table values include the available row and column names, and cell controls
+keep their own activation.
 
 ## Data and time views
 
