@@ -83,7 +83,7 @@ async function main() {
       /^ {4}interface KiTextarea(Attributes)? \{[\s\S]*?^ {4}\}/gmu,
       (declaration, attributes) =>
         declaration.replaceAll(
-          '"maxlengthErrorText": string | undefined;',
+          /"maxlengthErrorText"\??: string(?: \| undefined)?;/gu,
           `"maxlengthErrorText"${attributes ? '' : '?'}: string;`,
         ),
     );
