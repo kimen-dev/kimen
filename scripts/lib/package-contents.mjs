@@ -176,7 +176,9 @@ export const packageContentRules = Object.freeze({
     // Shared shadow styles bring this to 485,007 / 2,207,127 B, with
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
-    budget: Object.freeze({ packed: 697_500, unpacked: 2_884_010 }),
+    // Spec 312 publishes the View runtime and its artifact builder. The
+    // staged release measures 719,864 / 2,967,740 B with bundled zlib.
+    budget: Object.freeze({ packed: 719_928, unpacked: 2_967_804 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,

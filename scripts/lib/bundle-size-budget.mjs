@@ -577,6 +577,14 @@ const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
   mcpServer: { gzip: 77 },
 };
 
+// Spec 312 shares the consumer policy path with the stock bridge. With
+// bundled zlib the full View measures 477,324 B gzip, and startup measures
+// 1,049,495 B gzip. Keep 64 B above the two measured overruns.
+const CONSUMER_MCP_APPS_SHARED_DELTAS = {
+  mcpApps: { gzip: 137 },
+  mcpServer: { gzip: 99 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -630,6 +638,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
+    CONSUMER_MCP_APPS_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
