@@ -152,7 +152,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S17 | Applies | Development warns for the deprecated enum. |
 | S18 | Not applicable | Native catalog is a later lot. |
 | S19 | Applies | Toggle retains selection and reports the change. |
-| S20 | Adapted | Give the action link semantics. Absolute HTTP(S) uses Linking and /start or #start reaches the provider’s host router callback. |
+| S20 | Adapted | Give the action link semantics. A destination takes precedence over disclosure. Absolute HTTP(S) uses Linking and /start or #start reaches the provider’s host router callback. |
 | S21 | Applies | Disabled links cannot open a destination. |
 | S22 | Adapted | Hardware or accessibility activation follows the same routing path for /start and #start as touch. |
 | S23 | Applies | Expose the link name and role. |

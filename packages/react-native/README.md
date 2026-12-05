@@ -81,7 +81,8 @@ calculated by React Native. Buttons, Menu, and Popover use the provider’s
 actions. Supply localized text with `{name}` to place the trigger name in the
 phrase. By default the operation precedes the name when it can be resolved.
 The optional `expanded` and `collapsed` entries localize announcements of
-standalone button state changes. [React Native accessibility actions](https://reactnative.dev/docs/accessibility#accessibility-actions)
+standalone button state changes. A button with a destination keeps link
+semantics when it receives `expanded`. [React Native accessibility actions](https://reactnative.dev/docs/accessibility#accessibility-actions)
 
 ## Form fields
 

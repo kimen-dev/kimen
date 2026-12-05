@@ -354,6 +354,32 @@ it('S36 keeps the Material 3 box shadow from Android API 28', async () => {
   expect(painted().elevation).toBeUndefined();
 });
 
+it.each(['android', 'ios'] as const)(
+  'S20 S22 keeps a destination-only link when expanded is supplied on %s',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    const route = jest.fn();
+    const click = jest.fn();
+    await renderThemed(
+      <KiButton href="/reports" expanded="false" onClick={click}>
+        Reports
+      </KiButton>,
+      {
+        onNavigate: route,
+      },
+    );
+    const link = screen.getByRole('link', { name: 'Reports' });
+    expect(state(link).expanded).toBeUndefined();
+    expect(link.props.accessibilityActions ?? []).toEqual([]);
+    await fireEvent(link, 'accessibilityAction', { nativeEvent: { actionName: 'kimen-expand' } });
+    expect(route).not.toHaveBeenCalled();
+    await fireEvent.press(link);
+    expect(route).toHaveBeenCalledTimes(1);
+    expect(route).toHaveBeenCalledWith('/reports');
+    expect(click).toHaveBeenCalledTimes(1);
+  },
+);
+
 it('S19 S39 S40 proposes a controlled selection through either disclosure or press', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const activate = jest.fn();

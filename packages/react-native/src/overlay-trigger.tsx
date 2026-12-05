@@ -8,6 +8,7 @@ import { overlayActivation } from './overlay-activation.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 
 export interface TriggerProps extends PressableProps {
+  href?: string | undefined;
   ref?: Ref<OverlayFocusTarget>;
   onAccessibilityTap?: (() => void) | undefined;
 }

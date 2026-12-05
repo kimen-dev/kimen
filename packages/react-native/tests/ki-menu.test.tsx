@@ -4,6 +4,7 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Platform, Pressable, Text } from 'react-native';
 
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiMenu } from '@kimen/react-native/ki-menu';
 import { KiMenuGroup } from '@kimen/react-native/ki-menu-group';
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
@@ -64,6 +65,24 @@ it('S23 names the menu independently of the invoker and updates the label while 
   expect(screen.getByTestId('kimen-composite-sheet').props.accessibilityLabel).toBe(
     'Native actions',
   );
+});
+
+it('omits disclosure actions when a menu wraps a native link', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await renderOverlay(
+    <KiMenu
+      anchor={
+        <KiButton href="/files" expanded="false">
+          Files
+        </KiButton>
+      }
+    >
+      {choices}
+    </KiMenu>,
+  );
+  const link = screen.getByRole('link', { name: 'Files' });
+  expect(link.props.accessibilityActions).toEqual([]);
+  expect(state(link).expanded).toBeUndefined();
 });
 
 it('S14 opens an Android menu through a render-prop disclosure trigger', async () => {

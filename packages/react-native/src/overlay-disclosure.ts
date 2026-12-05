@@ -7,6 +7,7 @@ import {
   readAccessibilityProp,
   nativeBusy,
   nativeName,
+  nativeRole,
   nativeSelected,
 } from './accessibility-props.js';
 import { clearableDisclosureAction } from './clearable-disclosure.js';
@@ -24,7 +25,9 @@ export function prepareOverlayDisclosure(
 ): ReactElement<TriggerProps> {
   const original = element.props;
   const loading = pilot && readAccessibilityProp(original, nativeBusy) === true;
-  const unavailable = loading || isOverlayPressDisabled(original);
+  const link =
+    readAccessibilityProp(original, nativeRole) === 'link' || Boolean(original.href?.trim());
+  const unavailable = loading || link || isOverlayPressDisabled(original);
   const android = Platform.OS === 'android';
   const triggerLabel =
     readAccessibilityProp(original, nativeName) ??
