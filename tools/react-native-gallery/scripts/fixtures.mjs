@@ -339,6 +339,15 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
         tag === 'ki-code-block' && child.nodeName === '#text' ? child.value : project(child);
       if (entry === null) continue;
       const slot = attr(child).slot;
+      if (!slot && child.tagName === 'a' && entry.tag === 'ki-link') {
+        if (tag === 'ki-fab') {
+          props.href ??= entry.props.href;
+          entry = textOf(child);
+        } else if (tag === 'ki-source') {
+          props.href ??= entry.props.href;
+          props.sourceTitle ??= textOf(child);
+        }
+      }
       const controlIcon =
         tag === 'ki-icon-button' ||
         (tag === 'ki-fab' && slot === 'icon') ||
