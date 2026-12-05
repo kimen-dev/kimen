@@ -218,8 +218,7 @@ export function checkFirstPaint(root, authored) {
       ) {
         failures.add(`enabled ${node.localName} in disabled component`);
       }
-      const generated =
-        owner || Array.from(node.classList).some((name) => name.startsWith('sc-ki-'));
+      const generated = owner || /(?:^|\s)sc-ki-/u.test(node.getAttribute('class') ?? '');
       if (
         authored &&
         generated &&
