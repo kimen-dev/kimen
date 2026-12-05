@@ -479,3 +479,14 @@ it('S15 submits the displayed query after an edit with no host echo', async () =
   await form.submit();
   expect(form.submitted).toHaveBeenCalledWith({ values: { q: 'Paris' } });
 });
+
+it('S16 restores the host query on reset after a local edit', async () => {
+  const form = await renderAuthoredForm(<KiSearch name="q" label="Find" value="Rome" />, groups);
+  const input = screen.getByRole('searchbox', { name: 'Find' });
+  await fireEvent.changeText(input, 'Paris');
+  expect(input).toHaveProp('value', 'Paris');
+  await form.reset();
+  expect(input).toHaveProp('value', 'Rome');
+  await form.submit();
+  expect(form.submitted.mock.calls).toEqual([[{ values: { q: 'Rome' } }]]);
+});

@@ -105,7 +105,6 @@ function normalizeChoices(state: ListState, mode: Mode): ListState {
 }
 
 function applyHostWrite(state: ListState, input: ListInput): ListState {
-  if (state.input?.provided === input.provided && state.input.value === input.value) return state;
   return {
     ...state,
     input,
@@ -167,24 +166,23 @@ export function KiList(props: KiListProps): ReactElement {
     value: listSelectionValue(mode, values) ?? undefined,
     invalid: required && values.length === 0,
     reset: () => {
-      if (provided.value) return;
-      setState((current) =>
-        normalizeChoices(
-          {
-            ...current,
-            pending: undefined,
-            preferred: undefined,
-            notices: [],
-            rows: new Map(
-              inReadingOrder(current.rows).map((row) => [
-                row.id,
-                { ...row, selected: row.initialSelected },
-              ]),
-            ),
-          },
-          mode,
-        ),
-      );
+      setState((current) => {
+        const reset = { ...current, notices: [] };
+        const restored = provided.value
+          ? applyHostWrite(reset, { provided: true, value })
+          : {
+              ...reset,
+              pending: undefined,
+              preferred: undefined,
+              rows: new Map(
+                inReadingOrder(current.rows).map((row) => [
+                  row.id,
+                  { ...row, selected: row.initialSelected },
+                ]),
+              ),
+            };
+        return normalizeChoices(restored, mode);
+      });
     },
   });
 
@@ -226,7 +224,10 @@ export function KiList(props: KiListProps): ReactElement {
     // Child layout effects register the committed row instances before this
     // update consumes the host write, including a same-size replacement.
     setState((current) => {
-      const written = applyHostWrite(current, { provided: provided.value, value });
+      const written =
+        current.input?.provided === provided.value && current.input.value === value
+          ? current
+          : applyHostWrite(current, { provided: provided.value, value });
       return written.rows.size === elements.length ? normalizeChoices(written, mode) : written;
     });
   }, [elements.length, mode, provided.value, state.rows, value]);

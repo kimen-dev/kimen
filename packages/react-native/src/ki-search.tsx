@@ -108,7 +108,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
       requests.cancel();
       lastEdit.current = null;
       setRequestId(undefined);
-      if (valueSource === undefined) setValue(initial.current);
+      setValue(valueSource ?? initial.current);
     },
   });
   useLayoutEffect(() => {

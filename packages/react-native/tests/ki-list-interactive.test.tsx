@@ -739,3 +739,22 @@ it('S10 S11 submits the displayed list choice after an activation with no host e
   await form.submit();
   expect(form.submitted).toHaveBeenCalledWith({ values: { route: 'south' } });
 });
+
+it('S12 restores the host selection on reset after a local edit', async () => {
+  const change = jest.fn();
+  const form = await renderAuthoredForm(
+    <KiList name="route" label="Route" value="north" selection="single" onKiChange={change}>
+      <KiListItem value="north">North</KiListItem>
+      <KiListItem value="south">South</KiListItem>
+    </KiList>,
+    theme.groups,
+  );
+  await fireEvent.press(option('South'));
+  expect(state(option('South')).checked).toBe(true);
+  await form.reset();
+  expect(state(option('North')).checked).toBe(true);
+  expect(state(option('South')).checked).toBe(false);
+  expect(change.mock.calls).toEqual([[{ value: 'south' }]]);
+  await form.submit();
+  expect(form.submitted.mock.calls).toEqual([[{ values: { route: 'north' } }]]);
+});
