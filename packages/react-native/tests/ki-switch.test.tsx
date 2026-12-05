@@ -106,3 +106,11 @@ it('S28 S29 S33 S34 S35 keeps the trailing value separate and hides an empty vis
   expect(styles(control()).minHeight).toBeGreaterThanOrEqual(44);
   expect(screen.queryByText('Email notifications')).toBeNull();
 });
+
+it('S14 omits a glyph whose resolved ink is fully transparent', async () => {
+  await renderFields(<KiSwitch>Notifications</KiSwitch>, [tokens], {
+    tokens: { 'ki-switch-glyph-unchecked': 'rgba(0, 0, 0, 0)' },
+  });
+  expect(screen.getByRole('switch', { name: 'Notifications' })).toBeVisible();
+  expect(hosts('RNSVGPath')).toHaveLength(0);
+});
