@@ -217,7 +217,7 @@ export class KiSelect {
 
   @State() private roster: RosterOption[] = [];
   @State() private open = false;
-  @State() private highlightedIndex = -1;
+  @State() private highlightedOption: HTMLElement | undefined;
   @State() private selection: SelectState<HTMLElement> = selectRequest(this.upgradeValue);
   @State() private formDisabled = false;
   @State() private userInvalid = false;
@@ -227,6 +227,8 @@ export class KiSelect {
   private readonly labelId = 'label';
   private readonly triggerId = 'trigger';
   private readonly listboxId = 'listbox';
+  private readonly optionIds = new WeakMap<HTMLElement, string>();
+  private nextOptionId = 0;
   private mutationObserver: MutationObserver | undefined;
   private triggerElement?: HTMLButtonElement;
   private listboxElement?: HTMLElement;
@@ -259,6 +261,16 @@ export class KiSelect {
 
   private get selectedOption(): RosterOption | null {
     return this.roster[this.selectedIndex] ?? null;
+  }
+
+  private get highlightedIndex(): number {
+    return this.roster.findIndex(({ identity }) => identity === this.highlightedOption);
+  }
+
+  private get activeRowId(): string | undefined {
+    const option = this.highlightedOption;
+    const id = this.open && option ? this.optionIds.get(option) : undefined;
+    return id && this.host.shadowRoot?.getElementById(id) ? id : undefined;
   }
 
   // The application's own error (setCustomValidity); '' when none. It is
@@ -359,6 +371,10 @@ export class KiSelect {
     });
     this.reconcileRoster();
     this.syncValidity();
+  }
+
+  private componentDidRender(): void {
+    this.syncDisclosureAttributes();
   }
 
   disconnectedCallback(): void {
@@ -517,7 +533,7 @@ export class KiSelect {
       return;
     }
     if (intent === 'activate') {
-      this.commit(this.roster[this.highlightedIndex]?.identity);
+      if (this.activeRowId) this.commit(this.highlightedOption);
       return;
     }
 
@@ -572,12 +588,15 @@ export class KiSelect {
     ) {
       return;
     }
-    const activeElement = this.roster[this.highlightedIndex]?.identity;
-
     this.mutationObserver?.disconnect();
     this.mutationObserver = new MutationObserver(this.handleSlotChange);
 
-    this.roster = options.map((element, index) => {
+    this.roster = options.map((element) => {
+      let id = this.optionIds.get(element);
+      if (id === undefined) {
+        id = `option-${String(this.nextOptionId++)}`;
+        this.optionIds.set(element, id);
+      }
       const label = optionLabelText(element).trim();
       const lang = element.getAttribute('lang');
       const dir = element.getAttribute('dir');
@@ -590,7 +609,7 @@ export class KiSelect {
       });
       return {
         identity: element,
-        id: `option-${String(index)}`,
+        id,
         label,
         language: {
           ...(lang === null ? {} : { lang }),
@@ -609,11 +628,8 @@ export class KiSelect {
     this.syncValidity();
 
     if (this.navigating) {
-      const activeIndex = this.roster.findIndex(
-        (option) => option.identity === activeElement && !option.disabled,
-      );
-      if (activeIndex >= 0) {
-        this.highlightedIndex = activeIndex;
+      const active = this.roster[this.highlightedIndex];
+      if (active && !active.disabled) {
         this.syncDisclosureAttributes();
       } else {
         this.highlight(openHighlight(this.roster, this.selectedIndex));
@@ -725,7 +741,7 @@ export class KiSelect {
     }
     const pending = import('./ki-select-managed-position');
     this.pendingPosition = pending;
-    this.highlightedIndex = index;
+    this.highlightedOption = this.roster[index]?.identity;
     void pending.then(
       ({ createManagedListbox }) => {
         if (this.pendingPosition !== pending) return;
@@ -761,7 +777,7 @@ export class KiSelect {
       this.highlight(index);
     } else {
       this.pendingPosition = undefined;
-      this.highlightedIndex = -1;
+      this.highlightedOption = undefined;
       document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
       this.syncDisclosureAttributes();
     }
@@ -771,13 +787,13 @@ export class KiSelect {
     const trigger = this.triggerElement;
     if (!trigger) return;
     trigger.setAttribute('aria-expanded', this.open ? 'true' : 'false');
-    const activeId = this.open ? this.roster[this.highlightedIndex]?.id : undefined;
+    const activeId = this.activeRowId;
     if (activeId) trigger.setAttribute('aria-activedescendant', activeId);
     else trigger.removeAttribute('aria-activedescendant');
   }
 
   private highlight(index: number): void {
-    this.highlightedIndex = index;
+    this.highlightedOption = this.roster[index]?.identity;
     this.syncDisclosureAttributes();
     if (!this.open) return;
     requestAnimationFrame(() => {
@@ -786,7 +802,7 @@ export class KiSelect {
   }
 
   private scrollHighlightedIntoView(): void {
-    const id = this.roster[this.highlightedIndex]?.id;
+    const id = this.activeRowId;
     if (!id) {
       return;
     }
@@ -841,8 +857,8 @@ export class KiSelect {
     this.message = this.internals.validationMessage;
   }
 
-  private renderOption(option: RosterOption, index: number) {
-    const highlighted = this.open && this.highlightedIndex === index;
+  private renderOption(option: RosterOption) {
+    const highlighted = this.open && this.highlightedOption === option.identity;
     const { lang, dir } = option.language;
     const selection = this.selection;
     const selected = selection && 'identity' in selection && selection.identity === option.identity;
@@ -852,6 +868,7 @@ export class KiSelect {
       // rows intentionally carry no key handler of their own.
       // eslint-disable-next-line jsx-a11y/click-events-have-key-events
       <div
+        key={option.id}
         id={option.id}
         part="option"
         role="option"
@@ -922,7 +939,7 @@ export class KiSelect {
           popover="manual"
           hidden
         >
-          {this.roster.map((option, index) => this.renderOption(option, index))}
+          {this.roster.map((option) => this.renderOption(option))}
         </div>
         <div key="data-slot" class="data-slot" hidden>
           <slot key="options" onSlotchange={this.handleSlotChange} />

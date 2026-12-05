@@ -1581,6 +1581,27 @@ describe('ki-select in a real browser', () => {
     expect(el.value).toBe('fr');
   });
 
+  it('S1 S7 S8 S12 S25 exposes the same active option that Enter commits after insertion', async () => {
+    const { el, form } = await mountForm('value="es"');
+    const control = trigger(el);
+    control.focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    await expect.element(control).toHaveAttribute('aria-activedescendant', rowAt(el, 1).id);
+    const france = rowAt(el, 1);
+    expect(france.textContent).toBe('France');
+
+    el.prepend(propertyOption('it', 'Italy'));
+    el.value = 'es';
+    const activeId = control.getAttribute('aria-activedescendant');
+    const active = el.shadowRoot?.getElementById(activeId ?? '');
+    expect(active).toBe(france);
+    expect(active?.textContent).toBe('France');
+    control.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(new FormData(form).get('country')).toBe('fr');
+    await expect.poll(() => valueText(el)).toBe('France');
+    expect(rowAt(el, 2)).toBe(france);
+  });
+
   it('S6 S7 opens from keyboard with aria-activedescendant in the same shadow scope', async () => {
     const el = await mountSelect('value="fr"');
 
