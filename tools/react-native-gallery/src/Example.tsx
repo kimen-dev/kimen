@@ -1,4 +1,5 @@
 import { KiIcon } from '@kimen/react-native/ki-icon';
+import type { KiIconButtonProps } from '@kimen/react-native/ki-icon-button';
 import type { KiPaginationProps } from '@kimen/react-native/ki-pagination';
 import type { KiSwitchProps } from '@kimen/react-native/ki-switch';
 import { KiTableContent } from '@kimen/react-native/ki-table';
@@ -51,9 +52,14 @@ function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps)
       : node.props;
   const clipboard =
     node.tag === 'ki-copy-button' || node.tag === 'ki-code-block' ? { writeClipboard } : undefined;
+  const pressed = props['pressed'];
+  const toggle: Pick<KiIconButtonProps, 'toggle' | 'selected'> | undefined =
+    node.tag === 'ki-icon-button' && typeof pressed === 'boolean' && props['toggle'] !== true
+      ? { toggle: true, selected: pressed }
+      : undefined;
   const example = createElement(
     Component,
-    { key, ...props, ...slots, ...clipboard, ...overrides },
+    { key, ...props, ...slots, ...clipboard, ...toggle, ...overrides },
     ...node.children.map((child, index) => {
       if (node.tag === 'ki-wizard-step' && typeof child === 'string') {
         return <GalleryText key={index}>{child}</GalleryText>;

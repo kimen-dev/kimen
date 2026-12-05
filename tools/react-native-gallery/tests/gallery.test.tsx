@@ -819,6 +819,20 @@ it('S1 preserves the named, icon-bearing Formatting controls and their authored 
   }
 });
 
+it('S1 toggles the pressed states of the authored Formatting controls', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-button-group');
+  await advanceExamples(3);
+  const bold = () => screen.getByRole('togglebutton', { name: 'Bold' });
+  const italic = () => screen.getByRole('togglebutton', { name: 'Italic' });
+  expect(bold().props['accessibilityState']).toMatchObject({ checked: true });
+  expect(italic().props['accessibilityState']).toMatchObject({ checked: false });
+  await fireEvent.press(bold());
+  await fireEvent.press(italic());
+  expect(bold().props['accessibilityState']).toMatchObject({ checked: false });
+  expect(italic().props['accessibilityState']).toMatchObject({ checked: true });
+});
+
 it.each([
   ['ki-details', 1, 'button', 'Workspace settings'],
   ['ki-list', 4, 'switch', 'Email digest'],
