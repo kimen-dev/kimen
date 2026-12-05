@@ -950,6 +950,15 @@ const STENCIL_FIELD_INITIALIZATION_SHARED_DELTAS = {
   mcpServer: { raw: 89 },
 };
 
+// Measured against bb19d8ae with the same build. The button palette is shared
+// by the embedded documents and the component sheets loaded by this page.
+const BUTTON_SURFACE_CONTRAST_SHARED_DELTAS = {
+  mcpApps: { raw: 493 },
+  mcpAppsForm: { raw: 487 },
+  mcpServer: { raw: 1_588 },
+  tokenSheets: { tenComponentPage: 37 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1044,6 +1053,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_RECONCILIATION_SHARED_DELTAS,
     SSR_SCOPED_EQUIVALENCE_SHARED_DELTAS,
     STENCIL_FIELD_INITIALIZATION_SHARED_DELTAS,
+    BUTTON_SURFACE_CONTRAST_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
