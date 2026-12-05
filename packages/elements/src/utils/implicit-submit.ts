@@ -1,6 +1,6 @@
 import { normalizeKiButtonType } from '../components/ki-button/ki-button.form';
 
-/** Built-in actions that live outside the native form they submit. */
+/** Wizard steps advance through their managed action. */
 export const implicitSubmitHandlers = /* @__PURE__ */ new WeakMap<
   HTMLFormElement,
   (form: HTMLFormElement) => boolean
@@ -28,6 +28,8 @@ export function formControls(form: HTMLFormElement): HTMLFormControlsCollection 
 export function submitImplicitly(form: HTMLFormElement | null, event: KeyboardEvent): void {
   if (!form || event.defaultPrevented) return;
   event.preventDefault();
+
+  if (implicitSubmitHandlers.get(form)?.(form)) return;
 
   const fields = formControls(form);
   const root = Node.prototype.getRootNode.call(form) as ParentNode;
@@ -58,9 +60,6 @@ export function submitImplicitly(form: HTMLFormElement | null, event: KeyboardEv
       }
     }
   }
-
-  // Managed actions also work in an iframe that blocks native submission.
-  if (implicitSubmitHandlers.get(form)?.(form)) return;
 
   let blockers = 0;
   for (const field of fields) {

@@ -1,5 +1,5 @@
 import { AttrDeserialize, Component, Element, Listen, Method, Prop, Watch, h } from '@stencil/core';
-import { implicitSubmitHandlers, submitImplicitly } from '../../utils/implicit-submit';
+import { implicitSubmitHandlers } from '../../utils/implicit-submit';
 import { type KiFormSchema, checkSchemaFields, renderSchemaField } from '../ki-form/ki-form.schema';
 import { AuthoredForm, isFieldEnter } from '../ki-form/ki-form.owner';
 import { focusInvalidFormField, invalidFormFields } from '../ki-form/ki-form.validation';
@@ -89,7 +89,9 @@ export class KiWizardStep {
   implicitSubmit(event: KeyboardEvent): void {
     if (event.key !== 'Enter') return;
     const form = this.form;
-    if (form && isFieldEnter(event, form)) submitImplicitly(form, event);
+    if (!form || !isFieldEnter(event, form)) return;
+    event.preventDefault();
+    this.requestNext();
   }
 
   private readonly submitOnEnter = (): boolean => {

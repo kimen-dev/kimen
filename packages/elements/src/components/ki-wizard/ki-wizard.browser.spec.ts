@@ -48,6 +48,42 @@ it('S1: a valid step advances and is marked completed', async () => {
   await expect.poll(() => wizard.shadowRoot?.querySelector('ki-step')?.state).toBe('done');
 });
 
+it.each([
+  { field: 'native', disabled: false },
+  { field: 'native', disabled: true },
+  { field: 'Kimen', disabled: false },
+  { field: 'Kimen', disabled: true },
+])(
+  'S1: Enter in a $field field advances past a submitter (disabled: $disabled)',
+  async ({ field, disabled }) => {
+    const wizard = mount();
+    const step = wizard.querySelector('ki-wizard-step');
+    if (!step) throw new Error('Missing first step');
+    if (field === 'native') {
+      step.querySelector('ki-input')?.remove();
+      step.insertAdjacentHTML(
+        'beforeend',
+        '<label>Workspace name <input name="workspace" required></label>',
+      );
+    }
+    const save = document.createElement('button');
+    save.type = 'submit';
+    save.disabled = disabled;
+    save.textContent = 'Save draft';
+    let clicks = 0;
+    save.addEventListener('click', () => {
+      clicks += 1;
+    });
+    step.append(save);
+
+    await page.getByRole('textbox', { name: 'Workspace name' }).fill('Madrid');
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => wizard.current).toBe('review');
+    expect((await step.getFormData()).get('workspace')).toBe('Madrid');
+    expect(clicks).toBe(0);
+  },
+);
+
 it('S2: Enter on Back restores the previous step and its edits', async () => {
   const wizard = mount();
   await page.getByRole('textbox', { name: /Workspace name/ }).fill('Studio B');
