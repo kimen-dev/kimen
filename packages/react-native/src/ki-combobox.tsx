@@ -1,11 +1,11 @@
 import { normalizedValues, sameSelection } from '#kimen-shared/ki-combobox-options';
 import { chooseComboboxValue, comboboxChoices } from '#kimen-shared/ki-combobox-selection';
-import { optionValue } from '#kimen-shared/ki-select-selection';
 import { isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
 
 import { authoredChildren } from './authored-children.js';
+import { resolveAuthoredValue } from './authored-value.js';
 import { useAnnouncement } from './activity.js';
 import { ChoiceRow } from './choice-row.js';
 import { fieldHint, FieldMessage, useFieldError } from './field-ui.js';
@@ -44,14 +44,12 @@ interface ChoiceLabel {
 export function KiCombobox(props: KiComboboxProps): ReactElement {
   const options = resolveKiComboboxProps(props);
   const { tokens, direction, typography } = useComponentTheme('ki-combobox');
-  const [picked, setPicked] = useState<Selection>(options.value);
+  const [picked, setPicked] = useState<Selection | undefined>(
+    options.provided.value ? options.value : undefined,
+  );
   const [query, setQuery] = useState<string>();
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
-  const selected = normalizedValues(
-    options.provided.value ? options.value : picked,
-    options.multiple,
-  );
   const opener = useRef<ComponentRef<typeof TextInput>>(null);
   const editor = useRef<ComponentRef<typeof TextInput>>(null);
   const pendingNotification = useRef<{ value: Selection }>(null);
@@ -61,10 +59,10 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
   const roster = authoredChildren(options.children).flatMap((child): ComboChoice[] => {
     if (!isValidElement<KiOptionProps>(child) || child.type !== KiOption) return [];
     const option = resolveKiOptionProps(child.props);
-    const text = optionContent(option);
-    const value = optionValue(option.value, plainSlotText(option.children).trim());
-    if (unique.has(value)) return [];
+    const value = resolveAuthoredValue(option.value, plainSlotText(option.children), option.label);
+    if (value === undefined || unique.has(value)) return [];
     unique.add(value);
+    const text = optionContent(option);
     return [
       {
         id: value === 'custom' ? 'option:custom' : `option:${value}`,
@@ -84,6 +82,9 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
       },
     ];
   });
+  const value = options.provided.value ? options.value : picked;
+  const selected =
+    value === '' && unique.has(value) ? [value] : normalizedValues(value, options.multiple);
   const choices: ComboChoice[] = comboboxChoices(
     roster,
     query ?? '',

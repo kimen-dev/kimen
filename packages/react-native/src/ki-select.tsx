@@ -1,8 +1,8 @@
-import { optionValue } from '#kimen-shared/ki-select-selection';
 import { isValidElement } from 'react';
 import type { ReactElement } from 'react';
 
 import { authoredChildren } from './authored-children.js';
+import { resolveAuthoredValue } from './authored-value.js';
 import { resolveKiOptionProps } from './generated/ki-option.js';
 import type { KiOptionProps } from './generated/ki-option.js';
 import { resolveKiSelectProps } from './generated/ki-select.js';
@@ -23,6 +23,8 @@ export function KiSelect(props: KiSelectProps): ReactElement {
     if (!isValidElement<KiOptionProps>(child) || child.type !== KiOption || child.key === null)
       continue;
     const option = resolveKiOptionProps(child.props);
+    const value = resolveAuthoredValue(option.value, plainSlotText(option.children), option.label);
+    if (value === undefined) continue;
     const text = optionContent(option);
     roster.push({
       identity: child.key,
@@ -35,7 +37,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
           {child}
         </NativeOption.Provider>
       ),
-      value: optionValue(option.value, plainSlotText(option.children).trim()),
+      value,
       disabled: option.disabled,
     });
   }

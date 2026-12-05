@@ -117,7 +117,8 @@ interface NameCase {
   children?: ReactNode;
   label?: string;
   accessibilityLabel?: string;
-  expected: string;
+  name: string;
+  value: string;
 }
 
 const cases: NameCase[] = [
@@ -127,7 +128,8 @@ const cases: NameCase[] = [
     situation: 'wrapped caption with label and distinct value',
     children: <WrappedCaption />,
     label: 'Remove region',
-    expected: 'Remove region',
+    value: 'opaque-id',
+    name: 'Remove region',
   },
   {
     id: 'S10',
@@ -136,28 +138,32 @@ const cases: NameCase[] = [
     children: <WrappedCaption />,
     label: 'Remove',
     accessibilityLabel: 'Archive region',
-    expected: 'Archive region',
+    value: 'opaque-id',
+    name: 'Archive region',
   },
   {
     id: 'S10',
     component: 'ListItem',
     situation: 'direct inline caption excludes nested Preview',
     children: inline,
-    expected: 'ACME',
+    value: 'opaque-id',
+    name: 'ACME',
   },
   {
     id: 'S10',
     component: 'ListItem',
     situation: 'textless custom caption falls back to the row',
     children: <EmptyCaption />,
-    expected: 'North',
+    value: 'opaque-id',
+    name: 'North',
   },
   {
     id: 'S10',
     component: 'ListItem',
     situation: 'hidden caption falls back to the row',
     children: privateText,
-    expected: 'North',
+    value: 'opaque-id',
+    name: 'North',
   },
   {
     id: 'S8 S9',
@@ -166,28 +172,32 @@ const cases: NameCase[] = [
     children: inline,
     label: 'Acme',
     accessibilityLabel: 'Acme headquarters',
-    expected: 'Acme headquarters',
+    value: 'opaque-id',
+    name: 'Acme headquarters',
   },
   {
     id: 'S8 S9',
     component: 'Chip',
     situation: 'plain inline joins',
     children: inline,
-    expected: 'ACME',
+    value: 'opaque-id',
+    name: 'ACME',
   },
   {
     id: 'S8 S9',
     component: 'Chip',
     situation: 'hidden span is omitted',
     children: mixed,
-    expected: 'Public',
+    value: 'opaque-id',
+    name: 'Public',
   },
   {
     id: 'S8 S9',
     component: 'Chip',
     situation: 'textless caption falls back to value',
     children: <EmptyCaption />,
-    expected: 'opaque-id',
+    value: 'opaque-id',
+    name: 'opaque-id',
   },
   {
     id: 'S8',
@@ -196,27 +206,31 @@ const cases: NameCase[] = [
     children: inline,
     label: 'Acme',
     accessibilityLabel: 'Acme headquarters',
-    expected: 'Acme headquarters',
+    value: 'opaque-id',
+    name: 'Acme headquarters',
   },
   {
     id: 'S8',
     component: 'Select',
     situation: 'plain inline joins',
     children: inline,
-    expected: 'ACME',
+    value: 'opaque-id',
+    name: 'ACME',
   },
   {
     id: 'S8',
     component: 'Select',
     situation: 'hidden span is omitted',
     children: mixed,
-    expected: 'Public',
+    value: 'opaque-id',
+    name: 'Public',
   },
   {
     id: 'S8',
     component: 'Select',
     situation: 'empty caption falls back to value',
-    expected: 'opaque-id',
+    value: 'opaque-id',
+    name: 'opaque-id',
   },
   {
     id: 'S8',
@@ -225,34 +239,39 @@ const cases: NameCase[] = [
     children: inline,
     label: 'Acme',
     accessibilityLabel: 'Acme headquarters',
-    expected: 'Acme headquarters',
+    value: 'opaque-id',
+    name: 'Acme headquarters',
   },
   {
     id: 'S8',
     component: 'Combobox',
     situation: 'plain inline joins',
     children: inline,
-    expected: 'ACME',
+    value: 'opaque-id',
+    name: 'ACME',
   },
   {
     id: 'S8',
     component: 'Combobox',
     situation: 'hidden span is omitted',
     children: mixed,
-    expected: 'Public',
+    value: 'opaque-id',
+    name: 'Public',
   },
   {
     id: 'S8',
     component: 'Combobox',
     situation: 'empty caption falls back to value',
-    expected: 'opaque-id',
+    value: 'opaque-id',
+    name: 'opaque-id',
   },
   {
     id: 'S13 S7',
     component: 'CopyButton',
     situation: 'textless caption keeps the localized default',
     children: <EmptyCaption />,
-    expected: 'Copy',
+    value: '  opaque-id\n',
+    name: 'Copy',
   },
   {
     id: 'S13',
@@ -260,7 +279,8 @@ const cases: NameCase[] = [
     situation: 'explicit label before caption',
     children: 'Visible caption',
     label: 'Copy report',
-    expected: 'Copy report',
+    value: '  opaque-id\n',
+    name: 'Copy report',
   },
   {
     id: 'S13',
@@ -269,31 +289,33 @@ const cases: NameCase[] = [
     children: 'Visible caption',
     label: 'Copy report',
     accessibilityLabel: 'Copy report source',
-    expected: 'Copy report source',
+    value: '  opaque-id\n',
+    name: 'Copy report source',
   },
   {
     id: 'S13',
     component: 'CopyButton',
     situation: 'plain inline joins',
     children: inline,
-    expected: 'ACME',
+    value: '  opaque-id\n',
+    name: 'ACME',
   },
   {
     id: 'S13',
     component: 'CopyButton',
     situation: 'hidden span is omitted',
     children: mixed,
-    expected: 'Public',
+    value: '  opaque-id\n',
+    name: 'Public',
   },
 ];
 
 it.each(cases)('$id $component names an action or option when $situation', async (entry) => {
-  const { component, children, label, accessibilityLabel, expected } = entry;
+  const { component, children, label, accessibilityLabel, name, value } = entry;
   const labels = {
     ...(label === undefined ? {} : { label }),
     ...(accessibilityLabel === undefined ? {} : { accessibilityLabel }),
   };
-  const value = 'opaque-id';
   switch (component) {
     case 'ListItem': {
       await renderThemed(
@@ -311,7 +333,7 @@ it.each(cases)('$id $component names an action or option when $situation', async
         </KiListItem>,
         theme,
       );
-      expect(screen.getByRole('button', { name: expected })).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name })).toBeOnTheScreen();
       break;
     }
     case 'Chip': {
@@ -321,11 +343,12 @@ it.each(cases)('$id $component names an action or option when $situation', async
         </KiChip>,
         theme,
       );
-      expect(screen.getByRole('button', { name: expected })).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name })).toBeOnTheScreen();
       break;
     }
     case 'Select':
     case 'Combobox': {
+      const change = jest.fn();
       const row = (
         <KiOption value={value} {...labels}>
           {children}
@@ -333,33 +356,111 @@ it.each(cases)('$id $component names an action or option when $situation', async
       );
       await renderThemed(
         component === 'Select' ? (
-          <KiSelect label="Company">{row}</KiSelect>
+          <KiSelect label="Company" onChange={change}>
+            {row}
+          </KiSelect>
         ) : (
-          <KiCombobox label="Company">{row}</KiCombobox>
+          <KiCombobox label="Company" onChange={change}>
+            {row}
+          </KiCombobox>
         ),
         theme,
       );
       const picker = screen.getByRole('combobox', { name: 'Company' });
       await fireEvent(picker, component === 'Select' ? 'press' : 'focus');
-      expect(screen.getByRole('option', { name: expected })).toBeOnTheScreen();
+      await fireEvent.press(screen.getByRole('option', { name }));
+      expect(change.mock.calls).toEqual([[{ value }]]);
       break;
     }
     case 'CopyButton': {
-      const exact = '  opaque-id\n';
       const writeClipboard = jest.fn<(value: string) => void>();
       await renderThemed(
-        <KiCopyButton value={exact} writeClipboard={writeClipboard} {...labels}>
+        <KiCopyButton value={value} writeClipboard={writeClipboard} {...labels}>
           {children}
         </KiCopyButton>,
         theme,
       );
-      const action = screen.getByRole('button', { name: expected });
+      const action = screen.getByRole('button', { name });
       await fireEvent.press(action);
-      expect(writeClipboard.mock.calls).toEqual([[exact]]);
+      expect(writeClipboard.mock.calls).toEqual([[value]]);
       break;
     }
   }
 });
+
+it.each([
+  {
+    component: 'Select',
+    optionValue: undefined,
+    label: 'Globex',
+    name: 'Globex headquarters',
+    value: 'Globex',
+  },
+  {
+    component: 'Combobox',
+    optionValue: undefined,
+    label: 'Globex',
+    name: 'Globex headquarters',
+    value: 'Globex',
+  },
+  { component: 'Select', optionValue: '', label: 'Globex', name: 'Globex headquarters', value: '' },
+  {
+    component: 'Combobox',
+    optionValue: '',
+    label: 'Globex',
+    name: 'Globex headquarters',
+    value: '',
+  },
+] as const)(
+  'S1 S2 S8 S11 S12 $component restores the value "$value" with spoken name "$name"',
+  async ({ component, optionValue, label, name, value }) => {
+    const onChange = jest.fn();
+    const Picker = component === 'Select' ? KiSelect : KiCombobox;
+    const picker = (saved = false) => (
+      <Picker label="Company" onChange={onChange} {...(saved ? { value } : {})}>
+        <KiOption label="Acme" />
+        <KiOption
+          label={label}
+          accessibilityLabel={name}
+          {...(optionValue === undefined ? {} : { value: optionValue })}
+        />
+      </Picker>
+    );
+    const view = await renderThemed(picker(), theme);
+    const field = () => screen.getByRole('combobox', { name: 'Company' });
+    const open = async () => {
+      if (component === 'Select') await fireEvent.press(field());
+      else await fireEvent.changeText(field(), label);
+    };
+    await open();
+    await fireEvent.press(screen.getByRole('option', { name }));
+    expect(onChange.mock.calls).toEqual([[{ value }]]);
+    await view.unmount();
+    await renderThemed(picker(true), theme);
+    expect(field()).toHaveAccessibilityValue({ text: name });
+    await open();
+    expect(screen.getByRole('option', { name, selected: true })).toBeOnTheScreen();
+  },
+);
+
+it.each([
+  { component: 'Select', Picker: KiSelect },
+  { component: 'Combobox', Picker: KiCombobox },
+])(
+  'S8 S11 $component leaves captions without a submitted value unavailable',
+  async ({ component, Picker }) => {
+    await renderThemed(
+      <Picker label="Company">
+        <KiOption accessibilityLabel="Speech only" />
+        <KiOption label="Acme" />
+      </Picker>,
+      theme,
+    );
+    await fireEvent(screen.getByRole('combobox'), component === 'Select' ? 'press' : 'focus');
+    expect(screen.queryByRole('option', { name: 'Speech only' })).toBeNull();
+    expect(screen.getByRole('option', { name: 'Acme' })).toBeOnTheScreen();
+  },
+);
 
 it.each([
   {
