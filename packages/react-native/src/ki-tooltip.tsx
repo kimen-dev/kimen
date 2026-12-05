@@ -159,13 +159,13 @@ export function KiTooltip(props: KiTooltipProps) {
     setHovered(true);
   }
 
-  function leaveHover(event: PointerEvent): void {
+  function leaveHover(event: PointerEvent, delay = hideDelay): void {
     if (!isDirectHoverPointer(event)) return;
     cancelHoverHide();
     hoverTimer.current = setTimeout(() => {
       hoverTimer.current = null;
       setHovered(false);
-    }, hideDelay);
+    }, delay);
   }
 
   function prepareTrigger(trigger: ReactElement<TriggerProps>, pilot: boolean) {
@@ -204,7 +204,8 @@ export function KiTooltip(props: KiTooltipProps) {
             },
             onPointerLeaveCapture: (event: PointerEvent) => {
               original.onPointerLeaveCapture?.(event);
-              leaveHover(event);
+              // Keep the preview reachable while a pointer crosses the placement gap.
+              leaveHover(event, Math.max(hideDelay, 300));
             },
             delayLongPress:
               original.delayLongPress ?? parseDelay(`${String(tokens['ki-tooltip-show-delay'])}ms`),

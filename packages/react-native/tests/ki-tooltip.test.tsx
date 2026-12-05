@@ -159,6 +159,8 @@ it.each([
     await fireEvent(preview(), 'layout', layout(60, 30));
     expect(preview().props.pointerEvents).toBe('auto');
     await dispatchPointer(graph, 'pointerLeave', pointerType);
+    await act(() => jest.advanceTimersByTimeAsync(270));
+    expect(styles(preview()).opacity).toBe(1);
     await dispatchPointer(preview(), 'pointerEnter', pointerType);
     await act(() => jest.runOnlyPendingTimersAsync());
     expect(styles(preview()).opacity).toBe(1);
