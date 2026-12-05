@@ -870,7 +870,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiCounterProps {\n    dot?: boolean;\n    max?: number;\n    tone?: \"danger\" | \"neutral\" | \"primary\" | \"success\";\n    value?: number | undefined;\n}"
+          "signature": "interface KiCounterProps {\n    dot?: boolean;\n    max?: number;\n    tone?: \"danger\" | \"neutral\" | \"primary\" | \"success\";\n    value?: number | undefined;\n    anchorRef?: RefObject<ComponentRef<typeof View> | null>;\n}"
         }
       },
       "target": "./dist/ki-counter.js"

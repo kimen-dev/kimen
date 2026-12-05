@@ -46,13 +46,19 @@ Feature: Native overlay composites
     Given a floating action with a host-provided bottom inset
     When the application draws the floating action
     Then the action fits above the inset with a 56 dp touch target
+
+  # S7
+  Scenario: A pending native FAB menu opens when its actions load
+    Given the app asks to open the Create menu before its actions load
+    When two actions become available
+    Then the menu opens once and requests focus on its first action
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S5, S6 | |
+| Core behavior | S1, S5, S6, S7 | |
 | Keyboard path | S2 | Android owns modal dismissal. |
 | Assistive-tech outcome | S3 | |
 | Form participation | | The notification and disclosure views have no form participation. |
@@ -258,7 +264,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S29 | Not applicable | There is no pre-registration HTML. |
 | S30 | Adapted | The native modal requests screen-reader focus on the close control once per logical opening, including reopening during exit. |
 | S31 | Adapted | Programmatic opening uses the same modal entry. The close control receives the screen-reader focus request and native traversal reaches the actions. |
-| S32 | Not applicable | Native React children mount with the action list. Opening requires at least two authored actions. |
+| S32 | Applies | An open request stays pending until the minimum action list mounts, then requests screen-reader focus on the first action when the surface is presented. |
 | S33 | Adapted | The open event reports the state change. The operating system's modal show event controls accessibility entry, and the platform owns hardware focus. |
 
 ### ki-fab-menu-item

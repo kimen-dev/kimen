@@ -44,13 +44,19 @@ Feature: Native display primitives
     When the app places the link inline in a paragraph
     Then the text span is the touch target
     And the standalone presentation has a target of at least 44 by 44 dp
+
+  # S6
+  Scenario: The viewport clips an independently anchored counter
+    Given a native counter follows a trigger in a scrolling viewport
+    When the trigger scrolls until it touches the viewport edge
+    Then the counter is hidden
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S5 | |
+| Core behavior | S1, S5, S6 | |
 | Keyboard path | | Link focus and activation reuse web S3 through the matrix. |
 | Assistive-tech outcome | S2, S3 | |
 | Form participation | | Display primitives have no form participation. |
@@ -134,7 +140,7 @@ Rows refer to the web feature linked in each component's native manifest entry. 
 | S1 | Applies | The shared formatter shows counts including the inclusive cap. |
 | S2 | Applies | Zero removes the count. |
 | S3 | Adapted | The native avatar places the counter dot at its presence edge. |
-| S4 | Not applicable | Browser IDs and scrollport tracking have no native equivalent. Compose the counter through the host's slot. |
+| S4 | Applies | An external native counter follows its measured trigger in the viewport overlay and hides at zero intersection. |
 | S5 | Adapted | The native counter adds no hardware focus stop. |
 | S6 | Adapted | The icon button and avatar own the names and hide the counter. |
 | S7 | Adapted | A host may announce the count; the native counter exposes no announcement. |

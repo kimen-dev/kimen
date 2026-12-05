@@ -81,12 +81,14 @@ export function inlineAnchorPosition(
 export function useMeasuredFrame(
   active: boolean,
   onMeasureComplete?: () => void,
+  externalRef?: RefObject<OverlayFocusTarget | null>,
 ): {
   ref: RefObject<OverlayFocusTarget | null>;
   measure: () => void;
   frame: Frame | undefined;
 } {
-  const ref = useRef<OverlayFocusTarget>(null);
+  const localRef = useRef<OverlayFocusTarget>(null);
+  const ref = externalRef ?? localRef;
   const [frame, setFrame] = useState<Frame>();
   const sequence = useRef(0);
   const { width, height, fontScale } = useWindowDimensions();
@@ -94,19 +96,21 @@ export function useMeasuredFrame(
   const measure = useCallback(() => {
     if (!active) return;
     const request = ++sequence.current;
-    ref.current?.measureInWindow((x, y, width, height) => {
-      if (request !== sequence.current) return;
+    const target = ref.current;
+    if (!target && externalRef) setFrame(undefined);
+    target?.measureInWindow((x, y, width, height) => {
+      if (request !== sequence.current || target !== ref.current) return;
       if (width > 0 && height > 0 && [x, y, width, height].every(Number.isFinite)) {
         setFrame((value) =>
           value?.x === x && value.y === y && value.width === width && value.height === height
             ? value
             : { x, y, width, height },
         );
-      }
+      } else if (externalRef) setFrame(undefined);
       // The completed request can use the retained frame when native returns no usable bounds.
       onMeasureComplete?.();
     });
-  }, [active, onMeasureComplete]);
+  }, [active, externalRef, onMeasureComplete, ref]);
 
   useLayoutEffect(() => {
     if (!active) setFrame(undefined);

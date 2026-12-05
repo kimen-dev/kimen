@@ -2416,6 +2416,9 @@
   },
   "ki-counter": {
     "status": "landed",
+    "hostMembers": {
+      "anchorRef": "Mount the counter in a viewport-sized overlay beside the trigger. Re-render on scroll to refresh the measured position."
+    },
     "exclusions": [
       {
         "members": ["part:indicator"],
@@ -2447,7 +2450,7 @@
       },
       {
         "members": ["prop:for"],
-        "reason": "Native layout has no document IDs or scrollport anchoring. Place the counter in the trigger slot."
+        "reason": "Use anchorRef to target a mounted native view in place of a DOM ID."
       }
     ],
     "traceability": [

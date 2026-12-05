@@ -5,7 +5,7 @@ import { Children, isValidElement, useLayoutEffect, useMemo, useRef, useState } 
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { FabControl, FabPosition } from './fab-control.js';
-import { FabMenuSelection } from './fab-menu-selection.js';
+import { FabMenuEntryTarget, FabMenuSelection } from './fab-menu-selection.js';
 import { surfaceOutlineInk } from './form-contrast.js';
 import type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
 import { resolveKiFabMenuProps } from './generated/ki-fab-menu.js';
@@ -64,6 +64,8 @@ export function KiFabMenu(props: KiFabMenuProps) {
   );
   const [presented, setPresented] = useState(false);
   const wasOpen = useRef(open);
+  const delayedEntry = useRef(visible && !available);
+  const firstAction = useRef<OverlayFocusTarget>(null);
   const openerRef = useRef<OverlayFocusTarget>(null);
   const closeRef = useRef<OverlayFocusTarget>(null);
   const closing = useOverlayClosing(open);
@@ -84,7 +86,9 @@ export function KiFabMenu(props: KiFabMenuProps) {
   }, [present]);
 
   useLayoutEffect(() => {
-    if (!available && visible) setOpen(false);
+    if (!visible) delayedEntry.current = false;
+    else if (!available && wasOpen.current) setOpen(false);
+    else if (!available) delayedEntry.current = true;
   }, [available, setOpen, visible]);
 
   useLayoutEffect(() => {
@@ -99,7 +103,10 @@ export function KiFabMenu(props: KiFabMenuProps) {
 
   useLayoutEffect(() => {
     // A logical opening can reuse the native modal while its exit animation is running.
-    if (open && presented) focusOverlayTarget(closeRef.current);
+    if (open && presented) {
+      const target = delayedEntry.current ? firstAction.current : null;
+      focusOverlayTarget(target ?? closeRef.current);
+    }
   }, [open, presented]);
 
   return (
@@ -215,7 +222,11 @@ export function KiFabMenu(props: KiFabMenuProps) {
                       setSelection(detail);
                     }}
                   >
-                    {actions}
+                    {Children.map(actions, (action, index) => (
+                      <FabMenuEntryTarget.Provider value={index === 0 ? firstAction : undefined}>
+                        {action}
+                      </FabMenuEntryTarget.Provider>
+                    ))}
                   </FabMenuSelection.Provider>
                 </ScrollView>
                 <View style={{ ...spacing, maxHeight: tokens['ki-fab-menu-trigger-gap'] }} />
