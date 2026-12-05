@@ -23,6 +23,58 @@ function* descendants(fiber: Fiber | null): IterableIterator<Fiber> {
   }
 }
 
+const compoundMembers: Readonly<Record<string, readonly string[]>> = {
+  'ki-accordion': ['ki-details'],
+  'ki-button-group': ['ki-button', 'ki-icon-button', 'ki-menu', 'ki-tooltip'],
+  'ki-checkbox-group': ['ki-checkbox'],
+  'ki-chip-group': ['ki-chip'],
+  'ki-form': ['ki-input'],
+  'ki-menu': ['ki-menu-group', 'ki-menu-item'],
+  'ki-menu-group': ['ki-menu-item'],
+  'ki-radio-group': ['ki-radio'],
+  'ki-segmented-control': ['ki-segment'],
+  'ki-stepper': ['ki-step'],
+  'ki-tabs': ['ki-tab', 'ki-tab-panel'],
+  'ki-wizard': ['ki-wizard-step'],
+};
+
+function inspectProps(fixture: FixtureNode, actual: Props, violations: string[], location: string) {
+  for (const [name, value] of Object.entries(fixture.props)) {
+    if (fixture.tag === 'ki-image' && name === 'src' && value === 'metro-asset:hills') continue; // Metro resolves this asset reference at launch.
+    if (!equals(actual[name], value))
+      violations.push(`identity: ${location}.${name} differs from its authored value`);
+  }
+  const memberTags = compoundMembers[fixture.tag];
+  if (!memberTags) return;
+  const members = fixture.children.filter(
+    (child): child is FixtureNode => typeof child !== 'string' && memberTags.includes(child.tag),
+  );
+  const children = Children.toArray(actual['children'] as ReactNode).filter(
+    (child) =>
+      typeof child === 'object' &&
+      'type' in child &&
+      memberTags.some((tag) => child.type === components[tag as keyof typeof components]),
+  );
+  if (children.length !== members.length)
+    violations.push(
+      `identity: ${location} must retain all ${members.length} direct native members`,
+    );
+  for (const [index, member] of members.entries()) {
+    const child = children[index];
+    const expected = components[member.tag as keyof typeof components];
+    if (!child || typeof child !== 'object' || !('type' in child) || child.type !== expected) {
+      violations.push(`identity: ${location} member ${index + 1} must be a direct ${member.tag}`);
+      continue;
+    }
+    inspectProps(
+      member,
+      child.props as Props,
+      violations,
+      `${location}/${index + 1} ${member.tag}`,
+    );
+  }
+}
+
 export function inspectFixtureIdentity(
   example: TestInstance,
   fixture: FixtureNode,
@@ -36,27 +88,5 @@ export function inspectFixtureIdentity(
     violations.push(`identity: missing ${fixture.tag}`);
     return;
   }
-  const actual = mounted.memoizedProps as Props;
-  for (const [name, value] of Object.entries(fixture.props)) {
-    if (fixture.tag === 'ki-image' && name === 'src' && value === 'metro-asset:hills') continue; // Metro resolves this asset reference at launch.
-    if (!equals(actual[name], value))
-      violations.push(`identity: ${fixture.tag}.${name} differs from its authored value`);
-  }
-  if (fixture.tag === 'ki-accordion') {
-    const members = fixture.children.filter((child) => typeof child !== 'string');
-    const children = Children.toArray(actual['children'] as ReactNode);
-    for (const [index, member] of members.entries()) {
-      const child = children[index];
-      const details = components[member.tag as keyof typeof components];
-      if (!child || typeof child !== 'object' || !('type' in child) || child.type !== details) {
-        violations.push(`identity: accordion member ${index + 1} must be a direct ${member.tag}`);
-        continue;
-      }
-      const props = child.props as Props;
-      for (const [name, value] of Object.entries(member.props)) {
-        if (!equals(props[name], value))
-          violations.push(`identity: accordion member ${index + 1} lost ${name}`);
-      }
-    }
-  }
+  inspectProps(fixture, mounted.memoizedProps as Props, violations, fixture.tag);
 }
