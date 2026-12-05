@@ -600,7 +600,7 @@ test('[S10] repository inventories agree with the protected baseline and active 
 });
 
 test('[S10] the hydrate snapshot includes an inherited and further-derived option', () => {
-  const withMode = (mode) => {
+  const withMode = (mode, messageType = 'string') => {
     const declarations = declarationSources['@kimen/elements'];
     const snapshot = build({
       elementsPackage: {
@@ -619,8 +619,11 @@ test('[S10] the hydrate snapshot includes an inherited and further-derived optio
           files: {
             ...declarations.files,
             './dist/hydrate/index.d.mts':
-              "export type { SerializeDocumentOptions } from './renderer.mjs';",
+              "export type { HydrateResults, SerializeDocumentOptions } from './renderer.mjs';",
             './dist/hydrate/renderer.d.mts': `
+              interface Diagnostic { messageText: ${messageType}; previous?: Diagnostic }
+              type RenderDiagnostics = readonly Diagnostic[];
+              export interface HydrateResults { diagnostics: RenderDiagnostics }
               interface ShadowOptions {
                 serializeShadowRoot?: { default: "declarative-shadow-dom"${mode} };
               }
@@ -633,10 +636,13 @@ test('[S10] the hydrate snapshot includes an inherited and further-derived optio
         },
       },
     });
-    return snapshot.surface.packages['@kimen/elements'].modules['./hydrate'].symbols
-      .SerializeDocumentOptions;
+    return snapshot.surface.packages['@kimen/elements'].modules['./hydrate'].symbols;
   };
   const expected = withMode(' | "scoped"');
-  assert.match(expected.signature, /default: "declarative-shadow-dom" \| "scoped"/u);
+  assert.match(
+    expected.SerializeDocumentOptions.signature,
+    /default: "declarative-shadow-dom" \| "scoped"/u,
+  );
   assert.notDeepEqual(expected, withMode(''));
+  assert.notDeepEqual(expected.HydrateResults, withMode(' | "scoped"', 'number').HydrateResults);
 });
