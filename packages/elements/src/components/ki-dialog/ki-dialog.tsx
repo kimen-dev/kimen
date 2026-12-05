@@ -291,7 +291,13 @@ export class KiDialog {
   }
 
   disconnectedCallback(): void {
-    const dismissal = this.dismissal;
+    const pending = this.opening;
+    // A close recorded before the move may still be waiting for reconciliation.
+    const dismissal =
+      this.dismissal ??
+      (pending?.announced && !this.desiredOpen
+        ? { opening: pending, reason: this.closeReason, reported: false }
+        : undefined);
     this.releaseModal?.();
     this.releaseModal = undefined;
     this.stopWatchingCompactViewport();

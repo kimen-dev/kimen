@@ -1134,6 +1134,32 @@ describe('ki-dialog in a real browser', () => {
     },
   );
 
+  it.each(['method', 'property'] as const)(
+    'S15 S19 S25 completes a %s close requested immediately before a move',
+    async (source) => {
+      cleanup();
+      const el = await mountDialog();
+      const opened = vi.fn<(event: Event) => void>();
+      const closed = vi.fn<(event: Event) => void>();
+      el.addEventListener('ki-open', opened);
+      el.addEventListener('ki-close', closed);
+      await openDialog(el);
+
+      let settled: Promise<void> | undefined;
+      if (source === 'method') settled = el.close();
+      else el.open = false;
+      moveToNewParent(el);
+      await settled;
+
+      await expect.poll(() => internalDialog(el).matches(':modal')).toBe(false);
+      expect(el.open).toBe(false);
+      expect(opened).toHaveBeenCalledTimes(1);
+      expect(closed.mock.calls.map(([event]) => (event as KiCloseEvent).detail)).toEqual([
+        { reason: 'method', phase: 'completion', openingId: 1 },
+      ]);
+    },
+  );
+
   it('S6 opening from the keyboard follows focus-entry priority with visible focus', async () => {
     cleanup();
     const opener = document.createElement('button');
