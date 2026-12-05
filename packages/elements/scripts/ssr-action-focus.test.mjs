@@ -59,3 +59,25 @@ test('S19: the invariant reports an unmarked generated action in scoped HTML', (
   }
   assert.deepEqual(checkFirstPaint(output, authored), ['unavailable button is a tab stop']);
 });
+
+test('S13: a tree row without a tabindex leaves its native link as the tab stop', async () => {
+  const input = composeExample(
+    '<ki-tree selection="none"><ki-tree-item><a href="/guides">Guides</a></ki-tree-item></ki-tree>',
+    false,
+  );
+  const { html } = await renderToString(input, {
+    fullDocument: false,
+    serializeShadowRoot: 'declarative-shadow-dom',
+  });
+  const output = createFragment(html);
+  const item = output.querySelector('ki-tree-item');
+  assert.equal(item.querySelector('a').getAttribute('tabindex'), '0');
+  assert.equal(
+    item
+      .querySelector('template')
+      .content.querySelector('[role="treeitem"]')
+      .hasAttribute('tabindex'),
+    false,
+  );
+  assert.deepEqual(checkFirstPaint(output, createFragment(input)), []);
+});

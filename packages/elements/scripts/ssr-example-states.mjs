@@ -234,6 +234,7 @@ export function checkFirstPaint(root, authored) {
         !disabled &&
         !nativeDisabled &&
         needsEnhancement(node) &&
+        (node.localName === 'button' || node.hasAttribute('tabindex')) &&
         Number(node.getAttribute('tabindex')) >= 0
       ) {
         failures.add(`unavailable ${node.localName} is a tab stop`);
