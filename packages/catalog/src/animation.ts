@@ -79,31 +79,34 @@ function withSceneContract(
 
 /** Base catalog plus the opt-in Animation components. Register the scene elements first. */
 export const animationCatalog: Catalog = /* @__PURE__ */ (() =>
-  freezeCatalog({
-    ...catalogData,
-    components: {
-      ...catalogData.components,
-      ...(explainer
-        ? {
-            [explainer.tag]: withSceneContract(
-              explainer,
-              { schema: explainerSchema, issues: (value) => validateExplainerSpec(value).issues },
-              'Serialized explainer spec.',
+  freezeCatalog(
+    {
+      ...catalogData,
+      components: {
+        ...catalogData.components,
+        ...(explainer
+          ? {
+              [explainer.tag]: withSceneContract(
+                explainer,
+                { schema: explainerSchema, issues: (value) => validateExplainerSpec(value).issues },
+                'Serialized explainer spec.',
+              ),
+            }
+          : {}),
+        ...Object.fromEntries(
+          scenes.map(({ descriptor, schema, entry }) => [
+            entry.tag,
+            withSceneContract(
+              entry,
+              { schema, issues: (value) => validateScene(descriptor, value).issues },
+              'Serialized scene spec.',
             ),
-          }
-        : {}),
-      ...Object.fromEntries(
-        scenes.map(({ descriptor, schema, entry }) => [
-          entry.tag,
-          withSceneContract(
-            entry,
-            { schema, issues: (value) => validateScene(descriptor, value).issues },
-            'Serialized scene spec.',
-          ),
-        ]),
-      ),
+          ]),
+        ),
+      },
     },
-  }))();
+    'scene-validators',
+  ))();
 
 /** Validate a standalone scene and report human-readable paths. */
 export function validateSceneSpec(input: unknown): {

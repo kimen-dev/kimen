@@ -2,9 +2,13 @@ import { type Catalog, type CatalogEntry, deepFreeze } from './validate.js';
 
 const verifiedCatalogs = /* @__PURE__ */ new WeakSet();
 const verifiedComponents = /* @__PURE__ */ new WeakMap<object, boolean>();
+const sceneComponents = /* @__PURE__ */ new WeakSet();
 
 /** Freezes a catalog built from Kimen's generated or validated data. */
-export function freezeCatalog<T extends Catalog>(catalog: T, rootEligible = true): T {
+export function freezeCatalog<T extends Catalog>(
+  catalog: T,
+  rootEligible: boolean | 'scene-validators' = true,
+): T {
   deepFreeze(catalog);
   if (rootEligible) {
     verifiedCatalogs.add(catalog);
@@ -13,18 +17,20 @@ export function freezeCatalog<T extends Catalog>(catalog: T, rootEligible = true
       Object.getOwnPropertyDescriptor(catalog, 'restricted')?.value === true,
     );
   }
+  if (rootEligible === 'scene-validators') sceneComponents.add(catalog.components);
   return catalog;
 }
 
 /** Capture one envelope for both registration validation and provenance. */
 export function captureCatalogBase(base: Catalog): { data: unknown; rootEligible: boolean } {
   try {
-    const descriptors = Object.getOwnPropertyDescriptors(base);
+    const descriptors: Record<PropertyKey, PropertyDescriptor> =
+      Object.getOwnPropertyDescriptors(base);
     return {
       data: Object.create(Object.getPrototypeOf(base) as object | null, descriptors) as unknown,
       rootEligible:
-        descriptors.restricted?.value !== true &&
-        verifiedComponents.get(descriptors.components.value as object) === false,
+        descriptors['restricted']?.value !== true &&
+        verifiedComponents.get(descriptors['components']?.value as object) === false,
     };
   } catch {
     return { data: undefined, rootEligible: false };
@@ -34,13 +40,13 @@ export function captureCatalogBase(base: Catalog): { data: unknown; rootEligible
 /** Runs a catalog derivation inside the same boundary that inspects its input. */
 export function inspectCatalog<T>(
   catalog: object,
-  derive: (restricted: boolean) => T,
+  derive: (restricted: boolean, snapshot?: Catalog) => T,
 ): T | undefined {
   try {
     const marker = Object.getOwnPropertyDescriptor(catalog, 'restricted');
     if (marker && !('value' in marker)) return undefined;
     if (marker?.value === true) return derive(true);
-    if (verifiedCatalogs.has(catalog)) return derive(false);
+    if (verifiedCatalogs.has(catalog)) return derive(false, catalog as Catalog);
     const descriptors = Object.getOwnPropertyDescriptors(catalog);
     const components: unknown = descriptors['components']?.value;
     if (components === null || typeof components !== 'object') return undefined;
@@ -61,11 +67,22 @@ export function inspectCatalog<T>(
       })
     )
       return undefined;
-    // A public-field copy can reuse the immutable component map, but a proxy
-    // can report that map through descriptors and hand callers a different one.
-    // Structured clone rejects proxies before they can read their properties.
-    structuredClone(catalog);
-    return derive(false);
+    // Animation's issued map carries executable scene validators. Inspect the
+    // envelope once and derive from the captured fields and exact frozen map.
+    // Ordinary data copies also go through structured clone's proxy check.
+    if (!sceneComponents.has(components)) structuredClone(catalog);
+    const catalogSchemaVersion: unknown = descriptors['catalogSchemaVersion']?.value;
+    const elementsVersion: unknown = descriptors['elementsVersion']?.value;
+    if (
+      typeof catalogSchemaVersion !== 'string' ||
+      (elementsVersion !== undefined && typeof elementsVersion !== 'string')
+    )
+      return undefined;
+    return derive(false, {
+      catalogSchemaVersion,
+      components: components as Catalog['components'],
+      ...(elementsVersion === undefined ? {} : { elementsVersion }),
+    });
   } catch {
     // Foreign input can throw during inspection or during derivation.
   }

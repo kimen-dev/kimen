@@ -334,6 +334,22 @@ it('S11 copies an Animation restriction for derivation and retains its local val
   expect(hostSchema(copy)).toEqual(hostSchema(catalog));
 });
 
+it('S11 derives the same scene artifacts from an issued Animation catalog and its shallow copy', () => {
+  const options = { components: ['ki-scene-agent-loop'] };
+  const copy = { ...animationCatalog };
+  const clone = vi.spyOn(globalThis, 'structuredClone');
+  try {
+    for (const [derive] of rootDerivations) {
+      const original = derive(animationCatalog, options);
+      expect(original.ok).toBe(true);
+      expect(derive(copy, options)).toEqual(original);
+    }
+    expect(clone).not.toHaveBeenCalled();
+  } finally {
+    clone.mockRestore();
+  }
+});
+
 it('S11 restrictCatalog owns and freezes the copied data', () => {
   const entry = catalogData.components['ki-chip'];
   const values = ['assist'];

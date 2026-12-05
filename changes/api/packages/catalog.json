@@ -415,7 +415,7 @@
           "kinds": [
             "value"
           ],
-          "signature": "export declare function inspectCatalog<T>(catalog: object, derive: (restricted: boolean) => T): T | undefined;"
+          "signature": "export declare function inspectCatalog<T>(catalog: object, derive: (restricted: boolean, snapshot?: Catalog) => T): T | undefined;"
         },
         "isChartPlotField": {
           "kinds": [

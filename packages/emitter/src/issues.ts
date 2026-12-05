@@ -60,11 +60,11 @@ export function deriveRoot<T>(
   subpath = 'compact',
 ): Derivation<T> {
   return (
-    inspectCatalog(catalog, (restricted) => {
+    inspectCatalog(catalog, (restricted, inspected) => {
       const message = `Use @kimen/emitter/${subpath} to derive from a restricted catalog.`;
       if (restricted)
         return failure([{ code: 'restricted-catalog', path: 'catalog.restricted', message }]);
-      const inspected = { ...catalog };
+      if (!inspected) return undefined;
       return isRecord(options) && options['closedTree'] === true
         ? invalidOption('options.closedTree', message)
         : derive(inspected, options);
