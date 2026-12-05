@@ -5,6 +5,7 @@ import { KiForm } from '@kimen/react-native/ki-form';
 import type { KiNativeFormController } from '@kimen/react-native/ki-form';
 import { KiPromptInput } from '@kimen/react-native/ki-prompt-input';
 import type {
+  KiPromptInputAttachmentController,
   KiPromptInputProps,
   KiPromptSuggestDetail,
 } from '@kimen/react-native/ki-prompt-input';
@@ -504,4 +505,87 @@ it('S25 uses the large onmars button corner for the composer and its editor heig
   expect(styles(field()).height).toBe(button.minHeight);
   await fireEvent(field(), 'focus');
   expect(styles(composer()).boxShadow).toHaveLength(1);
+});
+
+it('S3 accepts validated drop and paste descriptors from the host without requiring a picker', async () => {
+  const attachmentRef = createRef<KiPromptInputAttachmentController>();
+  const submitted = jest.fn();
+  await renderNavigation(
+    <KiPromptInput
+      attachmentRef={attachmentRef}
+      label={label}
+      accept=".csv"
+      maxSize={10}
+      maxFiles={1}
+      onKiSubmit={submitted}
+    />,
+    groups,
+  );
+  const handle = attachmentRef.current;
+  expect(handle).not.toBeNull();
+  await act(() => handle?.addAttachments([oversized, csv, { ...csv, name: 'extra.csv' }]));
+  expect(screen.getByText(/oversized.csv exceeds the file size limit/)).toBeOnTheScreen();
+  expect(screen.getByText(/extra.csv exceeds the maximum number of attachments/)).toBeOnTheScreen();
+  expect(action('Remove incidents.csv')).toBeOnTheScreen();
+  await fireEvent.press(action('Send'));
+  expect(submitted.mock.calls).toEqual([[{ text: '', files: [csv] }]]);
+});
+
+it('S3 S4 shares the attachment limit between late picker results and host intake', async () => {
+  const attachmentRef = createRef<KiPromptInputAttachmentController>();
+  const submitted = jest.fn();
+  let complete: ((files: readonly (typeof csv)[]) => void) | undefined;
+  const picker = new Promise<readonly (typeof csv)[]>((resolve) => {
+    complete = resolve;
+  });
+  await renderNavigation(
+    <KiPromptInput
+      attachmentRef={attachmentRef}
+      label={label}
+      accept=".csv"
+      maxFiles={1}
+      pickAttachments={() => picker}
+      onKiSubmit={submitted}
+    />,
+    groups,
+  );
+  const handle = attachmentRef.current;
+  expect(handle).not.toBeNull();
+  await fireEvent.press(action('Attach files'));
+  await act(() => handle?.addAttachments([csv]));
+  await act(() => {
+    complete?.([{ ...csv, name: 'picked.csv' }]);
+  });
+  expect(
+    screen.getByText(/picked.csv exceeds the maximum number of attachments/),
+  ).toBeOnTheScreen();
+  await fireEvent.press(action('Send'));
+  expect(submitted.mock.calls).toEqual([[{ text: '', files: [csv] }]]);
+});
+
+it('S3 uses the current attachment policy when a host retains the mounted handle', async () => {
+  const attachmentRef = createRef<KiPromptInputAttachmentController>();
+  const composer = (accept: string, disabled: boolean) => (
+    <KiPromptInput
+      attachmentRef={attachmentRef}
+      label={label}
+      accept={accept}
+      disabled={disabled}
+    />
+  );
+  const view = await renderNavigation(composer('.csv', false), groups);
+  const handle = attachmentRef.current;
+  expect(handle).not.toBeNull();
+
+  await view.rerender(navigationThemed(composer('.csv', true), groups));
+  await act(() => handle?.addAttachments([csv]));
+  expect(screen.queryByRole('button', { name: 'Remove incidents.csv' })).toBeNull();
+
+  await view.rerender(navigationThemed(composer('.png', false), groups));
+  await act(() => handle?.addAttachments([csv]));
+  expect(screen.getByText(/incidents.csv has an unsupported file type/)).toBeOnTheScreen();
+
+  await view.rerender(navigationThemed(composer('.csv', false), groups));
+  await act(() => handle?.addAttachments([csv]));
+  expect(action('Remove incidents.csv')).toBeOnTheScreen();
 });

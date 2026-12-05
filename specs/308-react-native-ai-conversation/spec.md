@@ -158,7 +158,7 @@ Feature: Native conversation and composition
 | --- | --- | --- |
 | S1 | Adapted | Send reports the original text, host file metadata and mention tokens, clears the uncontrolled draft and returns focus to the native editor. |
 | S2 | Adapted | Native content-size events grow the editor to the configured height limit. |
-| S3 | Adapted | The host supplies picker results; the composer validates the descriptor. Browser file drop and clipboard transfer require host support. |
+| S3 | Applies | Host picker, drop and paste descriptors pass through the same composer validation and appear in one attachment list. |
 | S4 | Adapted | Each rejected descriptor produces the matching type, count or size message beside the draft. |
 | S5 | Applies | Stop reports the request and preserves the draft. |
 | S6 | Adapted | Submitted state prevents both the editor action and Send from sending again. |
