@@ -12,7 +12,7 @@ import { tokens as fabMenuMd } from '@kimen/react-native/theme/material3/ki-fab-
 import { tokens as fabMenuItemBase } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
 import { tokens as fabMenuItemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
 import { compositeTests } from './composite-support.js';
-import { action, first, hosts, styles } from './overlay-support.js';
+import { action, first, hosts, reportSystemInsets, styles } from './overlay-support.js';
 import { yogaNode } from './yoga-bounds.js';
 
 const { renderOverlay } = compositeTests(
@@ -103,7 +103,14 @@ it.each(['ltr', 'rtl'] as const)(
     expect(scrollport.parent === container).toBe(true);
     expect(container.children[0]).toBe(scrollport);
     expect(container.children[2]).toBe(close);
-    expect(container.parent?.type).toBe('SafeAreaView');
+    const area = first([container.parent].filter((node) => node !== null));
+    await reportSystemInsets(600, 320, { top: 10, bottom: 20, start: 5, end: 9 }, direction);
+    expect(styles(area)).toMatchObject({
+      paddingTop: 10,
+      paddingBottom: 20,
+      paddingStart: 5,
+      paddingEnd: 9,
+    });
     expect(styles(container)).toMatchObject({
       flexDirection: 'column',
       justifyContent: 'flex-end',

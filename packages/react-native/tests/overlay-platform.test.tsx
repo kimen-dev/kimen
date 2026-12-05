@@ -22,6 +22,7 @@ import {
   Pressable,
   StatusBar,
   Text,
+  TextInput,
 } from 'react-native';
 
 import { KiDialog } from '@kimen/react-native/ki-dialog';
@@ -42,6 +43,7 @@ import {
   modal,
   modalContainer,
   queuedSpeech,
+  reportSystemInsets,
   overlayTests,
   styles,
 } from './overlay-support.js';
@@ -237,6 +239,64 @@ it('keeps default iOS modal content inside the system safe area', async () => {
   expect(screen.getByText('Archive report')).toBeOnTheScreen();
 });
 
+it.each(['system', 'host'] as const)(
+  'S11 keeps the edited iOS drawer mounted when its %s inset source changes',
+  async (initial) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const { overlayTheme } = overlayTests([baseDrawer, drawerMaterial]);
+    const focus = jest.fn();
+    const blur = jest.fn();
+    const hostInsets = { top: 10, bottom: 30, start: 5, end: 9 };
+    const settings = { safeAreaInsets: hostInsets };
+    const drawer = (
+      <KiDrawer heading="Archive report" open placement="bottom">
+        <TextInput
+          accessibilityLabel="Draft"
+          defaultValue="Original"
+          onFocus={focus}
+          onBlur={blur}
+        />
+      </KiDrawer>
+    );
+    const view = await renderOverlay(drawer, initial === 'host' ? settings : undefined);
+    const editor = screen.getByLabelText('Draft');
+    const overlay = first(
+      modalContainer().queryAll(({ props }) => props.pointerEvents === 'box-none'),
+    );
+    await fireEvent(editor, 'focus');
+    await fireEvent.changeText(editor, 'Edited draft');
+    expect(screen.getByDisplayValue('Edited draft')).toBe(editor);
+
+    await view.rerender(overlayTheme(drawer, initial === 'system' ? settings : undefined));
+    expect(
+      first(modalContainer().queryAll(({ props }) => props.pointerEvents === 'box-none')),
+    ).toBe(overlay);
+    expect(screen.getByDisplayValue('Edited draft')).toBe(editor);
+    expect(focus).toHaveBeenCalledTimes(1);
+    expect(blur).not.toHaveBeenCalled();
+    if (initial === 'host') {
+      await reportSystemInsets(600, 320, { top: 11, bottom: 17, start: 48, end: 36 });
+      expect(styles(overlay)).toMatchObject({
+        paddingTop: 11,
+        paddingBottom: 17,
+        paddingStart: 48,
+        paddingEnd: 36,
+      });
+    } else {
+      expect(
+        screen.queryByTestId('kimen-system-inset-content', { includeHiddenElements: true }),
+      ).toBeNull();
+      expect(styles(overlay)).toMatchObject({
+        paddingTop: 10,
+        paddingBottom: 30,
+        paddingStart: 5,
+        paddingEnd: 9,
+      });
+    }
+    expect(screen.getByDisplayValue('Edited draft')).toBe(editor);
+  },
+);
+
 const barSpacingOverrides = { 'ki-layout-spacing-7xl': 0, 'ki-layout-spacing-14xl': 0 };
 
 const probe = process.env.KIMEN_NOTE_YOGA;
@@ -400,25 +460,24 @@ if (probe) {
           'landscape',
         ]);
 
-        function checkBounds(insets: NativeSafeAreaInsets, layoutProbe: string) {
+        async function checkBounds(insets: NativeSafeAreaInsets, layoutProbe: string) {
           const root = modalContainer();
           const area = first(root.queryAll(({ props }) => props.pointerEvents === 'box-none'));
           const panel = first(root.queryAll(({ props }) => props.role === 'dialog'));
           const placement = first([panel.parent].filter((node) => node !== null));
-          expect(area.type).toBe(source === 'system' ? 'SafeAreaView' : 'View');
+          expect(area.type).toBe('View');
+          const { width, height } = Dimensions.get('window');
+          if (source === 'system') await reportSystemInsets(width, height, insets);
           const padding = {
             paddingTop: insets.top,
             paddingBottom: insets.bottom,
             paddingStart: insets.start,
             paddingEnd: insets.end,
           };
-          if (source === 'host') expect(styles(area)).toMatchObject(padding);
-          // Jest omits UIKit's padding. Model it at the native SafeAreaView boundary.
-          const areaStyle = source === 'system' ? { ...styles(area), ...padding } : styles(area);
-          const { width, height } = Dimensions.get('window');
+          expect(styles(area)).toMatchObject(padding);
           const [, , , frame] = measureYoga(layoutProbe, width, height, [
             yogaNode(-1, styles(root)),
-            yogaNode(0, areaStyle),
+            yogaNode(0, styles(area)),
             yogaNode(1, styles(placement)),
             yogaNode(2, styles(panel)),
             yogaNode(3, { width, height }),
@@ -431,12 +490,12 @@ if (probe) {
           expect(frame.height).toBeGreaterThan(0);
         }
 
-        checkBounds(portraitInsets, probe);
+        await checkBounds(portraitInsets, probe);
         await act(() => {
           Dimensions.set({ window: rotated, screen: rotated });
         });
         await rerender(overlayTheme(drawer, settings(rotatedInsets)));
-        checkBounds(rotatedInsets, probe);
+        await checkBounds(rotatedInsets, probe);
       } finally {
         await act(() => {
           Dimensions.set(previous);

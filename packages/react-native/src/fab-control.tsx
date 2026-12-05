@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import type { ComponentProps, ReactNode, Ref } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import type { LayoutRectangle, PressableProps, ViewStyle } from 'react-native';
+import type { PressableProps, ViewStyle } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
@@ -150,70 +149,23 @@ function FixedFabPosition({
   const { direction, tokens } = useComponentTheme('ki-fab');
   const { insets } = useOverlayInsets();
   const offset = tokens['ki-fab-offset'];
-  const style = {
-    position: 'absolute' as const,
-    direction,
-    end: offset,
-    bottom: offset + (bottomInset ?? 0),
-  };
-  if (Platform.OS === 'ios' && !insets)
-    return (
-      <SystemFabPosition bottomInset={bottomInset} style={style}>
-        {children}
-      </SystemFabPosition>
-    );
-
   return (
     <OverlaySafeArea
-      insets={insets && bottomInset !== undefined ? { ...insets, bottom: 0 } : insets}
+      insets={insets}
+      bottomInset={bottomInset}
       pointerEvents="box-none"
-      style={style}
+      style={[
+        StyleSheet.absoluteFill,
+        {
+          direction,
+          justifyContent: 'flex-end',
+          alignItems: 'flex-end',
+        },
+      ]}
     >
-      {children}
+      <View pointerEvents="box-none" style={{ marginEnd: offset, marginBottom: offset }}>
+        {children}
+      </View>
     </OverlaySafeArea>
   );
 }
-
-function SystemFabPosition({
-  bottomInset,
-  style,
-  children,
-}: {
-  bottomInset: number | undefined;
-  style: { direction: 'ltr' | 'rtl'; position: 'absolute'; end: number; bottom: number };
-  children: ReactNode;
-}) {
-  const [outside, setOutside] = useState<number>();
-  const [inside, setInside] = useState<LayoutRectangle>();
-  // The UIKit wrapper supplies all four edges. Offset the bottom from its
-  // measured content box only when the host overrides that edge explicitly.
-  const correction =
-    bottomInset !== undefined && outside !== undefined && inside
-      ? Math.max(0, outside - inside.y - inside.height)
-      : 0;
-  return (
-    <View
-      pointerEvents="box-none"
-      style={[StyleSheet.absoluteFill, { direction: style.direction }]}
-      onLayout={({ nativeEvent }) => {
-        setOutside(nativeEvent.layout.height);
-      }}
-    >
-      <OverlaySafeArea pointerEvents="box-none" style={StyleSheet.absoluteFill}>
-        <View
-          pointerEvents="box-none"
-          style={systemSafeContent}
-          onLayout={({ nativeEvent }) => {
-            setInside(nativeEvent.layout);
-          }}
-        >
-          <View pointerEvents="box-none" style={{ ...style, bottom: style.bottom - correction }}>
-            {children}
-          </View>
-        </View>
-      </OverlaySafeArea>
-    </View>
-  );
-}
-
-const systemSafeContent = { flex: 1 } as const;

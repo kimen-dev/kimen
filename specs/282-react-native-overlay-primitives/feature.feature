@@ -68,3 +68,10 @@ Feature: Native overlay primitives
       height with a 24 dp minimum, at least 48 dp at the bottom, and at least 48 dp
       on each landscape inline edge, increasing the estimate where dimensions differ
     And exact display cutout bounds require the host's complete inset snapshot
+
+  # S11
+  Scenario: An open iOS drawer keeps its draft when the inset source changes
+    Given a focused edited input in an open drawer with system or application insets
+    When the application changes to the other inset source
+    Then the input keeps its draft and focus
+    And the drawer respects the insets from the selected source

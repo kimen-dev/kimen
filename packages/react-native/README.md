@@ -45,8 +45,9 @@ const { isRTL } = I18nManager;
 Pass all four edges from the same window snapshot. Use zero for an unobstructed
 edge. Nested Kimen theme providers inherit the whole snapshot unless they supply
 a complete replacement. On iOS, overlays use React
-Native’s core `SafeAreaView` by default. Passing `safeAreaInsets` uses the host
-insets and avoids that deprecated view. On Android, supplying insets presents
+Native’s core `SafeAreaView` to measure the system insets by default. Passing
+`safeAreaInsets` uses the host snapshot and removes the measurement view. The
+overlay content stays mounted when the inset source changes. On Android, supplying insets presents
 modal windows edge to edge and pads their content within the system bars. Use
 insets relative to the full window. When Android enforces edge-to-edge and the
 host omits insets, Kimen reserves the measured status-bar height with a 24 dp

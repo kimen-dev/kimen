@@ -8,7 +8,7 @@ import { KiFab } from '@kimen/react-native/ki-fab';
 import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
 import { tokens as fabMd } from '@kimen/react-native/theme/material3/ki-fab';
 import { compositeTests } from './composite-support.js';
-import { action, first, hosts, layout, material, styles } from './overlay-support.js';
+import { action, first, hosts, material, reportSystemInsets, styles } from './overlay-support.js';
 
 const { overlayTheme, renderOverlay } = compositeTests([fabBase, fabMd]);
 
@@ -62,11 +62,9 @@ it('S6 S10 S11 S12 S16 S18 S21 S23 keeps a logical fixed edge and token-backed c
     direction: 'rtl',
     increasedContrast: true,
   });
-  const absolute = hosts('View').find(
-    (view) => styles(view).position === 'absolute' && Number(styles(view).bottom) > 20,
-  );
-  expect(absolute && styles(absolute)).toMatchObject({ direction: 'rtl', end: expect.any(Number) });
-  expect(absolute && styles(absolute).bottom).toBeGreaterThan(20);
+  const frame = fixedArea();
+  expect(styles(frame)).toMatchObject({ direction: 'rtl', paddingBottom: 20 });
+  expect(styles(fixedOffset()).marginBottom).toBeGreaterThan(0);
   expect(styles(action('Compose')).backgroundColor).toBeDefined();
   await fireEvent(action('Compose'), 'focus');
   expect(hosts('View').some((view) => styles(view).borderWidth !== undefined)).toBe(true);
@@ -94,6 +92,14 @@ it('S8 S25 S26 S27 S28 routes one safe activation and preserves the accessible l
   }
 });
 
+function fixedOffset() {
+  return first([action('Compose').parent].filter((node) => node !== null));
+}
+
+function fixedArea() {
+  return first([fixedOffset().parent].filter((node) => node !== null));
+}
+
 it.each(['ltr', 'rtl'] as const)(
   'S6 S12 uses the explicit bottom inset and keeps the host end inset in %s',
   async (direction) => {
@@ -102,13 +108,12 @@ it.each(['ltr', 'rtl'] as const)(
       tokens: { 'ki-layout-spacing-zero': 5 },
       safeAreaInsets: { top: 0, bottom: 34, start: 5, end: 44 },
     });
-    const positioned = styles(
-      first(hosts('View').filter((view) => styles(view).position === 'absolute')),
-    );
+    const positioned = styles(fixedArea());
+    const margin = styles(fixedOffset());
     const offset = Number(fabBase.select({})['ki-fab-offset']);
-    expect(positioned).toMatchObject({ direction, position: 'absolute', end: offset });
-    expect(Number(positioned.end) + Number(positioned.paddingEnd ?? 0)).toBe(offset + 44);
-    expect(Number(positioned.bottom) + Number(positioned.paddingBottom ?? 0)).toBe(offset + 20);
+    expect(positioned).toMatchObject({ direction, position: 'absolute' });
+    expect(Number(margin.marginEnd) + Number(positioned.paddingEnd)).toBe(offset + 44);
+    expect(Number(margin.marginBottom) + Number(positioned.paddingBottom)).toBe(offset + 20);
   },
 );
 
@@ -122,39 +127,41 @@ it('S6 S12 reserves Android edge-to-edge system clearance without a host snapsho
     .spyOn(Dimensions, 'get')
     .mockReturnValue({ width: 600, height: 320, scale: 1, fontScale: 1 });
   await renderOverlay(<KiFab label="Compose" position="fixed" />);
-  const position = styles(
-    first(hosts('View').filter((view) => styles(view).position === 'absolute')),
-  );
+  const position = styles(fixedArea());
   expect(position).toMatchObject({ paddingStart: 48, paddingEnd: 48, paddingBottom: 48 });
   const offset = Number(fabBase.select({})['ki-fab-offset']);
-  expect(Number(position.bottom) + Number(position.paddingBottom)).toBe(offset + 48);
+  expect(Number(styles(fixedOffset()).marginBottom) + Number(position.paddingBottom)).toBe(
+    offset + 48,
+  );
 });
 
 it.each(['ltr', 'rtl'] as const)(
   'S6 S12 keeps the system iOS inline area with a bottom override in %s',
   async (direction) => {
     jest.replaceProperty(Platform, 'OS', 'ios');
-    await renderOverlay(<KiFab label="Compose" position="fixed" bottomInset={20} />, { direction });
-    const area = first(hosts('SafeAreaView'));
-    const window = first([area.parent].filter((node) => node !== null));
-    const safe = first(area.children.filter((node) => typeof node !== 'string'));
-    const fab = action('Compose');
-    const positioned = first([fab.parent].filter((node) => node !== null));
+    const fab = <KiFab label="Compose" position="fixed" bottomInset={20} />;
+    const view = await renderOverlay(fab, { direction });
+    const control = action('Compose');
+    const area = fixedArea();
     const offset = Number(fabBase.select({})['ki-fab-offset']);
-    await fireEvent(window, 'layout', layout(600, 320));
-    // The child's layout reports the bounds after the UIKit safe-area padding.
-    await fireEvent(safe, 'layout', {
-      nativeEvent: { layout: { x: 48, y: 10, width: 516, height: 276 } },
+    await reportSystemInsets(600, 320, { top: 10, bottom: 34, start: 48, end: 36 }, direction);
+    expect(styles(area)).toMatchObject({
+      direction,
+      paddingStart: 48,
+      paddingEnd: 36,
+      paddingBottom: 20,
     });
-    expect(positioned.parent).toBe(safe);
-    expect(styles(positioned)).toMatchObject({ end: offset, bottom: offset + 20 - 34 });
-    expect(styles(window).direction).toBe(direction);
+    expect(styles(fixedOffset())).toMatchObject({ marginEnd: offset, marginBottom: offset });
 
-    await fireEvent(window, 'layout', layout(320, 600));
-    await fireEvent(safe, 'layout', {
-      nativeEvent: { layout: { x: 5, y: 24, width: 306, height: 528 } },
-    });
-    expect(action('Compose')).toBe(fab);
-    expect(styles(positioned).bottom).toBe(offset + 20 - 48);
+    const safeAreaInsets = { top: 24, bottom: 48, start: 5, end: 9 };
+    await view.rerender(overlayTheme(fab, { direction, safeAreaInsets }));
+    expect(action('Compose')).toBe(control);
+    expect(fixedArea()).toBe(area);
+    expect(styles(area)).toMatchObject({ paddingStart: 5, paddingEnd: 9, paddingBottom: 20 });
+
+    await view.rerender(overlayTheme(fab, { direction }));
+    await reportSystemInsets(320, 600, { top: 24, bottom: 48, start: 3, end: 7 }, direction);
+    expect(action('Compose')).toBe(control);
+    expect(styles(area)).toMatchObject({ paddingStart: 3, paddingEnd: 7, paddingBottom: 20 });
   },
 );
