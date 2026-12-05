@@ -1900,15 +1900,26 @@ describe('ki-select in a real browser', () => {
     expect(changed).not.toHaveBeenCalled();
   });
 
-  it.each(['auto', 'none'])(
-    'S7 S22 S25 reveals the same highlighted option after insertion with overflow-anchor %s',
-    async (overflowAnchor) => {
+  it.each([
+    { overflowAnchor: 'auto', partiallyVisible: false },
+    { overflowAnchor: 'none', partiallyVisible: false },
+    { overflowAnchor: 'none', partiallyVisible: true },
+  ])(
+    'S7 S22 S25 reveals the same highlighted option after insertion (overflow-anchor: $overflowAnchor, partially visible: $partiallyVisible)',
+    async ({ overflowAnchor, partiallyVisible }) => {
       const { el, form } = await mountForm('value="es"');
       el.style.setProperty('--ki-select-listbox-max-block-size', '120px');
       const control = trigger(el);
       const popup = el.shadowRoot?.querySelector<HTMLElement>('[role="listbox"]');
       if (!popup) throw new Error('missing listbox');
       popup.style.setProperty('overflow-anchor', overflowAnchor);
+      const extra = partiallyVisible
+        ? Array.from({ length: 8 }, (_, index) =>
+            propertyOption(`trailing-${String(index)}`, `Trailing option ${String(index)}`),
+          )
+        : [];
+      el.append(...extra);
+      await expect.poll(() => rows(el).length).toBe(3 + extra.length);
       control.focus();
       await userEvent.keyboard('{ArrowDown}{ArrowDown}');
       const france = rowAt(el, 1);
@@ -1918,12 +1929,20 @@ describe('ki-select in a real browser', () => {
         return Math.max(top - row.top, row.bottom - top - popup.clientHeight);
       };
       await expect.poll(outside).toBeLessThan(1);
+      if (partiallyVisible) {
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const bounds = france.getBoundingClientRect();
+        const top = popup.getBoundingClientRect().top + popup.clientTop;
+        popup.scrollTop += bounds.top - top + bounds.height / 2;
+        expect(france.getBoundingClientRect().top).toBeLessThan(top);
+        expect(france.getBoundingClientRect().bottom).toBeGreaterThan(top);
+      }
       el.prepend(
         ...Array.from({ length: 10 }, (_, index) =>
           propertyOption(`new-${String(index)}`, `New option ${String(index)}`),
         ),
       );
-      await expect.poll(() => rows(el).length).toBe(13);
+      await expect.poll(() => rows(el).length).toBe(13 + extra.length);
       expect(control.getAttribute('aria-activedescendant')).toBe(france.id);
       await expect.poll(outside).toBeLessThan(1);
       await userEvent.keyboard('{Enter}');

@@ -386,7 +386,7 @@ export class KiSelect {
     if (this.revealRosterHighlight) {
       this.revealRosterHighlight = false;
       const active = this.activeRow;
-      if (active && !this.rowFitsScrollport(active)) active.scrollIntoView({ block: 'nearest' });
+      if (active && !this.rowIsVisible(active, 'full')) active.scrollIntoView({ block: 'nearest' });
     }
   }
 
@@ -608,7 +608,7 @@ export class KiSelect {
       return;
     }
     const activeRow = this.activeRow;
-    if (activeRow && this.rowFitsScrollport(activeRow)) this.revealRosterHighlight = true;
+    if (activeRow && this.rowIsVisible(activeRow, 'partial')) this.revealRosterHighlight = true;
     this.mutationObserver?.disconnect();
     this.mutationObserver = new MutationObserver(this.handleSlotChange);
 
@@ -820,12 +820,15 @@ export class KiSelect {
     requestAnimationFrame(() => this.activeRow?.scrollIntoView({ block: 'nearest' }));
   }
 
-  private rowFitsScrollport(row: HTMLElement): boolean {
+  private rowIsVisible(row: HTMLElement, visibility: 'full' | 'partial'): boolean {
     const popup = this.listboxElement;
     if (!popup) return false;
     const top = popup.getBoundingClientRect().top + popup.clientTop;
     const bounds = row.getBoundingClientRect();
-    return bounds.top >= top && bounds.bottom <= top + popup.clientHeight;
+    const bottom = top + popup.clientHeight;
+    return visibility === 'full'
+      ? bounds.top >= top && bounds.bottom <= bottom
+      : bounds.bottom > top && bounds.top < bottom;
   }
 
   private syncValidity(): void {
