@@ -270,7 +270,11 @@ describe('ki-tooltip pointer path in a real browser', () => {
     const triggerRect = trigger.getBoundingClientRect();
     const tooltipRect = requireTooltip(host).getBoundingClientRect();
 
-    expect(tooltipRect.top).toBeGreaterThanOrEqual(0);
+    await expect.element(requireTooltip(host)).toBeVisible();
+    expect(tooltipRect.width).toBeGreaterThan(0);
+    expect(tooltipRect.height).toBeGreaterThan(0);
+    expect(tooltipRect.left).toBeGreaterThanOrEqual(0);
+    expect(tooltipRect.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
     expect(tooltipRect.bottom).toBeLessThanOrEqual(window.innerHeight);
     expect(tooltipRect.top).toBeGreaterThanOrEqual(triggerRect.bottom);
   });

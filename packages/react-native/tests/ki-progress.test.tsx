@@ -67,12 +67,14 @@ it('S3 S6 S9 S15 exposes indeterminate activity without a value and respects red
 
 it('S10 S11 S12 follows the changed scheme, theme and logical direction', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
-  const view = await renderOverlay(<KiProgress label={label} value={40} />);
+  const bar = <KiProgress label={label} value={40} />;
+  const view = await renderOverlay(bar, { scheme: 'light' });
   expect(styles(progress()).direction).toBe('rtl');
-  const color = fill().backgroundColor;
-  await view.rerender(
-    overlayTheme(<KiProgress label={label} value={40} />, { theme: material, scheme: 'dark' }),
-  );
-  expect(fill().backgroundColor).not.toBe(color);
+  const light = fill().backgroundColor;
+  await view.rerender(overlayTheme(bar, { scheme: 'dark' }));
+  const dark = fill().backgroundColor;
+  expect(dark).not.toBe(light);
+  await view.rerender(overlayTheme(bar, { theme: material, scheme: 'dark' }));
+  expect(fill().backgroundColor).not.toBe(dark);
   expect(fill().width).toBe('40%');
 });

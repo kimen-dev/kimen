@@ -1,8 +1,11 @@
-import { render } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { expect } from '@jest/globals';
 import type { ReactElement } from 'react';
 import { KimenThemeProvider } from '@kimen/react-native/theme';
 import type { KimenThemeProviderProps } from '@kimen/react-native/theme';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { first, hosts, paint, styles } from './support.js';
 
 type Groups = NonNullable<KimenThemeProviderProps['groups']>;
 
@@ -24,4 +27,88 @@ export function renderFields(
   options?: Partial<KimenThemeProviderProps>,
 ) {
   return render(fields(view, groups, options));
+}
+
+export const fieldSizes = [
+  ['xs', 6],
+  ['sm', 8],
+  ['md', 10],
+  ['lg', 12],
+  ['xl', 14],
+] as const;
+
+type FieldAppearance = 'default' | 'outlined' | 'filled';
+type FieldFixture = (appearance: FieldAppearance) => ReactElement;
+
+function fieldShell() {
+  return styles(first(hosts('View').filter((node) => styles(node).borderRadius !== undefined)));
+}
+
+function corners(style: ReturnType<typeof styles>) {
+  const { borderRadius, borderBottomStartRadius, borderBottomEndRadius } = style;
+  return [
+    style.borderTopStartRadius ?? borderRadius,
+    style.borderTopEndRadius ?? borderRadius,
+    borderBottomStartRadius ?? borderRadius,
+    borderBottomEndRadius ?? borderRadius,
+  ];
+}
+
+function edges(style: ReturnType<typeof styles>) {
+  return [
+    style.borderTopWidth,
+    style.borderStartWidth,
+    style.borderEndWidth,
+    style.borderBottomWidth,
+  ];
+}
+
+export async function expectOnmarsFieldGeometry(
+  field: FieldFixture,
+  groups: Groups,
+  radius: number,
+) {
+  const settings = { scheme: 'light' } as const;
+  const view = await renderFields(field('default'), groups, settings);
+  const reference = fieldShell();
+  expect(corners(reference)).toEqual([radius, radius, radius, radius]);
+
+  await view.rerender(fields(field('outlined'), groups, settings));
+  expect(corners(fieldShell())).toEqual(corners(reference));
+  expect(edges(fieldShell())).toEqual(edges(reference));
+
+  await view.rerender(fields(field('filled'), groups, settings));
+  const resting = fieldShell();
+  expect(corners(resting)).toEqual(corners(reference));
+  expect(edges(resting)).toEqual(edges(reference));
+  expect(resting.outlineWidth).toBeUndefined();
+
+  await fireEvent(screen.getByLabelText('Geometry'), 'focus');
+  const focused = fieldShell();
+  expect(corners(focused)).toEqual(corners(reference));
+  expect(edges(focused)).toEqual(edges(resting));
+  expect(paint(focused.borderBottomColor ?? focused.borderColor)).toBe(
+    paint(resting.borderBottomColor ?? resting.borderColor),
+  );
+  expect(focused.outlineWidth).toBeGreaterThan(0);
+  expect(focused.outlineOffset).toBeGreaterThan(0);
+}
+
+export async function expectMaterialFieldGeometry(field: FieldFixture, groups: Groups) {
+  const settings = { scheme: 'light', theme: material } as const;
+  const view = await renderFields(field('outlined'), groups, settings);
+  expect(corners(fieldShell())).toEqual([8, 8, 8, 8]);
+  expect(edges(fieldShell())).toEqual([1, 1, 1, 1]);
+
+  await view.rerender(fields(field('filled'), groups, settings));
+  const resting = fieldShell();
+  expect(corners(resting)).toEqual([4, 4, 0, 0]);
+  expect(edges(resting)).toEqual([0, 0, 0, 1]);
+
+  await fireEvent(screen.getByLabelText('Geometry'), 'focus');
+  const focused = fieldShell();
+  expect(corners(focused)).toEqual([4, 4, 0, 0]);
+  expect(edges(focused)).toEqual([0, 0, 0, 2]);
+  expect(paint(focused.borderBottomColor)).toBe(paint(focused.outlineColor));
+  expect(paint(focused.borderBottomColor)).not.toBe(paint(resting.borderColor));
 }

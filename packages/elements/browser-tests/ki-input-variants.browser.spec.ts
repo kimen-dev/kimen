@@ -31,6 +31,7 @@ type TextField = HTMLElement & {
 const tags = ['ki-input', 'ki-textarea'] as const;
 const appearances = ['outlined', 'filled'] as const;
 const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
+const onmarsRadii = { xs: '6px', sm: '8px', md: '10px', lg: '12px', xl: '14px' } as const;
 const geometryCases = [
   { tag: 'ki-input', control: 'input', onmarsId: 'S30', materialId: 'S31', invalidId: 'S32' },
   { tag: 'ki-textarea', control: 'textarea', onmarsId: 'S26', materialId: 'S27', invalidId: 'S28' },
@@ -136,7 +137,7 @@ it.for(tags)('S1 keeps labels above the fields and paints each appearance on %s'
 });
 
 for (const { tag, control, onmarsId, materialId, invalidId } of geometryCases) {
-  it(`${onmarsId} uses the default field's radius at every size with no focus indicator on ${tag}`, async () => {
+  it(`${onmarsId} uses the default field's radius at every size with a focus ring and unchanged bottom edge on ${tag}`, async () => {
     const fixture = await mount(
       sizes
         .flatMap((size) =>
@@ -151,7 +152,7 @@ for (const { tag, control, onmarsId, materialId, invalidId } of geometryCases) {
     for (const size of sizes) {
       const reference = fieldOf(fixture, `default ${size}`).field;
       const corners = cornersOf(reference);
-      expect(Number.parseFloat(corners[0] ?? '')).toBeGreaterThan(0);
+      expect(corners).toEqual(Array(4).fill(onmarsRadii[size]));
       for (const appearance of appearances) {
         const { host, field } = fieldOf(fixture, `${appearance} ${size}`);
         expect(cornersOf(field)).toEqual(corners);
@@ -166,6 +167,8 @@ for (const { tag, control, onmarsId, materialId, invalidId } of geometryCases) {
 
         part(host, control).focus();
         expect(ringOf(field).outlineStyle).toBe('solid');
+        expect(parseFloat(ringOf(field).outlineWidth)).toBeGreaterThan(0);
+        expect(cornersOf(field)).toEqual(corners);
         expect(bottomEdge(style)).toEqual(bottom);
         part(host, control).blur();
       }
@@ -205,8 +208,16 @@ for (const { tag, control, onmarsId, materialId, invalidId } of geometryCases) {
         style.borderBlockEndWidth,
       ]).toEqual(['0px', '0px', '0px', '1px']);
 
+      const restIndicator = colorChannels(style.borderBlockEndColor);
       part(host, control).focus();
+      expect(cornersOf(field)).toEqual(['4px', '4px', '0px', '0px']);
+      expect(
+        edgesOf(style)
+          .slice(0, 3)
+          .map(([width]) => width),
+      ).toEqual(['0px', '0px', '0px']);
       expect(style.borderBlockEndWidth).toBe('2px');
+      expect(colorChannels(style.borderBlockEndColor)).not.toEqual(restIndicator);
       expect(colorChannels(style.borderBlockEndColor)).toEqual(
         colorChannels(ringOf(field).outlineColor),
       );

@@ -414,15 +414,21 @@ describe('ki-progress in a real browser', () => {
     document.documentElement.setAttribute('dir', 'rtl');
     const el = await mount({ label: 'Uploading report.pdf', value: '40', max: '100' });
 
-    // The transformed full-width fill: the VISIBLE segment (intersection
-    // with the clipping track) anchors at the physical right edge.
-    const trackRect = track(el).getBoundingClientRect();
-    const indicatorRect = indicator(el).getBoundingClientRect();
-    const visibleStart = Math.max(trackRect.left, indicatorRect.left);
-    const visibleEnd = Math.min(trackRect.right, indicatorRect.right);
-    expect(visibleEnd).toBeCloseTo(trackRect.right, 1);
-    expect(visibleStart).toBeGreaterThan(trackRect.left);
-    expect((visibleEnd - visibleStart) / trackRect.width).toBeCloseTo(0.4, 1);
+    const visibleFill = () => {
+      const rail = track(el).getBoundingClientRect();
+      const fill = indicator(el).getBoundingClientRect();
+      return [
+        (Math.max(rail.left, fill.left) - rail.left) / rail.width,
+        (Math.min(rail.right, fill.right) - rail.left) / rail.width,
+      ];
+    };
+    await expect.poll(visibleFill).toEqual([expect.closeTo(0.6, 2), expect.closeTo(1, 2)]);
+    expect(getComputedStyle(track(el)).overflowX).toBe('hidden');
+    expect(partColor(indicator(el))).not.toBe(partColor(track(el)));
+
+    document.documentElement.setAttribute('dir', 'ltr');
+
+    await expect.poll(visibleFill).toEqual([expect.closeTo(0, 2), expect.closeTo(0.4, 2)]);
   });
 
   it('S5 renders an unrecognized shape with default linear metrics', async () => {

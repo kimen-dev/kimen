@@ -39,14 +39,14 @@ afterAll(() => {
   style.remove();
 });
 
-async function mount(content = 'Open incidents', attributes = '') {
+async function mount(content = 'Open incidents', attributes = '', triggerLabel = 'Filters') {
   fixture.innerHTML = `
-    <ki-button id="filters" type="button" variant="secondary">Filters</ki-button>
+    <ki-button id="filters" type="button" variant="secondary">${triggerLabel}</ki-button>
     <ki-popover data-testid="test-popover" for="filters" label="Incident filters" ${attributes}>${content}</ki-popover>
     <button type="button" tabindex="0">Next</button>
   `;
   const popover = required(fixture, 'ki-popover') as HTMLElement & { open: boolean };
-  const trigger = page.getByRole('button', { name: 'Filters' });
+  const trigger = page.getByRole('button', { name: triggerLabel });
   await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
   return { popover, trigger };
 }
@@ -113,13 +113,36 @@ it('S2 dismisses on an outside click', async () => {
   expect(closed).toHaveBeenCalledTimes(1);
 });
 
-it('S3 focuses a wrapped control on keyboard opening', async () => {
+it('S3 Enter moves focus into the visible filters and typing reaches Search', async () => {
   const { trigger } = await mount(search);
-
+  const field = page.getByRole('textbox', { name: 'Search' });
+  await expect.element(surface()).not.toBeVisible();
   trigger.element().focus();
+
   await userEvent.keyboard('{Enter}');
 
+  await expect.element(dialog()).toBeVisible();
+  await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect.element(field).toHaveFocus();
+  await userEvent.keyboard('{End}x');
+  await expect.element(field).toHaveValue('status:openx');
+});
+
+it('S4 Escape closes keyboard-opened filters and returns focus to their trigger', async () => {
+  const { popover, trigger } = await mount(search);
+  const closed = vi.fn();
+  popover.addEventListener('ki-close', closed);
+  trigger.element().focus();
+  await userEvent.keyboard('{Enter}');
   await expect.element(page.getByRole('textbox', { name: 'Search' })).toHaveFocus();
+
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(surface()).not.toBeVisible();
+  await expectTriggerFocused(trigger.element());
+  await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
+  expect(popover.open).toBe(false);
+  expect(closed).toHaveBeenCalledTimes(1);
 });
 
 it('S4 Escape restores trigger focus even after application-driven opening', async () => {
@@ -158,15 +181,19 @@ it('S6 exposes the named non-modal dialog and passes axe', async () => {
   await expectAccessible(fixture);
 });
 
-it('S7 updates a persistent status region and retains keyboard focus', async () => {
-  const { trigger } = await mount('Logs are kept for 30 days.', 'kind="toggletip"');
+it('S7 Space announces the toggletip in the existing status region and retains focus', async () => {
+  const text = 'Logs are kept for 30 days.';
+  const { trigger } = await mount(text, 'kind="toggletip"', 'About retention');
   const status = page.getByTestId('test-popover').getByRole('status');
-  await expect.element(status).toHaveTextContent('');
+  const liveRegion = status.element();
+  await expect.element(status).toBeEmptyDOMElement();
   trigger.element().focus();
 
   await userEvent.keyboard(' ');
 
-  await expect.element(status).toHaveTextContent('Logs are kept for 30 days.');
+  await expect.element(surface()).toBeVisible();
+  await expect.element(status).toHaveTextContent(text);
+  expect(status.element()).toBe(liveRegion);
   await expectTriggerFocused(trigger.element());
   await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');
 });
@@ -262,18 +289,27 @@ it('S12 lets the slotted form submit its own data', async () => {
   expect(submit).toHaveReturnedWith([['search', 'status:open']]);
 });
 
-it('S13 a second pointer activation closes the same popover', async () => {
+it('S13 reactivating the trigger closes the filters and notifies the page once', async () => {
   const { popover, trigger } = await mount(search);
   const closed = vi.fn();
-  popover.addEventListener('ki-close', closed);
-  await trigger.click();
-  await expect.element(dialog()).toBeVisible();
+  fixture.addEventListener('ki-close', closed);
+  try {
+    await trigger.click();
+    await expect.element(dialog()).toBeVisible();
+    await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(closed).not.toHaveBeenCalled();
 
-  await trigger.click();
+    await trigger.click();
 
-  await expect.element(surface()).not.toBeVisible();
-  await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
-  expect(closed).toHaveBeenCalledTimes(1);
+    await expect.element(surface()).not.toBeVisible();
+    await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(popover.open).toBe(false);
+    expect(closed).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ target: popover, bubbles: true }),
+    );
+  } finally {
+    fixture.removeEventListener('ki-close', closed);
+  }
 });
 
 it('lets the higher surface own dismissal and keeps the lower surface usable', async () => {

@@ -121,18 +121,24 @@ it('S21 S22 S36 S37 S38 S39 omits empty icon space and replaces the tone glyph w
 
 it('S13 S14 S15 S31 S32 S34 follows the current theme and direction and keeps its token shadow', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
-  const view = await renderOverlay(<KiAlert tone="warning">{message}</KiAlert>);
-  const color = styles(card()).backgroundColor;
+  const alert = <KiAlert tone="warning">{message}</KiAlert>;
+  const view = await renderOverlay(alert, { scheme: 'light' });
+  const light = styles(card()).backgroundColor;
   expect(hosts('View').some((node) => styles(node).direction === 'rtl')).toBe(true);
+  await view.rerender(overlayTheme(alert, { scheme: 'dark' }));
+  const dark = styles(card()).backgroundColor;
+  expect(dark).not.toBe(light);
+  await view.rerender(overlayTheme(alert, { theme: material, scheme: 'dark' }));
+  expect(styles(card()).backgroundColor).not.toBe(dark);
+  expect(styles(card()).boxShadow).toBeDefined();
+  expect(paint(styles(card()).backgroundColor)).toBeDefined();
+
   await view.rerender(
-    overlayTheme(<KiAlert tone="warning">{message}</KiAlert>, {
+    overlayTheme(alert, {
       theme: material,
       scheme: 'dark',
       tokens: { 'ki-alert-shell-padding': 0 },
     }),
   );
-  expect(styles(card()).backgroundColor).not.toBe(color);
-  expect(styles(card()).boxShadow).toBeDefined();
-  expect(paint(styles(card()).backgroundColor)).toBeDefined();
   expect(hosts('View').some((node) => styles(node).padding === 0)).toBe(true);
 });

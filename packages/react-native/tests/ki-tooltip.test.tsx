@@ -86,16 +86,22 @@ it('S13 omits blank hints and describes only direct text for a rich tooltip', as
 it('S3 S9 S10 S11 S14 S17 uses the default placement and recent measurement in the current theme and direction', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   measureFrames([30, 200, 36, 24]);
-  const view = await renderOverlay(tooltip({ placement: 'unknown' as 'top' }));
+  const hint = tooltip({ placement: 'unknown' as 'top' });
+  const view = await renderOverlay(hint, { scheme: 'light' });
   await fireEvent(action('Graph'), 'longPress', { defaultPrevented: false });
   await fireEvent(preview(), 'layout', layout(56, 20));
-  const color = styles(preview()).backgroundColor;
+  const light = styles(preview()).backgroundColor;
   expect(Number(styles(preview()).top)).toBeLessThan(0);
   expect(styles(preview()).opacity).toBe(1);
+  await view.rerender(overlayTheme(hint, { scheme: 'dark' }));
+  const dark = styles(preview()).backgroundColor;
+  expect(dark).not.toBe(light);
+  await view.rerender(overlayTheme(hint, { theme: material, scheme: 'dark' }));
+  expect(styles(preview()).backgroundColor).not.toBe(dark);
+
   await view.rerender(
     overlayTheme(tooltip({ placement: 'end' }), { theme: material, scheme: 'dark' }),
   );
-  expect(styles(preview()).backgroundColor).not.toBe(color);
   expect(styles(preview()).start).toBeDefined();
   expect(styles(preview()).opacity).toBe(1);
 });

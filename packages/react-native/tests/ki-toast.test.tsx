@@ -179,8 +179,13 @@ it('S1 S2 S13 S35 S36 S40 S41 changes only the glyph by tone and follows the acc
   expect(hosts('RNSVGPath')[0]?.props.fill).not.toEqual(neutral);
   await view.rerender(overlayTheme(toast({ tone: 'unspecified' })));
   expect(hosts('RNSVGPath')[0]?.props.fill).toEqual(neutral);
+  await view.rerender(overlayTheme(toast(), { scheme: 'light' }));
+  const light = styles(surface()).backgroundColor;
+  await view.rerender(overlayTheme(toast(), { scheme: 'dark' }));
+  const dark = styles(surface()).backgroundColor;
+  expect(dark).not.toBe(light);
   await view.rerender(overlayTheme(toast(), { theme: material, scheme: 'dark' }));
-  expect(styles(surface()).backgroundColor).not.toBe(bg);
+  expect(styles(surface()).backgroundColor).not.toBe(dark);
   expect(styles(surface()).borderWidth).toBeGreaterThan(0);
   expect(styles(surface()).boxShadow).toBeDefined();
   expect(animation).not.toHaveBeenCalled();
