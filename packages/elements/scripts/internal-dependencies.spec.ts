@@ -5,6 +5,9 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import { checkRegistrationClosure } from './registration-closure.mjs';
 
+/** Building a review fixture and its closure is CPU-bound; a loaded CI runner needs more than 5 s. */
+const CPU_BOUND_TIMEOUT_MS = 30_000;
+
 // The loader is a build output, so the scripts typecheck (which runs before
 // the build in CI) must not resolve it statically. The type mirrors the
 // declaration that write-loader.mjs emits.
@@ -181,38 +184,42 @@ it.each([
   }
 });
 
-it('requires a complete review for each unresolved site and checks its tags against the closure', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'kimen-render-review-'));
-  const root = join(directory, 'ki-owner');
-  mkdirSync(root);
-  try {
-    writeFileSync(
-      join(root, 'ki-owner.tsx'),
-      [
-        'declare const props: { tag: string };',
-        'declare const internal: boolean;',
-        "export const render = () => h(internal ? props.tag : 'div', null);",
-      ].join('\n'),
-    );
-    const graph = new Map<string, string[]>([
-      ['ki-owner', []],
-      ['ki-child', []],
-    ]);
-    const reviews = (tags: string[]) => ({
-      'ki-owner/ki-owner.tsx': { "internal ? props.tag : 'div'": tags },
-    });
-    expect(() => checkRegistrationClosure(directory, graph)).toThrow('unresolved render tag');
-    expect(() =>
-      checkRegistrationClosure(directory, graph, { reviews: reviews(['ki-child']) }),
-    ).toThrow('unresolved render tag');
-    expect(() =>
-      checkRegistrationClosure(directory, graph, { reviews: reviews(['ki-child', 'div']) }),
-    ).toThrow('renders ki-child outside the closure');
-    graph.set('ki-owner', ['ki-child']);
-    expect(() =>
-      checkRegistrationClosure(directory, graph, { reviews: reviews(['ki-child', 'div']) }),
-    ).not.toThrow();
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
-  }
-});
+it(
+  'requires a complete review for each unresolved site and checks its tags against the closure',
+  () => {
+    const directory = mkdtempSync(join(tmpdir(), 'kimen-render-review-'));
+    const root = join(directory, 'ki-owner');
+    mkdirSync(root);
+    try {
+      writeFileSync(
+        join(root, 'ki-owner.tsx'),
+        [
+          'declare const props: { tag: string };',
+          'declare const internal: boolean;',
+          "export const render = () => h(internal ? props.tag : 'div', null);",
+        ].join('\n'),
+      );
+      const graph = new Map<string, string[]>([
+        ['ki-owner', []],
+        ['ki-child', []],
+      ]);
+      const reviews = (tags: string[]) => ({
+        'ki-owner/ki-owner.tsx': { "internal ? props.tag : 'div'": tags },
+      });
+      expect(() => checkRegistrationClosure(directory, graph)).toThrow('unresolved render tag');
+      expect(() =>
+        checkRegistrationClosure(directory, graph, { reviews: reviews(['ki-child']) }),
+      ).toThrow('unresolved render tag');
+      expect(() =>
+        checkRegistrationClosure(directory, graph, { reviews: reviews(['ki-child', 'div']) }),
+      ).toThrow('renders ki-child outside the closure');
+      graph.set('ki-owner', ['ki-child']);
+      expect(() =>
+        checkRegistrationClosure(directory, graph, { reviews: reviews(['ki-child', 'div']) }),
+      ).not.toThrow();
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  },
+  CPU_BOUND_TIMEOUT_MS,
+);

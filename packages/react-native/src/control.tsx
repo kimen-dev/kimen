@@ -36,16 +36,21 @@ export function useSelection(
   selected: boolean,
   toggle: boolean,
   onKiChange: KiButtonProps['onKiChange'],
+  controlled = false,
+  onKiActivate?: KiButtonProps['onKiActivate'],
 ): { selected: boolean; activate: () => void } {
   const [value, setValue] = useState(selected);
   useEffect(() => {
     setValue(selected);
-  }, [selected]);
+  }, [selected, controlled]);
+  const current = controlled ? selected : value;
   return {
-    selected: toggle && value,
+    selected: toggle && current,
     activate: () => {
       if (!toggle) return;
-      const next = !value;
+      const next = !current;
+      onKiActivate?.({ current, proposed: next });
+      if (controlled) return;
       setValue(next);
       onKiChange?.({ selected: next });
     },
