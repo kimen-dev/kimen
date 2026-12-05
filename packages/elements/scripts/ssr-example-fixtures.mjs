@@ -4,6 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { exampleCodeBlocks } from '../browser-tests/doc-example-markdown.ts';
 import { browserFixtures } from './ssr-fixtures.ts';
 
+// The full Node sweep took 299 seconds locally. Budget for twice the
+// three-times-slower CI estimate, plus two minutes of headroom.
+export const SSR_MATRIX_TIMEOUT = 1_920_000;
+
 const workspace = fileURLToPath(new URL('../../../', import.meta.url));
 const documentation = [
   'packages/elements/src/components/*/usage/examples.md',

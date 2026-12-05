@@ -1,7 +1,10 @@
 // @spec:309-web-ssr-progressive-enhancement
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { assertSsrMatrix } from '../../elements/scripts/ssr-example-acceptance.mjs';
+import {
+  assertSsrMatrix,
+  SSR_MATRIX_TIMEOUT,
+} from '../../elements/scripts/ssr-example-acceptance.mjs';
 import { inProcessNext } from './fixtures/next/in-process.mjs';
 
 test('S18: the compiled App Router page renders the open sources and citation', async () => {
@@ -25,7 +28,7 @@ test('S18: the compiled App Router page renders the open sources and citation', 
 });
 
 test('S14, S18: the transpiled route passes every documented example and metadata state', {
-  timeout: 300_000,
+  timeout: SSR_MATRIX_TIMEOUT,
 }, async (t) => {
   const fixture = process.env.KIMEN_NEXT_FIXTURE;
   assert.ok(fixture, 'Build the Next fixture before running the in-process request');

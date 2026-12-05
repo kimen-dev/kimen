@@ -18,6 +18,8 @@ import {
   stateExamples,
 } from './ssr-example-states.mjs';
 
+export { SSR_MATRIX_TIMEOUT } from './ssr-example-fixtures.mjs';
+
 // Load the generated inventory at test runtime. The catalog build depends on Elements.
 const catalogSource = new URL('../../catalog/src/generated/catalog-structure.ts', import.meta.url);
 const { catalogStructure } = await import(catalogSource.href);
