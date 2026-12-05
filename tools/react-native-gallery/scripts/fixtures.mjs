@@ -66,7 +66,7 @@ function portableContracts(tags, native) {
   );
 }
 
-function literal(type, value) {
+function literal(type, value, parsers) {
   if (!type) return undefined;
   if (ts.isUnionTypeNode(type)) {
     // Prefer a concrete type to a string escape hatch (e.g. number | string).
@@ -75,12 +75,14 @@ function literal(type, value) {
         Number(a.kind === ts.SyntaxKind.StringKeyword) -
         Number(b.kind === ts.SyntaxKind.StringKeyword),
     )) {
-      const match = literal(item, value);
+      const match = literal(item, value, parsers);
       if (match !== undefined) return match;
     }
   }
   if (ts.isLiteralTypeNode(type) && ts.isStringLiteral(type.literal) && type.literal.text === value)
     return value;
+  if (ts.isTypeReferenceNode(type) && type.typeName.getText() === 'Intl.NumberFormatOptions')
+    return parsers.readNumberFormat(value);
   if (ts.isArrayTypeNode(type) && type.elementType.kind === ts.SyntaxKind.StringKeyword) {
     try {
       const items = JSON.parse(value);
@@ -92,8 +94,7 @@ function literal(type, value) {
   if (type.kind === ts.SyntaxKind.StringKeyword) return value;
   if (type.kind === ts.SyntaxKind.BooleanKeyword && ['', 'true', 'false'].includes(value))
     return value !== 'false';
-  if (type.kind === ts.SyntaxKind.NumberKeyword && value.trim() && Number.isFinite(Number(value)))
-    return Number(value);
+  if (type.kind === ts.SyntaxKind.NumberKeyword) return parsers.readNumberAttribute(value);
   return undefined;
 }
 
@@ -238,7 +239,7 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
         name === 'aria-label' && contract.has('accessibilityLabel')
           ? 'accessibilityLabel'
           : camel(name);
-      const parsed = literal(contract.get(prop)?.type, value);
+      const parsed = literal(contract.get(prop)?.type, value, chartData);
       if (parsed !== undefined) props[prop] = parsed;
     }
     if (deprecatedVariants.has(tag) && props.variant === 'tertiary') props.variant = 'secondary';
@@ -335,6 +336,7 @@ export async function collectFixtures(manifest, native, elements) {
           (file, index) => `import * as fixture${index} from ${JSON.stringify(file)};`,
         ),
         `export * from ${JSON.stringify(join(elements, 'src/components/ki-chart/chart-example.ts'))};`,
+        `export { readNumberAttribute, readNumberFormat } from ${JSON.stringify(join(elements, 'src/components/ki-number-input/ki-number-input.numeric.ts'))};`,
         `export const fixtures = [${sources.map((_, index) => `fixture${index}`).join(', ')}];`,
       ].join('\n'),
       resolveDir: elements,

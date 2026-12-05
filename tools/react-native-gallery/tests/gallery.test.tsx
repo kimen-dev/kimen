@@ -576,6 +576,18 @@ it('S1 keeps an edit in the initially empty Tickets field and lets it be cleared
   expect(field()).toHaveDisplayValue('');
 });
 
+it('S1 preserves the authored Discount percentage before and after editing', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-number-input');
+  await advanceExamples(2);
+  const field = () => screen.getByLabelText('Discount');
+  expect(field()).toHaveDisplayValue('12.5%');
+  await fireEvent(field(), 'focus');
+  await fireEvent.changeText(field(), '25');
+  await fireEvent(field(), 'blur');
+  expect(field()).toHaveDisplayValue('25%');
+});
+
 async function advanceExamples(count: number) {
   for (let index = 0; index < count; index += 1)
     await fireEvent.press(screen.getByRole('button', { name: copy.next }));
