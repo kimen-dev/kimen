@@ -92,8 +92,15 @@ for engine in "${engines[@]}"; do
       not_run "Packed consumer $engine" "$engine launch"
       continue
     fi
+    mcp_blocked=0
+    if [ "$engine" = chromium ] &&
+       ! run_check 'MCP export preflight' "$candidate/prerequisites-mcp-export.log" \
+         bash scripts/gates/check-release-prerequisites.sh mcp-export; then
+      mcp_blocked=1
+      not_run 'MCP export browser suite' 'sandboxed Chromium launch'
+    fi
     run_check "Browser suite $engine" "$candidate/browser-$engine.log" \
-      env KIMEN_BROWSER_SHARD=1/1 KIMEN_GATE_EVIDENCE_READY=0 \
+      env KIMEN_BROWSER_SHARD=1/1 KIMEN_GATE_EVIDENCE_READY=0 KIMEN_LOCAL_MCP_BLOCKED="$mcp_blocked" \
       KIMEN_GATE_EVIDENCE_FILE="$candidate/browser-$engine.tsv" bash scripts/gates/gates-browser.sh "$engine" || :
   fi
   if [ -n "$digest" ]; then

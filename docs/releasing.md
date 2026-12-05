@@ -165,7 +165,9 @@ as not run. Each failed probe blocks only that engine's suites and consumers.
 Packing and the Node consumers use the workspace output independently. Visual
 comparisons use the Linux baselines. Its summary is **local audit — not release evidence**. On Linux,
 the release workflow prepares a per-executable AppArmor profile for sandboxed
-Chromium. If the local probe reports a namespace restriction, set
+Chromium for MCP export. The local MCP probe checks that capability separately.
+Ordinary Chromium suites and packed consumers still run when sandboxed MCP
+export is unavailable. If that probe reports a namespace restriction, set
 `PLAYWRIGHT_BROWSERS_PATH` to the installed cache and run the workflow's
 `bash scripts/gates/allow-chromium-userns.sh` preparation on the intended host.
 

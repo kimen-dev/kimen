@@ -37,14 +37,18 @@ test('S6 local preflight launches all engines and reports each unavailable brows
       export function loadElementsPlaywright() {
         const stub = { executablePath: () => ${JSON.stringify(chromium)} };
         return {
-          chromium: { ...stub, launch: (options) => ({
+          chromium: { ...stub, launch: (options) => {
+            if (options.chromiumSandbox && process.env.FIXTURE_NO_USERNS) {
+              throw new Error('fixture Chromium user namespaces unavailable');
+            }
+            return {
             newPage: async () => ({ goto: async (url) => {
               appendFileSync(${JSON.stringify(launch)}, JSON.stringify({ options, url }));
             } }),
             close: async () => {
               if (process.env.FIXTURE_CLOSE_FAILED) throw new Error('fixture Chromium exited before closing');
             },
-          }) },
+          }; } },
           firefox: { ...stub, launch: async () => { throw new Error('fixture Firefox missing library'); } },
           webkit: { ...stub, launch: async () => { throw new Error('fixture WebKit missing library'); } },
         };
@@ -68,8 +72,35 @@ test('S6 local preflight launches all engines and reports each unavailable brows
   assert.match(result.stderr, /webkit: not run.*fixture WebKit missing library/u);
   const { options, url } = JSON.parse(await readFile(launch, 'utf8'));
   assert.equal(options.executablePath, await realpath(chromium));
-  assert.equal(options.chromiumSandbox, true);
+  assert.equal(options.chromiumSandbox, undefined);
   assert.match(url, /^data:text\/html/u);
+  const launchEnv = {
+    ...process.env,
+    PATH: `${bin}${delimiter}${process.env.PATH}`,
+    FIXTURE_NO_USERNS: '1',
+  };
+  const supported = spawnSync(
+    'bash',
+    ['scripts/gates/check-release-prerequisites.sh', 'chromium'],
+    {
+      cwd: fixture,
+      env: launchEnv,
+      encoding: 'utf8',
+    },
+  );
+  assert.equal(supported.status, 0, supported.stderr);
+  assert.match(supported.stdout, /chromium: launched/u);
+  const unsupported = spawnSync(
+    'bash',
+    ['scripts/gates/check-release-prerequisites.sh', 'mcp-export'],
+    {
+      cwd: fixture,
+      env: launchEnv,
+      encoding: 'utf8',
+    },
+  );
+  assert.equal(unsupported.status, 1, unsupported.stderr);
+  assert.match(unsupported.stderr, /mcp-export: not run.*user namespaces unavailable/u);
   const failedClose = spawnSync('bash', ['scripts/gates/check-release-prerequisites.sh'], {
     cwd: fixture,
     env: {

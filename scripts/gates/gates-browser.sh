@@ -291,7 +291,11 @@ fi
 if selected mcp-server; then
   # The dedicated Chromium config is outside Core's Node test collection.
   # Require the prepared executable here so a skipped browser cannot go green.
-  if [ "$require_execution" = true ]; then
+  if [ "${KIMEN_LOCAL_BROWSER_AUDIT:-}" = 1 ] && [ "${KIMEN_LOCAL_MCP_BLOCKED:-}" = 1 ]; then
+    record_browser_evidence "test-browser-mcp-server:$ENGINE" not-run
+    echo "── BROWSER[$ENGINE] MCP export: not run (blocked by sandboxed Chromium launch)"
+    browser_status=1
+  elif [ "$require_execution" = true ]; then
     KIMEN_REQUIRE_ANIMATION_BROWSER=1 KIMEN_SKIP_ANIMATION_BROWSER=0 KIMEN_CHROMIUM_PATH="$BROWSER_EXECUTABLE" \
       run_vitest_gate "test-browser-mcp-server:$ENGINE" @kimen/mcp-server:test-browser
   else

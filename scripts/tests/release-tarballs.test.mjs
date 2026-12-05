@@ -219,6 +219,34 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
       .map((line) => JSON.parse(line)[0]),
     ['smoke', 'chromium', 'firefox'],
   );
+  await writeFile(
+    join(gates, 'check-release-prerequisites.sh'),
+    'if [ "$1" = mcp-export ]; then echo "fixture sandbox unavailable" >&2; exit 1; fi\n',
+  );
+  await writeFile(
+    join(gates, 'gates-browser.sh'),
+    'echo "$1 ${KIMEN_LOCAL_MCP_BLOCKED:-0}" >>"$FIXTURE_SUITES"\n',
+  );
+  await writeFile(suites, '');
+  await writeFile(calls, '');
+  const sandboxBlocked = spawnSync(
+    'bash',
+    ['scripts/gates/gates-tarballs.sh', '--audit', join(checkout, 'release-mcp-blocked'), cache],
+    { ...options, env: { ...options.env, FIXTURE_SUITES: suites } },
+  );
+  assert.equal(sandboxBlocked.status, 1, sandboxBlocked.stdout + sandboxBlocked.stderr);
+  assert.match(sandboxBlocked.stdout, /fixture sandbox unavailable/u);
+  assert.match(sandboxBlocked.stdout, /Packed consumer chromium exit 0/u);
+  assert.deepEqual((await readFile(suites, 'utf8')).trim().split('\n'), [
+    'chromium 1',
+    'firefox 0',
+    'webkit 0',
+  ]);
+  await writeFile(
+    join(gates, 'check-release-prerequisites.sh'),
+    'if [ "$1" = webkit ]; then echo "fixture WebKit missing library" >&2; exit 1; fi\n',
+  );
+
   const mixed = spawnSync(
     'bash',
     ['scripts/gates/gates-tarballs.sh', '--audit', join(checkout, 'release-mixed'), cache],
