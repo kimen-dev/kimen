@@ -25,13 +25,24 @@ export function verifyBrowserDiscovery(modules, requireSsr = false, specificatio
     const tests = Array.from(module.children.allTests());
     const executed = tests.filter((test) => ['passed', 'failed'].includes(test.result().state));
     const file = module.relativeModuleId;
+    if (!tests.length) failures.push(`${file} registered zero tests`);
     files.set(file, executed);
     projects.set(module.project, (projects.get(module.project) ?? 0) + executed.length);
-    // Browser capability checks may skip on certain engines. SSR has no such skips.
-    if (requireSsr || file.startsWith('browser-tests/ssr-')) {
-      for (const test of tests) {
-        if (!executed.includes(test)) failures.push(`${file} did not execute "${test.name}"`);
+    const strict = requireSsr || file.startsWith('browser-tests/ssr-');
+    // Ordinary suites have engine-specific capability tests. A runtime skip
+    // may count only once its callback starts. SSR scenarios require a result.
+    const expected = strict
+      ? tests
+      : tests.filter((test) => ['run', 'only'].includes(test.options?.mode));
+    for (const test of expected) {
+      if (!executed.includes(test) && (strict || !test.attempts?.().length)) {
+        failures.push(`${file} did not execute "${test.name}"`);
       }
+    }
+  }
+  for (const { moduleId, project } of specifications) {
+    if (!modules.some((module) => module.moduleId === moduleId && module.project === project)) {
+      failures.push(`${moduleId} did not collect any tests`);
     }
   }
   if (!projects.size || [...projects.values()].some((count) => count === 0)) {

@@ -825,6 +825,39 @@ test('S14 a green runner without executed acceptance tests fails discovery', asy
   );
 });
 
+test('a browser file must finish the scenarios it registered for execution', async () => {
+  const { verifyBrowserDiscovery } = await import('../lib/required-browser-tests.mjs');
+  const project = {};
+  const run = { name: 'performed', options: { mode: 'run' }, result: () => ({ state: 'passed' }) };
+  const lost = {
+    name: 'never reached',
+    options: { mode: 'run' },
+    result: () => ({ state: 'pending' }),
+  };
+  const module = {
+    project,
+    moduleId: '/browser-tests/controls.ts',
+    relativeModuleId: 'browser-tests/controls.ts',
+    children: { allTests: () => [run, lost] },
+  };
+  assert.match(verifyBrowserDiscovery([module]), /never reached/u);
+  assert.match(
+    verifyBrowserDiscovery([module, { ...module, children: { allTests: () => [] } }]),
+    /registered zero tests/u,
+  );
+  const missing = { project, moduleId: '/browser-tests/missing.ts' };
+  assert.match(verifyBrowserDiscovery([module], false, [missing]), /missing\.ts/u);
+  const capabilitySkip = {
+    ...lost,
+    options: { mode: 'skip' },
+    result: () => ({ state: 'skipped' }),
+  };
+  assert.equal(
+    verifyBrowserDiscovery([{ ...module, children: { allTests: () => [run, capabilitySkip] } }]),
+    undefined,
+  );
+});
+
 test('S18 the Next smoke launches Chromium with the same full executable preflight validates', async () => {
   const next = await readFile(
     join(repositoryRoot, 'packages/react/tests/next.browser.spec.mjs'),
