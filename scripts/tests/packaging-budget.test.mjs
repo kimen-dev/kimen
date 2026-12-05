@@ -554,15 +554,30 @@ test('S15: Elements size checks the built SSR output without rebuilding the prob
     await readFile(join(workspaceRoot, 'packages/elements/package.json')),
   );
   const size = elements.scripts.size;
-  assert.match(size, /node --test scripts\/ssr-built\.test\.mjs/u);
-  assert.match(size, /ssr-process\.test\.mjs/u);
-  assert.match(size, /ssr-route-budget\.test\.mjs/u);
-  assert.match(size, /ssr-equivalence\.test\.mjs/u);
-  assert.match(size, /ssr-managed-slots\.test\.mjs/u);
+  const runs = size.split(' && ').filter((command) => command.startsWith('node --test '));
+  assert.equal(runs.length, 2);
+  for (const command of runs) {
+    assert.match(
+      command,
+      /--test-reporter=\.\.\/\.\.\/scripts\/lib\/required-node-browser-tests\.mjs/u,
+    );
+  }
+  for (const file of [
+    'ssr-built',
+    'ssr-process',
+    'ssr-route-budget',
+    'ssr-equivalence',
+    'ssr-managed-slots',
+    'ssr-direction',
+    'ssr-slot-styles',
+    'ssr-action-focus',
+  ]) {
+    assert.ok(runs[0].includes(`scripts/${file}.test.mjs`), file);
+  }
   assert.match(size, /node scripts\/ssr-size\.mjs/u);
   assert.match(
-    size,
-    /node --test --test-name-pattern 'existing release build\|paired client enforcement' scripts\/ssr-probe\.test\.mjs/u,
+    runs[1],
+    /--test-name-pattern 'existing release build\|paired client enforcement' scripts\/ssr-probe\.test\.mjs/u,
   );
   assert.doesNotMatch(size, /(?:ssr-\*|ssr-probe\.mjs|ssr-packed)/u);
 });
