@@ -187,7 +187,7 @@ host-owned trigger controls the overlay.
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
 | S1 | Applies | The steps appear in order and progress reports one of two. |
-| S2 | Adapted | The native action uses platform focus and activation. On Android API 24–27, the Material 3 approval uses token-derived elevation. |
+| S2 | Applies | Android Enter and Space activate the approval through the native click path. RN 0.88 hosts with key-event delivery also show pressed paint between key down and key up. On iOS Full Keyboard Access owns activation. On Android API 24–27, Material 3 uses token-derived elevation. |
 | S3 | Adapted | The foundation announcement API reports each new running summary. |
 | S4 | Applies | Both outcomes are available as text. |
 | S5 | Applies | The enclosure uses the assigned background. |
@@ -313,7 +313,7 @@ host-owned trigger controls the overlay.
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
 | S1 | Applies | The name and time are visible between the messages. |
-| S2 | Adapted | An inline confirmation replaces the dialog. Platform activation confirms once with the checkpoint ID. On Android API 24–27, the Material 3 confirmation uses token-derived elevation. |
+| S2 | Adapted | Enter and Space on Android activate Restore and the inline confirmation through the native click path, confirming once with the checkpoint ID. RN 0.88 hosts with key-event delivery also show pressed paint. iOS Full Keyboard Access owns activation. On Android API 24–27, Material 3 uses token-derived elevation. |
 | S3 | Adapted | Cancel closes the inline decision without requesting restoration. The Restore trigger stays mounted in reading order. |
 | S4 | Adapted | React Native exposes a named text element for the timeline separator and keeps Restore separately accessible. |
 | S5 | Applies | The label uses the assigned foreground. |

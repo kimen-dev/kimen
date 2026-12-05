@@ -3,6 +3,7 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
+import { activateWithAndroidKeyboard } from './keyboard-support.js';
 import {
   announce,
   controlPaint,
@@ -80,34 +81,44 @@ it('S1 S3 S4 S5 carries ordered progress and announces a new running step', asyn
   expect(screen.getByText('Skipped')).toBeOnTheScreen();
 });
 
-it('S2 emits one named approval only for a valid proposed plan', async () => {
-  const onKiPlanApprove = jest.fn();
-  const view = await renderThemed(
-    <KiPlan
-      heading="Migration"
-      state="proposed"
-      stepsJson='[{"text":"wrong"}]'
-      onKiPlanApprove={onKiPlanApprove}
-    />,
-    options,
-  );
-  expect(screen.queryByRole('button', { name: 'Approve Migration' })).toBeNull();
-  await view.rerender(
-    themed(
+it.each(['Enter', 'Space'] as const)(
+  'S2 approves a valid proposed plan through Android %s',
+  async (key) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const active = '#126720';
+    const theme = { ...options, tokens: { 'ki-button-primary-neutral-active-bg': active } };
+    const onKiPlanApprove = jest.fn();
+    const view = await renderThemed(
       <KiPlan
         heading="Migration"
         state="proposed"
-        steps={[{ text: 'Read', state: 'pending' }]}
+        stepsJson='[{"text":"wrong"}]'
         onKiPlanApprove={onKiPlanApprove}
       />,
-      options,
-    ),
-  );
-  await fireEvent(screen.getByRole('button', { name: 'Approve Migration' }), 'accessibilityTap');
-  expect(onKiPlanApprove.mock.calls).toEqual([[{ heading: 'Migration' }]]);
-});
+      theme,
+    );
+    expect(screen.queryByRole('button', { name: 'Approve Migration' })).toBeNull();
+    await view.rerender(
+      themed(
+        <KiPlan
+          heading="Migration"
+          state="proposed"
+          steps={[{ text: 'Read', state: 'pending' }]}
+          onKiPlanApprove={onKiPlanApprove}
+        />,
+        theme,
+      ),
+    );
+    await activateWithAndroidKeyboard(
+      screen.getByRole('button', { name: 'Approve Migration' }),
+      key,
+      active,
+    );
+    expect(onKiPlanApprove.mock.calls).toEqual([[{ heading: 'Migration' }]]);
+  },
+);
 
-it('S2 derives approval elevation from the Material 3 rest and press shadows on API 24', async () => {
+it('derives approval elevation from the Material 3 rest and press shadows on API 24', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   jest.spyOn(Platform, 'Version', 'get').mockReturnValue(24);
   const shadow = {

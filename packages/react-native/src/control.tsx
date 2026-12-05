@@ -1,7 +1,13 @@
 import { use, useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, View, processColor } from 'react-native';
-import type { PointerEvent, AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
+import type {
+  PointerEvent,
+  AccessibilityRole,
+  AccessibilityState,
+  NativeSyntheticEvent,
+  ViewStyle,
+} from 'react-native';
 
 import type { DisclosureHandlers } from './clearable-disclosure.js';
 import { ActivityRing } from './activity.js';
@@ -106,13 +112,14 @@ export function Control({
   const group = use(GroupedControl);
   const joined = group?.joined;
   const [pressed, setPressed] = useState(false);
+  const [keyPressed, setKeyPressed] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const pending = !!loading && !disabled;
   const blocked = pending || !!disabled;
 
   const palette = `ki-button-${variant === 'outline' ? 'secondary' : variant}-${tone}` as const;
-  const interacting = pressed && !blocked;
+  const interacting = (pressed || keyPressed) && !blocked;
   // Outline and toggle controls retain their own selection palette.
   const active = interacting && !toggle && variant !== 'outline';
   const paint = disabled ? 'disabled' : active ? 'active' : 'rest';
@@ -200,6 +207,14 @@ export function Control({
     if (isDirectHoverPointer(event)) setHovered(hovering);
   }
 
+  // Android owns the native click on key release. Key events add feedback only.
+  function updateKey(
+    { nativeEvent: { key } }: NativeSyntheticEvent<{ key: string }>,
+    down: boolean,
+  ) {
+    if (key === 'Enter' || key === ' ') setKeyPressed(down && !blocked);
+  }
+
   const control = (
     <Pressable
       accessibilityRole={role}
@@ -224,7 +239,16 @@ export function Control({
       }}
       onBlur={() => {
         setFocused(false);
+        setKeyPressed(false);
       }}
+      {...(Platform.OS === 'android' && {
+        onKeyDown: (event: NativeSyntheticEvent<{ key: string }>) => {
+          updateKey(event, true);
+        },
+        onKeyUp: (event: NativeSyntheticEvent<{ key: string }>) => {
+          updateKey(event, false);
+        },
+      })}
       onPointerEnterCapture={(event) => {
         updateHover(event, true);
       }}
