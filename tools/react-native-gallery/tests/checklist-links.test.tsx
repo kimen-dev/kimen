@@ -31,7 +31,10 @@ async function checklist(tag: string) {
 it.each(['S5', 'S7'])('S4 links code-block %s to the visible captioned code', async (scenario) => {
   const id = `127-ki-code-block ${scenario}`;
   await checklist('ki-code-block');
-  expect(screen.getByRole('checkbox', { name: new RegExp(`^${id}\\.`, 'u') })).toBeVisible();
+  const row = screen
+    .getAllByRole('checkbox')
+    .find(({ props }) => String(props['accessibilityLabel']).startsWith(`${id}.`));
+  expect(row).toBeVisible();
   await fireEvent.press(
     screen.getByRole('button', { name: `${id}. Open Caption and code traversal` }),
   );
