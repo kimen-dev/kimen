@@ -8,6 +8,7 @@ import { resolveKiSelectProps } from './generated/ki-select.js';
 import type { KiSelectProps } from './generated/ki-select.js';
 import { KiOption } from './ki-option.js';
 import { NativeOption, optionContent } from './option-context.js';
+import { plainSlotText } from './overlay-text.js';
 import { SelectControl } from './select-control.js';
 import type { OptionRow } from './select-control.js';
 
@@ -32,7 +33,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
           {child}
         </NativeOption.Provider>
       ),
-      value: optionValue(option.value, text.visible),
+      value: optionValue(option.value, plainSlotText(option.children).trim()),
       disabled: option.disabled,
     });
   }

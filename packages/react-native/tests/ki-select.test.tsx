@@ -24,6 +24,38 @@ const options = [
   </KiOption>,
 ];
 
+it.each([
+  { optionValue: undefined, mainValue: 'Europe (ID)' },
+  { optionValue: '', mainValue: '' },
+])(
+  'S11 S12 retains the main-branch submitted value "$mainValue"',
+  async ({ optionValue, mainValue }) => {
+    const onChange = jest.fn();
+    const entry = (
+      <KiOption {...(optionValue === undefined ? {} : { value: optionValue })}>
+        Europe<Text style={{ display: 'none' }}> (ID)</Text>
+      </KiOption>
+    );
+    const picker = (saved: boolean) => (
+      <KiSelect
+        label="Region"
+        placeholder="Choose"
+        onChange={onChange}
+        {...(saved ? { value: mainValue } : {})}
+      >
+        {entry}
+      </KiSelect>
+    );
+    const view = await renderThemed(picker(false), { groups });
+    await fireEvent.press(screen.getByRole('combobox'));
+    await fireEvent.press(screen.getByRole('option', { name: 'Europe' }));
+    expect(onChange.mock.calls).toEqual([[{ value: mainValue }]]);
+    await view.unmount();
+    await renderThemed(picker(true), { groups });
+    expect(within(screen.getByRole('combobox')).getByText('Europe')).toBeOnTheScreen();
+  },
+);
+
 it('S1 S2 S7 S8 S11 S12 S22 S23 commits one focusable option with input before change', async () => {
   const events: unknown[] = [];
   await renderThemed(
