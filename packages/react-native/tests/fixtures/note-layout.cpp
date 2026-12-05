@@ -105,8 +105,10 @@ void applyStyle(YGNodeRef node, const std::string& property, const std::string& 
     YGNodeStyleSetFlexWrap(node, value == "wrap" ? YGWrapWrap : YGWrapNoWrap);
   } else if (property == "position") {
     if (value == "absolute") YGNodeStyleSetPositionType(node, YGPositionTypeAbsolute);
-  } else if (property == "start" || property == "end" || property == "top" || property == "bottom") {
+  } else if (property == "left" || property == "right" ||
+             property == "start" || property == "end" || property == "top" || property == "bottom") {
     const auto edge = property == "start" ? YGEdgeStart : property == "end" ? YGEdgeEnd
+      : property == "left" ? YGEdgeLeft : property == "right" ? YGEdgeRight
       : property == "top" ? YGEdgeTop : YGEdgeBottom;
     YGNodeStyleSetPosition(node, edge, length(value));
   } else if (property == "alignItems") {

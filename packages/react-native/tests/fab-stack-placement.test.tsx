@@ -74,8 +74,6 @@ if (probe) {
       );
     },
   );
-} else {
-  it.skip('measures layout with the native Yoga probe', () => undefined);
 }
 
 it.each(['ltr', 'rtl'] as const)(
@@ -86,7 +84,11 @@ it.each(['ltr', 'rtl'] as const)(
         <KiFabMenuItem>New report</KiFabMenuItem>
         <KiFabMenuItem>New folder</KiFabMenuItem>
       </KiFabMenu>,
-      { direction, tokens: { 'ki-fab-menu-trigger-gap': 24, 'ki-fab-menu-gap': 6 } },
+      {
+        direction,
+        safeAreaInsets: { top: 10, bottom: 20, start: 5, end: 9 },
+        tokens: { 'ki-fab-menu-trigger-gap': 24, 'ki-fab-menu-gap': 6 },
+      },
     );
 
     const close = action('Close menu');
@@ -95,7 +97,13 @@ it.each(['ltr', 'rtl'] as const)(
     expect(scrollport.parent === container).toBe(true);
     expect(container.children[0]).toBe(scrollport);
     expect(container.children[2]).toBe(close);
-    expect(container.parent?.type).toBe('SafeAreaView');
+    const area = first([container.parent].filter((node) => node !== null));
+    expect(styles(area)).toMatchObject({
+      paddingTop: 10,
+      paddingBottom: 20,
+      paddingStart: 5,
+      paddingEnd: 9,
+    });
     expect(styles(container)).toMatchObject({
       flexDirection: 'column',
       justifyContent: 'flex-end',

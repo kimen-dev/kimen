@@ -2,8 +2,9 @@
 // @spec:081-ki-menu
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Pressable, Text } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiMenu } from '@kimen/react-native/ki-menu';
 import { KiMenuGroup } from '@kimen/react-native/ki-menu-group';
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
@@ -62,6 +63,151 @@ it('S23 names the menu independently of the invoker and updates the label while 
   expect(screen.getByTestId('kimen-composite-sheet').props.accessibilityLabel).toBe(
     'Native actions',
   );
+});
+
+it('S14 uses a destination button as the menu action, with a development warning', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const navigate = jest.fn();
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const click = jest.fn();
+  await renderOverlay(
+    <KiMenu
+      anchor={
+        <KiButton href="/files" expanded="false" onClick={click}>
+          Files
+        </KiButton>
+      }
+    >
+      {choices}
+    </KiMenu>,
+    { onNavigate: navigate },
+  );
+  await fireEvent.press(screen.getByText('Files'));
+  expect(row('Open file')).toBeOnTheScreen();
+  expect(navigate).not.toHaveBeenCalled();
+  expect(click).toHaveBeenCalledTimes(1);
+  expect(action('Files').props.accessibilityActions).toEqual([
+    { name: 'kimen-collapse', label: 'Collapse Files' },
+  ]);
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining('destination'));
+});
+
+it.each([undefined, '/files'] as const)(
+  'S14 gives menu state precedence over standalone toggle and disclosure with href %s',
+  async (href) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const select = jest.fn();
+    const click = jest.fn();
+    const speech = spoken();
+    const menu = (expanded: 'true' | 'false') => (
+      <KiMenu
+        anchor={
+          <KiButton
+            {...(href ? { href } : {})}
+            toggle
+            expanded={expanded}
+            onKiChange={select}
+            onClick={click}
+          >
+            Files
+          </KiButton>
+        }
+      >
+        {choices}
+      </KiMenu>
+    );
+    const view = await renderOverlay(menu('false'));
+    await view.rerender(overlayTheme(menu('true')));
+    expect(speech).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByText('Files'));
+    expect(select).not.toHaveBeenCalled();
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(action('Files').props.accessibilityActions).toEqual([
+      { name: 'kimen-collapse', label: 'Collapse Files' },
+    ]);
+  },
+);
+
+it.each(['text', 'render prop', 'nested render prop'] as const)(
+  'S14 follows the implicit name of a %s trigger on the open menu',
+  async (kind) => {
+    const menu = (name: string) => (
+      <KiMenu
+        anchor={
+          <Pressable accessibilityRole="button">
+            {kind === 'text' ? (
+              <Text>{name}</Text>
+            ) : (
+              () =>
+                kind === 'render prop' ? (
+                  <Text>{name}</Text>
+                ) : (
+                  <View>
+                    <View>
+                      <Text>{name}</Text>
+                    </View>
+                  </View>
+                )
+            )}
+          </Pressable>
+        }
+      >
+        {choices}
+      </KiMenu>
+    );
+    const view = await renderOverlay(menu('File actions'));
+    const trigger = action('File actions');
+    await fireEvent.press(trigger);
+    const panel = screen.getByTestId('kimen-composite-sheet');
+    expect(panel.props.accessibilityLabel).toBe('File actions');
+
+    await view.rerender(overlayTheme(menu('Report actions')));
+    expect(action('Report actions')).toBe(trigger);
+    expect(screen.getByTestId('kimen-composite-sheet')).toBe(panel);
+    expect(panel.props.accessibilityLabel).toBe('Report actions');
+  },
+);
+
+it('S14 uses an explicit label for an opaque render-prop trigger', async () => {
+  function FileActions() {
+    return <Text>File actions</Text>;
+  }
+  await renderOverlay(
+    <KiMenu
+      label="File commands"
+      anchor={<Pressable accessibilityRole="button">{() => <FileActions />}</Pressable>}
+    >
+      {choices}
+    </KiMenu>,
+  );
+  await fireEvent.press(action('File actions'));
+  expect(screen.getByTestId('kimen-composite-sheet').props.accessibilityLabel).toBe(
+    'File commands',
+  );
+});
+
+it('S14 opens an Android menu through a render-prop disclosure trigger', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const activate = jest.fn();
+  await renderOverlay(
+    <KiMenu
+      anchor={
+        <Pressable accessibilityRole="button" onPress={activate}>
+          {() => <Text>File actions</Text>}
+        </Pressable>
+      }
+    >
+      {choices}
+    </KiMenu>,
+  );
+  const anchor = action('File actions');
+  expect(anchor.props.accessibilityActions).toEqual([
+    { name: 'kimen-expand', label: 'Expand File actions' },
+  ]);
+  await fireEvent(anchor, 'accessibilityAction', { nativeEvent: { actionName: 'kimen-expand' } });
+  expect(row('Open file')).toBeOnTheScreen();
+  expect(activate).toHaveBeenCalledTimes(1);
 });
 
 it('S1 S5 S6 S7 S13 S14 exposes authored order and guards the item and invoker activation paths', async () => {

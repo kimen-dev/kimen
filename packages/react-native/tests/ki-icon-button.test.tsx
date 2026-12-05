@@ -1,7 +1,7 @@
 // @native:ki-icon-button
 // @spec:022-ki-icon-button
 import { expect, it, jest } from '@jest/globals';
-import { Platform } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
@@ -126,6 +126,106 @@ it('S19 S24 S26 S27 toggles selection, paints the selected outline and sizes bot
   expect(painted('togglebutton').borderColor).toBe('#444477');
   expect(svgHost().props.bbWidth).toBe(29);
 });
+
+it('S19 S20 toggles an Android icon button through either disclosure or press', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const click = jest.fn();
+  const change = jest.fn();
+  await renderThemed(
+    <KiIconButton label="Filters" toggle expanded={false} onClick={click} onKiChange={change} />,
+  );
+  const control = () => screen.getByRole('togglebutton', { name: 'Filters' });
+  await fireEvent(control(), 'accessibilityAction', {
+    nativeEvent: { actionName: 'kimen-expand' },
+  });
+  expect(state(control()).checked).toBe(true);
+  await fireEvent.press(control());
+  expect(state(control()).checked).toBe(false);
+  expect(change.mock.calls).toEqual([[{ selected: true }], [{ selected: false }]]);
+  expect(click).toHaveBeenCalledTimes(2);
+});
+
+it('S20 names and announces the Android disclosure transition on the same host', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const speak = jest
+    .spyOn(AccessibilityInfo, 'announceForAccessibility')
+    .mockImplementation(() => undefined);
+  speak.mockClear();
+  const click = jest.fn();
+  const render = (expanded?: boolean) => (
+    <KiIconButton label="Details" expanded={expanded} onClick={click} />
+  );
+  const view = await renderThemed(render(false));
+  const control = screen.getByRole('button', { name: 'Details' });
+  expect(control.props.accessibilityActions).toEqual([
+    { name: 'kimen-expand', label: 'Expand Details' },
+  ]);
+  await fireEvent(control, 'accessibilityAction', { nativeEvent: { actionName: 'kimen-expand' } });
+  expect(click).toHaveBeenCalledTimes(1);
+
+  const disclosureLabels = {
+    expand: '{name} öffnen',
+    collapse: '{name} schließen',
+    expanded: '{name} ist ausgeklappt',
+    collapsed: '{name} ist eingeklappt',
+  };
+  await view.rerender(themed(render(true), { disclosureLabels }));
+  expect(screen.getByRole('button', { name: 'Details' })).toBe(control);
+  expect(control.props.accessibilityActions).toEqual([
+    { name: 'kimen-collapse', label: 'Details schließen' },
+  ]);
+  expect(speak).toHaveBeenLastCalledWith('Details ist ausgeklappt');
+  await fireEvent(control, 'accessibilityAction', { nativeEvent: { actionName: 'kimen-expand' } });
+  expect(click).toHaveBeenCalledTimes(1);
+  await fireEvent(control, 'accessibilityAction', {
+    nativeEvent: { actionName: 'kimen-collapse' },
+  });
+  expect(click).toHaveBeenCalledTimes(2);
+
+  await view.rerender(themed(render(false), { disclosureLabels }));
+  expect(control.props.accessibilityActions).toEqual([
+    { name: 'kimen-expand', label: 'Details öffnen' },
+  ]);
+  expect(speak).toHaveBeenLastCalledWith('Details ist eingeklappt');
+  await view.rerender(themed(render(), { disclosureLabels }));
+  expect(control.props.accessibilityActions).toEqual([]);
+  expect(speak.mock.calls).toEqual([['Details ist ausgeklappt'], ['Details ist eingeklappt']]);
+});
+
+it.each(['ios', 'android'] as const)(
+  'S20 preserves disclosure changes across loading on %s',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    const speak = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockClear();
+    const iosSpeech = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+      .mockClear();
+    const icon = (expanded: boolean, loading = false) => (
+      <KiIconButton label="Details" expanded={expanded} loading={loading} />
+    );
+    const view = await renderThemed(icon(false));
+    const control = screen.getByRole('button', { name: 'Details' });
+    await view.rerender(themed(icon(false, true)));
+    expect(state(control).busy).toBe(true);
+    if (platform === 'ios') {
+      expect(state(control).expanded).toBe(false);
+      expect(iosSpeech).toHaveBeenLastCalledWith('Loading', { queue: true });
+    } else {
+      expect(control.props.accessibilityActions).toEqual([]);
+      expect(speak).toHaveBeenLastCalledWith('Loading');
+    }
+    await view.rerender(themed(icon(true, true)));
+    if (platform === 'ios') expect(state(control).expanded).toBe(true);
+    await view.rerender(themed(icon(true)));
+    expect(screen.getByRole('button', { name: 'Details' })).toBe(control);
+    if (platform === 'android') {
+      expect(speak.mock.calls).toEqual([['Loading'], ['Expanded Details']]);
+      expect(control.props.accessibilityActions).toEqual([
+        { name: 'kimen-collapse', label: 'Collapse Details' },
+      ]);
+    }
+  },
+);
 
 it('S20 removes both optional states after exposing explicit false', async () => {
   const view = await renderThemed(<KiIconButton label={label} pressed={false} expanded={false} />);

@@ -146,13 +146,13 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S12 | Not applicable | Native views have no browser form reset. |
 | S13 | Adapted | Position content with native start/end semantics. |
 | S14 | Adapted | Expose the supplied accessibilityHint. |
-| S40 | Adapted | Pass the app’s expanded value to native accessibility state. HTML IDREF relations and panel lifecycle are web-only. |
+| S40 | Adapted | Expose iOS expanded state and a removable Android disclosure action that works with plain or composed names. The Android action names the operation and the trigger when its name is known. The provider can localize the action and announces the committed state after a transition. Loading adds a busy status while retaining disclosure. HTML IDREF relations and panel lifecycle are web-only. |
 | S15 | Adapted | Theme keeps the smallest text at least 12 dp before scaling. |
 | S16 | Applies | Tertiary keeps its onmars alias. |
 | S17 | Applies | Development warns for the deprecated enum. |
 | S18 | Not applicable | Native catalog is a later lot. |
 | S19 | Applies | Toggle retains selection and reports the change. |
-| S20 | Adapted | Give the action link semantics. Absolute HTTP(S) uses Linking and /start or #start reaches the provider’s host router callback. |
+| S20 | Adapted | Give the action link semantics. A destination takes precedence over disclosure. Absolute HTTP(S) uses Linking and /start or #start reaches the provider’s host router callback. |
 | S21 | Applies | Disabled links cannot open a destination. |
 | S22 | Adapted | Hardware or accessibility activation follows the same routing path for /start and #start as touch. |
 | S23 | Applies | Expose the link name and role. |
@@ -195,7 +195,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S16 | Applies | Development warns for the deprecated enum. |
 | S17 | Not applicable | Native catalog is a later lot. |
 | S19 | Applies | Toggle keeps selection and emits the change once. |
-| S20 | Adapted | Expose explicit false for both optional pressed and expanded states, and remove both accessibility states when their props are removed. |
+| S20 | Adapted | Expose explicit false for optional pressed state and iOS expanded state. Android uses a removable action naming the applicable operation and the button. Loading keeps the iOS disclosure state. Android announces the committed change when the action becomes available again. Clear the fields or action when the props stop applying. |
 | S21 | Not applicable | Pointer hover is outside the touch baseline. |
 | S22 | Not applicable | Pointer hover is outside the touch baseline. |
 | S23 | Not applicable | Hover wash is outside the touch baseline. |

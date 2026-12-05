@@ -84,6 +84,24 @@ it('generates and typechecks all 118 wave contracts without browser types', () =
   expect(sources.size).toBe(tags.length);
 }, 15_000);
 
+it('accepts a legacy NativeComponentTokens consumer without the quaternary hover additions', () => {
+  const sources = new Map([
+    [
+      join(nativeRoot, 'src/generated', '__wave-token-compatibility.ts'),
+      `
+      import type { NativeComponentTokens } from './theme-types.js';
+      type HoverKey = \`ki-button-quaternary-\${string}hover-\${string}\`;
+      type Previous = Omit<NativeComponentTokens, HoverKey>;
+      declare const legacy: Previous;
+      export const tokens: NativeComponentTokens = legacy;
+      export const rest: string = tokens['ki-button-quaternary-neutral-rest-bg'];
+      export const hover: string | undefined = tokens['ki-button-quaternary-neutral-hover-bg'];
+    `,
+    ],
+  ]);
+  expect(checkTypes(sources)).toEqual([]);
+});
+
 async function loadContract(source) {
   const {
     outputFiles: [file],
@@ -296,9 +314,14 @@ it('records the shared weekday resolver and opt-in native validation', () => {
   expect(decision).toContain('registerLocaleSubdivisions()');
 });
 
-it('records the implemented ButtonGroup tooltip focus outcome as applying on native', () => {
-  const matrix = read('specs/284-react-native-navigation/spec.md')
+it('records the iOS Fabric focus limitation for ButtonGroup and standalone Tooltip', () => {
+  const buttonGroup = read('specs/284-react-native-navigation/spec.md')
     .split(/^### /mu)
     .find((section) => section.startsWith('ki-button-group\n'));
-  expect(matrix).toMatch(/^\| S10 \| Applies \|/mu);
+  const tooltip = read('specs/282-react-native-overlay-primitives/spec.md')
+    .split(/^### /mu)
+    .find((section) => section.startsWith('ki-tooltip\n'));
+  expect(buttonGroup).toMatch(/^\| S10 \| Adapted \| .*iOS.*enableImperativeFocus/mu);
+  expect(tooltip).toMatch(/^\| S4 \| Adapted \| .*iOS.*enableImperativeFocus/mu);
+  expect(tooltip).toMatch(/^\| S6 \| Adapted \| .*iOS.*enableImperativeFocus/mu);
 });

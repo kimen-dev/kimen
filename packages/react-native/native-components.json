@@ -856,6 +856,10 @@
         "text": "Reports the action as unavailable and prevents activation. Disabled takes precedence over loading.",
         "reason": "Reflect native activation and unavailable state."
       },
+      "prop:expanded": {
+        "text": "App-owned disclosure state for a button that opens a menu or panel. Supplying href keeps link semantics and omits disclosure. iOS exposes expanded accessibility state. Android offers one removable action for the applicable operation and includes the trigger name when it can be resolved. The theme provider can localize the action and committed state announcement.",
+        "reason": "Describe disclosure on native and how the host supplies its action name."
+      },
       "prop:loading": {
         "text": "Marks the action as pending. The ring replaces the visible content while its layout and accessible name are retained. The control remains focusable where the platform supports it and blocks activation. Set `loadingLabel` for the status announcement.",
         "reason": "Describe native busy state, focus and announcement behavior."
@@ -913,7 +917,7 @@
     ],
     "guidance": {
       "whenToUse": {
-        "text": "Place KiButton or KiIconButton in reading order. In an attached split group, supply the second button as KiMenu.anchor. Wrap a labeled toggle in KiTooltip to show its label on focus or touch hold.",
+        "text": "Place KiButton or KiIconButton in reading order. In an attached split group, supply the second button as KiMenu.anchor. Wrap a labeled toggle in KiTooltip to show its label on a touch hold or on Android hardware focus.",
         "reason": "Describe the native view and host composition."
       }
     },
@@ -2806,7 +2810,7 @@
         "reason": "React controls visibility without DOM attributes."
       },
       "prop:size": {
-        "text": "Optional positive length in dp (default or dp), px, rem (16 dp), or percent of the relevant window axis. Overrides the themed width or bottom height cap.",
+        "text": "Positive length in dp (default or dp), px, rem (16 dp), or percent of the usable window axis. A percentage sets the side width or caps the bottom height within the safe area. A fixed length overrides the themed width or bottom height cap.",
         "reason": "Native interprets these documented lengths without a browser CSS parser."
       }
     }
@@ -3752,7 +3756,7 @@
         "reason": "Use native toggle semantics and public props."
       },
       "prop:expanded": {
-        "text": "App-owned expanded accessibility state for the action that opens a menu or panel. Omit it for actions without disclosure state.",
+        "text": "App-owned disclosure state for an action that opens a menu or panel. iOS exposes an expanded accessibility state. Android offers one removable action for the applicable operation and includes the trigger name when it can be resolved. The theme provider can localize the action and committed state announcement.",
         "reason": "Document the supported native accessibility state."
       },
       "prop:label": {
@@ -4415,8 +4419,12 @@
     },
     "memberGuidance": {
       "prop:anchor": {
-        "text": "Pass a native Pressable, KiButton, or KiIconButton as the menu invoker. An omitted or empty anchor presents the menu as a bottom sheet when open.",
+        "text": "Pass a native Pressable, KiButton, or KiIconButton as the menu invoker. A destination button used as an invoker opens the menu. An omitted or empty anchor presents the menu as a bottom sheet when open.",
         "reason": "React Native uses a native pressable invoker in place of a DOM id."
+      },
+      "prop:label": {
+        "text": "Accessible name of the action list. Omit to use the trigger’s accessible name or plain native text, including text from a Pressable render function. Supply a menu label or trigger accessibilityLabel when custom children make the text unavailable.",
+        "reason": "Native can read plain Text and View structures from the invoker."
       }
     },
     "trackOmissions": {
@@ -8032,7 +8040,7 @@
     ],
     "guidance": {
       "description": {
-        "text": "Reveal supplementary information beside a trigger on hardware focus or long press.",
+        "text": "Reveal supplementary information beside a trigger on a touch hold or on Android hardware focus.",
         "reason": "Describe native views, slots and platform interaction."
       },
       "whenToUse": {

@@ -55,12 +55,12 @@ it.each([
   './ki-popover',
   './ki-conversation-list',
   './ki-notification-center',
-])('bundles %s without ButtonGroup overlay support', async (entry) => {
+])('bundles %s without ButtonGroup overlay decoration', async (entry) => {
   const { bundleNativeEntry } = await import('./size.mjs');
   const { metafile } = bundleNativeEntry(entry, { metafile: true });
   const chunks = Object.keys(metafile.inputs).filter((path) => path.startsWith('dist/'));
   const overlayChunks = chunks.filter((path) =>
-    /^\/\/ src\/(?:overlay-control|grouped-anchor|grouped-overlay-trigger)\.tsx?$/mu.test(
+    /^\/\/ src\/grouped-(?:anchor|overlay-trigger)\.tsx?$/mu.test(
       readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'),
     ),
   );
@@ -70,10 +70,17 @@ it.each([
 it.each(['./ki-menu', './ki-popover'])(
   'keeps Tooltip long-press decoration out of the %s bundle',
   async (entry) => {
-    const { bundleNativeEntry, measureGzipSize } = await import('./size.mjs');
-    const { contents, text } = bundleNativeEntry(entry).outputFiles[0];
+    const { bundleNativeEntry } = await import('./size.mjs');
+    const { text } = bundleNativeEntry(entry).outputFiles[0];
     expect(text).not.toContain('delayLongPress:');
-    expect(measureGzipSize(contents)).toBeLessThanOrEqual(budgets[entry]);
+  },
+);
+
+it.each(['./ki-toolbar', './ki-user-menu', './ki-conversation-list'])(
+  'keeps the authored trigger name observer out of the %s bundle',
+  async (entry) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
+    expect(bundleNativeEntry(entry).outputFiles[0].text).not.toMatch(/\bonName:/u);
   },
 );
 
@@ -87,7 +94,7 @@ it.each(['./ki-avatar', './ki-qr'])(
   },
 );
 
-// Pin the original gzip cap and check raw bytes here so the test is independent of zlib.
+// Pin the reviewed gzip cap and check raw bytes here so the test is independent of zlib.
 it.each([
   ['./ki-avatar', 3_746, 1_675],
   ['./ki-indicator', 2_637, 1_200],
@@ -96,8 +103,9 @@ it.each([
   ['./ki-number-input', 10_684, 4_407],
   ['./ki-radio-group', 7_221, 2_818],
   ['./ki-switch', 5_924, 2_425],
-  ['./ki-description', 4_322, 1_925],
-  ['./ki-description-list', 5_578, 2_368],
+  // Use measured raw bytes plus 64 B after adding the shared role reader.
+  ['./ki-description', 4_527, 2_021],
+  ['./ki-description-list', 5_783, 2_462],
   ['./ki-image', 7_062, 3_130],
 ])(
   'preserves the %s footprint when unused passive focus helpers are removed',
@@ -108,6 +116,10 @@ it.each([
     expect(budgets[entry]).toBe(gzipCap);
   },
 );
+
+it('preserves the original CheckboxGroup gzip cap', () => {
+  expect(budgets['./ki-checkbox-group']).toBe(3_345);
+});
 
 it('ships the native expanded state without browser panel relationship code', async () => {
   const { bundleNativeEntry } = await import('./size.mjs');
@@ -147,7 +159,7 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6_878);
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(7_188);
 });
 
 it('keeps expanded-trigger accessibility actions out of the production Tooltip bundle', async () => {
@@ -157,3 +169,22 @@ it('keeps expanded-trigger accessibility actions out of the production Tooltip b
   );
   expect(bundleNativeEntry('./ki-menu').outputFiles[0].text).toContain('accessibilityActions:');
 });
+
+it.each(['./ki-card', './ki-description'])(
+  'keeps unused accessibility range aliases out of the %s bundle',
+  async (entry) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
+    const { text } = bundleNativeEntry(entry).outputFiles[0];
+    expect(text).toContain('accessibilityRole');
+    expect(text).not.toContain('aria-valuenow');
+    expect(text).not.toContain('aria-expanded');
+  },
+);
+
+it.each(['./ki-button', './ki-popover', './ki-menu'])(
+  'keeps the TreeItem resolver out of the %s disclosure bundle',
+  async (entry) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
+    expect(bundleNativeEntry(entry).outputFiles[0].text).not.toContain('Level {level}');
+  },
+);

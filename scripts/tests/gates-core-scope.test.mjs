@@ -129,6 +129,23 @@ const repositoryWide = [
 ];
 const consumerFixtures = 'pnpm exec node --test scripts/tests/consumer-contract.test.mjs';
 
+test('workspace verification runs native Jest once and consumes its traceability report', async (t) => {
+  const core = await fixture(t);
+  const result = await core.run();
+  assert.equal(result.status, 0, diagnostic(result));
+  const pkg = JSON.parse(
+    await readFile(new URL('../../packages/react-native/package.json', import.meta.url), 'utf8'),
+  );
+  const traceabilityRuns = result.commands.filter((line) => line === 'native traceability').length;
+  const workspaceRuns = /(?:test-native|check-foundation\.mjs traceability)/u.test(pkg.scripts.test)
+    ? 1
+    : 0;
+  assert.equal(traceabilityRuns + workspaceRuns, 1);
+  assert.match(pkg.scripts.test, /check-foundation\.mjs traceability/u);
+  assert.equal(pkg.nx.targets.test.cache, false);
+  assert.ok(result.commands.includes('pnpm exec nx run-many -t test'));
+});
+
 test('with no scope the core gate is complete', async (t) => {
   const core = await fixture(t);
   const result = await core.run();
@@ -139,7 +156,6 @@ test('with no scope the core gate is complete', async (t) => {
     'sync native',
     'native contract',
     'native shared',
-    'native traceability',
     'pnpm run packaging',
     'pnpm run lint',
     'pnpm run lint:styles',
@@ -239,7 +255,7 @@ test('the affected scope must name its lists, and only two scopes exist', async 
   }
 });
 
-test('affected native scope runs contract, shared-source and native-only traceability', async (t) => {
+test('affected native scope runs contract and shared-source checks and the native test target', async (t) => {
   const core = await fixture(t);
   const result = await core.run({
     KIMEN_GATE_SCOPE: 'affected',
@@ -249,7 +265,7 @@ test('affected native scope runs contract, shared-source and native-only traceab
   assert.equal(result.status, 0, diagnostic(result));
   assert.deepEqual(
     result.commands.filter((line) => /^(?:sync native|native )/u.test(line)),
-    ['sync native', 'native contract', 'native shared', 'native traceability'],
+    ['sync native', 'native contract', 'native shared'],
   );
   assert.ok(
     result.commands.includes('pnpm exec nx run-many -t test --projects=@kimen/react-native'),
@@ -281,6 +297,22 @@ test('native-affecting file changes keep Jest in the affected project set', asyn
     selectAffected({ files: ['packages/elements/README.md'], roots, affected: [] }).projects,
     [],
   );
+});
+
+test('a spec 294-only or native README-only change requires the native Jest target', async () => {
+  const { selectAffected } = await import('../gates/select-affected.mjs');
+  const native = '@kimen/react-native';
+  const roots = new Map([[native, 'packages/react-native']]);
+  for (const file of [
+    'specs/294-react-native-genui-renderer/feature.feature',
+    'packages/react-native/README.md',
+  ]) {
+    const files = [file];
+    for (const affected of [[], [native]]) {
+      assert.deepEqual(selectAffected({ files, roots, affected }).projects, [native]);
+    }
+    assert.equal(selectAffected({ files, roots: new Map(), affected: [] }).scope, 'full');
+  }
 });
 
 test('published examples and URL policy edits select the Elements sweep without a build cycle', {

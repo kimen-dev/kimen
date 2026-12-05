@@ -47,13 +47,16 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-it.each(exactWeekdays)('S2 validates %s in Calendar with registration', async (locale, weekday) => {
-  await renderData(<KiCalendar date="2026-11-18" view="week" locale={locale} />, [calendar]);
-  expect(firstHeading()).toBe(weekday);
-});
+it.each(exactWeekdays)(
+  '[234 S2] validates %s in Calendar with registration',
+  async (locale, weekday) => {
+    await renderData(<KiCalendar date="2026-11-18" view="week" locale={locale} />, [calendar]);
+    expect(firstHeading()).toBe(weekday);
+  },
+);
 
 it.each(exactWeekdays)(
-  'S11 S4 validates %s in Date Picker with registration',
+  '[124 S11] [289 S4] validates %s in Date Picker with registration',
   async (locale, weekday) => {
     await renderData(<KiDatePicker label="Departure" value="2026-11-18" locale={locale} />, [
       calendar,

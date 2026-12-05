@@ -3,12 +3,12 @@ import { formatSourceLabel, orderSources } from '#kimen-shared/sources-model';
 import { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
-import { DisclosureAction } from './ai-disclosure.js';
 import { sourceFields } from './ai-source.js';
+import { CitationPopover } from './citation-popover.js';
 import { resolveKiCitationProps } from './generated/ki-citation.js';
 import type { KiCitationProps } from './generated/ki-citation.js';
-import { DisclosurePopover } from './popover-view.js';
 import { navigateNative } from './navigation.js';
+import { OverlayAction } from './overlay-content.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiCitationProps } from './generated/ki-citation.js';
@@ -51,19 +51,12 @@ export function KiCitation(props: KiCitationProps) {
   const sourceText = { ...typography['body-1'], color: panelInk };
   const radius = tokens['ki-citation-radius'];
   return (
-    <DisclosurePopover
+    <CitationPopover
       open={visible}
-      placement="top"
-      arrow={false}
+      setOpen={setOpen}
       label={label}
       closeLabel={resolved.closeLabel}
-      onKiOpen={() => {
-        setOpen(true);
-      }}
-      onClosed={() => {
-        setOpen(false);
-      }}
-      for={
+      trigger={
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={label}
@@ -116,28 +109,26 @@ export function KiCitation(props: KiCitationProps) {
     >
       <View style={{ gap: tokens['ki-layout-spacing-xs'] }}>
         {destination ? (
-          <DisclosureAction
+          <OverlayAction
             role="link"
             label={title}
-            onActivate={() => {
+            color={panelInk}
+            size={target}
+            onPress={() => {
               navigateNative(destination, route);
               setOpen(false);
             }}
-            style={{ alignSelf: 'flex-start' }}
-            paint={(held) => ({
-              backgroundColor: held ? tokens['ki-state-layer-pressed'] : undefined,
-              outlineColor: held ? panelInk : undefined,
-              outlineWidth: held ? tokens['ki-outline-hairline-width'] : undefined,
-            })}
+            style={{ alignSelf: 'flex-start', paddingHorizontal: tokens['ki-layout-spacing-zero'] }}
+            pressOutline={panelInk}
           >
             <Text style={{ ...sourceText, textDecorationLine: 'underline' }}>{title}</Text>
-          </DisclosureAction>
+          </OverlayAction>
         ) : (
           <Text style={sourceText}>{title}</Text>
         )}
         {domain ? <Text style={sourceText}>{domain}</Text> : null}
         {snippet ? <Text style={sourceText}>{snippet}</Text> : null}
       </View>
-    </DisclosurePopover>
+    </CitationPopover>
   );
 }

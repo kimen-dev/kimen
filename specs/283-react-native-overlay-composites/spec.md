@@ -94,7 +94,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S11 | Applies | Filtering announces the number of matches. |
 | S12 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
 | S13 | Adapted | The row exposes disabled state and cannot activate. Platform traversal decides whether to visit it. |
-| S14 | Adapted | The invoker exposes expanded state and the native surface exposes its menu role. |
+| S14 | Adapted | The invoker exposes iOS expanded state or a labeled Android disclosure action from the menu’s state. The menu runs the authored click callback and takes precedence over a canonical invoker’s destination and toggle state. The native surface exposes its menu role and uses the invoker’s resolved name when the menu has no label. This includes plain text in nested Views produced by a Pressable render function. Supply a menu or trigger label for opaque content. |
 | S15 | Applies | The menu surface follows the theme. |
 | S16 | Applies | The menu flips when the preferred side has no room. |
 | S17 | Applies | The menu aligns to the logical inline edge. |
@@ -329,7 +329,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S6 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S7 | Adapted | Android Back and Escape, iOS accessibility escape or the named close action dismiss. The overlay restores screen-reader focus to its mounted opener. |
 | S8 | Applies | An authored notification supplies its title. |
-| S9 | Adapted | Use a native invoker element for an external bell. The sheet stays open when that element changes. |
+| S9 | Adapted | Use a native invoker element for an external bell. Its resolved name supplies the disclosure action label, including text from a Pressable render function. The sheet stays open when the invoker changes. |
 | S10 | Adapted | A native modal contains platform traversal from its first presentation and requests screen-reader entry on the close action. |
 | S11 | Adapted | A programmatic opening exposes the named dialog and requests screen-reader entry on its close action. |
 | S12 | Not applicable | Moving to another React parent remounts the center. Replacing the bell on the same instance is covered by S9. |

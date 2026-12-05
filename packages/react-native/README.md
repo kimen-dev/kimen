@@ -59,12 +59,24 @@ const { isRTL } = I18nManager;
 
 Pass all four edges from the same window snapshot. Use zero for an unobstructed
 edge. Nested Kimen theme providers inherit the whole snapshot unless they supply
-a complete replacement. On iOS, overlays use React
-Native’s core `SafeAreaView` by default. Passing `safeAreaInsets` uses the host
-insets and avoids that deprecated view. On Android, supplying insets presents
-modal windows edge to edge and pads their content within the system bars. Use
-insets relative to the full window. Omitting insets uses the Android modal
-window defaults.
+a complete replacement. On iOS, React Native’s core `SafeAreaView` lays out
+overlay content inside the system safe area on open and on rotation. With
+`safeAreaInsets`, the same content view spans the window and applies the host
+snapshot as padding. The view and its children stay mounted through inset
+source changes. [React Native SafeAreaView](https://reactnative.dev/docs/safeareaview)
+
+On Android, a modal mounted with host insets requests edge-to-edge presentation.
+Its window mode stays fixed when the host updates the snapshot. Edge-to-edge
+modals apply full-window insets. Fitted modals use the system-fitted bounds.
+When Android enforces edge-to-edge and the
+host omits insets, Kimen reserves the measured status-bar height with a 24 dp
+floor at the top and 48 dp at the bottom. Landscape windows also reserve 48 dp
+on each inline edge. Estimates use the app window’s orientation, so a portrait
+split-screen pane keeps its inline width. Theme spacing applies inside that clearance. Development builds
+warn when an open modal uses the estimate. Pass the complete host snapshot
+for exact device-specific bar and cutout bounds. Fitted Android windows use
+system padding. [React Native DeviceInfo flag](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/modules/deviceinfo/DeviceInfoModule.kt#L103-L114)
+· [Android system-bar dimensions](https://android.googlesource.com/platform/frameworks/base/+/android16-release/core/res/res/values/dimens.xml)
 
 The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
 The [display composites guide](docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.
@@ -76,6 +88,16 @@ The package is private during device review. [Foundation spec](../../specs/277-r
 
 
 For runtime JSON surfaces, see the [native GenUI guide](../../docs/guides/react-native-genui.md).
+An enabled `KiButton` or `KiIconButton` with `expanded` exposes the applicable
+disclosure action on Android. A composed button keeps the accessible name
+calculated by React Native. Buttons, Menu, and Popover use the provider’s
+`disclosureLabels.expand` and `disclosureLabels.collapse` to name the custom
+actions. Supply localized text with `{name}` to place the trigger name in the
+phrase. By default the operation precedes the name when it can be resolved.
+The optional `expanded` and `collapsed` entries localize announcements of
+standalone button state changes. A button with a destination keeps link
+semantics when it receives `expanded`. [React Native accessibility actions](https://reactnative.dev/docs/accessibility#accessibility-actions)
+
 ## Form fields
 
 Import the view and its token group from separate entries. For a group, also
@@ -162,8 +184,9 @@ export function CopyInvite({
 }
 ```
 
-All disclosure actions expose expanded state and keep their summary independently
-focusable. Suggestions and sources follow platform reading order. Clipboard
+Disclosure summaries stay independently focusable. iOS exposes expanded state
+on panel triggers, and Android offers named actions to open and close the
+panel. Suggestions and sources follow platform reading order. Clipboard
 controls report `onKiCopyError` when the writer is absent, throws, or rejects.
 
 Collapsed disclosure bodies stay mounted to preserve child state. A React Native
@@ -262,15 +285,19 @@ function IncidentEditor() {
   applies to each drawer close request. Set `modal={false}` for an inline
   drawer that leaves sibling controls available. Use a unitless string such
   as `size="128"` for dp. A size string can also use dp, px, rem (16 dp), or
-  percent of the window axis.
+  a percentage of the usable window axis after all four insets. Percentages set
+  the side width or cap the bottom height so shorter content stays compact. Layout
+  updates when the window rotates or resizes.
 - **Popover and tooltip** measure a React Native `Pressable` trigger.
   `<KiPopover for={<Pressable>…</Pressable>}>…</KiPopover>` uses `for` for
   the trigger and `children` for the panel. Localize its native close action
   through `closeLabel`. Use the `ki-tooltip` token group alongside `ki-popover`
   for rich appearance. A plain toggletip stays inline and its trigger toggles
   it closed. A plain tooltip receives its trigger as children
-  and a supplementary `label`. Hardware focus or a long press reveals the
-  preview. A tap runs the original action. The tooltip also accepts a
+  and a supplementary `label`. A touch hold or Android hardware focus reveals
+  the preview. On hosts that deliver pointer events, mouse and pen hover also
+  reveal it. Moving onto the preview keeps it visible until the pointer leaves.
+  A tap runs the original action. The tooltip also accepts a
   `KiButton` or `KiIconButton` trigger. For a rich tooltip, pass the trigger
   through `for` and supply `heading` and direct text children.
 - **Pressable actions and popover triggers** are independently accessible.
@@ -290,6 +317,27 @@ The theme provider selects light, dark, density and accessibility settings.
 Reduced motion keeps overlays at their final positions. Modal surfaces
 use the platform's safe area and scroll bodies that can accommodate
 larger text.
+
+### Tooltip device verification
+
+On Android, check that hardware focus on a standalone trigger and on Bold in
+a ButtonGroup shows its tooltip and that moving focus away dismisses it.
+On iPhone, check the same controls with Full Keyboard Access and verify that
+VoiceOver reads the hint and a touch hold still reveals the tooltip. The
+default iPhone Fabric build gates View focus and blur events behind the
+internal `enableImperativeFocus` flag. `focusable` allows the view to receive
+focus and does not enable those events. [Fabric focus implementation](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1877-L1903)
+· [Feature flag defaults](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactCommon/react/featureflags/ReactNativeFeatureFlagsDefaults.h#L160-L162)
+
+### Copy control pointer verification
+
+CopyButton and CodeBlock use quaternary hover paint when the app’s native
+build dispatches pointer events. Default React Native 0.88 Android and iOS
+builds omit hover delivery. On a device with pointer dispatch enabled, use a
+mouse to enter and leave both copy actions. Compare their colors with a
+quaternary button, then check press feedback on a default build.
+[Android pointer dispatch flag](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/config/ReactFeatureFlags.kt)
+· [iOS pointer handler](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/React/Fabric/RCTSurfaceTouchHandler.mm#L162-L164)
 
 ## Data and time views
 

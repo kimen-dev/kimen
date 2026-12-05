@@ -29,7 +29,7 @@ export interface KiButtonProps {
    */
   disabled?: boolean;
   /**
-   * Exposes whether an app-owned disclosure panel is visible. Omit for an ordinary button.
+   * App-owned disclosure state for a button that opens a menu or panel. Supplying href keeps link semantics and omits disclosure. iOS exposes expanded accessibility state. Android offers one removable action for the applicable operation and includes the trigger name when it can be resolved. The theme provider can localize the action and committed state announcement.
    */
   expanded?: "false" | "true" | undefined;
   /**

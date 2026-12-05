@@ -8,6 +8,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
+import { resolveKiTreeItemProps } from './generated/ki-tree-item.js';
 import type {
   NativeComponentTag,
   NativeDensity,
@@ -19,7 +20,7 @@ import type {
 } from './generated/theme-types.js';
 
 import { Theme, useThemeContext } from './theme-context.js';
-import type { KimenTheme, NativeSafeAreaInsets } from './theme-context.js';
+import type { DisclosureLabels, KimenTheme, NativeSafeAreaInsets } from './theme-context.js';
 
 export type * from './generated/theme-types.js';
 export type { KimenTheme, NativeSafeAreaInsets } from './theme-context.js';
@@ -34,8 +35,34 @@ export interface KimenThemeProviderProps {
   readonly onNavigate?: (href: string) => void;
   /** Full-window safe-area insets in dp. Pass all four edges, using logical inline edges. */
   readonly safeAreaInsets?: NativeSafeAreaInsets;
+  /** Localized Android disclosure actions and state announcements. Use {name} to position the trigger name. */
+  readonly disclosureLabels?: {
+    readonly expand: string;
+    readonly collapse: string;
+    readonly expanded?: string;
+    readonly collapsed?: string;
+  };
   readonly typography?: Partial<NativeTypography>;
   readonly children?: ReactNode;
+}
+
+const { expandLabel, collapseLabel } = resolveKiTreeItemProps({ itemKey: '' });
+const defaultDisclosureLabels: DisclosureLabels = {
+  expand: expandLabel,
+  collapse: collapseLabel,
+  expanded: 'Expanded',
+  collapsed: 'Collapsed',
+};
+
+function resolveDisclosureLabels(
+  labels: NonNullable<KimenThemeProviderProps['disclosureLabels']>,
+): DisclosureLabels {
+  return {
+    expand: labels.expand.trim() ? labels.expand : defaultDisclosureLabels.expand,
+    collapse: labels.collapse.trim() ? labels.collapse : defaultDisclosureLabels.collapse,
+    expanded: labels.expanded?.trim() ? labels.expanded : defaultDisclosureLabels.expanded,
+    collapsed: labels.collapsed?.trim() ? labels.collapsed : defaultDisclosureLabels.collapsed,
+  };
 }
 
 type PreferenceEvent = Parameters<typeof AccessibilityInfo.addEventListener>[0];
@@ -93,6 +120,7 @@ export function KimenThemeProvider({
   groups,
   onNavigate,
   safeAreaInsets,
+  disclosureLabels,
 }: KimenThemeProviderProps): ReactElement {
   const context = use(Theme);
   const parent = context?.value ?? null;
@@ -166,6 +194,9 @@ export function KimenThemeProvider({
       groups: selectedGroups,
       route: onNavigate ?? context?.route,
       safeAreaInsets: safeAreaInsets ?? context?.safeAreaInsets,
+      disclosureLabels: disclosureLabels
+        ? resolveDisclosureLabels(disclosureLabels)
+        : (context?.disclosureLabels ?? defaultDisclosureLabels),
     };
   }, [
     theme,
@@ -177,6 +208,7 @@ export function KimenThemeProvider({
     groups,
     onNavigate,
     safeAreaInsets,
+    disclosureLabels,
     context,
     parent,
     deviceScheme,

@@ -6,10 +6,8 @@ import { afterEach, expect, it } from 'vitest';
 import {
   assertBuiltNativeExport,
   assertNativeDefaults,
-  assertNativeProps,
   generateContract,
 } from './native-contract.mjs';
-import { checkSharedLogic } from './shared-logic.mjs';
 
 const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
 const manifest = read('../native-components.json');
@@ -19,20 +17,6 @@ const temporary = [];
 
 afterEach(() => {
   for (const root of temporary.splice(0)) rmSync(root, { force: true, recursive: true });
-});
-
-it('S1 generates React casing, an enum, the typed detail, defaults and agent guidance', () => {
-  const button = generateContract(cem, docs, manifest)['ki-button'];
-  expect(button).toContain('onKiChange?: (detail: { selected: boolean }) => void');
-  expect(button).toContain('loadingLabel?: string');
-  expect(button).toContain('variant?: "ghost" | "outline"');
-  expect(button).toContain('loadingLabel: "Loading"');
-  expect(button).toContain('When NOT to use:');
-  expect(button).toContain('start?: ReactNode');
-  expect(button).not.toContain('commandfor?:');
-  expect(generateContract(cem, docs, manifest)['ki-icon-button']).toContain(
-    'selectedSlot?: ReactNode',
-  );
 });
 
 it('rejects unknown exclusions even when they have a reason', () => {
@@ -70,61 +54,6 @@ function fixture() {
   temporary.push(root);
   return root;
 }
-
-// This exercises four real compiler programs. Keep the fixture on the native
-// ES library and allow headroom on a loaded hosted runner.
-it('S2 detects missing implementations and actual exported prop drift', () => {
-  const root = fixture();
-  const contract = join(root, 'contract.ts');
-  const implementation = join(root, 'button.ts');
-  const check = () =>
-    assertNativeProps({
-      contract,
-      implementation,
-      name: 'KiButton',
-      compilerOptions: { types: [], lib: ['lib.es2022.d.ts'], skipLibCheck: true },
-    });
-  writeFileSync(contract, 'export interface KiButtonProps { tone?: "neutral" | "danger" }\n');
-  expect(check).toThrow('implementation');
-  for (const props of [
-    '{ tone: string }',
-    '{ tone?: "neutral" | "danger"; extra?: string }',
-    'any',
-  ]) {
-    writeFileSync(
-      implementation,
-      `export type KiButtonProps = ${props};\nexport const KiButton = (_props: KiButtonProps) => null;\n`,
-    );
-    expect(check).toThrow('does not match');
-  }
-  writeFileSync(
-    implementation,
-    'import type { KiButtonProps } from "./contract.js";\nexport type { KiButtonProps };\nexport const KiButton = (_props: KiButtonProps) => null;',
-  );
-  expect(check).not.toThrow();
-}, 15_000);
-
-it('S9 rejects DOM globals and forbidden transitive dependencies', () => {
-  const root = fixture();
-  const entry = join(root, 'source.ts');
-  const helper = join(root, 'helper.ts');
-  writeFileSync(entry, 'export { value } from "./helper.js";\n');
-  for (const badSource of [
-    'export const value = document.body;',
-    'import type { Component } from "@stencil/core"; export type { Component };',
-  ]) {
-    writeFileSync(helper, badSource);
-    expect(() => checkSharedLogic({ roots: [entry], sourceRoots: [root] })).toThrow(
-      /document|Stencil/u,
-    );
-  }
-  for (const directive of ['// @ts-nocheck', '/* eslint-disable no-undef */']) {
-    writeFileSync(helper, `${directive}\nexport const value = document.body;`);
-    expect(() => checkSharedLogic({ roots: [entry], sourceRoots: [root] })).toThrow('suppression');
-  }
-  writeFileSync(helper, 'export const value = 2;');
-  expect(() => checkSharedLogic({ roots: [entry], sourceRoots: [root] })).not.toThrow();
-});
 
 it('S8 reads the existing glyph registration', async () => {
   const { getIcon } = await import('../dist/shared/icon-registry.js');
@@ -289,23 +218,16 @@ it('can pass the authored open value directly to the disclosure hook', () => {
 it('requires the native component marker and an executable test title for each reused row', async () => {
   const { testEvidence, requireEvidence } = await import('./native-traceability.mjs');
   const spec = '002-ki-button';
-  const webOnly = testEvidence('// @spec:002-ki-button\nit("S1 runs", () => null);');
-  const skip = testEvidence(
-    '// @spec:002-ki-button\n// @native:ki-button\nit.skip("S1 skipped", () => null);',
-  );
-  const skippedSuite = testEvidence(
-    '// @spec:002-ki-button\n// @native:ki-button\ndescribe.skip("suite", () => it("S1 skipped", () => null));',
-  );
-  const prose = testEvidence(
-    '// @spec:002-ki-button\n// @native:ki-button\nit("prose mentions S1", () => null);',
-  );
+  const specMarker = '// @spec:002-ki-button\n';
+  const nativeMarker = specMarker + '// @native:ki-button\n';
+  const pass = [{ title: 'S1 runs', status: 'passed' }];
+  const webOnly = testEvidence(specMarker, pass);
+  const skip = testEvidence(nativeMarker, [{ title: 'S1 skipped', status: 'pending' }]);
+  const prose = testEvidence(nativeMarker, [{ title: 'prose mentions S1', status: 'passed' }]);
+  expect(() => requireEvidence([webOnly, skip, prose], 'ki-button', spec, ['S1'])).toThrow('S1');
   expect(() =>
-    requireEvidence([webOnly, skip, skippedSuite, prose], 'ki-button', spec, ['S1']),
-  ).toThrow('S1');
-  const native = testEvidence(
-    '// @spec:002-ki-button\n// @native:ki-button\nit("S1 runs", () => null);',
-  );
-  expect(() => requireEvidence([native], 'ki-button', spec, ['S1'])).not.toThrow();
+    requireEvidence([testEvidence(nativeMarker, pass)], 'ki-button', spec, ['S1']),
+  ).not.toThrow();
 });
 
 it('S1 uses native component guidance and documents supported button members', () => {

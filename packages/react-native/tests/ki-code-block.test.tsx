@@ -3,8 +3,19 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform } from 'react-native';
-import { announce, controlPaint, hosts, renderThemed, styles, themed } from './support.js';
-import { themeGroups, themeSelector } from './theme-support.js';
+import { themeGroups } from './theme-support.js';
+import { dispatchPointer, enablePressabilityPointerHover } from './pointer-support.js';
+import {
+  announce,
+  controlPaint,
+  hosts,
+  paint,
+  renderThemed,
+  styles,
+  svgHost,
+  themed,
+} from './support.js';
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
@@ -12,6 +23,8 @@ import { tokens as KiIconButtonTokens } from '@kimen/react-native/theme/onmars/k
 import { tokens as KiSpinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { tokens as KiCodeBlockTokens } from '@kimen/react-native/theme/onmars/ki-code-block';
 import { tokens as KiCopyButtonTokens } from '@kimen/react-native/theme/onmars/ki-copy-button';
+
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 
 const options = {
   groups: [
@@ -143,13 +156,50 @@ it('S23 reports one failure when the application clipboard writer rejects', asyn
   expect(spoken).toHaveBeenCalledWith('Host clipboard unavailable', { queue: true });
 });
 
+it('S21 matches quaternary paint on pointer enter and leave at the code copy action', async () => {
+  enablePressabilityPointerHover();
+  await renderThemed(
+    <>
+      <KiCodeBlock>const answer = 42;</KiCodeBlock>
+      <KiButton variant="quaternary">Reference</KiButton>
+    </>,
+    options,
+  );
+  const copy = () => screen.getByRole('button', { name: 'Copy code' });
+  const reference = () => screen.getByRole('button', { name: 'Reference' });
+  const snapshot = () => {
+    const { backgroundColor, borderColor, boxShadow } = controlPaint(copy());
+    const ref = controlPaint(reference());
+    const ink = paint(svgHost().props.color);
+    expect({ backgroundColor, borderColor, boxShadow, ink }).toEqual({
+      backgroundColor: ref.backgroundColor,
+      borderColor: ref.borderColor,
+      boxShadow: ref.boxShadow,
+      ink: paint(styles(screen.getByText('Reference')).color),
+    });
+    return { backgroundColor, borderColor, boxShadow, ink };
+  };
+
+  const rest = snapshot();
+  await dispatchPointer(copy(), 'pointerEnter', 'touch');
+  expect(snapshot()).toEqual(rest);
+  for (const pointerType of ['mouse', 'pen'] as const) {
+    await dispatchPointer(copy(), 'pointerEnter', pointerType);
+    await dispatchPointer(reference(), 'pointerEnter', pointerType);
+    expect(snapshot().backgroundColor).not.toBe(rest.backgroundColor);
+    await dispatchPointer(copy(), 'pointerLeave', pointerType);
+    await dispatchPointer(reference(), 'pointerLeave', pointerType);
+    expect(snapshot()).toEqual(rest);
+  }
+});
+
 it.each(['light', 'dark'] as const)(
   'S21 keeps the default Material 3 code copy action flat on Android API 27 in %s mode',
   async (scheme) => {
     jest.replaceProperty(Platform, 'OS', 'android');
     jest.spyOn(Platform, 'Version', 'get').mockReturnValue(27);
     await renderThemed(<KiCodeBlock>const answer = 42;</KiCodeBlock>, {
-      theme: themeSelector('material3'),
+      theme: material,
       scheme,
       groups: themeGroups(
         'material3',

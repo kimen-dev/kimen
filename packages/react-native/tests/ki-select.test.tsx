@@ -90,7 +90,7 @@ const options = [
   </KiOption>,
 ];
 
-it('S1 S2 S7 S8 S11 S12 S22 S23 commits one focusable option with input before change', async () => {
+it('[005 S1] [005 S2] [005 S7] [005 S8] [005 S11] [005 S12] [005 S22] [005 S23] commits one focusable option with input before change', async () => {
   const events: unknown[] = [];
   await renderThemed(
     <KiSelect
@@ -123,7 +123,7 @@ it('S1 S2 S7 S8 S11 S12 S22 S23 commits one focusable option with input before c
   expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Europe' });
 });
 
-it('S3 S5 S25 reconciles the roster and a silent controlled update on one mount', async () => {
+it('[005 S3] [005 S5] [005 S25] reconciles the roster and a silent controlled update on one mount', async () => {
   const change = jest.fn();
   const component = (value: string, roster = options, disabled = false) => (
     <KiSelect
@@ -147,7 +147,7 @@ it('S3 S5 S25 reconciles the roster and a silent controlled update on one mount'
   expect(change).not.toHaveBeenCalled();
 });
 
-it('S34 distinguishes an explicit empty value from an omitted value', async () => {
+it('[005 S34] distinguishes an explicit empty value from an omitted value', async () => {
   const roster = <KiOption value="">All</KiOption>;
   await renderThemed(
     <>
@@ -172,7 +172,7 @@ it.each([
   { value: 'eu', submitted: 'eu' },
   { value: undefined, submitted: 'EuropeDecoration' },
 ])(
-  'S8 uses the accessible option name for a selected value of $submitted',
+  '[005 S8] uses the accessible option name for a selected value of $submitted',
   async ({ value, submitted }) => {
     const change = jest.fn();
     await renderThemed(
@@ -194,7 +194,7 @@ it.each([
   },
 );
 
-it('S1 S8 S27 uses the visible option label for display and typeahead', async () => {
+it('[005 S1] [005 S8] [005 S27] uses the visible option label for display and typeahead', async () => {
   const change = jest.fn();
   await renderThemed(
     <KiSelect label="Region" onChange={change}>
@@ -226,7 +226,7 @@ it.each([
   { first: 'AC', label: 'ACME' },
   { first: 'AC ', label: 'AC ME' },
 ])(
-  'S1 S8 preserves rendered whitespace in the inline option name $label',
+  '[005 S1] [005 S8] preserves rendered whitespace in the inline option name $label',
   async ({ first, label }) => {
     const change = jest.fn();
     await renderThemed(
@@ -252,32 +252,35 @@ it.each([
   { kind: 'omitted', children: undefined },
   { kind: 'conditional', children: false },
   { kind: 'empty fragment', children: <>{null}</> },
-])('S1 S8 S27 uses the same value label for $kind option content', async ({ children }) => {
-  const change = jest.fn();
-  await renderThemed(
-    <KiSelect label="Company" onChange={change}>
-      <KiOption value="ACME">{children}</KiOption>
-    </KiSelect>,
-    { groups },
-  );
-  const trigger = () => screen.getByRole('combobox', { name: 'Company' });
-  await fireEvent.press(trigger());
-  const row = screen.getByRole('option', { name: 'ACME' });
-  const visible = within(row).queryByText('ACME')?.props.children;
-  await fireEvent.changeText(screen.getByDisplayValue(''), 'AC');
-  const typed = screen.queryByDisplayValue('AC')?.props.value;
-  await fireEvent.press(row);
-  expect(change).toHaveBeenCalledWith({ value: 'ACME' });
-  expect(trigger()).toHaveAccessibilityValue({ text: 'ACME' });
-  expect({
-    row: visible,
-    trigger: within(trigger()).queryByText('ACME')?.props.children,
-    typed,
-  }).toEqual({ row: 'ACME', trigger: 'ACME', typed: 'AC' });
-});
+])(
+  '[005 S1] [005 S8] [005 S27] uses the same value label for $kind option content',
+  async ({ children }) => {
+    const change = jest.fn();
+    await renderThemed(
+      <KiSelect label="Company" onChange={change}>
+        <KiOption value="ACME">{children}</KiOption>
+      </KiSelect>,
+      { groups },
+    );
+    const trigger = () => screen.getByRole('combobox', { name: 'Company' });
+    await fireEvent.press(trigger());
+    const row = screen.getByRole('option', { name: 'ACME' });
+    const visible = within(row).queryByText('ACME')?.props.children;
+    await fireEvent.changeText(screen.getByDisplayValue(''), 'AC');
+    const typed = screen.queryByDisplayValue('AC')?.props.value;
+    await fireEvent.press(row);
+    expect(change).toHaveBeenCalledWith({ value: 'ACME' });
+    expect(trigger()).toHaveAccessibilityValue({ text: 'ACME' });
+    expect({
+      row: visible,
+      trigger: within(trigger()).queryByText('ACME')?.props.children,
+      typed,
+    }).toEqual({ row: 'ACME', trigger: 'ACME', typed: 'AC' });
+  },
+);
 
 it.each([false, true])(
-  'S1 S7 S8 S27 preserves an authored option component with explicit labels %s',
+  '[005 S1] [005 S7] [005 S8] [005 S27] [281 S7] preserves an authored option component with explicit labels %s',
   async (named) => {
     const change = jest.fn();
     function CompanyLabel() {
@@ -307,7 +310,7 @@ it.each([false, true])(
   },
 );
 
-it('S9 S20 S27 discards on scrim, Back, accessibility escape and explicit close', async () => {
+it('[005 S9] [005 S20] [005 S27] discards on scrim, Back, accessibility escape and explicit close', async () => {
   const change = jest.fn();
   await renderThemed(
     <KiSelect label="Region" value="eu" onChange={change}>
@@ -340,7 +343,7 @@ it('S9 S20 S27 discards on scrim, Back, accessibility escape and explicit close'
   expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Europe' });
 });
 
-it('S6 S17 S18 S19 S29 S30 S31 applies dark theme, RTL and distinct focus and modal tokens', async () => {
+it('[005 S6] [005 S17] [005 S18] [005 S19] [005 S29] [005 S30] [005 S31] applies dark theme, RTL and distinct focus and modal tokens', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   await renderThemed(<KiSelect label="Region">{options}</KiSelect>, {
     groups,
@@ -358,7 +361,7 @@ it('S6 S17 S18 S19 S29 S30 S31 applies dark theme, RTL and distinct focus and mo
 });
 
 it.each([false, true])(
-  'S25 follows React reconciliation when a selected row is removed and reinserted (keyed=%s)',
+  '[005 S25] follows React reconciliation when a selected row is removed and reinserted (keyed=%s)',
   async (keyed) => {
     const change = jest.fn();
     const europe = keyed ? (
@@ -427,7 +430,7 @@ it('S25 keeps a controlled duplicate and resolves its value when that row leaves
   expect(change.mock.calls).toEqual([[{ value: 'eu' }]]);
 });
 
-it('S7 S23 S27 paints the initial row, advances repeated prefixes and refines from the highlight', async () => {
+it('[005 S7] [005 S23] [005 S27] paints the initial row, advances repeated prefixes and refines from the highlight', async () => {
   const change = jest.fn();
   await renderThemed(
     <KiSelect label="Country" value="Albania" onChange={change}>
@@ -457,7 +460,7 @@ it('S7 S23 S27 paints the initial row, advances repeated prefixes and refines fr
 });
 
 it.each([false, true])(
-  'S1 S25 retains the second duplicate when React reconciles rows in place (keyed=%s)',
+  '[005 S1] [005 S25] retains the second duplicate when React reconciles rows in place (keyed=%s)',
   async (keyed) => {
     const sample = (name: string) => (
       <KiSelect label="Route">
@@ -483,7 +486,7 @@ it.each([false, true])(
   },
 );
 
-it('S1 S25 resolves a controlled duplicate whose live value no longer matches', async () => {
+it('[005 S1] [005 S25] resolves a controlled duplicate whose live value no longer matches', async () => {
   const change = jest.fn();
   const sample = (value: string) => (
     <KiSelect label="Route" value="x" onChange={change}>

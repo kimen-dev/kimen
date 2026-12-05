@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 
 /**
- * Reveal supplementary information beside a trigger on hardware focus or long press.
+ * Reveal supplementary information beside a trigger on a touch hold or on Android hardware focus.
  *
  * When to use: Use a Pressable, KiButton, or KiIconButton as children for a plain hint. Use for to display a heading and rich children.
  *

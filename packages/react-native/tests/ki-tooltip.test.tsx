@@ -2,20 +2,24 @@
 // @spec:013-ki-tooltip
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { BackHandler, I18nManager, Pressable, Text } from 'react-native';
+import { BackHandler, I18nManager, Platform, Pressable, Text, View } from 'react-native';
 
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
 
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
 import type { KiTooltipProps } from '@kimen/react-native/ki-tooltip';
 import {
   action,
+  first,
   layout,
   material,
   measureFrames,
   overlayTests,
   styles,
 } from './overlay-support.js';
+
+import { dispatchPointer, enablePressabilityPointerHover } from './pointer-support.js';
 
 const { expectProfilePaint, overlayTheme, renderOverlay } = overlayTests('ki-tooltip');
 
@@ -53,7 +57,150 @@ it('S1 S2 S7 S8 preserves tap, exposes the hint and hides the duplicate preview 
   expect(hasPreview()).toBeNull();
 });
 
-it('S4 S6 shows the measured tooltip on focus and removes it on blur', async () => {
+it('S7 deduplicates a text button’s resolved name and preserves its authored hint', async () => {
+  await renderOverlay(
+    <KiTooltip label="Send report">
+      <KiButton accessibilityHint="Uploads immediately">
+        Send <Text>report</Text>
+      </KiButton>
+    </KiTooltip>,
+  );
+  expect(action('Send report').props.accessibilityHint).toBe('Uploads immediately');
+});
+
+it('S7 preserves one copy of an equal authored hint and appends a distinct tooltip', async () => {
+  const render = (label: string) => (
+    <KiTooltip label={label}>
+      <KiButton accessibilityHint="Changes permanently">Delete</KiButton>
+    </KiTooltip>
+  );
+  const view = await renderOverlay(render('Changes permanently'));
+  expect(action('Delete').props.accessibilityHint).toBe('Changes permanently');
+  await view.rerender(overlayTheme(render('Requires confirmation')));
+  expect(action('Delete').props.accessibilityHint).toBe(
+    'Changes permanently Requires confirmation',
+  );
+});
+
+it('S7 keeps distinct text when a native trigger has separate Text children', async () => {
+  const render = (label: string) => (
+    <KiTooltip label={label}>
+      <Pressable accessibilityRole="button">
+        <Text>Change</Text>
+        <Text>settings</Text>
+      </Pressable>
+    </KiTooltip>
+  );
+  const view = await renderOverlay(render('Changesettings'));
+  const control = screen.getByRole('button', { name: /Change.*settings/ });
+  expect(control.props.accessibilityHint).toBe('Changesettings');
+  await view.rerender(overlayTheme(render('Change, settings')));
+  expect(control.props.accessibilityHint).toBeUndefined();
+});
+
+it('S7 retains a hint when a nested trigger contains text hidden by layout', async () => {
+  await renderOverlay(
+    <KiTooltip label="Hidden, Settings">
+      <Pressable accessibilityRole="button">
+        <View style={{ display: 'none' }}>
+          <Text>Hidden</Text>
+        </View>
+        <Text>Settings</Text>
+      </Pressable>
+    </KiTooltip>,
+  );
+  expect(screen.getByRole('button').props.accessibilityHint).toBe('Hidden, Settings');
+});
+
+it('S7 retains a hint equal to visible text when an authored name takes precedence', async () => {
+  const render = (label: string) => (
+    <KiTooltip label="Deploy">
+      <Pressable
+        accessibilityRole="button"
+        aria-label={label}
+        accessibilityLabel="Deploy"
+        accessibilityHint="Proceed with care."
+      >
+        <Text>Deploy</Text>
+      </Pressable>
+    </KiTooltip>
+  );
+  const view = await renderOverlay(render('Run deployment'));
+  expect(action('Run deployment').props.accessibilityHint).toBe('Proceed with care. Deploy');
+  await view.rerender(overlayTheme(render('Deploy')));
+  expect(action('Deploy').props.accessibilityHint).toBe('Proceed with care.');
+});
+
+it('S7 leaves a composed button name to native and keeps its tooltip hint', async () => {
+  function Filename() {
+    return <Text>budget.csv</Text>;
+  }
+  await renderOverlay(
+    <KiTooltip label="Delete">
+      <KiButton>
+        Delete <Filename />
+      </KiButton>
+    </KiTooltip>,
+  );
+  expect(action('Delete budget.csv').props.accessibilityLabel).toBeUndefined();
+  expect(action('Delete budget.csv').props.accessibilityHint).toBe('Delete');
+});
+
+it.each([
+  ['android', 'mouse'],
+  ['ios', 'pen'],
+] as const)(
+  'S1 S2 S12 follows %s %s hover from the trigger to the preview and dismisses on exit',
+  async (platform, pointerType) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    jest.useFakeTimers();
+    enablePressabilityPointerHover();
+    measureFrames([40, 200, 44, 44], [40, 200, 44, 44]);
+    await renderOverlay(tooltip({ placement: 'top' }), {
+      safeAreaInsets: { top: 0, bottom: 0, start: 0, end: 0 },
+    });
+    const graph = action('Graph');
+    await dispatchPointer(graph, 'pointerEnter', 'touch');
+    expect(hasPreview()).toBeNull();
+
+    await dispatchPointer(graph, 'pointerEnter', pointerType);
+    await fireEvent(preview(), 'layout', layout(60, 30));
+    expect(styles(preview()).opacity).toBe(1);
+    const bridge = screen.getByTestId('kimen-tooltip-hover-bridge', {
+      includeHiddenElements: true,
+    });
+    const region = first([bridge.parent].filter((node) => node !== null));
+    const leaveChild = async (target: typeof region) => {
+      await fireEvent(region, 'pointerLeaveCapture', {
+        target,
+        currentTarget: region,
+        nativeEvent: { pointerType },
+      });
+    };
+    await leaveChild(graph);
+    await act(() => jest.advanceTimersByTimeAsync(350));
+    expect(styles(preview()).opacity).toBe(1);
+    expect(bridge.props.pointerEvents).toBe('box-only');
+    const gap = styles(bridge);
+    expect(Number(gap.height)).toBeGreaterThan(0);
+    expect(Number(gap.top) + Number(gap.height)).toBe(0);
+    expect(Number(gap.top)).toBe(Number(styles(preview()).top) + 30);
+    expect(Number(gap.start)).toBeLessThanOrEqual(0);
+    expect(Number(gap.start) + Number(gap.width)).toBeGreaterThanOrEqual(44);
+    // Fabric leaves and enters individual children, without leaving their common parent.
+    await dispatchPointer(bridge, 'pointerEnter', pointerType);
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+    await leaveChild(bridge);
+    await dispatchPointer(preview(), 'pointerEnter', pointerType);
+    expect(styles(preview()).opacity).toBe(1);
+    await leaveChild(preview());
+    await dispatchPointer(region, 'pointerLeave', pointerType);
+    expect(hasPreview()).toBeNull();
+  },
+);
+
+it('S4 S6 shows the measured tooltip on focus and removes it on blur on Android', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
   measureFrames([40, 200, 44, 44]);
   await renderOverlay(tooltip());
   const graph = action('Graph');
@@ -99,10 +246,15 @@ it('S13 omits blank hints and describes only direct text for a rich tooltip', as
 
 it('S3 S9 S10 S11 S14 S17 uses the default placement and recent measurement in the current theme and direction', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
-  measureFrames([30, 200, 36, 24]);
+  measureFrames([30, 200, 36, 24], [0, 0, 320, 600]);
   const hint = tooltip({ placement: 'unknown' as 'top' });
   const view = await renderOverlay(hint, { scheme: 'light' });
   await fireEvent(action('Graph'), 'longPress', { defaultPrevented: false });
+  await fireEvent(
+    screen.getByTestId('kimen-inline-overlay-viewport', { includeHiddenElements: true }),
+    'layout',
+    layout(320, 600),
+  );
   await fireEvent(preview(), 'layout', layout(56, 20));
   expect(Number(styles(preview()).top)).toBeLessThan(0);
   expect(styles(preview()).opacity).toBe(1);
@@ -140,6 +292,7 @@ it('a real press sequence invokes either long press or tap', async () => {
 it.each(['replacement', 'disabled', 'loading'] as const)(
   'S2 S6 dismisses a focused preview and cancels release on trigger %s',
   async (change) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
     jest.useFakeTimers();
     const clear = jest.spyOn(globalThis, 'clearTimeout');
     const graph = (key = 'graph', label = 'Graph', disabled = false, loading = false) => (

@@ -1,16 +1,20 @@
-import { useLayoutEffect, useState } from 'react';
+import { isValidElement, useLayoutEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { CompositeSheet } from './composite-sheet.js';
+import { nativeName, readAccessibilityProp } from './accessibility-props.js';
+import type { NativeAccessibilityProps } from './accessibility-props.js';
 import type { KiMenuProps, KiMenuSelectDetail } from './generated/ki-menu.js';
 import { MenuActions } from './menu-selection.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
 import type { OverlayTrigger } from './overlay-trigger.js';
 import type { OverlayOpenerRef } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
+import { useSheetEntryFocus } from './sheet-entry-focus.js';
 
 export interface MenuSurfaceProps {
   anchor: ReactNode;
+  triggerName?: string | undefined;
   Trigger?: typeof OverlayTrigger | undefined;
   label?: string | undefined;
   closeLabel: string;
@@ -29,6 +33,7 @@ export interface MenuSurfaceProps {
 
 export function MenuSurface({
   anchor,
+  triggerName,
   Trigger,
   label,
   closeLabel,
@@ -42,6 +47,7 @@ export function MenuSurface({
   children,
 }: MenuSurfaceProps) {
   const { tokens } = useComponentTheme('ki-menu');
+  const moveFocus = useSheetEntryFocus(open);
   const [notification, setNotification] = useState<KiMenuSelectDetail>();
   useLayoutEffect(() => {
     if (notification) {
@@ -52,10 +58,18 @@ export function MenuSurface({
 
   return (
     <CompositeSheet
-      label={label}
+      label={
+        label ??
+        triggerName ??
+        (isValidElement<NativeAccessibilityProps>(anchor)
+          ? readAccessibilityProp(anchor.props, nativeName)
+          : undefined)
+      }
       open={open}
+      moveFocus={moveFocus}
       setOpen={setOpen}
       trigger={anchor}
+      triggerName={triggerName}
       Trigger={Trigger}
       role="menu"
       placement={placement}

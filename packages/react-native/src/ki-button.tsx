@@ -1,13 +1,17 @@
 import type { ReactElement } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { readAccessibilityProp, nativeName } from './accessibility-props.js';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { useAnnouncement } from './activity.js';
+import { buttonText } from './button-text.js';
+import { useStandaloneDisclosure } from './clearable-disclosure.js';
 import { markInteractive } from './interactive-mark.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
 import { resolveKiButtonProps } from './generated/ki-button.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { allowsNavigation, navigateNative } from './navigation.js';
+import { plainText } from './plain-text.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiButtonProps } from './generated/ki-button.js';
@@ -42,7 +46,21 @@ export function KiButton(props: KiButtonProps): ReactElement {
   const interactiveToggle = !destination && toggle;
   const selection = useSelection(selected, interactiveToggle, onKiChange, controlled, onKiActivate);
   const resolvedSize = controlSize(size);
-  const { tokens, boldText } = theme;
+  const label = readAccessibilityProp(resolved, nativeName);
+  function activate() {
+    if (!destination) selection.activate();
+    else if (allowsNavigation(onClick)) navigateNative(destination, route);
+    onClick?.();
+  }
+
+  const disclosureState = destination || expanded === undefined ? undefined : expanded === 'true';
+  const disclosure = useStandaloneDisclosure(
+    disclosureState,
+    disabled,
+    loading,
+    label ?? (disclosureState === undefined ? undefined : plainText(children, 'text')?.trim()),
+    activate,
+  );
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (
     <Control
@@ -51,26 +69,18 @@ export function KiButton(props: KiButtonProps): ReactElement {
       size={resolvedSize}
       role={destination ? 'link' : interactiveToggle ? 'togglebutton' : 'button'}
       hint={accessibilityHint}
-      {...{
-        label: (resolved as typeof resolved & { accessibilityLabel?: string }).accessibilityLabel,
+      label={label}
+      disclosure={disclosure.handlers}
+      state={{
+        checked: interactiveToggle ? selection.selected : undefined,
+        expanded: disclosure.expanded,
+        selected: destination ? current : undefined,
       }}
-      state={
-        destination
-          ? { selected: current }
-          : {
-              ...(interactiveToggle ? { checked: selection.selected } : {}),
-              ...(expanded === undefined ? {} : { expanded: expanded === 'true' }),
-            }
-      }
       disabled={disabled}
       loading={loading}
       selected={selection.selected}
       toggle={interactiveToggle}
-      onActivate={() => {
-        if (!destination) selection.activate();
-        else if (allowsNavigation(onClick)) navigateNative(destination, route);
-        onClick?.();
-      }}
+      onActivate={activate}
     >
       {(ink) => (
         <>
@@ -79,20 +89,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
               {start}
             </View>
           )}
-          <Text
-            style={{
-              fontFamily: tokens['ki-button-font-family'],
-              fontSize: tokens[`ki-button-${resolvedSize}-font-size`],
-              fontWeight: boldText
-                ? tokens['ki-typography-weight-body-bold']
-                : tokens['ki-button-font-weight'],
-              lineHeight: tokens[`ki-button-${resolvedSize}-line-height`],
-              color: ink,
-              flexShrink: 1,
-            }}
-          >
-            {children}
-          </Text>
+          {buttonText(theme, resolvedSize, ink, children)}
           {end != null && (
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               {end}

@@ -1,12 +1,20 @@
 import { use, useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, View, processColor } from 'react-native';
-import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
+import type {
+  PointerEvent,
+  AccessibilityRole,
+  AccessibilityState,
+  NativeSyntheticEvent,
+  ViewStyle,
+} from 'react-native';
 
+import type { DisclosureHandlers } from './clearable-disclosure.js';
 import { ActivityRing } from './activity.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { GroupedControl } from './grouped-control.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
+import { isDirectHoverPointer } from './hover-pointer.js';
 import { useComponentTheme } from './theme-context.js';
 
 type Variant = NonNullable<KiButtonProps['variant']>;
@@ -64,6 +72,7 @@ interface ControlProps {
   readonly role: AccessibilityRole;
   readonly hint?: string | undefined;
   readonly label?: string | undefined;
+  readonly disclosure?: DisclosureHandlers | undefined;
   readonly state?: AccessibilityState;
   readonly disabled?: boolean;
   readonly loading?: boolean;
@@ -88,6 +97,7 @@ export function Control({
   role,
   hint,
   label,
+  disclosure,
   state,
   disabled,
   loading,
@@ -102,15 +112,24 @@ export function Control({
   const group = use(GroupedControl);
   const joined = group?.joined;
   const [pressed, setPressed] = useState(false);
+  const [keyPressed, setKeyPressed] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const pending = !!loading && !disabled;
   const blocked = pending || !!disabled;
 
   const palette = `ki-button-${variant === 'outline' ? 'secondary' : variant}-${tone}` as const;
-  const interacting = pressed && !blocked;
+  const interacting = (pressed || keyPressed) && !blocked;
   // Outline and toggle controls retain their own selection palette.
   const active = interacting && !toggle && variant !== 'outline';
   const paint = disabled ? 'disabled' : active ? 'active' : 'rest';
+  const paintsHover = variant === 'quaternary' && !toggle;
+  const hoverPalette =
+    paintsHover && hovered && !blocked && !active
+      ? (`ki-button-quaternary-${tone}-hover` as const)
+      : undefined;
+  const basePalette = `${palette}-${paint}` as const;
+  const statePalette = hoverPalette ?? basePalette;
   const outlineRest = variant === 'outline' && !disabled;
   const prefix = iconOnly ? 'ki-icon-button' : 'ki-button';
   const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
@@ -121,15 +140,15 @@ export function Control({
       ? (`${prefix}-${selectedVariant}-selected` as const)
       : outlineRest
         ? 'ki-button-outline-rest'
-        : (`${palette}-${paint}` as const));
-  let ink = tokens[`${colorPair}-fg`];
-  let backgroundColor = tokens[`${colorPair}-bg`];
+        : statePalette);
+  let ink = tokens[`${colorPair}-fg`] ?? tokens[`${basePalette}-fg`];
+  let backgroundColor = tokens[`${colorPair}-bg`] ?? tokens[`${basePalette}-bg`];
   let outlineColor = tokens['ki-button-focus-ring-color'];
   let borderColor = outlineRest
     ? selectedPaint
       ? tokens[`${prefix}-outline-selected-border`]
       : tokens['ki-button-outline-rest-border']
-    : tokens[`${palette}-${paint}-border`];
+    : (tokens[`${statePalette}-border`] ?? tokens[`${basePalette}-border`]);
   const shape = tokens[`ki-button-${size}-radius`];
   const radius = toggle
     ? tokens[`${prefix}-toggle-${selectedPaint ? 'selected-radius' : 'radius'}`]
@@ -158,7 +177,11 @@ export function Control({
       : tone === 'neutral' && (variant === 'secondary' || variant === 'tertiary')
         ? tokens['ki-button-secondary-active-overlay']
         : undefined;
-  const shadow = variant === 'outline' ? undefined : tokens[`ki-button-${variant}-${paint}-shadow`];
+  const hoverShadow = hoverPalette && tokens['ki-button-quaternary-hover-shadow'];
+  const shadow =
+    variant === 'outline'
+      ? undefined
+      : (hoverShadow ?? tokens[`ki-button-${variant}-${paint}-shadow`]);
   // Android 7–8 can draw elevation shadows but ignores outset box shadows.
   const legacyShadow = Platform.OS === 'android' && Platform.Version < 28;
   const elevation = legacyShadow
@@ -168,11 +191,14 @@ export function Control({
         if (typeof color !== 'number' || color >>> 24 === 0) return depth;
         return Math.max(
           depth ?? tokens['ki-layout-spacing-zero'],
+          Math.abs(layer.offsetX),
           Math.abs(layer.offsetY),
           layer.blurRadius,
+          layer.spreadDistance,
         );
       }, undefined)
     : undefined;
+
   if (group?.paintColors) {
     [ink, backgroundColor, borderColor, outlineColor] = group.paintColors(
       [ink, backgroundColor, borderColor, outlineColor],
@@ -185,6 +211,19 @@ export function Control({
     if (!blocked) onActivate();
   }
 
+  // Capture keeps the typed pointer payload when Pressability owns the target phase.
+  function updateHover(event: PointerEvent, hovering: boolean) {
+    if (isDirectHoverPointer(event)) setHovered(hovering);
+  }
+
+  // Android owns the native click on key release. Key events add feedback only.
+  function updateKey(
+    { nativeEvent: { key } }: NativeSyntheticEvent<{ key: string }>,
+    down: boolean,
+  ) {
+    if (key === 'Enter' || key === ' ') setKeyPressed(down && !blocked);
+  }
+
   const control = (
     <Pressable
       accessibilityRole={role}
@@ -193,6 +232,8 @@ export function Control({
       // iOS sets an accessibility trait. On Android, disabling the view clears focus.
       accessibilityState={{
         ...state,
+        expanded: state?.expanded,
+        selected: state?.selected,
         disabled: Platform.OS === 'ios' ? blocked : !!disabled,
         busy: pending,
       }}
@@ -200,12 +241,28 @@ export function Control({
       onAccessibilityTap={activate}
       // Keep Pressability's responder so blocked touches stay inside this control.
       focusable={!disabled}
+      {...disclosure}
       {...group?.host}
       onFocus={() => {
         setFocused(true);
       }}
       onBlur={() => {
         setFocused(false);
+        setKeyPressed(false);
+      }}
+      {...(Platform.OS === 'android' && {
+        onKeyDown: (event: NativeSyntheticEvent<{ key: string }>) => {
+          updateKey(event, true);
+        },
+        onKeyUp: (event: NativeSyntheticEvent<{ key: string }>) => {
+          updateKey(event, false);
+        },
+      })}
+      onPointerEnterCapture={(event) => {
+        updateHover(event, true);
+      }}
+      onPointerLeaveCapture={(event) => {
+        updateHover(event, false);
       }}
       onPress={blocked ? undefined : activate}
       onPressIn={() => {

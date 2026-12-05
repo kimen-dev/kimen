@@ -65,8 +65,10 @@ Use `selection="none"` for route-only rows, `single` for one selected row, and `
 
 In an attached `KiButtonGroup`, pass a `KiIconButton` or `KiButton` as
 `KiMenu.anchor`. The trigger inherits the group's size and the first button’s
-variant. The trigger exposes its expanded state and opens its own menu while
-the primary action keeps its own callback. Add the `ki-menu` and
+variant. The trigger opens its own menu while the primary action keeps its
+own callback. iOS exposes the trigger’s expanded state. Android names the
+open action from the anchor and the close action from the menu’s close label.
+Unavailable triggers keep their native host and clear the Android action. Add the `ki-menu` and
 `ki-menu-item` token groups.
 
 ```tsx
@@ -80,5 +82,5 @@ the primary action keeps its own callback. Add the `ki-menu` and
 ```
 
 Wrap a named icon toggle in `KiTooltip` and add the `ki-tooltip` token group.
-Hardware focus and a touch hold reveal the tooltip. Activating the toggle
-continues to change its checked state.
+A touch hold reveals the tooltip. Android hardware focus also reveals it.
+Activating the toggle continues to change its checked state.

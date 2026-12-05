@@ -9,21 +9,15 @@ import { useComponentTheme } from './theme-context.js';
 interface NotificationRowProps {
   item: KiNotificationItem;
   unread: boolean;
-  unreadLabel: (label: string) => string;
-  onActivate?: (() => void) | undefined;
-  onAction?: ((value: string) => void) | undefined;
+  unreadLabel: string;
 }
 
-export function NotificationRow({
-  item,
-  unread,
-  unreadLabel,
-  onActivate,
-  onAction,
-}: NotificationRowProps) {
-  const { tokens } = useComponentTheme('ki-notification-center');
+function notificationContent(
+  { item, unread, unreadLabel }: NotificationRowProps,
+  tokens: ReturnType<typeof useComponentTheme>['tokens'],
+) {
   const name = [item.actor, item.title, item.body, item.time].filter(Boolean).join(' ');
-  const label = unread ? unreadLabel(name) : name;
+  const label = unread ? unreadLabel.replaceAll('{title}', () => name) : name;
   const text = {
     color: tokens['ki-notification-center-panel-fg'],
     fontFamily: tokens['ki-typography-family-body'],
@@ -61,40 +55,58 @@ export function NotificationRow({
       )}
     </>
   );
-  if (!onActivate) {
-    return (
-      <View
-        accessible={Platform.OS !== 'android'}
-        importantForAccessibility="yes"
-        focusable={false}
-        accessibilityLabel={label}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: tokens['ki-layout-spacing-md'] }}
-      >
-        {body}
-      </View>
-    );
-  }
-  const actions = item.actions?.map((action, index) => ({
-    ...action,
+  return { label, text, body };
+}
+
+export function NotificationRow(props: NotificationRowProps) {
+  const { tokens } = useComponentTheme('ki-notification-center');
+  const { label, body } = notificationContent(props, tokens);
+  return (
+    <View
+      accessible={Platform.OS !== 'android'}
+      importantForAccessibility="yes"
+      focusable={false}
+      accessibilityLabel={label}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: tokens['ki-layout-spacing-md'] }}
+    >
+      {body}
+    </View>
+  );
+}
+
+export function NotificationActionRow({
+  onActivate,
+  onAction,
+  ...props
+}: NotificationRowProps & {
+  onActivate: () => void;
+  onAction: (value: string) => void;
+}) {
+  const { tokens } = useComponentTheme('ki-notification-center');
+  const { label, text, body } = notificationContent(props, tokens);
+  const { item } = props;
+  const actions = item.actions ?? [];
+  const nativeActions = actions.map(({ label }, index) => ({
     name: `kimen.action.${String(index)}`,
+    label,
   }));
+  const paint = { fill: tokens['ki-notification-center-panel-bg'], ink: text.color };
   return (
     <View>
       <CompositeAction
         label={label}
         onActivate={onActivate}
-        accessibilityActions={actions?.map(({ name, label }) => ({ name, label }))}
+        accessibilityActions={nativeActions}
         onAccessibilityAction={({ nativeEvent: { actionName } }) => {
           if (actionName === 'activate') {
             onActivate();
             return;
           }
-          const action = actions?.find(({ name }) => name === actionName);
-          if (action) onAction?.(action.id);
+          const action = actions[nativeActions.findIndex(({ name }) => name === actionName)];
+          if (action) onAction(action.id);
         }}
         paint={{
-          fill: tokens['ki-notification-center-panel-bg'],
-          ink: text.color,
+          ...paint,
           pressedFill: tokens['ki-surface-s3'],
           pressedOverlay: null,
         }}
@@ -102,7 +114,7 @@ export function NotificationRow({
       >
         {() => body}
       </CompositeAction>
-      {!!actions?.length && (
+      {actions.length > 0 && (
         <View
           importantForAccessibility="no-hide-descendants"
           accessibilityElementsHidden
@@ -114,9 +126,9 @@ export function NotificationRow({
               label={label}
               screenReaderHidden
               onActivate={() => {
-                onAction?.(id);
+                onAction(id);
               }}
-              paint={{ fill: tokens['ki-notification-center-panel-bg'], ink: text.color }}
+              paint={paint}
               style={{
                 borderWidth: tokens['ki-control-border-width'],
                 borderColor: text.color,

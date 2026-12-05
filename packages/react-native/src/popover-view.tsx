@@ -1,13 +1,6 @@
 import { normalizePopoverPlacement } from '#kimen-shared/ki-popover-placement';
 import { isValidElement, useEffect, useRef, useState } from 'react';
-import {
-  AccessibilityInfo,
-  Animated,
-  Platform,
-  ScrollView,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { AccessibilityInfo, Animated, Platform, View } from 'react-native';
 
 import { feedbackText } from './feedback-announcement.js';
 import type { KiPopoverProps } from './generated/ki-popover.js';
@@ -19,14 +12,16 @@ import {
   usePanelLayout,
 } from './overlay-anchor.js';
 import { OverlayArrow } from './overlay-arrow.js';
-import { OverlayAction, OverlayContent } from './overlay-content.js';
+import { OverlayContent } from './overlay-content.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
-import { OverlayModal } from './overlay-modal.js';
+import { insetWindow, useOverlayInsets } from './overlay-insets.js';
+import { AnchoredPopoverModal } from './anchored-popover-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
-import { OverlaySafeArea } from './overlay-safe-area.js';
+import { InlineOverlayViewport } from './inline-overlay-viewport.js';
 import { OverlayTrigger } from './overlay-trigger.js';
 import { prepareOverlayDisclosure } from './overlay-disclosure.js';
-import { useComponentTheme } from './theme-context.js';
+import { useNamedOverlayTrigger } from './overlay-trigger-name.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 /** Present the resolved Popover with an optional composite state callback. */
 export function usePopoverView(
@@ -84,17 +79,20 @@ export function usePopoverView(
     if (open && message) AccessibilityInfo.announceForAccessibility(message);
   }, [open, message]);
 
+  const { disclosureLabels } = useThemeContext();
+  const { node: namedTrigger, name: triggerName } = useNamedOverlayTrigger(trigger);
   const opener = useRef<OverlayFocusTarget>(null);
-  const window = useWindowDimensions();
+  const { window, insets } = useOverlayInsets();
+  const windowBounds = insetWindow(window, insets, direction);
   const { ref: anchorRef, measure: measureAnchor, frame: anchor } = useMeasuredFrame(present);
-  const measureInsets = plain && Platform.OS === 'ios';
+  const measureInsets = plain && Platform.OS === 'ios' && !insets;
   const viewport = useMeasuredFrame(present && (!plain || measureInsets));
   const { panel, onLayout } = usePanelLayout(present);
   const gap = tokens['ki-popover-gap'];
   const arrowSize = tokens['ki-popover-arrow-size'];
   const offset = gap + (arrow ? arrowSize : 0);
   const side = normalizePopoverPlacement(placement);
-  const usable = plain && !measureInsets ? { ...window, x: 0, y: 0 } : viewport.frame;
+  const usable = plain && !measureInsets ? windowBounds : viewport.frame;
   const position =
     anchor &&
     panel &&
@@ -117,7 +115,7 @@ export function usePopoverView(
   const paddingVertical = tokens[rich ? 'ki-tooltip-rich-padding-block' : 'ki-popover-padding'];
   const zero = tokens['ki-layout-spacing-zero'];
   const backgroundColor = tokens[rich ? 'ki-tooltip-rich-bg' : 'ki-popover-bg'];
-  const bounds = usable ?? (plain ? window : undefined);
+  const bounds = usable ?? windowBounds;
   const surfaceStyle = {
     backgroundColor,
     borderColor: tokens[rich ? 'ki-tooltip-rich-border-color' : 'ki-popover-border'],
@@ -129,8 +127,8 @@ export function usePopoverView(
     start: position?.start,
     top: position?.y,
     opacity: position ? opacity : zero,
-    maxWidth: Math.min(maxWidth, bounds?.width ?? maxWidth),
-    maxHeight: bounds?.height,
+    maxWidth: Math.min(maxWidth, bounds.width),
+    maxHeight: bounds.height,
   };
   const text = {
     color: tokens[rich ? 'ki-tooltip-rich-fg' : 'ki-popover-fg'],
@@ -147,10 +145,12 @@ export function usePopoverView(
       anchorRef={anchorRef}
       triggerRef={opener}
       onLayout={measureAnchor}
-      prepare={(control, pilot) => prepareOverlayDisclosure(control, pilot, open, setVisible)}
+      prepare={(control, pilot) =>
+        prepareOverlayDisclosure(control, pilot, open, setVisible, disclosureLabels, triggerName)
+      }
       onActivate={toggle}
     >
-      {trigger}
+      {namedTrigger}
     </OverlayTrigger>
   );
   const arrowElement = arrow && position && (
@@ -170,26 +170,13 @@ export function usePopoverView(
         {triggerElement}
         {/* Measure the full-window safe area without changing the trigger's layout. */}
         {measureInsets && present && anchor && (
-          <OverlaySafeArea
-            pointerEvents="none"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={{
-              position: 'absolute',
-              start: direction === 'rtl' ? anchor.x + anchor.width - window.width : -anchor.x,
-              top: -anchor.y,
-              width: window.width,
-              height: window.height,
-            }}
-          >
-            <View
-              ref={viewport.ref}
-              onLayout={viewport.measure}
-              collapsable={false}
-              testID="kimen-inline-overlay-viewport"
-              style={{ flex: 1 }}
-            />
-          </OverlaySafeArea>
+          <InlineOverlayViewport
+            anchor={anchor}
+            window={window}
+            direction={direction}
+            viewportRef={viewport.ref}
+            onLayout={viewport.measure}
+          />
         )}
         {present && (
           <Animated.View
@@ -215,57 +202,26 @@ export function usePopoverView(
   return (
     <>
       {triggerElement}
-      <OverlayModal
+      <AnchoredPopoverModal
         present={present}
-        scrim={false}
-        onScrim={close}
-        onEscape={close}
+        usablePosition={Boolean(position)}
+        close={close}
+        closeLabel={closeLabel}
         label={label}
+        opener={opener}
         initialFocus={initialFocus}
-        openerRef={opener}
-        focusReady={Boolean(position)}
         onClosed={onClosed}
         onDismissed={onKiClose}
+        viewport={viewport}
+        onLayout={onLayout}
+        surfaceStyle={surfaceStyle}
+        paddingHorizontal={paddingHorizontal}
+        paddingVertical={paddingVertical}
+        ink={text.color}
+        arrow={arrowElement}
       >
-        {(entry, surface) => (
-          <View
-            ref={viewport.ref}
-            onLayout={viewport.measure}
-            collapsable={false}
-            pointerEvents="box-none"
-            style={{ flex: 1 }}
-          >
-            <Animated.View
-              ref={surface}
-              collapsable={false}
-              onLayout={onLayout}
-              pointerEvents={position ? 'auto' : 'none'}
-              accessibilityElementsHidden={!position}
-              importantForAccessibility={position ? 'auto' : 'no-hide-descendants'}
-              style={surfaceStyle}
-            >
-              {arrowElement}
-              <ScrollView
-                contentContainerStyle={{ paddingHorizontal, paddingVertical }}
-                keyboardShouldPersistTaps="handled"
-                style={{ flexShrink: 1 }}
-              >
-                <View role="dialog" accessibilityLabel={label}>
-                  <OverlayContent style={text}>{children}</OverlayContent>
-                </View>
-              </ScrollView>
-              <View style={{ alignSelf: 'flex-end', paddingHorizontal }}>
-                <OverlayAction
-                  controlRef={entry}
-                  label={closeLabel}
-                  color={text.color}
-                  onPress={close}
-                />
-              </View>
-            </Animated.View>
-          </View>
-        )}
-      </OverlayModal>
+        <OverlayContent style={text}>{children}</OverlayContent>
+      </AnchoredPopoverModal>
     </>
   );
 }

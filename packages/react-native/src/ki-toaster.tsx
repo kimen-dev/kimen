@@ -1,11 +1,12 @@
 import { normalizeMax, queuedFlags } from '#kimen-shared/ki-toaster-queue';
 import { Children, cloneElement, isValidElement, useState } from 'react';
-import { View, useWindowDimensions } from 'react-native';
+import { View } from 'react-native';
 
 import type { KiToastProps } from './generated/ki-toast.js';
 import type { KiToasterProps } from './generated/ki-toaster.js';
 import { resolveKiToasterProps } from './generated/ki-toaster.js';
 import { KiToast } from './ki-toast.js';
+import { useOverlayInsets } from './overlay-insets.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
 import { useComponentTheme } from './theme-context.js';
 import { ToastStack } from './toast-stack.js';
@@ -15,7 +16,10 @@ export type { KiToasterProps } from './generated/ki-toaster.js';
 export function KiToaster(props: KiToasterProps) {
   const { children, label, max, placement } = resolveKiToasterProps(props);
   const { direction, tokens } = useComponentTheme('ki-toaster');
-  const { width } = useWindowDimensions();
+  const {
+    window: { width },
+    insets,
+  } = useOverlayInsets();
   const [dismissed, setDismissed] = useState(new Map<string | number, boolean | undefined>());
   const [focused, setFocused] = useState<string | number | null>(null);
   const [engaged, setEngaged] = useState<string | number | null>(null);
@@ -52,6 +56,7 @@ export function KiToaster(props: KiToasterProps) {
 
   return (
     <OverlaySafeArea
+      insets={insets}
       pointerEvents="box-none"
       style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero, direction }}
     >

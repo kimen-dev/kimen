@@ -66,22 +66,46 @@ Feature: Native overlay primitives
 
   # S9
   Scenario: An iOS overlay respects the safe area after rotation
-    Given an iOS overlay using either system or application insets
-    When the screen rotates
+    Given an iOS modal using either system or application insets
+    When the screen rotates to an orientation the application supports
     Then the measured panel fits inside the updated usable screen area
 
   # S10
-  Scenario: An Android drawer stays above the navigation bar
+  Scenario: An Android drawer respects the available system-bar bounds
     Given a fitted or edge-to-edge Android window
     When a bottom drawer opens
-    Then the drawer fits within the usable screen area
+    Then it fits within the fitted window or the host's complete inset snapshot
+    And without a snapshot in edge-to-edge mode it reserves the measured status-bar
+      height with a 24 dp minimum and 48 dp at the bottom, plus 48 dp
+      on each inline edge for landscape windows
+    And exact display cutout bounds require the host's complete inset snapshot
+
+  # S11
+  Scenario: An open iOS drawer keeps its draft when the inset source changes
+    Given a focused edited input in an open drawer with system or application insets
+    When the application changes to the other inset source
+    Then the input keeps its draft and focus
+    And the drawer respects the insets from the selected source
+
+  # S12
+  Scenario: An iOS drawer opens inside the native safe area
+    Given an iOS window without application insets
+    When a bottom drawer opens
+    Then its first layout uses the system safe-area container
+
+  # S13
+  Scenario: An open Android modal keeps its window when host insets change
+    Given a focused edited input in an open Android drawer
+    When the application changes its inset snapshot
+    Then the modal keeps its initial window mode and the input keeps its draft and focus
+    And only an edge-to-edge window applies the host snapshot
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3, S4, S5, S9, S10 | |
+| Core behavior | S1, S3, S4, S5, S9, S10, S11, S12, S13 | |
 | Keyboard path | S1 | Android Modal owns hardware dismissal. |
 | Assistive-tech outcome | S2, S6 | |
 | Form participation | | None of these native views is a form control. |
@@ -106,8 +130,9 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 
 Modal and fixed overlays use a complete window snapshot from the host’s theme
 provider when supplied. All four edges are required, with logical inline edges. iOS otherwise uses the core safe-area view. With host
-insets, Android modals extend behind the system bars and inset their content
-inside that window. Without host insets, Android uses the system window defaults. Anchored panels continue
+insets at mount, Android modals extend behind the system bars and inset their content.
+A fitted modal keeps the system-fitted bounds when a host snapshot arrives.
+The window mode stays fixed throughout the presentation. Enforced edge-to-edge windows reserve the status bar and bottom navigation bar. Landscape estimates also reserve both side edges because the system can place the navigation bar on either side. Anchored panels continue
 to measure and clamp to the resulting content area.
 
 ## Native applicability
@@ -219,7 +244,7 @@ to measure and clamp to the resulting content area.
 | S7 | Adapted | Use a native modal for isolation and restore screen-reader focus to the explicit opener. Android Back and Escape use the close guard. iOS uses the close action and VoiceOver escape. Hardware focus return remains platform-owned and is checked on device. |
 | S8 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S9 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
-| S10 | Adapted | Override the native theme or pass a supported dp, px, rem or percentage length. A bottom drawer applies the cap on the block axis. |
+| S10 | Adapted | Override the native theme or pass a supported dp, px, rem or percentage length. Side drawers use the requested width. A bottom drawer applies the cap on the block axis. Percentages use the inset content box. |
 | S11 | Adapted | Keep the reduced-motion surface at its final position and the panel opaque during motion. |
 | S12 | Not applicable | Browser forced colors do not apply. Native high contrast uses the shared theme. |
 | S13 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
@@ -380,20 +405,22 @@ to measure and clamp to the resulting content area.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
-| S2 | Adapted | Releasing the held trigger or moving hardware focus dismisses the corresponding preview. |
+| S1 | Adapted | Mouse or pen entry reveals supplementary content on hosts that deliver pointer events. Android hardware focus, long press, and the accessibility hint support the native touch and focus paths. |
+| S2 | Adapted | Mouse or pen exit from the trigger and preview dismisses the hovered preview. Releasing a touch hold or moving Android hardware focus dismisses the corresponding preview. |
 | S3 | Applies | Unknown placement values fall back to the default. |
-| S12 | Not applicable | The touch bubble is supplementary and receives no pointer input. |
+| S12 | Adapted | On hosts that deliver pointer events, the trigger, gap, and preview form one continuous hover area for mouse and pen. The touch and focus previews stay passive. |
 | S13 | Applies | An empty label never shows a tooltip. |
 | S14 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |
-| S4 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
+| S4 | Adapted | Android hardware focus reveals the tooltip. On iOS, long press reveals it and the trigger retains its accessibility hint. iPhone Fabric gates View focus events behind the internal `enableImperativeFocus` flag. |
 | S5 | Adapted | iOS hardware Escape is unavailable in the pure-JavaScript baseline. Release or move focus to dismiss the preview. |
-| S6 | Adapted | Releasing the held trigger or moving hardware focus dismisses the corresponding preview. |
+| S6 | Adapted | Android blur hides the focused tooltip. On iOS, releasing a touch hold hides the preview after its delay. iPhone Fabric gates View blur events behind the internal `enableImperativeFocus` flag. |
 | S15 | Not applicable | A touch bubble has no page-wide keyboard shortcut. |
 | S16 | Not applicable | A touch bubble has no global keyboard listener that can intercept a dialog dismissal. |
-| S7 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
+| S7 | Adapted | Android hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
 | S8 | Adapted | The duplicate visual preview stays out of the accessibility tree. The trigger owns the hint. |
 | S9 | Applies | A second theme restyles the tooltip through tokens alone. |
 | S10 | Applies | The tooltip honors a forced dark scheme. |
 | S11 | Applies | Logical placements follow the document's writing direction. |
 | S17 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |
+
+[React Native’s iPhone Fabric focus events](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1877-L1903) · [Default flag value](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactCommon/react/featureflags/ReactNativeFeatureFlagsDefaults.h#L160-L162)

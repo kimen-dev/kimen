@@ -3,6 +3,12 @@ import type { ReactElement, ReactNode } from 'react';
 import { Pressable, TextInput } from 'react-native';
 import type { ViewProps } from 'react-native';
 
+import {
+  readAccessibilityProp,
+  nativeLabelledBy,
+  nativeName,
+  nativeRole,
+} from './accessibility-props.js';
 import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
 import { isMarkedInteractive } from './interactive-mark.js';
 
@@ -15,6 +21,8 @@ interface ActionProps
   extends AccessibleNameProps,
     Pick<
       ViewProps,
+      | 'role'
+      | 'accessibilityRole'
       | 'onMoveShouldSetResponder'
       | 'onResponderGrant'
       | 'onResponderMove'
@@ -22,8 +30,6 @@ interface ActionProps
       | 'onStartShouldSetResponder'
     > {
   readonly children?: ReactNode;
-  readonly accessibilityRole?: string;
-  readonly role?: string;
   readonly onPress?: unknown;
   readonly onLongPress?: unknown;
   readonly onChange?: unknown;
@@ -58,10 +64,8 @@ const actionRoles = new Set([
 
 export function hasAuthoredName(props: AccessibleNameProps): boolean {
   return (
-    props.accessibilityLabel !== undefined ||
-    props.accessibilityLabelledBy !== undefined ||
-    props['aria-label'] !== undefined ||
-    props['aria-labelledby'] !== undefined
+    readAccessibilityProp(props, nativeName) !== undefined ||
+    readAccessibilityProp(props, nativeLabelledBy) !== undefined
   );
 }
 
@@ -73,7 +77,7 @@ export function isAuthoredControl(node: ReactNode): node is ReactElement<ActionP
     type === Pressable ||
     type === TextInput ||
     (typeof type !== 'string' && isMarkedInteractive(type)) ||
-    actionRoles.has(props.role ?? props.accessibilityRole ?? '') ||
+    actionRoles.has(readAccessibilityProp(props, nativeRole) ?? '') ||
     Boolean(props.accessibilityActions?.length) ||
     (typeof props.onResponderMove === 'function' &&
       (typeof props.onStartShouldSetResponder === 'function' ||

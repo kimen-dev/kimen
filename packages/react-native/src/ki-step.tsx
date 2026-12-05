@@ -5,8 +5,9 @@ import { completedStepHref } from '#kimen-shared/stepper-state';
 import { Children, cloneElement, isValidElement, use } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import type { AccessibilityState } from 'react-native';
 
+import { readAccessibilityProp, nativeRole } from './accessibility-props.js';
+import type { NativeAccessibilityProps } from './accessibility-props.js';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { resolveKiStepProps } from './generated/ki-step.js';
 import type { KiStepProps } from './generated/ki-step.js';
@@ -20,11 +21,7 @@ import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiStepProps } from './generated/ki-step.js';
 
-interface LinkProps {
-  role?: string;
-  accessibilityRole?: string;
-  accessibilityState?: AccessibilityState;
-  'aria-selected'?: boolean;
+interface LinkProps extends NativeAccessibilityProps {
   href?: string;
 }
 
@@ -33,7 +30,7 @@ function authoredLink(children: ReactNode): ReactElement<LinkProps> | null {
   const child = elements[0];
   return elements.length === 1 &&
     isValidElement<LinkProps>(child) &&
-    (child.props.role === 'link' || child.props.accessibilityRole === 'link' || !!child.props.href)
+    (readAccessibilityProp(child.props, nativeRole) === 'link' || !!child.props.href)
     ? child
     : null;
 }
@@ -192,7 +189,10 @@ export function KiStep(props: KiStepProps): ReactElement {
           </Pressable>
         ) : authored && isCurrent ? (
           cloneElement(authored, {
-            accessibilityState: { ...authored.props.accessibilityState, selected: true },
+            accessibilityState: {
+              ...authored.props.accessibilityState,
+              selected: true,
+            },
             'aria-selected': true,
           })
         ) : (

@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode, Ref } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import type { PressableProps, ViewStyle } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
@@ -8,6 +8,7 @@ import type { KiFabProps } from './generated/ki-fab.js';
 import { disabledAndroidFocus } from './navigation-accessibility.js';
 import { OverlayContent } from './overlay-content.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
+import { useOverlayInsets } from './overlay-insets.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -131,22 +132,34 @@ export function FabPosition({
   bottomInset?: number | undefined;
   children: ReactNode;
 }) {
+  return position === 'fixed' ? (
+    <FixedFabPosition bottomInset={bottomInset}>{children}</FixedFabPosition>
+  ) : (
+    children
+  );
+}
+
+function FixedFabPosition({
+  bottomInset,
+  children,
+}: {
+  bottomInset: number | undefined;
+  children: ReactNode;
+}) {
   const { direction, tokens } = useComponentTheme('ki-fab');
-  if (position !== 'fixed') return children;
+  const { insets } = useOverlayInsets();
   const offset = tokens['ki-fab-offset'];
-  const style = {
-    position: 'absolute' as const,
-    direction,
-    end: offset,
-    bottom: offset + (bottomInset ?? tokens['ki-layout-spacing-zero']),
-  };
   return (
     <OverlaySafeArea
+      insets={insets}
+      bottomInset={bottomInset}
       pointerEvents="box-none"
-      skipBottomInset={bottomInset !== undefined}
-      style={style}
+      style={StyleSheet.absoluteFill}
+      contentStyle={{ direction, justifyContent: 'flex-end', alignItems: 'flex-end' }}
     >
-      {children}
+      <View pointerEvents="box-none" style={{ marginEnd: offset, marginBottom: offset }}>
+        {children}
+      </View>
     </OverlaySafeArea>
   );
 }

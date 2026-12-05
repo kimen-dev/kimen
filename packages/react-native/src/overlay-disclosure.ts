@@ -3,47 +3,65 @@ import type { ReactElement } from 'react';
 import { Platform } from 'react-native';
 import type { AccessibilityActionEvent } from 'react-native';
 
-import { disclosureActions } from './disclosure-actions.js';
-import { isOverlayPressDisabled } from './overlay-activation.js';
+import {
+  readAccessibilityProp,
+  nativeBusy,
+  nativeName,
+  nativeRole,
+  nativeSelected,
+} from './accessibility-props.js';
+import { clearableDisclosureAction } from './clearable-disclosure.js';
+import { activateOverlayDisclosure, isOverlayPressDisabled } from './overlay-activation.js';
 import type { TriggerProps } from './overlay-trigger.js';
+import type { DisclosureLabels } from './theme-context.js';
 
 export function prepareOverlayDisclosure(
   element: ReactElement<TriggerProps>,
   pilot: boolean,
   expanded: boolean,
   requestOpen: (open: boolean) => void,
+  disclosureLabels: DisclosureLabels,
+  resolvedName: string | undefined,
 ): ReactElement<TriggerProps> {
   const original = element.props;
-  const loading = pilot && original.accessibilityState?.busy === true;
-  const unavailable = loading || isOverlayPressDisabled(original);
-  const clearExpanded = unavailable && Platform.OS === 'android';
-  const disclosure = disclosureActions(expanded, unavailable, (requested) => {
-    if (requested !== expanded) requestOpen(requested);
-  });
-  const extraActions =
-    disclosure &&
-    original.accessibilityActions?.filter(
-      (action) => action.name !== 'expand' && action.name !== 'collapse',
-    );
+  const loading = pilot && readAccessibilityProp(original, nativeBusy) === true;
+  const link =
+    readAccessibilityProp(original, nativeRole) === 'link' || Boolean(original.href?.trim());
+  const disabled = isOverlayPressDisabled(original) && !loading;
+  const android = Platform.OS === 'android';
+  const triggerLabel = readAccessibilityProp(original, nativeName) ?? resolvedName;
+  const action =
+    android && !loading && !link && !disabled
+      ? clearableDisclosureAction(expanded, triggerLabel, disclosureLabels)
+      : null;
+  const extraActions = original.accessibilityActions?.filter(({ name }) => !isDisclosure(name));
   return cloneElement(element, {
-    // Android keeps the synthesized disclosure action on its host after the state is removed.
-    ...(clearExpanded && { key: `${element.key ?? ''}:unavailable` }),
+    'aria-expanded': undefined,
     accessibilityState: {
       ...original.accessibilityState,
-      expanded: clearExpanded ? undefined : expanded,
+      selected: readAccessibilityProp(original, nativeSelected),
+      expanded: android || link || disabled ? undefined : expanded,
     },
-    ...disclosure,
-    ...(disclosure &&
-      extraActions?.length && {
-        accessibilityActions: [...extraActions, ...(disclosure.accessibilityActions ?? [])],
-        onAccessibilityAction(event: AccessibilityActionEvent) {
-          const { actionName } = event.nativeEvent;
-          if (actionName === 'expand' || actionName === 'collapse') {
-            disclosure.onAccessibilityAction?.(event);
-          } else {
-            original.onAccessibilityAction?.(event);
-          }
-        },
-      }),
+    ...(android && {
+      accessibilityActions: [...(extraActions ?? []), ...(action ? [action] : [])],
+      onAccessibilityAction(event: AccessibilityActionEvent) {
+        const { actionName } = event.nativeEvent;
+        if (actionName === action?.name) {
+          activateOverlayDisclosure(
+            original,
+            () => {
+              requestOpen(!expanded);
+            },
+            event,
+          );
+        } else if (!isDisclosure(actionName)) {
+          original.onAccessibilityAction?.(event);
+        }
+      },
+    }),
   });
+}
+
+function isDisclosure(name: string) {
+  return ['expand', 'collapse', 'kimen-expand', 'kimen-collapse'].includes(name);
 }

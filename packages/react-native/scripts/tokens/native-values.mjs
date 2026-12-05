@@ -87,9 +87,18 @@ function gradient(value, resolveMix, useCurrentColor) {
 const visualKeyword =
   /^(?:auto|center|start|end|flex-start|flex-end|stretch|space-between|space-around|space-evenly|normal|solid|dashed|dotted|hidden|visible|contain|cover|repeat|nowrap|wrap|row|column|row-reverse|column-reverse|transparent|uppercase|lowercase|capitalize|\d+(?:\.\d+)?%)$/u;
 
+export function isQuaternaryHoverToken(name) {
+  return /^ki-button-quaternary-(?:(?:neutral|success|danger)-hover-(?:bg|fg|border)|hover-shadow)$/u.test(
+    name,
+  );
+}
+
 function convert(name, type, value, resolveMix, fontSize) {
   const nativeLinkHover = name === 'ki-link-hover-fg' || name === 'ki-link-neutral-hover-fg';
-  if (/-backdrop-/u.test(name) || (/(?:^|-)hover(?:-|$)/u.test(name) && !nativeLinkHover))
+  if (
+    /-backdrop-/u.test(name) ||
+    (/(?:^|-)hover(?:-|$)/u.test(name) && !nativeLinkHover && !isQuaternaryHoverToken(name))
+  )
     return null;
   if (nativeLinkHover && value === 'inherit') return value;
   if (name === 'ki-link-font-weight') return value === 'inherit' ? value : fontWeight(value);

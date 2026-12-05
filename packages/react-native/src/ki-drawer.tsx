@@ -1,13 +1,15 @@
 import { isDownwardSwipe } from '#kimen-shared/ki-drawer-gesture';
 import { useLayoutEffect, useRef } from 'react';
 import type { Ref } from 'react';
-import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, ScrollView, Text, View } from 'react-native';
 
 import type { KiDrawerCloseReason, KiDrawerProps } from './generated/ki-drawer.js';
 import { resolveKiDrawerProps } from './generated/ki-drawer.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
 import { useOverlayDismissal, usePresentedProps } from './overlay-dismissal.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
+import { fullUsableExtent, useOverlayInsets } from './overlay-insets.js';
+import { OverlaySafeArea } from './overlay-safe-area.js';
 import { KeyedOverlayModal } from './overlay-keyed-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
@@ -21,14 +23,12 @@ export type {
 // Match the native token projection's 16 dp root unit.
 const rootRem = 16;
 
-function drawerSize(size: string | number | undefined, viewport: number, fallback: number) {
+function drawerSize(size: string | number | undefined, fallback: number): number | `${number}%` {
   const match = /^(\d+(?:\.\d+)?)(dp|px|rem|%)?$/u.exec(String(size ?? '').trim());
-  if (!match) return Math.min(fallback, viewport);
+  if (!match) return fallback;
   const amount = Number(match[1]);
-  const unit = match[2];
-  const extent =
-    unit === '%' ? (amount / 100) * viewport : unit === 'rem' ? amount * rootRem : amount;
-  return Math.min(extent, viewport);
+  if (match[2] === '%') return `${String(Math.min(amount, 100))}%` as `${number}%`;
+  return match[2] === 'rem' ? amount * rootRem : amount;
 }
 
 export function KiDrawer(props: KiDrawerProps) {
@@ -44,7 +44,7 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
     closeGuard.current = props.onKiClose;
   }, [props.onKiClose]);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-drawer');
-  const { height, width } = useWindowDimensions();
+  const { insets } = useOverlayInsets();
   const { close, open, modal, attempt, restoration, isCurrent, shown, settled } =
     useOverlayDismissal<KiDrawerCloseReason>(
       requested,
@@ -92,7 +92,7 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
   const bottom = placement === 'bottom';
   const zero = tokens['ki-layout-spacing-zero'];
   const padding = tokens['ki-layout-spacing-md'];
-  const extent = drawerSize(size, bottom ? height : width, tokens['ki-drawer-size']);
+  const extent = drawerSize(size, tokens['ki-drawer-size']);
   const ink = tokens['ki-drawer-fg'];
 
   const towardStart = (placement === 'start') === (direction === 'ltr');
@@ -124,9 +124,10 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
               ? [{ translateY: translation }]
               : [{ translateX: translation }],
           width: bottom ? undefined : extent,
+          maxWidth: fullUsableExtent,
           flex: bottom ? undefined : 1,
           flexShrink: bottom ? 1 : undefined,
-          maxHeight: bottom ? extent : undefined,
+          maxHeight: bottom ? extent : fullUsableExtent,
           backgroundColor: tokens['ki-drawer-bg'],
           borderColor: tokens['ki-outline-low-em'],
           borderWidth: tokens['ki-outline-hairline-width'],
@@ -282,11 +283,12 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
     );
   }
   return present ? (
-    <View
+    <OverlaySafeArea
+      insets={insets}
       pointerEvents="box-none"
       style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
     >
       {panel()}
-    </View>
+    </OverlaySafeArea>
   ) : null;
 }

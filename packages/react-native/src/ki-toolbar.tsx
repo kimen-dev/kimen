@@ -7,6 +7,8 @@ import type { ReactElement, ReactNode } from 'react';
 import { Animated, ScrollView, StyleSheet, View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 
+import { readAccessibilityProp, nativeName } from './accessibility-props.js';
+import type { NativeAccessibilityProps } from './accessibility-props.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { formInk } from './form-contrast.js';
 import type { KiToolbarProps } from './generated/ki-toolbar.js';
@@ -27,11 +29,9 @@ import { toolbarVisibleCount } from './toolbar-layout.js';
 
 export type { KiToolbarProps } from './generated/ki-toolbar.js';
 
-interface ActionProps {
+interface ActionProps extends NativeAccessibilityProps {
   readonly children?: ReactNode;
   readonly label?: string;
-  readonly accessibilityLabel?: string;
-  readonly disabled?: boolean;
   readonly loading?: boolean;
 }
 
@@ -52,7 +52,7 @@ function isToolbarAction(node: ReactNode): node is ReactElement<ActionProps> {
 }
 
 function staticName(props: ActionProps | undefined): string | undefined {
-  const explicit = props?.accessibilityLabel?.trim();
+  const explicit = props && readAccessibilityProp(props, nativeName)?.trim();
   if (explicit) return explicit;
   const label = props?.label?.trim();
   if (label) return label;

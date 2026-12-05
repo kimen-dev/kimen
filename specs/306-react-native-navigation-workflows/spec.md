@@ -57,7 +57,7 @@ The toolbar uses the toolbar surface tokens with the native menu palette for ove
 | S1 | Applies | Actions sit on a rounded native surface. |
 | S2 | Adapted | The host places the docked bar at the bottom. The bar uses bottom and inline insets and horizontal layout. |
 | S3 | Applies | The floating FAB is a sibling of the toolbar action group. |
-| S4 | Adapted | The host supplies vertical scroll offsets. The toolbar hides while scrolling down unless an action has focus. Horizontal scrolling reaches actions named by composed content. Only actions with an explicit label or string or number children can go into More actions. |
+| S4 | Adapted | The host supplies vertical scroll offsets. The toolbar hides while scrolling down unless an action has focus. Horizontal scrolling reaches actions named by composed content. Only actions with an explicit label or string or number children can go into More actions. More actions exposes named Android disclosure actions for the current menu state. |
 | S5 | Adapted | An upward host scroll restores the toolbar. |
 | S6 | Adapted | Each enabled action is independently reachable in reading order. Directional traversal belongs to the platform. |
 | S7 | Adapted | A vertical stack keeps each action independently reachable through platform traversal. |
@@ -106,7 +106,7 @@ The toolbar uses the toolbar surface tokens with the native menu palette for ove
 | S1 | Applies | The avatar opens the identity header and workspace action. Sign out comes last. |
 | S2 | Applies | Workspace reports its selection to the host. |
 | S3 | Adapted | The named appearance group reports the change. The native radio menu closes after selection and shows the checked choice on reopening. |
-| S4 | Adapted | Android Back or Escape, iOS accessibility escape, and the explicit close action dismiss. The opener receives screen-reader focus. Hardware focus belongs to the platform. |
+| S4 | Adapted | Android Back or Escape, iOS accessibility escape, and the explicit close action dismiss. The opener receives screen-reader focus and restores its Android expand action. Hardware focus belongs to the platform. |
 | S5 | Adapted | The native component group supplies the panel surface. |
 | S6 | Adapted | Platform activation of the final item reports sign-out. |
 | S7 | Applies | Authored actions are plain menu items. |
