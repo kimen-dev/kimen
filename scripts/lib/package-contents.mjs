@@ -117,7 +117,9 @@ export const packageContentRules = Object.freeze({
     // unpacked with bundled zlib. Keep 64 B above each measurement.
     // With the Renovate batch merged, the release-stage archive measures
     // 1,413,764 B with pinned fflate and 5,569,896 B unpacked. Reserve 64 B.
-    budget: Object.freeze({ packed: 1_413_828, unpacked: 5_569_960 }),
+    // With shared Textarea paste fitting the archive measures 1,414,208 B
+    // with pinned fflate and 5,570,809 B unpacked. Reserve 64 B.
+    budget: Object.freeze({ packed: 1_414_272, unpacked: 5_570_873 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
