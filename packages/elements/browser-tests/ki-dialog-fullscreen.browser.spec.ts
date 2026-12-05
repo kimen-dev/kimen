@@ -220,6 +220,24 @@ it.each([
   },
 );
 
+it('S7 S25 restores desired visibility when a listener vetoes its own close request', async () => {
+  const dialog = mount('always');
+  await openDialog();
+  dialog.addEventListener(
+    'ki-close',
+    (event) => {
+      void dialog.close();
+      event.preventDefault();
+    },
+    { once: true },
+  );
+  part(dialog, 'dialog').dispatchEvent(new Event('cancel', { cancelable: true }));
+
+  expect(dialog.open).toBe(true);
+  await Promise.resolve();
+  expect(part(dialog, 'dialog').matches(':modal')).toBe(true);
+});
+
 it.each(['confirm', 'accept close', 'veto close'] as const)(
   'S19 S25 delivers the entire opening announcement before %s',
   async (operation) => {
