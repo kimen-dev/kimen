@@ -181,42 +181,48 @@ async function expectChromiumLanguages(...runs: [role: RegExp, text: string, lan
 }
 
 describe('shared Select value model', () => {
-  it('S1 S25 commits the clicked option before a focus handler can replace the roster', async () => {
-    const { el, form } = await mountForm(
-      'value="fr"',
-      '<ki-option value="fr">France</ki-option><ki-option value="es">Spain</ki-option>',
-    );
-    const control = trigger(el);
-    const seen: [string, string, FormDataEntryValue | null][] = [];
-    const record = (event: Event) => {
-      seen.push([event.type, el.value, new FormData(form).get('country')]);
-    };
-    el.addEventListener('input', record);
-    el.addEventListener('change', record);
-    control.click();
-    await expect.element(control).toHaveAttribute('aria-expanded', 'true');
-    expect(el.shadowRoot?.activeElement).not.toBe(control);
-    control.addEventListener(
-      'focus',
-      (event) => {
+  it.each([false, true])(
+    'S1 S25 settles the click through a focus-time roster replacement (later write: %s)',
+    async (writeAfterFocus) => {
+      const { el, form } = await mountForm(
+        'value="fr"',
+        '<ki-option value="fr">France</ki-option><ki-option value="es">Spain</ki-option>',
+      );
+      const control = trigger(el);
+      const seen: [string, string, FormDataEntryValue | null][] = [];
+      const record = (event: Event) => {
+        seen.push([event.type, el.value, new FormData(form).get('country')]);
+      };
+      el.addEventListener('input', record);
+      el.addEventListener('change', (event) => {
         record(event);
-        el.innerHTML =
-          '<ki-option value="fr">France</ki-option><ki-option value="pt">Portugal</ki-option>';
-        el.value = 'fr';
-      },
-      { once: true },
-    );
+        if (writeAfterFocus) el.value = 'pt';
+      });
+      control.click();
+      await expect.element(control).toHaveAttribute('aria-expanded', 'true');
+      expect(el.shadowRoot?.activeElement).not.toBe(control);
+      control.addEventListener(
+        'focus',
+        (event) => {
+          record(event);
+          el.innerHTML =
+            '<ki-option value="fr">France</ki-option><ki-option value="pt">Portugal</ki-option>';
+          el.value = 'fr';
+        },
+        { once: true },
+      );
 
-    rowAt(el, 1).click();
+      rowAt(el, 1).click();
 
-    expect(seen).toEqual([
-      ['input', 'es', 'es'],
-      ['change', 'es', 'es'],
-      ['focus', 'es', 'es'],
-    ]);
-    expect(new FormData(form).get('country')).toBe('fr');
-    await expect.poll(() => valueText(el)).toBe('France');
-  });
+      expect(seen).toEqual([
+        ['focus', 'es', 'es'],
+        ['input', 'es', 'es'],
+        ['change', 'es', 'es'],
+      ]);
+      await expect.poll(() => valueText(el)).toBe(writeAfterFocus ? 'Portugal' : 'France');
+      expect(new FormData(form).get('country')).toBe(writeAfterFocus ? 'pt' : 'fr');
+    },
+  );
 
   it.each([false, true])(
     'S1 S25 ignores a displaced row click with a same-turn write (%s)',
@@ -1636,6 +1642,39 @@ describe('ki-select in a real browser', () => {
       { type: 'input', ...committed },
       { type: 'change', ...committed },
     ]);
+  });
+
+  it('S1 S8 restores focus before dispatch and preserves focus moved by a change listener', async () => {
+    const { el, form } = await mountForm('value="es"');
+    const button = trigger(el);
+    const popup = el.shadowRoot?.querySelector('[role="listbox"]');
+    const next = document.createElement('input');
+    form.append(next);
+    const seen: [string, boolean, boolean | undefined, FormDataEntryValue | null][] = [];
+    const capture = (event: Event) => {
+      seen.push([
+        event.type,
+        el.shadowRoot?.activeElement === button,
+        popup?.matches(':popover-open'),
+        new FormData(form).get('country'),
+      ]);
+    };
+    el.addEventListener('input', capture);
+    el.addEventListener('change', (event) => {
+      capture(event);
+      next.focus();
+    });
+    button.click();
+    await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+    rowAt(el, 1).click();
+
+    expect(seen).toEqual([
+      ['input', true, false, 'fr'],
+      ['change', true, false, 'fr'],
+    ]);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(next);
+    expect(el.value).toBe('fr');
   });
 
   it('S8 restores the active option when a change listener reopens the list in the same task', async () => {

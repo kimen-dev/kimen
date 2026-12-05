@@ -229,6 +229,8 @@ export class KiSelect {
   // True while `value` is written to project the selection, so the watch does
   // not take the projection for a new request and drop the pending one.
   private projecting = false;
+  private restoringCommitFocus = false;
+  private focusValueRequest: { value: string | null | undefined } | undefined;
   private typed = '';
   private typedAt = 0;
 
@@ -516,6 +518,10 @@ export class KiSelect {
   };
 
   private reconcileRoster(request?: string | null): void {
+    if (this.restoringCommitFocus) {
+      queueMicrotask(this.handleSlotChange);
+      return;
+    }
     const slot = this.host.shadowRoot?.querySelector('slot');
     if (!slot) {
       // Nothing rendered yet: there are no options to read.
@@ -573,6 +579,18 @@ export class KiSelect {
   }
 
   private requestValue(value: string | null | undefined): void {
+    if (this.restoringCommitFocus) {
+      // Keep the committed value visible to its events when focus callbacks
+      // write another value. Any later write supersedes this one.
+      const request = { value };
+      this.focusValueRequest = request;
+      this.projectValue(selectFormValue(this.selectedOption) ?? '');
+      queueMicrotask(() => {
+        if (this.focusValueRequest === request) this.requestValue(request.value);
+      });
+      return;
+    }
+    this.focusValueRequest = undefined;
     if (this.listboxElement) this.reconcileRoster(value ?? null);
     else this.selection = selectRequest(value, this.selection);
   }
@@ -596,26 +614,31 @@ export class KiSelect {
     this.reconcileRoster();
     const liveIndex = this.roster.findIndex(({ identity }) => identity === target);
     const option = committableOption(this.roster, liveIndex);
-    if (option) {
-      const changed = this.selectedIndex !== liveIndex;
-      if (changed) {
-        // Commit the choice before hiding can restore focus.
-        this.triggerElement?.setAttribute('aria-expanded', 'false');
-        this.triggerElement?.removeAttribute('aria-activedescendant');
-        this.selection = { identity: option.identity };
-        this.customErrorWithdrawn = true;
-        this.projectValue(option.value);
-        this.userInvalid = false;
-        this.syncValidity();
-      }
-      this.close();
-      if (changed) {
-        this.host.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-        this.host.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
-      }
+    if (!option) {
+      this.triggerElement?.focus();
+      return;
     }
-    // Keep keyboard interaction on the trigger, including after a disabled row click.
-    this.triggerElement?.focus();
+
+    const changed = this.selectedIndex !== liveIndex;
+    this.triggerElement?.setAttribute('aria-expanded', 'false');
+    this.triggerElement?.removeAttribute('aria-activedescendant');
+    if (changed) {
+      this.selection = { identity: option.identity };
+      this.customErrorWithdrawn = true;
+      this.projectValue(option.value);
+      this.userInvalid = false;
+      this.syncValidity();
+    }
+    this.restoringCommitFocus = changed;
+    try {
+      this.close();
+      this.triggerElement?.focus();
+    } finally {
+      this.restoringCommitFocus = false;
+    }
+    if (!changed) return;
+    this.host.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    this.host.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
   }
 
   private typeahead(character: string): void {

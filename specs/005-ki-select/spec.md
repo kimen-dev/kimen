@@ -507,9 +507,10 @@ Feature: Select
   clears both selection and pending request (S24, S25, S33).
 - **FR-005**: A user commit MUST dispatch composed `input` and `change`
   events that cross the shadow boundary, with native-select parity;
-  no component-specific `ki-` events are introduced in v1. Only user
-  commits dispatch these events: programmatic `value` writes and selection
-  changes caused by `ki-option` children being added or removed dispatch
+  no component-specific `ki-` events are introduced in v1. Before dispatch,
+  the select commits the value, closes the popup, and restores trigger focus.
+  Event listeners can reopen the popup or move focus after the commit.
+  Programmatic `value` writes and roster changes dispatch
   no `input`/`change` (native parity — programmatic mutation is silent).
 - **FR-006**: Pointer path: activating the trigger toggles the popup;
   activating an enabled option selects it and closes the popup; interacting
