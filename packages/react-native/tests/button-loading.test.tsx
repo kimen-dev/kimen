@@ -74,11 +74,11 @@ it.each([
         accessibilityRespondsToUserInteraction: true,
         accessibilityState: { disabled: loading && unavailableWhileLoading, busy: loading },
       });
-      const discloses = kind === 'KiIconButton' && !loading;
+      const discloses = kind === 'KiIconButton';
       expect(state(control).expanded).toBe(os === 'ios' && discloses ? true : undefined);
       if (os === 'android') {
         expect(control.props.accessibilityActions).toEqual(
-          discloses ? [{ name: 'kimen-collapse', label: `Collapse ${label}` }] : [],
+          discloses && !loading ? [{ name: 'kimen-collapse', label: `Collapse ${label}` }] : [],
         );
       }
       expect(outline()).toEqual(focused);

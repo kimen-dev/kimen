@@ -31,27 +31,32 @@ export function clearableDisclosureAction(
 
 export function useStandaloneDisclosure(
   expanded: boolean | undefined,
-  unavailable: boolean,
+  disabled: boolean,
+  loading: boolean,
   label: string | undefined,
   activate: () => void,
 ): { expanded: boolean | undefined; handlers: DisclosureHandlers | undefined } {
   const { disclosureLabels } = useThemeContext();
-  const available = !unavailable && expanded !== undefined;
-  const androidState = Platform.OS === 'android' && available ? expanded : undefined;
+  const state = disabled ? undefined : expanded;
+  const androidState = Platform.OS === 'android' ? state : undefined;
   const previous = useRef(androidState);
   useEffect(() => {
+    if (loading && androidState !== undefined) return;
     const before = previous.current;
     previous.current = androidState;
     if (androidState === undefined || before === undefined || before === androidState) return;
     announceNative(
       disclosureLabel(androidState ? disclosureLabels.expanded : disclosureLabels.collapsed, label),
     );
-  }, [androidState, disclosureLabels, label]);
+  }, [androidState, disclosureLabels, label, loading]);
 
   if (Platform.OS !== 'android') {
-    return { expanded: available ? expanded : undefined, handlers: undefined };
+    return { expanded: state, handlers: undefined };
   }
-  const action = available ? clearableDisclosureAction(expanded, label, disclosureLabels) : null;
+  const action =
+    !loading && state !== undefined
+      ? clearableDisclosureAction(state, label, disclosureLabels)
+      : null;
   return {
     expanded: undefined,
     handlers: {

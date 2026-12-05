@@ -56,7 +56,8 @@ export function KiButton(props: KiButtonProps): ReactElement {
   const disclosureState = destination || expanded === undefined ? undefined : expanded === 'true';
   const disclosure = useStandaloneDisclosure(
     disclosureState,
-    disabled || loading,
+    disabled,
+    loading,
     label ?? (disclosureState === undefined ? undefined : plainText(children, 'text')?.trim()),
     activate,
   );

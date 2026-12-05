@@ -192,6 +192,41 @@ it('S20 names and announces the Android disclosure transition on the same host',
   expect(speak.mock.calls).toEqual([['Details ist ausgeklappt'], ['Details ist eingeklappt']]);
 });
 
+it.each(['ios', 'android'] as const)(
+  'S20 preserves disclosure changes across loading on %s',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    const speak = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockClear();
+    const iosSpeech = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+      .mockClear();
+    const icon = (expanded: boolean, loading = false) => (
+      <KiIconButton label="Details" expanded={expanded} loading={loading} />
+    );
+    const view = await renderThemed(icon(false));
+    const control = screen.getByRole('button', { name: 'Details' });
+    await view.rerender(themed(icon(false, true)));
+    expect(state(control).busy).toBe(true);
+    if (platform === 'ios') {
+      expect(state(control).expanded).toBe(false);
+      expect(iosSpeech).toHaveBeenLastCalledWith('Loading', { queue: true });
+    } else {
+      expect(control.props.accessibilityActions).toEqual([]);
+      expect(speak).toHaveBeenLastCalledWith('Loading');
+    }
+    await view.rerender(themed(icon(true, true)));
+    if (platform === 'ios') expect(state(control).expanded).toBe(true);
+    await view.rerender(themed(icon(true)));
+    expect(screen.getByRole('button', { name: 'Details' })).toBe(control);
+    if (platform === 'android') {
+      expect(speak.mock.calls).toEqual([['Loading'], ['Expanded Details']]);
+      expect(control.props.accessibilityActions).toEqual([
+        { name: 'kimen-collapse', label: 'Collapse Details' },
+      ]);
+    }
+  },
+);
+
 it('S20 removes both optional states after exposing explicit false', async () => {
   const view = await renderThemed(<KiIconButton label={label} pressed={false} expanded={false} />);
   expect(screen.getByRole('togglebutton').props.accessibilityState).toMatchObject({

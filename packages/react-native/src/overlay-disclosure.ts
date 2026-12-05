@@ -28,14 +28,14 @@ export function prepareOverlayDisclosure(
   const loading = pilot && readAccessibilityProp(original, nativeBusy) === true;
   const link =
     readAccessibilityProp(original, nativeRole) === 'link' || Boolean(original.href?.trim());
-  const unavailable = loading || link || isOverlayPressDisabled(original);
+  const disabled = isOverlayPressDisabled(original) && !loading;
   const android = Platform.OS === 'android';
   const triggerLabel =
     readAccessibilityProp(original, nativeName) ??
     resolvedName ??
     (typeof original.children === 'function' ? undefined : plainText(original.children));
   const action =
-    android && !unavailable
+    android && !loading && !link && !disabled
       ? clearableDisclosureAction(expanded, triggerLabel, disclosureLabels)
       : null;
   const extraActions = original.accessibilityActions?.filter(({ name }) => !isDisclosure(name));
@@ -44,7 +44,7 @@ export function prepareOverlayDisclosure(
     accessibilityState: {
       ...original.accessibilityState,
       selected: readAccessibilityProp(original, nativeSelected),
-      expanded: android || unavailable ? undefined : expanded,
+      expanded: android || link || disabled ? undefined : expanded,
     },
     ...(android && {
       accessibilityActions: [...(extraActions ?? []), ...(action ? [action] : [])],

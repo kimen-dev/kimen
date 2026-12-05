@@ -41,7 +41,7 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
     onClick?.();
   }
 
-  const disclosure = useStandaloneDisclosure(expanded, disabled || loading, label, activate);
+  const disclosure = useStandaloneDisclosure(expanded, disabled, loading, label, activate);
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (
     <Control
