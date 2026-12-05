@@ -49,8 +49,10 @@ keeps edits past `maxlength` and blocks submission until the value fits. Set
 modes preserve assigned drafts and validate their length in UTF-16 code units.
 With a maximum,
 `show-count` adds the current length to the field description and announces
-when the user reaches or exceeds the limit. Use `maxlength-error-text` to
-localize the default length error.
+when the user reaches or exceeds the limit. Default validation messages
+follow the field's HTML language in English and Spanish. Use `error-text`
+to supply a message in any language. `maxlength-error-text` supplies a
+message specific to exceeding the maximum.
 
 <Demo
   layout="block"

@@ -84,6 +84,39 @@ it('S5 shows and announces the default length error for a blank override', async
   expect(speak).toHaveBeenCalledWith(message, { queue: true });
 });
 
+it('S5 S6 uses the device language for default maximum and minimum error messages', async () => {
+  const defaults = new Intl.DateTimeFormat().resolvedOptions();
+  const locale = jest.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
+    ...defaults,
+    locale: 'es-MX',
+  });
+  try {
+    const view = await renderFields(<KiTextarea label="Notes" maxlength={3} minlength={3} />, [
+      tokens,
+    ]);
+    const editor = () => screen.getByLabelText('Notes');
+    await fireEvent.changeText(editor(), 'ABCD');
+    expect(editor()).toHaveProp(
+      'accessibilityHint',
+      'Acorta el texto para ajustarte al límite de caracteres.',
+    );
+    await fireEvent.changeText(editor(), 'AB');
+    await fireEvent(editor(), 'blur');
+    expect(editor()).toHaveProp('accessibilityHint', 'Escribe al menos 3 caracteres.');
+
+    const customMessage = 'Shorten the text to fit the character limit.';
+    await view.rerender(
+      fields(
+        <KiTextarea label="Notes" maxlength={3} maxlengthErrorText={customMessage} value="ABCD" />,
+        [tokens],
+      ),
+    );
+    expect(editor()).toHaveProp('accessibilityHint', customMessage);
+  } finally {
+    locale.mockRestore();
+  }
+});
+
 it.each(['android', 'ios'] as const)(
   'S8 S9 pastes CRLF before applying the hard length limit on %s',
   async (os) => {

@@ -26,7 +26,7 @@ function textareaFixture() {
     valueChanged(): void;
     customErrorChanged(): void;
   };
-  const host = { dispatchEvent: vi.fn() };
+  const host = { dispatchEvent: vi.fn(), matches: vi.fn<(selector: string) => boolean>() };
   const control = {
     value: '',
     selectionStart: 0,
@@ -210,6 +210,46 @@ it('S6 preserves the browser minimum message and honors a localized host overrid
   expect(internals.setValidity).toHaveBeenLastCalledWith(
     expect.objectContaining({ tooShort: true }),
     field.errorText,
+    control,
+  );
+});
+
+it('S5 S6 localizes fitted-paste and assigned-draft errors in a Spanish form', () => {
+  const fixture = textareaFixture();
+  const { field, handlers, host, control, internals } = fixture;
+  host.matches.mockImplementation((selector) => selector === ':lang(es)');
+  field.maxlength = 3;
+  field.minlength = 3;
+  field.maxlengthMode = 'hard';
+
+  pasteInto(fixture, 'AB😀', 'AB');
+
+  expect(internals.setValidity).toHaveBeenLastCalledWith(
+    expect.objectContaining({ tooShort: true }),
+    'Escribe al menos 3 caracteres.',
+    control,
+  );
+  field.value = 'ABCD';
+  handlers.valueChanged();
+  expect(internals.setValidity).toHaveBeenLastCalledWith(
+    expect.objectContaining({ tooLong: true }),
+    'Acorta el texto para ajustarte al límite de caracteres.',
+    control,
+  );
+  field.maxlengthErrorText = 'El texto supera el límite.';
+  handlers.valueChanged();
+  expect(internals.setValidity).toHaveBeenLastCalledWith(
+    expect.objectContaining({ tooLong: true }),
+    field.maxlengthErrorText,
+    control,
+  );
+  field.value = '';
+  field.required = true;
+  control.validity.valueMissing = true;
+  handlers.valueChanged();
+  expect(internals.setValidity).toHaveBeenLastCalledWith(
+    expect.objectContaining({ valueMissing: true }),
+    'Completa este campo.',
     control,
   );
 });

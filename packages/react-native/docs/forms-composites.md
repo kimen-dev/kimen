@@ -61,8 +61,10 @@ Supply the form token group. In schema mode, the controller validates and reads 
 `KiTextarea` uses the same soft default on web and native. On native, set
 `maxlengthMode="hard"` to cap typing and pasting. Both modes preserve a
 host-supplied draft and expose a length error when it exceeds the maximum.
-The length error uses nonblank `errorText`, then nonblank
-`maxlengthErrorText`, then the shared default message.
+The maximum length error uses nonblank `errorText`, then nonblank
+`maxlengthErrorText`, then the shared default message. Default validation
+messages use the device language in English and Spanish. Supply `errorText`
+for other languages or application-specific wording.
 Kimen receives the full edit from TextInput and normalizes CRLF and CR to LF
 before applying the UTF-16 limit.
 In hard mode, the user can delete text from an over-limit draft. Text typed

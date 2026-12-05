@@ -189,7 +189,7 @@ const KiTextareaDefaults = {
   value: "",
 } as const satisfies Partial<KiTextareaProps>;
 
-export function resolveKiTextareaProps(props: KiTextareaProps): KiTextareaProps & Required<Pick<KiTextareaProps, keyof typeof KiTextareaDefaults>> & { provided: { value: boolean } } & { requiredInstruction: string | undefined } {
+export function resolveKiTextareaProps(props: KiTextareaProps): KiTextareaProps & Required<Pick<KiTextareaProps, keyof typeof KiTextareaDefaults>> & { provided: { value: boolean; maxlengthErrorText: boolean } } & { requiredInstruction: string | undefined } {
   return {
     ...props,
     appearance: props.appearance === undefined ? KiTextareaDefaults.appearance : props.appearance,
@@ -202,7 +202,7 @@ export function resolveKiTextareaProps(props: KiTextareaProps): KiTextareaProps 
     showCount: props.showCount === undefined ? KiTextareaDefaults.showCount : props.showCount,
     size: props.size === undefined ? KiTextareaDefaults.size : props.size,
     value: props.value === undefined ? KiTextareaDefaults.value : props.value,
-    provided: { value: props.value !== undefined },
+    provided: { value: props.value !== undefined, maxlengthErrorText: props.maxlengthErrorText !== undefined },
     requiredInstruction: props.required ? props.labelHint?.trim() || "(required)" : undefined,
   };
 }

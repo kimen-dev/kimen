@@ -21,6 +21,7 @@ import {
 } from './modes';
 
 type TextField = HTMLElement & {
+  validationMessage: string;
   maxlength: number | undefined;
   minlength: number | undefined;
   readonly: boolean;
@@ -731,9 +732,9 @@ it('S10 lets the user shorten an assigned over-limit draft in hard mode', async 
   expect(host.validity.tooLong).toBe(true);
 });
 
-it('S6 blocks form submission when a fitted paste leaves fewer units than the minimum', async () => {
+it('S6 blocks submission and localizes the error when a fitted paste leaves fewer units than the minimum', async () => {
   const fixture = await mount(`
-    <form><ki-textarea label="Code" name="code" minlength="3" maxlength="3"
+    <form lang="es-MX"><ki-textarea label="Code" name="code" minlength="3" maxlength="3"
       maxlength-mode="hard"></ki-textarea></form>
   `);
   const form = fixture.querySelector('form');
@@ -749,9 +750,11 @@ it('S6 blocks form submission when a fitted paste leaves fewer units than the mi
   await pasteText(fixture, textbox.element() as HTMLTextAreaElement, 'AB😀');
   await expect.element(textbox).toHaveValue('AB');
   expect(host.validity.tooShort).toBe(true);
+  expect(host.validationMessage).toBe('Escribe al menos 3 caracteres.');
   expect(form.checkValidity()).toBe(false);
   form.requestSubmit();
   expect(submissions).toBe(0);
+  await expect.element(textbox).toHaveAccessibleDescription('Escribe al menos 3 caracteres.');
 
   host.value = 'A\r\nB';
   await expect.element(textbox).toHaveValue('A\nB');

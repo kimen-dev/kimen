@@ -7594,7 +7594,8 @@
       }
     },
     "trackOmissions": {
-      "value": "Retain local commits when omitted and treat an explicitly empty string as host-controlled."
+      "value": "Retain local commits when omitted and treat an explicitly empty string as host-controlled.",
+      "maxlengthErrorText": "Use the device-language message when omitted and preserve explicit host wording."
     },
     "requiredInstruction": {
       "fallback": "(required)",

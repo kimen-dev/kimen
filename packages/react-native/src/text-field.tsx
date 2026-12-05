@@ -83,6 +83,10 @@ interface TextFieldProps {
     | undefined;
   readonly minlength?: number | undefined;
   readonly maxlengthErrorText?: string | undefined;
+  readonly validationMessages?: {
+    readonly required: string;
+    readonly tooShort: (minimum: number) => string;
+  };
   readonly showCount: boolean;
   readonly rows?: number;
   readonly autocomplete?: string | undefined;
@@ -132,7 +136,10 @@ export function TextField(options: TextFieldProps): ReactElement {
     ? over
       ? (fieldHint(options.errorText) ?? fieldHint(options.maxlengthErrorText))
       : touched && (missing || short)
-        ? options.errorText
+        ? (fieldHint(options.errorText) ??
+          (short
+            ? options.validationMessages?.tooShort(min)
+            : options.validationMessages?.required))
         : undefined
     : undefined;
   const error = disabled ? undefined : (custom.error ?? validation?.trim());

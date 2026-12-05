@@ -1,10 +1,10 @@
 import { normalizeLengthLimit } from '#kimen-shared/field-count';
 import type { DraftSelection } from '#kimen-shared/ki-prompt-input-mentions';
 import {
-  defaultMaxlengthErrorText,
   fitKiTextareaEdit,
   normalizeKiTextareaNewlines,
   normalizeKiTextareaRows,
+  textareaValidationMessages,
 } from '#kimen-shared/textarea-form';
 import { useRef } from 'react';
 import type { ReactElement } from 'react';
@@ -23,12 +23,17 @@ export function KiTextarea(props: KiTextareaProps): ReactElement {
   const { rows, showCount, provided, maxlengthMode, ...field } = options;
   const selection = useRef<DraftSelection | undefined>(undefined);
   const limit = maxlengthMode === 'hard' ? normalizeLengthLimit(field.maxlength) : undefined;
+  const strings = textareaValidationMessages(new Intl.DateTimeFormat().resolvedOptions().locale);
   return (
     <TextField
       {...field}
       value={normalizeKiTextareaNewlines(field.value)}
       valueProvided={provided.value}
-      maxlengthErrorText={fieldHint(field.maxlengthErrorText) ?? defaultMaxlengthErrorText}
+      maxlengthErrorText={
+        (provided.maxlengthErrorText ? fieldHint(field.maxlengthErrorText) : undefined) ??
+        strings.tooLong
+      }
+      validationMessages={strings}
       tag="ki-textarea"
       showCount={showCount === true}
       rows={normalizeKiTextareaRows(rows)}

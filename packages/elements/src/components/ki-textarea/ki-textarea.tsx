@@ -16,6 +16,8 @@ import {
   fitKiTextareaReplacement,
   normalizeKiTextareaNewlines,
   normalizeKiTextareaRows,
+  textareaValidationLanguages,
+  textareaValidationMessages,
 } from './ki-textarea.form';
 
 export type KiTextareaSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -576,9 +578,22 @@ export class KiTextarea {
       !this.effectiveDisabled &&
       !this.readonly;
     const nativeMessage = this.textarea.validationMessage;
-    const message = tooLong
-      ? fieldText(this.maxlengthErrorText) || defaultMaxlengthErrorText
-      : nativeMessage || (tooShort ? `Enter at least ${String(minimum)} characters.` : '');
+    let message = nativeMessage;
+    if (tooLong || tooShort || valueMissing) {
+      const language = textareaValidationLanguages.find((lang) =>
+        this.host.matches(`:lang(${lang})`),
+      );
+      const strings = textareaValidationMessages(language);
+      const maximumOverride = fieldText(this.maxlengthErrorText);
+      if (tooLong) {
+        message =
+          maximumOverride && maximumOverride !== defaultMaxlengthErrorText
+            ? maximumOverride
+            : strings.tooLong;
+      } else if (language || !nativeMessage) {
+        message = tooShort ? strings.tooShort(minimum) : strings.required;
+      }
+    }
 
     this.internals.setValidity(
       { valueMissing, customError: hasCustomError, tooShort, tooLong },
