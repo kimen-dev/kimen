@@ -374,6 +374,7 @@ function generateComponent(tag, definition, stencil, entry) {
       'false',
     ],
     accessibilityLabel: ['string', 'Accessible name for the control.'],
+    label: ['string', 'Plain label for custom native content.'],
     onEnlarge: [
       '(source: string, restoreFocus: () => void) => void',
       'Called once to enlarge the loaded image. Call restoreFocus after the viewer closes to return screen-reader focus to its invoker.',
@@ -432,6 +433,12 @@ function generateComponent(tag, definition, stencil, entry) {
     ],
     type: ['"button" | "submit" | "reset"', 'Native form action. Omit for an ordinary button.'],
     announcementText: ['string', 'Explicit spoken text for an authored message body.'],
+    announcement: ['string', 'Complete spoken reply supplied by the host.'],
+    replyAnnouncementLabel: [
+      'string',
+      'Generic localized announcement for an assistant reply with no declared speech source.',
+      '"Assistant replied"',
+    ],
     showActionsLabel: [
       'string',
       'Accessible name of the earlier reply action disclosure.',
@@ -458,6 +465,14 @@ function generateComponent(tag, definition, stencil, entry) {
     allowedOrigins: [
       'readonly string[]',
       'Allowed canonical HTTP(S) origins for Markdown links and images. An empty list blocks all destinations.',
+    ],
+    taskCheckedLabel: [
+      'string',
+      'Localized state spoken for a checked Markdown task. Defaults to “Checked”.',
+    ],
+    taskUncheckedLabel: [
+      'string',
+      'Localized state spoken for an unchecked Markdown task. Defaults to “Unchecked”.',
     ],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
@@ -486,11 +501,14 @@ function generateComponent(tag, definition, stencil, entry) {
       : []),
   ];
   const nativeImports = opener ? ['View'] : [];
+  // The shared resolver costs more than a few inline defaults in standalone entries.
+  const shareDefaults = defaults.size > 3;
   const imports = [
     reactTypes.length ? `import type { ${reactTypes.join(', ')} } from "react";\n` : '',
     nativeImports.length
       ? `import type { ${nativeImports.join(', ')} } from "react-native";\n`
       : '',
+    shareDefaults ? 'import { resolvePropDefaults } from "../resolve-prop-defaults.js";\n' : '',
   ].join('');
   const portable = portableTypes(
     tag,
@@ -503,10 +521,6 @@ function generateComponent(tag, definition, stencil, entry) {
     `keyof typeof ${name}Defaults`,
     ...[...dependentDefaults.keys()].map((key) => JSON.stringify(key)),
   ].join(' | ');
-  const fallbackValues = new Map([
-    ...[...defaults.keys()].map((key) => [key, `${name}Defaults.${key}`]),
-    ...dependentDefaults,
-  ]);
   for (const [field, reason] of Object.entries(entry.trackOmissions ?? {})) {
     if (!defaults.has(field) || typeof reason !== 'string' || !reason.trim()) {
       throw new Error(
@@ -540,6 +554,21 @@ function generateComponent(tag, definition, stencil, entry) {
   const requiredValue = required
     ? `    requiredInstruction: props.required ? props.labelHint?.trim() || ${JSON.stringify(required.fallback)} : undefined,\n`
     : '';
+  const inlineDefaults = shareDefaults
+    ? dependentDefaults
+    : [...[...defaults.keys()].map((key) => [key, `${name}Defaults.${key}`]), ...dependentDefaults];
+  const overrides =
+    [...inlineDefaults]
+      .map(
+        ([key, fallback]) =>
+          `    ${key}: props.${key} === undefined ? ${fallback} : props.${key},\n`,
+      )
+      .join('') +
+    trackedValue +
+    requiredValue;
+  const resolved = shareDefaults ? `resolvePropDefaults(props, ${name}Defaults)` : 'props';
+  const resultValue =
+    shareDefaults && !overrides ? resolved : `{\n    ...${resolved},\n${overrides}  }`;
   const output =
     generated +
     imports +
@@ -553,8 +582,8 @@ function generateComponent(tag, definition, stencil, entry) {
       ...doc(`When NOT to use: ${guidance.whenNotToUse}`),
     ]) +
     `\nexport interface ${name}Props {\n${result}\n}\n\n` +
-    `const ${name}Defaults = {\n${[...defaults].map(([key, value]) => `  ${key}: ${value},\n`).join('')}} as const satisfies Partial<${name}Props>;\n\n` +
-    `export function resolve${name}Props(props: ${name}Props): ${name}Props & Required<Pick<${name}Props, ${defaultKeys}>>${trackedType}${requiredType} {\n  return {\n    ...props,\n${[...fallbackValues].map(([key, fallback]) => `    ${key}: props.${key} === undefined ? ${fallback} : props.${key},\n`).join('')}${trackedValue}${requiredValue}  };\n}\n`;
+    `${tag === 'ki-code-block' ? 'export ' : ''}const ${name}Defaults = {\n${[...defaults].map(([key, value]) => `  ${key}: ${value},\n`).join('')}} as const satisfies Partial<${name}Props>;\n\n` +
+    `export function resolve${name}Props(props: ${name}Props): ${name}Props & Required<Pick<${name}Props, ${defaultKeys}>>${trackedType}${requiredType} {\n  return ${resultValue};\n}\n`;
   if (output.includes('@kimen/elements'))
     throw new Error(`${tag}: replace the web import in native documentation`);
   return output;

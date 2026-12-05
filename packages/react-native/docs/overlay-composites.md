@@ -1,8 +1,9 @@
 # Native overlay composites
 
-Import components and their token groups by subpath. The same group names are
-available under `theme/onmars` and `theme/material3`. The provider reselects the
-groups when the scheme, density or device accessibility preferences change.
+Import the selector from `@kimen/react-native/theme/<brand>` and component token
+groups from `@kimen/react-native/theme/<brand>/<tag>`. Use the same brand from
+`@kimen/tokens` for every group. The provider reselects the groups when the scheme,
+density or device accessibility preferences change.
 
 ## Menu
 

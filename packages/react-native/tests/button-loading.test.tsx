@@ -16,7 +16,6 @@ import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/x';
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import {
   announce,
   renderThemed,
@@ -25,10 +24,10 @@ import {
   hosts,
   paint,
   svgHost,
-  materialGroups,
   first,
   state,
 } from './support.js';
+import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
 const label = 'Save changes';
 const button = () => screen.getByRole('button', { name: label });
@@ -288,73 +287,83 @@ function luminance(color: ReturnType<typeof rgba>, backdrop: ReturnType<typeof r
   }, 0);
 }
 
-it('S16 every variant tone and size keeps its target and a 3:1 indicator in both themes and schemes', async () => {
-  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-  const variants = ['primary', 'secondary', 'tertiary', 'quaternary', 'ghost', 'outline'] as const;
-  const tones = ['neutral', 'success', 'danger'] as const;
-  const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
-  const controls = (loading: boolean) => (
-    <>
-      {variants.flatMap((variant) =>
-        tones.flatMap((tone) =>
-          sizes.flatMap((size) => {
-            const key = `${variant} ${tone} ${size}`;
-            return [
-              <KiButton key={key} variant={variant} tone={tone} size={size} loading={loading}>
-                {key}
-              </KiButton>,
-              <KiIconButton
-                key={`${key} icon`}
-                label={`${key} icon`}
-                variant={variant}
-                tone={tone}
-                size={size}
-                loading={loading}
-              />,
-            ];
-          }),
-        ),
-      )}
-    </>
-  );
-  for (const theme of [selectNativeTheme, material]) {
+const buttonThemes = nativeThemeNames.flatMap((name) =>
+  (['light', 'dark'] as const).map((scheme) => ({ name, scheme })),
+);
+
+it.each(buttonThemes)(
+  'S16 every variant tone and size keeps its target and a 3:1 indicator in $name $scheme',
+  async ({ name, scheme }) => {
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const variants = [
+      'primary',
+      'secondary',
+      'tertiary',
+      'quaternary',
+      'ghost',
+      'outline',
+    ] as const;
+    const tones = ['neutral', 'success', 'danger'] as const;
+    const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
+    const controls = (loading: boolean) => (
+      <>
+        {variants.flatMap((variant) =>
+          tones.flatMap((tone) =>
+            sizes.flatMap((size) => {
+              const key = `${variant} ${tone} ${size}`;
+              return [
+                <KiButton key={key} variant={variant} tone={tone} size={size} loading={loading}>
+                  {key}
+                </KiButton>,
+                <KiIconButton
+                  key={`${key} icon`}
+                  label={`${key} icon`}
+                  variant={variant}
+                  tone={tone}
+                  size={size}
+                  loading={loading}
+                />,
+              ];
+            }),
+          ),
+        )}
+      </>
+    );
+    const theme = themeSelector(name);
+    const groups = themeGroups(name, 'ki-button', 'ki-icon-button', 'ki-spinner', 'ki-icon');
     const quiet = (options?: Parameters<typeof selectNativeTheme>[0]) =>
       theme({ ...options, reducedMotion: true });
-    for (const scheme of ['light', 'dark'] as const) {
-      // Preserve the selector identity used to choose the fixture's brand groups.
-      const options = { theme, scheme };
-      const view = await renderThemed(controls(false), options);
-      const rest = screen.getAllByRole('button').map(compareGeometry);
-      await view.rerender(
-        themed(controls(true), {
-          ...options,
-          theme: quiet,
-          ...(theme === material ? { groups: materialGroups } : {}),
-        }),
+    const options = { theme, groups, scheme };
+    const view = await renderThemed(controls(false), options);
+    const rest = screen.getAllByRole('button').map(compareGeometry);
+    await view.rerender(
+      themed(controls(true), {
+        ...options,
+        theme: quiet,
+      }),
+    );
+    const actions = screen.getAllByRole('button');
+    expect(actions.map(compareGeometry)).toEqual(rest);
+    const page = rgba(theme({ scheme }).tokens['ki-surface-base']);
+    for (const subject of actions) {
+      expect(state(subject).busy).toBe(true);
+      const [surface] = subject.queryAll(
+        (node) => typeof styles(node).backgroundColor === 'string',
       );
-      const actions = screen.getAllByRole('button');
-      expect(actions.map(compareGeometry)).toEqual(rest);
-      const page = rgba(theme({ scheme }).tokens['ki-surface-base']);
-      for (const subject of actions) {
-        expect(state(subject).busy).toBe(true);
-        const [surface] = subject.queryAll(
-          (node) => typeof styles(node).backgroundColor === 'string',
-        );
-        const base = rgba(
-          styles(first([surface].filter((node) => node !== undefined))).backgroundColor,
-        );
-        const [, indicator] = subject.queryAll((node) => node.type === 'RNSVGCircle');
-        const on = rgba(indicator?.props.stroke);
-        const background = luminance(base, page);
-        const foreground = luminance(on, base[3] === 0 ? page : base);
-        expect(
-          (Math.max(background, foreground) + 0.05) / (Math.min(background, foreground) + 0.05),
-        ).toBeGreaterThanOrEqual(3);
-      }
-      await view.unmount();
+      const base = rgba(
+        styles(first([surface].filter((node) => node !== undefined))).backgroundColor,
+      );
+      const [, indicator] = subject.queryAll((node) => node.type === 'RNSVGCircle');
+      const on = rgba(indicator?.props.stroke);
+      const background = luminance(base, page);
+      const foreground = luminance(on, base[3] === 0 ? page : base);
+      expect(
+        (Math.max(background, foreground) + 0.05) / (Math.min(background, foreground) + 0.05),
+      ).toBeGreaterThanOrEqual(3);
     }
-  }
-});
+    await view.unmount();
+  },
+);
 
 it.each(['button', 'icon button'] as const)(
   'S9 S10 blocks the loading %s form actions and restores them on recovery',

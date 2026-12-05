@@ -1,4 +1,5 @@
-import { Component, Element, Host, Prop, State, Watch, h } from '@stencil/core';
+import { Build, Component, Element, Host, Prop, State, Watch, h } from '@stencil/core';
+import { authoredText } from '../../utils/authored-text';
 import { resolveOverlayAnchor } from '../../utils/anchored-overlay.js';
 import { measureCssAnchor } from '../../utils/anchored-overlay-layout.js';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position.js';
@@ -93,7 +94,9 @@ export class KiTooltip {
   private descriptionTarget: Element | undefined;
   private releaseDescription: (() => void) | undefined;
   private interaction?: AbortController;
-  private readonly richObserver = new MutationObserver((records) => {
+  private richObserver?: MutationObserver;
+  private richControlObserver?: MutationObserver;
+  private readonly updateRichTrigger: MutationCallback = (records) => {
     this.bindRichTrigger();
     if (records.some(({ target }) => target === this.host || target.parentNode === this.host)) {
       this.syncRichContent();
@@ -109,10 +112,7 @@ export class KiTooltip {
       // Rebind scrolling ancestors when an open trigger is reparented.
       this.overlay.show(this.tooltipEl, trigger, { ...this.richOverlayOptions });
     }
-  });
-  private readonly richControlObserver = new MutationObserver(() => {
-    this.syncRichDescription();
-  });
+  };
   private tooltipEl: HTMLDivElement | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private readonly overlay = new TooltipOverlay(() => {
@@ -219,7 +219,12 @@ export class KiTooltip {
   @Watch('heading')
   private syncRichContent(): void {
     if (!this.isRich || !this.host.isConnected) return;
-    this.richText = readRichTooltipText(this.host.childNodes);
+    this.richText = readRichTooltipText(
+      Array.from(this.host.childNodes, (node) => ({
+        nodeName: '#text',
+        textContent: authoredText(node),
+      })),
+    );
     this.syncRichDescription();
     if (!this.richHeading) this.hideNow();
   }
@@ -257,7 +262,12 @@ export class KiTooltip {
   }
 
   private connectInteraction(): void {
+    if (!Build.isBrowser) return;
     if (this.isRich) {
+      this.richObserver ??= new MutationObserver(this.updateRichTrigger);
+      this.richControlObserver ??= new MutationObserver(() => {
+        this.syncRichDescription();
+      });
       this.richObserver.observe(this.host.getRootNode(), {
         childList: true,
         subtree: true,
@@ -277,8 +287,8 @@ export class KiTooltip {
 
   private disconnectInteraction(): void {
     this.interaction?.abort();
-    this.richObserver.disconnect();
-    this.richControlObserver.disconnect();
+    this.richObserver?.disconnect();
+    this.richControlObserver?.disconnect();
     this.richTrigger = undefined;
     this.clearRichDescription();
   }
@@ -300,7 +310,7 @@ export class KiTooltip {
     if (trigger === this.richTrigger) return;
 
     this.interaction?.abort();
-    this.richControlObserver.disconnect();
+    this.richControlObserver?.disconnect();
     this.resetInteraction();
     this.richTrigger = trigger;
     if (!trigger) {
@@ -312,7 +322,7 @@ export class KiTooltip {
     const observeControl = () => {
       if (this.richTrigger !== trigger) return;
       if (trigger.shadowRoot) {
-        this.richControlObserver.observe(trigger.shadowRoot, {
+        this.richControlObserver?.observe(trigger.shadowRoot, {
           childList: true,
           subtree: true,
           attributeFilter: ['tabindex'],

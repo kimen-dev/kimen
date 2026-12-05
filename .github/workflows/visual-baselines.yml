@@ -74,6 +74,9 @@ jobs:
       - name: Build packages
         run: pnpm exec nx run-many -t build
 
+      - name: Prepare Elements SSR browser fixtures
+        run: pnpm --filter @kimen/elements exec node scripts/ssr-probe.mjs --prepare-browser
+
       # `--update=all` must bind its value with `=`: vitest's CLI declares
       # `--update [type]`, so a bare `--update .visual.` would consume the
       # file filter as the update TYPE and run the full unfiltered suite

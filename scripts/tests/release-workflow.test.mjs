@@ -11,32 +11,17 @@ import {
   BROWSER_GATE_EVIDENCE_ID,
   RELEASE_BROWSER_ENGINES,
 } from '../release/compose-gate-evidence.mjs';
+import { recordPublication } from '../release/record-publication.mjs';
 
 const releaseWorkflow = await readFile(
   new URL('../../.github/workflows/release.yml', import.meta.url),
   'utf8',
 );
-// The offline consumer installs the packed @kimen/elements and @kimen/tokens:
-// the primed installer stores must hold every runtime dependency they
-// declare, at its exact version, or the prerelease install breaks. Today
-// there is none (elements compiles Stencil's runtime into its modules).
-const consumerDependencies = (
-  await Promise.all(
-    ['elements', 'tokens'].map(async (directory) =>
-      Object.entries(
-        JSON.parse(
-          await readFile(
-            new URL(`../../packages/${directory}/package.json`, import.meta.url),
-            'utf8',
-          ),
-        ).dependencies ?? {},
-      ).map(([name, version]) => `${name}@${version}`),
-    ),
-  )
-).flat();
 
 function readJob(source, jobName) {
-  const heading = new RegExp(`^  ${jobName}:\\s*$`, 'm').exec(source);
+  const heading = [...source.matchAll(/^ {2}([\w-]+):[ \t]*$/gmu)].find(
+    ([, name]) => name === jobName,
+  );
   assert.ok(heading, `release workflow must declare jobs.${jobName}`);
 
   const bodyStart = heading.index + heading[0].length;
@@ -46,10 +31,12 @@ function readJob(source, jobName) {
 }
 
 function readYamlList(source, key) {
-  const keyMatch = new RegExp(`^(\\s*)${key}:\\s*(.*)$`, 'm').exec(source);
+  const keyMatch = [...source.matchAll(/^([ \t]*)([\w-]+):[ \t]*(.*)$/gmu)].find(
+    ([, , name]) => name === key,
+  );
   assert.ok(keyMatch, `expected ${key} in YAML block`);
 
-  const inlineValue = keyMatch[2].trim();
+  const inlineValue = keyMatch[3].trim();
   if (inlineValue.startsWith('[') && inlineValue.endsWith(']')) {
     return inlineValue
       .slice(1, -1)
@@ -94,6 +81,47 @@ function readNestedYamlScalar(source, parentKey, childKey) {
   }
   return null;
 }
+
+test('@spec:018-project-integrity-hardening S10 only a completed npm publish can record a release', () => {
+  const publisher = readJob(releaseWorkflow, 'publish');
+  const marker = readJob(releaseWorkflow, 'record-publication');
+  assert.doesNotMatch(publisher, /contents: write|record-publication\.mjs/u);
+  assert.deepEqual(readYamlList(marker, 'needs'), ['publish', 'validate-core']);
+  assert.match(marker, /if:.*needs\.publish\.result == 'success'/u);
+  assert.match(marker, /^ {6}contents: write$/mu);
+  assert.doesNotMatch(marker, /id-token: write|npm publish/u);
+  assert.match(marker, /run: node scripts\/release\/record-publication\.mjs/u);
+});
+
+test('@spec:018-project-integrity-hardening S10 a publication retry only accepts the same candidate SHA', async () => {
+  const sourceSha = 'a'.repeat(40);
+  const ref = 'refs/tags/published/v1.3.0';
+  const input = {
+    repository: 'kimen-dev/kimen',
+    tag: 'v1.3.0',
+    sourceSha,
+    token: 'fixture-token',
+  };
+  assert.equal(
+    await recordPublication(input, async (url, options) => {
+      assert.match(url, /\/repos\/kimen-dev\/kimen\/git\/refs$/u);
+      assert.equal(options.method, 'POST');
+      assert.deepEqual(JSON.parse(options.body), { ref, sha: sourceSha });
+      return { status: 201 };
+    }),
+    ref,
+  );
+
+  const existing = (sha) => async (url, options) =>
+    options.method === 'POST'
+      ? { status: 422 }
+      : {
+          ok: url.endsWith('/git/ref/tags/published/v1.3.0'),
+          json: async () => ({ ref, object: { type: 'commit', sha } }),
+        };
+  assert.equal(await recordPublication(input, existing(sourceSha)), ref);
+  await assert.rejects(recordPublication(input, existing('b'.repeat(40))), /HTTP 422/u);
+});
 
 test('@spec:018-project-integrity-hardening S6 prerelease uses exactly Chromium, Firefox and WebKit', () => {
   const browserJob = readJob(releaseWorkflow, 'browser');
@@ -168,9 +196,9 @@ test('@spec:018-project-integrity-hardening S6 prerelease runs the full browser 
   const installEngine =
     'pnpm --filter @kimen/elements exec playwright install --with-deps "${{ matrix.engine }}"';
   const browserGate = 'bash scripts/gates/gates-browser.sh "${{ matrix.engine }}"';
-  const candidateConsumer = 'node scripts/consumer-contract.mjs';
+  const candidateConsumer = 'node scripts/release/packed-consumer.mjs';
   const gateStep =
-    /^ {6}- name: [^\n]+\n {8}env:\n {10}KIMEN_BROWSER_SHARD: [^\n]+\n {10}KIMEN_REQUIRE_ANIMATION_BASELINES: 1\n {8}run: ([^\n]+)$/mu;
+    /^ {6}- name: [^\n]+\n {8}env:\n {10}KIMEN_BROWSER_SHARD: [^\n]+\n {10}KIMEN_REQUIRE_ANIMATION_BASELINES: 1\n {10}KIMEN_REQUIRE_RELEASE_VISUALS: 1\n {8}run: ([^\n]+)$/mu;
 
   // One invocation per job, of the complete gate's own command, given its
   // shard: no narrower scope and no other gate.
@@ -187,8 +215,8 @@ test('@spec:018-project-integrity-hardening S6 browser shards budget for Animati
 
 // The shards of one engine together are its complete gate: every shard runs
 // its own share of the elements files (Vitest --shard=<index>/<n> runs each
-// file in exactly one), and each Chromium-only suite runs in exactly one
-// shard. The gate itself says which suites a shard runs.
+// file in exactly one). The last shard runs the additional suites for that
+// engine. The gate itself says which suites a shard runs.
 test('@spec:018-project-integrity-hardening S6 the shards of every engine together run its complete browser gate', () => {
   const { count, shards } = releaseBrowserShards();
   const engines = readYamlList(readJob(releaseWorkflow, 'browser'), 'engine');
@@ -205,9 +233,14 @@ test('@spec:018-project-integrity-hardening S6 the shards of every engine togeth
     assert.equal(result.status, 0, result.stderr);
     return /^suites=(.*)$/mu.exec(result.stdout)[1].split(',').filter(Boolean);
   };
-  const chromiumOnly = plan('chromium', count).filter((suite) => suite !== 'elements');
-  assert.ok(chromiumOnly.length > 0, 'the last Chromium shard carries the Chromium-only suites');
-  assert.ok(chromiumOnly.includes('mcp-server'), 'Chromium release validation must run MCP export');
+  const commonFinalSuites = ['animation', 'next-ssr'];
+  const chromiumFinalSuites = [
+    ...commonFinalSuites,
+    'adapter-mcp-apps',
+    'catalog',
+    'mcp-server',
+    'wrappers',
+  ].sort();
   const browser = readJob(releaseWorkflow, 'browser');
   const sandboxSetup = browser.match(
     /Install exact browser engine\n[\s\S]*?name: Allow sandboxed Chromium for MCP export\n\s+if: runner\.os == 'Linux' && matrix\.engine == 'chromium' && matrix\.shard == (\d+)\n\s+run: bash scripts\/gates\/allow-chromium-userns\.sh[\s\S]*?name: Run this shard of the browser gate/u,
@@ -219,15 +252,16 @@ test('@spec:018-project-integrity-hardening S6 the shards of every engine togeth
   );
 
   for (const engine of engines) {
-    const plans = shards.map((shard) => plan(engine, shard));
-    for (const suites of plans) {
+    for (const shard of shards) {
+      const suites = plan(engine, shard);
       assert.ok(suites.includes('elements'), `a ${engine} shard skips the elements suite`);
+      const finalSuites = engine === 'chromium' ? chromiumFinalSuites : commonFinalSuites;
+      assert.deepEqual(
+        suites.filter((suite) => suite !== 'elements').toSorted(),
+        shard === count ? finalSuites : [],
+        `${engine} shard ${String(shard)} must run its assigned additional suites`,
+      );
     }
-    assert.deepEqual(
-      plans.flatMap((suites) => suites.filter((suite) => suite !== 'elements')).toSorted(),
-      engine === 'chromium' ? chromiumOnly.toSorted() : ['animation'],
-      `${engine} shards must run each Chromium-only suite exactly once`,
-    );
   }
 });
 
@@ -326,22 +360,22 @@ test('@spec:018-project-integrity-hardening S6 every workflow installs Semgrep f
   assert.match(job, /^ {12}files\.pythonhosted\.org:443$/m);
 });
 
-test('@spec:018-project-integrity-hardening S8 release validation proves the packaging contract before the candidate is built', () => {
+test('@spec:018-project-integrity-hardening S8 release validates packaging in core before building the candidate', async () => {
   const validateCore = readJob(releaseWorkflow, 'validate-core');
   const coreGate = 'run: bash scripts/gates/gates-core.sh';
-  const packagingGate = 'pnpm run packaging';
   const candidateBuild = 'node scripts/release/candidate-cli.mjs build';
+  const core = await readFile(new URL('../gates/gates-core.sh', import.meta.url), 'utf8');
 
-  assert.equal(occurrenceCount(validateCore, packagingGate), 1);
-  assert.ok(validateCore.indexOf(packagingGate) > validateCore.indexOf(coreGate));
-  assert.ok(validateCore.indexOf(packagingGate) < validateCore.indexOf(candidateBuild));
+  assert.equal(occurrenceCount(core, 'run_core_gate packaging pnpm run packaging'), 1);
+  assert.equal(occurrenceCount(validateCore, 'pnpm run packaging'), 0);
+  assert.ok(validateCore.indexOf(coreGate) < validateCore.indexOf(candidateBuild));
 });
 
 // validate-core runs the core gates and each browser job one shard of the
 // browser gate. Each keeps the current-run evidence its gate wrote, and only
 // when that gate exited 0: the upload is a later step with no condition.
 test('@spec:018-project-integrity-hardening S13 every release gate keeps its own current-run evidence', () => {
-  const evidence = 'path: ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv';
+  const evidence = '${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv';
   const kept = [
     ['validate-core', 'run: bash scripts/gates/gates-core.sh', 'name: gate-evidence-core'],
     [
@@ -357,10 +391,25 @@ test('@spec:018-project-integrity-hardening S13 every release gate keeps its own
     assert.notEqual(gateStep, -1, `${jobName} must run ${gate}`);
     assert.ok(keepStep > gateStep, `${jobName} must keep its evidence after its gate`);
     assert.ok(steps[keepStep].includes(evidence), `${jobName} must keep ${evidence}`);
+    const smokeStep = steps.findIndex((step) =>
+      /candidate-cli\.mjs smoke|node scripts\/release\/packed-consumer\.mjs/u.test(step),
+    );
+    assert.ok(
+      smokeStep > gateStep && keepStep > smokeStep,
+      `${jobName} must bind evidence after validating the packed consumer`,
+    );
     assert.match(steps[keepStep], /^ {8}uses: actions\/upload-artifact@[a-f0-9]{40} /mu);
     assert.match(steps[keepStep], /^ {10}overwrite: false$/mu);
     assert.doesNotMatch(steps[keepStep], /^ {8}if:/mu, 'evidence is kept only after a green gate');
   }
+  const validateCore = readJob(releaseWorkflow, 'validate-core');
+  const tarballEvidence = "printf 'core\\trelease-tarballs\\tgreen\\n'";
+  assert.ok(
+    validateCore.indexOf(tarballEvidence) > validateCore.indexOf('candidate-cli.mjs build'),
+  );
+  assert.ok(
+    validateCore.indexOf(tarballEvidence) < validateCore.indexOf('name: gate-evidence-core'),
+  );
   // The core job runs the core gates only; the browser gate runs in shards.
   const coreCommands = readJob(releaseWorkflow, 'validate-core')
     .split('\n')
@@ -375,7 +424,7 @@ test('@spec:018-project-integrity-hardening S13 release binds available capabili
   const binding = 'node scripts/gates/check-capabilities.mjs';
 
   // It runs once every core and browser gate has run at the candidate SHA...
-  assert.deepEqual(readYamlList(claims, 'needs'), ['validate-core', 'browser']);
+  assert.deepEqual(readYamlList(claims, 'needs'), ['validate-core', 'browser', 'verify-candidate']);
   assert.match(claims, /ref: \$\{\{ needs\.validate-core\.outputs\.source-sha \}\}/u);
   assert.match(claims, /^ {10}pattern: gate-evidence-\*$/mu);
   assert.match(claims, /^ {4}permissions:\n {6}contents: read$/mu);
@@ -389,6 +438,7 @@ test('@spec:018-project-integrity-hardening S13 release binds available capabili
   assert.equal(occurrenceCount(claims, '--write-evidence'), 1);
   assert.match(claims, /--gate-evidence "\$RUNNER_TEMP\/release-gate-evidence\.tsv"$/mu);
   assert.ok(claims.indexOf(compose) < claims.indexOf(binding));
+  assert.ok(claims.indexOf(binding) < claims.indexOf('$GITHUB_STEP_SUMMARY'));
   assert.match(claims, /^ {10}set -euo pipefail$/mu);
 });
 
@@ -402,6 +452,26 @@ test('@spec:018-project-integrity-hardening S6 browsers and independent verifica
 // Every engine and every shard is a `browser` job: needing `browser` waits for
 // all of them, and any one that fails or is cancelled keeps publish from
 // starting.
+test('@spec:018-project-integrity-hardening S7 manually dispatching a tag still builds a dry run', () => {
+  const core = readJob(releaseWorkflow, 'validate-core');
+  const selectionStart = core.indexOf("mode='dry-run'");
+  const selection = core.slice(selectionStart, core.indexOf('result=', selectionStart));
+  const execute = (event) =>
+    spawnSync('bash', ['-c', `git() { :; }; ${selection}\nprintf '%s' "$mode"`], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        GITHUB_REF_TYPE: 'tag',
+        GITHUB_REF_NAME: 'v1.2.3',
+        GITHUB_EVENT_NAME: event,
+      },
+    });
+  const manual = execute('workflow_dispatch');
+  assert.equal(manual.status, 0, manual.stderr);
+  assert.equal(manual.stdout, 'dry-run');
+  assert.equal(execute('push').stdout, 'release');
+});
+
 test('@spec:018-project-integrity-hardening S6 publication needs the complete prerelease evidence set', () => {
   const publish = readJob(releaseWorkflow, 'publish');
 
@@ -447,14 +517,14 @@ test('@spec:018-project-integrity-hardening S7 the nightly release dry run valid
   assert.equal(occurrenceCount(validateCore, "mode='release'"), 1);
   assert.match(
     validateCore,
-    /^ {10}mode='dry-run'\n {10}tag_arguments=\(\)\n {10}if \[\[ "\$GITHUB_REF_TYPE" == 'tag' \]\]; then\n {12}mode='release'$/mu,
+    /^ {10}mode='dry-run'\n {10}tag_arguments=\(\)\n {10}if \[\[ "\$GITHUB_EVENT_NAME" == 'push' && "\$GITHUB_REF_TYPE" == 'tag' \]\]; then\n {12}mode='release'$/mu,
   );
 
   // Publication needs a tag ref as well as a release manifest...
   const publish = readJob(releaseWorkflow, 'publish');
   assert.match(
     publish,
-    /^ {4}if: github\.ref_type == 'tag' && needs\.validate-core\.outputs\.mode == 'release'$/mu,
+    /^ {4}if: github\.event_name == 'push' && github\.ref_type == 'tag' && needs\.validate-core\.outputs\.mode == 'release'$/mu,
   );
   assert.match(publish, /^ {4}environment:\n {6}name: npm$/mu);
   // ...while every validation job runs unconditionally, outside the npm
@@ -500,29 +570,6 @@ test('@spec:018-project-integrity-hardening S6 publication reaches the registry 
   );
 });
 
-test('@spec:018-project-integrity-hardening S8 prerelease primes both documented offline installer stores with exactly the consumer dependencies before the consumer runs', () => {
-  const browserJob = readJob(releaseWorkflow, 'browser');
-  const consumer = 'node scripts/consumer-contract.mjs';
-
-  assert.match(
-    browserJob,
-    /mkdir -p .*"\$consumer_cache\/npm".*"\$consumer_cache\/pnpm-store".*"\$consumer_cache\/xdg"/u,
-  );
-  const primed = (pattern) =>
-    [...browserJob.matchAll(pattern)].map((match) => ({ spec: match[1], at: match.index }));
-  const npmPrimed = primed(/npm cache add --cache "\$consumer_cache\/npm" (\S+)/gu);
-  const pnpmPrimed = primed(
-    /pnpm --dir "\$consumer_cache\/pnpm-prime" --store-dir "\$consumer_cache\/pnpm-store" add --ignore-scripts --save-exact (\S+)/gu,
-  );
-  for (const stores of [npmPrimed, pnpmPrimed]) {
-    assert.deepEqual(
-      stores.map(({ spec }) => spec),
-      consumerDependencies,
-    );
-    for (const { at } of stores) assert.ok(at < browserJob.indexOf(consumer));
-  }
-});
-
 test('@spec:018-project-integrity-hardening S6 each candidate verifier binds the immutable digest exactly once', () => {
   const digestArgument = '--sha256 "${{ needs.validate-core.outputs.candidate-sha256 }}"';
 
@@ -530,33 +577,11 @@ test('@spec:018-project-integrity-hardening S6 each candidate verifier binds the
   assert.equal(occurrenceCount(readJob(releaseWorkflow, 'verify-candidate'), digestArgument), 1);
 });
 
-test('@spec:018-project-integrity-hardening S8 terminal consumer fence validates the complete report', () => {
-  const browserJob = readJob(releaseWorkflow, 'browser');
-  const consumer = 'node scripts/consumer-contract.mjs';
-  const terminalFence = 'const report = JSON.parse(readFileSync(process.argv[1], "utf8"));';
-  const requiredEvidence = [
-    'report.browser',
-    'report.installationExamples',
-    'report.installationRuns',
-    'report.packages',
-    'report.snippets',
-    'browser.customElementDefined',
-    'browser.executedSnippetCount',
-    'browser.httpRequestPolicyEnforced',
-    'browser.networkPolicyScope',
-    'browser.shadowButtonRendered',
-    'browser.tagName',
-    'browser.themeCustomPropertiesResolved',
-    'browser.themeResolved',
-    'browser.themeTokenOverrideResolved',
-    'browser.webSocketPolicyEnforced',
-    'source !== "tarball"',
-    'workspaceLinked !== false',
-  ];
-
-  assert.ok(browserJob.indexOf(terminalFence) > browserJob.indexOf(consumer));
-  for (const evidence of requiredEvidence) {
-    assert.ok(browserJob.includes(evidence), `terminal consumer fence must validate ${evidence}`);
+test('@spec:018-project-integrity-hardening S8 PR and release use the same packed consumer fence', async () => {
+  const ci = await readFile(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  for (const job of [readJob(ci, 'packed-consumer'), readJob(releaseWorkflow, 'browser')]) {
+    assert.match(job, /node scripts\/release\/packed-consumer\.mjs/u);
+    assert.doesNotMatch(job, /node scripts\/consumer-contract\.mjs/u);
   }
 });
 
@@ -565,7 +590,7 @@ test('@spec:018-project-integrity-hardening S8 exact candidate consumer receives
 
   assert.match(
     browserJob,
-    /NPM_CONFIG_OFFLINE=true npm_config_offline=true\s+node scripts\/consumer-contract\.mjs/u,
+    /NPM_CONFIG_OFFLINE=true npm_config_offline=true\s+node scripts\/release\/packed-consumer\.mjs/u,
   );
   assert.match(browserJob, /--cache-dir "\$consumer_cache"/u);
 });
@@ -573,14 +598,9 @@ test('@spec:018-project-integrity-hardening S8 exact candidate consumer receives
 test('S7 each release fence expects its canonical packages and checks the installed MCP server', async () => {
   const { releasePackages } = await import('../release/release-plan.mjs');
   const list = (names) => `[${names.map((name) => `"${name}"`).join(', ')}]`;
-  // The browser consumer contract stays on the packages it installs in a page.
-  const consumerScope = list(['@kimen/elements', '@kimen/tokens', '@kimen/mcp-server']);
-  const browser = readJob(releaseWorkflow, 'browser');
   const independent = readJob(releaseWorkflow, 'verify-candidate');
   const publish = readJob(releaseWorkflow, 'publish');
 
-  assert.ok(browser.includes(`const expectedPackages = ${consumerScope};`));
-  assert.ok(browser.includes('[...report.packages, verification.mcpServer]'));
   assert.ok(publish.includes(`const expected = ${list([...releasePackages.keys()])};`));
   assert.match(publish, /manifest\.packages\.length !== expected\.length/u);
   assert.match(independent, /node-version: 26/u);

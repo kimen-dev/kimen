@@ -1,5 +1,6 @@
 import type { OverlayPositioner } from './anchored-overlay';
 import { type OverlayPlacement, resolveOverlayPosition } from './anchored-overlay-position';
+import { overlayPlacementKey, trackOverlayPosition } from './anchored-overlay-tracker';
 
 type AnchorName = `--${string}`;
 
@@ -11,8 +12,15 @@ interface OverlayPositionOptions {
   anchorName?: AnchorName;
   /** The native popover invoker when CSS uses the implicit anchor. */
   source?: HTMLElement;
+  /** The component supplies its own measurement on each frame. */
+  externalFrames?: boolean;
   /** The resolved side and trigger centre relative to the popup's edges. */
-  onPosition?: (placement: OverlayPlacement, inlineCenter: number, blockCenter: number) => void;
+  onPosition?: (
+    placement: OverlayPlacement,
+    inlineCenter: number,
+    blockCenter: number,
+    anchor: DOMRectReadOnly,
+  ) => void;
 }
 
 /**
@@ -68,21 +76,27 @@ function movePopup(
   anchor: Element,
   viewport: Window,
   options: OverlayPositionOptions,
+  triggerRect: DOMRectReadOnly,
+  offset: number,
 ): void {
   const dir = viewport.getComputedStyle(anchor).direction === 'rtl' ? 'rtl' : 'ltr';
-  const triggerRect = anchor.getBoundingClientRect();
   const popupRect = popup.getBoundingClientRect();
+  const { clientWidth: width, clientHeight: height } = popup.ownerDocument.documentElement;
   const { x, y, effectivePlacement } = resolveOverlayPosition({
     placement: options.placement,
-    offset: typeof options.offset === 'function' ? options.offset(popup) : (options.offset ?? 0),
+    offset,
     dir,
     triggerRect,
     popupRect,
-    viewport: { width: viewport.innerWidth, height: viewport.innerHeight },
+    viewport: { width, height },
   });
   const name = options.anchorName;
   const source = options.source;
-  const cssAnchor = name ? measureCssAnchor(popup, name) : source?.getBoundingClientRect();
+  const cssAnchor = name
+    ? measureCssAnchor(popup, name)
+    : source === anchor
+      ? triggerRect
+      : source?.getBoundingClientRect();
   if (cssAnchor) {
     const prefix = name ? `${name} ` : '';
     popup.style.left = `calc(anchor(${prefix}left) + ${String(x - cssAnchor.left)}px)`;
@@ -102,97 +116,9 @@ function movePopup(
       effectivePlacement,
       popupDirection === 'rtl' ? popupRect.width - center : center,
       triggerRect.top + triggerRect.height / 2 - y,
+      triggerRect,
     );
   }
-}
-
-function addAncestors(element: Element, nodes: Set<Node>): void {
-  let node: Node | null = element;
-  while (node && !nodes.has(node)) {
-    nodes.add(node);
-    if (node instanceof Element && node.assignedSlot) {
-      addAncestors(node.assignedSlot, nodes);
-    }
-    node = node instanceof ShadowRoot ? node.host : node.parentNode;
-  }
-}
-
-/** Watch the two ancestor chains so moving an external trigger also repositions the popup. */
-export function trackOverlayPosition(
-  popup: HTMLElement,
-  trigger: Element,
-  view: Window,
-  update: () => void,
-  detached: () => void,
-): () => void {
-  let frame: number | undefined;
-  function schedule(): void {
-    frame ??= view.requestAnimationFrame(() => {
-      frame = undefined;
-      update();
-    });
-  }
-
-  const sizes = new ResizeObserver(schedule);
-  sizes.observe(trigger);
-  sizes.observe(popup);
-  view.addEventListener('resize', schedule);
-  view.addEventListener('scroll', schedule, { capture: true, passive: true });
-
-  let ancestors = new Set<Node>();
-  const tree = new MutationObserver((records) => {
-    // A probe, a changing option list or another sibling is not a reparent.
-    const moved = records.some((record) =>
-      Array.from(record.removedNodes).some((node) => ancestors.has(node)),
-    );
-    if (!moved) {
-      return;
-    }
-    if (
-      !trigger.isConnected ||
-      !popup.isConnected ||
-      trigger.ownerDocument !== popup.ownerDocument
-    ) {
-      detached();
-      return;
-    }
-    watchAncestors();
-    update();
-  });
-
-  function unwatchAncestors(): void {
-    tree.disconnect();
-    for (const node of ancestors) {
-      if (node instanceof ShadowRoot) {
-        node.removeEventListener('scroll', schedule, true);
-      }
-    }
-  }
-
-  function watchAncestors(): void {
-    unwatchAncestors();
-    ancestors = new Set();
-    addAncestors(trigger, ancestors);
-    addAncestors(popup, ancestors);
-    for (const node of ancestors) {
-      // Scroll doesn't compose out of a shadow root.
-      if (node instanceof ShadowRoot) {
-        node.addEventListener('scroll', schedule, { capture: true, passive: true });
-      }
-      tree.observe(node, { childList: true });
-    }
-  }
-
-  watchAncestors();
-  return () => {
-    unwatchAncestors();
-    sizes.disconnect();
-    view.removeEventListener('resize', schedule);
-    view.removeEventListener('scroll', schedule, true);
-    if (frame !== undefined) {
-      view.cancelAnimationFrame(frame);
-    }
-  };
 }
 
 /** Bind measured placement only for surfaces that need it. */
@@ -200,13 +126,24 @@ export function anchoredOverlayPosition(options: OverlayPositionOptions): Overla
   return (popup, trigger, view, onMove, onDisconnect) => {
     const originalLeft = popup.style.left;
     const originalTop = popup.style.top;
-    const stop = trackOverlayPosition(popup, trigger, view, onMove, onDisconnect);
+    const readGap = () =>
+      typeof options.offset === 'function' ? options.offset(popup) : (options.offset ?? 0);
+    const tracker = trackOverlayPosition(
+      popup,
+      trigger,
+      view,
+      onMove,
+      onDisconnect,
+      () => overlayPlacementKey(popup, trigger, view, readGap()),
+      options.externalFrames,
+    );
     return {
-      update() {
-        movePopup(popup, trigger, view, options);
+      update(bounds = trigger.getBoundingClientRect()) {
+        movePopup(popup, trigger, view, options, bounds, readGap());
       },
+      sample: tracker.sample,
       cleanup() {
-        stop();
+        tracker.stop();
         popup.style.left = originalLeft;
         popup.style.top = originalTop;
       },

@@ -1,6 +1,10 @@
 import { isSchemaEmail } from '#kimen-shared/ki-form-email';
-import { useAuthoredField, useFormDisabled } from './form-controller.js';
-import { countText, fieldCountAnnouncement, normalizeLengthLimit } from '#kimen-shared/field-count';
+import {
+  countText,
+  fieldCountAnnouncement,
+  fieldTextLength,
+  normalizeLengthLimit,
+} from '#kimen-shared/field-count';
 import { useRef, useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
@@ -8,6 +12,7 @@ import type { TextInputProps, TextStyle } from 'react-native';
 
 import { useAnnouncement } from './activity.js';
 import { FieldAffix, fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
+import { useAuthoredField, useFormDisabled } from './form-controller.js';
 import { textFieldAppearance } from './text-field-appearance.js';
 import type { FieldSize, FieldTag } from './text-field-appearance.js';
 import { useComponentTheme } from './theme-context.js';
@@ -87,6 +92,10 @@ interface TextFieldProps {
   readonly errorText?: string | undefined;
   readonly customError?: string | undefined;
   readonly maxlength?: number | undefined;
+  readonly limitEdit?: ((draft: string, input: string) => string) | undefined;
+  readonly rememberSelection?:
+    | ((text: string, range: { start: number; end: number }) => void)
+    | undefined;
   readonly minlength?: number | undefined;
   readonly maxlengthErrorText?: string | undefined;
   readonly showCount: boolean;
@@ -133,13 +142,15 @@ export function TextField(options: TextFieldProps): ReactElement {
   const editable = !disabled && !options.readonly;
   const multiline = options.rows !== undefined;
   const max = normalizeLengthLimit(options.maxlength);
+  const length = fieldTextLength(draft);
   const min = normalizeLengthLimit(options.minlength);
-  const tooLong = (text: string) => max !== undefined && text.length > max;
+  const tooLong = (text: string) => max !== undefined && fieldTextLength(text) > max;
   function constraint(text: string): string | boolean {
-    if (tooLong(text)) return fieldHint(options.maxlengthErrorText) ?? options.errorText ?? true;
-    if (text.length === 0) return options.required && (options.errorText ?? true);
+    if (tooLong(text))
+      return fieldHint(options.errorText) ?? fieldHint(options.maxlengthErrorText) ?? true;
+    if (fieldTextLength(text) === 0) return options.required && (options.errorText ?? true);
     const invalid =
-      (min !== undefined && text.length < min) ||
+      (min !== undefined && fieldTextLength(text) < min) ||
       (options.type === 'email' && !isSchemaEmail(text)) ||
       (options.type === 'url' && !isAbsoluteUrl(text));
     return invalid && (options.errorText ?? true);
@@ -189,7 +200,7 @@ export function TextField(options: TextFieldProps): ReactElement {
     ? minControl
     : Math.max(minControl, tokens[size ? (`ki-input-${size}-height` as const) : 'ki-input-height']);
   const paint = textFieldAppearance(tokens, tag, metric, options.appearance, state, focused);
-  const count = options.showCount && max !== undefined ? countText(draft.length, max) : undefined;
+  const count = options.showCount && max !== undefined ? countText(length, max) : undefined;
 
   const accessibility = {
     accessibilityLabel: fieldName(options.label, options.requiredInstruction),
@@ -227,13 +238,14 @@ export function TextField(options: TextFieldProps): ReactElement {
   const readOnlyValue =
     androidReadonly && options.secureTextEntry ? '•'.repeat(draft.length) : draft;
 
-  function edit(next: string): void {
+  function edit(input: string): void {
+    const next = options.limitEdit?.(draft, input) ?? input;
     if (!editable || next === draft) return;
     custom.withdraw();
     field.clearError();
     setEditSession({ start: editSession?.start ?? settled, text: next });
     if (options.showCount) {
-      const update = fieldCountAnnouncement(draft.length, next.length, max);
+      const update = fieldCountAnnouncement(length, fieldTextLength(next), max);
       if (update !== undefined) setAnnouncement(update);
     }
     options.onInput?.({ value: next });
@@ -319,12 +331,19 @@ export function TextField(options: TextFieldProps): ReactElement {
             secureTextEntry={options.secureTextEntry}
             placeholder={options.placeholder}
             placeholderTextColor={paint.placeholder}
-            maxLength={max}
+            // The textarea fits edits after newline normalization in onChangeText.
+            maxLength={tag === 'ki-textarea' ? undefined : max}
             multiline={multiline}
             submitBehavior={
               multiline ? 'newline' : field.submitOnEditing ? 'submit' : 'blurAndSubmit'
             }
             onChangeText={edit}
+            onSelectionChange={
+              options.rememberSelection &&
+              (({ nativeEvent }) => {
+                options.rememberSelection?.(draft, nativeEvent.selection);
+              })
+            }
             onFocus={() => {
               setFocused(true);
             }}

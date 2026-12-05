@@ -1,0 +1,23 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/elements": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-textarea/attributes/maxlength-mode": "2d4d03c7cf77da1bcfb985926ab34f104e1096cfcefa50bf89867a04cdbaa2fc",
+    "/packages/@kimen~1elements/components/ki-textarea/attributes/maxlength/description": "c01378660ec536907185ed673bf4bc170094d1b18b1580f458c7e3b6c25216ad",
+    "/packages/@kimen~1elements/components/ki-textarea/properties/maxlength/description": "c01378660ec536907185ed673bf4bc170094d1b18b1580f458c7e3b6c25216ad",
+    "/packages/@kimen~1elements/components/ki-textarea/properties/maxlengthMode": "2d4d03c7cf77da1bcfb985926ab34f104e1096cfcefa50bf89867a04cdbaa2fc",
+    "/packages/@kimen~1elements/modules/./symbols/KiTextarea": "7df60484db9ebd884256b6e857b1adb3385c73ec1497fb29c691fc424cce276b",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "74ea5ee8653180d3a13f67b41a94459e1c87c54928d15b59acf8d84e09b0fd5e",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "cdda419e3fc36c1805463545bbd924999ad76bf7d666a68207786f794e6e3345",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "74ea5ee8653180d3a13f67b41a94459e1c87c54928d15b59acf8d84e09b0fd5e",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "cdda419e3fc36c1805463545bbd924999ad76bf7d666a68207786f794e6e3345"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Add an opt-in hard editing limit to ki-textarea.",
+  "release": "minor",
+  "schemaVersion": 2
+}

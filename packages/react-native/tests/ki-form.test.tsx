@@ -909,7 +909,7 @@ it.each(prototypeNames)(
   },
 );
 
-it('S7 reenables a nested field with its authored value after the outer fieldset becomes enabled', async () => {
+it('S9 reenables a nested field with its authored value after the outer fieldset becomes enabled', async () => {
   const controller = { current: null as KiNativeFormController | null };
   const form = (disabled: boolean) => (
     <KiForm formRef={controller}>

@@ -204,3 +204,30 @@ describe('validateUiSpec — URL-typed props come from the catalog constraint', 
     );
   });
 });
+
+it('S20 rejects file-card blob URLs even with a matching origin allowlist', () => {
+  const report = validateUiSpec(
+    {
+      version: 1,
+      root: {
+        component: 'ki-file-card',
+        props: { name: 'preview.png', thumbnail: `blob:${CDN}/preview` },
+      },
+    },
+    { allowedUrlOrigins: [CDN] },
+  );
+  expect(report.issues).toEqual([
+    expect.objectContaining({ code: 'url-scheme', path: 'root.props.thumbnail' }),
+  ]);
+});
+
+it.each(['thumbnailBlob', 'thumbnail-blob'])('S20 excludes %s from generated specs', (key) => {
+  const report = validateUiSpec({
+    version: 1,
+    root: { component: 'ki-file-card', props: { name: 'preview.png', [key]: 'blob:local' } },
+  });
+  expect(report.ok).toBe(false);
+  expect(report.issues).toEqual([
+    expect.objectContaining({ code: 'unknown-prop', path: `root.props.${key}` }),
+  ]);
+});

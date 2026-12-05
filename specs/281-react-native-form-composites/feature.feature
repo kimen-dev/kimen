@@ -41,6 +41,19 @@ Feature: Native form composites expose mobile actions
     And the repeated name retains both its text and file values
 
   # S7
+  Scenario: A custom option retains its display and submitted value
+    Given a custom option with an authored row, a collapsed label and a spoken name
+    When the user selects the option
+    Then the field displays its collapsed label and exposes the spoken name
+    And the selection reports the option's submitted value
+
+  # S8
+  Scenario: Custom chip content uses its supplied spoken name for removal
+    Given a removable chip with custom visual content and a supplied spoken name
+    When assistive technology reads the removal action
+    Then the action name includes the supplied spoken name
+
+  # S9
   Scenario: A disabled native fieldset takes precedence over a nested fieldset
     Given a disabled native fieldset contains an enabled fieldset with a named editor
     When the outer fieldset becomes enabled

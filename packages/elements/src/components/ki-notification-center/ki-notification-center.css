@@ -29,7 +29,12 @@
   line-height: var(--ki-typography-line-height-para);
 }
 
-[part="panel"]:popover-open {
+[part="panel"]:not([popover]) {
+  position: static;
+}
+
+[part="panel"]:popover-open,
+[part="panel"]:not([popover]) {
   display: flex;
   flex-direction: column;
   gap: var(--ki-layout-spacing-xl);

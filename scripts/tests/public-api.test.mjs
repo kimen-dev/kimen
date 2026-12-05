@@ -5,6 +5,11 @@ import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 
 import { canonicalJsonSha256 } from '../lib/canonical-json.mjs';
+import { assemblePublicApiSnapshot, splitPublicApiSnapshot } from '../lib/public-api-storage.mjs';
+import {
+  readPublishedApiRelease,
+  readPublishedElementsNamespaces,
+} from '../lib/published-elements-namespaces.mjs';
 
 const subjectUrl = new URL('../lib/public-api.mjs', import.meta.url);
 const elementsPackage = '@kimen/elements';
@@ -208,7 +213,12 @@ test('adding declarations to a stylesheet is MINOR and removing them is MAJOR', 
 });
 
 test('anchor button attribute additions are MINOR and removals or renames are MAJOR', async () => {
-  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const {
+    classifyPublicApiChange,
+    createPublicApiDeclaration,
+    createPublicApiSnapshot,
+    evaluatePublicApiChange,
+  } = await loadSubject();
   const surface = aSurface();
   const sheet = './css/anchor-button';
   const target = './dist/css/anchor-button.css';
@@ -235,10 +245,39 @@ test('anchor button attribute additions are MINOR and removals or renames are MA
   const added = createPublicApiSnapshot(surface);
   assert.equal(classify(baseline, added), 'minor');
   assert.equal(classify(added, baseline), 'major');
+  const declaration = createPublicApiDeclaration({
+    baseline,
+    candidate: added,
+    release: 'minor',
+    reason: 'Publish an additional anchor button tone.',
+  });
+  assert.equal(
+    evaluatePublicApiChange({ baseline, candidate: added, declarations: [declaration] }).decision,
+    'passed',
+  );
 
   contract.attributeValues['data-ki-tone'] = ['neutral'];
   contract.attributeValues['data-ki-size'] = ['medium'];
   assert.equal(classify(baseline, createPublicApiSnapshot(surface)), 'major');
+});
+
+test('native control opt-in attributes are public even without an enumerated value', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface();
+  const sheet = './css/native-fields';
+  const target = './css/native-fields.css';
+  const tokens = surface.packages[tokensPackage];
+  tokens.exports[sheet] = publicExport(target);
+  const contract = { target, nativeControls: true, attributeValues: { 'data-ki-input': [] } };
+  tokens.stylesheets = { [sheet]: contract };
+  const baseline = createPublicApiSnapshot(surface);
+  contract.attributeValues['data-ki-field'] = [];
+  const candidate = createPublicApiSnapshot(surface);
+  assert.equal(classifyPublicApiChange({ baseline, candidate }).release, 'minor');
+  assert.equal(
+    classifyPublicApiChange({ baseline: candidate, candidate: baseline }).release,
+    'major',
+  );
 });
 
 test('[S10] a description-only delta is PATCH', async () => {
@@ -712,7 +751,162 @@ test('adding optional members to the elements loader namespaces is minor', async
   }
 });
 
-test('[S10] bootstrap classifies namespace edits against the latest published signature', async () => {
+test('[S10] optional fields on exported event detail interfaces are additive', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface();
+  const entry = {
+    kinds: ['type'],
+    signature: 'interface CloseDetail {\n    reason: string;\n}',
+  };
+  surface.packages[elementsPackage].modules = {
+    './ki-dialog': {
+      target: './dist/components/ki-dialog.js',
+      declaration: './dist/components/ki-dialog.d.ts',
+      symbols: { CloseDetail: entry },
+    },
+  };
+  const baseline = createPublicApiSnapshot(surface);
+  for (const [members, release] of [
+    ['reason: string;\n    openingId?: number;', 'minor'],
+    ['reason: string;\n    openingId: number;', 'major'],
+    ['reason: boolean;\n    openingId?: number;', 'major'],
+  ]) {
+    entry.signature = `interface CloseDetail {\n    ${members}\n}`;
+    const candidate = createPublicApiSnapshot(surface);
+    assert.equal(classifyPublicApiChange({ baseline, candidate }).release, release);
+  }
+});
+
+test('[S10] compares additive legacy class fields with their published signature', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface({ elementsVersion: '0.0.0' });
+  const signature = (members) => `export declare class KiDialog {\n    ${members}\n}`;
+  const entry = { kinds: ['type', 'value'], signature: signature('heading: string;') };
+  surface.packages[elementsPackage].modules = {
+    '.': {
+      target: './dist/index.js',
+      declaration: './dist/index.d.ts',
+      symbols: { KiDialog: entry },
+    },
+  };
+  const baseline = createPublicApiSnapshot(surface);
+  for (const [member, release] of [
+    ['description?: string;', 'minor'],
+    ['description: string;', 'major'],
+    ['protected description?: string;', 'major'],
+  ]) {
+    entry.signature = signature(`heading: string;\n    ${member}`);
+    const candidate = createPublicApiSnapshot(surface);
+    assert.equal(classifyPublicApiChange({ baseline, candidate }).release, release);
+  }
+});
+
+test('[S10] rejects a legacy class reverted to its bootstrap signature', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const bootstrap = JSON.parse(
+    readFileSync(new URL('../../changes/api/baselines/0.0.0.json', import.meta.url), 'utf8'),
+  );
+  const { baseline } = readPublishedApiRelease();
+  const surface = clone(baseline.surface);
+  const symbols = surface.packages[elementsPackage].modules['.'].symbols;
+  const published = symbols.KiTextarea;
+  const legacy = bootstrap.surface.packages[elementsPackage].modules['.'].symbols.KiTextarea;
+  assert.match(published.signature, /checkValidity\(\)/u);
+  assert.doesNotMatch(legacy.signature, /checkValidity\(\)/u);
+
+  symbols.KiTextarea = legacy;
+  const candidate = createPublicApiSnapshot(surface);
+  const result = classifyPublicApiChange({ baseline, candidate });
+  assert.ok(
+    result.changes.some(
+      (change) =>
+        change.release === 'major' &&
+        change.path === 'packages.@kimen/elements.modules...symbols.KiTextarea',
+    ),
+  );
+});
+
+test('[S10] uses shipped event details for type changes and reversions to bootstrap', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const detail = (fields) => ({
+    kinds: ['type'],
+    signature: `interface CloseDetail {\n    ${fields}\n}`,
+  });
+  const original = detail('reason: string;');
+  const shipped = detail('reason: string;\n    openingId?: number;');
+  for (const subpath of ['.', './loader', './components']) {
+    const surface = aSurface({ elementsVersion: '0.0.0' });
+    const module = {
+      target: './dist/index.js',
+      declaration: './dist/index.d.ts',
+      symbols: { CloseDetail: shipped },
+    };
+    const elements = surface.packages[elementsPackage];
+    elements.modules = { [subpath]: module };
+    const baseline = createPublicApiSnapshot(surface);
+    for (const [candidateDetail, expected] of [
+      [detail('reason: string;\n    openingId?: string;'), 'major'],
+      [original, 'major'],
+      [detail('reason: string;\n    openingId?: number;\n    extra?: string;'), 'minor'],
+    ]) {
+      elements.modules[subpath] = {
+        ...module,
+        symbols: { CloseDetail: candidateDetail },
+      };
+      const candidate = createPublicApiSnapshot(surface);
+      assert.equal(classifyPublicApiChange({ baseline, candidate }).release, expected, subpath);
+    }
+  }
+});
+
+test('[S10] reads loader and direct-import detail signatures from the protected release', () => {
+  const published = readPublishedElementsNamespaces();
+  for (const subpath of ['./loader', './ki-dialog']) {
+    assert.match(
+      published[subpath].KiDialogCloseDetail.signature,
+      /interface KiDialogCloseDetail/u,
+    );
+  }
+});
+
+test('[S10] uses the published component shard when only a direct import changes', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface();
+  const subpath = './ki-button';
+  const fixture = (type, extra = '') => ({
+    kinds: ['type'],
+    signature: `interface FixtureDetail {\n    reason: ${type};\n    revision?: number;${extra}\n}`,
+  });
+  const module = {
+    target: './dist/components/ki-button.js',
+    declaration: './dist/components/ki-button.d.ts',
+    symbols: { FixtureDetail: fixture("'closed'") },
+  };
+  surface.packages[elementsPackage].modules = { [subpath]: module };
+
+  const parts = splitPublicApiSnapshot(createPublicApiSnapshot(surface));
+  const index = JSON.parse(parts.get('index.json'));
+  const shards = [...parts]
+    .filter(([path]) => path.startsWith('components/'))
+    .map(([path, bytes]) => [path.slice('components/'.length, -'.json'.length), JSON.parse(bytes)]);
+  assert.equal(index.surface.packages[elementsPackage].modules[subpath], undefined);
+  const baseline = assemblePublicApiSnapshot(index, shards);
+  for (const [candidateSymbol, expected] of [
+    [fixture("'closed'", '\n    requestId?: string;'), 'minor'],
+    [fixture('string'), 'major'],
+  ]) {
+    module.symbols.FixtureDetail = candidateSymbol;
+    const candidate = createPublicApiSnapshot(surface);
+    const result = classifyPublicApiChange({ baseline, candidate });
+    assert.equal(result.release, expected);
+    assert.deepEqual(
+      result.changes.map(({ path }) => path),
+      ['packages.@kimen/elements.modules../ki-button.symbols.FixtureDetail'],
+    );
+  }
+});
+
+test('[S10] classifies namespace edits against the latest published signature', async () => {
   const {
     classifyPublicApiChange,
     createPublicApiDeclaration,
@@ -732,7 +926,7 @@ test('[S10] bootstrap classifies namespace edits against the latest published si
   elements.modules = {
     [subpath]: { target, declaration: './loader/index.d.ts', symbols: { JSX: old } },
   };
-  const baseline = createPublicApiSnapshot(bootstrap);
+  const original = createPublicApiSnapshot(bootstrap);
   const shipped09 = JSON.parse(
     gunzipSync(
       readFileSync(
@@ -743,7 +937,8 @@ test('[S10] bootstrap classifies namespace edits against the latest published si
   const needle = '    interface KiMenuAttributes {\n';
   const add = (signature, member) => signature.replaceAll(needle, `${needle}        ${member}\n`);
   const shippedLater = { ...shipped09, signature: add(shipped09.signature, '"post09"?: string;') };
-  const releasedNamespaces = { [subpath]: { JSX: shippedLater } };
+  elements.modules[subpath].symbols.JSX = shippedLater;
+  const baseline = createPublicApiSnapshot(bootstrap);
   const next = clone(bootstrap);
   const publishedModule = next.packages[elementsPackage].modules[subpath];
 
@@ -754,43 +949,31 @@ test('[S10] bootstrap classifies namespace edits against the latest published si
   const breaking = classifyPublicApiChange({
     baseline,
     candidate: createPublicApiSnapshot(next),
-    releasedNamespaces,
   });
   assert.equal(breaking.release, 'major');
-  assert.equal(
-    classifyPublicApiChange({ baseline, candidate: baseline, releasedNamespaces }).release,
-    'major',
-  );
+  assert.equal(classifyPublicApiChange({ baseline, candidate: original }).release, 'major');
 
   publishedModule.symbols.JSX = {
     ...shippedLater,
     signature: add(shippedLater.signature, '"newName"?: string;'),
   };
   const candidate = createPublicApiSnapshot(next);
-  assert.equal(
-    classifyPublicApiChange({ baseline, candidate, releasedNamespaces }).release,
-    'minor',
-  );
+  assert.equal(classifyPublicApiChange({ baseline, candidate }).release, 'minor');
   const declaration = createPublicApiDeclaration({
     baseline,
     candidate,
-    releasedNamespaces,
     release: 'minor',
     reason: 'Add an optional field.',
   });
-  const nextRelease = { [subpath]: { JSX: publishedModule.symbols.JSX } };
   assert.equal(
     evaluatePublicApiChange({
-      baseline,
+      baseline: candidate,
       candidate,
       declarations: [declaration],
-      releasedNamespaces: nextRelease,
+      previousPublications: [baseline],
     }).decision,
     'passed',
   );
-
-  // Losing Git release metadata gives a conservative verdict.
-  assert.equal(classifyPublicApiChange({ baseline, candidate }).release, 'major');
 });
 
 test('optional instance properties on existing elements root classes are minor additions', async () => {
@@ -821,4 +1004,180 @@ test('optional instance properties on existing elements root classes are minor a
     const changed = classifyPublicApiChange({ baseline, candidate: createPublicApiSnapshot(next) });
     assert.equal(changed.release, release, member);
   }
+});
+
+test('[S10] classifies optional instance fields against the released elements class', async () => {
+  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const surface = aSurface({ elementsVersion: '0.0.0' });
+  const elements = surface.packages[elementsPackage];
+  const signature = (members) => `export declare class KiButton {\n${members}\n}`;
+  const button = { kinds: ['type', 'value'], signature: signature('    label: string;') };
+  elements.modules = {
+    '.': {
+      target: elements.exports['.'].target,
+      declaration: './dist/index.d.ts',
+      symbols: { KiButton: button },
+    },
+  };
+  const shipped = '    label: string;\n    focus(): void;';
+  button.signature = signature(shipped);
+  const baseline = createPublicApiSnapshot(surface);
+  for (const [member, release] of [
+    ['    extra?: string;', 'minor'],
+    ['    extra: string;', 'major'],
+    ['    protected extra?: string;', 'major'],
+    ['    static extra?: string;', 'major'],
+  ]) {
+    button.signature = signature(`${shipped}\n${member}`);
+    const candidate = createPublicApiSnapshot(surface);
+    assert.equal(classifyPublicApiChange({ baseline, candidate }).release, release);
+  }
+  button.signature = signature('    label: string;\n    focus(): number;\n    extra?: string;');
+  const candidate = createPublicApiSnapshot(surface);
+  assert.equal(classifyPublicApiChange({ baseline, candidate }).release, 'major');
+});
+
+function legacyClassSurface(version, members) {
+  const surface = aSurface({ elementsVersion: version });
+  const elements = surface.packages[elementsPackage];
+  elements.modules = {
+    '.': {
+      target: elements.exports['.'].target,
+      declaration: './dist/index.d.ts',
+      symbols: {
+        KiButton: {
+          kinds: ['type', 'value'],
+          signature: `export declare class KiButton {\n${members.join('\n')}\n}`,
+        },
+      },
+    },
+  };
+  return surface;
+}
+
+test('[S10] an earlier major declaration cannot authorize removal from the latest published class', async () => {
+  const { createPublicApiDeclaration, createPublicApiSnapshot, evaluatePublicApiChange } =
+    await loadSubject();
+  const firstBaseline = createPublicApiSnapshot(
+    legacyClassSurface('1.1.0', ['    label: number;']),
+  );
+  const candidate = createPublicApiSnapshot(legacyClassSurface('1.2.0', ['    label: string;']));
+  const baseline = createPublicApiSnapshot(
+    legacyClassSurface('1.3.0', ['    label: string;', '    hint?: string;']),
+  );
+  const oldDeclaration = createPublicApiDeclaration({
+    baseline: firstBaseline,
+    candidate,
+    release: 'major',
+    reason: 'Change the type of the label.',
+  });
+  const options = {
+    baseline,
+    candidate,
+    declarations: [oldDeclaration],
+    previousPublications: [candidate, firstBaseline],
+  };
+  const reversal = evaluatePublicApiChange(options);
+  assert.equal(reversal.release, 'major');
+  assert.equal(reversal.decision, 'blocked');
+  assert.match(reversal.reasons.join('\n'), /Undeclared public API delta: .*KiButton/u);
+
+  const newDeclaration = createPublicApiDeclaration({
+    ...options,
+    release: 'major',
+    reason: 'Remove the published hint field.',
+  });
+  assert.equal(
+    evaluatePublicApiChange({ ...options, declarations: [oldDeclaration, newDeclaration] })
+      .decision,
+    'passed',
+  );
+});
+
+test('[S10] a versioned release baseline classifies an optional legacy instance field as minor', async () => {
+  const {
+    classifyPublicApiChange,
+    createPublicApiDeclaration,
+    createPublicApiSnapshot,
+    evaluatePublicApiChange,
+  } = await loadSubject();
+  const baseline = createPublicApiSnapshot(legacyClassSurface('1.2.0', ['    label: string;']));
+  const candidate = createPublicApiSnapshot(
+    legacyClassSurface('1.3.0', ['    label: string;', '    hint?: string;']),
+  );
+  assert.equal(classifyPublicApiChange({ baseline, candidate }).release, 'minor');
+
+  const declaration = createPublicApiDeclaration({
+    baseline,
+    candidate,
+    release: 'minor',
+    reason: 'Add an optional hint field.',
+  });
+  assert.equal(
+    evaluatePublicApiChange({ baseline, candidate, declarations: [declaration] }).decision,
+    'passed',
+  );
+});
+
+test('[S10] consecutive releases retire both exact declaration bindings', async () => {
+  const { createPublicApiDeclaration, createPublicApiSnapshot, evaluatePublicApiChange } =
+    await loadSubject();
+  const release = (version, result) =>
+    createPublicApiSnapshot(legacyClassSurface(version, [`    checkValidity(): ${result};`]));
+  const previous = release('1.2.0', 'boolean');
+  const firstRelease = release('1.3.0', 'number');
+  const secondRelease = release('1.4.0', 'boolean');
+  const first = createPublicApiDeclaration({
+    baseline: previous,
+    candidate: firstRelease,
+    release: 'major',
+    reason: 'Publish the numeric validity result.',
+  });
+  assert.equal(
+    evaluatePublicApiChange({
+      baseline: previous,
+      candidate: firstRelease,
+      declarations: [first],
+    }).decision,
+    'passed',
+  );
+
+  assert.equal(
+    evaluatePublicApiChange({
+      baseline: firstRelease,
+      candidate: firstRelease,
+      declarations: [first],
+      previousPublications: [previous],
+    }).decision,
+    'passed',
+  );
+
+  const secondOptions = {
+    baseline: firstRelease,
+    candidate: secondRelease,
+    declarations: [first],
+    previousPublications: [previous],
+  };
+  const second = createPublicApiDeclaration({
+    ...secondOptions,
+    release: 'major',
+    reason: 'Restore the boolean validity result.',
+  });
+  assert.equal(
+    evaluatePublicApiChange({
+      ...secondOptions,
+      declarations: [first, second],
+    }).decision,
+    'passed',
+  );
+
+  const after = {
+    baseline: secondRelease,
+    declarations: [first, second],
+    previousPublications: [firstRelease, previous],
+  };
+  assert.equal(evaluatePublicApiChange({ ...after, candidate: secondRelease }).decision, 'passed');
+  const undeclared = evaluatePublicApiChange({ ...after, candidate: firstRelease });
+  assert.equal(undeclared.release, 'major');
+  assert.equal(undeclared.decision, 'blocked');
 });

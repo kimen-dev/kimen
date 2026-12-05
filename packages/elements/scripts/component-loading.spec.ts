@@ -3,7 +3,7 @@ import { basename } from 'node:path';
 import ts from 'typescript';
 import { expect, it } from 'vitest';
 
-it('keeps configurably loaded controls out of the filter bar static import graph', async () => {
+async function importGraph(entry: string) {
   const dist = new URL('../dist/components/', import.meta.url);
   const loaded = new Set<string>();
   const deferred = new Set<string>();
@@ -32,7 +32,12 @@ it('keeps configurably loaded controls out of the filter bar static import graph
     await Promise.all(dependencies.map(visit));
   }
 
-  await visit(new URL('ki-filter-bar.js', dist));
+  await visit(new URL(entry, dist));
+  return { loaded, deferred };
+}
+
+it('keeps configurably loaded controls out of the filter bar static import graph', async () => {
+  const { loaded, deferred } = await importGraph('ki-filter-bar.js');
   for (const tag of [
     'ki-menu',
     'ki-menu-item',
@@ -45,3 +50,13 @@ it('keeps configurably loaded controls out of the filter bar static import graph
     expect([...deferred].some((file) => chunk.test(file))).toBe(true);
   }
 });
+
+it.each(['ki-calendar.js', 'ki-date-picker.js'])(
+  'defers subdivision validation from the static imports of %s',
+  async (entry) => {
+    const { loaded, deferred } = await importGraph(entry);
+    const subdivisions = /^ki-date-picker\.subdivisions\d*\.js$/u;
+    expect([...loaded].some((file) => subdivisions.test(file))).toBe(false);
+    expect([...deferred].some((file) => subdivisions.test(file))).toBe(true);
+  },
+);

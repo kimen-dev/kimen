@@ -26,6 +26,17 @@ it('documents AI provenance on the accessible affix, separately from the field q
   expect(generated).toContain(guidance);
 });
 
+it('documents length enforcement for user edits and host drafts in native textarea signature help', () => {
+  const generated = readFileSync(
+    new URL('../src/generated/ki-textarea.ts', import.meta.url),
+    'utf8',
+  );
+  const help = generated.match(/\/\*\*\s*\* ([^\n]+)\s*\*\/\s+maxlength\?:/u)?.[1] ?? '';
+  expect(help).toMatch(/soft mode keeps longer user edits/iu);
+  expect(help).toMatch(/hard mode caps user edits/iu);
+  expect(help).toMatch(/both modes keep host-supplied drafts/iu);
+});
+
 it('documents committed form order in the guide and the S1 matrix row', () => {
   const guide = readFileSync(new URL('../docs/forms-composites.md', import.meta.url), 'utf8');
   const spec = readFileSync(

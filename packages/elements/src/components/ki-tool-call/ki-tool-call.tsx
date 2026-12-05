@@ -2,6 +2,7 @@ import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } f
 
 import '../../../icons/chevron-down.js';
 import '../../../icons/wrench.js';
+import { isServer } from '../../utils/is-server';
 
 import {
   canRetryToolCall,
@@ -115,6 +116,12 @@ export class KiToolCall {
     | undefined;
 
   connectedCallback(): void {
+    if (isServer) {
+      this.populatedSlots = new Set(
+        Array.from(this.host.children, (child) => child.getAttribute('slot') ?? ''),
+      );
+      return;
+    }
     this.reconcileSlots();
   }
 
@@ -250,7 +257,12 @@ export class KiToolCall {
       ? { tabindex: '0', onClick: this.activateSummary }
       : { tabindex: '-1' };
     return (
-      <Surface key="disclosure" part="disclosure" ref={this.connectDetails}>
+      <Surface
+        key="disclosure"
+        part="disclosure"
+        {...(isServer && interactive && { open: this.expanded })}
+        ref={this.connectDetails}
+      >
         <Summary
           key="summary"
           part="summary"

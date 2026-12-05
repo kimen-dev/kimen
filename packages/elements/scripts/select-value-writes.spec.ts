@@ -1,0 +1,50 @@
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { describe, expect, it } from 'vitest';
+
+import { recognizeSelectEmptyWrites, selectValueWrites } from './select-value-writes.mjs';
+
+const require = createRequire(import.meta.url);
+
+describe('same-empty Select value writes in Stencil', () => {
+  it('passes value writes to the Select hook before the unchanged Stencil comparison', async () => {
+    const source = await readFile(require.resolve('@stencil/core/internal/client'), 'utf8');
+    const rewritten = recognizeSelectEmptyWrites(source);
+    expect(rewritten).toMatch(
+      /if \(propName === "value"\).*instance\?\.captureSelectValueRequest\?\.\(newVal, oldVal\); \} const didValueChange = newVal !== oldVal && !areBothNaN;/u,
+    );
+    expect(rewritten).toContain(
+      'const selectAccessor = memberName === "value" && cmpMeta.$tagName$ === "ki-select" && Object.getOwnPropertyDescriptor(elm, memberName)?.get;',
+    );
+    expect(rewritten).toContain('if (!selectAccessor) elm[memberName] = value;');
+    expect(rewritten.split('\n')).toHaveLength(source.split('\n').length);
+    expect(
+      selectValueWrites.transform(
+        source,
+        `${require.resolve('@stencil/core/internal/client')}?app-data=conditional`,
+      ),
+    ).toEqual({ code: rewritten, map: null });
+    expect(selectValueWrites.transform(source, '/r/ki-select.tsx')).toBeNull();
+    expect(() =>
+      recognizeSelectEmptyWrites(source.replaceAll('const didValueChange', 'const different')),
+    ).toThrow('Stencil changed its property write path');
+    expect(() =>
+      recognizeSelectEmptyWrites(source.replaceAll('elm[memberName] = value;', 'replay(value);')),
+    ).toThrow('Stencil changed its property write path');
+  });
+
+  it('records pre-instance requests and consumes them after lazy construction', async () => {
+    const source = await readFile(require.resolve('@stencil/core/internal/client'), 'utf8');
+    const rewritten = recognizeSelectEmptyWrites(source);
+    expect(rewritten).toContain('hostRef.$selectValueRequest$ = newVal;');
+    expect(rewritten).toContain(
+      'hostRef.$selectDefaultAttribute$ = hostElement.getAttribute("value");',
+    );
+    expect(rewritten).toContain(
+      'if (initial == null || oldValue !== null || newValue !== initial) this[propName] = newValue;',
+    );
+    expect(rewritten).toMatch(
+      /replayPendingSetterValues\(hostRef, cmpMeta\);.*captureSelectValueRequest\?\.\(hostRef\.\$selectValueRequest\$, void 0\);/u,
+    );
+  });
+});

@@ -1,4 +1,5 @@
 // @spec:091-ki-number-input
+import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -43,32 +44,34 @@ async function mount() {
   return { input, host, field };
 }
 
-it('S13 retains a field border and keyboard focus indicator in forced colors', async (context) => {
-  await browser.emulateForcedColors('active');
-  const { input, field } = await mount();
-  const canvas = document.createElement('span');
-  const witnessColor = 'rgb(1, 2, 3)';
-  canvas.style.backgroundColor = witnessColor;
-  fixture.append(canvas);
-  await settleFrames(2);
-  const paletteApplied = () =>
-    matchMedia('(forced-colors: active)').matches &&
-    getComputedStyle(canvas).backgroundColor !== witnessColor;
-  if (!paletteApplied() && !navigator.userAgent.includes('Chrome/')) {
-    context.skip('The browser cannot apply a forced palette under emulation');
-  }
-  await expect.poll(paletteApplied).toBe(true);
+if (browserCheckApplies('forced-colors')) {
+  it('S13 retains a field border and keyboard focus indicator in forced colors', async (context) => {
+    await browser.emulateForcedColors('active');
+    const { input, field } = await mount();
+    const canvas = document.createElement('span');
+    const witnessColor = 'rgb(1, 2, 3)';
+    canvas.style.backgroundColor = witnessColor;
+    fixture.append(canvas);
+    await settleFrames(2);
+    const paletteApplied = () =>
+      matchMedia('(forced-colors: active)').matches &&
+      getComputedStyle(canvas).backgroundColor !== witnessColor;
+    if (!paletteApplied() && !navigator.userAgent.includes('Chrome/')) {
+      context.skip('The browser cannot apply a forced palette under emulation');
+    }
+    await expect.poll(paletteApplied).toBe(true);
 
-  await input.click();
-  await userEvent.keyboard('{ArrowUp}');
+    await input.click();
+    await userEvent.keyboard('{ArrowUp}');
 
-  const style = getComputedStyle(field);
-  expect(style.borderBlockEndStyle).toBe('solid');
-  expect(style.borderBlockEndColor).not.toBe(style.backgroundColor);
-  expect(style.outlineStyle).toBe('solid');
-  expect(Number.parseFloat(style.outlineWidth)).toBeGreaterThan(0);
-  expect(style.outlineColor).not.toBe(style.backgroundColor);
-});
+    const style = getComputedStyle(field);
+    expect(style.borderBlockEndStyle).toBe('solid');
+    expect(style.borderBlockEndColor).not.toBe(style.backgroundColor);
+    expect(style.outlineStyle).toBe('solid');
+    expect(Number.parseFloat(style.outlineWidth)).toBeGreaterThan(0);
+    expect(style.outlineColor).not.toBe(style.backgroundColor);
+  });
+}
 
 it('S14 keeps focused input and stepper feedback still under reduced motion', async () => {
   await browser.emulateReducedMotion('reduce');

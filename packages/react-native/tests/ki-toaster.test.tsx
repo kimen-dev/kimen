@@ -1,9 +1,5 @@
 // @native:ki-toaster
 // @spec:049-ki-toast
-import { tokens as baseToaster } from '@kimen/react-native/theme/onmars/ki-toaster';
-import { tokens as toasterMaterial } from '@kimen/react-native/theme/material3/ki-toaster';
-import { tokens as baseToast } from '@kimen/react-native/theme/onmars/ki-toast';
-import { tokens as toastMaterial } from '@kimen/react-native/theme/material3/ki-toast';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Dimensions, I18nManager, Pressable, View } from 'react-native';
@@ -13,10 +9,7 @@ import { KiToaster } from '@kimen/react-native/ki-toaster';
 import type { KiToasterProps } from '@kimen/react-native/ki-toaster';
 import { action, first, hosts, queuedSpeech, overlayTests, styles } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests(
-  [baseToaster, toasterMaterial],
-  [baseToast, toastMaterial],
-);
+const { overlayTheme, renderOverlay } = overlayTests('ki-toaster', 'ki-toast');
 
 const notice = (name: string, duration = 0) => (
   <KiToast key={name} heading={name} duration={duration} dismissLabel={`Dismiss ${name}`} />

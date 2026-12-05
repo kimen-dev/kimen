@@ -61,15 +61,28 @@ Feature: Native display composites
     Given a native latency stat reads "12 ms" and is down "3 ms" from last week
     When the reader reaches the metric
     Then one accessible summary includes "down 3 ms" and the comparison period
+
+  # S10
+  Scenario: A trailing button takes its name from its own visible text
+    Given a Remove button at the end of the North row contains a separate Preview control
+    And another trailing action is hidden
+    When assistive technology reads the trailing button
+    Then the trailing button is named Remove
+
+  # S11
+  Scenario: Accessibility-hidden trailing action stays touchable
+    Given a linked list row with a visible trailing Remove action hidden from assistive technology
+    When the reader taps Remove
+    Then Remove activates once and the row destination stays closed
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S4, S5, S8 | |
+| Core behavior | S4, S5, S8, S11 | |
 | Keyboard path | S6 | |
-| Assistive-tech outcome | S1, S2, S3, S6, S9 | |
+| Assistive-tech outcome | S1, S2, S3, S6, S9, S10 | |
 | Form participation | | The host owns forms and selected application values. |
 | Theming | S7 | Native font scaling also applies to the inherited theming scenarios. |
 
@@ -119,6 +132,9 @@ behind the default-off imperative-focus flag.
 | S13 | Adapted | The native theme paints the card and its native link. |
 | S14 | Not applicable | Native React views mount without custom-element registration. |
 | S15 | Adapted | An independent footer control keeps its own activation. A blocked footer control consumes the tap without activating the card. |
+| S16 | Not applicable | Native Card uses the variant to select native styles directly, without reflecting a DOM attribute. |
+| S17 | Not applicable | Native Card renders its token-painted surface and controls immediately, with no entry animation or opacity transition. |
+| S18 | Not applicable | Native Card selects the default treatment from its props directly. Attribute absence is a web host contract. |
 
 ### ki-description
 
@@ -166,6 +182,7 @@ behind the default-off imperative-focus flag.
 | S12 | Applies | Embedded content leaves the surrounding surface visible. |
 | S13 | Applies | Card surface uses the themed fill. |
 | S14 | Applies | Card surface uses the card inset. |
+| S15 | Not applicable | Native EmptyState lays out translated content when it mounts, without a pre-registration HTML phase. |
 
 ### ki-image
 
@@ -271,7 +288,7 @@ behind the default-off imperative-focus flag.
 | S6 | Adapted | Platform activation toggles the focused option. |
 | S7 | Not applicable | JavaScript typeahead has no platform key stream. |
 | S8 | Adapted | Each enabled option exposes its name and checked state through a native radio or checkbox role. Disabled options remain readable outside interactive traversal. |
-| S9 | Adapted | Nested actions inside the trailing control are not supported. The platform computes the name. An unnamed trailing control with no exposed content inherits the row text. |
+| S9 | Adapted | The trailing control keeps its explicit name. Its visible passive text supplies the name when nested actions are present. A control without passive text inherits the row text. |
 | S10 | Not applicable | A native item does not submit form data. |
 | S11 | Not applicable | A native item does not provide validity. |
 | S12 | Not applicable | A native item does not reset a form. |
