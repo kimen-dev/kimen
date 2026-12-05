@@ -361,7 +361,8 @@ export class KiSelect {
     // before it attaches internals. Later writes can follow an undefined prop.
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Stencil calls the hook during construction
     if (!this.internals || this.projecting) return;
-    if (!this.listboxElement || (next === '' && next === previous)) this.requestValue(next);
+    if (!this.listboxElement) this.requestValue(next);
+    else if (next === '' && next === previous) this.valueChanged(next);
     else if (next === previous) this.controlledValue = next ?? undefined;
   }
 
