@@ -240,8 +240,8 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
     const props = {};
     for (const [name, value] of Object.entries(attributes)) {
       const prop =
-        name === 'aria-label' && contract.has('accessibilityLabel')
-          ? 'accessibilityLabel'
+        name === 'aria-label'
+          ? ['accessibilityLabel', 'accessibleLabel', 'label'].find((key) => contract.has(key))
           : camel(name);
       const parsed = literal(contract.get(prop)?.type, value, chartData);
       if (parsed !== undefined) props[prop] = parsed;
@@ -294,8 +294,11 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       const slot = attr(child).slot;
       if (!slot) content.push(entry);
       else {
-        const prop = manifest[tag].slotNames?.[slot]?.name ?? camel(slot);
-        if (contract.get(prop)?.type?.getText() !== 'ReactNode') continue;
+        const name = manifest[tag].slotNames?.[slot]?.name ?? camel(slot);
+        const prop = [name, `${name}Slot`].find(
+          (key) => contract.get(key)?.type?.getText() === 'ReactNode',
+        );
+        if (!prop) continue;
         const glyph =
           tag === 'ki-button' && (prop === 'start' || prop === 'end')
             ? buttonSlotGlyphs.get(entry)
@@ -303,6 +306,13 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
         (slots[prop] ??= []).push(
           glyph ? { tag: 'ki-icon', props: { name: glyph }, children: [], slots: {} } : entry,
         );
+      }
+    }
+    if (tag === 'ki-list-item' && slots.end?.length === 1) {
+      const [action] = slots.end;
+      if (action.tag === 'ki-switch' && !action.props.accessibilityLabel) {
+        const label = content.filter((child) => typeof child === 'string').join(' ');
+        if (label) action.props.accessibilityLabel = label;
       }
     }
     if (tag === 'ki-menu' && anchors.has(attributes.anchor))

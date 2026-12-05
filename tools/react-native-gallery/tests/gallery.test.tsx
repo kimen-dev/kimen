@@ -724,6 +724,20 @@ it('S1 preserves the named, icon-bearing Formatting controls and their authored 
   }
 });
 
+it.each([
+  ['ki-details', 1, 'button', 'Workspace settings'],
+  ['ki-list', 4, 'switch', 'Email digest'],
+  ['ki-segment', 0, 'radio', 'Board'],
+] as const)(
+  'S1 names the projected %s control from its authored content',
+  async (tag, state, role, name) => {
+    await render(<Gallery />);
+    await openComponent(tag);
+    await advanceExamples(state);
+    expect(screen.getByRole(role, { name })).toBeVisible();
+  },
+);
+
 it('S1 follows a page request in the numbered pagination fixture', async () => {
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), width: 800 });
   await render(<Gallery />);
