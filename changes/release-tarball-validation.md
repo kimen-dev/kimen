@@ -10,3 +10,4 @@
 - Verify candidates with Node alone and check startup imports for eager button code.
 - Require complete visual comparison receipts for Elements and Animation in Chromium, Firefox, and WebKit. Linux release CI binds capability evidence after candidate verification and the browser gates.
 - Use Linux release CI for candidate readiness and keep the local audit diagnostic. Match browser execution reports to the registered files and full test names for each project. Require a registry entry for each platform exclusion.
+- Compare release browser discovery with a versioned project and file inventory, and require exclusions to match the suite-qualified assertion. Lightbox swipe coverage isolates touch and checks one advance across three images.
