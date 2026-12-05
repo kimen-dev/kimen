@@ -17,7 +17,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests('ki-tooltip');
+const { expectProfilePaint, overlayTheme, renderOverlay } = overlayTests('ki-tooltip');
 
 const trigger = (onPress?: () => void) => (
   <Pressable accessibilityRole="button" accessibilityLabel="Graph" onPress={onPress}>
@@ -104,14 +104,9 @@ it('S3 S9 S10 S11 S14 S17 uses the default placement and recent measurement in t
   const view = await renderOverlay(hint, { scheme: 'light' });
   await fireEvent(action('Graph'), 'longPress', { defaultPrevented: false });
   await fireEvent(preview(), 'layout', layout(56, 20));
-  const light = styles(preview()).backgroundColor;
   expect(Number(styles(preview()).top)).toBeLessThan(0);
   expect(styles(preview()).opacity).toBe(1);
-  await view.rerender(overlayTheme(hint, { scheme: 'dark' }));
-  const dark = styles(preview()).backgroundColor;
-  expect(dark).not.toBe(light);
-  await view.rerender(overlayTheme(hint, { theme: material, scheme: 'dark' }));
-  expect(styles(preview()).backgroundColor).not.toBe(dark);
+  await expectProfilePaint(view, hint, 'ki-tooltip-bg', () => styles(preview()).backgroundColor);
 
   await view.rerender(
     overlayTheme(tooltip({ placement: 'end' }), { theme: material, scheme: 'dark' }),

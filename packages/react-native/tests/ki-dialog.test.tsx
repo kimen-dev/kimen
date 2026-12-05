@@ -9,7 +9,6 @@ import {
   action,
   first,
   hosts,
-  material,
   measurePanel,
   modal,
   modalContainer,
@@ -18,7 +17,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests('ki-dialog');
+const { expectProfilePaint, overlayTheme, renderOverlay } = overlayTests('ki-dialog');
 
 const heading = 'Delete account';
 
@@ -113,12 +112,7 @@ it('S5 S11 S12 S13 S14 S18 uses token-backed scheme, reading direction and a wra
   );
   const view = await renderOverlay(dialog, { scheme: 'light' });
   expect(surface()).toMatchObject({ direction: 'rtl', opacity: 1 });
-  const light = surface().backgroundColor;
-  await view.rerender(overlayTheme(dialog, { scheme: 'dark' }));
-  const dark = surface().backgroundColor;
-  expect(dark).not.toBe(light);
-  await view.rerender(overlayTheme(dialog, { theme: material, scheme: 'dark' }));
-  expect(surface().backgroundColor).not.toBe(dark);
+  await expectProfilePaint(view, dialog, 'ki-dialog-bg', () => surface().backgroundColor);
   expect(hosts('View').some((node) => styles(node).flexWrap === 'wrap')).toBe(true);
   expect(screen.getByText(heading).props.numberOfLines).toBeUndefined();
   expect(modal().props.animationType).toBe('none');

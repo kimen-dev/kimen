@@ -9,7 +9,7 @@ import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/circle';
 import { action, first, hosts, material, paint, overlayTests, styles } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests('ki-alert');
+const { expectProfilePaint, overlayTheme, renderOverlay } = overlayTests('ki-alert');
 
 const message = 'Storage is almost full.';
 const card = () => first(hosts('View').filter((node) => styles(node).boxShadow !== undefined));
@@ -121,13 +121,13 @@ it('S13 S14 S15 S31 S32 S34 follows the current theme and direction and keeps it
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const alert = <KiAlert tone="warning">{message}</KiAlert>;
   const view = await renderOverlay(alert, { scheme: 'light' });
-  const light = styles(card()).backgroundColor;
   expect(hosts('View').some((node) => styles(node).direction === 'rtl')).toBe(true);
-  await view.rerender(overlayTheme(alert, { scheme: 'dark' }));
-  const dark = styles(card()).backgroundColor;
-  expect(dark).not.toBe(light);
-  await view.rerender(overlayTheme(alert, { theme: material, scheme: 'dark' }));
-  expect(styles(card()).backgroundColor).not.toBe(dark);
+  await expectProfilePaint(
+    view,
+    alert,
+    'ki-alert-warning-bg',
+    () => styles(card()).backgroundColor,
+  );
   expect(styles(card()).boxShadow).toBeDefined();
   expect(paint(styles(card()).backgroundColor)).toBeDefined();
 

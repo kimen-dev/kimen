@@ -5,10 +5,10 @@ import { screen } from '@testing-library/react-native';
 import { Animated, I18nManager, Platform } from 'react-native';
 
 import { KiProgress } from '@kimen/react-native/ki-progress';
-import { hosts, material, overlayTests, styles } from './overlay-support.js';
+import { hosts, overlayTests, styles } from './overlay-support.js';
 import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests('ki-progress');
+const { expectProfilePaint, overlayTheme, renderOverlay } = overlayTests('ki-progress');
 
 const label = 'Uploading report.pdf';
 const progress = () => screen.getByRole('progressbar', { name: label });
@@ -69,12 +69,7 @@ it('S10 S11 S12 follows the changed scheme, theme and logical direction', async 
   const bar = <KiProgress label={label} value={40} />;
   const view = await renderOverlay(bar, { scheme: 'light' });
   expect(styles(progress()).direction).toBe('rtl');
-  const light = fill().backgroundColor;
-  await view.rerender(overlayTheme(bar, { scheme: 'dark' }));
-  const dark = fill().backgroundColor;
-  expect(dark).not.toBe(light);
-  await view.rerender(overlayTheme(bar, { theme: material, scheme: 'dark' }));
-  expect(fill().backgroundColor).not.toBe(dark);
+  await expectProfilePaint(view, bar, 'ki-progress-indicator-color', () => fill().backgroundColor);
   expect(fill().width).toBe('40%');
 });
 
