@@ -26,11 +26,13 @@ test('S14: the first-paint checker catches cross-instance references and unusabl
         <ki-input><template shadowrootmode="open"><input aria-describedby="missing" style="--inset: NaNpx"></template></ki-input>
       </fieldset>
       <div popover="manual"><a href="/help">Help</a></div>
+      <a href="java&#x09;script:void(0)">Executable URL</a>
     </div>
     <div data-ssr-example="b"><input id="other"><p id="reused"></p></div>`);
   assert.deepEqual(
     checkFirstPaint(fragment).sort(),
     [
+      'a has an executable URL in href',
       'duplicate id reused',
       'enabled input in disabled component',
       'input invalid style="--inset: NaNpx;"',
