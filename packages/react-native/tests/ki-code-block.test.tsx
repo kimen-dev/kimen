@@ -181,11 +181,13 @@ it('S21 matches quaternary paint on pointer enter and leave at the code copy act
   };
 
   const rest = snapshot();
-  await fireEvent(copy(), 'hoverIn');
-  await fireEvent(reference(), 'hoverIn');
+  await fireEvent(copy(), 'pointerEnter', { nativeEvent: { pointerType: 'touch' } });
+  expect(snapshot()).toEqual(rest);
+  await fireEvent(copy(), 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(reference(), 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
   expect(snapshot().backgroundColor).not.toBe(rest.backgroundColor);
-  await fireEvent(copy(), 'hoverOut');
-  await fireEvent(reference(), 'hoverOut');
+  await fireEvent(copy(), 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(reference(), 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
   expect(snapshot()).toEqual(rest);
 });
 

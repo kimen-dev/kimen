@@ -139,17 +139,17 @@ it('S11 matches quaternary rest, hover and press paint in both brands and scheme
       const reference = () => screen.getByRole('button', { name: 'Reference' });
       const restFill = controlPaint(copy()).backgroundColor;
       const buttonTokens = groups[0].select({ scheme });
-      for (const event of [undefined, 'hoverIn', 'hoverOut', 'pressIn', 'pressOut']) {
+      for (const event of [undefined, 'pointerEnter', 'pointerLeave', 'pressIn', 'pressOut']) {
         if (event) {
-          await fireEvent(copy(), event);
-          await fireEvent(reference(), event);
+          await fireEvent(copy(), event, { nativeEvent: { pointerType: 'mouse' } });
+          await fireEvent(reference(), event, { nativeEvent: { pointerType: 'mouse' } });
         }
         const { backgroundColor, borderColor, boxShadow } = controlPaint(reference());
         expect(controlPaint(copy())).toMatchObject({ backgroundColor, borderColor, boxShadow });
         expect(paint(svgHost().props.color)).toEqual(
           paint(styles(screen.getByText('Reference')).color),
         );
-        if (event === 'hoverIn') {
+        if (event === 'pointerEnter') {
           expect(backgroundColor).not.toBe(restFill);
           expect(backgroundColor).toBe(buttonTokens['ki-button-quaternary-neutral-hover-bg']);
           expect(borderColor).toBe(buttonTokens['ki-button-quaternary-neutral-hover-border']);
@@ -158,7 +158,7 @@ it('S11 matches quaternary rest, hover and press paint in both brands and scheme
             buttonTokens['ki-button-quaternary-neutral-hover-fg'],
           );
         }
-        if (event === 'hoverOut') expect(backgroundColor).toBe(restFill);
+        if (event === 'pointerLeave') expect(backgroundColor).toBe(restFill);
       }
     }
   }

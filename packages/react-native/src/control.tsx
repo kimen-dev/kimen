@@ -215,6 +215,20 @@ export function Control({
       onBlur={() => {
         setFocused(false);
       }}
+      onPointerEnter={
+        tracksHover
+          ? ({ nativeEvent }) => {
+              if (nativeEvent.pointerType !== 'touch') setHovered(true);
+            }
+          : undefined
+      }
+      onPointerLeave={
+        tracksHover
+          ? ({ nativeEvent }) => {
+              if (nativeEvent.pointerType !== 'touch') setHovered(false);
+            }
+          : undefined
+      }
       onHoverIn={
         tracksHover
           ? () => {

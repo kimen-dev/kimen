@@ -264,6 +264,16 @@ internal `enableImperativeFocus` flag. `focusable` allows the view to receive
 focus and does not enable those events. [Fabric focus implementation](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1877-L1903)
 · [Feature flag defaults](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactCommon/react/featureflags/ReactNativeFeatureFlagsDefaults.h#L160-L162)
 
+### Copy control pointer verification
+
+CopyButton and CodeBlock use quaternary hover paint when the app’s native
+build dispatches pointer events. Default React Native 0.88 Android and iOS
+builds omit hover delivery. On a device with pointer dispatch enabled, use a
+mouse to enter and leave both copy actions. Compare their colors with a
+quaternary button, then check press feedback on a default build.
+[Android pointer dispatch flag](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/config/ReactFeatureFlags.kt)
+· [iOS pointer handler](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/React/Fabric/RCTSurfaceTouchHandler.mm#L162-L164)
+
 ## Data and time views
 
 See [date and time composites](docs/date-time-composites.md) for localized entry, appointments and form integration.
