@@ -1,4 +1,6 @@
 import { createContext } from 'react';
+import type { ComponentRef, RefObject } from 'react';
+import type { View } from 'react-native';
 
 export interface ListRow {
   readonly id: string;
@@ -7,6 +9,7 @@ export interface ListRow {
   readonly value: string;
   readonly disabled: boolean;
   readonly authoredSelected: boolean;
+  readonly focusTarget: RefObject<ComponentRef<typeof View> | null>;
 }
 
 export interface ListRowContextValue {

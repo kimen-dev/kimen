@@ -4,7 +4,15 @@
 import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { I18nManager, Image, Platform, Pressable, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  I18nManager,
+  Image,
+  Platform,
+  Pressable,
+  Text,
+  View,
+} from 'react-native';
 
 import '@kimen/react-native/icons/x';
 import { KiBadge } from '@kimen/react-native/ki-badge';
@@ -758,3 +766,40 @@ it('S12 restores the host selection on reset after a local edit', async () => {
   await form.submit();
   expect(form.submitted.mock.calls).toEqual([[{ values: { route: 'north' } }]]);
 });
+
+it.each([false, true])(
+  'S11 focuses the first enabled option for a required list (from summary: %s)',
+  async (summary) => {
+    const native = jest.requireActual<{ findNodeHandle: unknown }>('react-native');
+    const tags = new Map([
+      ['Route', 201],
+      ['Closed', 202],
+      ['North', 203],
+      ['South', 204],
+    ]);
+    jest
+      .spyOn(native, 'findNodeHandle', 'get')
+      .mockReturnValue(({ props }: { props: { accessibilityLabel?: string } }) =>
+        tags.get(props.accessibilityLabel ?? ''),
+      );
+    const focus = jest
+      .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+      .mockImplementation(() => undefined);
+    const form = await renderAuthoredForm(
+      <KiList name="route" label="Route" selection="single" required>
+        <KiListItem disabled>Closed</KiListItem>
+        <KiListItem>North</KiListItem>
+        <KiListItem>South</KiListItem>
+      </KiList>,
+      theme.groups,
+    );
+    await form.submit();
+    expect(form.submitted).not.toHaveBeenCalled();
+    if (summary) {
+      focus.mockClear();
+      await fireEvent.press(screen.getByRole('button', { name: /^Route:/u }));
+    }
+    expect(focus.mock.calls).toEqual([[203]]);
+    expect(state(option('North')).checked).toBe(false);
+  },
+);

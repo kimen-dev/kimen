@@ -20,7 +20,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import type { ViewProps, ViewStyle } from 'react-native';
 
@@ -128,6 +128,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const { focused, focusEvents } = useContentFocus();
   const [pressed, setPressed] = useState(false);
   const warned = useRef(false);
+  const focusTarget = useRef<ComponentRef<typeof View>>(null);
   const register = group?.register;
   const unregister = group?.unregister;
   const index = group?.index;
@@ -158,7 +159,15 @@ export function KiListItem(props: KiListItemProps): ReactElement {
 
   useLayoutEffect(() => {
     if (index !== undefined)
-      register?.({ id, index, label, value: rowValue, disabled, authoredSelected: selected });
+      register?.({
+        id,
+        index,
+        label,
+        value: rowValue,
+        disabled,
+        authoredSelected: selected,
+        focusTarget,
+      });
   }, [register, id, index, label, rowValue, disabled, selected]);
 
   useLayoutEffect(
@@ -377,6 +386,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   ) : (
     <Pressable
       {...semantics}
+      ref={option ? focusTarget : undefined}
       accessible
       focusable
       role={role}

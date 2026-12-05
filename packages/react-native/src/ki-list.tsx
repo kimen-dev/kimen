@@ -122,7 +122,7 @@ export function KiList(props: KiListProps): ReactElement {
   const { tokens, direction } = useComponentTheme('ki-list');
   const mode = normalizeListSelection(selection);
   const disabled = useFormDisabled();
-  const target = useRef<ComponentRef<typeof View>>(null);
+  const layoutTarget = useRef<ComponentRef<typeof View>>(null);
   const [state, setState] = useState<ListState>(() => ({ rows: new Map(), notices: [] }));
   const previous = useRef<ReadonlySet<string> | undefined>(undefined);
   const density = tokens['ki-density-space-scale'];
@@ -155,13 +155,13 @@ export function KiList(props: KiListProps): ReactElement {
       : [...state.rows.values()].filter((row) => row.selected).map((row) => row.id),
   );
 
-  const values = inReadingOrder(state.rows).flatMap((row) =>
-    !row.disabled && row.selected ? [row.value] : [],
-  );
+  const rows = inReadingOrder(state.rows);
+  const values = rows.flatMap((row) => (!row.disabled && row.selected ? [row.value] : []));
   const field = useAuthoredField({
     name,
     label,
-    target,
+    target: rows.find((row) => !row.disabled)?.focusTarget,
+    layoutTarget,
     disabled: disabled || mode === 'none',
     value: listSelectionValue(mode, values) ?? undefined,
     invalid: required && values.length === 0,
@@ -276,7 +276,7 @@ export function KiList(props: KiListProps): ReactElement {
 
   return (
     <View
-      ref={target}
+      ref={layoutTarget}
       onLayout={field.onLayout}
       accessibilityHint={field.error}
       accessible={false}
