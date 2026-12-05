@@ -219,10 +219,12 @@ describe('localized entry', () => {
   );
 
   it.each(['getWeekInfo', 'weekInfo'] as const)(
-    'S11 uses the engine week from %s before and after a failed download',
+    'S11 shares the engine week from %s before and after a failed download',
     async (api) => {
       vi.resetModules();
-      const { createWeekStart, prepareWeekData } = await import('./ki-date-picker.week-data.web');
+      const { createWeekStart, prepareWeekData, webFirstWeekday } = await import(
+        './ki-date-picker.week-data.web'
+      );
       const info = { firstDay: 7 };
       vi.stubGlobal('Intl', {
         getCanonicalLocales: Intl.getCanonicalLocales,
@@ -237,8 +239,10 @@ describe('localized entry', () => {
       try {
         const redraw = vi.fn();
         const week = createWeekStart(redraw);
+        expect(webFirstWeekday(tag)).toBe(0);
         expect(week(tag)).toBe(0);
         await expect(prepareWeekData(tag)).resolves.toBe(false);
+        expect(webFirstWeekday(tag)).toBe(0);
         expect(week(tag)).toBe(0);
         expect(redraw).not.toHaveBeenCalled();
       } finally {

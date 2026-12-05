@@ -232,6 +232,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S11 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
 | S12 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
 | S13 | Not applicable | Native registers subdivision data locally and has no asynchronous browser redraw during a press. |
+| S14 | Not applicable | This scenario covers server-rendered HTML and browser enhancement. |
 
 ### ki-calendar-event
 
@@ -252,6 +253,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S11 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
 | S12 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
 | S13 | Not applicable | Native registers subdivision data locally and has no asynchronous browser redraw during a press. |
+| S14 | Not applicable | This scenario covers server-rendered HTML and browser enhancement. |
 
 ### ki-pagination landmarks
 

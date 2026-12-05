@@ -102,13 +102,21 @@ Feature: ki-calendar shows scheduled events
       | the pointer     |
       | Space           |
       | Enter           |
+
+  # S14
+  Scenario: The initial week includes events on its first day
+    Given the week containing November 18 uses a US subdivision override for British English
+    And Release starts on Sunday, November 15
+    When the calendar is rendered on the server
+    Then the visible week starts on Sunday, November 15 and includes Release
+    And the upgraded calendar shows the same week and event
 ```
 
 ## Scenario family coverage
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S4, S6, S7, S10 | |
+| Core behavior | S1, S4, S6, S7, S10, S14 | |
 | Keyboard path | S2, S9, S11, S12, S13 | |
 | Assistive-tech outcome | S3, S4, S5, S8 | |
 | Theming | S5 | |

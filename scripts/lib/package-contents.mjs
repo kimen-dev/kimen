@@ -58,7 +58,9 @@ export const packageContentRules = Object.freeze({
     // The train measures 3,611,964 B packed and 15,130,775 B unpacked.
     // Allow 256 B packed and 1 KiB unpacked for release metadata.
     // The merged package measures 15,161,266 B unpacked. Leave 64 B above it.
-    budget: Object.freeze({ packed: 3_612_220, unpacked: 15_131_799 + 29_531 }),
+    // Sharing Calendar's week resolution with the server uses 15,161,624 B
+    // unpacked. Leave 64 B above the measurement.
+    budget: Object.freeze({ packed: 3_612_220, unpacked: 15_131_799 + 29_531 + 358 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,

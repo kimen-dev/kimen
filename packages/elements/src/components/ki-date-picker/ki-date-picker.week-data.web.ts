@@ -5,7 +5,6 @@ let findSubdivision: SubdivisionLookup | undefined;
 let loading: Promise<boolean> | undefined;
 let failures = 0;
 const waiting = /* @__PURE__ */ new Set<() => void>();
-const ignoreSubdivision = () => undefined;
 const mayHaveSubdivisionOverride = /-(?:rg|sd)-/iu;
 
 function loadSubdivisionLookup(): Promise<boolean> {
@@ -32,31 +31,32 @@ function loadSubdivisionLookup(): Promise<boolean> {
 export function prepareWeekData(language: string, override?: number): Promise<boolean> | undefined {
   if (findSubdivision || !mayHaveSubdivisionOverride.test(language)) return undefined;
   let pending: Promise<boolean> | undefined;
-  firstWeekday(
-    language,
-    override,
-    language,
-    () => {
-      pending = loadSubdivisionLookup();
-      return undefined;
-    },
-    true,
-  );
+  webFirstWeekday(language, override, () => {
+    pending = loadSubdivisionLookup();
+  });
   return pending;
 }
 
 export function webFirstWeekday(
   language: string,
   override?: number,
-  lookup = findSubdivision ?? ignoreSubdivision,
+  onMissingSubdivision?: () => void,
 ): number {
-  return firstWeekday(
+  const resolution = { needsSubdivision: false };
+  const first = firstWeekday(
     language,
     override,
     language,
-    lookup,
+    findSubdivision ??
+      (() => {
+        resolution.needsSubdivision = true;
+        onMissingSubdivision?.();
+        return undefined;
+      }),
     mayHaveSubdivisionOverride.test(language),
   );
+  // Use the engine's convention while exact subdivision data is unavailable.
+  return resolution.needsSubdivision ? firstWeekday(language, override, '') : first;
 }
 
 interface WeekStart {
@@ -70,22 +70,14 @@ export function createWeekStart(redraw: () => void): WeekStart {
   const firstDay = (language: string, override?: number): number => {
     if (attemptedLocale !== language) attemptedLocale = undefined;
     waiting.delete(redraw);
-    const first = webFirstWeekday(
-      language,
-      override,
-      findSubdivision ??
-        (() => {
-          waiting.add(redraw);
-          if (failures < 2 && attemptedLocale !== language) {
-            attemptedLocale = language;
-            void loadSubdivisionLookup();
-          }
-          return undefined;
-        }),
-    );
-    // Leave the convention to Intl (or its Monday default) until the table is ready.
-    const needsSubdivision = failures === 2 ? waiting.delete(redraw) : waiting.has(redraw);
-    return needsSubdivision ? firstWeekday(language, override, '') : first;
+    return webFirstWeekday(language, override, () => {
+      if (failures === 2) return;
+      waiting.add(redraw);
+      if (attemptedLocale !== language) {
+        attemptedLocale = language;
+        void loadSubdivisionLookup();
+      }
+    });
   };
   firstDay.retry = (event: Pick<Event, 'isTrusted'>): void => {
     if (event.isTrusted && waiting.has(redraw)) void loadSubdivisionLookup();

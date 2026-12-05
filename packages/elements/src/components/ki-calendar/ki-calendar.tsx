@@ -30,7 +30,11 @@ import {
   todayDate,
   weekdayDates,
 } from '../ki-date-picker/ki-date-picker.dates';
-import { createWeekStart, webFirstWeekday } from '../ki-date-picker/ki-date-picker.week-data.web';
+import {
+  createWeekStart,
+  prepareWeekData,
+  webFirstWeekday,
+} from '../ki-date-picker/ki-date-picker.week-data.web';
 import {
   calendarAnchor,
   calendarEventSeries,
@@ -187,6 +191,10 @@ export class KiCalendar {
     this.#weekData.disconnect();
     this.#overflowFocus = undefined;
     this.#gridActivation.disconnect();
+  }
+
+  componentWillRender(): Promise<boolean> | undefined {
+    if (isServer) return prepareWeekData(this.#language, this.firstDayOfWeek);
   }
 
   componentDidRender(): void {

@@ -24,3 +24,8 @@ export const fixtures = {
   mixed: `<section>${BADGE_HTML}${card}${input}${alert}${button}</section>`,
   dialog: `<ki-dialog heading="Preferences">${input}${alert}${button}</ki-dialog>`,
 };
+
+export const subdivisionWeek = `<ki-calendar locale="en-GB-u-rg-usca" view="week" date="2026-11-18">
+  <ki-calendar-event event-id="release" heading="Release" start="2026-11-15T14:30"></ki-calendar-event>
+  <ki-calendar-event event-id="outside" heading="Next release" start="2026-11-22T14:30"></ki-calendar-event>
+</ki-calendar>`;

@@ -93,3 +93,11 @@ Feature: ki-calendar shows scheduled events
       | the pointer     |
       | Space           |
       | Enter           |
+
+  # S14
+  Scenario: The initial week includes events on its first day
+    Given the week containing November 18 uses a US subdivision override for British English
+    And Release starts on Sunday, November 15
+    When the calendar is rendered on the server
+    Then the visible week starts on Sunday, November 15 and includes Release
+    And the upgraded calendar shows the same week and event

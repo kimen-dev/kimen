@@ -1,4 +1,4 @@
-import { BADGE_HTML, referenceRoute } from './ssr-markup.mjs';
+import { BADGE_HTML, referenceRoute, subdivisionWeek } from './ssr-markup.mjs';
 
 export { BADGE_HTML };
 
@@ -125,6 +125,14 @@ const expandedTree = `<ki-tree label="Project files">
 </ki-tree>`;
 
 export const browserFixtures = {
+  'calendar-week': {
+    document: fixtureDocument('calendar-week', subdivisionWeek),
+    registration: `const calendar = document.querySelector('ki-calendar');
+calendar.addEventListener('ki-range-change', ({ detail }) => {
+  calendar.dataset.visibleRange = detail.start + '/' + detail.end;
+});
+${lazyRegistration}`,
+  },
   'expanded-tree-dsd': {
     document: fixtureDocument('expanded-tree-dsd', expandedTree),
     registration: lazyRegistration,

@@ -614,7 +614,7 @@ test('Number Input Brotli caps reject the audited regression with the SSR runtim
 });
 
 const approvedStartupCaps = new Map([
-  ['ki-form', [37_181, 46_404]],
+  ['ki-form', [37_181, 46_493]],
   ['ki-wizard', [38_014, 47_263]],
 ]);
 
