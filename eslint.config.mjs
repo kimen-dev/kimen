@@ -257,6 +257,7 @@ export default tseslint.config(
             ...moduleBoundaries.allow,
             '^@kimen/react-native/(?:genui(?:-inventory|/all)?|ki-[a-z0-9-]+|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
             '^\\.\\./\\.\\./catalog/tests/fixtures/guarded-specs\\.js$',
+            '^\\.\\./\\.\\./elements/browser-tests/fixtures/select-value-cases\\.js$',
           ],
         },
       ],

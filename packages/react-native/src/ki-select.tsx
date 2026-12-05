@@ -3,7 +3,8 @@ import { openHighlight } from '#kimen-shared/ki-select-keyboard';
 import {
   committableOption,
   optionValue,
-  resolveSelection,
+  reconcileSelection,
+  selectRequest,
 } from '#kimen-shared/ki-select-selection';
 import { typeaheadIndex } from '#kimen-shared/typeahead';
 import { Children, isValidElement, useCallback, useLayoutEffect, useRef, useState } from 'react';
@@ -49,7 +50,11 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   );
   const initialRow = useRef<ComponentRef<typeof View>>(null);
   const targets = useRef(new Map<number, ComponentRef<typeof View>>());
-  const [picked, setPicked] = useState<string>();
+  const controlledValue = options.provided.value ? options.value : undefined;
+  const [model, setModel] = useState(() => ({
+    controlledValue,
+    state: selectRequest<string>(controlledValue),
+  }));
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
   const [typed, setTyped] = useState('');
@@ -71,11 +76,18 @@ export function KiSelect(props: KiSelectProps): ReactElement {
       disabled: option.disabled,
     });
   }
-  const retained = roster.find(({ identity }) => identity === picked);
-  const selected =
-    options.provided.value && retained?.value !== options.value
-      ? resolveSelection(roster, options.value)
-      : retained;
+  const request =
+    model.controlledValue === controlledValue
+      ? model.state
+      : selectRequest(controlledValue, model.state);
+  const { state: selection, option: selected } = reconcileSelection(
+    roster,
+    request,
+    controlledValue,
+  );
+  if (model.state !== selection || model.controlledValue !== controlledValue) {
+    setModel({ controlledValue, state: selection });
+  }
   const selectedIndex = selected ? roster.indexOf(selected) : -1;
   const first = openHighlight(roster, selectedIndex);
   const match = roster.findIndex(({ identity, disabled }) => identity === activeRow && !disabled);
@@ -104,12 +116,6 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   }, [open, options.disabled]);
 
   useLayoutEffect(() => {
-    if (picked !== undefined && (!retained || selected !== retained)) {
-      setPicked(undefined);
-    }
-  });
-
-  useLayoutEffect(() => {
     if (!pending.current) return;
     const detail = pending.current;
     pending.current = null;
@@ -130,7 +136,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
     dismiss();
     if (choice === selected) return;
     custom.withdraw();
-    setPicked(choice.identity);
+    setModel({ controlledValue, state: { identity: choice.identity } });
     const detail = { value: choice.value };
     pending.current = detail;
     options.onInput?.(detail);
