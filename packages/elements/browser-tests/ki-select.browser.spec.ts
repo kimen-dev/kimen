@@ -42,6 +42,15 @@ interface SelectAxNode {
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
   accessibilityTree: (languageNames: string[]) => Promise<SelectAxNode[] | null>;
+  inspectCommittedSelectLanguage: (css: string) => Promise<{
+    focused: boolean;
+    stillFocused: boolean;
+    committedLanguage?: string;
+    inheritedLanguage?: string;
+    unrelatedText: boolean;
+    committed: string[];
+    inherited: string[];
+  } | null>;
   emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
   installClock: () => Promise<void>;
   pauseClock: () => Promise<void>;
@@ -1478,16 +1487,25 @@ describe('ki-select in a real browser', () => {
 
       const fieldTree = await browserCommands.accessibilityTree(['País', 'All countries']);
       expect(fieldTree !== null).toBe(optionTree !== null);
+      const committedField = (tree: readonly SelectAxNode[]) =>
+        tree.find(({ role, name, focused }) => role === 'combobox' && name === 'País' && focused);
+      const committedText = (tree: readonly SelectAxNode[]) => {
+        const field = committedField(tree);
+        return field?.nodeId === undefined
+          ? undefined
+          : tree.find(
+              ({ role, name, ancestors }) =>
+                role === 'StaticText' &&
+                name === 'All countries' &&
+                ancestors?.includes(field.nodeId ?? ''),
+            );
+      };
       if (fieldTree) {
-        const field = fieldTree.find(({ role, name }) => role === 'combobox' && name === 'País');
-        expect(field?.domLanguage).toBe('es');
-        expect([null, 'es']).toContain(field?.language);
-        const selectedText = fieldTree.find(
-          ({ role, name }) => role === 'StaticText' && name === 'All countries',
-        );
-        expect(field?.value).toBe('All countries');
-        expect(selectedText?.domLanguage).toBe('en');
-        expect([null, 'en']).toContain(selectedText?.language);
+        expect(committedField(fieldTree)).toMatchObject({
+          domLanguage: 'es',
+          value: 'All countries',
+        });
+        expect(committedText(fieldTree)?.domLanguage).toBe('en');
       } else {
         console.info(
           'S33 language evidence uses DOM metadata and role/name snapshots on this engine',
@@ -1510,18 +1528,22 @@ describe('ki-select in a real browser', () => {
       expect(rowAt(el, 0).querySelector('span')?.hasAttribute('dir')).toBe(false);
       expect(el.value).toBe('all');
       if (fieldTree) {
-        expect(
-          (await browserCommands.accessibilityTree(['All countries']))?.find(
-            ({ role, name }) => role === 'StaticText' && name === 'All countries',
-          )?.domLanguage,
-        ).toBe('es');
+        expect(committedText((await axTree()) ?? [])?.domLanguage).toBe('es');
+        const blink = await browserCommands.inspectCommittedSelectLanguage(tokensCss);
+        expect(blink, JSON.stringify(blink)).toMatchObject({
+          focused: true,
+          stillFocused: true,
+          committedLanguage: 'en',
+          inheritedLanguage: 'es',
+          unrelatedText: true,
+        });
       }
     } finally {
       if (oldLanguage) root.lang = oldLanguage;
       else root.removeAttribute('lang');
       cleanup();
     }
-  });
+  }, 45_000);
 
   it('S33 keeps the selected mark at the trailing edge of an RTL list with LTR text', async () => {
     const el = await mountSelect(

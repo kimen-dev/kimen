@@ -11,6 +11,7 @@ import { componentRegistrationPlugin } from './scripts/component-registration-pl
 import { auditDocExample } from './scripts/doc-example-browser-command.ts';
 import { followDocPagination } from './scripts/doc-pagination-browser-command.ts';
 import { loaderBrowserPlugin } from './scripts/loader-browser-plugin.mjs';
+import { inspectCommittedSelectLanguage } from './scripts/select-blink-browser-command.ts';
 import { measureThemeFonts } from './scripts/measure-theme-fonts.ts';
 import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
 import {
@@ -769,6 +770,9 @@ export default defineConfig({
             await session.detach();
           }
         }),
+        inspectCommittedSelectLanguage: defineBrowserCommand(async ({ page }, css: string) =>
+          browser === 'chromium' ? inspectCommittedSelectLanguage(page, css) : null,
+        ),
         // Resolving the role and name reads the same getter as the snapshot.
         ariaSnapshotByRole: defineBrowserCommand(
           async ({ page }, role: Parameters<typeof page.getByRole>[0], name?: string) =>
