@@ -154,7 +154,6 @@ function literalDefault(text) {
     if (ts.isNumericLiteral(expression)) return Number(expression.text);
     if (expression.kind === ts.SyntaxKind.TrueKeyword) return true;
     if (expression.kind === ts.SyntaxKind.FalseKeyword) return false;
-    if (expression.kind === ts.SyntaxKind.NullKeyword) return null;
     if (ts.isArrayLiteralExpression(expression) && expression.elements.length === 0) return [];
   }
   return undefined;
@@ -167,7 +166,7 @@ export function reactPropResets(props, mutable) {
     if (mutable.has(name)) continue;
     const value = literalDefault(text);
     if (value !== undefined) defaults[name] = value;
-    else if (attr && attr !== name) attributes[name] = attr;
+    else if (attr !== name) attributes[name] = attr || null;
   }
   return [defaults, attributes];
 }

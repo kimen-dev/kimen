@@ -20,7 +20,7 @@ export type KiFilterBarEvents = {
 export const KiFilterBar: StencilReactComponent<KiFilterBarElement, KiFilterBarEvents, Components.KiFilterBar> = /*@__PURE__*/ createComponent<KiFilterBarElement, KiFilterBarEvents, Components.KiFilterBar>({
     tagName: 'ki-filter-bar',
     mutableProps: ["value"],
-    propResetData: "{\"defaults\":{\"appliedLabel\":\"Applied filters\",\"clearLabel\":\"Clear all\",\"label\":\"Filters\",\"removeLabel\":\"Remove {label}\",\"resultsLabel\":\"{count} results\",\"searchLabel\":\"Search\",\"timeRangeLabel\":\"Time range\"},\"attributes\":{\"filtersJson\":\"filters\",\"timeRangesJson\":\"time-ranges\",\"valueJson\":\"value\"}}",
+    propResetData: "{\"defaults\":{\"appliedLabel\":\"Applied filters\",\"clearLabel\":\"Clear all\",\"label\":\"Filters\",\"removeLabel\":\"Remove {label}\",\"resultsLabel\":\"{count} results\",\"searchLabel\":\"Search\",\"timeRangeLabel\":\"Time range\"},\"attributes\":{\"filters\":null,\"filtersJson\":\"filters\",\"timeRanges\":null,\"timeRangesJson\":\"time-ranges\",\"valueJson\":\"value\"}}",
     elementClass: KiFilterBarElement,
     events: {
       onKiFilterChange: 'ki-filter-change'

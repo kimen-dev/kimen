@@ -134,13 +134,21 @@ for (const { tag, prop, supplied, live, reset } of [
   { tag: 'ki-select', prop: 'value', supplied: 'shared', live: 'shared' },
   { tag: 'ki-dialog', prop: 'closeOnBackdrop', supplied: true, live: true, reset: false },
   { tag: 'ki-dialog', prop: 'fullscreen', supplied: 'always', live: 'always', reset: 'never' },
-  { tag: 'ki-dialog', prop: 'confirmLabel', supplied: 'Save', live: 'Save', reset: null },
+  { tag: 'ki-dialog', prop: 'confirmLabel', supplied: 'Save', live: 'Save', reset: undefined },
+  {
+    tag: 'ki-suggestions',
+    prop: 'composer',
+    supplied: { value: 'Draft' },
+    live: { value: 'Draft' },
+    reset: undefined,
+  },
 ]) {
   const props = components.find(({ tag: name }) => name === tag).props;
   const mutableProps = props
     .filter(({ mutable }) => mutable)
     .map(({ name }) => name)
     .sort();
+  const controlled = mutableProps.includes(prop);
   const [defaults, attributes] = reactPropResets(props, new Set(mutableProps));
   const source = `const wrapper = createComponent({
     tagName: '${tag}',
@@ -151,9 +159,9 @@ for (const { tag, prop, supplied, live, reset } of [
   });
   const previous = { [prop]: supplied };
   for (const [mode, next, expectedWrites] of [
-    ['unchanged', previous, Object.is(supplied, live) ? [] : [supplied]],
-    ['omitted', {}, reset === undefined ? [] : [reset]],
-    ['undefined', { [prop]: undefined }, reset === undefined ? [] : [reset]],
+    ['unchanged', previous, !controlled || Object.is(supplied, live) ? [] : [supplied]],
+    ['omitted', {}, controlled ? [] : [reset]],
+    ['undefined', { [prop]: undefined }, controlled ? [] : [reset]],
   ]) {
     test(`React wrapper generation handles ${mode} ${tag} ${prop}`, () => {
       const wrapper = mountWrapper(config, prop);
@@ -171,7 +179,7 @@ for (const { tag, prop, supplied, live, reset } of [
       if (mode !== 'unchanged') {
         assert.deepEqual(
           wrapper.attributesRemoved.filter((attribute) => attribute !== 'defer-hydration'),
-          reset === null ? ['confirm-label'] : [],
+          prop === 'confirmLabel' ? ['confirm-label'] : [],
         );
         wrapper.edit(supplied);
         wrapper.writes.length = 0;
@@ -183,6 +191,31 @@ for (const { tag, prop, supplied, live, reset } of [
     });
   }
 }
+
+test('React wrappers reset or release every prop with a declared default', () => {
+  for (const { tag, props } of components) {
+    const mutable = new Set(props.filter(({ mutable }) => mutable).map(({ name }) => name));
+    const [defaults, attributes] = reactPropResets(props, mutable);
+    const config = {
+      tagName: tag,
+      mutableProps: [...mutable],
+      propResetData: JSON.stringify({ defaults, attributes }),
+    };
+    for (const { name, default: declared } of props) {
+      if (declared === undefined) continue;
+      const expected = mutable.has(name) ? 'supplied' : runInNewContext(`(${declared})`);
+      const wrapper = mountWrapper(config, name);
+      wrapper.commit({ [name]: 'supplied' });
+      wrapper.commit({});
+      assert.deepEqual(
+        JSON.stringify(wrapper.host[name]),
+        JSON.stringify(expected),
+        `${tag}.${name} must preserve its live value or reset to ${declared}`,
+      );
+      assert.notEqual(wrapper.host[name], null, `${tag}.${name} must never reset to null`);
+    }
+  }
+});
 
 test('React presentation arguments use reflected CEM attribute names and stay opt-in', () => {
   const member = (name, attribute, reflects = true) => ({ name, attribute, reflects });

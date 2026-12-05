@@ -9,7 +9,7 @@ interface Registration extends EventListenerObject {
 
 interface PropResets {
   defaults: Readonly<Record<string, unknown>>;
-  attributes: Readonly<Record<string, string>>;
+  attributes: Readonly<Record<string, string | null>>;
 }
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type, @typescript-eslint/consistent-type-definitions -- preserve the generated default event type
 type NoEvents = {};
@@ -149,10 +149,12 @@ export function createComponent<
             const fallback = resets.defaults[key];
             properties[key] = Array.isArray(fallback) ? Array.from<unknown>(fallback) : fallback;
           } else {
-            node.removeAttribute(resets.attributes[key] ?? key);
-            // Stencil clears an attribute-backed prop with null. A prop whose
-            // attribute has yet to reflect, or has no attribute, needs that same reset.
-            if (!(key in HTMLElement.prototype) && properties[key] != null) properties[key] = null;
+            const attribute = resets.attributes[key];
+            if (attribute !== null) node.removeAttribute(attribute ?? key);
+            // Attribute removal can make Stencil write null. The declared
+            // property still takes its default when the prop is omitted.
+            if (!(key in HTMLElement.prototype) && properties[key] !== undefined)
+              properties[key] = undefined;
           }
         } else {
           properties[key] = value;

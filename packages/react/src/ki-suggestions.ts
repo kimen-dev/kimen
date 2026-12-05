@@ -19,7 +19,7 @@ export type KiSuggestionsEvents = {
 
 export const KiSuggestions: StencilReactComponent<KiSuggestionsElement, KiSuggestionsEvents, Components.KiSuggestions, 'label'> = /*@__PURE__*/ createComponent<KiSuggestionsElement, KiSuggestionsEvents, Components.KiSuggestions, 'label'>({
     tagName: 'ki-suggestions',
-    propResetData: "{\"defaults\":{\"mode\":\"send\",\"variant\":\"chips\"},\"attributes\":{}}",
+    propResetData: "{\"defaults\":{\"mode\":\"send\",\"variant\":\"chips\"},\"attributes\":{\"composer\":null}}",
     elementClass: KiSuggestionsElement,
     events: {
       onKiSelect: 'ki-select'

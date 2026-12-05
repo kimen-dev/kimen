@@ -19,7 +19,7 @@ export type KiContextMeterEvents = {
 
 export const KiContextMeter: StencilReactComponent<KiContextMeterElement, KiContextMeterEvents, Components.KiContextMeter> = /*@__PURE__*/ createComponent<KiContextMeterElement, KiContextMeterEvents, Components.KiContextMeter>({
     tagName: 'ki-context-meter',
-    propResetData: "{\"defaults\":{\"breakdownLabel\":\"Context window\",\"compactLabel\":\"Compact conversation\",\"compactable\":false,\"freeLabel\":\"Free\",\"label\":\"Context used\",\"max\":0,\"otherLabel\":\"Other\",\"usageLabel\":\"{percent} of {max} tokens\",\"used\":0,\"warnAt\":0.85,\"warningLabel\":\"Almost full\"},\"attributes\":{\"segmentsJson\":\"segments\"}}",
+    propResetData: "{\"defaults\":{\"breakdownLabel\":\"Context window\",\"compactLabel\":\"Compact conversation\",\"compactable\":false,\"freeLabel\":\"Free\",\"label\":\"Context used\",\"max\":0,\"otherLabel\":\"Other\",\"usageLabel\":\"{percent} of {max} tokens\",\"used\":0,\"warnAt\":0.85,\"warningLabel\":\"Almost full\"},\"attributes\":{\"segments\":null,\"segmentsJson\":\"segments\"}}",
     elementClass: KiContextMeterElement,
     events: {
       onKiCompact: 'ki-compact'

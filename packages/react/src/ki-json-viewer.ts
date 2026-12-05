@@ -16,7 +16,7 @@ export type KiJsonViewerEvents = NonNullable<unknown>;
 
 export const KiJsonViewer: StencilReactComponent<KiJsonViewerElement, KiJsonViewerEvents, Components.KiJsonViewer> = /*@__PURE__*/ createComponent<KiJsonViewerElement, KiJsonViewerEvents, Components.KiJsonViewer>({
     tagName: 'ki-json-viewer',
-    propResetData: "{\"defaults\":{\"copiedLabel\":\"Copied\",\"copyErrorLabel\":\"Couldn't copy\",\"copyLabel\":\"Copy value\",\"copyPathLabel\":\"Copy path\",\"copyable\":true,\"expand\":1,\"invalidLabel\":\"No valid JSON\",\"label\":\"JSON\",\"moreLabel\":\"Show more\",\"rootLabel\":\"Root\"},\"attributes\":{}}",
+    propResetData: "{\"defaults\":{\"copiedLabel\":\"Copied\",\"copyErrorLabel\":\"Couldn't copy\",\"copyLabel\":\"Copy value\",\"copyPathLabel\":\"Copy path\",\"copyable\":true,\"expand\":1,\"invalidLabel\":\"No valid JSON\",\"label\":\"JSON\",\"moreLabel\":\"Show more\",\"rootLabel\":\"Root\"},\"attributes\":{\"value\":null}}",
     elementClass: KiJsonViewerElement,
     events: {} as KiJsonViewerEvents,
     defineCustomElement: defineKiJsonViewer,
