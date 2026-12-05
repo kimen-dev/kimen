@@ -1,0 +1,64 @@
+// @spec:309-web-ssr-progressive-enhancement
+// @spec:122-ki-tree
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createFragment } from '@stencil/core/mock-doc';
+import { renderToString } from '../dist/hydrate/index.mjs';
+import { flattenedTree, treeDifference } from './ssr-composed-tree.mjs';
+
+async function render(markup, serializeShadowRoot) {
+  const { html } = await renderToString(markup, { fullDocument: false, serializeShadowRoot });
+  return createFragment(html);
+}
+
+const tree = `<ki-tree label="Project files">
+  <ki-tree-item expanded>Project
+    <ki-tree-item><a href="/overview">Overview</a></ki-tree-item>
+    <ki-tree-item slot="children"><a href="/settings">Settings</a></ki-tree-item>
+  </ki-tree-item>
+</ki-tree>`;
+const mixed = { default: 'declarative-shadow-dom', scoped: ['ki-tree-item'] };
+
+test('S2, S13: expanded branches expose the same labelled hierarchy in every shadow mode', async () => {
+  const dsd = await render(tree, 'declarative-shadow-dom');
+  const expected = flattenedTree(dsd);
+  for (const mode of ['scoped', mixed]) {
+    const scoped = await render(tree, mode);
+    assert.equal(treeDifference(expected, flattenedTree(scoped)), undefined);
+    const branch = scoped.querySelector('ki-tree-item');
+    const row = branch.querySelector('[part="row"]');
+    const group = branch.querySelector('[part="group"]');
+    assert.equal(row.getAttribute('role'), 'treeitem');
+    assert.equal(row.getAttribute('aria-expanded'), 'true');
+    assert.equal(row.getAttribute('aria-owns'), group.id);
+    assert.equal(group.getAttribute('role'), 'group');
+    assert.equal(group.hasAttribute('hidden'), false);
+    assert.deepEqual(
+      group.querySelectorAll('a').map((link) => link.getAttribute('href')),
+      ['/overview', '/settings'],
+    );
+  }
+  const row = dsd
+    .querySelector('ki-tree-item')
+    .querySelector('template')
+    .content.querySelector('[part="row"]');
+  assert.equal(row.getAttribute('role'), 'treeitem');
+  assert.equal(row.getAttribute('aria-expanded'), 'true');
+});
+
+test('S2: the composed comparison detects projection order, visibility, inertness and text', () => {
+  const dsd = createFragment(
+    '<x-host><template shadowrootmode="open"><slot name="first"></slot><slot>Fallback</slot></template><i slot="first">First</i></x-host>',
+  );
+  const scoped = createFragment('<x-host><i>First</i>Fallback</x-host>');
+  const expected = flattenedTree(dsd);
+  assert.equal(treeDifference(expected, flattenedTree(scoped)), undefined);
+  for (const change of [
+    '<x-host>Fallback<i>First</i></x-host>',
+    '<x-host><i hidden>First</i>Fallback</x-host>',
+    '<x-host><i inert>First</i>Fallback</x-host>',
+    '<x-host><i>Changed</i>Fallback</x-host>',
+  ]) {
+    assert.ok(treeDifference(expected, flattenedTree(createFragment(change))));
+  }
+});
