@@ -14,7 +14,8 @@ export function GroupedOverlayTrigger(props: OverlayTriggerProps) {
   const inherited = use(GroupedControl);
   const { children, onActivate } = props;
   const control = isValidElement<TriggerProps>(children) && isOverlayControl(children.type);
-  const destination = onActivate && control ? children.props.href?.trim() : undefined;
+  const managed = onActivate !== undefined;
+  const destination = managed && control ? children.props.href?.trim() : undefined;
   useEffect(() => {
     if (__DEV__ && destination) {
       console.warn(
@@ -42,7 +43,7 @@ export function GroupedOverlayTrigger(props: OverlayTriggerProps) {
             },
           }}
         >
-          {destination ? cloneElement(element, menuAction) : element}
+          {managed ? cloneElement(element, menuAction) : element}
         </GroupedControl.Provider>
       )}
     />

@@ -16,6 +16,8 @@ When the menu has no explicit `label`, it uses the anchor’s accessible name.
 Plain React Native `Text` can supply that name, including text returned by a
 `Pressable` render function. Give the anchor an explicit accessible name or
 set the menu’s `label` when its content is opaque to React Native text reading.
+A canonical button used as an anchor opens the menu and still runs its authored
+click callback. The menu supplies its disclosure state and activation.
 
 ```tsx
 <KiMenu
