@@ -6,6 +6,10 @@ import { KimenThemeProvider } from '@kimen/react-native/theme';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { formContrast } from '../src/form-contrast.js';
 import { first, hosts, paint, svgHost } from './support.js';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
+
+const onmars = themeSelector('onmars');
+const onmarsChart = first(themeGroups('onmars', 'ki-chart'));
 
 const base = {
   heading: 'Revenue',
@@ -122,10 +126,11 @@ it('S26 paints a readable radar label above the plot marks', async () => {
   expectLabelHalo('Quality', surface);
 });
 
-it.each(profiles)(
-  'S4 keeps both guide bands distinct across area fills in $count $scheme contrast=$increasedContrast',
-  async ({ theme, scheme, increasedContrast }) => {
-    const group = theme === onmars ? onmarsChart : materialChart;
+it.each(themeProfiles)(
+  'S4 keeps both guide bands distinct across area fills in $name $scheme contrast=$increasedContrast',
+  async ({ name, scheme, increasedContrast }) => {
+    const theme = themeSelector(name);
+    const group = first(themeGroups(name, 'ki-chart'));
     const mode = { scheme, increasedContrast };
     const surface = group.select(mode)['ki-chart-bg'];
     if (surface === undefined) throw new Error('Expected chart background');

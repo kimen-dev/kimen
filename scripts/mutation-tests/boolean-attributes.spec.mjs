@@ -46,7 +46,7 @@ describe('boolean-attributes', () => {
     );
   });
 
-  it('transforms only the client runtime module, keeping its source map', () => {
+  it('transforms client and hydrate runtimes, keeping their source maps', () => {
     expect(booleanAttributes.name).toBe('kimen-boolean-attributes');
     const id = '/r/node_modules/@stencil/core/internal/client/index.js';
     for (const runtimeId of [id, `${id}?app-data=conditional`, id.replaceAll('/', '\\')]) {
@@ -55,11 +55,12 @@ describe('boolean-attributes', () => {
         map: null,
       });
     }
-    for (const other of [
-      `${id}.map`,
-      '/r/node_modules/@stencil/core/internal/hydrate/index.js',
-      '/r/src/index.ts',
-    ]) {
+    const hydrateId = '/r/node_modules/@stencil/core/internal/hydrate/index.js';
+    const hydrated = booleanAttributes.transform(runtime, hydrateId);
+    expect(hydrated?.code).toContain('kimenBooleanDefaults');
+    expect(hydrated?.code).not.toContain('args = [this.matches(":disabled")]');
+    expect(hydrated?.map).toBeNull();
+    for (const other of [`${id}.map`, '/r/src/index.ts']) {
       expect(booleanAttributes.transform(runtime, other)).toBeNull();
     }
   });
