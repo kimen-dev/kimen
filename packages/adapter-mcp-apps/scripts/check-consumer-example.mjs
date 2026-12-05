@@ -60,7 +60,7 @@ export async function buildPackedConsumerExample() {
     await Promise.all([mkdir(tarballs), mkdir(consumer), writeFile(env.npm_config_userconfig, '')]);
     await writeGuideFiles(consumer);
 
-    for (const name of ['adapter-mcp-apps', 'catalog', 'emitter', 'tokens']) {
+    for (const name of ['adapter-mcp-apps', 'catalog', 'elements', 'emitter', 'tokens']) {
       await unpack(
         fileURLToPath(new URL(`packages/${name}`, root)),
         tarballs,
@@ -84,6 +84,10 @@ export async function buildPackedConsumerExample() {
       version: 1,
       root: { component: 'example-status', id: 'status', props: { label: 'Ready' } },
     };
+    assert.ok(
+      surface.resource.text.includes('--ki-skeleton-bg:'),
+      'Expected bundled waiting-state tokens',
+    );
     assert.deepEqual(Object.keys(surface.catalog.components), ['example-status']);
     assert.ok(offer.ok);
     assert.deepEqual(orderResult(spec).structuredContent.kimenSurface.spec, spec);

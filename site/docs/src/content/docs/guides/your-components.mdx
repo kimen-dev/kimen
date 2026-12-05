@@ -253,14 +253,17 @@ in a closed-tree prompt.
 Build the View in your project and deploy its generated HTML with your MCP
 server. This example registers an order status badge, bundles its styles and
 uses a standalone catalog. Install `@kimen/adapter-mcp-apps`, `@kimen/catalog`,
-`@kimen/emitter`, `@kimen/tokens` and the build tool `esbuild`.
+`@kimen/elements`, `@kimen/emitter`, `@kimen/tokens` and the build tool `esbuild`.
 
 Register the consumer element in `view.js` before starting the View. The
 adapter reads the catalog, selected glyphs and policy from the document and
 checks that the definitions and glyphs are available before handshaking.
+Register `ki-skeleton` and include its token sheet for the waiting state.
+The placeholder is View-owned. The catalog offers only `example-status`.
 
 ```js title="view.js"
 import { startKimenSurface } from '@kimen/adapter-mcp-apps/view';
+import { defineCustomElement as defineSkeleton } from '@kimen/elements/ki-skeleton';
 
 class ExampleStatus extends HTMLElement {
   static observedAttributes = ['label'];
@@ -277,11 +280,13 @@ class ExampleStatus extends HTMLElement {
 }
 
 customElements.define('example-status', ExampleStatus);
+defineSkeleton();
 startKimenSurface();
 ```
 
 ```css title="view.css"
 @import '@kimen/tokens/css/core';
+@import '@kimen/tokens/css/ki-skeleton';
 
 example-status {
   display: block;
@@ -390,9 +395,9 @@ each action on the server. The SHA-256 version in the resource URI changes
 with the document, so cached Views keep using the catalog and policy they
 shipped with. Rebuild the View when you update the adapter. The host network
 allowlists are empty. `allowedUrlOrigins`
-filters spec values and grants the View no network access. A rejected
-complete result or an invalid batch for the current revision leaves the
-displayed surface intact.
+filters spec values and grants the View no network access. Malformed updates
+leave the displayed surface intact at any revision. A valid update on a stale
+revision can recover using the complete spec.
 
 Use [MCP Apps](/docs/guides/mcp-apps/) for registration and tool result
 examples.
