@@ -80,6 +80,53 @@ it('S14 S16 keeps the focused native link host when accessory slots and caption 
   expect(navigate.mock.calls).toEqual([['/north']]);
 });
 
+it('S16 keeps the edited primary caption and link focus when a secondary action appears', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const remove = jest.fn();
+  const preview = jest.fn();
+  const navigate = jest.fn();
+  const ring = '#7458d4';
+  const settings = { ...theme, onNavigate: navigate, tokens: { 'ki-focus-ring-color': ring } };
+  function Draft() {
+    const [revision, edit] = useState(0);
+    return <Text onPress={() => { edit(revision + 1); }}>Draft {revision}</Text>;
+  }
+  const row = (secondary: boolean) => (
+    <KiListItem
+      href="/draft"
+      secondary={
+        secondary && (
+          <Pressable role="button" onPress={preview}>
+            <Text>Preview</Text>
+          </Pressable>
+        )
+      }
+      end={
+        <Pressable role="button" onPress={remove}>
+          <Text>Remove</Text>
+        </Pressable>
+      }
+    >
+      <Draft />
+    </KiListItem>
+  );
+  const view = await renderThemed(row(false), settings);
+  const target = screen.getByRole('link');
+  await fireEvent.press(screen.getByText('Draft 0'));
+  await fireEvent(target, 'focus');
+  await view.rerender(themed(row(true), settings));
+  expect(screen.getByRole('link')).toBe(target);
+  expect(screen.getByText('Draft 1')).toBeOnTheScreen();
+  expect(hosts('View').some((host) => styles(host).borderColor === ring)).toBe(true);
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Preview' }));
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Remove' }));
+  expect(preview).toHaveBeenCalledTimes(1);
+  expect(remove).toHaveBeenCalledTimes(1);
+  expect(navigate).not.toHaveBeenCalled();
+  await view.rerender(themed(row(false), settings));
+  expect(screen.getByText('Draft 1')).toBeOnTheScreen();
+});
+
 it.each(['button', 'link', 'switch', 'composed'] as const)(
   'S12 isolates passive trailing touches and enabled and disabled %s actions',
   async (kind) => {

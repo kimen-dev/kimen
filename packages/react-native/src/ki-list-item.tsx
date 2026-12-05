@@ -174,9 +174,10 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const rowValue = listItemOptionValue(value, normalizeListItemText(rowText(caption, true)));
   const unavailable = disabled;
   const endControls = countAuthoredControls(end);
-  const captionControls =
-    (authored && !option ? 0 : countAuthoredControls(children)) + countAuthoredControls(secondary);
-  const controlCount = captionControls + countAuthoredControls(start) + endControls;
+  const primaryControls = authored && !option ? 0 : countAuthoredControls(children);
+  const secondaryControls = countAuthoredControls(secondary);
+  const controlCount =
+    primaryControls + secondaryControls + countAuthoredControls(start) + endControls;
   const destination = generatedListItemHref(option, authored, false, href);
   const link = !option && (authored || Boolean(destination));
   const target = option || Boolean(destination);
@@ -298,7 +299,8 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     accessibilityHint: primary && detail ? detail : undefined,
     importantForAccessibility: 'yes' as const,
   };
-  const groupCaption = captionControls === 0;
+  const groupPrimary = primaryControls === 0;
+  const groupSecondary = groupPrimary && secondaryControls === 0;
   const pressHandlers = {
     onPressIn: () => {
       setPressed(true);
@@ -328,15 +330,13 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     );
   }
 
-  const captionContent = (
-    <>
-      <OverlayContent style={primaryStyle}>
-        {option && authored ? primary : touchContent(children)}
-      </OverlayContent>
-      {multiLine && (
-        <OverlayContent style={secondaryStyle}>{touchContent(secondary)}</OverlayContent>
-      )}
-    </>
+  const primaryContent = (
+    <OverlayContent style={primaryStyle}>
+      {option && authored ? primary : touchContent(children)}
+    </OverlayContent>
+  );
+  const secondaryContent = multiLine && (
+    <OverlayContent style={secondaryStyle}>{touchContent(secondary)}</OverlayContent>
   );
 
   const content = (
@@ -358,13 +358,20 @@ export function KiListItem(props: KiListItemProps): ReactElement {
         )}
         <View style={{ flex: 1 }}>
           {destination &&
-            semanticTarget(groupCaption ? captionContent : null, {
-              ...(!groupCaption && overlay),
-              direction,
-              minWidth: touch,
-              minHeight: touch,
-            })}
-          {(!destination || !groupCaption) && captionContent}
+            semanticTarget(
+              <>
+                {groupPrimary && primaryContent}
+                {groupSecondary && secondaryContent}
+              </>,
+              {
+                ...(!groupPrimary && overlay),
+                direction,
+                minWidth: touch,
+                minHeight: touch,
+              },
+            )}
+          {(!destination || !groupPrimary) && primaryContent}
+          {(!destination || !groupSecondary) && secondaryContent}
         </View>
         {hasTextOrContent(trailing) && (
           <View

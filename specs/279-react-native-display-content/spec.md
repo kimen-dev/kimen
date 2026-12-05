@@ -105,9 +105,9 @@ Feature: Native display composites
   # S16
   Scenario: A linked row keeps its focus target while its caption or accessories change
     Given a focused North link in a list row
-    When the app changes the caption wrapper and the leading badge and trailing Remove action
+    When the app changes the caption wrapper or adds or removes a leading, trailing or secondary action
     Then focus stays on the same North link
-    And the Remove action can be activated independently when present
+    And the edited primary caption and the independent actions remain available
 ```
 
 ## Scenario Family Coverage
