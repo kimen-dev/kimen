@@ -208,7 +208,16 @@ function GalleryRoutes({
       }}
     >
       <StatusBar barStyle={settings.scheme === 'dark' ? 'light-content' : 'dark-content'} />
-      {route ? (
+      {route && !checklist && route.page.tag === 'ki-conversation' ? (
+        <View style={{ flex: 1, gap, padding }}>
+          {showSettings ? <FlatList data={[]} ListHeaderComponent={controls} /> : controls}
+          <ComponentPage
+            page={route.page}
+            active={route.active}
+            setActive={(active) => setRoute({ page: route.page, active })}
+          />
+        </View>
+      ) : route ? (
         <FlatList
           key={route.page.tag}
           data={[route.page]}

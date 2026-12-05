@@ -6,7 +6,7 @@ import type * as ReactNative from 'react-native';
 import { mockScreenReaderTarget } from '../../../packages/react-native/tests/screen-reader-support';
 import { Gallery } from '../src/Gallery';
 import { copy } from '../src/copy';
-import { layoutOverlay, measureOverlays } from './overlay-layout';
+import { layoutOverlay, measureOverlays, scrollTranscript } from './overlay-layout';
 
 jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
 
@@ -205,4 +205,15 @@ it('S4 opens the extra-small button needed for the compact 200% check', async ()
   await fireEvent.press(screen.getByRole('radio', { name: 'compact' }));
   expect(visibleControl).toHaveStyle({ minWidth: 44, minHeight: 44 });
   expect(screen.getByText('xs')).toHaveStyle({ lineHeight: 16 });
+});
+
+it('S4 scrolls the transcript back, then jumps inside its own native viewport', async () => {
+  await checklist('ki-conversation');
+  await fireEvent.press(screen.getByRole('button', { name: /^115-ki-conversation S17\. Open/u }));
+  const example = screen.getByTestId('example:ki-conversation');
+  await layoutOverlay(example);
+  await scrollTranscript(example, false);
+  await fireEvent.press(screen.getByRole('button', { name: 'Jump to latest' }));
+  await scrollTranscript(example, true);
+  expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
 });

@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { act, fireEvent } from '@testing-library/react-native';
+import { act, fireEvent, within } from '@testing-library/react-native';
 import { View } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
@@ -24,5 +24,17 @@ export async function layoutOverlay(example: TestInstance) {
   }
   await act(async () => {
     await jest.advanceTimersByTimeAsync(500);
+  });
+}
+
+export async function scrollTranscript(example: TestInstance, end: boolean) {
+  const viewport = within(example).getByTestId('kimen-conversation-viewport');
+  await fireEvent(viewport, 'contentSizeChange', 300, 400);
+  await fireEvent.scroll(viewport, {
+    nativeEvent: {
+      contentOffset: { x: 0, y: end ? 220 : 40 },
+      contentSize: { width: 300, height: 400 },
+      layoutMeasurement: { width: 300, height: 180 },
+    },
   });
 }
