@@ -23,7 +23,7 @@ function slotsFor(host, template, outer) {
 
 /** The parser's composed tree, with CSS delivery and Stencil bookkeeping removed. */
 export function flattenedTree(root) {
-  function children(nodes, frame, displayed, inert, preserveText) {
+  function children(nodes, frame, displayed, inert, preserveText, transparent = false) {
     const result = [];
     function append(value) {
       if (typeof value === 'string' && typeof result.at(-1) === 'string') {
@@ -52,6 +52,7 @@ export function flattenedTree(root) {
           nodeDisplayed,
           nodeInert,
           preserveText,
+          true,
         ))
           append(child);
         continue;
@@ -64,6 +65,7 @@ export function flattenedTree(root) {
             nodeDisplayed,
             nodeInert,
             preserveText,
+            true,
           ))
             append(child);
         }
@@ -98,7 +100,8 @@ export function flattenedTree(root) {
         nested,
       ]);
     }
-    return preserveText
+    // Merge text across slot boundaries before collapsing rendered spacing.
+    return preserveText || transparent
       ? result
       : result
           .map((item) => (typeof item === 'string' ? item.replace(/\s+/gu, ' ').trim() : item))

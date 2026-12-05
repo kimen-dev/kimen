@@ -98,6 +98,16 @@ test('S2: the composed comparison detects projection order, visibility, inertnes
   }
 });
 
+test('S2: slot projection preserves a separating space between text runs', () => {
+  const dsd = createFragment(
+    '<x-host><template shadowrootmode="open"><span>Read<slot></slot>updates</span></template> </x-host>',
+  );
+  const scoped = createFragment('<x-host><span>Read updates</span></x-host>');
+  const missingSpace = createFragment('<x-host><span>Readupdates</span></x-host>');
+  assert.equal(treeDifference(flattenedTree(dsd), flattenedTree(scoped)), undefined);
+  assert.ok(treeDifference(flattenedTree(dsd), flattenedTree(missingSpace)));
+});
+
 test('S2: the scoped colour picker styles its generated value after ID rewriting', async () => {
   const { Window } = await import(
     createRequire(import.meta.resolve('vitest')).resolve('happy-dom')
