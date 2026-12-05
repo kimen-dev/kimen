@@ -36,13 +36,14 @@ export function optionContent({ children, value, label, accessibilityLabel }: Ki
 } {
   const content = displayedContent(children);
   const present = content.some((node) => typeof node !== 'string' || node.trim() !== '');
-  const visible = inlineLabel(content, true).trim();
+  const visible = inlineLabel(content, true, undefined, true).trim();
   const display = label ?? (visible || (present ? '' : (value ?? '')));
   const name = resolveAccessibleName({
     accessibilityLabel,
     label,
     children,
     value: present ? undefined : value,
+    wrapped: true,
   });
   return {
     label: name,

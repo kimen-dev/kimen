@@ -4,7 +4,7 @@
 
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
-import { I18nManager, Text } from 'react-native';
+import { I18nManager, Text, View } from 'react-native';
 import { KiCombobox } from '@kimen/react-native/ki-combobox';
 import { KiOption } from '@kimen/react-native/ki-option';
 import { tokens as chip } from '@kimen/react-native/theme/onmars/ki-chip';
@@ -48,6 +48,26 @@ it('S2 S9 clears a controlled empty string and restores an empty choice explicit
   await fireEvent(field(), 'focus');
   expect(screen.getByRole('option', { name: 'No company', selected: true })).toBeOnTheScreen();
   expect(onChange).not.toHaveBeenCalled();
+});
+
+it('S1 S2 indexes a caption inside a passive native wrapper and submits its ID', async () => {
+  const onChange = jest.fn();
+  await renderThemed(
+    <KiCombobox label="Company" onChange={onChange}>
+      <KiOption value="company-001">
+        <View>
+          <Text>Acme</Text>
+        </View>
+      </KiOption>
+    </KiCombobox>,
+    { groups },
+  );
+  await fireEvent.changeText(screen.getByRole('combobox'), 'Acme');
+  const row = screen.getByRole('option', { name: 'Acme' });
+  expect(within(row).getByText('Acme')).toBeOnTheScreen();
+  await fireEvent.press(row);
+  expect(screen.getByRole('combobox')).toHaveProp('value', 'Acme');
+  expect(onChange.mock.calls).toEqual([[{ value: 'company-001' }]]);
 });
 
 it('S1 S2 S8 filters by the option label, speaks its accessible label and submits its ID', async () => {
