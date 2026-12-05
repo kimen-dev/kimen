@@ -351,6 +351,7 @@ it.each(exercises)(
       jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
     if (tag === 'ki-list' || tag === 'ki-list-item' || id === '083-ki-button-group S4')
       jest.replaceProperty(Platform, 'OS', 'android');
+    if (tag === 'ki-alert') jest.replaceProperty(Platform, 'OS', 'ios');
     jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
     jest
       .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')

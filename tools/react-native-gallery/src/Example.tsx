@@ -1037,12 +1037,17 @@ function ScrollbackExample({ node }: { readonly node: FixtureNode }) {
 
 function AlertDeviceExample({ node }: { readonly node: FixtureNode }) {
   const [dismissed, setDismissed] = useState(0);
-  const [action, setAction] = useState<string>();
+  const [action, setAction] = useState<{ label: string; count: number }>();
+  const activate = (label: string) =>
+    setAction((previous) => ({ label, count: (previous?.count ?? 0) + 1 }));
   const passive = node.state?.demo === 'passive-alert';
   const actions = node.slots['actions']?.map((item, index) => {
     if (!isTrigger(item)) return paint(item, index);
     const label = String(item.props['label']);
-    return <FixtureTrigger key={index} label={label} onPress={() => setAction(label)} />;
+    const review = () => activate(label);
+    return (
+      <FixtureTrigger key={index} label={label} onPress={review} onAccessibilityTap={review} />
+    );
   });
   const control: Pick<KiAlertProps, 'actions' | 'onKiDismiss'> = {
     actions,
@@ -1054,13 +1059,18 @@ function AlertDeviceExample({ node }: { readonly node: FixtureNode }) {
       {passive ? (
         <Action
           label={copy.save}
-          onPress={() => setAction(copy.save)}
-          selected={action === copy.save}
+          onPress={() => activate(copy.save)}
+          selected={action?.label === copy.save}
         />
       ) : (
         <GalleryText>{copy.dismissals(dismissed)}</GalleryText>
       )}
-      {!passive && action && <GalleryText>{copy.activated(action)}</GalleryText>}
+      {!passive && action && (
+        <>
+          <GalleryText>{copy.activated(action.label)}</GalleryText>
+          <GalleryText>{copy.activations(action.count)}</GalleryText>
+        </>
+      )}
     </>
   );
 }

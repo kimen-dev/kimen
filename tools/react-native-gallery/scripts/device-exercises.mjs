@@ -83,7 +83,12 @@ const exercises = {
     ),
   },
   'ki-alert': {
-    'alert-actions': [focus(button('Review')), press(button('Review')), activated('Review')],
+    'alert-actions': [
+      focus(button('Review')),
+      event(button('Review'), 'accessibilityTap'),
+      activated('Review'),
+      visible(text('1 activation')),
+    ],
     'passive-alert': [
       passive(text('Info heading')),
       focus(button('Save')),
