@@ -1,7 +1,6 @@
 import toAscii from './wpt/toascii.json';
 import urlTests from './wpt/urltestdata.json';
 
-export const idnaBase = 'https://base.example/';
 export const networkPathSource = '//protocol.relative.invalid';
 export const invalidJoinerHost = 'نامه-\u200cای.example';
 export const uncheckedJoinerOrigin = 'https://xn----ymcb2jdi74gp19l.example';
