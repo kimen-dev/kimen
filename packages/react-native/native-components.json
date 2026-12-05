@@ -4407,8 +4407,12 @@
     },
     "memberGuidance": {
       "prop:anchor": {
-        "text": "Pass a native Pressable, KiButton, or KiIconButton as the menu invoker. An omitted or empty anchor presents the menu as a bottom sheet when open.",
+        "text": "Pass a native Pressable, KiButton, or KiIconButton as the menu invoker. A destination button used as an invoker opens the menu. An omitted or empty anchor presents the menu as a bottom sheet when open.",
         "reason": "React Native uses a native pressable invoker in place of a DOM id."
+      },
+      "prop:label": {
+        "text": "Accessible name of the action list. Omit to use the trigger’s accessible name or plain native text, including text from a Pressable render function. Supply a menu label or trigger accessibilityLabel when custom children make the text unavailable.",
+        "reason": "Native can read plain Text and View structures from the invoker."
       }
     },
     "trackOmissions": {

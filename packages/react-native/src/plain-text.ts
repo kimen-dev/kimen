@@ -1,7 +1,7 @@
 import { Children, Fragment, isValidElement } from 'react';
 import type { ReactNode } from 'react';
-import { Text } from 'react-native';
-import type { TextProps } from 'react-native';
+import { Text, View } from 'react-native';
+import type { ViewProps } from 'react-native';
 
 import {
   readAccessibilityProp,
@@ -20,14 +20,17 @@ export function plainText(
     if (typeof child === 'string' || typeof child === 'number' || typeof child === 'bigint') {
       values.push(String(child));
     } else if (
-      isValidElement<TextProps>(child) &&
-      (child.type === Fragment || child.type === Text)
+      isValidElement<ViewProps>(child) &&
+      (child.type === Fragment ||
+        child.type === Text ||
+        (container === 'view' && child.type === View))
     ) {
       const props = child.props;
       if (
         readAccessibilityProp(props, nativeName) !== undefined ||
         readAccessibilityProp(props, nativeLabelledBy) !== undefined ||
-        readAccessibilityProp(props, nativeHidden)
+        readAccessibilityProp(props, nativeHidden) ||
+        props.importantForAccessibility === 'no-hide-descendants'
       )
         return undefined;
       const nested = plainText(props.children, child.type === Text ? 'text' : container);

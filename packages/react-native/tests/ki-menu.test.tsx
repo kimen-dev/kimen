@@ -2,7 +2,7 @@
 // @spec:081-ki-menu
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Platform, Pressable, Text } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiMenu } from '@kimen/react-native/ki-menu';
@@ -94,14 +94,27 @@ it('S14 uses a destination button as the menu action, with a development warning
   expect(warn).toHaveBeenCalledWith(expect.stringContaining('destination'));
 });
 
-it.each(['text', 'render prop'] as const)(
+it.each(['text', 'render prop', 'nested render prop'] as const)(
   'S14 follows the implicit name of a %s trigger on the open menu',
   async (kind) => {
     const menu = (name: string) => (
       <KiMenu
         anchor={
           <Pressable accessibilityRole="button">
-            {kind === 'render prop' ? () => <Text>{name}</Text> : <Text>{name}</Text>}
+            {kind === 'text' ? (
+              <Text>{name}</Text>
+            ) : (
+              () =>
+                kind === 'render prop' ? (
+                  <Text>{name}</Text>
+                ) : (
+                  <View>
+                    <View>
+                      <Text>{name}</Text>
+                    </View>
+                  </View>
+                )
+            )}
           </Pressable>
         }
       >
@@ -120,6 +133,24 @@ it.each(['text', 'render prop'] as const)(
     expect(panel.props.accessibilityLabel).toBe('Report actions');
   },
 );
+
+it('S14 uses an explicit label for an opaque render-prop trigger', async () => {
+  function FileActions() {
+    return <Text>File actions</Text>;
+  }
+  await renderOverlay(
+    <KiMenu
+      label="File commands"
+      anchor={<Pressable accessibilityRole="button">{() => <FileActions />}</Pressable>}
+    >
+      {choices}
+    </KiMenu>,
+  );
+  await fireEvent.press(action('File actions'));
+  expect(screen.getByTestId('kimen-composite-sheet').props.accessibilityLabel).toBe(
+    'File commands',
+  );
+});
 
 it('S14 opens an Android menu through a render-prop disclosure trigger', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');

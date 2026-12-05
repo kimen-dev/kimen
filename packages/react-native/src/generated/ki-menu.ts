@@ -15,7 +15,7 @@ export interface KiMenuSelectDetail {
  */
 export interface KiMenuProps {
   /**
-   * Pass a native Pressable, KiButton, or KiIconButton as the menu invoker. An omitted or empty anchor presents the menu as a bottom sheet when open.
+   * Pass a native Pressable, KiButton, or KiIconButton as the menu invoker. A destination button used as an invoker opens the menu. An omitted or empty anchor presents the menu as a bottom sheet when open.
    *
    * @defaultValue ''
    */
@@ -39,7 +39,7 @@ export interface KiMenuProps {
    */
   filterResultsLabel?: string;
   /**
-   * Accessible name of the action list. Omit to use the trigger's name.
+   * Accessible name of the action list. Omit to use the trigger’s accessible name or plain native text, including text from a Pressable render function. Supply a menu label or trigger accessibilityLabel when custom children make the text unavailable.
    */
   label?: string | undefined;
   /**
