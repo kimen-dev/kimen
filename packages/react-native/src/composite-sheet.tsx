@@ -4,6 +4,8 @@ import { Animated, ScrollView, Text, View } from 'react-native';
 import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
 
+import { nativeName, readAccessibilityProp } from './accessibility-props.js';
+import type { NativeAccessibilityProps } from './accessibility-props.js';
 import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import type { Frame } from './overlay-anchor.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
@@ -15,7 +17,6 @@ import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { OverlayTrigger } from './overlay-trigger.js';
 import { prepareOverlayDisclosure } from './overlay-disclosure.js';
-import { useNamedOverlayTrigger } from './overlay-trigger-name.js';
 import { useSheetEntryFocus } from './sheet-entry-focus.js';
 import { useThemeContext } from './theme-context.js';
 
@@ -27,6 +28,7 @@ interface CompositeSheetProps {
   closeLabel: string;
   ink: string;
   trigger?: ReactNode;
+  triggerName?: string | undefined;
   Trigger?: typeof OverlayTrigger | undefined;
   placement?: OverlayPlacement;
   openerRef?: OverlayOpenerRef | undefined;
@@ -51,6 +53,7 @@ export function CompositeSheet({
   closeLabel,
   ink,
   trigger,
+  triggerName,
   Trigger = OverlayTrigger,
   placement = 'bottom-start',
   openerRef,
@@ -74,8 +77,7 @@ export function CompositeSheet({
     tokens['ki-motion-duration-fast'],
     tokens['ki-motion-easing-standard'],
   );
-  const external = isValidElement(trigger);
-  const { node: namedTrigger, name: triggerName } = useNamedOverlayTrigger(trigger);
+  const external = isValidElement<NativeAccessibilityProps>(trigger);
   const ownRef = useRef<OverlayFocusTarget>(null);
   const [anchorReady, setAnchorReady] = useState(false);
   const awaitingAnchor = useRef(false);
@@ -143,7 +145,10 @@ export function CompositeSheet({
     if (next) setOpen(true);
     else close();
   };
-  const name = label ?? triggerName;
+  const name =
+    label ??
+    triggerName ??
+    (external ? readAccessibilityProp(trigger.props, nativeName) : undefined);
 
   return (
     <>
@@ -166,7 +171,7 @@ export function CompositeSheet({
             requestOpen(!open);
           }}
         >
-          {namedTrigger}
+          {trigger}
         </Trigger>
       )}
       <OverlayModal

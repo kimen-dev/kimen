@@ -76,6 +76,14 @@ it.each(['./ki-menu', './ki-popover'])(
   },
 );
 
+it.each(['./ki-toolbar', './ki-user-menu', './ki-conversation-list'])(
+  'keeps the authored trigger name observer out of the %s bundle',
+  async (entry) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
+    expect(bundleNativeEntry(entry).outputFiles[0].text).not.toMatch(/\bonName:/u);
+  },
+);
+
 it.each(['./ki-avatar', './ki-qr'])(
   'keeps field-only focus code out of the %s production bundle',
   async (entry) => {

@@ -11,6 +11,7 @@ import { useComponentTheme } from './theme-context.js';
 
 export interface MenuSurfaceProps {
   anchor: ReactNode;
+  triggerName?: string | undefined;
   Trigger?: typeof OverlayTrigger | undefined;
   label?: string | undefined;
   closeLabel: string;
@@ -26,6 +27,7 @@ export interface MenuSurfaceProps {
 
 export function MenuSurface({
   anchor,
+  triggerName,
   Trigger,
   label,
   closeLabel,
@@ -53,6 +55,7 @@ export function MenuSurface({
       open={open}
       setOpen={setOpen}
       trigger={anchor}
+      triggerName={triggerName}
       Trigger={Trigger}
       role="menu"
       placement={placement}

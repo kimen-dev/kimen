@@ -22,6 +22,7 @@ import { KiNotification } from './ki-notification.js';
 import { notificationDeclaration } from './notification-declaration.js';
 import { NotificationRow } from './notification-row.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
+import { useNamedOverlayTrigger } from './overlay-trigger-name.js';
 import { useOverlayValue } from './overlay-value.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -55,6 +56,7 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
     unreadLabel,
     viewAllLabel,
   } = resolveKiNotificationCenterProps(props);
+  const { node: namedTrigger, name: authoredName } = useNamedOverlayTrigger(trigger);
   const { tokens } = useComponentTheme('ki-notification-center');
   const [open, setOpen] = useOverlayValue(requested, provided.open);
   const [filter, setFilter] = useOverlayValue(requestedFilter, provided.filter);
@@ -188,7 +190,8 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
         label={heading}
         closeLabel={closeLabel}
         ink={ink}
-        trigger={trigger}
+        trigger={namedTrigger}
+        triggerName={authoredName}
         openerRef={isValidElement(trigger) ? undefined : opener}
         placement="bottom-end"
         surface={{

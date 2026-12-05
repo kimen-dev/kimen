@@ -138,6 +138,7 @@ export function MenuView(props: KiMenuProps) {
 export function useMenuView(
   resolved: ReturnType<typeof resolveKiMenuProps>,
   Trigger?: MenuSurfaceProps['Trigger'],
+  triggerName?: string,
 ) {
   const {
     anchor,
@@ -213,6 +214,7 @@ export function useMenuView(
       <MenuSurface
         label={label?.trim() ? label : accessibilityLabel}
         Trigger={Trigger}
+        triggerName={triggerName}
         open={open}
         setOpen={updateOpen}
         anchor={anchor}
