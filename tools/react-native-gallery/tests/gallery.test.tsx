@@ -128,6 +128,7 @@ it.each(combinations)(
         );
         await inspectFocus(controls, focusColors, stateViolations);
       };
+      if (fixture.props['open'] === true) await layoutOverlay(example);
       await inspect();
       checked.values += inspectFixtureValue(example, fixture, stateViolations);
       const opener = within(example).queryByRole('button', { name: copy.open });
@@ -633,10 +634,42 @@ it('S1 clears draft filters and commits the selection when Apply closes the popo
   expect(checkbox('Assigned to me', true)).toBeOnTheScreen();
 });
 
-it('S1 paints the Rename pencil using the authored SVG stroke', async () => {
+it('S1 starts the authored Actions menu open and keeps radio selection on activation', async () => {
+  measureOverlays();
   await render(<Gallery />);
   await openComponent('ki-menu');
-  await fireEvent.press(screen.getByRole('button', { name: 'Actions' }));
+  const example = screen.getByTestId('example:ki-menu');
+  await layoutOverlay(example);
+  expect(screen.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  await layoutOverlay(example);
+  await advanceExamples(3);
+  await fireEvent.press(screen.getByRole('button', { name: 'Account for Ana García' }));
+  await layoutOverlay(example);
+  const comfortable = () => screen.getByRole('radio', { name: 'Comfortable' });
+  const compact = () => screen.getByRole('radio', { name: 'Compact' });
+  const reopen = async () => {
+    await layoutOverlay(example);
+    await fireEvent.press(screen.getByRole('button', { name: 'Account for Ana García' }));
+    await layoutOverlay(example);
+  };
+  expect(comfortable().props['accessibilityState'].checked).toBe(true);
+  await fireEvent.press(compact());
+  await reopen();
+  expect(compact().props['accessibilityState'].checked).toBe(true);
+  expect(comfortable().props['accessibilityState'].checked).toBe(false);
+  await fireEvent.press(comfortable());
+  await reopen();
+  expect(comfortable().props['accessibilityState'].checked).toBe(true);
+  expect(compact().props['accessibilityState'].checked).toBe(false);
+});
+
+it('S1 paints the Rename pencil using the authored SVG stroke', async () => {
+  measureOverlays();
+  await render(<Gallery />);
+  await openComponent('ki-menu');
+  await layoutOverlay(screen.getByTestId('example:ki-menu'));
   const rename = screen.getByRole('menuitem', { name: 'Rename', includeHiddenElements: true });
   const [pencil] = rename.queryAll((node) => String(node.type).startsWith('RNSVGPath'));
   expect(pencil).toBeOnTheScreen();

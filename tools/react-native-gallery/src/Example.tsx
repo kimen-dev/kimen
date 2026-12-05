@@ -3,12 +3,17 @@ import type { KiFabMenuProps } from '@kimen/react-native/ki-fab-menu';
 import type { KiFilterBarProps, KiFilterValue } from '@kimen/react-native/ki-filter-bar';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import type { KiIconButtonProps } from '@kimen/react-native/ki-icon-button';
+import type { KiListProps, KiListValue } from '@kimen/react-native/ki-list';
+import type { KiMenuProps } from '@kimen/react-native/ki-menu';
+import type { KiMenuItemProps } from '@kimen/react-native/ki-menu-item';
 import type { KiMessageProps } from '@kimen/react-native/ki-message';
 import type { KiPaginationProps } from '@kimen/react-native/ki-pagination';
+import type { KiPopoverProps } from '@kimen/react-native/ki-popover';
 import type { KiSearchProps } from '@kimen/react-native/ki-search';
 import type { KiSwitchProps } from '@kimen/react-native/ki-switch';
 import { KiTableContent } from '@kimen/react-native/ki-table';
 import type { KiTableContentProps } from '@kimen/react-native/ki-table';
+import type { KiTreeProps } from '@kimen/react-native/ki-tree';
 import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
 import type { NativeComponentTag } from '@kimen/react-native/theme';
 import { createElement, useLayoutEffect, useRef, useState } from 'react';
@@ -73,7 +78,9 @@ function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps)
       const directMember =
         typeof child !== 'string' &&
         ((node.tag === 'ki-checkbox-group' && child.tag === 'ki-checkbox') ||
-          (node.tag === 'ki-chip-group' && child.tag === 'ki-chip'));
+          (node.tag === 'ki-chip-group' && child.tag === 'ki-chip') ||
+          ((node.tag === 'ki-menu' || node.tag === 'ki-menu-group') &&
+            child.tag === 'ki-menu-item'));
       return directMember ? nativeExample(child, index) : paint(child, index);
     }),
   );
@@ -94,6 +101,12 @@ function paint(node: Fixture, key: number): ReactNode {
       return <FabMenuExample key={key} node={node} />;
     case 'ki-filter-bar':
       return <FilterBarExample key={key} node={node} />;
+    case 'ki-list':
+      return <ListExample key={key} node={node} />;
+    case 'ki-tree':
+      return <TreeExample key={key} node={node} />;
+    case 'ki-menu-item':
+      return <MenuItemExample key={key} node={node} />;
     case 'ki-message':
       return <MessageExample key={key} node={node} />;
     case 'ki-search':
@@ -298,6 +311,103 @@ function TabsExample({ node }: { readonly node: FixtureNode }) {
       })}
     </>
   );
+}
+
+function ListExample({ node }: { readonly node: FixtureNode }) {
+  const authored = node.props['value'];
+  const initial =
+    authored === null ||
+    typeof authored === 'string' ||
+    (Array.isArray(authored) && authored.every((entry) => typeof entry === 'string'))
+      ? authored
+      : undefined;
+  const [value, setValue] = useState<KiListValue | undefined>(initial);
+  const control: Pick<KiListProps, 'value' | 'onKiChange'> = {
+    ...(value === undefined ? {} : { value }),
+    onKiChange: (detail) => setValue(detail.value),
+  };
+  return nativeExample(node, 0, control);
+}
+
+function TreeExample({ node }: { readonly node: FixtureNode }) {
+  const [selected, setSelected] = useState<ReadonlySet<string>>();
+  function project(item: Fixture): Fixture {
+    if (typeof item === 'string' || item.tag !== 'ki-tree-item' || !selected) return item;
+    return {
+      ...item,
+      props: { ...item.props, selected: selected.has(String(item.props['itemKey'])) },
+      children: item.children.map(project),
+    };
+  }
+  const control: Pick<KiTreeProps, 'onKiSelectionChange'> = {
+    onKiSelectionChange: ({ selectedItems }) =>
+      setSelected(new Set(selectedItems.map(({ key }) => key))),
+  };
+  return nativeExample({ ...node, children: node.children.map(project) }, 0, control);
+}
+
+function MenuItemExample({ node }: { readonly node: FixtureNode }) {
+  const [checked, setChecked] = useState(node.props['checked'] === true);
+  const type = node.props['type'];
+  const control: Pick<KiMenuItemProps, 'checked' | 'onClick'> = {
+    checked,
+    onClick: () => setChecked((previous) => type === 'radio' || !previous),
+  };
+  return nativeExample(node, 0, type === 'checkbox' || type === 'radio' ? control : undefined);
+}
+
+const menuItem = (node: Fixture): node is FixtureNode =>
+  typeof node !== 'string' && node.tag === 'ki-menu-item';
+
+function MenuExample({ node }: { readonly node: FixtureNode }) {
+  const [selected, setSelected] = useState<ReadonlyMap<string, boolean>>(() => new Map());
+  function project(item: Fixture): Fixture {
+    if (typeof item === 'string') return item;
+    if (item.tag === 'ki-menu-group') return { ...item, children: item.children.map(project) };
+    const checked = selected.get(String(item.props['value']));
+    return checked !== undefined && menuItem(item)
+      ? { ...item, props: { ...item.props, checked } }
+      : item;
+  }
+  const control: Pick<KiMenuProps, 'onKiSelect' | 'anchor'> = {
+    ...(node.slots['anchor'] ? {} : { anchor: <FixtureTrigger label={copy.open} /> }),
+    onKiSelect: ({ value, checked }) => {
+      if (checked === undefined) return;
+      const groups = [
+        node.children.filter(menuItem),
+        ...node.children.flatMap((item) =>
+          typeof item !== 'string' && item.tag === 'ki-menu-group'
+            ? [item.children.filter(menuItem)]
+            : [],
+        ),
+      ];
+      const group = groups.find((siblings) =>
+        siblings.some((item) => item.props['value'] === value && item.props['type'] === 'radio'),
+      );
+      setSelected((previous) => {
+        const next = new Map(previous);
+        for (const item of group ?? []) {
+          const key = item.props['value'];
+          if (typeof key === 'string' && item.props['type'] === 'radio')
+            next.set(key, key === value);
+        }
+        next.set(value, checked);
+        return next;
+      });
+    },
+  };
+  return nativeExample({ ...node, children: node.children.map(project) }, 0, control);
+}
+
+function PopoverExample({ node }: { readonly node: FixtureNode }) {
+  const [open, setOpen] = useState(node.props['open'] === true);
+  const control: Pick<KiPopoverProps, 'open' | 'onKiOpen' | 'onKiClose' | 'for'> = {
+    open,
+    onKiOpen: () => setOpen(true),
+    onKiClose: () => setOpen(false),
+    ...(node.slots['for'] ? {} : { for: <FixtureTrigger label={copy.open} /> }),
+  };
+  return nativeExample(node, 0, control);
 }
 
 function ClockedExample({ node, offset }: { readonly node: FixtureNode; readonly offset: number }) {
@@ -798,15 +908,7 @@ export function Example({ node }: { readonly node: FixtureNode }) {
   if (node.tag === 'ki-dialog' || node.tag === 'ki-drawer') return <OverlayExample node={node} />;
   if (node.tag === 'ki-popover' && node.props['label'] === 'Incident filters')
     return <FilterPopover node={node} />;
-  if (node.tag === 'ki-popover' || node.tag === 'ki-menu') {
-    const slot = node.tag === 'ki-menu' ? 'anchor' : 'for';
-    const props = { ...node.props };
-    delete props['open'];
-    return nativeExample(
-      { ...node, props },
-      0,
-      node.slots[slot] ? {} : { [slot]: <FixtureTrigger label={copy.open} /> },
-    );
-  }
+  if (node.tag === 'ki-menu') return <MenuExample node={node} />;
+  if (node.tag === 'ki-popover') return <PopoverExample node={node} />;
   return <>{paint(node, 0)}</>;
 }
