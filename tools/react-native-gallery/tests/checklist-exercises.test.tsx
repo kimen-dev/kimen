@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import {
   AccessibilityInfo,
   Animated,
+  Dimensions,
   FlatList,
   Image,
   Platform,
@@ -121,9 +122,10 @@ async function runStep(
     expect([...regular, ...queued].map(([message]) => message)).toContain(step.value);
     return;
   }
-  if (step.op === 'compact') {
+  if (step.op === 'compactLargeText') {
     await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
     await fireEvent.press(screen.getByRole('radio', { name: 'compact' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
     await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
     return;
   }
@@ -214,6 +216,28 @@ async function runStep(
       expect(violations).toEqual([]);
       return;
     }
+    case 'buttonBounds': {
+      const [ink] = host.queryAll(({ type }) => type === 'Text');
+      const paint = ink?.parent?.parent;
+      if (!paint) throw new Error('Missing button paint');
+      const line = StyleSheet.flatten(ink.props['style']).lineHeight as number;
+      const row = StyleSheet.flatten(ink.parent?.props['style']);
+      const surface = StyleSheet.flatten(paint.props['style']);
+      const target = StyleSheet.flatten(host.props['style']);
+      const contentHeight = line + 2 * Number(row.paddingVertical);
+      const paintedHeight = Math.max(
+        Number(surface.minHeight),
+        contentHeight + 2 * Number(surface.borderWidth),
+      );
+      const hostHeight = Math.max(Number(target.minHeight), paintedHeight);
+      expect(line).toBe(step.lineHeight);
+      expect(surface.overflow).toBe('visible');
+      expect(paint.parent).toBe(host);
+      expect(paintedHeight).toBeGreaterThan(line);
+      expect(hostHeight).toBeGreaterThanOrEqual(44);
+      expect(target.alignItems).toBe('stretch');
+      return;
+    }
     case 'state':
       expect(host.props['accessibilityState']).toMatchObject(step.value);
       return;
@@ -245,6 +269,8 @@ const exercises = pages.flatMap((page) =>
 
 it.each(exercises)('S4 executes $tag $id from $title', async ({ tag, id, title, exercise }) => {
   measureOverlays();
+  if (id === '002-ki-button S38')
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
   if (tag === 'ki-list' || tag === 'ki-list-item' || id === '083-ki-button-group S4')
     jest.replaceProperty(Platform, 'OS', 'android');
   jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);

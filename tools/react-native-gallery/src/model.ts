@@ -54,10 +54,13 @@ export type ExerciseStep =
   | { readonly op: 'state'; readonly target: DeviceTarget; readonly value: object }
   | { readonly op: 'modalEntry' | 'modalReturn'; readonly value: string }
   | { readonly op: 'dialogMotion'; readonly target: DeviceTarget }
+  | { readonly op: 'buttonBounds'; readonly target: DeviceTarget; readonly lineHeight: number }
   | { readonly op: 'announcement'; readonly value: string }
   | { readonly op: 'scrollRequest'; readonly animated: boolean }
   | { readonly op: 'swipe'; readonly target: DeviceTarget; readonly x: number; readonly y: number }
-  | { readonly op: 'scrollBack' | 'scrollEnd' | 'compact' | 'scrimInside' | 'scrimOutside' };
+  | {
+      readonly op: 'scrollBack' | 'scrollEnd' | 'compactLargeText' | 'scrimInside' | 'scrimOutside';
+    };
 
 interface DeviceExercise {
   readonly state: string;

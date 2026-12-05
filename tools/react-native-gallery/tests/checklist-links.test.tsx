@@ -1,7 +1,7 @@
 // @spec:295-react-native-expo-gallery
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Platform } from 'react-native';
+import { Dimensions, Platform } from 'react-native';
 import type * as ReactNative from 'react-native';
 import { mockScreenReaderTarget } from '../../../packages/react-native/tests/screen-reader-support';
 import { Gallery } from '../src/Gallery';
@@ -198,6 +198,7 @@ it('S4 presents a disabled France between enabled countries for the S22 check', 
 });
 
 it('S4 opens the extra-small button needed for the compact 200% check', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
   await checklist('ki-button');
   const row = /^002-ki-button S38\. Set Compact density and system text size to 200%/u;
   expect(screen.getByRole('checkbox', { name: row })).toBeVisible();
@@ -207,7 +208,8 @@ it('S4 opens the extra-small button needed for the compact 200% check', async ()
   await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
   await fireEvent.press(screen.getByRole('radio', { name: 'compact' }));
   expect(visibleControl).toHaveStyle({ minWidth: 44, minHeight: 44 });
-  expect(screen.getByText('xs')).toHaveStyle({ lineHeight: 16 });
+  await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
+  expect(screen.getByText('xs')).toHaveStyle({ lineHeight: 32 });
 });
 
 it('S4 scrolls the transcript back, then jumps inside its own native viewport', async () => {

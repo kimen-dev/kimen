@@ -100,9 +100,9 @@ const exercises = {
     'route-path': [press(role('link', '/start')), opened('/start')],
     'route-fragment': [press(role('link', '#start')), opened('#start')],
     'compact-xs': [
-      { op: 'compact' },
+      { op: 'compactLargeText' },
       { op: 'target', target: button('xs') },
-      { op: 'style', target: text('xs'), key: 'lineHeight', value: 16 },
+      { op: 'buttonBounds', target: button('xs'), lineHeight: 32 },
     ],
     loading: loading('primary'),
   },
@@ -642,6 +642,7 @@ const outcomes = new Set([
   'modalEntry',
   'modalReturn',
   'dialogMotion',
+  'buttonBounds',
 ]);
 
 export function checklistExercise(tag, scenario, state) {
