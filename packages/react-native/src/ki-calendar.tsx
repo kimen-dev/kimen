@@ -426,11 +426,28 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   const surface = formComposite(tokens['ki-calendar-bg'], base);
   const contrastInk: ContrastInk = (preferred, minimum, ...fills) =>
     formReadableInk(tokens, preferred, surface, minimum, ...fills);
-  const resolveInk: ResolveControlInk = ([ink, fill, border, outline], overlay) => [
-    contrastInk(ink, 4.5, fill, overlay),
-    contrastInk(border, 3, fill),
-    contrastInk(outline, 3),
-  ];
+  const resolveInk: ResolveControlInk = ([ink, fill, border, outline], overlay, press) => {
+    const inset = tokens['ki-focus-ring-width'];
+    const pressCue =
+      press && formFillContrast(fill, press[0], surface, overlay) < 3 ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            inset,
+            borderRadius: Math.max(0, press[1] - inset),
+            borderWidth,
+            borderColor: contrastInk(tokens['ki-outline-control'], 3, fill, overlay),
+          }}
+        />
+      ) : undefined;
+    return [
+      contrastInk(ink, 4.5, fill, overlay),
+      contrastInk(border, 3, fill),
+      contrastInk(outline, 3),
+      pressCue,
+    ];
+  };
   const unselectedViewFills = [
     tokens['ki-button-quaternary-neutral-rest-bg'],
     tokens['ki-button-quaternary-neutral-active-bg'],

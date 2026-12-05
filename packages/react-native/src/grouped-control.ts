@@ -20,7 +20,8 @@ export type ControlPaint = TokenPrefix<StringToken, 'fg'> & TokenPrefix<StringTo
 export type ResolveControlInk = (
   paint: readonly [ink: string, fill: string, border: string, outline: string],
   overlay: string | undefined,
-) => [ink: string, border: string, outline: string];
+  press: readonly [restingFill: string, radius: number] | undefined,
+) => [ink: string, border: string, outline: string, pressCue: ReactElement | undefined];
 
 interface ControlState {
   readonly activate: () => void;

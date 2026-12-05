@@ -115,8 +115,9 @@ export function Control({
   const prefix = iconOnly ? 'ki-icon-button' : 'ki-button';
   const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
   const selectedPaint = selected && !disabled;
+  const groupedPaint = group?.paint?.(role, state, disabled);
   const colorPair =
-    group?.paint?.(role, state, disabled) ??
+    groupedPaint ??
     (selectedPaint
       ? (`${prefix}-${selectedVariant}-selected` as const)
       : outlineRest
@@ -159,10 +160,16 @@ export function Control({
         ? tokens['ki-button-secondary-active-overlay']
         : undefined;
   const shadow = variant === 'outline' ? undefined : tokens[`ki-button-${variant}-${paint}-shadow`];
+  let pressCue: ReactElement | undefined;
   if (group?.resolveInk) {
-    [ink, borderColor, outlineColor] = group.resolveInk(
+    const restingFill =
+      active && !selectedPaint && groupedPaint === undefined
+        ? tokens[`${palette}-rest-bg`]
+        : backgroundColor;
+    [ink, borderColor, outlineColor, pressCue] = group.resolveInk(
       [ink, backgroundColor, borderColor, outlineColor],
       overlay,
+      interacting ? [restingFill, radius] : undefined,
     );
   }
 
@@ -255,6 +262,7 @@ export function Control({
             }}
           />
         )}
+        {pressCue}
         <GlyphPresentationContext.Provider value={{ size: iconSize, color: ink }}>
           <View
             style={{

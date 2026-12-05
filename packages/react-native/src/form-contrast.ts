@@ -127,13 +127,20 @@ export function formReadableInk(
   return contrast(black) >= contrast(white) ? black : white;
 }
 
-/** Contrast between two fills painted over the same underlying surface. */
-export function formFillContrast(first: string, second: string, surface: string): number {
+/** Contrast between two fills on the same surface, with an optional wash over the first fill. */
+export function formFillContrast(
+  first: string,
+  second: string,
+  surface: string,
+  overlay?: string,
+): number {
   const underlay = channels(surface);
   const a = channels(first);
   const b = channels(second);
   if (!a || !b || !underlay) return 0;
-  const light = luminance(over(a, underlay));
+  const painted = over(a, underlay);
+  const wash = overlay === undefined ? undefined : channels(overlay);
+  const light = luminance(wash ? over(wash, painted) : painted);
   const dark = luminance(over(b, underlay));
   return (Math.max(light, dark) + 0.05) / (Math.min(light, dark) + 0.05);
 }

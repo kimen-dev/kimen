@@ -487,6 +487,39 @@ const paletteSweep = calendarPalettes.flatMap((palette) =>
 
 type PaintNode = ReturnType<typeof screen.getByRole>;
 
+function pressCues(control: PaintNode) {
+  return control.queryAll(
+    (node) => node.props.pointerEvents === 'none' && styles(node).inset !== undefined,
+  );
+}
+
+it.each(['Today', 'Month'])(
+  'S5 gives the %s control immediate press feedback with reduced motion',
+  async (name) => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    await renderData(<KiCalendar date="2026-11-18" view="month" locale="en-US" />, [calendar], {
+      scheme: 'light',
+    });
+    const control = () => screen.getByRole('button', { name });
+    const paint = () => styles(first(control().queryAll((node) => node.type.startsWith('View'))));
+    const restingFill = paint().backgroundColor;
+    expect(pressCues(control())).toHaveLength(0);
+
+    await fireEvent(control(), 'pressIn');
+    expect(paint().backgroundColor).toBe(restingFill);
+    expect(paint().transform).toBeUndefined();
+    expect(pressCues(control())).toHaveLength(1);
+    const cue = first(pressCues(control()));
+    const { borderWidth, borderColor } = styles(cue);
+    expect(visibleStroke(borderWidth, borderColor)).toBe(true);
+    expect(contrast(borderColor, paintedBackdrop(cue))).toBeGreaterThanOrEqual(3);
+
+    await fireEvent(control(), 'pressOut');
+    expect(paint().backgroundColor).toBe(restingFill);
+    expect(pressCues(control())).toHaveLength(0);
+  },
+);
+
 function visibleStroke(width: unknown, color: unknown): boolean {
   return (
     typeof width === 'number' &&
@@ -512,6 +545,7 @@ async function verifyCalendarPalette(
     start: date,
     calendar,
   }));
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
   jest.useFakeTimers({ now: new Date(2026, 10, 19, 12) });
   try {
     await renderData(
@@ -624,11 +658,22 @@ async function verifyCalendarPalette(
       ...categories.map((category) => `Review, All day, ${category}`),
     ]) {
       await fireEvent(button(name), 'focus');
-      for (const phase of ['rest', 'pressed']) {
+      const restingFill = paintedFill(controlPaint(name));
+      for (const phase of ['rest', 'pressed', 'released']) {
         if (phase === 'pressed') await fireEvent(button(name), 'pressIn');
+        if (phase === 'released') await fireEvent(button(name), 'pressOut');
         const control = controlPaint(name);
         checkOutline(`${name} ${phase} outline`, control);
         checkBorder(`${name} ${phase} border`, control);
+        expect(readStyle(control).transform).toBeUndefined();
+        const cues = pressCues(control);
+        if (phase === 'pressed' && contrastRatio(restingFill, paintedFill(control)) < 3) {
+          expect(cues).toHaveLength(1);
+          checkBorder(`${name} press cue`, first(cues));
+        } else {
+          expect(cues).toHaveLength(0);
+        }
+        if (phase === 'released') expect(paintedFill(control)).toEqual(restingFill);
         if (name === 'Month') {
           expect(readStyle(control).backgroundColor).toBe(selectedViewFill);
           const needsCue = [unselectedViewFill, fill].some(
@@ -651,7 +696,6 @@ async function verifyCalendarPalette(
         }
         if (phase === 'pressed') checkText();
       }
-      await fireEvent(button(name), 'pressOut');
       await fireEvent(button(name), 'blur');
       checkBlur(controlPaint(name));
     }
@@ -698,6 +742,10 @@ async function verifyCalendarPalette(
         checkText();
       }
       await fireEvent(button(name), 'responderTerminate', { nativeEvent: {}, persist: jest.fn() });
+      await waitFor(() => {
+        expect(pressCues(button(name))).toHaveLength(0);
+        expect(paintedBackdrop(label())).toEqual(restPaint);
+      });
       await fireEvent(button(name), 'blur');
       checkBlur(button(name));
     }
