@@ -409,7 +409,7 @@ Feature: Native form composites expose mobile actions
 | S8 | Not applicable | The companion `ki-search` covers this scenario. |
 | S9 | Not applicable | The companion `ki-search` covers this scenario. |
 | S10 | Not applicable | The companion `ki-search` covers this scenario. |
-| S11 | Adapted | A separate remove control replaces the browser keyboard gesture. |
+| S11 | Adapted | A separate remove control replaces the browser keyboard gesture and uses the suggestion’s authored caption, including text passed to a caption component. Selection and removal retain the submitted value. |
 | S12 | Not applicable | The companion `ki-search` covers this scenario. |
 | S13 | Not applicable | The companion `ki-search` covers this scenario. |
 | S14 | Not applicable | The companion `ki-search` covers this scenario. |

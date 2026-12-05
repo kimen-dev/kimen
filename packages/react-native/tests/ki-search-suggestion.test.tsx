@@ -9,24 +9,35 @@ import { KiSearchSuggestion } from '@kimen/react-native/ki-search-suggestion';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-search';
 import { renderThemed, styles } from './support.js';
 
-it('S2 S11 names wrapped recent suggestions independently of their action value', async () => {
-  const search = jest.fn();
-  const remove = jest.fn();
-  await renderThemed(
-    <KiSearch mode="docked" open onKiSearch={search} onKiRemoveRecent={remove}>
-      <KiSearchSuggestion value="city-001" recent>
-        <View>
-          <Text>Paris</Text>
-        </View>
-      </KiSearchSuggestion>
-    </KiSearch>,
-    { groups: [tokens] },
-  );
-  await fireEvent.press(screen.getByRole('option', { name: 'Paris' }));
-  expect(search.mock.calls).toEqual([[{ value: 'city-001' }]]);
-  await fireEvent.press(screen.getByRole('button', { name: 'Remove Paris' }));
-  expect(remove.mock.calls).toEqual([[{ value: 'city-001' }]]);
-});
+function Caption({ children }: { children: string }) {
+  return <Text>{children}</Text>;
+}
+
+it.each([View, Caption])(
+  'S2 S11 names authored recent suggestions independently of their action value (%p)',
+  async (Wrapper) => {
+    const search = jest.fn();
+    const remove = jest.fn();
+    await renderThemed(
+      <KiSearch mode="docked" open onKiSearch={search} onKiRemoveRecent={remove}>
+        <KiSearchSuggestion value="city-001" recent>
+          {Wrapper === View ? (
+            <View>
+              <Text>Paris</Text>
+            </View>
+          ) : (
+            <Caption>Paris</Caption>
+          )}
+        </KiSearchSuggestion>
+      </KiSearch>,
+      { groups: [tokens] },
+    );
+    await fireEvent.press(screen.getByRole('option', { name: 'Paris' }));
+    expect(search.mock.calls).toEqual([[{ value: 'city-001' }]]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove Paris' }));
+    expect(remove.mock.calls).toEqual([[{ value: 'city-001' }]]);
+  },
+);
 
 it('S5 S11 S21 highlights a label and exposes a separate touch-sized recent removal', async () => {
   const remove = jest.fn();

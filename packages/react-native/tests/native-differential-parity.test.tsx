@@ -1283,30 +1283,38 @@ example('SearchSuggestion highlights and removes a recent option', async () => {
   return { searchText, readingTargets, submittedValue: remove.mock.calls };
 });
 
-example('SearchSuggestion wrapped caption with an independent value', async () => {
-  const search = jest.fn();
-  const remove = jest.fn();
-  await mount(
-    <KiSearch mode="docked" open onKiSearch={search} onKiRemoveRecent={remove}>
-      <KiSearchSuggestion value="city-001" recent>
-        <View>
-          <Text>Paris</Text>
-        </View>
-      </KiSearchSuggestion>
-    </KiSearch>,
-  );
-  const row = screen.getByRole('option');
-  const readingTargets = reading();
-  const accessibleName = computeAccessibleName(row);
-  await fireEvent.press(row);
-  await fireEvent.press(screen.getByRole('button', { name: /^Remove /u }));
-  return {
-    accessibleName,
-    readingTargets,
-    submittedValue: search.mock.calls,
-    press: remove.mock.calls,
-  };
-});
+for (const [kind, caption] of [
+  [
+    'wrapped',
+    <View>
+      <Text>Paris</Text>
+    </View>,
+  ],
+  ['custom authored', <Caption>Paris</Caption>],
+] as const) {
+  example(`SearchSuggestion ${kind} caption with an independent value`, async () => {
+    const search = jest.fn();
+    const remove = jest.fn();
+    await mount(
+      <KiSearch mode="docked" open onKiSearch={search} onKiRemoveRecent={remove}>
+        <KiSearchSuggestion value="city-001" recent>
+          {caption}
+        </KiSearchSuggestion>
+      </KiSearch>,
+    );
+    const row = screen.getByRole('option');
+    const readingTargets = reading();
+    const accessibleName = computeAccessibleName(row);
+    await fireEvent.press(row);
+    await fireEvent.press(screen.getByRole('button', { name: /^Remove /u }));
+    return {
+      accessibleName,
+      readingTargets,
+      submittedValue: search.mock.calls,
+      press: remove.mock.calls,
+    };
+  });
+}
 
 example('ConversationList opens a named history item', async () => {
   const open = jest.fn();
