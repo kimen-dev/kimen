@@ -10,6 +10,7 @@ import {
 import type { ComponentRef } from 'react';
 import { Platform, Text, View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { FormSubmitRequest } from './form-controller.js';
 import type { KiNativeFormController } from './form-controller.js';
 import { resolveKiWizardStepProps } from './generated/ki-wizard-step.js';
@@ -17,7 +18,7 @@ import type { KiWizardStepProps } from './generated/ki-wizard-step.js';
 import { KiForm } from './ki-form.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
-import { WizardPosition, wizardStepViews } from './wizard-owner.js';
+import { WizardPosition } from './wizard-owner.js';
 import type { WizardStepController } from './wizard-owner.js';
 
 export type {
@@ -130,4 +131,4 @@ export function KiWizardStep(props: KiWizardStepProps) {
   );
 }
 
-wizardStepViews.add(KiWizardStep);
+canonicalGenUiViews.set(KiWizardStep, 'ki-wizard-step');

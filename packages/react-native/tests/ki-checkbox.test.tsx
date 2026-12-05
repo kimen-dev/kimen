@@ -82,3 +82,35 @@ it('S16 S17 S18 S21 S27 S28 keeps an unlabeled visual target compact and follows
   expect(styles(box()).backgroundColor).not.toBe(daylight);
   expect(screen.queryByText('Europe')).toBeNull();
 });
+
+it('S29 retains mixed state through a rejected request and an accepted retry', async () => {
+  const activate = jest.fn();
+  const change = jest.fn();
+  const example = (checked: boolean, indeterminate: boolean) => (
+    <KiCheckbox
+      controlled
+      checked={checked}
+      indeterminate={indeterminate}
+      onKiActivate={activate}
+      onChange={change}
+    >
+      Europe
+    </KiCheckbox>
+  );
+  const view = await renderFields(example(false, true), [tokens]);
+  const option = () => screen.getByRole('checkbox', { name: 'Europe' });
+
+  await fireEvent.press(option());
+  expect(state(option()).checked).toBe('mixed');
+  await view.rerender(fields(example(false, true), [tokens]));
+  await fireEvent(option(), 'accessibilityTap');
+  expect(state(option()).checked).toBe('mixed');
+
+  await view.rerender(fields(example(true, false), [tokens]));
+  expect(state(option()).checked).toBe(true);
+  expect(activate.mock.calls).toEqual([
+    [{ current: false, proposed: true }],
+    [{ current: false, proposed: true }],
+  ]);
+  expect(change).not.toHaveBeenCalled();
+});

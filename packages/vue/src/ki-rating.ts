@@ -12,6 +12,7 @@ import { defineCustomElement as defineKiRating } from '@kimen/elements/component
 export const KiRating: StencilVueComponent<JSX.KiRating> = /*@__PURE__*/ defineContainer<JSX.KiRating>('ki-rating', defineKiRating, [
   'label',
   'value',
+  'controlled',
   'max',
   'readonly',
   'precision',
@@ -25,8 +26,10 @@ export const KiRating: StencilVueComponent<JSX.KiRating> = /*@__PURE__*/ defineC
   'optionLabel',
   'scoreLabel',
   'requiredMessage',
+  'ki-activate',
   'ki-change'
 ], [
+  'ki-activate',
   'ki-change'
 ]);
 

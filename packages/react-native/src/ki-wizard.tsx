@@ -14,6 +14,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import type { ComponentType } from 'react';
 import { Platform, Text, View } from 'react-native';
 
 import { announceNative } from './activity.js';
@@ -28,7 +29,8 @@ import { formInk } from './form-contrast.js';
 import { useOverlayValue } from './overlay-value.js';
 import { separatorBoundary } from './separator-paint.js';
 import { useComponentTheme } from './theme-context.js';
-import { WizardPosition, wizardStepViews } from './wizard-owner.js';
+import { canonicalGenUiViews } from './genui-registry.js';
+import { WizardPosition } from './wizard-owner.js';
 import type { WizardRegistration } from './wizard-owner.js';
 
 export type {
@@ -253,7 +255,7 @@ export function KiWizard(props: KiWizardProps) {
         typeof run !== 'string' &&
         isValidElement(run.node) &&
         typeof run.node.type === 'function' &&
-        wizardStepViews.has(run.node.type)
+        canonicalGenUiViews.get(run.node.type as ComponentType<never>) === 'ki-wizard-step'
           ? [run]
           : [],
       );

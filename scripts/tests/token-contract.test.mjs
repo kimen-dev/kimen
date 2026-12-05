@@ -85,8 +85,6 @@ function styleDictionaryConfig(material3ComponentSources = validMaterial3Compone
     'export const material3DarkConfig = {',
     "  source: [...material3Base, 'tokens/modes/material3.dark.tokens.json'],",
     '};',
-    'export const orbitLightConfig = lightConfig;',
-    'export const orbitDarkConfig = darkConfig;',
     '',
   ].join('\n');
 }

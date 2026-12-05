@@ -2,6 +2,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { relative } from 'node:path';
 
+import { generateGenUiMap } from './genui-map.mjs';
 import { generateContract } from './native-contract.mjs';
 import { sharedAliases } from './shared-logic.mjs';
 
@@ -14,6 +15,7 @@ const [cem, docs, manifest] = await Promise.all([
 const generated = new URL('../src/generated/', import.meta.url);
 await mkdir(generated, { recursive: true });
 const contracts = generateContract(cem, docs, manifest);
+Object.assign(contracts, generateGenUiMap(cem, manifest, contracts));
 const paths = Object.fromEntries(
   Object.entries(sharedAliases).map(([name, file]) => [
     name,
