@@ -73,7 +73,18 @@ export async function inspectCommittedSelectLanguage(page: Page, css: string) {
     const control = probe.getByRole('combobox', { name: label });
     await control.focus({ timeout: 3000 });
     await control.press('ArrowDown');
-    await probe.getByRole('option', { name: value }).waitFor({ state: 'visible', timeout: 3000 });
+    const option = probe.getByRole('option', { name: value });
+    await option.waitFor({ state: 'visible', timeout: 3000 });
+    const open = await blinkDump(inspector, url, `name='${value}'`);
+    await option.evaluate((element) => {
+      element.removeAttribute('lang');
+      element.setAttribute('aria-description', 'Inherited option language');
+    });
+    const openInherited = await blinkDump(inspector, url, 'Inherited option language');
+    await option.evaluate((element) => {
+      element.setAttribute('lang', 'en');
+      element.removeAttribute('aria-description');
+    });
     await control.press('Enter');
     await probe.waitForFunction(
       (text) => {
@@ -107,6 +118,10 @@ export async function inspectCommittedSelectLanguage(page: Page, css: string) {
     return {
       focused,
       stillFocused: await focusOwned(),
+      optionLanguage: ownedBlinkLanguage(open, value, value, 'listBoxOption'),
+      inheritedOptionLanguage: ownedBlinkLanguage(openInherited, value, value, 'listBoxOption'),
+      open,
+      openInherited,
       committedLanguage: ownedBlinkLanguage(committed, label, value),
       inheritedLanguage: ownedBlinkLanguage(inherited, label, value),
       unrelatedText: ownedBlinkLanguage(inherited, marker, value, 'region') === 'en',

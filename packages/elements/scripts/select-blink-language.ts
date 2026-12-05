@@ -3,7 +3,7 @@ export function ownedBlinkLanguage(
   tree: readonly string[],
   field: string,
   text: string,
-  ownerRole: 'combobox' | 'region' = 'combobox',
+  ownerRole: 'combobox' | 'region' | 'listBoxOption' = 'combobox',
 ): string | undefined {
   const ancestry: { depth: number; owned: boolean; language: string | undefined }[] = [];
   let valueLanguage: string | undefined;
@@ -14,10 +14,13 @@ export function ownedBlinkLanguage(
     // Blink serializes the language only where it differs from its parent.
     const language = / language='([^']*)'/u.exec(line)?.[1] ?? parent?.language;
     const role = /^\+*(?:id#=-?\d+ )?(\w+)/u.exec(line)?.[1];
-    const matchesRole = ownerRole === 'combobox' ? role?.startsWith('comboBox') : role === 'region';
+    const matchesRole =
+      ownerRole === 'combobox' ? role?.startsWith('comboBox') : role === ownerRole;
     const owner = matchesRole && line.includes(` name='${field}'`);
     const owned = owner || parent?.owned === true;
-    if (owner && line.includes(` value='${text}'`)) valueLanguage = language;
+    if (owner && (ownerRole === 'listBoxOption' || line.includes(` value='${text}'`))) {
+      valueLanguage = language;
+    }
     if (owned && /^\+*(?:id#=-?\d+ )?staticText /u.test(line) && line.includes(` name='${text}'`)) {
       return language;
     }

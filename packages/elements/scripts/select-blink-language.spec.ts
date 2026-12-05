@@ -47,3 +47,15 @@ it('S33 reads inherited language only from the combobox value or its own text', 
     ),
   ).toBe('en');
 });
+
+it('S33 reads computed language from the named option, including inherited language', () => {
+  const tree = [
+    "+rootWebArea language='es'",
+    '++listBox',
+    "+++listBoxOption name='All countries'",
+    "+++listBoxOption name='Other' language='en'",
+  ];
+  expect(ownedBlinkLanguage(tree, 'All countries', 'All countries', 'listBoxOption')).toBe('es');
+  tree[2] += " language='en'";
+  expect(ownedBlinkLanguage(tree, 'All countries', 'All countries', 'listBoxOption')).toBe('en');
+});

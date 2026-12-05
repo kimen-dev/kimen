@@ -45,6 +45,8 @@ const browserCommands = commands as unknown as {
   inspectCommittedSelectLanguage: (css: string) => Promise<{
     focused: boolean;
     stillFocused: boolean;
+    optionLanguage?: string;
+    inheritedOptionLanguage?: string;
     committedLanguage?: string;
     inheritedLanguage?: string;
     unrelatedText: boolean;
@@ -1533,6 +1535,8 @@ describe('ki-select in a real browser', () => {
         expect(blink, JSON.stringify(blink)).toMatchObject({
           focused: true,
           stillFocused: true,
+          optionLanguage: 'en',
+          inheritedOptionLanguage: 'es',
           committedLanguage: 'en',
           inheritedLanguage: 'es',
           unrelatedText: true,
