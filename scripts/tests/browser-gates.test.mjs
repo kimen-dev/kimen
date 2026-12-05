@@ -313,7 +313,7 @@ test('235 S4 records the pinned trusted touch driver limit and a physical swipe 
   assert.match(checklist, /235 S4/u);
   assert.match(checklist, /Firefox on Android/u);
   assert.match(checklist, /Safari on iOS/u);
-  assert.match(checklist, /one finger[\s\S]*Coast/u);
+  assert.match(checklist, /one finger[\s\S]*Wide coastal view/u);
 });
 
 test('235 S4 registers trusted mouse and touch swipe outcomes in the browser suite', async () => {
@@ -838,4 +838,26 @@ test('Time Slot Picker registers its hover overlay assertion on every pointer', 
     /^it\('keeps the selected slot surface under its hover overlay'[\s\S]*?markBrowserNotApplicable/mu,
   );
   assert.doesNotMatch(source, /^if \(matchMedia\('\(hover: hover\)'\)\.matches\)/mu);
+});
+
+test('235 S4 points the device checklist at the Open Gallery story with its actual labels', async () => {
+  const [guide, story] = await Promise.all([
+    readFile(join(repositoryRoot, 'docs/releasing.md'), 'utf8'),
+    readFile(
+      join(repositoryRoot, 'packages/elements/src/components/ki-lightbox/ki-lightbox.stories.tsx'),
+      'utf8',
+    ),
+  ]);
+  assert.match(
+    guide,
+    /\[Open Gallery\]\(https:\/\/kimen\.dev\/storybook\/iframe\.html\?id=elements-ki-lightbox--open-gallery\)/u,
+  );
+  const labels = [...story.matchAll(/<ki-lightbox-item[^>]+alt="([^"]+)"/gu)].map(
+    ([, label]) => label,
+  );
+  assert.equal(labels.length, 2);
+  assert.match(story, /OpenGallery: Story = \{ render: \(\) => viewer\(true, false\) \}/u);
+  const checklist = guide.split('## Founder’s device checklist')[1].split('For Details')[0];
+  for (const label of labels) assert.ok(checklist.includes(label));
+  assert.ok(checklist.includes('`2 of 2`'));
 });

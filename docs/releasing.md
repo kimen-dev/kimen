@@ -351,11 +351,15 @@ of Actions. For the external steps, see the
 Before approving the release, record the browser version, device and outcome
 for Lightbox 235 S4 on each supported touch platform.
 
-- [ ] Firefox on Android. Open the Lightbox gallery at Dunes. Swipe left
-  across the unzoomed image with one finger. The viewer shows Coast exactly
-  once and reports `2 of 2`.
-- [ ] Safari on iOS. Run the same one-finger swipe from Dunes and confirm
-  Coast is shown exactly once at `2 of 2`.
+Use Storybook’s [Open Gallery](https://kimen.dev/storybook/iframe.html?id=elements-ki-lightbox--open-gallery)
+story. For a local Storybook server, open
+`/iframe.html?id=elements-ki-lightbox--open-gallery` on its origin.
+
+- [ ] Firefox on Android. Start at “Low green hills.” Swipe left across
+  the unzoomed image with one finger. The viewer shows “Wide coastal view”
+  exactly once and reports `2 of 2`.
+- [ ] Safari on iOS. Start at “Low green hills.” Repeat the one-finger swipe
+  and confirm “Wide coastal view” is shown exactly once at `2 of 2`.
 
 The pinned Playwright `Touchscreen` can tap with `hasTouch`. Page-dispatched
 touch events are untrusted. The automated trusted touch movement uses Chromium
