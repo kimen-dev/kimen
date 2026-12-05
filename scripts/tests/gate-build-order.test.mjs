@@ -20,6 +20,12 @@ const REPOSITORY_WIDE = [
 ];
 const WORKSPACE_BUILD = /pnpm exec nx run-many -t build$/u;
 
+test('the formatter schema matches the pinned Biome version', async () => {
+  const [manifest, config] = await Promise.all(['package.json', 'biome.json'].map(read));
+  const pinned = JSON.parse(manifest).devDependencies['@biomejs/biome'];
+  assert.equal(JSON.parse(config).$schema, `https://biomejs.dev/schemas/${pinned}/schema.json`);
+});
+
 test('the CI typecheck includes the MCP Apps browser tests after workspace build', async () => {
   const { scripts } = JSON.parse(await read('package.json'));
   assert.match(scripts.typecheck, /tsc -p packages\/adapter-mcp-apps\/browser-tests(?:\s|$)/u);
