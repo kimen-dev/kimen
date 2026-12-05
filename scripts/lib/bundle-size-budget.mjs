@@ -798,6 +798,16 @@ const SELECT_IDENTITY_AND_CONTROL_RELEASE_SHARED_DELTAS = {
   mcpServer: { raw: 1572, gzip: 585 },
 };
 
+// Select release sequencing and partial highlight reveal measure
+// 2,004,266 / 481,314 B raw / gzip for full MCP Apps, 400,085 / 92,585 B
+// for the form profile and 4,446,914 / 1,053,916 / 761,262 B for startup.
+// Set each exceeded cap to the measured bytes plus 64 with bundled zlib.
+const SELECT_RELEASE_SEQUENCE_SHARED_DELTAS = {
+  mcpApps: { raw: 241, gzip: 83 },
+  mcpAppsForm: { raw: 238, gzip: 85 },
+  mcpServer: { raw: 241, gzip: 84, brotli: 249 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -876,6 +886,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_SETTLED_COMMIT_SHARED_DELTAS,
     SELECT_REENTRANT_COMMIT_SHARED_DELTAS,
     SELECT_IDENTITY_AND_CONTROL_RELEASE_SHARED_DELTAS,
+    SELECT_RELEASE_SEQUENCE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

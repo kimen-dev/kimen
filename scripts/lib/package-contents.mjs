@@ -142,7 +142,9 @@ export const packageContentRules = Object.freeze({
     // unpack to 5,574,274 B. Allow 64 B above both measurements.
     // Select identity and shared control release pack to 1,375,406 B and
     // unpack to 5,575,846 B with bundled zlib. Allow 64 B above each.
-    budget: Object.freeze({ packed: 1_375_470, unpacked: 5_575_910 }),
+    // Sequencing Select release packs to 1,375,496 B with bundled zlib and
+    // unpacks to 5,576,087 B. Allow 64 B above both measurements.
+    budget: Object.freeze({ packed: 1_375_560, unpacked: 5_576_151 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
