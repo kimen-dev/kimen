@@ -1,9 +1,10 @@
 // @spec:256-catalog-blocks
 // @spec:257-states-and-settings-blocks
+// @spec:165-mcp-apps-subset-documents
 import { getBlock, listBlocks } from '@kimen/catalog';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { createSurfaceBridge } from '../src/index.js';
+import { createSurfaceBridge, defineKimenSurface } from '../src/index.js';
 import { initializeResult, toolResult } from './spec-messages.js';
 
 beforeEach(() => {
@@ -125,4 +126,15 @@ it('carries an open Workspace dialog into a full artifact response', async () =>
   control(surface, 'ki-dialog').setAttribute('open', '');
   expect(bridge.receive(toolResult(spec)).ok).toBe(true);
   await expect.poll(() => control(surface, 'ki-dialog').hasAttribute('open')).toBe(true);
+});
+
+it('S8 gives the stock server and View the same verdict for a block without an ID', () => {
+  const example = getBlock('states')?.example;
+  if (example === undefined) throw new Error('Missing States example');
+  const root = { ...example.root };
+  Reflect.deleteProperty(root, 'id');
+  const spec = { ...example, root };
+  const { bridge } = connect(document.createElement('div'));
+  expect(bridge.receive(toolResult(spec)).ok).toBe(false);
+  expect(defineKimenSurface().validate(spec).ok).toBe(false);
 });

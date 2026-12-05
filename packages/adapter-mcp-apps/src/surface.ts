@@ -161,7 +161,7 @@ export function defineKimenSurface(options: KimenSurfaceOptions = {}): KimenSurf
     toolMeta: declareToolSurface(name),
     validate: (spec: unknown): RenderResult =>
       withDocumentIcons(icons, () =>
-        preflightUiSpec(spec, { catalog, inlineTranscriptsOnly: true }),
+        preflightUiSpec(spec, { catalog, inlineTranscriptsOnly: true, requireBlockIds: true }),
       ),
   });
 }
