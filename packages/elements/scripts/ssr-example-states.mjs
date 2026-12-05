@@ -1,7 +1,10 @@
 import { createDocument, createFragment } from '@stencil/core/mock-doc';
 import { idReferences } from './ssr-id-references.mjs';
 import { deferredAction, needsEnhancement } from './ssr-native-actions.mjs';
-import { hasExecutableSlotUrl } from '../../react/src/slot-url-policy.ts';
+// The size test consumes the policy as a build input without a dependency on
+// the React package build, which itself depends on Elements.
+const slotUrlPolicy = new URL('../../react/src/slot-url-policy.ts', import.meta.url);
+const { hasExecutableSlotUrl } = await import(slotUrlPolicy.href);
 
 const documentStart = /^\s*(?:<!doctype\b|<html\b)/iu;
 const authoredReferences = [
