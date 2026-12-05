@@ -98,15 +98,17 @@ if [ "$PLAN_ONLY" = '--plan' ]; then
 fi
 
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-if [ "${KIMEN_CACHE_ENV_READY:-}" != '1' ]; then
-  exec bash scripts/gates/cache-env.sh -- bash scripts/gates/gates-browser.sh "$@"
+if [ "${KIMEN_LOCAL_BROWSER_AUDIT:-}" != 1 ]; then
+  if [ "${KIMEN_CACHE_ENV_READY:-}" != '1' ]; then
+    exec bash scripts/gates/cache-env.sh -- bash scripts/gates/gates-browser.sh "$@"
+  fi
+  bash scripts/gates/cache-env.sh --validate || exit 1
 fi
-bash scripts/gates/cache-env.sh --validate || exit 1
 
 export KIMEN_BROWSER_ENGINE="$ENGINE"
 export NX_TUI=false
 
-EVIDENCE_DIRECTORY="${KIMEN_WORKTREE_CACHE_ROOT:-$KIMEN_CACHE_ROOT}/gate-evidence"
+EVIDENCE_DIRECTORY="${KIMEN_WORKTREE_CACHE_ROOT:-${KIMEN_CACHE_ROOT:-${TMPDIR:-/tmp}}}/gate-evidence"
 KIMEN_GATE_EVIDENCE_FILE="${KIMEN_GATE_EVIDENCE_FILE:-$EVIDENCE_DIRECTORY/current-run.tsv}"
 mkdir -p "$(dirname "$KIMEN_GATE_EVIDENCE_FILE")" || fail 'current-run evidence directory could not be created'
 if [ "${KIMEN_GATE_EVIDENCE_READY:-}" != '1' ]; then
@@ -116,7 +118,9 @@ KIMEN_GATE_EVIDENCE_READY=1
 export KIMEN_GATE_EVIDENCE_FILE KIMEN_GATE_EVIDENCE_READY
 
 record_browser_evidence() {
-  printf 'browser\t%s\t%s\n' "$1" "$2" >>"$KIMEN_GATE_EVIDENCE_FILE" ||
+  local origin=browser
+  if [ "${KIMEN_LOCAL_BROWSER_AUDIT:-}" = 1 ]; then origin=local-browser; fi
+  printf '%s\t%s\t%s\n' "$origin" "$1" "$2" >>"$KIMEN_GATE_EVIDENCE_FILE" ||
     fail 'current-run evidence could not be recorded'
 }
 
@@ -175,36 +179,38 @@ BROWSER_EXECUTABLE="$({
   fail "could not resolve the exact $ENGINE executable: $BROWSER_EXECUTABLE"
 }
 
-BROWSERS_ROOT="${PLAYWRIGHT_BROWSERS_PATH%/}"
-[ -n "$BROWSERS_ROOT" ] || BROWSERS_ROOT='/'
-case "$BROWSER_EXECUTABLE" in
-  "$BROWSERS_ROOT"/*) ;;
-  *)
-    record_browser_evidence "browser-executable:$ENGINE" red
-    fail "$ENGINE executable resolves outside PLAYWRIGHT_BROWSERS_PATH: $BROWSER_EXECUTABLE"
-    ;;
-esac
+if [ "${KIMEN_LOCAL_BROWSER_AUDIT:-}" != 1 ]; then
+  BROWSERS_ROOT="${PLAYWRIGHT_BROWSERS_PATH%/}"
+  [ -n "$BROWSERS_ROOT" ] || BROWSERS_ROOT='/'
+  case "$BROWSER_EXECUTABLE" in
+    "$BROWSERS_ROOT"/*) ;;
+    *)
+      record_browser_evidence "browser-executable:$ENGINE" red
+      fail "$ENGINE executable resolves outside PLAYWRIGHT_BROWSERS_PATH: $BROWSER_EXECUTABLE"
+      ;;
+  esac
 
-if [ -L "$BROWSER_EXECUTABLE" ]; then
-  record_browser_evidence "browser-executable:$ENGINE" red
-  fail "$ENGINE executable must not be a symbolic link: $BROWSER_EXECUTABLE"
-fi
-if [ ! -f "$BROWSER_EXECUTABLE" ] || [ ! -x "$BROWSER_EXECUTABLE" ]; then
-  record_browser_evidence "browser-executable:$ENGINE" red
-  fail "missing prepared $ENGINE executable under PLAYWRIGHT_BROWSERS_PATH at $BROWSER_EXECUTABLE; install with PLAYWRIGHT_BROWSERS_PATH='$PLAYWRIGHT_BROWSERS_PATH' pnpm --filter @kimen/elements exec playwright install $ENGINE"
-fi
-
-BROWSERS_ROOT_PHYSICAL="$(CDPATH= cd "$BROWSERS_ROOT" && pwd -P)" ||
-  fail 'PLAYWRIGHT_BROWSERS_PATH could not be resolved'
-EXECUTABLE_DIRECTORY_PHYSICAL="$(CDPATH= cd "$(dirname "$BROWSER_EXECUTABLE")" && pwd -P)" ||
-  fail "$ENGINE executable directory could not be resolved"
-case "$EXECUTABLE_DIRECTORY_PHYSICAL" in
-  "$BROWSERS_ROOT_PHYSICAL" | "$BROWSERS_ROOT_PHYSICAL"/*) ;;
-  *)
+  if [ -L "$BROWSER_EXECUTABLE" ]; then
     record_browser_evidence "browser-executable:$ENGINE" red
-    fail "$ENGINE executable escapes PLAYWRIGHT_BROWSERS_PATH after physical resolution"
-    ;;
-esac
+    fail "$ENGINE executable must not be a symbolic link: $BROWSER_EXECUTABLE"
+  fi
+  if [ ! -f "$BROWSER_EXECUTABLE" ] || [ ! -x "$BROWSER_EXECUTABLE" ]; then
+    record_browser_evidence "browser-executable:$ENGINE" red
+    fail "missing prepared $ENGINE executable under PLAYWRIGHT_BROWSERS_PATH at $BROWSER_EXECUTABLE; install with PLAYWRIGHT_BROWSERS_PATH='$PLAYWRIGHT_BROWSERS_PATH' pnpm --filter @kimen/elements exec playwright install $ENGINE"
+  fi
+
+  BROWSERS_ROOT_PHYSICAL="$(CDPATH= cd "$BROWSERS_ROOT" && pwd -P)" ||
+    fail 'PLAYWRIGHT_BROWSERS_PATH could not be resolved'
+  EXECUTABLE_DIRECTORY_PHYSICAL="$(CDPATH= cd "$(dirname "$BROWSER_EXECUTABLE")" && pwd -P)" ||
+    fail "$ENGINE executable directory could not be resolved"
+  case "$EXECUTABLE_DIRECTORY_PHYSICAL" in
+    "$BROWSERS_ROOT_PHYSICAL" | "$BROWSERS_ROOT_PHYSICAL"/*) ;;
+    *)
+      record_browser_evidence "browser-executable:$ENGINE" red
+      fail "$ENGINE executable escapes PLAYWRIGHT_BROWSERS_PATH after physical resolution"
+      ;;
+  esac
+fi
 record_browser_evidence "browser-executable:$ENGINE" green
 
 # Browser targets are deliberately uncached: KIMEN_BROWSER_ENGINE is a runtime
