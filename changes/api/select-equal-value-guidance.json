@@ -1,0 +1,16 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-select/attributes/value/description": "57fa22a18167ba6e1ee5deedaa2a8b4221f6a8410715431cf2c5e51dc3d5b175",
+    "/packages/@kimen~1elements/components/ki-select/properties/value/description": "57fa22a18167ba6e1ee5deedaa2a8b4221f6a8410715431cf2c5e51dc3d5b175"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Clarify that an equal Select value write preserves the selected option and other requests select the first matching choice.",
+  "release": "patch",
+  "schemaVersion": 2
+}
