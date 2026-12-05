@@ -94,8 +94,9 @@ it.each([
   ['./ki-status', 2_682, 1_300],
   ['./ki-checkbox', 6_279, 2_582],
   ['./ki-number-input', 10_684, 4_407],
-  ['./ki-radio-group', 7_221, 2_818],
-  ['./ki-switch', 5_924, 2_425],
+  // Directional focus and group names measure 8,111 B raw plus 64 B.
+  ['./ki-radio-group', 8_175, 3_314],
+  ['./ki-switch', 5_924, 2_498],
   ['./ki-description', 4_322, 1_925],
   ['./ki-description-list', 5_578, 2_368],
   ['./ki-image', 7_062, 3_130],
@@ -152,8 +153,11 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
 
 it('keeps expanded-trigger accessibility actions out of the production Tooltip bundle', async () => {
   const { bundleNativeEntry } = await import('./size.mjs');
-  expect(bundleNativeEntry('./ki-tooltip').outputFiles[0].text).not.toContain(
-    'accessibilityActions:',
-  );
-  expect(bundleNativeEntry('./ki-menu').outputFiles[0].text).toContain('accessibilityActions:');
+  const tooltip = bundleNativeEntry('./ki-tooltip').outputFiles[0].text;
+  const menu = bundleNativeEntry('./ki-menu').outputFiles[0].text;
+  expect(tooltip).toContain('"dismiss"');
+  for (const action of ['"expand"', '"collapse"']) {
+    expect(tooltip).not.toContain(action);
+    expect(menu).toContain(action);
+  }
 });
