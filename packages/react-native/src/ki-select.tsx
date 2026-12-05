@@ -27,10 +27,11 @@ export function KiSelect(props: KiSelectProps): ReactElement {
     const text = optionContent(option);
     roster.push({
       identity: child.key,
-      label: text.display,
+      label: text.display || (text.captionFallback ?? ''),
       accessibleLabel: text.label,
       content: text.children,
       hideCaption: text.hideCaption,
+      captionFallback: text.captionFallback,
       render: (presentation) => (
         <NativeOption.Provider key={child.key} value={presentation}>
           {child}

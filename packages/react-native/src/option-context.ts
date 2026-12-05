@@ -11,6 +11,7 @@ export interface OptionContext {
   readonly label: string | undefined;
   readonly children: ReactNode;
   readonly hideCaption?: boolean | undefined;
+  readonly captionFallback?: string | undefined;
   readonly surface: string;
   readonly selected: boolean;
   readonly highlighted: boolean;
@@ -33,14 +34,16 @@ export function optionContent({ children, value, label, accessibilityLabel }: Ki
   display: string;
   children: ReactNode;
   hideCaption: boolean;
+  captionFallback: string | undefined;
 } {
   const content = displayedContent(children);
   const present = content.some((node) => typeof node !== 'string' || node.trim() !== '');
   const visible = inlineLabel(content, true).trim();
-  const hasCaption =
-    present &&
-    (visible !== '' || label !== undefined || accessibilityLabel !== undefined || !value);
-  const display = label ?? (visible || (hasCaption ? '' : (value ?? '')));
+  const display = label ?? (visible || (present ? '' : (value ?? '')));
+  const captionFallback =
+    present && visible === '' && label === undefined && accessibilityLabel === undefined
+      ? value
+      : undefined;
   const name = resolveAccessibleName({
     accessibilityLabel,
     label,
@@ -50,7 +53,8 @@ export function optionContent({ children, value, label, accessibilityLabel }: Ki
   return {
     label: name,
     display,
-    children: hasCaption ? content : display,
+    children: present ? content : display,
     hideCaption: name === undefined && visible !== '',
+    captionFallback,
   };
 }

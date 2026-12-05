@@ -2,6 +2,7 @@ import '#kimen-glyph/check';
 import { useState } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
+import type { TextProps } from 'react-native';
 
 import { formInk, formPressed } from './form-contrast.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
@@ -15,6 +16,7 @@ interface ChoiceRowProps {
   readonly leading?: ReactNode;
   readonly children?: ReactNode;
   readonly hideCaption?: boolean | undefined;
+  readonly renderCaption?: ((props: TextProps) => ReactElement) | undefined;
   readonly selected?: boolean;
   readonly highlighted?: boolean;
   readonly disabled?: boolean;
@@ -30,6 +32,7 @@ export function ChoiceRow({
   leading,
   children,
   hideCaption,
+  renderCaption,
   selected = false,
   highlighted = false,
   disabled = false,
@@ -49,6 +52,19 @@ export function ChoiceRow({
   const indicator = formInk(tokens, tokens['ki-focus-ring-color'], [panel, active, press]);
   const activate = () => {
     if (!disabled) onActivate();
+  };
+
+  const captionProps = {
+    accessibilityElementsHidden: hideCaption,
+    importantForAccessibility: hideCaption ? ('no-hide-descendants' as const) : undefined,
+    style: {
+      ...typography['body-1'],
+      fontWeight: boldText
+        ? tokens['ki-typography-weight-body-bold']
+        : typography['body-1'].fontWeight,
+      color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-high-em'],
+    },
+    children: children ?? label,
   };
 
   return (
@@ -97,19 +113,7 @@ export function ChoiceRow({
         </View>
       )}
       <View style={{ flex: 1 }}>
-        <Text
-          accessibilityElementsHidden={hideCaption}
-          importantForAccessibility={hideCaption ? 'no-hide-descendants' : undefined}
-          style={{
-            ...typography['body-1'],
-            fontWeight: boldText
-              ? tokens['ki-typography-weight-body-bold']
-              : typography['body-1'].fontWeight,
-            color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-high-em'],
-          }}
-        >
-          {children ?? label}
-        </Text>
+        {renderCaption ? renderCaption(captionProps) : <Text {...captionProps} />}
         {description && (
           <Text style={{ ...typography['caption-1'], color: tokens['ki-text-med-em'] }}>
             {description}

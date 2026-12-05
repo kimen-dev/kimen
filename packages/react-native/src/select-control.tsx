@@ -16,6 +16,7 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { formPressed } from './form-contrast.js';
 import { fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
 import type { resolveKiSelectProps } from './generated/ki-select.js';
+import { OptionCaption } from './option-caption.js';
 import type { OptionContext } from './option-context.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
@@ -28,6 +29,7 @@ export interface OptionRow {
   accessibleLabel: string | undefined;
   content?: ReactNode;
   hideCaption?: boolean | undefined;
+  captionFallback?: string | undefined;
   render?: (presentation: OptionContext) => ReactElement;
   value: string;
   disabled: boolean;
@@ -75,7 +77,12 @@ export function SelectControl({
   const highlight = match < 0 ? first : match;
   const presented = open && !options.disabled;
   const presentation = usePickerPresentation(presented);
-  const text = selected ? selected.label || selected.content : options.placeholder;
+  const fallback = selected?.captionFallback;
+  const text = selected
+    ? fallback
+      ? selected.content
+      : selected.label || selected.content
+    : options.placeholder;
   const error = options.disabled ? undefined : custom.error;
   const name = fieldName(
     options.label,
@@ -126,6 +133,31 @@ export function SelectControl({
   function activate() {
     if (!options.disabled) setOpen(true);
   }
+
+  const captionProps = {
+    accessibilityElementsHidden: selected?.hideCaption,
+    importantForAccessibility: selected?.hideCaption ? ('no-hide-descendants' as const) : undefined,
+    style: {
+      flexShrink: 1,
+      fontFamily: tokens['ki-typography-family-base'],
+      fontSize: tokens[`${size}-font-size`],
+      lineHeight: tokens[`${size}-line-height`],
+      fontWeight: boldText
+        ? tokens['ki-typography-weight-body-bold']
+        : tokens['ki-select-font-weight'],
+      color:
+        tokens[
+          options.disabled
+            ? 'ki-select-disabled-fg'
+            : !selected
+              ? 'ki-select-placeholder-fg'
+              : focused
+                ? 'ki-select-focus-fg'
+                : 'ki-select-rest-fg'
+        ],
+    },
+    children: text,
+  };
 
   return (
     <View style={{ direction, gap: tokens['ki-select-label-gap'] }}>
@@ -211,31 +243,11 @@ export function SelectControl({
           };
         }}
       >
-        <Text
-          accessibilityElementsHidden={selected?.hideCaption}
-          importantForAccessibility={selected?.hideCaption ? 'no-hide-descendants' : undefined}
-          style={{
-            flexShrink: 1,
-            fontFamily: tokens['ki-typography-family-base'],
-            fontSize: tokens[`${size}-font-size`],
-            lineHeight: tokens[`${size}-line-height`],
-            fontWeight: boldText
-              ? tokens['ki-typography-weight-body-bold']
-              : tokens['ki-select-font-weight'],
-            color:
-              tokens[
-                options.disabled
-                  ? 'ki-select-disabled-fg'
-                  : !selected
-                    ? 'ki-select-placeholder-fg'
-                    : focused
-                      ? 'ki-select-focus-fg'
-                      : 'ki-select-rest-fg'
-              ],
-          }}
-        >
-          {text}
-        </Text>
+        {fallback ? (
+          <OptionCaption key={selected.identity} {...captionProps} fallback={fallback} />
+        ) : (
+          <Text {...captionProps} />
+        )}
         <DecorativeGlyph
           name="chevron-down"
           size={tokens['ki-select-indicator-glyph-size']}
@@ -301,6 +313,7 @@ export function SelectControl({
             label: choice.accessibleLabel,
             children: choice.content ?? choice.label,
             hideCaption: choice.hideCaption,
+            captionFallback: choice.captionFallback,
             surface: tokens['ki-select-listbox-bg'],
             selected: index === selectedIndex,
             highlighted: index === highlight,

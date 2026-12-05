@@ -33,12 +33,20 @@ it('S8 S12 S27 uses the value for display and typeahead when a caption renders n
   );
   await fireEvent.press(screen.getByRole('combobox'));
   const row = screen.getByRole('option', { name: 'company-001' });
+  const layout = async (target: ReturnType<typeof screen.getByRole>) => {
+    const [caption] = target.queryAll((node) => typeof node.props.onTextLayout === 'function');
+    if (!caption) throw new Error('Missing native caption layout target');
+    await fireEvent(caption, 'textLayout', { nativeEvent: { lines: [] } });
+  };
+  await layout(row);
   expect(within(row).getByText('company-001')).toBeOnTheScreen();
   await fireEvent.changeText(screen.getByDisplayValue(''), 'company');
   expect(screen.getByDisplayValue('company')).toBeOnTheScreen();
   await fireEvent.press(row);
   expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
-  expect(within(screen.getByRole('combobox')).getByText('company-001')).toBeOnTheScreen();
+  const trigger = screen.getByRole('combobox');
+  await layout(trigger);
+  expect(within(trigger).getByText('company-001')).toBeOnTheScreen();
 });
 
 it('S1 S8 S11 S12 keeps the legacy empty value for an authored custom caption without a value', async () => {
