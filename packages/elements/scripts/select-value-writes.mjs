@@ -1,3 +1,4 @@
+import { findEmptyResetOption } from '../src/components/ki-select/ki-select.reset-option.mjs';
 import { isStencilClientRuntime } from './stencil-client-runtime.mjs';
 
 // Select's empty projection denotes either an empty-valued selection or no
@@ -82,7 +83,12 @@ export function recognizeSelectEmptyWrites(source) {
           `if (${valueInstance[1]}.lazyLoad && cmpMeta.$tagName$ === "ki-select" && cbName === "formResetCallback" && hostRef) {`,
           'const sequence = Symbol.for("kimen.select.value-sequence.v1");',
           'const order = this[sequence] = (this[sequence] ?? 0) + 1;',
-          'hostRef.$selectResetRequest$ = { value: this.getAttribute("value"), order, customError: this.customError ?? null };',
+          'const value = this.getAttribute("value");',
+          `const emptyOption = value === null ? (${findEmptyResetOption})(this.children) : null;`.replaceAll(
+            '\n',
+            ' ',
+          ),
+          'hostRef.$selectResetRequest$ = { value, order, customError: this.customError ?? null, emptyOption };',
           'hostRef.$selectCustomValidity$ = void 0;',
           'return; }',
         ].join(' '),
@@ -97,7 +103,7 @@ export function recognizeSelectEmptyWrites(source) {
         'const write = hostRef.$selectValueRequest$;',
         'const message = hostRef.$selectCustomValidity$;',
         'const instance = hostRef.$lazyInstance$;',
-        'if (reset) instance?.requestReset(reset.value, reset.order, reset.customError);',
+        'if (reset) instance?.requestReset(reset.value, reset.order, reset.customError, reset.emptyOption);',
         'if (write) instance?.captureSelectValueRequest(write.value, void 0, write.order);',
         'if (message !== void 0) instance?.setCustomValidity(message);',
         'hostRef.$selectResetRequest$ = hostRef.$selectValueRequest$ = hostRef.$selectCustomValidity$ = void 0;',

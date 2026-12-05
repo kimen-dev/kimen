@@ -31,6 +31,7 @@ import {
   selectValueMissing,
 } from './ki-select.form';
 import { keyIntent, moveHighlight, openHighlight } from './ki-select.keyboard';
+import { findEmptyResetOption } from './ki-select.reset-option.mjs';
 import {
   committableOption,
   reconcileSelection,
@@ -61,7 +62,12 @@ type CommitRequest =
   | { kind: 'choice'; option: HTMLElement };
 interface CommitState {
   desired?: CommitRequest;
-  reset?: { value: string | null; sequence: number; customError: string | null };
+  reset?: {
+    value: string | null;
+    sequence: number;
+    customError: string | null;
+    emptyOption: HTMLElement | null;
+  };
   rosterChanged?: boolean;
 }
 
@@ -486,9 +492,10 @@ export class KiSelect {
     declaredValue: string | null,
     sequence = this.nextValueSequence(),
     customError = this.customError ?? null,
+    emptyOption = declaredValue === null ? this.emptyResetOption() : null,
   ): void {
     if (this.committing) {
-      this.committing.reset = { value: declaredValue, sequence, customError };
+      this.committing.reset = { value: declaredValue, sequence, customError, emptyOption };
       delete this.committing.desired;
       return;
     }
@@ -501,9 +508,16 @@ export class KiSelect {
       this.syncValidity();
       return;
     }
-    this.selection = undefined;
-    this.requestValue(declaredValue ?? '', sequence);
-    if (declaredValue === null) this.selection = selectRequest(undefined, this.selection);
+    this.selection = emptyOption ? { identity: emptyOption } : undefined;
+    if (declaredValue !== null) this.requestValue(declaredValue, sequence);
+    else this.reconcileRoster();
+  }
+
+  private emptyResetOption(): HTMLElement | null {
+    const slot = this.host.shadowRoot?.querySelector('slot');
+    return slot
+      ? findEmptyResetOption(slot.assignedElements({ flatten: true }), true)
+      : findEmptyResetOption(this.host.children);
   }
 
   formDisabledCallback(disabled: boolean): void {
@@ -773,7 +787,8 @@ export class KiSelect {
     } finally {
       this.committing = undefined;
       const { desired, reset, rosterChanged } = committing;
-      if (reset) this.requestReset(reset.value, reset.sequence, reset.customError);
+      if (reset)
+        this.requestReset(reset.value, reset.sequence, reset.customError, reset.emptyOption);
       if (desired?.kind === 'value') this.requestValue(desired.value, desired.sequence);
       else if (desired?.kind === 'choice') this.commit(desired.option);
       else if (rosterChanged) this.reconcileRoster();

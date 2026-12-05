@@ -52,7 +52,7 @@ describe('same-empty Select value writes in Stencil', () => {
       'const order = hostRef.$selectValueReplayOrder$ ?? (elm[sequence] = (elm[sequence] ?? 0) + 1); hostRef.$selectValueRequest$ = { value: newVal, order };',
     );
     expect(rewritten).toContain(
-      'hostRef.$selectResetRequest$ = { value: this.getAttribute("value"), order, customError: this.customError ?? null };',
+      'hostRef.$selectResetRequest$ = { value, order, customError: this.customError ?? null, emptyOption };',
     );
     expect(rewritten).toContain(
       'hostRef.$selectDefaultAttribute$ = hostElement.getAttribute("value");',
@@ -64,7 +64,7 @@ describe('same-empty Select value writes in Stencil', () => {
       'if (initial == null || oldValue !== null || newValue !== initial) this[propName] = newValue;',
     );
     expect(rewritten).toMatch(
-      /replayPendingSetterValues\(hostRef, cmpMeta\);.*requestReset\(reset\.value, reset\.order, reset\.customError\);.*captureSelectValueRequest\(write\.value, void 0, write\.order\);/u,
+      /replayPendingSetterValues\(hostRef, cmpMeta\);.*requestReset\(reset\.value, reset\.order, reset\.customError, reset\.emptyOption\);.*captureSelectValueRequest\(write\.value, void 0, write\.order\);/u,
     );
   });
 

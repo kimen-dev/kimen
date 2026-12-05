@@ -32,6 +32,16 @@ async function registerDelivery(realm: Realm, entrypoint: string): Promise<void>
   await realm.customElements.whenDefined('ki-select');
 }
 
+async function registerFreshDelivery(realm: Realm, entrypoint: string): Promise<void> {
+  // The npm loader registers tags found in the document.
+  const witness = realm.document.createElement('div');
+  witness.hidden = true;
+  witness.innerHTML = '<ki-select></ki-select><ki-option></ki-option>';
+  realm.document.body.append(witness);
+  await registerDelivery(realm, entrypoint);
+  witness.remove();
+}
+
 it.each(Object.entries(entrypoints))(
   'S34 preserves empty property writes across definition and first render with %s',
   async (_, entrypoint) => {
@@ -116,13 +126,7 @@ it.each(Object.entries(entrypoints))(
     document.body.append(frame);
     try {
       const realm = frame.contentWindow as Realm;
-      // The npm loader registers tags found in the document.
-      const witness = realm.document.createElement('div');
-      witness.hidden = true;
-      witness.innerHTML = '<ki-select></ki-select><ki-option></ki-option>';
-      realm.document.body.append(witness);
-      await registerDelivery(realm, entrypoint);
-      witness.remove();
+      await registerFreshDelivery(realm, entrypoint);
 
       const form = realm.document.createElement('form');
       form.innerHTML = `
@@ -170,6 +174,80 @@ it.each(Object.entries(entrypoints))(
       await expect.poll(label).toBe('France');
       expect(select.matches(':valid')).toBe(true);
       expect(events).toEqual([]);
+    } finally {
+      frame.remove();
+    }
+  },
+);
+
+it.each(Object.entries(entrypoints))(
+  'S15 S24 S34 resets only to an empty option present at reset time with %s',
+  async (_, entrypoint) => {
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    try {
+      const realm = frame.contentWindow as Realm;
+      await registerFreshDelivery(realm, entrypoint);
+
+      const form = realm.document.createElement('form');
+      const addField = (name: string, options: string) => {
+        const field = realm.document.createElement('ki-select');
+        field.setAttribute('name', name);
+        field.setAttribute('label', 'Country');
+        field.setAttribute('placeholder', 'Choose');
+        field.innerHTML = options;
+        form.append(field);
+        return field;
+      };
+      const empty = '<ki-option value="">All</ki-option>';
+      const eager = addField('eager', empty);
+      const delayed = addField('delayed', '');
+      const replaced = addField('replaced', empty);
+      const superseded = addField('superseded', `${empty}<ki-option value="fr">France</ki-option>`);
+      const readLabel = (field: HTMLElement) =>
+        field.shadowRoot?.querySelector('[part="value"]')?.textContent;
+      const fields = [eager, delayed, replaced, superseded];
+      const labels = () => fields.map(readLabel);
+      const entries = () => [...new realm.FormData(form)];
+      const events: string[] = [];
+      form.addEventListener('input', (event) => events.push(event.type));
+      form.addEventListener('change', (event) => events.push(event.type));
+      realm.document.body.append(form);
+
+      expect(labels()).toEqual(fields.map(() => undefined));
+      form.reset();
+      delayed.innerHTML = empty;
+      replaced.innerHTML = '<ki-option value="">Everywhere</ki-option>';
+      superseded.value = 'fr';
+
+      await expect.poll(labels).toEqual(['All', 'Choose', 'Choose', 'France']);
+      expect(entries()).toEqual([
+        ['eager', ''],
+        ['superseded', 'fr'],
+      ]);
+
+      form.reset();
+      await expect.poll(labels).toEqual(['All', 'All', 'Everywhere', 'All']);
+      expect(entries()).toEqual(fields.map((field) => [field.getAttribute('name'), '']));
+      expect(events).toEqual([]);
+
+      const forwarding = realm.document.createElement('div');
+      const shadow = forwarding.attachShadow({ mode: 'open' });
+      shadow.innerHTML = `
+        <form><ki-select name="forwarded" label="Country" placeholder="Choose">
+          <slot name="options"></slot>
+        </ki-select></form>
+      `;
+      forwarding.innerHTML = '<ki-option slot="options" value="">All</ki-option>';
+      realm.document.body.append(forwarding);
+      const forwardedForm = shadow.querySelector('form');
+      const forwarded = shadow.querySelector('ki-select');
+      if (!forwardedForm || !forwarded) throw new Error('missing forwarded Select');
+
+      await expect.poll(() => readLabel(forwarded)).toBe('Choose');
+      forwardedForm.reset();
+      await expect.poll(() => readLabel(forwarded)).toBe('All');
+      expect(new realm.FormData(forwardedForm).get('forwarded')).toBe('');
     } finally {
       frame.remove();
     }
