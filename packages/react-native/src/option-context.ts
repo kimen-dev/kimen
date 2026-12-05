@@ -37,7 +37,10 @@ export function optionContent({ children, value, label, accessibilityLabel }: Ki
   const content = displayedContent(children);
   const present = content.some((node) => typeof node !== 'string' || node.trim() !== '');
   const visible = inlineLabel(content, true).trim();
-  const display = label ?? (visible || (present ? '' : (value ?? '')));
+  const hasCaption =
+    present &&
+    (visible !== '' || label !== undefined || accessibilityLabel !== undefined || !value);
+  const display = label ?? (visible || (hasCaption ? '' : (value ?? '')));
   const name = resolveAccessibleName({
     accessibilityLabel,
     label,
@@ -47,7 +50,7 @@ export function optionContent({ children, value, label, accessibilityLabel }: Ki
   return {
     label: name,
     display,
-    children: present ? content : display,
+    children: hasCaption ? content : display,
     hideCaption: name === undefined && visible !== '',
   };
 }
