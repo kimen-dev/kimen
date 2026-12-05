@@ -966,6 +966,16 @@ const CONSUMER_MCP_APPS_ROUND_TWO_SHARED_DELTAS = {
   mcpServer: { raw: 1174 },
 };
 
+// Spec 312 round 3 keeps per-write policy checks alongside whole-node validation.
+// Only exceeded caps are raised to the bundled-zlib measurement plus 64 B.
+const CONSUMER_MCP_APPS_ROUND_THREE_SHARED_DELTAS = {
+  genuiHost: { raw: 162 },
+  mcpApps: { raw: 386, gzip: 136 },
+  mcpAppsData: { raw: 406, brotli: 137 },
+  mcpAppsForm: { raw: 377, gzip: 88, brotli: 119 },
+  mcpServer: { raw: 703 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1038,6 +1048,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
     CONSUMER_MCP_APPS_SHARED_DELTAS,
     CONSUMER_MCP_APPS_ROUND_TWO_SHARED_DELTAS,
+    CONSUMER_MCP_APPS_ROUND_THREE_SHARED_DELTAS,
     STENCIL_4456_RUNTIME_SHARED_DELTAS,
     STENCIL_4456_CONTROL_STATE_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
