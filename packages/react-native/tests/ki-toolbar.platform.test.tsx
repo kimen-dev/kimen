@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { Text } from 'react-native';
 import { KiToolbar } from '@kimen/react-native/ki-toolbar';
 import { toolbarWidths, toolbars } from './navigation-workflows-support.js';
-import { action } from './overlay-support.js';
+import { action, first, hosts } from './overlay-support.js';
 
 const menuNames = () =>
   screen.getAllByRole('menuitem').map((item) => item.props.accessibilityLabel);
@@ -32,7 +32,7 @@ it('S1 sends statically named trailing actions to More actions in authored order
   expect(italicize).toHaveBeenCalledTimes(1);
 });
 
-it('S1 keeps a composed action named and reachable in the horizontal toolbar at 118 dp', async () => {
+it('S1 moves a composed action to More actions and keeps its latest callback', async () => {
   function ActionLabel() {
     return <Text>Italicize</Text>;
   }
@@ -49,13 +49,17 @@ it('S1 keeps a composed action named and reachable in the horizontal toolbar at 
   const view = await toolbars.renderOverlay(toolbar('Formatting'));
   await toolbarWidths(118, [44, 120, 44]);
   const strip = screen.getByTestId('kimen-toolbar-scroll');
-  expect(strip.props.horizontal).toBe(true);
-  expect(within(strip).getByRole('button', { name: 'Italicize' })).toBeEnabled();
+  const measuredLabel = first(
+    hosts('Text').filter((node) => typeof node.props.onTextLayout === 'function'),
+  );
+  await fireEvent(measuredLabel, 'textLayout', {
+    nativeEvent: { lines: [{ text: 'Italicize' }] },
+  });
+  expect(within(strip).queryByRole('button', { name: 'Italicize' })).toBeNull();
   await fireEvent.press(action('More actions'));
-  expect(menuNames()).toEqual(['Insert link']);
-  await fireEvent.press(action('Close'));
+  expect(menuNames()).toEqual(['Italicize', 'Insert link']);
   await view.rerender(toolbars.overlayTheme(toolbar('Text formatting')));
-  await fireEvent(action('Italicize'), 'accessibilityTap');
+  await fireEvent(screen.getByRole('menuitem', { name: 'Italicize' }), 'accessibilityTap');
   expect(italicize.mock.calls).toEqual([['Text formatting']]);
 });
 

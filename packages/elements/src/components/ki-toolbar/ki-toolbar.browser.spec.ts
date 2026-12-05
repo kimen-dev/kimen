@@ -364,6 +364,26 @@ it('S11: exposes the name and preserves the toggle’s pressed state and Space a
   await expectAccessible(fixture);
 });
 
+it('S11: a composed toggle stays named and operable after the toolbar wraps', async () => {
+  fixture.style.inlineSize = '132px';
+  await mount(
+    '',
+    '<button type="button" style="min-inline-size: 80px">Bold</button>' +
+      '<button type="button" aria-pressed="false" style="min-inline-size: 80px">' +
+      '<span>Italicize</span></button>',
+  );
+  const italicize = rendered('Italicize');
+  italicize.addEventListener('click', () => { italicize.setAttribute('aria-pressed', 'true'); });
+  expect(italicize.getBoundingClientRect().top).toBeGreaterThan(
+    rendered('Bold').getBoundingClientRect().top,
+  );
+  italicize.focus();
+  await userEvent.keyboard(' ');
+  await expect
+    .element(page.getByRole('button', { name: 'Italicize', pressed: true }))
+    .toBeVisible();
+});
+
 it('S12: uses an overridable vibrant color pair, background image and backdrop filter', async () => {
   const { toolbar, surface } = await mount('tone="vibrant"');
   toolbar.style.setProperty('--ki-toolbar-vibrant-bg', 'rgb(20, 30, 40)');
