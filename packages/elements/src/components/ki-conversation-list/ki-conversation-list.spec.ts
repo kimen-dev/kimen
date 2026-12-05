@@ -80,7 +80,7 @@ it('S8 recognizes HTTP destinations with valid authorities', () => {
     'https://[::22222]/help',
     'https://999.0.0.1/help',
     'https://:443/help',
-    'https://xn--a.example/help',
+    'https://xn--tešla.example/help',
   ]) {
     expect(conversationHref({ ...item, href }, true)).toBeUndefined();
   }

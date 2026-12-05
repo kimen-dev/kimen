@@ -317,6 +317,7 @@ export default tseslint.config(
     files: [
       'packages/react-native/tests/**/*.{ts,tsx}',
       'packages/react-native/scripts/fixtures/genui-ten-tags.ts',
+      'packages/react-native/scripts/idna-bundle.spec.mjs',
     ],
     rules: {
       '@nx/enforce-module-boundaries': [

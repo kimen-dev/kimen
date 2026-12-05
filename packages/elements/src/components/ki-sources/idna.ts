@@ -1,4 +1,10 @@
-import { mappingData, propertyData, replacementData } from './idna-data.generated.js';
+import {
+  combiningClassData,
+  decompositionData,
+  mappingData,
+  propertyData,
+  replacementData,
+} from './idna-data.generated.js';
 
 const punycodeDigits = 'abcdefghijklmnopqrstuvwxyz0123456789';
 const basicCodePointLimit = 0x80;
@@ -91,32 +97,39 @@ function decodeLabel(input: string): string | undefined {
 
 const packedDigits = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 const nonAscii = /\P{ASCII}/u;
-const forbiddenDomain = /[\p{Cc} #%/:<>?@[\\\]^|]/u;
 
 interface RangeTable {
   ends: number[];
   values: number[];
 }
 
-function decodeRanges(input: string): RangeTable {
-  const ends = [];
+function unpack(input: string): number[] {
   const values = [];
-  let end = 0;
-  let cursor = 0;
-  function readNumber() {
-    let value = 0;
-    let shift = 0;
-    for (;;) {
-      const digit = packedDigits.indexOf(input.charAt(cursor++));
-      value |= (digit & 31) << shift;
-      if (digit < 32) return value;
+  let value = 0;
+  let shift = 0;
+  for (const char of input) {
+    const digit = packedDigits.indexOf(char);
+    value |= (digit & 31) << shift;
+    if (digit < 32) {
+      values.push(value);
+      value = 0;
+      shift = 0;
+    } else {
       shift += 5;
     }
   }
-  while (cursor < input.length) {
-    end += 1 + readNumber();
+  return values;
+}
+
+function decodeRanges(input: string): RangeTable {
+  const packed = unpack(input);
+  const ends = [];
+  const values = [];
+  let end = 0;
+  for (let cursor = 0; cursor < packed.length; cursor += 2) {
+    end += 1 + (packed[cursor] ?? 0);
     ends.push(end);
-    values.push(readNumber());
+    values.push(packed[cursor + 1] ?? 0);
   }
   return { ends, values };
 }
@@ -132,33 +145,135 @@ function propertyAt({ ends, values }: RangeTable, point: number): number {
   return values[start] ?? 0;
 }
 
-let mappings: RangeTable | undefined;
-let properties: RangeTable | undefined;
-let replacements: string[] | undefined;
+const combiningClasses = decodeRanges(combiningClassData);
+const decompositions = new Map<number, readonly number[]>();
+const compositions = new Map<number, number>();
+const codePointCount = 0x110000;
+const hangulBase = 0xac00;
+const leadingBase = 0x1100;
+const vowelBase = 0x1161;
+const trailingBase = 0x11a7;
+const leadingCount = 19;
+const vowelCount = 21;
+const trailingCount = 28;
+const syllablesPerLeading = vowelCount * trailingCount;
+const hangulCount = leadingCount * syllablesPerLeading;
 
-function mapDomain(input: string, table: RangeTable): string | undefined {
+function readDecompositions(): void {
+  const packed = unpack(decompositionData);
+  let point = 0;
+  for (let cursor = 0; cursor < packed.length; cursor += 3) {
+    point += packed[cursor] ?? 0;
+    const taggedFirst = packed[cursor + 1] ?? 0;
+    const first = taggedFirst >>> 1;
+    const second = packed[cursor + 2] ?? 0;
+    decompositions.set(point, second ? [first, second] : [first]);
+    if (taggedFirst & 1) compositions.set(first * codePointCount + second, point);
+  }
+}
+
+function decompose(point: number, output: number[]): void {
+  const syllable = point - hangulBase;
+  if (syllable >= 0 && syllable < hangulCount) {
+    output.push(
+      leadingBase + Math.floor(syllable / syllablesPerLeading),
+      vowelBase + (Math.floor(syllable / trailingCount) % vowelCount),
+    );
+    const trailing = syllable % trailingCount;
+    if (trailing) output.push(trailingBase + trailing);
+    return;
+  }
+  const parts = decompositions.get(point);
+  if (!parts) {
+    output.push(point);
+    return;
+  }
+  for (const part of parts) decompose(part, output);
+}
+
+function compose(first: number, second: number): number | undefined {
+  const leading = first - leadingBase;
+  const vowel = second - vowelBase;
+  if (leading >= 0 && leading < leadingCount && vowel >= 0 && vowel < vowelCount) {
+    return hangulBase + (leading * vowelCount + vowel) * trailingCount;
+  }
+  const syllable = first - hangulBase;
+  const trailing = second - trailingBase;
+  if (
+    syllable >= 0 &&
+    syllable < hangulCount &&
+    syllable % trailingCount === 0 &&
+    trailing > 0 &&
+    trailing < trailingCount
+  ) {
+    return first + trailing;
+  }
+  return compositions.get(first * codePointCount + second);
+}
+
+/** UAX #15 canonical decomposition, stable reordering, and blocked composition. */
+function normalizeNfc(input: string): string {
+  const points: number[] = [];
+  for (const char of input) decompose(char.codePointAt(0) ?? 0, points);
+
+  const ordered: number[] = [];
+  let marks: { point: number; ccc: number }[] = [];
+  for (const point of points) {
+    const ccc = propertyAt(combiningClasses, point);
+    if (ccc) {
+      marks.push({ point, ccc });
+      continue;
+    }
+    for (const mark of marks.sort((a, b) => a.ccc - b.ccc)) ordered.push(mark.point);
+    marks = [];
+    ordered.push(point);
+  }
+  for (const mark of marks.sort((a, b) => a.ccc - b.ccc)) ordered.push(mark.point);
+
+  const composed: number[] = [];
+  let starterIndex = -1;
+  let previousClass = 0;
+  for (const point of ordered) {
+    const ccc = propertyAt(combiningClasses, point);
+    const starter = composed[starterIndex];
+    if (starter !== undefined && (previousClass === 0 || previousClass < ccc)) {
+      const pair = compose(starter, point);
+      if (pair !== undefined) {
+        composed[starterIndex] = pair;
+        continue;
+      }
+    }
+    if (ccc === 0) starterIndex = composed.length;
+    previousClass = ccc;
+    composed.push(point);
+  }
+  return composed.map((point) => String.fromCodePoint(point)).join('');
+}
+
+readDecompositions();
+const mappings = decodeRanges(mappingData);
+const properties = decodeRanges(propertyData);
+const replacements = replacementData.split('\0');
+
+function mapDomain(input: string): string | undefined {
   let mapped = '';
   for (const char of input) {
     const point = char.codePointAt(0) ?? 0;
-    const action = propertyAt(table, point);
+    const action = propertyAt(mappings, point);
     if (action === 0) return undefined;
     if (action === 1) mapped += char;
-    else if (action === 3) {
-      // The generator verifies this expansion against the pinned IDNA table.
-      mapped += char.normalize('NFKC').replaceAll(/[A-Z]/gu, (letter) => letter.toLowerCase());
-    } else if (action & 1) {
-      replacements ??= replacementData.split('\0');
-      const replacement = replacements[(action - 5) >>> 1];
-      if (replacement === undefined) return undefined;
-      mapped += replacement;
-    } else if (action >= 4) {
+    else if (action & 1) {
       // The table stores single-code-point mappings as signed deltas.
-      const offset = (action - 4) >>> 1;
+      const offset = (action - 3) >>> 1;
       const delta = offset & 1 ? -(offset + 1) / 2 : offset / 2;
       mapped += String.fromCodePoint(point + delta);
+    } else if (action >= 4) {
+      const replacement = replacements[(action - 4) >>> 1];
+      if (replacement === undefined) return undefined;
+      mapped += replacement;
     }
   }
-  return mapped.normalize('NFC');
+  return normalizeNfc(mapped);
 }
 
 const bidi = {
@@ -223,17 +338,8 @@ function validBidi(flags: readonly number[]): boolean {
 
 /** Nontransitional UTS #46 for HTTP(S) hosts, with ContextJ and RFC 5893 bidi checks. */
 export function domainToAscii(input: string): string | undefined {
-  const asciiInput = !nonAscii.test(input);
-  if (asciiInput) {
-    const ascii = input.toLowerCase();
-    if (!/(?:^|\.)xn--/u.test(ascii)) {
-      return forbiddenDomain.test(ascii) ? undefined : ascii;
-    }
-  }
-  const mapping = (mappings ??= decodeRanges(mappingData));
-  const types = (properties ??= decodeRanges(propertyData));
-  const domain = mapDomain(input, mapping);
-  if (!domain || forbiddenDomain.test(domain)) return undefined;
+  const domain = mapDomain(input);
+  if (!domain) return undefined;
 
   const asciiLabels = [];
   const bidiLabels = [];
@@ -241,27 +347,21 @@ export function domainToAscii(input: string): string | undefined {
   for (const label of domain.split('.')) {
     const encoded = label.startsWith('xn--');
     if (encoded && nonAscii.test(label)) return undefined;
-    // The URL parsers preserve a leading delimiter on an otherwise valid
-    // ASCII A-label. For validation only, strip it when it has no basic text.
-    const ace =
-      asciiInput && label.startsWith('xn---') && label.lastIndexOf('-') === 4
-        ? label.slice(5)
-        : label.slice(4);
-    const unicode = encoded ? decodeLabel(ace) : label;
+    const unicode = encoded ? decodeLabel(label.slice(4)) : label;
     if (unicode === undefined) return undefined;
     if (
       encoded &&
       (!nonAscii.test(unicode) ||
         unicode.includes('.') ||
-        unicode.normalize('NFC') !== unicode ||
+        normalizeNfc(unicode) !== unicode ||
         unicode.startsWith('xn--') ||
-        encodeLabel(unicode) !== `xn--${ace}`)
+        encodeLabel(unicode) !== label)
     )
       return undefined;
 
     const points = Array.from(unicode, (char) => char.codePointAt(0) ?? 0);
-    if (encoded && points.some((point) => propertyAt(mapping, point) !== 1)) return undefined;
-    const flags = points.map((point) => propertyAt(types, point));
+    if (encoded && points.some((point) => propertyAt(mappings, point) !== 1)) return undefined;
+    const flags = points.map((point) => propertyAt(properties, point));
     if ((flags[0] ?? 0) & mark || !validJoiners(points, flags)) return undefined;
     if (
       flags.some((flag) => {

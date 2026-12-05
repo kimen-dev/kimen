@@ -5,7 +5,10 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Linking } from 'react-native';
 import { renderThemed, styles, themed } from './support.js';
-import { malformedSourceURLs } from './source-url-fixtures.js';
+import {
+  invalidJoinerHost,
+  networkPathSource,
+} from '../../elements/browser-tests/fixtures/idna-hosts.js';
 import { KiSources } from '@kimen/react-native/ki-sources';
 import { KiSource } from '@kimen/react-native/ki-source';
 
@@ -21,19 +24,18 @@ const tags = [
 ] as const;
 const options = { groups: themeGroups('onmars', ...tags) };
 
-it('S4 omits malformed A-labels from the links and source count', async () => {
+it.each([
+  ['network-path', networkPathSource],
+  ['invalid ContextJ', `https://${invalidJoinerHost}/`],
+])('S4 omits a %s source from both links and count', async (_label, href) => {
   await renderThemed(
     <KiSources open>
-      {malformedSourceURLs.map(([href]) => (
-        <KiSource key={href} href={href} sourceTitle="Malformed" />
-      ))}
-      <KiSource href="https://xn--bcher-kva.round4.test/" sourceTitle="Valid source" />
+      <KiSource href={href} sourceTitle="Rejected source" />
+      <KiSource href="https://0.xn--4db.example/" sourceTitle="Valid source" />
     </KiSources>,
     options,
   );
-  expect(screen.getAllByRole('link').map(({ props }) => props.accessibilityLabel)).toEqual([
-    'Valid source',
-  ]);
+  expect(screen.getAllByRole('link')).toEqual([screen.getByRole('link', { name: 'Valid source' })]);
   expect(screen.getByRole('button', { name: '1 source' })).toBeOnTheScreen();
 });
 

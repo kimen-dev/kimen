@@ -39,24 +39,22 @@ static int properties(UChar32 point) {
   return bidi_class(point) | (joining_type(point) << 3) | (mark << 6) | (virama << 7);
 }
 
-/* NFC/NFKC mappings are stable for characters assigned in the oldest ICU
- * used by the native baseline. Fold ASCII here so compatibility forms of A-Z
- * need no stored mapping, without depending on the runtime's case tables. */
-static int can_use_nfkc(const UNormalizer2 *nfkc, UChar32 point,
-                       const UChar *input, int32_t input_length,
-                       const UChar *mapped, int32_t mapped_length) {
-  UVersionInfo age;
-  u_charAge(point, age);
-  if (age[0] > 8) return 0;
-  UChar compatibility[64];
-  UErrorCode status = U_ZERO_ERROR;
-  int32_t length = unorm2_normalize(nfkc, input, input_length, compatibility, 64, &status);
-  if (U_FAILURE(status) || length != mapped_length) return 0;
-  for (int32_t i = 0; i < length; i++) {
-    UChar unit = compatibility[i];
-    if (unit >= 'A' && unit <= 'Z') unit += 'a' - 'A';
-    if (unit != mapped[i]) return 0;
-  }
+/* Hangul decomposition and composition follow the algorithm in UAX #15. */
+static int normalization_row(const UNormalizer2 *nfc, UChar32 point,
+                             UErrorCode *status) {
+  const int ccc = u_getCombiningClass(point);
+  UChar raw[4];
+  int32_t length = (point >= 0xac00 && point <= 0xd7a3) ? -1 :
+    unorm2_getRawDecomposition(nfc, point, raw, 4, status);
+  if (U_FAILURE(*status)) return 0;
+  if (!ccc && length < 0) return 1;
+  UChar32 first = 0, second = 0;
+  int32_t index = 0;
+  if (index < length) U16_NEXT(raw, index, length, first);
+  if (index < length) U16_NEXT(raw, index, length, second);
+  if (index < length) return 0;
+  const int composes = second && unorm2_composePair(nfc, first, second) == point;
+  printf("N %d %d %d %d %d\n", point, ccc, first, second, composes);
   return 1;
 }
 
@@ -69,10 +67,11 @@ int main(void) {
   }
   UErrorCode status = U_ZERO_ERROR;
   const UNormalizer2 *mapping = unorm2_getInstance(NULL, "uts46", UNORM2_COMPOSE, &status);
-  const UNormalizer2 *nfkc = unorm2_getNFKCInstance(&status);
+  const UNormalizer2 *nfc = unorm2_getNFCInstance(&status);
   if (U_FAILURE(status)) return 1;
   for (UChar32 point = 0; point <= 0x10ffff; point++) {
     if (point >= 0xd800 && point <= 0xdfff) continue;
+    if (!normalization_row(nfc, point, &status)) return 1;
     UChar input[2];
     int32_t input_length = 0;
     U16_APPEND_UNSAFE(input, input_length, point);
@@ -84,8 +83,7 @@ int main(void) {
       if (output[i] == 0xfffd) valid = 0;
     }
     if (!valid) continue;
-    printf("%d %d %d", point, properties(point),
-           can_use_nfkc(nfkc, point, input, input_length, output, length));
+    printf("%d %d", point, properties(point));
     for (int32_t i = 0; i < length;) {
       UChar32 mapped;
       U16_NEXT(output, i, length, mapped);

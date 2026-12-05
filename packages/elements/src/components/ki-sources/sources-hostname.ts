@@ -1,5 +1,7 @@
 import { domainToAscii } from './idna.js';
 
+const forbiddenDomain = /[\p{Cc} #%/:<>?@[\\\]^|]/u;
+
 export function cleanUrlInput(value: string): string {
   return value.replaceAll(
     /^(?:(?![\u007f-\u009f])[\p{Cc} ])+|(?:(?![\u007f-\u009f])[\p{Cc} ])+$|[\t\r\n]/gu,
@@ -167,6 +169,7 @@ export function domainHostname(host: string): string | undefined {
   } catch {
     return undefined;
   }
-  const ascii = domainToAscii(decoded);
-  return ascii ? ipv4OrDomain(ascii) : undefined;
+  // WHATWG's non-strict domain parser keeps all ASCII labels, including A-labels.
+  const ascii = /\P{ASCII}/u.test(decoded) ? domainToAscii(decoded) : decoded.toLowerCase();
+  return ascii && !forbiddenDomain.test(ascii) ? ipv4OrDomain(ascii) : undefined;
 }

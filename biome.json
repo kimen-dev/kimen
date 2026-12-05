@@ -47,6 +47,7 @@
       "!packages/animation/browser-tests/fixtures/references/**/captured/*.json",
       "!packages/elements/generated/**",
       "!packages/elements/vendor/lucide-1.63.0.json",
+      "!packages/elements/browser-tests/fixtures/wpt/*.json",
       "!packages/catalog/src/generated/**",
       "!packages/emitter/src/generated/prop-guidance.ts",
       "!packages/adapter-a2ui/generated/**",

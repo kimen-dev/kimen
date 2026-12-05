@@ -209,7 +209,7 @@ host-owned trigger controls the overlay.
 | S1 | Not applicable | Citation markers and citation-driven ordering belong to phase B. |
 | S2 | Applies | Both links show their canonical hostnames and any supplied snippets. The displayed hostname and the dispatched absolute URL come from the same parse. |
 | S3 | Not applicable | Citation hover belongs to phase B. |
-| S4 | Applies | The list omits disallowed destinations, including invalid international hostnames, from both the rendered links and the count. Citation rendering belongs to phase B. |
+| S4 | Adapted | The list omits disallowed destinations, including invalid international hostnames, from both the links and the count. It also omits network-path references such as `//protocol.relative.invalid` because native has no document base (spec 277). Citation rendering belongs to phase B. |
 | S5 | Not applicable | Streamed citation numbering belongs to phase B. |
 | S6 | Not applicable | Citation numbering belongs to phase B. |
 | S15 | Not applicable | Guarded native citation resolution is future catalog work. |
@@ -241,7 +241,7 @@ host-owned trigger controls the overlay.
 | S1 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S2 | Applies | One parse supplies the canonical hostname displayed on the card and the serialized absolute URL sent to Linking. The hostname excludes user information and ports. |
 | S3 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
-| S4 | Applies | Disallowed destinations produce no source card or link. HTTP(S) hosts use nontransitional UTS #46 with bidirectional and contextual joiner checks. |
+| S4 | Adapted | Disallowed destinations produce no source card or link. HTTP(S) hosts follow WHATWG URL, with Unicode 17 for non-ASCII domains. A network-path reference such as `//protocol.relative.invalid` has no native document base and produces no card (spec 277). |
 | S5 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S6 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S15 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |

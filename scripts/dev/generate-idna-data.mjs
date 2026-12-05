@@ -67,29 +67,40 @@ function extractData() {
 const mapping = runs();
 const properties = runs();
 const replacements = new Map();
+const combiningClasses = runs();
+let previousDecomposition = 0;
+let decompositions = '';
 for (const line of extractData().trimEnd().split('\n')) {
-  const [point, flags, compatibility, ...output] = line.split(' ').map(Number);
+  if (line.startsWith('N ')) {
+    const [point, ccc, first, second, composes] = line.slice(2).split(' ').map(Number);
+    if (ccc) combiningClasses.add(point, ccc);
+    if (first) {
+      decompositions +=
+        pack(point - previousDecomposition) + pack(first * 2 + composes) + pack(second);
+      previousDecomposition = point;
+    }
+    continue;
+  }
+  const [point, flags, ...output] = line.split(' ').map(Number);
   if (output.length === 0) {
     mapping.add(point, 2);
   } else if (output.length === 1 && output[0] === point) {
     mapping.add(point, 1);
-  } else if (compatibility) {
-    mapping.add(point, 3);
   } else if (output.length === 1) {
     const delta = output[0] - point;
     const unsigned = delta >= 0 ? 2 * delta : -2 * delta - 1;
-    mapping.add(point, 4 + 2 * unsigned);
+    mapping.add(point, 3 + 2 * unsigned);
   } else {
     const replacement = String.fromCodePoint(...output);
     if (!replacements.has(replacement)) replacements.set(replacement, replacements.size);
-    mapping.add(point, 5 + 2 * replacements.get(replacement));
+    mapping.add(point, 4 + 2 * replacements.get(replacement));
   }
   properties.add(point, flags);
 }
 
+// Explicit string types keep table contents out of emitted declarations.
 function packedExport(name, value) {
-  // A literal lets consumers that only need the scheme check drop the table.
-  return `export const ${name} =\n  '${value}';\n`;
+  return `export const ${name} =\n  '${value}' as string;\n`;
 }
 
 const data =
@@ -97,9 +108,11 @@ const data =
   '// See the Unicode License in packages/react-native/NOTICE.\n' +
   packedExport('mappingData', mapping.finish()) +
   packedExport('propertyData', properties.finish()) +
+  packedExport('combiningClassData', combiningClasses.finish()) +
+  packedExport('decompositionData', decompositions) +
   `export const replacementData =\n  '${[...replacements.keys()]
     .map((replacement) => JSON.stringify(replacement).slice(1, -1).replaceAll("'", "\\'"))
-    .join('\\u0000')}';\n`;
+    .join('\\u0000')}' as string;\n`;
 
 if (process.argv.includes('--check')) {
   if (readFileSync(destination, 'utf8') !== data) {
