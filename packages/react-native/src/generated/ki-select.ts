@@ -106,10 +106,7 @@ export interface KiSelectProps {
    */
   size?: "lg" | "md" | "sm" | "xl" | "xs";
   /**
-   * Live projection of the selected option value, or `""` when unselected.
-   * An equal write preserves the selected option.
-   * Otherwise the first matching `ki-option` is selected silently.
-   * The attribute declares the initial and reset value.
+   * Controlled selection, like TextInput. Update it in onChange to accept a choice. Omit value to release control and let the picker manage its selection. An explicit empty string selects an empty-valued option when one is available.
    *
    * @defaultValue ''
    */

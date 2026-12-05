@@ -42,3 +42,25 @@ it('documents cached form order after an idle move in the guide and the S1 matri
     expect.soft(text).toContain('field or container layout schedules a refresh');
   }
 });
+
+it('S34 generates controlled Select value guidance for each platform', () => {
+  const nativeSource = readFileSync(
+    new URL('../src/generated/ki-select.ts', import.meta.url),
+    'utf8',
+  );
+  const nativeDoc = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s+value\?: string;/u.exec(nativeSource)?.[1];
+  expect(nativeDoc).toContain('Controlled selection, like TextInput');
+  expect(nativeDoc).toContain('Update it in onChange to accept a choice');
+  expect(nativeDoc).toContain('Omit value to release control');
+  expect(nativeDoc).toContain('An explicit empty string selects an empty-valued option');
+  expect(nativeDoc).not.toMatch(/\battribute\b|\breset\b/iu);
+
+  const webSource = readFileSync(
+    new URL('../../elements/generated/docs.json', import.meta.url),
+    'utf8',
+  );
+  const select = JSON.parse(webSource).components.find(({ tag }) => tag === 'ki-select');
+  expect(select.props.find(({ name }) => name === 'value').docs).toContain(
+    'initial and reset value',
+  );
+});

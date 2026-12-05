@@ -6243,6 +6243,12 @@
         "spec": "005-ki-select"
       }
     ],
+    "memberGuidance": {
+      "prop:value": {
+        "text": "Controlled selection, like TextInput. Update it in onChange to accept a choice. Omit value to release control and let the picker manage its selection. An explicit empty string selects an empty-valued option when one is available.",
+        "reason": "Native selection follows a controlled React prop and has no HTML form attributes."
+      }
+    },
     "trackOmissions": {
       "value": "An explicit empty value can identify an authored empty option. An omitted value opens with no selection."
     },
