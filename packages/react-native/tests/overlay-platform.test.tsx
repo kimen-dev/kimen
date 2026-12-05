@@ -28,6 +28,7 @@ import {
   hosts,
   layout,
   measureFrames,
+  measurePanel,
   modal,
   modalContainer,
   queuedSpeech,
@@ -254,6 +255,8 @@ it.each([
       paddingStart: inline,
       paddingEnd: inline,
     });
+    await reportSystemInsets(width, height, { top: 0, bottom: 0, start: 0, end: 0 });
+    expect(styles(area).paddingBottom).toBe(34);
     await reportSystemInsets(width, height, { top: 21, bottom: 28, start: 5, end: 9 });
     expect(styles(area)).toMatchObject({
       paddingTop: 21,
@@ -290,9 +293,10 @@ it('S9 refreshes conservative iOS clearance on rotation and accepts a zero layou
     });
     await reportSystemInsets(600, 320, unpadded);
     expect(styles(area)).toMatchObject({ paddingTop: 64, paddingBottom: 34 });
-    expect(
-      screen.getByTestId('kimen-system-inset-content', { includeHiddenElements: true }),
-    ).not.toBe(initialProbe);
+    expect(screen.getByTestId('kimen-system-inset-content', { includeHiddenElements: true })).toBe(
+      initialProbe,
+    );
+    measurePanel(0, 0, 600, 320);
     await reportSystemInsets(600, 320, unpadded);
     expect(styles(area)).toMatchObject({
       paddingTop: 0,

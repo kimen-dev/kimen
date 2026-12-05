@@ -80,8 +80,8 @@ Feature: Native overlay primitives
   Scenario: An iOS drawer reserves clearance before its first safe-area measurement
     Given an iOS window without application insets
     When a bottom drawer opens before the system measurement is ready
-    Then it keeps conservative clearance through the first zero layout report
-    And it applies nonzero system padding or a confirmed zero measurement
+    Then it keeps conservative clearance through unconfirmed zero layout reports
+    And it applies nonzero system padding or zero measured after native safe-area layout
 
   # S13
   Scenario: An open Android modal keeps its window when host insets change

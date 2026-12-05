@@ -66,7 +66,7 @@ overlay content stays mounted when the inset source changes. On iOS, the first
 frame without a host snapshot reserves 64 dp at the top, 34 dp at the bottom,
 and 64 dp at each inline edge in landscape. A window size change refreshes
 that estimate until the current core probe reports nonzero padding or
-confirms zero on a second native layout. [UIKit safe area layout guide](https://developer.apple.com/documentation/uikit/uiview/safearealayoutguide)
+measures zero after the native SafeAreaView reports layout. [UIKit safe area layout guide](https://developer.apple.com/documentation/uikit/uiview/safearealayoutguide)
 
 On Android, a modal mounted with host insets requests edge-to-edge presentation.
 The modal keeps its initial window mode when the host updates the snapshot.
