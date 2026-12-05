@@ -1,6 +1,7 @@
 import '../../../icons/chevron-down.js';
 
-import { Component, Element, Prop, State, Watch, h } from '@stencil/core';
+import { Build, Component, Element, Prop, State, Watch, h } from '@stencil/core';
+import { initialDisclosureOpen } from '../../utils/ssr-disclosure';
 import { formatSourceLabel } from './sources-model';
 import { connectSources, type NumberedSource, sameSource } from './sources-scope';
 
@@ -110,8 +111,9 @@ export class KiSources {
   // Only a new element takes the property; a later render never rewrites a
   // native toggle with a stale value.
   private adoptDisclosure = (details?: HTMLElement): void => {
-    if (details instanceof HTMLDetailsElement && details !== this.disclosure) {
+    if (Build.isBrowser && details instanceof HTMLDetailsElement && details !== this.disclosure) {
       this.disclosure = details;
+      this.open = initialDisclosureOpen(details, this.open);
       details.open = this.open;
     }
   };
@@ -173,6 +175,7 @@ export class KiSources {
       <details
         key="disclosure"
         part="disclosure"
+        {...(!Build.isBrowser && { open: this.open, 'data-ki-ssr-open': String(this.open) })}
         hidden={count === 0}
         onToggle={this.onToggle}
         ref={this.adoptDisclosure}

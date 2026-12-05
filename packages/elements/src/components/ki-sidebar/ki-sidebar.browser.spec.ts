@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import sidebarDemos from './docs/site.mdx?raw';
 
 const fixture = document.createElement('main');
 const style = document.createElement('style');
@@ -217,3 +218,12 @@ it.each(['expanded', 'rail'])(
     }
   },
 );
+
+it('starts the demo footer button name with its visible initials', async () => {
+  const demo = /<Demo code=\{`(<ki-sidebar [\s\S]*?<\/ki-sidebar>)`\}/u.exec(sidebarDemos)?.[1];
+  if (!demo) throw new Error('Expected the expanded sidebar demo');
+  fixture.innerHTML = demo;
+  const label = fixture.querySelector('ki-button[slot="footer"]')?.textContent.trim();
+  expect(label).toBe('AG');
+  await expect.element(page.getByRole('button', { name: /^AG\b/u })).toBeVisible();
+});

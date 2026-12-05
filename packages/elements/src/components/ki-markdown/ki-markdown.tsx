@@ -1,4 +1,5 @@
 import { Component, Element, h, Prop, State, type VNode } from '@stencil/core';
+import { authoredText } from '../../utils/authored-text';
 import { MARKDOWN_ORIGINS_ATTRIBUTE } from '../../utils/url-scheme';
 import {
   decodeMarkdownText,
@@ -63,9 +64,7 @@ export class KiMarkdown {
   }
 
   private readonly readLightText = (): void => {
-    this.lightText = Array.from(this.host.childNodes, (node) =>
-      node.nodeType === Node.TEXT_NODE ? node.textContent : null,
-    ).join('');
+    this.lightText = Array.from(this.host.childNodes, authoredText).join('');
   };
 
   private inline(

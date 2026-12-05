@@ -1,9 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { selectScheme } from './theme-stylesheet.mjs';
+import { themeRegistry } from '../style-dictionary.config.mjs';
+
 const MIN_RATIO = 4.5;
 // WCAG 1.4.11: a non-text UI graphic needs only 3:1, not the 4.5:1 text bar.
 const NON_TEXT_MIN_RATIO = 3;
+const baseThemeName = (label) => label.split('+', 1)[0];
 // Components whose `-fg`/`-bg` cells paint a non-text control indicator (a
 // radio's ring and selected dot), NOT label text — the label uses semantic
 // --ki-text-* tokens, checked separately via CONTRAST_PAIRS. Holding these to
@@ -26,17 +30,13 @@ const NON_TEXT_RATING_INKS = new Set([
 // A theme is the default stylesheet plus, for an opt-in theme, the stylesheet of
 // its overrides loaded after it — exactly what a consumer page loads.
 const DEFAULT_STYLESHEET = new URL('../dist/css/tokens.css', import.meta.url);
-const THEMES = [
-  { name: 'onmars', stylesheets: [DEFAULT_STYLESHEET] },
-  {
-    name: 'material3',
-    stylesheets: [DEFAULT_STYLESHEET, new URL('../dist/css/tokens.material3.css', import.meta.url)],
-  },
-  {
-    name: 'orbit',
-    stylesheets: [DEFAULT_STYLESHEET, new URL('../dist/css/tokens.orbit.css', import.meta.url)],
-  },
-];
+const THEMES = Object.keys(themeRegistry).map((name) => ({
+  name,
+  stylesheets:
+    name === 'onmars'
+      ? [DEFAULT_STYLESHEET]
+      : [DEFAULT_STYLESHEET, new URL(`../dist/css/tokens.${name}.css`, import.meta.url)],
+}));
 const CONTRAST_PAIRS = [
   { text: '--ki-text-high-em', surface: '--ki-surface-s0' },
   { text: '--ki-text-med-em', surface: '--ki-surface-s0' },
@@ -237,48 +237,6 @@ function foldModeValues(declarations) {
     );
   }
   return folded;
-}
-
-// Replace every `light-dark(a, b)` in a value with the branch of one scheme
-// (0 = light, 1 = dark). Parenthesis-aware: the branches are themselves
-// `var()` and `rgba()` calls, and a composite value can carry several.
-function selectScheme(value, branch) {
-  const opener = 'light-dark(';
-  const start = value.indexOf(opener);
-
-  if (start === -1) {
-    return value;
-  }
-
-  let depth = 1;
-  let comma = -1;
-  let end = start + opener.length;
-
-  for (; end < value.length; end += 1) {
-    if (value[end] === '(') {
-      depth += 1;
-    } else if (value[end] === ')') {
-      depth -= 1;
-      if (depth === 0) {
-        break;
-      }
-    } else if (value[end] === ',' && depth === 1 && comma === -1) {
-      comma = end;
-    }
-  }
-
-  if (depth !== 0 || comma === -1) {
-    throw new Error(`Malformed light-dark() in: ${value}`);
-  }
-
-  const selected =
-    branch === 0 ? value.slice(start + opener.length, comma) : value.slice(comma + 1, end);
-
-  return (
-    value.slice(0, start) +
-    selectScheme(selected.trim(), branch) +
-    selectScheme(value.slice(end + 1), branch)
-  );
 }
 
 // Every token is declared once and a scheme-dependent one carries both values
@@ -895,7 +853,7 @@ function sweepToneFamilies(theme, scheme, declarations) {
   // Calma intentionally uses an inverse neutral primary and keeps both
   // chromatic tones dark. Require that exact pairing in every dark mode.
   const requiredSplits = new Set(
-    theme.split('+', 1)[0] === 'onmars' && scheme === 'dark' ? ONMARS_DARK_PRIMARY_SPLITS : [],
+    baseThemeName(theme) === 'onmars' && scheme === 'dark' ? ONMARS_DARK_PRIMARY_SPLITS : [],
   );
 
   // The canary: ki-badge always comes in tones, so a zero-length derivation
@@ -1014,7 +972,7 @@ function sweepOverlayRamps(theme, scheme, declarations) {
 
     // The reference theme can explicitly turn off both washes to preserve its original paint.
     if (
-      theme.startsWith('material3') &&
+      baseThemeName(theme) === 'material3' &&
       [ramp.hover, ramp.active].every(
         (name) => declarations.get(name) === 'var(--ki-surface-transparent)',
       ) &&
@@ -1383,7 +1341,7 @@ function sweepChartMarks(theme, scheme, declarations) {
     'div-above',
   ]) {
     // Spec 180 documents the one printed/tabulated Material 3 light gold.
-    if (name === '5' && scheme === 'light' && theme.startsWith('material3')) continue;
+    if (name === '5' && scheme === 'light' && baseThemeName(theme) === 'material3') continue;
     const ratio = contrastRatio(mark(name), surface);
     if (ratio < NON_TEXT_MIN_RATIO)
       failures.push(

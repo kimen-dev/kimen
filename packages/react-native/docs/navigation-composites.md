@@ -60,3 +60,25 @@ Give every `KiTreeItem` a nonempty `itemKey` unique across the full tree. Use a 
 ```
 
 Use `selection="none"` for route-only rows, `single` for one selected row, and `multiple` for checked branches and their enabled descendants. The disclosure button handles touch and hardware activation. Screen readers can invoke the row’s separate expand, collapse and select actions. Each row exposes its level. An empty expanded lazy branch requests children once. Provide children or clear `lazy` to complete the request. The theme controls indentation, row gap and selection color.
+
+## Split actions and toggle tooltips
+
+In an attached `KiButtonGroup`, pass a `KiIconButton` or `KiButton` as
+`KiMenu.anchor`. The trigger inherits the group's size and the first button’s
+variant. The trigger exposes its expanded state and opens its own menu while
+the primary action keeps its own callback. Add the `ki-menu` and
+`ki-menu-item` token groups.
+
+```tsx
+<KiButtonGroup attached label="Saving">
+  <KiButton onClick={save}>Save</KiButton>
+  <KiMenu anchor={<KiIconButton label="More save options"><KiIcon name="ellipsis" /></KiIconButton>}
+    onKiSelect={selectSaveOption}>
+    <KiMenuItem value="copy">Save a copy</KiMenuItem>
+  </KiMenu>
+</KiButtonGroup>
+```
+
+Wrap a named icon toggle in `KiTooltip` and add the `ki-tooltip` token group.
+Hardware focus and a touch hold reveal the tooltip. Activating the toggle
+continues to change its checked state.

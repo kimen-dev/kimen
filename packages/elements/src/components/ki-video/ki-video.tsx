@@ -1,4 +1,4 @@
-import { Component, Element, h, Prop, State } from '@stencil/core';
+import { Build, Component, Element, h, Prop, State } from '@stencil/core';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
@@ -139,7 +139,7 @@ export class KiVideo {
     // wrote.
     holdOutOfTabOrder(media, this);
     this.held = media;
-    if (!media.paused) {
+    if (Build.isBrowser && !media.paused) {
       media.pause();
     }
   };

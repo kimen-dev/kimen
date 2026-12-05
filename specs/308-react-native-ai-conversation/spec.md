@@ -10,7 +10,7 @@ The conversation and message reuse [115-ki-conversation](../115-ki-conversation/
 | --- | --- | --- |
 | Core behavior | S3, S4 | |
 | Keyboard path | | The reused behavior contracts cover native activation and platform traversal. Hardware traversal is verified on device. |
-| Assistive-tech outcome | S1, S2 | |
+| Assistive-tech outcome | S1, S2, S5, S6 | |
 | Form participation | | The composer matrix traces text collection and reset through KiForm. |
 | Theming | | The reused behavior contracts cover theme overrides. |
 
@@ -45,6 +45,18 @@ Feature: Native conversation and composition
     When the host picker returns a 10-byte file and an 11-byte file
     Then only the 10-byte file is available to send
     And the composer reports that the 11-byte file exceeds the limit
+
+  # S5
+  Scenario: Reply completion announces localized Markdown task states
+    Given the host supplies localized labels for checked and unchecked Markdown tasks in a streaming reply
+    When the assistant reply completes
+    Then one announcement reads both tasks with their localized checked and unchecked labels
+
+  # S6
+  Scenario: A composed reply announces its host-supplied message
+    Given the host supplies an announcement for a streaming composed reply
+    When the assistant reply completes
+    Then the reader receives the supplied announcement once
 ```
 
 ## Native applicability
@@ -64,7 +76,7 @@ Feature: Native conversation and composition
 | S7 | Applies | Returning to the end resumes following. |
 | S8 | Adapted | Platform activation jumps and restores screen-reader focus to the transcript name. Hardware restoration belongs to the platform. |
 | S9 | Adapted | The named transcript scrollport carries the log role and contains independently traversable messages. Native accessibility does not expose the web log and article roles. On iOS a separate text entry preserves the name outside the ungrouped scrollport. Completed updates are announced politely, and the composer is a sibling. |
-| S10 | Adapted | The transcript queues the completed reply for screen readers even when its cell is offscreen. Each message renders its own streaming caret. |
+| S10 | Adapted | The transcript announces the declared reply source when completion is committed, including for offscreen replies. The host can supply the complete announcement or localize the generic reply notice. |
 | S11 | Not applicable | The message owns bubble tokens. |
 | S12 | Not applicable | The message owns logical avatar and bubble placement. |
 | S13 | Not applicable | The message owns caret presentation. |
@@ -74,6 +86,7 @@ Feature: Native conversation and composition
 | S17 | Adapted | Native scrolling animates until arrival without transferring hardware focus. |
 | S18 | Adapted | Reduced motion jumps immediately and requests screen-reader focus on the transcript name. |
 | S19 | Adapted | Native jump offset and shadow tokens set the floating placement. |
+| S20 | Not applicable | Message content is composed by the host. |
 
 ### ki-conversation-list
 
@@ -88,6 +101,9 @@ Feature: Native conversation and composition
 | S5 | Adapted | The native rename editor commits using its keyboard action or the named confirmation control. |
 | S6 | Adapted | The native confirmation sheet dispatches deletion once after approval. Android Back or Escape, or iOS Cancel or Accessibility Escape, dismisses. Screen-reader focus returns to a surviving control. |
 | S7 | Adapted | The generated history surface token paints the enclosure. |
+| S8 | Adapted | A typed destination gives the current Pressable a link role when the provider router handles the relative path or Linking opens HTTP(S). Relative rows without a router keep the open button and request. |
+| S9 | Adapted | Plain metadata uses the supporting typography and is included in the accessible row name, which remains available when VoiceOver hints are off. |
+| S10 | Not applicable | Native rows change role on the same focus target. This scenario covers replacement of the web control. |
 
 ### ki-message
 
@@ -96,7 +112,7 @@ Feature: Native conversation and composition
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | The user bubble trails, events center and assistant replies lead with their avatar. |
-| S2 | Adapted | The avatar, native text or authored native content and actions follow reading order. |
+| S2 | Adapted | The avatar, literal text or explicitly composed native content and actions follow reading order. |
 | S3 | Not applicable | The transcript owns follow behavior. |
 | S4 | Not applicable | The transcript owns follow behavior. |
 | S5 | Not applicable | The transcript owns scrollback. |
@@ -104,7 +120,7 @@ Feature: Native conversation and composition
 | S7 | Not applicable | The transcript owns scrollback. |
 | S8 | Not applicable | The transcript owns the jump action and its focus. |
 | S9 | Adapted | Each message exposes a passive author name and separates body and controls for traversal. |
-| S10 | Adapted | The caret disappears when streaming completes. The transcript announces the complete native text with its authored inline spacing and keeps the current focus. Opaque native content can supply explicit announcement text. |
+| S10 | Adapted | The caret disappears when streaming completes. The transcript announces declared text or direct Markdown source and keeps the current focus. Supply an announcement for custom content. Direct Markdown tasks use their localized state labels. |
 | S11 | Adapted | Native theme overrides paint the bubble. Browser backdrop filters are unavailable. |
 | S12 | Applies | The layout follows the logical reading direction. |
 | S13 | Adapted | The caret is static in native. |
@@ -114,6 +130,7 @@ Feature: Native conversation and composition
 | S17 | Not applicable | The transcript owns animated scrolling. |
 | S18 | Not applicable | The transcript owns reduced-motion scrolling. |
 | S19 | Not applicable | The transcript owns jump tokens. |
+| S20 | Adapted | As on the web, the host explicitly composes a Markdown child to supply the heading and approved link action. Ordinary slot text stays literal. |
 
 ### ki-message actions
 
@@ -160,7 +177,7 @@ Feature: Native conversation and composition
 | S19 | Adapted | Increased contrast keeps the editor enclosure focus ring discernible. |
 | S20 | Applies | Stop and writing status appear without animation. |
 | S21 | Adapted | Native editor focus paints the composer ring. |
-| S22 | Adapted | Wrapping content does not resize the composer in its containing row. |
+| S22 | Adapted | The composer fills available row width and retains its content height in a bounded column. Draft growth preserves the allocated width. |
 | S23 | Adapted | Native content height grows until the themed maximum before enabling internal scroll. |
 | S24 | Adapted | Native attachment, send and stop controls paint their own focus rings. |
 | S25 | Adapted | The onmars composer uses the shared large corner and minimum control height tokens. |

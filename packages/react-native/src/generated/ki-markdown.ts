@@ -42,6 +42,18 @@ export interface KiMarkdownProps {
    */
   allowedOrigins?: readonly string[];
   /**
+   * Localized state spoken for a checked Markdown task. Defaults to “Checked”.
+   *
+   * Native conversation completion announcements read the checked task state from this label.
+   */
+  taskCheckedLabel?: string;
+  /**
+   * Localized state spoken for an unchecked Markdown task. Defaults to “Unchecked”.
+   *
+   * Native conversation completion announcements read the unchecked task state from this label.
+   */
+  taskUncheckedLabel?: string;
+  /**
    * Application-owned clipboard write. Throw or reject to report a failed copy.
    *
    * Code samples use the host clipboard callback.

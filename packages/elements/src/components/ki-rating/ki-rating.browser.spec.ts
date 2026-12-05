@@ -1,14 +1,16 @@
 // @spec:120-ki-rating
+import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import '../../../icons/heart.js';
 
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, onTestFinished, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { paintContrast } from '../../../browser-tests/contracts';
 import { defineAllComponents } from '../../../browser-tests/all-components';
+import { reactGuideExample, recordGuideSubmissions } from '../../../browser-tests/doc-react-guide';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -535,46 +537,48 @@ it.each(['light', 'dark'])('S24 preserves the Material 3 palette in %s', async (
   }
 });
 
-it('S15 keeps filled and outlined glyphs distinct in forced colours', async (test) => {
-  const { shadow } = await mount(
-    '<ki-rating label="Usefulness" value="3"></ki-rating>',
-    'Usefulness',
-  );
-  const witness = document.createElement('span');
-  witness.style.backgroundColor = 'rgb(1, 2, 3)';
-  fixture.append(witness);
-  try {
-    await browserCommands.emulateForcedColors('active');
-    if (
-      !navigator.userAgent.includes('Chrome/') &&
-      getComputedStyle(witness).backgroundColor === 'rgb(1, 2, 3)'
-    ) {
-      test.skip('This engine does not apply an emulated forced palette');
-      return;
+if (browserCheckApplies('forced-colors')) {
+  it('S15 keeps filled and outlined glyphs distinct in forced colours', async (test) => {
+    const { shadow } = await mount(
+      '<ki-rating label="Usefulness" value="3"></ki-rating>',
+      'Usefulness',
+    );
+    const witness = document.createElement('span');
+    witness.style.backgroundColor = 'rgb(1, 2, 3)';
+    fixture.append(witness);
+    try {
+      await browserCommands.emulateForcedColors('active');
+      if (
+        !navigator.userAgent.includes('Chrome/') &&
+        getComputedStyle(witness).backgroundColor === 'rgb(1, 2, 3)'
+      ) {
+        test.skip('This engine does not apply an emulated forced palette');
+        return;
+      }
+      await expect.poll(() => getComputedStyle(witness).backgroundColor).not.toBe('rgb(1, 2, 3)');
+      expect(matchMedia('(forced-colors: active)').matches).toBe(true);
+      await expect.poll(() => filledCounts(shadow)).toEqual([1, 1, 1, 0, 0]);
+      const [filled, , , empty] = glyphs(shadow);
+      if (!filled || !empty) throw new Error('Expected a filled and empty glyph');
+      witness.style.backgroundColor = 'Canvas';
+      await expect
+        .poll(() => {
+          const canvas = getComputedStyle(witness).backgroundColor;
+          const selected = glyphPaint(filled).at(-1);
+          const unselected = glyphPaint(empty)[0];
+          return Math.min(
+            paintContrast(selected?.fill ?? 'transparent', canvas),
+            paintContrast(selected?.stroke ?? 'transparent', canvas),
+            paintContrast(unselected?.stroke ?? 'transparent', canvas),
+          );
+        })
+        .toBeGreaterThanOrEqual(3);
+      await expect.element(page.getByText('3 of 5', { exact: true })).toBeVisible();
+    } finally {
+      await browserCommands.emulateForcedColors(null);
     }
-    await expect.poll(() => getComputedStyle(witness).backgroundColor).not.toBe('rgb(1, 2, 3)');
-    expect(matchMedia('(forced-colors: active)').matches).toBe(true);
-    await expect.poll(() => filledCounts(shadow)).toEqual([1, 1, 1, 0, 0]);
-    const [filled, , , empty] = glyphs(shadow);
-    if (!filled || !empty) throw new Error('Expected a filled and empty glyph');
-    witness.style.backgroundColor = 'Canvas';
-    await expect
-      .poll(() => {
-        const canvas = getComputedStyle(witness).backgroundColor;
-        const selected = glyphPaint(filled).at(-1);
-        const unselected = glyphPaint(empty)[0];
-        return Math.min(
-          paintContrast(selected?.fill ?? 'transparent', canvas),
-          paintContrast(selected?.stroke ?? 'transparent', canvas),
-          paintContrast(unselected?.stroke ?? 'transparent', canvas),
-        );
-      })
-      .toBeGreaterThanOrEqual(3);
-    await expect.element(page.getByText('3 of 5', { exact: true })).toBeVisible();
-  } finally {
-    await browserCommands.emulateForcedColors(null);
-  }
-});
+  });
+}
 
 it('S16 applies the changed score without motion under reduced motion', async () => {
   await browserCommands.emulateReducedMotion('reduce');
@@ -592,4 +596,304 @@ it('S16 applies the changed score without motion under reduced motion', async ()
   } finally {
     await browserCommands.emulateReducedMotion(null);
   }
+});
+
+it('S25 holds checked state and form data through rejection and retry', async () => {
+  const { rating, shadow } = await mount(
+    '<form><ki-rating controlled name="quality" label="Usefulness" value="1" max="3"></ki-rating></form>',
+    'Usefulness',
+  );
+  const form = formFixture();
+  const events = changes(rating);
+  const proposals: { current: number; proposed: number }[] = [];
+  let respond: ((accepted: boolean) => void) | undefined;
+  rating.addEventListener('ki-activate', (event) => {
+    const { detail } = event as CustomEvent<{ current: number; proposed: number }>;
+    proposals.push(detail);
+    respond = (accepted) => {
+      if (accepted) rating.value = detail.proposed;
+    };
+    expect(new FormData(form).get('quality')).toBe('1');
+    expect(shadow.querySelector('input:checked')?.getAttribute('value')).toBe('1');
+  });
+  const held = async () => {
+    await expect.element(radio('1 star')).toBeChecked();
+    await expect.element(radio('2 stars')).not.toBeChecked();
+    expect(rating.value).toBe(1);
+    expect(new FormData(form).get('quality')).toBe('1');
+  };
+
+  (radio('1 star').element() as HTMLElement).focus();
+  await userEvent.keyboard('{ArrowLeft}');
+  expect(shadow.activeElement).toBe(radio('3 stars').element());
+  await held();
+  await expect.poll(() => proposals.length).toBe(1);
+  respond?.(false);
+  await held();
+
+  await radio('3 stars').click();
+  await held();
+  await expect.poll(() => proposals.length).toBe(2);
+  respond?.(true);
+  await expect.element(radio('3 stars')).toBeChecked();
+  expect(new FormData(form).get('quality')).toBe('3');
+
+  expect(proposals).toEqual([
+    { current: 1, proposed: 3 },
+    { current: 1, proposed: 3 },
+  ]);
+  expect(events).toEqual([]);
+});
+
+it.each(['scripted', 'trusted'])(
+  'S25 commits the radio and form value after a %s click',
+  async (kind) => {
+    const { rating, shadow } = await mount(
+      '<form><ki-rating controlled name="quality" label="Usefulness" value="1" max="3"></ki-rating></form>',
+      'Usefulness',
+    );
+    const form = formFixture();
+    const events = changes(rating);
+    const third = radio('3 stars').element() as HTMLInputElement;
+    const snapshot = () => [
+      shadow.querySelector<HTMLInputElement>('input:checked')?.value,
+      new FormData(form).get('quality'),
+    ];
+    const accepted = new Promise<ReturnType<typeof snapshot>>((resolve) => {
+      rating.addEventListener(
+        'ki-activate',
+        (event) => {
+          rating.value = (event as CustomEvent<{ proposed: number }>).detail.proposed;
+          resolve(snapshot());
+        },
+        { once: true },
+      );
+    });
+
+    if (kind === 'trusted') await userEvent.click(third);
+    else third.click();
+    expect(await accepted).toEqual(['3', '3']);
+    expect(snapshot()).toEqual(['3', '3']);
+    expect(events).toEqual([]);
+  },
+);
+
+it('S27 resets the committed radio and form value immediately and silently', async () => {
+  const { rating, shadow } = await mount(
+    '<form><ki-rating controlled name="quality" label="Usefulness" value="1" max="3"></ki-rating></form>',
+    'Usefulness',
+  );
+  const form = formFixture();
+  const events = changes(rating);
+  const activated = vi.fn();
+  rating.addEventListener('ki-activate', activated);
+  rating.value = 3;
+  await expect.element(radio('3 stars')).toBeChecked();
+
+  form.reset();
+
+  expect(shadow.querySelector<HTMLInputElement>('input:checked')?.value).toBe('1');
+  expect(new FormData(form).get('quality')).toBe('1');
+  expect(activated).not.toHaveBeenCalled();
+  expect(events).toEqual([]);
+});
+
+it('S26 reports each pointer, Space and Enter repeat and orders activation before change', async () => {
+  const { rating, shadow } = await mount(
+    '<ki-rating label="Usefulness"></ki-rating>',
+    'Usefulness',
+  );
+  const log: unknown[] = [];
+  rating.addEventListener('ki-activate', (event) => {
+    log.push([(event as CustomEvent<unknown>).detail, rating.value]);
+  });
+  rating.addEventListener('ki-change', (event) => {
+    log.push([(event as CustomEvent<unknown>).detail, rating.value]);
+  });
+
+  await radio('3 stars').click();
+  expect(log).toEqual([
+    [{ current: 0, proposed: 3 }, 0],
+    [{ value: 3 }, 3],
+  ]);
+  log.length = 0;
+  const repeat = [[{ current: 3, proposed: 3 }, 3]];
+  await radio('3 stars').click();
+  expect(log.splice(0)).toEqual(repeat);
+
+  const selected = shadow.querySelector<HTMLInputElement>('input:checked');
+  if (!selected) throw new Error('Expected the checked radio');
+  selected.focus();
+  await userEvent.keyboard('[Space]');
+  expect(log.splice(0)).toEqual(repeat);
+  await userEvent.keyboard('{Enter}');
+  expect(log).toEqual(repeat);
+  await expect.element(radio('3 stars')).toBeChecked();
+});
+
+it('S26 reports a completed pointer press when the checked radio receives no click', async () => {
+  const { rating } = await mount(
+    '<ki-rating label="Usefulness" value="3"></ki-rating>',
+    'Usefulness',
+  );
+  const activate = vi.fn();
+  rating.addEventListener('ki-activate', activate);
+  const selected = radio('3 stars').element();
+  const pointer = { pointerId: 1, isPrimary: true, button: 0 };
+
+  selected.dispatchEvent(new PointerEvent('pointerup', pointer));
+  expect(activate).not.toHaveBeenCalled();
+  selected.dispatchEvent(new PointerEvent('pointerdown', pointer));
+  selected.dispatchEvent(new PointerEvent('pointerup', pointer));
+  expect(activate).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ detail: { current: 3, proposed: 3 } }),
+  );
+  await expect.element(radio('3 stars')).toBeChecked();
+});
+
+it('S26 a Space press cancelled in capture leaves the committed rating selected', async () => {
+  const { rating } = await mount(
+    '<form><ki-rating controlled name="quality" label="Usefulness" value="3"></ki-rating></form>',
+    'Usefulness',
+  );
+  const selected = radio('3 stars');
+  const activate = vi.fn(() => {
+    rating.value = 0;
+  });
+  const cancel = vi.fn((event: KeyboardEvent) => {
+    if (event.key === ' ') event.preventDefault();
+  });
+  rating.addEventListener('ki-activate', activate);
+  rating.addEventListener('keydown', cancel, { capture: true });
+  (selected.element() as HTMLInputElement).focus();
+
+  await userEvent.keyboard('[Space]');
+
+  expect(cancel).toHaveBeenCalledOnce();
+  expect(activate).not.toHaveBeenCalled();
+  await expect.element(selected).toBeChecked();
+  expect(new FormData(formFixture()).get('quality')).toBe('3');
+});
+
+it.each(['pointer', '[Space]', '{Enter}'])(
+  'S26 keeps the application’s synchronous clear after a controlled %s repeat',
+  async (input) => {
+    const { rating } = await mount(
+      '<form><ki-rating controlled name="quality" label="Usefulness" value="3"></ki-rating></form>',
+      'Usefulness',
+    );
+    const selected = radio('3 stars');
+    const proposals: { current: number; proposed: number }[] = [];
+    const events = changes(rating);
+    rating.addEventListener('ki-activate', (event) => {
+      proposals.push((event as CustomEvent<{ current: number; proposed: number }>).detail);
+      rating.value = 0;
+    });
+
+    if (input === 'pointer') {
+      await selected.click();
+    } else {
+      (selected.element() as HTMLInputElement).focus();
+      await userEvent.keyboard(input);
+    }
+
+    expect(proposals).toEqual([{ current: 3, proposed: 3 }]);
+    await expect.element(selected).not.toBeChecked();
+    expect(rating.value).toBe(0);
+    expect(new FormData(formFixture()).has('quality')).toBe(false);
+    expect(events).toEqual([]);
+  },
+);
+
+it.each([
+  {
+    language: 'es',
+    score: 'Nota {value} de {max}',
+    singular: '1 estrella',
+    plural: '3 estrellas',
+    required: 'Elige una nota.',
+  },
+  {
+    language: 'en',
+    score: 'Score {value} of {max}',
+    singular: '1 star',
+    plural: '3 stars',
+    required: 'Choose a score.',
+  },
+])(
+  'S28 localizes score, choices and validation in $language',
+  async ({ language, score, singular, plural, required }) => {
+    const validity = vi.spyOn(ElementInternals.prototype, 'setValidity');
+    try {
+      const { rating } = await mount(
+        `<form lang="${language}"><ki-rating label="Quality" required score-label="${score}" rated-label="${score}"
+      option-singular-label="${singular.replace(/^1/, '{value}')}"
+      option-label="${plural.replace(/^3/, '{value}')}" required-message="${required}"></ki-rating></form>`,
+        'Quality',
+      );
+      const formatted = (value: number) =>
+        score.replaceAll('{value}', String(value)).replaceAll('{max}', '5');
+      for (const value of [0, 1, 3]) {
+        rating.readonly = false;
+        rating.value = value;
+        await expect.element(page.getByText(formatted(value), { exact: true })).toBeVisible();
+        await expect.element(radio(singular)).toBeVisible();
+        await expect.element(radio(plural)).toBeVisible();
+        expect(formFixture().checkValidity()).toBe(value > 0);
+        if (value === 0) {
+          expect(validity).toHaveBeenCalledWith(
+            { valueMissing: true },
+            required,
+            expect.any(HTMLInputElement),
+          );
+        }
+        rating.readonly = true;
+        await expect.element(page.getByRole('img', { name: formatted(value) })).toBeVisible();
+      }
+    } finally {
+      validity.mockRestore();
+    }
+  },
+);
+
+it('S2 S8 S9 S11: the React guide localizes, validates and submits an editable rating', async () => {
+  // Rating has no host validationMessage getter. Read the platform's message
+  // from the real internals attached to this rating.
+  const attachments = vi.spyOn(HTMLElement.prototype, 'attachInternals');
+  onTestFinished(() => {
+    attachments.mockRestore();
+  });
+  const { rating, shadow } = await mount(
+    reactGuideExample('score-label="Nota {value} de {max}"'),
+    'Valoración',
+  );
+  const attachment = attachments.mock.results[attachments.mock.contexts.indexOf(rating)];
+  if (attachment?.type !== 'return') throw new Error('Missing rating form internals');
+  const internals = attachment.value;
+  const changesSeen = changes(rating);
+  const form = formFixture();
+  const invalid = vi.fn();
+  rating.addEventListener('invalid', invalid);
+  const submissions = recordGuideSubmissions(form);
+  const save = page.getByRole('button', { name: 'Guardar' });
+  const group = page.getByRole('radiogroup', { name: 'Valoración' });
+
+  await expect.element(page.getByText('Nota 0 de 5', { exact: true })).toBeVisible();
+  expect(page.getByRole('img').all()).toHaveLength(1);
+  await expect.element(page.getByRole('img', { name: 'Nota 4 de 5' })).toBeVisible();
+  await expect.element(group).toHaveAttribute('aria-required', 'true');
+  await save.click();
+  expect(invalid).toHaveBeenCalledOnce();
+  expect(internals.validity.valueMissing).toBe(true);
+  expect(internals.validationMessage).toBe('Selecciona una valoración.');
+  expect(submissions).toEqual([]);
+
+  const choice = group.getByRole('radio', { name: '3 estrellas' });
+  await choice.click();
+  await expect.element(choice).toBeChecked();
+  await expect.element(page.getByText('Nota 3 de 5', { exact: true })).toBeVisible();
+  await expect.poll(() => filledCounts(shadow)).toEqual([1, 1, 1, 0, 0]);
+  expect(changesSeen).toEqual([{ value: 3 }]);
+  await save.click();
+  expect(submissions.map((data) => Array.from(data))).toEqual([[['rating', '3']]]);
 });

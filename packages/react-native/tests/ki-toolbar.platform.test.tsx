@@ -63,6 +63,40 @@ it('S1 moves a composed action to More actions and keeps its latest callback', a
   expect(italicize.mock.calls).toEqual([['Text formatting']]);
 });
 
+it('S1 delegates a composed overflow toggle to the controlled button', async () => {
+  const onKiActivate = jest.fn();
+  const onKiChange = jest.fn();
+  const toolbar = (selected: boolean) => (
+    <KiToolbar label="Formatting">
+      <KiButton>Bold</KiButton>
+      <KiButton
+        {...{ controlled: true, onKiActivate }}
+        toggle
+        selected={selected}
+        onKiChange={onKiChange}
+      >
+        <Text>Italicize</Text>
+      </KiButton>
+    </KiToolbar>
+  );
+  const view = await toolbars.renderOverlay(toolbar(false));
+  await toolbarWidths(118, [44, 80]);
+  const measuredLabel = first(
+    hosts('Text').filter((node) => typeof node.props.onTextLayout === 'function'),
+  );
+  await fireEvent(measuredLabel, 'textLayout', {
+    nativeEvent: { lines: [{ text: 'Italicize' }] },
+  });
+  await fireEvent.press(action('More actions'));
+  const row = () => screen.getByRole('checkbox', { name: 'Italicize' });
+  await fireEvent(row(), 'accessibilityTap');
+  expect(onKiActivate).toHaveBeenCalledWith({ current: false, proposed: true });
+  expect(onKiChange).not.toHaveBeenCalled();
+  expect(row().props.accessibilityState).toMatchObject({ checked: false });
+  await view.rerender(toolbars.overlayTheme(toolbar(true)));
+  expect(row().props.accessibilityState).toMatchObject({ checked: true });
+});
+
 it('S1 keeps the explicitly named Archive row active when a parent recreates its inline callback', async () => {
   const archive = jest.fn();
   const mounted = jest.fn();

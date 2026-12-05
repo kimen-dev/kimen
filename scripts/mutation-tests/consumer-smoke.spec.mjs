@@ -336,7 +336,10 @@ it('S7 the driver imports the packages from the consumer and runs the probe ther
   await stub(
     '@kimen/catalog',
     `export const catalogData = { elementsVersion: '${version}' };
-export const validateUiSpec = () => ({ ok: true, issues: [] });`,
+export const validateUiSpec = () => ({ ok: true, issues: [] });
+export const sceneCatalog = { process: {} };
+export const validateSceneSpec = () => ({ ok: true, errors: [] });`,
+    { '.': './index.js', './animation': './index.js' },
   );
   await stub(
     '@kimen/emitter',
@@ -353,10 +356,19 @@ export const uiSpecJsonSchema = () => ({ ok: true, artifact: { type: 'object' } 
 export const createKimenSurfaceResource = (name) => ({ uri: 'ui://kimen/' + name, text: '<!doctype html>' });`,
   );
   await stub('@kimen/elements', 'export {};');
+  await stub(
+    '@kimen/animation',
+    'export class Stage {} export const observeRoot = () => {}; export const defineCustomElement = () => {};',
+    {
+      '.': './index.js',
+      './loader': './index.js',
+      './ki-scene-process': './index.js',
+    },
+  );
   await stub('@kimen/tokens', '', { './css': './tokens.css' });
 
   const report = await runGenerativeProbe(root, version);
-  expect(report.checked).toHaveLength(7);
+  expect(report.checked).toHaveLength(11);
   expect(await readFile(join(root, 'probe.mjs'), 'utf8')).toContain(
     "await import('@kimen/catalog')",
   );

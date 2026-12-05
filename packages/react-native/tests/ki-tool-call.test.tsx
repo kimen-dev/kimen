@@ -182,6 +182,45 @@ it.each(['android', 'ios'] as const)(
   },
 );
 
+it('S3 S4 uses a host-owned trigger for a tool overlay', async () => {
+  function Host() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <KiToolCall name="deploy" status="failed" open={false} error="Unavailable" />
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            setOpen(true);
+          }}
+        >
+          <Text>Show error details</Text>
+        </Pressable>
+        <Modal visible={open} testID="error-overlay">
+          <Text>Overlay error details</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setOpen(false);
+            }}
+          >
+            <Text>Close error details</Text>
+          </Pressable>
+        </Modal>
+      </>
+    );
+  }
+
+  await renderThemed(<Host />, options);
+  await fireEvent.press(screen.getByRole('button', { name: 'deploy Failed' }));
+  expect(screen.getByRole('button', { name: 'deploy Failed', expanded: true })).toBeOnTheScreen();
+  expect(screen.queryByText('Overlay error details')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Show error details' }));
+  expect(screen.getByText('Overlay error details')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Close error details' }));
+  await expectErrorOverlayClosed();
+});
+
 it('S4 preserves the output of a one-shot iterator across disclosure activation', async () => {
   function* output() {
     yield <Text key="label">First</Text>;

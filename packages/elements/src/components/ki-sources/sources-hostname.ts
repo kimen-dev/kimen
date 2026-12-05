@@ -5,10 +5,18 @@ export function cleanUrlInput(value: string): string {
   );
 }
 
-/** Parse and serialize a source so display and navigation use the same host. */
-export function parseHttpSource(
-  input: string,
-): { destination: string; domain: string } | undefined {
+interface HttpSource {
+  origin: string;
+  domain: string;
+  username: string;
+  password: string;
+  path: string;
+  query: string;
+  fragment: string;
+}
+
+/** Read the canonical origin and the authored parts of an HTTP(S) destination. */
+export function readHttpSource(input: string): HttpSource | undefined {
   // The scheme uses ASCII case matching. Only the hostname uses Unicode mapping.
   const match =
     /^(https?):[/\\]*(?:([^:/\\?#]*)(?::([^/\\?#]*))?@)?(?:\[([\da-f:.]+)\]|([^/\\?#:@[\]]+))(?::(\d*))?([/\\][^?#]*)?(\?[^#]*)?(#.*)?$/is.exec(
@@ -28,11 +36,29 @@ export function parseHttpSource(
     fragment = '',
   ] = match;
   const port = +(portText ?? '');
-  if (port > 65535) return undefined;
+  if (port > 65_535) return undefined;
   const domain = address === undefined ? domainHostname(name ?? '') : ipv6Hostname(address);
   if (!domain) return undefined;
   const protocol = scheme.toLowerCase();
   const suffix = portText && port !== (protocol === 'https' ? 443 : 80) ? `:${String(port)}` : '';
+  return {
+    origin: `${protocol}://${domain}${suffix}`,
+    domain,
+    username,
+    password,
+    path,
+    query,
+    fragment,
+  };
+}
+
+/** Parse and serialize a source so display and navigation use the same host. */
+export function parseHttpSource(
+  input: string,
+): { destination: string; domain: string } | undefined {
+  const source = readHttpSource(input);
+  if (!source) return undefined;
+  const { origin, domain, username, password, path, query, fragment } = source;
   try {
     const credentials =
       escapeCredentials(username) + (password ? ':' + escapeCredentials(password) : '');
@@ -43,7 +69,8 @@ export function parseHttpSource(
       ) +
       fragment.replaceAll(/[\p{Cc}\P{ASCII} "<>`]/gu, encodeURIComponent);
     return {
-      destination: `${protocol}://${credentials ? credentials + '@' : ''}${domain}${suffix}${tail}`,
+      destination:
+        (credentials ? origin.replaceAll('://', () => `://${credentials}@`) : origin) + tail,
       domain,
     };
   } catch {
@@ -94,7 +121,7 @@ function ipv4OrDomain(domain: string): string | undefined {
   return [24, 16, 8, 0].map((shift) => (address >>> shift) & 255).join('.');
 }
 
-function ipv6Hostname(address: string): string | undefined {
+export function ipv6Hostname(address: string): string | undefined {
   if (address.includes('.')) {
     const lastColon = address.lastIndexOf(':');
     const octets = address.slice(lastColon + 1).split('.');
@@ -259,7 +286,7 @@ function normalizeLabel(label: string): string | undefined {
     .normalize('NFC');
 }
 
-function domainHostname(host: string): string | undefined {
+export function domainHostname(host: string): string | undefined {
   let decoded: string;
   try {
     decoded = decodeURIComponent(host);

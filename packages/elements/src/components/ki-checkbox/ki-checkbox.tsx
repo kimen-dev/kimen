@@ -1,14 +1,18 @@
 import {
   AttachInternals,
+  Build,
   Component,
   forceUpdate,
   Element,
+  Event,
+  type EventEmitter,
   h,
   Listen,
   Prop,
   State,
   Watch,
 } from '@stencil/core';
+import { afterCanceledClick } from '../../utils/after-canceled-click';
 import { preventMultiClickSelection } from '../../utils/prevent-multi-click-selection';
 import { checkboxGroupFor, checkboxGroupOptions } from '../../utils/checkbox-group-context';
 import {
@@ -77,10 +81,25 @@ export class KiCheckbox {
   @Prop({ reflect: true, mutable: true }) checked = false;
 
   /**
+   * Let the application commit user proposals by writing `checked`. The app also
+   * owns `indeterminate` in this mode. Use this when committing after a save.
+   * @catalogExclude Controlled activation requires an application event handler.
+   */
+  @Prop({ reflect: true }) controlled?: boolean = false;
+
+  /**
+   * Reports the committed and proposed checked values before a user toggle.
+   * In controlled mode the app can accept the proposal by writing `checked`.
+   * Programmatic writes and form resets are silent.
+   */
+  @Event({ eventName: 'ki-activate', bubbles: true, composed: true, cancelable: false })
+  private readonly kiActivate!: EventEmitter<{ current: boolean; proposed: boolean }>;
+
+  /**
    * Presentation-only mixed state. It renders the dash mark, is forwarded to
    * the internal native input for mixed assistive-technology exposure, and
-   * never changes the submitted value. Any user toggle clears it and removes
-   * the reflected attribute.
+   * never changes the submitted value. A user toggle clears it and removes the
+   * reflected attribute in default mode.
    * When NOT to use: do not submit or persist `indeterminate` as a third
    * value; model data remains binary through `checked`.
    *
@@ -379,10 +398,25 @@ export class KiCheckbox {
     this.syncInputState();
   };
 
+  private readonly handleClick = (event: MouseEvent): void => {
+    if (this.effectiveDisabled) return;
+    const detail = { current: this.checked, proposed: !this.checked };
+    if (this.controlled) {
+      // Native checkbox preactivation toggles checked and clears mixed before
+      // click. Restore both now and let the app write after native rollback.
+      this.syncInputState();
+      afterCanceledClick(event, () => {
+        this.kiActivate.emit(detail);
+      });
+      return;
+    }
+    this.kiActivate.emit(detail);
+  };
+
   private readonly handleChange = (): void => {
     this.syncFromInput();
     this.syncUserInvalidState(true);
-    this.host.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+    this.host.dispatchEvent(new globalThis.Event('change', { bubbles: true, composed: true }));
   };
 
   private readonly handleInput = (): void => {
@@ -437,6 +471,7 @@ export class KiCheckbox {
   }
 
   private syncValidity(): void {
+    if (!Build.isBrowser) return;
     const customError = this.customErrorWithdrawn ? '' : fieldText(this.customError);
     const applicationError = customError || this.customValidity;
     this.input?.setCustomValidity(applicationError);
@@ -496,10 +531,10 @@ export class KiCheckbox {
 
   render() {
     const labelHint = fieldText(this.labelHint);
-    const messages = {
-      help: fieldText(this.helpText),
-      error: this.userInvalid ? this.message : '',
-    };
+    let error = this.userInvalid ? this.message : '';
+    if (!Build.isBrowser && !this.effectiveDisabled && !checkboxGroupFor(this.host))
+      error = fieldText(this.customError);
+    const messages = { help: fieldText(this.helpText), error };
     return [
       <label htmlFor="ki-checkbox-control">
         <input
@@ -514,6 +549,7 @@ export class KiCheckbox {
           value={this.value ?? 'on'}
           aria-describedby={fieldDescribedBy(messages)}
           aria-invalid={fieldInvalid(messages)}
+          onClick={this.handleClick}
           onInput={this.handleInput}
           onChange={this.handleChange}
         />

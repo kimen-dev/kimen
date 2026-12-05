@@ -5,13 +5,11 @@ import { Platform } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
-import { tokens as menuBase } from '@kimen/react-native/theme/onmars/ki-menu';
-import { tokens as menuMd } from '@kimen/react-native/theme/material3/ki-menu';
 import { state } from './support.js';
 import { compositeTests } from './composite-support.js';
 import { first, hosts, material, styles } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = compositeTests([menuBase, menuMd]);
+const { overlayTheme, renderOverlay } = compositeTests('ki-menu');
 
 it('S2 S3 S7 S13 reports enabled actions once and changes checked state only on activation', async () => {
   const author = jest.fn();

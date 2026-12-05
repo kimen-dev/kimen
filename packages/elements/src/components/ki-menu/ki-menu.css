@@ -30,6 +30,10 @@
   line-height: var(--ki-menu-line-height);
 }
 
+[part="popup"]:not([popover]) {
+  position: static;
+}
+
 [part="popup"]:popover-open {
   display: block;
 }

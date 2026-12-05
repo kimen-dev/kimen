@@ -69,6 +69,25 @@ test('a change to repository scripts outside the gates lints their tree', () => 
   assert.deepEqual(select(['scripts/tests/ci-scope.test.mjs']).lintPaths, ['scripts']);
 });
 
+test('consumer harness changes select the Elements Chromium shard', () => {
+  for (const path of [
+    'scripts/consumer-contract.mjs',
+    'scripts/consumer-loader-bundles.mjs',
+    'scripts/tests/consumer-contract.test.mjs',
+  ]) {
+    assert.deepEqual(select([path]).projects, ['@kimen/elements'], path);
+  }
+});
+
+for (const path of [
+  'scripts/release/consumer-install.mjs',
+  'scripts/release/packed-consumer.mjs',
+]) {
+  test(`S8 changing ${path} selects the Chromium consumer fixtures`, () => {
+    assert.deepEqual(select([path]).projects, ['@kimen/elements']);
+  });
+}
+
 test('a component change takes the projects Nx reports and lints their roots', () => {
   const selection = select(
     ['packages/elements/src/components/ki-card/ki-card.tsx', 'llms-full.txt'],
@@ -259,4 +278,22 @@ test('every file the elements browser suite reads outside its package is a decla
   );
   assert.ok(outside.has('site/index.html'), 'the static site page test was not found');
   assert.deepEqual(undeclared, []);
+});
+
+test('all displayed React guide examples are elements browser inputs', async () => {
+  const guide = 'site/docs/src/content/docs/guides/react.mdx';
+  const elements = JSON.parse(await read('packages/elements/package.json'));
+  const inputs = elements.nx.targets['test-browser'].inputs;
+  assert.ok(inputs.includes(`{workspaceRoot}/${guide}`), 'the guide is a browser input');
+  const markdown = await read(guide);
+  const examples = [...markdown.matchAll(/from ['"]((?:\.\.\/)+[^'"?]+\.tsx)\?raw['"]/gu)];
+  assert.ok(examples.length >= 5, 'the React guide example imports were not found');
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  for (const [, specifier] of examples) {
+    const example = relative(root, join(root, dirname(guide), specifier));
+    assert.ok(
+      inputs.some((pattern) => matchesGlob(`{workspaceRoot}/${example}`, pattern)),
+      `${example} is missing from the elements browser inputs`,
+    );
+  }
 });

@@ -68,7 +68,7 @@
       "maxlength": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Soft maximum in UTF-16 code units. Longer user edits and assigned values\nare preserved and fail form validation with `validity.tooLong`.\nWhen to use: let people revise an over-limit draft without losing text.",
+        "description": "Maximum length in UTF-16 code units. In soft mode, longer edits are kept\nand fail form validation with `validity.tooLong`. Assigned values are\npreserved and validated in both modes.",
         "replacement": null,
         "required": false,
         "type": "number | undefined"
@@ -80,6 +80,14 @@
         "replacement": null,
         "required": false,
         "type": "string | undefined"
+      },
+      "maxlength-mode": {
+        "default": "'soft'",
+        "deprecatedSince": null,
+        "description": "Controls how the maximum applies to user edits. Use `hard` to cap\ntyping and pasting, or `soft` to let users revise longer text.",
+        "replacement": null,
+        "required": false,
+        "type": "\"hard\" | \"soft\" | undefined"
       },
       "minlength": {
         "default": null,
@@ -1318,7 +1326,7 @@
       "maxlength": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Soft maximum in UTF-16 code units. Longer user edits and assigned values\nare preserved and fail form validation with `validity.tooLong`.\nWhen to use: let people revise an over-limit draft without losing text.",
+        "description": "Maximum length in UTF-16 code units. In soft mode, longer edits are kept\nand fail form validation with `validity.tooLong`. Assigned values are\npreserved and validated in both modes.",
         "replacement": null,
         "required": false,
         "type": "number | undefined"
@@ -1330,6 +1338,14 @@
         "replacement": null,
         "required": false,
         "type": "string | undefined"
+      },
+      "maxlengthMode": {
+        "default": "'soft'",
+        "deprecatedSince": null,
+        "description": "Controls how the maximum applies to user edits. Use `hard` to cap\ntyping and pasting, or `soft` to let users revise longer text.",
+        "replacement": null,
+        "required": false,
+        "type": "\"hard\" | \"soft\" | undefined"
       },
       "minlength": {
         "default": null,

@@ -88,6 +88,10 @@
   line-height: var(--ki-typography-line-height-para);
 }
 
+[part="panel"]:not([popover]) {
+  position: static;
+}
+
 ::slotted(:not(ki-menu-item)),
 ::slotted(ki-menu-item[type]:not([type="item"])) {
   display: none;

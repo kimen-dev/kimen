@@ -5,7 +5,7 @@
         "$value": "{ki.outline.med-em}"
       },
       "radius": {
-        "$value": "{ki.button.md.radius}"
+        "$value": "{ki.card.radius}"
       }
     }
   }

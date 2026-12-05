@@ -1,4 +1,14 @@
-import { AttachInternals, Component, Element, Listen, Prop, State, Watch, h } from '@stencil/core';
+import {
+  AttachInternals,
+  Build,
+  Component,
+  Element,
+  Listen,
+  Prop,
+  State,
+  Watch,
+  h,
+} from '@stencil/core';
 import {
   applyFieldLengthLimit,
   CountedFieldMessage,
@@ -6,45 +16,13 @@ import {
 } from '../../utils/counted-field-message';
 import { fieldCountAnnouncement, normalizeLengthLimit } from '../../utils/field-count';
 import { fieldInvalid, fieldText, fieldValidationMessage } from '../../utils/field-message';
-import { implicitSubmitHandlers } from '../../utils/implicit-submit';
+import { submitImplicitly } from '../../utils/implicit-submit';
 import { LabelHint } from '../../utils/label-hint';
-import { normalizeKiButtonType } from '../ki-button/ki-button.form';
 import { normalizeKiInputType } from './ki-input.form';
 
 // Keep the description integration independent of the label's registration.
 const aiLabelTag = ['ki', 'ai', 'label'].join('-');
 const aiSuggestionId = 'ai-suggestion';
-
-function defaultSubmitter(form: HTMLFormElement): HTMLElement | null {
-  const root = form.getRootNode() as ParentNode;
-  // Controls with a form attribute can precede the form itself. The first
-  // owned submit action in tree order wins, including disabled actions.
-  for (const candidate of root.querySelectorAll(
-    'button, input[type="submit" i], input[type="image" i], ki-button',
-  )) {
-    if (candidate instanceof HTMLButtonElement || candidate instanceof HTMLInputElement) {
-      if (candidate.form === form && (candidate.type === 'submit' || candidate.type === 'image')) {
-        return candidate;
-      }
-    } else {
-      const button = candidate as HTMLKiButtonElement;
-      const command = button.command;
-      const invokesDialog =
-        button.commandfor &&
-        (command === 'show-modal' || command === 'close' || command === 'request-close');
-      if (
-        normalizeKiButtonType(button.type) === 'submit' &&
-        !button.href?.trim() &&
-        !button.toggle &&
-        !invokesDialog &&
-        Array.from(form.elements).includes(button)
-      ) {
-        return button;
-      }
-    }
-  }
-  return null;
-}
 
 export type KiInputSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -476,25 +454,7 @@ export class KiInput {
     ) {
       return;
     }
-    const form = this.internals.form;
-    if (!form) {
-      return;
-    }
-    // Managed actions work even in an iframe that blocks native submission.
-    if (implicitSubmitHandlers.get(form)?.(event)) return;
-    event.preventDefault();
-    const submitter = defaultSubmitter(form);
-    if (!submitter) {
-      form.requestSubmit();
-    } else if (!submitter.matches(':disabled')) {
-      // Use the real control for a Kimen action too, so its click handler
-      // applies its disabled/loading state and native submitter proxy.
-      const control =
-        submitter.localName === 'ki-button'
-          ? submitter.shadowRoot?.querySelector<HTMLButtonElement>('button[part="button"]')
-          : submitter;
-      control?.click();
-    }
+    submitImplicitly(this.internals.form, event);
   };
 
   @Listen('invalid')
@@ -511,6 +471,7 @@ export class KiInput {
   }
 
   private syncValidity(): void {
+    if (!Build.isBrowser) return;
     const customError = this.customErrorWithdrawn ? '' : fieldText(this.customError);
     const applicationError = customError || this.customValidity;
     this.input?.setCustomValidity(applicationError);
@@ -591,10 +552,9 @@ export class KiInput {
     const minimum = normalizeLengthLimit(this.minlength);
     const type = normalizeKiInputType(this.type);
     const maximum = normalizeLengthLimit(this.maxlength);
-    const messages = {
-      help: fieldText(this.helpText),
-      error: this.userInvalid ? this.message : '',
-    };
+    let error = this.userInvalid ? this.message : '';
+    if (!Build.isBrowser && !this.effectiveDisabled) error = fieldText(this.customError);
+    const messages = { help: fieldText(this.helpText), error };
 
     const suggestion = this.hasAiLabel ? fieldText(this.aiSuggestionText) : '';
     const messageId = countedFieldDescription(messages, this.countLimit);

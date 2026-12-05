@@ -1,8 +1,10 @@
 // @spec:099-ki-search
+import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
+import { reactGuideExample } from '../../../browser-tests/doc-react-guide';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineAllComponents } from 'virtual:kimen-component-registrations';
@@ -372,22 +374,24 @@ it('S18 puts the modal Back button at inline start in RTL', async () => {
   );
 });
 
-it('S19 shows a visible keyboard outline in forced colors', async (context) => {
-  const active = await browser.emulateForcedColors('active');
-  if (!active && !matchMedia('(forced-colors: active)').matches) {
-    context.skip('Forced-colors emulation is unavailable in this engine');
-  }
-  try {
-    const search = await mount();
-    await userEvent.tab();
-    await expectShadowFocus(search, combobox());
-    const style = getComputedStyle(part(search, 'bar'));
-    expect(style.outlineStyle).toBe('solid');
-    expect(parseFloat(style.outlineWidth)).toBeGreaterThan(0);
-  } finally {
-    await browser.emulateForcedColors(null);
-  }
-});
+if (browserCheckApplies('forced-colors')) {
+  it('S19 shows a visible keyboard outline in forced colors', async (context) => {
+    const active = await browser.emulateForcedColors('active');
+    if (!active && !matchMedia('(forced-colors: active)').matches) {
+      context.skip('Forced-colors emulation is unavailable in this engine');
+    }
+    try {
+      const search = await mount();
+      await userEvent.tab();
+      await expectShadowFocus(search, combobox());
+      const style = getComputedStyle(part(search, 'bar'));
+      expect(style.outlineStyle).toBe('solid');
+      expect(parseFloat(style.outlineWidth)).toBeGreaterThan(0);
+    } finally {
+      await browser.emulateForcedColors(null);
+    }
+  });
+}
 
 it('S20 shows the open view without motion when reduced motion is requested', async () => {
   await browser.emulateReducedMotion('reduce');
@@ -720,4 +724,50 @@ it.each(schemes)('retains Material 3 search styles inside an onmars %s region', 
   } finally {
     await browser.emulateReducedMotion(null);
   }
+});
+
+async function openGuideSearch() {
+  await page.viewport(900, 600);
+  fixture.innerHTML = reactGuideExample('<ki-search label="Find a subject"');
+  const search = fixture.querySelector('ki-search');
+  if (!search) throw new Error('Missing guide search host');
+  const listener = record(search, 'ki-search');
+  await page.getByRole('searchbox', { name: 'Find a subject' }).click();
+  const field = page.getByRole('combobox', { name: 'Find a subject' });
+  await expect.element(field).toBeVisible();
+  return { search, field, listener };
+}
+
+it('S2: the React guide runs a clicked suggestion and keeps the view open', async () => {
+  const { search, field, listener } = await openGuideSearch();
+  const result = document.createElement('p');
+  result.slot = 'results';
+  result.textContent = 'Historical fiction guide';
+  search.append(result);
+  const publishedResult = page.getByText('Historical fiction guide', { exact: true });
+
+  await expect.element(publishedResult).toBeVisible();
+  await page.getByRole('option', { name: 'Historical fiction' }).click();
+  expect(listener.mock.calls).toEqual([[{ value: 'historical fiction' }]]);
+  await expect.element(field).toHaveValue('historical fiction');
+  expect(search.open).toBe(true);
+  await expect.element(publishedResult).toBeVisible();
+});
+
+it('S7: the React guide runs the active suggestion with Enter', async () => {
+  const { listener } = await openGuideSearch();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect
+    .element(page.getByRole('option', { name: 'Science fiction' }))
+    .toHaveAttribute('aria-selected', 'true');
+  await userEvent.keyboard('{Enter}');
+  expect(listener.mock.calls).toEqual([[{ value: 'science fiction' }]]);
+});
+
+it('S8: the React guide runs the typed query when no suggestion is active', async () => {
+  const { field, listener } = await openGuideSearch();
+  await field.fill('short stories');
+  await expect.element(field).not.toHaveAttribute('aria-activedescendant');
+  await userEvent.keyboard('{Enter}');
+  expect(listener.mock.calls).toEqual([[{ value: 'short stories' }]]);
 });

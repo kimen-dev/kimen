@@ -198,7 +198,10 @@ export function serializeFilterState(value: unknown): string | undefined {
   return relayBytes(JSON.stringify(serialized)) <= DETAIL_BYTES ? serialized : undefined;
 }
 
-export function projectActionDetail(details: ActionDetails, event: Event): ActionData | null {
+export function projectActionDetail(
+  details: ActionDetails,
+  event: { readonly type: string; readonly detail?: unknown },
+): ActionData | null {
   const fields = Object.hasOwn(details, event.type) ? details[event.type] : undefined;
   const detail: unknown = 'detail' in event ? event.detail : undefined;
   const data = readFields(detail, fields ?? {}, readValue);

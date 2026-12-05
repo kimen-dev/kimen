@@ -10,67 +10,21 @@ import {
   stripComments,
   stylesheetPatternFiles,
 } from '../lib/css-token-surface.mjs';
-import { isLegacyBackdropBlur, parseTokenComposition } from '../lib/token-inventory.mjs';
+import {
+  assertComponentBaseOrder as assertBaseBeforeOverride,
+  isLegacyBackdropBlur,
+  orderedSourcePaths as orderedSources,
+  parseTokenComposition,
+  registeredOverlaySources,
+  sourceMetadata,
+} from '../lib/token-inventory.mjs';
+
+export { assertBaseBeforeOverride, orderedSources, sourceMetadata };
 
 const configRelativePath = 'packages/tokens/style-dictionary.config.mjs';
 
 export function normalizePath(path) {
   return path.split(sep).join('/');
-}
-
-export function sourceMetadata(sourcePath) {
-  if (
-    sourcePath === 'tokens/primitive.tokens.json' ||
-    sourcePath === 'tokens/primitive/orbit.tokens.json'
-  ) {
-    return { layer: 'primitive', component: null, overlay: false };
-  }
-  if (sourcePath === 'tokens/themes/onmars.tokens.json') {
-    return { layer: 'theme', component: null, overlay: false };
-  }
-  if (sourcePath.startsWith('tokens/themes/') || sourcePath.startsWith('tokens/modes/')) {
-    return { layer: 'theme', component: null, overlay: true };
-  }
-  if (sourcePath === 'tokens/semantic.tokens.json') {
-    return { layer: 'semantic', component: null, overlay: false };
-  }
-  if (sourcePath.startsWith('tokens/semantic/')) {
-    return { layer: 'semantic', component: null, overlay: true };
-  }
-  const componentMatch = /^tokens\/component\/([a-z0-9-]+?)(\.material3)?\.tokens\.json$/u.exec(
-    sourcePath,
-  );
-  if (componentMatch !== null) {
-    return {
-      layer: 'component',
-      component: componentMatch[1],
-      overlay: componentMatch[2] !== undefined,
-    };
-  }
-  throw new Error(`unsupported-token-source ${sourcePath}`);
-}
-
-export function orderedSources(config) {
-  const include = config.include ?? [];
-  const source = config.source ?? [];
-  if (!Array.isArray(include) || !Array.isArray(source)) {
-    throw new TypeError('Style Dictionary include/source must be arrays.');
-  }
-  return [...include, ...source];
-}
-
-export function assertBaseBeforeOverride(sourcePaths) {
-  for (const [index, sourcePath] of sourcePaths.entries()) {
-    const metadata = sourceMetadata(sourcePath);
-    if (!metadata.overlay || metadata.component === null) {
-      continue;
-    }
-    const expectedBase = `tokens/component/${metadata.component}.tokens.json`;
-    const baseIndex = sourcePaths.indexOf(expectedBase);
-    if (baseIndex === -1 || baseIndex > index) {
-      throw new Error(`override-before-base ${configRelativePath} ${sourcePath}`);
-    }
-  }
 }
 
 export async function buildComposition({
@@ -81,12 +35,13 @@ export async function buildComposition({
   workspaceRoot,
   tokenRoot = join(workspaceRoot, 'packages/tokens'),
   readText = readFile,
+  overlays = registeredOverlaySources([{ theme, config }]),
 }) {
   const sourcePaths = orderedSources(config);
-  assertBaseBeforeOverride(sourcePaths);
+  assertBaseBeforeOverride(sourcePaths, overlays);
   const sources = await Promise.all(
     sourcePaths.map(async (sourcePath) => {
-      const metadata = sourceMetadata(sourcePath);
+      const metadata = sourceMetadata(sourcePath, overlays);
       const absolutePath = join(tokenRoot, sourcePath);
       return {
         ...metadata,
@@ -251,15 +206,15 @@ export async function checkTokens({
   const configPath = join(workspaceRoot, configRelativePath);
   const configUrl = pathToFileURL(configPath);
   configUrl.searchParams.set('contract', String(Date.now()));
-  const configs = await loadConfig(configUrl.href);
-  const definitions = [
-    ['onmars-light', 'onmars', 'light', configs.lightConfig],
-    ['onmars-dark', 'onmars', 'dark', configs.darkConfig],
-    ['material3-light', 'material3', 'light', configs.material3LightConfig],
-    ['material3-dark', 'material3', 'dark', configs.material3DarkConfig],
-    ['orbit-light', 'orbit', 'light', configs.orbitLightConfig],
-    ['orbit-dark', 'orbit', 'dark', configs.orbitDarkConfig],
-  ];
+  const { themeRegistry } = await loadConfig(configUrl.href);
+  const themes = Object.entries(themeRegistry ?? {});
+  if (!themes.length) throw new Error(`missing-theme-registry ${configRelativePath}`);
+  const definitions = themes.flatMap(([theme, schemes]) =>
+    ['light', 'dark'].map((scheme) => [`${theme}-${scheme}`, theme, scheme, schemes?.[scheme]]),
+  );
+  const overlays = registeredOverlaySources(
+    definitions.map(([, theme, , config]) => ({ theme, config })),
+  );
   const compositions = [];
   for (const [id, theme, scheme, config] of definitions) {
     if (config === undefined) {
@@ -274,6 +229,7 @@ export async function checkTokens({
         workspaceRoot,
         tokenRoot,
         readText,
+        overlays,
       }),
     );
   }

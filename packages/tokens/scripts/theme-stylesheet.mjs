@@ -69,6 +69,10 @@ import { createPropertyFormatter, outputReferencesTransformed } from 'style-dict
 import { deprecationComment } from './deprecation.mjs';
 
 const THEME_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+export function assertThemeName(theme) {
+  if (!THEME_NAME.test(theme)) throw new Error(`unsupported theme name ${JSON.stringify(theme)}`);
+}
+
 // The only colour shapes the Kimen value transforms emit (#rrggbb for opaque
 // colours, rgba() for translucent ones) plus the CSS-wide transparent keyword.
 const COLOUR_LITERAL = /^(?:#[0-9a-f]{3,8}|rgba?\([^()]*\)|transparent)$/iu;
@@ -77,13 +81,12 @@ const REFERENCE = /^var\((--[a-z0-9-]+)\)$/u;
 /**
  * A private foundation literal is inlined where it is referenced and never
  * declared: `ki.foundation.onmars-v2.*`, `ki.foundation.keyword.*` and
- * `ki.foundation.material3.text-ink.*`, and `ki.foundation.orbit.*`.
+ * `ki.foundation.material3.text-ink.*`.
  */
 export function isPrivateFoundation([group, subgroup]) {
   return (
     group === 'onmars-v2' ||
     group === 'keyword' ||
-    group === 'orbit' ||
     (group === 'material3' && subgroup === 'text-ink')
   );
 }
@@ -148,6 +151,48 @@ export function compositionDeclarations(dictionary) {
     });
   }
   return declarations;
+}
+
+// Replace every `light-dark(a, b)` in a value with the branch of one scheme
+// (0 = light, 1 = dark). Parenthesis-aware: the branches are themselves
+// `var()` and `rgba()` calls, and a composite value can carry several.
+export function selectScheme(value, branch) {
+  const opener = 'light-dark(';
+  const start = value.indexOf(opener);
+
+  if (start === -1) {
+    return value;
+  }
+
+  let depth = 1;
+  let comma = -1;
+  let end = start + opener.length;
+
+  for (; end < value.length; end += 1) {
+    if (value[end] === '(') {
+      depth += 1;
+    } else if (value[end] === ')') {
+      depth -= 1;
+      if (depth === 0) {
+        break;
+      }
+    } else if (value[end] === ',' && depth === 1 && comma === -1) {
+      comma = end;
+    }
+  }
+
+  if (depth !== 0 || comma === -1) {
+    throw new Error(`Malformed light-dark() in: ${value}`);
+  }
+
+  const selected =
+    branch === 0 ? value.slice(start + opener.length, comma) : value.slice(comma + 1, end);
+
+  return (
+    value.slice(0, start) +
+    selectScheme(selected.trim(), branch) +
+    selectScheme(value.slice(end + 1), branch)
+  );
 }
 
 /**
@@ -283,6 +328,58 @@ export const MODES = Object.freeze([
 /** The token that holds `name`'s value under `mode`: `--ki-<mode>-<name>`. */
 export function modeValueName(mode, name) {
   return `--ki-${mode.name}-${name.slice('--ki-'.length)}`;
+}
+
+const dtcgReference = /\{([^{}]+)\}/gu;
+const cssVariable = /var\(--([a-z0-9-]+)\)/gu;
+const tokenAlias = /^\{([^{}]+)\}$/u;
+
+/** Apply mode reassignments before resolving their consumers. */
+export function resolveModeTokens(dictionary, mode, scheme) {
+  const paths = new Map(dictionary.allTokens.map((token) => [token.path.join('.'), token.name]));
+  const source = new Map(dictionary.allTokens.map((token) => [token.name, token]));
+  const resolved = new Map();
+  const visiting = new Set();
+
+  const activation = MODES.find(({ name }) => name === mode)?.activations[0];
+  const active = MODES.filter(({ activations }) => activations.includes(activation));
+  function tokenValue(name) {
+    if (resolved.has(name)) return resolved.get(name);
+    if (visiting.has(name)) throw new Error(`Native token cycle at ${name}`);
+    const original = source.get(name);
+    if (!original) throw new Error(`Missing native token ${name}`);
+    visiting.add(name);
+    const override = active
+      .map((item) => source.get(modeValueName(item, `--${name}`).slice(2)))
+      .findLast(Boolean);
+    const token = override ?? original;
+    const value = token.original.$value;
+    const direct = typeof value === 'string' && tokenAlias.exec(value);
+    const aliased = direct ? tokenValue(paths.get(direct[1])) : undefined;
+    const result = {
+      type: original.$type ?? token.$type ?? aliased?.type,
+      value: aliased ? aliased.value : expand(value),
+    };
+    visiting.delete(name);
+    resolved.set(name, result);
+    return result;
+  }
+
+  function expand(value) {
+    if (Array.isArray(value)) return value.map(expand);
+    if (value !== null && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, expand(item)]));
+    }
+    if (typeof value !== 'string') return value;
+    const selected = selectScheme(value, scheme === 'dark' ? 1 : 0);
+    const direct = tokenAlias.exec(selected);
+    if (direct) return tokenValue(paths.get(direct[1])).value;
+    return selected
+      .replaceAll(dtcgReference, (_, path) => String(tokenValue(paths.get(path)).value))
+      .replaceAll(cssVariable, (_, name) => String(tokenValue(name).value));
+  }
+
+  return { tokenValue, has: (name) => source.has(name) };
 }
 
 const referencesOf = (expression) =>
@@ -520,7 +617,7 @@ export function renderComponentStylesheet(declarations, { deprecations, modes = 
  * the theme's tokens to them.
  */
 export function renderThemeStylesheet(theme, declarations, { deprecations } = {}) {
-  if (!THEME_NAME.test(theme)) throw new Error(`unsupported theme name ${JSON.stringify(theme)}`);
+  assertThemeName(theme);
   if (declarations.size === 0) {
     throw new Error(`theme ${theme} does not differ from the base theme`);
   }
