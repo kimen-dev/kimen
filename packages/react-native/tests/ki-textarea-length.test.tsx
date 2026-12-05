@@ -9,7 +9,7 @@ import { announce } from './support.js';
 import { fields, renderFields } from './fields-support.js';
 
 it.each(['android', 'ios'] as const)(
-  'S5 S8 S9 defaults to soft editing and applies the native hard cap on %s',
+  'S5 S8 S9 defaults to soft editing and fits hard-mode edits on %s',
   async (os) => {
     jest.replaceProperty(Platform, 'OS', os);
     const view = await renderFields(<KiTextarea label="Notes" maxlength={3} />, [tokens]);
@@ -28,11 +28,13 @@ it.each(['android', 'ios'] as const)(
     expect(editor().props.maxLength).toBeUndefined();
     expect(editor()).toHaveProp('value', 'ABCD');
     await fireEvent.changeText(editor(), 'AB');
-    expect(editor()).toHaveProp('maxLength', 3);
+    await fireEvent.changeText(editor(), 'ABCDE');
+    expect(editor()).toHaveProp('value', 'ABC');
+    expect(editor().props.maxLength).toBeUndefined();
   },
 );
 
-it('S2 S10 preserves a host draft through the Android text filter', async () => {
+it('S2 S10 preserves an over-limit host draft on Android', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   await renderFields(
     <KiTextarea label="Notes" maxlength={3} maxlengthMode="hard" showCount value="ABCD" />,
@@ -79,6 +81,29 @@ it('S5 shows and announces the default length error for a blank override', async
 });
 
 it.each(['android', 'ios'] as const)(
+  'S8 S9 pastes CRLF before applying the hard length limit on %s',
+  async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const onInput = jest.fn();
+    await renderFields(
+      <KiTextarea label="Notes" maxlength={3} maxlengthMode="hard" showCount onInput={onInput} />,
+      [tokens],
+    );
+    const editor = () => screen.getByLabelText('Notes');
+    const clipboard = 'A\r\nB';
+    const platformLimit: unknown = editor().props.maxLength;
+    // Model a raw length filter running before the native change callback.
+    const input = typeof platformLimit === 'number' ? clipboard.slice(0, platformLimit) : clipboard;
+    await fireEvent.changeText(editor(), input);
+    expect(editor()).toHaveProp('value', 'A\nB');
+    expect(screen.getByText('3 / 3')).toBeOnTheScreen();
+    expect(onInput).toHaveBeenCalledTimes(1);
+    expect(onInput).toHaveBeenCalledWith({ value: 'A\nB' });
+    expect(platformLimit).toBeUndefined();
+  },
+);
+
+it.each(['android', 'ios'] as const)(
   'S10 counts CRLF as one unit and fits a replacement at the limit on %s',
   async (os) => {
     jest.replaceProperty(Platform, 'OS', os);
@@ -96,7 +121,7 @@ it.each(['android', 'ios'] as const)(
     );
     const editor = () => screen.getByLabelText('Notes');
     expect(editor()).toHaveProp('value', 'A\nB');
-    expect(editor()).toHaveProp('maxLength', 3);
+    expect(editor().props.maxLength).toBeUndefined();
     expect(screen.getByText('3 / 3')).toBeOnTheScreen();
     expect(editor().props.accessibilityHint).toBeUndefined();
     expect(screen.queryByText('Shorten the text to fit the character limit.')).toBeNull();

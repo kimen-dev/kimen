@@ -4,7 +4,11 @@ import {
   CountedFieldMessage,
   countedFieldDescription,
 } from '../../utils/counted-field-message';
-import { fieldCountAnnouncement, normalizeLengthLimit } from '../../utils/field-count';
+import {
+  fieldCountAnnouncement,
+  fieldTextLength,
+  normalizeLengthLimit,
+} from '../../utils/field-count';
 import { fieldInvalid, fieldText, fieldValidationMessage } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
 import {
@@ -473,7 +477,7 @@ export class KiTextarea {
     const applicationError = customError || this.customValidity;
     this.textarea.setCustomValidity(applicationError);
     const validity = this.textarea.validity;
-    const tooLong = this.isOverLimit(this.textarea.value.length);
+    const tooLong = this.isOverLimit(fieldTextLength(this.textarea.value));
     const flags = tooLong
       ? { tooLong, tooShort: validity.tooShort, customError: validity.customError }
       : validity;
@@ -535,8 +539,8 @@ export class KiTextarea {
 
   private announcementFor(previous: string, value: string): string | undefined {
     return fieldCountAnnouncement(
-      normalizeKiTextareaNewlines(previous).length,
-      normalizeKiTextareaNewlines(value).length,
+      fieldTextLength(normalizeKiTextareaNewlines(previous)),
+      fieldTextLength(normalizeKiTextareaNewlines(value)),
       this.countLimit,
     );
   }
@@ -544,7 +548,7 @@ export class KiTextarea {
   render() {
     const minimum = normalizeLengthLimit(this.minlength);
     const maximum = this.nativeMaximum;
-    const length = normalizeKiTextareaNewlines(this.value).length;
+    const length = fieldTextLength(normalizeKiTextareaNewlines(this.value));
     const messages = {
       help: fieldText(this.helpText),
       error: this.userInvalid && !this.effectiveDisabled ? this.message : '',

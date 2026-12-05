@@ -20,9 +20,9 @@ export type { KiTextareaProps } from './generated/ki-textarea.js';
 
 export function KiTextarea(props: KiTextareaProps): ReactElement {
   const options = resolveKiTextareaProps(props);
-  const { rows, showCount, provided, ...field } = options;
+  const { rows, showCount, provided, maxlengthMode, ...field } = options;
   const selection = useRef<DraftSelection | undefined>(undefined);
-  const limit = field.maxlengthMode === 'hard' ? normalizeLengthLimit(field.maxlength) : undefined;
+  const limit = maxlengthMode === 'hard' ? normalizeLengthLimit(field.maxlength) : undefined;
   return (
     <TextField
       {...field}
