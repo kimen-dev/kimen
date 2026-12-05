@@ -14,8 +14,9 @@ The normative schema is
   its Git objects. `baselines/<version>.json` holds frozen snapshots for
   explicit historical comparisons.
 - `<feature>.json` declares one public change. It records the protected
-  baseline, affected packages, release class, rationale and exact delta
-  fingerprints. The gate reads every declaration at this directory level.
+  baseline, affected packages, release class, rationale and per-member
+  before and after signatures. The gate also reads existing fingerprint
+  declarations at this directory level.
 - `archive/` contains historical declarations. `pre-067.json` refers to the
   archived cumulative record for `4bc11b8` and its immutable snapshot in
   `accepted/`. The archive uses gzip to keep the frozen record separate from
@@ -57,18 +58,17 @@ snapshots carry no baseline, declaration or release class.
 Regenerate the candidate from the branch's source. On a branch with one public
 change, run `pnpm api:declare <slug> <patch|minor|major> "<reason>"` to capture
 the deltas the active ledger does not cover yet. Review and commit the new
-file. The gate matches each delta's classified before/after values to its
-declaration. The release class is the highest class among matching
-declarations, and each delta must meet its own release floor.
+file. The gate follows each member's declarations from its published
+signature. The declaration that reaches the current signature determines
+the release class for that member, subject to its release floor.
 
 When two branches change the same public member, resolve the source and
-regenerate it. Declare the resulting value if its fingerprint has changed.
-When reverting an unreleased delta to the protected baseline, retire the
-obsolete entry from the active declaration and archive the file if it has no
-remaining deltas. A published signature retires the matching delta for that
-member. Other deltas in the same declaration can still cover exact jumps from
-the latest published signatures. Review a new declaration against the latest
-published baseline when a member's signature changes in the meantime.
+regenerate it. Declare the resulting value if its signature has changed.
+`api:declare` extends a member's chain when it has one reachable tip.
+Keep that chain's predecessors until publication. Publication of a changed
+member retires its earlier declarations, including superseded targets.
+Other members keep their own declarations. A member that already matches
+the published signature needs no declaration.
 
 ## Migrate a cumulative declaration
 

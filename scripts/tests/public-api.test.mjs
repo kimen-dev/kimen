@@ -213,7 +213,12 @@ test('adding declarations to a stylesheet is MINOR and removing them is MAJOR', 
 });
 
 test('anchor button attribute additions are MINOR and removals or renames are MAJOR', async () => {
-  const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
+  const {
+    classifyPublicApiChange,
+    createPublicApiDeclaration,
+    createPublicApiSnapshot,
+    evaluatePublicApiChange,
+  } = await loadSubject();
   const surface = aSurface();
   const sheet = './css/anchor-button';
   const target = './dist/css/anchor-button.css';
@@ -240,6 +245,16 @@ test('anchor button attribute additions are MINOR and removals or renames are MA
   const added = createPublicApiSnapshot(surface);
   assert.equal(classify(baseline, added), 'minor');
   assert.equal(classify(added, baseline), 'major');
+  const declaration = createPublicApiDeclaration({
+    baseline,
+    candidate: added,
+    release: 'minor',
+    reason: 'Publish an additional anchor button tone.',
+  });
+  assert.equal(
+    evaluatePublicApiChange({ baseline, candidate: added, declarations: [declaration] }).decision,
+    'passed',
+  );
 
   contract.attributeValues['data-ki-tone'] = ['neutral'];
   contract.attributeValues['data-ki-size'] = ['medium'];
