@@ -29,7 +29,11 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
   const title = plainSlotText(options.children).trim();
   const value = options.value ?? title;
   const label = title || value;
-  const name = resolveAccessibleName({ children: options.children, value: options.value });
+  const name = resolveAccessibleName({
+    children: options.children,
+    value: options.value,
+    wrapped: true,
+  });
   if (!owner || !label || (options.recent && value === removed)) return null;
 
   const surface = tokens[owner.fullscreen ? 'ki-search-modal-bg' : 'ki-search-view-bg'];

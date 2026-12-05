@@ -544,7 +544,13 @@ example('Combobox controlled empty choice echo and clear', async () => {
           <KiOption value="acme">Acme</KiOption>
           <KiOption value="">No company</KiOption>
         </KiCombobox>
-        <Text onPress={() => { setValue([]); }}>Clear company</Text>
+        <Text
+          onPress={() => {
+            setValue([]);
+          }}
+        >
+          Clear company
+        </Text>
       </View>
     );
   }
@@ -1002,6 +1008,31 @@ example('SearchSuggestion highlights and removes a recent option', async () => {
   const readingTargets = reading();
   await fireEvent.press(screen.getByRole('button', { name: 'Remove Paris' }));
   return { searchText, readingTargets, submittedValue: remove.mock.calls };
+});
+
+example('SearchSuggestion wrapped caption with an independent value', async () => {
+  const search = jest.fn();
+  const remove = jest.fn();
+  await mount(
+    <KiSearch mode="docked" open onKiSearch={search} onKiRemoveRecent={remove}>
+      <KiSearchSuggestion value="city-001" recent>
+        <View>
+          <Text>Paris</Text>
+        </View>
+      </KiSearchSuggestion>
+    </KiSearch>,
+  );
+  const row = screen.getByRole('option');
+  const readingTargets = reading();
+  const accessibleName = computeAccessibleName(row);
+  await fireEvent.press(row);
+  await fireEvent.press(screen.getByRole('button', { name: /^Remove /u }));
+  return {
+    accessibleName,
+    readingTargets,
+    submittedValue: search.mock.calls,
+    press: remove.mock.calls,
+  };
 });
 
 example('ConversationList opens a named history item', async () => {
