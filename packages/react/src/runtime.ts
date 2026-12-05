@@ -34,6 +34,24 @@ export type StencilReactComponent<
 const useCommitEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const reactOnly = new Set(['children', 'localName', 'style']);
 const classTokens = (value: string): string[] => value.match(/\S+/gu) ?? [];
+const controlReleaseKey = Symbol.for('kimen.control-release.v1');
+const dialogOpenSequence = Symbol.for('kimen.dialog.open-sequence.v1');
+
+type ControlRelease = (sequence: number, request: number) => void;
+type ReleaseEntry = ControlRelease | { value: unknown; sequence: number; request: number };
+type DialogControlHost = HTMLElement & {
+  [dialogOpenSequence]?: number;
+  [controlReleaseKey]?: Map<string, ReleaseEntry>;
+};
+
+function releaseDialogOpen(host: DialogControlHost, request: number): void {
+  const sequence = (host[dialogOpenSequence] = (host[dialogOpenSequence] ?? 0) + 1);
+  const handlers = host[controlReleaseKey] ?? new Map<string, ReleaseEntry>();
+  host[controlReleaseKey] = handlers;
+  const release = handlers.get('open');
+  if (typeof release === 'function') release(sequence, request);
+  else handlers.set('open', { value: Reflect.get(host, 'open'), sequence, request });
+}
 
 /** A supplied mutable prop controls the live value. Ordinary props follow React's prop edges. */
 function shouldCommitProperty(
@@ -83,6 +101,7 @@ export function createComponent<
     const previous = useRef<Record<string, unknown>>({});
     const listeners = useRef(new Map<string, Registration>());
     const previousClass = useRef('');
+    const openRequest = useRef<number | undefined>(undefined);
     const { className, class: legacyClass, ...rest } = props as Record<string, unknown>;
     const desired = classTokens((className ?? legacyClass ?? '') as string);
     const nextClass = desired.join(' ');
@@ -176,7 +195,16 @@ export function createComponent<
         previousClass.current = nextClass;
       }
       // Opening can focus content and synchronously announce the decision.
-      if (deferDialogOpen && propChanged('open')) properties['open'] = elementProps['open'];
+      if (deferDialogOpen) {
+        const dialog: DialogControlHost = node;
+        if (elementProps['open'] === undefined && openRequest.current !== undefined) {
+          releaseDialogOpen(dialog, openRequest.current);
+          openRequest.current = undefined;
+        } else if (propChanged('open')) {
+          openRequest.current = (dialog[dialogOpenSequence] ?? 0) + 1;
+          properties['open'] = elementProps['open'];
+        }
+      }
       previous.current = elementProps;
     });
 

@@ -11,6 +11,8 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { dialogOpenSequence, onControlRelease } from '../../utils/controlled-property-release';
+import type { ControlReleaseHost } from '../../utils/controlled-property-release';
 import {
   connectDialogInvokers,
   type DialogCommandEvent,
@@ -111,7 +113,7 @@ interface EventEmitter<T> {
   shadow: true,
 })
 export class KiDialog {
-  @Element() private readonly host!: HTMLElement;
+  @Element() private readonly host!: ControlReleaseHost;
 
   /**
    * Requested modal state. Set it or call `show()` to open; clear it or
@@ -218,7 +220,7 @@ export class KiDialog {
   private presentationAttempt: PresentationAttempt | undefined;
   private actual: DialogPhase = 'closed';
   private desiredOpen = false;
-  private revision = 0;
+  private requestSequence = 0;
   private reflectingOpen = false;
   private dispatchingLifecycle = false;
   private invoker: HTMLElement | undefined;
@@ -270,6 +272,7 @@ export class KiDialog {
       );
       return;
     }
+    onControlRelease(this.host, 'open', this.releaseOpen, dialogOpenSequence);
     this.disconnectInvokers = connectDialogInvokers(this.host);
     this.watchFullscreen();
     // Back in the document after a move or a removal: disconnectedCallback
@@ -384,13 +387,24 @@ export class KiDialog {
     this.requestOpen(true, 'method', source instanceof HTMLElement ? source : undefined);
   }
 
+  private nextRequest(): number {
+    return (this.host[dialogOpenSequence] = (this.host[dialogOpenSequence] ?? 0) + 1);
+  }
+
+  private readonly releaseOpen = (sequence?: number, request?: number): void => {
+    if (sequence === undefined || request !== this.requestSequence || request >= sequence) return;
+    const presented = this.actual === 'open' || (this.actual === 'opening' && !!this.opening);
+    if (this.desiredOpen !== presented) this.requestOpen(presented, 'method', undefined, sequence);
+  };
+
   private requestOpen(
     open: boolean,
     reason: KiDialogCloseReason = 'method',
     invoker?: HTMLElement,
+    sequence = this.nextRequest(),
   ): void {
+    this.requestSequence = sequence;
     this.desiredOpen = open;
-    this.revision++;
     this.invoker = invoker;
     this.closeReason = reason;
     this.reflectOpen();
@@ -443,8 +457,9 @@ export class KiDialog {
     if (this.dialog.hasAttribute('data-fullscreen')) {
       this.requestFullscreenClose('escape');
     } else {
+      const sequence = this.nextRequest();
       this.withOpening(() => {
-        this.beginDismissal('escape');
+        this.beginDismissal('escape', { sequence });
       });
     }
   };
@@ -490,9 +505,9 @@ export class KiDialog {
 
   private requestFullscreenClose(reason: KiDialogCloseReason): void {
     if (this.requestingFullscreenClose) return;
+    const sequence = this.nextRequest();
     this.withOpening((opening) => {
       this.requestingFullscreenClose = true;
-      const revision = this.revision;
       try {
         const accepted = !this.emitLifecycle(this.kiClose, {
           reason,
@@ -500,10 +515,10 @@ export class KiDialog {
           phase: 'request',
         }).defaultPrevented;
         if (this.opening === opening) {
-          if (accepted) this.beginDismissal(reason, { reported: true, revision });
+          if (accepted) this.beginDismissal(reason, { reported: true, sequence });
           else this.open = true;
-        } else if (accepted && this.revision === revision) {
-          this.open = false;
+        } else if (accepted && this.requestSequence <= sequence) {
+          this.requestOpen(false, reason, undefined, sequence);
         }
       } finally {
         this.requestingFullscreenClose = false;
@@ -513,7 +528,7 @@ export class KiDialog {
 
   private beginDismissal(
     reason: KiDialogCloseReason,
-    { nativeAlreadyClosing = false, reported = false, revision = this.revision } = {},
+    { nativeAlreadyClosing = false, reported = false, sequence = this.nextRequest() } = {},
   ): void {
     const dialog = this.dialog;
     const opening = this.opening;
@@ -524,9 +539,9 @@ export class KiDialog {
     this.actual = 'closing';
     this.opening = undefined;
     this.backdropOpening = undefined;
+    if (this.requestSequence <= sequence) this.requestOpen(false, reason, undefined, sequence);
     this.releaseModal?.();
     this.releaseModal = undefined;
-    if (this.desiredOpen && this.revision === revision) this.open = false;
     const pending = this.presentationAttempt;
     if (pending?.entryFrame !== undefined) this.announceOpening(pending);
     if (!nativeAlreadyClosing) {
@@ -618,8 +633,9 @@ export class KiDialog {
       return;
     }
 
+    const sequence = this.nextRequest();
     this.withOpening(() => {
-      this.beginDismissal('backdrop');
+      this.beginDismissal('backdrop', { sequence });
     });
   };
 
@@ -790,7 +806,7 @@ export class KiDialog {
     );
     if (this.dispatchingLifecycle || this.actual === 'opening' || this.actual === 'closing') return;
     if (transition === 'closing') {
-      this.beginDismissal(this.closeReason);
+      this.beginDismissal(this.closeReason, { sequence: this.requestSequence });
       return;
     }
 

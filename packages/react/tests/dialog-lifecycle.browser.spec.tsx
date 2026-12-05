@@ -59,6 +59,49 @@ it.each(['omitted', 'undefined'] as const)(
   },
 );
 
+it.each(['omitted', 'undefined'] as const)(
+  'S15 S17 withdraws a pending React opening when open is released (%s)',
+  async (release) => {
+    const ref = createRef<ComponentRef<typeof KiDialog>>();
+    const opened = vi.fn();
+    const released = release === 'undefined' ? { open: undefined } : {};
+    const render = (visibility: { open?: boolean | undefined }) => {
+      flushSync(() => {
+        root.render(
+          <KiDialog ref={ref} heading="Review changes" onKiOpen={opened} {...visibility} />,
+        );
+      });
+    };
+    render({ open: false });
+    const dialog = ref.current;
+    if (!dialog) throw new Error('Missing dialog');
+    await expect.poll(() => dialog.shadowRoot?.querySelector('dialog')).toBeTruthy();
+
+    render({ open: true });
+    expect(dialog.open).toBe(true);
+    render(released);
+    await new Promise<number>((resolve) => {
+      requestAnimationFrame(resolve);
+    });
+    expect(dialog.open).toBe(false);
+    expect(dialog.hasAttribute('open')).toBe(false);
+    expect(dialog.shadowRoot?.querySelector('dialog')?.matches(':modal')).toBe(false);
+    expect(opened).not.toHaveBeenCalled();
+
+    render({ open: true });
+    const explicit = dialog.show();
+    render(released);
+    await explicit;
+    expect(dialog.open).toBe(true);
+    expect(opened).toHaveBeenCalledTimes(1);
+
+    render({ open: false });
+    render(released);
+    expect(dialog.open).toBe(true);
+    expect(dialog.shadowRoot?.querySelector('dialog')?.matches(':modal')).toBe(true);
+  },
+);
+
 it('S19 a nested popover and dialog keep their events with their own wrappers', async () => {
   const outer = createRef<ComponentRef<typeof KiDialog>>();
   const inner = createRef<ComponentRef<typeof KiDialog>>();
