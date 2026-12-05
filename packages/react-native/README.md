@@ -87,6 +87,8 @@ For custom `KiChip` content, supply `label` or `accessibilityLabel` to name its 
 
 ## AI leaf views
 
+`KiCopyButton` uses `accessibilityLabel`, then an explicit `label`, then the accessible caption. A textless caption keeps the localized Copy default.
+
 Import each view and its token group by tag. Supply the groups for any views
 composed together. The same groups carry each brand's light, dark and preference
 variants.

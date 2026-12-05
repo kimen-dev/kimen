@@ -852,7 +852,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiCopyButtonProps {\n    copiedLabel?: string;\n    copyErrorLabel?: string;\n    feedbackDuration?: number;\n    iconName?: string | undefined;\n    label?: string;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    value?: string | undefined;\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\";\n    writeClipboard?: ((value: string) => void | Promise<void>) | undefined;\n    onKiCopy?: (detail: {\n        value: string;\n    }) => void;\n    onKiCopyError?: () => void;\n    children?: ReactNode;\n}"
+          "signature": "interface KiCopyButtonProps {\n    copiedLabel?: string;\n    copyErrorLabel?: string;\n    feedbackDuration?: number;\n    iconName?: string | undefined;\n    label?: string;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    value?: string | undefined;\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\";\n    writeClipboard?: ((value: string) => void | Promise<void>) | undefined;\n    onKiCopy?: (detail: {\n        value: string;\n    }) => void;\n    onKiCopyError?: () => void;\n    children?: ReactNode;\n    accessibilityLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-copy-button.js"

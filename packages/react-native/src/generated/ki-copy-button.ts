@@ -34,7 +34,7 @@ export interface KiCopyButtonProps {
    */
   iconName?: string | undefined;
   /**
-   * Accessible name for the icon-only control. Visible slot text supplies the name when present.
+   * Supply a localized accessible name. An explicit accessibilityLabel takes precedence.
    *
    * @defaultValue 'Copy'
    */
@@ -72,6 +72,12 @@ export interface KiCopyButtonProps {
    * places the icon at the inline start. Use plain text or non-interactive markup.
    */
   children?: ReactNode;
+  /**
+   * Accessible name for the control.
+   *
+   * Explicit spoken name for the native copy action.
+   */
+  accessibilityLabel?: string;
 }
 
 const KiCopyButtonDefaults = {

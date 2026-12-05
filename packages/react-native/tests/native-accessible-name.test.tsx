@@ -3,21 +3,29 @@
 // @native:ki-select
 // @native:ki-option
 // @native:ki-combobox
+// @native:ki-copy-button
 // @spec:279-react-native-display-content
 // @spec:281-react-native-form-composites
 // @spec:075-ki-chip
 // @spec:005-ki-select
+// @spec:086-ki-copy-button
+// @spec:286-react-native-ai-leaves
 // @spec:095-ki-combobox
 
 import { KiChip } from '@kimen/react-native/ki-chip';
 import { KiCombobox } from '@kimen/react-native/ki-combobox';
+import { KiCopyButton } from '@kimen/react-native/ki-copy-button';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
 import { KiOption } from '@kimen/react-native/ki-option';
 import { KiSelect } from '@kimen/react-native/ki-select';
+import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as chip } from '@kimen/react-native/theme/onmars/ki-chip';
 import { tokens as combo } from '@kimen/react-native/theme/onmars/ki-combobox';
+import { tokens as copy } from '@kimen/react-native/theme/onmars/ki-copy-button';
+import { tokens as icon } from '@kimen/react-native/theme/onmars/ki-icon';
 import { tokens as list } from '@kimen/react-native/theme/onmars/ki-list';
 import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
+import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
@@ -25,7 +33,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { renderThemed } from './support.js';
 
-const theme = { groups: [chip, combo, list, select] };
+const theme = { groups: [button, chip, combo, copy, icon, list, select, spinner] };
 
 function EmptyCaption() {
   return null;
@@ -59,7 +67,7 @@ const privateText = (
 
 interface NameCase {
   id: string;
-  component: 'ListItem' | 'Chip' | 'Select' | 'Combobox';
+  component: 'ListItem' | 'Chip' | 'Select' | 'Combobox' | 'CopyButton';
   situation: string;
   children?: ReactNode;
   label?: string;
@@ -187,6 +195,44 @@ const cases: NameCase[] = [
     situation: 'empty caption falls back to value',
     expected: 'opaque-id',
   },
+  {
+    id: 'S13 S7',
+    component: 'CopyButton',
+    situation: 'textless caption keeps the localized default',
+    children: <EmptyCaption />,
+    expected: 'Copy',
+  },
+  {
+    id: 'S13',
+    component: 'CopyButton',
+    situation: 'explicit label before caption',
+    children: 'Visible caption',
+    label: 'Copy report',
+    expected: 'Copy report',
+  },
+  {
+    id: 'S13',
+    component: 'CopyButton',
+    situation: 'explicit accessibility label before label',
+    children: 'Visible caption',
+    label: 'Copy report',
+    accessibilityLabel: 'Copy report source',
+    expected: 'Copy report source',
+  },
+  {
+    id: 'S13',
+    component: 'CopyButton',
+    situation: 'plain inline joins',
+    children: inline,
+    expected: 'ACME',
+  },
+  {
+    id: 'S13',
+    component: 'CopyButton',
+    situation: 'hidden span is omitted',
+    children: mixed,
+    expected: 'Public',
+  },
 ];
 
 it.each(cases)('$id $component names an action or option when $situation', async (entry) => {
@@ -244,6 +290,20 @@ it.each(cases)('$id $component names an action or option when $situation', async
       const picker = screen.getByRole('combobox', { name: 'Company' });
       await fireEvent(picker, component === 'Select' ? 'press' : 'focus');
       expect(screen.getByRole('option', { name: expected })).toBeOnTheScreen();
+      break;
+    }
+    case 'CopyButton': {
+      const exact = '  opaque-id\n';
+      const writeClipboard = jest.fn();
+      await renderThemed(
+        <KiCopyButton value={exact} writeClipboard={writeClipboard} {...labels}>
+          {children}
+        </KiCopyButton>,
+        theme,
+      );
+      const action = screen.getByRole('button', { name: expected });
+      await fireEvent.press(action);
+      expect(writeClipboard.mock.calls).toEqual([[exact]]);
       break;
     }
   }

@@ -11,3 +11,4 @@
 - Localize spoken task states in Markdown with `taskCheckedLabel` and `taskUncheckedLabel`.
 - Use `KiMessage announcement` for custom reply content and `KiConversation replyAnnouncementLabel` to localize the generic reply notice.
 - Name custom `KiChip` and `KiOption` content with `label` or `accessibilityLabel`.
+- Let native `KiCopyButton` take an explicit `accessibilityLabel` and preserve its default name for textless captions.
