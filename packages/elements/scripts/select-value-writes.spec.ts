@@ -16,7 +16,7 @@ describe('same-empty Select value writes in Stencil', () => {
       .find(({ tag }) => tag === 'ki-select')
       ?.props.find(({ name }) => name === 'value')?.docs;
     expect(description).toContain('An equal write preserves the selected option.');
-    expect(description).toContain('Otherwise the first matching option is selected silently.');
+    expect(description).toContain('Otherwise the first matching `ki-option` is selected silently.');
   });
 
   it('passes value writes to the Select hook before the unchanged Stencil comparison', async () => {

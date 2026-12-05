@@ -6957,7 +6957,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly value: {
           readonly type: "string";
-          readonly description: "Live projection of the selected option value, or `\"\"` when unselected.\nAssigning it selects the first matching option silently; the attribute is\nthe reset/default declaration and is not updated by user commits.";
+          readonly description: "Live projection of the selected option value, or `\"\"` when unselected.\nAn equal write preserves the selected option.\nOtherwise the first matching `ki-option` is selected silently.\nThe attribute declares the initial and reset value.";
           readonly default: "";
         };
       };

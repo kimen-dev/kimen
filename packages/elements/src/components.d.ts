@@ -6493,7 +6493,7 @@ export namespace Components {
          */
         "size": KiSelectSize;
         /**
-          * Live projection of the selected option value, or `""` when unselected. An equal write preserves the selected option. Otherwise the first matching option is selected silently. The attribute declares the initial and reset value.
+          * Live projection of the selected option value, or `""` when unselected. An equal write preserves the selected option. Otherwise the first matching `ki-option` is selected silently. The attribute declares the initial and reset value.
           * @default ''
          */
         "value": string;
@@ -19538,7 +19538,7 @@ declare namespace LocalJSX {
          */
         "size"?: KiSelectSize;
         /**
-          * Live projection of the selected option value, or `""` when unselected. An equal write preserves the selected option. Otherwise the first matching option is selected silently. The attribute declares the initial and reset value.
+          * Live projection of the selected option value, or `""` when unselected. An equal write preserves the selected option. Otherwise the first matching `ki-option` is selected silently. The attribute declares the initial and reset value.
           * @default ''
          */
         "value"?: string;
