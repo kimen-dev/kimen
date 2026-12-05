@@ -162,6 +162,12 @@ without ever dispatching `visual-baselines`. Mitigations, not proofs:
   and reopen Date Picker. Check that both the picker and a connected Calendar
   start the week on Sunday and retain the saved date and current focus.
 
+- On affected WebKit versions, interrupt both subdivision module requests.
+  Reconnect and reopen Date Picker on the same page. Both grids should stay
+  on the fallback week, with working keyboard navigation and the saved date
+  intact. Reload to let the page request the subdivision data again.
+  [WebKit bug 319492](https://bugs.webkit.org/show_bug.cgi?id=319492)
+
 ## Running locally
 
 ```sh

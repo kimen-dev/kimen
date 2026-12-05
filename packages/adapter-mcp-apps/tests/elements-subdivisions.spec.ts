@@ -53,15 +53,23 @@ const exercise = `
     const heading = (host) => host.shadowRoot
       ?.querySelector('[role=columnheader], th[scope=col]')?.getAttribute('aria-label');
     let open = false;
-    const failedModule = process.argv[2];
+    const [failedModule, failedRetry] = process.argv.slice(2);
+    const expected = failedRetry ? 'Monday' : 'Sunday';
+    const interact = () => {
+      const click = new window.Event('click', { bubbles: true, composed: true });
+      Object.defineProperty(click, 'isTrusted', { value: true });
+      calendar.dispatchEvent(click);
+    };
     let retried = false;
     for (let attempt = 0; attempt < 50; attempt += 1) {
       if (failedModule && !retried && heading(calendar) === 'Monday') {
         // Keep the first URL unavailable throughout the retry.
         await assert.rejects(import(pathToFileURL(failedModule)));
-        const click = new window.Event('click', { bubbles: true, composed: true });
-        Object.defineProperty(click, 'isTrusted', { value: true });
-        calendar.dispatchEvent(click);
+        interact();
+        if (failedRetry) {
+          await assert.rejects(import(pathToFileURL(failedRetry)));
+          interact();
+        }
         retried = true;
       }
       const popup = picker.shadowRoot?.querySelector('[part=popup]');
@@ -70,12 +78,13 @@ const exercise = `
         popup.dispatchEvent(Object.assign(new window.Event('beforetoggle'), { newState: 'open' }));
         open = true;
       }
-      if (heading(calendar) === 'Sunday' && heading(picker) === 'Sunday') break;
+      if (heading(calendar) === expected && heading(picker) === expected) break;
       await setTimeout(20);
     }
     if (failedModule) assert.equal(retried, true, 'Calendar must start on the fallback week');
-    assert.equal(heading(calendar), 'Sunday', 'Calendar must resolve the US subdivision');
-    assert.equal(heading(picker), 'Sunday', 'Date Picker must resolve the US subdivision');
+    assert.equal(heading(calendar), expected, 'Calendar must use the expected week');
+    assert.equal(heading(picker), expected, 'Date Picker must use the expected week');
+    assert.equal(picker.value, '2026-11-18');
   } finally {
     await window.happyDOM.close();
   }
@@ -101,7 +110,7 @@ afterAll(async () => {
 });
 
 it.each(['esm', 'iife'] as const)(
-  '124 S11 / 234 S2 loads exact week data from a plain esbuild %s consumer of the packed package',
+  '124 S11 S28 / 234 S2 S11 loads exact week data from a plain esbuild %s consumer of the packed package',
   async (format) => {
     const outdir = join(directory, format);
     const result = await build({
@@ -133,12 +142,19 @@ it.each(['esm', 'iife'] as const)(
         });
         return join(directory, path);
       });
-      const [primary] = chunks;
-      if (!primary) throw new Error('Missing primary subdivision chunk');
+      const [primary, retry] = chunks;
+      if (!primary || !retry) throw new Error('Missing subdivision chunks');
       await rm(primary);
       execFileSync(process.execPath, ['--input-type=module', '-e', exercise, output, primary], {
         stdio: 'pipe',
       });
+      await rm(retry);
+      execFileSync(
+        process.execPath,
+        ['--input-type=module', '-e', exercise, output, primary, retry],
+        { stdio: 'pipe' },
+      );
     }
   },
+  15_000,
 );

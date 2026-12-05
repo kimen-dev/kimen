@@ -3,14 +3,14 @@ import type { SubdivisionLookup } from './ki-date-picker.week-data';
 
 let findSubdivision: SubdivisionLookup | undefined;
 let loading: Promise<boolean> | undefined;
-let primaryFailed = false;
+let failures = 0;
 const waiting = /* @__PURE__ */ new Set<() => void>();
 const ignoreSubdivision = () => undefined;
 const mayHaveSubdivisionOverride = /-(?:rg|sd)-/iu;
 
 function loadSubdivisionLookup(): Promise<boolean> {
   return (loading ??= (
-    primaryFailed
+    failures > 0
       ? import('./ki-date-picker.subdivisions-retry')
       : import('./ki-date-picker.subdivisions')
   ).then(
@@ -21,8 +21,9 @@ function loadSubdivisionLookup(): Promise<boolean> {
       return true;
     },
     () => {
-      primaryFailed = true;
-      loading = undefined;
+      failures += 1;
+      if (failures === 2) waiting.clear();
+      else loading = undefined;
       return false;
     },
   ));
@@ -75,7 +76,7 @@ export function createWeekStart(redraw: () => void): WeekStart {
       findSubdivision ??
         (() => {
           waiting.add(redraw);
-          if (attemptedLocale !== language) {
+          if (failures < 2 && attemptedLocale !== language) {
             attemptedLocale = language;
             void loadSubdivisionLookup();
           }
@@ -83,7 +84,8 @@ export function createWeekStart(redraw: () => void): WeekStart {
         }),
     );
     // Leave the convention to Intl (or its Monday default) until the table is ready.
-    return waiting.has(redraw) ? firstWeekday(language, override, '') : first;
+    const needsSubdivision = failures === 2 ? waiting.delete(redraw) : waiting.has(redraw);
+    return needsSubdivision ? firstWeekday(language, override, '') : first;
   };
   firstDay.retry = (event: Pick<Event, 'isTrusted'>): void => {
     if (event.isTrusted && waiting.has(redraw)) void loadSubdivisionLookup();

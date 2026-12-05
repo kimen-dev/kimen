@@ -4,6 +4,8 @@ Browse a month, week or day and open an event by its name and time.
 
 ## Behavior contract
 
+The web subdivision table has one independent retry URL. If both imports fail, the fallback week stays in effect until page reload. Affected WebKit versions cache failed imports. [WebKit bug 319492](https://bugs.webkit.org/show_bug.cgi?id=319492)
+
 ```gherkin
 Feature: ki-calendar shows scheduled events
   Browse a month, week or day and open an event by its name and time.
@@ -73,6 +75,13 @@ Feature: ki-calendar shows scheduled events
     When the calendar displays the event
     Then the cell shows time followed by title on one line with an ellipsis if needed
     And the event's accessible name starts with the visible time and full title, followed by the calendar and full date
+
+  # S11
+  Scenario: The calendar retains its fallback week after both subdivision requests fail
+    Given a calendar using the fallback week after two failed subdivision downloads
+    When the connection returns on the same page
+    Then the grid retains its fallback week until the page reloads
+    And the calendar remains usable with that week
 ```
 
 ## Scenario family coverage
@@ -80,7 +89,7 @@ Feature: ki-calendar shows scheduled events
 | Family | Scenarios | Justification |
 | --- | --- | --- |
 | Core behavior | S1, S4, S6, S7, S10 | |
-| Keyboard path | S2, S9 | |
+| Keyboard path | S2, S9, S11 | |
 | Assistive-tech outcome | S3, S4, S5, S8 | |
 | Theming | S5 | |
 | Form participation | N/A | This component does not submit form values. |

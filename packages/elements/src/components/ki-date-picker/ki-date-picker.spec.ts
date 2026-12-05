@@ -286,7 +286,7 @@ describe('localized entry', () => {
     },
   );
 
-  it('S11 retries only after a trusted action and redraws everyone waiting for the same table', async () => {
+  it('S11 S28 keeps fallback headings after both module URLs fail', async () => {
     vi.resetModules();
     vi.stubGlobal('Intl', { getCanonicalLocales: Intl.getCanonicalLocales, Locale: undefined });
     vi.doMock('./ki-date-picker.subdivisions', () => {
@@ -311,24 +311,28 @@ describe('localized entry', () => {
         throw new Error('Subdivision download still unavailable');
       });
       vi.doMock('./ki-date-picker.subdivisions-retry', failedRetry);
+      picker.retry({ isTrusted: false });
+      await vi.dynamicImportSettled();
+      expect(failedRetry).not.toHaveBeenCalled();
       picker.retry({ isTrusted: true });
-      picker.retry({ isTrusted: true });
+      calendar.retry({ isTrusted: true });
       await vi.dynamicImportSettled();
       expect(failedRetry).toHaveBeenCalledTimes(1);
       expect(pickerUpdate).not.toHaveBeenCalled();
       vi.doUnmock('./ki-date-picker.subdivisions-retry');
 
+      // A new interaction or a locale change after connectivity returns keeps the fallback.
       expect(picker(tag)).toBe(1);
-      picker.retry({ isTrusted: false });
+      picker.retry({ isTrusted: true });
+      expect(calendar('en-GB-u-rg-caon')).toBe(1);
+      calendar.retry({ isTrusted: true });
       await vi.dynamicImportSettled();
       expect(pickerUpdate).not.toHaveBeenCalled();
-
-      picker.retry({ isTrusted: true });
-      await vi.dynamicImportSettled();
-      expect(pickerUpdate).toHaveBeenCalledTimes(1);
-      expect(calendarUpdate).toHaveBeenCalledTimes(1);
+      expect(calendarUpdate).not.toHaveBeenCalled();
       expect(disconnectedUpdate).not.toHaveBeenCalled();
-      expect(picker(tag)).toBe(0);
+      expect(picker(tag)).toBe(1);
+      expect(calendar('en-GB-u-rg-caon')).toBe(1);
+      expect(calendar('en-US')).toBe(0);
     } finally {
       vi.doUnmock('./ki-date-picker.subdivisions-retry');
       vi.doUnmock('./ki-date-picker.subdivisions');

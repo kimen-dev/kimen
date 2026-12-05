@@ -192,3 +192,10 @@ Feature: ki-date-picker selects a date or date range
     Given a single-month calendar in a forced color palette
     When the user opens the calendar
     Then both arrows use the system disabled color
+
+  # S28
+  Scenario: The picker stays usable after both subdivision requests fail
+    Given a saved date and a fallback week after two failed subdivision downloads
+    When the user reopens the picker on the same page
+    Then the fallback week still orders the grid and its keyboard navigation
+    And the saved date keeps its value and receives focus

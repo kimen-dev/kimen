@@ -24,6 +24,12 @@ People can type an ISO value or the numeric date used by the locale, such as
 a spaced hyphen. Dates commit when the user leaves the text field or presses
 Enter. With `confirm`, calendar picks wait for Apply.
 
+Locale subdivision data loads on demand. After a failed download, the next
+calendar interaction tries a separate module URL. If both attempts fail,
+the calendar keeps its fallback week until the page reloads. Affected
+WebKit versions cache failed module imports until reload.
+[WebKit bug 319492](https://bugs.webkit.org/show_bug.cgi?id=319492)
+
 ## Accessibility
 
 Provide a visible `label`, and use `help-text` to show the expected format.

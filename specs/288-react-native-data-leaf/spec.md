@@ -226,6 +226,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S8 | Applies | Continuations include their timing and calendar name. |
 | S9 | Adapted | Event actions and inline overflow are traversed in reading order. An explicit disclosure action closes the overflow. |
 | S10 | Not applicable | This scenario specifies the web month cell’s compact layout and the matching order of its accessible name. Native event actions keep their platform presentation and localized timing under S3 and S8. |
+| S11 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
 
 ### ki-calendar-event
 
@@ -243,6 +244,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S8 | Applies | Declared events expose local continuation timing and calendar names. |
 | S9 | Adapted | Declared events follow platform traversal in the calendar's inline overflow. |
 | S10 | Not applicable | This scenario specifies the web month cell’s compact layout and the matching order of its accessible name. Native event actions keep their platform presentation and localized timing under S3 and S8. |
+| S11 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
 
 ### ki-pagination landmarks
 

@@ -61,11 +61,13 @@ known distant dates. Use a time field for times.
 | --- | --- |
 | Core behavior | S1, S2, S3, S4, S5, S20, S22, S23, S24 |
 | Keyboard path | S6, S7, S8, S9, S16, S21 |
-| Assistive-tech outcome | S10, S11, S17, S20, S27 |
+| Assistive-tech outcome | S10, S11, S17, S20, S27, S28 |
 | Form participation | S12, S13, S14 |
 | Theming | S15, S17, S18, S19, S25, S26, S27 |
 
 ## Gherkin scenarios
+
+The web subdivision table has one independent retry URL. If both imports fail, the fallback week stays in effect until page reload. Affected WebKit versions cache failed imports. [WebKit bug 319492](https://bugs.webkit.org/show_bug.cgi?id=319492)
 
 ```gherkin
 Feature: ki-date-picker selects a date or date range
@@ -262,4 +264,11 @@ Feature: ki-date-picker selects a date or date range
     Given a single-month calendar in a forced color palette
     When the user opens the calendar
     Then both arrows use the system disabled color
+
+  # S28
+  Scenario: The picker stays usable after both subdivision requests fail
+    Given a saved date and a fallback week after two failed subdivision downloads
+    When the user reopens the picker on the same page
+    Then the fallback week still orders the grid and its keyboard navigation
+    And the saved date keeps its value and receives focus
 ```

@@ -66,3 +66,10 @@ Feature: ki-calendar shows scheduled events
     When the calendar displays the event
     Then the cell shows time followed by title on one line with an ellipsis if needed
     And the event's accessible name starts with the visible time and full title, followed by the calendar and full date
+
+  # S11
+  Scenario: The calendar retains its fallback week after both subdivision requests fail
+    Given a calendar using the fallback week after two failed subdivision downloads
+    When the connection returns on the same page
+    Then the grid retains its fallback week until the page reloads
+    And the calendar remains usable with that week
