@@ -105,9 +105,24 @@ it('S11 keeps an accessibility-hidden trailing action touchable beside a link', 
   expect(onNavigate.mock.calls).toEqual([['/north']]);
 });
 
-it.each(['ios', 'android'] as const)(
-  'S14 groups a linked caption into one accessibility element on %s',
-  async (os) => {
+it.each([
+  ['ios', 'North'],
+  ['android', 'North'],
+  [
+    'ios',
+    <View>
+      <Text>North</Text>
+    </View>,
+  ],
+  [
+    'android',
+    <View>
+      <Text>North</Text>
+    </View>,
+  ],
+] as const)(
+  'S14 groups a linked caption into one accessibility element on %s (%#)',
+  async (os, caption) => {
     jest.replaceProperty(Platform, 'OS', os);
     for (const withAction of [false, true]) {
       const view = await renderThemed(
@@ -121,7 +136,7 @@ it.each(['ios', 'android'] as const)(
             ) : undefined
           }
         >
-          North
+          {caption}
         </KiListItem>,
         theme,
       );

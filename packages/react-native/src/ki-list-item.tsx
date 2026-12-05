@@ -287,7 +287,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     importantForAccessibility: 'yes' as const,
   };
   const captionIsPlain =
-    Boolean(destination) && isPlainCaption([children, secondary], isAuthoredControl);
+    Boolean(destination) && isPlainCaption([children, secondary], isAuthoredControl, true);
   const groupedLink = captionIsPlain && isPlainCaption([start, end], isAuthoredControl);
   const captionLink = captionIsPlain && !groupedLink;
   const pressHandlers = {

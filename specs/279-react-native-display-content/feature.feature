@@ -84,6 +84,6 @@ Feature: Native display composites
 
   # S14
   Scenario: A linked caption belongs to one accessibility element
-    Given a linked North row with a visible caption and a separate Remove action
+    Given a linked North row with a caption in a passive native view and a separate Remove action
     When assistive technology traverses the row
     Then North is exposed once as a link and Remove is a separate action
