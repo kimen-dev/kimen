@@ -1278,7 +1278,10 @@ async function checkInstalledRecipe(
     const buildFailures = [];
     const bundles = await runtime.bundleLoaderApplications({
       consumerDirectory,
-      onBuildFailure: (failure) => buildFailures.push(new Error(failure)),
+      onBuildFailure: (failure, bundler) =>
+        buildFailures.push(
+          new Error(`${failure}\n${bundler} browser probe: not run (blocked by ${bundler} build)`),
+        ),
     });
     failures.push(...buildFailures);
     if (bundles.length || buildFailures.length === 0) {

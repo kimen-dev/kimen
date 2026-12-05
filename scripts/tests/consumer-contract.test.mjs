@@ -135,7 +135,7 @@ test('S8 a failed esbuild build still runs the browser probe on the successful V
         },
       },
     ),
-    /injected esbuild failure[\s\S]*injected Vite browser failure/u,
+    /injected esbuild failure[\s\S]*esbuild browser probe: not run \(blocked by esbuild build\)[\s\S]*injected Vite browser failure/u,
   );
 });
 

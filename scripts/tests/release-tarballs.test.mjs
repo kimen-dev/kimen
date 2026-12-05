@@ -227,5 +227,9 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
   assert.notEqual(mixed.status, 0);
   assert.match(mixed.stderr, /fixture Elements budget overrun/u);
   assert.match(mixed.stdout, /fixture WebKit missing library/u);
+  assert.match(
+    mixed.stdout,
+    /Independent candidate verification: not run \(blocked by candidate build\)/u,
+  );
   assert.match(mixed.stdout, /Node consumer: not run \(blocked by candidate build\)/u);
 });

@@ -221,7 +221,7 @@ export async function bundleLoaderApplications(
     writeFile(join(application, 'index.html'), LOADER_PAGE),
   ]);
   const bundles = [];
-  const failures = [];
+  const failures = new Map();
   for (const bundler of LOADER_BUNDLERS) {
     const output = join(application, 'dist', bundler);
     try {
@@ -231,12 +231,12 @@ export async function bundleLoaderApplications(
       const outputs = await classifyOutputs(raw, application, directory, consumerDirectory);
       bundles.push({ bundler, directory, outputs });
     } catch (error) {
-      failures.push(`${bundler} could not bundle @kimen/elements/loader: ${error.message}`);
+      failures.set(bundler, `${bundler} could not bundle @kimen/elements/loader: ${error.message}`);
     }
   }
   if (onBuildFailure) {
-    for (const failure of failures) onBuildFailure(failure);
-  } else if (failures.length > 0) fail(failures.join('\n'));
+    for (const [bundler, failure] of failures) onBuildFailure(failure, bundler);
+  } else if (failures.size > 0) fail([...failures.values()].join('\n'));
   return bundles;
 }
 

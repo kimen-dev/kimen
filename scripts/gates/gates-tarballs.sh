@@ -77,6 +77,9 @@ if build_candidate >"$result"; then
     --archive "$archive" --sha256 "$digest" --npm-cache "$cache/npm" || :
 else
   status=$?
+  if [ "$audit" = true ]; then
+    not_run 'Independent candidate verification' 'candidate build'
+  fi
   not_run 'Node consumer' 'candidate build'
   printf 'Candidate build exit %s.\n' "$status" >&2
 fi
