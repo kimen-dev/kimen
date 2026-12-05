@@ -20,3 +20,24 @@ export function referenceRouteHtmlBaseline(route) {
   }
   return route.delivery.bytes;
 }
+
+export function enforcePairedClientBudget(client) {
+  for (const entry of ['standaloneRuntime', 'referenceRoute']) {
+    const before = client?.[entry]?.withoutHydrate?.brotli;
+    const after = client?.[entry]?.withHydrate?.brotli;
+    if (
+      !Number.isSafeInteger(before) ||
+      before <= 0 ||
+      !Number.isSafeInteger(after) ||
+      after <= 0
+    ) {
+      throw new Error(`Paired client ${entry} is missing Brotli measurements`);
+    }
+    const increase = after - before;
+    if (increase > SSR_CLIENT_BROTLI_ALLOWANCE) {
+      throw new Error(
+        `Paired client ${entry} grew by ${increase} B Brotli, ceiling ${SSR_CLIENT_BROTLI_ALLOWANCE} B`,
+      );
+    }
+  }
+}
