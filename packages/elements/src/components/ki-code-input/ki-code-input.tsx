@@ -10,6 +10,8 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import {
   FieldMessage,
   fieldDescribedBy,
@@ -404,7 +406,8 @@ export class KiCodeInput {
       event.altKey ||
       event.ctrlKey ||
       event.metaKey ||
-      event.shiftKey
+      event.shiftKey ||
+      consumeRepeatedEnter(event)
     )
       return;
 

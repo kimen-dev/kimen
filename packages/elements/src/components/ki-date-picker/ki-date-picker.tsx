@@ -11,8 +11,10 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+
 import '../../../icons/calendar.js';
 import '../../../icons/chevron-left.js';
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { submitImplicitly } from '../../utils/implicit-submit';
 
 import {
@@ -359,7 +361,7 @@ export class KiDatePicker {
 
   @Listen('keydown')
   protected onKeyDown(event: KeyboardEvent): void {
-    if (event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || event.isComposing || consumeRepeatedEnter(event)) return;
     if (this.#open && event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();

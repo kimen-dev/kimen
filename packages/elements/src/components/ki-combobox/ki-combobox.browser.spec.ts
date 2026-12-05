@@ -128,6 +128,39 @@ it.each([
   },
 );
 
+it('S5 S20 S22 selects once while Enter is held and submits on the next press', async () => {
+  const { host, combo, form } = await mount(
+    'name="assignee" value="a"',
+    '<ki-option value="a">Alpha</ki-option><ki-option value="b">Beta</ki-option>',
+  );
+  const save = document.createElement('button');
+  save.textContent = 'Save';
+  form.append(save);
+  const submitted: (FormDataEntryValue | null)[] = [];
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitted.push(new FormData(form).get('assignee'));
+  });
+  const downs: boolean[] = [];
+  host.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') downs.push(event.repeat);
+  });
+
+  await combo.fill('Beta');
+  await userEvent.keyboard('{ArrowDown}');
+  try {
+    await userEvent.keyboard('{Enter>3}');
+    expect(downs).toEqual([false, true, true]);
+    await expect.element(combo).toHaveValue('Beta');
+    await expect.element(combo).toHaveAttribute('aria-expanded', 'false');
+    expect(submitted).toEqual([]);
+  } finally {
+    await userEvent.keyboard('{/Enter}');
+  }
+  await userEvent.keyboard('{Enter}');
+  expect(submitted).toEqual(['b']);
+});
+
 it('S6 preserves the query on the first Escape and clears it on the second', async () => {
   const { host, input, combo } = await mount();
   await combo.fill('An');

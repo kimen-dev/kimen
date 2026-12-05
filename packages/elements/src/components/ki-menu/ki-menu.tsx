@@ -21,7 +21,11 @@ import {
   syncButtonControls,
   updateButtonPopup,
 } from '../../utils/button-aria';
-import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
+import {
+  consumeRepeatedEnter,
+  getVerticalKeyboardIntent,
+  isNavigationIntent,
+} from '../../utils/keyboard-intent';
 import { focusThroughShadow, shadowFocusTarget } from '../../utils/shadow-focus';
 import { extendTypeahead, typeaheadIndex } from '../../utils/typeahead';
 import {
@@ -283,6 +287,7 @@ export class KiMenu {
     if (event.defaultPrevented || event.isComposing || this.triggerIsDisabled(event)) return;
     const intent = getVerticalKeyboardIntent(event.key);
     if (intent === 'activate' || intent === 'next' || intent === 'previous') {
+      if (consumeRepeatedEnter(event)) return;
       event.preventDefault();
       if (!event.repeat) {
         if (this.open && intent === 'activate') this.close(true);
@@ -475,6 +480,7 @@ export class KiMenu {
       }
       return;
     }
+    if (consumeRepeatedEnter(event)) return;
     const current = this.available.findIndex((item) => path.includes(item));
     if (isNavigationIntent(intent)) {
       event.preventDefault();

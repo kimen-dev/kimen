@@ -12,6 +12,8 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { isOutsideOverlay, setOverlayOpen } from '../../utils/anchored-overlay';
 import {
   FieldMessage,
@@ -413,7 +415,7 @@ export class KiTimeInput {
         }
         break;
       case 'Enter': {
-        if (event.altKey) {
+        if (event.altKey || consumeRepeatedEnter(event)) {
           return;
         }
         const selection = this.expanded ? this.slots[this.activeIndex] : undefined;

@@ -468,7 +468,7 @@ test('a composite takes its largest reviewed marginal ceiling without changing o
 
 const approvedStartupCaps = new Map([
   ['ki-form', [35_655, 42_033]],
-  ['ki-wizard', [36_361, 42_727]],
+  ['ki-wizard', [36_433, 42_727]],
 ]);
 
 for (const tag of ['ki-calendar', 'ki-select', ...approvedStartupCaps.keys()]) {

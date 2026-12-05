@@ -9,6 +9,8 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { isOutsideOverlay, setOverlayOpen } from '../../utils/anchored-overlay';
 import { childDisabled, childValue } from '../../utils/child-props';
 import {
@@ -413,6 +415,7 @@ export class KiSelect {
       return;
     }
 
+    if (consumeRepeatedEnter(event)) return;
     const intent = keyIntent(event.key, this.open);
     if (!intent) {
       return;

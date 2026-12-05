@@ -14,6 +14,7 @@ import {
   type VNode,
 } from '@stencil/core';
 
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
@@ -240,6 +241,7 @@ export class KiCalendar {
   @Listen('pointerdown', { capture: true })
   @Listen('click', { capture: true })
   protected retryWeekData(event: globalThis.Event): void {
+    if (event instanceof KeyboardEvent && consumeRepeatedEnter(event)) return;
     this.#weekData.retry(event);
   }
 

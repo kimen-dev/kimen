@@ -1,3 +1,4 @@
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { blocksImplicitSubmission, formControls } from '../../utils/implicit-submit';
 
 export { formControls };
@@ -79,7 +80,6 @@ export function isFieldEnter(event: KeyboardEvent, form: HTMLFormElement): boole
     event.key !== 'Enter' ||
     event.defaultPrevented ||
     event.isComposing ||
-    event.repeat ||
     event.altKey ||
     event.ctrlKey ||
     event.metaKey ||
@@ -91,7 +91,8 @@ export function isFieldEnter(event: KeyboardEvent, form: HTMLFormElement): boole
   if (!(input instanceof HTMLInputElement) || !blocksImplicitSubmission(input)) return false;
   if (input.getAttribute('role') === 'combobox') return false;
   const controls = formControls(form);
-  return path.some(
+  const owned = path.some(
     (target) => target instanceof HTMLElement && Array.prototype.includes.call(controls, target),
   );
+  return owned && !consumeRepeatedEnter(event);
 }

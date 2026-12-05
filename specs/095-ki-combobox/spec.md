@@ -30,9 +30,9 @@ an exact value can resolve the query when no label matches.
 | Family | Scenarios |
 | --- | --- |
 | Core behavior | S1–S4, S18, S19 |
-| Keyboard path | S5–S7 |
+| Keyboard path | S5–S7, S22 |
 | Assistive-tech outcome | S8–S9 |
-| Form participation | S10–S12, S20–S21 |
+| Form participation | S10–S12, S20–S22 |
 | Theming | S13–S17 |
 
 ## Gherkin scenarios
@@ -208,4 +208,11 @@ Feature: Searchable single and multiple choice
       | visibility |
       | open       |
       | dismissed  |
+
+  # S22
+  Scenario: Holding Enter selects a suggestion once
+    Given a form with a highlighted Combobox suggestion
+    When the person holds Enter to choose the suggestion
+    Then the Combobox commits the highlighted option once
+    And the form waits for a new press before submitting
 ```

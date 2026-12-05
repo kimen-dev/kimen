@@ -11,7 +11,9 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+
 import '../../../icons/x.js';
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
 import { childDisabled, childValue } from '../../utils/child-props';
 import { submitImplicitly } from '../../utils/implicit-submit';
@@ -437,6 +439,7 @@ export class KiCombobox {
   }
 
   private onEnter(event: KeyboardEvent): void {
+    if (consumeRepeatedEnter(event)) return;
     if (this.loading && this.query !== undefined) {
       event.preventDefault();
       return;

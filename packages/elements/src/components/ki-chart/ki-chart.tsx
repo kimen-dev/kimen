@@ -13,6 +13,8 @@ import {
   h,
   type EventEmitter,
 } from '@stencil/core';
+
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
 import { formatLocale } from '../../utils/format-locale';
 import { rankedRows } from './chart-bar-list';
@@ -537,6 +539,7 @@ export class KiChart {
       }
       const keyboardTarget = targets[this.keyboardIndex];
       if (event.key === 'Enter' && keyboardTarget) {
+        if (consumeRepeatedEnter(event)) return;
         event.preventDefault();
         const link = ranked?.[this.keyboardIndex]?.href
           ? this.plot?.querySelectorAll('li')[this.keyboardIndex]?.querySelector('a')

@@ -168,3 +168,10 @@ Feature: Searchable single and multiple choice
       | visibility |
       | open       |
       | dismissed  |
+
+  # S22
+  Scenario: Holding Enter selects a suggestion once
+    Given a form with a highlighted Combobox suggestion
+    When the person holds Enter to choose the suggestion
+    Then the Combobox commits the highlighted option once
+    And the form waits for a new press before submitting

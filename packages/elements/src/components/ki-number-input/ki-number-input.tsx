@@ -9,6 +9,8 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import {
   FieldMessage,
   fieldDescribedBy,
@@ -480,7 +482,7 @@ export class KiNumberInput {
         break;
       }
       case 'Enter':
-        if (!event.shiftKey) {
+        if (!event.shiftKey && !consumeRepeatedEnter(event)) {
           this.#commit();
           submitImplicitly(this.internals.form, event);
         }

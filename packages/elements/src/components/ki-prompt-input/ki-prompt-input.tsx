@@ -20,7 +20,11 @@ import {
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press';
-import { getVerticalKeyboardIntent, isCompositionKey } from '../../utils/keyboard-intent';
+import {
+  consumeRepeatedEnter,
+  getVerticalKeyboardIntent,
+  isCompositionKey,
+} from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
 import {
   changedRange,
@@ -668,7 +672,7 @@ export class KiPromptInput {
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (isCompositionKey(event) || this.compositionStart) return;
-    if (event.key === 'Enter' && event.repeat) return;
+    if (consumeRepeatedEnter(event)) return;
     const field = this.textarea;
     const key = event.key.toLowerCase();
     if (
