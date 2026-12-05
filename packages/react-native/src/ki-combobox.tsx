@@ -13,6 +13,7 @@ import { resolveKiComboboxProps } from './generated/ki-combobox.js';
 import type { KiComboboxProps } from './generated/ki-combobox.js';
 import { resolveKiOptionProps } from './generated/ki-option.js';
 import type { KiOptionProps } from './generated/ki-option.js';
+import { isPlainCaption } from './inline-label.js';
 import { KiChip } from './ki-chip.js';
 import { KiOption } from './ki-option.js';
 import { optionContent } from './option-context.js';
@@ -71,10 +72,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         option: {
           name: text.label,
           hideCaption: text.hideCaption,
-          content:
-            typeof option.children === 'string' || option.children == null
-              ? undefined
-              : text.children,
+          content: isPlainCaption(text.children) ? undefined : text.children,
         },
         disabled: option.disabled,
         description: option.description,

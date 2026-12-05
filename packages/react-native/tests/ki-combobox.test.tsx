@@ -2,8 +2,8 @@
 // @spec:095-ki-combobox
 
 import { expect, it, jest } from '@jest/globals';
-import { act, fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager } from 'react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { I18nManager, Text } from 'react-native';
 import { KiCombobox } from '@kimen/react-native/ki-combobox';
 import { KiOption } from '@kimen/react-native/ki-option';
 import { tokens as chip } from '@kimen/react-native/theme/onmars/ki-chip';
@@ -41,6 +41,29 @@ it('S1 S2 S8 filters by the option label, speaks its accessible label and submit
   await fireEvent.press(screen.getByRole('option', { name: 'Acme headquarters' }));
   expect(screen.getByRole('combobox')).toHaveProp('value', 'Acme');
   expect(onChange.mock.calls).toEqual([[{ value: 'company-001' }]]);
+});
+
+it.each([
+  { kind: 'string', children: 'Globex' },
+  {
+    kind: 'nested Text and iterable',
+    children: (
+      <Text>
+        G<Text>{new Set(['lo', 'b'])}</Text>ex
+      </Text>
+    ),
+  },
+])('S1 paints the matching run in a plain $kind caption', async ({ children }) => {
+  await renderThemed(
+    <KiCombobox label="Company">
+      <KiOption>{children}</KiOption>
+    </KiCombobox>,
+    { groups },
+  );
+  await fireEvent.changeText(screen.getByRole('combobox'), 'lob');
+  const row = screen.getByRole('option', { name: 'Globex' });
+  const matchInk = tokens.select({ scheme: 'light', density: 'default' })['ki-combobox-match-fg'];
+  expect(within(row).getByText('lob')).toHaveStyle({ color: matchInk });
 });
 
 it('S1 S2 S5 S6 S8 filters, announces count, and commits a result once', async () => {

@@ -11,6 +11,17 @@ type ExcludeLabelNode = (child: ReactElement<ViewProps>) => boolean;
 /** Marks components that render their authored children as a native caption. */
 export const nativeCaption = /* @__PURE__ */ Symbol();
 
+export function isPlainCaption(children: ReactNode, exclude?: ExcludeLabelNode): boolean {
+  return authoredChildren(children).every(
+    (child) =>
+      typeof child !== 'object' ||
+      (isValidElement<ViewProps>(child) &&
+        child.type === Text &&
+        !exclude?.(child) &&
+        isPlainCaption(child.props.children, exclude)),
+  );
+}
+
 /** Reads authored inline text without entering custom components. */
 export function inlineLabel(
   children: ReactNode,
