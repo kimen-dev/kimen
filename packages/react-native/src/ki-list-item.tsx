@@ -19,7 +19,7 @@ import {
   useState,
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Image, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import type { ViewProps, ViewStyle } from 'react-native';
 
 import { accessibleIconName } from './accessible-icon-name.js';
@@ -37,7 +37,7 @@ import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
-import { nativeCaption, resolveAccessibleName } from './inline-label.js';
+import { resolveAccessibleName } from './inline-label.js';
 import { ListRowContext } from './list-row.js';
 import { isNativeLink, isNativeLinkType } from './native-link-type.js';
 import { navigateNative } from './navigation.js';
@@ -88,21 +88,18 @@ function rowText(content: ReactNode, authoredValue = false): string {
   });
 }
 
-// Preserve names that React Native can compute from its own caption hosts.
-function hasNativeCaption(content: ReactNode): boolean {
+// Preserve the native name when the action already has an authored caption.
+function hasAuthoredCaption(content: ReactNode): boolean {
   return authoredChildren(content).some((child) => {
     if (!isValidElement<ViewProps>(child))
       return typeof child !== 'object' && String(child).trim() !== '';
-    const { type, props } = child;
+    const { props } = child;
     if (isAccessibilitySubtreeHidden(props) || isAuthoredControl(child)) return false;
     const icon = accessibleIconName(child);
     if (icon !== undefined) return Boolean(icon);
-    const captionHost = typeof type === 'function' && Object.hasOwn(type, nativeCaption);
-    if (type !== Image && type !== Text && type !== View && type !== ScrollView && !captionHost)
-      return false;
     return (
       (props.importantForAccessibility !== 'no' && hasAuthoredName(props)) ||
-      hasNativeCaption(props.children)
+      hasAuthoredCaption(props.children)
     );
   });
 }
@@ -128,7 +125,11 @@ function authoredRowActions(children: ReactNode, linked: boolean, rowLabel?: str
     let action = child;
     if (label !== undefined && !isNativeLinkType(child.type) && !hasAuthoredName(child.props)) {
       const { children: caption, label: explicit } = child.props;
-      if (explicit?.trim() || countAuthoredControls(caption) !== 0 || !hasNativeCaption(caption)) {
+      if (
+        explicit?.trim() ||
+        countAuthoredControls(caption) !== 0 ||
+        !hasAuthoredCaption(caption)
+      ) {
         const name = resolveAccessibleName({
           children: caption,
           label: explicit,

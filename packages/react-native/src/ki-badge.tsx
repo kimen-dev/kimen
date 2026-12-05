@@ -3,7 +3,6 @@ import { Text, View } from 'react-native';
 
 import { resolveKiBadgeProps } from './generated/ki-badge.js';
 import type { KiBadgeProps } from './generated/ki-badge.js';
-import { nativeCaption } from './inline-label.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiBadgeProps } from './generated/ki-badge.js';
@@ -60,5 +59,3 @@ export function KiBadge(props: KiBadgeProps): ReactElement {
     </View>
   );
 }
-
-(KiBadge as unknown as Record<symbol, boolean>)[nativeCaption] = true;

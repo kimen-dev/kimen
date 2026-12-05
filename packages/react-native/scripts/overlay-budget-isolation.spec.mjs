@@ -5,11 +5,11 @@ import budgets from '../size-budgets.json' with { type: 'json' };
 // Production consumer caps, including toolbar overflow and GenUI child identity.
 it.each([
   ['./ki-avatar', 1_675],
-  ['./ki-badge', 980],
+  ['./ki-badge', 875],
   ['./ki-button-group', 4_908],
-  ['./ki-chip', 3_078],
+  ['./ki-chip', 3_068],
   ['./ki-code-block', 5_542],
-  ['./ki-copy-button', 4_631],
+  ['./ki-copy-button', 4_610],
   ['./ki-counter', 1_150],
   ['./ki-divider', 625],
   ['./ki-feature-icon', 975],

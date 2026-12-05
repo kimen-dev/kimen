@@ -32,7 +32,6 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
   const name = resolveAccessibleName({
     children: options.children,
     value: options.value,
-    wrapped: 'authored',
   });
   if (!owner || !label || (options.recent && value === removed)) return null;
 

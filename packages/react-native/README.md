@@ -80,7 +80,7 @@ Select retains the choice on the reconciled React row. Unkeyed arrays
 reconcile by position. Give `KiOption` rows stable keys when inserting,
 removing or reordering them.
 
-Both Select and Combobox use `KiOption label` for the displayed selection and matching, and `accessibilityLabel` for the spoken name. The picker preserves custom row content. The submitted option value comes from `value`, then authored text, then `label`. Use `value=""` to submit an empty string. Give custom `KiListItem` trailing actions an `accessibilityLabel` or `label` when their captions are wrapped. Plain inline `Text` can name a trailing action. The row name is the fallback.
+Both Select and Combobox use `KiOption label` for the displayed selection and matching, and `accessibilityLabel` for the spoken name. The picker preserves the row content and uses the text passed as children to provide the default display and search caption. The submitted option value comes from `value`, then authored text, then `label`. Use `value=""` to submit an empty string. Give custom trailing actions an `accessibilityLabel` or `label` if their names come from internal component state. An authored caption can name the action. The row name is the fallback.
 
 A linked `KiListItem` reserves its trailing region for trailing actions. Tapping the region leaves the row's destination closed, including over passive content and disabled actions. For a composed action elsewhere inside the row, pass the same `disabled` value to the control and its `KiListItemAction` wrapper from `@kimen/react-native/ki-list-item`. The wrapper keeps the action mounted and consumes touches while disabled.
 

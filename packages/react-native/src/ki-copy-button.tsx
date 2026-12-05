@@ -18,7 +18,6 @@ export function KiCopyButton(props: KiCopyButtonProps): ReactElement {
     accessibilityLabel: options.accessibilityLabel,
     label: options.provided.label ? options.label : undefined,
     children: options.children,
-    wrapped: true,
     defaultName: defaults.label,
   });
   return (

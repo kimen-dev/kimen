@@ -7,14 +7,15 @@ import { Platform, Text, TextInput, View } from 'react-native';
 import { authoredChildren } from './authored-children.js';
 import { resolveAuthoredValue } from './authored-value.js';
 import { useAnnouncement } from './activity.js';
+import { ChipControl } from './chip-control.js';
 import { ChoiceRow } from './choice-row.js';
 import { fieldHint, FieldMessage, useFieldError } from './field-ui.js';
+import { resolveKiChipProps } from './generated/ki-chip.js';
 import { resolveKiComboboxProps } from './generated/ki-combobox.js';
 import type { KiComboboxProps } from './generated/ki-combobox.js';
 import { resolveKiOptionProps } from './generated/ki-option.js';
 import type { KiOptionProps } from './generated/ki-option.js';
-import { inlineLabel, isPlainCaption } from './inline-label.js';
-import { KiChip } from './ki-chip.js';
+import { isPlainCaption } from './inline-label.js';
 import { KiOption } from './ki-option.js';
 import { optionContent } from './option-context.js';
 import { focusOverlayTarget } from './overlay-focus.js';
@@ -79,7 +80,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         option: {
           name: text.label,
           hideCaption: text.hideCaption,
-          caption: plain ? inlineLabel(text.children, true) : undefined,
+          caption: plain ? plainSlotText(text.children) : undefined,
           content: plain ? undefined : text.children,
         },
         disabled: option.disabled,
@@ -254,28 +255,30 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         <View
           style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-xs'] }}
         >
-          {selected.map((value) => (
-            <KiChip
-              key={value}
-              value={value}
-              type="input"
-              removable
-              disabled={options.disabled}
-              removeAriaLabel={options.removeLabel.replaceAll(
-                '{label}',
-                () => labelFor(value).name ?? '',
-              )}
-              onKiRemove={() => {
-                if (!options.disabled) {
-                  commit(selected.filter((item) => item !== value));
-                  focusOverlayTarget(opener.current);
-                }
-                return false;
-              }}
-            >
-              {labelFor(value).display}
-            </KiChip>
-          ))}
+          {selected.map((value) => {
+            const { display, name } = labelFor(value);
+            return (
+              <ChipControl
+                key={value}
+                label={display.trim()}
+                options={resolveKiChipProps({
+                  value,
+                  type: 'input',
+                  removable: true,
+                  disabled: options.disabled,
+                  children: display,
+                  removeAriaLabel: options.removeLabel.replaceAll('{label}', () => name ?? ''),
+                  onKiRemove: () => {
+                    if (!options.disabled) {
+                      commit(selected.filter((item) => item !== value));
+                      focusOverlayTarget(opener.current);
+                    }
+                    return false;
+                  },
+                })}
+              />
+            );
+          })}
         </View>
       )}
       {input(false)}

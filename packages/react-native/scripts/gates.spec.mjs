@@ -67,6 +67,14 @@ it.each(['./ki-number-input', './ki-status'])(
   },
 );
 
+it('keeps the production Badge import within the main-branch gzip cap', async () => {
+  const { bundleNativeEntry } = await import('./size.mjs');
+  const { contents } = bundleNativeEntry('./ki-badge').outputFiles[0];
+  expect(gzipSync(contents, { level: 9 }).length).toBeLessThanOrEqual(
+    paritySize['./ki-badge'].main,
+  );
+});
+
 it('ships the native expanded state without browser panel relationship code', async () => {
   const { bundleNativeEntry } = await import('./size.mjs');
   const { text } = bundleNativeEntry('./ki-button').outputFiles[0];

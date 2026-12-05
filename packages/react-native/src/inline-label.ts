@@ -1,31 +1,21 @@
-import { Fragment, isValidElement } from 'react';
+import { isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text } from 'react-native';
 import type { ViewProps } from 'react-native';
 
 import { isAccessibilitySubtreeHidden, isDisplayHidden } from './accessibility-visibility.js';
 import { authoredChildren } from './authored-children.js';
 import { plainSlotText } from './overlay-text.js';
 
-type CaptionScope = boolean | 'authored';
-
 type ExcludeLabelNode = (child: ReactElement<ViewProps>) => boolean;
 
-/** Marks components that render their authored children as a native caption. */
-export const nativeCaption = /* @__PURE__ */ Symbol();
-
-export function isPlainCaption(
-  children: ReactNode,
-  exclude?: ExcludeLabelNode,
-  wrapped = false,
-): boolean {
+export function isPlainCaption(children: ReactNode): boolean {
   return authoredChildren(children).every(
     (child) =>
       typeof child !== 'object' ||
       (isValidElement<ViewProps>(child) &&
-        (child.type === Text || (wrapped && child.type === View)) &&
-        !exclude?.(child) &&
-        isPlainCaption(child.props.children, exclude, wrapped)),
+        child.type === Text &&
+        isPlainCaption(child.props.children)),
   );
 }
 
@@ -34,17 +24,9 @@ export function inlineLabel(
   children: ReactNode,
   visible = false,
   exclude?: ExcludeLabelNode,
-  wrapped: CaptionScope = false,
 ): string {
   return plainSlotText(children, (child: ReactElement<ViewProps>) => {
-    const { type, props } = child;
-    if (
-      wrapped !== 'authored' &&
-      type !== Text &&
-      !(wrapped && (type === View || type === ScrollView)) &&
-      type !== Fragment
-    )
-      return undefined;
+    const { props } = child;
     if (
       (visible ? isDisplayHidden(props) : isAccessibilitySubtreeHidden(props)) ||
       exclude?.(child)
@@ -67,7 +49,6 @@ interface AccessibleNameSources {
   defaultName?: string | undefined;
   value?: string | undefined;
   exclude?: ExcludeLabelNode | undefined;
-  wrapped?: CaptionScope | undefined;
 }
 
 export function resolveAccessibleName({
@@ -78,13 +59,10 @@ export function resolveAccessibleName({
   defaultName,
   value,
   exclude,
-  wrapped,
 }: AccessibleNameSources): string | undefined {
   const explicit = [accessibilityLabel, label].find((name) => name?.trim());
   if (explicit) return explicit.trim();
-  return [
-    (text ?? inlineLabel(children, false, exclude, wrapped)).trim(),
-    defaultName?.trim(),
-    value,
-  ].find(Boolean);
+  return [(text ?? inlineLabel(children, false, exclude)).trim(), defaultName?.trim(), value].find(
+    Boolean,
+  );
 }
