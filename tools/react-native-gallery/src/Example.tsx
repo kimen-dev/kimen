@@ -1,16 +1,19 @@
 import type { KiChipProps } from '@kimen/react-native/ki-chip';
 import type { KiFabMenuProps } from '@kimen/react-native/ki-fab-menu';
+import type { KiFilterBarProps, KiFilterValue } from '@kimen/react-native/ki-filter-bar';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import type { KiIconButtonProps } from '@kimen/react-native/ki-icon-button';
+import type { KiMessageProps } from '@kimen/react-native/ki-message';
 import type { KiPaginationProps } from '@kimen/react-native/ki-pagination';
+import type { KiSearchProps } from '@kimen/react-native/ki-search';
 import type { KiSwitchProps } from '@kimen/react-native/ki-switch';
 import { KiTableContent } from '@kimen/react-native/ki-table';
 import type { KiTableContentProps } from '@kimen/react-native/ki-table';
 import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
 import type { NativeComponentTag } from '@kimen/react-native/theme';
-import { createElement, useRef, useState } from 'react';
+import { createElement, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { AccessibilityInfo, Image, Pressable, TextInput, View } from 'react-native';
 import type { PressableProps } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import hills from '../assets/hills.png';
@@ -89,6 +92,12 @@ function paint(node: Fixture, key: number): ReactNode {
       return <ChipGroupExample key={key} node={node} />;
     case 'ki-fab-menu':
       return <FabMenuExample key={key} node={node} />;
+    case 'ki-filter-bar':
+      return <FilterBarExample key={key} node={node} />;
+    case 'ki-message':
+      return <MessageExample key={key} node={node} />;
+    case 'ki-search':
+      return <SearchExample key={key} node={node} />;
     case 'ki-pagination':
       return <PaginationExample key={key} node={node} />;
     case 'table':
@@ -204,6 +213,50 @@ function FabMenuExample({ node }: { readonly node: FixtureNode }) {
     onKiClose: () => setOpen(false),
   };
   return nativeExample(node, 0, control);
+}
+
+function FilterBarExample({ node }: { readonly node: FixtureNode }) {
+  const [value, setValue] = useState<KiFilterValue>();
+  const control: Pick<KiFilterBarProps, 'value' | 'onKiFilterChange'> = {
+    value,
+    onKiFilterChange: (detail) => setValue(detail.value),
+  };
+  return nativeExample(node, 0, control);
+}
+
+function MessageExample({ node }: { readonly node: FixtureNode }) {
+  const authoredIndex = node.props['branchIndex'];
+  const [branchIndex, setBranchIndex] = useState(
+    typeof authoredIndex === 'number' ? authoredIndex : undefined,
+  );
+  const control: Pick<KiMessageProps, 'branchIndex' | 'onKiBranchChange'> = {
+    branchIndex,
+    onKiBranchChange: (detail) => setBranchIndex(detail.index),
+  };
+  return nativeExample(node, 0, control);
+}
+
+function SearchExample({ node }: { readonly node: FixtureNode }) {
+  const [value, setValue] = useState(() => String(node.props['value'] ?? ''));
+  const [removed, setRemoved] = useState<ReadonlySet<string>>(() => new Set());
+  const children = node.children.filter(
+    (child) =>
+      typeof child === 'string' ||
+      child.props['recent'] !== true ||
+      !removed.has(
+        String(
+          child.props['value'] ??
+            child.children.filter((text) => typeof text === 'string').join(''),
+        ),
+      ),
+  );
+  const control: Pick<KiSearchProps, 'value' | 'onKiInput' | 'onKiClear' | 'onKiRemoveRecent'> = {
+    value,
+    onKiInput: (detail) => setValue(detail.value),
+    onKiClear: () => setValue(''),
+    onKiRemoveRecent: (detail) => setRemoved((previous) => new Set(previous).add(detail.value)),
+  };
+  return nativeExample({ ...node, children }, 0, control);
 }
 
 function ClockedExample({ node, offset }: { readonly node: FixtureNode; readonly offset: number }) {
@@ -344,7 +397,6 @@ const valueEvents = {
   'ki-prompt-input': 'onInput',
   'ki-radio-group': 'onChange',
   'ki-rating': 'onKiChange',
-  'ki-search': 'onKiInput',
   'ki-segmented-control': 'onKiChange',
   'ki-select': 'onChange',
   'ki-slider': 'onInput',
@@ -382,6 +434,15 @@ function PaginationExample({ node }: { readonly node: FixtureNode }) {
     initialPage ?? destinationPage(authoredCurrent?.props['href']) ?? 1,
   );
   const [shown, setShown] = useState(initialShown);
+  const results = useRef<ComponentRef<typeof View>>(null);
+  const showResults = node.state?.demo === 'page-results';
+  const previous = useRef(page);
+  useLayoutEffect(() => {
+    if (results.current && previous.current !== page) {
+      AccessibilityInfo.sendAccessibilityEvent(results.current, 'focus');
+    }
+    previous.current = page;
+  }, [page]);
   const controls: Pick<KiPaginationProps, 'page' | 'shown' | 'onKiPageChange' | 'onKiLoadMore'> = {
     page,
     shown,
@@ -408,6 +469,16 @@ function PaginationExample({ node }: { readonly node: FixtureNode }) {
       }}
     >
       {nativeExample({ ...node, children }, 0, controls)}
+      {showResults && (
+        <View
+          ref={results}
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel={copy.pageResults(page)}
+        >
+          <GalleryText>{copy.pageResults(page)}</GalleryText>
+        </View>
+      )}
     </KimenThemeProvider>
   );
 }
@@ -428,7 +499,6 @@ function ValueExample({ node, event }: { readonly node: FixtureNode; readonly ev
       {nativeExample(node, 0, {
         value,
         [event]: (detail: { readonly value: FixtureValue }) => setValue(detail.value),
-        ...(node.tag === 'ki-search' ? { onKiClear: () => setValue('') } : {}),
       })}
     </>
   );
@@ -486,7 +556,10 @@ function OverlayExample({ node }: { readonly node: FixtureNode }) {
         ...(node.tag === 'ki-dialog' ? dialogFooter(node, close) : { footer }),
         open,
         openerRef,
-        onKiClose: close,
+        onKiClose: (detail: { readonly reason: string }) => {
+          if (node.state?.demo === 'guarded-drawer' && detail.reason === 'backdrop') return false;
+          close();
+        },
         onKiConfirm: close,
       })}
     </>
@@ -594,7 +667,87 @@ function RevealableExample({ node }: { readonly node: FixtureNode }) {
   );
 }
 
+function ProgrammaticOpenExample({ node }: { readonly node: FixtureNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Action label={copy.open} expanded={open} onPress={() => setOpen(true)} />
+      {nativeExample(node, 0, { open, onKiClose: () => setOpen(false) })}
+    </>
+  );
+}
+
+function TraversalExample({ node }: { readonly node: FixtureNode }) {
+  const [selected, setSelected] = useState<string>();
+  const [toolbar, setToolbar] = useState(true);
+  const toggle = node.state?.demo === 'toggle-toolbar';
+  const stop = (label: string) => (
+    <Action label={label} selected={selected === label} onPress={() => setSelected(label)} />
+  );
+  return (
+    <>
+      {toggle && (
+        <Action
+          label={copy.toolbarMode}
+          role="checkbox"
+          checked={toolbar}
+          onPress={() => setToolbar((value) => !value)}
+        />
+      )}
+      {stop(copy.earlierControl)}
+      {nativeExample(node, 0, toggle ? { toolbar } : undefined)}
+      {node.tag !== 'ki-fab' && stop(copy.laterControl)}
+    </>
+  );
+}
+
+function ChipRemovalExample({ node }: { readonly node: FixtureNode }) {
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+  const [recipient, setRecipient] = useState('');
+  const { tokens, typography } = useKimenTheme();
+  const focus = useGalleryFocus();
+  return (
+    <>
+      <TextInput
+        ref={field}
+        accessibilityLabel={copy.recipientField}
+        value={recipient}
+        onChangeText={setRecipient}
+        placeholder={copy.recipientField}
+        placeholderTextColor={tokens['ki-text-med-em']}
+        onFocus={focus.focus}
+        onBlur={focus.blur}
+        style={{
+          ...typography['body-1'],
+          color: tokens['ki-text-high-em'],
+          minHeight: tokens['ki-layout-touch-target'],
+          ...focus.outline,
+        }}
+      />
+      {nativeExample(node, 0, { openerRef: field })}
+    </>
+  );
+}
+
+function ScrollbackExample({ node }: { readonly node: FixtureNode }) {
+  const { tokens } = useKimenTheme();
+  return (
+    <View style={{ maxHeight: tokens['ki-layout-spacing-21xl'] }}>{nativeExample(node, 0)}</View>
+  );
+}
+
 export function Example({ node }: { readonly node: FixtureNode }) {
+  switch (node.state?.demo) {
+    case 'programmatic-open':
+      return <ProgrammaticOpenExample node={node} />;
+    case 'traversal':
+    case 'toggle-toolbar':
+      return <TraversalExample node={node} />;
+    case 'chip-removal':
+      return <ChipRemovalExample node={node} />;
+    case 'scrollback':
+      return <ScrollbackExample node={node} />;
+  }
   if (
     (node.tag === 'ki-wizard-step' && node.props['active'] === false) ||
     (node.tag === 'ki-select' && node.props['disabled'] === true)

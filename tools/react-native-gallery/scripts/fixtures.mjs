@@ -271,6 +271,11 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       const parsed = literal(contract.get(prop)?.type, value, chartData);
       if (parsed !== undefined) props[prop] = parsed;
     }
+    if (tag === 'ki-filter-bar') {
+      props.filtersJson = attributes.filters;
+      props.timeRangesJson = attributes['time-ranges'];
+      props.valueJson = attributes.value;
+    }
     if (deprecatedVariants.has(tag) && props.variant === 'tertiary') props.variant = 'secondary';
     if (tag === 'ki-chart')
       Object.assign(

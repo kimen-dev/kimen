@@ -78,4 +78,168 @@ export function declareDeviceStates(examples) {
       ...drawers[nonModal],
       state: { id: 'non-modal', title: 'Non-modal drawer' },
     };
+
+  // Bind named rows to the authored example that provides the relevant interaction.
+  name(
+    'ki-code-block',
+    ({ props }) => props.filename === 'main.ts',
+    'code-caption',
+    'Caption and code traversal',
+  );
+  name(
+    'ki-dialog',
+    ({ props }) => props.heading === 'Confirm changes',
+    'modal-actions',
+    'Modal entry, traversal and return',
+  );
+  name('ki-input', ({ props }) => props.readonly === true, 'readonly-field', 'Readonly field');
+  name(
+    'ki-textarea',
+    ({ props }) => props.readonly === true,
+    'readonly-field',
+    'Readonly textarea',
+  );
+  name(
+    'ki-filter-bar',
+    ({ props }) => props.label === 'Failed runs',
+    'applied-filters',
+    'Applied filter removal',
+  );
+  name('ki-message', ({ props }) => props.branchIndex === 2, 'reply-branches', 'Branch navigation');
+
+  function remember(tag, predicate) {
+    const index = examples[tag].findIndex(predicate);
+    if (index < 0)
+      throw new Error(`${tag}: cannot find the authored example for device verification`);
+    return index;
+  }
+  function name(tag, predicate, id, title, demo) {
+    const index = remember(tag, predicate);
+    examples[tag][index] = {
+      ...examples[tag][index],
+      state: { id, title, ...(demo ? { demo } : {}) },
+    };
+  }
+  function add(tag, source, id, title, overrides, demo) {
+    if (!source) throw new Error(`${tag}: missing the authored source for ${id}`);
+    examples[tag].push({
+      ...source,
+      ...overrides,
+      state: { id, title, ...(demo ? { demo } : {}) },
+    });
+  }
+  const routeCard = ({ props }) => props.href === '#incident-42';
+  name('ki-card', routeCard, 'card-link', 'Linked incident', 'routing');
+  name(
+    'ki-pagination',
+    ({ props }) => props.page === 5,
+    'keyboard-page-change',
+    'Numbered pages and results',
+    'page-results',
+  );
+  name(
+    'ki-notification-center',
+    ({ props }) => props.open === true,
+    'interactive-notifications',
+    'Notification entry and return',
+  );
+
+  const sourceDrawer = drawers.find(({ state }) => state?.id === 'scrim');
+  if (sourceDrawer)
+    add(
+      'ki-drawer',
+      sourceDrawer,
+      'guarded-scrim',
+      'Drawer with guarded scrim dismissal',
+      {},
+      'guarded-drawer',
+    );
+
+  const [fab] = examples['ki-fab'];
+  add('ki-fab', fab, 'fab-after-page-controls', 'FAB after page controls', {}, 'traversal');
+  const formatting = examples['ki-button-group'].find(({ props }) => props.toolbar);
+  const history = examples['ki-button-group'].find(({ props }) => props.label === 'History');
+  add(
+    'ki-button-group',
+    formatting,
+    'formatting-traversal',
+    'Formatting toolbar between controls',
+    {},
+    'traversal',
+  );
+  add(
+    'ki-button-group',
+    history,
+    'toolbar-and-inline',
+    'Switch between toolbar and ordinary controls',
+    {},
+    'toggle-toolbar',
+  );
+
+  const recipients = examples['ki-chip-group'].find(({ props }) => props.label === 'Recipients');
+  add(
+    'ki-chip-group',
+    recipients,
+    'chip-removal-focus',
+    'Remove recipients and return to the field',
+    {},
+    'chip-removal',
+  );
+  const [fabMenu] = examples['ki-fab-menu'];
+  add('ki-fab-menu', fabMenu, 'insufficient-actions', 'Menu with one action', {
+    children: fabMenu.children.slice(0, 1),
+  });
+  for (const [tag, source, title] of [
+    ['ki-fab-menu', fabMenu, 'Open the mounted action menu'],
+    ['ki-notification-center', examples['ki-notification-center'][0], 'Open mounted notifications'],
+    ['ki-user-menu', examples['ki-user-menu'][1], 'Open the mounted account menu'],
+  ]) {
+    add(
+      tag,
+      source,
+      'mounted-open',
+      title,
+      {
+        props: { ...source.props, open: false },
+      },
+      'programmatic-open',
+    );
+  }
+
+  const search = examples['ki-search'].find(({ props }) => props.open === true);
+  add('ki-search', search, 'empty-fullscreen-search', 'Empty fullscreen search', {
+    props: { ...search.props, value: '', mode: 'fullscreen', open: false },
+    children: [],
+    slots: {},
+  });
+  add('ki-search', search, 'recent-searches', 'Remove a recent search', {
+    props: { ...search.props, value: '', open: true },
+    children: search.children.filter((child) => typeof child !== 'string' && child.props.recent),
+    slots: {},
+  });
+
+  const address = examples['ki-form'].find(({ props }) => props.heading === 'Shipping address');
+  const [city] = address.children;
+  add('ki-form', address, 'invalid-address', 'Submit with two required fields empty', {
+    children: [
+      { ...city, props: { ...city.props, errorText: 'Enter the city' } },
+      {
+        ...city,
+        props: { ...city.props, label: 'Postal code', errorText: 'Enter the postal code' },
+      },
+    ],
+  });
+  const conversation = examples['ki-conversation'].find(({ props }) => props.stickToBottom);
+  add(
+    'ki-conversation',
+    conversation,
+    'conversation-scrollback',
+    'Scroll back and jump to the latest reply',
+    {},
+    'scrollback',
+  );
+  const list = examples['ki-list'].find(({ props }) => props.selection === 'multiple');
+  add('ki-list-item', list, 'interactive-rows', 'Interactive rows in increased contrast', {});
+  const wizard = examples['ki-wizard'][0];
+  add('ki-wizard-step', wizard, 'wizard-navigation', 'Move focus to the next wizard step', {});
 }

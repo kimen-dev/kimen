@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { collectFixtures, componentName } from './fixtures.mjs';
 import { deviceChecks } from './checklists.mjs';
 import { declareDeviceStates, deviceStates } from './device-states.mjs';
+import { matrixStateLinks } from './device-state-links.mjs';
 import { textMetrics } from './text-metrics.mjs';
 
 const gallery = fileURLToPath(new URL('../', import.meta.url));
@@ -42,7 +43,10 @@ const pages = tags.map((tag) => {
     tag,
     examples: examples[tag],
     states,
-    checks: deviceChecks(tag, manifest[tag].traceability, workspace, states, deviceStates[tag]),
+    checks: deviceChecks(tag, manifest[tag].traceability, workspace, states, {
+      ...matrixStateLinks[tag],
+      ...deviceStates[tag],
+    }),
   };
 });
 const imports = new Set();

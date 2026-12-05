@@ -30,7 +30,16 @@ export interface DeviceCheck {
 interface FixtureState {
   readonly id: string;
   readonly title: string;
-  readonly demo?: 'loading' | 'routing';
+  readonly demo?:
+    | 'loading'
+    | 'routing'
+    | 'traversal'
+    | 'toggle-toolbar'
+    | 'chip-removal'
+    | 'programmatic-open'
+    | 'page-results'
+    | 'scrollback'
+    | 'guarded-drawer';
 }
 
 export type Fixture = string | FixtureNode;
