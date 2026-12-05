@@ -136,11 +136,12 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     labels.current = new Map(selected.map((value) => [value, labelFor(value)]));
     if (
       emptyChoiceFrom !== undefined &&
-      (!controlled || !hasEmptyChoice || value === '' || emptyChoiceFrom !== (firstValue ?? null))
+      (!controlled || options.multiple || value === '' || emptyChoiceFrom !== (firstValue ?? null))
     ) {
       setEmptyChoiceFrom(undefined);
-      if (controlled && hasEmptyChoice && value === '') setPicked(['']);
-    } else if (controlled && pickedEmpty && (value !== '' || !hasEmptyChoice)) {
+      // A refresh can temporarily leave the acknowledged value out of the roster.
+      if (controlled && !options.multiple && value === '') setPicked(['']);
+    } else if (controlled && pickedEmpty && (value !== '' || options.multiple)) {
       setPicked(undefined);
     }
     const detail = pendingNotification.current;

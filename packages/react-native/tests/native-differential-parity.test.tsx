@@ -720,6 +720,30 @@ example('Combobox controlled empty choice after a delayed echo', async () => {
   };
 });
 
+example('Combobox empty choice acknowledged during an options refresh', async () => {
+  const change = jest.fn();
+  const picker = (value: string, loading = false) => (
+    <KiCombobox label="Company" value={value} loading={loading} onChange={change}>
+      {!loading && <KiOption value="acme">Acme</KiOption>}
+      {!loading && <KiOption value="">No company</KiOption>}
+    </KiCombobox>
+  );
+  const view = await mount(picker('acme'));
+  const field = () => screen.getByRole('combobox');
+  await fireEvent(field(), 'focus');
+  await fireEvent.press(screen.getByRole('option', { name: 'No company' }));
+  await view.rerender(frame(picker('', true)));
+  const loadingValue = field().props.value as string;
+  await view.rerender(frame(picker('')));
+  const restored = field().props.value as string;
+  await fireEvent(field(), 'focus');
+  return {
+    displayedClosed: { loadingValue, restored },
+    submittedValue: change.mock.calls,
+    press: screen.queryByRole('option', { name: 'No company', selected: true }) !== null,
+  };
+});
+
 for (const [kind, caption, label, accessibilityLabel] of [
   [
     'adjacent runs',

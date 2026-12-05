@@ -75,7 +75,7 @@ Feature: Native form composites expose mobile actions
     Given a native combobox with a choice named "No company" whose value is empty
     When the user chooses "No company" and the app later echoes the submitted value
     Then the field displays "No company"
-    And the choice is marked selected when the picker reopens
+    And the choice is marked selected when the picker reopens, even if its options were reloaded
 ```
 
 ## Scenario Family Coverage

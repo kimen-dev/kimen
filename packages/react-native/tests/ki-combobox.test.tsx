@@ -138,6 +138,31 @@ it.each([false, true])(
   },
 );
 
+it('S2 S10 recovers an echoed empty choice after the roster reloads', async () => {
+  const change = jest.fn();
+  const picker = (value: string, loading = false) => (
+    <KiCombobox label="Company" value={value} loading={loading} onChange={change}>
+      {!loading && (
+        <>
+          <KiOption value="acme">Acme</KiOption>
+          <KiOption value="">No company</KiOption>
+        </>
+      )}
+    </KiCombobox>
+  );
+  const view = await renderThemed(picker('acme'), { groups });
+  const field = () => screen.getByRole('combobox');
+  await fireEvent(field(), 'focus');
+  await fireEvent.press(screen.getByRole('option', { name: 'No company' }));
+  await view.rerender(themed(picker('', true), { groups }));
+  expect(field()).toHaveProp('value', '');
+  await view.rerender(themed(picker(''), { groups }));
+  expect(field()).toHaveProp('value', 'No company');
+  await fireEvent(field(), 'focus');
+  expect(screen.getByRole('option', { name: 'No company', selected: true })).toBeOnTheScreen();
+  expect(change.mock.calls).toEqual([[{ value: '' }]]);
+});
+
 it('S1 S2 indexes a caption inside a passive native wrapper and submits its ID', async () => {
   const onChange = jest.fn();
   await renderThemed(
