@@ -159,7 +159,8 @@ require evidence that an author background actually changed.
 
 **Local audit.** Use the workspace's pnpm and Playwright installation.
 Use output and consumer cache directories outside the checkout or in
-Git-ignored locations.
+Git-ignored locations. Each audit keeps its tarballs and logs in a fresh
+subdirectory of the output directory so you can reuse the same command.
 
 ```sh
 bash scripts/gates/gates-tarballs.sh --audit "$output" "$cache"

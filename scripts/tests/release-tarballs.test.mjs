@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
 
 const root = new URL('../../', import.meta.url);
@@ -86,7 +86,7 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
   await writeFile(
     join(release, 'candidate-cli.mjs'),
     `import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
-      import { join } from 'node:path';
+      import { dirname, join } from 'node:path';
       const args = process.argv.slice(2);
       if (args[0] === 'build') {
         if (process.env.FIXTURE_OVERRUN) {
@@ -96,7 +96,7 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
         const directory = args[args.indexOf('--output-directory') + 1];
         mkdirSync(directory, { recursive: true });
         const archivePath = join(directory, 'candidate.tar');
-        writeFileSync(archivePath, 'candidate');
+        writeFileSync(archivePath, 'candidate', { flag: 'wx' });
         console.log(JSON.stringify({ archivePath, candidateSha256: 'digest' }));
       } else if (args[0] === 'smoke') {
         appendFileSync(${JSON.stringify(calls)}, JSON.stringify(args) + '\\n');
@@ -157,37 +157,59 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
   );
   await writeFile(calls, '');
   const releaseCandidate = join(checkout, 'release-candidate');
-  const releaseMode = spawnSync(
-    'bash',
-    ['scripts/gates/gates-tarballs.sh', '--audit', releaseCandidate, cache],
-    {
+  const runAudit = (missing) =>
+    spawnSync('bash', ['scripts/gates/gates-tarballs.sh', '--audit', releaseCandidate, cache], {
       ...options,
       env: {
         ...options.env,
         FIXTURE_SUITES: suites,
-        FIXTURE_MISSING: 'suite',
+        FIXTURE_MISSING: missing,
         KIMEN_GATE_SCOPE: 'affected',
         KIMEN_BROWSER_SHARD: '1/4',
       },
-    },
-  );
+    });
+  const releaseMode = runAudit('suite');
   assert.notEqual(releaseMode.status, 0, releaseMode.stdout);
   const workflowRelease = await readFile(new URL('.github/workflows/release.yml', root), 'utf8');
   const engines = /engine: \[([^\]]+)\]/u.exec(workflowRelease)[1].split(', ');
   assert.deepEqual((await readFile(suites, 'utf8')).trim().split('\n'), [
     ...engines.map((engine) => `${engine} full 1/1`),
   ]);
+  const [firstSmoke, ...firstBrowsers] = (await readFile(calls, 'utf8'))
+    .trim()
+    .split('\n')
+    .map(JSON.parse);
+  const firstArchive = firstSmoke[2];
   assert.deepEqual(
-    (await readFile(calls, 'utf8')).trim().split('\n').map(JSON.parse).slice(1),
+    firstBrowsers,
     engines.map((engine) => [
       engine,
       '--archive',
-      join(releaseCandidate, 'candidate.tar'),
+      firstArchive,
       '--sha256',
       'digest',
       '--cache-dir',
       cache,
     ]),
+  );
+
+  // A retry gets a new archive and leaves the first run's diagnostics intact.
+  await writeFile(calls, '');
+  const retried = runAudit('');
+  assert.equal(retried.status, 0, retried.stdout + retried.stderr);
+  const [secondSmoke, ...secondBrowsers] = (await readFile(calls, 'utf8'))
+    .trim()
+    .split('\n')
+    .map(JSON.parse);
+  const secondArchive = secondSmoke[2];
+  assert.notEqual(firstArchive, secondArchive);
+  for (const archivePath of [firstArchive, secondArchive]) {
+    assert.equal(dirname(dirname(archivePath)), releaseCandidate);
+    assert.equal(await readFile(archivePath, 'utf8'), 'candidate');
+  }
+  assert.deepEqual(
+    secondBrowsers.map(([engine, , archive]) => [engine, archive]),
+    engines.map((engine) => [engine, secondArchive]),
   );
   assert.match(
     releaseMode.stdout,
