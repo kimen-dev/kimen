@@ -120,18 +120,44 @@ function optionText(node: FixtureNode, tag: string, value: string) {
   return option?.children.filter((child) => typeof child === 'string').join(' ') ?? value;
 }
 
-function verifyField(example: TestInstance, node: FixtureNode, value: string, report: Report) {
+interface FieldReading {
+  readonly label: string;
+  readonly value: string;
+  readonly editor: boolean;
+}
+
+export function readFields(example: TestInstance): FieldReading[] {
+  return example.queryAll(visible).flatMap((host) => {
+    const label = host.props['accessibilityLabel'];
+    const editor = /(?:TextInput|TextField|TextView)$/u.test(host.type);
+    if (editor)
+      return [{ label: String(label ?? ''), value: String(host.props['value'] ?? ''), editor }];
+    if (
+      typeof label !== 'string' ||
+      !host.type.endsWith('Text') ||
+      !rgbaPaint(StyleSheet.flatten(host.props['style'])?.color)
+    )
+      return [];
+    const value = host.children.filter((child) => typeof child === 'string').join('');
+    return [{ label, value, editor }];
+  });
+}
+
+function verifyField(
+  fields: readonly FieldReading[],
+  node: FixtureNode,
+  value: string,
+  report: Report,
+) {
   const name = node.props['label'];
-  const editors = example.queryAll(
-    (host) =>
-      visible(host) &&
-      /(?:TextInput|TextField|TextView)$/u.test(host.type) &&
-      (typeof name !== 'string' || String(host.props['accessibilityLabel']).includes(name)),
-  );
-  const readonlyText = node.props['readonly'] === true && Platform.OS === 'android';
+  const selectable = node.props['readonly'] === true && Platform.OS === 'android';
   if (
-    !editors.some((host) => host.props['value'] === value) &&
-    !(readonlyText && renderedText(example).includes(value))
+    !fields.some(
+      (field) =>
+        (field.editor || selectable) &&
+        (typeof name !== 'string' || field.label.includes(name)) &&
+        field.value === value,
+    )
   ) {
     report(`native field value should be “${value}”`);
   }
@@ -315,6 +341,7 @@ export function inspectFixtureValue(
   example: TestInstance,
   fixture: FixtureNode,
   violations: string[],
+  fields = readFields(example),
 ) {
   let checks = 0;
   for (const node of fixtureNodes(fixture)) {
@@ -329,10 +356,10 @@ export function inspectFixtureValue(
       verifySlider(example, node, report);
     } else if (textFields.has(node.tag) && typeof value === 'string') {
       checks += 1;
-      verifyField(example, node, value, report);
+      verifyField(fields, node, value, report);
     } else if (node.tag === 'ki-number-input' && typeof value === 'number') {
       checks += 1;
-      verifyField(example, node, format(value, node.props), report);
+      verifyField(fields, node, format(value, node.props), report);
     } else if (node.tag === 'ki-select' && typeof value === 'string') {
       checks += 1;
       const displayed = optionText(node, 'ki-option', value);
@@ -346,7 +373,7 @@ export function inspectFixtureValue(
         report(`visible selection should be “${displayed}”`);
     } else if (node.tag === 'ki-combobox' && typeof value === 'string') {
       checks += 1;
-      verifyField(example, node, optionText(node, 'ki-option', value), report);
+      verifyField(fields, node, optionText(node, 'ki-option', value), report);
     } else if (node.tag === 'ki-combobox' && Array.isArray(value)) {
       for (const selected of value) {
         checks += 1;

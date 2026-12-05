@@ -23,7 +23,7 @@ import { copy } from '../src/copy';
 import type { Fixture, Page } from '../src/model';
 import { densities, fixtureNodes, initialAppearance, schemes } from '../src/model';
 import { authoredSvgShapes, expectSvgOutput } from './fixture-outcome';
-import { inspectFixtureValue } from './fixture-value';
+import { inspectFixtureValue, readFields } from './fixture-value';
 import { layoutOverlay, measureOverlays } from './overlay-layout';
 import {
   checked,
@@ -124,8 +124,10 @@ it.each(combinations)(
       checked.states += 1;
       const stateViolations: string[] = [];
       const text: string[] = [];
+      const fieldReadings: ReturnType<typeof readFields> = [];
       const inspect = async () => {
         text.push(renderedText(example));
+        fieldReadings.push(...readFields(example));
         const controls = inspectRenderedTree(
           example,
           fixture,
@@ -137,7 +139,6 @@ it.each(combinations)(
       };
       if (fixture.props['open'] === true) await layoutOverlay(example);
       await inspect();
-      checked.values += inspectFixtureValue(example, fixture, stateViolations);
       if (fixture.tag === 'ki-conversation-list' && fixture.props['itemsJson'])
         await inspectConversationActions(example, inspect);
       await exposeContent(example, inspect);
@@ -183,6 +184,7 @@ it.each(combinations)(
         }
       }
       inspectNamedGlyphs(example, fixture, stateViolations);
+      checked.values += inspectFixtureValue(example, fixture, stateViolations, fieldReadings);
       await inspectEdits(example, fixture, text, stateViolations);
       inspectAuthored(fixture, text, stateViolations);
       for (const violation of new Set(stateViolations)) {
