@@ -24,3 +24,7 @@ export function markdownBlockText(block: MarkdownBlock): string {
       return '';
   }
 }
+
+export function withColumn(column: string | undefined, text: string): string {
+  return [column, text].filter(Boolean).join(': ');
+}

@@ -28,15 +28,30 @@ Feature: Native navigation workflows
     Given Workspace is the current step and its required fields are answered
     When the user advances to Review
     Then the screen reader receives the Review heading and its current status
+
+  # S4
+  Scenario: Dismiss a menu while its actions are loading
+    Given the toolbar or profile menu is still preparing its actions
+    When the user requests dismissal
+    Then the visible menu closes
+    And the trigger stops reporting that it is loading
+    And the actions stay closed when they are ready
+
+  # S5
+  Scenario: Read progress while the first wizard step is loading
+    Given the first step of a wizard is defined by a schema
+    When the wizard is displayed while its fields are loading
+    Then the first heading and its progress are visible
+    And progression is unavailable until the fields are ready
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1 | Statically named actions can go into overflow. Composed names stay on horizontally scrollable controls. |
-| Keyboard path | S2 | Native dismissal and restoration supplement platform traversal. |
-| Assistive-tech outcome | S2, S3 | The native menu restores focus and the wizard describes progress. |
+| Core behavior | S1, S5 | Statically named actions can go into overflow. Composed names stay on horizontally scrollable controls. |
+| Keyboard path | S2, S4 | Native dismissal and restoration supplement platform traversal. |
+| Assistive-tech outcome | S2, S3, S4 | The native menu restores focus and the wizard describes progress. |
 | Form participation | | The 218 matrix covers validation and aggregate submission. |
 | Theming | | The reused web matrices cover native token composition. |
 

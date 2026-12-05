@@ -1,5 +1,3 @@
-import '#kimen-glyph/check';
-
 import {
   decodeMarkdownText,
   headingLevel,
@@ -9,28 +7,24 @@ import {
 import type { MarkdownBlock } from '#kimen-shared/ki-markdown-behavior';
 import type { MarkdownInline } from '#kimen-shared/ki-markdown-inline';
 import { markdownCodeContent, markdownSource } from '#kimen-shared/ki-markdown-routing';
-import { absoluteHttpOrigin, offendingScheme } from '#kimen-shared/url-scheme';
-import { Fragment, lazy, Suspense, useState } from 'react';
+import { Fragment, lazy, Suspense } from 'react';
 import type { ReactNode } from 'react';
-import { Image, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import type { TextProps, TextStyle } from 'react-native';
+import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import type { TextStyle } from 'react-native';
 
 import { plainText } from './ai-content.js';
-import { DisclosureAction } from './ai-disclosure.js';
 import { passiveAccessibility } from './passive-focus.js';
 import { conversationMarkdown } from './conversation-markers.js';
-import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiMarkdownProps } from './generated/ki-markdown.js';
 import type { KiMarkdownProps } from './generated/ki-markdown.js';
 import { KiDivider } from './ki-divider.js';
-import { markdownBlockText } from './markdown-block-text.js';
-import { navigateNative } from './navigation.js';
+import { markdownBlockText, withColumn } from './markdown-block-text.js';
+import type { InlineRun, TextSemantics } from './markdown-link-flow.js';
 import { separatorBoundary } from './separator-paint.js';
 import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiMarkdownProps } from './generated/ki-markdown.js';
 
-const unorderedMarker = '•';
 const headings = ['heading-2', 'heading-1', 'title-2', 'title-2', 'title-1', 'title-1'] as const;
 
 const MarkdownNote = lazy(async () => ({ default: (await import('./ki-note.js')).KiNote }));
@@ -38,58 +32,17 @@ const MarkdownCode = lazy(async () => ({
   default: (await import('./markdown-code.js')).MarkdownCode,
 }));
 
-interface InlineRun {
-  node: ReactNode;
-  link?: { href: string; label: string };
-}
+const MarkdownList = lazy(async () => ({
+  default: (await import('./markdown-list.js')).MarkdownList,
+}));
 
-type TextSemantics = Pick<TextProps, 'role' | 'accessibilityRole' | 'accessibilityLabel'>;
+const MarkdownLinkFlow = lazy(async () => ({
+  default: (await import('./markdown-link-flow.js')).MarkdownLinkFlow,
+}));
 
-function withColumn(column: string | undefined, text: string): string {
-  return [column, text].filter(Boolean).join(': ');
-}
-
-function markdownNativeUrl(
-  source: string,
-  origins: readonly string[] | undefined,
-): string | undefined {
-  const url = decodeMarkdownText(source).trim();
-  if (!url || offendingScheme(url) || url.startsWith('//') || url.includes('\\')) return;
-  if (!/^[^/?#]*:/u.test(url)) return origins === undefined ? url : undefined;
-  // Check an unambiguous authority before asking the platform for its origin.
-  const absolute = /^(https?):\/\/([a-z\d._-]+|\[[\da-f:.]+\])(?::(\d{1,5}))?(?=[/?#]|$)/iu.exec(
-    url,
-  );
-  if (!absolute || /[\p{Cc}\s]/u.test(url)) return;
-  const [, scheme = '', host = '', port = ''] = absolute;
-  const protocol = scheme.toLowerCase();
-  const customPort = port && Number(port) !== (protocol === 'https' ? 443 : 80);
-  const authority = `${protocol}://${host.toLowerCase()}${customPort ? ':' + String(Number(port)) : ''}`;
-  const origin = absoluteHttpOrigin(authority);
-  if (!origin || (origins !== undefined && !origins.includes(origin))) return;
-  return authority + url.slice(absolute[0].length);
-}
-
-function MarkdownImage({ uri, alt, size }: { uri: string; alt: string; size: number }) {
-  const [failed, setFailed] = useState(false);
-  return failed ? (
-    alt
-  ) : (
-    <Image
-      {...(alt
-        ? passiveAccessibility()
-        : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' })}
-      accessibilityRole={alt ? 'image' : undefined}
-      accessibilityLabel={alt || undefined}
-      source={{ uri }}
-      resizeMode="contain"
-      style={{ width: size, height: size }}
-      onError={() => {
-        setFailed(true);
-      }}
-    />
-  );
-}
+const MarkdownImage = lazy(async () => ({
+  default: (await import('./markdown-image.js')).MarkdownImage,
+}));
 
 export function KiMarkdown(props: KiMarkdownProps) {
   const {
@@ -103,7 +56,6 @@ export function KiMarkdown(props: KiMarkdownProps) {
   } = resolveKiMarkdownProps(props);
   const { direction, tokens, typography } = useComponentTheme('ki-markdown', 'ki-checkbox');
   const context = useThemeContext();
-  const { route } = context;
   const window = useWindowDimensions();
   const blocks = parseMarkdown(markdownSource(srcText, plainText(children)), streaming);
   const ink = tokens['ki-markdown-fg'];
@@ -115,8 +67,6 @@ export function KiMarkdown(props: KiMarkdownProps) {
   const strongEdge = tokens['ki-text-high-em'];
   const mutedFill = tokens['ki-markdown-muted-bg'];
   const mutedInk = tokens['ki-markdown-muted-fg'];
-  const checkSize = tokens['ki-checkbox-control-size'];
-  const checkBorder = tokens['ki-checkbox-border-width'];
   const cellWidth = tokens['ki-layout-spacing-21xl'] * Math.max(1, window.fontScale);
   const imageSize = Math.min(window.width, tokens['ki-layout-spacing-19xl']);
 
@@ -165,16 +115,17 @@ export function KiMarkdown(props: KiMarkdownProps) {
         }
         case 'image': {
           const alt = inlinePlainText(run.tokens);
-          const uri = allowImages ? markdownNativeUrl(run.href, allowedOrigins) : undefined;
           return [
             {
-              node: uri ? (
-                <MarkdownImage
-                  key={`${String(index)}:${uri}`}
-                  uri={uri}
-                  alt={alt}
-                  size={imageSize}
-                />
+              node: allowImages ? (
+                <Suspense key={`${String(index)}:${run.href}`} fallback={alt}>
+                  <MarkdownImage
+                    href={run.href}
+                    alt={alt}
+                    size={imageSize}
+                    origins={allowedOrigins}
+                  />
+                </Suspense>
               ) : (
                 alt
               ),
@@ -185,8 +136,7 @@ export function KiMarkdown(props: KiMarkdownProps) {
           const node = (
             <Fragment key={index}>{inline(run.tokens).map((part) => part.node)}</Fragment>
           );
-          const href = markdownNativeUrl(run.href, allowedOrigins);
-          return [href ? { node, link: { href, label: inlinePlainText(run.tokens) } } : { node }];
+          return [{ node, link: { href: run.href, label: inlinePlainText(run.tokens) } }];
         }
         default:
           return [{ node: decodeMarkdownText(run.text) }];
@@ -202,106 +152,23 @@ export function KiMarkdown(props: KiMarkdownProps) {
   ) {
     const parts = inline(runs);
     const heading = semantics?.accessibilityRole === 'header' || semantics?.role === 'heading';
-    if (!parts.some(({ link }) => link))
-      return (
-        <Text {...(semantics && passiveAccessibility())} {...semantics} style={style}>
-          {parts.map(({ node }) => node)}
-        </Text>
-      );
-
-    // Native attributed spans do not own a keyboard focus target. Flow the actual
-    // link controls beside text runs so every link has a host that can paint focus.
-    const children: ReactNode[] = [];
-    let buffer: ReactNode[] = [];
-    function flushText() {
-      if (!buffer.length) return;
-      children.push(
-        <Text
-          key={children.length}
-          accessibilityElementsHidden={heading}
-          importantForAccessibility={heading ? 'no-hide-descendants' : undefined}
-          style={{ ...style, flexShrink: 1 }}
-        >
-          {buffer}
-        </Text>,
-      );
-      buffer = [];
-    }
-    for (const { node, link } of parts) {
-      if (!link) {
-        buffer.push(node);
-        continue;
-      }
-      flushText();
-      const { href, label } = link;
-      children.push(
-        <DisclosureAction
-          key={children.length}
-          role="link"
-          label={withColumn(column, label)}
-          onActivate={() => {
-            navigateNative(href, route);
-          }}
-          style={{ flexShrink: 1, borderRadius: tokens['ki-link-radius'] }}
-        >
-          <Text style={{ ...style, color: tokens['ki-link-fg'], textDecorationLine: 'underline' }}>
-            {node}
-          </Text>
-        </DisclosureAction>,
-      );
-    }
-    flushText();
-    return (
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' }}>
-        {heading && (
-          <Text
-            {...passiveAccessibility()}
-            {...semantics}
-            pointerEvents="none"
-            style={{
-              ...style,
-              position: 'absolute',
-              inset: tokens['ki-layout-spacing-zero'],
-              color: tokens['ki-surface-transparent'],
-            }}
-          >
-            {inlinePlainText(runs)}
-          </Text>
-        )}
-        {children}
-      </View>
+    const text = (
+      <Text {...(semantics && passiveAccessibility())} {...semantics} style={style}>
+        {parts.map(({ node }) => node)}
+      </Text>
     );
-  }
-
-  function taskMark(checked: boolean, label: string) {
-    const rest = tokens[checked ? 'ki-checkbox-checked-rest-bg' : 'ki-checkbox-unchecked-rest-bg'];
-    const check = tokens['ki-checkbox-checked-rest-fg'];
+    if (!parts.some(({ link }) => link)) return text;
     return (
-      <View
-        {...passiveAccessibility()}
-        accessibilityRole="checkbox"
-        accessibilityLabel={label || undefined}
-        accessibilityState={{ checked, disabled: true }}
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: checkSize,
-          height: checkSize,
-          backgroundColor: rest,
-          borderColor: checked ? tokens['ki-checkbox-checked-rest-border'] : strongEdge,
-          borderWidth: checkBorder,
-          borderRadius: tokens['ki-checkbox-radius'],
-        }}
-      >
-        {checked && (
-          <DecorativeGlyph
-            name="check"
-            size={checkSize - 2 * checkBorder}
-            ink={check}
-            strokeWidth={tokens['ki-glyph-stroke-width']}
-          />
-        )}
-      </View>
+      <Suspense fallback={text}>
+        <MarkdownLinkFlow
+          parts={parts}
+          origins={allowedOrigins}
+          style={style}
+          semantics={semantics}
+          column={column}
+          headingText={heading ? inlinePlainText(runs) : undefined}
+        />
+      </Suspense>
     );
   }
 
@@ -390,41 +257,9 @@ export function KiMarkdown(props: KiMarkdownProps) {
         );
       case 'list':
         return (
-          <View role="list" style={{ gap: listGap }}>
-            {block.items.map(({ checked, tokens: item }, index) => {
-              const first = item[0];
-              const label =
-                first?.type === 'paragraph' || first?.type === 'heading'
-                  ? inlinePlainText(first.tokens)
-                  : '';
-              return (
-                <View
-                  key={index}
-                  role="listitem"
-                  style={{ flexDirection: 'row', alignItems: 'flex-start' }}
-                >
-                  <View
-                    style={{
-                      minWidth: tokens['ki-markdown-list-indent'],
-                      alignItems: 'center',
-                      paddingEnd: listGap,
-                    }}
-                  >
-                    {checked === undefined ? (
-                      <Text style={body}>
-                        {block.start === undefined
-                          ? unorderedMarker
-                          : `${String(block.start + index)}.`}
-                      </Text>
-                    ) : (
-                      taskMark(checked, label)
-                    )}
-                  </View>
-                  <View style={{ flex: 1, gap: listGap }}>{renderBlocks(item)}</View>
-                </View>
-              );
-            })}
-          </View>
+          <Suspense fallback={<Text style={body}>{markdownBlockText(block)}</Text>}>
+            <MarkdownList block={block} body={body} renderBlocks={renderBlocks} />
+          </Suspense>
         );
       case 'table': {
         const columns = block.header.map(inlinePlainText);

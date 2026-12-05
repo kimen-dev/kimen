@@ -1,5 +1,5 @@
 // @native:ki-markdown
-// @spec:130-ki-markdown
+// @spec:307-react-native-ai-composites
 import { expect, it, jest } from '@jest/globals';
 import { KiMarkdown } from '@kimen/react-native/ki-markdown';
 import { tokens as markdown } from '@kimen/react-native/theme/onmars/ki-markdown';
@@ -17,7 +17,7 @@ jest.mock('react', () =>
   jest.requireActual<typeof Cold>('./hold-lazy-imports.js').mockReactWithHeldLazyImports(),
 );
 
-it('S4 S7 S12 S13 S15 keeps streamed code and callout copy readable through cold imports', async () => {
+it('S6 keeps streamed code and callout copy readable through cold imports', async () => {
   const release = holdLazyImports();
   const writeClipboard = jest.fn<(text: string) => void>();
   const settings = { groups: [markdown, checkbox, code, copy, note, button] };

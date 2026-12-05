@@ -1,5 +1,5 @@
 // @native:ki-user-menu
-// @spec:197-ki-user-menu
+// @spec:306-react-native-navigation-workflows
 import { expect, it, jest } from '@jest/globals';
 import { KiUserMenu } from '@kimen/react-native/ki-user-menu';
 import { act, fireEvent, screen } from '@testing-library/react-native';
@@ -13,7 +13,7 @@ jest.mock('react', () =>
   jest.requireActual<typeof Cold>('./hold-lazy-imports.js').mockReactWithHeldLazyImports(),
 );
 
-it('S4 S8 S9 S10 shows the account name and dismisses a cold opening through accessibility escape', async () => {
+it('S4 shows the account name and dismisses a cold opening through accessibility escape', async () => {
   const release = holdLazyImports();
   await accounts.renderOverlay(<KiUserMenu name="Studio Operator" open />);
   const opener = () => action('Account: Studio Operator, SO');

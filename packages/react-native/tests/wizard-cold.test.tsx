@@ -1,5 +1,5 @@
 // @native:ki-wizard
-// @spec:218-ki-wizard
+// @spec:306-react-native-navigation-workflows
 import { expect, it, jest } from '@jest/globals';
 import { KiWizard } from '@kimen/react-native/ki-wizard';
 import type { KiWizardItem } from '@kimen/react-native/ki-wizard';
@@ -13,7 +13,7 @@ jest.mock('react', () =>
   jest.requireActual<typeof Cold>('./hold-lazy-imports.js').mockReactWithHeldLazyImports(),
 );
 
-it('S1 S6 S7 shows the initial step while loading and submits both schema answers', async () => {
+it('S5 shows the initial step while loading and submits both schema answers', async () => {
   const release = holdLazyImports();
   const onKiFinish = jest.fn();
   const steps: readonly KiWizardItem[] = [

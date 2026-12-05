@@ -3,7 +3,6 @@ import {
   isValidElement,
   lazy,
   Suspense,
-  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -15,7 +14,6 @@ import type { CompositeSheetProps } from './composite-sheet.js';
 import { CompositeAction } from './composite-action.js';
 import { overlayActivation } from './overlay-activation.js';
 import type { OverlayPressProps } from './overlay-activation.js';
-import { useMeasuredFrame } from './overlay-anchor.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
@@ -51,23 +49,11 @@ export function DeferredCompositeSheet(options: DeferredSheetProps) {
   const opener = useRef<OverlayFocusTarget>(null);
   const closing = useOverlayClosing(open);
   const [content, setContent] = useState<'pending' | 'mounted' | 'positioned'>('pending');
-  const [anchorReady, setAnchorReady] = useState(false);
-  const awaitingAnchor = useRef(false);
-  const settleAnchor = useCallback(() => {
-    if (!awaitingAnchor.current) return;
-    awaitingAnchor.current = false;
-    setAnchorReady(true);
-  }, []);
-  const anchor = useMeasuredFrame(Boolean(control && present), settleAnchor);
-  const measure = anchor.measure;
+  const anchor = useRef<OverlayFocusTarget>(null);
+  const [layout, setLayout] = useState(0);
+  const [shown, setShown] = useState(false);
   useLayoutEffect(() => {
-    measure();
-  }, [measure, control]);
-  useLayoutEffect(() => {
-    if (!present) {
-      setAnchorReady(false);
-      awaitingAnchor.current = false;
-    }
+    if (!present) setShown(false);
   }, [present]);
   const close = () => {
     if (closing.current) return;
@@ -82,9 +68,9 @@ export function DeferredCompositeSheet(options: DeferredSheetProps) {
     <>
       {control && (
         <View
-          ref={anchor.ref}
+          ref={anchor}
           collapsable={false}
-          onLayout={measure}
+          onLayout={() => { setLayout((previous) => previous + 1); }}
           style={{ alignSelf: 'flex-start' }}
         >
           {cloneElement(control, {
@@ -112,11 +98,7 @@ export function DeferredCompositeSheet(options: DeferredSheetProps) {
         scrim={options.scrim ?? true}
         onScrim={options.lightDismiss === false ? undefined : close}
         onEscape={close}
-        onShow={() => {
-          if (!control) return;
-          awaitingAnchor.current = true;
-          measure();
-        }}
+        onShow={() => { setShown(true); }}
         onClosed={options.onClosed}
       >
         {(entry, panelRef) =>
@@ -154,8 +136,9 @@ export function DeferredCompositeSheet(options: DeferredSheetProps) {
               >
                 <Panel
                   options={options}
-                  anchor={anchor.frame}
-                  anchorReady={anchorReady}
+                  anchorRef={anchor}
+                  anchorLayout={layout}
+                  shown={shown}
                   external={control !== undefined}
                   opacity={opacity}
                   name={name}

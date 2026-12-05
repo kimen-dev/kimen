@@ -172,7 +172,13 @@ it('distinguishes an omitted open prop from an explicit reset on the same instan
 });
 
 it('S10 anchors to the moved profile and clamps to the current safe area', async () => {
-  const measure = measureFrames([10, 10, 44, 44], [10, 10, 44, 44], [0, 0, 320, 300]);
+  const measure = measureFrames().mockImplementation(function (
+    this: Parameters<typeof styles>[0],
+    callback,
+  ) {
+    if (styles(this).alignSelf === 'flex-start') callback(10, 10, 44, 44);
+    else callback(0, 0, 320, 300);
+  });
   const account = (open: boolean, top: number) => (
     <View style={{ paddingTop: top }}>
       <KiUserMenu name="Mars Gotta" open={open} workspace="Studio" />
@@ -180,9 +186,6 @@ it('S10 anchors to the moved profile and clamps to the current safe area', async
   );
   const view = await renderOverlay(account(false, 0));
   expect(state(profile()).expanded).toBe(false);
-  measure.mockImplementation((callback) => {
-    callback(0, 0, 320, 300);
-  });
   await view.rerender(overlayTheme(account(true, 90)));
   const panel = screen.getByTestId('kimen-composite-sheet');
   const viewport = panel.parent;

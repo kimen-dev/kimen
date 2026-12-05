@@ -18,7 +18,7 @@ jest.mock('react', () =>
 );
 
 it('S6 dismisses both cold history surfaces before their content resolves', async () => {
-  const releaseMenu = holdLazyImports();
+  const releaseRows = holdLazyImports();
   const onKiDelete = jest.fn();
   await renderNavigation(
     <KiConversationList
@@ -28,6 +28,10 @@ it('S6 dismisses both cold history surfaces before their content resolves', asyn
     [history, menu, item],
     { theme: (settings) => selectNativeTheme({ ...settings, reducedMotion: true }) },
   );
+  expect(screen.getByText('Release notes')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Release notes' })).toBeNull();
+  await act(releaseRows);
+  const releaseMenu = holdLazyImports();
   const opener = () => action('Options for Release notes');
   await fireEvent.press(opener());
   expect(state(opener())).toMatchObject({ expanded: false, busy: true });

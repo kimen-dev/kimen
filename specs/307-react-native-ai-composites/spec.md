@@ -11,7 +11,7 @@ Note and Divider. Transcript derives from the selected ListItem, Input and CopyB
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4 | Web contracts cover provenance, reference, attachment and reading behavior. |
+| Core behavior | S1, S2, S3, S4, S6 | Web contracts cover provenance, reference, attachment and reading behavior. |
 | Keyboard path | S2 | Native traversal and iOS Full Keyboard Access are verified on device. |
 | Assistive-tech outcome | S1, S3, S5 | |
 | Form participation | | The components do not own form values. |
@@ -53,6 +53,13 @@ Feature: Native AI and content composites
     When the application's playback position enters Leo's cue
     Then assistive technology announces Leo's cue once
     And focus stays where the reader left it
+
+  # S6
+  Scenario: Read a streamed answer while code and callout controls are loading
+    Given a streamed answer contains a code sample and a callout
+    When more text arrives while their enhanced views are loading
+    Then the latest code sample and callout text are visible
+    And Copy is available once the code controls are ready
 ```
 
 ## Native applicability

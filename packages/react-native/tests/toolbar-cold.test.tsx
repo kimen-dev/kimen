@@ -1,5 +1,5 @@
 // @native:ki-toolbar
-// @spec:111-ki-toolbar
+// @spec:306-react-native-navigation-workflows
 import { expect, it, jest } from '@jest/globals';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiToolbar } from '@kimen/react-native/ki-toolbar';
@@ -14,7 +14,7 @@ jest.mock('react', () =>
   jest.requireActual<typeof Cold>('./hold-lazy-imports.js').mockReactWithHeldLazyImports(),
 );
 
-it('S4 S10 keeps the cold overflow busy and dismisses it through Android Back', async () => {
+it('S4 keeps the cold overflow busy and dismisses it through Android Back', async () => {
   const release = holdLazyImports();
   await toolbars.renderOverlay(
     <KiToolbar label="Formatting">

@@ -333,3 +333,12 @@ it('S10: keeps keyboard focus when a row changes from a button to a link and bac
   await userEvent.keyboard('{Enter}');
   expect(opened).toHaveBeenCalledOnce();
 });
+
+it('S8: keeps the URL engine normalization for an international hostname', async () => {
+  const history = mount();
+  const href = 'https://bücher.example/Release notes';
+  history.items = [{ id: 'release', title: 'Release notes', updated: Date.now(), href }];
+  await expect
+    .element(page.getByRole('link', { name: 'Release notes', exact: true }))
+    .toHaveAttribute('href', new URL(href).href);
+});

@@ -1,5 +1,5 @@
-import { useLayoutEffect, useState } from 'react';
-import type { Ref } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import type { Ref, RefObject } from 'react';
 import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 
@@ -13,8 +13,9 @@ import { useThemeContext } from './theme-context.js';
 
 interface DeferredSheetLayoutProps {
   options: CompositeSheetProps;
-  anchor: Frame | undefined;
-  anchorReady: boolean;
+  anchorRef: RefObject<OverlayFocusTarget | null>;
+  anchorLayout: number;
+  shown: boolean;
   external: boolean;
   opacity: Animated.Value;
   name: string | undefined;
@@ -27,8 +28,9 @@ interface DeferredSheetLayoutProps {
 
 export function DeferredSheetLayout({
   options,
-  anchor,
-  anchorReady,
+  anchorRef,
+  anchorLayout,
+  shown,
   external,
   opacity,
   name,
@@ -49,6 +51,24 @@ export function DeferredSheetLayout({
   } = options;
   const { direction, tokens } = useThemeContext().value;
   const { width, height } = useWindowDimensions();
+  const [anchorReady, setAnchorReady] = useState(false);
+  const anchorRequest = useRef({ shown, layout: anchorLayout, trigger: options.trigger });
+  const measured = useCallback(() => {
+    if (anchorRequest.current.shown) setAnchorReady(true);
+  }, []);
+  const { frame: anchor, measure } = useMeasuredFrame(external, measured, anchorRef);
+  useLayoutEffect(() => {
+    const previous = anchorRequest.current;
+    const trigger = options.trigger;
+    if (
+      previous.shown === shown &&
+      previous.layout === anchorLayout &&
+      previous.trigger === trigger
+    )
+      return;
+    anchorRequest.current = { shown, layout: anchorLayout, trigger };
+    measure();
+  }, [measure, shown, anchorLayout, options.trigger]);
   const zero = tokens['ki-layout-spacing-zero'];
   const viewport = useMeasuredFrame(true);
   const [safeLayout, setSafeLayout] = useState<Frame>();

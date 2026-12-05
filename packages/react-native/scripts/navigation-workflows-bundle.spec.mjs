@@ -10,14 +10,20 @@ import { bundleNativeEntry } from './size.mjs';
 const require = createRequire(import.meta.url);
 const glyphs = ['ellipsis', 'chevrons-up-down', 'log-out', 'monitor', 'moon', 'sun', 'user'];
 
-it('keeps toolbar and account glyphs when a production consumer imports both entries', () => {
+it('registers toolbar and account glyphs when the production consumer needs them', async () => {
+  const account = bundleNativeEntry('./ki-user-menu', { splitting: true });
+  const accountContent = Object.values(account.metafile.outputs).find(({ entryPoint }) =>
+    entryPoint?.startsWith('dist/chunks/account-menu-content-'),
+  )?.entryPoint;
+  expect(accountContent).toBeDefined();
   const { outputFiles } = buildSync({
     stdin: {
       contents: [
         "export { KiToolbar } from '@kimen/react-native/ki-toolbar';",
         "export { KiUserMenu } from '@kimen/react-native/ki-user-menu';",
         "import { getIcon } from './dist/shared/icon-registry.js';",
-        `export const registered = ${JSON.stringify(glyphs)}.map(getIcon);`,
+        `export const registered = () => ${JSON.stringify(glyphs)}.map(getIcon);`,
+        `export const loadAccount = () => import(${JSON.stringify('./' + accountContent)});`,
       ].join('\n'),
       resolveDir: nativeRoot,
     },
@@ -39,10 +45,13 @@ it('keeps toolbar and account glyphs when a production consumer imports both ent
       return peer === 'react-native-svg' ? {} : require(peer);
     },
   });
-  const retained = glyphs.filter(
-    (_, index) => typeof module.exports.registered[index] === 'string',
-  );
-  expect(retained).toEqual(glyphs);
+  const retained = () => {
+    const registered = module.exports.registered();
+    return glyphs.filter((_, index) => typeof registered[index] === 'string');
+  };
+  expect(retained()).toEqual(['ellipsis', 'user']);
+  await module.exports.loadAccount();
+  expect(retained()).toEqual(glyphs);
 });
 
 it.each(['./ki-toolbar', './ki-user-menu'])(
