@@ -455,11 +455,21 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
         selectPaint:
           (await ring('#country [part="trigger"]')) !==
           (await ring('#valid-country [part="trigger"]')),
-        groupPaint: await fixture.locator('#regions [part="error"]').evaluate((error) => {
-          const root = error.getRootNode();
-          const label = root instanceof ShadowRoot ? root.querySelector('legend') : null;
-          return Boolean(label && getComputedStyle(error).color !== getComputedStyle(label).color);
-        }),
+        groupPaint: await fixture
+          .locator('#regions')
+          .getByRole('group', { name: 'Regions', exact: true })
+          .evaluate((group) => {
+            const root = group.getRootNode();
+            if (!(root instanceof ShadowRoot)) return false;
+            const description = group.getAttribute('aria-describedby');
+            const error = description ? root.getElementById(description) : null;
+            const label = group.querySelector('legend');
+            return Boolean(
+              error?.matches('[part="error"]') &&
+                label &&
+                getComputedStyle(error).color !== getComputedStyle(label).color,
+            );
+          }),
       };
     };
     const first = await read();
