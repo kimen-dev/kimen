@@ -77,3 +77,9 @@ Feature: Native form composites expose mobile actions
     Given a disabled native fieldset contains an enabled fieldset with a named editor
     When the outer fieldset becomes enabled
     Then the editor becomes available and contributes its preserved value
+
+  # S12
+  Scenario: Move a chip without holding a drag
+    Given a person picked up the Owner chip with its grip
+    When the person taps the Priority grip
+    Then Owner precedes Priority and the group reports the move once

@@ -73,6 +73,7 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
           <FieldChoice
             target={formTarget}
             onLayout={field.onLayout}
+            copyAction={options.copyAction}
             role="switch"
             label={options.accessibilityLabel}
             hint={fieldHint(error ?? options.helpText)}

@@ -45,3 +45,38 @@ import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
 ```
 
 Standalone links supply a 44 × 44 dp target and a themed focus outline. Within a React Native Text paragraph, set `inline` to inherit the paragraph metrics and use the text span as the target under the WCAG 2.5.8 inline exception. `underline` controls appearance in either placement. Relative destinations go to the app router and allowed absolute URLs go to system Linking. An external link displays a marker and can supply localized handoff text through `externalLabel`. Standalone links expose it as a hint. Inline links on iOS announce it at activation. The app owns download and custom-scheme flows.
+
+## External counters
+
+Use `KiCounter anchorRef` when the trigger has no counter slot. Keep a native
+view mounted at the trigger and place the counter after the scroll view inside
+a bounded wrapper that matches its viewport. The counter measures the trigger
+against that wrapper and hides at zero intersection. Re-render the counter
+from `onScroll` when the trigger moves inside the viewport. The counter is
+decorative, so keep its meaning in the trigger's accessible name.
+
+```tsx
+import { useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { KiCounter } from '@kimen/react-native/ki-counter';
+
+function Inbox({ openInbox }: { openInbox: () => void }) {
+  const anchorRef = useRef<ComponentRef<typeof View>>(null);
+  const [, setScrollOffset] = useState(0);
+
+  return (
+    <View style={{ flex: 1 }}>
+      <ScrollView
+        scrollEventThrottle={16}
+        onScroll={({ nativeEvent }) => setScrollOffset(nativeEvent.contentOffset.y)}
+      >
+        <Pressable ref={anchorRef} accessibilityLabel="Inbox, 3 unread" onPress={openInbox}>
+          <Text>Inbox</Text>
+        </Pressable>
+      </ScrollView>
+      <KiCounter anchorRef={anchorRef} value={3} />
+    </View>
+  );
+}
+```

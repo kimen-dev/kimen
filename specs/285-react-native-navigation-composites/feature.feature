@@ -24,3 +24,9 @@ Feature: Native navigation composites
     Given the native Files tree has a closed selectable src branch
     When the reader invokes its expand accessibility action
     Then its children become available and selection stays unchanged
+
+  # S5
+  Scenario: Copy a tree item label independently of activation
+    Given a native tree item with a visible label and a separate Copy action
+    When a person activates Copy
+    Then the application receives the label without selecting the item

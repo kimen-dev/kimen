@@ -2,7 +2,7 @@
 
 Import views by tag and supply matching token groups through the theme provider. Use the same brand for every group. The provider follows the system scheme, text scaling and accessibility preferences.
 
-- Use `KiChip` for a filter, contextual action or removable value. A removable value exposes a separate action. A reorderable `KiChipGroup` exposes localized actions to move items earlier or later. Give each child a stable React key when the list can change.
+- Use `KiChip` for a filter, contextual action or removable value. A removable value exposes a separate action. In a reorderable `KiChipGroup`, drag a grip to the insertion marker or tap one grip to pick up a chip and another to place it. Assistive technology can also move an item earlier or later through localized actions. Each completed move calls `onKiReorder`. Give each child a stable React key.
 - Use `KiSegmentedControl` with direct `KiSegment` children and the segmented-control token group. Give each segment a unique value. An icon-only segment needs an accessible label. Platform traversal follows reading order and activation changes selection.
 - Use `KiRating` for a score, with half steps when `precision={0.5}`. Use `KiSlider` for a scalar or comma-separated interval. Adjust either with native accessibility actions. The slider's `onInput` reports a preview and `onChange` reports a release or a completed accessibility step.
 - Use `KiSelect` for a single option or `KiCombobox` for searchable, custom or multiple choices. Both take direct `KiOption` children. Give dynamic Select rows stable React keys so a committed row can survive a reorder. Include the chip token group for combobox selections in multiple mode.

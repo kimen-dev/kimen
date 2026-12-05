@@ -31,13 +31,19 @@ Feature: Native form controls participate in mobile accessibility
     Given the native Seats field displays 3 with a maximum of 4
     When assistive technology invokes its increment action
     Then Seats reports a quantity of 4
+
+  # S5
+  Scenario: Copy a native choice label independently of activation
+    Given a native choice with a visible label and a separate Copy action
+    When a person activates Copy
+    Then the application receives the label without changing the choice
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S4 | Native activation and native adjustable actions. |
+| Core behavior | S1, S4, S5 | Native activation and native adjustable actions. |
 | Keyboard path | S2 | The device focus engine owns traversal. |
 | Assistive-tech outcome | S1, S3, S4 | Platform activation, scaled text and adjustable actions. |
 | Form participation | | HTML form APIs are excluded. The app owns the committed value. |
@@ -77,7 +83,7 @@ Feature: Native form controls participate in mobile accessibility
 | S18 | Adapted | Logical row direction is set by the provider. |
 | S21 | Adapted | Reduced motion disables press feedback animation. |
 | S25 | Not applicable | Native labels use platform touch and focus conventions. |
-| S26 | Not applicable | Native labels use platform touch and focus conventions. |
+| S26 | Applies | An authored Copy action copies the visible label separately from activation. |
 | S28 | Adapted | The row can grow with scaled label text. |
 | S29 | Adapted | Press and accessibility activation report a proposal while preserving mixed state. The host writes checked and indeterminate. An explicit group value owns the checked state when present. |
 | S30 | Not applicable | HTML form reset and FormData are web APIs. The host can restore native props. |
@@ -139,7 +145,7 @@ Feature: Native form controls participate in mobile accessibility
 | S17 | Not applicable | The radio-group matrix owns this group-level behavior. |
 | S18 | Not applicable | The radio-group matrix owns this group-level behavior. |
 | S32 | Not applicable | Native labels use platform touch and focus conventions. |
-| S33 | Not applicable | Native labels use platform touch and focus conventions. |
+| S33 | Applies | An authored Copy action copies the visible label separately from activation. |
 | S35 | Adapted | The option row can grow with scaled label text. |
 
 ### ki-radio-group
@@ -178,7 +184,7 @@ Feature: Native form controls participate in mobile accessibility
 | S17 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S18 | Adapted | Native options retain authored order in the provider direction. |
 | S32 | Not applicable | Native labels use platform touch and focus conventions. |
-| S33 | Not applicable | Native labels use platform touch and focus conventions. |
+| S33 | Applies | An option can expose a separate Copy action without changing group selection. |
 | S35 | Not applicable | Native labels use platform touch and focus conventions. |
 
 ### ki-switch
@@ -215,7 +221,7 @@ Feature: Native form controls participate in mobile accessibility
 | S29 | Applies | A trailing value leaves the switch name intact. |
 | S30 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S31 | Not applicable | Native labels use platform touch and focus conventions. |
-| S32 | Not applicable | Native labels use platform touch and focus conventions. |
+| S32 | Applies | An authored Copy action copies the visible label separately from activation. |
 | S33 | Adapted | A nameless visual label adds no space beyond the touch target. |
 | S34 | Applies | Label spacing follows changes to the switch label slot. |
 | S35 | Adapted | The row can grow with scaled label text. |

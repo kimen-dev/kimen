@@ -43,7 +43,8 @@ const formsConsumers = [
   ['ki-checkbox', 'KiCheckbox', ['check', 'minus']],
   ['ki-switch', 'KiSwitch', ['check', 'minus']],
   ['ki-number-input', 'KiNumberInput', ['minus', 'plus']],
-  ['ki-chip', 'KiChip', ['check', 'x', 'grip-vertical']],
+  ['ki-chip', 'KiChip', ['check', 'x']],
+  ['ki-chip-group', 'KiChipGroup', ['check', 'x', 'grip-vertical']],
   ['ki-rating', 'KiRating', ['star', 'heart']],
   ['ki-select', 'KiSelect', ['chevron-down', 'check']],
   ['ki-combobox', 'KiCombobox', ['check', 'x']],
@@ -67,6 +68,17 @@ for (const [tag, component, glyphs] of formsConsumers) {
     ]);
   });
 }
+
+it.each([
+  ['ki-chip', 'KiChip'],
+  ['ki-combobox', 'KiCombobox'],
+  ['ki-filter-bar', 'KiFilterBar'],
+])('keeps the reorder grip glyph out of %s', (tag, component) => {
+  if (manifest[tag]?.status !== 'landed') return;
+  expect(
+    consumer(`export { ${component} } from '@kimen/react-native/${tag}';`, ['grip-vertical']),
+  ).toEqual([undefined]);
+});
 
 it.each(['check', 'minus', 'plus'])('keeps direct production registration for %s', (glyph) => {
   expect(consumer(`import '@kimen/react-native/icons/${glyph}';`, [glyph, 'calendar'])).toEqual([

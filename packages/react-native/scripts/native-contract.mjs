@@ -264,7 +264,9 @@ function generateComponent(tag, definition, stencil, entry) {
     if (kind === 'prop') {
       const prop = props.get(field);
       const sourceType = prop?.complexType;
-      const defaultValue = dependentDefaults.get(field) ?? initial;
+      const replacement = preserveOmitted[field]?.nativeDefault;
+      const nativeDefault = replacement === undefined ? undefined : JSON.stringify(replacement);
+      const defaultValue = dependentDefaults.get(field) ?? nativeDefault ?? initial;
       const catalogOptional =
         prop?.docsTags?.some(({ name }) => name === 'catalogRequired') &&
         (prop.optional === true || (prop.required === false && defaultValue !== undefined));
@@ -278,7 +280,9 @@ function generateComponent(tag, definition, stencil, entry) {
           ...(defaultValue === undefined ? [] : ['', `@defaultValue ${defaultValue}`]),
         ],
       );
-      if (
+      if (nativeDefault !== undefined)
+        defaults.set(field, literalDefault(nativeDefault, `${tag}.${field}`));
+      else if (
         initial !== undefined &&
         !dependentDefaults.has(field) &&
         !Object.hasOwn(preserveOmitted, field)
@@ -353,6 +357,14 @@ function generateComponent(tag, definition, stencil, entry) {
     openerRef: [
       'RefObject<ComponentRef<typeof View> | null>',
       'Ref to the native control that opened the modal.',
+    ],
+    anchorRef: [
+      'RefObject<ComponentRef<typeof View> | null>',
+      'Ref to the mounted native trigger the counter follows.',
+    ],
+    copyAction: [
+      'ReactNode',
+      'Optional separate action for copying the visible label through the host clipboard.',
     ],
     initialFocus: ['() => void', 'Called when the native modal is ready to receive focus.'],
     closeLabel: ['string', 'Accessible name of the native close action.', '"Close"'],
@@ -501,17 +513,17 @@ function generateComponent(tag, definition, stencil, entry) {
     if (initial !== undefined) defaults.set(field, initial);
   }
   const result = [...fields.values()].join('\n');
-  const opener = hostMembersUsed.includes('openerRef');
+  const viewRef = hostMembersUsed.includes('openerRef') || hostMembersUsed.includes('anchorRef');
   const reactTypes = [
     ...(result.includes('ReactNode') ? ['ReactNode'] : []),
-    ...(opener ? ['ComponentRef', 'RefObject'] : []),
+    ...(viewRef ? ['ComponentRef', 'RefObject'] : []),
     ...(hostMembersUsed.some(
       (field) => field === 'formRef' || field === 'carouselRef' || field === 'wizardStepRef',
     )
       ? ['Ref']
       : []),
   ];
-  const nativeImports = opener ? ['View'] : [];
+  const nativeImports = viewRef ? ['View'] : [];
   // The shared resolver costs more than a few inline defaults in standalone entries.
   const shareDefaults = defaults.size > 3;
   const imports = [

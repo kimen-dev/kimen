@@ -1,6 +1,7 @@
 // @native:ki-tree
 // @native:ki-tree-item
 // @spec:122-ki-tree
+// @spec:285-react-native-navigation-composites
 import { KiTree } from '@kimen/react-native/ki-tree';
 import { KiTreeItem } from '@kimen/react-native/ki-tree-item';
 import type { KiTreeItemProps } from '@kimen/react-native/ki-tree-item';
@@ -9,7 +10,7 @@ import { tokens as materialTree } from '@kimen/react-native/theme/material3/ki-t
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager, Platform } from 'react-native';
+import { I18nManager, Platform, Pressable } from 'react-native';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { state, styles } from './support.js';
 
@@ -238,4 +239,32 @@ it('S16 S17 S19 restyles a selected RTL row and silently applies authored change
   );
   expect(state(source)).toMatchObject({ selected: false, expanded: false });
   expect(screen.queryByText('a.ts')).toBeNull();
+});
+
+it('S5 S21 exposes a separate label Copy action and keeps activation on the row', async () => {
+  const copy = jest.fn();
+  const select = jest.fn();
+  await renderNavigation(
+    <KiTree selection="single" onKiSelectionChange={select}>
+      <KiTreeItem
+        itemKey="primary"
+        copyAction={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Copy Primary"
+            onPress={() => copy('Primary')}
+          />
+        }
+      >
+        Primary
+      </KiTreeItem>
+    </KiTree>,
+    [tree],
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy Primary' }));
+  expect(copy.mock.calls).toEqual([['Primary']]);
+  expect(select).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Primary' }));
+  expect(select).toHaveBeenCalledTimes(1);
+  expect(copy).toHaveBeenCalledTimes(1);
 });

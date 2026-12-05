@@ -1449,6 +1449,7 @@
     ],
     "hostMembers": {
       "defaultChecked": "Seed an uncontrolled native field and restore that value on reset.",
+      "copyAction": "Pass a separate KiCopyButton with the visible checkbox label as its value.",
       "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
     },
     "guidance": {
@@ -1679,18 +1680,19 @@
     "preserveOmitted": {
       "reorderHelp": {
         "source": "'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'",
-        "reason": "Platform action names replace the default web keyboard instructions."
+        "nativeDefault": "Drag this grip, or activate this grip and then another to move the chip.",
+        "reason": "Native touch and accessibility actions replace the web keyboard instructions."
       }
     },
     "guidance": {
       "whenToUse": {
-        "text": "Apply filters, represent picked values or offer a contextual action. A reorderable group exposes native accessibility actions.",
+        "text": "Apply filters, represent picked values or offer a contextual action. A reorderable group exposes a native grip for touch and accessibility actions.",
         "reason": "Native reorder actions replace web tooltips."
       }
     },
     "memberGuidance": {
       "prop:reorderHelp": {
-        "text": "Optional localized hint for the native reorder actions.",
+        "text": "Localized hint for the native drag and pick-and-place grip.",
         "reason": "The web default describes shortcuts specific to the browser."
       }
     }
@@ -1732,8 +1734,8 @@
     },
     "memberGuidance": {
       "prop:reorderable": {
-        "text": "Expose accessibility actions that move a chip earlier or later in reading order.",
-        "reason": "Native reorder actions replace HTML drag and drop."
+        "text": "Allow dragging a grip, tapping one grip to pick and another to place, and moving via accessibility actions.",
+        "reason": "Native PanResponder and the grip share the reorder commit with accessibility actions."
       }
     }
   },
@@ -1779,8 +1781,8 @@
     ],
     "guidance": {
       "description": {
-        "text": "Presents named, monospaced source with line controls and clipboard feedback.",
-        "reason": "Native source uses a single syntax ink."
+        "text": "Presents named, monospaced source with syntax highlighting, line controls and clipboard feedback.",
+        "reason": "Native text runs use the shared tokenizer."
       },
       "whenNotToUse": {
         "text": "Use a text input when the reader should edit the source.",
@@ -1789,8 +1791,8 @@
     },
     "memberGuidance": {
       "prop:language": {
-        "text": "Language label shown in the header.",
-        "reason": "Native source uses a single syntax ink."
+        "text": "Language label and syntax grammar. TypeScript, JavaScript, JSON and English or Spanish Gherkin render with syntax colors.",
+        "reason": "Native text runs use the shared tokenizer."
       },
       "prop:writeClipboard": {
         "text": "Supply the application's clipboard writer. Throw or reject to report a failed copy. Omitting the writer reports a copy failure.",
@@ -2434,6 +2436,9 @@
   },
   "ki-counter": {
     "status": "landed",
+    "hostMembers": {
+      "anchorRef": "Mount the counter in a viewport-sized overlay beside the trigger. Re-render on scroll to refresh the measured position."
+    },
     "exclusions": [
       {
         "members": ["part:indicator"],
@@ -2465,7 +2470,7 @@
       },
       {
         "members": ["prop:for"],
-        "reason": "Native layout has no document IDs or scrollport anchoring. Place the counter in the trigger slot."
+        "reason": "Use anchorRef to target a mounted native view in place of a DOM ID."
       }
     ],
     "traceability": [
@@ -5700,6 +5705,7 @@
       }
     ],
     "hostMembers": {
+      "copyAction": "Pass a separate KiCopyButton with the visible option label as its value.",
       "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
     },
     "guidance": {
@@ -7162,6 +7168,7 @@
     ],
     "hostMembers": {
       "defaultChecked": "Seed an uncontrolled native field and restore that value on reset.",
+      "copyAction": "Pass a separate KiCopyButton with the visible switch label as its value.",
       "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
     },
     "guidance": {
@@ -8197,6 +8204,7 @@
       }
     ],
     "hostMembers": {
+      "copyAction": "Pass a separate KiCopyButton with the visible tree item label as its value.",
       "itemKey": "Required persistent tree-wide id. Use a host id or complete path. React sibling keys are not used in event details.",
       "accessibilityLabel": "An explicit name can replace a label supplied by custom native content.",
       "levelLabel": "Use {level} to describe this row\u2019s depth.",

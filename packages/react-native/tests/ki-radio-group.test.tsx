@@ -1,13 +1,14 @@
 // @native:ki-radio
 // @native:ki-radio-group
 // @spec:007-ki-radio-group
+// @spec:280-react-native-forms
 
 import { KiFormFieldset } from '@kimen/react-native/ki-form';
 import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager, Platform, Text } from 'react-native';
+import { I18nManager, Platform, Pressable, Text } from 'react-native';
 
 import { KiRadio } from '@kimen/react-native/ki-radio';
 import { KiRadioGroup } from '@kimen/react-native/ki-radio-group';
@@ -242,4 +243,32 @@ it('S15 inherits disabled fieldset state and contributes no form entry', async (
   expect(state(screen.getByRole('radio', { name: 'Choice' })).disabled).toBe(true);
   await form.submit();
   expect(form.submitted).toHaveBeenCalledWith({ values: {} });
+});
+
+it('S5 S33 exposes a separate label Copy action and keeps activation on the row', async () => {
+  const copy = jest.fn();
+  const select = jest.fn();
+  await renderFields(
+    <KiRadioGroup label="Choice" onChange={select}>
+      <KiRadio
+        value="primary"
+        copyAction={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Copy Primary"
+            onPress={() => copy('Primary')}
+          />
+        }
+      >
+        Primary
+      </KiRadio>
+    </KiRadioGroup>,
+    groups,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy Primary' }));
+  expect(copy.mock.calls).toEqual([['Primary']]);
+  expect(select).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('radio', { name: 'Primary' }));
+  expect(select).toHaveBeenCalledTimes(1);
+  expect(copy).toHaveBeenCalledTimes(1);
 });

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { resolvePropDefaults } from "../resolve-prop-defaults.js";
 
 /**
- * Presents named, monospaced source with line controls and clipboard feedback.
+ * Presents named, monospaced source with syntax highlighting, line controls and clipboard feedback.
  *
  * When to use: display a multiline example, generated code or a tool result that
  * readers should be able to inspect and copy.
@@ -62,7 +62,7 @@ export interface KiCodeBlockProps {
    */
   label?: string | undefined;
   /**
-   * Language label shown in the header.
+   * Language label and syntax grammar. TypeScript, JavaScript, JSON and English or Spanish Gherkin render with syntax colors.
    */
   language?: string | undefined;
   /**

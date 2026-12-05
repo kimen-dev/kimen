@@ -1,5 +1,6 @@
 // @native:ki-fab-menu
 // @spec:128-ki-fab-menu
+// @spec:283-react-native-overlay-composites
 import { expect, it, jest } from '@jest/globals';
 import type { ReactNode } from 'react';
 
@@ -36,6 +37,47 @@ const items = Array.from({ length: 7 }, (_, index) => (
     Action {index}
   </KiFabMenuItem>
 ));
+
+it('S7 S32 opens once and requests focus on the first action after late actions arrive', async () => {
+  const { focus, nativeTag, restore } = mockScreenReaderTarget('Action 0');
+  const onKiOpen = jest.fn();
+  const menu = (count: number, open = true) => (
+    <KiFabMenu open={open} label="Create" onKiOpen={onKiOpen}>
+      {items.slice(0, count)}
+    </KiFabMenu>
+  );
+  try {
+    const view = await renderOverlay(menu(0));
+    await view.rerender(overlayTheme(menu(1)));
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(onKiOpen).not.toHaveBeenCalled();
+    await view.rerender(overlayTheme(menu(2)));
+    expect(screen.getAllByRole('menuitem')).toHaveLength(2);
+    expect(onKiOpen).toHaveBeenCalledTimes(1);
+    await fireEvent(modal(), 'show');
+    expect(focus.mock.calls).toEqual([[nativeTag]]);
+    await view.rerender(overlayTheme(menu(3)));
+    expect(onKiOpen).toHaveBeenCalledTimes(1);
+    expect(focus.mock.calls).toEqual([[nativeTag]]);
+  } finally {
+    restore();
+  }
+});
+
+it('S32 cancels the pending opening when the host withdraws it', async () => {
+  const onKiOpen = jest.fn();
+  const view = await renderOverlay(<KiFabMenu open label="Create" onKiOpen={onKiOpen} />);
+  await view.rerender(overlayTheme(<KiFabMenu open={false} label="Create" onKiOpen={onKiOpen} />));
+  await view.rerender(
+    overlayTheme(
+      <KiFabMenu open={false} label="Create" onKiOpen={onKiOpen}>
+        {items}
+      </KiFabMenu>,
+    ),
+  );
+  expect(screen.queryByRole('menu')).toBeNull();
+  expect(onKiOpen).not.toHaveBeenCalled();
+});
 
 it('S30 an initially open native menu enters through its in-modal close control', async () => {
   const { focus, nativeTag, restore } = mockScreenReaderTarget('Close actions');

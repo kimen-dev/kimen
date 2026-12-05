@@ -1,4 +1,4 @@
-import { resolveHighlights } from '#kimen-shared/ki-code-block-behavior';
+import { resolveHighlights, tokenizeCode } from '#kimen-shared/ki-code-block-behavior';
 import type { ReactElement } from 'react';
 import { Platform, ScrollView, Text, View } from 'react-native';
 
@@ -19,7 +19,7 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
   const { tokens, typography, direction } = useComponentTheme('ki-code-block');
   const scroll = useCodeScroll(tokens);
   const source = plainText(resolved.children);
-  const lines = source.split(/\r\n?|\n/u);
+  const lines = tokenizeCode(source, resolved.language);
   const metadata = [resolved.language?.trim(), resolved.filename?.trim()]
     .filter(Boolean)
     .join(' · ');
@@ -29,6 +29,7 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
     .map(({ start, end }) => (start === end ? start : [start, end].join('–')))
     .join(', ');
   const codeStyle = codeTextStyle(tokens);
+  const keywordWeight = tokens['ki-code-keyword-weight'];
   const padding = tokens['ki-code-padding'];
   let rangeIndex = 0;
   let range = ranges[rangeIndex];
@@ -90,7 +91,7 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
           accessibilityValue={{ text: source }}
           style={{ paddingVertical: padding }}
         >
-          {lines.map((text, index) => {
+          {lines.map((runs, index) => {
             const number = index + 1;
             if (range && number > range.end) range = ranges[++rangeIndex];
             const highlighted = range && number >= range.start;
@@ -121,7 +122,26 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
                   style={{ ...codeStyle, flexShrink: resolved.wrap ? 1 : 0 }}
                   selectable={Platform.OS === 'ios'}
                 >
-                  {text || '\n'}
+                  {runs.length === 0
+                    ? '\n'
+                    : runs.map(({ text, kind }, run) =>
+                        kind ? (
+                          <Text
+                            key={run}
+                            style={{
+                              color: tokens[`ki-code-${kind}`],
+                              fontWeight:
+                                kind === 'keyword' && keywordWeight !== 'inherit'
+                                  ? keywordWeight
+                                  : undefined,
+                            }}
+                          >
+                            {text}
+                          </Text>
+                        ) : (
+                          text
+                        ),
+                      )}
                 </Text>
               </View>
             );

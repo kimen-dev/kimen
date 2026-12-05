@@ -114,7 +114,8 @@ function convert(name, type, value, resolveMix, fontSize) {
     return null;
   if (name.startsWith('ki-link-') && name.endsWith('-hover-fg') && value === 'inherit')
     return value;
-  if (name === 'ki-link-font-weight') return value === 'inherit' ? value : fontWeight(value);
+  if (name === 'ki-link-font-weight' || name === 'ki-code-keyword-weight')
+    return value === 'inherit' ? value : fontWeight(value);
   if (/(?:^|-)transform(?:-|$)/u.test(name) && typeof value === 'string') {
     if (value === 'none') return [];
     const scale = /^scale\(([\d.]+)\)$/u.exec(value);

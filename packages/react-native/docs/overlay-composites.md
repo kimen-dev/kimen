@@ -95,6 +95,9 @@ modal safe area and scrolls above the close button when space runs out.
 The `position` prop places the closed trigger. Use `bottomInset` for
 additional host clearance inside the modal safe area. The list restores
 screen-reader focus to its trigger after dismissal.
+If the host sets `open` before the actions load, the request waits for the
+minimum of two actions. The menu then opens and requests screen-reader focus
+on its first action. Set `open={false}` to cancel the pending request.
 
 ```tsx
 <KiFabMenu label="Create" position="fixed" bottomInset={safeBottom} onKiSelect={select}>

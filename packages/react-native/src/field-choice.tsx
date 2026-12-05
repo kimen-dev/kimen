@@ -23,6 +23,7 @@ interface ChoiceProps {
   readonly labelDetail?: ReactElement | undefined;
   readonly labelDetailGap?: number;
   readonly children: ReactNode;
+  readonly copyAction?: ReactNode;
   readonly onActivate?: (() => void) | undefined;
   readonly controlRef?: Ref<OverlayFocusTarget> | undefined;
   readonly navigation?: DirectionalFocus | undefined;
@@ -43,6 +44,7 @@ export function FieldChoice({
   labelDetail,
   labelDetailGap,
   children,
+  copyAction,
   onActivate,
   controlRef,
   navigation,
@@ -61,7 +63,7 @@ export function FieldChoice({
     if (!disabled) onActivate?.();
   }
 
-  return (
+  const control = (
     <Pressable
       ref={bindTarget}
       {...navigation}
@@ -104,5 +106,13 @@ export function FieldChoice({
         </>
       )}
     </Pressable>
+  );
+  return copyAction ? (
+    <View style={{ flexDirection: 'row', direction, alignItems: 'center', gap }}>
+      {control}
+      {copyAction}
+    </View>
+  ) : (
+    control
   );
 }

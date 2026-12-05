@@ -86,6 +86,7 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
       <FieldChoice
         target={target}
         onLayout={field.onLayout}
+        copyAction={options.copyAction}
         role="checkbox"
         label={options.accessibilityLabel}
         hint={fieldHint(labelHint, error ?? options.helpText)}

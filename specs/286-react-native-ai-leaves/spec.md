@@ -124,26 +124,26 @@ disclosure and can gate window visibility on the disclosure's open state.
 
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
-| S1 | Adapted | The header, gutter and highlights remain. Native source uses one syntax ink. |
+| S1 | Applies | Named TypeScript source renders distinct syntax runs, gutter and selected lines. |
 | S2 | Applies | The original text is readable without syntax colors or interpreted markup. |
 | S3 | Adapted | The current source is passed to the host clipboard writer, preserving whitespace. |
 | S4 | Applies | The line wraps within the code area. |
 | S5 | Adapted | A native horizontal scroll view owns traversal and scrolling. It is the only hardware stop in the Android code area, with copying available through the separate Copy action. iOS lines remain selectable. Verify Android Tab and D-pad traversal on a device. |
 | S6 | Adapted | Native focus and activation replace browser key dispatch. |
 | S7 | Adapted | The code surface exposes the caption and highlight hint. The visible header caption and gutter are hidden from assistive technology. Verify one caption entry in TalkBack on a device. |
-| S8 | Adapted | The highlight fill and marker use native tokens. Syntax-specific inks have no native rendering. |
+| S8 | Applies | Generated syntax inks and the highlight fill and marker accept theme overrides. |
 | S9 | Adapted | Native contrast mode replaces browser forced colors and the static surface needs no animation. |
 | S10 | Applies | The header follows the interface direction and the code reads left to right. |
 | S11 | Adapted | The native target is at least 44 dp. |
 | S12 | Not applicable | Native guarded catalog dispatch is future work. |
-| S13 | Not applicable | Native renders plain monospaced text without a syntax grammar. |
-| S14 | Not applicable | Native renders plain monospaced text without a syntax grammar. |
+| S13 | Applies | The shared tokenizer distinguishes English Gherkin syntax in nested native text. |
+| S14 | Applies | The shared tokenizer colors Spanish Gherkin keywords while leaving conjunctions inside prose plain. |
 | S15 | Applies | The code area exposes the unchanged source text. |
-| S16 | Not applicable | Native renders plain monospaced text without syntax-specific inks. |
+| S16 | Applies | Native Gherkin keywords use the configured keyword ink. |
 | S17 | Adapted | Omitting the React override restores the generated default. |
-| S18 | Adapted | Hiding the header leaves plain monospace source. |
+| S18 | Applies | Hiding the header preserves syntax highlighting. |
 | S19 | Adapted | The native scroll surface keeps the name and the copy action remains independently accessible. |
-| S20 | Not applicable | Native renders plain monospaced text without syntax-specific weight. |
+| S20 | Applies | The keyword weight token styles keywords while ordinary text inherits its weight. |
 | S21 | Adapted | With native pointer delivery enabled, the code copy control and quaternary button match foreground, fill, border and shadow at rest and on hover. Material 3 copy actions stay flat on Android API 24–27. A stock host retains quaternary rest and press paint. |
 | S22 | Applies | The generated `writeClipboard` prop receives the original source through the native copy control. |
 | S23 | Adapted | A rejected application write announces the failure and calls `onKiCopyError` without a platform fallback. |

@@ -101,6 +101,8 @@ export function KiFabMenu(props: KiFabMenuProps) {
   const [restoreOnClose, setRestoreOnClose] = useState(!open || !portal);
   const opening = useRef(!open);
   const requestedEntry = useRef(false);
+  const wasOpen = useRef(open);
+  const delayedEntry = useRef(visible && !available);
   const closeRef = useRef<OverlayFocusTarget>(null);
   const firstAction = useRef<OverlayFocusTarget>(null);
   const focusOrder = useDirectionalFocus();
@@ -158,8 +160,18 @@ export function KiFabMenu(props: KiFabMenuProps) {
   }, [present]);
 
   useLayoutEffect(() => {
-    if (!available && visible) setOpen(false);
+    if (!visible) delayedEntry.current = false;
+    else if (!available && wasOpen.current) setOpen(false);
+    else if (!available) delayedEntry.current = true;
   }, [available, setOpen, visible]);
+
+  useLayoutEffect(() => {
+    const previous = wasOpen.current;
+    wasOpen.current = open;
+    // Pending entries report availability. Loaded openings report after the
+    // first-action focus request from the presented surface.
+    if (open && !previous && delayedEntry.current) onKiOpen?.();
+  }, [open, onKiOpen]);
 
   useLayoutEffect(() => {
     if (selection) {
@@ -178,12 +190,14 @@ export function KiFabMenu(props: KiFabMenuProps) {
     }
     if (!presented || requestedEntry.current) return;
     requestedEntry.current = true;
-    if (opening.current || !portal) {
+    if (opening.current || delayedEntry.current || !portal) {
       focusOverlayTarget(
-        opening.current ? (firstAction.current ?? closeRef.current) : closeRef.current,
+        opening.current || delayedEntry.current
+          ? (firstAction.current ?? closeRef.current)
+          : closeRef.current,
       );
     }
-    if (opening.current) onKiOpen?.();
+    if (opening.current && !delayedEntry.current) onKiOpen?.();
   }, [open, presented, onKiOpen, portal]);
 
   return (

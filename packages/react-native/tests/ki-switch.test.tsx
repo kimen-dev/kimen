@@ -1,12 +1,13 @@
 // @native:ki-switch
 // @spec:008-ki-switch
+// @spec:280-react-native-forms
 
 import { KiFormFieldset } from '@kimen/react-native/ki-form';
 import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager } from 'react-native';
+import { I18nManager, Pressable } from 'react-native';
 
 import { KiSwitch } from '@kimen/react-native/ki-switch';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-switch';
@@ -170,4 +171,30 @@ it('S13 inherits disabled fieldset state and contributes no form entry', async (
   expect(state(screen.getByRole('switch', { name: 'Choice' })).disabled).toBe(true);
   await form.submit();
   expect(form.submitted).toHaveBeenCalledWith({ values: {} });
+});
+
+it('S5 S32 exposes a separate label Copy action and keeps activation on the row', async () => {
+  const copy = jest.fn();
+  const select = jest.fn();
+  await renderFields(
+    <KiSwitch
+      onChange={select}
+      copyAction={
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Copy Primary"
+          onPress={() => copy('Primary')}
+        />
+      }
+    >
+      Primary
+    </KiSwitch>,
+    [tokens],
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy Primary' }));
+  expect(copy.mock.calls).toEqual([['Primary']]);
+  expect(select).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('switch', { name: 'Primary' }));
+  expect(select).toHaveBeenCalledTimes(1);
+  expect(copy).toHaveBeenCalledTimes(1);
 });

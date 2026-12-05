@@ -102,6 +102,12 @@ export interface KiSwitchProps {
    */
   defaultChecked?: boolean;
   /**
+   * Optional separate action for copying the visible label through the host clipboard.
+   *
+   * Pass a separate KiCopyButton with the visible switch label as its value.
+   */
+  copyAction?: ReactNode;
+  /**
    * Accessible name for the control.
    *
    * Supports a label for icon-only or custom React children, in place of the browser host aria-label.

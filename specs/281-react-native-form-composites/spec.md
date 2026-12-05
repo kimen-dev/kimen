@@ -82,13 +82,19 @@ Feature: Native form composites expose mobile actions
     Given a disabled native fieldset contains an enabled fieldset with a named editor
     When the outer fieldset becomes enabled
     Then the editor becomes available and contributes its preserved value
+
+  # S12
+  Scenario: Move a chip without holding a drag
+    Given a person picked up the Owner chip with its grip
+    When the person taps the Priority grip
+    Then Owner precedes Priority and the group reports the move once
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3, S4, S5, S7, S9, S10 | Native reorder, adjustment, dismissal, and selection. |
+| Core behavior | S1, S3, S4, S5, S7, S9, S10, S12 | Native reorder, adjustment, dismissal, and selection. |
 | Keyboard path | S2, S5 | The platform owns hardware traversal and the dismissal path. |
 | Assistive-tech outcome | S1, S2, S3, S4, S5, S7, S8 | Native focus and actions expose equivalent outcomes. |
 | Form participation | S6, S11 | Portable entries survive collection and disabled groups preserve their fields. |
@@ -142,17 +148,17 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S4 | Not applicable | The companion `ki-chip` covers this scenario. |
 | S5 | Adapted | Removing the final chip returns screen-reader focus to the linked target. A linked TextInput also receives an input focus request. |
 | S6 | Adapted | Move-earlier and move-later accessibility actions reorder in reading order. |
-| S7 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
+| S7 | Applies | Dragging the native grip moves the chip into reading order. |
 | S8 | Adapted | A stationary group label identifies the collection and leaves each action reachable. |
 | S9 | Not applicable | The companion `ki-chip` covers this scenario. |
 | S10 | Not applicable | The companion `ki-chip` covers this scenario. |
 | S11 | Not applicable | The companion `ki-chip` covers this scenario. |
-| S12 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
+| S12 | Applies | Tapping one grip picks up its chip, and tapping another places it. |
 | S13 | Not applicable | The companion `ki-chip` covers this scenario. |
-| S14 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
-| S15 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
-| S16 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
-| S17 | Adapted | A named reorder control exposes the available native accessibility actions. |
+| S14 | Applies | Dropping in a measured gap inserts the chip between its neighbors. |
+| S15 | Applies | Dropping in the trailing space appends the chip. |
+| S16 | Applies | A token-backed insertion marker follows the drag and clears on release. |
+| S17 | Applies | A named grip exposes pick-and-place and move-earlier or move-later accessibility actions. |
 | S18 | Not applicable | The companion `ki-chip` covers this scenario. |
 | S19 | Not applicable | The companion `ki-chip` covers this scenario. |
 

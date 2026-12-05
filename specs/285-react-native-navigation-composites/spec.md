@@ -33,13 +33,19 @@ Feature: Native navigation composites
     Given the native Files tree has a closed selectable src branch
     When the reader invokes its expand accessibility action
     Then its children become available and selection stays unchanged
+
+  # S5
+  Scenario: Copy a tree item label independently of activation
+    Given a native tree item with a visible label and a separate Copy action
+    When a person activates Copy
+    Then the application receives the label without selecting the item
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S2, S3, S4 | Native safe areas, motion preferences and accessibility actions supplement the web contracts. |
+| Core behavior | S2, S3, S4, S5 | Native safe areas, motion preferences and accessibility actions supplement the web contracts. |
 | Keyboard path | S1 | The device owns hardware traversal. The modal follows the platform dismissal adaptation. |
 | Assistive-tech outcome | S1, S3, S4 | Screen-reader focus, rotation and row actions are native outcomes. |
 | Form participation | | These composites do not contribute form values. |
@@ -230,7 +236,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S18 | Applies | Disclosure updates immediately with reduced motion. |
 | S19 | Adapted | Each interactive row is at least 44 dp high. |
 | S20 | Not applicable | Browser double-click text selection is a desktop interaction. |
-| S21 | Not applicable | Browser drag-selection is a desktop interaction. |
+| S21 | Applies | A tree item can expose a separate Copy action without changing tree selection or disclosure. |
 | S22 | Adapted | The native row gap applies only between visible rows. |
 | S23 | Adapted | The native check mark uses the shared checkbox label spacing. |
 | S24 | Adapted | The row supplies one native destination target. |
@@ -263,7 +269,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S18 | Applies | Disclosure updates immediately with reduced motion. |
 | S19 | Adapted | Each interactive row is at least 44 dp high. |
 | S20 | Not applicable | Browser double-click text selection is a desktop interaction. |
-| S21 | Not applicable | Browser drag-selection is a desktop interaction. |
+| S21 | Applies | An authored Copy action copies the visible label separately from activation. |
 | S22 | Adapted | The native row gap applies only between visible rows. |
 | S23 | Adapted | The native check mark uses the shared checkbox label spacing. |
 | S24 | Adapted | The row supplies one native destination target. |

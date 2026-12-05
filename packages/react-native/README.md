@@ -147,6 +147,7 @@ export function Regions() {
 
 - `KiCheckbox` and `KiSwitch` report `onChange({ checked })`. A checkbox also supports `indeterminate`. A switch can display a separate trailing value with `end`.
 - `KiCheckboxGroup` uses each child's initial checked state when `value` is omitted. Pass `[]` to clear the selection. `KiRadioGroup` accepts direct `KiRadio` children and reports a new choice with `onChange({ value })`. Each enabled option has its own native focus stop. Activation changes selection.
+- `KiCheckbox`, `KiRadio`, `KiSwitch` and `KiTreeItem` accept an optional `copyAction` beside the row. Supply a named `KiCopyButton` with the visible label as `value` and the application's `writeClipboard` callback. The row keeps its own activation gesture.
 - `KiInput` and `KiTextarea` report `onInput({ value })` as a person edits and `onChange({ value })` on commit. The input accepts `start`, `end` and `action` content. The textarea supports `rows` and a character count.
 - `KiNumberInput` reports numeric values through the same callbacks. Supply `lang` to override the device locale, `format` for display format and `steppers` to show separate increment and decrement buttons. The editor also exposes native adjustment actions.
 - In a controlled `KiCombobox`, choosing an option with `value=""` reports an empty string. Echoing that value keeps the choice selected, including when the host continues to supply the previous value while saving. Pass `value={[]}` to clear any selection or `value={['']}` to restore the empty-valued choice. An independent `value=""` write also clears the field.
@@ -184,7 +185,7 @@ variants.
 | View | Use |
 | --- | --- |
 | `KiCopyButton` | Pass the exact current `value` and an application-owned `writeClipboard` callback. The button keeps its accessible name while it announces the result. Add the button, icon and spinner token groups. |
-| `KiCodeBlock` | Pass source as text children. Long lines scroll horizontally unless `wrap` is set. Use `lineNumbers` and `highlight` to point to a line. On Android, use the Copy action to copy. On iOS, individual lines also support text selection. Enable Copy with `writeClipboard` and the copy button's token groups. |
+| `KiCodeBlock` | Pass source as text children. Set `language` for TypeScript, JavaScript, JSON, or English or Spanish Gherkin highlighting. Long lines scroll horizontally unless `wrap` is set. Use `lineNumbers` and `highlight` to point to a line. On Android, use the Copy action to copy. On iOS, individual lines also support text selection. Enable Copy with `writeClipboard` and the copy button's token groups. |
 | `KiContextMeter` | Pass `used`, `max` and optional `segments`. The breakdown opens inline, and an opt-in compaction action reports `onKiCompact`. Add button and spinner groups if compactable. |
 | `KiReasoning` | Supply progress content as children. The summary announces status changes while collapsed. Add the icon group. |
 | `KiToolCall` | Supply `input`, `output` and `error` as named content props. Set `open` for an explicit expansion choice. Use `passive` to show a static row while there is nothing to disclose. Use `onKiToolToggle` to follow reader activation and the retry and status callbacks for host actions. Add icon and spinner groups and the button group for Retry. |

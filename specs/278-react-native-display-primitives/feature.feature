@@ -35,3 +35,9 @@ Feature: Native display primitives
     When the app places the link inline in a paragraph
     Then the text span is the touch target
     And the standalone presentation has a target of at least 44 by 44 dp
+
+  # S6
+  Scenario: The viewport clips an independently anchored counter
+    Given a native counter follows a trigger in a scrolling viewport
+    When the trigger scrolls until it touches the viewport edge
+    Then the counter is hidden

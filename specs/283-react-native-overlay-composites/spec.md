@@ -46,13 +46,19 @@ Feature: Native overlay composites
     Given a floating action with a host-provided bottom inset
     When the application draws the floating action
     Then the action fits above the inset with a 56 dp touch target
+
+  # S7
+  Scenario: A pending native FAB menu opens when its actions load
+    Given the app asks to open the Create menu before its actions load
+    When two actions become available
+    Then the menu opens once and requests focus on its first action
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S5, S6 | |
+| Core behavior | S1, S5, S6, S7 | |
 | Keyboard path | S2 | Android owns modal dismissal. |
 | Assistive-tech outcome | S3 | |
 | Form participation | | The notification and disclosure views have no form participation. |
@@ -260,8 +266,8 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S29 | Not applicable | There is no pre-registration HTML. |
 | S30 | Applies | An initially open menu in a host portal leaves the screen’s existing focus in place. |
 | S31 | Adapted | Opening a loaded menu requests screen-reader focus on its registered first action. Stock React Native owns keyboard focus for generic controls. |
-| S32 | Not applicable | Native React children mount with the action list. Opening requires at least two authored actions. |
-| S33 | Adapted | The screen-reader focus request precedes the open callback. The host can request focus on its own editor in that callback. |
+| S32 | Applies | An open request stays pending until the minimum action list mounts, then requests screen-reader focus on the first action when the surface is presented. |
+| S33 | Adapted | For a loaded opening, the screen-reader focus request precedes the open callback. The host can request focus on its own editor in that callback. |
 
 ### ki-fab-menu-item
 

@@ -30,7 +30,7 @@ export interface KiChipGroupProps {
    */
   reorderAnnouncement?: string;
   /**
-   * Expose accessibility actions that move a chip earlier or later in reading order.
+   * Allow dragging a grip, tapping one grip to pick and another to place, and moving via accessibility actions.
    *
    * @defaultValue false
    */
