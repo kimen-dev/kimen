@@ -9,6 +9,7 @@ import {
   Image,
   Platform,
   StyleSheet,
+  TextInput,
   View,
 } from 'react-native';
 import { requireNativeModule } from 'expo';
@@ -241,6 +242,20 @@ async function runStep(
     case 'press':
       await fireEvent.press(host);
       break;
+    case 'pressAndRequestFocus': {
+      const focus = mockScreenReaderTarget(
+        mutation === 'omitFieldTarget' ? '' : step.value,
+        TextInput.prototype,
+      );
+      try {
+        await fireEvent.press(host);
+        await layoutOverlay(example);
+        expect(focus.focus.mock.calls).toEqual([[focus.nativeTag]]);
+      } finally {
+        focus.restore();
+      }
+      return;
+    }
     case 'swipe':
       await fireEvent(host, 'touchStart', bounds(0, 0));
       await fireEvent(host, 'touchEnd', bounds(step.x, step.y));
@@ -382,6 +397,7 @@ it.each(exercises)(
         if (
           kind === 'skipDismissal' ||
           kind === 'omitModalTarget' ||
+          kind === 'omitFieldTarget' ||
           kind === 'alwaysReduceMotion' ||
           kind === 'skipTextScale'
         )
@@ -406,7 +422,12 @@ it.each(exercises)(
         );
       }
     }
-    if (kind === 'omitModalTarget' || kind === 'alwaysReduceMotion' || kind === 'skipTextScale') {
+    if (
+      kind === 'omitModalTarget' ||
+      kind === 'omitFieldTarget' ||
+      kind === 'alwaysReduceMotion' ||
+      kind === 'skipTextScale'
+    ) {
       await view.unmount();
       const mutated = (await launch(reducedMotion || kind === 'alwaysReduceMotion')).example;
       await layoutOverlay(mutated);
@@ -415,7 +436,7 @@ it.each(exercises)(
           await expect(runStep(mutated, step, undefined, kind)).rejects.toThrow();
           break;
         }
-        await runStep(mutated, step, undefined, kind);
+        await runStep(mutated, step, undefined, kind === 'omitFieldTarget' ? undefined : kind);
       }
     }
   },

@@ -41,7 +41,7 @@ export type ExerciseStep =
       readonly target: DeviceTarget;
     }
   | {
-      readonly op: 'type' | 'event' | 'accessibility';
+      readonly op: 'type' | 'event' | 'accessibility' | 'pressAndRequestFocus';
       readonly target: DeviceTarget;
       readonly value: string;
     }
@@ -75,7 +75,12 @@ type ExerciseMutation =
       readonly step: number;
     }
   | {
-      readonly kind: 'skipDismissal' | 'omitModalTarget' | 'alwaysReduceMotion' | 'skipTextScale';
+      readonly kind:
+        | 'skipDismissal'
+        | 'omitModalTarget'
+        | 'omitFieldTarget'
+        | 'alwaysReduceMotion'
+        | 'skipTextScale';
       readonly step: number;
     };
 

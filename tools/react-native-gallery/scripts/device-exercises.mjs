@@ -344,9 +344,14 @@ const exercises = {
   },
   'ki-form': {
     'invalid-address': [
-      press(button('Send')),
+      { op: 'pressAndRequestFocus', target: button('Send'), value: 'City Enter a value' },
       visible(button('City: Enter a value')),
       visible(button('Postal code: Enter a value')),
+      {
+        op: 'pressAndRequestFocus',
+        target: button('Postal code: Enter a value'),
+        value: 'Postal code Enter a value',
+      },
     ],
   },
   'ki-format-date': { 'state-1': [passive(text('November 19, 2026'))] },
@@ -647,6 +652,7 @@ const mutations = {
   buttonBounds: 'skipTextScale',
   modalEntry: 'omitModalTarget',
   modalReturn: 'omitModalTarget',
+  pressAndRequestFocus: 'omitFieldTarget',
   dialogMotion: 'alwaysReduceMotion',
 };
 

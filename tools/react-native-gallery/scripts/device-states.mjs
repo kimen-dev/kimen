@@ -289,12 +289,17 @@ export function declareDeviceStates(examples) {
   add('ki-form', address, 'invalid-address', 'Submit with two required fields empty', {
     props: {
       ...address.props,
+      schema: {
+        type: 'object',
+        required: ['city', 'postalCode'],
+        properties: {
+          city: { type: 'string', title: city.props.label },
+          postalCode: { type: 'string', title: 'Postal code' },
+        },
+      },
       requiredFieldLabel: 'Enter a value',
     },
-    children: [
-      city,
-      { ...city, fieldName: 'postalCode', props: { ...city.props, label: 'Postal code' } },
-    ],
+    children: [],
   });
   const conversation = examples['ki-conversation'].find(({ props }) => props.stickToBottom);
   add(

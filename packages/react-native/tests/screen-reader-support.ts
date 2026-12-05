@@ -1,9 +1,12 @@
 import { jest } from '@jest/globals';
 import { AccessibilityInfo, View } from 'react-native';
 
-const { prototype } = View as unknown as { prototype: object };
+const { prototype: viewPrototype } = View as unknown as { prototype: object };
 
-export function mockScreenReaderTarget(label: string): {
+export function mockScreenReaderTarget(
+  label: string,
+  prototype: object = viewPrototype,
+): {
   focus: jest.SpiedFunction<(tag: number) => void>;
   nativeTag: number;
   restore: () => void;
