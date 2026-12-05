@@ -27,6 +27,17 @@ const components = ['ki-alpha', 'ki-beta', 'ki-gamma'].map((tag) => ({
 }));
 const workspaceRoot = fileURLToPath(new URL('../../', import.meta.url));
 
+test('packaging-budget scenario labels refer to the component discovery contract', async () => {
+  const [feature, source] = await Promise.all([
+    readFile(join(workspaceRoot, 'specs/068-component-discovery/feature.feature'), 'utf8'),
+    readFile(new URL(import.meta.url), 'utf8'),
+  ]);
+  const declared = new Set([...feature.matchAll(/^\s*# (S\d+)$/gmu)].map(([, id]) => id));
+  for (const [, id] of source.matchAll(/\btest\(['"](S\d+)\b/gu)) {
+    assert.ok(declared.has(id), `spec 068 has no ${id}`);
+  }
+});
+
 test('ATTW component entrypoints are derived and sorted from inventory', () => {
   const plan = createAttwPlan(components);
 
@@ -50,7 +61,7 @@ test('the release guide points to the source-map rules and explains the explaine
   assert.match(guide, /explainer[^.]*map[^.]*duplicate/su);
 });
 
-test('S7 packaging reports both publint failures and still checks Angular types', async () => {
+test('packaging reports both publint failures and still checks Angular types', async () => {
   const calls = [];
   await assert.rejects(
     checkPackaging({
