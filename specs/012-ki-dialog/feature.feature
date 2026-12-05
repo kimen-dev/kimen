@@ -47,12 +47,12 @@ Feature: Dialog
     And the Escape notification carries the ID announced when decision A opened
 
   # S25
-  Scenario: Requests during presentation wait for the presentation to settle
+  Scenario: The latest open instruction takes effect after a transition settles
     Given a dialog is being presented or dismissed
-    When a lifecycle callback requests Confirm, Close, or another opening
-    Then the original dialog announces its opening once if the platform presented it
-    And requests keep their order through a render, dismissal, or cancellation, discarding actions for a retired or unpresented opening
-    And another modal opens above it and owns its keyboard cycle
+    When the host changes whether the dialog should be open
+    Then the dialog announces each confirmed opening once
+    And the dialog completes the current transition before applying the latest instruction
+    And actions for a retired or unpresented opening have no effect
 
   # S17
   Scenario Outline: Boolean attributes read consistently from markup and script

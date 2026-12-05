@@ -3155,7 +3155,7 @@ export namespace Components {
          */
         "heading": string;
         /**
-          * Reflected live modal state. Add it or call `show()` to open; remove it or call `close()` to close. When open, the native dialog enters the top layer and the page behind is inert. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not set the internal native `<dialog open>` attribute; the host attribute is the only public source of truth.
+          * Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. Imperative openings reflect their settled state to the host attribute. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
           * @default false
          */
         "open": boolean;
@@ -16019,7 +16019,7 @@ declare namespace LocalJSX {
          */
         "onKi-open"?: (event: KiDialogCustomEvent<KiDialogOpenDetail>) => void;
         /**
-          * Reflected live modal state. Add it or call `show()` to open; remove it or call `close()` to close. When open, the native dialog enters the top layer and the page behind is inert. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not set the internal native `<dialog open>` attribute; the host attribute is the only public source of truth.
+          * Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. Imperative openings reflect their settled state to the host attribute. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
           * @default false
          */
         "open"?: boolean;

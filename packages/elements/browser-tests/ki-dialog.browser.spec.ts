@@ -5,7 +5,7 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 // what is asserted), never internals (Art. III). mock-doc has no showModal,
 // top layer, inertness, Escape close requests, or ::backdrop.
 import tokensCss from '@kimen/tokens/css?raw';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiAlert } from '../dist/components/ki-alert.js';
 import { defineCustomElement as defineKiButton } from '../dist/components/ki-button.js';
@@ -801,7 +801,6 @@ describe('ki-dialog in a real browser', () => {
       const dialog = internalDialog(el);
       const events: [string, number][] = [];
       el.addEventListener('ki-open', (event) => {
-        expect(el.open).toBe(true);
         expect(dialog.matches(':modal')).toBe(true);
         events.push(['open', (event as KiOpenEvent).detail.openingId]);
       });
@@ -835,8 +834,8 @@ describe('ki-dialog in a real browser', () => {
               ]
             : [
                 ['open', 1],
-                ['open', 2],
                 ['close', 1],
+                ['open', 2],
                 ['close', 2],
               ],
         );
@@ -880,7 +879,7 @@ describe('ki-dialog in a real browser', () => {
       );
       dialog.close();
 
-      expect(el.open).toBe(dialog.open);
+      expect(dialog.open).toBe(false);
       await expect.poll(() => opened).toEqual([1, 2]);
       expect(order).toEqual(blocker ? ['dialog', 'blocker', 'dialog'] : ['dialog', 'dialog']);
       expect(dialog.querySelector('h2')?.textContent).toBe('Reopened decision');
@@ -890,7 +889,40 @@ describe('ki-dialog in a real browser', () => {
     },
   );
 
-  it('S25 runs reentrant close and show-modal commands in arrival order', async () => {
+  it.each(['property', 'attribute'] as const)(
+    'S15 S19 S25 cancels a reopen when the host clears the %s during dismissal',
+    async (source) => {
+      cleanup();
+      const el = await mountDialog();
+      const panel = internalDialog(el);
+      const opened = vi.fn();
+      const closed = vi.fn();
+      el.addEventListener('ki-open', opened);
+      el.addEventListener('ki-close', closed);
+      await el.show();
+      panel.addEventListener(
+        'beforetoggle',
+        () => {
+          if (source === 'property') {
+            el.open = true;
+            el.open = false;
+          } else {
+            el.setAttribute('open', '');
+            el.removeAttribute('open');
+          }
+        },
+        { once: true },
+      );
+      panel.close();
+      await expect.poll(() => closed.mock.calls.length).toBe(1);
+      expect((closed.mock.calls[0]?.[0] as KiCloseEvent).detail.openingId).toBe(1);
+      expect(opened).toHaveBeenCalledTimes(1);
+      expect(el.open).toBe(false);
+      expect(panel.matches(':modal')).toBe(false);
+    },
+  );
+
+  it('S25 coalesces reentrant close and show-modal commands before applying visibility', async () => {
     cleanup();
     const el = await mountDialog();
     const dialog = internalDialog(el);
@@ -913,14 +945,14 @@ describe('ki-dialog in a real browser', () => {
     );
 
     await el.show();
-    expect(opened).toEqual([1, 2]);
+    expect(opened).toEqual([1]);
     expect(el.open && dialog.matches(':modal')).toBe(true);
-    await expect.poll(() => closed).toEqual([{ openingId: 1, reason: 'command' }]);
+    expect(closed).toEqual([]);
     await el.close();
   });
 
   it.each(['host', 'native'] as const)(
-    'S19 announces both openings when autofocus closes A through %s',
+    'S19 S25 reconciles the autofocus close and reopen through %s',
     async (path) => {
       cleanup();
       const el = await mountDialog({}, document.body, '<button autofocus>Stay</button>');
@@ -944,9 +976,17 @@ describe('ki-dialog in a real browser', () => {
 
       await el.show();
 
-      await expect.poll(() => events.map(([type]) => type)).toEqual(['open', 'open', 'close']);
-      expect(events[0]?.[1]).toBe(events[2]?.[1]);
-      expect(events[1]?.[1]).not.toBe(events[0]?.[1]);
+      await expect
+        .poll(() => events)
+        .toEqual(
+          path === 'native'
+            ? [
+                ['open', 1],
+                ['close', 1],
+                ['open', 2],
+              ]
+            : [['open', 1]],
+        );
       expect(internalDialog(el).matches(':modal')).toBe(true);
       expect(activeElementDeep()).toBe(button);
     },
@@ -1659,7 +1699,7 @@ describe('ki-dialog in a real browser', () => {
     await userEvent.keyboard('{Escape}');
     const event = await closed;
 
-    expect(openOnCancel, 'the accepted Escape synchronizes the host').toBe(false);
+    expect(openOnCancel, 'the cancellation event does not reflect an unsettled state').toBe(true);
     expect(el.open).toBe(false);
     expect(event.detail.reason).toBe('escape');
     expect(document.activeElement).toBe(opener);
@@ -1726,7 +1766,7 @@ describe('ki-dialog in a real browser', () => {
       }
       await firstClosed;
 
-      expect(opened).toHaveLength(2);
+      await expect.poll(() => opened).toHaveLength(2);
       expect(opened[0]).not.toBe(opened[1]);
       expect(closed).toEqual([{ reason: 'escape', openingId: opened[0] }]);
       expect(el.open && dialog.matches(':modal')).toBe(true);
@@ -2047,10 +2087,10 @@ describe('ki-dialog boolean attributes', () => {
 
     expect(el.open).toBe(false);
     expect(dialog.matches(':modal')).toBe(false);
-    await expect.poll(() => el.hasAttribute('open')).toBe(false);
+    expect(el.getAttribute('open')).toBe('false');
   });
 
-  it('S15 S17 a dialog reopened before the browser reports its close stays open and reports that close once', async () => {
+  it('S15 S17 coalesces consecutive open attribute changes before transitioning', async () => {
     cleanup();
     const el = await mountDialog({ open: true });
     const dialog = internalDialog(el);
@@ -2059,18 +2099,14 @@ describe('ki-dialog boolean attributes', () => {
       events.push((event as KiCloseEvent).detail.reason);
     });
 
-    const closed = nextClose(el);
-
-    // The native close event of the first change is queued behind the reopen.
     el.setAttribute('open', 'false');
     el.setAttribute('open', 'true');
-    // ki-close comes last: after the late native close event and the focus step.
-    await closed;
+    await el.show();
 
     expect(el.open).toBe(true);
-    expect(el.hasAttribute('open')).toBe(true);
+    expect(el.getAttribute('open')).toBe('true');
     expect(dialog.matches(':modal')).toBe(true);
-    expect(events).toEqual(['method']);
+    expect(events).toEqual([]);
     const focused = document.activeElement;
     expect(focused === el || el.contains(focused), 'focus stays in the reopened dialog').toBe(true);
   });

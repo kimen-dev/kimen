@@ -1,0 +1,17 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-dialog/attributes/open/description": "1351e86821fd9eba34c20b40a86c8059b512bd821aa36d06094b169d698dba45",
+    "/packages/@kimen~1elements/components/ki-dialog/properties/open/description": "1351e86821fd9eba34c20b40a86c8059b512bd821aa36d06094b169d698dba45",
+    "/packages/@kimen~1elements/modules/./symbols/KiDialog": "97f5eb810c0d683c074d82fc80c5acada92de6fbc19c3ce57d05717bd13fcafb"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Distinguish requested visibility from settled dialog presentation and expose open through a read-write accessor",
+  "release": "major",
+  "schemaVersion": 2
+}

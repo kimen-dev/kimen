@@ -10,6 +10,7 @@ type KiDialogElement = HTMLElement & {
   heading: string;
   open: boolean;
   show: () => Promise<void>;
+  close: () => Promise<void>;
 };
 
 const browserCommands = commands as unknown as {
@@ -82,4 +83,41 @@ it('S11 opens a fullscreen dialog without motion when reduced motion is preferre
         Math.abs(dialog.getBoundingClientRect().width - document.documentElement.clientWidth) < 0.5,
     )
     .toBe(true);
+});
+
+it('S14 S25 finishes the outgoing transition before presenting the requested reopening', async () => {
+  await browserCommands.emulateReducedMotion('no-preference');
+  try {
+    const el = await mount();
+    const modal = internalDialog(el);
+    const opened: number[] = [];
+    el.addEventListener('ki-open', (event) => {
+      opened.push((event as CustomEvent<{ openingId: number }>).detail.openingId);
+    });
+    let leaving: Animation[] = [];
+    modal.addEventListener(
+      'close',
+      () => {
+        leaving = modal.getAnimations();
+        for (const animation of leaving) animation.pause();
+      },
+      { once: true },
+    );
+    await el.show();
+    await Promise.all(modal.getAnimations().map((animation) => animation.finished));
+    const closed = el.close();
+    await expect.poll(() => modal.open).toBe(false);
+    await expect.poll(() => leaving.length).toBeGreaterThan(0);
+
+    el.open = true;
+    await Promise.resolve();
+    expect(modal.open).toBe(false);
+    expect(opened).toEqual([1]);
+    for (const animation of leaving) animation.finish();
+    await closed;
+    expect(modal.matches(':modal')).toBe(true);
+    expect(opened).toEqual([1, 2]);
+  } finally {
+    await browserCommands.emulateReducedMotion('reduce');
+  }
 });
