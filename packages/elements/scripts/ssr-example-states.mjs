@@ -123,6 +123,20 @@ const invalidInlineCss =
   /(?:^|[:;,\s(])(?:NaN|undefined|[+-]?Infinity|null)(?:[a-z%]+)?(?=$|[;,\s)])/u;
 const fields = new Set(['input', 'textarea', 'button', 'select']);
 
+function containsAuthoredValue(input, expected) {
+  if (input === expected) return true;
+  if (!input || !/^[{[]/u.test(input.trimStart())) return false;
+  function contains(value) {
+    if (value === null || typeof value !== 'object') return String(value) === expected;
+    return Object.values(value).some(contains);
+  }
+  try {
+    return contains(JSON.parse(input));
+  } catch {
+    return false;
+  }
+}
+
 function visible(node) {
   return (
     !node.hasAttribute('hidden') &&
@@ -212,8 +226,10 @@ export function checkFirstPaint(root, authored) {
         if (
           value &&
           invalidValue.test(value) &&
-          source?.textContent.trim() !== value &&
-          !Array.from(source?.attributes ?? []).some((attribute) => attribute.value === value)
+          !containsAuthoredValue(source?.textContent.trim(), value) &&
+          !Array.from(source?.attributes ?? []).some((attribute) =>
+            containsAuthoredValue(attribute.value, value),
+          )
         ) {
           failures.add(`${node.localName} invalid text "${value}"`);
         }

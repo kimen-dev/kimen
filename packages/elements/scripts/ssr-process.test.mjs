@@ -70,6 +70,15 @@ test('S14: published guide and plugin HTML examples enter the SSR sweep', async 
   );
 });
 
+test('S14: a JSON null authored in an example is valid rendered text', () => {
+  const source = composeExample('<ki-json-viewer json=\'{"error":null}\'></ki-json-viewer>', false);
+  const output = createFragment(source);
+  for (const host of output.querySelectorAll('ki-json-viewer')) {
+    host.innerHTML = '<template shadowrootmode="open"><bdi>null</bdi><p>undefined</p></template>';
+  }
+  assert.deepEqual(checkFirstPaint(output, createFragment(source)), ['p invalid text "undefined"']);
+});
+
 test('S14: every documented example and metadata state passes first-paint invariants', (t) => {
   const script = fileURLToPath(new URL('ssr-example-acceptance.mjs', import.meta.url));
   const counts = execFileSync(process.execPath, ['--unhandled-rejections=strict', script], {
