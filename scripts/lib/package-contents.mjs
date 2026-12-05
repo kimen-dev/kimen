@@ -138,7 +138,9 @@ export const packageContentRules = Object.freeze({
     // Keep 64 B above both measurements with bundled zlib.
     // Settling Select before notifications packs to 1,374,691 B and unpacks to
     // 5,573,891 B with bundled zlib. Allow 64 B above each measurement.
-    budget: Object.freeze({ packed: 1_374_755, unpacked: 5_573_955 }),
+    // Atomic Select requests pack to 1,374,794 B with bundled zlib and
+    // unpack to 5,574,274 B. Allow 64 B above both measurements.
+    budget: Object.freeze({ packed: 1_374_858, unpacked: 5_574_338 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

@@ -779,6 +779,15 @@ const SELECT_SETTLED_COMMIT_SHARED_DELTAS = {
   mcpServer: { raw: 745, gzip: 234 },
 };
 
+// Atomic Select requests and synchronous disclosure measure
+// 2,002,453 / 480,668 B raw / gzip for MCP Apps, 398,775 / 92,115 B for the
+// form profile and 4,445,101 / 1,053,247 B for startup. Allow 64 B above each.
+const SELECT_REENTRANT_COMMIT_SHARED_DELTAS = {
+  mcpApps: { raw: 383, gzip: 81 },
+  mcpAppsForm: { raw: 383, gzip: 70 },
+  mcpServer: { raw: 383, gzip: 88 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -855,6 +864,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_LIVE_VALUE_SHARED_DELTAS,
     SELECT_ATOMIC_COMMIT_SHARED_DELTAS,
     SELECT_SETTLED_COMMIT_SHARED_DELTAS,
+    SELECT_REENTRANT_COMMIT_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
