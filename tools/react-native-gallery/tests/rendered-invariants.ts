@@ -99,11 +99,14 @@ function state(node: TestInstance) {
 }
 
 function disabled(node: TestInstance) {
+  return unavailable(node) || node.props['editable'] === false;
+}
+
+function unavailable(node: TestInstance) {
   return (
     node.props['disabled'] === true ||
     state(node).disabled === true ||
-    node.props['aria-disabled'] === true ||
-    node.props['editable'] === false
+    node.props['aria-disabled'] === true
   );
 }
 
@@ -246,6 +249,7 @@ export function inspectRenderedTree(
     const vector = svgShape.test(host.type);
     const vectorText = host.type.startsWith('RNSVGText') && host.props['content'] != null;
     const lineage = ancestry(host);
+    if (lineage.some(unavailable)) continue;
     const surface = vector ? svgSurface(lineage) : {};
     const glyph =
       vector &&

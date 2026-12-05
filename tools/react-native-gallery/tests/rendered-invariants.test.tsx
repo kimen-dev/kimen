@@ -88,3 +88,37 @@ it('S1 rejects mounted glyph geometry without visible paint', async () => {
   inspectRenderedTree(screen.getByTestId('example'), fixture, '#ffffff', violations);
   expect(violations).toContain('glyph: M4 20L20 4 has no visible paint');
 });
+
+it('S1 exempts a disabled control’s paint and still audits its name and enabled siblings', async () => {
+  await render(
+    <View testID="example">
+      <Pressable accessibilityRole="button" disabled accessibilityLabel="Paused">
+        <Svg width={24} height={24}>
+          <Path d="M4 20L20 4" fill="none" stroke="#eeeeee" />
+        </Svg>
+        <Text style={{ color: '#eeeeee' }}>Paused</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" disabled />
+      <Text style={{ color: '#eeeeee' }}>Enabled sibling</Text>
+      <TextInput
+        accessibilityLabel="Read only"
+        editable={false}
+        value="Read only"
+        style={{ color: '#eeeeee' }}
+      />
+    </View>,
+  );
+  const violations: string[] = [];
+  const controls = inspectRenderedTree(
+    screen.getByTestId('example'),
+    fixture,
+    '#ffffff',
+    violations,
+  );
+  expect(controls).toContain(screen.getByRole('button', { name: 'Paused' }));
+  expect(violations).toEqual([
+    'name: button is unnamed',
+    expect.stringMatching(/^text: Enabled sibling .* below 4.5:1$/u),
+    expect.stringMatching(/^text: Read only .* below 4.5:1$/u),
+  ]);
+});
