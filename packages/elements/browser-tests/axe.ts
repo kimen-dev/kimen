@@ -159,8 +159,13 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
             ? String((check.data as { messageKey?: unknown }).messageKey)
             : 'unspecified';
         const key = `${finding.id}/${messageKey}`;
-        if (key === 'color-contrast/bgOverlap' && node.element instanceof HTMLButtonElement) {
-          return { key, target: String(node.target), allowed: false, trigger: node.element };
+        if (key === 'color-contrast/bgOverlap') {
+          return {
+            key,
+            target: String(node.target),
+            allowed: false,
+            ...(node.element instanceof HTMLButtonElement && { trigger: node.element }),
+          };
         }
         // Axe asks for manual review whenever an invoker has both popup and
         // controls semantics, even when the reference is valid. Verify the

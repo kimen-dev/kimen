@@ -31,7 +31,7 @@ afterAll(() => {
 });
 
 // Reproduce the incomplete axe check for a reported hover wash.
-function contrastFinding(element: HTMLElement, messageKey: string): axe.Result {
+function contrastFinding(element: Element, messageKey: string): axe.Result {
   return {
     id: 'color-contrast',
     description: '',
@@ -40,7 +40,7 @@ function contrastFinding(element: HTMLElement, messageKey: string): axe.Result {
     tags: [],
     nodes: [
       {
-        element,
+        element: element as HTMLElement,
         html: element.outerHTML,
         target: ['button'],
         any: [
@@ -58,6 +58,30 @@ function contrastFinding(element: HTMLElement, messageKey: string): axe.Result {
     ],
   };
 }
+
+it('S3: an outside cover prevents a scene label from passing the shared overlap check', async () => {
+  fixture.innerHTML = `<div style="position:relative;display:inline-block">
+    <ki-scene-contrast-fixture></ki-scene-contrast-fixture>
+    <div style="position:absolute;inset:0;background:white;opacity:.95;pointer-events:none"></div>
+  </div>`;
+  const scene = fixture.querySelector('ki-scene-contrast-fixture');
+  if (!scene) throw new Error('Missing covered scene');
+  const shadow = scene.attachShadow({ mode: 'open' });
+  shadow.innerHTML =
+    '<svg part="stage" width="160" height="60" style="background:white"><text x="20" y="34" fill="black">Scene label</text></svg>';
+  const svg = shadow.querySelector('svg');
+  const label = svg?.querySelector('text');
+  if (!svg || !label) throw new Error('Missing scene label');
+  expect(sceneSvgTextMeasurements(svg)(label).ratio).toBe(21);
+  const runner: { run: () => Promise<Pick<axe.AxeResults, 'violations' | 'incomplete'>> } = axe;
+  vi.spyOn(runner, 'run').mockResolvedValue({
+    violations: [],
+    incomplete: [contrastFinding(label, 'bgOverlap')],
+  });
+  await expect(expectAccessible(fixture, { keepPointer: true })).rejects.toThrow(
+    /color-contrast\/bgOverlap/u,
+  );
+});
 
 function reportGradient(element: HTMLElement) {
   const runner: { run: () => Promise<Pick<axe.AxeResults, 'violations' | 'incomplete'>> } = axe;
