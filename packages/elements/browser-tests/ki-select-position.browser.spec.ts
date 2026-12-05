@@ -57,6 +57,8 @@ it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async
       expect(list.hasAttribute('data-managed-position')).toBe(false);
       expect(requests()).toHaveLength(0);
       trigger.click();
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
       await expect.poll(() => list.matches(':popover-open')).toBe(false);
     }
 

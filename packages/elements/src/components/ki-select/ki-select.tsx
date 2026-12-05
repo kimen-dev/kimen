@@ -612,8 +612,6 @@ export class KiSelect {
     if (this.selectedIndex === index) {
       return;
     }
-    this.triggerElement?.setAttribute('aria-expanded', 'false');
-    this.triggerElement?.removeAttribute('aria-activedescendant');
     // A user choice settles the last host assignment. A framework can
     // reassert its controlled value with another property write.
     this.controlledValue = undefined;
@@ -692,6 +690,10 @@ export class KiSelect {
     this.listboxOverlay?.hide();
     setOverlayOpen(this.listboxElement, this.open);
     this.highlightedIndex = -1;
+    // The trigger must stop announcing the previous popup before another
+    // key opens a waiting positioning request or a change listener runs.
+    this.triggerElement?.setAttribute('aria-expanded', 'false');
+    this.triggerElement?.removeAttribute('aria-activedescendant');
     document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
   }
 
