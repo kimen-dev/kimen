@@ -14,9 +14,6 @@
   const callbackIssues = [];
   const occurrences = new Map();
   const startupLimit = 5000;
-  // Browsers clamp deeply nested timers to 4 ms. Playwright otherwise puts
-  // zero-delay recurrences back at the same virtual instant indefinitely.
-  const minimumInterval = 4;
   let tracking = true;
   let ready;
 
@@ -47,7 +44,9 @@
   function scheduleTimer(schedule, kind, callback, delay, args) {
     const source = timerSource();
     const milliseconds = Number(delay) || 0;
-    const scheduledDelay = kind === 'setInterval' ? Math.max(minimumInterval, milliseconds) : delay;
+    // Playwright puts zero-delay recurrences back at the same instant.
+    // Give only those intervals a positive delay so the clock can advance.
+    const scheduledDelay = kind === 'setInterval' && milliseconds <= 0 ? 1 : delay;
     const invoke = (parameters) => {
       try {
         Reflect.apply(callback, window, parameters);

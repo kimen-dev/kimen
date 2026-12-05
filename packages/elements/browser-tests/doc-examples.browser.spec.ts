@@ -179,6 +179,24 @@ it.each(['0', ''])(
   20_000,
 );
 
+it('S4: keeps a positive interval ahead of a later timeout', async () => {
+  expect(
+    await commands.auditDocExample(`
+    <p>Example content</p>
+    <script>
+      let first;
+      const interval = setInterval(() => {
+        first = 'interval';
+        clearInterval(interval);
+      }, 1);
+      setTimeout(() => {
+        if (first !== 'interval') throw new Error('positive timer delays were reordered');
+      }, 3);
+    </script>
+  `),
+  ).toEqual([]);
+});
+
 it('S4: reports an error on the second tick of a repeating interval', async () => {
   const issues = await commands.auditDocExample(`
     <p>Example content</p>

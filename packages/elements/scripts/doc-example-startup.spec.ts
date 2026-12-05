@@ -60,6 +60,21 @@ it.each(['0', '', '-1'])('S4: advances the clock between interval ticks with del
   expect(startup.intervalDelay.mock.calls[0]?.[0]).toBeGreaterThan(0);
 });
 
+it('S4: keeps a positive interval ahead of a later timeout', async () => {
+  const startup = install();
+  startup.run(`
+    const interval = setInterval(() => {
+      clearInterval(interval);
+      fired('interval');
+    }, 1);
+    setTimeout(() => fired('timeout'), 3);
+  `);
+  const result = startup.finish(Promise.resolve());
+  await vi.advanceTimersByTimeAsync(30);
+  expect(startup.fired.mock.calls).toEqual([['interval'], ['timeout']]);
+  expect(await result).toEqual([]);
+});
+
 it('S4: invokes strict timer callbacks on the window and collects every thrown error', async () => {
   const startup = install();
   startup.run(`
