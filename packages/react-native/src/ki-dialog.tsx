@@ -41,7 +41,6 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
   const { close, open, attempt, restoration, isCurrent, shown, settled } =
     useOverlayDismissal<KiDialogCloseReason>(
       requested,
-      props,
       (reason, fromProp, closingAttempt) => {
         const openingId = closingAttempt.openingId;
         if (

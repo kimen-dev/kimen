@@ -242,13 +242,39 @@ it('S19 does not announce a closing dialog again when the host changes its callb
   expect(next).toHaveBeenCalledWith({ openingId: 2 });
 });
 
-it.each([
-  ['ios', true],
-  ['ios', false],
-  ['android', true],
-] as const)(
-  'S19 S25 reports A and saves B once after the %s exit (host cleared open: %s)',
-  async (platform, clearOpen) => {
+it('S19 S25 does not reopen after Back until the host changes the open value', async () => {
+  jest.useFakeTimers();
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const opened = jest.fn();
+  const closed = jest.fn();
+  const sample = (open: boolean, onKiConfirm?: () => void) => (
+    <KiDialog
+      heading="Archive report"
+      open={open}
+      onKiOpen={opened}
+      onKiClose={closed}
+      {...(onKiConfirm && { onKiConfirm })}
+    />
+  );
+  const view = await renderOverlay(sample(true));
+  await act(modal().props.onShow as () => void);
+  await fireEvent(modalContainer(), 'accessibilityEscape');
+  await act(() => jest.advanceTimersByTimeAsync(17));
+  expect(closed).toHaveBeenCalledWith({ reason: 'escape', openingId: 1 });
+
+  await view.rerender(overlayTheme(sample(true, jest.fn())));
+  expect(screen.queryByText('Archive report')).toBeNull();
+  expect(opened).toHaveBeenCalledTimes(1);
+
+  await view.rerender(overlayTheme(sample(false)));
+  await view.rerender(overlayTheme(sample(true)));
+  await act(modal().props.onShow as () => void);
+  expect(opened.mock.calls).toEqual([[{ openingId: 1 }], [{ openingId: 2 }]]);
+});
+
+it.each(['ios', 'android'] as const)(
+  'S19 S25 reports A and saves B once after the %s exit',
+  async (platform) => {
     jest.useFakeTimers();
     jest.replaceProperty(Platform, 'OS', platform);
     const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
@@ -292,7 +318,7 @@ it.each([
     expect(modalContainer().props.accessibilityElementsHidden).toBe(true);
     expect(closed).toEqual([]);
     const finishA = start.mock.lastCall?.[0];
-    if (clearOpen) await view.rerender(overlayTheme(sample(false, 'A'), motion));
+    await view.rerender(overlayTheme(sample(false, 'A'), motion));
     await view.rerender(overlayTheme(sample(true, 'B'), motion));
     expect(screen.getByText('Decision A', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.queryByText('Decision B', { includeHiddenElements: true })).toBeNull();

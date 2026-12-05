@@ -44,7 +44,6 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
   const { close, open, attempt, restoration, isCurrent, shown, settled } =
     useOverlayDismissal<KiDrawerCloseReason>(
       requested,
-      props,
       (reason, _fromProp, closingAttempt): unknown => {
         if (!modal || closingAttempt.openingId !== undefined) return onKiClose?.({ reason });
       },

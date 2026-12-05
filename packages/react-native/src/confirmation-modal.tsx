@@ -32,7 +32,6 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
   const { width, fontScale } = useWindowDimensions();
   const { close, open, attempt, isCurrent, shown, settled } = useOverlayDismissal(
     requested,
-    props,
     () => {
       closing.current = true;
       onClose();

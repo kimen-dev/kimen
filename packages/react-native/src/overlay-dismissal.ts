@@ -37,7 +37,6 @@ interface OverlayDismissal<Reason> {
 /** Reconcile each settled native window against the latest requested visibility. */
 export function useOverlayDismissal<Reason>(
   requestedOpen: boolean,
-  instruction: object,
   onClose: (reason: Reason, fromProp: boolean, attempt: OverlayAttempt) => unknown,
   programmatic: Reason,
   restoreFocus: (() => void) | undefined,
@@ -49,7 +48,7 @@ export function useOverlayDismissal<Reason>(
   const { phase, attempt } = presentation;
   const current = useRef(presentation);
   const desired = useRef(requestedOpen);
-  const previous = useRef(instruction);
+  const previous = useRef(requestedOpen);
   const requesting = useRef(false);
 
   const update = useCallback((next: Presentation) => {
@@ -88,16 +87,15 @@ export function useOverlayDismissal<Reason>(
   );
 
   useLayoutEffect(() => {
-    // Internal renders reuse the same props. A new host commit can repeat open.
-    if (previous.current !== instruction) {
-      previous.current = instruction;
+    if (previous.current !== requestedOpen) {
+      previous.current = requestedOpen;
       desired.current = requestedOpen;
       if (!requestedOpen) close(programmatic, true);
     }
     if (nextDialogTransition(current.current.phase, desired.current) === 'opening') {
       update({ phase: 'opening', attempt: { id: attempt.id + 1 } });
     }
-  }, [requestedOpen, instruction, phase, attempt, close, programmatic, update]);
+  }, [requestedOpen, phase, attempt, close, programmatic, update]);
 
   return {
     attempt,
