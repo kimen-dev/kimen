@@ -60,6 +60,10 @@ it('S3: exposes the localized name, expanded state and controlled content', asyn
   expect(
     host.shadowRoot?.getElementById(required(toggle.element().getAttribute('aria-controls'))),
   ).toBe(host.shadowRoot?.querySelector('[part="content"]'));
+  const clip = required(host.shadowRoot?.querySelector('[part="content"]'));
+  expect(clip.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    toggle.element().getBoundingClientRect().top,
+  );
   await expectAccessible(fixture);
 });
 

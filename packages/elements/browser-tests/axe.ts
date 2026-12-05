@@ -71,14 +71,45 @@ async function hasVerifiedTooltipOverlap(trigger: HTMLButtonElement): Promise<bo
 
   // Remove only the tooltip's hidden box. The trigger must actually pass with
   // all other paint in place, including overlays that axe cannot name.
-  const display = bubble.style.getPropertyValue('display');
-  const priority = bubble.style.getPropertyPriority('display');
-  bubble.style.setProperty('display', 'none', 'important');
+  return recheckButtonContrast(trigger, bubble, 'display', 'none');
+}
+
+async function hasVerifiedShowMoreOverlap(trigger: HTMLButtonElement): Promise<boolean> {
+  const root = trigger.getRootNode();
+  const id = trigger.getAttribute('aria-controls');
+  if (
+    !(root instanceof ShadowRoot) ||
+    root.host.localName !== 'ki-show-more' ||
+    !trigger.matches('[part="toggle"][aria-expanded="false"]') ||
+    !id
+  )
+    return false;
+  const clip = root.getElementById(id);
+  if (
+    !clip?.matches('[part="content"].clamped.fade') ||
+    getComputedStyle(clip).overflowY !== 'hidden' ||
+    clip.getBoundingClientRect().bottom > trigger.getBoundingClientRect().top
+  )
+    return false;
+  // Axe sees the overflowing descendants' boxes. The clip ends above the
+  // toggle, so removing its paint cannot change the background of that label.
+  return recheckButtonContrast(trigger, clip, 'visibility', 'hidden');
+}
+
+async function recheckButtonContrast(
+  trigger: HTMLButtonElement,
+  occluder: HTMLElement,
+  property: 'display' | 'visibility',
+  value: string,
+): Promise<boolean> {
+  const original = occluder.style.getPropertyValue(property);
+  const priority = occluder.style.getPropertyPriority(property);
+  occluder.style.setProperty(property, value, 'important');
   try {
     const { passes } = await axe.run(trigger, { runOnly: ['color-contrast'], elementRef: true });
     return passes.some((rule) => rule.nodes.some((node) => node.element === trigger));
   } finally {
-    bubble.style.setProperty('display', display, priority);
+    occluder.style.setProperty(property, original, priority);
   }
 }
 
@@ -333,7 +364,13 @@ export async function expectAccessible(
 
   const untriaged: Pick<IncompleteDetail, 'key' | 'target'>[] = [];
   for (const { allowed, key, target, trigger } of detailsOf(results)) {
-    if (!allowed && !(trigger && (await hasVerifiedTooltipOverlap(trigger)))) {
+    if (
+      !allowed &&
+      !(
+        trigger &&
+        ((await hasVerifiedTooltipOverlap(trigger)) || (await hasVerifiedShowMoreOverlap(trigger)))
+      )
+    ) {
       untriaged.push({ key, target });
     }
   }
