@@ -6,7 +6,7 @@
 // reference SDK's `AppBridge` (`@modelcontextprotocol/ext-apps` 2.0.4), as in
 // relay.browser.spec.ts.
 import { AppBridge, PostMessageTransport } from '@modelcontextprotocol/ext-apps/app-bridge';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, describe, expect, inject, it } from 'vitest';
 import { commands } from 'vitest/browser';
 
 import { createKimenSurfaceResource, surfaceToolResult } from '../src/index.js';
@@ -25,11 +25,18 @@ afterEach(async () => {
   }
 });
 
-const acceptedSpec = {
-  actions: [],
-  root: { component: 'ki-card', slots: { '': ['12 items in stock'] } },
-  version: 1,
-};
+const views = [
+  {
+    name: 'stock View',
+    document: () => createKimenSurfaceResource('waiting').text,
+    root: { component: 'ki-card', slots: { '': ['12 items in stock'] } },
+  },
+  {
+    name: 'packed consumer View',
+    document: () => inject('consumerDocument'),
+    root: { component: 'example-status', props: { label: 'In stock' } },
+  },
+] as const;
 
 // An `iframe` node is refused by the guarded renderer (spec 030 S4).
 const refusedSpec = {
@@ -47,13 +54,13 @@ interface Mounted {
 }
 
 /** The packaged document in the sandbox a conforming host gives a View, handshake done. */
-async function embed(theme: 'dark' | 'light' = 'light'): Promise<Mounted> {
+async function embed(html: string, theme: 'dark' | 'light'): Promise<Mounted> {
   const frame = document.createElement('iframe');
   frame.title = 'Kimen surface';
   frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
   frame.style.inlineSize = '480px';
   frame.style.blockSize = '320px';
-  frame.srcdoc = createKimenSurfaceResource('waiting').text;
+  frame.srcdoc = html;
   document.body.append(frame);
   const view = frame.contentWindow;
   if (view === null) {
@@ -106,104 +113,110 @@ async function shimmer(skeleton: HTMLElement): Promise<string> {
   return getComputedStyle(shape, '::after').animationName;
 }
 
-it('S1 a surface that has received no result shows the waiting placeholder', async () => {
-  const { mount } = await embed();
+describe.each(views)('$name', ({ document: html, root }) => {
+  const mountView = (theme: 'dark' | 'light' = 'light') => embed(html(), theme);
+  const acceptedSpec = { actions: [], root, version: 1 };
 
-  const skeleton = placeholder(mount);
-  expect(skeleton).not.toBeNull();
-  expect(mount.innerText.trim()).toBe('');
-  expect(mount.getAttribute('aria-busy')).toBe('true');
-});
+  it('S1 a surface that has received no result shows the waiting placeholder', async () => {
+    const { mount } = await mountView();
 
-it('S2 the first accepted result replaces the waiting placeholder', async () => {
-  const { bridge, mount } = await embed();
-  expect(placeholder(mount)).not.toBeNull();
+    const skeleton = placeholder(mount);
+    expect(skeleton).not.toBeNull();
+    expect(mount.innerText.trim()).toBe('');
+    expect(mount.getAttribute('aria-busy')).toBe('true');
+  });
 
-  await bridge.sendToolInput({ arguments: {} });
-  await bridge.sendToolResult(sdkToolResult(surfaceToolResult(acceptedSpec, 'In stock')));
+  it('S2 the first accepted result replaces the waiting placeholder', async () => {
+    const { bridge, mount } = await mountView();
+    expect(placeholder(mount)).not.toBeNull();
 
-  await expect.poll(() => mount.querySelector('ki-card')).not.toBeNull();
-  expect(mount.querySelector('ki-skeleton')).toBeNull();
-  expect(mount.hasAttribute('aria-busy')).toBe(false);
-});
+    await bridge.sendToolInput({ arguments: {} });
+    await bridge.sendToolResult(sdkToolResult(surfaceToolResult(acceptedSpec, 'In stock')));
 
-it('S3 a refused result leaves the waiting placeholder in place', async () => {
-  const { bridge, mount } = await embed();
-  const skeleton = placeholder(mount);
+    await expect.poll(() => mount.querySelector(root.component)).not.toBeNull();
+    expect(mount.querySelector('ki-skeleton')).toBeNull();
+    expect(mount.hasAttribute('aria-busy')).toBe(false);
+  });
 
-  await bridge.sendToolInput({ arguments: {} });
-  await bridge.sendToolResult(sdkToolResult(surfaceToolResult(refusedSpec, 'Refused')));
-  // A later accepted result proves the refused one was processed first.
-  await new Promise((resolve) => setTimeout(resolve, 200));
+  it('S3 a refused result leaves the waiting placeholder in place', async () => {
+    const { bridge, mount } = await mountView();
+    const skeleton = placeholder(mount);
+    expect(skeleton).not.toBeNull();
 
-  expect(placeholder(mount)).toBe(skeleton);
-  expect(mount.getAttribute('aria-busy')).toBe('true');
-});
+    await bridge.sendToolInput({ arguments: {} });
+    await bridge.sendToolResult(sdkToolResult(surfaceToolResult(refusedSpec, 'Refused')));
+    // A later accepted result proves the refused one was processed first.
+    await new Promise((resolve) => setTimeout(resolve, 200));
 
-it('S4 a re-created surface whose host sends no result again shows the placeholder, not an empty page', async () => {
-  const first = await embed();
-  await first.bridge.sendToolInput({ arguments: {} });
-  await first.bridge.sendToolResult(sdkToolResult(surfaceToolResult(acceptedSpec, 'In stock')));
-  await expect.poll(() => first.mount.querySelector('ki-card')).not.toBeNull();
-  await first.bridge.teardownResource({});
-  await first.bridge.close();
-  first.frame.remove();
+    expect(placeholder(mount)).toBe(skeleton);
+    expect(mount.getAttribute('aria-busy')).toBe('true');
+  });
 
-  const again = await embed();
-  await again.bridge.sendToolInput({ arguments: {} });
+  it('S4 a re-created surface whose host sends no result again shows the placeholder, not an empty page', async () => {
+    const first = await mountView();
+    await first.bridge.sendToolInput({ arguments: {} });
+    await first.bridge.sendToolResult(sdkToolResult(surfaceToolResult(acceptedSpec, 'In stock')));
+    await expect.poll(() => first.mount.querySelector(root.component)).not.toBeNull();
+    await first.bridge.teardownResource({});
+    await first.bridge.close();
+    first.frame.remove();
 
-  expect(placeholder(again.mount)).not.toBeNull();
-  expect(again.mount.getAttribute('aria-busy')).toBe('true');
-});
+    const again = await mountView();
+    await again.bridge.sendToolInput({ arguments: {} });
 
-it('S7 a placeholder that has waited 10 seconds without a result stops animating', {
-  timeout: 30_000,
-}, async () => {
-  const { mount } = await embed();
-  const skeleton = placeholder(mount);
-  if (skeleton === null) {
-    throw new Error('no placeholder');
-  }
-  expect(await shimmer(skeleton)).toBe('ki-skeleton-shimmer');
+    expect(placeholder(again.mount)).not.toBeNull();
+    expect(again.mount.getAttribute('aria-busy')).toBe('true');
+  });
 
-  // The document's own clock: real time, so the frame's timer is the one measured.
-  await new Promise((resolve) => setTimeout(resolve, 10_500));
-
-  expect(placeholder(mount)).toBe(skeleton);
-  expect(await shimmer(skeleton)).toBe('none');
-});
-
-it('S5 with reduced motion the placeholder does not animate', async () => {
-  await browserCommands.emulateReducedMotion('reduce');
-  try {
-    const { mount } = await embed();
+  it('S7 a placeholder that has waited 10 seconds without a result stops animating', {
+    timeout: 30_000,
+  }, async () => {
+    const { mount } = await mountView();
     const skeleton = placeholder(mount);
     if (skeleton === null) {
       throw new Error('no placeholder');
     }
+    expect(await shimmer(skeleton)).toBe('ki-skeleton-shimmer');
 
+    // The document's own clock: real time, so the frame's timer is the one measured.
+    await new Promise((resolve) => setTimeout(resolve, 10_500));
+
+    expect(placeholder(mount)).toBe(skeleton);
     expect(await shimmer(skeleton)).toBe('none');
-  } finally {
-    await browserCommands.emulateReducedMotion(null);
-  }
-});
+  });
 
-it('S6 the placeholder follows the host dark theme', async () => {
-  const light = await embed('light');
-  const lightSkeleton = placeholder(light.mount);
-  const dark = await embed('dark');
-  const darkSkeleton = placeholder(dark.mount);
-  if (lightSkeleton === null || darkSkeleton === null) {
-    throw new Error('no placeholder');
-  }
-  await shimmer(lightSkeleton);
-  await shimmer(darkSkeleton);
-  const fill = (skeleton: HTMLElement): string => {
-    const shape = skeleton.shadowRoot?.querySelector('[part~="shape"]');
-    return shape ? getComputedStyle(shape).backgroundColor : '';
-  };
+  it('S5 with reduced motion the placeholder does not animate', async () => {
+    await browserCommands.emulateReducedMotion('reduce');
+    try {
+      const { mount } = await mountView();
+      const skeleton = placeholder(mount);
+      if (skeleton === null) {
+        throw new Error('no placeholder');
+      }
 
-  expect(dark.view.document.documentElement.getAttribute('data-ki-color-scheme')).toBe('dark');
-  expect(fill(darkSkeleton)).not.toBe('');
-  expect(fill(darkSkeleton)).not.toBe(fill(lightSkeleton));
+      expect(await shimmer(skeleton)).toBe('none');
+    } finally {
+      await browserCommands.emulateReducedMotion(null);
+    }
+  });
+
+  it('S6 the placeholder follows the host dark theme', async () => {
+    const light = await mountView('light');
+    const lightSkeleton = placeholder(light.mount);
+    const dark = await mountView('dark');
+    const darkSkeleton = placeholder(dark.mount);
+    if (lightSkeleton === null || darkSkeleton === null) {
+      throw new Error('no placeholder');
+    }
+    await shimmer(lightSkeleton);
+    await shimmer(darkSkeleton);
+    const fill = (skeleton: HTMLElement): string => {
+      const shape = skeleton.shadowRoot?.querySelector('[part~="shape"]');
+      return shape ? getComputedStyle(shape).backgroundColor : '';
+    };
+
+    expect(dark.view.document.documentElement.getAttribute('data-ki-color-scheme')).toBe('dark');
+    expect(fill(darkSkeleton)).not.toBe('');
+    expect(fill(darkSkeleton)).not.toBe(fill(lightSkeleton));
+  });
 });

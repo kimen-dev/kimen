@@ -95,7 +95,7 @@ const dispatchAndAnswer = (
   h: ReturnType<typeof harness>,
   action: string,
   data: Readonly<Record<string, Scalar>>,
-  result: Readonly<Record<string, unknown>>,
+  result: object,
 ) => {
   const dispatched = h.bridge.dispatch(action, data);
   expect(dispatched.sent).toBe(true);

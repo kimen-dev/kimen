@@ -11,9 +11,9 @@
  *   outbound — a reply is addressed to the host that spoke, when it has an
  *              address at all
  */
-import type { SurfaceBridge, SurfaceColorScheme } from '../src/bridge.js';
-import { createSurfaceBridge } from '../src/bridge.js';
-import type { SurfaceOutboundMessage } from '../src/protocol.js';
+import type { SurfaceBridge, SurfaceColorScheme } from './bridge.js';
+import { createStockSurfaceBridge } from './bridge.js';
+import type { SurfaceOutboundMessage } from './protocol.js';
 
 /** One inbound `message` event, structurally — a test substitutes a double. */
 export interface SurfaceMessageEvent {
@@ -63,7 +63,11 @@ const OPAQUE_ORIGIN = 'null';
  * handshake (`ui/initialize`). Returns the bridge so the caller — and a test —
  * can dispatch through it.
  */
-export function wireSurface(win: SurfaceWindow, surface: Element): SurfaceBridge {
+export function wireSurface(
+  win: SurfaceWindow,
+  surface: Element,
+  createBridge = createStockSurfaceBridge,
+): SurfaceBridge {
   // Until the host speaks there is no address to reply to. The first message
   // that arrives FROM the host — normally its `ui/initialize` response —
   // carries one, unless its origin is opaque: the ordinary case for a `ui://`
@@ -71,7 +75,7 @@ export function wireSurface(win: SurfaceWindow, surface: Element): SurfaceBridge
   // pinning it would silence the channel.
   let hostOrigin = ANY_ORIGIN;
 
-  const bridge = createSurfaceBridge({
+  const bridge = createBridge({
     onColorScheme: (scheme: SurfaceColorScheme): void => {
       win.applyColorScheme?.(scheme);
     },

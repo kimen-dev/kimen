@@ -60,7 +60,7 @@ describe('the surface follows the host color scheme', () => {
     ['a name outside the protocol', 'sepia'],
     ['markup', '<script>document.title="owned"</script>'],
     ['a different letter case', 'Dark'],
-    ['a non-string', { toString: () => 'light' }],
+    ['a non-string', { toString: (): string => 'light' }],
     ['null', null],
   ])('S20 never applies %s as a theme', (_label, theme) => {
     const { bridge, schemes } = connected({ theme: 'dark' });

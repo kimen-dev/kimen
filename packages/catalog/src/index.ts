@@ -66,6 +66,7 @@ export {
   type LiveSurface,
   type LiveSurfaceOptions,
   type LiveTextOp,
+  preflightLiveBatch,
 } from './live.js';
 export { inspectCatalog, restrictCatalog } from './provenance.js';
 export { contentModelViolation, NATIVE_PRIMITIVE_TAGS, textViolation } from './primitives.js';
@@ -74,6 +75,7 @@ export {
   type CatalogCreationResult,
   type CatalogDefinition,
   createCatalog,
+  restoreCatalog,
   type RegistrationIssue,
   type RegistrationIssueCode,
 } from './register.js';

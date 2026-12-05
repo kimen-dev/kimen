@@ -1229,6 +1229,32 @@ const TEXTAREA_TRAIN_MERGE_SHARED_DELTAS = {
   mcpServer: { raw: 2973, brotli: 118 },
 };
 
+// Spec 312 (round 1), measured with bundled zlib on its original base.
+const CONSUMER_MCP_APPS_SHARED_DELTAS = {
+  mcpApps: { gzip: 137 },
+  mcpServer: { gzip: 99 },
+};
+
+// Spec 312 round 2 on the merged train. Bundled zlib measurements raised
+// only exceeded caps, to the measured result plus 64 B.
+// The Animation adapter opt-in gzip budget uses the same margin after scene allowances.
+const CONSUMER_MCP_APPS_ROUND_TWO_SHARED_DELTAS = {
+  mcpApps: { raw: 1129, gzip: 137, brotli: 367 },
+  mcpAppsData: { brotli: 281 },
+  mcpAppsForm: { raw: 1022, gzip: 393 },
+  mcpServer: { raw: 1174 },
+};
+
+// Spec 312 round 3 keeps per-write policy checks alongside whole-node validation.
+// Only exceeded caps are raised to the bundled-zlib measurement plus 64 B.
+const CONSUMER_MCP_APPS_ROUND_THREE_SHARED_DELTAS = {
+  genuiHost: { raw: 162 },
+  mcpApps: { raw: 386, gzip: 136 },
+  mcpAppsData: { raw: 406, brotli: 137 },
+  mcpAppsForm: { raw: 377, gzip: 88, brotli: 119 },
+  mcpServer: { raw: 703 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1299,6 +1325,9 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_LOCALE_SUBDIVISIONS_SHARED_DELTAS,
     IMPLICIT_ENTRY_AND_WEEK_DATA_SHARED_DELTAS,
     NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
+    CONSUMER_MCP_APPS_SHARED_DELTAS,
+    CONSUMER_MCP_APPS_ROUND_TWO_SHARED_DELTAS,
+    CONSUMER_MCP_APPS_ROUND_THREE_SHARED_DELTAS,
     STENCIL_4456_RUNTIME_SHARED_DELTAS,
     STENCIL_4456_CONTROL_STATE_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,

@@ -107,6 +107,16 @@ describe('surfaces are predeclared, self-contained and auditable', () => {
     expect(resource.text.length).toBeGreaterThan(10_000);
   });
 
+  it('S2 keeps the shared offline policy immutable across resources', () => {
+    const { csp } = createKimenSurfaceResource()._meta.ui;
+    expect(Reflect.set(csp.connectDomains, '0', 'https://outside.example')).toBe(false);
+    expect(Reflect.set(csp.resourceDomains, '0', 'https://outside.example')).toBe(false);
+    expect(createKimenSurfaceResource()._meta.ui.csp).toEqual({
+      connectDomains: [],
+      resourceDomains: [],
+    });
+  });
+
   it('keeps Animation tokens and scenes outside the base host', () => {
     const { text } = createKimenSurfaceResource();
     expect(text.includes('--ki-scene-')).toBe(false);

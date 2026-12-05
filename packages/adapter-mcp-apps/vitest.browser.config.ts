@@ -17,6 +17,10 @@ const cacheDir = cacheRoot ? join(cacheRoot, 'vite/adapter-mcp-apps-browser') : 
 // registered, whether its shadow tree is styled by the tokens, or whether the
 // document's own content policy lets it work at all. Same Playwright channel
 // selection as the elements, wrapper and catalog harnesses.
+const requestedEngine = process.env['KIMEN_MCP_APPS_BROWSER_ENGINE'];
+const engine =
+  requestedEngine === 'firefox' || requestedEngine === 'webkit' ? requestedEngine : 'chromium';
+
 export default defineConfig({
   ...(cacheDir ? { cacheDir } : {}),
   optimizeDeps: {
@@ -30,13 +34,16 @@ export default defineConfig({
     name: 'adapter-mcp-apps-browser',
     include: ['browser-tests/**/*.browser.spec.ts'],
     // Spec 165 S7 embeds a subset document that no profile publishes.
-    globalSetup: ['browser-tests/subset-documents.global-setup.mjs'],
+    globalSetup: [
+      'browser-tests/subset-documents.global-setup.mjs',
+      'browser-tests/consumer-catalog.global-setup.mjs',
+    ],
     browser: {
       enabled: true,
       headless: true,
-      provider: playwright({ launchOptions: { channel: 'chromium' } }),
+      provider: playwright(engine === 'chromium' ? { launchOptions: { channel: engine } } : {}),
       screenshotFailures: false,
-      instances: [{ browser: 'chromium', fileParallelism: false }],
+      instances: [{ browser: engine, fileParallelism: false }],
       commands: {
         scanBlockAccessibility: defineBrowserCommand(async ({ page }, frameName: string) => {
           const frame = page.frame({ name: frameName });

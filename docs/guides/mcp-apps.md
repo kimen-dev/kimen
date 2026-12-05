@@ -117,8 +117,9 @@ The batch is a live batch of `@kimen/catalog` (operations addressed by node
 surface applies it only when the page is still at `baseRevision`, the full
 spec declares exactly the surface's actions and the live surface accepts the
 batch; the other elements keep their identity, focus, typed values and
-scroll. In every other case the full spec paints, and `onRefusal` receives
-`update-not-applied` naming why. The full spec is the authority: it must
+scroll. A refused property change on the current revision leaves the surface
+and any draft in place. When the full spec paints as recovery, `onRefusal`
+receives `update-not-applied` naming why. The full spec must
 always describe the whole surface, and the batch must turn the surface the
 person saw into it. On a live surface a removable `ki-chip` stays until a
 result removes it.
@@ -318,13 +319,19 @@ the «data» document defines `ki-icon` but refuses a spec that names it). Each
 document has its own content-policy digests, regenerates byte for byte and
 looks the same as the full document. The full document is unchanged.
 
+## Consumer surfaces
+
+Use the [consumer catalog guide](../../site/docs/src/content/docs/guides/your-components.mdx#serve-your-catalog-in-mcp-apps)
+to build a versioned offline artifact. Calling `defineKimenSurface({ artifact })`
+binds the resource and server verdict to the View's catalog, icons and policy.
+
 ## Inside the surface: the bridge
 
-The bundled document wires itself. Use `createSurfaceBridge` to wire the
-MCP Apps lifecycle in a document you build with your own stylesheet.
-The bridge validates and renders against Kimen’s built-in catalog.
-For a registered consumer catalog in a regular web surface, see
-[Your components with Kimen](https://kimen.dev/docs/guides/your-components/).
+The bundled document wires itself. Reach for `createSurfaceBridge` when you
+build a **custom** surface document — for example one that renders another
+theme or your own registered catalog — and need the same guarantees.
+Use `catalog`, `closedTree` and `allowedUrlOrigins` to set the policy for
+both complete specs and live batches.
 
 ```ts
 import { createSurfaceBridge } from '@kimen/adapter-mcp-apps';

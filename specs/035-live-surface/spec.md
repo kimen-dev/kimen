@@ -499,13 +499,15 @@ guarantees is that it does not destroy them (S4–S6, S13).
   `{ ifRevision?, ops: [...] }` and runs, in order: purity wall over the
   whole batch → batch shape → per-batch budgets → `ifRevision` → every op
   applied to a COPY of the state, each inserted or replacing node validated
-  as a spec root (catalog, props, actions, slots, ids) → the resulting
+  as a spec root (catalog, props, actions, slots, ids) and each observable
+  property write checked for valid values → the resulting
   state validated as a whole (catalog membership and props of every node,
   declared slots, unique ids, tag grammar, prop-name guards, URL allowlist,
   state budgets) → only then the DOM. The first failure discards the whole
   batch; the result is `{ ok, revision, diagnostics }` with `028`-shaped
   inert diagnostics naming op or state path, rule and offending value.
-  A rejected batch changes neither DOM, revision nor snapshot, and never
+  Coupled property requirements apply to the resulting node. A rejected
+  batch changes neither DOM, revision nor snapshot, and never
   halts the surface. Every name an op carries (slot, prop) and every
   catalog lookup resolves by OWN property only, and the state budgets are
   counted on the live model itself, not on a derived view (S20). A call

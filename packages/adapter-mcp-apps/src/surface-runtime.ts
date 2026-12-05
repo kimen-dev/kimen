@@ -7,8 +7,7 @@
  *
  * `scripts/generate-surface.mjs` composes the document's entry: it registers
  * every catalog component definition, then calls `startSurface`. This module
- * is never part of the adapter's importable API (it targets the document, not
- * Node); it exists only to be bundled into the surface document.
+ * is shared with the public View entry for consumer-built documents.
  */
 import type { SurfaceWindow } from './surface-wiring.js';
 import { wireSurface } from './surface-wiring.js';
@@ -33,15 +32,21 @@ const WAITING_SHIMMER_MS = 10_000;
  * host never sends one does not promise progress forever.
  */
 function showWaiting(surface: Element): void {
-  const waiting = document.createElement('ki-skeleton');
-  waiting.setAttribute('lines', '3');
   surface.setAttribute('aria-busy', 'true');
-  surface.replaceChildren(waiting);
-  const still = setTimeout((): void => {
-    waiting.setAttribute('animated', 'false');
-  }, WAITING_SHIMMER_MS);
+  const waiting =
+    customElements.get('ki-skeleton') === undefined
+      ? undefined
+      : document.createElement('ki-skeleton');
+  waiting?.setAttribute('lines', '3');
+  surface.replaceChildren(...(waiting === undefined ? [] : [waiting]));
+  const still =
+    waiting === undefined
+      ? undefined
+      : setTimeout((): void => {
+          waiting.setAttribute('animated', 'false');
+        }, WAITING_SHIMMER_MS);
   new MutationObserver((_records, observer): void => {
-    if (!surface.contains(waiting)) {
+    if (waiting === undefined || !surface.contains(waiting)) {
       clearTimeout(still);
       surface.removeAttribute('aria-busy');
       observer.disconnect();
@@ -50,7 +55,7 @@ function showWaiting(surface: Element): void {
 }
 
 /** Wires the document to its host and opens the MCP Apps handshake. */
-export function startSurface(): void {
+export function startSurface(createBridge?: Parameters<typeof wireSurface>[2]): void {
   const surface = document.getElementById('kimen-surface') ?? document.body;
   showWaiting(surface);
   const win: SurfaceWindow = {
@@ -87,5 +92,5 @@ export function startSurface(): void {
     parent: window.parent,
   };
 
-  wireSurface(win, surface);
+  wireSurface(win, surface, createBridge);
 }

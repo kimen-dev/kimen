@@ -84,6 +84,9 @@ jobs:
       - name: Build Storybook
         run: pnpm --filter @kimen/elements build-storybook
 
+      - name: Execute the MCP Apps consumer guide with packed packages
+        run: pnpm --filter @kimen/adapter-mcp-apps test:consumer
+
       - name: Build docs site
         run: pnpm --filter @kimen/docs build
 

@@ -429,6 +429,12 @@
           ],
           "signature": "export declare function listBlocks(): readonly BlockSummary[];"
         },
+        "preflightLiveBatch": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function preflightLiveBatch(input: unknown, budgets?: Partial<LiveBatchBudgets>): RenderResult;"
+        },
         "preflightUiSpec": {
           "kinds": [
             "value"
@@ -446,6 +452,12 @@
             "value"
           ],
           "signature": "export declare function renderUiSpec(input: unknown, options: RenderOptions): RenderResult;"
+        },
+        "restoreCatalog": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function restoreCatalog(input: unknown): CatalogCreationResult;"
         },
         "restrictCatalog": {
           "kinds": [
