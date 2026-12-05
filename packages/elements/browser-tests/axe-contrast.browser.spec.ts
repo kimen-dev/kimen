@@ -107,35 +107,40 @@ it('S3: reports a zero-size button wash without a reviewed entry', async () => {
   ]);
 });
 
-it('S3: rechecks an incomplete tooltip trigger with its hidden bubble removed from layout', async () => {
-  fixture.innerHTML = `<ki-tooltip label="Saves a draft">
+it.each([false, true])(
+  'S3: verifies tooltip contrast after hiding the bubble, with independent cover %s',
+  async (covered) => {
+    fixture.innerHTML = `<div style="position:relative;display:inline-block"><ki-tooltip label="Saves a draft">
     <button type="button" style="background: white; color: black">Save draft</button>
-  </ki-tooltip>`;
-  const tooltip = fixture.querySelector('ki-tooltip');
-  const button = fixture.querySelector('button');
-  const getBubble = () => tooltip?.shadowRoot?.querySelector<HTMLElement>('[part="tooltip"]');
-  await expect.poll(getBubble).toBeInstanceOf(HTMLElement);
-  const bubble = getBubble();
-  if (!bubble || !button) throw new Error('Missing tooltip overlap fixture');
-  Object.assign(bubble.style, { position: 'absolute', display: 'block', inset: '0' });
+  </ki-tooltip>${covered ? '<div style="position:absolute;inset:0;z-index:1;background:black;opacity:.95;pointer-events:none"></div>' : ''}</div>`;
+    const tooltip = fixture.querySelector('ki-tooltip');
+    const button = fixture.querySelector('button');
+    const getBubble = () => tooltip?.shadowRoot?.querySelector<HTMLElement>('[part="tooltip"]');
+    await expect.poll(getBubble).toBeInstanceOf(HTMLElement);
+    const bubble = getBubble();
+    if (!bubble || !button) throw new Error('Missing tooltip overlap fixture');
+    Object.assign(bubble.style, { position: 'absolute', display: 'block', inset: '0' });
 
-  const scan = axe.run.bind(axe);
-  const runner: {
-    run: (
-      context: Parameters<typeof axe.run>[0],
-      options: axe.RunOptions,
-    ) => Promise<axe.AxeResults>;
-  } = axe;
-  const run = vi.spyOn(runner, 'run').mockImplementation(async (context, options) => {
-    const result = await scan(context, options);
-    return getComputedStyle(bubble).display === 'none'
-      ? result
-      : { ...result, violations: [], incomplete: [contrastFinding(button, 'bgOverlap')] };
-  });
-  await expectAccessible(fixture, { keepPointer: true });
-  expect(run).toHaveBeenCalledTimes(2);
-  expect(bubble.style.display).toBe('block');
-});
+    const scan = axe.run.bind(axe);
+    const runner: {
+      run: (
+        context: Parameters<typeof axe.run>[0],
+        options: axe.RunOptions,
+      ) => Promise<axe.AxeResults>;
+    } = axe;
+    const run = vi.spyOn(runner, 'run').mockImplementation(async (context, options) => {
+      const result = await scan(context, options);
+      return getComputedStyle(bubble).display === 'none'
+        ? result
+        : { ...result, violations: [], incomplete: [contrastFinding(button, 'bgOverlap')] };
+    });
+    const audit = expectAccessible(fixture, { keepPointer: true });
+    if (covered) await expect(audit).rejects.toThrow(/color-contrast\/bgOverlap/u);
+    else await audit;
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(bubble.style.display).toBe('block');
+  },
+);
 
 it.each(['plain button', 'tooltip trigger'])(
   'S3: reports a visible overlay on a %s',
