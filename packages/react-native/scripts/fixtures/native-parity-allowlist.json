@@ -1467,6 +1467,14 @@
       "after": true,
       "scenario": "281/S10",
       "reason": "The host echo retains the selected state of the empty-valued choice when the picker reopens."
+    },
+    {
+      "example": "Combobox controlled empty choice after a delayed echo",
+      "field": "press",
+      "before": false,
+      "after": true,
+      "scenario": "281/S10",
+      "reason": "The host echo keeps the empty-valued choice selected when the picker reopens after saving."
     }
   ]
 }

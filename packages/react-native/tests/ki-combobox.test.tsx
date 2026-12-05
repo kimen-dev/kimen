@@ -94,6 +94,50 @@ it('S2 S9 clears a controlled empty string and restores an empty choice explicit
   expect(onChange).not.toHaveBeenCalled();
 });
 
+it.each([false, true])(
+  'S2 S10 keeps the old value during a delayed echo unless the host replaces it (%s)',
+  async (replaced) => {
+    const onChange = jest.fn();
+    const picker = (value: string | string[] | undefined, saving = false) => (
+      <>
+        <KiCombobox label="Company" {...(value === undefined ? {} : { value })} onChange={onChange}>
+          <KiOption value="acme">Acme</KiOption>
+          <KiOption value="other">Other company</KiOption>
+          <KiOption value="">No company</KiOption>
+        </KiCombobox>
+        {saving && <Text>Saving choice</Text>}
+      </>
+    );
+    const rendered = await renderThemed(picker(['acme']), { groups });
+    const field = () => screen.getByRole('combobox');
+    await fireEvent(field(), 'focus');
+    await fireEvent.press(screen.getByRole('option', { name: 'No company' }));
+    expect(onChange.mock.calls).toEqual([[{ value: '' }]]);
+    expect(field()).toHaveProp('value', 'Acme');
+    await rendered.rerender(themed(picker(['acme'], true), { groups }));
+    expect(screen.getByText('Saving choice')).toBeOnTheScreen();
+    expect(field()).toHaveProp('value', 'Acme');
+    if (replaced) {
+      await rendered.rerender(themed(picker('other'), { groups }));
+      expect(field()).toHaveProp('value', 'Other company');
+    }
+    await rendered.rerender(themed(picker(''), { groups }));
+    expect(field()).toHaveProp('value', replaced ? '' : 'No company');
+    await fireEvent(field(), 'focus');
+    expect(
+      screen.getByRole('option', { name: 'No company', selected: !replaced }),
+    ).toBeOnTheScreen();
+    await fireEvent(modal(), 'requestClose');
+    if (!replaced) {
+      await rendered.rerender(themed(picker(undefined), { groups }));
+      expect(field()).toHaveProp('value', 'No company');
+    }
+    await rendered.rerender(themed(picker([]), { groups }));
+    expect(field()).toHaveProp('value', '');
+    expect(onChange.mock.calls).toEqual([[{ value: '' }]]);
+  },
+);
+
 it('S1 S2 indexes a caption inside a passive native wrapper and submits its ID', async () => {
   const onChange = jest.fn();
   await renderThemed(

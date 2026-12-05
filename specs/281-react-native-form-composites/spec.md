@@ -73,7 +73,7 @@ Feature: Native form composites expose mobile actions
   # S10
   Scenario: A controlled combobox keeps an empty-valued choice when the app echoes it
     Given a native combobox with a choice named "No company" whose value is empty
-    When the user chooses "No company" and the app echoes the submitted value
+    When the user chooses "No company" and the app later echoes the submitted value
     Then the field displays "No company"
     And the choice is marked selected when the picker reopens
 ```
@@ -334,7 +334,7 @@ Feature: Native form composites expose mobile actions
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | Text input filters on the displayed option text, including text in passive native layout wrappers, or the explicit KiOption label. Results retain the authored caption and highlight matching runs in plain text. |
-| S2 | Applies | Choosing a row commits its value and projects the display label. An omitted value follows the existing authored-text concatenation, with the explicit KiOption label as the fallback. An independent empty string clears the field. An empty string echoed by the change handler keeps the chosen row. An empty array clears the field, and an array containing an empty string restores the empty-valued choice. |
+| S2 | Applies | Choosing a row commits its value and projects the display label. An omitted value follows the existing authored-text concatenation, with the explicit KiOption label as the fallback. An independent empty string clears the field. An empty string echoed by the host keeps the chosen row, including when the host still supplies the previous value while saving. An empty array clears the field, and an array containing an empty string restores the empty-valued choice. |
 | S3 | Applies | An enabled custom choice becomes a removable tag. |
 | S4 | Applies | Loading replaces the suggestions. |
 | S5 | Adapted | Each available option receives native traversal and native activation commits it. |
