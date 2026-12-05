@@ -9,6 +9,8 @@ export const copy = {
   density: 'Density',
   layoutDirection: (direction: 'ltr' | 'rtl') =>
     direction === 'rtl' ? 'Layout direction is right to left' : 'Layout direction is left to right',
+  fixtureDirection: (direction: 'ltr' | 'rtl') =>
+    `Relaunch with KIMEN_GALLERY_DIRECTION=${direction} to view this example as authored.`,
   largeText: 'Preview 200% text',
   motion: 'Reduce motion',
   contrast: 'More contrast',

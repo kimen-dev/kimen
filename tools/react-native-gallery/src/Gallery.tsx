@@ -24,7 +24,7 @@ export function ComponentPage({
   readonly active: number;
   readonly setActive: (index: number) => void;
 }) {
-  const { tokens } = useKimenTheme();
+  const { direction, tokens } = useKimenTheme();
   const gap = tokens['ki-layout-spacing-md'];
   const example = page.examples[active];
   if (!example) throw new Error(`Missing example ${active} for ${page.tag}`);
@@ -47,6 +47,9 @@ export function ComponentPage({
             />
           </View>
         </View>
+      )}
+      {example.direction && example.direction !== direction && (
+        <GalleryText>{copy.fixtureDirection(example.direction)}</GalleryText>
       )}
       <View
         testID={`example:${page.tag}`}

@@ -1271,3 +1271,25 @@ it('S4 validates, submits and resets the authored shipping address', async () =>
   await send();
   expect(screen.getByRole('button', { name: 'City: Required' })).toBeVisible();
 });
+
+it.each([false, true])(
+  'S3 preserves the authored RTL path with an RTL launch of %s',
+  async (rtl) => {
+    jest.replaceProperty(I18nManager, 'isRTL', rtl);
+    await render(<Gallery />);
+    await openComponent('ki-breadcrumb');
+    await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+
+    const example = screen.getByTestId('example:ki-breadcrumb');
+    const launch = screen.queryByText(
+      'Relaunch with KIMEN_GALLERY_DIRECTION=rtl to view this example as authored.',
+    );
+    expect(
+      example.queryAll(({ props }) => props['d'] === (rtl ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'))
+        .length,
+    ).toBeGreaterThan(0);
+    if (rtl) expect(launch).toBeNull();
+    else expect(launch).toBeVisible();
+  },
+);
