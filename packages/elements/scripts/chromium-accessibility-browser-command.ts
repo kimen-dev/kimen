@@ -1,146 +1,205 @@
-import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { setTimeout as delay } from 'node:timers/promises';
 import { defineBrowserCommand } from '@vitest/browser-playwright';
-import type { Frame, Page } from 'playwright';
+import type { CDPSession, Page } from 'playwright';
 
-const FIXTURE_TITLE = 'Kimen Select accessibility fixture';
+const TIMEOUT = 3000;
+const TITLE = 'Kimen Select accessibility fixture';
+const PROBE = 'Kimen platform text probe';
 
-async function backgroundPage(page: Page): Promise<Page> {
-  const context = page.context();
-  const pageSession = await context.newCDPSession(page);
-  const { targetInfo } = await pageSession
-    .send('Target.getTargetInfo')
-    .finally(() => pageSession.detach());
-  const browserSession = await context.browser()?.newBrowserCDPSession();
-  if (!browserSession) throw new Error('Chromium has no browser CDP session');
-  const [created] = await Promise.all([
-    context.waitForEvent('page'),
-    browserSession.send('Target.createTarget', {
-      url: 'about:blank',
-      background: true,
-      ...(targetInfo.browserContextId ? { browserContextId: targetInfo.browserContextId } : {}),
-    }),
-  ]).finally(() => browserSession.detach());
-  return created;
+interface InspectorTarget {
+  url: string;
+  processId: number;
+  routingId: number;
 }
 
-async function captureSelect(frame: Frame) {
-  return frame.evaluate(() => {
-    const main = document.querySelector('main');
-    const select = main?.querySelector('ki-select');
-    const root = select?.shadowRoot;
-    if (!main || !root) throw new Error('The tester frame has no rendered Select');
-    return {
-      markup: main.getHTML({ shadowRoots: [root] }),
-      lang: document.documentElement.lang,
-      dir: document.documentElement.dir,
-      css: [...document.querySelectorAll('style')].map((style) => style.textContent).join('\n'),
-      shadowCss: root.adoptedStyleSheets
-        .flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText))
-        .join('\n'),
-      open: root.querySelector('[part="listbox"]')?.matches(':popover-open') ?? false,
-      triggerFocused: root.activeElement?.matches('[part="trigger"]') ?? false,
-    };
-  });
+interface InspectorTargets {
+  pages: InspectorTarget[];
+  supportedApiTypes: string[];
 }
 
-async function loadSelect(
-  target: Page,
-  url: URL,
-  select: Awaited<ReturnType<typeof captureSelect>>,
+interface InspectorApi {
+  addWebUiListener(
+    name: string,
+    callback: (result: InspectorTarget & { tree?: string; error?: string }) => void,
+  ): { eventName: string; uid: number };
+  removeWebUiListener(listener: { eventName: string; uid: number }): void;
+}
+
+type Format = 'blink' | 'linux';
+
+export interface SelectAccessibilityPhase {
+  probe: string;
+  blink: string[];
+  linux: string[] | null;
+}
+
+export interface SelectAccessibilityEvidence {
+  opened: SelectAccessibilityPhase;
+  inherited: SelectAccessibilityPhase;
+  committed: SelectAccessibilityPhase;
+  reset: SelectAccessibilityPhase;
+  formats: string[];
+}
+
+async function readAccessibilityTree(
+  inspector: Page,
+  session: CDPSession,
+  target: InspectorTarget,
+  format: Format,
+  probe: string,
 ) {
-  await target.route(url.href, (route) =>
-    route.fulfill({
-      contentType: 'text/html',
-      body: `<!doctype html><title>${FIXTURE_TITLE}</title>`,
-    }),
-  );
-  await target.goto(url.href);
-  await target.addStyleTag({ content: select.css });
-  await target.evaluate(({ markup, lang, dir, shadowCss, open, triggerFocused }) => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = dir;
-    // This HTML comes from the test's own rendered DOM. Parsing the
-    // declarative shadow root preserves the actual roles and language mirrors.
-    document.body.setHTMLUnsafe(markup);
-    const root = document.querySelector('ki-select')?.shadowRoot;
-    const popup = root?.querySelector<HTMLElement>('[part="listbox"]');
-    const trigger = root?.querySelector<HTMLButtonElement>('[part="trigger"]');
-    if (!root || !popup || !trigger)
-      throw new Error('The inspector target has no Select shadow tree');
-    if (shadowCss) {
-      const style = document.createElement('style');
-      style.textContent = shadowCss;
-      root.append(style);
-    }
-    // Focus and top-layer membership are browser state and are not serialized.
-    if (open) popup.showPopover();
-    if (triggerFocused) trigger.focus({ preventScroll: true });
-  }, select);
-}
-
-async function readAccessibilityTree(inspector: Page, target: Page, format: 'blink' | 'linux') {
-  const api = inspector.locator('#apiType');
-  if ((await api.inputValue()) !== format) {
-    await Promise.all([inspector.waitForNavigation(), api.selectOption(format)]);
-  }
-  await inspector.locator('#filter-allow').fill('*');
-  // The inspector caps displayed URLs at 100 characters.
-  const url = target.url();
-  const displayUrl = url.length > 100 ? `${url.slice(0, 100)}…` : url;
-  const row = inspector.locator('#pages .row').filter({
-    has: inspector.getByText(displayUrl, { exact: true }),
-  });
-  const refresh = row.locator('button[id$="-showOrRefreshTree"]');
-  const output = row.locator('pre[id$="-tree"]');
-  const showTree = () =>
-    refresh.evaluate((button: HTMLButtonElement) => button.click(), undefined, {
-      timeout: 3000,
-    });
-  // The first request enables complete accessibility mode for this target.
-  await showTree();
-  const first = await output.elementHandle({ timeout: 3000 });
-  const session = await target.context().newCDPSession(target);
-  try {
-    // Flush the target renderer's updates before asking for the native tree.
+  const deadline = Date.now() + TIMEOUT;
+  let tree: string;
+  do {
+    // The WebUI request enables complete accessibility mode. On its first
+    // response the renderer can still be populating the browser-side tree.
     await session.send('Accessibility.getFullAXTree');
-    await showTree();
-    await inspector.waitForFunction((node) => !node.isConnected, first, { timeout: 3000 });
-    const lines = await output.locator('div').allTextContents();
-    if (!lines.some((line) => line.includes(FIXTURE_TITLE))) {
-      throw new Error(`Chromium's ${format} dump did not contain the Select document`);
-    }
-    return lines;
-  } finally {
-    await session.detach();
-  }
+    tree = await inspector.evaluate(
+      async ({ target, format, timeout }) => {
+        const { chrome } = window as Window & {
+          chrome?: { send(name: string, args: object[]): void };
+        };
+        if (!chrome?.send) throw new Error('Chromium inspector has no WebUI message API');
+        const webUiModule = 'chrome://resources/js/cr.js';
+        const { addWebUiListener, removeWebUiListener } = (await import(
+          webUiModule
+        )) as InspectorApi;
+        return new Promise<string>((resolve, reject) => {
+          const message = 'showOrRefreshTree';
+          const listener = addWebUiListener(message, (result) => {
+            if (result.processId !== target.processId || result.routingId !== target.routingId)
+              return;
+            clearTimeout(timer);
+            removeWebUiListener(listener);
+            if (result.error) reject(new Error(result.error));
+            else resolve(result.tree ?? '');
+          });
+          const timer = setTimeout(() => {
+            removeWebUiListener(listener);
+            reject(new Error(`The Chromium inspector did not answer the ${format} request`));
+          }, timeout);
+          chrome.send('setGlobalString', [{ stringName: 'apiType', value: format }]);
+          chrome.send('requestWebContentsTree', [
+            { ...target, requestType: message, filters: { allow: '*', allowEmpty: '', deny: '' } },
+          ]);
+        });
+      },
+      { target, format, timeout: TIMEOUT },
+    );
+    // The probe is visible text, independent of Select. A new string for each
+    // phase rules out a dump left over from an earlier renderer update.
+    if (tree.includes(probe)) return tree.split('\n');
+    await delay(50);
+  } while (Date.now() < deadline);
+  throw new Error(
+    `Chromium's ${format} dump did not contain "${probe}" for ${target.url}: ${JSON.stringify(tree.slice(0, 1500))}`,
+  );
 }
 
-export const inspectSelectAccessibility = defineBrowserCommand(async ({ page, frame }) => {
-  if (
-    page.context().browser()?.browserType().name() !== 'chromium' ||
-    process.platform !== 'linux'
-  ) {
-    throw new Error('The Linux accessibility inspector requires Chromium on Linux');
-  }
-  const tester = await frame();
-  const select = await captureSelect(tester);
-  const target = await backgroundPage(page);
-  try {
-    // chrome://accessibility dumps the tab's main frame. Give the Select
-    // document its own target and leave the live tester's focus untouched.
-    const url = new URL(`/__kimen_select_atk__/${randomUUID()}`, tester.url());
-    await loadSelect(target, url, select);
-    const inspector = await backgroundPage(page);
-    try {
-      await inspector.goto('chrome://accessibility/');
-      return {
-        blink: await readAccessibilityTree(inspector, target, 'blink'),
-        linux: await readAccessibilityTree(inspector, target, 'linux'),
-      };
-    } finally {
-      await inspector.close();
+export const inspectSelectAccessibility = defineBrowserCommand(
+  async ({ page }, label: string, options: string): Promise<SelectAccessibilityEvidence> => {
+    const browser = page.context().browser();
+    if (browser?.browserType().name() !== 'chromium' || process.platform !== 'linux') {
+      throw new Error('The Linux accessibility inspector requires Chromium on Linux');
     }
-  } finally {
-    await target.close();
-  }
-});
+    const context = await browser.newContext();
+    const fixture = new URL('/__kimen_select_atk__.html', page.url());
+    const sheet = new URL('/__kimen_select_atk__.css', fixture);
+    try {
+      await context.route(sheet.href, (route) =>
+        route.fulfill({
+          contentType: 'text/css',
+          path: fileURLToPath(new URL('../../tokens/dist/css/tokens.css', import.meta.url)),
+        }),
+      );
+      await context.route(fixture.href, (route) =>
+        route.fulfill({
+          contentType: 'text/html',
+          body: `<!doctype html><html lang="es"><meta charset="utf-8">
+            <title>${TITLE}</title><link rel="stylesheet" href="${sheet.pathname}">
+            <main><ki-select label="${label}">${options}</ki-select>
+            <p id="probe" lang="fr">${PROBE}</p></main>
+            <script type="module">
+              import { defineCustomElement as defineSelect } from '/kimen-loader-fixture/dist/components/ki-select.js';
+              import { defineCustomElement as defineOption } from '/kimen-loader-fixture/dist/components/ki-option.js';
+              defineSelect();
+              defineOption();
+            </script>`,
+        }),
+      );
+
+      // The inspector lists main frames from its own BrowserContext. Put
+      // both tabs there so no Vitest runner or tester iframe can be selected.
+      const inspector = await context.newPage();
+      const target = await context.newPage();
+      await target.goto(fixture.href, { timeout: TIMEOUT });
+      await inspector.goto('chrome://accessibility/', { timeout: TIMEOUT });
+      await target.bringToFront();
+      const select = target.locator('ki-select');
+      const trigger = select.getByRole('combobox', { name: label, exact: true });
+      const option = select.getByRole('option', { name: 'All countries', exact: true });
+
+      const supported = await inspector.evaluate(async () => {
+        const response = await fetch('targets-data.json');
+        if (!response.ok) throw new Error(`Chromium target discovery returned ${response.status}`);
+        return (await response.json()) as InspectorTargets;
+      });
+      const descriptor = supported.pages.find(({ url }) => url === target.url());
+      if (!descriptor || !supported.supportedApiTypes.includes('blink')) {
+        const urls = supported.pages.map(({ url }) => url);
+        throw new Error(
+          `Chromium inspector did not list the Select target and Blink formatter: ${JSON.stringify({ urls, formats: supported.supportedApiTypes })}`,
+        );
+      }
+      const linuxAvailable = supported.supportedApiTypes.includes('linux');
+      const session = await context.newCDPSession(target);
+      try {
+        const readPhase = async (phase: string) => {
+          const probe = `${PROBE} ${phase}`;
+          await target.locator('#probe').evaluate((element, text) => {
+            element.textContent = text;
+          }, probe);
+          return {
+            probe,
+            blink: await readAccessibilityTree(inspector, session, descriptor, 'blink', probe),
+            linux: linuxAvailable
+              ? await readAccessibilityTree(inspector, session, descriptor, 'linux', probe)
+              : null,
+          };
+        };
+
+        await trigger.press('ArrowDown', { timeout: TIMEOUT });
+        await option.waitFor({ state: 'visible', timeout: TIMEOUT });
+        const opened = await readPhase('open');
+        await option.evaluate((element) => element.removeAttribute('lang'));
+        const inherited = await readPhase('inherited');
+        await option.evaluate((element) => element.setAttribute('lang', 'en'));
+
+        await trigger.press('Enter', { timeout: TIMEOUT });
+        await select.locator('[part="value"][lang="en"]').waitFor({ timeout: TIMEOUT });
+        const committed = await readPhase('committed');
+        await select.locator('ki-option[value="all"]').evaluate((element) => {
+          element.removeAttribute('lang');
+          element.removeAttribute('dir');
+        });
+        await target.waitForFunction(
+          () =>
+            document
+              .querySelector('ki-select')
+              ?.shadowRoot?.querySelector('[part="value"]:not([lang])')?.textContent ===
+            'All countries',
+          undefined,
+          { timeout: TIMEOUT },
+        );
+        const reset = await readPhase('reset');
+        return { opened, inherited, committed, reset, formats: supported.supportedApiTypes };
+      } finally {
+        await session.detach();
+      }
+    } finally {
+      await context.close();
+      await page.bringToFront();
+    }
+  },
+);

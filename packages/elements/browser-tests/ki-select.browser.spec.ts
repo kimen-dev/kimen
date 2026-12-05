@@ -12,6 +12,10 @@ import { defineCustomElement as defineKiInput } from '../dist/components/ki-inpu
 import { defineCustomElement as defineKiMenu } from '../dist/components/ki-menu.js';
 import { defineCustomElement as defineKiOption } from '../dist/components/ki-option.js';
 import { defineCustomElement as defineKiSelect } from '../dist/components/ki-select.js';
+import type {
+  SelectAccessibilityEvidence,
+  SelectAccessibilityPhase,
+} from '../scripts/chromium-accessibility-browser-command';
 import { expectAccessible } from './axe';
 import { atkTextLanguages } from './chromium-atk-text';
 import { hasVisibleShadow } from './contracts';
@@ -29,7 +33,10 @@ type KiSelectElement = HTMLElement & {
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
-  inspectSelectAccessibility: () => Promise<{ blink: string[]; linux: string[] }>;
+  inspectSelectAccessibility: (
+    label: string,
+    options: string,
+  ) => Promise<SelectAccessibilityEvidence>;
   accessibilityTree: (languageNames: string[]) => Promise<
     | {
         role: string;
@@ -150,14 +157,24 @@ function blinkLanguages(tree: string[], role: RegExp, name: string): string[] {
   return [...new Set(nodes.map((line) => /\blanguage='([^']+)'/u.exec(line)?.[1] ?? ''))];
 }
 
-async function expectChromiumLanguages(...runs: [role: RegExp, text: string, language: string][]) {
-  const { blink, linux } = await browserCommands.inspectSelectAccessibility();
-  const actual = runs.map(([role, text]) => ({
-    blink: blinkLanguages(blink, role, text),
-    linux: atkTextLanguages(linux, text),
-  }));
-  const expected = runs.map(([, , language]) => ({ blink: [language], linux: [language] }));
-  expect(actual).toEqual(expected);
+function expectChromiumLanguages(
+  { blink, linux, probe }: SelectAccessibilityPhase,
+  ...runs: [role: RegExp, text: string, language: string][]
+) {
+  const describeDump = (format: string, tree: string[], text: string) => {
+    const matches = tree.filter((line) => line.includes(text));
+    return `${format} dump for "${text}": ${(matches.length ? matches : tree).slice(0, 8).join('\n')}`;
+  };
+  for (const [role, text, language] of [[/^staticText$/u, probe, 'fr'] as const, ...runs]) {
+    expect(blinkLanguages(blink, role, text), describeDump('Blink', blink, text)).toEqual([
+      language,
+    ]);
+    if (linux) {
+      expect(atkTextLanguages(linux, text), describeDump('Linux ATK', linux, text)).toEqual([
+        language,
+      ]);
+    }
+  }
 }
 
 describe('shared Select value model', () => {
@@ -1269,17 +1286,19 @@ describe('ki-select in a real browser', () => {
     await expectAccessible(main());
   });
 
-  it('S33 exposes localized option text and keeps its metadata on the committed value', async () => {
+  it('S33 exposes localized option text and keeps its metadata on the committed value', {
+    timeout: 20000,
+  }, async () => {
     const root = document.documentElement;
     const oldLanguage = root.lang;
+    const options =
+      '<ki-option value="all" lang="en" dir="ltr">All countries</ki-option>' +
+      '<ki-option value="other" lang="" dir="auto">العربية / Spanish</ki-option>';
+    const fieldLabel = 'País';
     root.lang = 'es';
     try {
-      const el = await mountSelect(
-        '',
-        '<ki-option value="all" lang="en" dir="ltr">All countries</ki-option>' +
-          '<ki-option value="other" lang="" dir="auto">العربية / Spanish</ki-option>',
-      );
-      el.setAttribute('label', 'País');
+      const el = await mountSelect('', options);
+      el.setAttribute('label', fieldLabel);
       trigger(el).focus();
       await userEvent.keyboard('{ArrowDown}');
       await expect
@@ -1305,9 +1324,6 @@ describe('ki-select in a real browser', () => {
         expect([null, 'en']).toContain(row?.language);
       }
 
-      const linuxChromium = navigator.userAgent.includes('Linux') && optionTree !== null;
-      const optionRun = /^(?:listBoxOption|menuListOption|staticText)$/u;
-      if (linuxChromium) await expectChromiumLanguages([optionRun, 'All countries', 'en']);
       if (optionTree) {
         // Simulate removing the rendered language mirror while keeping the
         // accessible text and the authored option intact.
@@ -1318,7 +1334,6 @@ describe('ki-select in a real browser', () => {
         );
         expect(fallback?.domLanguage).toBe('es');
         expect([null, 'es']).toContain(fallback?.language);
-        if (linuxChromium) await expectChromiumLanguages([optionRun, 'All countries', 'es']);
         option.lang = 'en';
       }
 
@@ -1358,13 +1373,6 @@ describe('ki-select in a real browser', () => {
         );
       }
 
-      if (linuxChromium) {
-        await expectChromiumLanguages(
-          [/^(?:comboBox\w*|labelText|staticText)$/u, 'País', 'es'],
-          [/^staticText$/u, 'All countries', 'en'],
-        );
-      }
-
       const authored = el.querySelector('ki-option[value="all"]');
       if (!authored || !label) throw new Error('missing selected label');
       authored.setAttribute('lang', 'ar');
@@ -1380,8 +1388,21 @@ describe('ki-select in a real browser', () => {
       expect(rowAt(el, 0).hasAttribute('lang')).toBe(false);
       expect(rowAt(el, 0).querySelector('span')?.hasAttribute('dir')).toBe(false);
       expect(el.value).toBe('all');
-      if (linuxChromium) {
-        await expectChromiumLanguages([/^staticText$/u, 'All countries', 'es']);
+      if (navigator.userAgent.includes('Linux') && optionTree !== null) {
+        const { opened, inherited, committed, reset, formats } =
+          await browserCommands.inspectSelectAccessibility(fieldLabel, options);
+        const optionRun = /^(?:listBoxOption|menuListOption|staticText)$/u;
+        expectChromiumLanguages(opened, [optionRun, 'All countries', 'en']);
+        expectChromiumLanguages(inherited, [optionRun, 'All countries', 'es']);
+        expectChromiumLanguages(
+          committed,
+          [/^(?:comboBox\w*|labelText|staticText)$/u, fieldLabel, 'es'],
+          [/^staticText$/u, 'All countries', 'en'],
+        );
+        expectChromiumLanguages(reset, [/^staticText$/u, 'All countries', 'es']);
+        if (opened.linux === null) {
+          console.info('S33 Linux ATK not applicable. Chromium advertised these APIs:', formats);
+        }
       }
     } finally {
       if (oldLanguage) root.lang = oldLanguage;
