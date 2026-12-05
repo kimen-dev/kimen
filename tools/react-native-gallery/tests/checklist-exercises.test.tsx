@@ -20,7 +20,12 @@ import { Gallery, pages } from '../src/Gallery';
 import { copy } from '../src/copy';
 import type { ExerciseStep } from '../src/model';
 import { layoutOverlay, measureOverlays, scrollTranscript } from './overlay-layout';
-import { inspectFocus, inspectTouchTargets, visible } from './rendered-invariants';
+import {
+  focusTokenColors,
+  inspectFocus,
+  inspectTouchTargets,
+  visible,
+} from './rendered-invariants';
 
 jest.mock('expo', () => ({ requireNativeModule: jest.fn(), Clipboard: {} }));
 jest.mock('react-native', () => {
@@ -36,12 +41,11 @@ jest.mock('react-native', () => {
 
 const theme = themes[0];
 if (!theme) throw new Error('The gallery has no theme for checklist verification');
-const focusColors = new Set(
-  [
-    theme.select().tokens,
-    ...theme.groups.map((group) => group.select({ scheme: 'light' })),
-  ].flatMap(Object.values),
-);
+const base = theme.select().tokens;
+const focusColors = focusTokenColors([
+  base,
+  ...theme.groups.map((group) => group.select({ scheme: 'light' })),
+]);
 
 function bounds(x: number, y: number) {
   return { nativeEvent: { pageX: x, pageY: y, identifier: 0 } };
@@ -206,7 +210,7 @@ async function runStep(
       return;
     case 'focus': {
       const violations: string[] = [];
-      await inspectFocus([host], focusColors, violations);
+      await inspectFocus([host], focusColors, violations, base['ki-surface-base']);
       expect(violations).toEqual([]);
       return;
     }

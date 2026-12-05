@@ -231,22 +231,83 @@ function elementName(node: TestInstance) {
   return name(node) || ownText(node).trim() || String(node.props['d'] ?? role(node) ?? node.type);
 }
 
-function focusPaint(node: TestInstance, focusColors: ReadonlySet<unknown>) {
+export function focusTokenColors(tokens: readonly object[]) {
+  return new Set(
+    tokens.flatMap((group) =>
+      Object.entries(group)
+        .filter(([name]) => /(?:^|-)focus-(?:ring-color|color|border)$/u.test(name))
+        .map(([, value]) => value),
+    ),
+  );
+}
+
+function focusPaint(node: TestInstance, focusColors: ReadonlySet<unknown>, base: RGBA) {
   const relevant = [...ancestry(node), ...node.queryAll(visible)];
-  return JSON.stringify(
-    relevant.flatMap((host) => {
-      const { outlineColor, outlineWidth, borderColor, borderWidth, boxShadow } = style(host);
-      return [
-        ...(outlineWidth && focusColors.has(outlineColor) ? [[outlineColor, outlineWidth]] : []),
-        ...(borderWidth && focusColors.has(borderColor) ? [[borderColor, borderWidth]] : []),
-        ...(Array.isArray(boxShadow)
-          ? boxShadow.flatMap(({ color, spreadDistance }) =>
-              spreadDistance && focusColors.has(color) ? [[color, spreadDistance]] : [],
-            )
-          : []),
-      ];
+  const bands = relevant.filter((host) => {
+    const paint = style(host);
+    return (
+      host.props['pointerEvents'] === 'none' &&
+      paint.position === 'absolute' &&
+      typeof paint.top === 'number' &&
+      paint.top === paint.bottom &&
+      paint.top === paint.start &&
+      paint.top === paint.end &&
+      !!paint.borderWidth
+    );
+  });
+  const pairedBands = bands.filter((host) =>
+    bands.some((other) => {
+      if (host === other || host.parent !== other.parent) return false;
+      const first = rgba(style(host).borderColor);
+      const second = rgba(style(other).borderColor);
+      return first && second && paintRatio(first, second) >= 3;
     }),
   );
+  return relevant.flatMap((host) => {
+    const paint = style(host);
+    if (!paint.outlineWidth && !paint.borderWidth && !Array.isArray(paint.boxShadow)) return [];
+    const lineage = ancestry(host);
+    const outside = backdrop(lineage.slice(1), base);
+    const inside = backdrop(lineage, base);
+    const opacity = lineage.reduce((alpha, parent) => alpha * (style(parent).opacity ?? 1), 1);
+    const indicator = (
+      color: unknown,
+      width: number | undefined,
+      surfaces: readonly RGBA[],
+      paired = false,
+    ) => {
+      const ink = rgba(color);
+      if (!width || width <= 0 || !ink || (!paired && !focusColors.has(color))) return [];
+      const resolved: RGBA = [ink[0], ink[1], ink[2], ink[3] * opacity];
+      return [
+        {
+          host,
+          color,
+          width,
+          contrast: Math.max(...surfaces.map((surface) => paintRatio(resolved, surface))),
+        },
+      ];
+    };
+    const outlineOffset = paint.outlineOffset ?? 0;
+    return [
+      ...indicator(
+        paint.outlineColor,
+        paint.outlineWidth,
+        outlineOffset < 0 ? [inside] : outlineOffset > 0 ? [outside] : [outside, inside],
+      ),
+      ...indicator(
+        paint.borderColor,
+        paint.borderWidth,
+        [outside, inside],
+        pairedBands.includes(host),
+      ),
+      ...(Array.isArray(paint.boxShadow)
+        ? paint.boxShadow.flatMap(({ color, spreadDistance, inset }) =>
+            indicator(color, spreadDistance, [inset ? inside : outside]),
+          )
+        : []),
+    ];
+  });
 }
 
 export const checked = {
@@ -450,16 +511,38 @@ export async function inspectFocus(
   controls: readonly TestInstance[],
   focusColors: ReadonlySet<unknown>,
   violations: string[],
+  baseColor: ColorValue = '#ffffff',
 ) {
+  const base = rgba(baseColor);
+  if (!base) throw new Error('Unresolved focus audit surface');
   for (const host of controls) {
     if (disabled(host) || role(host) === 'header') continue;
     checked.focus += 1;
-    const before = focusPaint(host, focusColors);
+    const before = focusPaint(host, focusColors, base);
     await fireEvent(host, 'focus');
-    const focused = focusPaint(host, focusColors);
+    const focused = focusPaint(host, focusColors, base);
     await fireEvent(host, 'blur');
-    if (before === focused)
-      violations.push(`focus: ${elementName(host)} has no token-backed focus indicator`);
+    const blurred = focusPaint(host, focusColors, base);
+    const signature = (items: typeof focused) =>
+      JSON.stringify(items.map(({ color, width, contrast }) => [color, width, contrast]));
+    if (
+      !focused.some(
+        ({ host, color, width, contrast }) =>
+          contrast >= 3 &&
+          !before.some(
+            (item) =>
+              item.host === host &&
+              item.color === color &&
+              item.width === width &&
+              item.contrast >= 3,
+          ),
+      )
+    )
+      violations.push(
+        `focus: ${elementName(host)} has no contrasting token-backed focus indicator`,
+      );
+    if (signature(before) !== signature(blurred))
+      violations.push(`focus: ${elementName(host)} keeps focus paint after blur`);
   }
 }
 

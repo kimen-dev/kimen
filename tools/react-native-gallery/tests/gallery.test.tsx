@@ -30,6 +30,7 @@ import { layoutOverlay, measureOverlays } from './overlay-layout';
 import {
   checked,
   exposeContent,
+  focusTokenColors,
   inspectAuthored,
   inspectConversationActions,
   inspectEdits,
@@ -105,11 +106,10 @@ it.each(combinations)(
     measureOverlays();
     const options = { scheme, density };
     const { tokens } = theme.select(options);
-    const focusColors = new Set(
-      [tokens, ...theme.groups.map((group) => group.select(options))].flatMap((group) =>
-        Object.values(group).filter((value) => typeof value === 'string'),
-      ),
-    );
+    const focusColors = focusTokenColors([
+      tokens,
+      ...theme.groups.map((group) => group.select(options)),
+    ]);
     await render(
       <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme, density }}>
         <View style={{ width: 320 }}>
@@ -141,7 +141,7 @@ it.each(combinations)(
           stateViolations,
         );
         inspectTouchTargets(controls, stateViolations);
-        await inspectFocus(controls, focusColors, stateViolations);
+        await inspectFocus(controls, focusColors, stateViolations, tokens['ki-surface-base']);
       };
       if (fixture.props['open'] === true) await layoutOverlay(example);
       await inspect();
