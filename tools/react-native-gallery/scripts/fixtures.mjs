@@ -135,6 +135,29 @@ function tableData(table) {
   };
 }
 
+function markdownText(blocks, plainText) {
+  return blocks.flatMap((block) => {
+    switch (block.type) {
+      case 'code':
+        return block.text.split('\n').filter((line) => line.trim());
+      case 'literal':
+        return [block.raw];
+      case 'note':
+      case 'blockquote':
+        return markdownText(block.tokens, plainText);
+      case 'list':
+        return block.items.flatMap(({ tokens }) => markdownText(tokens, plainText));
+      case 'table':
+        return [block.header, ...block.rows].flatMap((row) => row.map(plainText));
+      case 'heading':
+      case 'paragraph':
+        return block.tokens.map((token) => plainText([token])).filter((text) => text.trim());
+      default:
+        return [];
+    }
+  });
+}
+
 function compileFragment(html, subject, contracts, manifest, chartData) {
   const fragment = parse5.parseFragment(html);
   const cases = [];
@@ -324,12 +347,17 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
     const clockOffset =
       tag === 'ki-relative-time' ? chartData.fixtureDateOffsets.get(props.date) : undefined;
     if (clockOffset !== undefined) delete props.date;
+    const expectedText =
+      tag === 'ki-markdown' && typeof props.srcText === 'string'
+        ? markdownText(chartData.parseMarkdown(props.srcText, false), chartData.inlinePlainText)
+        : undefined;
     return {
       tag,
       props,
       slots,
       children: contract.has('children') ? content : [],
       ...(clockOffset === undefined ? {} : { clockOffset }),
+      ...(expectedText === undefined ? {} : { expectedText }),
     };
   }
 
@@ -366,6 +394,7 @@ export async function collectFixtures(
         ),
         `export * from ${JSON.stringify(join(elements, 'src/components/ki-chart/chart-example.ts'))};`,
         `export { readNumberAttribute, readNumberFormat } from ${JSON.stringify(join(elements, 'src/components/ki-number-input/ki-number-input.numeric.ts'))};`,
+        `export { parseMarkdown, inlinePlainText } from ${JSON.stringify(join(elements, 'src/components/ki-markdown/ki-markdown.behavior.ts'))};`,
         `export const fixtures = [${sources.map((_, index) => `fixture${index}`).join(', ')}];`,
       ].join('\n'),
       resolveDir: elements,

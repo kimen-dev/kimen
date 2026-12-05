@@ -112,6 +112,22 @@ writeFileSync(
   ].join('\n'),
 );
 writeFileSync(join(output, 'pages.json'), `${JSON.stringify(pages, null, 2)}\n`);
+const glyphWitnesses = Object.fromEntries(
+  [...iconNames].sort().map((name) => {
+    const shape = /<(?:path|circle|rect|line|polyline|polygon|ellipse)\b([^>]+)>/u.exec(
+      glyphs[name],
+    );
+    const geometry = Object.fromEntries(
+      [
+        ...(shape?.[1] ?? '').matchAll(
+          /\b(d|x|y|x1|x2|y1|y2|cx|cy|r|rx|ry|width|height|points)="([^"]+)"/gu,
+        ),
+      ].map(([, key, value]) => [key, value]),
+    );
+    return [name, geometry];
+  }),
+);
+writeFileSync(join(output, 'glyph-witnesses.json'), `${JSON.stringify(glyphWitnesses, null, 2)}\n`);
 console.log(
   `Generated ${tags.length} component pages, ${pages.reduce((total, page) => total + page.examples.length, 0)} example states and ${themes.length} themes.`,
 );

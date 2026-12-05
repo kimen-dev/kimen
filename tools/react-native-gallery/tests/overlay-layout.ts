@@ -19,6 +19,7 @@ export async function layoutOverlay(example: TestInstance) {
   for (const host of measuring) {
     await fireEvent(host, 'layout', {
       nativeEvent: { layout: { x: 0, y: 0, width: 260, height: 180 } },
+      persist: jest.fn(),
     });
   }
   await act(async () => {

@@ -38,6 +38,7 @@ export interface FixtureNode {
   readonly tag: string;
   readonly state?: FixtureState;
   readonly clockOffset?: number;
+  readonly expectedText?: readonly string[];
   readonly props: Readonly<Record<string, unknown>>;
   readonly children: readonly Fixture[];
   readonly slots: Readonly<Record<string, readonly Fixture[]>>;

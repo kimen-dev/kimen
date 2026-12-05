@@ -1,5 +1,5 @@
 // @spec:295-react-native-expo-gallery
-import { expect, it, jest } from '@jest/globals';
+import { afterAll, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { requireNativeModule } from 'expo';
 import { useState } from 'react';
@@ -21,8 +21,18 @@ import { Presentation } from '../src/Presentation';
 import { copy } from '../src/copy';
 import type { Fixture, Page } from '../src/model';
 import { initialAppearance, schemes } from '../src/model';
-import { authoredSvgShapes, expectFixture, expectSvgOutput } from './fixture-outcome';
+import { authoredSvgShapes, expectSvgOutput } from './fixture-outcome';
 import { layoutOverlay, measureOverlays } from './overlay-layout';
+import {
+  checked,
+  exposeContent,
+  inspectAuthored,
+  inspectEdits,
+  inspectFocus,
+  inspectNamedGlyphs,
+  inspectRenderedTree,
+  renderedText,
+} from './rendered-invariants';
 
 jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
 
@@ -73,9 +83,24 @@ const combinations = pages.flatMap((page) =>
   })),
 );
 
+afterAll(() => {
+  console.log(`Rendered fixture invariants ${JSON.stringify(checked)}`);
+});
+
 it.each(combinations)(
   'S1 renders every $tag state with $themeId $scheme without diagnostics',
   async ({ theme, scheme, page }) => {
+    // Android exposes hardware focus paint in the host tree. iOS Full
+    // Keyboard Access additionally paints indicators in the OS layer.
+    jest.replaceProperty(Platform, 'OS', 'android');
+    measureOverlays();
+    const options = { scheme };
+    const { tokens } = theme.select(options);
+    const focusColors = new Set(
+      [tokens, ...theme.groups.map((group) => group.select(options))].flatMap((group) =>
+        Object.values(group).filter((value) => typeof value === 'string'),
+      ),
+    );
     await render(
       <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme }}>
         <TestPage page={page} />
@@ -83,24 +108,58 @@ it.each(combinations)(
     );
     expect(screen.getByRole('header', { name: page.tag })).toBeVisible();
     const total = page.examples.length;
+    const violations: string[] = [];
     for (const [state, fixture] of page.examples.entries()) {
-      await act(async () => {
-        await jest.runOnlyPendingTimersAsync();
-      });
       const example = screen.getByTestId(`example:${page.tag}`);
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(500);
+      });
+      checked.states += 1;
+      const stateViolations: string[] = [];
+      const text: string[] = [];
+      const inspect = async () => {
+        text.push(renderedText(example));
+        const controls = inspectRenderedTree(
+          example,
+          fixture,
+          tokens['ki-surface-base'],
+          stateViolations,
+        );
+        await inspectFocus(controls, focusColors, stateViolations);
+      };
+      await inspect();
+      const opener = within(example).queryByRole('button', { name: copy.open });
+      if (opener && ['ki-dialog', 'ki-drawer'].includes(fixture.tag)) {
+        await fireEvent.press(opener);
+        await layoutOverlay(example);
+        await inspect();
+      }
+      await exposeContent(example, inspect);
+      if (fixture.tag === 'ki-toaster') {
+        for (const child of fixture.children) {
+          if (typeof child === 'string' || child.tag !== 'ki-toast') continue;
+          const [dismiss] = within(example).queryAllByRole('button', { name: 'Dismiss' });
+          if (!dismiss) break;
+          await fireEvent.press(dismiss);
+          await layoutOverlay(example);
+          if (example.children.length > 0) text.push(renderedText(example));
+        }
+      }
+      inspectNamedGlyphs(example, fixture, stateViolations);
+      await inspectEdits(example, fixture, text, stateViolations);
+      inspectAuthored(fixture, text, stateViolations);
+      for (const violation of new Set(stateViolations)) {
+        violations.push(
+          `${page.tag} state ${state + 1} (${page.states[state]?.title}): ${violation}`,
+        );
+      }
       if (fixture.tag === 'ki-spinner') {
         expect(
           within(example).getByRole('progressbar', { name: String(fixture.props['label']) }),
         ).toBeVisible();
       }
-      expectFixture(example, fixture);
       const shapes = authoredSvgShapes(fixture);
       if (shapes.length > 0) {
-        if (fixture.tag === 'ki-menu' || fixture.tag === 'ki-popover') {
-          const [anchor] = fixture.slots[fixture.tag === 'ki-menu' ? 'anchor' : 'for'] ?? [];
-          const name = typeof anchor === 'object' ? String(anchor.props['label']) : copy.open;
-          await fireEvent.press(within(example).getByRole('button', { name }));
-        }
         expectSvgOutput(example, shapes);
       }
       if (total === 1) continue;
@@ -109,6 +168,7 @@ it.each(combinations)(
       const next = screen.getByRole('button', { name: copy.next, disabled: last });
       if (!last) await fireEvent.press(next);
     }
+    expect(violations).toEqual([]);
   },
 );
 
@@ -464,7 +524,9 @@ it('S1 shows and clears token-backed focus on the projected Filters trigger', as
   await render(<Gallery />);
   await openComponent('ki-popover');
   const filters = () => screen.getByRole('button', { name: 'Filters' });
-  const { tokens } = themes[0].select({ scheme: 'light' });
+  const [theme] = themes;
+  if (!theme) throw new Error('Missing gallery theme');
+  const { tokens } = theme.select({ scheme: 'light' });
   expect(StyleSheet.flatten(filters().props['style']).outlineWidth).toBeUndefined();
   await fireEvent(filters(), 'focus');
   expect(filters()).toHaveStyle({
