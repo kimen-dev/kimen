@@ -71,6 +71,8 @@ export function createComponent<
       (useProperty ? elementProps : reactProps)[key] = rest[key];
     }
 
+    // Child layout effects have applied any wrapper properties on the new
+    // options by the time the Select wrapper compares its live value.
     useCommitEffect(() => {
       const node = host.current;
       if (!node) return;
@@ -112,10 +114,13 @@ export function createComponent<
             continue;
           }
           if (controlled) {
-            // Select projects both an empty option and no selection as `''`.
+            // Select reads its live roster, including before slotchange. Its
+            // public value projects both omission and an empty option as ''.
             const live = properties[key];
             const current =
-              key === 'value' && tagName === 'ki-select' && live === ''
+              key === 'value' &&
+              tagName === 'ki-select' &&
+              (live === '' || selectFormValueKey in properties)
                 ? properties[selectFormValueKey]
                 : live;
             if (Object.is(value, current)) continue;

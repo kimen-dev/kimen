@@ -268,6 +268,43 @@ it.each([false, true])(
   },
 );
 
+it.each(['fr', ''])(
+  `S5 S25 S34 keeps the live React ${version} selection when a commit replaces the option for "%s"`,
+  async (value) => {
+    expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+    expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+    const { KiSelect } = await import('../src/ki-select');
+    const fieldForm = document.createElement('form');
+    document.body.append(fieldForm);
+    form = fieldForm;
+    root = createRoot(fieldForm);
+    const changed = vi.fn();
+    fieldForm.addEventListener('input', changed);
+    fieldForm.addEventListener('change', changed);
+    const render = (key: string, label: string) => {
+      flushSync(() =>
+        root?.render(
+          <KiSelect label="Country" name="country" placeholder={placeholder} value={value}>
+            <KiOption key={key} value={value}>
+              {label}
+            </KiOption>
+          </KiSelect>,
+        ),
+      );
+    };
+
+    render('initial', 'Original option');
+    await expect.poll(() => labels(fieldForm)).toEqual(['Original option']);
+    const original = fieldForm.querySelector('ki-option');
+    expect(new FormData(fieldForm).get('country')).toBe(value);
+    render('replacement', 'Replacement option');
+    expect(fieldForm.querySelector('ki-option')).not.toBe(original);
+    await expect.poll(() => labels(fieldForm)).toEqual(['Replacement option']);
+    expect(new FormData(fieldForm).get('country')).toBe(value);
+    expect(changed).not.toHaveBeenCalled();
+  },
+);
+
 it(`S1 S34 keeps a chosen empty duplicate through an unrelated React ${version} rerender`, async () => {
   expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
   expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);

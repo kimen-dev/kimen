@@ -39,7 +39,7 @@ import {
 
 export type KiSelectSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
-// The React bridge must distinguish an empty-valued selection from omission.
+// React reads the selected option against the DOM committed by its children.
 const selectFormValueKey = Symbol.for('kimen.select.form-value.v1');
 
 type RosterOption = SelectOptionRecord & {
@@ -336,6 +336,15 @@ export class KiSelect {
   }
 
   componentDidLoad(): void {
+    Object.defineProperty(this.host, selectFormValueKey, {
+      get: () => {
+        const element = this.selectedOption?.identity;
+        const slot = this.host.shadowRoot?.querySelector('slot');
+        return element && slot?.assignedElements({ flatten: true }).includes(element)
+          ? optionValue(childValue(element), optionLabelText(element))
+          : null;
+      },
+    });
     this.reconcileRoster();
     this.syncValidity();
   }
@@ -414,7 +423,10 @@ export class KiSelect {
 
   formResetCallback(): void {
     const declaredValue = this.host.getAttribute('value');
-    if (this.commitRequests) this.commitRequests.push(() => { this.resetValue(declaredValue); });
+    if (this.commitRequests)
+      this.commitRequests.push(() => {
+        this.resetValue(declaredValue);
+      });
     else this.resetValue(declaredValue);
   }
 
@@ -597,7 +609,9 @@ export class KiSelect {
 
   private requestValue(value: string | null | undefined): void {
     if (this.commitRequests) {
-      this.commitRequests.push(() => { this.requestValue(value); });
+      this.commitRequests.push(() => {
+        this.requestValue(value);
+      });
       // Stencil stores the write before calling the watcher. Keep the
       // committed projection visible throughout both notifications.
       this.projectValue(selectFormValue(this.selectedOption) ?? '');
@@ -623,7 +637,9 @@ export class KiSelect {
     )
       return;
     if (this.commitRequests) {
-      this.commitRequests.push(() => { this.commit(target); });
+      this.commitRequests.push(() => {
+        this.commit(target);
+      });
       return;
     }
     // The rendered row can outlive its light-DOM option until slotchange.
@@ -747,7 +763,6 @@ export class KiSelect {
 
   private syncValidity(): void {
     const submittedValue = selectFormValue(this.selectedOption);
-    this.host[selectFormValueKey] = submittedValue;
     // Disabled controls are barred from constraint validation, so a disabled
     // required-but-empty select must not stay value-missing / user-invalid
     // (codex review).
