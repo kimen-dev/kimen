@@ -628,10 +628,9 @@ for (const [file, contents, state] of [
       legalFiles: { '@kimen/tokens': { [file]: contents } },
     });
 
-    await assert.rejects(
-      buildFixture(t, fixture),
-      new RegExp(`@kimen/tokens tarball.*package/${file}`, 'u'),
-    );
+    await assert.rejects(buildFixture(t, fixture), {
+      message: `@kimen/tokens tarball is missing package/${file}; a published package carries its licence and its notices`,
+    });
   });
 }
 
