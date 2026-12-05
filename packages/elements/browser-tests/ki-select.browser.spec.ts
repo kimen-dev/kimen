@@ -1757,6 +1757,54 @@ describe('ki-select in a real browser', () => {
     expect(el.value).toBe('fr');
   });
 
+  it.each([
+    { focusWrites: false, listenerWrites: false, expected: 'fr', label: 'France' },
+    { focusWrites: false, listenerWrites: true, expected: 'pt', label: 'Portugal' },
+    { focusWrites: true, listenerWrites: false, expected: 'fr', label: 'France' },
+  ])(
+    'S1 S8 S15 keeps reset and later writes atomic (focus writes: $focusWrites, listener writes: $listenerWrites)',
+    async ({ focusWrites, listenerWrites, expected, label }) => {
+      const { el, form } = await mountForm('value="fr"');
+      const control = trigger(el);
+      const seen: [string, string, FormDataEntryValue | null][] = [];
+      const record = (stage: string) => {
+        seen.push([stage, el.value, new FormData(form).get('country')]);
+      };
+      control.click();
+      await expect.element(control).toHaveAttribute('aria-expanded', 'true');
+      expect(el.shadowRoot?.activeElement).not.toBe(control);
+      control.addEventListener(
+        'focus',
+        () => {
+          if (focusWrites) el.value = 'pt';
+          else form.reset();
+          record('focus');
+        },
+        { once: true },
+      );
+      el.addEventListener('input', () => {
+        if (focusWrites) form.reset();
+        record('input');
+      });
+      el.addEventListener('change', () => {
+        if (listenerWrites) el.value = 'pt';
+        record('change');
+      });
+
+      rowAt(el, 0).click();
+
+      expect(seen).toEqual([
+        ['focus', 'es', 'es'],
+        ['input', 'es', 'es'],
+        ['change', 'es', 'es'],
+      ]);
+      await expect.poll(() => valueText(el)).toBe(label);
+      expect(el.value).toBe(expected);
+      expect(new FormData(form).get('country')).toBe(expected);
+      expect(seen).toHaveLength(3);
+    },
+  );
+
   it('S25 S34 preserves the open list scroll offset on an equal value write', async () => {
     const markup = Array.from(
       { length: 30 },

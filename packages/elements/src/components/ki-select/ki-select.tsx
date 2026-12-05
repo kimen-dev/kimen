@@ -229,8 +229,7 @@ export class KiSelect {
   // True while `value` is written to project the selection, so the watch does
   // not take the projection for a new request and drop the pending one.
   private projecting = false;
-  private restoringCommitFocus = false;
-  private focusValueRequest: { value: string | null | undefined } | undefined;
+  private commitRequests: (() => void)[] | undefined;
   private typed = '';
   private typedAt = 0;
 
@@ -414,9 +413,14 @@ export class KiSelect {
   }
 
   formResetCallback(): void {
+    const declaredValue = this.host.getAttribute('value');
+    if (this.commitRequests) this.commitRequests.push(() => { this.resetValue(declaredValue); });
+    else this.resetValue(declaredValue);
+  }
+
+  private resetValue(declaredValue: string | null): void {
     this.customErrorWithdrawn = true;
     this.userInvalid = false;
-    const declaredValue = this.host.getAttribute('value');
     this.selection = undefined;
     this.requestValue(declaredValue ?? '');
     if (declaredValue === null) this.selection = selectRequest(undefined, this.selection);
@@ -518,8 +522,8 @@ export class KiSelect {
   };
 
   private reconcileRoster(request?: string | null): void {
-    if (this.restoringCommitFocus) {
-      queueMicrotask(this.handleSlotChange);
+    if (this.commitRequests) {
+      this.commitRequests.push(this.handleSlotChange);
       return;
     }
     const slot = this.host.shadowRoot?.querySelector('slot');
@@ -592,18 +596,13 @@ export class KiSelect {
   }
 
   private requestValue(value: string | null | undefined): void {
-    if (this.restoringCommitFocus) {
-      // Keep the committed value visible to its events when focus callbacks
-      // write another value. Any later write supersedes this one.
-      const request = { value };
-      this.focusValueRequest = request;
+    if (this.commitRequests) {
+      this.commitRequests.push(() => { this.requestValue(value); });
+      // Stencil stores the write before calling the watcher. Keep the
+      // committed projection visible throughout both notifications.
       this.projectValue(selectFormValue(this.selectedOption) ?? '');
-      queueMicrotask(() => {
-        if (this.focusValueRequest === request) this.requestValue(request.value);
-      });
       return;
     }
-    this.focusValueRequest = undefined;
     if (this.listboxElement) this.reconcileRoster(value ?? null);
     else this.selection = selectRequest(value, this.selection);
   }
@@ -623,6 +622,10 @@ export class KiSelect {
       !this.listboxElement?.matches(':popover-open')
     )
       return;
+    if (this.commitRequests) {
+      this.commitRequests.push(() => { this.commit(target); });
+      return;
+    }
     // The rendered row can outlive its light-DOM option until slotchange.
     this.reconcileRoster();
     const liveIndex = this.roster.findIndex(({ identity }) => identity === target);
@@ -642,16 +645,19 @@ export class KiSelect {
       this.userInvalid = false;
       this.syncValidity();
     }
-    this.restoringCommitFocus = changed;
+    const requests: (() => void)[] = [];
+    this.commitRequests = requests;
     try {
       this.close();
       this.triggerElement?.focus();
+      if (changed) {
+        this.host.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        this.host.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+      }
     } finally {
-      this.restoringCommitFocus = false;
+      this.commitRequests = undefined;
+      for (const apply of requests) apply();
     }
-    if (!changed) return;
-    this.host.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-    this.host.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
   }
 
   private typeahead(character: string): void {
