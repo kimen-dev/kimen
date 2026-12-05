@@ -809,3 +809,18 @@ test('S6 MCP export belongs to the Chromium target even when Core inherits an op
   assert.deepEqual(browser.include, [spec]);
   assert.ok(discovers(browser, spec));
 });
+
+test('Message keeps the no-hover assertion registered when hover is available', async () => {
+  const source = await readFile(
+    new URL(
+      '../../packages/elements/src/components/ki-message/ki-message.actions.browser.spec.ts',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  assert.match(
+    source,
+    /^it\('keeps both reply toolbars visible on a device without hover'[\s\S]*?markBrowserNotApplicable/mu,
+  );
+  assert.doesNotMatch(source, /^if \(matchMedia\('\(hover: none\)'\)\.matches\)/mu);
+});

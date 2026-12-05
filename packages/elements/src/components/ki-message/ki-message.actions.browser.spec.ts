@@ -65,21 +65,19 @@ async function reply(options = '') {
   return message;
 }
 
-if (matchMedia('(hover: none)').matches) {
-  it('keeps both reply toolbars visible on a device without hover', async (test) => {
-    if (!matchMedia('(hover: none)').matches) {
-      markBrowserNotApplicable(test, 'This light project has a hovering pointer');
-    }
-    await showTranscript(fixture);
+it('keeps both reply toolbars visible on a device without hover', async (test) => {
+  if (!matchMedia('(hover: none)').matches) {
+    markBrowserNotApplicable(test, 'This light project has a hovering pointer');
+  }
+  await showTranscript(fixture);
 
-    await expect
-      .poll(
-        () =>
-          actionsOpacity(fixture, '#earlier') === '1' && actionsOpacity(fixture, '#latest') === '1',
-      )
-      .toBe(true);
-  });
-}
+  await expect
+    .poll(
+      () =>
+        actionsOpacity(fixture, '#earlier') === '1' && actionsOpacity(fixture, '#latest') === '1',
+    )
+    .toBe(true);
+});
 
 it('S3 emits one regenerate request from a slotted icon action', async () => {
   const message = await reply();
