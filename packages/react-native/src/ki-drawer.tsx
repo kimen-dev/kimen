@@ -96,8 +96,8 @@ export function KiDrawer(props: KiDrawerProps) {
             : bottom
               ? [{ translateY: translation }]
               : [{ translateX: translation }],
-          width: !bottom && typeof extent === 'number' ? extent : undefined,
-          maxWidth: !bottom && typeof extent === 'string' ? extent : fullUsableExtent,
+          width: bottom ? undefined : extent,
+          maxWidth: fullUsableExtent,
           flex: bottom ? undefined : 1,
           flexShrink: bottom ? 1 : undefined,
           maxHeight: bottom ? extent : fullUsableExtent,

@@ -191,7 +191,7 @@ to measure and clamp to the resulting content area.
 | S7 | Adapted | Use a native modal for isolation and restore screen-reader focus to the explicit opener. Android Back and Escape use the close guard. iOS uses the close action and VoiceOver escape. Hardware focus return remains platform-owned and is checked on device. |
 | S8 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S9 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
-| S10 | Adapted | Override the native theme or pass a supported dp, px, rem or percentage length. A bottom drawer applies the cap on the block axis. |
+| S10 | Adapted | Override the native theme or pass a supported dp, px, rem or percentage length. Side drawers use the requested width. A bottom drawer applies the cap on the block axis. Percentages use the inset content box. |
 | S11 | Adapted | Keep the reduced-motion surface at its final position. |
 | S12 | Not applicable | Browser forced colors do not apply. Native high contrast uses the shared theme. |
 | S13 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |

@@ -418,7 +418,7 @@ if (probe) {
   );
 
   it.each(['bottom', 'start', 'end'] as const)(
-    'S9 caps a %s percentage drawer without stretching short content across rotation',
+    'S9 matches the web sizing rule for a %s percentage drawer across rotation',
     async (placement) => {
       jest.replaceProperty(Platform, 'OS', 'ios');
       jest.replaceProperty(I18nManager, 'isRTL', false);
@@ -451,10 +451,12 @@ if (probe) {
           ]);
           if (!frame) throw new Error('Yoga did not report the drawer bounds');
           if (placement === 'bottom') {
+            // ki-drawer.css placement="bottom" uses max-block-size with auto block-size.
             expect(frame.height).toBe(Math.min(intrinsic, usableHeight / 2));
             expect(frame.y + frame.height).toBe(height - insets.bottom);
           } else {
-            expect(frame.width).toBe(Math.min(intrinsic, usableWidth / 2));
+            // ki-drawer.css [part="dialog"] uses inline-size: min(size, 100%).
+            expect(frame.width).toBe(usableWidth / 2);
             expect(frame.x).toBe(
               placement === 'start' ? insets.start : width - insets.end - frame.width,
             );
