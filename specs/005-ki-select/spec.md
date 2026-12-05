@@ -470,6 +470,14 @@ Feature: Select
 
 ### Functional Requirements
 
+- **Native form oracle**: The delivery tests compare each observed value, selected
+  option, validity state, message and form entry with a native `<select>`.
+  For the declared omission behavior (S24, S34), Kimen shows its placeholder
+  and contributes no entry until a choice resolves. The native control may
+  choose its first enabled option. The tests adapt Kimen’s declarative
+  `custom-error` to the native custom validity API and preserve the imperative
+  error when reset withdraws that declaration (036 FR-003).
+
 - **FR-001**: The select MUST render a trigger plus a popup list built from
   its `ki-option` children, hold at most one selection at a time, and stay
   closed until deliberately opened. Multiselect, typeahead search box and
