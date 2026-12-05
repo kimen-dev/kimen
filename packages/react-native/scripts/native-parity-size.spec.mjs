@@ -30,6 +30,12 @@ it.each(Object.entries(main))('measures %s against the main cap', (entry, cap) =
       expect(name).toBeTruthy();
       expect(minifiedBytes).toBeGreaterThan(0);
     }
+  }
+  if (details?.train) {
+    const { mergedCap, bundled, pinned } = details.train;
+    const measured = Math.max(bundled, pinned);
+    expect(budgets[entry]).toBe(measured > mergedCap ? measured + 64 : mergedCap);
+  } else if (details?.measured !== undefined) {
     expect(budgets[entry]).toBe(details.measured + 64);
   } else {
     expect(budgets[entry]).toBeLessThanOrEqual(cap);

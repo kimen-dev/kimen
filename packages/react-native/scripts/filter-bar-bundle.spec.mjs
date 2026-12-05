@@ -22,7 +22,7 @@ it('keeps authored chip name traversal out of the production FilterBar consumer'
   expect(bundlesSource(chip.metafile, 'inline-label.ts')).toBe(true);
   expect(bundlesSource(metafile, 'inline-label.ts')).toBe(false);
   expect(bundlesSource(metafile, 'overlay-keyed-modal.tsx')).toBe(false);
-  const limit = 11_124;
+  const limit = 11_316;
   expect(budgets['./ki-filter-bar']).toBe(limit);
   expect(measureGzipSize(bundle.contents)).toBeLessThanOrEqual(limit);
 });

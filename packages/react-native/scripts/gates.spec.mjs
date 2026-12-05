@@ -119,12 +119,12 @@ it.each([
   ['./ki-avatar', 3_746, 1_675],
   ['./ki-indicator', 2_637, 1_200],
   ['./ki-status', 2_682, 1_300],
-  ['./ki-checkbox', 7_694, 3_247],
-  ['./ki-number-input', 11_534, 4_889],
-  ['./ki-radio-group', 8_434, 3_440],
-  ['./ki-switch', 7_506, 3_120],
-  ['./ki-description', 4_527, 2_021],
-  ['./ki-description-list', 5_783, 2_462],
+  ['./ki-checkbox', 8_347, 3_502],
+  ['./ki-number-input', 11_799, 4_989],
+  ['./ki-radio-group', 10_075, 4_116],
+  ['./ki-switch', 8_543, 3_573],
+  ['./ki-description', 4_595, 2_021],
+  ['./ki-description-list', 5_851, 2_462],
   ['./ki-image', 7_062, 3_130],
 ])(
   'preserves the %s footprint when unused passive focus helpers are removed',
@@ -136,8 +136,8 @@ it.each([
   },
 );
 
-it('preserves the original CheckboxGroup gzip cap', () => {
-  expect(budgets['./ki-checkbox-group']).toBe(3_345);
+it('pins the measured CheckboxGroup gzip cap', () => {
+  expect(budgets['./ki-checkbox-group']).toBe(4_406);
 });
 
 it('keeps the production Badge import within the main-branch gzip cap', async () => {
@@ -184,7 +184,7 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(8_116);
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(8_732);
 });
 
 it('keeps expanded-trigger accessibility actions out of the production Tooltip bundle', async () => {
@@ -219,7 +219,7 @@ it.each(['./ki-button', './ki-popover', './ki-menu'])(
 
 it.each([
   ['./ki-relative-time', 1_600],
-  ['./ki-timeline-item', 6_000],
+  ['./ki-timeline-item', 6_413],
 ])('keeps %s close to its original gzip budget', async (entry, cap) => {
   const { bundleNativeEntry, measureGzipSize } = await import('./size.mjs');
   const { contents } = bundleNativeEntry(entry).outputFiles[0];

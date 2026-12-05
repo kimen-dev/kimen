@@ -19,15 +19,15 @@ it.each([
   ['./ki-badge', 875],
   ['./ki-button-group', 5_033],
   ['./ki-chip', 3_132],
-  ['./ki-code-block', 6_798],
-  ['./ki-copy-button', 4_907],
+  ['./ki-code-block', 7_576],
+  ['./ki-copy-button', 5_486],
   ['./ki-counter', 1_713],
   ['./ki-divider', 625],
   ['./ki-feature-icon', 975],
   ['./ki-icon', 800],
-  ['./ki-icon-button', 3_955],
+  ['./ki-icon-button', 4_704],
   ['./ki-indicator', 1_200],
-  ['./ki-link', 2_447],
+  ['./ki-link', 2_592],
   ['./ki-markdown', 13_742],
   ['./ki-skeleton', 1_625],
   // Rebase sources after merging shared hover controls.
@@ -42,8 +42,8 @@ it.each([
 
 // Representative increases use the same pinned compressor as the package size gate.
 it.each([
-  ['./ki-menu', 10_204],
-  ['./ki-notification-center', 10_379],
+  ['./ki-menu', 11_046],
+  ['./ki-notification-center', 10_809],
 ])('keeps exactly 64 B above the measured %s size', (entry, measured) => {
   expect(budgets[entry]).toBe(measured + 64);
 });

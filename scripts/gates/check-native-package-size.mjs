@@ -7,9 +7,9 @@ import { gunzipSync } from 'node:zlib';
 import { nativeThemeExports } from '../../packages/react-native/scripts/tokens/theme-entries.mjs';
 import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 
-// The merged package with deferred IDNA measures 950,457 B with pinned gzip
-// and 4,192,701 B unpacked. Keep 460 B and 1,024 B of headroom, respectively.
-const limits = { size: 950_917, unpackedSize: 4_193_725 };
+// Train 2 adds published dynamic themes, GenUI entries, and the deferred IDNA
+// data. The measured archive is 1_035_563 B gzip and 4_535_104 B unpacked.
+const limits = { size: 1_035_627, unpackedSize: 4_535_168 };
 const directory = mkdtempSync(join(tmpdir(), 'kimen-native-package-size-'));
 let pack;
 let size;

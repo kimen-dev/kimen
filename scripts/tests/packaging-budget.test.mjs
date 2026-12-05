@@ -640,8 +640,8 @@ test('Number Input Brotli caps reject the audited regression with the SSR runtim
 
 test('calendar and form consumer caps reserve 64 bytes above their reviewed Brotli measurements', async () => {
   const measurements = {
-    'ki-calendar': [25_473, 34_711],
-    'ki-date-picker': [14_319, 20_848 + SSR_CLIENT_BROTLI_ALLOWANCE],
+    'ki-calendar': [25_473, 30_985],
+    'ki-date-picker': [10_646, 17_131 + SSR_CLIENT_BROTLI_ALLOWANCE],
     'ki-form': [45_041, 54_289],
     'ki-wizard': [45_744, 55_065],
   };

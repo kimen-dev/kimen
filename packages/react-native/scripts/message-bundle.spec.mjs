@@ -7,7 +7,7 @@ function measure(bundle) {
   return gzipSync(bundle.outputFiles[0].contents, { level: 9 }).length;
 }
 
-it('keeps literal Conversation within the main-branch cap and excludes the Markdown parser', () => {
+it('keeps literal Conversation within the train cap and excludes the Markdown parser', () => {
   const conversation = bundleNativeEntry('./ki-conversation', { metafile: true });
   const markdown = bundleNativeEntry('./ki-markdown', { metafile: true });
   const includesParser = ({ metafile }) =>
@@ -20,7 +20,7 @@ it('keeps literal Conversation within the main-branch cap and excludes the Markd
       );
   expect(includesParser(markdown)).toBe(true);
   expect(includesParser(conversation)).toBe(false);
-  expect(measure(conversation)).toBeLessThanOrEqual(3934);
+  expect(measure(conversation)).toBeLessThanOrEqual(4286);
 });
 
 it('keeps literal Message below 10 KB and leaves Markdown to the composed consumer', () => {

@@ -1257,6 +1257,16 @@ const CONSUMER_MCP_APPS_ROUND_THREE_SHARED_DELTAS = {
   mcpServer: { raw: 703 },
 };
 
+// The combined Catalog validator, SSR controls and consumer live-update renderer
+// exceed these derived caps with bundled zlib. Each raised cap leaves 64 B.
+const TRAIN2_SHARED_DELTAS = {
+  mcpApps: { gzip: 347 },
+  mcpAppsData: { raw: 651, gzip: 278 },
+  mcpAppsForm: { gzip: 93, brotli: 606 },
+  mcpServer: { gzip: 550, brotli: 691 },
+  genuiHost: { raw: 103, gzip: 73, brotli: 84 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1387,6 +1397,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_RESET_SEQUENCE_SHARED_DELTAS,
     SELECT_NATIVE_ORACLE_SHARED_DELTAS,
     TEXTAREA_TRAIN_MERGE_SHARED_DELTAS,
+    TRAIN2_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
