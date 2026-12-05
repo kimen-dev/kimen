@@ -9,8 +9,6 @@ import {
   Watch,
   h,
 } from '@stencil/core';
-import '../../../icons/minus.js';
-import '../../../icons/plus.js';
 import {
   FieldMessage,
   fieldDescribedBy,
@@ -19,6 +17,7 @@ import {
   fieldValidationMessage,
 } from '../../utils/field-message';
 import { submitImplicitly } from '../../utils/implicit-submit';
+import { decreaseGlyph, increaseGlyph } from './ki-number-input.glyphs';
 import {
   clampNumber,
   createNumberCodec,
@@ -28,6 +27,14 @@ import {
   readNumberFormat,
   stepNumber,
 } from './ki-number-input.numeric';
+
+const stepperGlyphStyle = {
+  display: 'block',
+  'inline-size': 'var(--ki-icon-size-sm)',
+  'block-size': 'var(--ki-icon-size-sm)',
+  'stroke-width': 'var(--ki-icon-stroke-width)',
+  fill: 'var(--_ki-icon-fill, none)',
+};
 
 /**
  * A form field for a numeric quantity with optional stepper buttons, bounds,
@@ -119,13 +126,14 @@ export class KiNumberInput {
    * @attributeType string
    */
   @Prop() get format(): Intl.NumberFormatOptions | undefined {
-    return this.formatOptions;
+    return this.#formatOptions;
   }
 
   set format(value: Intl.NumberFormatOptions | string | null | undefined) {
     // The shared direct-elements runtime can deliver raw attribute text to
     // the setter. The lazy runtime uses the deserializer below.
-    this.formatOptions = typeof value === 'string' ? readNumberFormat(value) : (value ?? undefined);
+    this.#formatOptions =
+      typeof value === 'string' ? readNumberFormat(value) : (value ?? undefined);
   }
 
   /** Stepper's accessible name. The field label replaces {label}. */
@@ -149,15 +157,15 @@ export class KiNumberInput {
   @State() private showError = false;
   @State() private message = '';
 
-  private input: HTMLInputElement | undefined;
-  private editing = false;
-  private editorPointerFocus = false;
+  #input: HTMLInputElement | undefined;
+  #editing = false;
+  #editorPointerFocus = false;
   // Whether the person's edit or a form reset withdrew `custom-error`.
-  private customErrorWithdrawn = false;
-  private committedValue: number | undefined;
-  private localUpdate = false;
-  private formatOptions: Intl.NumberFormatOptions | undefined;
-  private formatState?: {
+  #customErrorWithdrawn = false;
+  #committedValue: number | undefined;
+  #localUpdate = false;
+  #formatOptions: Intl.NumberFormatOptions | undefined;
+  #formatState?: {
     locale: string | undefined;
     options: Intl.NumberFormatOptions | undefined;
     codec: ReturnType<typeof createNumberCodec>;
@@ -174,7 +182,7 @@ export class KiNumberInput {
   }
 
   componentWillLoad(): void {
-    this.resetEditingValue();
+    this.#resetEditingValue();
   }
 
   componentDidLoad(): void {
@@ -183,20 +191,20 @@ export class KiNumberInput {
 
   componentDidRender(): void {
     // The native editor owns its text and selection while focused.
-    if (!this.editing) this.syncEditor();
+    if (!this.#editing) this.syncEditor();
   }
 
   @Watch('value')
   protected valueChanged(): void {
-    if (this.localUpdate) return;
-    this.resetEditingValue();
+    if (this.#localUpdate) return;
+    this.#resetEditingValue();
     this.syncEditor();
     this.syncForm();
   }
 
-  private resetEditingValue(): void {
-    this.committedValue = finiteNumber(this.value);
-    if (this.value !== this.committedValue) this.setValue(this.committedValue);
+  #resetEditingValue(): void {
+    this.#committedValue = finiteNumber(this.value);
+    if (this.value !== this.#committedValue) this.#setValue(this.#committedValue);
     this.draft = undefined;
     this.adjustment = '';
   }
@@ -224,7 +232,7 @@ export class KiNumberInput {
 
   @Watch('customError')
   protected customErrorChanged(): void {
-    this.customErrorWithdrawn = false;
+    this.#customErrorWithdrawn = false;
     this.syncForm();
   }
 
@@ -235,10 +243,10 @@ export class KiNumberInput {
   @Watch('errorText')
   @Watch('invalidNumberMessage')
   protected syncForm(): void {
-    const input = this.input;
+    const input = this.#input;
     if (input) {
       input.required = this.required;
-      input.disabled = this.effectiveDisabled;
+      input.disabled = this.#effectiveDisabled;
     }
     const value = finiteNumber(this.value);
     const [min, max] = numberBounds(this.min, this.max);
@@ -247,10 +255,10 @@ export class KiNumberInput {
     const rangeOverflow = value !== undefined && max !== undefined && value > max;
     const outsideRange = rangeUnderflow || rangeOverflow;
     const valueMissing = this.required && value === undefined && !badInput;
-    const customError = this.customErrorWithdrawn ? '' : fieldText(this.customError);
+    const customError = this.#customErrorWithdrawn ? '' : fieldText(this.customError);
     const hasCustomError = customError !== '';
     const invalid = badInput || outsideRange || valueMissing || hasCustomError;
-    const disabled = this.effectiveDisabled;
+    const disabled = this.#effectiveDisabled;
     this.internals.setFormValue(disabled || badInput || outsideRange ? null : String(value ?? ''));
     if (disabled || !invalid) {
       this.internals.setValidity({});
@@ -275,9 +283,9 @@ export class KiNumberInput {
   }
 
   formResetCallback(): void {
-    this.customErrorWithdrawn = true;
-    this.setValue(readNumberAttribute(this.host.getAttribute('value')));
-    this.resetEditingValue();
+    this.#customErrorWithdrawn = true;
+    this.#setValue(readNumberAttribute(this.host.getAttribute('value')));
+    this.#resetEditingValue();
     this.showError = false;
     this.syncEditor();
     this.syncForm();
@@ -293,11 +301,11 @@ export class KiNumberInput {
     this.showError = true;
   }
 
-  private get effectiveDisabled(): boolean {
+  get #effectiveDisabled(): boolean {
     return this.disabled || this.formDisabled;
   }
 
-  private get codec() {
+  get #codec() {
     // `lang` can be inherited through the host of a containing shadow root.
     let scope: Element | null = this.host;
     let locale: string | undefined;
@@ -312,61 +320,61 @@ export class KiNumberInput {
     }
     const options = this.format;
     if (
-      !this.formatState ||
-      this.formatState.locale !== locale ||
-      this.formatState.options !== options
+      !this.#formatState ||
+      this.#formatState.locale !== locale ||
+      this.#formatState.options !== options
     ) {
-      this.formatState = {
+      this.#formatState = {
         locale,
         options,
         codec: createNumberCodec(locale, options),
       };
     }
-    return this.formatState.codec;
+    return this.#formatState.codec;
   }
 
-  private get editorText(): string {
+  get #editorText(): string {
     if (this.draft !== undefined) return this.draft;
     const value = finiteNumber(this.value);
     if (value === undefined) return '';
-    return this.editing ? this.codec.edit(value) : this.codec.display(value);
+    return this.#editing ? this.#codec.edit(value) : this.#codec.display(value);
   }
 
   @Watch('format')
   protected syncEditor(): void {
-    const input = this.input;
+    const input = this.#input;
     if (!input) return;
-    const text = this.editorText;
+    const text = this.#editorText;
     if (input.value !== text) input.value = text;
   }
 
-  private setValue(value: number | undefined): void {
-    this.localUpdate = true;
+  #setValue(value: number | undefined): void {
+    this.#localUpdate = true;
     this.value = value;
-    this.localUpdate = false;
+    this.#localUpdate = false;
   }
 
-  private emit(type: 'input' | 'change'): void {
+  #emit(type: 'input' | 'change'): void {
     this.host.dispatchEvent(new Event(type, { bubbles: true, composed: true }));
   }
 
-  private readonly markEditorPointerFocus = (): void => {
-    this.editorPointerFocus = true;
+  #markEditorPointerFocus = (): void => {
+    this.#editorPointerFocus = true;
   };
 
-  private readonly clearEditorPointerFocus = (): void => {
-    this.editorPointerFocus = false;
+  #clearEditorPointerFocus = (): void => {
+    this.#editorPointerFocus = false;
   };
 
-  private readonly handleFocus = (event: FocusEvent): void => {
+  #handleFocus = (event: FocusEvent): void => {
     const input = event.currentTarget as HTMLInputElement;
     const { value, selectionStart, selectionEnd, selectionDirection } = input;
     const hadFullSelection =
       value.length > 0 && selectionStart === 0 && selectionEnd === value.length;
-    const selectAll = hadFullSelection || !this.editorPointerFocus;
-    this.editorPointerFocus = false;
+    const selectAll = hadFullSelection || !this.#editorPointerFocus;
+    this.#editorPointerFocus = false;
 
-    this.editing = true;
+    this.#editing = true;
     this.syncEditor();
     if (selectAll && input.value.length > 0) {
       input.setSelectionRange(
@@ -377,72 +385,72 @@ export class KiNumberInput {
     }
   };
 
-  private readonly handleBlur = (): void => {
-    this.editing = false;
-    if (!this.effectiveDisabled) this.commit();
+  #handleBlur = (): void => {
+    this.#editing = false;
+    if (!this.#effectiveDisabled) this.#commit();
   };
 
-  private readonly handleInput = (event: Event): void => {
-    if (this.effectiveDisabled) return;
-    this.customErrorWithdrawn = true;
+  #handleInput = (event: Event): void => {
+    if (this.#effectiveDisabled) return;
+    this.#customErrorWithdrawn = true;
     this.draft = (event.target as HTMLInputElement).value;
     this.adjustment = '';
-    this.setValue(this.codec.parse(this.draft));
+    this.#setValue(this.#codec.parse(this.draft));
     this.syncForm();
   };
 
-  private commit(): void {
+  #commit(): void {
     const value = finiteNumber(this.value);
     const [min, max] = numberBounds(this.min, this.max);
     const clamped = clampNumber(value, min, max);
     const adjusted = value !== clamped;
     if (clamped !== undefined && adjusted) {
       const template = min === clamped ? this.minimumMessage : this.maximumMessage;
-      this.adjustment = template.replaceAll('{value}', () => this.codec.display(clamped));
-      this.setValue(clamped);
+      this.adjustment = template.replaceAll('{value}', () => this.#codec.display(clamped));
+      this.#setValue(clamped);
     }
     if (clamped !== undefined || !this.draft?.trim()) this.draft = undefined;
     this.syncEditor();
     this.syncForm();
     this.showError = this.message !== '';
-    if (adjusted) this.emit('input');
-    if (clamped !== this.committedValue) {
-      this.committedValue = clamped;
-      this.emit('change');
+    if (adjusted) this.#emit('input');
+    if (clamped !== this.#committedValue) {
+      this.#committedValue = clamped;
+      this.#emit('change');
     }
   }
 
-  private applyStep(next: number): void {
-    if (this.effectiveDisabled || next === this.value) return;
-    this.customErrorWithdrawn = true;
+  #applyStep(next: number): void {
+    if (this.#effectiveDisabled || next === this.value) return;
+    this.#customErrorWithdrawn = true;
     this.draft = undefined;
     this.adjustment = '';
-    this.setValue(next);
-    this.committedValue = next;
+    this.#setValue(next);
+    this.#committedValue = next;
     this.syncEditor();
     this.syncForm();
-    this.emit('input');
-    this.emit('change');
+    this.#emit('input');
+    this.#emit('change');
   }
 
-  private move(steps: number): void {
-    this.applyStep(stepNumber(finiteNumber(this.value), this.step, steps, this.min, this.max));
+  #move(steps: number): void {
+    this.#applyStep(stepNumber(finiteNumber(this.value), this.step, steps, this.min, this.max));
   }
 
-  private readonly decrease = (): void => {
-    this.move(-1);
+  #decrease = (): void => {
+    this.#move(-1);
   };
-  private readonly increase = (): void => {
-    this.move(1);
-  };
-
-  private readonly keepEditorFocus = (event: MouseEvent): void => {
-    if (this.editing) event.preventDefault();
+  #increase = (): void => {
+    this.#move(1);
   };
 
-  private readonly handleKeyDown = (event: KeyboardEvent): void => {
+  #keepEditorFocus = (event: MouseEvent): void => {
+    if (this.#editing) event.preventDefault();
+  };
+
+  #handleKeyDown = (event: KeyboardEvent): void => {
     if (
-      this.effectiveDisabled ||
+      this.#effectiveDisabled ||
       event.defaultPrevented ||
       event.isComposing ||
       event.ctrlKey ||
@@ -455,32 +463,33 @@ export class KiNumberInput {
       case 'ArrowUp':
       case 'ArrowDown':
         event.preventDefault();
-        this.move((event.key === 'ArrowUp' ? 1 : -1) * (event.shiftKey ? 10 : 1));
+        this.#move((event.key === 'ArrowUp' ? 1 : -1) * (event.shiftKey ? 10 : 1));
         break;
       case 'PageUp':
       case 'PageDown':
         event.preventDefault();
-        this.move(event.key === 'PageUp' ? 10 : -10);
+        this.#move(event.key === 'PageUp' ? 10 : -10);
         break;
       case 'Home':
       case 'End': {
         const limit = event.key === 'Home' ? min : max;
         if (limit !== undefined && !event.shiftKey) {
           event.preventDefault();
-          this.applyStep(limit);
+          this.#applyStep(limit);
         }
         break;
       }
       case 'Enter':
         if (!event.shiftKey) {
-          this.commit();
+          this.#commit();
           submitImplicitly(this.internals.form, event);
         }
         break;
     }
   };
 
-  private renderStepper(increase: boolean, disabled: boolean) {
+  #renderStepper(increase: boolean, disabled: boolean) {
+    const glyph = increase ? increaseGlyph : decreaseGlyph;
     const template = increase ? this.increaseLabel : this.decreaseLabel;
     const accessibleName = template.replaceAll('{label}', () => fieldText(this.label)).trim();
     return (
@@ -492,21 +501,32 @@ export class KiNumberInput {
         aria-label={accessibleName}
         aria-controls="input"
         disabled={disabled}
-        onMouseDown={this.keepEditorFocus}
-        onClick={increase ? this.increase : this.decrease}
+        onMouseDown={this.#keepEditorFocus}
+        onClick={increase ? this.#increase : this.#decrease}
       >
-        <ki-icon name={increase ? 'plus' : 'minus'} size="sm" />
+        <svg
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+          style={stepperGlyphStyle}
+          ref={(svg) => {
+            if (svg) svg.innerHTML = glyph;
+          }}
+        />
       </button>
     );
   }
 
   render() {
     const unit = fieldText(this.unit);
-    const disabled = this.effectiveDisabled;
+    const disabled = this.#effectiveDisabled;
     const value = finiteNumber(this.value);
     const [min, max] = numberBounds(this.min, this.max);
     const numericValue = value === clampNumber(value, min, max) ? value : undefined;
-    const displayValue = numericValue === undefined ? undefined : this.codec.display(numericValue);
+    const displayValue = numericValue === undefined ? undefined : this.#codec.display(numericValue);
     const messages = { help: fieldText(this.helpText), error: this.showError ? this.message : '' };
     const description = [unit && 'unit', fieldDescribedBy(messages), this.adjustment && 'status']
       .filter(Boolean)
@@ -519,13 +539,13 @@ export class KiNumberInput {
         </label>
         <div part="field" class={{ stepped: this.steppers }}>
           {this.steppers &&
-            this.renderStepper(
+            this.#renderStepper(
               false,
               disabled || (min !== undefined && value !== undefined && value <= min),
             )}
           <input
             ref={(input) => {
-              this.input = input;
+              this.#input = input;
             }}
             part="input"
             id="input"
@@ -545,13 +565,13 @@ export class KiNumberInput {
             }
             aria-describedby={description || undefined}
             aria-invalid={fieldInvalid(messages)}
-            onMouseDown={this.markEditorPointerFocus}
-            onMouseUp={this.clearEditorPointerFocus}
-            onMouseLeave={this.clearEditorPointerFocus}
-            onFocus={this.handleFocus}
-            onBlur={this.handleBlur}
-            onInput={this.handleInput}
-            onKeyDown={this.handleKeyDown}
+            onMouseDown={this.#markEditorPointerFocus}
+            onMouseUp={this.#clearEditorPointerFocus}
+            onMouseLeave={this.#clearEditorPointerFocus}
+            onFocus={this.#handleFocus}
+            onBlur={this.#handleBlur}
+            onInput={this.#handleInput}
+            onKeyDown={this.#handleKeyDown}
           />
           {unit && (
             <span part="unit" id="unit">
@@ -559,7 +579,7 @@ export class KiNumberInput {
             </span>
           )}
           {this.steppers &&
-            this.renderStepper(
+            this.#renderStepper(
               true,
               disabled || (max !== undefined && value !== undefined && value >= max),
             )}

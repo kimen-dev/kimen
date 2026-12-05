@@ -878,14 +878,24 @@ describe('ki-input in a real browser', () => {
     },
   );
 
-  it.each([true, false])(
-    'S8 Enter respects a sole Kimen submit action (disabled: %s)',
-    async (disabled) => {
+  it.each([
+    { disabled: true, source: 'text' },
+    { disabled: false, source: 'text' },
+    { disabled: true, source: 'number' },
+    { disabled: false, source: 'number' },
+  ])(
+    'S8 Enter from $source respects a sole Kimen submit action (disabled: $disabled)',
+    async ({ disabled, source }) => {
       cleanup();
       const form = document.createElement('form');
       form.innerHTML = `<ki-button type="submit" name="action" value="save" ${disabled ? 'disabled' : ''}>Save</ki-button>`;
       document.body.append(form);
-      const input = requireInput(await mount({ label: 'Email', name: 'email' }, form));
+      if (source === 'number') {
+        form.insertAdjacentHTML('beforeend', '<ki-number-input label="Amount"></ki-number-input>');
+        await page.getByRole('spinbutton', { name: 'Amount' }).click();
+      } else {
+        requireInput(await mount({ label: 'Email', name: 'email' }, form)).focus();
+      }
       const button = form.querySelector('ki-button');
       if (!button) throw new Error('Missing Kimen submit action');
       await expect.poll(() => button.shadowRoot?.querySelector('button')?.disabled).toBe(disabled);
@@ -897,7 +907,6 @@ describe('ki-input in a real browser', () => {
         submissions.push(new FormData(form, event.submitter).get('action'));
       });
 
-      input.focus();
       await userEvent.keyboard('{Enter}');
 
       expect(clicks).toHaveLength(disabled ? 0 : 1);

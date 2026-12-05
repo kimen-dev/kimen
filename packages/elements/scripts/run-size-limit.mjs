@@ -55,10 +55,8 @@ export function renderCompositeEntry(group, projectRoot) {
 export const MARGINAL_CEILING = 8_700;
 export const WORST_CASE_CEILING = 12_199;
 
-// Retain the audited formatter allowances. Shared implicit submission brings
-// the merged Number Input bundles to 6,180 and 12,523 B Brotli. Budget each
-// measured overrun plus 64 B.
-export const NUMBER_INPUT_ENTRY_CEILINGS = { marginal: 5_825 + 419, worstCase: 12_182 + 405 };
+// Both ceilings must reject the audited Number Input regression.
+export const NUMBER_INPUT_ENTRY_CEILINGS = { marginal: 5_825, worstCase: 12_182 };
 const entryCeilings = { 'ki-number-input': NUMBER_INPUT_ENTRY_CEILINGS };
 
 /**

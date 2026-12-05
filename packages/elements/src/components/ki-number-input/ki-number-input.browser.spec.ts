@@ -284,10 +284,15 @@ it('S9 disables the field and excludes it from FormData through a fieldset', asy
 it('S10 paints steppers with the consumer-specified background', async () => {
   const host = mount();
   host.style.setProperty('--ki-number-input-stepper-bg', 'rgb(234, 240, 253)');
+  host.style.setProperty('--ki-icon-size-sm', '20px');
   const increase = page.getByRole('button', { name: 'Increase Seats' });
   await expect.element(increase).toBeVisible();
 
   expect(getComputedStyle(increase.element()).backgroundColor).toBe('rgb(234, 240, 253)');
+  const glyph = increase.element().querySelector('svg');
+  if (!glyph) throw new Error('Missing stepper glyph');
+  expect(getComputedStyle(glyph).inlineSize).toBe('20px');
+  expect(glyph.getAttribute('aria-hidden')).toBe('true');
 });
 
 it('S11 places steppers and unit in RTL reading order', async () => {
