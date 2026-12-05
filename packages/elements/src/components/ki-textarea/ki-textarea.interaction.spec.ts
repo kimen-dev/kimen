@@ -1,7 +1,7 @@
 // @spec:112-input-variants
 // @spec:004-ki-textarea
 // @spec:156-field-custom-error
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { KiTextarea } from './ki-textarea';
 
 vi.mock('@stencil/core', () => ({
@@ -17,11 +17,15 @@ vi.mock('@stencil/core', () => ({
 
 const trustedEvent = { isTrusted: true };
 
+afterEach(() => vi.unstubAllGlobals());
+
 function textareaFixture() {
   const field = new KiTextarea();
   const handlers = field as unknown as {
     handleInput(event: InputEvent): void;
     handleBlur(event: Pick<FocusEvent, 'isTrusted'>): void;
+    connectedCallback(): void;
+    disconnectedCallback(): void;
     valueChanged(): void;
     validityChanged(): void;
     customErrorChanged(): void;
@@ -345,4 +349,46 @@ it('S5 keeps an explicit maximum message verbatim in a Spanish form', () => {
       control,
     );
   }
+});
+
+it('S5 refreshes an existing length error when the nearest language changes', () => {
+  const { field, handlers, host, control, internals } = textareaFixture();
+  const activeObservers = new Map<object, () => void>();
+  const ancestor = { hasAttribute: () => true };
+  let language = 'en';
+  Reflect.set(host, 'hasAttribute', () => false);
+  Reflect.set(host, 'parentElement', ancestor);
+  host.matches.mockImplementation((selector) => selector === `:lang(${language})`);
+  vi.stubGlobal(
+    'MutationObserver',
+    class {
+      constructor(private readonly callback: () => void) {}
+      observe(element: object): void {
+        activeObservers.set(element, this.callback);
+      }
+      disconnect(): void {
+        activeObservers.clear();
+      }
+    },
+  );
+  handlers.connectedCallback();
+  field.maxlength = 3;
+  field.value = 'ABCD';
+  handlers.valueChanged();
+  expect(internals.setValidity).toHaveBeenLastCalledWith(
+    expect.objectContaining({ tooLong: true }),
+    'Shorten the text to fit the character limit.',
+    control,
+  );
+
+  language = 'es';
+  activeObservers.get(ancestor)?.();
+
+  expect(internals.setValidity).toHaveBeenLastCalledWith(
+    expect.objectContaining({ tooLong: true }),
+    'Acorta el texto para ajustarte al límite de caracteres.',
+    control,
+  );
+  handlers.disconnectedCallback();
+  expect(activeObservers.size).toBe(0);
 });

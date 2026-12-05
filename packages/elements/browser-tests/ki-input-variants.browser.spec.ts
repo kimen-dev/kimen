@@ -1066,6 +1066,36 @@ it('S10 lets the user shorten an assigned over-limit draft in hard mode', async 
   expect(host.validity.tooLong).toBe(true);
 });
 
+it('S5 refreshes the visible length error when an inherited or local language changes', async () => {
+  const english = 'Shorten the text to fit the character limit.';
+  const spanish = 'Acorta el texto para ajustarte al límite de caracteres.';
+  const fixture = await mount(`
+    <section lang="en"><form>
+      <ki-textarea label="Code" maxlength="3" value="ABCD" name="code"></ki-textarea>
+    </form></section>
+  `);
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  const form = fixture.querySelector('form');
+  if (!host || !form) throw new Error('Missing textarea form');
+  const textbox = page.getByRole('textbox', { name: 'Code' });
+  await expect.element(textbox).toBeVisible();
+  form.requestSubmit();
+  await expect.element(textbox).toHaveAccessibleDescription(english);
+
+  form.lang = 'es-MX';
+  await expect.poll(() => host.validationMessage).toBe(spanish);
+  await expect.element(textbox).toHaveAccessibleDescription(spanish);
+
+  host.lang = 'en';
+  await expect.poll(() => host.validationMessage).toBe(english);
+  await expect.element(textbox).toHaveAccessibleDescription(english);
+
+  host.removeAttribute('lang');
+  await expect.element(textbox).toHaveAccessibleDescription(spanish);
+  expect(host.validationMessage).toBe(spanish);
+  expect(new FormData(form).get('code')).toBe('ABCD');
+});
+
 it('S5 uses an explicit maximum error verbatim when it matches the English default', async () => {
   const english = 'Shorten the text to fit the character limit.';
   const spanish = 'Acorta el texto para ajustarte al límite de caracteres.';

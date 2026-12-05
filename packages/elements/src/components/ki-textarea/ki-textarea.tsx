@@ -322,6 +322,7 @@ export class KiTextarea {
 
   private controlId = `ki-textarea-${Math.random().toString(36).slice(2)}`;
   private textarea: HTMLTextAreaElement | undefined;
+  private languageObserver?: MutationObserver;
   private text = '';
   private updatingFromInput = false;
   private commitBaseline = '';
@@ -438,6 +439,29 @@ export class KiTextarea {
   setCustomValidity(message: string): void {
     this.customValidity = message;
     this.syncValidity();
+  }
+
+  private connectedCallback(): void {
+    if (typeof MutationObserver === 'undefined') return;
+    const refresh = (): void => {
+      observer.disconnect();
+      // Observe the inheritance chain up to the nearest explicit language.
+      // An intermediate element can start supplying its own language later.
+      for (let element: Element | null = this.host; element; ) {
+        observer.observe(element, { attributes: true, attributeFilter: ['lang'] });
+        if (element.hasAttribute('lang')) break;
+        const parent: ParentNode | null = element.parentNode;
+        element = element.parentElement ?? (parent instanceof ShadowRoot ? parent.host : null);
+      }
+      this.syncValidity();
+    };
+    const observer = new MutationObserver(refresh);
+    this.languageObserver = observer;
+    refresh();
+  }
+
+  private disconnectedCallback(): void {
+    this.languageObserver?.disconnect();
   }
 
   componentDidLoad(): void {
