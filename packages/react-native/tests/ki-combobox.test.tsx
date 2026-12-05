@@ -302,6 +302,18 @@ it('S3 S7 S9 S17 provides separately named touch-sized removal for free values',
   expect(change).toHaveBeenLastCalledWith({ value: [] });
 });
 
+it('S7 S9 keeps replacement characters literal in a chip removal name', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiCombobox label="Company" multiple value={['invoice']} onChange={change}>
+      <KiOption value="invoice">{'Invoice $&'}</KiOption>
+    </KiCombobox>,
+    { groups },
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove Invoice $&' }));
+  expect(change.mock.calls).toEqual([[{ value: [] }]]);
+});
+
 it('S4 S13 S14 S15 S16 loading replaces options and follows themed RTL surfaces', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const component = (loading: boolean) => (

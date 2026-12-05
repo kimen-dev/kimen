@@ -263,7 +263,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
               disabled={options.disabled}
               removeAriaLabel={options.removeLabel.replaceAll(
                 '{label}',
-                labelFor(value).name ?? '',
+                () => labelFor(value).name ?? '',
               )}
               onKiRemove={() => {
                 if (!options.disabled) {
