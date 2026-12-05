@@ -121,7 +121,12 @@ if [ -z "$ONLY" ]; then
   run_core_gate constitution bash scripts/gates/constitution-check.sh
 fi
 run_core_gate spec-contracts bash scripts/gates/check-spec-contracts.sh "${FEATURE_ARG[@]}"
-KIMEN_DEFER_NATIVE_TRACEABILITY=1 run_core_gate traceability bash scripts/gates/check-traceability.sh "${FEATURE_ARG[@]}"
+if [ -z "$ONLY" ]; then
+  # The native workspace test verifies its own freshly executed Jest evidence.
+  KIMEN_DEFER_NATIVE_TRACEABILITY=1 run_core_gate traceability bash scripts/gates/check-traceability.sh
+else
+  run_core_gate traceability bash scripts/gates/check-traceability.sh "${FEATURE_ARG[@]}"
+fi
 
 if [ -n "$ONLY" ]; then
   echo "CORE CONTRACT GATES GREEN"
@@ -173,7 +178,6 @@ if [ "$SCOPE" = full ] || [[ ",${KIMEN_AFFECTED_PROJECTS:-}," == *,@kimen/react-
   run_core_gate native-sync node scripts/gates/check-generated-sync.mjs native
   run_core_gate native-contract node packages/react-native/scripts/check-foundation.mjs
   run_core_gate native-shared node packages/react-native/scripts/check-foundation.mjs shared
-  run_core_gate native-traceability node packages/react-native/scripts/check-foundation.mjs traceability
 fi
 if [ "$SCOPE" = full ] || [[ ",${KIMEN_AFFECTED_PROJECTS:-}," == *,@kimen/animation,* ]]; then
   run_core_gate animation-packaging node scripts/gates/check-packaging.mjs --animation

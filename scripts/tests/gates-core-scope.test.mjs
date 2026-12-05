@@ -132,6 +132,23 @@ const repositoryWide = [
   'pnpm run check:component-inventory',
 ];
 
+test('workspace verification runs native Jest once and consumes its traceability report', async (t) => {
+  const core = await fixture(t);
+  const result = await core.run();
+  assert.equal(result.status, 0, diagnostic(result));
+  const pkg = JSON.parse(
+    await readFile(new URL('../../packages/react-native/package.json', import.meta.url), 'utf8'),
+  );
+  const traceabilityRuns = result.commands.filter((line) => line === 'native traceability').length;
+  const workspaceRuns = /(?:test-native|check-foundation\.mjs traceability)/u.test(pkg.scripts.test)
+    ? 1
+    : 0;
+  assert.equal(traceabilityRuns + workspaceRuns, 1);
+  assert.match(pkg.scripts.test, /check-foundation\.mjs traceability/u);
+  assert.equal(pkg.nx.targets.test.cache, false);
+  assert.ok(result.commands.includes('pnpm exec nx run-many -t test'));
+});
+
 test('with no scope the core gate is complete', async (t) => {
   const core = await fixture(t);
   const result = await core.run();
@@ -142,7 +159,6 @@ test('with no scope the core gate is complete', async (t) => {
     'sync native',
     'native contract',
     'native shared',
-    'native traceability',
     'packaging --animation',
     'pnpm run lint',
     'pnpm run lint:styles',
@@ -237,7 +253,7 @@ test('the affected scope must name its lists, and only two scopes exist', async 
   }
 });
 
-test('affected native scope runs contract, shared-source and native-only traceability', async (t) => {
+test('affected native scope runs contract and shared-source checks and the native test target', async (t) => {
   const core = await fixture(t);
   const result = await core.run({
     KIMEN_GATE_SCOPE: 'affected',
@@ -247,7 +263,7 @@ test('affected native scope runs contract, shared-source and native-only traceab
   assert.equal(result.status, 0, diagnostic(result));
   assert.deepEqual(
     result.commands.filter((line) => /^(?:sync native|native )/u.test(line)),
-    ['sync native', 'native contract', 'native shared', 'native traceability'],
+    ['sync native', 'native contract', 'native shared'],
   );
   assert.ok(
     result.commands.includes('pnpm exec nx run-many -t test --projects=@kimen/react-native'),

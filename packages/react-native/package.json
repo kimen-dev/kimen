@@ -1515,7 +1515,7 @@
   "scripts": {
     "build": "node scripts/tokens/generate-theme.mjs && node scripts/generate.mjs && tsc -p tsconfig.json && node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json",
-    "test": "vitest run scripts && pnpm run test-native",
+    "test": "vitest run scripts && node scripts/check-foundation.mjs traceability",
     "test-native": "bash tests/test-note-layout.sh",
     "size": "node scripts/size.mjs"
   },
@@ -1563,6 +1563,7 @@
         ]
       },
       "test": {
+        "cache": false,
         "inputs": [
           "default",
           "^default",
