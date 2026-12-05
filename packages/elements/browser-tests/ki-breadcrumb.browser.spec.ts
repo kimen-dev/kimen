@@ -1,4 +1,5 @@
 // @spec:096-ki-breadcrumb
+import { browserCheckApplies } from './suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -328,37 +329,39 @@ it('S8 reverses the visual direction in RTL while keeping the path order', async
   expect(snapshot.indexOf('Workspace')).toBeLessThan(snapshot.indexOf('Projects'));
 });
 
-it('S10 keeps the focused menu destination visible in forced colors with reduced motion', async (test) => {
-  await browserCommands.emulateForcedColors('active');
-  try {
-    const witness = document.createElement('span');
-    const authorColor = 'rgb(19, 57, 99)';
-    witness.style.backgroundColor = authorColor;
-    document.body.append(witness);
-    const forcedColorsApply =
-      matchMedia('(forced-colors: active)').matches &&
-      getComputedStyle(witness).backgroundColor !== authorColor;
-    witness.remove();
-    if (!forcedColorsApply && !navigator.userAgent.includes('Chrome/')) {
-      test.skip('this engine does not apply a forced palette under emulation');
+if (browserCheckApplies('forced-colors')) {
+  it('S10 keeps the focused menu destination visible in forced colors with reduced motion', async (test) => {
+    await browserCommands.emulateForcedColors('active');
+    try {
+      const witness = document.createElement('span');
+      const authorColor = 'rgb(19, 57, 99)';
+      witness.style.backgroundColor = authorColor;
+      document.body.append(witness);
+      const forcedColorsApply =
+        matchMedia('(forced-colors: active)').matches &&
+        getComputedStyle(witness).backgroundColor !== authorColor;
+      witness.remove();
+      if (!forcedColorsApply && !navigator.userAgent.includes('Chrome/')) {
+        test.skip('this engine does not apply a forced palette under emulation');
+      }
+      expect(forcedColorsApply).toBe(true);
+      await browserCommands.emulateReducedMotion('reduce');
+      const trail = mount(LONG_PATH, { 'max-items': '4' });
+      await tabToMore();
+
+      await userEvent.keyboard('{Enter}');
+
+      await expect.element(menuItem('Projects')).toBeVisible();
+      const destination = menuItem('Projects').element() as HTMLElement;
+      await expectFocus(destination);
+      const style = getComputedStyle(destination);
+      expect(style.outlineStyle).not.toBe('none');
+      expect(Number.parseFloat(style.outlineWidth)).toBeGreaterThan(0);
+      expect(matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
+      expect(trail.shadowRoot?.getAnimations()).toEqual([]);
+    } finally {
+      await browserCommands.emulateReducedMotion(null);
+      await browserCommands.emulateForcedColors(null);
     }
-    expect(forcedColorsApply).toBe(true);
-    await browserCommands.emulateReducedMotion('reduce');
-    const trail = mount(LONG_PATH, { 'max-items': '4' });
-    await tabToMore();
-
-    await userEvent.keyboard('{Enter}');
-
-    await expect.element(menuItem('Projects')).toBeVisible();
-    const destination = menuItem('Projects').element() as HTMLElement;
-    await expectFocus(destination);
-    const style = getComputedStyle(destination);
-    expect(style.outlineStyle).not.toBe('none');
-    expect(Number.parseFloat(style.outlineWidth)).toBeGreaterThan(0);
-    expect(matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-    expect(trail.shadowRoot?.getAnimations()).toEqual([]);
-  } finally {
-    await browserCommands.emulateReducedMotion(null);
-    await browserCommands.emulateForcedColors(null);
-  }
-});
+  });
+}

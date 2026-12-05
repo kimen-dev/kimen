@@ -22,7 +22,51 @@ export function SaveAction({ label, onSave }: { label: string; onSave: () => voi
 }
 ```
 
-For Material 3, import the selector and groups from `theme/material3`. Install the matching `ki-icon` group when rendering a `KiIcon`. Register each glyph with a side-effect import such as `@kimen/react-native/icons/x`. The app owns native font registration and handles relative links through the provider's `onNavigate` callback.
+The themes registered in `@kimen/tokens` generate matching native entries.
+Import the selector from `theme/<brand>` and the groups your screen uses from
+`theme/<brand>/<component>`. Each theme includes light and dark schemes.
+Apps can supply their own selector and matching groups to `KimenThemeProvider`
+or pass token overrides to customize a reference theme.
+
+The native contrast guarantee covers registered themes whose tokens pass the
+build gate. The gate requires an opaque `ki-surface-base` in every scheme and
+contrast mode. Apps that override component tokens are responsible for checking
+contrast with their overrides. Calendar resolves its text ink against the
+painted backdrop and preserves 4.5:1 when an app overrides its colors.
+
+Install the matching `ki-icon` group when rendering a `KiIcon`. Register each
+glyph with a side-effect import such as `@kimen/react-native/icons/x`. The app
+owns native font registration and handles relative links through the provider's
+`onNavigate` callback.
+
+### Window safe-area insets
+
+For full-window overlays and fixed controls, forward the insets from your app’s
+existing safe-area provider to `KimenThemeProvider`. With
+`react-native-safe-area-context` in the host app, the component that renders the
+theme provider can read them with `useSafeAreaInsets()`.
+
+```tsx
+const { top, bottom, left, right } = useSafeAreaInsets();
+const { isRTL } = I18nManager;
+
+<KimenThemeProvider
+  theme={selectNativeTheme}
+  groups={groups}
+  safeAreaInsets={{ top, bottom, start: isRTL ? right : left, end: isRTL ? left : right }}
+>
+  {children}
+</KimenThemeProvider>
+```
+
+Pass all four edges from the same window snapshot. Use zero for an unobstructed
+edge. Nested Kimen theme providers inherit the whole snapshot unless they supply
+a complete replacement. On iOS, overlays use React
+Native’s core `SafeAreaView` by default. Passing `safeAreaInsets` uses the host
+insets and avoids that deprecated view. On Android, supplying insets presents
+modal windows edge to edge and pads their content within the system bars. Use
+insets relative to the full window. Omitting insets uses the Android modal
+window defaults.
 
 The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
 The [display composites guide](docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.
@@ -81,6 +125,10 @@ Select retains the choice on the reconciled React row. Unkeyed arrays
 reconcile by position. Give `KiOption` rows stable keys when inserting,
 removing or reordering them.
 
+For an option rendered by your own component, supply `KiOption label` for collapsed text and typeahead and `accessibilityLabel` for the spoken name. The picker preserves your component in the row. Give custom `KiListItem` trailing actions their own accessible name.
+
+For custom `KiChip` content, supply `label` or `accessibilityLabel` to name its actions. Use `removeAriaLabel` to supply the full removal action name.
+
 [Form composites and applicability](../../specs/281-react-native-form-composites/spec.md)
 
 ## AI leaf views
@@ -132,6 +180,22 @@ visibility state when the overlay has its own action.
 
 See [spec 286](../../specs/286-react-native-ai-leaves/spec.md) for native behavior
 and the inherited web scenarios.
+## Conversation messages
+
+Compose Markdown explicitly, as on the web. Plain strings in a `KiMessage` body stay literal for every role. Supply `KiMarkdown` as a child to format a reply.
+
+```tsx
+<KiMessage streaming={streaming}>
+  <KiMarkdown streaming={streaming} srcText={reply} />
+</KiMessage>
+```
+
+In a guarded GenUI spec, compose a registered `ki-markdown` node inside `ki-message`. Its destinations use the surface's `allowedUrlOrigins` policy.
+
+Completion speech comes from plain authored text or the source of a directly composed `KiMarkdown`. When a custom component supplies the reply body, pass the full spoken reply as `KiMessage announcement`. Keep `streaming` enabled until that announcement is ready. `KiConversation replyAnnouncementLabel` localizes the generic “Assistant replied” notice for a reply with no declared speech source. Existing `announcementText` supplies the spoken body after the author name.
+
+When a native conversation announces a completed reply, it includes the state of Markdown tasks. Pass `taskCheckedLabel` and `taskUncheckedLabel` to `KiMarkdown` to localize the spoken states. The defaults are “Checked” and “Unchecked”.
+
 ## Overlays and feedback
 
 Import the component and the matching theme group by tag. Supply the alert's
@@ -196,8 +260,9 @@ function IncidentEditor() {
   through `closeLabel`. Use the `ki-tooltip` token group alongside `ki-popover`
   for rich appearance. A plain toggletip stays inline and its trigger toggles
   it closed. A plain tooltip receives its trigger as children
-  and a supplementary `label`. Its long press reveals the preview and a
-  normal tap runs the original action. For a rich tooltip, pass the trigger
+  and a supplementary `label`. Hardware focus or a long press reveals the
+  preview. A tap runs the original action. The tooltip also accepts a
+  `KiButton` or `KiIconButton` trigger. For a rich tooltip, pass the trigger
   through `for` and supply `heading` and direct text children.
 - **Pressable actions and popover triggers** are independently accessible.
   React Native delivers their `onPress` events through Pressability. An
@@ -246,14 +311,44 @@ Use `KiMeter` with `variant="bullet"` and a `target` to show a measurement again
 
 Give each `KiTimelineItem` a stable React key. Keep the keys of its enclosing groups stable so React can preserve each row when groups move. Disclosure belongs to the mounted row. React reconciles the supplied tree as it would in a plain `View`. Sort your data before rendering rows to control chronology. The native `order` prop is accepted for contract parity. Connectors use registration order, then measured positions for rows in the shared vertical stack. Without stable keys, React reuses rows by position. Replacing the content at a reused position can retain its expanded details. Suspense and Activity can hide or reveal retained rows without resetting their details.
 
-Timeline keeps initial history silent, including when a pending summary resolves. New rows enter a 200 ms batch at registration. At delivery, each surviving row contributes the visible text of its committed summary. The batch reads the visible Suspense branch, including direct thenables, thenables in child arrays and fragments, and nested boundaries. Put Suspense around the row to announce the resolved content when the row mounts. Put Suspense around a summary paragraph to give its branches independent visibility. The reader skips hidden Activity content and uses pre-transform layout size to identify fully clipped views and authored Text paragraphs. It follows descendants of `display: 'contents'` views and supports plain text and rich summaries. Write inline spans inside a Text paragraph. Paragraphs receive the Timeline summary tokens as defaults, and explicit Text styles take precedence. Portals, custom native hosts and other unusual compositions are outside this support and remain follow-up work. Later edits stay silent.
+Timeline keeps initial history silent, including when a pending summary resolves. New rows enter a 200 ms batch at registration. At delivery, each surviving row contributes the visible text of its committed summary. The batch reads the visible Suspense branch, including direct thenables, thenables in child arrays and fragments, and nested boundaries. Put Suspense around the row to announce the resolved content when the row mounts. Put Suspense around a summary paragraph to give its branches independent visibility. The reader skips hidden Activity content and uses pre-transform layout size to identify fully clipped views and authored Text paragraphs. It follows descendants of `display: 'contents'` views and supports plain text and rich summaries. Write inline spans inside a Text paragraph. Paragraphs receive the Timeline summary tokens as defaults, and explicit Text styles take precedence. Later edits stay silent.
 
 The marker and details slots accept strings, numbers, and fragments containing text. Native wraps inline text for you. Collections of null, undefined, and boolean entries leave the slot empty.
 
 Pagination leaves page state with the app. A synchronous `false` from `onKiPageChange` cancels routing for that activation.
 
-An authored pagination slot counts as present when it contains a React element, even if that element’s component returns `null`. Put the condition at the slot boundary (`{show && <Authored />}`) so generated actions can appear while the authored action is absent.
+Each supplied Pagination child reserves its place, including children inside fragments. A child that manages its own presence can call `usePaginationSlotPresence` from `@kimen/react-native/ki-pagination`. Passing `false` hides that child while it stays mounted. Passing `true` or unmounting the reporter restores its default presence. Pagination shows its generated controls when no authored child is present.
+
+```tsx
+import { KiButton } from '@kimen/react-native/ki-button';
+import { KiPagination, usePaginationSlotPresence } from '@kimen/react-native/ki-pagination';
+import { useState } from 'react';
+
+function NextResults({ onNext }: { onNext: () => void }) {
+  const [available, setAvailable] = useState(true);
+  usePaginationSlotPresence(available);
+  return (
+    <KiButton
+      onClick={() => {
+        onNext();
+        setAvailable(false);
+      }}
+    >
+      Next results
+    </KiButton>
+  );
+}
+
+<KiPagination
+  page={page}
+  pages={12}
+  onKiPageChange={({ page: nextPage }) => setPage(nextPage)}
+  next={<NextResults onNext={() => setPage(page + 1)} />}
+/>;
+```
 
 Calendar emits the visible interval with an exclusive end. In month view, additional events expand in the day cell. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual actions. Selecting a day or page requires activation.
+
+For exact validation of weekday subdivision overrides on devices without locale week data, import `registerLocaleSubdivisions` from `@kimen/react-native/locale-subdivisions` and call it once before rendering Calendar. See [exact locale subdivisions](docs/date-time-composites.md#exact-locale-subdivisions).
 
 [Native data and time contract](../../specs/288-react-native-data-leaf/spec.md)

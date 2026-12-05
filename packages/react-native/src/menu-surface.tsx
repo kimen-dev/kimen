@@ -5,11 +5,13 @@ import { CompositeSheet } from './composite-sheet.js';
 import type { KiMenuProps, KiMenuSelectDetail } from './generated/ki-menu.js';
 import { MenuActions } from './menu-selection.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
+import type { OverlayTrigger } from './overlay-trigger.js';
 import type { OverlayOpenerRef } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
 
 export interface MenuSurfaceProps {
   anchor: ReactNode;
+  Trigger?: typeof OverlayTrigger | undefined;
   label?: string | undefined;
   closeLabel: string;
   placement: NonNullable<KiMenuProps['placement']>;
@@ -19,11 +21,15 @@ export interface MenuSurfaceProps {
   initialFocus?: (() => void) | undefined;
   onSelect: KiMenuProps['onKiSelect'];
   header?: (closing: OverlayClosingRef) => ReactNode;
-  children: (entry: OverlayOpenerRef) => ReactNode;
+  children: (
+    entry: OverlayOpenerRef,
+    report: (detail: KiMenuSelectDetail, close: boolean) => void,
+  ) => ReactNode;
 }
 
 export function MenuSurface({
   anchor,
+  Trigger,
   label,
   closeLabel,
   placement,
@@ -50,6 +56,7 @@ export function MenuSurface({
       open={open}
       setOpen={setOpen}
       trigger={anchor}
+      Trigger={Trigger}
       role="menu"
       placement={placement}
       closeLabel={closeLabel}
@@ -69,19 +76,18 @@ export function MenuSurface({
         padding: tokens['ki-menu-padding'],
       }}
     >
-      {(entry, closeSheet, closing) => (
-        <>
-          {header?.(closing)}
-          <MenuActions.Provider
-            value={(detail, close) => {
-              if (close) closeSheet();
-              setNotification(detail);
-            }}
-          >
-            {children(entry)}
-          </MenuActions.Provider>
-        </>
-      )}
+      {(entry, closeSheet, closing) => {
+        const report = (detail: KiMenuSelectDetail, close: boolean) => {
+          if (close) closeSheet();
+          setNotification(detail);
+        };
+        return (
+          <>
+            {header?.(closing)}
+            <MenuActions.Provider value={report}>{children(entry, report)}</MenuActions.Provider>
+          </>
+        );
+      }}
     </CompositeSheet>
   );
 }

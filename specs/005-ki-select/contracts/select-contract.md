@@ -2,7 +2,7 @@
 
 Boolean attributes follow the [2026-11-27 founder decision](../spec.md).
 
-The behavior contract is `specs/005-ki-select/feature.feature` (S1–S25).
+The behavior contract is `specs/005-ki-select/feature.feature` (including placement fallback in S32).
 This document freezes the public API surface the scenarios observe — for
 BOTH elements of the composite (the sub-component belongs to the parent's
 spec per the batch charter). Any deviation discovered during
@@ -37,7 +37,7 @@ an undocumented member is a build failure).
 | `label` | `string` | — | The select's visible label and accessible-name source (S11, FR-002). Rendered as text in `part="label"`, associated to the trigger via native `<label for>` (click focuses the trigger). A11y-required: an unlabeled select is misuse and fails the a11y gate. |
 | `placeholder` | `string` | — | Rendered in `part="value"` while no selection exists (S2, S5, FR-003). Application-provided — no hardcoded user-visible strings. |
 | `name` | `string` | — | Form-data key for the selected option's value (S13). Omitted → no entry. |
-| `value` | `string` | `""` | PROJECTION of the selection: always equals the selected option's value, or `""` when none is selected (FR-004). The attribute declares the initial selection (first option whose value matches). Assigning the property selects the first matching option, or none, SILENTLY (no `input`/`change`; FR-005). A value matching no option — declared, assigned, or left dangling after `ki-option` children change — falls back to no selection and the placeholder (S5, S25); reading then returns `""`. Not reflected: serialized markup keeps the initial declaration; live state is read from the property. With duplicate option values, user selection is tracked by option identity; value resolution is first-match (spec edge case). |
+| `value` | `string` | `""` | The current choice's effective value, or `""` when unselected (FR-004). The attribute declares the initial and reset value. Assigning the property requests the first matching option silently (no `input`/`change`, FR-005). The placeholder shows while a request waits for a match (S5, S25). Serialized markup keeps the authored attribute, and the property exposes the live selection. Row identity preserves a choice among duplicates. |
 | `disabled` | `boolean` | `false` | The select never opens, is unreachable in the tab order and is exposed as unavailable (S3); excluded from form data; `fieldset[disabled]` honored identically (S16). Disabling while the popup is open closes it without committing (edge). |
 | `required` | `boolean` | `false` | The select is invalid exactly when the value it would submit is `""` — no selection, or a selected option carrying an empty-string value (native placeholder-option parity, FR-009). Blocks form submission via constraint validation with a platform-computed, platform-localized message (research D7); reported invalid (`aria-invalid` on the trigger) only after a blocked submission attempt, never on first render (S14). |
 
@@ -58,6 +58,25 @@ app that wants a pre-selected option sets the SELECT's `value`.
 |---|---|---|
 | `ki-select` | (default) | The `ki-option` choices, as children; document order is list order. The children are DATA — they never paint; the select renders them as popup rows (research D1). Options inserted/removed/mutated at runtime reconcile silently (S25, spec edge cases). |
 | `ki-option` | (default) | The option label — TEXT content in v1 (rich markup is not part of the v1 contract): the human-facing label shown in the popup and in the trigger when selected (S1), and the `value` fallback (FR-002). Mandatory for valid usage. |
+
+An option's HTML `lang` and `dir` apply to its popup row and selected label.
+Updates and removals are mirrored silently. Absent attributes inherit from the
+surrounding select (S33). Changing a label with an explicit `value` preserves
+the selection and submission. For options without an explicit value, the
+trimmed text is the live effective value (S25).
+
+A pending host request resolves when a matching effective value appears through
+insertion, a value edit, or an implicit label edit. A selected option keeps its
+identity. Uncontrolled selection follows its effective value, and a controlled
+selection resolves the host value again if the effective value changes. Removing
+the selected option clears the selection and pending request, including when a
+duplicate remains. A bare web user commit takes ownership until another host write.
+
+An explicit `value=""` attribute or an empty property write selects the
+first empty-valued option once it is available, even when the live property
+already reads `""`. The attribute establishes
+the reset value. With no reset declaration, reset selects the first option
+whose value is empty if that option is present at the time of reset (S15, S24).
 
 No named slots in v1. The dropdown indicator is component-rendered (a
 part), not a slot (spec assumption; `start`/`end` trigger slots are
@@ -123,14 +142,15 @@ Guarantees:
   (001 contract). Switching the theme declaration restyles trigger, popup
   and options — closed and open — with zero markup changes (S17, S18).
 
-## Positioning (documented v1 limitation)
+## Positioning
 
-The popup positions below the trigger with CSS alone, scrolling
-internally beyond `--ki-select-listbox-max-block-size` (research D4). An
-ancestor that clips overflow can clip the open popup; there is no
-viewport-edge flipping in v1 (spec assumption). The recorded upgrade path
-(popover/top-layer + CSS anchor positioning once baseline) is a rendering
-implementation detail with no API impact.
+The listbox opens as a manual popover in the top layer. It stays aligned to
+the trigger during scrolling and can extend beyond containers with clipped
+overflow. It can flip near a viewport edge and scrolls internally when its
+options exceed the available space or `--ki-select-listbox-max-block-size`.
+Browsers with the required CSS anchor syntax position it in CSS. On other
+browsers with Popover API support, opening the list loads the managed
+positioner for viewport coordinates (research D4, S32).
 
 ## Agent-facing metadata (Art. I, carried as JSDoc → generated docs/catalog)
 
@@ -139,12 +159,10 @@ implementation detail with no API impact.
   at once (roughly five or more) or space is limited. Always with a
   `label`; declare a pre-selection via the select's `value`.
 - **When NOT to use**: two to four always-visible choices (use
-  ki-radio-group); on/off decisions (ki-switch or ki-checkbox); free or
-  searchable text entry (ki-input — this select has no typeahead in v1);
-  multiple selection (out of v1); command menus or navigation (not a menu
-  component); `ki-option` outside a `ki-select` (unsupported); authoring
-  selection on an option — there is no `selected` on `ki-option`; set the
-  select's `value` instead.
+  ki-radio-group), on/off decisions (use ki-switch or ki-checkbox), editable
+  text entry (use ki-input), multiple selection, or command menus and
+  navigation. Select typeahead matches existing options (S27). Nest `ki-option`
+  inside `ki-select` and set the select's `value` to declare a choice.
 
 ## Compatibility
 
@@ -153,13 +171,11 @@ existing API changes. Removing or renaming anything above after first
 publish is MAJOR per Art. IX. The option-mirroring mechanism, the roster
 observers and the validity donor are internal implementation details,
 explicitly outside this contract. Deferred additive candidates recorded
-by the spec and research: printable-character typeahead (gate-1 open
-question — FR-007 exception), commit-on-Tab (gate-1 open question — S21
+by the spec and research: commit-on-Tab (gate-1 open question — S21
 default is discard), a `size` axis (if a design source ever demands one),
 multiselect, option grouping (optgroup analog), rich option content (slot
 projection into the rows — research D1), `start`/`end` trigger slots, a
 `ki-` open/close event, an invalid visual treatment (custom state +
 tokens, 003 alignment), validation-message display (batch-wide v1
 exclusion, 003 precedent), an `autocomplete`/SC 1.3.5 surface (spec
-Assumptions — deferral with recorded path back), and top-layer popup
-positioning (research D4).
+Assumptions — deferral with recorded path back).

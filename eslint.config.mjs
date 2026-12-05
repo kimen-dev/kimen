@@ -7,6 +7,7 @@ import nxPlugin from '@nx/eslint-plugin';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import tseslint from 'typescript-eslint';
 import nativeLint from './packages/react-native/scripts/native-lint.mjs';
+import nativeTests from './packages/react-native/native-test-discovery.json' with { type: 'json' };
 
 const moduleBoundaries = {
   enforceBuildableLibDependency: true,
@@ -91,6 +92,7 @@ export default tseslint.config(
       // Stencil output targets, drift-gated by wrappers-sync, never
       // hand-edited — the hand-written entry shells stay linted.
       'packages/react/src/components.ts',
+      'packages/react/src/next.ts',
       'packages/react/src/ki-*.ts',
       'packages/vue/src/index.ts',
       'packages/vue/src/ki-*.ts',
@@ -156,6 +158,16 @@ export default tseslint.config(
     },
   },
   {
+    // The negative type fixture has its own compiler project.
+    files: ['packages/react/tests/fixtures/bad-usage.tsx'],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+        project: 'packages/react/tests/fixtures/tsconfig.bad.json',
+      },
+    },
+  },
+  {
     // These copyable consumer examples exercise the published React entry points.
     files: ['packages/react/tests/examples/**/*.tsx'],
     rules: {
@@ -180,6 +192,75 @@ export default tseslint.config(
             ...moduleBoundaries.allow,
             '^\\.\\./\\.\\./\\.\\./tokens/(?:style-dictionary\\.config|scripts/(?:component-sheets|theme-stylesheet))\\.mjs$',
           ],
+        },
+      ],
+    },
+  },
+  {
+    // Both size gates use the release pack checker gzip compressor.
+    files: [
+      'packages/react-native/scripts/size.mjs',
+      'packages/react-native/scripts/size-compressor.spec.mjs',
+    ],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./\\.\\./scripts/lib/packed-tarball-size\\.mjs$',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The compiled Next acceptance uses the same workspace matrix as Elements.
+    // Both imports are test harnesses and are absent from published outputs.
+    files: ['packages/react/tests/next-in-process.test.mjs'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./elements/scripts/ssr-example-acceptance\\.mjs$',
+            '^\\./fixtures/next/in-process\\.mjs$',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The copied App Router fixture is JavaScript and has no TS project.
+    files: ['packages/react/tests/fixtures/next/app/ssr-matrix/route.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: { Response: 'readonly' } },
+    rules: {
+      '@typescript-eslint/explicit-module-boundary-types': 'off',
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [...moduleBoundaries.allow, '^@kimen/elements/hydrate$'],
+        },
+      ],
+    },
+  },
+  {
+    // By-name glyph registrations go through the native build's reviewed source boundary.
+    files: [
+      'packages/react-native/src/ki-meter.tsx',
+      'packages/react-native/src/ki-pagination.tsx',
+    ],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [...moduleBoundaries.allow, '^\\.\\./\\.\\./elements/icons/[a-z][a-z0-9-]*\\.js$'],
         },
       ],
     },
@@ -218,6 +299,11 @@ export default tseslint.config(
     },
   },
   {
+    files: [`packages/react-native/${nativeTests.pattern}`],
+    plugins: { native: nativeLint },
+    rules: { 'native/direct-jest-registration': 'error' },
+  },
+  {
     // Exercise public package specifiers as a native app resolves them.
     files: [
       'packages/react-native/tests/**/*.{ts,tsx}',
@@ -230,8 +316,9 @@ export default tseslint.config(
           ...moduleBoundaries,
           allow: [
             ...moduleBoundaries.allow,
-            '^@kimen/react-native/(?:genui(?:-inventory|/all)?|ki-[a-z0-9-]+|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
+            '^@kimen/react-native/(?:genui(?:-inventory|/all)?|ki-[a-z0-9-]+|locale-subdivisions|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
             '^\\.\\./\\.\\./catalog/tests/fixtures/guarded-specs\\.js$',
+            '^\\.\\./\\.\\./elements/browser-tests/fixtures/select-value-cases\\.js$',
           ],
         },
       ],

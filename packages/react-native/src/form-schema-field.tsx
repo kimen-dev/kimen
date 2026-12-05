@@ -7,8 +7,8 @@ import { Switch, Text, TextInput, View } from 'react-native';
 
 import { FieldMessage, fieldName } from './field-ui.js';
 import { useRegisteredField } from './form-controller.js';
-import { KiOption } from './ki-option.js';
-import { KiSelect } from './ki-select.js';
+import { resolveKiSelectProps } from './generated/ki-select.js';
+import { SelectControl } from './select-control.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface SchemaFieldProps {
@@ -43,25 +43,28 @@ export function FormSchemaField({
 
   if (choices) {
     return (
-      <KiSelect
-        label={label}
-        name={name}
-        openerRef={target}
-        required={required}
-        placeholder={chooseLabel}
-        {...(field.description !== undefined && { helpText: field.description })}
-        {...(error !== undefined && { customError: error })}
-        value={typeof draft === 'string' ? draft : ''}
-        onChange={({ value }) => {
-          onEdit(value);
-        }}
-      >
-        {choices.map(({ value, label }) => (
-          <KiOption key={value} value={value}>
-            {label}
-          </KiOption>
-        ))}
-      </KiSelect>
+      <SelectControl
+        options={resolveKiSelectProps({
+          label,
+          name,
+          openerRef: target,
+          required,
+          placeholder: chooseLabel,
+          helpText: field.description,
+          customError: error,
+          value: typeof draft === 'string' ? draft : '',
+          onChange: ({ value }) => {
+            onEdit(value);
+          },
+        })}
+        roster={choices.map(({ value, label }) => ({
+          identity: value,
+          label: label.trim(),
+          content: label,
+          value,
+          disabled: false,
+        }))}
+      />
     );
   }
 

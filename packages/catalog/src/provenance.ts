@@ -1,11 +1,18 @@
 import { type Catalog, type CatalogEntry, deepFreeze } from './validate.js';
 
-const verifiedCatalogs = /* @__PURE__ */ new WeakSet<Catalog>();
+const verifiedCatalogs = /* @__PURE__ */ new WeakSet();
+const verifiedComponents = /* @__PURE__ */ new WeakMap<object, boolean>();
 
 /** Freezes a catalog built from Kimen's generated or validated data. */
-export function freezeCatalog<T extends Catalog>(catalog: T): T {
+export function freezeCatalog<T extends Catalog>(catalog: T, rootEligible = true): T {
   deepFreeze(catalog);
-  verifiedCatalogs.add(catalog);
+  if (rootEligible) {
+    verifiedCatalogs.add(catalog);
+    verifiedComponents.set(
+      catalog.components,
+      Object.getOwnPropertyDescriptor(catalog, 'restricted')?.value === true,
+    );
+  }
   return catalog;
 }
 
@@ -18,37 +25,36 @@ export function inspectCatalog<T>(
     const marker = Object.getOwnPropertyDescriptor(catalog, 'restricted');
     if (marker && !('value' in marker)) return undefined;
     if (marker?.value === true) return derive(true);
-    if (verifiedCatalogs.has(catalog as Catalog) || hasDataProperties(catalog))
-      return derive(false);
+    if (verifiedCatalogs.has(catalog)) return derive(false);
+    const descriptors = Object.getOwnPropertyDescriptors(catalog);
+    const components: unknown = descriptors['components']?.value;
+    if (components === null || typeof components !== 'object') return undefined;
+    const restricted = verifiedComponents.get(components);
+    if (restricted === undefined) return undefined;
+    if (restricted) return derive(true);
+    if (
+      Reflect.ownKeys(descriptors).some((key) => {
+        const descriptor = Reflect.get(descriptors, key) as PropertyDescriptor;
+        const value: unknown = descriptor.value;
+        return (
+          !('value' in descriptor) ||
+          (key !== 'components' &&
+            value !== undefined &&
+            typeof value !== 'string' &&
+            typeof value !== 'boolean')
+        );
+      })
+    )
+      return undefined;
+    // A public-field copy can reuse the immutable component map, but a proxy
+    // can report that map through descriptors and hand callers a different one.
+    // Structured clone rejects proxies before they can read their properties.
+    structuredClone(catalog);
+    return derive(false);
   } catch {
     // Foreign input can throw during inspection or during derivation.
   }
   return undefined;
-}
-
-/** Catalog entries may share arrays or records. Inspect each object once without reading getters. */
-function hasDataProperties(catalog: object): boolean {
-  const seen = new WeakSet();
-  const pending: unknown[] = [catalog];
-  while (pending.length > 0) {
-    const value = pending.pop();
-    if (value === null || typeof value !== 'object' || seen.has(value)) continue;
-    seen.add(value);
-    const prototype: unknown = Object.getPrototypeOf(value);
-    if (
-      prototype !== (Array.isArray(value) ? Array.prototype : Object.prototype) &&
-      prototype !== null
-    ) {
-      return false;
-    }
-    const descriptors = Object.getOwnPropertyDescriptors(value);
-    for (const key of Reflect.ownKeys(descriptors)) {
-      const descriptor = Reflect.get(descriptors, key) as PropertyDescriptor;
-      if (!('value' in descriptor)) return false;
-      pending.push(descriptor.value);
-    }
-  }
-  return true;
 }
 
 // Scene contracts carry an executable validator for local rendering. Keep it

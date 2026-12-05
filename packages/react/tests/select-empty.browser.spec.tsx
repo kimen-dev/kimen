@@ -1,0 +1,262 @@
+// @spec:005-ki-select
+import type { Components } from '@kimen/elements/components';
+import { KiSelect as SelectElement } from '@kimen/elements/components/ki-select.js';
+import { createElement, useLayoutEffect, useRef, version } from 'react';
+import { flushSync, version as domVersion } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { afterEach, expect, it, vi } from 'vitest';
+import { KiOption } from '../src/ki-option';
+import type { KiSelectEvents } from '../src/ki-select';
+import { createComponent } from '../src/runtime';
+
+declare const __KIMEN_EXPECTED_REACT_MAJOR__: string;
+
+const BeforeUpgradeSelect = createComponent<
+  SelectElement,
+  KiSelectEvents,
+  Components.KiSelect,
+  'label'
+>({
+  tagName: 'ki-select',
+  elementClass: SelectElement,
+  events: {},
+  defineCustomElement: () => undefined,
+});
+
+const placeholder = 'Choose a country';
+const options = [
+  <KiOption key="all" value="">
+    All
+  </KiOption>,
+  <KiOption key="fr" value="fr">
+    France
+  </KiOption>,
+];
+let form: HTMLFormElement | undefined;
+let root: ReturnType<typeof createRoot> | undefined;
+
+function ParentLayoutWrite({
+  Select,
+  initialValue,
+  writtenValue,
+}: {
+  Select: typeof BeforeUpgradeSelect;
+  initialValue: string | undefined;
+  writtenValue: string;
+}) {
+  const field = useRef<SelectElement | null>(null);
+  useLayoutEffect(() => {
+    if (!field.current) throw new Error('missing parent layout-effect fixture');
+    field.current.value = writtenValue;
+  }, [writtenValue]);
+
+  // Exercise the runtime write that JavaScript callers can make.
+  const valueProp = { value: initialValue } as Pick<Components.KiSelect, 'value'>;
+  return (
+    <Select
+      data-select-fixture-name="country"
+      label="Country"
+      name="country"
+      placeholder={placeholder}
+      {...valueProp}
+      ref={(node) => {
+        field.current = node;
+        authorBeforeUpgrade(node);
+      }}
+    >
+      {options}
+    </Select>
+  );
+}
+
+function renderSelects(
+  Select: typeof BeforeUpgradeSelect,
+  children: boolean,
+  explicit = true,
+  includeLate = false,
+) {
+  if (!form) {
+    form = document.createElement('form');
+    document.body.append(form);
+    root = createRoot(form);
+  }
+  flushSync(() =>
+    root?.render(
+      <>
+        <Select
+          id="property"
+          data-select-fixture-name="property"
+          label="Property"
+          name="property"
+          placeholder={placeholder}
+          ref={includeLate ? authorBeforeUpgrade : undefined}
+          {...(explicit ? { value: '' } : {})}
+        >
+          {children && options}
+        </Select>
+        <Select
+          id="omitted"
+          data-select-fixture-name="omitted"
+          label="Omitted"
+          name="omitted"
+          placeholder={placeholder}
+          ref={includeLate ? authorBeforeUpgrade : undefined}
+        >
+          {children && options}
+        </Select>
+        {createElement(
+          'ki-select',
+          { name: 'attribute', label: 'Attribute', placeholder, ref: authorEmpty },
+          children && options,
+        )}
+        {includeLate && (
+          <Select
+            id="late"
+            data-select-fixture-name="late"
+            label="Late options"
+            name="late"
+            placeholder={placeholder}
+            ref={authorBeforeUpgrade}
+            value=""
+          />
+        )}
+        {includeLate && <ParentLayoutWrite Select={Select} initialValue="" writtenValue="fr" />}
+      </>,
+    ),
+  );
+  return form;
+}
+
+function authorBeforeUpgrade(node: HTMLElement | null): void {
+  // Give the unregistered hosts real markup for the surrounding field. The
+  // ref runs before the wrapper's layout effect writes properties such as id.
+  // The value alone is supplied through the wrapper before upgrade.
+  if (!node) return;
+  const name = node.dataset['selectFixtureName'];
+  if (!name) throw new Error('missing pre-upgrade fixture name');
+  node.setAttribute('label', name);
+  node.setAttribute('name', name);
+  node.setAttribute('placeholder', placeholder);
+}
+
+function authorEmpty(node: HTMLElement | null): void {
+  node?.setAttribute('value', '');
+}
+
+function labels(form: HTMLFormElement): (string | undefined)[] {
+  return Array.from(
+    form.querySelectorAll('ki-select'),
+    (node) => node.shadowRoot?.querySelector('[part="value"]')?.textContent,
+  );
+}
+
+afterEach(() => {
+  root?.unmount();
+  form?.remove();
+  root = undefined;
+  form = undefined;
+});
+
+it(`S34 preserves ordered React ${version} properties through custom element upgrade`, async () => {
+  expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  expect(customElements.get('ki-select')).toBeUndefined();
+  const form = renderSelects(BeforeUpgradeSelect, true, true, true);
+  const property = form.querySelector('ki-select[name="property"]');
+  if (!property) throw new Error('missing unregistered property fixture');
+  expect(property.shadowRoot).toBeNull();
+  expect(form.querySelector<SelectElement>('ki-select[name="country"]')?.value).toBe('fr');
+
+  await import('../src/ki-select');
+  await expect.poll(() => labels(form)).toEqual(['All', placeholder, 'All', placeholder, 'France']);
+  expect(new FormData(form).get('property')).toBe('');
+  expect(new FormData(form).has('omitted')).toBe(false);
+  expect(new FormData(form).get('attribute')).toBe('');
+  expect(property.hasAttribute('value')).toBe(false);
+  expect(new FormData(form).get('country')).toBe('fr');
+
+  const late = form.querySelector('ki-select[name="late"]');
+  expect(new FormData(form).has('late')).toBe(false);
+  const option = document.createElement('ki-option');
+  option.setAttribute('value', '');
+  option.textContent = 'All';
+  late?.append(option);
+  await expect.poll(() => labels(form)).toEqual(['All', placeholder, 'All', 'All', 'France']);
+  expect(new FormData(form).get('late')).toBe('');
+});
+
+it(`S15 S34 keeps the parent's newer React ${version} layout-effect write`, async () => {
+  const { KiSelect } = await import('../src/ki-select');
+  const form = renderSelects(KiSelect, true, true, true);
+  const country = form.querySelector<SelectElement>('ki-select[name="country"]');
+  expect(country?.value).toBe('fr');
+  await expect.poll(() => labels(form).at(-1)).toBe('France');
+  expect(new FormData(form).get('country')).toBe('fr');
+});
+
+it(`S34 keeps a React ${version} empty write after an undefined prop before render`, async () => {
+  const { KiSelect } = await import('../src/ki-select');
+  const fieldForm = document.createElement('form');
+  const changed = vi.fn();
+  fieldForm.addEventListener('input', changed);
+  fieldForm.addEventListener('change', changed);
+  document.body.append(fieldForm);
+  form = fieldForm;
+  root = createRoot(fieldForm);
+  flushSync(() =>
+    root?.render(<ParentLayoutWrite Select={KiSelect} initialValue={undefined} writtenValue="" />),
+  );
+
+  await expect.poll(() => labels(fieldForm)).toEqual(['All']);
+  expect([...new FormData(fieldForm)]).toEqual([['country', '']]);
+  expect(changed).not.toHaveBeenCalled();
+});
+
+it.each([false, true])(
+  `S34 selects an explicit empty React ${version} property (late options: %s)`,
+  async (late) => {
+    const { KiSelect } = await import('../src/ki-select');
+    const form = renderSelects(KiSelect, !late);
+    const changed = vi.fn();
+    form.addEventListener('change', changed);
+    form.addEventListener('input', changed);
+    if (late) {
+      await expect.poll(() => labels(form)).toEqual([placeholder, placeholder, placeholder]);
+      expect([...new FormData(form)]).toEqual([]);
+      const property = form.querySelector<SelectElement>('ki-select[name="property"]');
+      if (!property) throw new Error('missing property fixture');
+      property.value = 'fr';
+      renderSelects(KiSelect, false);
+      expect(property.value).toBe('');
+      renderSelects(KiSelect, true);
+    }
+    await expect.poll(() => labels(form)).toEqual(['All', placeholder, 'All']);
+    expect([...new FormData(form)]).toEqual([
+      ['property', ''],
+      ['attribute', ''],
+    ]);
+    expect(form.querySelector('ki-select[name="property"]')?.hasAttribute('value')).toBe(false);
+
+    form.reset();
+    await expect.poll(() => labels(form)).toEqual(['All', 'All', 'All']);
+    expect([...new FormData(form)]).toEqual([
+      ['property', ''],
+      ['omitted', ''],
+      ['attribute', ''],
+    ]);
+
+    renderSelects(KiSelect, true, false);
+    renderSelects(KiSelect, true);
+    await expect.poll(() => labels(form)).toEqual(['All', 'All', 'All']);
+
+    const property = form.querySelector('ki-select[name="property"]');
+    property?.setAttribute('value', 'fr');
+    await expect.poll(() => labels(form)[0]).toBe('France');
+    renderSelects(KiSelect, true);
+    await expect.poll(() => labels(form)[0]).toBe('All');
+    expect(property?.getAttribute('value')).toBe('fr');
+    form.reset();
+    await expect.poll(() => labels(form)[0]).toBe('France');
+    expect(changed).not.toHaveBeenCalled();
+  },
+);

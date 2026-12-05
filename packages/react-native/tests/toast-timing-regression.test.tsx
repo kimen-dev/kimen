@@ -4,16 +4,9 @@ import { AccessibilityInfo, Animated, Platform } from 'react-native';
 
 import { KiToast } from '@kimen/react-native/ki-toast';
 import { KiToaster } from '@kimen/react-native/ki-toaster';
-import { tokens as toastMaterial } from '@kimen/react-native/theme/material3/ki-toast';
-import { tokens as toasterMaterial } from '@kimen/react-native/theme/material3/ki-toaster';
-import { tokens as toast } from '@kimen/react-native/theme/onmars/ki-toast';
-import { tokens as toaster } from '@kimen/react-native/theme/onmars/ki-toaster';
 import { action, overlayTests } from './overlay-support.js';
 
-const { renderOverlay, overlayTheme } = overlayTests(
-  [toast, toastMaterial],
-  [toaster, toasterMaterial],
-);
+const { renderOverlay, overlayTheme } = overlayTests('ki-toast', 'ki-toaster');
 const advance = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
 const name = 'Draft saved';
 

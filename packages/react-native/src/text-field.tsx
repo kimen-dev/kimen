@@ -1,4 +1,9 @@
-import { countText, fieldCountAnnouncement, normalizeLengthLimit } from '#kimen-shared/field-count';
+import {
+  countText,
+  fieldCountAnnouncement,
+  fieldTextLength,
+  normalizeLengthLimit,
+} from '#kimen-shared/field-count';
 import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
@@ -72,6 +77,10 @@ interface TextFieldProps {
   readonly errorText?: string | undefined;
   readonly customError?: string | undefined;
   readonly maxlength?: number | undefined;
+  readonly limitEdit?: ((draft: string, input: string) => string) | undefined;
+  readonly rememberSelection?:
+    | ((text: string, range: { start: number; end: number }) => void)
+    | undefined;
   readonly minlength?: number | undefined;
   readonly maxlengthErrorText?: string | undefined;
   readonly showCount: boolean;
@@ -114,13 +123,14 @@ export function TextField(options: TextFieldProps): ReactElement {
   const editable = !disabled && !options.readonly;
   const multiline = options.rows !== undefined;
   const max = normalizeLengthLimit(options.maxlength);
+  const length = fieldTextLength(draft);
   const min = normalizeLengthLimit(options.minlength);
-  const over = max !== undefined && draft.length > max;
-  const missing = options.required && draft.length === 0;
-  const short = min !== undefined && draft.length > 0 && draft.length < min;
+  const over = max !== undefined && length > max;
+  const missing = options.required && length === 0;
+  const short = min !== undefined && length > 0 && length < min;
   const validation = editable
     ? over
-      ? (fieldHint(options.maxlengthErrorText) ?? options.errorText)
+      ? (fieldHint(options.errorText) ?? fieldHint(options.maxlengthErrorText))
       : touched && (missing || short)
         ? options.errorText
         : undefined
@@ -149,7 +159,7 @@ export function TextField(options: TextFieldProps): ReactElement {
     ? minControl
     : Math.max(minControl, tokens[size ? (`ki-input-${size}-height` as const) : 'ki-input-height']);
   const paint = textFieldAppearance(tokens, tag, metric, options.appearance, state, focused);
-  const count = options.showCount && max !== undefined ? countText(draft.length, max) : undefined;
+  const count = options.showCount && max !== undefined ? countText(length, max) : undefined;
 
   const accessibility = {
     accessibilityLabel: fieldName(options.label, options.requiredInstruction),
@@ -187,12 +197,13 @@ export function TextField(options: TextFieldProps): ReactElement {
   const readOnlyValue =
     androidReadonly && options.secureTextEntry ? '•'.repeat(draft.length) : draft;
 
-  function edit(next: string): void {
+  function edit(input: string): void {
+    const next = options.limitEdit?.(draft, input) ?? input;
     if (!editable || next === draft) return;
     custom.withdraw();
     setEditSession({ start: editSession?.start ?? settled, text: next });
     if (options.showCount) {
-      const update = fieldCountAnnouncement(draft.length, next.length, max);
+      const update = fieldCountAnnouncement(length, fieldTextLength(next), max);
       if (update !== undefined) setAnnouncement(update);
     }
     options.onInput?.({ value: next });
@@ -274,10 +285,17 @@ export function TextField(options: TextFieldProps): ReactElement {
             secureTextEntry={options.secureTextEntry}
             placeholder={options.placeholder}
             placeholderTextColor={paint.placeholder}
-            maxLength={max}
+            // The textarea fits edits after newline normalization in onChangeText.
+            maxLength={tag === 'ki-textarea' ? undefined : max}
             multiline={multiline}
             submitBehavior={multiline ? 'newline' : 'blurAndSubmit'}
             onChangeText={edit}
+            onSelectionChange={
+              options.rememberSelection &&
+              (({ nativeEvent }) => {
+                options.rememberSelection?.(draft, nativeEvent.selection);
+              })
+            }
             onFocus={() => {
               setFocused(true);
             }}

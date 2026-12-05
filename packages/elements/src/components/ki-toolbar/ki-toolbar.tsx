@@ -1,4 +1,4 @@
-import { Component, Element, h, Host, Listen, Prop, State, Watch } from '@stencil/core';
+import { Build, Component, Element, h, Host, Listen, Prop, State, Watch } from '@stencil/core';
 import { getKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex, rovingTabIndex } from '../../utils/roving-focus';
 import { hasToolbarCompanion } from './ki-toolbar.layout';
@@ -118,6 +118,7 @@ export class KiToolbar {
 
   @Watch('hideOnScroll')
   protected configureScroll(): void {
+    if (!Build.isBrowser) return;
     this.scrollWindow?.removeEventListener('scroll', this.onScroll);
     this.scrollWindow = undefined;
     this.scrollHidden = false;
@@ -146,7 +147,7 @@ export class KiToolbar {
   }
 
   private readonly refreshActions = (): void => {
-    if (!this.actionSlot || !this.host.isConnected) return;
+    if (!Build.isBrowser || !this.actionSlot || !this.host.isConnected) return;
     this.observer ??= new MutationObserver(this.refreshActions);
     this.observer.disconnect();
 

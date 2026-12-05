@@ -56,7 +56,7 @@ The pinned Hermes release documents `Intl.getCanonicalLocales` for iOS and Andro
 
 ## Weekday lookup and web parity
 
-The existing Elements CLDR country lists are byte-identical to `c91c5521`. They retain main’s web behavior for engines that expose `Intl.Locale` without week info. The new Hermes tag parser and deprecated region alias map are native-only. The web output was byte-identical across 209,952 comparisons with `c91c5521`, covering weekday order, month grids and Home/End destinations across 5,832 locale tags, 12 overrides and three `Intl.Locale` implementations.
+Calendar shares the CLDR 49 week-start resolver with Elements and native Date Picker. In an engine without locale week data it uses the territory prefix of a subdivision by default. Exact subdivision validation applies with `registerLocaleSubdivisions()`, called at app startup.
 
 ## Native applicability
 
@@ -161,6 +161,7 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | S12 | Not applicable | This scenario covers another view in the web feature. |
 | S13 | Not applicable | This scenario covers another view in the web feature. |
 | S14 | Not applicable | This scenario covers another view in the web feature. |
+| S15 | Adapted | The shared native announcement delivers the committed summary from the dialog surface. |
 
 ### ki-timeline-item
 
@@ -182,6 +183,7 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | S12 | Applies | The details action itself meets the 44 dp target. |
 | S13 | Applies | Toned events use a visible token-backed dot. |
 | S14 | Not applicable | Native disclosure has no browser mouse double-click or selection behavior. |
+| S15 | Not applicable | The timeline owns batch announcements. |
 
 ### ki-pagination
 
@@ -204,11 +206,12 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | S13 | Applies | Directional glyphs mirror without reversing page semantics. |
 | S14 | Adapted | Arrows and page actions share resting and pressed treatment. |
 | S15 | Applies | The directional control centers the medium chevron in either layout. |
-| S16 | Applies | Authored React elements replace generated controls even when a slot component returns `null`. Omit the element at the slot boundary with `{show && <Authored />}` to keep generated controls when the slot is empty. |
+| S16 | Applies | Rendered authored controls replace generated controls. |
 | S17 | Adapted | Authored actions follow platform traversal in reading order. |
 | S18 | Applies | Authored controls own their names and selection state. |
 | S19 | Adapted | Authored native Kimen controls inherit the pagination theme treatment. A current link uses the current-page fill and ink. |
 | S20 | Not applicable | Native rendering requires JavaScript. |
+| S21 | Adapted | Fragments contribute each of their children independently. A supplied child stays present until removed or hidden with `usePaginationSlotPresence(false)`. Generated controls return when no child remains present. The web uses its DOM slot contract. |
 
 ### ki-calendar
 
@@ -217,7 +220,7 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | Period navigation reports the new exclusive interval after rendering. |
-| S2 | Adapted | One accepted locale supplies both date formatting and the week start. Rejected tags use the device default for both. An explicit override takes precedence. When `Intl.Locale` is absent or supplies no week info, CLDR 48 uses the canonical alpha region with aliases carried by the native resolver. The first-day keyword comes from the accepted canonical tag. Regionless tags, numeric M49 regions and canonical `rg` region overrides use the world default Monday unless an accepted `fw` value overrides them. The original tag is used only to detect numeric M49 regions. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual cells. Activation selects the date. |
+| S2 | Adapted | One accepted locale supplies both date formatting and the week start. Rejected tags use the device default for both. An explicit weekday override takes precedence. Exact subdivision validation applies with `registerLocaleSubdivisions()`. The default fallback uses the territory prefix on devices without locale week data. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual cells. Activation selects the date. |
 | S3 | Applies | The event button name includes localized timing. |
 | S4 | Adapted | Overflow opens inline and its events remain actionable. Android registers explicit Expand and Collapse actions. |
 | S5 | Applies | Today is identified as the current date and underlined in the calendar’s today ink or, when selected, the selected ink. The underline remains separate from the focus strokes and keeps at least 3:1 contrast through focus and press. The calendar tint and date picker’s filled selection tokens distinguish today and selection. The selected ink and fill stay paired under the pressed state layer. Event and overflow controls use their own ink. A surface gap separates the date picker’s offset focus ring from the selected fill. The focus indicator keeps at least 3:1 contrast against the surface and against resting or pressed selection. Where one stroke cannot serve both surfaces, the offset outer stroke meets the gap and a contrasting inner stroke meets the fill. Pressed category marks also keep at least 3:1. |

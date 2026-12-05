@@ -675,6 +675,14 @@
         "required": false,
         "type": null
       },
+      "--ki-workflow-list-step-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner of a step in the accessible list.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-workflow-node-radius": {
         "default": null,
         "deprecatedSince": null,

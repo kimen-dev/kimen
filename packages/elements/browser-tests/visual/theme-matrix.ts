@@ -1,6 +1,7 @@
 // Components whose contract also captures Material 3 in the dark scheme.
 const MATERIAL3_DARK: ReadonlySet<string> = new Set([
   'anchor-button',
+  'native-controls',
   'ki-accordion',
   'ki-ai-label',
   'ki-audio',

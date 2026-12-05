@@ -358,13 +358,20 @@ Feature: Avatar
     Given a named avatar with status "Online" and a decorative avatar with status "Busy"
     When the accessibility tree is queried
     Then it exposes both statuses as named images independently of the avatar names
+
+  # S18
+  Scenario: A standalone avatar keeps its size when it registers
+    Given standalone avatars in stretched rows and next to text with the page contract
+    When the avatars register
+    Then each keeps its initial token-sized box and its position beside text
+    And the omitted and unknown sizes occupy the medium box
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S14, S15, S16 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S14, S15, S16, S18 | |
 | Keyboard path | S7 | |
 | Assistive-tech outcome | S8, S9, S10, S17 | |
 | Form participation | | N/A — ki-avatar and ki-avatar-group are static, non-interactive identity visuals: they never carry user input, contribute no value to form data and are not form-associated (charter-listed valid N/A, 010/016 precedent). |

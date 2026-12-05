@@ -117,7 +117,7 @@ bash scripts/gates/check-traceability.sh specs/005-ki-select
 - contrast: extended sweep matches ≥ 1 pair per new pattern in every
   theme × scheme at the 4.5:1 text minimum (per-pattern zero-match guards
   prove the patterns did not drift).
-- Known v1 limitation (documented, not a bug): an ancestor clipping
-  overflow can clip the open popup; no viewport-edge flipping
-  (research D4).
+- The popup opens in the top layer, follows the trigger while its
+  container scrolls, and flips when needed at a viewport edge. Check
+  the managed fallback on an engine without CSS anchor support (S32).
 - `git status` clean after a fresh build (generated artifacts in sync).

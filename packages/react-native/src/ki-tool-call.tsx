@@ -16,7 +16,7 @@ import '#kimen-glyph/wrench';
 import { ActivityRing } from './activity.js';
 import { contentItems, normalizeContent, renderTextContent } from './ai-content.js';
 import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { resolveKiToolCallProps } from './generated/ki-tool-call.js';
 import type { KiToolCallProps } from './generated/ki-tool-call.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';

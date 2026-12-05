@@ -442,6 +442,16 @@ test('no file under site/ references a stale /kimen/ route prefix', async () => 
   );
 });
 
+test('the React first-paint recipe uses Kimen’s native field and chip stylesheets', async () => {
+  const source = await readFile(join(siteRoot, 'docs/src/content/docs/guides/react.mdx'), 'utf8');
+  const recipe = /^## Keep native controls usable before JavaScript\n([\s\S]*?)(?=^## )/mu.exec(
+    source,
+  )?.[1];
+  assert.ok(recipe, 'the native controls recipe exists');
+  assert.match(recipe, /@kimen\/tokens\/css\/native-fields/u);
+  assert.match(recipe, /@kimen\/tokens\/css\/native-chip/u);
+});
+
 test('exposes every opted-in scene in the Animation docs and agent skill', async () => {
   const inventory = JSON.parse(
     await readFile(

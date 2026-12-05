@@ -10,21 +10,6 @@ import { readPackedLlmsFromTarball } from '../consumer-contract.mjs';
 
 const repositoryRoot = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const consumerContract = join(repositoryRoot, 'scripts/consumer-contract.mjs');
-// The runtime dependencies of the packed @kimen/elements and @kimen/tokens,
-// at their exact versions: the offline installer stores are primed with
-// them before the consumer runs. Today there is none.
-const consumerDependencies = (
-  await Promise.all(
-    ['elements', 'tokens'].map(async (directory) =>
-      Object.entries(
-        JSON.parse(
-          await readFile(join(repositoryRoot, `packages/${directory}/package.json`), 'utf8'),
-        ).dependencies ?? {},
-      ).map(([name, version]) => `${name}@${version}`),
-    ),
-  )
-).flat();
-
 function run(command, arguments_, options) {
   const result = spawnSync(command, arguments_, {
     encoding: 'utf8',
@@ -86,8 +71,6 @@ async function main() {
     const consumerCache = join(cacheRoot, 'consumer');
     const npmCache = join(consumerCache, 'npm');
     const pnpmStore = join(consumerCache, 'pnpm-store');
-    const pnpmPrime = join(consumerCache, 'pnpm-prime');
-    const consumerXdgCache = join(consumerCache, 'xdg');
     const corepackHome = join(cacheRoot, 'corepack');
     const home = join(temporaryRoot, 'home');
     const pnpmHome = join(cacheRoot, 'pnpm-home');
@@ -98,8 +81,6 @@ async function main() {
     await Promise.all([
       mkdir(npmCache, { recursive: true }),
       mkdir(pnpmStore, { recursive: true }),
-      mkdir(pnpmPrime, { recursive: true }),
-      mkdir(consumerXdgCache, { recursive: true }),
       mkdir(corepackHome, { recursive: true }),
       mkdir(home, { recursive: true }),
       mkdir(pnpmHome, { recursive: true }),
@@ -107,11 +88,6 @@ async function main() {
       mkdir(xdgCache, { recursive: true }),
       writeFile(npmrc, '', { encoding: 'utf8', mode: 0o600 }),
     ]);
-    await writeFile(
-      join(pnpmPrime, 'package.json'),
-      '{"name":"kimen-pnpm-prime","private":true}\n',
-      'utf8',
-    );
     const isolatedEnvironment = {
       ...process.env,
       CI: 'true',
@@ -137,40 +113,6 @@ async function main() {
       ['exec', 'nx', 'run-many', '--target=build', '--projects=@kimen/tokens,@kimen/elements'],
       { cwd: repositoryRoot, env: isolatedEnvironment },
     );
-    if (consumerDependencies.length > 0) {
-      run('npm', ['cache', 'add', ...consumerDependencies], {
-        cwd: repositoryRoot,
-        env: { ...isolatedEnvironment, npm_config_offline: 'false' },
-      });
-      run(
-        'pnpm',
-        [
-          '--dir',
-          pnpmPrime,
-          '--store-dir',
-          pnpmStore,
-          'add',
-          '--ignore-scripts',
-          '--save-exact',
-          ...consumerDependencies,
-        ],
-        {
-          cwd: repositoryRoot,
-          env: {
-            ...isolatedEnvironment,
-            NPM_CONFIG_STORE_DIR: pnpmStore,
-            XDG_CACHE_HOME: consumerXdgCache,
-            npm_config_offline: 'false',
-            npm_config_store_dir: pnpmStore,
-          },
-        },
-      );
-    }
-    run('pnpm', ['--filter', '@kimen/elements', 'exec', 'playwright', 'install', engine], {
-      cwd: repositoryRoot,
-      env: isolatedEnvironment,
-    });
-
     const elementsTarball = packedTarball(
       join(repositoryRoot, 'packages/elements'),
       tarballDirectory,

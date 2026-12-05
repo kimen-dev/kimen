@@ -1,0 +1,23 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/elements": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/exports/.~1hydrate": "f45fe67e8925d17eb44b622c197ace5ce3d9ec1f8c3bc49a4ecb48fef1bc21fe",
+    "/packages/@kimen~1elements/modules/.~1hydrate": "f4fa58c1e91872fefae98be4b0d57320cb43adb878e4eb6e02074529d76455cf",
+    "/packages/@kimen~1elements/modules/.~1hydrate/declaration": "b3f681fd8f9943fb6f403ea4893ae839f758f52c7ceb8713da281a4459a548ba",
+    "/packages/@kimen~1elements/modules/.~1hydrate/symbols/HydrateResults": "6a56d961d222e1e2d33ff07e7f48354ece0c228fa07e7ab1df3514f539cda017",
+    "/packages/@kimen~1elements/modules/.~1hydrate/symbols/SerializeDocumentOptions": "8817c2fea3adced6591de28d46801e20c5e54cedd8e16062ef19c55401eb916c",
+    "/packages/@kimen~1elements/modules/.~1hydrate/symbols/renderToString": "11e092889d9f47da597bb41bf1aa01c0d1f011362fcb9463bfebf0b82aa7ce93",
+    "/packages/@kimen~1elements/modules/.~1hydrate/symbols/serializeProperty": "2cc282c38649af2a889c7029d723b87e2dea9a784398434fc0e8e5a5203ee677",
+    "/packages/@kimen~1elements/modules/.~1hydrate/symbols/tokenStylesheets": "85de57ca81cb58e5184862be00852bb5cf3c46f6cfb2ea56c526b948429b03d8",
+    "/packages/@kimen~1elements/modules/.~1hydrate/target": "f0dc031d3aa88d579d48917f60acd02223e59d062467ec05a412c2808afda1de"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Add the opt-in Node ESM hydrate renderer and first-response token stylesheet closure.",
+  "release": "minor",
+  "schemaVersion": 2
+}
