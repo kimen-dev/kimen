@@ -346,30 +346,29 @@ of Actions. For the external steps, see the
 
 ## Immutable handoff and authority boundaries
 
-`validate-core` has `contents: read`, runs the frozen deterministic core gates
-(`scripts/gates/gates-core.sh`) and the packaging contract, packs the release
-packages, smokes them in clean consumers and uploads one
-non-overwriting artifact. It exports the GitHub
-artifact ID/digest plus an independently computed SHA-256 of `candidate.tar`,
-and keeps its current-run gate evidence as a separate artifact.
+`validate-core` has `contents: read`. It runs the deterministic core and
+packaging checks, builds the candidate and uploads one immutable archive.
+It exports the artifact ID and digest and computes a separate SHA-256 for
+`candidate.tar`. It also runs the clean Node consumers and records the
+passing core evidence in a separate artifact.
 
-The browser matrix is engine × shard: Chromium, Firefox and WebKit, each in
-four shards. A shard checks out the validation harness at the candidate SHA
-and runs `scripts/gates/gates-browser.sh <engine>` with
-`KIMEN_BROWSER_SHARD=<index>/4`: a quarter of the elements files and, in the
-last Chromium shard, the Chromium-only suites. The four shards of an engine
-together run its complete browser gate, each file once. Each shard keeps its
-gate evidence, then downloads by that artifact ID, recomputes the candidate
-SHA, verifies its manifest and checksums, installs the elements and tokens
-tarballs in a clean browser consumer and checks them in its engine. With
-fail-fast off, the matrix records an outcome for every engine and shard.
+The `browser` matrix checks out the same workflow revision and runs
+`scripts/gates/gates-browser.sh <engine>` for Chromium, Firefox and WebKit.
+Each engine has four shards. The last shard runs Animation and the last
+Chromium shard also runs the Chromium-only suites. Each shard records its
+own evidence. The matrix continues after a shard failure.
 
-`capability-claims` runs after `validate-core` and every browser shard, at the
-candidate SHA. `scripts/release/compose-gate-evidence.mjs` joins their
-current-run evidence into one record, in which the browser gate
-(`test-browser`) is green only when every engine reported every shard green.
-`scripts/gates/check-capabilities.mjs` then binds each available capability
-claim to that record (018-project-integrity-hardening S13).
+The `packed-browser` jobs use the artifact ID to download and verify
+the candidate. Each installs from that archive and runs the packed
+consumer contract in its engine. The packed jobs continue when ordinary
+browser suites fail. The candidate and gate evidence are retained for 30 days
+so failed jobs can reuse them when retried.
+
+`capability-claims` runs after core, all functional and packed browser
+jobs, and independent verification. `scripts/release/compose-gate-evidence.mjs`
+joins the current-run evidence. It records `test-browser` as green when
+every functional shard and packed consumer passes. The capability gate
+binds each available claim to that record (018 S13).
 
 `verify-candidate` independently downloads and verifies the same artifact with
 no OIDC authority. The candidate builder and verifiers install the packed MCP
@@ -380,8 +379,8 @@ the npm code recorded in both the server bundle and its embedded browser
 surface. The release builder omits the development dependencies of the MCP package
 and of every staged package from the packed manifest.
 
-`publish` needs `validate-core`, every browser shard, `verify-candidate` and
-`capability-claims`; it runs only on a tag ref, for release manifests. The
+`publish` needs `validate-core`, `browser`, `packed-browser`, `verify-candidate`
+and `capability-claims`. It runs on tag pushes with release manifests. The
 publisher has no checkout and performs no dependency install, build,
 versioning or repository script execution. Before each publication it checks
 the packed manifest's name, version, `private: false` and repository, and

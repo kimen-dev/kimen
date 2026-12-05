@@ -209,6 +209,14 @@ test('S6 failed-job reruns retain the candidate and other jobs’ release eviden
   }
 });
 
+test('S6 the release guide assigns the candidate download to the independent packed consumers', async () => {
+  const guide = await readFile(new URL('../../docs/releasing.md', import.meta.url), 'utf8');
+  assert.match(guide, /The `packed-browser` jobs use the artifact ID/u);
+  assert.match(guide, /candidate and gate evidence are retained for 30 days/u);
+  assert.match(guide, /`publish` needs `validate-core`, `browser`, `packed-browser`/u);
+  assert.doesNotMatch(guide, /Each shard[\s\S]{0,80}downloads by that artifact ID/u);
+});
+
 test('@spec:018-project-integrity-hardening S6 browser shards budget for Animation', () => {
   assert.match(readJob(releaseWorkflow, 'browser'), /^ {4}timeout-minutes: 60$/mu);
 });
