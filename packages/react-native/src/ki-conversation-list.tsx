@@ -124,6 +124,7 @@ export function KiConversationList(props: KiConversationListProps) {
   const [deleting, setDeleting] = useState<KiConversationHistoryItem>();
   const [deleteReport, setDeleteReport] = useState<{ id: string }>();
   const searchFocus = useFocusOutline();
+  const renameFocus = useFocusOutline();
   const rowTargets = useRef(new Map<string, OverlayFocusTarget>());
   const newChat = useRef<OverlayFocusTarget>(null);
   const renameTarget = useRef<string | undefined>(undefined);
@@ -295,7 +296,8 @@ export function KiConversationList(props: KiConversationListProps) {
                         onSubmitEditing={() => {
                           finishRename(item, false);
                         }}
-                        style={field}
+                        {...renameFocus.events}
+                        style={{ ...field, ...renameFocus.outline }}
                       />
                       <CompositeAction
                         label={renameLabel}

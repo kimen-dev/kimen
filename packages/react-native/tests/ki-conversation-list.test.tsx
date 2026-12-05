@@ -167,3 +167,15 @@ it('S4 paints the shared focus ring on conversation search', async () => {
   await fireEvent(search, 'blur');
   expect(search).not.toHaveStyle({ outlineWidth: 2 });
 });
+
+it('S5 paints and clears the shared outline on the rename editor opened from the row menu', async () => {
+  await renderNavigation(<KiConversationList items={items} />, groups, {
+    tokens: { 'ki-focus-ring-color': '#226699' },
+  });
+  await choose('Rename');
+  const editor = screen.getByLabelText('Chat name');
+  await fireEvent(editor, 'focus');
+  expect(editor).toHaveStyle({ outlineColor: '#226699', outlineWidth: 2 });
+  await fireEvent(editor, 'blur');
+  expect(editor).not.toHaveStyle({ outlineWidth: 2 });
+});

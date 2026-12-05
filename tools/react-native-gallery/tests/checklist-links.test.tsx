@@ -103,3 +103,19 @@ it('S4 commits the requested sort in the titled native table', async () => {
     'Billing',
   ]);
 });
+
+it('S4 reopens mounted notifications after each native dismissal', async () => {
+  measureOverlays();
+  await checklist('ki-notification-center');
+  await fireEvent.press(
+    screen.getByRole('button', { name: '198-ki-notification-center S11. Open Open mounted notifications' }),
+  );
+  for (let cycle = 0; cycle < 2; cycle += 1) {
+    await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+    await layoutOverlay(screen.getByTestId('example:ki-notification-center'));
+    expect(screen.getByRole('dialog', { name: 'Notifications' })).toBeVisible();
+    await fireEvent.press(screen.getByRole('button', { name: 'Close notifications' }));
+    await layoutOverlay(screen.getByTestId('example:ki-notification-center'));
+    expect(screen.queryByRole('dialog', { name: 'Notifications' })).toBeNull();
+  }
+});
