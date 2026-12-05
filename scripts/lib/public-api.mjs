@@ -1517,8 +1517,7 @@ export function createPublicApiDeclaration({
     publishedDeclarations,
     previousPublications,
   });
-  const uncovered = [...deltas].filter(([path]) => !coverage.has(path));
-  if (uncovered.length === 0) throw new Error('No undeclared public API deltas');
+  let uncovered = [...deltas].filter(([path]) => !coverage.has(path));
 
   if (legacy) {
     const { candidate: oldCandidate, declaration } = legacy;
@@ -1535,6 +1534,7 @@ export function createPublicApiDeclaration({
         ? classification
         : classifySnapshots(original, old, { bind: true });
     const declared = verifiedLegacyDeltas(declaration, original, old, previous);
+    uncovered = uncovered.filter(([path]) => declared.has(path));
     const different = uncovered.find(([path, { before, after }]) => {
       const sealed = declared.get(path);
       return sealed?.before !== before || sealed?.after !== after;
@@ -1544,6 +1544,7 @@ export function createPublicApiDeclaration({
     }
     ({ release, reason } = declaration);
   }
+  if (uncovered.length === 0) throw new Error('No undeclared public API deltas');
 
   const packages = [...new Set(uncovered.map(([, delta]) => delta.packageName))].sort((a, b) =>
     a.localeCompare(b),

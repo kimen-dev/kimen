@@ -85,6 +85,7 @@ inventory-based tests from main. Migrate the record in place:
 
 ```sh
 pnpm api:migrate changes/api/<feature>.json <pre-merge-branch-tip>
+pnpm api:migrate changes/api/<other-feature>.json <other-pre-merge-branch-tip>
 pnpm check:api
 ```
 
@@ -93,8 +94,9 @@ pre-merge branch tip after rebasing or amending. The command checks the legacy
 declaration against its original baseline and sealed candidate. That baseline
 can be the frozen bootstrap snapshot or a verified release. For v2 and v3
 records that seal an entire interface, the command verifies the old seal
-before projecting both signatures onto individual members. Only the exact
-uncovered member transitions are carried to the latest published comparison.
+before projecting both signatures onto individual members. Each invocation
+carries only that record's exact member transitions to the latest published
+comparison. Run the full gate after migrating every pending record.
 If an intervening release or source conflict changed a declared member's
 transition, review it and author a fresh declaration with `pnpm api:declare`.
 

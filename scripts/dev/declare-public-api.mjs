@@ -54,15 +54,9 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
   }
   const { baseline, publishedDeclarations, previousPublications } = readPublishedApiRelease(root);
   const candidate = await readPublicApiCandidate(candidatePath);
-  const declarations = await readPublicApiDeclarations(directory, {
-    baseline,
-    publishedDeclarations,
-    except: mode === 'migrate' ? path : undefined,
-  });
   const options = {
     baseline,
     candidate,
-    declarations,
     previousPublications,
     release: releaseOrRef,
     reason,
@@ -76,18 +70,25 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
       declaration,
       candidate: legacySnapshot(candidate, declaration, releaseOrRef),
     };
+  } else {
+    options.declarations = await readPublicApiDeclarations(directory, {
+      baseline,
+      publishedDeclarations,
+    });
   }
   const declaration = createPublicApiDeclaration(options);
-  const result = evaluatePublicApiChange({
-    baseline,
-    candidate,
-    declarations: [...declarations, declaration],
-    previousPublications,
-    publishedTokens: await readPublishedTokenDeprecations(directory),
-  });
-  if (result.decision === 'blocked') throw new Error(result.reasons.join('\n'));
+  if (mode === 'create') {
+    const result = evaluatePublicApiChange({
+      baseline,
+      candidate,
+      declarations: [...options.declarations, declaration],
+      previousPublications,
+      publishedTokens: await readPublishedTokenDeprecations(directory),
+    });
+    if (result.decision === 'blocked') throw new Error(result.reasons.join('\n'));
+  }
   await writeFile(path, canonicalJson(declaration), { flag: mode === 'create' ? 'wx' : 'w' });
-  process.stdout.write(`Wrote ${path} (${result.release})\n`);
+  process.stdout.write(`Wrote ${path} (${declaration.release})\n`);
 }
 
 declare(process.argv.slice(2)).catch((error) => {

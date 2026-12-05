@@ -130,7 +130,7 @@ function orderDeclarations(directory, paths) {
 
 export async function readPublicApiDeclarations(
   directory,
-  { baseline, except, publishedDeclarations = [], readText = readFile } = {},
+  { baseline, publishedDeclarations = [], readText = readFile } = {},
 ) {
   const absolute = resolve(directory);
   const entries = await readdir(absolute, { withFileTypes: true });
@@ -142,41 +142,39 @@ export async function readPublicApiDeclarations(
       return resolve(absolute, entry.name);
     });
   const declarations = await Promise.all(
-    orderDeclarations(absolute, paths)
-      .filter((path) => path !== except)
-      .map(async (path) => {
-        const record = await readCanonicalJson('declaration', path, { readText });
-        if (path !== resolve(absolute, 'pre-067.json')) return record;
-        if (withoutPublishedBootstrapDeclarations([record], publishedDeclarations).length === 0)
-          return record;
+    orderDeclarations(absolute, paths).map(async (path) => {
+      const record = await readCanonicalJson('declaration', path, { readText });
+      if (path !== resolve(absolute, 'pre-067.json')) return record;
+      if (withoutPublishedBootstrapDeclarations([record], publishedDeclarations).length === 0)
+        return record;
 
-        const { acceptedSnapshot, legacyDeclaration } = record;
-        const archivalName = /^[a-z0-9][a-z0-9-]*\.json$/u;
-        if (
-          Object.keys(record).length !== 2 ||
-          !/^[a-z0-9][a-z0-9-]*\.json\.gz$/u.test(acceptedSnapshot) ||
-          !archivalName.test(legacyDeclaration)
-        ) {
-          throw new Error('Invalid pre-067 accepted public API record');
-        }
-        const [candidate, declaration] = await Promise.all([
-          readCanonicalJson('accepted snapshot', resolve(absolute, 'accepted', acceptedSnapshot), {
-            readText: async (absolutePath) =>
-              gunzipSync(await readFile(absolutePath), {
-                maxOutputLength: 16 * 1024 ** 2,
-              }).toString('utf8'),
-          }),
-          readCanonicalJson('legacy declaration', resolve(absolute, 'archive', legacyDeclaration), {
-            readText,
-          }),
-        ]);
-        if (candidate.surfaceSha256 !== PRE_067_SURFACE_SHA256) {
-          throw new Error('The accepted pre-067 public API surface is immutable');
-        }
-        // Materialize the legacy release's exact delta bindings from its
-        // frozen snapshot; no fingerprint depends on the working candidate.
-        return createAcceptedPublicApiDeclaration({ baseline, candidate, declaration });
-      }),
+      const { acceptedSnapshot, legacyDeclaration } = record;
+      const archivalName = /^[a-z0-9][a-z0-9-]*\.json$/u;
+      if (
+        Object.keys(record).length !== 2 ||
+        !/^[a-z0-9][a-z0-9-]*\.json\.gz$/u.test(acceptedSnapshot) ||
+        !archivalName.test(legacyDeclaration)
+      ) {
+        throw new Error('Invalid pre-067 accepted public API record');
+      }
+      const [candidate, declaration] = await Promise.all([
+        readCanonicalJson('accepted snapshot', resolve(absolute, 'accepted', acceptedSnapshot), {
+          readText: async (absolutePath) =>
+            gunzipSync(await readFile(absolutePath), {
+              maxOutputLength: 16 * 1024 ** 2,
+            }).toString('utf8'),
+        }),
+        readCanonicalJson('legacy declaration', resolve(absolute, 'archive', legacyDeclaration), {
+          readText,
+        }),
+      ]);
+      if (candidate.surfaceSha256 !== PRE_067_SURFACE_SHA256) {
+        throw new Error('The accepted pre-067 public API surface is immutable');
+      }
+      // Materialize the legacy release's exact delta bindings from its
+      // frozen snapshot; no fingerprint depends on the working candidate.
+      return createAcceptedPublicApiDeclaration({ baseline, candidate, declaration });
+    }),
   );
   return withoutPublishedBootstrapDeclarations(declarations, publishedDeclarations);
 }

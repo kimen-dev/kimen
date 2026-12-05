@@ -3,9 +3,9 @@
 // @spec:067-merge-friendly-checks#S2
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { checkPublicApi } from '../gates/check-public-api.mjs';
@@ -539,6 +539,144 @@ test('[S10 S1 S2] publishing Button preserves unrelated interface member declara
       'blocked',
     );
   }
+});
+
+test('[S10 S1 S2] api:migrate converts separate Textarea and File Card seals after Button publishes', async (t) => {
+  const root = await createFixture(t);
+  const generated = join(root, 'packages/elements/generated/public-api');
+  const directory = join(root, 'changes/api');
+  const repoScripts = fileURLToPath(new URL('../', import.meta.url));
+  const cli = join(root, 'scripts/dev/declare-public-api.mjs');
+  const names = ['KiButton', 'KiTextarea', 'KiFileCard'];
+  const snapshot = (version, changed = []) => {
+    const surface = aSurface(version);
+    const interfaces = names.map(
+      (name) =>
+        `interface ${name} { value: string;${changed.includes(name) ? ' optional?: number;' : ''} }`,
+    );
+    surface.packages[elementsPackage].modules = {
+      './components': {
+        target: './dist/index.js',
+        declaration: './dist/types/components.d.ts',
+        symbols: {
+          Components: {
+            kinds: ['namespace'],
+            signature: `declare namespace Components { ${interfaces.join(' ')} }`,
+          },
+        },
+      },
+    };
+    return createPublicApiSnapshot(surface);
+  };
+  const git = (...args) => {
+    const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+    assert.equal(result.status, 0, output(result));
+    return result.stdout.trim();
+  };
+  const writeSnapshot = async (value) => {
+    for (const [path, bytes] of splitPublicApiSnapshot(value)) {
+      await writeFile(join(generated, path), bytes);
+    }
+  };
+  const commitSnapshot = async (value) => {
+    await writeSnapshot(value);
+    git('add', 'packages');
+    git('commit', '-qm', 'Write the public snapshot');
+    return git('rev-parse', 'HEAD');
+  };
+  const member = (value) => [
+    value.surface.packages[elementsPackage].modules['./components'].symbols.Components,
+  ];
+  const original = snapshot('0.9.0');
+  const button = snapshot('0.9.1', ['KiButton']);
+  const textarea = snapshot('0.9.0', ['KiTextarea']);
+  const fileCard = snapshot('0.9.0', ['KiFileCard']);
+  const pointer = '/packages/@kimen~1elements/modules/.~1components/symbols/Components';
+  const seal = (schemaVersion, binding) => ({
+    baselineSha256: original.surfaceSha256,
+    baselineVersions: { [elementsPackage]: '0.9.0' },
+    deltas: { [pointer]: binding },
+    packages: [elementsPackage],
+    reason: 'Add an optional component property.',
+    release: 'minor',
+    schemaVersion,
+  });
+
+  await Promise.all([
+    mkdir(join(generated, 'components'), { recursive: true }),
+    mkdir(join(root, 'scripts/dev'), { recursive: true }),
+    writeCanonicalJsonFile(
+      join(directory, 'baselines/0.0.0.json'),
+      createPublicApiSnapshot(aSurface('0.0.0')),
+    ),
+  ]);
+  await Promise.all([
+    copyFile(join(repoScripts, 'dev/declare-public-api.mjs'), cli),
+    symlink(join(repoScripts, 'lib'), join(root, 'scripts/lib'), 'dir'),
+    symlink(join(repoScripts, 'gates'), join(root, 'scripts/gates'), 'dir'),
+  ]);
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.name', 'API gate fixture');
+  git('config', 'user.email', 'api-gate@example.invalid');
+  git('tag', 'v0.9.0', await commitSnapshot(original));
+  const textareaRef = await commitSnapshot(textarea);
+  const fileCardRef = await commitSnapshot(fileCard);
+  git('tag', 'v0.9.1', await commitSnapshot(button));
+  await writeSnapshot(snapshot('0.9.2', names));
+  const baselinePath = join(root, 'published.json');
+  const textareaPath = join(directory, 'textarea.json');
+  const fileCardPath = join(directory, 'file-card.json');
+  await Promise.all([
+    writeCanonicalJsonFile(baselinePath, button),
+    writeCanonicalJsonFile(
+      textareaPath,
+      seal(
+        2,
+        canonicalJsonSha256({
+          before: member(original),
+          after: member(textarea),
+          container: false,
+          kind: 'signature',
+          packageName: elementsPackage,
+          release: 'minor',
+        }),
+      ),
+    ),
+    writeCanonicalJsonFile(
+      fileCardPath,
+      seal(3, {
+        before: canonicalJsonSha256(member(original)),
+        after: canonicalJsonSha256(member(fileCard)),
+      }),
+    ),
+  ]);
+
+  for (const [path, ref, name] of [
+    [textareaPath, textareaRef, 'KiTextarea'],
+    [fileCardPath, fileCardRef, 'KiFileCard'],
+  ]) {
+    const result = spawnSync(
+      process.execPath,
+      [cli, 'migrate', `changes/api/${basename(path)}`, ref],
+      { cwd: root, encoding: 'utf8' },
+    );
+    assert.equal(result.status, 0, output(result));
+    const migrated = JSON.parse(await readFile(path, 'utf8'));
+    assert.equal(migrated.schemaVersion, 3);
+    assert.equal(migrated.baselineSha256, button.surfaceSha256);
+    assert.ok(Object.keys(migrated.deltas).every((key) => key.includes(name)));
+  }
+  const result = runGate(
+    root,
+    '--baseline',
+    baselinePath,
+    '--candidate',
+    generated,
+    '--declarations',
+    directory,
+  );
+  assert.equal(result.status, 0, output(result));
+  assert.match(output(result), /PASS public-api: release=minor decision=passed/u);
 });
 
 test('[S10] candidate tags leave the API declaration pending until confirmed publication', () => {
@@ -1118,6 +1256,23 @@ for (const originalVersion of ['1.2.0', '0.0.0']) {
     );
 
     surface.browserBaseline.push('edge');
+    const additional = createPublicApiSnapshot(surface);
+    const partial = createPublicApiDeclaration({
+      baseline,
+      candidate: additional,
+      declarations: [first],
+      legacy,
+    });
+    assert.deepEqual(partial.deltas, migrated.deltas);
+    const rejected = evaluatePublicApiChange({
+      baseline,
+      candidate: additional,
+      declarations: [first, partial],
+    });
+    assert.deepEqual(rejected.reasons, ['Undeclared public API delta: /browserBaseline/edge']);
+
+    surface.packages[elementsPackage].components['ki-button'].description =
+      'An unrelated description.';
     assert.throws(
       () =>
         createPublicApiDeclaration({
@@ -1126,7 +1281,7 @@ for (const originalVersion of ['1.2.0', '0.0.0']) {
           declarations: [first],
           legacy,
         }),
-      /Legacy declaration does not match the uncovered delta at \/browserBaseline\/edge/u,
+      /Legacy declaration does not match the uncovered delta at .*ki-button\/description/u,
     );
   });
 }
