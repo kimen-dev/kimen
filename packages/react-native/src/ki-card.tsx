@@ -5,7 +5,8 @@ import { Pressable, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 
 import { countAuthoredControls } from './authored-interaction.js';
-import { ContentFocus, useContentFocus } from './content-focus.js';
+import { useNativeFocus } from './native-focus.js';
+import { ContentFocus } from './content-focus.js';
 import { feedbackText } from './feedback-announcement.js';
 import { resolveKiCardProps } from './generated/ki-card.js';
 import type { KiCardProps } from './generated/ki-card.js';
@@ -33,7 +34,7 @@ export function KiCard(props: KiCardProps): ReactElement {
   } = resolveKiCardProps(props);
   const { tokens, direction, boldText } = useComponentTheme('ki-card');
   const { route } = useThemeContext();
-  const { focused, focusEvents } = useContentFocus();
+  const { focused, focusEvents } = useNativeFocus();
   const [pressed, setPressed] = useState(false);
   const authored =
     isValidElement<KiLinkProps>(header) &&

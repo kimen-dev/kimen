@@ -1,6 +1,7 @@
 import { use, useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, View } from 'react-native';
+import { useNativeFocus } from './native-focus.js';
 import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
 
 import { ActivityRing } from './activity.js';
@@ -97,7 +98,7 @@ export function Control({
   const group = use(GroupedControl);
   const joined = group?.joined;
   const [pressed, setPressed] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const { focused, focusEvents } = useNativeFocus(!disabled);
   const pending = !!loading && !disabled;
   const blocked = pending || !!disabled;
 
@@ -174,12 +175,7 @@ export function Control({
       // Keep Pressability's responder so blocked touches stay inside this control.
       focusable={!disabled}
       {...group?.host}
-      onFocus={() => {
-        setFocused(true);
-      }}
-      onBlur={() => {
-        setFocused(false);
-      }}
+      {...focusEvents}
       onPress={blocked ? undefined : activate}
       onPressIn={() => {
         setPressed(!blocked);

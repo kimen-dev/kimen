@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { useNativeFocus } from './native-focus.js';
 import type { TextStyle } from 'react-native';
 
 import { useComponentTheme } from './theme-context.js';
@@ -37,7 +37,7 @@ export function FieldChoice({
   indicator,
 }: ChoiceProps): ReactElement {
   const { tokens, direction } = useComponentTheme();
-  const [focused, setFocused] = useState(false);
+  const { focused, focusEvents } = useNativeFocus(!disabled);
   const target = Math.max(tokens['ki-control-size-touch'], minTarget);
   const labelText =
     children != null && children !== '' && children !== false ? (
@@ -57,12 +57,7 @@ export function FieldChoice({
       accessibilityState={{ checked, disabled }}
       disabled={disabled}
       focusable={!disabled}
-      onFocus={() => {
-        setFocused(true);
-      }}
-      onBlur={() => {
-        setFocused(false);
-      }}
+      {...focusEvents}
       onPress={activate}
       onAccessibilityTap={activate}
       style={{

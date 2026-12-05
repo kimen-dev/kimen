@@ -30,7 +30,8 @@ import {
   hasAuthoredName,
   isAuthoredControl,
 } from './authored-interaction.js';
-import { ContentFocus, useContentFocus } from './content-focus.js';
+import { useNativeFocus } from './native-focus.js';
+import { ContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
@@ -104,7 +105,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const { route } = useThemeContext();
   const group = use(ListRowContext);
   const id = useId();
-  const { focused, focusEvents } = useContentFocus();
+  const { focused, focusEvents } = useNativeFocus();
   const [pressed, setPressed] = useState(false);
   const warned = useRef(false);
   const register = group?.register;

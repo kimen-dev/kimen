@@ -3,6 +3,7 @@ import '#kimen-glyph/external-link';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
+import { useNativeFocus } from './native-focus.js';
 import type { GestureResponderEvent, TextStyle } from 'react-native';
 
 import { markInteractive } from './interactive-mark.js';
@@ -25,7 +26,7 @@ export function KiLink(props: KiLinkProps): ReactElement {
   const { boldText, direction, tokens, fontScale } = useComponentTheme('ki-link');
   const [hovered, setHovered] = useState(false);
   const [hasHover, setHasHover] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const { focused, focusEvents } = useNativeFocus();
   const active = href !== undefined;
   const neutral = variant === 'neutral';
   const rest = tokens[neutral ? 'ki-link-neutral-fg' : 'ki-link-fg'];
@@ -144,12 +145,7 @@ export function KiLink(props: KiLinkProps): ReactElement {
       onAccessibilityTap={activate}
       onHoverIn={enterHover}
       onHoverOut={leaveHover}
-      onFocus={() => {
-        setFocused(true);
-      }}
-      onBlur={() => {
-        setFocused(false);
-      }}
+      {...focusEvents}
       onPointerDown={(event) => {
         if (event.nativeEvent.pointerType === 'touch') resetHover();
       }}
