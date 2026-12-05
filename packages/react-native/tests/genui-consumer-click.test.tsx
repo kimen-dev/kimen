@@ -2,7 +2,10 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { createGenUiStream, KiGenUiStreamView, KiGenUiView } from '@kimen/react-native/genui';
+import { KiButton } from '@kimen/react-native/ki-button';
 import { tokens as badge } from '@kimen/react-native/theme/onmars/ki-badge';
+import { useState } from 'react';
+import { Text } from 'react-native';
 import { createCatalog } from '../../catalog/dist/register.js';
 import { definition, options, registration, tag } from './fixtures/genui-consumer.js';
 import { renderThemed } from './support.js';
@@ -54,4 +57,79 @@ it('S10 keeps implicit click unavailable in per-event bindings', () => {
     ok: false,
     diagnostics: [expect.objectContaining({ rule: 'undeclared-event', value: 'click' })],
   });
+});
+
+it('S5 S10 reports the selected value from a declared click binding', async () => {
+  const result = createCatalog({
+    components: {
+      [tag]: {
+        ...definition,
+        props: {
+          value: { type: 'enum', values: ['Standard', 'Express'], description: 'Delivery speed.' },
+        },
+        slots: {},
+        events: { click: 'Selects a delivery speed.' },
+        actionDetails: {},
+      },
+    },
+  });
+  if (!result.ok) throw new Error(JSON.stringify(result.issues));
+  const catalogEntry = result.catalog.components[tag];
+  if (!catalogEntry) throw new Error('Missing delivery catalog entry.');
+
+  function DeliverySelection({
+    value,
+    onSelect,
+  }: {
+    readonly value: string;
+    readonly onSelect?: (detail: { readonly value: string }) => void;
+  }) {
+    const [selected, setSelected] = useState(value);
+    return (
+      <>
+        <Text>{selected}</Text>
+        <KiButton
+          onClick={() => {
+            setSelected('Express');
+            onSelect?.({ value: 'Express' });
+          }}
+        >
+          Select Express
+        </KiButton>
+      </>
+    );
+  }
+
+  const onAction = jest.fn();
+  await renderThemed(
+    <KiGenUiView
+      options={{
+        catalog: result.catalog,
+        registry: {
+          [tag]: {
+            component: DeliverySelection,
+            themeGroups: ['ki-button'],
+            consumer: {
+              catalogEntry,
+              props: { value: 'value' },
+              slots: {},
+              events: { click: 'onSelect' },
+            },
+          },
+        },
+      }}
+      spec={{
+        version: 1,
+        actions,
+        root: { component: tag, props: { value: 'Standard' }, action: { click: 'confirm' } },
+      }}
+      onAction={onAction}
+    />,
+  );
+  expect(screen.getByText('Standard')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Select Express' }));
+  expect(screen.getByText('Express')).toBeOnTheScreen();
+  expect(onAction).toHaveBeenCalledWith(
+    expect.objectContaining({ action: 'confirm', data: { value: 'Express' } }),
+  );
 });

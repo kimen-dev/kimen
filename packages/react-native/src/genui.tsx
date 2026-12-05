@@ -477,7 +477,7 @@ function Surface({
         if (projected === null) return;
         const payload =
           projected ??
-          (event === 'click'
+          (event === 'click' && typeof node.action === 'string'
             ? { ...props }
             : liveActionData(
                 props,
