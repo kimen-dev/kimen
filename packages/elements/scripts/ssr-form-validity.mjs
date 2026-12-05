@@ -1,5 +1,5 @@
 /** Self-contained Playwright evaluation function. Read each native control in place. */
-export function formSnapshot(browserDocument = document, emulateAssociation = false) {
+export function formSnapshot(browserDocument = globalThis.document, emulateAssociation = false) {
   const view = browserDocument.defaultView;
   const validityFlags = [
     'badInput',
