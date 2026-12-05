@@ -3,6 +3,7 @@
 // @spec:281-react-native-form-composites
 
 import { renderAuthoredForm } from './authored-form-support.js';
+import { increasedTheme } from './visual-contrast.fixture.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { useState } from 'react';
@@ -539,4 +540,19 @@ it('S10 S11 S12 submits committed choices under one name and resets without acce
   expect(form.submitted).toHaveBeenCalledWith({ values: { city: ['ro', 'pa'] } });
   await form.reset();
   expect(await form.entries()).toEqual([]);
+});
+
+it('S14 gives only the focused choice a visible outline in increased contrast', async () => {
+  await renderThemed(<KiCombobox label="City">{options}</KiCombobox>, {
+    groups,
+    theme: increasedTheme,
+  });
+  await fireEvent(screen.getByRole('combobox'), 'focus');
+  const rome = screen.getByRole('option', { name: 'Rome' });
+  await fireEvent(rome, 'focus');
+  const palette = increasedTheme().tokens;
+  expect(styles(rome).outlineWidth).toBe(palette['ki-focus-ring-width']);
+  expect(styles(rome).outlineColor).toBe(palette['ki-focus-ring-color']);
+  await fireEvent(rome, 'blur');
+  expect(styles(rome).outlineColor).toBeUndefined();
 });

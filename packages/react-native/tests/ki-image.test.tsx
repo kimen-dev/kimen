@@ -10,6 +10,7 @@ import { tokens } from '@kimen/react-native/theme/onmars/ki-image';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialImage } from '@kimen/react-native/theme/material3/ki-image';
 
+import { ViewportImages } from './fixtures/viewport-images.js';
 import { first, hosts, renderThemed, styles, themed } from './support.js';
 
 const theme = { groups: [tokens] };
@@ -86,4 +87,35 @@ it('S9 S10 S11 S12 has a themed fallback and keeps decorative content silent', a
   expect(styles(frame()).backgroundColor).not.toBe(rest);
   expect(screen.queryByRole('image')).toBeNull();
   expect(screen.getByText('Appendix')).toBeOnTheScreen();
+});
+
+it('S13 only requests frames admitted by the native list viewport and retains contain fitting', async () => {
+  await renderThemed(<ViewportImages />, theme);
+  const viewport = screen.getByTestId('image-viewport');
+  const sourceNodes = () =>
+    screen.container.queryAll(({ props }) =>
+      Boolean((props.source as ImageURISource | undefined)?.uri),
+    );
+  expect(sourceNodes()).toHaveLength(0);
+  await fireEvent(viewport, 'layout', { nativeEvent: { layout: { width: 160, height: 160 } } });
+  const scroll = (y: number) =>
+    fireEvent.scroll(viewport, {
+      nativeEvent: {
+        contentOffset: { x: 0, y },
+        contentSize: { width: 160, height: 320 },
+        layoutMeasurement: { width: 160, height: 160 },
+        zoomScale: 1,
+      },
+    });
+  await scroll(0);
+  expect(sourceNodes().map(({ props }) => props.source)).toEqual([{ uri: source }]);
+  await scroll(160);
+  const portrait = first(
+    sourceNodes().filter(({ props }) =>
+      (props.source as ImageURISource).uri?.endsWith('/portrait.png'),
+    ),
+  );
+  expect(portrait.props.resizeMode).toBe('contain');
+  expect(styles(frame()).aspectRatio).toBe(1);
+  expect(screen.getByLabelText('Portrait')).toBeOnTheScreen();
 });

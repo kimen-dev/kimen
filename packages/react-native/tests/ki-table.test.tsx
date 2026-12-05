@@ -9,6 +9,7 @@ import { I18nManager, Platform, Pressable, Text, View } from 'react-native';
 import type { ViewProps } from 'react-native';
 import { first, hosts, state, styles } from './support.js';
 import { dataView, renderData } from './data-support.js';
+import { backgroundImage, gradient } from './surface-gradient.fixture.js';
 
 const columns: KiTableColumn[] = [
   { label: 'Name', rowHeader: true, sortKey: 'name', sortDirection: 'ascending' },
@@ -266,4 +267,53 @@ it('S12 supplies context for text beside a control in the same authored cell', a
   expect(control).toBeEnabled();
   await fireEvent.press(control);
   expect(inspect).toHaveBeenCalledTimes(1);
+});
+
+it('S15 layers the frame and sticky header gradients over their independent fills', async () => {
+  await renderData(services({ stickyHeader: true }), [table], {
+    tokens: {
+      'ki-table-bg': '#223344',
+      'ki-table-bg-image': gradient,
+      'ki-table-header-bg': '#334455',
+      'ki-table-header-bg-image': gradient,
+    },
+  });
+  expect(screen.getByLabelText('Services')).toHaveStyle({
+    backgroundColor: '#223344',
+    experimental_backgroundImage: backgroundImage,
+  });
+  const header = first(hosts('View').filter((node) => styles(node).backgroundColor === '#334455'));
+  expect(header).toHaveStyle({ experimental_backgroundImage: backgroundImage });
+});
+
+it('S15 exposes the frame gradient through ordinary body rows and keeps the selected fill', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const selectedFill = '#553366';
+  await renderData(
+    services({ selectable: true, stickyHeader: true }, [billing, { ...search, selected: true }]),
+    [table],
+    {
+      tokens: {
+        'ki-table-bg': '#223344',
+        'ki-table-bg-image': gradient,
+        'ki-table-row-selected-bg': selectedFill,
+      },
+    },
+  );
+
+  const frame = screen.getByLabelText('Services');
+  expect(frame).toHaveStyle({ experimental_backgroundImage: backgroundImage });
+  function fillsBetweenCellAndFrame(name: string) {
+    const fills = [];
+    let layer = screen.getByRole('rowheader', { name }).parent;
+    while (layer && layer !== frame) {
+      const { backgroundColor } = styles(layer);
+      if (backgroundColor !== undefined) fills.push(backgroundColor);
+      layer = layer.parent;
+    }
+    expect(layer).toBe(frame);
+    return fills;
+  }
+  expect(fillsBetweenCellAndFrame('Billing API')).toEqual([]);
+  expect(fillsBetweenCellAndFrame('Search index')).toEqual([selectedFill]);
 });

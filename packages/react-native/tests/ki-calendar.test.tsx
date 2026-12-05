@@ -58,16 +58,24 @@ it('S3 S4 S9 names events with local times and opens overflow inline in traversa
     <KiCalendar date={date} locale="es-ES" events={eventData} onKiEventActivate={activated} />,
     groups,
   );
-  expect(screen.getByRole('button', { name: 'Release review, 14:30' })).toBeOnTheScreen();
+  expect(
+    screen.getByRole('button', { name: '14:30 Release review, 18 de noviembre de 2026' }),
+  ).toBeOnTheScreen();
   const overflow = () => screen.getByRole('button', { name: '+1 more' });
-  expect(screen.queryByRole('button', { name: 'Planning, 16:00' })).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: 'Planning, 16:00, 18 de noviembre de 2026' }),
+  ).toBeNull();
   await fireEvent.press(overflow());
   expect(state(overflow()).expanded).toBe(true);
   const actions = screen.getAllByRole('button');
   expect(actions.indexOf(overflow())).toBeLessThan(
-    actions.indexOf(screen.getByRole('button', { name: 'Planning, 16:00' })),
+    actions.indexOf(
+      screen.getByRole('button', { name: 'Planning, 16:00, 18 de noviembre de 2026' }),
+    ),
   );
-  await fireEvent.press(screen.getByRole('button', { name: 'Planning, 16:00' }));
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Planning, 16:00, 18 de noviembre de 2026' }),
+  );
   expect(activated.mock.calls).toEqual([[{ id: 'planning' }]]);
   expect(state(overflow()).expanded).toBe(false);
 });
@@ -113,10 +121,14 @@ it('S7 S8 preserves exclusive ends and names overnight continuations from each c
   await renderData(<KiCalendar date={date} view="day" locale="es-ES" events={events} />, groups);
   expect(screen.queryByRole('button', { name: /Release review/u })).toBeNull();
   expect(
-    screen.getByRole('button', { name: 'On call, Continues until 2:00, Engineering' }),
+    screen.getByRole('button', {
+      name: 'On call, Continues until 2:00, Engineering, 18 de noviembre de 2026',
+    }),
   ).toBeOnTheScreen();
   expect(
-    screen.getByRole('button', { name: 'On call, Continues until 2:00, Operations' }),
+    screen.getByRole('button', {
+      name: 'On call, Continues until 2:00, Operations, 18 de noviembre de 2026',
+    }),
   ).toBeOnTheScreen();
 });
 
@@ -151,4 +163,22 @@ it('S7 keeps an event off the next day when that local day begins at 01:00', asy
     dataView(<KiCalendar date="2018-11-04" view="day" events={events} />, groups),
   );
   expect(screen.queryByRole('button', { name: /Release/u })).toBeNull();
+});
+
+it('S10 shows one compact localized line with the complete spoken name', async () => {
+  await renderData(
+    <KiCalendar
+      date={date}
+      locale="es-ES"
+      events={[{ ...first(eventData), calendar: 'Engineering' }]}
+    />,
+    groups,
+  );
+  expect(
+    screen.getByRole('button', {
+      name: '14:30 Release review, Engineering, 18 de noviembre de 2026',
+    }),
+  ).toBeOnTheScreen();
+  const line = screen.getByText('14:30 Release review');
+  expect(line.props).toMatchObject({ numberOfLines: 1, ellipsizeMode: 'tail' });
 });

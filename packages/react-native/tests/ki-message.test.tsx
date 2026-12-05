@@ -10,6 +10,7 @@ import { AccessibilityInfo, I18nManager, Text, View } from 'react-native';
 import { markdownGroups, messageGroups } from './message-support.js';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { announce, state } from './support.js';
+import { backgroundImage, gradient } from './surface-gradient.fixture.js';
 
 jest.unmock('react-native/Libraries/Components/View/View');
 
@@ -223,3 +224,21 @@ it.each([undefined, 'Release confirmed'])(
     ]);
   },
 );
+
+it('S11 paints the configured gradient over the user bubble only', async () => {
+  await renderNavigation(
+    <>
+      <KiMessage messageRole="user">Build status?</KiMessage>
+      <KiMessage>Ready</KiMessage>
+    </>,
+    messageGroups,
+    { tokens: { 'ki-message-user-bg': '#223344', 'ki-message-user-bg-image': gradient } },
+  );
+  expect(screen.getByTestId('kimen-message-user')).toHaveStyle({
+    backgroundColor: '#223344',
+    experimental_backgroundImage: backgroundImage,
+  });
+  expect(screen.getByTestId('kimen-message-assistant')).not.toHaveStyle({
+    experimental_backgroundImage: backgroundImage,
+  });
+});

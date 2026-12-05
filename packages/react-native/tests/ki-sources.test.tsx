@@ -6,6 +6,8 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Linking } from 'react-native';
 import { renderThemed, styles, themed } from './support.js';
 import { malformedSourceURLs } from './source-url-fixtures.js';
+import { formContrast } from '../src/form-contrast.js';
+import { increasedTheme } from './visual-contrast.fixture.js';
 import { KiCitation } from '@kimen/react-native/ki-citation';
 import { KiSources } from '@kimen/react-native/ki-sources';
 import { KiSource } from '@kimen/react-native/ki-source';
@@ -153,4 +155,25 @@ it('S3 previews resolved source metadata without opening the source list or a mo
   expect(screen.getAllByText('example.org', { includeHiddenElements: true })).toHaveLength(2);
   expect(screen.container.queryAll(({ type }) => type === 'Modal')).toHaveLength(0);
   expect(summary.props.accessibilityState).toMatchObject({ expanded: false });
+});
+
+it('S12 keeps the citation underline and open source card boundary in increased contrast', async () => {
+  await renderThemed(
+    <>
+      <KiCitation
+        citationRef="study"
+        citationSources={[{ id: 'study', href: '/study', sourceTitle: 'Study' }]}
+      />
+      <KiSources open>
+        <KiSource sourceTitle="Study" href="/study" />
+      </KiSources>
+    </>,
+    { groups: themeGroups('onmars', ...tags, 'ki-popover'), theme: increasedTheme },
+  );
+  expect(screen.getByText('1')).toHaveStyle({ textDecorationLine: 'underline' });
+  const style = styles(screen.getByRole('link', { name: 'Study' }));
+  const page = increasedTheme().tokens['ki-surface-base'];
+  expect(
+    formContrast(String(style.borderColor), String(style.backgroundColor), page),
+  ).toBeGreaterThanOrEqual(3);
 });

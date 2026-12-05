@@ -229,7 +229,8 @@ it.each(appearanceProfiles)(
     const tokenValues = group.select({ scheme, ...settings });
     const pairs: [string, number][] = [];
     for (const [index, category] of categories.entries()) {
-      const event = () => screen.getByRole('button', { name: `Review, All day, ${category}` });
+      const event = () =>
+        screen.getByRole('button', { name: `Review, All day, ${category}, November 18, 2026` });
       const token = first(series.slice(index));
 
       for (const phase of ['rest', 'pressed']) {
@@ -277,7 +278,7 @@ it('S5 meets non-text contrast over arbitrary host backgrounds', async () => {
     />
   );
   const view = await render(dataView(<View>{component}</View>, [calendar], { scheme: 'light' }));
-  const event = () => screen.getByRole('button', { name: 'Review, All day, D' });
+  const event = () => screen.getByRole('button', { name: 'Review, All day, D, November 18, 2026' });
   await fireEvent(event(), 'pressIn');
   const size = calendar.select({ scheme: 'light' })['ki-calendar-event-mark-size'];
 
@@ -573,7 +574,11 @@ it.each(paletteSweep)('S5 sweeps Calendar paint on $label', async (palette) => {
       'Week',
       'Day',
       '+2 more',
-      ...categories.map((category) => `Review, All day, ${category}`),
+      ...categories.map((category, index) =>
+        index < 2
+          ? `All day Review, ${category}, November 18, 2026`
+          : `Review, All day, ${category}, November 18, 2026`,
+      ),
     ]) {
       await fireEvent(button(name), 'focus');
       const outlined = () =>
@@ -588,7 +593,7 @@ it.each(paletteSweep)('S5 sweeps Calendar paint on $label', async (palette) => {
           3,
         );
         if (name === 'Month') check('selected view', styles(control).backgroundColor, backing, 3);
-        if (name.startsWith('Review')) {
+        if (name.includes('Review')) {
           const paint = eventMarkPaint(button(name), size);
           expect(paint.ratios.length).toBeGreaterThan(0);
           for (const [layer, ratio] of paint.ratios.entries()) {

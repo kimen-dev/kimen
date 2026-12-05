@@ -1,5 +1,7 @@
 // @native:ki-details
 // @spec:085-ki-details
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, I18nManager, Text } from 'react-native';
@@ -135,4 +137,21 @@ it('S11 paints the configured summary and gradient while the pointer is over it'
     hosts('View').some((node) => styles(node).experimental_backgroundImage !== undefined),
   ).toBe(true);
   expect(onKiToggle).not.toHaveBeenCalled();
+});
+
+it('S14 paints a distinct disclosure edge and keyboard focus indicator in increased contrast', async () => {
+  await renderNavigation(<KiDetails summary={question}>Guests can read</KiDetails>, groups, {
+    theme: increasedTheme,
+  });
+  const summary = screen.getByRole('button', { name: question });
+  await fireEvent(summary, 'focus');
+  const page = increasedTheme().tokens['ki-surface-base'];
+  const fill = tokens.select({ increasedContrast: true })['ki-details-bg'];
+  expect(
+    formContrast(String(styles(summary).outlineColor), String(fill), page),
+  ).toBeGreaterThanOrEqual(3);
+  const edge = first(hosts('View').filter((node) => styles(node).borderWidth !== undefined));
+  expect(formContrast(String(styles(edge).borderColor), String(fill), page)).toBeGreaterThanOrEqual(
+    3,
+  );
 });

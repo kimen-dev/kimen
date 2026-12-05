@@ -132,7 +132,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S6 | Adapted | Native focus and activation replace browser key dispatch. |
 | S7 | Adapted | The code surface exposes the caption and highlight hint. The visible header caption and gutter are hidden from assistive technology. Verify one caption entry in TalkBack on a device. |
 | S8 | Applies | Generated syntax inks and the highlight fill and marker accept theme overrides. |
-| S9 | Adapted | Native contrast mode replaces browser forced colors and the static surface needs no animation. |
+| S9 | Applies | The selected line marker and focused viewport outline remain visible in increased contrast and reduced motion. |
 | S10 | Applies | The header follows the interface direction and the code reads left to right. |
 | S11 | Adapted | The native target is at least 44 dp. |
 | S12 | Not applicable | Native guarded catalog dispatch is future work. |
@@ -171,7 +171,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S7 | Applies | The summary uses the localized label with the elapsed seconds. |
 | S8 | Applies | The summary and steps use the supplied colors. |
 | S9 | Applies | "Thinking…" is readable and still. |
-| S10 | Adapted | Native contrast mode replaces browser forced colors. |
+| S10 | Applies | Increased contrast preserves the summary ink and the open disclosure rule. |
 | S11 | Applies | The step rule is at the right edge of the content. |
 | S12 | Adapted | The summary target uses the native 44 dp token. |
 | S13 | Adapted | Two native activations close the summary. Summary text is nonselectable. |
@@ -189,7 +189,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S6 | Adapted | The host callback carries one status transition for the application log. |
 | S7 | Adapted | The host supplies the retry action directly. The caller still owns status. |
 | S8 | Applies | The disclosure and its code payload use the assigned backgrounds. |
-| S9 | Adapted | Native contrast and focus paint replace browser forced colors. |
+| S9 | Applies | The running label and focus outline remain visible in increased contrast. |
 | S10 | Applies | The Running text is visible and the activity indicator is static. |
 | S11 | Applies | The tool identity and status follow the interface reading order. |
 | S12 | Adapted | The summary target uses the native 44 dp token. |
@@ -207,7 +207,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
 | S1 | Applies | The steps appear in order and progress reports one of two. |
-| S2 | Applies | Android Enter and Space activate the approval through the native click path. RN 0.88 hosts with key-event delivery also show pressed paint between key down and key up. On iOS Full Keyboard Access owns activation. On Android API 24–27, Material 3 uses token-derived elevation. |
+| S2 | Applies | Android Enter and Space activate the approval through the native click path. RN 0.88 hosts with key-event delivery also show pressed paint between key down and key up. On iOS Full Keyboard Access owns activation. On Android API 24–27, Material 3 uses token-derived elevation for resting and pressed paint. |
 | S3 | Adapted | The foundation announcement API reports each new running summary. |
 | S4 | Applies | Both outcomes are available as text. |
 | S5 | Applies | The enclosure uses the assigned background. |
@@ -239,7 +239,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S9 | Adapted | The disclosure exposes its state and lists individually named native links. |
 | S10 | Not applicable | Citation token coverage belongs to phase B. |
 | S11 | Applies | The number sits to the right of the source title. |
-| S12 | Adapted | Native contrast replaces forced colors and keeps the source border. |
+| S12 | Applies | Increased contrast preserves the citation underline and the visible border of the expanded source card. |
 | S13 | Not applicable | Citation previews belong to phase B. |
 | S14 | Adapted | The summary and links use 44 dp native targets. Citation activation belongs to phase B. |
 | S17 | Adapted | Two native activations leave the summary closed with nonselectable text. |
@@ -271,7 +271,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S9 | Adapted | The source exposes a named native link. |
 | S10 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S11 | Applies | The number sits to the right of the source title. |
-| S12 | Adapted | Native contrast replaces forced colors for the source card. |
+| S12 | Applies | The source card border remains visible in increased contrast. |
 | S13 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S14 | Adapted | A native source link has a 44 dp target. |
 | S17 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
@@ -317,7 +317,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S4 | Adapted | The button exposes its normalized title and description as an accessibility hint. |
 | S5 | Not applicable | Native suggestion controls have no HTML form association. |
 | S6 | Applies | The card uses the custom colour. |
-| S7 | Adapted | Native contrast and focus paint replace browser forced colors. |
+| S7 | Applies | Increased contrast preserves the card edge and keyboard focus indicator. |
 | S8 | Applies | The button uses no animation or transition. |
 | S9 | Applies | The first suggestion appears at the inline start. |
 | S10 | Adapted | The item is at least 44 dp in both directions. |

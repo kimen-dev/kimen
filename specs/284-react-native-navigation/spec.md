@@ -120,7 +120,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S11 | Adapted | The surface supports a native linear gradient and the summary uses its themed hover colors when the host enables pointer delivery. Core View filters operate on the view and its descendants. They cannot filter content behind the surface. |
 | S12 | Adapted | The chevron is at inline end through native direction. |
 | S13 | Adapted | Disclosure updates are immediate, including under reduced motion. |
-| S14 | Not applicable | The platform owns hardware focus and does not expose CSS forced colors. |
+| S14 | Applies | Increased contrast keeps the disclosure boundary and keyboard focus indicator visible. |
 | S15 | Adapted | The summary is at least 44 dp tall. |
 | S17 | Adapted | Two native activations return to the initial disclosure state. |
 | S18 | Not applicable | The accordion composition owns these scenarios. |
@@ -237,7 +237,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S2 | Adapted | Platform traversal reaches enabled tabs in order. Activation alone selects. |
 | S3 | Applies | Icon arrangement, accessible label and label requirement carry over. |
 | S4 | Adapted | Icon tabs still require visible content. Plain text names the tab and panel, or an authored accessibilityLabel names both when a component renders the visible label. |
-| S5 | Not applicable | CSS forced colors are browser-specific. |
+| S5 | Applies | Both native variants retain a distinct selection marker and label ink in increased contrast. |
 | S6 | Adapted | Token-backed primary indicator spans content; secondary spans the target. |
 | S7 | Adapted | Native direction mirrors the inline icon placement. |
 
@@ -266,7 +266,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S7 | Adapted | Native component tokens set the marker fill. |
 | S8 | Adapted | Native horizontal direction follows reading order. |
 | S9 | Not applicable | These are step link contracts covered at the step entry. |
-| S10 | Not applicable | CSS forced colors are browser-specific. |
+| S10 | Applies | Increased contrast preserves the status glyphs and separate current and upcoming marker outlines. |
 | S11 | Adapted | Progress updates are immediate, including under reduced motion. |
 | S12 | Applies | Ordered progress, narrow disclosure, position updates and localisation carry over. |
 | S13 | Not applicable | These are step link contracts covered at the step entry. |
@@ -288,7 +288,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S7 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
 | S8 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
 | S9 | Adapted | Only a completed step with href creates a native link with a 44 dp minimum target. |
-| S10 | Not applicable | CSS forced colors are browser-specific. |
+| S10 | Applies | The step paints the corresponding status glyph or outline with the increased-contrast palette. |
 | S11 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
 | S12 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
 | S13 | Adapted | An authored native link owns navigation and stays a single platform focus stop. |

@@ -216,7 +216,7 @@ Feature: Native form controls participate in mobile accessibility
 | S19 | Adapted | Reduced motion suppresses custom press animation. |
 | S23 | Adapted | Themed glyph ink follows the checked and disabled state. |
 | S24 | Adapted | Transparent glyph ink hides the state mark. |
-| S26 | Adapted | The rendered thumb uses its generated shadow token. |
+| S26 | Applies | The thumb uses its shadow token, projected to elevation for Android API 24–27. |
 | S28 | Applies | A settings row fills its field and rows of supporting text appear beneath it. |
 | S29 | Applies | A trailing value leaves the switch name intact. |
 | S30 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |

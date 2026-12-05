@@ -1,5 +1,7 @@
 // @native:ki-toast
 // @spec:049-ki-toast
+import { brushColor, increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Animated, AppState, Platform, Pressable } from 'react-native';
@@ -18,6 +20,7 @@ import {
   spoken,
   styles,
 } from './overlay-support.js';
+import { backgroundImage, gradient } from './surface-gradient.fixture.js';
 
 const { expectProfilePaint, overlayTheme, renderOverlay } = overlayTests('ki-toast', 'ki-alert');
 
@@ -239,4 +242,49 @@ it('S47 S48 shares default dismiss ink and uses the pilot quaternary control pai
   await view.rerender(overlayTheme(sample, { tokens: { 'ki-toast-dismiss-fg': '#111177' } }));
   expect(ink()[0]).toBe(baseline[0]);
   expect(ink()[1]).not.toBe(baseline[1]);
+});
+
+it('S39 paints a token gradient and heading font over the raised toast on Android 27', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.spyOn(Platform, 'Version', 'get').mockReturnValue(27);
+  await renderOverlay(toast({ duration: 0 }), {
+    tokens: {
+      'ki-toast-bg-image': gradient,
+      'ki-toast-bg': '#223344',
+      'ki-toast-heading-font-family': 'serif',
+      'ki-toast-shadow': [
+        {
+          offsetX: 0,
+          offsetY: 3,
+          blurRadius: 8,
+          spreadDistance: 0,
+          color: '#000000',
+          inset: false,
+        },
+      ],
+    },
+  });
+  const shell = first(hosts('View').filter((node) => styles(node).backgroundColor === '#223344'));
+  expect(styles(shell)).toMatchObject({
+    experimental_backgroundImage: backgroundImage,
+    elevation: 8,
+  });
+  expect(screen.getByText(title)).toHaveStyle({ fontFamily: 'serif' });
+});
+
+it('S42 keeps an info icon and a visible edge in increased contrast', async () => {
+  await renderOverlay(toast({ tone: 'info', duration: 0 }), { theme: increasedTheme });
+  const style = styles(surface());
+  const page = increasedTheme().tokens['ki-surface-base'];
+  expect(Number(style.borderWidth)).toBeGreaterThan(0);
+  expect(
+    formContrast(String(style.borderColor), String(style.backgroundColor), page),
+  ).toBeGreaterThanOrEqual(3);
+  expect(
+    formContrast(
+      brushColor(hosts('RNSVGPath')[0]?.props.fill),
+      String(style.backgroundColor),
+      page,
+    ),
+  ).toBeGreaterThanOrEqual(3);
 });

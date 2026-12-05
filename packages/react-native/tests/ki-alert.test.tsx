@@ -1,5 +1,7 @@
 // @native:ki-alert
 // @spec:011-ki-alert
+import { brushColor, increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
@@ -197,4 +199,33 @@ it('S16 hands off after iOS accessibility activation of Dismiss without a focus 
   await fireEvent(action('Dismiss'), 'accessibilityTap');
   expect(onDismissFocus).toHaveBeenCalledTimes(1);
   expect(onKiDismiss).toHaveBeenCalledTimes(1);
+});
+
+it('S33 keeps both the info edge and its icon visible in increased contrast', async () => {
+  await renderOverlay(
+    <KiAlert tone="info" icon={<KiIcon name="circle" />}>
+      {message}
+    </KiAlert>,
+    {
+      theme: increasedTheme,
+    },
+  );
+  const style = styles(card());
+  const tokens = increasedTheme().tokens;
+  expect(Number(style.borderWidth)).toBeGreaterThan(0);
+  expect(
+    formContrast(
+      String(style.borderColor),
+      String(style.backgroundColor),
+      tokens['ki-surface-base'],
+    ),
+  ).toBeGreaterThanOrEqual(3);
+  const glyph = hosts('RNSVGGroup')[0];
+  expect(
+    formContrast(
+      brushColor(glyph?.props.stroke),
+      String(style.backgroundColor),
+      tokens['ki-surface-base'],
+    ),
+  ).toBeGreaterThanOrEqual(3);
 });

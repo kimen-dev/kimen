@@ -21,7 +21,9 @@ it('S3 resolves authored declarations, with an explicit empty event array taking
     </KiCalendar>,
     groups,
   );
-  expect(screen.getByRole('button', { name: 'Release review, 14:30' })).toBeOnTheScreen();
+  expect(
+    screen.getByRole('button', { name: 'Release review, 14:30, 18 de noviembre de 2026' }),
+  ).toBeOnTheScreen();
   await view.rerender(
     dataView(
       <KiCalendar date={date} view="day" locale="es-ES" events={[]}>
@@ -30,7 +32,9 @@ it('S3 resolves authored declarations, with an explicit empty event array taking
       groups,
     ),
   );
-  expect(screen.queryByRole('button', { name: 'Release review, 14:30' })).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: 'Release review, 14:30, 18 de noviembre de 2026' }),
+  ).toBeNull();
   await view.rerender(
     dataView(
       <KiCalendar date={date} view="day" locale="es-ES">
@@ -39,7 +43,9 @@ it('S3 resolves authored declarations, with an explicit empty event array taking
       groups,
     ),
   );
-  expect(screen.getByRole('button', { name: 'Release review, 14:30' })).toBeOnTheScreen();
+  expect(
+    screen.getByRole('button', { name: 'Release review, 14:30, 18 de noviembre de 2026' }),
+  ).toBeOnTheScreen();
 });
 
 it('S4 S9 keeps the declared overflow event reachable and passes its ID on activation', async () => {
@@ -55,7 +61,10 @@ it('S4 S9 keeps the declared overflow event reachable and passes its ID on activ
   const more = screen.getByRole('button', { name: '+1 more' });
   await fireEvent(more, 'accessibilityTap');
   expect(state(more).expanded).toBe(true);
-  await fireEvent(screen.getByRole('button', { name: 'Planning, 16:00' }), 'accessibilityTap');
+  await fireEvent(
+    screen.getByRole('button', { name: 'Planning, 16:00, 18 de noviembre de 2026' }),
+    'accessibilityTap',
+  );
   expect(activate.mock.calls).toEqual([[{ id: 'planning' }]]);
 });
 
@@ -75,6 +84,28 @@ it('S7 S8 uses the shared exclusive interval and exposes an authored continuatio
   );
   expect(screen.queryByRole('button', { name: /Closed/u })).toBeNull();
   expect(
-    screen.getByRole('button', { name: 'On call, Continues until 2:00, Operations' }),
+    screen.getByRole('button', {
+      name: 'On call, Continues until 2:00, Operations, 18 de noviembre de 2026',
+    }),
   ).toBeOnTheScreen();
+});
+
+it('S10 renders a declared month event as compact text with its localized date in the spoken name', async () => {
+  await renderData(
+    <KiCalendar date={date} locale="es-ES">
+      <KiCalendarEvent
+        eventId="release"
+        heading="Release review"
+        start="2026-11-18T14:30"
+        calendar="Engineering"
+      />
+    </KiCalendar>,
+    groups,
+  );
+  expect(
+    screen.getByRole('button', {
+      name: '14:30 Release review, Engineering, 18 de noviembre de 2026',
+    }),
+  ).toBeOnTheScreen();
+  expect(screen.getByText('14:30 Release review').props.numberOfLines).toBe(1);
 });

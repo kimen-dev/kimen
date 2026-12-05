@@ -7,7 +7,7 @@ import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager, Pressable } from 'react-native';
+import { I18nManager, Platform, Pressable } from 'react-native';
 
 import { KiSwitch } from '@kimen/react-native/ki-switch';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-switch';
@@ -198,3 +198,27 @@ it('S5 S32 exposes a separate label Copy action and keeps activation on the row'
   expect(select).toHaveBeenCalledTimes(1);
   expect(copy).toHaveBeenCalledTimes(1);
 });
+
+it.each([false, true])(
+  'S26 maps the authored thumb shadow to Android 24 elevation when checked=%s',
+  async (checked) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(24);
+    await renderFields(<KiSwitch checked={checked}>Email notifications</KiSwitch>, [tokens], {
+      tokens: {
+        'ki-switch-thumb-shadow': [
+          {
+            offsetX: 2,
+            offsetY: 3,
+            blurRadius: 6,
+            spreadDistance: 0,
+            color: '#000000',
+            inset: false,
+          },
+        ],
+      },
+    });
+    const thumb = first(hosts('View').filter((node) => styles(node).elevation === 6));
+    expect(styles(thumb).boxShadow).toBeUndefined();
+  },
+);

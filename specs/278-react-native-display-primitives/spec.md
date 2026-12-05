@@ -147,8 +147,8 @@ Rows refer to the web feature linked in each component's native manifest entry. 
 | S8 | Applies | Native theme overrides repaint the fill and digits. |
 | S9 | Adapted | The icon button uses its existing logical overlay slot. |
 | S10 | Adapted | The native avatar places counts at block-start and inline-end. |
-| S11 | Adapted | The theme supplies the native separator shadow and host overrides. |
-| S12 | Adapted | The native shadow surrounds the dot without shrinking it or shifting the host inset. |
+| S11 | Applies | The separator uses its surface token, including host overrides, with an outer border on Android API 24–27. |
+| S12 | Applies | The outer separator leaves the dot diameter and host inset intact on Android API 24–27. |
 
 ### ki-divider
 
@@ -200,7 +200,7 @@ Rows refer to the web feature linked in each component's native manifest entry. 
 | --- | --- | --- |
 | S1 | Applies | Tone selects the dot paint. |
 | S3 | Applies | An unknown tone uses neutral paint. |
-| S4 | Adapted | A native shadow paints the separating ring outside the dot. |
+| S4 | Applies | The ring surrounds the dot. On Android API 24–27 an absolute border follows the ring-width and ring-color tokens. |
 | S5 | Adapted | The dot declares no keyboard stop. |
 | S6 | Adapted | A single image exposes the status label. |
 | S7 | Adapted | The unnamed dot is hidden from assistive technology. |

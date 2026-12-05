@@ -194,14 +194,13 @@ function CalendarDay({
   };
   const more = calendar.moreLabel.replaceAll('{count}', number.format(moreCount));
   const minimumDaySize = tokens['ki-calendar-cell-min-block'];
-  const renderEvent = (event: ParsedEvent) => {
-    const label = [
-      event.title,
-      calendarEventTiming(event, day, time, calendar),
-      event.calendar?.trim(),
-    ]
-      .filter(Boolean)
-      .join(', ');
+  const renderEvent = (event: ParsedEvent, compact: boolean) => {
+    const timing = calendarEventTiming(event, day, time, calendar);
+    const calendarName = event.calendar?.trim();
+    const visible = compact
+      ? [timing, event.title].filter(Boolean).join(' ')
+      : [event.title, timing, calendarName].filter(Boolean).join(', ');
+    const label = [visible, compact ? calendarName : undefined, name].filter(Boolean).join(', ');
     const series = String(calendarEventSeries(event.calendar) + 1) as '1' | '2' | '3' | '4';
     return (
       <Control
@@ -222,13 +221,15 @@ function CalendarDay({
               contrastInk={contrastInk}
             />
             <Text
+              numberOfLines={compact ? 1 : undefined}
+              ellipsizeMode={compact ? 'tail' : undefined}
               style={{
                 ...text,
                 color,
                 flexShrink: 1,
               }}
             >
-              {label}
+              {visible}
             </Text>
           </>
         )}
@@ -302,7 +303,7 @@ function CalendarDay({
           );
         }}
       </Pressable>
-      {visible.map(renderEvent)}
+      {visible.map((event) => renderEvent(event, month))}
       {!!moreCount && (
         <GroupedControl.Provider value={{ ...disclosure, paintColors }}>
           <Control
@@ -327,7 +328,7 @@ function CalendarDay({
           </Control>
         </GroupedControl.Provider>
       )}
-      {overflow.map(renderEvent)}
+      {overflow.map((event) => renderEvent(event, false))}
     </View>
   );
 }

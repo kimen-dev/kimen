@@ -1,5 +1,7 @@
 // @native:ki-tool-call
 // @spec:129-ki-tool-call
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Fragment, Suspense, use, useState } from 'react';
@@ -436,4 +438,29 @@ it('S20 opens Retry-only when the mounted passive call changes only its status',
   await fireEvent.press(retry);
   expect(onKiToolRetry.mock.calls).toEqual([[{ name: 'deploy' }]]);
   expect(onKiToolToggle).not.toHaveBeenCalled();
+});
+
+it('S9 keeps the focused call outline and running status legible in increased contrast', async () => {
+  await renderThemed(<KiToolCall name="run_tests" status="running" />, {
+    ...options,
+    theme: increasedTheme,
+  });
+  const summary = screen.getByRole('button', { name: 'run_tests Running' });
+  await fireEvent(summary, 'focus');
+  const page = increasedTheme().tokens['ki-surface-base'];
+  const style = styles(summary);
+  expect(
+    formContrast(
+      String(style.outlineColor),
+      String(KiToolCallTokens.select({ increasedContrast: true })['ki-tool-call-bg']),
+      page,
+    ),
+  ).toBeGreaterThanOrEqual(3);
+  expect(
+    formContrast(
+      String(styles(screen.getByText('Running')).color),
+      String(KiToolCallTokens.select({ increasedContrast: true })['ki-tool-call-bg']),
+      page,
+    ),
+  ).toBeGreaterThanOrEqual(4.5);
 });

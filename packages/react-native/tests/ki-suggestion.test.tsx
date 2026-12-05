@@ -1,5 +1,7 @@
 // @native:ki-suggestion
 // @spec:117-ki-suggestions
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager } from 'react-native';
@@ -121,4 +123,25 @@ it('S13 S16 uses the hover wash for a chip and hover description paint for a car
     backgroundColor: '#445566',
     color: '#556677',
   });
+});
+
+it('S7 keeps the focused card boundary and indicator visible in increased contrast', async () => {
+  await renderThemed(
+    <KiSuggestions label="Suggestions" variant="cards">
+      <KiSuggestion>Draft</KiSuggestion>
+    </KiSuggestions>,
+    {
+      ...options,
+      theme: increasedTheme,
+    },
+  );
+  const button = screen.getByRole('button', { name: 'Draft' });
+  await fireEvent(button, 'focus');
+  const style = styles(button);
+  const page = increasedTheme().tokens['ki-surface-base'];
+  for (const ink of [style.borderColor, style.outlineColor]) {
+    expect(formContrast(String(ink), String(style.backgroundColor), page)).toBeGreaterThanOrEqual(
+      3,
+    );
+  }
 });

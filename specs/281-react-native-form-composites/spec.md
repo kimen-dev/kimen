@@ -199,7 +199,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S5 | Not applicable | The companion `ki-segment` covers this scenario. |
 | S6 | Applies | A segmented selection is independent of form submission. |
 | S7 | Adapted | The native theme styles selection. |
-| S8 | Adapted | Increased contrast adapts browser forced colours. |
+| S8 | Applies | In increased contrast the selected segment keeps a visible edge absent on unselected segments. |
 | S9 | Adapted | Selection changes without animation. |
 | S10 | Adapted | Platform traversal follows authored order and preserves selection until activation. |
 | S11 | Not applicable | The companion `ki-segment` covers this scenario. |
@@ -230,7 +230,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S12 | Applies | Reset restores the uncontrolled starting rating. |
 | S13 | Applies | A disabled KiFormFieldset makes the rating unavailable and excludes its entry. |
 | S14 | Adapted | The generated theme supplies fill and stroke. |
-| S15 | Adapted | Increased contrast and distinct shapes adapt forced colours. |
+| S15 | Applies | Filled and outlined stars stay distinguishable in increased contrast. |
 | S16 | Adapted | Adjustment is immediate with no animation. |
 | S17 | Adapted | A glyph press surface measures at least 44 dp. |
 | S18 | Applies | An unavailable glyph falls back and has a development diagnostic. |
@@ -367,7 +367,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S11 | Applies | A required combobox needs a committed selection before submission. |
 | S12 | Applies | Reset restores the uncontrolled starting selection and discards the query. |
 | S13 | Adapted | The generated theme supplies field and row tokens. |
-| S14 | Adapted | Native contrast preference adapts forced colours. |
+| S14 | Applies | The focused native choice shows the increased-contrast outline. |
 | S15 | Adapted | Pending text is static under reduced motion. |
 | S16 | Adapted | Field and option rows use the platform direction. |
 | S17 | Adapted | The actual remove target and options are at least 44 dp. |
@@ -401,7 +401,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S16 | Applies | Reset restores the uncontrolled initial query. |
 | S17 | Adapted | The generated native theme supplies bar and surface styling. |
 | S18 | Adapted | Native logical row layout follows platform direction. |
-| S19 | Adapted | Native increased contrast supplies focus treatment. |
+| S19 | Applies | Focusing the search field shows the increased-contrast outline around the bar. |
 | S20 | Adapted | Opening is immediate with reduced motion. |
 | S21 | Not applicable | The companion `ki-search-suggestion` covers this scenario. |
 | S22 | Not applicable | React boolean props replace markup attribute coercion. |

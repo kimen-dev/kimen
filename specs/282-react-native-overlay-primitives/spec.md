@@ -176,7 +176,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S30 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
 | S31 | Applies | A theme flattens the shell and the card into one box through tokens alone. |
 | S32 | Applies | Icon, dismiss control and actions follow a right-to-left document. |
-| S33 | Not applicable | Browser forced colors do not apply. Native high contrast uses the shared theme. |
+| S33 | Applies | The info alert edge and icon remain visible in increased contrast. |
 | S34 | Applies | Reduced transparency makes the shell opaque and keeps the card's elevation. |
 | S36 | Applies | A non-neutral alert without an icon draws its tone's glyph. |
 | S37 | Applies | A slotted icon replaces the tone's glyph. |
@@ -248,7 +248,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S9 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S10 | Adapted | Override the native theme or pass a supported dp, px, rem or percentage length. Side drawers use the requested width. A bottom drawer applies the cap on the block axis. Percentages use the inset content box. |
 | S11 | Adapted | Keep the reduced-motion surface at its final position and the panel opaque during motion. |
-| S12 | Not applicable | Browser forced colors do not apply. Native high contrast uses the shared theme. |
+| S12 | Applies | The raised drawer boundary and Close label remain visible in increased contrast. |
 | S13 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S14 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Scrim dismissal respects the configured opt-in and the close veto. |
 | S15 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Scrim dismissal respects the configured opt-in and the close veto. |
@@ -342,10 +342,10 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S36 | Applies | The toast honors a forced dark scheme. |
 | S37 | Not applicable | The toaster owns this stack behavior. See its matrix. |
 | S38 | Not applicable | The toaster owns this stack behavior. See its matrix. |
-| S39 | Not applicable | The browser blur and image test does not apply to a native toast. |
+| S39 | Applies | Native paints the themed fill, linear gradient and heading font. Token-derived elevation supports Android API 24–27. |
 | S40 | Adapted | Use no movement under the reduced-motion preference. |
 | S41 | Applies | Reduced transparency keeps the toast opaque and raised. |
-| S42 | Not applicable | Browser forced colors do not apply. Native high contrast uses the shared theme. |
+| S42 | Applies | The toast edge and icon remain visible against the raised fill in increased contrast. |
 | S43 | Applies | Touch density gives the toast's controls touch-sized targets. |
 | S47 | Applies | The onmars toast and alert share neutral dismiss ink. |
 | S48 | Adapted | With native pointer delivery enabled, dismiss and quaternary icon controls share rest and hover fill, border and shadow, with the toast retaining its themed glyph ink. |

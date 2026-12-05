@@ -14,6 +14,7 @@ import { FieldChoice } from './field-choice.js';
 import { fieldHint, FieldAffix, FieldMessage, useFieldError } from './field-ui.js';
 import { resolveKiSwitchProps } from './generated/ki-switch.js';
 import type { KiSwitchProps } from './generated/ki-switch.js';
+import { legacyElevation } from './legacy-elevation.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiSwitchProps } from './generated/ki-switch.js';
@@ -27,6 +28,8 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
       ? options.size
       : undefined;
   const scale = size ? (`ki-switch-${size}` as const) : 'ki-switch';
+  const shadow = tokens['ki-switch-thumb-shadow'];
+  const elevation = legacyElevation(shadow);
   const formTarget = useRef<ComponentRef<typeof View>>(null);
   const initial = useRef(options.defaultChecked ?? false);
   const [picked, setPicked] = useState(initial.current);
@@ -136,7 +139,8 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
                       height: tokens[`${scale}-thumb-size`],
                       borderRadius: tokens[`${scale}-thumb-radius`],
                       backgroundColor: tokens[`${prefix}-thumb`],
-                      boxShadow: tokens['ki-switch-thumb-shadow'],
+                      elevation,
+                      boxShadow: elevation === undefined ? shadow : undefined,
                     }}
                   >
                     {glyph && (

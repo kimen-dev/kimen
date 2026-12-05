@@ -4,6 +4,7 @@ import type { Ref } from 'react';
 import { Animated, ScrollView, Text, View } from 'react-native';
 
 import type { KiDrawerCloseReason, KiDrawerProps } from './generated/ki-drawer.js';
+import { formInk } from './form-contrast.js';
 import { resolveKiDrawerProps } from './generated/ki-drawer.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
 import { useOverlayDismissal, usePresentedProps } from './overlay-dismissal.js';
@@ -45,7 +46,7 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
   useLayoutEffect(() => {
     closeGuard.current = props.onKiClose;
   }, [props.onKiClose]);
-  const { direction, reducedMotion, tokens } = useComponentTheme('ki-drawer');
+  const { direction, increasedContrast, reducedMotion, tokens } = useComponentTheme('ki-drawer');
   const { insets } = useOverlayInsets();
   const { close, open, modal, attempt, restoration, isCurrent, shown, settled } =
     useOverlayDismissal<KiDrawerCloseReason>(
@@ -134,7 +135,9 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
           flexShrink: bottom ? 1 : undefined,
           maxHeight: bottom ? extent : fullUsableExtent,
           backgroundColor: tokens['ki-drawer-bg'],
-          borderColor: tokens['ki-outline-low-em'],
+          borderColor: increasedContrast
+            ? formInk(tokens, tokens['ki-outline-low-em'], tokens['ki-drawer-bg'])
+            : tokens['ki-outline-low-em'],
           borderWidth: tokens['ki-outline-hairline-width'],
           borderRadius: tokens['ki-drawer-radius'],
           boxShadow: [...tokens['ki-drawer-shadow']],

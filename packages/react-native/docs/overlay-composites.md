@@ -145,3 +145,8 @@ motion preference controls the transition.
   {output}
 </KiShowMore>
 ```
+
+## Toast
+
+Set `ki-toast-bg-image` to a `NativeGradient` to layer a linear gradient over
+the toast fill. Increased Contrast and Reduce Transparency use the solid fill.

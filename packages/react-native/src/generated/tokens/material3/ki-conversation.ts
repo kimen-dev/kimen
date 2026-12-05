@@ -12,6 +12,7 @@ const data = { base: [{
   "ki-message-event-fg": "#49454f",
   "ki-message-radius": 16,
   "ki-message-user-bg": "#f3edf7",
+  "ki-message-user-bg-image": null,
   "ki-message-user-fg": "#1d1b20",
 }, {}], dark: [{"ki-message-assistant-fg":"#e6e0e9","ki-message-avatar-bg":"#4f378b","ki-message-avatar-fg":"#eaddff","ki-message-event-fg":"#cac4d0","ki-message-user-bg":"#211f26","ki-message-user-fg":"#e6e0e9"},{}], profiles: {
   "light/default/contrast-more": [{"ki-message-event-fg":"#000000b8"},{}],

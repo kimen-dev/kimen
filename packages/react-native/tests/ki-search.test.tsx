@@ -2,6 +2,7 @@
 // @spec:099-ki-search
 
 import { renderAuthoredForm } from './authored-form-support.js';
+import { increasedTheme } from './visual-contrast.fixture.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { startTransition, useState } from 'react';
@@ -539,4 +540,19 @@ it('S28 repaints the docked search bar and a medium input with matching hover fi
     backgroundColor: styles(input).backgroundColor,
     borderColor: styles(input).borderColor,
   });
+});
+
+it('S19 paints the increased-contrast focus outline around the search field', async () => {
+  await renderThemed(<KiSearch mode="docked" />, { groups, theme: increasedTheme });
+  const field = screen.getByRole('searchbox');
+  await fireEvent(field, 'focus');
+  const tokens = increasedTheme().tokens;
+  expect(hosts('View').map(styles)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        outlineColor: tokens['ki-focus-ring-color'],
+        outlineWidth: tokens['ki-focus-ring-width'],
+      }),
+    ]),
+  );
 });
