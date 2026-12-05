@@ -61,8 +61,8 @@ it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async
     }
 
     const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
-    await browserCommands.holdSelectPositionImport();
     try {
+      await browserCommands.holdSelectPositionImport();
       const change = vi.fn();
       select?.addEventListener('input', change);
       select?.addEventListener('change', change);
@@ -100,8 +100,8 @@ it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async
       expect(new FormData(fixture).get('country')).toBe('fr');
       expect(change).toHaveBeenCalledTimes(2);
     } finally {
-      await browserCommands.releaseSelectPositionImport();
       supports.mockRestore();
+      await browserCommands.releaseSelectPositionImport();
     }
   } finally {
     fixture.remove();

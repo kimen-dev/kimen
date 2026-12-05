@@ -56,9 +56,9 @@ it('S7 S8 S12 retains ArrowDown while the managed positioner loads', async () =>
     expect(new FormData(form).get('country')).toBe('fr');
     expect(change).toHaveBeenCalledTimes(1);
   } finally {
-    await browserCommands.releaseSelectPositionImport();
     supports.mockRestore();
     form.remove();
     style.remove();
+    await browserCommands.releaseSelectPositionImport();
   }
 });

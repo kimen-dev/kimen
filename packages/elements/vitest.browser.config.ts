@@ -4,7 +4,7 @@ import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { defineBrowserCommand, playwright } from '@vitest/browser-playwright';
-import type { Page } from 'playwright';
+import type { Page, Route } from 'playwright';
 import { defineConfig } from 'vitest/config';
 
 import { componentRegistrationPlugin } from './scripts/component-registration-plugin.mjs';
@@ -88,7 +88,7 @@ const cdpSessions = new WeakMap<object, Promise<{ send: CdpSend }>>();
 const selectPositionImportPath = /\/ki-select-managed-position\.js(?:\?|$)/u;
 const heldSelectPositionImports = new WeakMap<
   Page,
-  { started: Promise<string>; release: () => void }
+  { started: Promise<string>; release: () => Promise<void> }
 >();
 type CdpSend = (method: string, params: Record<string, unknown>) => Promise<unknown>;
 
@@ -272,23 +272,43 @@ export default defineConfig({
       commands: {
         holdSelectPositionImport: defineBrowserCommand(async ({ page }) => {
           let markStarted: (url: string) => void = () => undefined;
-          let release: () => void = () => undefined;
+          let unblock: () => void = () => undefined;
           const started = new Promise<string>((resolve) => {
             markStarted = resolve;
           });
           const held = new Promise<void>((resolve) => {
-            release = resolve;
+            unblock = resolve;
           });
-          heldSelectPositionImports.set(page, { started, release });
-          await page.route(
-            selectPositionImportPath,
-            async (route) => {
-              markStarted(route.request().url());
-              await held;
-              await route.continue();
+          let continuation = Promise.resolve();
+          let failure: unknown;
+          const intercept = (route: Route): Promise<void> => {
+            continuation = held.then(async () => {
+              try {
+                await route.continue();
+              } catch (error) {
+                if (
+                  !page.isClosed() &&
+                  !(error instanceof Error && error.message.endsWith('Route is already handled!'))
+                ) {
+                  failure = error;
+                }
+              }
+            });
+            markStarted(route.request().url());
+            return continuation;
+          };
+          await page.route(selectPositionImportPath, intercept, { times: 1 });
+          heldSelectPositionImports.set(page, {
+            started,
+            async release() {
+              unblock();
+              await continuation;
+              if (!page.isClosed()) await page.unroute(selectPositionImportPath, intercept);
+              // A request can reach the handler during cleanup even if none was held yet.
+              await continuation;
+              if (failure !== undefined) throw failure;
             },
-            { times: 1 },
-          );
+          });
         }),
         waitForSelectPositionImport: defineBrowserCommand(async ({ page }) => {
           const hold = heldSelectPositionImports.get(page);
@@ -296,9 +316,9 @@ export default defineConfig({
           return await hold.started;
         }),
         releaseSelectPositionImport: defineBrowserCommand(async ({ page }) => {
-          heldSelectPositionImports.get(page)?.release();
+          const hold = heldSelectPositionImports.get(page);
           heldSelectPositionImports.delete(page);
-          await page.unroute(selectPositionImportPath);
+          await hold?.release();
         }),
         auditDocExample,
         followDocPagination,
