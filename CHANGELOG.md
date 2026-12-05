@@ -9,14 +9,9 @@ are generated through [the release pull request](./docs/releasing.md).
 
 ## [Unreleased]
 
-### Added
-
-- **tokens:** add the Orbit desktop theme at `@kimen/tokens/css/orbit`, with violet accents, compact controls, and light and dark palettes.
-
 ### Fixed
 
 - **animation:** `list_scenes` reports the canonical families `things-and-quantities` and `ideas-and-language`. The previous filter values `things` and `ideas` remain accepted as deprecated aliases, respectively.
-- **tokens:** improve the contrast of the Orbit light theme's gold chart series against the plot background.
 
 ## [0.9.0] - 2026-12-02
 

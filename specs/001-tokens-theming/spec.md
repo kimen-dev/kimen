@@ -273,13 +273,20 @@ Feature: Tokens and theming with onmars as the default theme
     When the document renders their markup
     Then each segment and each radio sits on its own line
     And the same markup lays out as the components style it once they register
+
+  # S18
+  Scenario: The page contract reserves avatar space before registration
+    Given the page contract and the avatar tokens are loaded
+    When avatar markup renders before registration
+    Then each visible standalone avatar occupies the square for its size
+    And a hidden avatar occupies no space
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S13, S17 | |
+| Core behavior | S1, S2, S13, S17, S18 | |
 | Keyboard path | — | Token-only feature: no interactive surface ships in this feature |
 | Assistive-tech outcome | — | No markup or announced state ships; contrast obligations are covered by FR-009/SC-005 |
 | Form participation | — | No form component ships in this feature |

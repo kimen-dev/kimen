@@ -17,6 +17,7 @@ export const KiFileCard: StencilVueComponent<JSX.KiFileCard> = /*@__PURE__*/ def
   'progress',
   'action',
   'thumbnail',
+  'thumbnailBlob',
   'locale',
   'removeLabel',
   'downloadLabel',

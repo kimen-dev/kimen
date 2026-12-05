@@ -168,6 +168,10 @@ test('safe package contract permits only the declared package targets', () => {
       types: './loader/with-dependencies.d.ts',
       import: './loader/with-dependencies.js',
     },
+    './hydrate': {
+      types: './dist/hydrate/index.d.mts',
+      node: { import: './dist/hydrate/index.mjs' },
+    },
     './ki-*': {
       types: './dist/components/ki-*.d.ts',
       import: './dist/components/ki-*.js',
@@ -200,6 +204,10 @@ test('safe package contract permits only the declared package targets', () => {
   assert.throws(
     () => validatePackageExportContract({ ...valid, './icons/*': './dist/*' }),
     /icon package export/iu,
+  );
+  assert.throws(
+    () => validatePackageExportContract({ ...valid, './hydrate': './dist/hydrate/index.mjs' }),
+    /hydrate/iu,
   );
 });
 

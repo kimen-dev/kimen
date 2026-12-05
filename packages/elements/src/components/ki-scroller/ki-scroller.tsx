@@ -1,4 +1,5 @@
 import { Component, h, Prop, State, Watch } from '@stencil/core';
+import { isServer } from '../../utils/is-server';
 
 export type KiScrollerOrientation = 'vertical' | 'horizontal';
 
@@ -70,6 +71,7 @@ export class KiScroller {
   };
 
   connectedCallback(): void {
+    if (isServer) return;
     // Overflow observation only — scrolling itself stays native and the
     // component registers no wheel, touch or scroll listener (FR-004).
     this.resizeObserver ??= new ResizeObserver(() => {
@@ -118,6 +120,7 @@ export class KiScroller {
   }
 
   private syncOverflow(): void {
+    if (isServer) return;
     const viewport = this.viewport;
     if (!viewport) {
       return;

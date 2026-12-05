@@ -95,7 +95,7 @@ host-owned trigger controls the overlay.
 | S8 | Not applicable | Native copy controls have no HTML form association. |
 | S9 | Adapted | Native theme success ink colors the check glyph. |
 | S10 | Not applicable | Native guarded catalog dispatch is future work. |
-| S11 | Applies | The copy controls and quaternary button match foreground, fill, border and shadow at rest and on hover. |
+| S11 | Applies | The copy controls and quaternary button match foreground, fill, border and shadow at rest and on hover. Material 3 copy actions stay flat on Android API 24–27. |
 | S12 | Applies | A registered resting glyph is replaced by the success check after a copy. |
 | S13 | Applies | The application callback receives the exact value and the copy control confirms success. |
 | S14 | Adapted | A throwing or rejecting application callback reports failure. The browser clipboard is unavailable on native. |
@@ -124,7 +124,7 @@ host-owned trigger controls the overlay.
 | S18 | Adapted | Hiding the header leaves plain monospace source. |
 | S19 | Adapted | The native scroll surface keeps the name and the copy action remains independently accessible. |
 | S20 | Not applicable | Native renders plain monospaced text without syntax-specific weight. |
-| S21 | Applies | The code copy control and quaternary button match foreground, fill, border and shadow at rest and on hover. |
+| S21 | Applies | The code copy control and quaternary button match foreground, fill, border and shadow at rest and on hover. Material 3 copy actions stay flat on Android API 24–27. |
 | S22 | Applies | The generated `writeClipboard` prop receives the original source through the native copy control. |
 | S23 | Adapted | A rejected application write announces the failure and calls `onKiCopyError` without a platform fallback. |
 
@@ -187,7 +187,7 @@ host-owned trigger controls the overlay.
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
 | S1 | Applies | The steps appear in order and progress reports one of two. |
-| S2 | Adapted | The native action uses platform focus and activation. Material 3 approval has no decorative outset shadow on Android API 24–27. Verify the control and focus indicator on a device running one of those versions. |
+| S2 | Adapted | The native action uses platform focus and activation. On Android API 24–27, the Material 3 approval uses token-derived elevation. |
 | S3 | Adapted | The foundation announcement API reports each new running summary. |
 | S4 | Applies | Both outcomes are available as text. |
 | S5 | Applies | The enclosure uses the assigned background. |
@@ -313,7 +313,7 @@ host-owned trigger controls the overlay.
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
 | S1 | Applies | The name and time are visible between the messages. |
-| S2 | Adapted | An inline confirmation replaces the dialog. Platform activation confirms once with the checkpoint ID. Material 3 confirmation has no decorative outset shadow on Android API 24–27. Verify the control and focus indicator on a device running one of those versions. |
+| S2 | Adapted | An inline confirmation replaces the dialog. Platform activation confirms once with the checkpoint ID. On Android API 24–27, the Material 3 confirmation uses token-derived elevation. |
 | S3 | Adapted | Cancel closes the inline decision without requesting restoration. The Restore trigger stays mounted in reading order. |
 | S4 | Adapted | React Native exposes a named text element for the timeline separator and keeps Restore separately accessible. |
 | S5 | Applies | The label uses the assigned foreground. |

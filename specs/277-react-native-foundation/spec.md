@@ -101,15 +101,15 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S3 | Applies | Expose a name only for meaningful icons. |
 | S4 | Not applicable | No browser form serialization. |
 | S5 | Adapted | Use themed stroke width and inherited ink and size from a native parent. |
-| S6 | Not applicable | Guarded native renderer belongs to the GenUI lot. |
+| S6 | Applies | Spec 294 rejects unavailable glyphs and reports their names before drawing. |
 | S7 | Applies | Expose no accessible image or asset request for an unknown name. |
 | S8 | Not applicable | The A2UI DOM adapter is outside the native pilot. |
 | S9 | Adapted | Preserve geometry under dark appearance, contrast, transparency and reduced-motion preferences. |
 | S10 | Adapted | A production bundle selecting one glyph contains that registration and no other glyphs. |
-| S11 | Not applicable | Guarded native renderer belongs to the GenUI lot. |
+| S11 | Applies | Spec 294 rejects actions attached to a passive icon. |
 | S12 | Not applicable | The web gallery is outside the pilot. Native gallery evidence belongs to the gallery lot. |
 | S13 | Not applicable | The MCP web surface and server are outside the pilot. |
-| S14 | Not applicable | Native catalog inventory belongs to the GenUI lot. |
+| S14 | Adapted | Spec 294 exposes only the glyphs both registered and selected by the native host. Its generated inventory separately lists the native catalog tags. |
 | S15 | Adapted | Render the glyph at its native parent slot’s constrained size. |
 
 ### ki-spinner
@@ -146,6 +146,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S12 | Not applicable | Native views have no browser form reset. |
 | S13 | Adapted | Position content with native start/end semantics. |
 | S14 | Adapted | Expose the supplied accessibilityHint. |
+| S40 | Adapted | Pass the app’s expanded value to native accessibility state. HTML IDREF relations and panel lifecycle are web-only. |
 | S15 | Adapted | Theme keeps the smallest text at least 12 dp before scaling. |
 | S16 | Applies | Tertiary keeps its onmars alias. |
 | S17 | Applies | Development warns for the deprecated enum. |
@@ -170,6 +171,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S36 | Applies | Pressed paint follows variant and tone. |
 | S37 | Applies | Disabled paint follows tone. |
 | S38 | Adapted | Test compact layout at 200% font scaling. |
+| S39 | Adapted | After a rejected activation, the next proposal still starts at the same checked state. The host can accept it by writing selected. Native toggles have no HTML form owner. |
 
 ### ki-icon-button
 

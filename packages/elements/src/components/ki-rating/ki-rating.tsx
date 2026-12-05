@@ -2,6 +2,7 @@ import '../../../icons/star.js';
 
 import { AttachInternals, Component, Element, Event, h, Prop, State, Watch } from '@stencil/core';
 import type { EventEmitter } from '@stencil/core';
+import { afterCanceledClick } from '../../utils/after-canceled-click';
 import { getKeyboardIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
 import { changedRating, ratingArtwork, ratingLabel } from './ki-rating.selection.js';
@@ -35,6 +36,8 @@ export class KiRating {
   @AttachInternals() private readonly internals!: ElementInternals;
   @State() private formDisabled = false;
   private initialValue = 0;
+  private pointerPress: { target: EventTarget | null; id: number; reported: boolean } | undefined;
+  private readonly repeatKeys = new Set<string>();
 
   /** Visible question in input mode and accessible context in read-only mode. Always supply it. */
   @Prop() label!: string;
@@ -46,6 +49,12 @@ export class KiRating {
    * @maximum 10
    */
   @Prop({ mutable: true }) value = 0;
+
+  /**
+   * Let the application commit user proposals by writing `value`, for example after saving.
+   * @catalogExclude Controlled activation requires an application event handler.
+   */
+  @Prop({ reflect: true }) controlled?: boolean = false;
 
   /**
    * Highest score and number of glyphs. Use a whole number from 1 to 10.
@@ -94,6 +103,14 @@ export class KiRating {
   /** Validation message for an unanswered required rating. */
   @Prop() requiredMessage = 'Select a rating.';
 
+  /**
+   * Reports the committed and proposed scores on every user activation, including repeats.
+   * Use a repeat to request clearing, then write zero when accepted. Fires before any
+   * automatic commit. Programmatic writes and form resets are silent.
+   */
+  @Event({ eventName: 'ki-activate', bubbles: true, composed: true, cancelable: false })
+  private readonly kiActivate!: EventEmitter<{ current: number; proposed: number }>;
+
   /** Fires once when a person changes the selection. The detail contains the numeric value. */
   @Event({ eventName: 'ki-change', bubbles: true, composed: true, cancelable: false })
   kiChange!: EventEmitter<{ value: number }>;
@@ -118,6 +135,7 @@ export class KiRating {
     if (normalized !== this.value) {
       this.value = normalized;
     }
+    if (this.controlled) this.syncRadioSelection();
     this.syncForm();
   }
 
@@ -144,12 +162,8 @@ export class KiRating {
     this.value = this.initialValue;
     // Reapply the live score after the browser resets native checked state.
     // Stencil can coalesce a selection and its reset into the same render.
-    requestAnimationFrame(() => {
-      const selected = String(this.value);
-      this.host.shadowRoot?.querySelectorAll('input').forEach((radio) => {
-        radio.checked = radio.value === selected;
-      });
-    });
+    if (this.controlled) this.syncRadioSelection();
+    else requestAnimationFrame(this.syncRadioSelection);
   }
 
   formDisabledCallback(disabled: boolean): void {
@@ -172,6 +186,69 @@ export class KiRating {
     return ratingLabel(pattern ?? fallback, value, max);
   }
 
+  private syncRadioSelection = (): void => {
+    const selected = String(this.value);
+    this.host.shadowRoot?.querySelectorAll('input').forEach((radio) => {
+      radio.checked = radio.value === selected;
+    });
+  };
+
+  private emitRepeat(): void {
+    this.kiActivate.emit({ current: this.value, proposed: this.value });
+  }
+
+  private onChoicePointerDown = (event: PointerEvent): void => {
+    if (!event.isPrimary || event.button !== 0) return;
+    this.pointerPress = { target: event.currentTarget, id: event.pointerId, reported: false };
+  };
+
+  private endChoicePress = (event: PointerEvent): void => {
+    const press = this.pointerPress;
+    if (press?.id !== event.pointerId || press.reported) return;
+    this.pointerPress = undefined;
+    const radio = event.currentTarget as HTMLInputElement;
+    if (
+      event.type !== 'pointerup' ||
+      event.button !== 0 ||
+      radio !== press.target ||
+      this.unavailable ||
+      this.readonly ||
+      this.value !== Number(radio.value)
+    )
+      return;
+
+    press.reported = true;
+    this.pointerPress = press;
+    this.emitRepeat();
+  };
+
+  private onChoiceClick = (event: MouseEvent): void => {
+    const radio = event.currentTarget as HTMLInputElement;
+    const detail = { current: this.value, proposed: Number(radio.value) };
+    const press = this.pointerPress;
+    if (press?.reported && press.target === radio && event.detail > 0) {
+      this.pointerPress = undefined;
+      // The repeat listener may already have cleared or replaced the score.
+      if (detail.current !== detail.proposed) {
+        event.preventDefault();
+        this.syncRadioSelection();
+      }
+      return;
+    }
+
+    if (this.unavailable || this.readonly) return;
+    if (this.controlled) {
+      // The radio preselects before click listeners. Restore the committed
+      // choice and let the app write after native rollback.
+      this.syncRadioSelection();
+      afterCanceledClick(event, () => {
+        this.kiActivate.emit(detail);
+      });
+      return;
+    }
+    this.kiActivate.emit(detail);
+  };
+
   private onChoiceChange = (event: Event): void => {
     const radio = event.currentTarget as HTMLInputElement;
     const value = changedRating(
@@ -186,14 +263,25 @@ export class KiRating {
   };
 
   private onChoiceKeyDown = (event: KeyboardEvent): void => {
+    if (event.defaultPrevented) return;
     const current = event.currentTarget as HTMLInputElement;
     const direction = getComputedStyle(current).direction === 'rtl' ? 'rtl' : 'ltr';
     const intent = getKeyboardIntent(event.key, 'both', direction);
-    if (this.unavailable || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (this.unavailable || this.readonly || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (intent === 'activate' && !event.isComposing) {
+      if (!event.repeat) {
+        if (this.value === Number(current.value)) this.repeatKeys.add(event.key);
+        else this.repeatKeys.delete(event.key);
+      }
+      if (this.repeatKeys.has(event.key)) {
+        event.preventDefault();
+        if (!event.repeat) this.emitRepeat();
+      }
+      return;
+    }
     if (intent !== 'next' && intent !== 'previous') return;
 
-    // Own arrow movement so RTL and wrap are consistent across engines. Native
-    // radio activation still handles click and Space.
+    // Own arrow movement so RTL and wrap are consistent across engines.
     event.preventDefault();
     const group = this.host.shadowRoot;
     if (!group) return;
@@ -202,6 +290,11 @@ export class KiRating {
     const next = index === null ? undefined : choices[index];
     next?.focus();
     next?.click();
+  };
+
+  private onChoiceKeyUp = (event: KeyboardEvent): void => {
+    // Prevent a native Space click even if the repeat listener cleared the score.
+    if (this.repeatKeys.delete(event.key)) event.preventDefault();
   };
 
   private stopNativeInput = (event: Event): void => {
@@ -240,9 +333,15 @@ export class KiRating {
         disabled={this.unavailable}
         tabIndex={!this.unavailable && value === tabStop ? 0 : -1}
         aria-label={label}
+        onClick={this.onChoiceClick}
         onInput={this.stopNativeInput}
         onChange={this.onChoiceChange}
         onKeyDown={this.onChoiceKeyDown}
+        onKeyUp={this.onChoiceKeyUp}
+        onPointerDown={this.onChoicePointerDown}
+        onPointerUp={this.endChoicePress}
+        onPointerCancel={this.endChoicePress}
+        onPointerLeave={this.endChoicePress}
       />
     );
   }

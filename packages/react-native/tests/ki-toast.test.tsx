@@ -1,9 +1,5 @@
 // @native:ki-toast
 // @spec:049-ki-toast
-import { tokens as baseToast } from '@kimen/react-native/theme/onmars/ki-toast';
-import { tokens as toastMaterial } from '@kimen/react-native/theme/material3/ki-toast';
-import { tokens as baseAlert } from '@kimen/react-native/theme/onmars/ki-alert';
-import { tokens as alertMaterial } from '@kimen/react-native/theme/material3/ki-alert';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Animated, AppState, Platform, Pressable } from 'react-native';
@@ -24,10 +20,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests(
-  [baseToast, toastMaterial],
-  [baseAlert, alertMaterial],
-);
+const { overlayTheme, renderOverlay } = overlayTests('ki-toast', 'ki-alert');
 
 const title = 'Draft saved';
 const content = 'Your work is ready.';

@@ -2,6 +2,7 @@ import { fabMenuActionValue } from '#kimen-shared/ki-fab-menu-actions';
 import { use } from 'react';
 import { Platform, View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { CompositeAction } from './composite-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { FabMenuSelection } from './fab-menu-selection.js';
@@ -87,3 +88,5 @@ export function KiFabMenuItem(props: KiFabMenuItemProps) {
     </CompositeAction>
   );
 }
+
+canonicalGenUiViews.set(KiFabMenuItem, 'ki-fab-menu-item');

@@ -1,13 +1,17 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
 import { buildSync } from 'esbuild';
+import { packedTarballSize as gzip } from '../../../scripts/lib/packed-tarball-size.mjs';
 import { nativeRoot } from './shared-logic.mjs';
+
+export { gzip as measureGzipSize };
 
 const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
 const pkg = read('../package.json');
 const entries = Object.keys(pkg.exports);
+const genUiExample = 'genui:ten-tag-app';
+// Match the packed-size compressor. Rebase an exceeded cap to the measured size plus 64 B.
 const shared = {
   absWorkingDir: nativeRoot,
   bundle: true,
@@ -22,14 +26,17 @@ const shared = {
   external: Object.keys(pkg.peerDependencies),
   define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"' },
 };
-const gzip = (contents) => gzipSync(contents, { level: 9 }).length;
-export function bundleNativeEntry(entry, { metafile = false } = {}) {
-  const subpath = pkg.name + entry.slice(1);
+export function bundleNativeConsumer(contents, { metafile = false } = {}) {
   return buildSync({
     ...shared,
     metafile,
-    stdin: { contents: `export * from ${JSON.stringify(subpath)};`, resolveDir: nativeRoot },
+    stdin: { contents, resolveDir: nativeRoot },
   });
+}
+
+export function bundleNativeEntry(entry, options) {
+  const subpath = pkg.name + entry.slice(1);
+  return bundleNativeConsumer(`export * from ${JSON.stringify(subpath)};`, options);
 }
 
 function measureSizes() {
@@ -38,6 +45,11 @@ function measureSizes() {
       .filter((entry) => entry !== './icons/*')
       .map((entry) => [entry, gzip(bundleNativeEntry(entry).outputFiles[0].contents)]),
   );
+  const example = buildSync({
+    ...shared,
+    entryPoints: ['scripts/fixtures/genui-ten-tags.ts'],
+  });
+  sizes[genUiExample] = gzip(example.outputFiles[0].contents);
   const glyphDirectory = join(nativeRoot, 'dist/icons');
   const glyphs = readdirSync(glyphDirectory).filter((file) => file.endsWith('.js'));
   if (glyphs.length === 0) throw new Error('No built native glyph entries');
@@ -66,10 +78,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     );
   } else {
     const budgets = read('../size-budgets.json');
-    if (Object.keys(budgets).length !== entries.length)
-      throw new Error('Declare a gzip budget for every native entry.');
+    if (Object.keys(budgets).some((entry) => !Object.hasOwn(sizes, entry)))
+      throw new Error('Native gzip budgets must refer to measured entries.');
     for (const [entry, size] of Object.entries(sizes)) {
-      const limit = budgets[entry];
+      // Newly generated theme entries inherit the single-digit KB ceiling.
+      // Existing entries retain their measured budgets.
+      const limit = budgets[entry] ?? (entry.startsWith('./theme/') ? 9_999 : undefined);
       if (!Number.isSafeInteger(limit) || size > limit) {
         console.error(`${entry}: ${size} B gzip exceeds the budget of ${limit} B`);
         process.exitCode = 1;

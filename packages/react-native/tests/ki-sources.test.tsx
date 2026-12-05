@@ -6,50 +6,21 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Linking } from 'react-native';
 import { renderThemed, styles, themed } from './support.js';
 import { malformedSourceURLs } from './source-url-fixtures.js';
-import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { KiCitation } from '@kimen/react-native/ki-citation';
-import { tokens as popover } from '@kimen/react-native/theme/onmars/ki-popover';
 import { KiSources } from '@kimen/react-native/ki-sources';
 import { KiSource } from '@kimen/react-native/ki-source';
-import { tokens as KiButtononmars } from '@kimen/react-native/theme/onmars/ki-button';
-import { tokens as KiIcononmars } from '@kimen/react-native/theme/onmars/ki-icon';
-import { tokens as KiIconButtononmars } from '@kimen/react-native/theme/onmars/ki-icon-button';
-import { tokens as KiSpinneronmars } from '@kimen/react-native/theme/onmars/ki-spinner';
-import { tokens as KiSourcesonmars } from '@kimen/react-native/theme/onmars/ki-sources';
-import { tokens as KiSourceonmars } from '@kimen/react-native/theme/onmars/ki-source';
-import { tokens as KiButtonmaterial3 } from '@kimen/react-native/theme/material3/ki-button';
-import { tokens as KiIconmaterial3 } from '@kimen/react-native/theme/material3/ki-icon';
-import { tokens as KiIconButtonmaterial3 } from '@kimen/react-native/theme/material3/ki-icon-button';
-import { tokens as KiSpinnermaterial3 } from '@kimen/react-native/theme/material3/ki-spinner';
-import { tokens as KiSourcesmaterial3 } from '@kimen/react-native/theme/material3/ki-sources';
-import { tokens as KiSourcematerial3 } from '@kimen/react-native/theme/material3/ki-source';
 
-const themes = [
-  [
-    selectNativeTheme,
-    [
-      KiButtononmars,
-      KiIcononmars,
-      KiIconButtononmars,
-      KiSpinneronmars,
-      KiSourcesonmars,
-      KiSourceonmars,
-    ],
-  ],
-  [
-    material,
-    [
-      KiButtonmaterial3,
-      KiIconmaterial3,
-      KiIconButtonmaterial3,
-      KiSpinnermaterial3,
-      KiSourcesmaterial3,
-      KiSourcematerial3,
-    ],
-  ],
+import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
+
+const tags = [
+  'ki-button',
+  'ki-icon',
+  'ki-icon-button',
+  'ki-spinner',
+  'ki-sources',
+  'ki-source',
 ] as const;
-const options = { groups: themes[0][1] };
+const options = { groups: themeGroups('onmars', ...tags) };
 
 it('S4 omits malformed A-labels from the links and source count', async () => {
   await renderThemed(
@@ -111,7 +82,9 @@ it('S2 S4 S9 S11 S14 S16 S22 S23 S24 S27 exposes an ordered disclosure with one 
 it('S12 S17 S18 S19 S20 S21 S25 keeps theme-specific summary and source card paint', async () => {
   const child = <KiSource sourceTitle="Study" href="/study" />;
   const view = await renderThemed(<KiSources>{child}</KiSources>, options);
-  for (const [theme, groups] of themes) {
+  for (const name of nativeThemeNames) {
+    const theme = themeSelector(name);
+    const groups = themeGroups(name, ...tags);
     for (const scheme of ['light', 'dark'] as const) {
       await view.rerender(
         themed(<KiSources>{child}</KiSources>, {
@@ -121,7 +94,9 @@ it('S12 S17 S18 S19 S20 S21 S25 keeps theme-specific summary and source card pai
         }),
       );
       const summary = screen.getByRole('button', { name: '1 source' });
-      expect(styles(summary).borderRadius).toBe(theme === selectNativeTheme ? 8 : 0);
+      expect(styles(summary).borderRadius).toBe(
+        themeGroups(name, 'ki-sources')[0]?.select({ scheme })['ki-sources-summary-radius'],
+      );
       await fireEvent(summary, 'pressIn');
       expect(styles(summary).transform).toBeUndefined();
       await fireEvent.press(summary);
@@ -135,14 +110,12 @@ it('S12 S17 S18 S19 S20 S21 S25 keeps theme-specific summary and source card pai
 });
 
 it('S19 shows the configured summary hover layer without opening the source list', async () => {
-  const [theme, groups] = themes[0];
   await renderThemed(
     <KiSources>
       <KiSource sourceTitle="Methods" href="https://example.org" />
     </KiSources>,
     {
-      theme,
-      groups,
+      ...options,
       tokens: {
         'ki-sources-summary-hover-bg': '#223344',
         'ki-sources-summary-hover-overlay': '#334455',
@@ -159,7 +132,6 @@ it('S19 shows the configured summary hover layer without opening the source list
 });
 
 it('S3 previews resolved source metadata without opening the source list or a modal', async () => {
-  const [theme, groups] = themes[0];
   await renderThemed(
     <>
       <KiCitation
@@ -172,7 +144,7 @@ it('S3 previews resolved source metadata without opening the source list or a mo
         <KiSource sourceTitle="Methods" href="https://example.org/study" />
       </KiSources>
     </>,
-    { theme, groups: [...groups, popover] },
+    { groups: themeGroups('onmars', ...tags, 'ki-popover') },
   );
   const summary = screen.getByRole('button', { name: '1 source' });
   const marker = screen.getByRole('button', { name: 'Source 1: Methods' });

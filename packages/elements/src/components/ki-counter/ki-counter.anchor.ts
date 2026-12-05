@@ -1,5 +1,5 @@
 import { resolveOverlayAnchor } from '../../utils/anchored-overlay';
-import { trackOverlayPosition } from '../../utils/anchored-overlay-layout';
+import { trackOverlayPosition } from '../../utils/anchored-overlay-tracker';
 
 /** Follow an ID-linked trigger while keeping the indicator in its own stacking context. */
 export function observeCounterAnchor(host: HTMLElement, id: string): (() => void) | undefined {
@@ -12,12 +12,12 @@ export function observeCounterAnchor(host: HTMLElement, id: string): (() => void
   let stopTracking: (() => void) | undefined;
   const scope = host.getRootNode();
 
-  const move = (): void => {
+  const move = (bounds?: DOMRectReadOnly): void => {
     if (!intersects || !anchor?.checkVisibility({ visibilityProperty: true })) {
       host.removeAttribute('data-anchor-positioned');
       return;
     }
-    const rect = anchor.getBoundingClientRect();
+    const rect = bounds ?? anchor.getBoundingClientRect();
     const direction = viewport.getComputedStyle(anchor).direction;
     const rtl = direction === 'rtl';
     // Fixed insets use the layout viewport, which excludes classic scrollbars.
@@ -54,7 +54,9 @@ export function observeCounterAnchor(host: HTMLElement, id: string): (() => void
       intersects = false;
       anchor = target;
       if (anchor) visibility.observe(anchor);
-      stopTracking = anchor ? trackOverlayPosition(host, anchor, viewport, move, bind) : undefined;
+      stopTracking = anchor
+        ? trackOverlayPosition(host, anchor, viewport, move, bind).stop
+        : undefined;
     }
     move();
   };

@@ -128,6 +128,23 @@ test('@spec:018-project-integrity-hardening S6 rejects unnecessary repository wr
   assert.match(diagnostic(result), /contents.*write|least[- ]privilege|permissions/i);
 });
 
+test('@spec:018-project-integrity-hardening S6 scopes publication marker writes to the release job', async (t) => {
+  const marker = safeOwnedWorkflow
+    .replace('  verify:', '  record-publication:')
+    .replace('      contents: read', '      contents: write');
+  const workflowsDirectory = await createWorkflowFixture(t, marker, 'release.yml');
+  const accepted = runWorkflowPolicy(workflowsDirectory);
+  assert.equal(accepted.status, 0, diagnostic(accepted));
+
+  await writeFile(
+    join(workflowsDirectory, 'release.yml'),
+    marker.replace('  record-publication:', '  verify:'),
+  );
+  const rejected = runWorkflowPolicy(workflowsDirectory);
+  assert.notEqual(rejected.status, 0);
+  assert.match(diagnostic(rejected), /contents: write/u);
+});
+
 test('@spec:018-project-integrity-hardening S2 rejects checks write on the GitHub Actions review workflow', async (t) => {
   const workflowsDirectory = await createWorkflowFixture(
     t,

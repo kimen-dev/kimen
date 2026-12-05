@@ -1,0 +1,36 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/elements": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-button/attributes/controlled": "8b7e1f9f915833d8ce4bfeb66f9069bb115b474b3e6da4e5e5d22fb272c79f90",
+    "/packages/@kimen~1elements/components/ki-button/attributes/toggle/description": "b437981810cecccd5695d3b862124b863400deb4d1ea815088c4593642a425d4",
+    "/packages/@kimen~1elements/components/ki-button/events/ki-activate": "68e6a6a5995026444e7ead1f2e6b36bdf1931ae7cf044d48e4e73d082517a302",
+    "/packages/@kimen~1elements/components/ki-button/events/ki-change/description": "08c3afc4d2ddd9753a43dd4f8b137bb0e4d3e257efec9579ec27807d25b145fe",
+    "/packages/@kimen~1elements/components/ki-button/properties/controlled": "8b7e1f9f915833d8ce4bfeb66f9069bb115b474b3e6da4e5e5d22fb272c79f90",
+    "/packages/@kimen~1elements/components/ki-button/properties/toggle/description": "b437981810cecccd5695d3b862124b863400deb4d1ea815088c4593642a425d4",
+    "/packages/@kimen~1elements/components/ki-checkbox/attributes/controlled": "0a866cba6b81299f1ddf70007d27714f7d460e1aa87812fbd67f68e6219c80f2",
+    "/packages/@kimen~1elements/components/ki-checkbox/attributes/indeterminate/description": "c55f6a176a0c990c4da40591defee272f044bff3ec31604153d2730613d6dc8e",
+    "/packages/@kimen~1elements/components/ki-checkbox/events/ki-activate": "2b939be3860d3da083921957274937b23ee285ca20e72518cfe03ee7fbce42cd",
+    "/packages/@kimen~1elements/components/ki-checkbox/properties/controlled": "0a866cba6b81299f1ddf70007d27714f7d460e1aa87812fbd67f68e6219c80f2",
+    "/packages/@kimen~1elements/components/ki-checkbox/properties/indeterminate/description": "c55f6a176a0c990c4da40591defee272f044bff3ec31604153d2730613d6dc8e",
+    "/packages/@kimen~1elements/components/ki-rating/attributes/controlled": "3c1339d5405f3eec1e9c69505d62ca433a4be41bf1d2f9b75262a9a7179647aa",
+    "/packages/@kimen~1elements/components/ki-rating/events/ki-activate": "eb8e4dbc6456a8f7368488e05bdb83752959bcb872809278e986b1c8c907eaf6",
+    "/packages/@kimen~1elements/components/ki-rating/properties/controlled": "3c1339d5405f3eec1e9c69505d62ca433a4be41bf1d2f9b75262a9a7179647aa",
+    "/packages/@kimen~1elements/modules/./symbols/KiButton": "e79f488b6d50571c240ea1b6693b7ebdb78d28a452e808442e6344c3e1dd34e9",
+    "/packages/@kimen~1elements/modules/./symbols/KiCheckbox": "cce6e4c8f30f10defaef7e4032aee4bb66f3839e4b6d1416d5ccbece7da71e0c",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "74ea5ee8653180d3a13f67b41a94459e1c87c54928d15b59acf8d84e09b0fd5e",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "cdda419e3fc36c1805463545bbd924999ad76bf7d666a68207786f794e6e3345",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/KiCheckboxCustomEvent": "7e7af16dc31d4a17c62d05b48dea80be412aae679ed6d71bf4bcc76bc080f51b",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "74ea5ee8653180d3a13f67b41a94459e1c87c54928d15b59acf8d84e09b0fd5e",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "cdda419e3fc36c1805463545bbd924999ad76bf7d666a68207786f794e6e3345",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiCheckboxCustomEvent": "7e7af16dc31d4a17c62d05b48dea80be412aae679ed6d71bf4bcc76bc080f51b"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Add opt-in controlled state and typed activation to rating, checkbox and toggle button.",
+  "release": "minor",
+  "schemaVersion": 2
+}

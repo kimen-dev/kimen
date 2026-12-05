@@ -5,11 +5,9 @@ import { act } from '@testing-library/react-native';
 import { AccessibilityInfo, Platform } from 'react-native';
 
 import { KiToast } from '@kimen/react-native/ki-toast';
-import { tokens as toastMaterial } from '@kimen/react-native/theme/material3/ki-toast';
-import { tokens as toast } from '@kimen/react-native/theme/onmars/ki-toast';
 import { overlayTests, queuedSpeech } from './overlay-support.js';
 
-const { renderOverlay, overlayTheme } = overlayTests([toast, toastMaterial]);
+const { renderOverlay, overlayTheme } = overlayTests('ki-toast');
 const advance = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
 const name = 'Draft saved';
 

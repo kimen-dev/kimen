@@ -1,10 +1,6 @@
 // @native:ki-citation
 // @spec:110-ki-sources
 import { KiCitation } from '@kimen/react-native/ki-citation';
-import { tokens as citation } from '@kimen/react-native/theme/onmars/ki-sources';
-import { tokens as materialCitation } from '@kimen/react-native/theme/material3/ki-sources';
-import { tokens as popover } from '@kimen/react-native/theme/onmars/ki-popover';
-import { tokens as materialPopover } from '@kimen/react-native/theme/material3/ki-popover';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
@@ -19,10 +15,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { renderOverlay, overlayTheme } = overlayTests(
-  [citation, materialCitation],
-  [popover, materialPopover],
-);
+const { renderOverlay, overlayTheme } = overlayTests('ki-sources', 'ki-popover');
 const sources = [
   { id: 'findings', sourceTitle: 'Findings', href: '/findings' },
   { id: 'methods', sourceTitle: 'Methods', href: 'https://example.org/study' },

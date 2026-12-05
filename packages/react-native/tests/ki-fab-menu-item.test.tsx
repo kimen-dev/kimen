@@ -5,20 +5,11 @@ import { fireEvent, screen } from '@testing-library/react-native';
 
 import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
 import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
-import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
-import { tokens as fabMd } from '@kimen/react-native/theme/material3/ki-fab';
-import { tokens as fabMenuBase } from '@kimen/react-native/theme/onmars/ki-fab-menu';
-import { tokens as fabMenuMd } from '@kimen/react-native/theme/material3/ki-fab-menu';
-import { tokens as fabMenuItemBase } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
-import { tokens as fabMenuItemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
 import { compositeTests } from './composite-support.js';
 import { material, styles } from './overlay-support.js';
+import { themeGroups } from './theme-support.js';
 
-const { overlayTheme, renderOverlay } = compositeTests(
-  [fabBase, fabMd],
-  [fabMenuBase, fabMenuMd],
-  [fabMenuItemBase, fabMenuItemMd],
-);
+const { overlayTheme, renderOverlay } = compositeTests('ki-fab', 'ki-fab-menu', 'ki-fab-menu-item');
 
 it('S2 S7 S11 S16 S19 S22 S23 selects only on activation and reports the item and owning list once', async () => {
   const item = jest.fn();
@@ -78,7 +69,9 @@ it('S19 S22 uses the hovered link variant before press and restores its paint on
   await fireEvent(row, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(row)).toMatchObject({
     backgroundColor: '#224466',
-    boxShadow: fabMenuItemBase.select({})['ki-fab-menu-item-hover-shadow'],
+    boxShadow: themeGroups('onmars', 'ki-fab-menu-item')[0]?.select({})[
+      'ki-fab-menu-item-hover-shadow'
+    ],
   });
   expect(row.queryAll((node) => styles(node).backgroundColor === '#335577').length).toBeGreaterThan(
     0,

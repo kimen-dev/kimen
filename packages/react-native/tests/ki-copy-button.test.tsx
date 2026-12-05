@@ -2,40 +2,18 @@
 // @spec:086-ki-copy-button
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { announce, hosts, renderThemed, styles, svgHost, themed } from './support.js';
-import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { Platform } from 'react-native';
+
+import { announce, controlPaint, hosts, renderThemed, styles, svgHost, themed } from './support.js';
 import { KiCopyButton } from '@kimen/react-native/ki-copy-button';
 import '@kimen/react-native/icons/circle';
 import { KiButton } from '@kimen/react-native/ki-button';
-import { tokens as KiButtononmars } from '@kimen/react-native/theme/onmars/ki-button';
-import { tokens as KiIcononmars } from '@kimen/react-native/theme/onmars/ki-icon';
-import { tokens as KiIconButtononmars } from '@kimen/react-native/theme/onmars/ki-icon-button';
-import { tokens as KiSpinneronmars } from '@kimen/react-native/theme/onmars/ki-spinner';
-import { tokens as KiCopyButtononmars } from '@kimen/react-native/theme/onmars/ki-copy-button';
-import { tokens as KiButtonmaterial3 } from '@kimen/react-native/theme/material3/ki-button';
-import { tokens as KiIconmaterial3 } from '@kimen/react-native/theme/material3/ki-icon';
-import { tokens as KiIconButtonmaterial3 } from '@kimen/react-native/theme/material3/ki-icon-button';
-import { tokens as KiSpinnermaterial3 } from '@kimen/react-native/theme/material3/ki-spinner';
-import { tokens as KiCopyButtonmaterial3 } from '@kimen/react-native/theme/material3/ki-copy-button';
+import { ScrollView, Text } from 'react-native';
 
-const themes = [
-  [
-    selectNativeTheme,
-    [KiButtononmars, KiIcononmars, KiIconButtononmars, KiSpinneronmars, KiCopyButtononmars],
-  ],
-  [
-    material,
-    [
-      KiButtonmaterial3,
-      KiIconmaterial3,
-      KiIconButtonmaterial3,
-      KiSpinnermaterial3,
-      KiCopyButtonmaterial3,
-    ],
-  ],
-] as const;
-const options = { groups: themes[0][1] };
+import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
+
+const tags = ['ki-button', 'ki-icon', 'ki-icon-button', 'ki-spinner', 'ki-copy-button'] as const;
+const options = { groups: themeGroups('onmars', ...tags) };
 
 it('S1 S2 S3 S5 S6 S13 writes the latest exact value once per activation and keeps its label', async () => {
   const writeClipboard = jest.fn<(value: string) => Promise<void>>().mockResolvedValue(undefined);
@@ -87,6 +65,18 @@ it('S4 S14 reports an unavailable or throwing writer and announces its failure',
   expect(spoken).toHaveBeenCalledTimes(2);
 });
 
+it('S13 names the copy action from a wrapped visible label', async () => {
+  await renderThemed(
+    <KiCopyButton value="token">
+      <ScrollView>
+        <Text>Copy token</Text>
+      </ScrollView>
+    </KiCopyButton>,
+    options,
+  );
+  expect(screen.getByRole('button', { name: 'Copy token' })).toBeOnTheScreen();
+});
+
 it('S7 S9 applies success ink and resets the feedback at the shared deadline', async () => {
   jest.useFakeTimers();
   try {
@@ -111,9 +101,11 @@ it('S7 S9 applies success ink and resets the feedback at the shared deadline', a
   }
 });
 
-it('S11 uses quaternary paint in both brands and schemes', async () => {
+it('S11 uses quaternary paint in every theme and scheme', async () => {
   const view = await renderThemed(<KiCopyButton />, options);
-  for (const [theme, groups] of themes) {
+  for (const name of nativeThemeNames) {
+    const theme = themeSelector(name);
+    const groups = themeGroups(name, ...tags);
     for (const scheme of ['light', 'dark'] as const) {
       await view.rerender(
         themed(
@@ -180,3 +172,20 @@ it('S12 shows a registered resting glyph and replaces it with the feedback check
   expect(writeClipboard).toHaveBeenCalledWith('/status');
   expect(screen.getByRole('button', { name: 'Copy path' })).toBeOnTheScreen();
 });
+
+it.each(['light', 'dark'] as const)(
+  'S11 keeps the default Material 3 copy button flat on Android API 24 in %s mode',
+  async (scheme) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(24);
+    await renderThemed(<KiCopyButton />, {
+      theme: themeSelector('material3'),
+      groups: themeGroups('material3', ...tags),
+      scheme,
+    });
+    const copy = screen.getByRole('button', { name: 'Copy' });
+    expect(controlPaint(copy)).toMatchObject({ elevation: undefined, boxShadow: undefined });
+    await fireEvent(copy, 'pressIn');
+    expect(controlPaint(copy)).toMatchObject({ elevation: undefined, boxShadow: undefined });
+  },
+);

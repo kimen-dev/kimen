@@ -1,0 +1,18 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/elements": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "74ea5ee8653180d3a13f67b41a94459e1c87c54928d15b59acf8d84e09b0fd5e",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "cdda419e3fc36c1805463545bbd924999ad76bf7d666a68207786f794e6e3345",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "74ea5ee8653180d3a13f67b41a94459e1c87c54928d15b59acf8d84e09b0fd5e",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "cdda419e3fc36c1805463545bbd924999ad76bf7d666a68207786f794e6e3345"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Record the combined Elements wrapper namespaces for I8 controlled controls and the upstream ToolCall and CodeBlock additions.",
+  "release": "minor",
+  "schemaVersion": 2
+}

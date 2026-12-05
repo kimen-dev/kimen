@@ -1,4 +1,4 @@
-import { Component, Element, Prop, Watch, h } from '@stencil/core';
+import { Build, Component, Element, Prop, Watch, h } from '@stencil/core';
 import { getKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex, rovingTabIndex } from '../../utils/roving-focus';
 import type { KiButtonSize } from '../ki-button/ki-button';
@@ -72,9 +72,7 @@ export class KiButtonGroup {
   private slot: HTMLSlotElement | undefined;
   private members: Member[] = [];
   private lastFocusedButton: HTMLElement | undefined;
-  private readonly observer = new MutationObserver(() => {
-    this.sync();
-  });
+  private observer?: MutationObserver;
 
   /**
    * Required accessible name for the group or toolbar (for example, "Text formatting").
@@ -104,6 +102,10 @@ export class KiButtonGroup {
   @Prop({ reflect: true }) size?: KiButtonSize;
 
   connectedCallback(): void {
+    if (!Build.isBrowser) return;
+    this.observer ??= new MutationObserver(() => {
+      this.sync();
+    });
     this.observer.observe(this.host, {
       attributes: true,
       attributeFilter: [
@@ -131,11 +133,11 @@ export class KiButtonGroup {
   }
 
   componentDidLoad(): void {
-    this.sync();
+    if (Build.isBrowser) this.sync();
   }
 
   disconnectedCallback(): void {
-    this.observer.disconnect();
+    this.observer?.disconnect();
     this.members.forEach(this.release);
     this.members = [];
     this.lastFocusedButton = undefined;

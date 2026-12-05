@@ -3,6 +3,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { readAnimationScenes } from '../../packages/animation/scripts/scene-budgets.mjs';
 import { readComponentMetadataByTag } from '../../packages/elements/scripts/component-metadata.mjs';
+import { SSR_CLIENT_BROTLI_ALLOWANCE } from '../../packages/elements/scripts/ssr-policy.mjs';
 import { validateSizeBudget } from './size-budget-values.mjs';
 
 // The pre-discovery ceilings include the headroom already granted to shared
@@ -143,8 +144,7 @@ const BASE_BUDGETS = {
   // its mode values. Pending founder approval.
   // Dropping private foundations measured 18,868 B for onmars and 5,340 B
   // for material3. Their limits add 1% after component allowances.
-  // Orbit measures 1,781 B minified and brotlied. The limit adds 1% headroom.
-  tokenStylesheets: { onmars: 11_747, material3: 5_180, orbit: 1_800, base: 250 },
+  tokenStylesheets: { onmars: 11_747, material3: 5_180, base: 250 },
   // Spec 166's split sheets, approved by the founder on 2026-11-25: the core,
   // a page with ki-button (core and its sheet), the ten-component page of the
   // weight report (core and its fourteen sheets), and a ceiling for every tag
@@ -156,6 +156,10 @@ const BASE_BUDGETS = {
     tenComponentPage: 11_448,
     tagSheet: 2_200,
     anchorButton: 1_691,
+    // Spec 310: each minified Brotli stylesheet measurement plus 64 B.
+    nativeFields: 2_463,
+    nativeChip: 1_104,
+    nativeChoices: 2_394,
   },
   // Whole pages, script and token stylesheets, in brotli bytes
   // (packages/elements/scripts/page-weight.mjs): one ki-button, and the ten
@@ -165,8 +169,14 @@ const BASE_BUDGETS = {
   // `fullSheetPages` loads the full sheet instead, the simple alternative.
   // Shared shadow styles bring the button pages to 18,375 and 29,254 B
   // and the ten-component pages to 46,868 and 54,596 B. The limits add 1%.
-  pages: { button: 18_902, tenComponents: 47_389 },
-  fullSheetPages: { button: 29_936, tenComponents: 55_238 },
+  pages: {
+    button: 18_902 + SSR_CLIENT_BROTLI_ALLOWANCE,
+    tenComponents: 47_389 + SSR_CLIENT_BROTLI_ALLOWANCE,
+  },
+  fullSheetPages: {
+    button: 29_936 + SSR_CLIENT_BROTLI_ALLOWANCE,
+    tenComponents: 55_238 + SSR_CLIENT_BROTLI_ALLOWANCE,
+  },
 };
 
 function validateBudgets(budgets) {
@@ -432,6 +442,12 @@ const CATALOG_HOST_OPTIONS_SHARED_DELTAS = {
   mcpServer: { raw: 1_580 },
 };
 
+// Root catalog provenance puts MCP startup at 4,434,718 B raw and 757,905 B
+// Brotli with bundled zlib. Keep 64 B above each measurement.
+const ROOT_CATALOG_PROVENANCE_SHARED_DELTAS = {
+  mcpServer: { raw: 170, brotli: 85 },
+};
+
 // Native data leaves. Their shared Elements behaviour modules (button group
 // and pagination paint, timeline announcements) combined with the 0.9.0 focus
 // fixes bring the MCP Apps document to 1_981_472 raw bytes and kimen-mcp
@@ -493,6 +509,23 @@ const NATIVE_AI_CONVERSATION_SHARED_DELTAS = {
   mcpServer: { raw: 806, brotli: 322 },
 };
 
+// The standalone avatar reservation measures 520 B Brotli in base.css and
+// 34,665 B / 60,997 B on the full-sheet fixture pages. MCP embeds the same
+// CSS: 1,988,888 B raw in Apps and 4,431,715 B in startup. Keep 64 B headroom.
+const INITIAL_HTML_GEOMETRY_SHARED_DELTAS = {
+  tokenStylesheets: { base: 184 },
+  fullSheetPages: { button: 149, tenComponents: 113 },
+  mcpApps: { raw: 1062 },
+  mcpServer: { raw: 1112 },
+};
+
+// Explicit Card reflection and equal Avatar host boxes reach the shared MCP
+// artifacts. Measured raw: 1,989,407 B Apps and 4,432,234 B startup, plus 64 B.
+const INITIAL_HTML_GEOMETRY_REVIEW_SHARED_DELTAS = {
+  mcpApps: { raw: 519 },
+  mcpServer: { raw: 519 },
+};
+
 // Form default activation, Dialog focus and Select ARIA run in the shared web
 // bundles. With bundled zlib, MCP Apps now measures 1,989,495 B raw and MCP
 // startup measures 4,432,271 B raw and 757,579 B Brotli. The ten-component
@@ -523,6 +556,49 @@ const NATIVE_NAVIGATION_C_SHARED_DELTAS = {
 const NATIVE_AI_COMPOSITES_SHARED_DELTAS = {
   mcpApps: { raw: 282 },
   mcpServer: { raw: 283 },
+};
+
+// Select's managed positioning is bundled into the full and form surfaces.
+// Bundled zlib measurements plus 64 B give the ceilings below. The same
+// positioner reaches the standalone Select and its Wizard, Filter Bar, Form
+// and Time Slot Picker consumers. Their component ceilings use the same headroom.
+const SELECT_COMPATIBILITY_SHARED_DELTAS = {
+  mcpApps: { raw: 1833, gzip: 500, brotli: 403 },
+  mcpAppsForm: { raw: 7595, gzip: 2433, brotli: 1979 },
+  mcpServer: { raw: 1831, gzip: 401, brotli: 253 },
+  pages: { tenComponents: 2310 },
+  fullSheetPages: { tenComponents: 2310 },
+};
+
+// Select's equal-write bridge ships in the shared Stencil client. Managed
+// overlays also share position tracking. Rebase the affected component and
+// surface ceilings to the bundled-zlib measurements plus 64 bytes. Combined
+// MCP startup gzip measured 1,050,151 bytes before the allowance.
+const SELECT_REVIEW_SHARED_DELTAS = {
+  mcpApps: { raw: 917, gzip: 365, brotli: 103 },
+  mcpAppsForm: { raw: 935, gzip: 552, brotli: 303 },
+  mcpServer: { raw: 918, gzip: 431, brotli: 587 },
+  pages: { tenComponents: 301 },
+  fullSheetPages: { tenComponents: 301 },
+};
+
+// These artifacts carry the same hydration-ready Elements browser runtime.
+const SSR_CLIENT_EMBEDDED_DELTA = Object.freeze({
+  raw: 10_000,
+  gzip: 3_900,
+  brotli: SSR_CLIENT_BROTLI_ALLOWANCE,
+});
+const SSR_CLIENT_SHARED_DELTAS = {
+  mcpApps: SSR_CLIENT_EMBEDDED_DELTA,
+  mcpAppsData: SSR_CLIENT_EMBEDDED_DELTA,
+  mcpAppsForm: SSR_CLIENT_EMBEDDED_DELTA,
+  mcpServer: SSR_CLIENT_EMBEDDED_DELTA,
+};
+
+// Spec 294 shares the URL origin boundary with native. With bundled zlib,
+// startup measures 757_279 Brotli bytes. Keep 64 B above that measurement.
+const NATIVE_GENUI_ORIGIN_SHARED_DELTAS = {
+  mcpServer: { brotli: 165 },
 };
 
 // ToolCall disclosure and CodeBlock clipboard changes carry into the MCP bundles.
@@ -562,6 +638,316 @@ const TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS = {
 const TOOL_CALL_FORMS_MERGE_SHARED_DELTAS = {
   mcpApps: { gzip: 429, brotli: 137 },
   mcpServer: { gzip: 383, brotli: 154 },
+};
+
+// Lot I8. Measured from the complete bundles with bundled zlib. Each
+// delta raises an exceeded limit to measured bytes plus 64.
+const CONTROL_STATE_SHARED_DELTAS = {
+  mcpApps: { raw: 2562, brotli: 378 },
+  mcpAppsForm: { raw: 438 },
+  mcpServer: { raw: 2600, brotli: 361 },
+  pages: { button: 362, tenComponents: 284 },
+  fullSheetPages: { button: 492, tenComponents: 494 },
+};
+
+// Lot I8 review. Menu teardown and controlled input cancellation raised
+// the shared bundles and seven component entries. Updated ceilings are
+// measured bytes plus 64, using bundled zlib.
+const CONTROL_STATE_REVIEW_SHARED_DELTAS = {
+  mcpApps: { raw: 993, gzip: 289, brotli: 110 },
+  mcpAppsForm: { raw: 91 },
+  mcpServer: { raw: 993, brotli: 136 },
+};
+
+// Lot I8 browser follow-up. Checked-star keyboard and pointer handling raises
+// the full MCP bundle ceilings to measured bytes plus 64 with bundled zlib.
+const CONTROL_STATE_BROWSER_SHARED_DELTAS = {
+  mcpApps: { raw: 1175, gzip: 349, brotli: 115 },
+  mcpServer: { raw: 1175, gzip: 322, brotli: 260 },
+};
+
+// Lot I8 closing review. Popup ownership moves the exceeded page, MCP and
+// component ceilings to the bundled-zlib measurements plus 64 bytes.
+const CONTROL_STATE_OWNERSHIP_SHARED_DELTAS = {
+  mcpAppsForm: { raw: 183 },
+  mcpServer: { brotli: 235 },
+  pages: { tenComponents: 96 },
+  fullSheetPages: { tenComponents: 96 },
+};
+
+// Lot I8 merged with the forms, dialog and ToolCall changes. Only exceeded
+// ceilings rise to the combined bundled-zlib measurement plus 64 bytes.
+const CONTROL_STATE_MAIN_MERGE_SHARED_DELTAS = {
+  mcpApps: { gzip: 617, brotli: 237 },
+  mcpAppsForm: { raw: 787, gzip: 132 },
+  mcpServer: { gzip: 883 },
+  pages: { tenComponents: 211 },
+};
+
+// Lot I9 merged with I4 (#768) and I6a (#770). With bundled zlib, MCP Apps
+// measures 477,427 B gzip and 356,889 B Brotli, and MCP startup measures
+// 1,049,566 B gzip and 758,097 B Brotli. The ten-component page measures
+// 49,732 B Brotli with split tokens and 61,535 B with the full sheet.
+// The MCP Apps form profile measures 386,161 B raw.
+// Keep 64 B above each combined measurement.
+const INITIAL_HTML_GEOMETRY_MERGE_SHARED_DELTAS = {
+  mcpApps: { gzip: 240, brotli: 73 },
+  mcpAppsForm: { raw: 679 },
+  mcpServer: { gzip: 247, brotli: 277 },
+  pages: { tenComponents: 319 },
+  fullSheetPages: { tenComponents: 151 },
+};
+
+// The textarea limit, conversation links and file previews affect both MCP
+// bundles. With bundled zlib, Apps measures 1,993,486 raw, 477,720 gzip
+// and 357,036 Brotli bytes. Server startup measures 4,436,628 raw,
+// 1,049,859 gzip and 758,390 Brotli bytes. Each revised cap has 64 B reserve.
+const TEXTAREA_CONVERSATION_FILE_SHARED_DELTAS = {
+  mcpApps: { raw: 1870, gzip: 533, brotli: 220 },
+  mcpServer: { raw: 2080, gzip: 540, brotli: 570 },
+};
+
+// Portable conversation destinations and web focus restoration. With bundled
+// zlib the Apps document measures 1,995,024 / 478,493 / 357,935 B and the server
+// measures 4,438,200 / 1,050,592 / 759,021 B (raw / gzip / Brotli). The host
+// measures 271,495 B raw. Reserve 64 B above each measured overrun.
+const CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS = {
+  mcpApps: { raw: 1538, gzip: 773, brotli: 899 },
+  mcpServer: { raw: 1572, gzip: 733, brotli: 631 },
+  genuiHost: { raw: 135 },
+};
+
+// The shared week-start resolver and form interactions raise the MCP Apps
+// resource to 1_994_488 B raw, 478_695 B gzip and 357_812 B Brotli. MCP startup
+// measures 4_437_430 B raw, 1_051_024 B gzip and 758_851 B Brotli with bundled
+// zlib. The ten-component page measures 49_572 B with tag sheets and
+// 61_430 B with the full sheet. Each increase leaves 64 B of headroom.
+const WEB_COMPONENT_FIXES_SHARED_DELTAS = {
+  mcpApps: { raw: 2_872, gzip: 1_508, brotli: 996 },
+  mcpServer: { raw: 2_882, gzip: 1_705, brotli: 1_031 },
+  pages: { tenComponents: 159 },
+  fullSheetPages: { tenComponents: 159 },
+};
+
+// Spec 294 merged with I6a (#770), using bundled zlib. MCP Apps measures
+// 356,965 B Brotli, and MCP startup measures 1,049,396 B gzip.
+// Add room only for those overruns, with 64 B above each measurement.
+const NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS = {
+  mcpApps: { brotli: 149 },
+  mcpServer: { gzip: 77 },
+};
+
+// Batched dev-dependency update (#789): the Stencil 4.45.6 runtime adds 33 B
+// Brotli to the ten-component page with either sheet; 64 B of headroom.
+const STENCIL_4456_RUNTIME_SHARED_DELTAS = {
+  pages: { tenComponents: 97 },
+  fullSheetPages: { tenComponents: 97 },
+};
+
+// The batch merged with I8 (#777): MCP Apps measures 358,051 B Brotli, MCP
+// startup 1,050,696 B gzip and the button page 19,957 / 35,085 B Brotli
+// (core and tag sheets / full sheet). 64 B above each measurement.
+const STENCIL_4456_CONTROL_STATE_SHARED_DELTAS = {
+  mcpApps: { brotli: 130 },
+  mcpServer: { gzip: 95 },
+  pages: { button: 77 },
+  fullSheetPages: { button: 77 },
+};
+
+// Lot I8 merged with the native GenUI renderer (#774), using bundled zlib.
+// MCP Apps measures 478,509 B gzip and 357,921 B Brotli; 64 B above each.
+const CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS = {
+  mcpApps: { gzip: 67, brotli: 116 },
+  // The «form» subset document measures 87,987 B gzip and 73,822 B Brotli.
+  mcpAppsForm: { gzip: 191, brotli: 259 },
+};
+
+// Lot I9 merged with the native GenUI renderer (#774), using bundled zlib.
+// MCP startup measures 758,431 B Brotli; 64 B above the measurement.
+const INITIAL_HTML_GENUI_MERGE_SHARED_DELTAS = {
+  mcpServer: { brotli: 169 },
+  // The «data» subset document measures 58,584 B Brotli after the merge.
+  mcpAppsData: { brotli: 113 },
+};
+
+// Select lot merged with the native GenUI renderer (#774), using bundled zlib.
+// MCP Apps measures 478,133 B gzip and 357,552 B Brotli; 64 B above each.
+const SELECT_GENUI_MERGE_SHARED_DELTAS = {
+  mcpApps: { gzip: 81, brotli: 81 },
+};
+
+// Stencil replay handling and clipped-anchor tracking share code across
+// components. Keep 64 B above the bundled-zlib measurements for each overrun,
+// including MCP startup at 1,050,460 B gzip and 759,107 B Brotli.
+const SELECT_REPLAY_AND_CLIPPING_SHARED_DELTAS = {
+  mcpApps: { raw: 399, gzip: 193, brotli: 121 },
+  mcpAppsForm: { raw: 447, gzip: 498, brotli: 383 },
+  mcpServer: { gzip: 232, brotli: 282 },
+  pages: { tenComponents: 227 },
+  fullSheetPages: { tenComponents: 227 },
+};
+
+// MCP Apps embeds the fallback in its self-contained document. Keep 64 B
+// above the measured raw and compressed overruns with bundled zlib.
+const SELECT_LAZY_POSITION_SHARED_DELTAS = {
+  mcpApps: { raw: 392, gzip: 205, brotli: 89 },
+  mcpServer: { raw: 447, gzip: 191 },
+};
+
+// The standalone MCP Apps document embeds the deferred CLDR validator. It
+// measures 2_009_830 B raw, 487_367 B gzip, and 364_636 B Brotli. MCP startup
+// measures 4_452_427 B raw, 1_060_379 B gzip, and 765_426 B Brotli with bundled
+// zlib. Keep 64 B above each measurement.
+const CLDR_VALIDITY_SHARED_DELTAS = {
+  mcpApps: { raw: 15_342, gzip: 8_672, brotli: 6_675 },
+  mcpServer: { raw: 14_997, gzip: 9_278, brotli: 6_410 },
+};
+
+// The merged spec 309 build with bundled zlib measures 360,198 B Brotli for
+// MCP Apps and 1,053,402 B gzip for MCP startup. Allow 64 B above the overruns.
+const SSR_REVIEW_MERGE_SHARED_DELTAS = {
+  mcpApps: { brotli: 158 },
+  mcpServer: { gzip: 106 },
+};
+
+// The spec 309 review fixes leave MCP startup at 1,053,486 B gzip and
+// 761,185 B Brotli with bundled zlib. Keep 64 B above each measurement.
+const SSR_REVIEW_FOLLOWUP_SHARED_DELTAS = {
+  mcpServer: { gzip: 84, brotli: 125 },
+};
+
+// The shared weekday resolver for native opt-in validation changes the
+// standalone MCP Apps document to 364_723 B Brotli. Keep 64 B above it.
+const NATIVE_LOCALE_SUBDIVISIONS_SHARED_DELTAS = {
+  mcpApps: { brotli: 87 },
+};
+
+// Eager Date Picker form state, exact web week starts, and mixed field
+// blocking bring the MCP Apps document to 2_010_200 B raw and 487_483 B
+// gzip, and MCP startup to 4_452_797 B raw and 1_060_499 B gzip with
+// bundled zlib. Each increased cap leaves 64 B above the measurement.
+const IMPLICIT_ENTRY_AND_WEEK_DATA_SHARED_DELTAS = {
+  mcpApps: { raw: 370, gzip: 116 },
+  mcpServer: { raw: 370, gzip: 120 },
+};
+
+// Shared overlay motion tracking and the Select opening state add to the
+// self-contained documents. Each exceeded cap gets measured plus 64 B.
+const SELECT_CLIPPED_MOTION_SHARED_DELTAS = {
+  mcpApps: { raw: 1124, gzip: 317, brotli: 254 },
+  mcpAppsForm: { raw: 160, brotli: 150 },
+  mcpServer: { raw: 1124, gzip: 482, brotli: 266 },
+  pages: { tenComponents: 66 },
+  fullSheetPages: { tenComponents: 66 },
+};
+
+// Select's pending input and scripted anchor motion affect the shared
+// artifacts. Each exceeded cap gets measured plus 64 B with bundled zlib.
+const SELECT_SCRIPTED_MOTION_SHARED_DELTAS = {
+  mcpApps: { raw: 145, gzip: 85, brotli: 127 },
+  mcpAppsForm: { raw: 161 },
+  mcpServer: { raw: 145, gzip: 147 },
+  pages: { tenComponents: 120 },
+  fullSheetPages: { tenComponents: 120 },
+};
+
+// Integration train measurements with bundled zlib, with 64 B above each overrun.
+const TRAIN_SHARED_DELTAS = {
+  // NJ1 brings the form document to 410,295 B raw on the train.
+  mcpAppsForm: { raw: 2278, gzip: 394, brotli: 633 },
+  pages: { button: 138 },
+  // The merged SSR runtime brings the ten-component full-sheet page to 68,650 B Brotli.
+  fullSheetPages: { tenComponents: 79 },
+  // The Workflow shape tokens and styles bring these to 2,038,141 B and 4,481,372 B raw.
+  mcpApps: { raw: 1111, brotli: 216 },
+  mcpServer: { raw: 1925 },
+};
+
+// Merging controlled inputs into the Select lot raises a few combined sizes.
+// Bundled-zlib measurements set exceeded caps to measured bytes plus 64.
+const SELECT_CONTROL_STATE_MERGE_SHARED_DELTAS = {
+  mcpAppsForm: { raw: 791, gzip: 209, brotli: 376 },
+  mcpServer: { gzip: 258 },
+  pages: { button: 90 },
+  fullSheetPages: { button: 90 },
+};
+
+// The merged spec 309 example fixes bring MCP startup to 1,055,087 B gzip
+// and 762,669 B Brotli with bundled zlib. Allow 64 B above each measurement.
+const SSR_DOCUMENTED_EXAMPLES_SHARED_DELTAS = {
+  mcpServer: { gzip: 396, brotli: 492 },
+  // The ten-component page measures 53,169 B with tag sheets and
+  // 65,027 B with the full sheet. Keep 64 B above each Brotli measurement.
+  pages: { tenComponents: 90 },
+  fullSheetPages: { tenComponents: 91 },
+};
+
+// With live popup styles, bundled zlib measures 359,227 B Brotli for MCP Apps
+// and 760,521 B for MCP startup. Keep 64 B above both measurements.
+const OVERLAY_STYLE_TRACKING_SHARED_DELTAS = {
+  mcpApps: { brotli: 128 },
+  mcpServer: { brotli: 156 },
+};
+
+// Spec 309's form and overlay styles bring MCP startup to 4,449,824 B raw
+// and 762,868 B Brotli. Allow 64 B above the bundled-zlib overruns.
+const SSR_FORM_AND_OVERLAY_SHARED_DELTAS = {
+  // The full MCP Apps resource measures 2,007,191 / 482,536 / 361,280 B.
+  mcpApps: { raw: 845, gzip: 127, brotli: 126 },
+  mcpServer: { raw: 508, brotli: 199 },
+};
+
+// Select with Stencil 4.45.6 measures 760,616 B for MCP startup Brotli
+// with bundled zlib. Retain the combined allowances and keep 64 B above it.
+const SELECT_STENCIL_4456_MERGE_SHARED_DELTAS = {
+  mcpServer: { brotli: 95 },
+};
+
+// With Stencil 4.45.6 and spec 309's saved draft and scoped examples, the
+// full MCP Apps resource measures 2,007,550 B raw and 482,661 B gzip.
+// MCP startup measures 4,450,183 B raw and 1,055,264 B gzip. Allow 64 B
+// above the measured overruns with bundled zlib.
+const SSR_SCOPED_EXAMPLES_MERGE_SHARED_DELTAS = {
+  mcpApps: { raw: 359, gzip: 125 },
+  mcpServer: { raw: 359, gzip: 82 },
+};
+
+// Select localization and managed layout measure 359,447 B for MCP Apps
+// Brotli, 397,210 B for the form document raw, and 761,013 B for MCP startup
+// Brotli with bundled zlib. Each exceeded cap gets 64 B above its measure.
+const SELECT_LOCALIZATION_AND_LAYOUT_SHARED_DELTAS = {
+  mcpApps: { brotli: 90 },
+  mcpAppsForm: { raw: 140 },
+  mcpServer: { brotli: 397 },
+};
+
+// Spec 309's first-paint invariant fixes leave the released browser entry
+// within its allowance. With bundled zlib, keep 64 B above the measured
+// document and startup overruns.
+const SSR_INVARIANTS_SHARED_DELTAS = {
+  mcpApps: { raw: 356, gzip: 159, brotli: 77 },
+  mcpAppsForm: { brotli: 154 },
+  mcpServer: { raw: 356, gzip: 151 },
+};
+
+// Shared Select reconciliation brings the form document to 397,338 B raw
+// and 77,082 B Brotli with bundled zlib. Keep 64 B above each measurement.
+const SELECT_RECONCILIATION_SHARED_DELTAS = {
+  mcpAppsForm: { raw: 128, brotli: 69 },
+};
+
+// Scoped projection and field fixes add 652 B to the measured raw ceilings
+// with 64 B of headroom. The compressed allowances use the same bundled zlib.
+const SSR_SCOPED_EQUIVALENCE_SHARED_DELTAS = {
+  mcpApps: { raw: 652, gzip: 168, brotli: 100 },
+  mcpServer: { raw: 652, gzip: 150 },
+};
+
+// The shared field-initialization guard adds 89 raw bytes to each embedded
+// runtime. Rebase both documents with 64 B above the bundled-zlib candidate.
+const STENCIL_FIELD_INITIALIZATION_SHARED_DELTAS = {
+  mcpApps: { raw: 89 },
+  mcpServer: { raw: 89 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
@@ -604,17 +990,60 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_OVERLAY_COMPOSITES_SHARED_DELTAS,
     NATIVE_FORM_COMPOSITES_SHARED_DELTAS,
     CATALOG_HOST_OPTIONS_SHARED_DELTAS,
+    ROOT_CATALOG_PROVENANCE_SHARED_DELTAS,
     NATIVE_NAVIGATION_B_SHARED_DELTAS,
     NATIVE_DATA_COMPOSITES_SHARED_DELTAS,
     NATIVE_AI_CONVERSATION_SHARED_DELTAS,
+    INITIAL_HTML_GEOMETRY_SHARED_DELTAS,
+    INITIAL_HTML_GEOMETRY_REVIEW_SHARED_DELTAS,
     FORMS_DIALOG_SELECT_SHARED_DELTAS,
     NATIVE_NAVIGATION_C_SHARED_DELTAS,
     NATIVE_AI_COMPOSITES_SHARED_DELTAS,
+    SELECT_COMPATIBILITY_SHARED_DELTAS,
+    SELECT_REVIEW_SHARED_DELTAS,
+    SSR_CLIENT_SHARED_DELTAS,
+    NATIVE_GENUI_ORIGIN_SHARED_DELTAS,
     TOOL_CALL_AND_CLIPBOARD_SHARED_DELTAS,
     TOOL_CALL_DISCLOSURE_SHARED_DELTAS,
     TOOL_CALL_CANCELLATION_AND_FOCUS_SHARED_DELTAS,
     TOOL_CALL_NATIVE_MERGE_SHARED_DELTAS,
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
+    CONTROL_STATE_SHARED_DELTAS,
+    CONTROL_STATE_REVIEW_SHARED_DELTAS,
+    CONTROL_STATE_BROWSER_SHARED_DELTAS,
+    CONTROL_STATE_OWNERSHIP_SHARED_DELTAS,
+    CONTROL_STATE_MAIN_MERGE_SHARED_DELTAS,
+    TEXTAREA_CONVERSATION_FILE_SHARED_DELTAS,
+    CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS,
+    WEB_COMPONENT_FIXES_SHARED_DELTAS,
+    CLDR_VALIDITY_SHARED_DELTAS,
+    NATIVE_LOCALE_SUBDIVISIONS_SHARED_DELTAS,
+    IMPLICIT_ENTRY_AND_WEEK_DATA_SHARED_DELTAS,
+    NATIVE_GENUI_TOOL_CALL_MERGE_SHARED_DELTAS,
+    STENCIL_4456_RUNTIME_SHARED_DELTAS,
+    STENCIL_4456_CONTROL_STATE_SHARED_DELTAS,
+    CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
+    INITIAL_HTML_GEOMETRY_MERGE_SHARED_DELTAS,
+    INITIAL_HTML_GENUI_MERGE_SHARED_DELTAS,
+    SELECT_GENUI_MERGE_SHARED_DELTAS,
+    SELECT_REPLAY_AND_CLIPPING_SHARED_DELTAS,
+    SELECT_LAZY_POSITION_SHARED_DELTAS,
+    SSR_REVIEW_MERGE_SHARED_DELTAS,
+    SSR_REVIEW_FOLLOWUP_SHARED_DELTAS,
+    SELECT_CLIPPED_MOTION_SHARED_DELTAS,
+    SELECT_SCRIPTED_MOTION_SHARED_DELTAS,
+    TRAIN_SHARED_DELTAS,
+    SELECT_CONTROL_STATE_MERGE_SHARED_DELTAS,
+    SSR_DOCUMENTED_EXAMPLES_SHARED_DELTAS,
+    OVERLAY_STYLE_TRACKING_SHARED_DELTAS,
+    SSR_FORM_AND_OVERLAY_SHARED_DELTAS,
+    SELECT_STENCIL_4456_MERGE_SHARED_DELTAS,
+    SSR_SCOPED_EXAMPLES_MERGE_SHARED_DELTAS,
+    SELECT_LOCALIZATION_AND_LAYOUT_SHARED_DELTAS,
+    SSR_INVARIANTS_SHARED_DELTAS,
+    SELECT_RECONCILIATION_SHARED_DELTAS,
+    SSR_SCOPED_EQUIVALENCE_SHARED_DELTAS,
+    STENCIL_FIELD_INITIALIZATION_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

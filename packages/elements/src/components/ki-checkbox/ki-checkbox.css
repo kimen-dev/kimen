@@ -215,6 +215,13 @@ input {
   box-shadow: var(--_ki-checkbox-shadow);
 }
 
+input[aria-invalid="true"] ~ [part="control"] {
+  --_ki-checkbox-bg: var(--ki-checkbox-invalid-bg);
+  --_ki-checkbox-fg: var(--ki-checkbox-invalid-fg);
+  --_ki-checkbox-border: var(--ki-checkbox-invalid-border);
+  --_ki-checkbox-bg-image: none;
+}
+
 /* Layer the 3px focus glow under the opaque outline. */
 input:focus-visible ~ [part="control"] {
   box-shadow: var(--ki-checkbox-focus-ring-shadow);

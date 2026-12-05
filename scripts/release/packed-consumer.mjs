@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+// @spec:018-project-integrity-hardening#S8
+// @spec:167-loader-on-component-modules#S3
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
+
+import {
+  CONSUMER_INSTALL_MANAGERS,
+  executeConsumerContract,
+  selectedBrowserEngine,
+} from '../consumer-contract.mjs';
+import { LOADER_BUNDLERS } from '../consumer-loader-bundles.mjs';
+import { parseCandidateOptions } from './candidate-cli.mjs';
+import { withCandidateTarballs } from './consumer-smoke.mjs';
+
+function matchesRecord(record, schema) {
+  return (
+    record !== null &&
+    typeof record === 'object' &&
+    Object.entries(schema).every(
+      ([key, expected]) =>
+        Object.hasOwn(record, key) &&
+        (typeof expected === 'function'
+          ? expected(record[key])
+          : isDeepStrictEqual(record[key], expected)),
+    )
+  );
+}
+
+function requireRecords(records, schemas, check) {
+  if (
+    !Array.isArray(records) ||
+    records.length !== schemas.length ||
+    schemas.some((schema, index) => !matchesRecord(records[index], schema))
+  )
+    throw new Error(`incomplete packed ${check} evidence`);
+}
+
+function validatePackedConsumerReport(report, engine, hasAnimation) {
+  const { installationExamples, installationRuns, packages, snippets, browser, animation, loader } =
+    report;
+  if (
+    report.schemaVersion !== 1 ||
+    !Array.isArray(installationExamples) ||
+    !installationExamples.length
+  ) {
+    throw new Error('incomplete packed installation evidence');
+  }
+  const installSchemas = installationExamples.map((example) => {
+    const { command } = example;
+    const manager = typeof command === 'string' ? command.split(/\s+/u)[0] : undefined;
+    if (!CONSUMER_INSTALL_MANAGERS.includes(manager)) {
+      throw new Error(`unsupported installation manager: ${manager}`);
+    }
+    return { command, manager, status: 'passed' };
+  });
+  requireRecords(installationRuns, installSchemas, 'installation');
+  requireRecords(
+    packages,
+    ['@kimen/elements', '@kimen/tokens'].map((name) => ({
+      name,
+      source: 'tarball',
+      workspaceLinked: false,
+    })),
+    'package',
+  );
+
+  if (!Array.isArray(snippets) || !snippets.length)
+    throw new Error('incomplete packed snippet evidence');
+  requireRecords(
+    snippets,
+    snippets.map((_, index) => ({
+      index: index + 1,
+      language: (value) => ['js', 'ts'].includes(value),
+      status: 'passed',
+    })),
+    'snippet',
+  );
+  if (
+    !matchesRecord(browser, {
+      engine,
+      tagName: 'ki-button',
+      executedSnippetCount: snippets.length,
+      networkPolicyScope: ['http(s)-requests', 'websocket'],
+      customElementDefined: true,
+      shadowButtonRendered: true,
+      httpRequestPolicyEnforced: true,
+      themeCustomPropertiesResolved: true,
+      themeResolved: true,
+      themeTokenOverrideResolved: true,
+      webSocketPolicyEnforced: true,
+    })
+  )
+    throw new Error(`incomplete packed browser evidence: ${JSON.stringify(browser)}`);
+
+  requireRecords(
+    loader,
+    LOADER_BUNDLERS.map((bundler) => ({
+      bundler,
+      engine,
+      componentChunkLoaded: true,
+      shadowButtonRendered: true,
+      hydrated: true,
+      startupPageEmpty: true,
+      startupImplementationRequested: false,
+      blockedRequests: [],
+      pageErrors: [],
+    })),
+    'loader',
+  );
+  if (
+    hasAnimation &&
+    !matchesRecord(animation, {
+      engine,
+      source: 'tarball',
+      compiled: true,
+      direct: true,
+      loader: true,
+    })
+  )
+    throw new Error('missing packed Animation consumer evidence');
+}
+
+export function runPackedConsumer(
+  { archivePath, expectedSha256, cacheDirectory },
+  { verify, runContract = executeConsumerContract } = {},
+) {
+  return withCandidateTarballs(
+    { archivePath, expectedSha256, verify },
+    async ({ tarballs, content }) => {
+      const elements = tarballs.get('@kimen/elements');
+      const tokens = tarballs.get('@kimen/tokens');
+      if (!elements || !tokens)
+        throw new Error('packed consumer requires Elements and Tokens tarballs');
+      const report = await runContract({
+        'elements-tarball': elements,
+        'tokens-tarball': tokens,
+        'animation-tarball': tarballs.get('@kimen/animation'),
+        'consumer-dir': join(content, 'consumer'),
+        'cache-dir': cacheDirectory,
+        report: join(content, 'consumer-report.json'),
+      });
+      validatePackedConsumerReport(
+        report,
+        selectedBrowserEngine(),
+        tarballs.has('@kimen/animation'),
+      );
+      return report;
+    },
+  );
+}
+
+async function main() {
+  const flags = new Set(['--archive', '--sha256', '--cache-dir']);
+  const options = parseCandidateOptions(process.argv.slice(2), flags);
+  if ([...flags].some((flag) => !options.get(flag))) {
+    throw new Error(
+      'usage: packed-consumer.mjs --archive <file> --sha256 <digest> --cache-dir <path>',
+    );
+  }
+  const report = await runPackedConsumer({
+    archivePath: resolve(options.get('--archive')),
+    expectedSha256: options.get('--sha256'),
+    cacheDirectory: resolve(options.get('--cache-dir')),
+  });
+  process.stdout.write(`${JSON.stringify(report)}\n`);
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  main().catch((error) => {
+    process.stderr.write(`${error.message}\n`);
+    process.exitCode = 1;
+  });
+}

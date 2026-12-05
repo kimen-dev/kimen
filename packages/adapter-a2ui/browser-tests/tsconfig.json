@@ -12,5 +12,6 @@
       "@kimen/elements/ki-confirmation": ["../../elements/dist/components/ki-confirmation.d.ts"]
     }
   },
+  "files": ["../../elements/browser-tests/vite-raw.d.ts"],
   "include": ["."]
 }

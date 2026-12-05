@@ -69,6 +69,7 @@ import '@kimen/elements/icons/heart';
 
 ## Attributes
 
+- `controlled` (boolean | undefined, default false): Let the application commit user proposals by writing `value`, for example after saving.
 - `disabled` (boolean, default false): Makes an editable rating unavailable and excludes it from form submission.
 - `icon-name` (string, default 'star'): Lucide glyph for every step. Use a glyph the page or host has registered; unknown names fall back to star. When you change it, also set option-label and option-singular-label.
 - `label` (string, required): Visible question in input mode and accessible context in read-only mode. Always supply it.
@@ -99,6 +100,7 @@ None.
 
 ## Events
 
+- `ki-activate` (CustomEvent<{ current: number; proposed: number }>): Reports the committed and proposed scores on every user activation, including repeats. Use a repeat to request clearing, then write zero when accepted. Fires before any automatic commit. Programmatic writes and form resets are silent.
 - `ki-change` (CustomEvent<{ value: number }>): Fires once when a person changes the selection. The detail contains the numeric value.
 
 ## Methods

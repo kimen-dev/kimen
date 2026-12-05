@@ -6,11 +6,10 @@ import { LayoutAnimation, Linking, Text } from 'react-native';
 
 import { KiFab } from '@kimen/react-native/ki-fab';
 import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
-import { tokens as fabMd } from '@kimen/react-native/theme/material3/ki-fab';
 import { compositeTests } from './composite-support.js';
-import { action, hosts, material, styles } from './overlay-support.js';
+import { action, first, hosts, material, styles } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = compositeTests([fabBase, fabMd]);
+const { overlayTheme, renderOverlay } = compositeTests('ki-fab');
 
 it('S1 S2 S3 S7 S9 S14 S19 S20 exposes a name and a 56 dp target for every authored size', async () => {
   const author = jest.fn();
@@ -91,6 +90,23 @@ it('S8 S25 S26 S27 S28 routes one safe activation and preserves the accessible l
     external.mockRestore();
   }
 });
+
+it.each(['ltr', 'rtl'] as const)(
+  'S6 S12 uses the explicit bottom inset and keeps the host end inset in %s',
+  async (direction) => {
+    await renderOverlay(<KiFab label="Compose" position="fixed" bottomInset={20} />, {
+      direction,
+      safeAreaInsets: { top: 0, bottom: 34, start: 5, end: 44 },
+    });
+    const positioned = styles(
+      first(hosts('View').filter((view) => styles(view).position === 'absolute')),
+    );
+    const offset = Number(fabBase.select({})['ki-fab-offset']);
+    expect(positioned).toMatchObject({ direction, position: 'absolute', end: offset });
+    expect(Number(positioned.end) + Number(positioned.paddingEnd ?? 0)).toBe(offset + 44);
+    expect(Number(positioned.bottom) + Number(positioned.paddingBottom ?? 0)).toBe(offset + 20);
+  },
+);
 
 it('S17 S21 S22 S24 uses the hover fill, layer and elevation of each FAB variant', async () => {
   const view = await renderOverlay(<KiFab label="Compose" />);

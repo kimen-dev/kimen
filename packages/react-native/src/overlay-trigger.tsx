@@ -1,45 +1,39 @@
 import { cloneElement, isValidElement, useCallback } from 'react';
-import type { ReactNode, Ref } from 'react';
+import type { ReactElement, ReactNode, Ref } from 'react';
 import { View } from 'react-native';
-import type { GestureResponderEvent, PressableProps, ViewProps } from 'react-native';
+import type { PressableProps, ViewProps } from 'react-native';
 
-import { isOverlayPressDisabled, overlayActivation } from './overlay-activation.js';
+import { overlayActivation } from './overlay-activation.js';
 import type { OverlayPressProps } from './overlay-activation.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 
-interface TriggerProps extends PressableProps, OverlayPressProps {
+export interface TriggerProps extends PressableProps, OverlayPressProps {
   ref?: Ref<OverlayFocusTarget>;
-  onAccessibilityTap?: () => void;
+  onAccessibilityTap?: (() => void) | undefined;
 }
 
-interface OverlayTriggerProps
-  extends Pick<ViewProps, 'onLayout' | 'onPointerEnter' | 'onPointerLeave' | 'onFocus' | 'onBlur'> {
+export interface OverlayTriggerProps extends Pick<ViewProps, 'onLayout'> {
   children: ReactNode;
+  joined?: boolean | undefined;
+  decorate?: (
+    element: ReactElement<TriggerProps>,
+    enhance: (control: ReactElement<TriggerProps>, pilot: boolean) => ReactElement<TriggerProps>,
+  ) => ReactElement;
   anchorRef: Ref<OverlayFocusTarget>;
   triggerRef?: Ref<OverlayFocusTarget> | undefined;
-  expanded?: boolean | undefined;
-  hint?: string | undefined;
-  delayLongPress?: number | undefined;
   onActivate?: (() => void) | undefined;
-  onHold?: (() => void) | undefined;
-  onRelease?: (() => void) | undefined;
+  prepare?: (control: ReactElement<TriggerProps>, pilot: boolean) => ReactElement<TriggerProps>;
 }
 
 export function OverlayTrigger({
   anchorRef,
   children,
+  joined,
+  decorate,
   triggerRef,
-  expanded,
-  hint,
-  delayLongPress,
   onActivate,
-  onHold,
-  onRelease,
+  prepare,
   onLayout,
-  onPointerEnter,
-  onPointerLeave,
-  onFocus,
-  onBlur,
 }: OverlayTriggerProps) {
   const element = isValidElement<TriggerProps>(children) ? children : null;
   const originalRef = element?.props.ref;
@@ -60,60 +54,23 @@ export function OverlayTrigger({
     [originalRef, triggerRef],
   );
   if (!element) return null;
-  const original = element.props;
-  const disabled = isOverlayPressDisabled(original);
-  const enhanced = cloneElement(element, {
-    ...(triggerRef ? { ref: bindTrigger } : {}),
-    ...(expanded === undefined
-      ? {}
-      : { accessibilityState: { ...original.accessibilityState, expanded } }),
-    ...(hint && !disabled
-      ? { accessibilityHint: [original.accessibilityHint, hint].filter(Boolean).join(' ') }
-      : {}),
-    ...(onActivate ? overlayActivation(original, onActivate) : {}),
-    ...(onHold && !disabled
-      ? {
-          delayLongPress: original.delayLongPress ?? delayLongPress,
-          onLongPress: (event: GestureResponderEvent) => {
-            original.onLongPress?.(event);
-            if (event.defaultPrevented !== true) onHold();
-          },
-          onPressOut: (event: GestureResponderEvent) => {
-            original.onPressOut?.(event);
-            onRelease?.();
-          },
-        }
-      : {}),
-    ...(!disabled && onFocus
-      ? {
-          onFocus: (event: Parameters<NonNullable<PressableProps['onFocus']>>[0]) => {
-            original.onFocus?.(event);
-            onFocus(event);
-          },
-        }
-      : {}),
-    ...(!disabled && (onBlur || onRelease)
-      ? {
-          onBlur: (event: Parameters<NonNullable<PressableProps['onBlur']>>[0]) => {
-            original.onBlur?.(event);
-            onBlur?.(event);
-            onRelease?.();
-          },
-        }
-      : {}),
-  });
+  const anchorStyle = {
+    alignSelf: joined ? 'stretch' : 'flex-start',
+    flexGrow: joined ? 1 : undefined,
+  } as const;
+  function enhance(trigger: ReactElement<TriggerProps>, pilot = false) {
+    const element = prepare?.(trigger, pilot) ?? trigger;
+    const original = element.props;
+    const loading = pilot && original.accessibilityState?.busy === true;
+    return cloneElement(element, {
+      ...(triggerRef ? { ref: bindTrigger } : {}),
+      ...(onActivate && !loading ? overlayActivation(original, onActivate) : {}),
+    });
+  }
+
   return (
-    <View
-      collapsable={false}
-      ref={anchorRef}
-      onLayout={onLayout}
-      onPointerEnter={disabled ? undefined : onPointerEnter}
-      onPointerLeave={onPointerLeave}
-      onFocus={disabled ? undefined : onFocus}
-      onBlur={onBlur}
-      style={{ alignSelf: 'flex-start' }}
-    >
-      {enhanced}
+    <View collapsable={false} ref={anchorRef} onLayout={onLayout} style={anchorStyle}>
+      {decorate?.(element, enhance) ?? enhance(element)}
     </View>
   );
 }

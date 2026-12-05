@@ -21,9 +21,12 @@ The four regions — `media`, `header`, default body and `footer`; supply the he
 
 ```html
 <ki-card>
-  <img slot="media" src="/telemetry.png" alt="Orbit trajectory plot" />
-  <h3 slot="header">Mission telemetry</h3>
-  <p>Latest downlink completed at 14:02 UTC. All systems nominal.</p>
+  <svg slot="media" role="img" aria-label="Storage usage over the last 30 days"
+       width="160" height="48" viewBox="0 0 160 48">
+    <polyline points="4,40 42,31 80,34 118,17 156,8" fill="none" stroke="currentColor" />
+  </svg>
+  <h3 slot="header">Storage usage</h3>
+  <p>Storage usage increased from 62% to 73% this month.</p>
   <ki-button slot="footer" type="button" variant="secondary">View details</ki-button>
 </ki-card>
 ```
@@ -100,7 +103,7 @@ child of the card. Load `@kimen/tokens/css/base` so the heading inherits the car
 
 - `href` (string | undefined, URL): Destination for the card's title link. Supply a text heading in the header slot. A nonblank href takes precedence over interactive. Links after registration. A direct header anchor takes precedence.
 - `interactive` (boolean | undefined, default false): Gives a titled card a primary button that emits ki-activate. Use href for navigation. Keep other actions in separate controls in the card.
-- `variant` ("default" | "elevated" | "filled" | "outlined" | undefined, default 'default'): Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment.
+- `variant` ("default" | "elevated" | "filled" | "outlined" | undefined, default 'default'): Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment. On web, the host attribute reflects this property.
 
 ## Slots
 

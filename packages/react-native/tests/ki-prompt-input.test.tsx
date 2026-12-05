@@ -13,6 +13,7 @@ import { tokens as form } from '@kimen/react-native/theme/onmars/ki-form';
 import { tokens as prompt } from '@kimen/react-native/theme/onmars/ki-prompt-input';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { execFileSync } from 'node:child_process';
 import { createRef } from 'react';
 import { AccessibilityInfo, Dimensions, I18nManager, Platform, Text, View } from 'react-native';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
@@ -272,22 +273,192 @@ it('S19 S21 paints one enclosure focus indicator with an older Android contrast 
   expect(ringsWithin(composer())).toHaveLength(0);
 });
 
-it('S22 leaves inline constraints unchanged when a draft grows in a narrow row', async () => {
+function yogaComposerRows(fixtures: [number, string, ReturnType<typeof composer>][]): string {
+  return fixtures
+    .map(([parent, kind, host]) => {
+      const fields = Object.entries(styles(host)).flatMap(([name, value]) =>
+        typeof value === 'string' || typeof value === 'number'
+          ? [`${name} ${JSON.stringify(String(value))}`]
+          : [],
+      );
+      return [parent, kind, fields.length, ...fields].join(' ');
+    })
+    .join('\n');
+}
+
+it.each([1, 2])(
+  'S22 fills the wrapping row and keeps the editor width at %sx font scale',
+  async (fontScale) => {
+    const fixture = process.env.KIMEN_NOTE_YOGA;
+    if (!fixture) throw new Error('Run test-native to provide the required Yoga geometry fixture.');
+    const probe = fixture;
+    const maxWidth = 240;
+    const labelWidth = 48;
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale });
+    await renderNavigation(
+      <View
+        testID="composer-row"
+        style={{
+          width: maxWidth,
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'flex-start',
+        }}
+      >
+        <Text style={{ width: labelWidth }}>Label</Text>
+        <KiPromptInput label={label} />
+      </View>,
+      groups,
+    );
+
+    function measure(draft: string) {
+      type Host = ReturnType<typeof composer>;
+      const box = composer();
+      const editor = field();
+      const toolbar = action('Send').parent;
+      const editorFrame = editor.parent;
+      const body = editorFrame?.parent;
+      if (!toolbar || !editorFrame || !body)
+        throw new Error('Expected the editor and toolbar inside the composer');
+      const editorStyle = styles(editor);
+      const fixtures: [number, string, Host][] = [
+        [-1, 'view', screen.getByTestId('composer-row')],
+        [0, 'view', screen.getByText('Label')],
+        [0, 'note', box],
+        [2, 'body', body],
+        [3, 'view', editorFrame],
+        [4, 'text', editor],
+        [3, 'view', toolbar],
+        [6, 'glyph', action('Send')],
+      ];
+      // Yoga measures the committed styles. The fixture supplies deterministic text metrics.
+      const bounds = execFileSync(
+        probe,
+        [
+          draft,
+          maxWidth,
+          Number(editorStyle.fontSize) * fontScale,
+          Number(editorStyle.lineHeight) * fontScale,
+        ].map(String),
+        {
+          encoding: 'utf8',
+          input: yogaComposerRows(fixtures),
+        },
+      )
+        .trim()
+        .split('\n')
+        .map((line) => line.split(' ').map(Number));
+      const [x = NaN, y = NaN, right = NaN, bottom = NaN] = bounds[0] ?? [];
+      const [left = NaN, top = NaN, inlineEnd = NaN, end = NaN] = bounds[3] ?? [];
+      const [, bodyTop = NaN, , bodyBottom = NaN] = bounds[1] ?? [];
+      return {
+        x,
+        y,
+        width: right - x,
+        height: bottom - y,
+        editorWidth: inlineEnd - left,
+        editorHeight: end - top,
+        bodyHeight: bodyBottom - bodyTop,
+      };
+    }
+
+    const body = field().parent?.parent;
+    if (!body) throw new Error('Expected the intrinsic composer body');
+    await fireEvent(body, 'layout', {
+      nativeEvent: { layout: { height: measure('').bodyHeight } },
+    });
+    const before = measure('');
+    await fireEvent(composer(), 'layout', { nativeEvent: { layout: before } });
+    const draft =
+      'A draft with enough words to wrap across several lines inside its allocated space';
+    await fireEvent.changeText(field(), draft);
+    await fireEvent(field(), 'contentSizeChange', {
+      nativeEvent: { contentSize: { width: before.width, height: 94 } },
+    });
+    await fireEvent(body, 'layout', {
+      nativeEvent: { layout: { height: measure(draft).bodyHeight } },
+    });
+    const after = measure(draft);
+    await fireEvent(composer(), 'layout', { nativeEvent: { layout: after } });
+    expect(before.width).toBe(maxWidth - labelWidth);
+    expect(before.x).toBe(labelWidth);
+    expect(before.y).toBe(0);
+    expect(after.x).toBe(before.x);
+    expect(after.y).toBe(before.y);
+    expect(after.x + after.width).toBeLessThanOrEqual(maxWidth);
+    expect(after.width).toBe(before.width);
+    expect(before.editorWidth).toBeGreaterThanOrEqual(160);
+    expect(before.editorHeight).toBeGreaterThanOrEqual(
+      Number(styles(field()).lineHeight) * fontScale,
+    );
+    expect(after.editorWidth).toBe(before.editorWidth);
+    expect(after.editorHeight).toBeGreaterThan(before.editorHeight);
+    expect(after.height).toBeGreaterThan(before.height);
+  },
+);
+
+it('S22 leaves the unused height of a bounded column to its transcript', async () => {
+  const probe = process.env.KIMEN_NOTE_YOGA;
+  if (!probe) throw new Error('Run test-native to provide the required Yoga geometry fixture.');
+  const width = 300;
+  const height = 640;
   await renderNavigation(
-    <View style={{ width: 240, flexDirection: 'row' }}>
-      <Text>Label</Text>
+    <View testID="conversation-column" style={{ width, height }}>
+      <View testID="transcript" style={{ flex: 1 }} />
       <KiPromptInput label={label} />
     </View>,
     groups,
   );
-  expect(composer()).toHaveStyle({ minWidth: 0, flexShrink: 1 });
-  const before = styles(composer());
-  await fireEvent.changeText(field(), 'A draft that wraps inside its allocated space');
+  const editorFrame = field().parent;
+  const body = editorFrame?.parent;
+  const send = action('Send');
+  const toolbar = send.parent;
+  if (!toolbar || !editorFrame || !body) throw new Error('Expected the composer body');
+  const content = body;
+  const fixtures: [number, string, ReturnType<typeof composer>][] = [
+    [-1, 'view', screen.getByTestId('conversation-column')],
+    [0, 'view', screen.getByTestId('transcript')],
+    [0, 'view', composer()],
+    [2, 'view', body],
+    [3, 'view', editorFrame],
+    [3, 'view', toolbar],
+    [5, 'view', send],
+  ];
+  function measure() {
+    const bounds = execFileSync(probe ?? '', [String(width), String(height)], {
+      encoding: 'utf8',
+      input: yogaComposerRows(fixtures),
+    })
+      .trim()
+      .split('\n')
+      .map((line) => line.split(' ').map(Number));
+    const [, , , transcriptBottom = NaN] = bounds[1] ?? [];
+    const [, composerTop = NaN, , composerBottom = NaN] = bounds[2] ?? [];
+    const [, bodyTop = NaN, , bodyBottom = NaN] = bounds[3] ?? [];
+    return { transcriptBottom, composerTop, composerBottom, bodyHeight: bodyBottom - bodyTop };
+  }
+  async function checkLayout() {
+    await fireEvent(content, 'layout', {
+      nativeEvent: { layout: { height: measure().bodyHeight } },
+    });
+    const layout = measure();
+    expect(layout.composerBottom).toBe(height);
+    expect(layout.transcriptBottom).toBe(layout.composerTop);
+    const { padding = 0, borderWidth = 0 } = styles(composer());
+    expect(height - layout.composerTop).toBe(
+      layout.bodyHeight + 2 * (Number(padding) + Number(borderWidth)),
+    );
+    return layout;
+  }
+  expect(measure().composerTop).toBeGreaterThan(480);
+  const before = await checkLayout();
+  expect(before.composerTop).toBeGreaterThan(480);
+  await fireEvent.changeText(field(), 'A draft that adds another line');
   await fireEvent(field(), 'contentSizeChange', {
-    nativeEvent: { contentSize: { width: 420, height: 94 } },
+    nativeEvent: { contentSize: { width, height: 94 } },
   });
-  expect(styles(composer())).toEqual(before);
-  expect(field()).toHaveStyle({ minWidth: 0, height: 94 });
+  const after = await checkLayout();
+  expect(after.composerTop).toBeLessThan(before.composerTop);
 });
 
 it('S24 paints independent focus rings on Attach, Send and Stop', async () => {

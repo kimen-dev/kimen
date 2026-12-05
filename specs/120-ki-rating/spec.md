@@ -164,14 +164,42 @@ Feature: Rating displays a score or collects a choice on a small scale
     Given a Material 3 rating in light or dark mode
     When the application changes its tone
     Then the filled and empty glyphs keep their Material 3 colours
+
+  # S25
+  Scenario: A controlled rating waits for the application's accepted score
+    Given the application persists a controlled score of one star
+    When the person retries selecting three stars after the first request was rejected
+    Then the checked radio and submitted score stay at one until the application writes three
+    And both attempts report the proposed score without emitting a change event
+
+  # S26
+  Scenario: Selecting the same star again reports a fresh activation
+    Given three stars are already selected
+    When the person activates the three-star choice again
+    Then the activation reports three as both current and proposed
+    And the selection stays at three without a change event
+
+  # S27
+  Scenario: Reset restores the initial controlled rating
+    Given a controlled rating that started at one and was set to three by the application
+    When the form is reset
+    Then one star is checked and the form submits one
+    And no activation or change event is emitted
+
+  # S28
+  Scenario: On-screen scores, names and validation can follow the page language
+    Given the application supplies score patterns, star names and a required message for the page language
+    When the rating displays zero, one or several stars
+    Then the editable score and read-only accessible name use the localized score
+    And the editable choices and unanswered validation use the supplied wording
 ```
 
 | Family | Scenarios |
 | --- | --- |
-| Core behavior | S1–S3, S18–S20 |
-| Keyboard path | S4–S7 |
-| Assistive-tech outcome | S8–S9, S20 |
-| Form participation | S10–S13 |
+| Core behavior | S1–S3, S18–S20, S25–S26 |
+| Keyboard path | S4–S7, S25–S26 |
+| Assistive-tech outcome | S8–S9, S20, S25–S26, S28 |
+| Form participation | S10–S13, S25, S27–S28 |
 | Theming | S14–S17, S21–S24 |
 
 ## Requirements

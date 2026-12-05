@@ -46,9 +46,14 @@ const browserCommands = commands as unknown as {
   emulateColorScheme: (scheme: 'dark' | 'light' | null) => Promise<void>;
   emulateReducedMotion: (value: 'no-preference' | 'reduce' | null) => Promise<void>;
   resetPointer: () => Promise<void>;
+  recordVisualComparison: (
+    screenshotName: string,
+    status: 'passed' | 'failed' | 'not-run',
+  ) => Promise<void>;
   visualGateStatus: (screenshotName: string) => Promise<{
     armed: boolean;
     baselineExists: boolean;
+    required: boolean;
     updateMode: 'all' | 'new' | 'none';
   }>;
 };
@@ -273,17 +278,28 @@ export function runVisualSuite(options: VisualSuiteOptions): void {
         // baseline is red again (scripts/tests/visual-gate.test.mjs pins
         // that armed implies committed linux baselines).
         const gate = await browserCommands.visualGateStatus(screenshotName);
+        if (gate.required && (!gate.armed || !gate.baselineExists || gate.updateMode === 'all')) {
+          await browserCommands.recordVisualComparison(screenshotName, 'not-run');
+          throw new Error(
+            `Release comparison not run for ${screenshotName}. An armed baseline is required in comparison mode.`,
+          );
+        }
         if (!gate.armed && !gate.baselineExists && gate.updateMode !== 'all') {
           const notice = `${DISARMED_NOTICE} (skipping ${screenshotName})`;
           console.warn(notice);
           testContext.skip(notice);
         }
-        await browserCommands.resetPointer();
-        const wrapper = await mountGallery(gallery, theme);
-
-        await expect(wrapper).toMatchScreenshot(screenshotName, {
-          timeout: CAPTURE_TIMEOUT_MS,
-        });
+        try {
+          await browserCommands.resetPointer();
+          const wrapper = await mountGallery(gallery, theme);
+          await expect(wrapper).toMatchScreenshot(screenshotName, {
+            timeout: CAPTURE_TIMEOUT_MS,
+          });
+        } catch (error) {
+          if (gate.required) await browserCommands.recordVisualComparison(screenshotName, 'failed');
+          throw error;
+        }
+        if (gate.required) await browserCommands.recordVisualComparison(screenshotName, 'passed');
       });
     }
   });

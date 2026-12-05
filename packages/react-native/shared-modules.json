@@ -35,6 +35,7 @@
   "ki-counter-count": "packages/elements/src/components/ki-counter/ki-counter.count.ts",
   "ki-date-picker-dates": "packages/elements/src/components/ki-date-picker/ki-date-picker.dates.ts",
   "ki-date-picker-selection": "packages/elements/src/components/ki-date-picker/ki-date-picker.selection.ts",
+  "ki-date-picker-subdivisions": "packages/elements/src/components/ki-date-picker/ki-date-picker.subdivisions.ts",
   "ki-date-picker-week-data": "packages/elements/src/components/ki-date-picker/ki-date-picker.week-data.ts",
   "ki-dialog-backdrop": "packages/elements/src/components/ki-dialog/ki-dialog.backdrop.ts",
   "ki-dialog-fullscreen": "packages/elements/src/components/ki-dialog/ki-dialog.fullscreen.ts",
@@ -117,9 +118,9 @@
   "stepper-state": "packages/elements/src/components/ki-stepper/ki-stepper.state.ts",
   "tabs-presentation": "packages/elements/src/components/ki-tabs/ki-tabs.presentation.ts",
   "tabs-selection": "packages/elements/src/components/ki-tabs/ki-tabs.selection.ts",
-  "textarea-rows": "packages/elements/src/components/ki-textarea/ki-textarea.form.ts",
+  "textarea-form": "packages/elements/src/components/ki-textarea/ki-textarea.form.ts",
   "typeahead": "packages/elements/src/utils/typeahead.ts",
-  "url-scheme": "packages/elements/src/utils/url-scheme.ts",
+  "url-scheme": "packages/elements/src/utils/url-scheme.native.ts",
   "chart-bar-list": "packages/elements/src/components/ki-chart/chart-bar-list.ts",
   "chart-data": "packages/elements/src/components/ki-chart/chart-data.ts",
   "chart-donut": "packages/elements/src/components/ki-chart/chart-donut.ts",
@@ -134,5 +135,12 @@
   "chart-svg": "packages/elements/src/components/ki-chart/chart-svg.ts",
   "chart-types": "packages/elements/src/components/ki-chart/chart-types.ts",
   "table-selection": "packages/elements/src/components/ki-table/ki-table.selection.ts",
-  "table-sort": "packages/elements/src/components/ki-table/ki-table.sort.ts"
+  "table-sort": "packages/elements/src/components/ki-table/ki-table.sort.ts",
+  "catalog-prepare": "packages/catalog/src/prepare.ts",
+  "catalog-action-budget": "packages/catalog/src/action-budget.ts",
+  "catalog-action-detail": "packages/catalog/src/action-detail.ts",
+  "catalog-action-payload": "packages/catalog/src/action-payload.ts",
+  "catalog-structure": "packages/catalog/src/generated/catalog-structure.ts",
+  "catalog-validate": "packages/catalog/src/validate.ts",
+  "catalog-chart-props": "packages/catalog/src/chart-props.ts"
 }

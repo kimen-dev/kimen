@@ -1,4 +1,4 @@
-import { Component, Element, Event, type EventEmitter, h, Prop, Watch } from '@stencil/core';
+import { Build, Component, Element, Event, type EventEmitter, h, Prop, Watch } from '@stencil/core';
 import { syncButtonAria } from '../../utils/button-aria';
 import type { KiDialogCommand } from '../../utils/dialog-invoker';
 import {
@@ -264,10 +264,13 @@ export class KiIconButton {
           key="button"
           part="button"
           type="button"
-          {...(commandfor === undefined ? {} : { commandfor })}
-          {...(command === undefined ? {} : { command })}
+          {...(!Build.isBrowser || commandfor === undefined ? {} : { commandfor })}
+          {...(!Build.isBrowser || command === undefined ? {} : { command })}
           tabIndex={this.disabled ? -1 : 0}
           disabled={this.disabled}
+          {...(!Build.isBrowser && {
+            'aria-label': this.label || this.host.getAttribute('aria-label'),
+          })}
           aria-disabled={loading ? 'true' : undefined}
           aria-pressed={pressed == null ? undefined : pressed ? 'true' : 'false'}
           aria-expanded={expanded == null ? undefined : expanded ? 'true' : 'false'}

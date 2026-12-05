@@ -1,15 +1,31 @@
 import { parseDelay } from '#kimen-shared/ki-tooltip-delay';
 import { normalizePlacement } from '#kimen-shared/ki-tooltip-position';
 import { readRichTooltipText } from '#kimen-shared/ki-tooltip-rich-text';
-import { Children, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  use,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import type { ReactElement } from 'react';
+import type { GestureResponderEvent } from 'react-native';
 import { Animated, BackHandler, Text, View, useWindowDimensions } from 'react-native';
 
 import type { KiTooltipProps } from './generated/ki-tooltip.js';
 import { resolveKiTooltipProps } from './generated/ki-tooltip.js';
+import { GroupedAnchorPresentation, markGroupedAnchor } from './grouped-anchor.js';
 import { inlineAnchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import { OverlayArrow } from './overlay-arrow.js';
 import { useOverlayMotion } from './overlay-motion.js';
-import { OverlayTrigger } from './overlay-trigger.js';
+import { GroupedOverlayTrigger } from './grouped-overlay-trigger.js';
+import { isOverlayPressDisabled } from './overlay-activation.js';
+import { isOverlayControl } from './overlay-control.js';
+import type { TriggerProps } from './overlay-trigger.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiTooltipProps } from './generated/ki-tooltip.js';
@@ -18,11 +34,19 @@ export function KiTooltip(props: KiTooltipProps) {
   const { children, for: external, heading, label, placement } = resolveKiTooltipProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-tooltip');
   const { width, height } = useWindowDimensions();
+  const group = use(GroupedAnchorPresentation);
+  const candidate = external ?? children;
+  const trigger = isValidElement<TriggerProps & { loading?: boolean }>(candidate)
+    ? candidate
+    : undefined;
+  const triggerType = trigger?.type;
+  const triggerKey = trigger?.key;
+  const joined = group && group.anchor === candidate && group.presentation.joined;
   const [held, setHeld] = useState(false);
-  const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [hovered, setHovered] = useState(false);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const title = heading?.trim();
   const rich = external != null;
   const text = rich
@@ -35,9 +59,29 @@ export function KiTooltip(props: KiTooltipProps) {
       )
     : label.trim();
   const hint = rich ? title && [title, text].filter(Boolean).join(' ') : text;
-  const open = Boolean(hint && (held || hovered || focused));
-  const showDelay = parseDelay(`${String(tokens['ki-tooltip-show-delay'])}ms`);
-  const hideDelay = parseDelay(`${String(tokens['ki-tooltip-hide-delay'])}ms`);
+  const eligible =
+    Boolean(hint) &&
+    trigger !== undefined &&
+    !isOverlayPressDisabled(trigger.props) &&
+    !(isOverlayControl(triggerType) && trigger.props.loading === true);
+  const cancelHide = useCallback(() => {
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+  }, []);
+  const cancelHoverTimer = useCallback(() => {
+    clearTimeout(hoverTimer.current);
+  }, []);
+  useLayoutEffect(() => {
+    setHeld(false);
+    setFocused(false);
+    setHovered(false);
+    return () => {
+      cancelHide();
+      cancelHoverTimer();
+    };
+  }, [triggerType, triggerKey, eligible, cancelHide, cancelHoverTimer]);
+
+  const open = eligible && (focused || held || hovered);
   const { present, opacity } = useOverlayMotion(
     open,
     reducedMotion,
@@ -74,101 +118,116 @@ export function KiTooltip(props: KiTooltipProps) {
   const maxHeight = height;
   const bg = tokens[rich ? 'ki-tooltip-rich-bg' : 'ki-tooltip-bg'];
 
-  const cancelTimers = useCallback(() => {
-    clearTimeout(holdTimer.current);
-    clearTimeout(hoverTimer.current);
-  }, []);
-
-  useEffect(() => cancelTimers, [cancelTimers]);
-  useEffect(() => {
-    if (hint) return;
-    cancelTimers();
-    setHeld(false);
-    setHovered(false);
-    setFocused(false);
-  }, [hint, cancelTimers]);
-
-  function leaveHover() {
-    clearTimeout(hoverTimer.current);
-    if (hovered) {
-      hoverTimer.current = setTimeout(() => {
-        setHovered(false);
-      }, hideDelay);
-    }
-  }
   useEffect(() => {
     if (!open) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      cancelTimers();
+      cancelHide();
       setHeld(false);
-      setHovered(false);
       setFocused(false);
+      cancelHoverTimer();
+      setHovered(false);
       return true;
     });
     return () => {
       back.remove();
     };
-  }, [open, cancelTimers]);
+  }, [open, cancelHide, cancelHoverTimer]);
+
+  function leaveHover() {
+    cancelHoverTimer();
+    if (hovered) {
+      hoverTimer.current = setTimeout(
+        () => {
+          setHovered(false);
+        },
+        parseDelay(`${String(tokens['ki-tooltip-hide-delay'])}ms`),
+      );
+    }
+  }
+
+  function prepareTrigger(trigger: ReactElement<TriggerProps>, pilot: boolean) {
+    const original = trigger.props;
+    const disabled =
+      isOverlayPressDisabled(original) || (pilot && original.accessibilityState?.busy);
+    return cloneElement(trigger, {
+      onBlur: (event) => {
+        original.onBlur?.(event);
+        cancelHide();
+        setFocused(false);
+        setHeld(false);
+      },
+      ...(hint && !disabled
+        ? {
+            ...(hint !== original.accessibilityLabel
+              ? { accessibilityHint: [original.accessibilityHint, hint].filter(Boolean).join(' ') }
+              : {}),
+            onFocus: (event: Parameters<NonNullable<TriggerProps['onFocus']>>[0]) => {
+              original.onFocus?.(event);
+              setFocused(true);
+            },
+            onPointerEnter: (event: Parameters<NonNullable<TriggerProps['onPointerEnter']>>[0]) => {
+              original.onPointerEnter?.(event);
+              if (event.nativeEvent.pointerType === 'touch' || event.defaultPrevented === true)
+                return;
+              cancelHoverTimer();
+              if (!hovered) {
+                hoverTimer.current = setTimeout(
+                  () => {
+                    setHovered(true);
+                  },
+                  parseDelay(`${String(tokens['ki-tooltip-show-delay'])}ms`),
+                );
+              }
+            },
+            onPointerLeave: (event: Parameters<NonNullable<TriggerProps['onPointerLeave']>>[0]) => {
+              original.onPointerLeave?.(event);
+              if (event.nativeEvent.pointerType !== 'touch') leaveHover();
+            },
+            delayLongPress:
+              original.delayLongPress ?? parseDelay(`${String(tokens['ki-tooltip-show-delay'])}ms`),
+            onLongPress: (event: GestureResponderEvent) => {
+              original.onLongPress?.(event);
+              if (event.defaultPrevented === true) return;
+              cancelHide();
+              setHeld(true);
+            },
+            onPressOut: (event: GestureResponderEvent) => {
+              original.onPressOut?.(event);
+              cancelHide();
+              timer.current = setTimeout(
+                () => {
+                  timer.current = null;
+                  setHeld(false);
+                },
+                parseDelay(`${String(tokens['ki-tooltip-hide-delay'])}ms`),
+              );
+            },
+          }
+        : {}),
+    });
+  }
 
   return (
-    <View pointerEvents="box-none" style={{ direction, alignSelf: 'flex-start' }}>
-      <OverlayTrigger
+    <View
+      pointerEvents="box-none"
+      style={{
+        direction,
+        alignSelf: joined ? 'stretch' : 'flex-start',
+        flexGrow: joined ? 1 : undefined,
+      }}
+    >
+      <GroupedOverlayTrigger
         anchorRef={anchor.ref}
         onLayout={anchor.measure}
-        hint={hint === '' ? undefined : hint}
-        delayLongPress={showDelay}
-        onPointerEnter={
-          hint
-            ? ({ nativeEvent }) => {
-                if (nativeEvent.pointerType === 'touch') return;
-                clearTimeout(hoverTimer.current);
-                if (!hovered) {
-                  hoverTimer.current = setTimeout(() => {
-                    setHovered(true);
-                  }, showDelay);
-                }
-              }
-            : undefined
-        }
-        onPointerLeave={({ nativeEvent }) => {
-          if (nativeEvent.pointerType !== 'touch') leaveHover();
-        }}
-        onFocus={
-          hint
-            ? () => {
-                setFocused(true);
-              }
-            : undefined
-        }
-        onBlur={() => {
-          setFocused(false);
-        }}
-        onHold={
-          hint
-            ? () => {
-                clearTimeout(holdTimer.current);
-                setHeld(true);
-              }
-            : undefined
-        }
-        onRelease={
-          hint
-            ? () => {
-                clearTimeout(holdTimer.current);
-                holdTimer.current = setTimeout(() => {
-                  setHeld(false);
-                }, hideDelay);
-              }
-            : undefined
-        }
+        prepare={prepareTrigger}
       >
-        {external ?? children}
-      </OverlayTrigger>
+        {candidate}
+      </GroupedOverlayTrigger>
       {present && (
         <Animated.View
           pointerEvents={position && hovered ? 'auto' : 'none'}
           onPointerEnter={({ nativeEvent }) => {
-            if (nativeEvent.pointerType !== 'touch') clearTimeout(hoverTimer.current);
+            if (nativeEvent.pointerType !== 'touch') cancelHoverTimer();
           }}
           onPointerLeave={({ nativeEvent }) => {
             if (nativeEvent.pointerType !== 'touch') leaveHover();
@@ -242,3 +301,5 @@ export function KiTooltip(props: KiTooltipProps) {
     </View>
   );
 }
+
+markGroupedAnchor(KiTooltip, 'children');
