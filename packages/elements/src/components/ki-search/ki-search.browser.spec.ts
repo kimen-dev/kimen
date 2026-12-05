@@ -9,12 +9,6 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineAllComponents } from 'virtual:kimen-component-registrations';
 import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
 
-interface SearchElement extends HTMLElement {
-  open: boolean;
-  value: string;
-  loading: boolean;
-}
-
 const browser = commands as unknown as {
   installClock: () => Promise<void>;
   pauseClock: () => Promise<void>;
@@ -55,8 +49,8 @@ async function mount(
   attributes = 'mode="docked"',
   content = suggestions,
   container: HTMLElement | ShadowRoot = fixture,
-): Promise<SearchElement> {
-  const search = document.createElement('ki-search') as SearchElement;
+): Promise<HTMLKiSearchElement> {
+  const search = document.createElement('ki-search');
   search.setAttribute('label', 'Search Kimen');
   // The fixtures below use static markup so attribute and child wiring pass
   // through the same entry point as author-written HTML.
@@ -88,7 +82,7 @@ function record(host: HTMLElement, name: string) {
   return listener;
 }
 
-function expectShadowFocus(search: SearchElement, control: ReturnType<typeof combobox>) {
+function expectShadowFocus(search: HTMLKiSearchElement, control: ReturnType<typeof combobox>) {
   return expect
     .poll(() => {
       const target = control.query();
@@ -97,7 +91,7 @@ function expectShadowFocus(search: SearchElement, control: ReturnType<typeof com
     .toBe(true);
 }
 
-function query(search: SearchElement, bar: 'bar' | 'dialog-bar' = 'bar'): HTMLInputElement {
+function query(search: HTMLKiSearchElement, bar: 'bar' | 'dialog-bar' = 'bar'): HTMLInputElement {
   const input = part(search, bar).querySelector('input');
   if (!input) throw new Error('Search input is missing');
   return input;
@@ -216,6 +210,31 @@ it('S8 submits the typed query with Enter when no suggestion is active', async (
   expect(listener).toHaveBeenCalledTimes(1);
   expect(listener.mock.calls[0]?.[0]).toEqual({ value: 'overlay' });
 });
+
+it.each([false, true])(
+  'S8 S34 Enter sends a cancelable query before its form default (canceled: %s)',
+  async (cancel) => {
+    const form = document.createElement('form');
+    fixture.append(form);
+    const search = await mount('mode="docked" name="q"', '', form);
+    const actions: string[] = [];
+    const query = vi.fn((event: CustomEvent<{ value: string }>) => {
+      actions.push(`query:${event.detail.value}`);
+      if (cancel) event.preventDefault();
+    });
+    search.addEventListener('ki-search', query);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const value = new FormData(form).get('q');
+      actions.push(typeof value === 'string' ? `submit:${value}` : 'submit');
+    });
+    await searchbox().fill('Calendar');
+    await userEvent.keyboard('{Enter}');
+    expect(query).toHaveBeenCalledWith(expect.objectContaining({ cancelable: true }));
+    expect(actions).toEqual(cancel ? ['query:Calendar'] : ['query:Calendar', 'submit:Calendar']);
+    expect(new FormData(form).get('q')).toBe('Calendar');
+  },
+);
 
 it('S9 clears before closing on Escape', async () => {
   const search = await mount('mode="fullscreen" value="dialog"');

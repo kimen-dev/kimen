@@ -65826,7 +65826,7 @@
               }
             }
           },
-          "cancelable": false,
+          "cancelable": true,
           "composed": true,
           "docs": "The query to run, emitted on Enter or activation of a suggestion or recent search.",
           "docsTags": []

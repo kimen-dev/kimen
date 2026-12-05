@@ -121,7 +121,7 @@ export class KiSearch {
   @Event({ eventName: 'ki-input', cancelable: false }) kiInput!: EventEmitter<KiSearchValueDetail>;
 
   /** The query to run, emitted on Enter or activation of a suggestion or recent search. */
-  @Event({ eventName: 'ki-search', cancelable: false })
+  @Event({ eventName: 'ki-search', cancelable: true })
   kiSearch!: EventEmitter<KiSearchValueDetail>;
 
   /** The user cleared the query with the clear control or with Escape. */
@@ -388,12 +388,12 @@ export class KiSearch {
     if (!event.isComposing) this.queueInput();
   };
 
-  private runSearch(value: string): void {
+  private runSearch(value: string): CustomEvent<KiSearchValueDetail> {
     this.cancelInput();
     this.value = value;
     this.activeIndex = -1;
     this.activeInput?.focus();
-    this.kiSearch.emit({ value });
+    return this.kiSearch.emit({ value });
   }
 
   private readonly clear = (): void => {
@@ -435,9 +435,9 @@ export class KiSearch {
     if (event.key === 'Enter') {
       const active = suggestions[this.activeIndex];
       this.openFromBar();
-      this.runSearch(active?.value ?? this.value);
+      const search = this.runSearch(active?.value ?? this.value);
       const form = this.internals.form;
-      if (active || !form) event.preventDefault();
+      if (search.defaultPrevented || !form) event.preventDefault();
       else submitImplicitly(form, event);
     } else if (suggestions.length > 0 && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
       event.preventDefault();

@@ -217,3 +217,15 @@ Feature: Search
     When the fullscreen view opens
     Then its back and clear actions have the large icon button’s size, corner and glyph size
     And each action offers a target of at least 44 by 44 pixels
+
+  # S34
+  Scenario Outline: The host can handle a search without form submission
+    Given a search field in a form contains "Calendar" and the host <handling>
+    When the user presses Enter
+    Then one cancelable query event reports "Calendar"
+    And <outcome>
+
+    Examples:
+      | handling                    | outcome                       |
+      | lets the event proceed      | the form submits the query    |
+      | cancels the query event     | the form stays unsubmitted    |

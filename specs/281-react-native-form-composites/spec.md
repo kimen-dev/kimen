@@ -361,6 +361,7 @@ Feature: Native form composites expose mobile actions
 | S31 | Adapted | Search adjusts from native density tokens. |
 | S32 | Adapted | Docked rows are individual touch-sized native option rows. |
 | S33 | Adapted | The fullscreen field and actions use their native target sizes. |
+| S34 | Not applicable | Native dispatches the query to the host without an HTML form default action. |
 
 ### ki-search-suggestion
 
@@ -401,6 +402,7 @@ Feature: Native form composites expose mobile actions
 | S31 | Not applicable | The companion `ki-search` covers this scenario. |
 | S32 | Not applicable | The companion `ki-search` covers this scenario. |
 | S33 | Not applicable | The companion `ki-search` covers this scenario. |
+| S34 | Not applicable | The browser form default belongs to the owning search field. |
 
 ### ki-filter-bar
 

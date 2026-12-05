@@ -66,7 +66,7 @@ the visual anatomy. The issue defines the responsive and accessibility contract.
 | Core behavior | S1, S2, S3, S4, S5, S22 | |
 | Keyboard path | S6, S7, S8, S9, S10, S11 | |
 | Assistive-tech outcome | S12, S13, S14 | |
-| Form participation | S15, S16 | |
+| Form participation | S15, S16, S34 | |
 | Theming | S17, S18, S19, S20, S21, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32, S33 | |
 
 ## Gherkin
@@ -291,4 +291,16 @@ Feature: Search
     When the fullscreen view opens
     Then its back and clear actions have the large icon button’s size, corner and glyph size
     And each action offers a target of at least 44 by 44 pixels
+
+  # S34
+  Scenario Outline: The host can handle a search without form submission
+    Given a search field in a form contains "Calendar" and the host <handling>
+    When the user presses Enter
+    Then one cancelable query event reports "Calendar"
+    And <outcome>
+
+    Examples:
+      | handling                    | outcome                       |
+      | lets the event proceed      | the form submits the query    |
+      | cancels the query event     | the form stays unsubmitted    |
 ```

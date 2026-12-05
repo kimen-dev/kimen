@@ -779,12 +779,6 @@ describe('ki-input in a real browser', () => {
       value: '2026-11-18',
     },
     {
-      tag: 'ki-search',
-      markup: '<ki-search label="Field" name="value" mode="docked"></ki-search>',
-      input: 'Calendar',
-      value: 'Calendar',
-    },
-    {
       tag: 'ki-combobox',
       markup:
         '<ki-combobox label="Field" name="value" value="a"><ki-option value="a">Alpha</ki-option></ki-combobox>',

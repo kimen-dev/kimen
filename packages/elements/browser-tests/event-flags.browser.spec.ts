@@ -1289,7 +1289,7 @@ const emitters: readonly EventCase[] = [
   {
     tag: 'ki-search',
     type: 'ki-search',
-    flags: notice,
+    flags: cancelableNotice,
     trigger: async () => {
       await mount('<ki-search label="Search Kimen" mode="docked" value="overlay"></ki-search>');
       await page.getByRole('searchbox', { name: 'Search Kimen' }).click();
