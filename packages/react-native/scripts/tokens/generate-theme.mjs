@@ -34,7 +34,8 @@ const record = (entries) =>
 
 function valueType(name, value) {
   if (displayImages.has(name)) return 'NativeGradient | null';
-  if (name === 'ki-link-font-weight') return "NativeFontWeight | 'inherit'";
+  if (name === 'ki-link-font-weight' || name === 'ki-code-keyword-weight')
+    return "NativeFontWeight | 'inherit'";
   if (typeof value === 'number' && (name === 'fontWeight' || /(?:-weight(?:-|$))/u.test(name)))
     return 'NativeFontWeight';
   if (Array.isArray(value)) {

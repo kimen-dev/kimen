@@ -92,7 +92,8 @@ function convert(name, type, value, resolveMix, fontSize) {
   if (/-backdrop-/u.test(name) || (/(?:^|-)hover(?:-|$)/u.test(name) && !nativeLinkHover))
     return null;
   if (nativeLinkHover && value === 'inherit') return value;
-  if (name === 'ki-link-font-weight') return value === 'inherit' ? value : fontWeight(value);
+  if (name === 'ki-link-font-weight' || name === 'ki-code-keyword-weight')
+    return value === 'inherit' ? value : fontWeight(value);
   if (/(?:^|-)transform(?:-|$)/u.test(name) && typeof value === 'string') {
     if (value === 'none') return [];
     const scale = /^scale\(([\d.]+)\)$/u.exec(value);

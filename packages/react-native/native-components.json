@@ -1771,8 +1771,8 @@
     ],
     "guidance": {
       "description": {
-        "text": "Presents named, monospaced source with line controls and clipboard feedback.",
-        "reason": "Native source uses a single syntax ink."
+        "text": "Presents named, monospaced source with syntax highlighting, line controls and clipboard feedback.",
+        "reason": "Native text runs use the shared tokenizer."
       },
       "whenNotToUse": {
         "text": "Use a text input when the reader should edit the source.",
@@ -1781,8 +1781,8 @@
     },
     "memberGuidance": {
       "prop:language": {
-        "text": "Language label shown in the header.",
-        "reason": "Native source uses a single syntax ink."
+        "text": "Language label and syntax grammar. TypeScript, JavaScript, JSON and English or Spanish Gherkin render with syntax colors.",
+        "reason": "Native text runs use the shared tokenizer."
       },
       "prop:writeClipboard": {
         "text": "Supply the application's clipboard writer. Throw or reject to report a failed copy. Omitting the writer reports a copy failure.",

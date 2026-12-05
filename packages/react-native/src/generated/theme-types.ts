@@ -1213,6 +1213,7 @@ export interface NativeComponentTokens {
   readonly "ki-code-highlight-marker": string;
   readonly "ki-code-highlight-marker-width": number;
   readonly "ki-code-keyword": string;
+  readonly "ki-code-keyword-weight": NativeFontWeight | 'inherit';
   readonly "ki-code-line-height": number;
   readonly "ki-code-line-number": string;
   readonly "ki-code-number": string;

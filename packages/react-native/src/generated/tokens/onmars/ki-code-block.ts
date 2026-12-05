@@ -18,6 +18,7 @@ const data = { base: [{
   "ki-code-highlight-marker": "#bc4c26",
   "ki-code-highlight-marker-width": 2,
   "ki-code-keyword": "#ad411c",
+  "ki-code-keyword-weight": "inherit",
   "ki-code-line-height": 16,
   "ki-code-line-number": "#5e5953",
   "ki-code-number": "#945b05",

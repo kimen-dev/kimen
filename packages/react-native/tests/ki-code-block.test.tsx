@@ -24,6 +24,98 @@ const options = {
   ],
 };
 
+it('S1 S8 S18 paints TypeScript runs with a hidden header and keeps the original clipboard text', async () => {
+  const source = '// notes\r\nconst result = run("work", 7);\r\n';
+  const writeClipboard = jest.fn<(value: string) => void>();
+  const theme = {
+    ...options,
+    tokens: {
+      'ki-code-comment': '#223344',
+      'ki-code-function': '#224455',
+      'ki-code-keyword': '#225566',
+      'ki-code-number': '#226677',
+      'ki-code-string': '#227788',
+      'ki-code-highlight-bg': '#220022',
+    },
+  };
+  const snippet = (headerHidden: boolean) => (
+    <KiCodeBlock
+      language="ts"
+      filename="test.ts"
+      highlight="2"
+      lineNumbers
+      {...{ headerHidden, writeClipboard }}
+    >
+      {source}
+    </KiCodeBlock>
+  );
+  const view = await renderThemed(snippet(false), theme);
+  const hidden = { includeHiddenElements: true };
+  expect(screen.getByText('ts · test.ts', hidden)).toBeOnTheScreen();
+  await view.rerender(themed(snippet(true), theme));
+  expect(screen.queryByText('ts · test.ts', hidden)).toBeNull();
+  for (const [run, color] of [
+    ['// notes', '#223344'],
+    ['const', '#225566'],
+    ['run', '#224455'],
+    ['"work"', '#227788'],
+    ['7', '#226677'],
+  ] as const) {
+    expect(styles(screen.getByText(run, hidden)).color).toBe(color);
+  }
+  const keyword = screen.getByText('const', hidden);
+  expect(keyword.parent?.children).toContain(keyword);
+  expect(styles(keyword.parent ?? keyword).color).toBe(KiCodeBlockTokens.select({})['ki-code-fg']);
+  expect(hosts('View').some((node) => styles(node).backgroundColor === '#220022')).toBe(true);
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy code' }));
+  expect(writeClipboard.mock.calls).toEqual([[source]]);
+  expect(screen.getByLabelText('ts · test.ts').props.accessibilityValue).toEqual({ text: source });
+});
+
+it('S13 S14 S16 S20 paints English and Spanish Gherkin and inherits prose weight', async () => {
+  const source = [
+    '# language: es',
+    '@ticket',
+    'Feature: Archive',
+    'Given "archive" contains files',
+    'Cuando Ana y Eva consultan e imprimen <file>',
+    '  """',
+    'payload',
+    '  """',
+    '| name |',
+  ].join('\n');
+  await renderThemed(
+    <KiCodeBlock language="gherkin" copyable={false}>
+      {source}
+    </KiCodeBlock>,
+    {
+      ...options,
+      tokens: { 'ki-code-keyword': '#aa3322', 'ki-code-keyword-weight': 500 },
+    },
+  );
+  const hidden = { includeHiddenElements: true };
+  const tokens = KiCodeBlockTokens.select({});
+  for (const keyword of ['Feature:', 'Given', 'Cuando']) {
+    expect(styles(screen.getByText(keyword, hidden))).toMatchObject({
+      color: '#aa3322',
+      fontWeight: 500,
+    });
+  }
+  for (const [run, ink] of [
+    ['# language: es', tokens['ki-code-comment']],
+    ['@ticket', tokens['ki-code-function']],
+    ['"archive"', tokens['ki-code-string']],
+    ['<file>', tokens['ki-code-number']],
+    ['payload', tokens['ki-code-string']],
+    ['name', tokens['ki-code-string']],
+  ] as const) {
+    expect(styles(screen.getByText(run, hidden)).color).toBe(ink);
+  }
+  const spanish = screen.getByText('Cuando', hidden).parent;
+  expect(spanish?.children).toContain(' Ana y Eva consultan e imprimen ');
+  expect(styles(spanish ?? screen.getByText('Cuando', hidden)).fontWeight).toBeUndefined();
+});
+
 it('S1 S2 S7 S8 S9 S10 S15 shows literal, named source with a decorative gutter and highlighted lines', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   await renderThemed(

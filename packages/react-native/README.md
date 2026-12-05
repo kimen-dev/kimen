@@ -138,7 +138,7 @@ variants.
 | View | Use |
 | --- | --- |
 | `KiCopyButton` | Pass the exact current `value` and an application-owned `writeClipboard` callback. The button keeps its accessible name while it announces the result. Add the button, icon and spinner token groups. |
-| `KiCodeBlock` | Pass source as text children. Long lines scroll horizontally unless `wrap` is set. Use `lineNumbers` and `highlight` to point to a line. On Android, use the Copy action to copy. On iOS, individual lines also support text selection. Enable Copy with `writeClipboard` and the copy button's token groups. |
+| `KiCodeBlock` | Pass source as text children. Set `language` for TypeScript, JavaScript, JSON, or English or Spanish Gherkin highlighting. Long lines scroll horizontally unless `wrap` is set. Use `lineNumbers` and `highlight` to point to a line. On Android, use the Copy action to copy. On iOS, individual lines also support text selection. Enable Copy with `writeClipboard` and the copy button's token groups. |
 | `KiContextMeter` | Pass `used`, `max` and optional `segments`. The breakdown opens inline, and an opt-in compaction action reports `onKiCompact`. Add button and spinner groups if compactable. |
 | `KiReasoning` | Supply progress content as children. The summary announces status changes while collapsed. Add the icon group. |
 | `KiToolCall` | Supply `input`, `output` and `error` as named content props. Set `open` for an explicit expansion choice. Use `passive` to show a static row while there is nothing to disclose. Use `onKiToolToggle` to follow reader activation and the retry and status callbacks for host actions. Add icon and spinner groups and the button group for Retry. |
