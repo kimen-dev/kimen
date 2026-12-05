@@ -21,6 +21,10 @@ People can narrow a list by typing, choose an available option, and optionally e
 
 - **Agent's choice, pending founder confirmation.** The API declaration uses the gate's major classification for changes to Stencil's exported loader namespaces. The component's standalone size stays within the standard limits. Its MCP bundle allowances record the measured increase against `a362db8` with the same installed dependencies.
 
+For implicit form submission, Enter resolves matches among the eligible
+results for the query. An exact label takes priority. With `filter="none"`,
+an exact value can resolve the query when no label matches.
+
 ## Scenario family coverage
 
 | Family | Scenarios |
@@ -184,11 +188,14 @@ Feature: Searchable single and multiple choice
     And the form submits <selection>
 
     Examples:
-      | query                              | display                      | selection           |
-      | exact match for another option     | that option's label          | that option's value |
-      | text from an editable custom field | the trimmed custom text      | the custom value    |
-      | invalid text in a restricted field | the selected option's label  | the selected value  |
-      | exact match for a new tag          | an empty query and both tags | both tag values     |
+      | query                                         | display                      | selection                  |
+      | exact match for another option                | that option's label          | that option's value        |
+      | text from an editable custom field            | the trimmed custom text      | the custom value           |
+      | invalid text in a restricted field            | the selected option's label  | the selected value         |
+      | exact match for a new tag                     | an empty query and both tags | both tag values            |
+      | visible label with a conflicting option value | the visible option's label   | the visible option's value |
+      | exact option value in unfiltered results      | that option's label          | that option's value        |
+      | a value hidden by the local filter            | the selected option's label  | the selected value         |
 
   # S21
   Scenario Outline: An unresolved remote query keeps the current selection on Enter

@@ -10,6 +10,7 @@
 - Number Input ships a smaller localized decimal parser.
 - The sidebar demo includes its visible account initials in the accessible name.
 - Single-line fields share Enter submission behavior, including the default submitter and the count of owned blocking fields. Combobox keeps the edited query while results are pending and waits for a new Enter.
+- Combobox resolves typed Enter against the displayed results, with an exact label taking precedence over a value match.
 - Wizard advances from field Enter through its own step action.
 - Form submission and reset work when fields share names with native form methods.
 - Select dismisses its list before the surrounding overlay and honors Escape canceled by the host.

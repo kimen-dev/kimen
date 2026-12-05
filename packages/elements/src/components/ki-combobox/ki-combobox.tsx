@@ -15,12 +15,7 @@ import '../../../icons/x.js';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
 import { childDisabled, childValue } from '../../utils/child-props';
 import { submitImplicitly } from '../../utils/implicit-submit';
-import {
-  type ComboboxFilter,
-  normalizedValues,
-  offerCustom,
-  sameSelection,
-} from './ki-combobox.options';
+import { type ComboboxFilter, normalizedValues, sameSelection } from './ki-combobox.options';
 
 import { chooseComboboxValue, comboboxChoices } from './ki-combobox.selection.js';
 
@@ -426,19 +421,18 @@ export class KiCombobox {
   private resolveQuery(): void {
     if (this.query === undefined) return;
     const text = this.query.trim().toLowerCase();
-    const option = text
-      ? this.options.find(
-          ({ disabled, label, value }) =>
-            !disabled && (label.toLowerCase() === text || value.toLowerCase() === text),
-        )
-      : undefined;
+    const choices = text ? this.choices.filter(({ disabled }) => !disabled) : [];
+    const option =
+      choices.find(({ id, label }) => id !== 'custom' && label.toLowerCase() === text) ??
+      (this.filter === 'none'
+        ? choices.find(({ value }) => value.toLowerCase() === text)
+        : undefined) ??
+      choices.find(({ id }) => id === 'custom');
     const selected = this.selected;
-    const value =
-      option?.value ?? (this.allowCustom ? offerCustom(this.query, this.options, selected) : null);
     this.dismiss();
 
-    if (value !== null && !selected.includes(value)) {
-      this.commit(chooseComboboxValue(selected, value, this.multiple));
+    if (option && !selected.includes(option.value)) {
+      this.commit(chooseComboboxValue(selected, option.value, this.multiple));
     }
   }
 

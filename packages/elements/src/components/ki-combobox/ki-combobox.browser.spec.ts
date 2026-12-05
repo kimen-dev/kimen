@@ -180,6 +180,54 @@ it.each([
   },
 );
 
+it.each([
+  { filter: 'contains', label: true, suggestions: ['Beta'], text: 'Beta', value: 'b' },
+  {
+    filter: 'none',
+    label: true,
+    suggestions: ['Alpha', 'Earlier', 'Beta'],
+    text: 'Beta',
+    value: 'b',
+  },
+  {
+    filter: 'none',
+    label: false,
+    suggestions: ['Alpha', 'Earlier'],
+    text: 'Earlier',
+    value: 'beta',
+  },
+  { filter: 'starts-with', label: false, suggestions: ['No results'], text: 'Alpha', value: 'a' },
+])(
+  'S20 resolves label/value collisions in $filter results (exact label: $label)',
+  async ({ filter, label, suggestions, text, value }) => {
+    const { form, input, combo } = await mount(
+      `name="assignee" value="a" filter="${filter}"`,
+      '<ki-option value="a">Alpha</ki-option><ki-option value="beta">Earlier</ki-option>' +
+        (label ? '<ki-option value="b">Beta</ki-option>' : ''),
+    );
+    const submitted: [string, FormDataEntryValue | null][] = [];
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submitted.push([input.value, new FormData(form).get('assignee')]);
+    });
+
+    await combo.fill('Beta');
+    await expect.element(page.getByRole('listbox')).toBeVisible();
+    await expect
+      .poll(() =>
+        page
+          .getByRole('option')
+          .all()
+          .map((option) => option.element().textContent.trim()),
+      )
+      .toEqual(suggestions);
+    await userEvent.keyboard('{Enter}');
+
+    expect(submitted).toEqual([[text, value]]);
+    await expect.element(combo).toHaveValue(text);
+  },
+);
+
 it.each([false, true])(
   'S4 S20 S21 waits for remote results before Enter submits (closed: %s)',
   async (closed) => {
