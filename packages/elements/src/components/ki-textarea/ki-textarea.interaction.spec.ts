@@ -1,5 +1,6 @@
 // @spec:112-input-variants
 // @spec:004-ki-textarea
+// @spec:156-field-custom-error
 import { afterEach, expect, it, vi } from 'vitest';
 import { KiTextarea } from './ki-textarea';
 
@@ -22,6 +23,7 @@ function textareaFixture() {
     handlePaste(event: ClipboardEvent): void;
     handleBlur(event: Pick<FocusEvent, 'isTrusted'>): void;
     valueChanged(): void;
+    customErrorChanged(): void;
   };
   const host = { dispatchEvent: vi.fn() };
   const control = {
@@ -73,6 +75,24 @@ it('S9 ignores a paste dispatched by a script', () => {
   expect(control.dispatchEvent).not.toHaveBeenCalled();
   handlers.handleBlur(trustedEvent);
   expect(host.dispatchEvent).not.toHaveBeenCalled();
+});
+
+it('S2 S6 preserves the custom error when a fitted paste leaves the value unchanged', () => {
+  const { field, handlers, control } = textareaFixture();
+  vi.stubGlobal('InputEvent', Event);
+  field.maxlength = 3;
+  field.maxlengthMode = 'hard';
+  field.value = 'ABC';
+  handlers.valueChanged();
+  field.customError = 'Server rejected ABC';
+  handlers.customErrorChanged();
+  control.selectionEnd = 3;
+
+  handlers.handlePaste(pasteEvent('ABCD'));
+
+  expect(control.value).toBe('ABC');
+  expect(control.setCustomValidity).toHaveBeenLastCalledWith('Server rejected ABC');
+  expect(control.dispatchEvent).not.toHaveBeenCalled();
 });
 
 it.for([

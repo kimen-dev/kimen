@@ -1,7 +1,8 @@
 // @spec:112-input-variants
 // @spec:003-ki-input
 // @spec:004-ki-textarea
-import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
+// @spec:156-field-custom-error
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from './axe';
 import {
@@ -534,6 +535,32 @@ it.for(['typing', 'pasting'] as const)(
       .toHaveAccessibleDescription('Keep it short');
   },
 );
+
+it('S2 S6 a clipped paste of the same answer preserves the custom error and blocks submission', async () => {
+  const fixture = await mount(`
+    <form><ki-textarea name="answer" label="Answer" value="ABC" maxlength="3"
+      maxlength-mode="hard" custom-error="Server rejected ABC"></ki-textarea></form>
+  `);
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const input = vi.fn();
+  const submit = vi.fn((event: Event) => { event.preventDefault(); });
+  host.addEventListener('input', input);
+  form.addEventListener('submit', submit);
+  const textbox = page.getByRole('textbox', { name: 'Answer' });
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  control.select();
+  await pasteText(fixture, control, 'ABCD');
+
+  await expect.element(textbox).toHaveValue('ABC');
+  await expect.element(textbox).toHaveAccessibleDescription('Server rejected ABC');
+  expect(host.validity.customError).toBe(true);
+  expect(input).not.toHaveBeenCalled();
+  form.requestSubmit();
+  expect(submit).not.toHaveBeenCalled();
+});
 
 it('S9 replaces a selection and counts a supplementary character as two UTF-16 units', async () => {
   const fixture = await mount(`

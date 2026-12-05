@@ -429,15 +429,14 @@ export class KiTextarea {
   }
 
   private readonly handleInput = (event: Event): void => {
-    if (event.isTrusted) this.applyInput();
+    if (event.isTrusted && !this.applyInput()) event.stopPropagation();
   };
 
-  private applyInput(): void {
-    if (!this.textarea?.validity) {
-      return;
-    }
+  private applyInput(): boolean {
+    if (!this.textarea?.validity) return false;
 
     const value = this.textarea.value;
+    if (value === normalizeKiTextareaNewlines(this.value)) return false;
     const announcement = this.announcementFor(this.value, value);
     this.customErrorWithdrawn = true;
     this.updatingFromInput = true;
@@ -451,6 +450,7 @@ export class KiTextarea {
     }
     this.syncFormValue();
     this.syncValidity();
+    return true;
   }
 
   private readonly handleBlur = (event: FocusEvent): void => {
@@ -487,7 +487,7 @@ export class KiTextarea {
     );
     if (fitted === insertion) return;
     event.preventDefault();
-    if (fitted === undefined) return;
+    if (fitted === undefined || fitted === value.slice(selectionStart, selectionEnd)) return;
 
     control.setRangeText(fitted, selectionStart, selectionEnd, 'end');
     this.applyInput();
