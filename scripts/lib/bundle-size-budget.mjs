@@ -996,6 +996,13 @@ const SELECT_LOCALIZATION_AND_LAYOUT_SHARED_DELTAS = {
   mcpServer: { brotli: 397 },
 };
 
+// Dialog dismissal sequencing and positive media stops with Stencil 4.45.6.
+// Keep 64 B above the bundled-zlib measurements for each exceeded cap.
+const DIALOG_DISMISSAL_MERGE_SHARED_DELTAS = {
+  mcpApps: { raw: 585, gzip: 254 },
+  mcpServer: { raw: 585, gzip: 141, brotli: 139 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1094,6 +1101,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_STENCIL_4456_MERGE_SHARED_DELTAS,
     SSR_SCOPED_EXAMPLES_MERGE_SHARED_DELTAS,
     SELECT_LOCALIZATION_AND_LAYOUT_SHARED_DELTAS,
+    DIALOG_DISMISSAL_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

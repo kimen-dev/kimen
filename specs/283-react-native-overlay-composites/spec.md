@@ -172,7 +172,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S5 | Applies | A resolved request shows its outcome, actor and time. |
 | S6 | Applies | A new request starts without conversation permission. |
 | S7 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
-| S8 | Adapted | Outside touch and platform escape leave the modal pending. The named close action dismisses presentation without reporting a decision. |
+| S8 | Adapted | Outside touch and platform escape leave the modal pending. The named Close action dismisses the modal without reporting a decision. It stays pinned when the measured header fits within 40% of the viewport and scrolls with the preview when it needs more space. |
 | S9 | Adapted | The native dialog has a name and a polite platform announcement. |
 | S10 | Adapted | Present the modal when input is needed; its entry receives native accessibility focus. |
 | S11 | Not applicable | The native modal interrupts editing when the host presents it. |

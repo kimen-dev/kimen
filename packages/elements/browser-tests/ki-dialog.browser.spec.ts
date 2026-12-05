@@ -843,6 +843,53 @@ describe('ki-dialog in a real browser', () => {
     },
   );
 
+  it.each(['property', 'method', 'property behind a render'] as const)(
+    'S15 S19 S25 reopens after a native dismissal requested through the %s',
+    async (request) => {
+      cleanup();
+      const el = await mountDialog();
+      const dialog = internalDialog(el);
+      const blocker = request === 'property behind a render' ? await mountDialog() : undefined;
+      const order: string[] = [];
+      blocker?.addEventListener('ki-open', () => {
+        order.push('blocker');
+      });
+      const opened: number[] = [];
+      const closed: KiCloseEvent['detail'][] = [];
+      el.addEventListener('ki-open', (event) => {
+        order.push('dialog');
+        opened.push((event as KiOpenEvent).detail.openingId);
+      });
+      el.addEventListener('ki-close', (event) => {
+        closed.push((event as KiCloseEvent).detail);
+      });
+
+      await el.show();
+      dialog.addEventListener(
+        'beforetoggle',
+        () => {
+          if (blocker) {
+            blocker.heading = 'Deferred presentation';
+            void blocker.show();
+          }
+          el.heading = 'Reopened decision';
+          if (request === 'method') void el.show();
+          else el.open = true;
+        },
+        { once: true },
+      );
+      dialog.close();
+
+      expect(el.open).toBe(dialog.open);
+      await expect.poll(() => opened).toEqual([1, 2]);
+      expect(order).toEqual(blocker ? ['dialog', 'blocker', 'dialog'] : ['dialog', 'dialog']);
+      expect(dialog.querySelector('h2')?.textContent).toBe('Reopened decision');
+      expect(dialog.matches(':modal')).toBe(true);
+      expect(el.open).toBe(true);
+      await expect.poll(() => closed).toEqual([{ openingId: 1, reason: 'method' }]);
+    },
+  );
+
   it('S25 runs reentrant close and show-modal commands in arrival order', async () => {
     cleanup();
     const el = await mountDialog();
@@ -1363,6 +1410,35 @@ describe('ki-dialog in a real browser', () => {
       }
     },
   );
+
+  it('S21 S23 follows both directions of the sequential order around a leading player', async () => {
+    cleanup();
+    const source = new URL('../src/components/ki-audio/fixtures/three-tones.wav', import.meta.url);
+    const el = await mountDialog(
+      {},
+      document.body,
+      `<button id="details" tabindex="0">Details</button>
+       <audio src="${source.href}" controls tabindex="1"></audio>
+       <button id="continue" tabindex="2">Continue</button>`,
+    );
+    const player = el.querySelector('audio');
+    if (!player) throw new Error('Missing native player');
+    const details = requireEl(el, '#details');
+    const next = requireEl(el, '#continue');
+    await openDialog(el);
+    await waitFor(() => player.readyState >= HTMLMediaElement.HAVE_METADATA, 'player has loaded');
+
+    details.focus();
+    await tabTo(player);
+    await traverseMediaControls(player, false);
+    expect(activeElementDeep()).toBe(next);
+    await tabTo(details);
+    await tabTo(next, true);
+    await tabTo(player, true);
+    await traverseMediaControls(player, true);
+    expect(activeElementDeep()).toBe(details);
+    await el.close();
+  });
 
   it('S23 S24 traverses an interior player beside a separated image-map link', async () => {
     cleanup();

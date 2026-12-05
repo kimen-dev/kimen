@@ -4,7 +4,7 @@ import budgets from '../size-budgets.json' with { type: 'json' };
 import { bundleNativeEntry } from './size.mjs';
 
 it.each([
-  ['./ki-form', 12_373],
+  ['./ki-form', 12_723],
   ['./ki-wizard', 15_832],
   ['./ki-wizard-step', 12_944],
   ['./ki-calendar', 11_493],

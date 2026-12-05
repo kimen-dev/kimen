@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Animated, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Animated, View, useWindowDimensions } from 'react-native';
 
 import { DialogHeading } from './dialog-heading.js';
+import { DialogScrollBody } from './dialog-scroll-body.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import { OverlayAction } from './overlay-content.js';
@@ -91,43 +92,39 @@ export function ConfirmationModal({
                   ],
             }}
           >
-            <ScrollView keyboardShouldPersistTaps="handled">
-              <View
-                style={{
-                  flexDirection: stacked ? 'column-reverse' : 'row',
-                  alignItems: stacked ? 'stretch' : 'center',
-                  gap: tokens['ki-dialog-gap'],
-                  paddingHorizontal: headerPadding,
-                  paddingTop: tokens['ki-dialog-heading-padding-block-start'],
-                  paddingBottom: tokens['ki-dialog-heading-padding-block-end'],
-                }}
-              >
-                <OverlayAction
-                  label={closeLabel}
-                  color={ink}
-                  maxWidth={stacked ? undefined : (width - 2 * headerPadding) / 3}
-                  onPress={() => {
-                    if (isCurrent() && !closing.current) close(undefined);
+            <DialogScrollBody
+              header={(onLayout) => (
+                <View
+                  onLayout={onLayout}
+                  style={{
+                    flexDirection: stacked ? 'column-reverse' : 'row',
+                    alignItems: stacked ? 'stretch' : 'center',
+                    gap: tokens['ki-dialog-gap'],
+                    paddingHorizontal: headerPadding,
+                    paddingTop: tokens['ki-dialog-heading-padding-block-start'],
+                    paddingBottom: tokens['ki-dialog-heading-padding-block-end'],
                   }}
-                />
-                <DialogHeading
-                  entry={entry}
-                  heading={heading}
-                  color={ink}
-                  fontFamily={tokens['ki-confirmation-heading-font-family']}
-                  grow={!stacked}
-                />
-              </View>
-              <View
-                style={{
-                  paddingHorizontal: tokens['ki-dialog-body-padding-inline'],
-                  paddingTop: tokens['ki-dialog-body-padding-block-start'],
-                  paddingBottom: tokens['ki-dialog-body-padding-block-end'],
-                }}
-              >
-                {children(closing)}
-              </View>
-            </ScrollView>
+                >
+                  <OverlayAction
+                    label={closeLabel}
+                    color={ink}
+                    maxWidth={stacked ? undefined : (width - 2 * headerPadding) / 3}
+                    onPress={() => {
+                      if (isCurrent() && !closing.current) close(undefined);
+                    }}
+                  />
+                  <DialogHeading
+                    entry={entry}
+                    heading={heading}
+                    color={ink}
+                    fontFamily={tokens['ki-confirmation-heading-font-family']}
+                    grow={!stacked}
+                  />
+                </View>
+              )}
+            >
+              {children(closing)}
+            </DialogScrollBody>
           </Animated.View>
         </OverlayClosing.Provider>
       )}

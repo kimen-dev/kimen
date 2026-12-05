@@ -1,8 +1,10 @@
 import { COMPACT_VIEWPORT, usesFullscreen } from '#kimen-shared/ki-dialog-fullscreen';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Text, View, useWindowDimensions } from 'react-native';
+import type { ViewProps } from 'react-native';
 
 import { DialogHeading } from './dialog-heading.js';
+import { DialogScrollBody } from './dialog-scroll-body.js';
 import type { KiDialogCloseReason, KiDialogProps } from './generated/ki-dialog.js';
 import { resolveKiDialogProps } from './generated/ki-dialog.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
@@ -50,8 +52,6 @@ export function KiDialog(props: KiDialogProps) {
   const { width, fontScale } = useWindowDimensions();
   const full = usesFullscreen(fullscreen, width < compactWidth);
   const [dismissed, setDismissed] = useState<(() => void) | undefined>();
-  const [viewportHeight, setViewportHeight] = useState<number>();
-  const [headerHeight, setHeaderHeight] = useState(0);
   const lastOpeningId = useRef(0);
   const pendingActions = useRef<(() => void)[] | undefined>(undefined);
   const [settling, setSettling] = useState<(() => void)[]>();
@@ -133,8 +133,6 @@ export function KiDialog(props: KiDialogProps) {
   const headerGap = tokens['ki-dialog-gap'];
   const largeText = full && fontScale >= 2;
   const touchTarget = tokens['ki-layout-touch-target'];
-  const scrollHeader =
-    largeText && viewportHeight !== undefined && viewportHeight - headerHeight < touchTarget;
   const stackActions = full && (width < tokens['ki-dialog-max-width'] || largeText);
   const maxActionWidth = full
     ? Math.max(
@@ -195,15 +193,9 @@ export function KiDialog(props: KiDialogProps) {
       restoration={restoration}
     >
       {(entry, panel) => {
-        const header = (
+        const header = (onLayout: ViewProps['onLayout']) => (
           <View
-            onLayout={
-              largeText
-                ? ({ nativeEvent }) => {
-                    setHeaderHeight(nativeEvent.layout.height);
-                  }
-                : undefined
-            }
+            onLayout={onLayout}
             style={{
               flexDirection: stackActions ? 'column' : 'row',
               alignItems: stackActions ? 'stretch' : 'center',
@@ -266,38 +258,14 @@ export function KiDialog(props: KiDialogProps) {
                   boxShadow: full ? undefined : [...tokens['ki-dialog-shadow']],
                 }}
               >
-                <View
-                  onLayout={
-                    largeText
-                      ? ({ nativeEvent }) => {
-                          setViewportHeight(nativeEvent.layout.height);
-                        }
-                      : undefined
-                  }
-                  style={{ flex: full ? 1 : undefined, flexShrink: 1 }}
-                >
-                  {!scrollHeader && header}
-                  <ScrollView
-                    keyboardShouldPersistTaps="handled"
-                    style={{ flexGrow: full ? 1 : 0, flexShrink: 1 }}
-                  >
-                    {scrollHeader && header}
-                    <View
-                      style={{
-                        paddingHorizontal: tokens['ki-dialog-body-padding-inline'],
-                        paddingTop: tokens['ki-dialog-body-padding-block-start'],
-                        paddingBottom: tokens['ki-dialog-body-padding-block-end'],
-                      }}
-                    >
-                      {description && (
-                        <Text style={{ ...bodyText, marginBottom: tokens['ki-dialog-gap'] }}>
-                          {description}
-                        </Text>
-                      )}
-                      <OverlayContent style={bodyText}>{children}</OverlayContent>
-                    </View>
-                  </ScrollView>
-                </View>
+                <DialogScrollBody fullscreen={full} header={header}>
+                  {description && (
+                    <Text style={{ ...bodyText, marginBottom: tokens['ki-dialog-gap'] }}>
+                      {description}
+                    </Text>
+                  )}
+                  <OverlayContent style={bodyText}>{children}</OverlayContent>
+                </DialogScrollBody>
                 {(footer != null || (!full && confirmLabel)) && (
                   <View
                     style={{

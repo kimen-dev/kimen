@@ -101,9 +101,10 @@ uses the centered layout. The header stays visible while the body scrolls.
 `confirm-label` puts a ghost button in the fullscreen header and a primary
 button in the centered footer. Handle `ki-confirm` to validate and save,
 then call `close()` when the task is complete. The footer slot remains
-available for additional actions. On native at 200% text size, the header
-stays fixed when there is room for the body. On shorter screens, it scrolls
-with the form so long labels and both actions remain reachable.
+available for additional actions. On native, the fullscreen header stays
+fixed when it fits within 40% of the space above the footer. A taller header
+scrolls with the form so long labels and both actions remain reachable at any
+text scale.
 
 In fullscreen, Escape and the header close button emit a cancelable
 `ki-close` before dismissal. Call `preventDefault()` to keep the dialog

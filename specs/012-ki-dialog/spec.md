@@ -246,10 +246,10 @@ Feature: Dialog
 
   # S25
   Scenario: Requests during presentation wait for the presentation to settle
-    Given a dialog is being presented
-    When a presentation callback requests Confirm, Close, or another modal
+    Given a dialog is being presented or dismissed
+    When a lifecycle callback requests Confirm, Close, or another opening
     Then the original dialog announces its opening once if the platform presented it
-    And requests keep their order through a render or cancellation, discarding actions for a closing or unpresented opening
+    And requests keep their order through a render, dismissal, or cancellation, discarding actions for a retired or unpresented opening
     And another modal opens above it and owns its keyboard cycle
 
   # S17
