@@ -314,14 +314,14 @@ Feature: Native form composites expose mobile actions
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | Text input filters matching options. |
-| S2 | Applies | Choosing a row commits its value and projects the label. |
+| S1 | Applies | Text input filters on the displayed option text or the explicit KiOption label. |
+| S2 | Applies | Choosing a row commits its value and projects the display label. An omitted value follows the existing authored-text concatenation. |
 | S3 | Applies | An enabled custom choice becomes a removable tag. |
 | S4 | Applies | Loading replaces the suggestions. |
 | S5 | Adapted | Each available option receives native traversal and native activation commits it. |
 | S6 | Adapted | Android Back and Escape, iOS accessibility escape, and the explicit close action dismiss suggestions. |
 | S7 | Adapted | A separate text-labeled remove control replaces the browser Backspace handler. |
-| S8 | Adapted | The field exposes its name, current text and announced result count. |
+| S8 | Adapted | The field exposes its name, current text and announced result count. Options share the Select name precedence and use the explicit KiOption accessibilityLabel when provided. |
 | S9 | Applies | Each selected value has a separately named remove action. |
 | S10 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
 | S11 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |

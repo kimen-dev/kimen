@@ -29,6 +29,20 @@ const editor = () => {
   return input;
 };
 
+it('S1 S2 S8 filters by the option label, speaks its accessible label and submits its ID', async () => {
+  const onChange = jest.fn();
+  await renderThemed(
+    <KiCombobox label="Company" onChange={onChange}>
+      <KiOption value="company-001" label="Acme" accessibilityLabel="Acme headquarters" />
+    </KiCombobox>,
+    { groups },
+  );
+  await fireEvent.changeText(screen.getByRole('combobox'), 'Acme');
+  await fireEvent.press(screen.getByRole('option', { name: 'Acme headquarters' }));
+  expect(screen.getByRole('combobox')).toHaveProp('value', 'Acme');
+  expect(onChange.mock.calls).toEqual([[{ value: 'company-001' }]]);
+});
+
 it('S1 S2 S5 S6 S8 filters, announces count, and commits a result once', async () => {
   const spoken = announce();
   const change = jest.fn();

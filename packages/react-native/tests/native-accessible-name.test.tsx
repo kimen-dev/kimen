@@ -2,16 +2,20 @@
 // @native:ki-chip
 // @native:ki-select
 // @native:ki-option
+// @native:ki-combobox
 // @spec:279-react-native-display-content
 // @spec:281-react-native-form-composites
 // @spec:075-ki-chip
 // @spec:005-ki-select
+// @spec:095-ki-combobox
 
 import { KiChip } from '@kimen/react-native/ki-chip';
+import { KiCombobox } from '@kimen/react-native/ki-combobox';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
 import { KiOption } from '@kimen/react-native/ki-option';
 import { KiSelect } from '@kimen/react-native/ki-select';
 import { tokens as chip } from '@kimen/react-native/theme/onmars/ki-chip';
+import { tokens as combo } from '@kimen/react-native/theme/onmars/ki-combobox';
 import { tokens as list } from '@kimen/react-native/theme/onmars/ki-list';
 import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
 import { expect, it, jest } from '@jest/globals';
@@ -21,7 +25,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { renderThemed } from './support.js';
 
-const theme = { groups: [chip, list, select] };
+const theme = { groups: [chip, combo, list, select] };
 
 function EmptyCaption() {
   return null;
@@ -55,7 +59,7 @@ const privateText = (
 
 interface NameCase {
   id: string;
-  component: 'ListItem' | 'Chip' | 'Select';
+  component: 'ListItem' | 'Chip' | 'Select' | 'Combobox';
   situation: string;
   children?: ReactNode;
   label?: string;
@@ -154,6 +158,35 @@ const cases: NameCase[] = [
     situation: 'empty caption falls back to value',
     expected: 'opaque-id',
   },
+  {
+    id: 'S8',
+    component: 'Combobox',
+    situation: 'explicit accessibility label before label',
+    children: inline,
+    label: 'Acme',
+    accessibilityLabel: 'Acme headquarters',
+    expected: 'Acme headquarters',
+  },
+  {
+    id: 'S8',
+    component: 'Combobox',
+    situation: 'plain inline joins',
+    children: inline,
+    expected: 'ACME',
+  },
+  {
+    id: 'S8',
+    component: 'Combobox',
+    situation: 'hidden span is omitted',
+    children: mixed,
+    expected: 'Public',
+  },
+  {
+    id: 'S8',
+    component: 'Combobox',
+    situation: 'empty caption falls back to value',
+    expected: 'opaque-id',
+  },
 ];
 
 it.each(cases)('$id $component names an action or option when $situation', async (entry) => {
@@ -193,15 +226,23 @@ it.each(cases)('$id $component names an action or option when $situation', async
       expect(screen.getByRole('button', { name: expected })).toBeOnTheScreen();
       break;
     }
-    case 'Select': {
+    case 'Select':
+    case 'Combobox': {
       const row = (
         <KiOption value={value} {...labels}>
           {children}
         </KiOption>
       );
-      await renderThemed(<KiSelect label="Company">{row}</KiSelect>, theme);
+      await renderThemed(
+        component === 'Select' ? (
+          <KiSelect label="Company">{row}</KiSelect>
+        ) : (
+          <KiCombobox label="Company">{row}</KiCombobox>
+        ),
+        theme,
+      );
       const picker = screen.getByRole('combobox', { name: 'Company' });
-      await fireEvent.press(picker);
+      await fireEvent(picker, component === 'Select' ? 'press' : 'focus');
       expect(screen.getByRole('option', { name: expected })).toBeOnTheScreen();
       break;
     }
