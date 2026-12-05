@@ -239,7 +239,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S10 | Adapted | Native link actions use the host router or Linking. |
 | S11 | Adapted | The scroll surface has the menu role and name. On iOS a named VoiceOver element sits beside the individually traversable actions. |
 | S12 | Applies | The open trigger uses the primary color pair. |
-| S13 | Adapted | The menu is fixed at the bottom-end of the safe area. The decorative gap and bottom offset yield before the scrollport shrinks. The host inset and close target keep their size. Native placement does not anchor to an opener elsewhere on screen. |
+| S13 | Applies | The close control aligns with its measured opener and actions use the side with more room along the same logical edge. If neither side can fit an action, the stack uses the safe viewport. Layout and window changes remeasure the anchor. |
 | S14 | Adapted | The close control draws a themed resting outline against the modal backdrop. Actions draw a resting outline in increased contrast and on Android API 24–27. The two-stroke focus indicator follows the contrast preference. |
 | S15 | Applies | Reduced motion allows the stack to open immediately. |
 | S16 | Adapted | The close control keeps the native touch minimum as the action stack scrolls. |
@@ -250,7 +250,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S21 | Adapted | Closed secondary uses the menu trigger tokens. Closed primary and surface use their FAB variant tokens. All open triggers use primary. |
 | S22 | Adapted | Commands and links use the active fill and layer tokens for their own variant. |
 | S23 | Applies | Onmars default actions use the neutral secondary button palette. |
-| S24 | Adapted | RN 0.88 hardware Space and Enter activate through the native non-pointer click without held paint. The focus ring and action result provide feedback. Device verification is pending. |
+| S24 | Adapted | Stock React Native exposes a non-pointer activation without a held press lifecycle. The focus ring and action result provide feedback. |
 | S25 | Adapted | Use href on a native item for its link role and destination. |
 | S26 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S27 | Adapted | The native item exposes link semantics. |
@@ -288,7 +288,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S21 | Not applicable | The containing composite owns this behavior. |
 | S22 | Adapted | Native pressed paint follows the action variant. |
 | S23 | Applies | Onmars default actions use the neutral secondary button palette. |
-| S24 | Adapted | RN 0.88 hardware Space and Enter activate through the native non-pointer click without held paint. The focus ring and action result provide feedback. Device verification is pending. |
+| S24 | Adapted | Stock React Native exposes a non-pointer activation without a held press lifecycle. The focus ring and action result provide feedback. |
 | S25 | Adapted | Use href on a native item for link semantics. |
 | S26 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S27 | Adapted | A destination uses the native link role. |

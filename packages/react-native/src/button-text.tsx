@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
+import type { TextProps } from 'react-native';
 import type { controlSize } from './control.js';
 import type { useComponentTheme } from './theme-context.js';
 
@@ -8,9 +9,11 @@ export function buttonText(
   size: ReturnType<typeof controlSize>,
   ink: string,
   children: ReactNode,
+  onTextLayout?: TextProps['onTextLayout'],
 ) {
   return (
     <Text
+      onTextLayout={onTextLayout}
       style={{
         fontFamily: tokens['ki-button-font-family'],
         fontSize: tokens[`ki-button-${size}-font-size`],

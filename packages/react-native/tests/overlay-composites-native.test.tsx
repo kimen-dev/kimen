@@ -1,5 +1,5 @@
 // @spec:283-react-native-overlay-composites
-import { expect, it, jest } from '@jest/globals';
+import { afterEach, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Animated, Dimensions, LayoutAnimation, Platform } from 'react-native';
 
@@ -25,6 +25,11 @@ const { renderOverlay } = compositeTests(
   'ki-notification-center',
   'ki-show-more',
 );
+
+afterEach(() => {
+  // React Native supplies a Jest mock here, so restoring spies does not reset its implementation.
+  measureFrames().mockReset();
+});
 
 it('S1 places a triggerless menu against the bottom of the safe viewport', async () => {
   const get = Dimensions.get.bind(Dimensions);

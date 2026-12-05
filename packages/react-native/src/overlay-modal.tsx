@@ -2,7 +2,7 @@ import { isOutsideRect } from '#kimen-shared/ki-dialog-backdrop';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode, Ref, RefObject } from 'react';
 import { Modal, Platform, Pressable, View } from 'react-native';
-import type { GestureResponderEvent } from 'react-native';
+import type { GestureResponderEvent, ModalProps } from 'react-native';
 
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { useSingleOverlayFocus } from './overlay-single-focus.js';
@@ -15,6 +15,7 @@ const iosOrientations = ['portrait', 'portrait-upside-down', 'landscape'] as con
 
 export interface OverlayModalProps {
   present: boolean;
+  presentation?: Pick<ModalProps, 'supportedOrientations'>;
   interactive?: boolean;
   onEscape: () => void;
   onScrim?: (() => void) | undefined;
@@ -61,6 +62,7 @@ interface ModalWindowProps extends Partial<OverlayModalProps> {
 
 export function OverlayModalWindow({
   visible,
+  presentation,
   entry,
   onShow,
   onDismiss,
@@ -123,7 +125,9 @@ export function OverlayModalWindow({
       navigationBarTranslucent={translucent}
       animationType="none"
       presentationStyle="overFullScreen"
-      supportedOrientations={Platform.OS === 'ios' ? iosOrientations : undefined}
+      supportedOrientations={
+        presentation?.supportedOrientations ?? (Platform.OS === 'ios' ? iosOrientations : undefined)
+      }
       allowSwipeDismissal={false}
       onShow={onShow}
       onDismiss={onDismiss}

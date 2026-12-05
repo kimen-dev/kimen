@@ -1,12 +1,10 @@
 // @native:ki-tool-call
 // @spec:129-ki-tool-call
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Fragment, Suspense, use, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Animated, I18nManager, Modal, Platform, Pressable, Text } from 'react-native';
+import { Animated, I18nManager, Modal, Platform, Pressable, Text, TextInput } from 'react-native';
 import { first, hosts, renderThemed, styles, svgStrokeColor, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiToolCall } from '@kimen/react-native/ki-tool-call';
@@ -18,9 +16,24 @@ import { tokens as KiToolCallTokens } from '@kimen/react-native/theme/onmars/ki-
 
 import { formContrast } from '../src/form-contrast.js';
 
+jest.mock('react-native/Libraries/Modal/Modal', () =>
+  jest.requireActual('react-native/Libraries/Modal/Modal'),
+);
+
 const options = {
   groups: [KiButtonTokens, KiIconTokens, KiIconButtonTokens, KiSpinnerTokens, KiToolCallTokens],
 };
+
+const errorOverlay = () => screen.queryByTestId('error-overlay', { includeHiddenElements: true });
+
+async function expectErrorOverlayClosed() {
+  const dismissing = errorOverlay();
+  if (dismissing) {
+    expect(dismissing).toHaveProp('visible', false);
+    await fireEvent(dismissing, 'dismiss');
+  }
+  expect(errorOverlay()).toBeNull();
+}
 
 it('S1 S4 S5 S8 S11 S12 S13 opens named payloads and exposes status, expansion and localized duration', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
@@ -115,12 +128,70 @@ it('S3 S4 closes a host-owned overlay gated by the same open prop as the disclos
   }
 
   const view = await renderThemed(call(true), options);
-  const overlay = () => screen.queryByTestId('error-overlay', { includeHiddenElements: true });
-  expect(overlay()).toBeOnTheScreen();
+  expect(errorOverlay()).toBeOnTheScreen();
   await view.rerender(themed(call(false), options));
   expect(screen.getByRole('button', { name: 'deploy Failed', expanded: false })).toBeOnTheScreen();
-  expect(overlay()).toBeNull();
+  await expectErrorOverlayClosed();
 });
+
+it.each(['android', 'ios'] as const)(
+  'S3 S4 closes a consumer-owned window from the window and retains the draft on %s',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    function ConsumerBody() {
+      const [draft, setDraft] = useState('');
+      const [visible, setVisible] = useState(false);
+      function close() {
+        setVisible(false);
+      }
+      return (
+        <>
+          <TextInput accessibilityLabel="Draft note" value={draft} onChangeText={setDraft} />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setVisible(true);
+            }}
+          >
+            <Text>Inspect error</Text>
+          </Pressable>
+          <Modal visible={visible} onRequestClose={close} testID="error-overlay">
+            <Pressable accessibilityRole="button" onPress={close}>
+              <Text>Close error details</Text>
+            </Pressable>
+          </Modal>
+        </>
+      );
+    }
+    const call = (open: boolean) => (
+      <KiToolCall name="deploy" status="failed" open={open} error={<ConsumerBody />} />
+    );
+    const view = await renderThemed(call(true), options);
+    await fireEvent.changeText(screen.getByLabelText('Draft note'), 'Retry after review');
+    await fireEvent.press(screen.getByRole('button', { name: 'Inspect error' }));
+
+    await view.rerender(themed(call(false), options));
+    expect(
+      screen.getByRole('button', { name: 'deploy Failed', expanded: false }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Draft note')).toBeNull();
+    const overlay = screen.getByTestId('error-overlay', { includeHiddenElements: true });
+    expect(overlay).toHaveProp('visible', true);
+    if (platform === 'android') {
+      await fireEvent(overlay, 'requestClose');
+    } else {
+      // Jest nests the modal under the hidden view. iOS presents it in front of that view.
+      await fireEvent.press(
+        screen.getByRole('button', { name: 'Close error details', includeHiddenElements: true }),
+      );
+    }
+    await expectErrorOverlayClosed();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'deploy Failed' }));
+    expect(screen.getByLabelText('Draft note')).toHaveProp('value', 'Retry after review');
+    expect(errorOverlay()).toBeNull();
+  },
+);
 
 it('S3 S4 uses a host-owned trigger for a tool overlay', async () => {
   function Host() {
@@ -136,7 +207,7 @@ it('S3 S4 uses a host-owned trigger for a tool overlay', async () => {
         >
           <Text>Show error details</Text>
         </Pressable>
-        <Modal visible={open}>
+        <Modal visible={open} testID="error-overlay">
           <Text>Overlay error details</Text>
           <Pressable
             accessibilityRole="button"
@@ -158,11 +229,7 @@ it('S3 S4 uses a host-owned trigger for a tool overlay', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Show error details' }));
   expect(screen.getByText('Overlay error details')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Close error details' }));
-  expect(screen.queryByText('Overlay error details')).toBeNull();
-
-  const readme = readFileSync(join(__dirname, '../README.md'), 'utf8');
-  expect(readme).toContain('host-driven transitions');
-  expect(readme).toContain('host-owned trigger');
+  await expectErrorOverlayClosed();
 });
 
 it('S4 preserves the output of a one-shot iterator across disclosure activation', async () => {

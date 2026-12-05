@@ -548,3 +548,30 @@ it('S31: an application open delivers entry focus when the menu is revealed', as
   expect(visited).toHaveBeenCalledOnce();
   expect(opened).toHaveBeenCalledOnce();
 });
+
+it.each(['ltr', 'rtl'])(
+  'S13 keeps an inline stack against its opener as the layout moves in %s',
+  async (direction) => {
+    const host = mount();
+    host.setAttribute('position', 'static');
+    fixture.dir = direction;
+    host.style.marginBlockStart = '180px';
+    host.style.marginInlineStart = '200px';
+    await create.click();
+    const opener = close.element();
+    const item = control(0);
+    const logicalEnd = (rect: DOMRect) => (direction === 'rtl' ? rect.left : rect.right);
+    const aligned = () => {
+      const trigger = opener.getBoundingClientRect();
+      const stack = item.getBoundingClientRect();
+      return stack.bottom <= trigger.top && Math.abs(logicalEnd(stack) - logicalEnd(trigger)) < 1;
+    };
+
+    await expect.poll(aligned).toBe(true);
+    const oldTop = opener.getBoundingClientRect().top;
+    host.style.marginBlockStart = '250px';
+    host.style.marginInlineStart = '260px';
+    await expect.poll(() => opener.getBoundingClientRect().top).toBeGreaterThan(oldTop);
+    await expect.poll(aligned).toBe(true);
+  },
+);

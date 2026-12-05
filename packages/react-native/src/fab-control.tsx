@@ -25,6 +25,7 @@ interface FabControlProps {
   expanded?: boolean;
   disabled?: boolean;
   outline?: string;
+  endInset?: number | undefined;
   paintOverride?: ComponentProps<typeof CompositeAction>['paint'] | undefined;
   controlRef?: Ref<OverlayFocusTarget> | undefined;
 }
@@ -42,6 +43,7 @@ export function FabControl({
   expanded,
   disabled,
   outline,
+  endInset,
   paintOverride,
   controlRef,
 }: FabControlProps) {
@@ -54,6 +56,7 @@ export function FabControl({
   const hideCaption = caption !== undefined && label === '';
   const style = {
     alignSelf: expanded ? 'flex-end' : 'flex-start',
+    marginEnd: endInset,
     minWidth: face,
     minHeight: face,
     paddingStart: extended

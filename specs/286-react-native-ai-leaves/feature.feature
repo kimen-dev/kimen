@@ -44,3 +44,10 @@ Feature: Native AI views use application-owned capabilities
     Given a native copy control with a textless caption and a clipboard writer
     When the reader activates the default-named Copy action
     Then the writer receives the exact value once
+
+  # S8
+  Scenario: Closing a details window preserves the disclosure draft
+    Given a native disclosure with a draft and an open details window
+    When the reader closes the details window
+    Then the details window is dismissed and the disclosure is collapsed
+    And the draft is available when the disclosure is reopened

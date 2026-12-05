@@ -16,7 +16,7 @@
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8 | |
 | Keyboard path | | Reuses the web activation and traversal scenarios with the platform adaptations below. |
 | Assistive-tech outcome | S3, S6, S7 | |
 | Form participation | | These views do not collect form values. |
@@ -71,6 +71,13 @@ Feature: Native AI views use application-owned capabilities
     Given a native copy control with a textless caption and a clipboard writer
     When the reader activates the default-named Copy action
     Then the writer receives the exact value once
+
+  # S8
+  Scenario: Closing a details window preserves the disclosure draft
+    Given a native disclosure with a draft and an open details window
+    When the reader closes the details window
+    Then the details window is dismissed and the disclosure is collapsed
+    And the draft is available when the disclosure is reopened
 ```
 
 ## Native applicability
@@ -80,12 +87,17 @@ this lot render inline. Their summaries stay mounted while content opens or
 closes. Screen-reader output, hardware focus and 200% layout need device
 verification.
 
-Collapsed disclosure bodies stay mounted and hidden to preserve child state.
-A host-authored `Modal` inside a disclosure opens a separate native window.
-The host gates its `visible` prop with the committed `open` from `onKiToggle`
-where available, or drives both props from its own state for host-driven
-transitions. Tool call summaries toggle the inline body. A separate
-host-owned trigger controls the overlay.
+Collapsed bodies stay mounted and hidden, preserving their inline state.
+A React Native modal window follows its owner's `visible` prop. A collapse
+leaves an independently owned window open until its owner dismisses it. Supply
+a Close action inside the window and handle Android Back through
+`onRequestClose`. The app can use the same close handler to collapse the
+disclosure and can gate window visibility on the disclosure's open state.
+[React Native Modal API](https://reactnative.dev/docs/modal)
+
+| Native S-ID | Applicability | Native outcome |
+| --- | --- | --- |
+| S7 | Adapted | The window owner dismisses the modal through its Close action or Android Back. A host that owns both states can collapse the disclosure from that handler. The mounted body keeps its draft. |
 
 ### ki-copy-button
 
@@ -169,8 +181,8 @@ host-owned trigger controls the overlay.
 | --- | --- | --- |
 | S1 | Applies | The title, tool id, Done status and 1.2-second duration identify the call. |
 | S2 | Applies | The call is expanded and its error message is visible. |
-| S3 | Adapted | The call stays collapsed and the Failed status is visible. If an error payload supplies a separate native window, the host gates it with its controlled open state. |
-| S4 | Adapted | Platform activation toggles the same focusable summary. The body stays mounted while collapsed, and one-shot payloads survive retries after initial suspension. Distinct authored iterables keep separate payloads even when they return the same cursor. The host supplies a separate trigger for a tool call's overlay. |
+| S3 | Adapted | Failed remains visible and the inline body is hidden. An independent native window stays open until its owner dismisses it. |
+| S4 | Adapted | The focusable summary expands and collapses the mounted body. The modal owner closes an independent window using its Close action or Android Back. Drafts survive collapse. One-shot payloads survive disclosure changes and retries after initial suspension. |
 | S5 | Applies | Assistive technology can read "run_tests", "Running" and the expanded state. |
 | S6 | Adapted | The host callback carries one status transition for the application log. |
 | S7 | Adapted | The host supplies the retry action directly. The caller still owns status. |

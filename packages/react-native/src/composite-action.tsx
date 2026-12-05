@@ -39,8 +39,8 @@ interface CompositeActionProps
 
 /**
  * A native action surface with a two-ink focus ring and a token-backed pointer press indicator.
- * RN 0.88 sends hardware Space and Enter through Pressability's non-pointer click path.
- * This path activates directly. The focus ring and action result provide the visible feedback.
+ * Pressability's non-pointer click activates directly. The focus ring and action result
+ * provide feedback when the host supplies activation without a press lifecycle.
  */
 export function CompositeAction({
   label,

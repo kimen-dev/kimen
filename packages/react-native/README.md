@@ -194,15 +194,19 @@ on panel triggers, and Android offers named actions to open and close the
 panel. Suggestions and sources follow platform reading order. Clipboard
 controls report `onKiCopyError` when the writer is absent, throws, or rejects.
 
-Collapsed disclosure bodies stay mounted to preserve child state. A React Native
-`Modal` inside a body opens a separate window whose visibility the app owns.
-For host-driven transitions, pass the same host state to the disclosure's
-`open` prop and to `<Modal visible={open}>`. Components that emit
-`onKiToggle` also let the host follow summary activation.
-`KiToolCall` summary activation updates its inline disclosure and calls
-`onKiToolToggle` with `{ open }`. Initialization, changes to the `open` prop,
-and automatic expansion on failure are silent. Use a host-owned trigger and
-visibility state when the overlay has its own action.
+Disclosure bodies stay mounted and hidden on collapse, preserving inline
+drafts. A nested React Native `Modal` follows its owner's `visible` prop.
+Collapsing the disclosure leaves a window with independent visibility open
+until its owner dismisses it. Put a Close action inside the window and handle
+Android Back through `onRequestClose`. Both paths should set `visible` to
+`false`. [React Native Modal API](https://reactnative.dev/docs/modal)
+
+When the app owns both states, gate the window's visibility on the
+disclosure's `open` state and use the window's close handler to collapse the
+disclosure as well. Update `open` from `onKiToolToggle` in `KiToolCall` or
+`onKiToggle` in `KiReasoning` when the summary sends `{ open }`.
+Initialization, changes to the `open` prop, and automatic expansion on
+failure are silent.
 
 See [spec 286](../../specs/286-react-native-ai-leaves/spec.md) for native behavior
 and the inherited web scenarios.

@@ -38,6 +38,7 @@ type ItemKey = string | number;
 
 interface MeasuredItem {
   readonly width: number;
+  readonly text: string;
   readonly control:
     | {
         readonly checked: boolean | undefined;
@@ -56,9 +57,9 @@ function staticName(props: ActionProps | undefined): string | undefined {
   const label = props?.label?.trim();
   if (label) return label;
   const content = props?.children;
-  return typeof content === 'string' || typeof content === 'number'
-    ? String(content).trim()
-    : undefined;
+  if (typeof content !== 'string' && typeof content !== 'number') return undefined;
+  const plain = String(content).trim();
+  return plain === '' ? undefined : plain;
 }
 
 function ToolbarItem({
@@ -79,12 +80,14 @@ function ToolbarItem({
   const { tokens } = useComponentTheme();
   const activation = useRef<(() => void) | null>(null);
   const [width, setWidth] = useState<number>();
+  const [text, setText] = useState('');
   // Null means that no decorated control has committed for this item.
   const [checked, setChecked] = useState<boolean | null | undefined>(null);
   useLayoutEffect(() => {
     if (width === undefined) return;
     return report(itemKey, {
       width,
+      text,
       control:
         checked !== null
           ? {
@@ -95,7 +98,7 @@ function ToolbarItem({
             }
           : undefined,
     });
-  }, [itemKey, report, width, checked]);
+  }, [itemKey, report, width, text, checked]);
 
   return (
     <View
@@ -120,6 +123,17 @@ function ToolbarItem({
         value={
           actionProps
             ? {
+                onTextLayout: staticName(actionProps)
+                  ? undefined
+                  : ({ nativeEvent: { lines } }) => {
+                      setText(
+                        lines
+                          .map((line) => line.text)
+                          .join('')
+                          .replaceAll(/\s+/gu, ' ')
+                          .trim(),
+                      );
+                    },
                 decorate: (control, state) => (
                   <ToolbarControl
                     control={control}
@@ -224,7 +238,7 @@ export function KiToolbar(props: KiToolbarProps) {
     const measured = items.get(key);
     const actionProps =
       typeof run !== 'string' && isToolbarAction(run.node) ? run.node.props : undefined;
-    const name = staticName(actionProps);
+    const name = staticName(actionProps) ?? measured?.text;
     // Read the authored name in the same render that supplies the keyed control's new activation.
     const action = measured?.control && name ? { ...measured.control, name } : undefined;
     return { key, run, actionProps, width: measured?.width, action };

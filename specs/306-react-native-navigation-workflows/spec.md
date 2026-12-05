@@ -2,7 +2,7 @@
 
 ## Behavior
 
-The toolbar groups authored actions and uses the native menu for actions named by an explicit label or string or number children. Composed names stay on the original control in the horizontally scrollable toolbar. The wizard keeps each step's fields mounted and collects portable values from every step when finishing. The user menu combines the native avatar and menu.
+The toolbar groups authored actions. More actions uses the explicit name or the text rendered by each action. The wizard keeps each step's fields mounted and collects portable values from every step when finishing. The user menu combines the native avatar and menu.
 
 ## Gherkin
 
@@ -14,8 +14,8 @@ Feature: Native navigation workflows
   Scenario: A narrow toolbar keeps actions available by name
     Given a native toolbar with statically named actions and actions named by composed content
     When the available width shrinks
-    Then trailing actions with static names are available in More actions in their original order
-    And actions named by composed content remain reachable by scrolling the toolbar horizontally
+    Then trailing named actions are available in More actions in their original order
+    And activating a menu entry runs the corresponding toolbar action
 
   # S2
   Scenario: Account dismissal restores screen-reader focus
@@ -49,7 +49,7 @@ Feature: Native navigation workflows
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S5 | Statically named actions can go into overflow. Composed names stay on horizontally scrollable controls. |
+| Core behavior | S1, S5 | Trailing named actions, including actions named by composed content, go into overflow. |
 | Keyboard path | S2, S4 | Native dismissal and restoration supplement platform traversal. |
 | Assistive-tech outcome | S2, S3, S4 | The native menu restores focus and the wizard describes progress. |
 | Form participation | | The 218 matrix covers validation and aggregate submission. |
@@ -65,6 +65,10 @@ The toolbar uses the toolbar surface tokens with the native menu palette for ove
 
 ## Native applicability
 
+| Native S-ID | Applicability | Native evidence |
+| --- | --- | --- |
+| S1 | Applies | A composed button label appears in More actions when it no longer fits. Activating the row runs the current action. |
+
 ### ki-toolbar
 
 | Web S-ID | Applicability | Native evidence or reason |
@@ -72,7 +76,7 @@ The toolbar uses the toolbar surface tokens with the native menu palette for ove
 | S1 | Applies | Actions sit on a rounded native surface. |
 | S2 | Adapted | The host places the docked bar at the bottom. The bar uses bottom and inline insets and horizontal layout. |
 | S3 | Applies | The floating FAB is a sibling of the toolbar action group. |
-| S4 | Adapted | The host supplies vertical scroll offsets. The toolbar hides while scrolling down unless an action has focus. Horizontal scrolling reaches actions named by composed content. Only actions with an explicit label or string or number children can go into More actions. More actions exposes named Android disclosure actions for the current menu state. |
+| S4 | Adapted | The host supplies vertical scroll offsets. The toolbar hides while scrolling down unless an action has focus. More actions exposes named Android disclosure actions for the current menu state. |
 | S5 | Adapted | An upward host scroll restores the toolbar. |
 | S6 | Adapted | Each enabled action is independently reachable in reading order. Directional traversal belongs to the platform. |
 | S7 | Adapted | A vertical stack keeps each action independently reachable through platform traversal. |

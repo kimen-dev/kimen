@@ -643,3 +643,19 @@ it('S20 opens a static row when failure makes Retry its only action', async () =
   );
   expect(toggled).not.toHaveBeenCalled();
 });
+
+it('S3 S4 removes the authored body action from keyboard traversal on collapse', async () => {
+  const host = await mount(
+    'name="deploy_preview" status="failed" open',
+    '<button slot="error" type="button">Inspect error</button>',
+  );
+  const errorAction = page.getByRole('button', { name: 'Inspect error' });
+  await expect.element(errorAction).toBeVisible();
+
+  part(host, 'summary').focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(() => disclosure().open).toBe(false);
+  await expect.element(errorAction).not.toBeVisible();
+  await userEvent.tab();
+  expect(document.activeElement).not.toBe(host.querySelector('button[slot="error"]'));
+});

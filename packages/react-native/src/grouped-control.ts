@@ -4,6 +4,7 @@ import type {
   AccessibilityRole,
   AccessibilityState,
   PressableProps,
+  TextProps,
   ViewProps,
   ViewStyle,
 } from 'react-native';
@@ -32,6 +33,7 @@ interface ControlState {
 }
 
 export interface GroupedPresentation {
+  readonly onTextLayout?: TextProps['onTextLayout'];
   readonly decorate?: (control: ReactElement<PressableProps>, state: ControlState) => ReactElement;
   readonly host?: Pick<
     ViewProps,
