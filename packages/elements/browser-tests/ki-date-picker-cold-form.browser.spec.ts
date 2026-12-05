@@ -38,7 +38,9 @@ it('S6 S8 S11 S12 S13 queues calendar keys while keeping the editor and form rea
     const dialog = page.getByRole('dialog', { name: 'Choose date' });
     await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
     await expect.element(dialog).toHaveAttribute('aria-busy', 'true');
-    await expect.element(dialog).toHaveFocus();
+    // The document retargets focus to the host. The popup must own it inside
+    // the shadow root so the queued keys reach the calendar.
+    await expect.poll(() => dialog.query()?.matches(':focus')).toBe(true);
     expect(dialog.getByRole('grid').query()).toBeNull();
     await userEvent.keyboard('{Home}{Enter}');
     expect(new FormData(form).get('departure')).toBe('2026-11-12');
