@@ -87,7 +87,8 @@ export function createComponent<
             node.removeEventListener(event, listener);
             listeners.current.delete(event);
           }
-        } else {
+        } else if (key !== 'value' || !Object.hasOwn(old, key) || !Object.is(value, old[key])) {
+          // A stable value prop leaves the element's current value in place.
           properties[key] = value;
           if (value == null && key in HTMLElement.prototype) node.removeAttribute(key);
         }

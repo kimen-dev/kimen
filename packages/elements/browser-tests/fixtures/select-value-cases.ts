@@ -104,6 +104,44 @@ export const selectValueCases: readonly SelectCase[] = [
     steps: [],
   },
   {
+    name: 'S1 S34 keeps the selected empty duplicate through equal property and attribute writes',
+    start: [all, { id: 'everywhere', label: 'Everywhere', value: '' }],
+    initialValue: '',
+    expected: selected('all', ''),
+    steps: [
+      {
+        operation: { kind: 'choose', id: 'everywhere' },
+        expected: selected('everywhere', ''),
+        commit: '',
+      },
+      { operation: { kind: 'request', value: '' }, expected: selected('everywhere', '') },
+      { operation: { kind: 'attribute', value: '' }, expected: selected('everywhere', '') },
+    ],
+  },
+  {
+    name: 'S1 S25 retains a chosen duplicate when a matching host value is supplied',
+    start: [france, { id: 'other', label: 'France by train', value: 'fr' }],
+    expected: empty,
+    steps: [
+      {
+        operation: { kind: 'choose', id: 'other' },
+        expected: selected('other', 'fr'),
+        commit: 'fr',
+      },
+      { operation: { kind: 'request', value: 'fr' }, expected: selected('other', 'fr') },
+      { operation: { kind: 'attribute', value: 'fr' }, expected: selected('other', 'fr') },
+      {
+        operation: {
+          kind: 'replace',
+          options: [{ id: 'replacement', label: 'France by car', value: 'fr' }],
+          request: 'fr',
+        },
+        expected: selected('replacement', 'fr'),
+        nativeExpected: empty,
+      },
+    ],
+  },
+  {
     name: 'S34 keeps a property request for an empty option that arrives later',
     start: [],
     expected: empty,
@@ -382,6 +420,21 @@ export const selectValueCases: readonly SelectCase[] = [
     start: [all],
     expected: empty,
     steps: [{ operation: { kind: 'reset' }, expected: selected('all', '') }],
+    webOnly: 'form reset',
+  },
+  {
+    name: 'S15 S34 restores the first empty option on reset after a duplicate was chosen',
+    start: [all, { id: 'everywhere', label: 'Everywhere', value: '' }],
+    initialValue: '',
+    expected: selected('all', ''),
+    steps: [
+      {
+        operation: { kind: 'choose', id: 'everywhere' },
+        expected: selected('everywhere', ''),
+        commit: '',
+      },
+      { operation: { kind: 'reset' }, expected: selected('all', '') },
+    ],
     webOnly: 'form reset',
   },
   {

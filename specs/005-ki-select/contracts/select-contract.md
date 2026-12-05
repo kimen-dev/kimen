@@ -72,6 +72,10 @@ select follows the host value if the selected option's effective value changes.
 Removing the selected option clears the selection and pending request, including
 when a duplicate remains.
 
+An assignment equal to the selected option's effective value preserves its
+identity. This includes duplicate empty values. The React wrapper writes its
+`value` prop on mount and when the prop changes between renders.
+
 An explicit `value=""` attribute or an empty property write selects the
 first empty-valued option once it is available, even when the live property
 already reads `""`. The attribute establishes

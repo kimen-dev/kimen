@@ -227,7 +227,10 @@ it.each([false, true])(
       if (!property) throw new Error('missing property fixture');
       property.value = 'fr';
       renderSelects(KiSelect, false);
-      expect(property.value).toBe('');
+      renderSelects(KiSelect, true);
+      await expect.poll(() => labels(form)[0]).toBe('France');
+      expect(new FormData(form).get('property')).toBe('fr');
+      renderSelects(KiSelect, true, false);
       renderSelects(KiSelect, true);
     }
     await expect.poll(() => labels(form)).toEqual(['All', placeholder, 'All']);
@@ -253,10 +256,67 @@ it.each([false, true])(
     property?.setAttribute('value', 'fr');
     await expect.poll(() => labels(form)[0]).toBe('France');
     renderSelects(KiSelect, true);
-    await expect.poll(() => labels(form)[0]).toBe('All');
+    await expect.poll(() => labels(form)[0]).toBe('France');
     expect(property?.getAttribute('value')).toBe('fr');
     form.reset();
     await expect.poll(() => labels(form)[0]).toBe('France');
     expect(changed).not.toHaveBeenCalled();
   },
 );
+
+it(`S1 S34 keeps a chosen empty duplicate through an unrelated React ${version} rerender`, async () => {
+  expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  const { KiSelect } = await import('../src/ki-select');
+  const fieldForm = document.createElement('form');
+  document.body.append(fieldForm);
+  form = fieldForm;
+  root = createRoot(fieldForm);
+  const render = (label: string, value: string) => {
+    flushSync(() =>
+      root?.render(
+        <KiSelect label={label} name="country" value={value}>
+          {options}
+          <KiOption key="everywhere" value="">
+            Everywhere
+          </KiOption>
+        </KiSelect>,
+      ),
+    );
+  };
+  render('Country', '');
+  await expect.poll(() => labels(fieldForm)).toEqual(['All']);
+  const field = fieldForm.querySelector<SelectElement>('ki-select');
+  const trigger = field?.shadowRoot?.querySelector<HTMLButtonElement>('[part="trigger"]');
+  const row = () => field?.shadowRoot?.querySelectorAll<HTMLElement>('[role="option"]')[2];
+  if (!trigger || !field) throw new Error('missing duplicate-value fixture');
+  trigger.click();
+  await expect.poll(() => trigger.getAttribute('aria-expanded')).toBe('true');
+  row()?.click();
+  await expect.poll(() => labels(fieldForm)).toEqual(['Everywhere']);
+
+  const input = vi.fn();
+  const change = vi.fn();
+  field.addEventListener('input', input);
+  field.addEventListener('change', change);
+  const write = vi.spyOn(field, 'value', 'set');
+  try {
+    render('Destination', '');
+    await expect
+      .poll(() => field.shadowRoot?.querySelector('[part="label"]')?.textContent.trim())
+      .toBe('Destination');
+    expect(write).not.toHaveBeenCalled();
+    expect(labels(fieldForm)).toEqual(['Everywhere']);
+    expect(row()?.getAttribute('aria-selected')).toBe('true');
+    expect(new FormData(fieldForm).get('country')).toBe('');
+
+    render('Destination', 'fr');
+    expect(write).toHaveBeenCalledWith('fr');
+    await expect.poll(() => labels(fieldForm)).toEqual(['France']);
+    expect(new FormData(fieldForm).get('country')).toBe('fr');
+    expect(input).not.toHaveBeenCalled();
+    expect(change).not.toHaveBeenCalled();
+  } finally {
+    write.mockRestore();
+  }
+});

@@ -65,7 +65,7 @@ describe.each(['web', 'native'] as const)('Select value model on %s', (platform)
           if (value === controlled) return;
           controlled = value;
         }
-        state = selectRequest(value, state);
+        state = selectRequest(value, state, roster());
       }
       check(expected);
       for (const step of steps) {

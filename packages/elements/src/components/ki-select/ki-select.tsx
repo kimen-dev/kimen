@@ -363,6 +363,7 @@ export class KiSelect {
     if (!this.internals || this.projecting) return;
     if (!this.listboxElement) this.requestValue(next);
     else if (next === '' && next === previous) this.valueChanged(next);
+    else if (next === previous) this.requestValue(next);
   }
 
   @AttrDeserialize('value')
@@ -410,6 +411,7 @@ export class KiSelect {
     this.customErrorWithdrawn = true;
     this.userInvalid = false;
     const declaredValue = this.host.getAttribute('value');
+    this.selection = undefined;
     this.requestValue(declaredValue ?? '');
     if (declaredValue === null) this.selection = selectRequest(undefined, this.selection);
   }
@@ -509,10 +511,11 @@ export class KiSelect {
     this.close();
   };
 
-  private reconcileRoster(): void {
+  private reconcileRoster(request?: string | null): void {
     const slot = this.host.shadowRoot?.querySelector('slot');
     if (!slot) {
       // Nothing rendered yet: there are no options to read.
+      if (request !== undefined) this.selection = selectRequest(request, this.selection);
       return;
     }
     const assigned = slot.assignedElements({ flatten: true });
@@ -548,7 +551,12 @@ export class KiSelect {
       };
     });
 
-    this.syncSelection();
+    const state =
+      request === undefined ? this.selection : selectRequest(request, this.selection, this.roster);
+    const resolved = reconcileSelection(this.roster, state);
+    this.selection = resolved.state;
+    this.projectValue(selectFormValue(resolved.option) ?? '');
+    this.syncValidity();
 
     if (this.navigating) {
       const activeIndex = this.roster.findIndex(
@@ -561,15 +569,8 @@ export class KiSelect {
   }
 
   private requestValue(value: string | null | undefined): void {
-    this.selection = selectRequest(value, this.selection);
-    if (this.listboxElement) this.reconcileRoster();
-  }
-
-  private syncSelection(): void {
-    const resolved = reconcileSelection(this.roster, this.selection);
-    this.selection = resolved.state;
-    this.projectValue(selectFormValue(resolved.option) ?? '');
-    this.syncValidity();
+    if (this.listboxElement) this.reconcileRoster(value ?? null);
+    else this.selection = selectRequest(value, this.selection);
   }
 
   private projectValue(value: string): void {
