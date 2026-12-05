@@ -45,7 +45,7 @@ interface HistoryOptionsProps {
 
 function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptionsProps) {
   const { tokens } = useComponentTheme();
-  const [focused, setFocused] = useState(false);
+  const focus = useFocusOutline();
   const target = tokens['ki-layout-touch-target'];
   return (
     <SimpleActionMenu
@@ -55,12 +55,7 @@ function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptio
           accessibilityLabel={name}
           focusable
           onAccessibilityTap={() => undefined}
-          onFocus={() => {
-            setFocused(true);
-          }}
-          onBlur={() => {
-            setFocused(false);
-          }}
+          {...focus.events}
           style={({ pressed }) => ({
             minWidth: target,
             minHeight: target,
@@ -68,7 +63,8 @@ function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptio
             justifyContent: 'center',
             borderRadius: tokens['ki-control-radius-item'],
             borderWidth: tokens['ki-focus-ring-width'],
-            borderColor: focused || pressed ? ink : tokens['ki-surface-transparent'],
+            borderColor: pressed ? ink : tokens['ki-surface-transparent'],
+            ...focus.outline,
           })}
         >
           <DecorativeGlyph

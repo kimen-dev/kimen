@@ -363,3 +363,15 @@ it('S9 includes metadata in the native name independently of VoiceOver hints', a
   expect(action('Release notes, 4 Dec · Ada, current page')).toBeOnTheScreen();
   expect(action('Release notes, 2 Dec · Sam')).toBeOnTheScreen();
 });
+
+it('S5 paints and clears the shared keyboard focus ring on history options', async () => {
+  const ring = '#226699';
+  await renderNavigation(<KiConversationList items={items} />, groups, {
+    tokens: { 'ki-focus-ring-color': ring },
+  });
+  const opener = action('Options for Release notes');
+  await fireEvent(opener, 'focus');
+  expect(opener).toHaveStyle({ outlineColor: ring });
+  await fireEvent(opener, 'blur');
+  expect(opener).not.toHaveStyle({ outlineColor: ring });
+});
