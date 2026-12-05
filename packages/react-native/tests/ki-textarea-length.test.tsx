@@ -339,6 +339,40 @@ it('S9 does not split a shared surrogate when native selection is unavailable', 
   expect(onInput).toHaveBeenCalledWith({ value: 'A12Z' });
 });
 
+it.each([false, true])(
+  'S9 S10 anchors paste after a host write (caret moved: %s)',
+  async (move) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const onInput = jest.fn();
+    const textarea = (value: string) => (
+      <KiTextarea
+        label="Notes"
+        value={value}
+        maxlength={5}
+        maxlengthMode="hard"
+        onInput={onInput}
+      />
+    );
+    const view = await renderFields(textarea('CDCD'), [tokens]);
+    const editor = () => screen.getByLabelText('Notes');
+    const start = { start: 0, end: 0 };
+    await fireEvent(editor(), 'focus');
+    await fireEvent(editor(), 'selectionChange', { nativeEvent: { selection: start } });
+    await view.rerender(fields(textarea('ABAB'), [tokens]));
+    if (move) {
+      await fireEvent(editor(), 'selectionChange', { nativeEvent: { selection: start } });
+    }
+    const selection = (editor().props.selection as typeof start | undefined) ?? start;
+    const offset = selection.start;
+    await fireEvent.changeText(editor(), 'ABAB'.slice(0, offset) + 'ABX' + 'ABAB'.slice(offset));
+
+    const fitted = move ? 'AABAB' : 'ABABA';
+    expect(editor()).toHaveProp('value', fitted);
+    expect(onInput.mock.calls).toEqual([[{ value: fitted }]]);
+    expect(editor()).not.toHaveProp('selection', { start: 4, end: 4 });
+  },
+);
+
 it('S4 exposes help and announces when a native edit reaches the limit', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const speak = announce();
