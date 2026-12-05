@@ -516,8 +516,8 @@ export const ssrTableVariants = defineBrowserCommand(
 );
 
 export const ssrOpenDialog = defineBrowserCommand(
-  async ({ page }, mode: 'disabled' | 'delayed', name = 'dialog') =>
-    withSsrFixture(page, mode, name, async ({ fixture, errors, release }) => {
+  async ({ page }, mode: 'disabled' | 'delayed', name?: string) =>
+    withSsrFixture(page, mode, name ?? 'dialog', async ({ fixture, errors, release }) => {
       await fixture.getByRole('heading', { name: 'Confirm' }).waitFor({ state: 'visible' });
       await fixture.getByText('Review changes').waitFor({ state: 'visible' });
       const footerLink = fixture.getByRole('link', { name: 'Help' });
