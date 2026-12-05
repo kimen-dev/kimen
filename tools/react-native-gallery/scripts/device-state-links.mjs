@@ -21,7 +21,7 @@ export const matrixStateLinks = {
   },
   'ki-carousel': rows('123-ki-carousel', [19], 'state-1'),
   'ki-carousel-item': rows('123-ki-carousel', [19], 'state-1'),
-  'ki-chart': rows('180-ki-chart', [9], 'state-9'),
+  'ki-chart': rows('180-ki-chart', [9], 'state-9', 'state-1'),
   'ki-checkbox-group': {
     ...rows('077-ki-checkbox-group', [2, 3], 'state-1'),
     ...rows('077-ki-checkbox-group', [9], 'state-3'),

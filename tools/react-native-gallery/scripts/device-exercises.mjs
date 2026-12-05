@@ -153,6 +153,12 @@ const exercises = {
     'state-1': [press(button('Next slide')), visible(label('Slide position, 2 of 2'))],
   },
   'ki-chart': {
+    'state-1': [
+      press(button('View data')),
+      visible(button('Visits, value 100, Share 100%')),
+      visible(button('Activated, value 40, Share 40%, Continue 40%, Drop-off 60%')),
+      visible(button('Retained, value 25, Share 25%, Continue 63%, Drop-off 38%')),
+    ],
     'state-9': [
       press(button('View data')),
       visible(label('Runs by weekday')),

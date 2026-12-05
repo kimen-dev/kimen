@@ -1,7 +1,7 @@
 // @spec:295-react-native-expo-gallery
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Dimensions, Platform } from 'react-native';
+import { Dimensions, I18nManager, Platform } from 'react-native';
 import type * as ReactNative from 'react-native';
 import { mockScreenReaderTarget } from '../../../packages/react-native/tests/screen-reader-support';
 import { Gallery } from '../src/Gallery';
@@ -242,3 +242,24 @@ it.each([
     expect(screen.getByText(`Activated ${command}`)).toBeVisible();
   },
 );
+
+it('S4 measures the chart at its narrow RTL layout and reads the authored data', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  await checklist('ki-chart');
+  const links = screen.getAllByRole('button', { name: /^180-ki-chart S9\. Open/u });
+  expect(links).toHaveLength(2);
+  await fireEvent.press(screen.getByRole('button', { name: '180-ki-chart S9. Open State 9' }));
+  const example = screen.getByTestId('example:ki-chart');
+  await layoutOverlay(example);
+
+  const [canvas] = example.queryAll(({ props }) => props['vbWidth'] != null);
+  expect(canvas?.props['vbWidth']).toBe(260);
+  const matrices = example.queryAll(
+    ({ type, props }) =>
+      type === 'RNSVGGroup' && Array.isArray(props['matrix']) && props['matrix'][1] === 1,
+  );
+  expect(matrices.length).toBeGreaterThan(0);
+  expect(matrices.every(({ props }) => props['matrix'][2] === 1)).toBe(true);
+  await fireEvent.press(screen.getByRole('button', { name: 'View data' }));
+  expect(screen.getByRole('button', { name: 'Thu, Platform 2,104' })).toBeVisible();
+});
