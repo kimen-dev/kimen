@@ -50,20 +50,30 @@ export function useContentFocus() {
   return { focused: android && focused, focusEvents };
 }
 
-export function useFocusOutline(disabled = false) {
+type FocusTokens = Pick<
+  ReturnType<typeof useThemeContext>['value']['tokens'],
+  'ki-focus-ring-color' | 'ki-focus-ring-width' | 'ki-focus-ring-offset'
+>;
+
+export function focusOutline(tokens: FocusTokens, focused: boolean): ViewStyle | undefined {
+  return focused
+    ? {
+        outlineColor: tokens['ki-focus-ring-color'],
+        outlineWidth: tokens['ki-focus-ring-width'],
+        outlineOffset: tokens['ki-focus-ring-offset'],
+      }
+    : undefined;
+}
+
+export function useFocusOutline() {
   const { tokens } = useThemeContext().value;
   const [focused, setFocused] = useState(false);
   return {
-    onFocus: () => { setFocused(!disabled); },
-    onBlur: () => { setFocused(false); },
-    outline:
-      focused && !disabled
-        ? {
-            outlineColor: tokens['ki-focus-ring-color'],
-            outlineWidth: tokens['ki-focus-ring-width'],
-            outlineOffset: tokens['ki-focus-ring-offset'],
-          }
-        : undefined,
+    events: {
+      onFocus: () => { setFocused(true); },
+      onBlur: () => { setFocused(false); },
+    },
+    outline: focusOutline(tokens, focused),
   };
 }
 

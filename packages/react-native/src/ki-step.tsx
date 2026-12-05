@@ -181,8 +181,7 @@ export function KiStep(props: KiStepProps): ReactElement {
             accessibilityLabel={accessibleName}
             accessibilityHint={description}
             focusable
-            onFocus={focus.onFocus}
-            onBlur={focus.onBlur}
+            {...focus.events}
             onAccessibilityTap={activate}
             onPress={activate}
             style={{

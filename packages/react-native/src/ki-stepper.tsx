@@ -73,8 +73,7 @@ export function KiStepper(props: KiStepperProps): ReactElement {
             accessibilityState={{ expanded }}
             accessibilityValue={progress}
             focusable
-            onFocus={focus.onFocus}
-            onBlur={focus.onBlur}
+            {...focus.events}
             {...disclosureActions(expanded, false, setExpanded)}
             onAccessibilityTap={activate}
             onPress={activate}

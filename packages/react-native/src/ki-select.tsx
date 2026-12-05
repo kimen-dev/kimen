@@ -278,8 +278,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
             <TextInput
               accessibilityLabel={name}
               value={typed}
-              onFocus={typeaheadFocus.onFocus}
-              onBlur={typeaheadFocus.onBlur}
+              {...typeaheadFocus.events}
               onChangeText={(text) => {
                 if (!presentation.active()) return;
                 if (text === '') {

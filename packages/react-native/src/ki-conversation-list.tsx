@@ -248,8 +248,7 @@ export function KiConversationList(props: KiConversationListProps) {
           placeholder={searchLabel}
           value={query}
           onChangeText={setQuery}
-          onFocus={searchFocus.onFocus}
-          onBlur={searchFocus.onBlur}
+          {...searchFocus.events}
           style={{ ...field, flex: undefined, ...searchFocus.outline }}
         />
       )}
