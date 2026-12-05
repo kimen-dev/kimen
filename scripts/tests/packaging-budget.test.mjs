@@ -466,22 +466,28 @@ test('a composite takes its largest reviewed marginal ceiling without changing o
   );
 });
 
-const deferredWeekDataStartup = new Set(['ki-form', 'ki-wizard']);
+const approvedStartupCaps = new Map([
+  ['ki-form', [35_655, 42_033]],
+  ['ki-wizard', [36_361, 42_727]],
+]);
 
-for (const tag of ['ki-calendar', 'ki-select', ...deferredWeekDataStartup]) {
+for (const tag of ['ki-calendar', 'ki-select', ...approvedStartupCaps.keys()]) {
   test(`${tag} production bundles fit their approved Brotli caps`, async (t) => {
     const results = await runSizeLimit({ workspaceRoot, onlyTag: tag, reportSizes: true });
     assert.equal(results.length, 2);
+    const approved = approvedStartupCaps.get(tag);
+    if (approved) {
+      assert.deepEqual(
+        results.map(({ sizeLimit }) => sizeLimit),
+        approved,
+      );
+    }
     for (const { name, size, sizeLimit } of results) {
       assert.ok(Number.isSafeInteger(size) && size > 0, `${name} must return measured bytes`);
       assert.ok(Number.isSafeInteger(sizeLimit), `${name} must have an approved cap`);
       const headroom = sizeLimit - size;
       t.diagnostic(`${name}: ${size} / ${sizeLimit} B Brotli (${headroom} B headroom)`);
       assert.ok(headroom >= 0, `${name} exceeds its cap by ${-headroom} B`);
-      if (deferredWeekDataStartup.has(tag)) {
-        // Allow small compressor differences across the supported build hosts.
-        assert.ok(headroom <= 128, `${name} must keep the subdivision table outside startup`);
-      }
     }
   });
 }

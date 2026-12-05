@@ -46,7 +46,8 @@ export const packageContentRules = Object.freeze({
     // The 0.6.0 batch measures +58,259 B packed and +618,552 B unpacked.
     // The subdivision retry module and its source map add 33,039 B unpacked.
     // The full package measures 13,154,092 B unpacked. Allow 64 B above it.
-    budget: Object.freeze({ packed: 2_958_682, unpacked: 12_901_850 + 252_306 }),
+    // The fallback and form fixes unpack to 13,154,461 B. Allow 64 B above it.
+    budget: Object.freeze({ packed: 2_958_682, unpacked: 12_901_850 + 252_306 + 369 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
