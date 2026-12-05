@@ -82,3 +82,10 @@ Feature: Native overlay primitives
     When a bottom drawer opens before the system measurement is ready
     Then it keeps conservative clearance through the first zero layout report
     And it applies nonzero system padding or a confirmed zero measurement
+
+  # S13
+  Scenario: An open Android modal keeps its window when host insets change
+    Given a focused edited input in an open Android drawer
+    When the application changes its inset snapshot
+    Then the modal keeps its initial window mode
+    And the content updates its clearance without losing the input draft or focus

@@ -1,12 +1,12 @@
 import { isOutsideRect } from '#kimen-shared/ki-dialog-backdrop';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode, Ref, RefObject } from 'react';
 import { Modal, Platform, Pressable, View } from 'react-native';
 import type { GestureResponderEvent } from 'react-native';
 
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { useOverlayFocus } from './overlay-focus.js';
-import { useOverlayInsets } from './overlay-insets.js';
+import { estimateAndroidInsets, useOverlayInsets } from './overlay-insets.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
 import { useThemeContext } from './theme-context.js';
 
@@ -48,15 +48,18 @@ export function OverlayModal({
   ...focusOptions
 }: OverlayModalProps) {
   const { direction, tokens } = useThemeContext().value;
-  const { insets, estimated } = useOverlayInsets();
-  const translucent = Platform.OS === 'android' && insets !== undefined;
+  const { insets, estimated, window } = useOverlayInsets();
+  // Changing either prop recreates the native dialog on fitted Android hosts.
+  const [translucent] = useState(() => Platform.OS === 'android' && insets !== undefined);
+  const needsEstimate = translucent && !insets;
+  const modalInsets = needsEstimate ? estimateAndroidInsets(window) : insets;
   useEffect(() => {
-    if (__DEV__ && present && estimated) {
+    if (__DEV__ && present && (estimated || needsEstimate)) {
       console.warn(
         '[Kimen] Android edge-to-edge modal is using estimated system-bar padding. Pass the full safeAreaInsets snapshot to KimenThemeProvider for exact display cutout bounds.',
       );
     }
-  }, [estimated, present]);
+  }, [estimated, needsEstimate, present]);
   const focus = useOverlayFocus({
     present,
     moveFocus,
@@ -127,7 +130,7 @@ export function OverlayModal({
             style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
           />
         )}
-        <OverlaySafeArea insets={insets} pointerEvents="box-none" style={{ flex: 1 }}>
+        <OverlaySafeArea insets={modalInsets} pointerEvents="box-none" style={{ flex: 1 }}>
           {children(focus.target, panel)}
         </OverlaySafeArea>
       </View>

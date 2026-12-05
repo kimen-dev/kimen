@@ -53,9 +53,10 @@ and 64 dp at each inline edge in landscape. A window size change refreshes
 that estimate until the current core probe reports nonzero padding or
 confirms zero on a second native layout. [UIKit safe area layout guide](https://developer.apple.com/documentation/uikit/uiview/safearealayoutguide)
 
-On Android, supplying insets presents
-modal windows edge to edge and pads their content within the system bars. Use
-insets relative to the full window. When Android enforces edge-to-edge and the
+On Android, a modal mounted with host insets requests edge-to-edge presentation.
+The modal keeps its initial window mode when the host updates the snapshot.
+A fitted window applies any later host insets as additional padding inside its
+system-fitted bounds. Use insets relative to the full window. When Android enforces edge-to-edge and the
 host omits insets, Kimen reserves the measured status-bar height with a 24 dp
 floor at the top and 48 dp at the bottom. Landscape windows also reserve 48 dp
 on each inline edge. Estimates use the app window’s orientation, so a portrait

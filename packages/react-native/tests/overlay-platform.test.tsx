@@ -378,6 +378,65 @@ it.each(['system', 'host'] as const)(
   },
 );
 
+it.each(['fitted', 'edge-to-edge'] as const)(
+  'S13 keeps Android modal mode and editor identity while updating padding from a %s mount',
+  async (mode) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(DeviceInfo, 'getConstants').mockReturnValue({
+      ...DeviceInfo.getConstants(),
+      isEdgeToEdge: false,
+    });
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { overlayTheme } = overlayTests([baseDrawer, drawerMaterial]);
+    const focus = jest.fn();
+    const blur = jest.fn();
+    const drawer = (
+      <KiDrawer heading="Report" open>
+        <TextInput
+          accessibilityLabel="Draft"
+          defaultValue="Original"
+          onFocus={focus}
+          onBlur={blur}
+        />
+      </KiDrawer>
+    );
+    const firstInsets = { top: 14, bottom: 29, start: 5, end: 9 };
+    const nextInsets = { top: 20, bottom: 32, start: 12, end: 15 };
+    const translucent = mode === 'edge-to-edge';
+    const view = await renderOverlay(drawer, translucent ? { safeAreaInsets: firstInsets } : {});
+    const nativeModal = modal();
+    const editor = screen.getByLabelText('Draft');
+    await fireEvent(editor, 'focus');
+    await fireEvent.changeText(editor, 'Edited draft');
+
+    await view.rerender(overlayTheme(drawer, { safeAreaInsets: nextInsets }));
+    expect(modal()).toBe(nativeModal);
+    expect(nativeModal.props).toMatchObject({
+      statusBarTranslucent: translucent,
+      navigationBarTranslucent: translucent,
+    });
+    const area = first(
+      modalContainer().queryAll(({ props }) => props.pointerEvents === 'box-none'),
+    );
+    expect(styles(area)).toMatchObject({
+      paddingTop: nextInsets.top,
+      paddingBottom: nextInsets.bottom,
+      paddingStart: nextInsets.start,
+      paddingEnd: nextInsets.end,
+    });
+
+    await view.rerender(overlayTheme(drawer));
+    expect(nativeModal.props).toMatchObject({
+      statusBarTranslucent: translucent,
+      navigationBarTranslucent: translucent,
+    });
+    expect(styles(area).paddingBottom).toBe(translucent ? 48 : undefined);
+    expect(screen.getByDisplayValue('Edited draft')).toBe(editor);
+    expect(focus).toHaveBeenCalledTimes(1);
+    expect(blur).not.toHaveBeenCalled();
+  },
+);
+
 const barSpacingOverrides = { 'ki-layout-spacing-7xl': 0, 'ki-layout-spacing-14xl': 0 };
 
 const probe = process.env.KIMEN_NOTE_YOGA;

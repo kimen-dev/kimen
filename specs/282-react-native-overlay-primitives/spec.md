@@ -93,13 +93,20 @@ Feature: Native overlay primitives
     When a bottom drawer opens before the system measurement is ready
     Then it keeps conservative clearance through the first zero layout report
     And it applies nonzero system padding or a confirmed zero measurement
+
+  # S13
+  Scenario: An open Android modal keeps its window when host insets change
+    Given a focused edited input in an open Android drawer
+    When the application changes its inset snapshot
+    Then the modal keeps its initial window mode
+    And the content updates its clearance without losing the input draft or focus
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3, S4, S5, S9, S10, S11, S12 | |
+| Core behavior | S1, S3, S4, S5, S9, S10, S11, S12, S13 | |
 | Keyboard path | S1 | Android Modal owns hardware dismissal. |
 | Assistive-tech outcome | S2, S6 | |
 | Form participation | | None of these native views is a form control. |
@@ -124,8 +131,9 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 
 Modal and fixed overlays use a complete window snapshot from the host’s theme
 provider when supplied. All four edges are required, with logical inline edges. iOS otherwise uses the core safe-area view. With host
-insets, Android modals extend behind the system bars and inset their content
-inside that window. Without host insets, fitted Android windows use the system bounds. Enforced edge-to-edge windows reserve the status bar and bottom navigation bar. Landscape estimates also reserve both side edges because the system can place the navigation bar on either side. Anchored panels continue
+insets at mount, Android modals extend behind the system bars and inset their content.
+A fitted modal that receives insets later applies them inside its existing bounds.
+The window mode stays fixed throughout the presentation. Enforced edge-to-edge windows reserve the status bar and bottom navigation bar. Landscape estimates also reserve both side edges because the system can place the navigation bar on either side. Anchored panels continue
 to measure and clamp to the resulting content area.
 
 ## Native applicability
