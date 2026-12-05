@@ -1159,3 +1159,20 @@ it('S1 commits a slider adjustment and keeps both ends of a range independent', 
     screen.getByRole('adjustable', { name: 'Price minimum' }).props['accessibilityValue'].now,
   ).toBe(21);
 });
+
+it('S1 connects authored card footer actions and the Projects header destination', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-card');
+  for (const [advance, label] of [
+    [0, 'Download'],
+    [2, 'Close'],
+    [3, 'Bookmark'],
+  ] as const) {
+    await advanceExamples(advance);
+    await fireEvent.press(screen.getByRole('button', { name: label }));
+    expect(screen.getByText(`Activated ${label}`)).toBeVisible();
+  }
+  await advanceExamples(2);
+  await fireEvent.press(screen.getByRole('link', { name: 'Projects' }));
+  expect(screen.getByText('Opened /projects')).toBeVisible();
+});

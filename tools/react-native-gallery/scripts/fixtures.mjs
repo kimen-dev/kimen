@@ -243,6 +243,15 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
           children: [textOf(node)],
           slots: {},
         };
+      if (tag === 'a' && attributes.href)
+        return {
+          tag: 'ki-link',
+          props: { href: attributes.href },
+          children: children(node)
+            .map(project)
+            .filter((child) => child !== null),
+          slots: {},
+        };
       if (tag === 'img' && attributes.src)
         return {
           tag: 'image',

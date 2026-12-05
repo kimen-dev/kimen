@@ -30,6 +30,7 @@ export const copy = {
   pageResults: (page: number) => `Results for page ${page}`,
   openCheckState: (id: string, title: string) => `${id}. Open ${title}`,
   openedRoute: (href: string) => `Opened ${href}`,
+  activated: (label: string) => `Activated ${label}`,
   activations: (count: number) => `${count} ${count === 1 ? 'activation' : 'activations'}`,
   showContent: 'Show example content',
   hideContent: 'Hide example content',

@@ -25,7 +25,7 @@ import type {
 import type { KiTreeProps } from '@kimen/react-native/ki-tree';
 import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
 import type { NativeComponentTag } from '@kimen/react-native/theme';
-import { createElement, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, createElement, use, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref } from 'react';
 import { AccessibilityInfo, Image, Pressable, TextInput, View } from 'react-native';
 import type { PressableProps } from 'react-native';
@@ -40,6 +40,7 @@ import { fixtureNodes } from './model';
 
 type FixtureProps = Readonly<Record<string, unknown>>;
 const inlineTextViews = new Set(['ki-format-date', 'ki-format-number', 'ki-relative-time']);
+const ActionFeedback = createContext<((label: string) => void) | null>(null);
 
 function metroImageUri() {
   const uri = Image.resolveAssetSource(hills)?.uri;
@@ -503,6 +504,8 @@ function FixtureTrigger({
   label,
   onFocus,
   onBlur,
+  onPress,
+  onAccessibilityTap,
   ...pressable
 }: PressableProps & {
   readonly label: string;
@@ -510,6 +513,8 @@ function FixtureTrigger({
 }) {
   const { tokens } = useKimenTheme();
   const { focus, blur, outline } = useGalleryFocus();
+  const feedback = use(ActionFeedback);
+  const activate = () => feedback?.(label);
   const target = tokens['ki-layout-touch-target'];
   return (
     <Pressable
@@ -517,6 +522,8 @@ function FixtureTrigger({
       accessibilityRole="button"
       accessibilityLabel={label}
       focusable
+      onPress={onPress ?? activate}
+      onAccessibilityTap={onAccessibilityTap ?? (onPress ? undefined : activate)}
       onFocus={(event) => {
         focus();
         onFocus?.(event);
@@ -1021,7 +1028,7 @@ function AlertDeviceExample({ node }: { readonly node: FixtureNode }) {
   );
 }
 
-export function Example({ node }: { readonly node: FixtureNode }) {
+function ExampleContent({ node }: { readonly node: FixtureNode }) {
   switch (node.state?.demo) {
     case 'alert-actions':
     case 'passive-alert':
@@ -1048,5 +1055,40 @@ export function Example({ node }: { readonly node: FixtureNode }) {
     return <FilterPopover node={node} />;
   if (node.tag === 'ki-menu') return <MenuExample node={node} />;
   if (node.tag === 'ki-popover') return <PopoverExample node={node} />;
+  if (node.tag === 'ki-card') return <CardExample node={node} />;
   return <>{paint(node, 0)}</>;
+}
+
+function CardExample({ node }: { readonly node: FixtureNode }) {
+  const feedback = use(ActionFeedback);
+  const label = node.slots['header']
+    ?.flatMap((item) =>
+      typeof item === 'string'
+        ? [item]
+        : item.children.filter((child) => typeof child === 'string'),
+    )
+    .join(' ');
+  return nativeExample(node, 0, {
+    onKiActivate: () => feedback?.(label ?? node.tag),
+  });
+}
+
+export function Example({ node }: { readonly node: FixtureNode }) {
+  const theme = useKimenTheme();
+  const [feedback, setFeedback] = useState('');
+  return (
+    <KimenThemeProvider
+      theme={() => theme}
+      onNavigate={(href) => setFeedback(copy.openedRoute(href))}
+    >
+      <ActionFeedback value={(label) => setFeedback(copy.activated(label))}>
+        <ExampleContent node={node} />
+        {feedback && (
+          <View accessibilityLiveRegion="polite">
+            <GalleryText>{feedback}</GalleryText>
+          </View>
+        )}
+      </ActionFeedback>
+    </KimenThemeProvider>
+  );
 }
