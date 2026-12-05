@@ -34,15 +34,17 @@ export function requireEvidence(tests, tag, spec, ids) {
     throw new Error(`${tag ?? 'platform'} ${spec} requires native tests for ${missing.join(', ')}`);
 }
 
+function scenarioIds(source) {
+  return [...source.matchAll(/^\s*# (S\d+)\s*$/gmu)].map((match) => match[1]).sort();
+}
+
 function verifyMatrix({ matrix, heading, spec }) {
   const read = (file) => readFileSync(join(workspace, 'specs', file), 'utf8');
   const sections = read(`${matrix}/spec.md`).split(/^### /mu);
   const section = sections.find((part) => part.startsWith(`${heading}\n`));
   if (!section) throw new Error(`Missing native matrix heading ${heading} in ${matrix}`);
   const rows = [...section.matchAll(/^\| (S\d+) \| (Applies|Adapted|Not applicable) \| .+ \|$/gmu)];
-  const all = [...read(`${spec}/feature.feature`).matchAll(/^\s*# (S\d+)\s*$/gmu)]
-    .map((match) => match[1])
-    .sort();
+  const all = scenarioIds(read(`${spec}/feature.feature`));
   if (JSON.stringify(rows.map((match) => match[1]).sort()) !== JSON.stringify(all)) {
     throw new Error(`${heading} must account for every scenario in ${spec}`);
   }
@@ -85,5 +87,11 @@ export function checkNativeTraceability(manifest) {
     for (const matrix of traceability)
       requireEvidence(tests, tag, matrix.spec, verifyMatrix(matrix));
   }
-  requireEvidence(tests, null, '277-react-native-foundation', ['S3', 'S4', 'S5', 'S6', 'S8']);
+  const specs = join(workspace, 'specs');
+  for (const feature of globSync('[0-9][0-9][0-9]-react-native-*/feature.feature', {
+    cwd: specs,
+  })) {
+    const [spec] = feature.split('/');
+    requireEvidence(tests, null, spec, scenarioIds(readFileSync(join(specs, feature), 'utf8')));
+  }
 }
