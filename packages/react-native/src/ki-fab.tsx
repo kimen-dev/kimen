@@ -6,6 +6,7 @@ import { FabControl, FabPosition } from './fab-control.js';
 import { feedbackText } from './feedback-announcement.js';
 import type { KiFabProps } from './generated/ki-fab.js';
 import { resolveKiFabProps } from './generated/ki-fab.js';
+import { resolveAccessibleName } from './inline-label.js';
 import { allowsNavigation, navigateNative } from './navigation.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
@@ -56,7 +57,8 @@ export function KiFab(props: KiFabProps) {
   return (
     <FabPosition position={position} bottomInset={bottomInset}>
       <FabControl
-        label={label ?? feedbackText(children)}
+        label={resolveAccessibleName({ label, children }) ?? ''}
+        caption={label ?? feedbackText(children)}
         icon={icon}
         iconName={iconName}
         size={size}

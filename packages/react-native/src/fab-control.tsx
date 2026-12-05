@@ -13,6 +13,7 @@ import { useComponentTheme } from './theme-context.js';
 
 interface FabControlProps {
   label: string;
+  caption?: string | undefined;
   iconName?: string | undefined;
   icon?: ReactNode;
   size: NonNullable<KiFabProps['size']>;
@@ -29,6 +30,7 @@ interface FabControlProps {
 
 export function FabControl({
   label,
+  caption,
   iconName,
   icon,
   size,
@@ -48,6 +50,7 @@ export function FabControl({
   const type = size === 'md' ? 'ki-fab' : 'ki-fab-lg';
   const face = Math.max(tokens[`${geometry}-size`], tokens['ki-fab-coarse-min-size']);
   const legacyAndroid = Platform.OS === 'android' && Platform.Version < 28;
+  const hideCaption = caption !== undefined && label === '';
   const style = {
     alignSelf: expanded ? 'flex-end' : 'flex-start',
     minWidth: face,
@@ -102,7 +105,11 @@ export function FabControl({
             />
           ) : null}
           {extended && (
-            <View style={{ flexShrink: 1 }}>
+            <View
+              style={{ flexShrink: 1 }}
+              accessibilityElementsHidden={hideCaption}
+              importantForAccessibility={hideCaption ? 'no-hide-descendants' : undefined}
+            >
               <OverlayContent
                 style={{
                   color: ink,
@@ -112,7 +119,7 @@ export function FabControl({
                   lineHeight: tokens[`${type}-line-height`],
                 }}
               >
-                {label}
+                {caption ?? label}
               </OverlayContent>
             </View>
           )}

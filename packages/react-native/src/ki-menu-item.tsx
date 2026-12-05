@@ -6,9 +6,9 @@ import { Text, View } from 'react-native';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { CompositeAction } from './composite-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
-import { feedbackText } from './feedback-announcement.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import { resolveKiMenuItemProps } from './generated/ki-menu-item.js';
+import { resolveAccessibleName } from './inline-label.js';
 import { MenuActions, MenuEntry, MenuHostChecked, MenuRadios, MenuRow } from './menu-selection.js';
 import { OverlayContent } from './overlay-content.js';
 import { useOverlayValue } from './overlay-value.js';
@@ -52,7 +52,7 @@ export function KiMenuItem(props: KiMenuItemProps) {
 
   return (
     <CompositeAction
-      label={feedbackText(children)}
+      label={resolveAccessibleName({ children, value }) ?? ''}
       controlRef={entry}
       accessibilityRole={role}
       accessibilityState={checkable ? { checked: selected } : undefined}

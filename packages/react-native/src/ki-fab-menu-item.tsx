@@ -9,6 +9,7 @@ import { FabMenuSelection } from './fab-menu-selection.js';
 import { feedbackText } from './feedback-announcement.js';
 import type { KiFabMenuItemProps } from './generated/ki-fab-menu-item.js';
 import { resolveKiFabMenuItemProps } from './generated/ki-fab-menu-item.js';
+import { resolveAccessibleName } from './inline-label.js';
 import { navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
@@ -20,7 +21,6 @@ export function KiFabMenuItem(props: KiFabMenuItemProps) {
   const { increasedContrast, tokens } = useComponentTheme('ki-fab-menu-item');
   const { route } = useThemeContext();
   const report = use(FabMenuSelection);
-  const name = feedbackText(children);
   const destination = href?.trim();
   const prefix =
     variant === 'secondary' ? 'ki-fab-menu-item' : (`ki-fab-menu-item-${variant}` as const);
@@ -29,9 +29,9 @@ export function KiFabMenuItem(props: KiFabMenuItemProps) {
   return (
     <CompositeAction
       accessibilityRole={destination ? 'link' : 'menuitem'}
-      label={name}
+      label={resolveAccessibleName({ children, value }) ?? ''}
       onActivate={() => {
-        const detail = { value: fabMenuActionValue(value, name) };
+        const detail = { value: fabMenuActionValue(value, feedbackText(children)) };
         if (destination) navigateNative(destination, route);
         else onKiSelect?.(detail);
         report?.(detail);

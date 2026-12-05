@@ -6,9 +6,9 @@ import type { TextStyle } from 'react-native';
 
 import { countAuthoredControls } from './authored-interaction.js';
 import { ContentFocus, useContentFocus } from './content-focus.js';
-import { feedbackText } from './feedback-announcement.js';
 import { resolveKiCardProps } from './generated/ki-card.js';
 import type { KiCardProps } from './generated/ki-card.js';
+import { resolveAccessibleName } from './inline-label.js';
 import { KiLink } from './ki-link.js';
 import type { KiLinkProps } from './ki-link.js';
 import { navigateNative } from './navigation.js';
@@ -39,9 +39,9 @@ export function KiCard(props: KiCardProps): ReactElement {
     isValidElement<KiLinkProps>(header) &&
     header.type === KiLink &&
     header.props.href !== undefined;
-  const name = [accessibilityLabel?.trim(), feedbackText(header), feedbackText(children)].find(
-    Boolean,
-  );
+  const name =
+    resolveAccessibleName({ accessibilityLabel, children: header }) ??
+    resolveAccessibleName({ children });
   const action = authored
     ? { role: 'link' as const, href: header.props.href ?? '' }
     : getCardAction(href, interactive, Boolean(name));

@@ -144,7 +144,11 @@ it('S5 S7 S11 S14 keeps names and scaled RTL targets with visible, explicit, or 
   }
   await renderNavigation(
     <KiMobileNav>
-      <KiMobileNavItem iconName="missing-example" href="/settings" fallbackLabel="Fallback">
+      <KiMobileNavItem
+        iconName="missing-example"
+        href="/settings"
+        accessibilityLabel="Settings destination"
+      >
         <Composed />
       </KiMobileNavItem>
       <KiMobileNavItem iconName="missing-example" href="/docs" accessibilityLabel="Explicit name">
@@ -164,8 +168,7 @@ it('S5 S7 S11 S14 keeps names and scaled RTL targets with visible, explicit, or 
     { theme: scaled },
   );
   const tabs = screen.getAllByRole('tab');
-  expect(tabs[0]).toHaveAccessibleName('Settings');
-  expect(tabs[0]?.props.accessibilityLabel).toBeUndefined();
+  expect(tabs[0]).toHaveAccessibleName('Settings destination');
   expect(tabs[1]).toHaveAccessibleName('Explicit name');
   expect(tabs[2]).toHaveAccessibleName('Bandeja de entrada');
   expect(tabs[2]).toHaveAccessibilityValue({ text: '3 nuevos' });

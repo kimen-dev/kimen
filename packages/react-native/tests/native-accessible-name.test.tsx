@@ -4,6 +4,18 @@
 // @native:ki-option
 // @native:ki-combobox
 // @native:ki-copy-button
+// @native:ki-card
+// @native:ki-fab
+// @native:ki-fab-menu-item
+// @native:ki-menu-item
+// @native:ki-mobile-nav-item
+// @native:ki-search-suggestion
+// @spec:009-ki-card
+// @spec:104-ki-fab
+// @spec:128-ki-fab-menu
+// @spec:081-ki-menu
+// @spec:119-ki-mobile-nav
+// @spec:099-ki-search
 // @spec:279-react-native-display-content
 // @spec:281-react-native-form-composites
 // @spec:075-ki-chip
@@ -12,12 +24,27 @@
 // @spec:286-react-native-ai-leaves
 // @spec:095-ki-combobox
 
+import { KiCard } from '@kimen/react-native/ki-card';
+import { KiFab } from '@kimen/react-native/ki-fab';
+import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
+import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
+import { KiMobileNav } from '@kimen/react-native/ki-mobile-nav';
+import { KiMobileNavItem } from '@kimen/react-native/ki-mobile-nav-item';
+import { KiSearch } from '@kimen/react-native/ki-search';
+import { KiSearchSuggestion } from '@kimen/react-native/ki-search-suggestion';
 import { KiChip } from '@kimen/react-native/ki-chip';
 import { KiCombobox } from '@kimen/react-native/ki-combobox';
 import { KiCopyButton } from '@kimen/react-native/ki-copy-button';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
 import { KiOption } from '@kimen/react-native/ki-option';
 import { KiSelect } from '@kimen/react-native/ki-select';
+import { tokens as card } from '@kimen/react-native/theme/onmars/ki-card';
+import { tokens as fab } from '@kimen/react-native/theme/onmars/ki-fab';
+import { tokens as fab_menu_item } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
+import { tokens as menu } from '@kimen/react-native/theme/onmars/ki-menu';
+import { tokens as mobile_nav } from '@kimen/react-native/theme/onmars/ki-mobile-nav';
+import { tokens as mobile_nav_item } from '@kimen/react-native/theme/onmars/ki-mobile-nav-item';
+import { tokens as search } from '@kimen/react-native/theme/onmars/ki-search';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as chip } from '@kimen/react-native/theme/onmars/ki-chip';
 import { tokens as combo } from '@kimen/react-native/theme/onmars/ki-combobox';
@@ -33,7 +60,25 @@ import { Pressable, Text, View } from 'react-native';
 
 import { renderThemed } from './support.js';
 
-const theme = { groups: [button, chip, combo, copy, icon, list, select, spinner] };
+const theme = {
+  groups: [
+    button,
+    chip,
+    combo,
+    copy,
+    icon,
+    list,
+    select,
+    spinner,
+    card,
+    fab,
+    fab_menu_item,
+    menu,
+    mobile_nav,
+    mobile_nav_item,
+    search,
+  ],
+};
 
 function EmptyCaption() {
   return null;
@@ -294,7 +339,7 @@ it.each(cases)('$id $component names an action or option when $situation', async
     }
     case 'CopyButton': {
       const exact = '  opaque-id\n';
-      const writeClipboard = jest.fn();
+      const writeClipboard = jest.fn<(value: string) => void>();
       await renderThemed(
         <KiCopyButton value={exact} writeClipboard={writeClipboard} {...labels}>
           {children}
@@ -347,5 +392,73 @@ it.each([
     await fireEvent.press(row);
     expect(within(field()).getByText('Private', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(field().props.accessibilityValue).toEqual({ text: expected });
+  },
+);
+
+it.each([
+  {
+    id: 'S1',
+    component: 'Card',
+    situation: 'hidden heading span',
+    role: 'link',
+    fixture: <KiCard href="/project" header={mixed} />,
+    expected: 'Public',
+  },
+  {
+    id: 'S1',
+    component: 'FAB',
+    situation: 'hidden caption span',
+    role: 'button',
+    fixture: <KiFab>{mixed}</KiFab>,
+    expected: 'Public',
+  },
+  {
+    id: 'S1',
+    component: 'FAB menu item',
+    situation: 'hidden caption span',
+    role: 'menuitem',
+    fixture: <KiFabMenuItem>{mixed}</KiFabMenuItem>,
+    expected: 'Public',
+  },
+  {
+    id: 'S1',
+    component: 'Menu item',
+    situation: 'hidden caption span',
+    role: 'menuitem',
+    fixture: <KiMenuItem>{mixed}</KiMenuItem>,
+    expected: 'Public',
+  },
+  {
+    id: 'S5 S14',
+    component: 'MobileNav item',
+    situation: 'textless custom caption',
+    role: 'tab',
+    fixture: (
+      <KiMobileNav>
+        <KiMobileNavItem iconName="" href="/inbox" fallbackLabel="Open Inbox">
+          <EmptyCaption />
+        </KiMobileNavItem>
+      </KiMobileNav>
+    ),
+    expected: 'Open Inbox',
+  },
+  {
+    id: 'S1',
+    component: 'Search suggestion',
+    situation: 'hidden caption span',
+    role: 'option',
+    fixture: (
+      <KiSearch>
+        <KiSearchSuggestion value="opaque-id">{mixed}</KiSearchSuggestion>
+      </KiSearch>
+    ),
+    expected: 'Public',
+  },
+] as const)(
+  '$id $component names an action when $situation',
+  async ({ fixture, role, expected }) => {
+    await renderThemed(fixture, theme);
+    if (role === 'option') await fireEvent(screen.getByRole('searchbox'), 'focus');
+    expect(screen.getByRole(role, { name: expected })).toBeOnTheScreen();
   },
 );

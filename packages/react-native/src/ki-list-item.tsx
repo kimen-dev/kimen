@@ -62,7 +62,7 @@ function rowText(content: ReactNode): string {
         hasAuthoredName(props) || (role !== undefined && role !== 'none' && role !== 'presentation')
       );
     },
-  }).text;
+  });
 }
 
 function nameTrailingControl(content: ReactNode, rowLabel: string): ReactNode {

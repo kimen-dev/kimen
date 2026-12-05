@@ -13,12 +13,7 @@ interface NameOptions {
 }
 
 /** Read native caption primitives and leave opaque labels to the native host. */
-export function readAccessibleContent(
-  children: ReactNode,
-  options?: NameOptions,
-): { text: string; hasNativeName: boolean } {
-  let hasNativeName = false;
-
+export function readAccessibleContent(children: ReactNode, options?: NameOptions): string {
   function read(content: ReactNode, inline = false): string {
     return overlayTextRuns(content)
       .map((run) => {
@@ -32,19 +27,13 @@ export function readAccessibleContent(
         if (!options?.textOnly && !skipName) {
           const name = props['aria-label'] ?? props.accessibilityLabel ?? options?.iconName?.(node);
           if (name !== undefined) return name;
-          if (props['aria-labelledby'] != null || props.accessibilityLabelledBy != null)
-            hasNativeName = true;
         }
-        if (type !== Text && type !== View && type !== ScrollView) {
-          if (!options?.textOnly && !skipName) hasNativeName = true;
-          return '';
-        }
+        if (type !== Text && type !== View && type !== ScrollView) return '';
         return read(props.children, inline || type === Text);
       })
       .filter((run) => run !== '')
       .join(inline ? '' : ' ');
   }
 
-  const text = read(children).trim();
-  return { text, hasNativeName };
+  return read(children).trim();
 }
