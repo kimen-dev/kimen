@@ -3,6 +3,7 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform } from 'react-native';
+import { dispatchPointer, enablePressabilityPointerHover } from './pointer-support.js';
 import {
   announce,
   controlPaint,
@@ -158,6 +159,7 @@ it('S23 reports one failure when the application clipboard writer rejects', asyn
 });
 
 it('S21 matches quaternary paint on pointer enter and leave at the code copy action', async () => {
+  enablePressabilityPointerHover();
   await renderThemed(
     <>
       <KiCodeBlock>const answer = 42;</KiCodeBlock>
@@ -181,14 +183,16 @@ it('S21 matches quaternary paint on pointer enter and leave at the code copy act
   };
 
   const rest = snapshot();
-  await fireEvent(copy(), 'pointerEnter', { nativeEvent: { pointerType: 'touch' } });
+  await dispatchPointer(copy(), 'pointerEnter', 'touch');
   expect(snapshot()).toEqual(rest);
-  await fireEvent(copy(), 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
-  await fireEvent(reference(), 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
-  expect(snapshot().backgroundColor).not.toBe(rest.backgroundColor);
-  await fireEvent(copy(), 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
-  await fireEvent(reference(), 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
-  expect(snapshot()).toEqual(rest);
+  for (const pointerType of ['mouse', 'pen'] as const) {
+    await dispatchPointer(copy(), 'pointerEnter', pointerType);
+    await dispatchPointer(reference(), 'pointerEnter', pointerType);
+    expect(snapshot().backgroundColor).not.toBe(rest.backgroundColor);
+    await dispatchPointer(copy(), 'pointerLeave', pointerType);
+    await dispatchPointer(reference(), 'pointerLeave', pointerType);
+    expect(snapshot()).toEqual(rest);
+  }
 });
 
 it.each(['light', 'dark'] as const)(

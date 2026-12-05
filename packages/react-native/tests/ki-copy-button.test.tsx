@@ -4,6 +4,7 @@ import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
+import { dispatchPointer, enablePressabilityPointerHover } from './pointer-support.js';
 import {
   announce,
   controlPaint,
@@ -123,6 +124,7 @@ it('S7 S9 applies success ink and resets the feedback at the shared deadline', a
 });
 
 it('S11 matches quaternary rest, hover and press paint in both brands and schemes', async () => {
+  enablePressabilityPointerHover();
   const view = await renderThemed(<KiCopyButton />, options);
   for (const [theme, groups] of themes) {
     for (const scheme of ['light', 'dark'] as const) {
@@ -139,10 +141,15 @@ it('S11 matches quaternary rest, hover and press paint in both brands and scheme
       const reference = () => screen.getByRole('button', { name: 'Reference' });
       const restFill = controlPaint(copy()).backgroundColor;
       const buttonTokens = groups[0].select({ scheme });
+      await dispatchPointer(copy(), 'pointerEnter', 'touch');
+      expect(controlPaint(copy()).backgroundColor).toBe(restFill);
       for (const event of [undefined, 'pointerEnter', 'pointerLeave', 'pressIn', 'pressOut']) {
-        if (event) {
-          await fireEvent(copy(), event, { nativeEvent: { pointerType: 'mouse' } });
-          await fireEvent(reference(), event, { nativeEvent: { pointerType: 'mouse' } });
+        if (event === 'pointerEnter' || event === 'pointerLeave') {
+          await dispatchPointer(copy(), event, 'mouse');
+          await dispatchPointer(reference(), event, 'mouse');
+        } else if (event) {
+          await fireEvent(copy(), event);
+          await fireEvent(reference(), event);
         }
         const { backgroundColor, borderColor, boxShadow } = controlPaint(reference());
         expect(controlPaint(copy())).toMatchObject({ backgroundColor, borderColor, boxShadow });

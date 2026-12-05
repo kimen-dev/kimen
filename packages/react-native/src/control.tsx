@@ -1,7 +1,7 @@
 import { use, useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, View, processColor } from 'react-native';
-import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
+import type { PointerEvent, AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
 
 import type { DisclosureHandlers } from './clearable-disclosure.js';
 import { ActivityRing } from './activity.js';
@@ -196,6 +196,17 @@ export function Control({
     if (!blocked) onActivate();
   }
 
+  // Capture keeps the typed pointer payload when Pressability owns the target phase.
+  function updateHover(event: PointerEvent, hovering: boolean) {
+    const { pointerType } = event.nativeEvent;
+    if (
+      event.target === event.currentTarget &&
+      (pointerType === 'mouse' || pointerType === 'pen')
+    ) {
+      setHovered(hovering);
+    }
+  }
+
   const control = (
     <Pressable
       accessibilityRole={role}
@@ -221,31 +232,17 @@ export function Control({
       onBlur={() => {
         setFocused(false);
       }}
-      onPointerEnter={
+      onPointerEnterCapture={
         tracksHover
-          ? ({ nativeEvent }) => {
-              if (nativeEvent.pointerType !== 'touch') setHovered(true);
+          ? (event) => {
+              updateHover(event, true);
             }
           : undefined
       }
-      onPointerLeave={
+      onPointerLeaveCapture={
         tracksHover
-          ? ({ nativeEvent }) => {
-              if (nativeEvent.pointerType !== 'touch') setHovered(false);
-            }
-          : undefined
-      }
-      onHoverIn={
-        tracksHover
-          ? () => {
-              setHovered(true);
-            }
-          : undefined
-      }
-      onHoverOut={
-        tracksHover
-          ? () => {
-              setHovered(false);
+          ? (event) => {
+              updateHover(event, false);
             }
           : undefined
       }
