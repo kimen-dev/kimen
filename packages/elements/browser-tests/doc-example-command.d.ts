@@ -1,6 +1,15 @@
 import 'vitest/browser';
 import type { ExampleLocation } from './axe-known-findings';
 
+export interface PaintClip {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export type CapturePaint = (clip: PaintClip) => Promise<string>;
+
 export interface ExpectedExampleGlyph {
   label: string;
   name?: string;
@@ -15,6 +24,7 @@ export type DocPaginationMode = 'template' | 'authored' | 'script-free';
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
+    captureLabelPaint: CapturePaint;
     followDocPagination(
       html: string,
       mode: DocPaginationMode,

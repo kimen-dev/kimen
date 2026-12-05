@@ -19,6 +19,7 @@ Feature: Published HTML usage examples work when copied
     Given a usage example has rendered
     When the examples gate checks its accessibility
     Then the example passes the shared accessibility audit
+    And a label obscured by unrelated paint fails its contrast check
 
   # S4
   Scenario: An example completes its scheduled startup work

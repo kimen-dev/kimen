@@ -2,7 +2,7 @@
 import tokensCss from '@kimen/tokens/css?raw';
 import axe from 'axe-core';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineButton } from '../dist/components/ki-button.js';
 import { defineCustomElement as defineTooltip } from '../dist/components/ki-tooltip.js';
 import { expectAccessible, parkPointer } from './axe';
@@ -42,7 +42,7 @@ function contrastFinding(element: Element, messageKey: string): axe.Result {
       {
         element: element as HTMLElement,
         html: element.outerHTML,
-        target: ['button'],
+        target: [element.localName],
         any: [
           {
             id: 'color-contrast',
@@ -58,6 +58,51 @@ function contrastFinding(element: Element, messageKey: string): axe.Result {
     ],
   };
 }
+
+it.each([false, true])(
+  'S3 audits actual SVG label paint in both entry points with an outside pseudo-element cover %s',
+  async (covered) => {
+    const chart = document.createElement('ki-chart');
+    const root = chart.attachShadow({ mode: 'open' });
+    root.innerHTML = `
+      <style>
+        :host { display:block;position:relative;width:180px }
+        :host([data-cover])::after {
+          content:'';position:absolute;inset:0 auto 0 0;width:58px;
+          z-index:1;background:white;pointer-events:none
+        }
+      </style>
+      <div part="plot">
+        <svg aria-hidden="true" width="180" height="65" style="display:block;background:white">
+          <g class="plot-labels">
+            <text class="chart-halo" x="10" y="40" fill="black" style="font:600 24px sans-serif">Revenue</text>
+          </g>
+        </svg>
+      </div>`;
+    chart.toggleAttribute('data-cover', covered);
+    fixture.append(chart);
+    const label = root.querySelector('text');
+    if (!label) throw new Error('Missing chart label');
+    const runner: { run: () => Promise<Pick<axe.AxeResults, 'violations' | 'incomplete'>> } = axe;
+    vi.spyOn(runner, 'run').mockResolvedValue({
+      violations: [],
+      incomplete: [contrastFinding(label, 'bgOverlap')],
+    });
+
+    const componentAudit = expectAccessible(fixture, { keepPointer: true });
+    if (covered) {
+      await expect(componentAudit).rejects.toThrow(/color-contrast\/bgOverlap/u);
+      expect(
+        await auditExampleAccessibility(fixture, undefined, commands.captureLabelPaint),
+      ).toContainEqual('Unverified axe finding color-contrast/bgOverlap on ["text"]');
+    } else {
+      await componentAudit;
+      expect(
+        await auditExampleAccessibility(fixture, undefined, commands.captureLabelPaint),
+      ).toEqual([]);
+    }
+  },
+);
 
 it('S3: an outside cover prevents a scene label from passing the shared overlap check', async () => {
   fixture.innerHTML = `<div style="position:relative;display:inline-block">

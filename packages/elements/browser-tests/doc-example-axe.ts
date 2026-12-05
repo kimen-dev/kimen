@@ -7,25 +7,14 @@ import {
   reviewAxeFindings,
 } from './axe-known-findings';
 import { settleEntryMotion } from './axe-motion';
-import { exampleSvgTextMeasurements, isSceneSvgText, measureKeycapContrast } from './contracts';
+import { exampleSvgTextMeasurements, isKimenSvgText, measureKeycapContrast } from './contracts';
+import type { CapturePaint } from './doc-example-command';
+import { verifiesPaintedLabel } from './painted-label';
 
 function axeCheckMessageKey(data: unknown): string {
   return typeof data === 'object' && data !== null && 'messageKey' in data
     ? String(data.messageKey)
     : 'unspecified';
-}
-
-function isKimenSvgText(element: SVGTextContentElement): boolean {
-  const root = element.getRootNode();
-  if (!(root instanceof ShadowRoot)) return false;
-  switch (root.host.localName) {
-    case 'ki-diagram':
-      return element.closest('svg[part="diagram"]') !== null;
-    case 'ki-chart':
-      return element.closest('[part="plot"] svg[aria-hidden="true"]') !== null;
-    default:
-      return isSceneSvgText(element);
-  }
 }
 
 /** Undefined means the finding is outside the SVG contrast check's scope. */
@@ -105,8 +94,16 @@ async function auditAxe(context: Parameters<typeof axe.run>[0]): Promise<axe.Axe
 export async function auditExampleAccessibility(
   context: Parameters<typeof axe.run>[0],
   location?: ExampleLocation,
+  capture?: CapturePaint,
 ): Promise<string[]> {
   const findings = exampleFindings(await auditAxe(context));
+  for (const finding of findings) {
+    if (finding.overlapLabel) {
+      const label = finding.overlapLabel.closest<SVGTextElement>('text');
+      finding.contrast =
+        label !== null && capture !== undefined && (await verifiesPaintedLabel(label, capture));
+    }
+  }
   const { unresolved, stale } = reviewAxeFindings(
     location,
     findings.filter(({ contrast }) => contrast === undefined),
@@ -124,6 +121,7 @@ export async function auditExampleAccessibility(
 function exampleFindings({ violations, incomplete }: axe.AxeResults): (AxeFinding & {
   diagnostic: string;
   contrast: boolean | undefined;
+  overlapLabel?: SVGTextContentElement;
 })[] {
   const measureSvg = svgTextContrastAudit();
   return [
@@ -148,14 +146,20 @@ function exampleFindings({ violations, incomplete }: axe.AxeResults): (AxeFindin
       }
       return nodes.flatMap(({ target, any, all, none, element }) => {
         const checks = [...any, ...all, ...none];
-        const svgContrast = measureSvg(id, element);
         return (checks.length ? checks : [undefined]).map((check) => {
           const key = axeFindingKey(id, axeCheckMessageKey(check?.data));
+          const overlapLabel =
+            key === 'color-contrast/bgOverlap' &&
+            element instanceof SVGTextContentElement &&
+            isKimenSvgText(element)
+              ? element
+              : undefined;
           return {
             key,
             target,
+            ...(overlapLabel && { overlapLabel }),
             contrast:
-              svgContrast ??
+              (overlapLabel ? undefined : measureSvg(id, element)) ??
               (key === 'color-contrast/nonBmp' ? measureKeycapContrast(element) : undefined),
             diagnostic: `Unverified axe finding ${key} on ${JSON.stringify(target)}`,
           };

@@ -12,17 +12,18 @@
 // AND something else in this repository measures the same pixels.
 import axe from 'axe-core';
 import { expect } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { commands, userEvent } from 'vitest/browser';
 import { settleEntryMotion } from './axe-motion';
 import {
-  chartLabelContrast,
   hasEmptySceneTextClip,
+  isKimenSvgText,
   isSceneSvgText,
   measureKeycapContrast,
   sceneCaptionMeasurement,
   sceneSvgTextMeasurements,
   svgTextMeasurement,
 } from './contracts';
+import { verifiesPaintedLabel } from './painted-label';
 
 export { settleEntryMotion } from './axe-motion';
 
@@ -45,6 +46,7 @@ interface IncompleteDetail {
   target: string;
   allowed: boolean;
   trigger?: HTMLButtonElement;
+  label?: SVGTextElement;
 }
 
 async function hasVerifiedTooltipOverlap(trigger: HTMLButtonElement): Promise<boolean> {
@@ -193,11 +195,14 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
         const key = `${finding.id}/${messageKey}`;
         if (key === 'color-contrast/bgOverlap') {
           const label =
-            node.element instanceof SVGTextElement ? chartLabelContrast(node.element) : undefined;
+            node.element instanceof SVGTextContentElement && isKimenSvgText(node.element)
+              ? node.element.closest<SVGTextElement>('text')
+              : null;
           return {
             key,
             target: String(node.target),
-            allowed: label !== undefined && label.ratio >= label.required,
+            allowed: false,
+            ...(label && { label }),
             ...(node.element instanceof HTMLButtonElement && { trigger: node.element }),
           };
         }
@@ -366,9 +371,10 @@ export async function expectAccessible(
   expect(results.violations).toEqual([]);
 
   const untriaged: Pick<IncompleteDetail, 'key' | 'target'>[] = [];
-  for (const { allowed, key, target, trigger } of detailsOf(results)) {
+  for (const { allowed, key, target, trigger, label } of detailsOf(results)) {
     if (
       !allowed &&
+      !(label && (await verifiesPaintedLabel(label, commands.captureLabelPaint))) &&
       !(
         trigger &&
         ((await hasVerifiedTooltipOverlap(trigger)) || (await hasVerifiedShowMoreOverlap(trigger)))

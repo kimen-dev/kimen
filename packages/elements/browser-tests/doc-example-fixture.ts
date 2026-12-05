@@ -6,6 +6,7 @@ import { defineWithDependencies } from '../loader/with-dependencies.js';
 import { auditExampleAccessibility } from './doc-example-axe';
 import type { ExampleAudit } from './doc-example-command';
 import { contractIssues, exampleElements } from './doc-example-markup';
+import type { CapturePaint } from './doc-example-command';
 
 const sceneModules = import.meta.glob<{ defineCustomElement: () => void }>(
   '../../animation/dist/components/ki-*.js',
@@ -120,7 +121,9 @@ export function auditExample(input: ExampleInput): ExampleAudit {
       const observed = await startupIssues;
       issues.push(...observed);
       if (observed.some((issue) => issue.startsWith('Detached startup work:'))) return issues;
-      const findings = await auditExampleAccessibility(document.body, input.location);
+      const capture = (window as Window & { kimenCaptureLabelPaint?: CapturePaint })
+        .kimenCaptureLabelPaint;
+      const findings = await auditExampleAccessibility(document.body, input.location, capture);
       return [...new Set([...issues, ...findings])];
     },
   };

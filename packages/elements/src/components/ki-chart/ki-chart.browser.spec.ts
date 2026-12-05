@@ -6,7 +6,8 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { contrast, over, parseColor } from '../../../browser-tests/modes';
 import { expectFocused } from '../../../browser-tests/release-focus';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
-import { chartLabelContrast } from '../../../browser-tests/contracts';
+import { exampleSvgTextMeasurements } from '../../../browser-tests/contracts';
+import { verifiesPaintedLabel } from '../../../browser-tests/painted-label';
 import { defineCustomElement } from '../../../dist/components/ki-chart.js';
 import { chartExamples, chartExampleType } from './chart-example';
 
@@ -688,8 +689,10 @@ function expectReadablePlotLabels(chart: HTMLKiChartElement, count: number) {
   );
   expect(labels).toHaveLength(count);
   for (const label of labels) {
-    const reading = chartLabelContrast(label);
-    expect(reading?.ratio, label.textContent).toBeGreaterThanOrEqual(4.5);
+    const stage = label.ownerSVGElement;
+    if (!stage) throw new Error('Missing chart plot');
+    const reading = exampleSvgTextMeasurements(stage)(label);
+    expect(reading.ratio, label.textContent).toBeGreaterThanOrEqual(4.5);
   }
 }
 
@@ -698,9 +701,9 @@ it('S26 rejects a chart label whose halo matches its ink or whose plot is covere
   await count(chart, '.plot-labels > text').toBe(9);
   const label = part(chart, 'plot').querySelector<SVGTextElement>('.plot-labels > text');
   if (!label) throw new Error('Missing radar label');
-  expect(chartLabelContrast(label)?.ratio).toBeGreaterThanOrEqual(4.5);
+  expect(await verifiesPaintedLabel(label, commands.captureLabelPaint)).toBe(true);
   label.style.fill = getComputedStyle(label).stroke;
-  expect(chartLabelContrast(label)?.ratio).toBeLessThan(4.5);
+  expect(await verifiesPaintedLabel(label, commands.captureLabelPaint)).toBe(false);
   label.style.removeProperty('fill');
 
   const cover = document.createElement('div');
@@ -716,7 +719,7 @@ it('S26 rejects a chart label whose halo matches its ink or whose plot is covere
     zIndex: '1',
   });
   fixture.append(cover);
-  expect(chartLabelContrast(label)).toBeUndefined();
+  expect(await verifiesPaintedLabel(label, commands.captureLabelPaint)).toBe(false);
 });
 
 it('S27 reaches source nodes, flows and destinations with the shared keyboard model', async () => {
@@ -758,6 +761,27 @@ it('S28 discloses named Sankey flows and shares', async () => {
     part(chart, 'plot').querySelectorAll('svg > .plot-labels > text.chart-halo[data-target]'),
   ).toHaveLength(3);
   await expectAccessible(fixture);
+});
+
+it('S28 keeps the endpoint labels readable over an idle and active flow', async () => {
+  const chart = mount('sankey', {
+    nodes: chartExamples.sankey.nodes.slice(0, 2),
+    links: [{ source: 'intake', target: 'resolved', value: 100 }],
+  });
+  await count(chart, '.plot-labels > text').toBe(2);
+  const plot = part(chart, 'plot');
+  const verify = async () => {
+    for (const label of plot.querySelectorAll<SVGTextElement>('.plot-labels > text')) {
+      expect(await verifiesPaintedLabel(label, commands.captureLabelPaint), label.textContent).toBe(
+        true,
+      );
+    }
+  };
+  await verify();
+  plot.focus();
+  await userEvent.keyboard('{Home}{ArrowRight}');
+  await count(chart, '.flow.flow-active').toBe(1);
+  await verify();
 });
 
 it('S30 repaints histogram marks from the categorical chart token', async () => {
