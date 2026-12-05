@@ -3,6 +3,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from './all-components';
+import { expectFocused } from './release-focus';
 
 it('S11 reopening retries the download and updates another calendar without moving focus', async () => {
   const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
@@ -40,7 +41,7 @@ it('S11 reopening retries the download and updates another calendar without movi
     await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
     await expect.element(pickerHeading).toHaveAccessibleName('Monday');
     const date = dialog.getByRole('button', { name: '12 November 2026' });
-    await expect.element(date).toHaveFocus();
+    await expectFocused(date);
     await commands.releaseDatePickerSubdivisionChunk();
     await expect.element(pickerHeading).toHaveAccessibleName('Sunday');
     await expect
@@ -48,7 +49,7 @@ it('S11 reopening retries the download and updates another calendar without movi
         calendar?.shadowRoot?.querySelector('[role="columnheader"]')?.getAttribute('aria-label'),
       )
       .toBe('Sunday');
-    await expect.element(date).toHaveFocus();
+    await expectFocused(date);
     expect(picker?.value).toBe('2026-11-12');
     expect(changed).not.toHaveBeenCalled();
   } finally {

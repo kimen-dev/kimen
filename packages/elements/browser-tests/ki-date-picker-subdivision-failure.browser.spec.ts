@@ -4,6 +4,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from './all-components';
+import { expectFocused } from './release-focus';
 
 it('S11 S28 234 S2 S11 keeps both fallback grids usable after both subdivision requests fail', async () => {
   const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
@@ -38,7 +39,7 @@ it('S11 S28 234 S2 S11 keeps both fallback grids usable after both subdivision r
       await userEvent.click(glyph);
       await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
       await expect.element(heading).toHaveAccessibleName('Monday');
-      await expect.element(selected).toHaveFocus();
+      await expectFocused(selected);
       await commands.releaseDatePickerSubdivisionChunk();
       await userEvent.keyboard('{Escape}');
       await expect.element(dialog).not.toBeInTheDocument();
@@ -51,9 +52,9 @@ it('S11 S28 234 S2 S11 keeps both fallback grids usable after both subdivision r
         calendar?.shadowRoot?.querySelector('[role="columnheader"]')?.getAttribute('aria-label'),
       )
       .toBe('Monday');
-    await expect.element(selected).toHaveFocus();
+    await expectFocused(selected);
     await userEvent.keyboard('{Home}');
-    await expect.element(dialog.getByRole('button', { name: '9 November 2026' })).toHaveFocus();
+    await expectFocused(dialog.getByRole('button', { name: '9 November 2026' }));
     expect(new FormData(form).get('departure')).toBe('2026-11-12');
     expect(changed).not.toHaveBeenCalled();
 
@@ -62,7 +63,7 @@ it('S11 S28 234 S2 S11 keeps both fallback grids usable after both subdivision r
     const anchor = page.getByRole('gridcell', { name: /18 November 2026/u });
     (anchor.element() as HTMLElement).focus();
     await userEvent.keyboard('{Home}');
-    await expect.element(page.getByRole('gridcell', { name: /16 November 2026/u })).toHaveFocus();
+    await expectFocused(page.getByRole('gridcell', { name: /16 November 2026/u }));
   } finally {
     await commands.releaseDatePickerSubdivisionChunk();
     form.remove();

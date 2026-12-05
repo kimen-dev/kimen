@@ -7,6 +7,7 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { whileKeyHeld } from '../../../browser-tests/keyboard';
 import { defineCustomElement as defineCheckbox } from '../../../dist/components/ki-checkbox.js';
 import { defineCustomElement as defineTable } from '../../../dist/components/ki-table.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const browser = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
@@ -249,9 +250,9 @@ it('S9: Enter requests an ascending sort and leaves a visible focus ring', async
   await expect.element(sortButton()).toBeVisible();
   find('#before').focus();
   await userEvent.keyboard('{Tab}');
-  await expect.element(sortButton()).toHaveFocus();
+  await expectFocused(sortButton());
   await userEvent.keyboard('{Enter}');
-  await expect.element(sortButton()).toHaveFocus();
+  await expectFocused(sortButton());
   expect(eventDetail(sort)).toEqual({ key: 'name', direction: 'ascending' });
   expect(getComputedStyle(find('[data-sort="name"] button')).outlineStyle).toBe('solid');
 });
@@ -401,7 +402,7 @@ if (browserCheckApplies('forced-colors')) {
       await expect.element(checkbox('Select Billing API')).toBeChecked();
       find('#before').focus();
       await userEvent.keyboard('{Tab}{Tab}');
-      await expect.element(sortButton()).toHaveFocus();
+      await expectFocused(sortButton());
       const systemInk = document.createElement('span');
       systemInk.style.color = 'Highlight';
       fixture.append(systemInk);

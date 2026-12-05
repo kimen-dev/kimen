@@ -3,6 +3,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from './all-components';
+import { expectFocused } from './release-focus';
 
 it('S2 Home follows the rendered week before and after a live locale finishes loading', async () => {
   const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
@@ -32,15 +33,15 @@ it('S2 Home follows the rendered week before and after a live locale finishes lo
     fixture.firstElementChild?.setAttribute('locale', 'en-GB-u-rg-usca');
     await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
     await expect.element(heading).toHaveAccessibleName('Monday');
-    await expect.element(day(18)).toHaveFocus();
+    await expectFocused(day(18));
     await userEvent.keyboard('{Home}');
-    await expect.element(day(16)).toHaveFocus();
+    await expectFocused(day(16));
 
     await commands.releaseDatePickerSubdivisionChunk();
     await expect.element(heading).toHaveAccessibleName('Sunday');
-    await expect.element(day(16)).toHaveFocus();
+    await expectFocused(day(16));
     await userEvent.keyboard('{Home}');
-    await expect.element(day(15)).toHaveFocus();
+    await expectFocused(day(15));
     day(15)
       .element()
       .dispatchEvent(
@@ -54,7 +55,7 @@ it('S2 Home follows the rendered week before and after a live locale finishes lo
     const nextField = page.getByRole('textbox', { name: 'Next field' });
     (nextField.element() as HTMLInputElement).focus();
     await expect.element(day(16)).toHaveAttribute('tabindex', '0');
-    await expect.element(nextField).toHaveFocus();
+    await expectFocused(nextField);
   } finally {
     await commands.releaseDatePickerSubdivisionChunk();
     fixture.remove();

@@ -8,6 +8,7 @@ import { actionsOpacity, showTranscript } from '../../../browser-tests/ki-messag
 import { defineCustomElement as defineConversation } from '../../../dist/components/ki-conversation.js';
 import { defineCustomElement as defineIconButton } from '../../../dist/components/ki-icon-button.js';
 import { defineCustomElement as defineMessage } from '../../../dist/components/ki-message.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const fixture = document.createElement('main');
 const style = document.createElement('style');
@@ -140,11 +141,11 @@ it('S7 enters an earlier toolbar and leaves it on the next Tab', async () => {
   await userEvent.tab();
   await expectFocus(page.getByRole('log').element());
   await userEvent.tab();
-  await expect.element(button('Copy earlier')).toHaveFocus();
+  await expectFocused(button('Copy earlier'));
 
   await userEvent.tab();
 
-  await expect.element(button('Copy latest')).toHaveFocus();
+  await expectFocused(button('Copy latest'));
 });
 
 it('S8 uses horizontal arrows and Home to move across actions and branch controls', async () => {
@@ -155,7 +156,7 @@ it('S8 uses horizontal arrows and Home to move across actions and branch control
 
   await expectFocus(button('Previous response').element());
   await userEvent.keyboard('{Home}');
-  await expect.element(button('Copy')).toHaveFocus();
+  await expectFocused(button('Copy'));
 });
 
 it('S9 exposes mutually exclusive pressed states and reports bad feedback immediately', async () => {

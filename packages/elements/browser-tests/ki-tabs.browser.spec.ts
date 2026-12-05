@@ -15,6 +15,7 @@ import { expectAccessible, parkPointer } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { moveToNewParent } from './reconnect';
 import { mediaPreferencePollOptions } from './media-preference';
+import { expectFocused } from './release-focus';
 
 type KiTabsElement = HTMLElement & { value: string };
 const browserCommands = commands as unknown as {
@@ -1157,7 +1158,7 @@ describe.each(['xs', 'sm', 'md', 'lg', 'xl'])('tab strip at size %s', (size) => 
     group.before(before);
     before.focus();
     await userEvent.tab();
-    await expect.element(page.getByRole('tab', { name: 'Inbox', exact: true })).toHaveFocus();
+    await expectFocused(page.getByRole('tab', { name: 'Inbox', exact: true }));
     await expect.poll(() => selected.matches(':focus-visible')).toBe(true);
 
     const style = getComputedStyle(selected);
@@ -1199,7 +1200,7 @@ describe('tabs variants and decorative icons', () => {
     tab(group, 'inbox').focus();
     await userEvent.keyboard('{ArrowRight}');
 
-    await expect.element(sent).toHaveFocus();
+    await expectFocused(sent);
     await expect.element(sent).toHaveAttribute('aria-selected', 'true');
     expect(tab(group, 'inbox').tabIndex).toBe(-1);
     expect(tab(group, 'drafts').tabIndex).toBe(-1);
@@ -1207,7 +1208,7 @@ describe('tabs variants and decorative icons', () => {
     const visiblePanel = page.getByRole('tabpanel', { name: 'Sent', exact: true });
     await expect.element(visiblePanel).toBeVisible();
     await userEvent.tab();
-    await expect.element(visiblePanel).toHaveFocus();
+    await expectFocused(visiblePanel);
   });
 
   it('S3 names the tab and panel for the label alone and passes axe', async () => {

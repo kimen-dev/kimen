@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest';
 import { commands, page } from 'vitest/browser';
 import { defineCustomElement as defineCalendar } from '../dist/components/ki-calendar.js';
 import { defineCustomElement as defineDatePicker } from '../dist/components/ki-date-picker.js';
+import { expectFocused } from './release-focus';
 
 it('S1 S8 S11 S29 commits November 20 when the week data arrives during the press', async () => {
   const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
@@ -56,7 +57,7 @@ it('S1 S8 S11 S29 commits November 20 when the week data arrives during the pres
     expect(headingWhileHeld).toBe('Monday');
     await trigger.click();
     await expect.element(heading).toHaveAccessibleName('Sunday');
-    await expect.element(day).toHaveFocus();
+    await expectFocused(day);
   } finally {
     await commands.releaseDatePickerSubdivisionChunk();
     fixture.remove();

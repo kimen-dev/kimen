@@ -3,6 +3,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from './all-components';
+import { expectFocused } from './release-focus';
 
 it('S2 S9 focuses the anchor when the resolved week removes the focused event', async () => {
   const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
@@ -30,14 +31,14 @@ it('S2 S9 focuses the anchor when the resolved week removes the focused event', 
     const release = cell.getByRole('button', { name: /Release/u });
     (cell.element() as HTMLElement).focus();
     await userEvent.keyboard('{F2}{ArrowDown}');
-    await expect.element(release).toHaveFocus();
+    await expectFocused(release);
 
     await commands.releaseDatePickerSubdivisionChunk();
     await expect.element(heading).toHaveAccessibleName('Sunday');
     await expect.element(cell).not.toBeInTheDocument();
-    await expect.element(page.getByRole('gridcell', { name: /18 November 2026/u })).toHaveFocus();
+    await expectFocused(page.getByRole('gridcell', { name: /18 November 2026/u }));
     await userEvent.keyboard('{ArrowRight}');
-    await expect.element(page.getByRole('gridcell', { name: /19 November 2026/u })).toHaveFocus();
+    await expectFocused(page.getByRole('gridcell', { name: /19 November 2026/u }));
     expect(activated).not.toHaveBeenCalled();
   } finally {
     await commands.releaseDatePickerSubdivisionChunk();

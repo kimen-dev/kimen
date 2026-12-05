@@ -14,6 +14,7 @@ import {
 } from '../../../browser-tests/fab-state';
 import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineFab } from '../../../dist/components/ki-fab.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('div');
@@ -251,7 +252,7 @@ it('S10: the fixed control follows the main content in keyboard order', async ()
   fixture.querySelector('input')?.focus();
 
   await userEvent.keyboard('{Tab}');
-  await expect.element(page.getByRole('textbox', { name: 'Last draft' })).toHaveFocus();
+  await expectFocused(page.getByRole('textbox', { name: 'Last draft' }));
   await userEvent.keyboard('{Tab}');
 
   expect(fab.shadowRoot?.activeElement).toBe(control);

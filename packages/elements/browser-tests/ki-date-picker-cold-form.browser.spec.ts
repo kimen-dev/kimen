@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { defineCustomElement } from '../dist/components/ki-date-picker.js';
+import { expectFocused } from './release-focus';
 
 it('S6 S8 S11 S12 S13 uses the live fallback grid and keeps its date after a failed load', async () => {
   const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
@@ -47,9 +48,9 @@ it('S6 S8 S11 S12 S13 uses the live fallback grid and keeps its date after a fai
     const dialog = page.getByRole('dialog', { name: 'Choose date' });
     await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
     await expect.element(dialog.getByRole('columnheader').first()).toHaveAccessibleName('Sunday');
-    await expect.element(dialog.getByRole('button', { name: '12 November 2026' })).toHaveFocus();
+    await expectFocused(dialog.getByRole('button', { name: '12 November 2026' }));
     await userEvent.keyboard('{Home}');
-    await expect.element(dialog.getByRole('button', { name: '8 November 2026' })).toHaveFocus();
+    await expectFocused(dialog.getByRole('button', { name: '8 November 2026' }));
     await userEvent.keyboard('{Enter}');
     await expect.poll(() => new FormData(form).get('departure')).toBe('2026-11-08');
     expect(changed).toHaveBeenCalledTimes(1);

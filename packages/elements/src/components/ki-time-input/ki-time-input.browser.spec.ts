@@ -7,6 +7,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-time-input.js';
 import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 type TimeInput = HTMLElement & { value: string };
 
@@ -134,7 +135,7 @@ it('S2 replaces zone help with the configured error after out-of-range input los
   await expect.element(zone).toBeVisible();
   await expect.element(error).not.toBeInTheDocument();
   await userEvent.tab();
-  await expect.element(page.getByRole('button', { name: 'Save' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Save' }));
   await expect.element(field()).toHaveAttribute('aria-invalid', 'true');
   await expect.element(error).toBeVisible();
   await expect.element(zone).not.toBeInTheDocument();

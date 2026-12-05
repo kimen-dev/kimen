@@ -3,6 +3,7 @@ import { expect, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from './all-components';
 import { settleFrames } from './visual/fixtures';
+import { expectFocused } from './release-focus';
 
 export async function assertCalendarActivationSurvivesRedraw(
   press: 'pointer' | 'space' | 'enter',
@@ -42,7 +43,7 @@ export async function assertCalendarActivationSurvivesRedraw(
     const button = page.getByRole('button', { name: /Release/u });
     (cell.element() as HTMLElement).focus();
     await userEvent.keyboard('{F2}');
-    await expect.element(button).toHaveFocus();
+    await expectFocused(button);
     await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
 
     const original = button.element();
@@ -67,7 +68,7 @@ export async function assertCalendarActivationSurvivesRedraw(
       expect.objectContaining({ detail: { id: 'release' } }),
     );
     await expect.element(heading).toHaveAccessibleName('Sunday');
-    if (press !== 'pointer') await expect.element(button).toHaveFocus();
+    if (press !== 'pointer') await expectFocused(button);
   } finally {
     await commands.releaseDatePickerSubdivisionChunk();
     fixture.remove();

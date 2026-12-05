@@ -8,6 +8,7 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineAvatar } from '../../../dist/components/ki-avatar.js';
 import { defineCustomElement as defineCounter } from '../../../dist/components/ki-counter.js';
 import { defineCustomElement as defineIconButton } from '../../../dist/components/ki-icon-button.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -232,7 +233,7 @@ it('S5: keeps activation and tab order on the native button', async () => {
   await userEvent.keyboard('{Enter}');
   expect(click).toHaveBeenCalledTimes(1);
   await userEvent.keyboard('{Tab}');
-  await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'After' }));
 });
 
 it('S6: exposes the complete host names and keeps the counters presentational', async () => {

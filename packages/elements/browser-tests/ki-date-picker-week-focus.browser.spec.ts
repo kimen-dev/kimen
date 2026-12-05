@@ -3,6 +3,7 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement } from '../dist/components/ki-date-picker.js';
+import { expectFocused } from './release-focus';
 
 it('S6 S11 keeps outside focus and the selected date as the week order changes', async () => {
   const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
@@ -30,7 +31,7 @@ it('S6 S11 keeps outside focus and the selected date as the week order changes',
     await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
     await expect.element(heading).toHaveAccessibleName('Monday');
     await userEvent.keyboard('{Home}');
-    await expect.element(activeDay).toHaveFocus();
+    await expectFocused(activeDay);
     activeDay.element().dispatchEvent(
       new KeyboardEvent('keydown', {
         key: 'End',
@@ -46,7 +47,7 @@ it('S6 S11 keeps outside focus and the selected date as the week order changes',
 
     await commands.releaseDatePickerSubdivisionChunk();
     await expect.element(heading).toHaveAccessibleName('Sunday');
-    await expect.element(nextField).toHaveFocus();
+    await expectFocused(nextField);
     expect(picker?.value).toBe('2026-11-12');
     expect(changed).not.toHaveBeenCalled();
 
@@ -54,7 +55,7 @@ it('S6 S11 keeps outside focus and the selected date as the week order changes',
     (activeDay.element() as HTMLButtonElement).focus();
     picker?.setAttribute('first-day-of-week', '1');
     await expect.element(heading).toHaveAccessibleName('Monday');
-    await expect.element(activeDay).toHaveFocus();
+    await expectFocused(activeDay);
   } finally {
     await commands.releaseDatePickerSubdivisionChunk();
     fixture.remove();

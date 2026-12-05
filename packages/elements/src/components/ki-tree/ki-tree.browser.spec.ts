@@ -12,6 +12,7 @@ import {
 import { defineCustomElement as defineCheckbox } from '../../../dist/components/ki-checkbox.js';
 import { defineCustomElement as defineTreeItem } from '../../../dist/components/ki-tree-item.js';
 import { defineCustomElement as defineTree } from '../../../dist/components/ki-tree.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const browser = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
@@ -326,7 +327,7 @@ it.each(['dialog', 'styles'])(
     await expectRowFocus(selected);
     await userEvent.tab();
 
-    await expect.element(after).toHaveFocus();
+    await expectFocused(after);
     const tabbableRows = [...tree.querySelectorAll('ki-tree-item')]
       .map((host) => host.shadowRoot?.querySelector('[part="row"][tabindex="0"]'))
       .filter((row) => row != null);

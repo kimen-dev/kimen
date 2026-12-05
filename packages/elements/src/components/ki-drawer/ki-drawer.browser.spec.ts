@@ -7,6 +7,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer, settleEntryMotion } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-drawer.js';
 import { defineCustomElement as defineInput } from '../../../dist/components/ki-input.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -184,7 +185,7 @@ it('S3 S18 leaves a page action usable without a scrim or a close request', asyn
 
   expect(clicked).toBe(true);
   action.focus();
-  await expect.element(action).toHaveFocus();
+  await expectFocused(action);
   expect(drawer.open).toBe(true);
   expect(seen).toEqual([]);
   const surface = part(drawer, 'dialog');
@@ -215,7 +216,7 @@ it.each(['end', 'bottom'])(
     expect(seen).toEqual(['backdrop']);
     await expect.element(dialog()).not.toBeInTheDocument();
     await expect.element(drawer).not.toHaveAttribute('open');
-    await expect.element(trigger).toHaveFocus();
+    await expectFocused(trigger);
   },
 );
 
@@ -366,16 +367,16 @@ it('S7 focuses a slotted field, wraps Tab and restores the trigger on Escape', a
   await expect.element(dialog()).toBeVisible();
   await expect.poll(() => input?.shadowRoot?.activeElement?.localName).toBe('input');
   await userEvent.keyboard('{Tab}');
-  await expect.element(page.getByRole('button', { name: 'Save' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Save' }));
   await userEvent.keyboard('{Tab}');
   // At document level, focus on a shadow button is reported as focus on its host.
   await expect.poll(() => drawer.shadowRoot?.activeElement).toBe(closeButton().element());
   await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-  await expect.element(page.getByRole('button', { name: 'Save' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Save' }));
   await userEvent.keyboard('{Escape}');
 
   await expect.element(dialog()).not.toBeInTheDocument();
-  await expect.element(trigger).toHaveFocus();
+  await expectFocused(trigger);
 });
 
 it('S7 enters a forwarded field and wraps at both ends of the forwarded slot', async () => {
@@ -389,18 +390,18 @@ it('S7 enters a forwarded field and wraps at both ends of the forwarded slot', a
   await open(drawer);
 
   const field = page.getByRole('textbox', { name: 'Forwarded field' });
-  await expect.element(field).toHaveFocus();
+  await expectFocused(field);
   await userEvent.tab();
   await expect.poll(() => drawer.shadowRoot?.activeElement).toBe(closeButton().element());
   await userEvent.tab({ shift: true });
-  await expect.element(field).toHaveFocus();
+  await expectFocused(field);
 });
 
 it('S7 honors an autofocus footer action on an initially open drawer', async () => {
   mount({ open: '' }, '<button slot="footer" type="button" autofocus tabindex="0">Cancel</button>');
 
   await expect.element(dialog()).toBeVisible();
-  await expect.element(page.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Cancel' }));
 });
 
 it('S8 closes a bottom sheet via its localized Close button', async () => {

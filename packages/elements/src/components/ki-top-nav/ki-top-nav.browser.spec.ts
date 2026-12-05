@@ -10,6 +10,7 @@ import { defineCustomElement as defineButton } from '../../../dist/components/ki
 import { defineCustomElement as defineCounter } from '../../../dist/components/ki-counter.js';
 import { defineCustomElement as defineIconButton } from '../../../dist/components/ki-icon-button.js';
 import { defineCustomElement } from '../../../dist/components/ki-top-nav.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const { ariaSnapshotByRole } = commands as unknown as {
   ariaSnapshotByRole: (role: 'navigation' | 'menu', name: string) => Promise<string>;
@@ -393,7 +394,7 @@ it('S8: closes collapsed navigation with Escape and restores trigger focus', asy
   // Vitest's toHaveFocus reads document.activeElement, which stops at the host.
   expect(host.shadowRoot?.activeElement).toBe(trigger);
   await userEvent.tab();
-  await expect.element(overview).toHaveFocus();
+  await expectFocused(overview);
   await userEvent.keyboard('{Escape}');
   await expect.element(part(host, 'links')).not.toBeVisible();
   await expect.element(navigation()).toHaveAttribute('aria-expanded', 'false');
@@ -411,14 +412,14 @@ it('S32: tabs through the disclosure links in order and closes on leaving naviga
 
   const overview = page.getByRole('link', { name: 'Overview' });
   await userEvent.tab();
-  await expect.element(overview).toHaveFocus();
+  await expectFocused(overview);
   await userEvent.tab({ shift: true });
   expect(host.shadowRoot?.activeElement).toBe(trigger);
   await expect.element(navigation()).toHaveAttribute('aria-expanded', 'true');
 
   for (const name of ['Overview', 'Projects', 'Reports', 'Teams', 'Settings']) {
     await userEvent.tab();
-    await expect.element(page.getByRole('link', { name })).toHaveFocus();
+    await expectFocused(page.getByRole('link', { name }));
   }
   await userEvent.tab();
   expect(document.activeElement?.getAttribute('label')).toBe('Notifications, 3 unread');
@@ -454,7 +455,7 @@ it('S11: lets a page-owned first skip link bypass the header', async () => {
   expect(fixture.querySelector('a, button')).toBe(skip.element());
   (skip.element() as HTMLAnchorElement).focus();
   await userEvent.keyboard('{Enter}');
-  await expect.element(page.getByRole('main')).toHaveFocus();
+  await expectFocused(page.getByRole('main'));
 });
 
 it('S12: exposes the named landmark, current page and notification count and passes axe', async () => {

@@ -7,6 +7,7 @@ import { parkPointer } from '../../../browser-tests/axe';
 import { actionsOpacity, showTranscript } from '../../../browser-tests/ki-message-actions.fixture';
 import { defineCustomElement as defineConversation } from '../../../dist/components/ki-conversation.js';
 import { defineCustomElement as defineMessage } from '../../../dist/components/ki-message.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const browserCommands = commands as unknown as {
   emulateHoverCapability: (capability: 'hover' | 'none' | null) => Promise<boolean>;
@@ -98,7 +99,7 @@ it('S7 reveals the earlier toolbar while keyboard focus stays in it', async () =
 
   await userEvent.tab();
 
-  await expect.element(page.getByRole('button', { name: 'Copy earlier' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Copy earlier' }));
   await expect.poll(() => actionsOpacity(fixture, '#earlier')).toBe('1');
   await userEvent.tab();
   await expect.poll(() => actionsOpacity(fixture, '#earlier') === resting).toBe(true);

@@ -6,6 +6,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-file-upload.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 interface FileRow {
   name: string;
@@ -403,7 +404,7 @@ it('S9 a disabled fieldset skips the control, ignores a drop, and omits file val
   await expect.element(remove(file.name)).toBeDisabled();
   page.getByRole('button', { name: 'Before upload' }).element().focus();
   await userEvent.tab();
-  await expect.element(page.getByRole('button', { name: 'Submit attachments' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Submit attachments' }));
 
   drag(part(upload, 'drop-zone'), 'drop', [aFile('extra.csv')]);
 
