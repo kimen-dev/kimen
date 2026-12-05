@@ -2,12 +2,12 @@ import { expect, it } from 'vitest';
 import { absoluteHttpDestination as nativeDestination } from '../../utils/url-scheme.native';
 import {
   conversationDeleteFocus,
-  conversationHref,
   conversationRename,
   conversationRowAction,
   groupConversations,
   isCurrentConversation,
 } from './ki-conversation-list.data';
+import { conversationHref } from './ki-conversation-list.href';
 
 it('uses local calendar boundaries, sorts descending and keeps pinned chats first', () => {
   const date = (d: number, hour = 12) => new Date(2026, 10, d, hour);

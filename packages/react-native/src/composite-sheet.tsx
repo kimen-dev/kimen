@@ -17,7 +17,7 @@ import { OverlayTrigger } from './overlay-trigger.js';
 import { prepareOverlayDisclosure } from './overlay-disclosure.js';
 import { useThemeContext } from './theme-context.js';
 
-interface CompositeSheetProps {
+export interface CompositeSheetProps {
   open: boolean;
   setOpen: (open: boolean) => void;
   role: 'menu' | 'dialog';

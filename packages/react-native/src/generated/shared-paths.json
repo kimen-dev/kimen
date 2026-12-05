@@ -94,6 +94,9 @@
       "#kimen-shared/ki-conversation-list-data": [
         "../../../elements/src/components/ki-conversation-list/ki-conversation-list.data.ts"
       ],
+      "#kimen-shared/ki-conversation-list-href": [
+        "../../../elements/src/components/ki-conversation-list/ki-conversation-list.href.ts"
+      ],
       "#kimen-shared/ki-conversation-scroll": [
         "../../../elements/src/components/ki-conversation/ki-conversation.scroll.ts"
       ],

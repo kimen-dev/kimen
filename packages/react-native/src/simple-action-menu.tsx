@@ -1,49 +1,36 @@
-import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { lazy, useState } from 'react';
+import type { Key } from 'react';
 
-import { CompositeAction } from './composite-action.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
-import { menuItemPresentation, menuItemTextStyle } from './menu-item-presentation.js';
-import { MenuSurface } from './menu-surface.js';
-import type { MenuSurfaceProps } from './menu-surface.js';
-import { useComponentTheme } from './theme-context.js';
+import { useDeferredMenuSurface } from './deferred-menu-surface.js';
+import type { MenuSurfaceProps } from './deferred-menu-surface.js';
 
-export interface SimpleMenuAction extends Pick<KiMenuItemProps, 'tone'> {
+export interface SimpleMenuAction
+  extends Pick<KiMenuItemProps, 'checked' | 'disabled' | 'onClick' | 'tone' | 'type'> {
+  key?: Key;
   value: string;
   label: string;
 }
 
 interface SimpleActionMenuProps
-  extends Pick<MenuSurfaceProps, 'anchor' | 'closeLabel' | 'placement' | 'onSelect'> {
+  extends Pick<MenuSurfaceProps, 'anchor' | 'closeLabel' | 'label' | 'placement' | 'onSelect'> {
   actions: readonly SimpleMenuAction[];
 }
 
-/** Plain-text commands share the menu surface, focus and presentation. */
+const MenuRows = lazy(async () => ({
+  default: (await import('./simple-menu-rows.js')).SimpleMenuRows,
+}));
+
+/** Native command menus can share the sheet and item without an option model. */
 export function SimpleActionMenu({ actions, ...surface }: SimpleActionMenuProps) {
   const [open, setOpen] = useState(false);
-  const { tokens } = useComponentTheme('ki-menu');
-  return (
-    <MenuSurface {...surface} open={open} setOpen={setOpen} firstAction={actions.length > 0}>
-      {(entry, report) =>
-        actions.map(({ value, label, tone }, index) => (
-          <CompositeAction
-            key={value}
-            label={label.trim()}
-            controlRef={index === 0 ? entry : undefined}
-            accessibilityRole="menuitem"
-            onActivate={() => {
-              report({ value }, true);
-            }}
-            {...menuItemPresentation(tokens, tone)}
-          >
-            {(ink) => (
-              <View style={{ flex: 1 }}>
-                {!!label && <Text style={menuItemTextStyle(tokens, ink)}>{label}</Text>}
-              </View>
-            )}
-          </CompositeAction>
-        ))
-      }
-    </MenuSurface>
-  );
+  const first = actions.findIndex(({ disabled }) => !disabled);
+  return useDeferredMenuSurface({
+    ...surface,
+    open,
+    setOpen,
+    firstAction: first !== -1,
+    loading: actions.map(({ label }) => label),
+    children: (entry) => <MenuRows actions={actions} first={first} entry={entry} />,
+  });
 }

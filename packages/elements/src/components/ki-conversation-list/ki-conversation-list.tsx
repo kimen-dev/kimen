@@ -15,7 +15,6 @@ import { focusThroughShadow } from '../../utils/shadow-focus';
 import { arrayData } from '../../utils/array-data';
 import {
   conversationDeleteFocus,
-  conversationHref,
   conversationMetadata,
   conversationRename,
   conversationRowAction,
@@ -23,6 +22,7 @@ import {
   isCurrentConversation,
   type KiConversationHistoryItem,
 } from './ki-conversation-list.data';
+import { conversationHref } from './ki-conversation-list.href';
 
 /**
  * Searchable, date-grouped conversation history with item management.

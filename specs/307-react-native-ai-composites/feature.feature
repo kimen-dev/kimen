@@ -31,3 +31,10 @@ Feature: Native AI and content composites
     When the application's playback position enters Leo's cue
     Then assistive technology announces Leo's cue once
     And focus stays where the reader left it
+
+  # S6
+  Scenario: Read a streamed answer while code and callout controls are loading
+    Given a streamed answer contains a code sample and a callout
+    When more text arrives while their enhanced views are loading
+    Then the latest code sample and callout text are visible
+    And Copy is available once the code controls are ready
