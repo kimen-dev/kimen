@@ -72,11 +72,14 @@ or a newer declaration covers those members.
 
 When two branches change the same public member, resolve the source and
 regenerate it. Declare the resulting value if its signature has changed.
-`api:declare` binds directly to the published value. The gate applies
-declarations in Git revision order, and local edits come after committed
-records. Files written together use deterministic path order. An earlier
-declaration for the same member cannot cover a stale latest record. A member
-that already matches the published signature needs no declaration.
+`api:declare` binds directly to the published value and writes an ISO
+`declaredAt` timestamp later than every existing declaration in the ledger.
+Creation and validation use the same order across both declaration formats.
+A record without `declaredAt` takes the date of the Git commit that added its
+file. Files without an addition commit come first. File names break timestamp
+ties. An earlier declaration for the same member cannot cover a stale latest
+record. A member that already matches the published signature needs no
+declaration.
 
 ## Migrate a cumulative or pre-split declaration
 
@@ -96,7 +99,7 @@ pre-merge branch tip after rebasing or amending. The command checks the legacy
 declaration against its original baseline and sealed candidate. That baseline
 can be the frozen bootstrap snapshot or a verified release. For v2 and v3
 records that seal an entire interface, the command verifies the old seal
-before projecting both signatures onto individual members. Each invocation
+before projecting both signatures onto individual members. Migration preserves the record's order. Each invocation
 carries only that record's exact member transitions to the latest published
 comparison. Run the full gate after migrating every pending record.
 If an intervening release or source conflict changed a declared member's

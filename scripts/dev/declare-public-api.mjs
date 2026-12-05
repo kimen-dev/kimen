@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import { writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  orderPublicApiDeclarations,
   readCanonicalJson,
   readPublicApiCandidate,
-  readPublicApiDeclarations,
+  readPublicApiDeclarationLedger,
   readPublishedTokenDeprecations,
 } from '../gates/check-public-api.mjs';
 import { canonicalJson } from '../lib/canonical-json.mjs';
@@ -61,6 +62,7 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
     release: releaseOrRef,
     reason,
   };
+  let ledger = [];
   if (mode === 'migrate') {
     const declaration = await readCanonicalJson('legacy declaration', path);
     const bootstrapPath = join(directory, 'baselines/0.0.0.json');
@@ -71,17 +73,24 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
       candidate: legacySnapshot(candidate, declaration, releaseOrRef),
     };
   } else {
-    options.declarations = await readPublicApiDeclarations(directory, {
+    ledger = await readPublicApiDeclarationLedger(directory, {
       baseline,
       publishedDeclarations,
     });
+    options.declarations = ledger.map(({ record }) => record);
   }
   const declaration = createPublicApiDeclaration(options);
   if (mode === 'create') {
+    const time = Math.max(Date.now(), (ledger.at(-1)?.time ?? 0) + 1);
+    declaration.declaredAt = new Date(time).toISOString();
+    const declarations = orderPublicApiDeclarations([
+      ...ledger,
+      { name: basename(path), record: declaration, time },
+    ]).map(({ record }) => record);
     const result = evaluatePublicApiChange({
       baseline,
       candidate,
-      declarations: [...options.declarations, declaration],
+      declarations,
       previousPublications,
       publishedTokens: await readPublishedTokenDeprecations(directory),
     });

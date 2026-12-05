@@ -92,6 +92,7 @@ directory level.
   "packages": ["@kimen/elements"],
   "baselineVersions": { "@kimen/elements": "0.9.0" },
   "baselineSha256": "<64-hex>",
+  "declaredAt": "2026-12-05T05:30:00.000Z",
   "deltas": {
     "/packages/@kimen~1elements/components/ki-button/properties/legacy": {
       "before": "<64-hex>",
@@ -123,9 +124,13 @@ seal from the pre-merge snapshot and carries the matching individual
 transitions into the latest published comparison.
 
 For each changed member, the latest declaration must bind the exact jump
-from the published signature to the current signature. Git revision order
-determines which record is latest, with worktree edits after committed
-records and path order for ties. The latest record contributes its release
+from the published signature to the current signature. The record with the
+latest `declaredAt` wins. The declaration CLI writes an ISO timestamp later
+than those already in the ledger. For older records, use the Git addition
+commit date. Records without an addition commit sort first. File names
+resolve ties. Pre-split declarations use this same order. An unresolved
+aggregate supersedes older member bindings within its changed interface.
+The latest record contributes its release
 class if both signatures match and the class meets the member's release
 floor. Earlier entries for that member are ignored. Declarations for other
 members keep their own precedence. A member whose signature already matches

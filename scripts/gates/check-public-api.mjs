@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @spec:018-project-integrity-hardening#S10
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { basename, dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -113,22 +113,53 @@ export async function readPublishedTokenDeprecations(directory) {
   return published;
 }
 
-function orderDeclarations(directory, paths) {
+function declarationAdditionTimes(directory) {
   const options = { cwd: directory, encoding: 'utf8' };
   const location = spawnSync('git', ['rev-parse', '--show-prefix'], options);
-  if (location.status !== 0) return paths;
-
+  if (location.status !== 0) return new Map();
   const prefix = location.stdout.trimEnd();
-  const gitPaths = (...args) => execFileSync('git', args, options).split('\0').filter(Boolean);
-  const changed = gitPaths('status', '--porcelain=v1', '-z', '--no-renames', '-uall', '--', '.');
-  const committed = gitPaths('log', '--format=', '--name-only', '-z', '--date-order', '--', '.');
-  const newestFirst = new Set([...changed.map((line) => line.slice(3)), ...committed]);
-  const age = new Map([...newestFirst].map((path, index) => [path, index]));
-  const rank = (path) => age.get(prefix + basename(path)) ?? Number.MAX_SAFE_INTEGER;
-  return paths.sort((left, right) => rank(right) - rank(left));
+  const history = spawnSync(
+    'git',
+    ['log', '--diff-filter=A', '--no-renames', '--format=%x00%ct', '--name-only', '-z', '--', '.'],
+    options,
+  );
+  const times = new Map();
+  let time;
+  for (const token of (history.stdout ?? '').split('\0')) {
+    if (token === '') time = undefined;
+    else if (time === undefined) time = Number(token) * 1_000;
+    else {
+      const path = token.replace(/^\n/u, '');
+      if (path.startsWith(prefix) && !times.has(path.slice(prefix.length))) {
+        times.set(path.slice(prefix.length), time);
+      }
+    }
+  }
+  return times;
 }
 
-export async function readPublicApiDeclarations(
+export function orderPublicApiDeclarations(entries) {
+  return [...entries].sort(
+    (a, b) => a.time - b.time || (a.name < b.name ? -1 : Number(a.name > b.name)),
+  );
+}
+
+function declaredTime(record, name) {
+  if (!Object.hasOwn(record, 'declaredAt')) return undefined;
+  const time = Date.parse(record.declaredAt);
+  if (
+    typeof record.declaredAt !== 'string' ||
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/u.test(
+      record.declaredAt,
+    ) ||
+    !Number.isFinite(time)
+  ) {
+    throw new TypeError(`API declaration ${name} must use an ISO timestamp for declaredAt`);
+  }
+  return time;
+}
+
+export async function readPublicApiDeclarationLedger(
   directory,
   { baseline, publishedDeclarations = [], readText = readFile } = {},
 ) {
@@ -136,13 +167,12 @@ export async function readPublicApiDeclarations(
   const entries = await readdir(absolute, { withFileTypes: true });
   const paths = entries
     .filter((entry) => entry.name.endsWith('.json'))
-    .sort((a, b) => a.name.localeCompare(b.name))
     .map((entry) => {
       if (!entry.isFile()) throw new Error(`API declaration is not a regular file: ${entry.name}`);
       return resolve(absolute, entry.name);
     });
   const declarations = await Promise.all(
-    orderDeclarations(absolute, paths).map(async (path) => {
+    paths.map(async (path) => {
       const record = await readCanonicalJson('declaration', path, { readText });
       if (path !== resolve(absolute, 'pre-067.json')) return record;
       if (withoutPublishedBootstrapDeclarations([record], publishedDeclarations).length === 0)
@@ -176,7 +206,28 @@ export async function readPublicApiDeclarations(
       return createAcceptedPublicApiDeclaration({ baseline, candidate, declaration });
     }),
   );
-  return withoutPublishedBootstrapDeclarations(declarations, publishedDeclarations);
+  const active = new Set(
+    withoutPublishedBootstrapDeclarations(declarations, publishedDeclarations),
+  );
+  const addedTimes = declarationAdditionTimes(absolute);
+  return orderPublicApiDeclarations(
+    declarations.flatMap((record, index) => {
+      if (!active.has(record)) return [];
+      const name = basename(paths[index]);
+      return [
+        {
+          name,
+          record,
+          time: declaredTime(record, name) ?? addedTimes.get(name) ?? Number.NEGATIVE_INFINITY,
+        },
+      ];
+    }),
+  );
+}
+
+export async function readPublicApiDeclarations(directory, options) {
+  const ledger = await readPublicApiDeclarationLedger(directory, options);
+  return ledger.map(({ record }) => record);
 }
 
 export async function checkPublicApi({

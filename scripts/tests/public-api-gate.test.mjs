@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { checkPublicApi } from '../gates/check-public-api.mjs';
+import { checkPublicApi, readPublicApiDeclarations } from '../gates/check-public-api.mjs';
 
 import {
   canonicalJson,
@@ -595,6 +595,7 @@ test('[S10 S1 S2] api:migrate converts separate Textarea and File Card seals aft
   const seal = (schemaVersion, binding) => ({
     baselineSha256: original.surfaceSha256,
     baselineVersions: { [elementsPackage]: '0.9.0' },
+    ...(schemaVersion === 3 && { declaredAt: '2026-01-02T00:00:00.000Z' }),
     deltas: { [pointer]: binding },
     packages: [elementsPackage],
     reason: 'Add an optional component property.',
@@ -663,6 +664,10 @@ test('[S10 S1 S2] api:migrate converts separate Textarea and File Card seals aft
     assert.equal(result.status, 0, output(result));
     const migrated = JSON.parse(await readFile(path, 'utf8'));
     assert.equal(migrated.schemaVersion, 3);
+    assert.equal(
+      migrated.declaredAt,
+      name === 'KiFileCard' ? '2026-01-02T00:00:00.000Z' : undefined,
+    );
     assert.equal(migrated.baselineSha256, button.surfaceSha256);
     assert.ok(Object.keys(migrated.deltas).every((key) => key.includes(name)));
   }
@@ -1080,7 +1085,9 @@ test('[S10 S2] a superseded Button default cannot return after another publicati
   assert.equal(run([first, second, third, fresh, restored]).decision, 'blocked');
 });
 
-test('[S10 S2] a newer unresolved interface declaration supersedes an older member binding', () => {
+test('[S10 S2] a newer unresolved interface declaration supersedes an older member binding', async (t) => {
+  const root = await createFixture(t);
+  const directory = join(root, 'declarations');
   const snapshot = (type) => {
     const surface = aSurface();
     surface.packages[elementsPackage].modules = {
@@ -1139,31 +1146,139 @@ test('[S10 S2] a newer unresolved interface declaration supersedes an older memb
         .decision,
       'passed',
     );
+
+    await Promise.all([
+      writeCanonicalJsonFile(join(directory, 'z-member.json'), {
+        ...older,
+        declaredAt: '2026-01-01T12:00:00.000Z',
+      }),
+      writeCanonicalJsonFile(join(directory, 'a-aggregate.json'), {
+        ...newer,
+        declaredAt: '2026-01-01T12:00:01.000Z',
+      }),
+    ]);
+    const declarations = await readPublicApiDeclarations(directory);
+    assert.equal(
+      evaluatePublicApiChange({ baseline, candidate, declarations }).decision,
+      'blocked',
+    );
   }
 });
 
-test('[S10 S2] Git order makes a newer declaration authoritative across file names', async (t) => {
+test('[S10 S2] api:declare and the gate agree before either revision is committed', async (t) => {
+  const root = await createFixture(t);
+  const generated = join(root, 'packages/elements/generated/public-api');
+  const directory = join(root, 'changes/api');
+  const cli = join(root, 'scripts/dev/declare-public-api.mjs');
+  const repoScripts = fileURLToPath(new URL('../', import.meta.url));
+  const git = (...args) => {
+    const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+    assert.equal(result.status, 0, output(result));
+    return result.stdout.trim();
+  };
+  const writeSnapshot = async (value) => {
+    for (const [path, bytes] of splitPublicApiSnapshot(value)) {
+      await writeFile(join(generated, path), bytes);
+    }
+  };
+
+  await Promise.all([
+    mkdir(join(generated, 'components'), { recursive: true }),
+    mkdir(join(root, 'scripts/dev'), { recursive: true }),
+    mkdir(directory, { recursive: true }),
+  ]);
+  await Promise.all([
+    copyFile(join(repoScripts, 'dev/declare-public-api.mjs'), cli),
+    symlink(join(repoScripts, 'lib'), join(root, 'scripts/lib'), 'dir'),
+    symlink(join(repoScripts, 'gates'), join(root, 'scripts/gates'), 'dir'),
+  ]);
+
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.name', 'API gate fixture');
+  git('config', 'user.email', 'api-gate@example.invalid');
+  await writeSnapshot(originalMember);
+  git('add', 'packages');
+  git('commit', '-qm', 'Write the public snapshot');
+  git('tag', 'v1.2.0');
+
+  for (const [slug, candidate] of [
+    ['a-first', firstEdit],
+    ['z-revision', revisedEdit],
+  ]) {
+    await writeSnapshot(candidate);
+    const result = spawnSync(
+      process.execPath,
+      [cli, 'create', slug, 'patch', 'Update the action description.'],
+      { cwd: root, encoding: 'utf8' },
+    );
+    assert.equal(result.status, 0, output(result));
+    if (slug === 'a-first') {
+      const firstPath = join(directory, 'a-first.json');
+      const first = JSON.parse(await readFile(firstPath, 'utf8'));
+      assert.equal(first.declaredAt, new Date(first.declaredAt).toISOString());
+      // The next declaration stays monotonic even if the clock has moved back.
+      await writeCanonicalJsonFile(firstPath, { ...first, declaredAt: '2100-01-01T00:00:00.000Z' });
+    }
+  }
+
+  assert.equal(
+    git('status', '--short', '-uall', '--', 'changes/api'),
+    '?? changes/api/a-first.json\n?? changes/api/z-revision.json',
+  );
+  const baselinePath = join(root, 'baseline.json');
+  await writeCanonicalJsonFile(baselinePath, originalMember);
+  const result = runGate(
+    root,
+    '--baseline',
+    baselinePath,
+    '--candidate',
+    generated,
+    '--declarations',
+    directory,
+  );
+  assert.equal(result.status, 0, output(result));
+  const [first, revised] = await Promise.all(
+    ['a-first', 'z-revision'].map(async (name) =>
+      JSON.parse(await readFile(join(directory, `${name}.json`), 'utf8')),
+    ),
+  );
+  assert.equal(first.declaredAt, new Date(first.declaredAt).toISOString());
+  assert.equal(revised.declaredAt, new Date(revised.declaredAt).toISOString());
+  assert.ok(revised.declaredAt > first.declaredAt);
+});
+
+test('[S10 S2] legacy order uses the addition date despite a later edit and file names', async (t) => {
   const root = await createFixture(t);
   const directory = join(root, 'declarations');
   const baselinePath = join(root, 'baseline.json');
   const candidatePath = join(root, 'candidate.json');
-  const git = (...args) => {
-    const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  const git = (date, ...args) => {
+    const result = spawnSync('git', args, {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, GIT_COMMITTER_DATE: date },
+    });
     assert.equal(result.status, 0, output(result));
   };
-  git('init', '-q');
-  git('config', 'user.name', 'API gate fixture');
-  git('config', 'user.email', 'api-gate@example.invalid');
+  git('2025-01-01T00:00:00Z', 'init', '-q');
+  git('2025-01-01T00:00:00Z', 'config', 'user.name', 'API gate fixture');
+  git('2025-01-01T00:00:00Z', 'config', 'user.email', 'api-gate@example.invalid');
   await Promise.all([
     writeCanonicalJsonFile(baselinePath, originalMember),
     writeCanonicalJsonFile(candidatePath, firstEdit),
     writeCanonicalJsonFile(join(directory, 'z-original.json'), firstMemberDeclaration),
   ]);
-  git('add', 'declarations');
-  git('commit', '-qm', 'Declare the original value');
+  git('2025-01-01T00:00:00Z', 'add', 'declarations');
+  git('2025-01-01T00:00:00Z', 'commit', '-qm', 'Declare the original value');
   await writeCanonicalJsonFile(join(directory, 'a-revised.json'), revisedMemberDeclaration);
-  git('add', 'declarations');
-  git('commit', '-qm', 'Declare the revised value');
+  git('2025-01-01T00:00:00Z', 'add', 'declarations');
+  git('2025-01-02T00:00:00Z', 'commit', '-qm', 'Declare the revised value');
+  await writeCanonicalJsonFile(join(directory, 'z-original.json'), {
+    ...firstMemberDeclaration,
+    reason: 'Edit the rationale while retaining its original signature.',
+  });
+  git('2025-01-03T00:00:00Z', 'add', 'declarations');
+  git('2025-01-03T00:00:00Z', 'commit', '-qm', 'Clarify the original rationale');
 
   const result = runGate(
     root,
@@ -1176,6 +1291,27 @@ test('[S10 S2] Git order makes a newer declaration authoritative across file nam
   );
   assert.equal(result.status, 1, output(result));
   assert.match(output(result), /Stale declaration for.*ki-button\/description/u);
+
+  const firstPath = join(directory, 'z-original.json');
+  const first = { ...firstMemberDeclaration, declaredAt: '2025-01-02T00:00:00.000Z' };
+  await writeCanonicalJsonFile(firstPath, first);
+  const tie = await readPublicApiDeclarations(directory);
+  assert.equal(
+    evaluatePublicApiChange({ baseline: originalMember, candidate: firstEdit, declarations: tie })
+      .decision,
+    'passed',
+  );
+
+  await writeCanonicalJsonFile(firstPath, { ...first, declaredAt: '2025-01-01T00:00:00.000Z' });
+  const earlier = await readPublicApiDeclarations(directory);
+  assert.equal(
+    evaluatePublicApiChange({
+      baseline: originalMember,
+      candidate: firstEdit,
+      declarations: earlier,
+    }).decision,
+    'blocked',
+  );
 });
 
 const memberDeclarationCases = [

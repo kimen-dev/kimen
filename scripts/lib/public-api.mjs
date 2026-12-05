@@ -1217,6 +1217,7 @@ function validateAdditiveDeclaration(declaration, baseline) {
   const fields = new Set([
     'baselineSha256',
     'baselineVersions',
+    'declaredAt',
     'deltas',
     'packages',
     'reason',
@@ -1584,6 +1585,7 @@ export function createPublicApiDeclaration({
     reason,
     release,
     schemaVersion: DECLARATION_SCHEMA_VERSION,
+    ...(legacy?.declaration.declaredAt && { declaredAt: legacy.declaration.declaredAt }),
   };
   validateAdditiveDeclaration(result, validBaseline);
   return result;
