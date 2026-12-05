@@ -4,18 +4,16 @@ import {
   decodeMarkdownText,
   headingLevel,
   inlinePlainText,
-  parseMarkdown,
 } from '#kimen-shared/ki-markdown-behavior';
 import type { MarkdownBlock } from '#kimen-shared/ki-markdown-behavior';
 import type { MarkdownInline } from '#kimen-shared/ki-markdown-inline';
-import { markdownCodeContent, markdownSource } from '#kimen-shared/ki-markdown-routing';
+import { markdownCodeContent } from '#kimen-shared/ki-markdown-routing';
 import { absoluteHttpOrigin, offendingScheme } from '#kimen-shared/url-scheme';
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Image, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import type { TextProps, TextStyle } from 'react-native';
 
-import { plainText } from './ai-content.js';
 import { DisclosureAction } from './ai-disclosure.js';
 import { passiveAccessibility } from './ai-passive-focus.js';
 import { conversationMarkdown } from './conversation-markers.js';
@@ -24,6 +22,7 @@ import { resolveKiMarkdownProps } from './generated/ki-markdown.js';
 import type { KiMarkdownProps } from './generated/ki-markdown.js';
 import { KiDivider } from './ki-divider.js';
 import { KiNote } from './ki-note.js';
+import { markdownAnnouncement, nativeMarkdownBlocks } from './markdown-announcement.js';
 import { MarkdownCode } from './markdown-code.js';
 import { navigateNative } from './navigation.js';
 import { separatorBoundary } from './separator-paint.js';
@@ -88,20 +87,13 @@ function MarkdownImage({ uri, alt, size }: { uri: string; alt: string; size: num
 }
 
 export function KiMarkdown(props: KiMarkdownProps) {
-  const {
-    allowImages,
-    children,
-    headingOffset,
-    srcText,
-    streaming,
-    allowedOrigins,
-    writeClipboard,
-  } = resolveKiMarkdownProps(props);
+  const { allowImages, headingOffset, allowedOrigins, writeClipboard } =
+    resolveKiMarkdownProps(props);
   const { direction, tokens, typography } = useComponentTheme('ki-markdown', 'ki-checkbox');
   const context = useThemeContext();
   const { route } = context;
   const window = useWindowDimensions();
-  const blocks = parseMarkdown(markdownSource(srcText, plainText(children)), streaming);
+  const blocks = nativeMarkdownBlocks(props);
   const ink = tokens['ki-markdown-fg'];
   const body = { ...typography['body-2'], color: ink };
   const semibold = tokens['ki-typography-weight-body-semibold'];
@@ -476,4 +468,5 @@ export function KiMarkdown(props: KiMarkdownProps) {
   );
 }
 
-(KiMarkdown as unknown as Record<symbol, boolean>)[conversationMarkdown] = true;
+(KiMarkdown as unknown as Record<symbol, typeof markdownAnnouncement>)[conversationMarkdown] =
+  markdownAnnouncement;
