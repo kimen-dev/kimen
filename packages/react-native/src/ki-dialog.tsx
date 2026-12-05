@@ -7,6 +7,7 @@ import { resolveKiDialogProps } from './generated/ki-dialog.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
 import { useOverlayDismissal } from './overlay-dismissal.js';
+import { fullUsableExtent } from './overlay-insets.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
@@ -107,9 +108,8 @@ export function KiDialog(props: KiDialogProps) {
                 flex: full ? 1 : undefined,
                 flexShrink: 1,
                 alignSelf: full ? 'stretch' : undefined,
-                width: full
-                  ? undefined
-                  : Math.min(tokens['ki-dialog-max-width'], width - 2 * padding),
+                width: full ? undefined : fullUsableExtent,
+                maxWidth: full ? undefined : tokens['ki-dialog-max-width'],
                 backgroundColor: tokens[full ? 'ki-dialog-fullscreen-bg' : 'ki-dialog-bg'],
                 borderRadius: full ? undefined : tokens['ki-dialog-radius'],
                 borderColor: border?.color,

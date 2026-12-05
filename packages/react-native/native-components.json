@@ -2794,7 +2794,7 @@
         "reason": "React controls visibility without DOM attributes."
       },
       "prop:size": {
-        "text": "Optional positive length in dp (default or dp), px, rem (16 dp), or percent of the relevant window axis. Overrides the themed width or bottom height cap.",
+        "text": "Positive length in dp (default or dp), px, rem (16 dp), or percent of the usable window axis. A percentage sets the extent within the safe area. A fixed length overrides the themed width or bottom height cap.",
         "reason": "Native interprets these documented lengths without a browser CSS parser."
       }
     }

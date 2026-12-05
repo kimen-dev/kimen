@@ -64,8 +64,8 @@ it('S1 places a triggerless menu against the bottom of the safe viewport', async
   await fireEvent(viewport, 'layout', layout(312, 240));
   const bounds = styles(sheet);
   const top = 20 + 240 - Number(bounds.bottom) - 120;
-  expect(bounds).toMatchObject({ position: 'absolute', bottom: 0 });
-  expect(4 + Number(bounds.width)).toBeLessThanOrEqual(316);
+  expect(bounds).toMatchObject({ position: 'absolute', bottom: 0, width: '100%' });
+  expect(4 + Math.min(312, Number(bounds.maxWidth))).toBeLessThanOrEqual(316);
   expect(Number(bounds.maxHeight)).toBeLessThanOrEqual(240);
   expect(top).toBeGreaterThanOrEqual(20);
   expect(top + 120).toBe(260);

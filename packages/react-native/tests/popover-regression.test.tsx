@@ -81,6 +81,7 @@ it('finding 10 the rich popover applies its own surface paint and typography', a
 });
 
 it('finding 11 reopening a tooltip requires a new anchor and panel measurement before painting', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
   jest.useFakeTimers();
   measureFrames([40, 100, 40, 20], [90, 200, 0, 0], [60, 170, 45, 24]);
   const preview = () =>

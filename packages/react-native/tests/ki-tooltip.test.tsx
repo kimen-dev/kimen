@@ -114,9 +114,14 @@ it('S13 omits blank hints and describes only direct text for a rich tooltip', as
 
 it('S3 S9 S10 S11 S14 S17 uses the default placement and recent measurement in the current theme and direction', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
-  measureFrames([30, 200, 36, 24]);
+  measureFrames([30, 200, 36, 24], [0, 0, 320, 600]);
   const view = await renderOverlay(tooltip({ placement: 'unknown' as 'top' }));
   await fireEvent(action('Graph'), 'longPress', { defaultPrevented: false });
+  await fireEvent(
+    screen.getByTestId('kimen-inline-overlay-viewport', { includeHiddenElements: true }),
+    'layout',
+    layout(320, 600),
+  );
   await fireEvent(preview(), 'layout', layout(56, 20));
   const color = styles(preview()).backgroundColor;
   expect(Number(styles(preview()).top)).toBeLessThan(0);
@@ -154,6 +159,7 @@ it('a real press sequence invokes either long press or tap', async () => {
 it.each(['replacement', 'disabled', 'loading'] as const)(
   'S2 S6 dismisses a focused preview and cancels release on trigger %s',
   async (change) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
     jest.useFakeTimers();
     const clear = jest.spyOn(globalThis, 'clearTimeout');
     const graph = (key = 'graph', label = 'Graph', disabled = false, loading = false) => (

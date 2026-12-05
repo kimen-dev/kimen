@@ -223,7 +223,8 @@ function IncidentEditor() {
   applies to each drawer close request. Set `modal={false}` for an inline
   drawer that leaves sibling controls available. Use a unitless string such
   as `size="128"` for dp. A size string can also use dp, px, rem (16 dp), or
-  percent of the window axis.
+  a percentage of the usable window axis after all four insets. Layout updates
+  when the window rotates or resizes.
 - **Popover and tooltip** measure a React Native `Pressable` trigger.
   `<KiPopover for={<Pressable>…</Pressable>}>…</KiPopover>` uses `for` for
   the trigger and `children` for the panel. Localize its native close action

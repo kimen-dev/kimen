@@ -139,7 +139,7 @@ it('S4 flips and clamps a rendered popup inside the measured safe-area coordinat
 
 it('S5 long press reveals supplementary information without activating the trigger', async () => {
   const onPress = jest.fn();
-  measureFrames([50, 180, 44, 44]);
+  measureFrames([50, 180, 44, 44], [0, 0, 320, 600]);
   await renderOverlay(
     <KiTooltip label="Edits haven’t been saved">
       <Pressable accessibilityRole="button" accessibilityLabel="Edit" onPress={onPress} />
@@ -150,6 +150,11 @@ it('S5 long press reveals supplementary information without activating the trigg
   await fireEvent(action('Edit'), 'longPress', { defaultPrevented: false });
   const preview = () =>
     screen.getByTestId('kimen-tooltip-preview', { includeHiddenElements: true });
+  await fireEvent(
+    screen.getByTestId('kimen-inline-overlay-viewport', { includeHiddenElements: true }),
+    'layout',
+    layout(320, 600),
+  );
   await fireEvent(preview(), 'layout', layout(110, 30));
   expect(styles(preview())).toMatchObject({ opacity: 1, start: -33, top: -36 });
   expect(
@@ -323,13 +328,19 @@ it.each([
   },
 );
 
-it.each(['system', 'host'] as const)(
-  'S9 keeps the iOS drawer inside the %s safe area when its modal rotates',
-  async (source) => {
+it.each([
+  ['system', 'start'],
+  ['system', 'end'],
+  ['host', 'start'],
+  ['host', 'end'],
+  ['host', 'bottom'],
+] as const)(
+  'S9 fills the %s safe area with a %s iOS drawer before and after rotation',
+  async (source, placement) => {
     jest.replaceProperty(Platform, 'OS', 'ios');
     jest.replaceProperty(I18nManager, 'isRTL', false);
     const { renderOverlay, overlayTheme } = overlayTests([baseDrawer, drawerMaterial]);
-    const drawer = <KiDrawer heading="Archive report" open placement="bottom" />;
+    const drawer = <KiDrawer heading="Archive report" open placement={placement} size="100%" />;
     const portrait = { width: 320, height: 600, fontScale: 1, scale: 1 };
     const rotated = { ...portrait, width: 600, height: 320 };
     const portraitInsets = { top: 24, bottom: 34, start: 0, end: 0 };
@@ -371,12 +382,12 @@ it.each(['system', 'host'] as const)(
           yogaNode(-1, styles(root)),
           yogaNode(0, areaStyle),
           yogaNode(1, styles(placement)),
-          yogaNode(2, { ...styles(panel), minHeight: 100 }),
+          yogaNode(2, styles(panel)),
         ]);
         if (!frame) throw new Error('Yoga did not report the drawer bounds');
         expect(frame.x).toBe(insets.start);
         expect(frame.x + frame.width).toBe(width - insets.end);
-        expect(frame.y).toBeGreaterThanOrEqual(insets.top);
+        expect(frame.y).toBe(insets.top);
         expect(frame.y + frame.height).toBe(height - insets.bottom);
         expect(frame.height).toBeGreaterThan(0);
       }

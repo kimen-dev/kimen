@@ -14,12 +14,14 @@ import {
 } from 'react';
 import type { ReactElement } from 'react';
 import type { GestureResponderEvent } from 'react-native';
-import { Animated, BackHandler, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, BackHandler, Platform, Text, View } from 'react-native';
 
 import type { KiTooltipProps } from './generated/ki-tooltip.js';
 import { resolveKiTooltipProps } from './generated/ki-tooltip.js';
 import { GroupedAnchorPresentation, markGroupedAnchor } from './grouped-anchor.js';
 import { inlineAnchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
+import { InlineOverlayViewport } from './inline-overlay-viewport.js';
+import { insetWindow, useOverlayInsets } from './overlay-insets.js';
 import { OverlayArrow } from './overlay-arrow.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { GroupedOverlayTrigger } from './grouped-overlay-trigger.js';
@@ -33,7 +35,8 @@ export type { KiTooltipProps } from './generated/ki-tooltip.js';
 export function KiTooltip(props: KiTooltipProps) {
   const { children, for: external, heading, label, placement } = resolveKiTooltipProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-tooltip');
-  const { width, height } = useWindowDimensions();
+  const { window, insets } = useOverlayInsets();
+  const measureInsets = Platform.OS === 'ios' && !insets;
   const group = use(GroupedAnchorPresentation);
   const candidate = external ?? children;
   const trigger = isValidElement<TriggerProps & { loading?: boolean }>(candidate)
@@ -80,25 +83,28 @@ export function KiTooltip(props: KiTooltipProps) {
     tokens['ki-motion-easing-standard'],
   );
   const anchor = useMeasuredFrame(present);
+  const viewport = useMeasuredFrame(present && measureInsets);
+  const available = insetWindow(window, insets, direction);
+  const usable = measureInsets ? viewport.frame : available;
   const { panel, onLayout } = usePanelLayout(present);
   const zero = tokens['ki-layout-spacing-zero'];
   const arrowSize = tokens['ki-tooltip-arrow-size'];
   const position =
-    anchor.frame && panel
+    anchor.frame && panel && usable
       ? inlineAnchorPosition(
           anchor.frame,
           panel,
-          { x: 0, y: 0, width, height },
+          usable,
           normalizePlacement(placement),
           direction,
           tokens['ki-tooltip-offset'],
         )
       : undefined;
   const maxWidth = Math.min(
-    width,
+    (usable ?? available).width,
     tokens[rich ? 'ki-tooltip-rich-max-width' : 'ki-tooltip-max-inline-size'],
   );
-  const maxHeight = height;
+  const maxHeight = (usable ?? available).height;
   const bg = tokens[rich ? 'ki-tooltip-rich-bg' : 'ki-tooltip-bg'];
 
   useEffect(() => {
@@ -174,6 +180,15 @@ export function KiTooltip(props: KiTooltipProps) {
       >
         {candidate}
       </GroupedOverlayTrigger>
+      {measureInsets && present && anchor.frame && (
+        <InlineOverlayViewport
+          anchor={anchor.frame}
+          window={window}
+          direction={direction}
+          viewportRef={viewport.ref}
+          onLayout={viewport.measure}
+        />
+      )}
       {present && (
         <Animated.View
           pointerEvents="none"

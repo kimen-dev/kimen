@@ -1,6 +1,6 @@
 import { isValidElement, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
-import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, ScrollView, Text, View } from 'react-native';
 import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
 
@@ -10,6 +10,7 @@ import type { OverlayClosingRef } from './overlay-closing.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import { CompositeAction } from './composite-action.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
+import { fullUsableExtent, insetWindow, useOverlayInsets } from './overlay-insets.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { OverlayTrigger } from './overlay-trigger.js';
@@ -62,7 +63,7 @@ export function CompositeSheet({
 }: CompositeSheetProps) {
   const moveFocus = useSheetEntryFocus(open);
   const { direction, reducedMotion, tokens } = useThemeContext().value;
-  const { width, height } = useWindowDimensions();
+  const { window, insets } = useOverlayInsets();
   const { present, opacity } = useOverlayMotion(
     open,
     reducedMotion,
@@ -107,7 +108,7 @@ export function CompositeSheet({
     viewport.measure();
   }
   const { panel, onLayout } = usePanelLayout(external && present);
-  const bounds = safeLayout ?? { x: zero, y: zero, width, height };
+  const bounds = safeLayout ?? insetWindow(window, insets, direction);
   const refinement = viewport.frame;
   const usable =
     refinement?.width === bounds.width && refinement.height === bounds.height
@@ -204,7 +205,7 @@ export function CompositeSheet({
                 alignSelf: sheet ? 'center' : (surface.alignSelf ?? 'stretch'),
                 position: effective || sheet ? 'absolute' : undefined,
                 bottom: sheet ? zero : undefined,
-                width: sheet ? maxWidth : undefined,
+                width: sheet ? fullUsableExtent : undefined,
                 start: effective?.start,
                 top: effective?.y,
                 maxWidth,
