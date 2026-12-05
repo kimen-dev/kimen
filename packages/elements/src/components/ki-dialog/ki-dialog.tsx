@@ -51,11 +51,15 @@ export interface KiDialogOpenDetail {
 interface Opening {
   id: number;
   invoker: HTMLElement | undefined;
+  announced?: boolean;
 }
 
 interface PresentationAttempt {
   invoker: Opening['invoker'];
   opening?: Opening;
+  actions?: (() => void)[];
+  entryFrame?: number;
+  tryEntry?: () => boolean;
 }
 
 interface Dismissal {
@@ -278,6 +282,8 @@ export class KiDialog {
     this.backdropOpening = undefined;
     this.bodyObserver?.disconnect();
     document.removeEventListener('keydown', this.handleKeyDown, { capture: true });
+    const frame = this.presentationAttempt?.entryFrame;
+    if (frame !== undefined) cancelAnimationFrame(frame);
     this.presentationAttempt = undefined;
     this.opening = undefined;
     this.dismissal = undefined;
@@ -453,7 +459,8 @@ export class KiDialog {
         action(confirmed);
       }
     };
-    if (attempt || this.dispatchingLifecycle) queueMicrotask(run);
+    if (attempt) (attempt.actions ??= []).push(run);
+    else if (this.dispatchingLifecycle) queueMicrotask(run);
     else run();
   }
 
@@ -496,6 +503,8 @@ export class KiDialog {
     this.releaseModal?.();
     this.releaseModal = undefined;
     if (this.desiredOpen && this.revision === revision) this.open = false;
+    const pending = this.presentationAttempt;
+    if (pending?.entryFrame !== undefined) this.announceOpening(pending);
     if (!nativeAlreadyClosing) {
       if (dialog.open) dialog.close();
       else this.finishDismissal(dismissal);
@@ -546,7 +555,7 @@ export class KiDialog {
       if (opening.invoker?.isConnected) focusThroughShadow(opening.invoker);
       else this.moveHostFallbackFocusToBody();
     }
-    if (!reported)
+    if (!reported && opening.announced)
       this.emitLifecycle(this.kiClose, { reason, openingId: opening.id, phase: 'completion' });
     this.scheduleReconciliation();
   }
@@ -592,6 +601,7 @@ export class KiDialog {
 
   private readonly handleBodySlotChange = (): void => {
     this.observeBody();
+    this.presentationAttempt?.tryEntry?.();
   };
 
   /**
@@ -678,6 +688,11 @@ export class KiDialog {
     footer.hidden = !this.footerHasContent && !footer.querySelector('[data-confirm]');
   };
 
+  private readonly handleFooterSlotChange = (): void => {
+    this.syncFooterVisibility();
+    this.presentationAttempt?.tryEntry?.();
+  };
+
   /**
    * Overflow observation only (the ki-scroller mechanism): while the dialog
    * is open, the body box and the slotted elements report every size change,
@@ -750,6 +765,7 @@ export class KiDialog {
       return;
     }
 
+    if (this.presentationAttempt) return;
     if (!dialog || !this.host.isConnected || !transition) {
       this.releaseSettlement();
       return;
@@ -796,18 +812,18 @@ export class KiDialog {
         this.actual = 'open';
         this.releaseModal = registerOverlayModal(dialog);
         this.observeBody();
-        if (this.desiredOpen) this.assistFocusEntry(dialog);
+        this.startEntry(dialog, attempt);
+        return;
       } else if (!this.dismissal) {
         this.actual = 'closed';
         this.opening = undefined;
         this.open = false;
       }
 
-      if (this.presentationAttempt === attempt && attempt.opening) {
-        this.emitLifecycle(this.kiOpen, { openingId: attempt.opening.id });
-      }
+      this.announceOpening(attempt);
     } finally {
-      if (this.presentationAttempt === attempt) this.presentationAttempt = undefined;
+      if (this.presentationAttempt === attempt && attempt.entryFrame === undefined)
+        this.presentationAttempt = undefined;
       if (this.actual === 'opening') {
         this.actual = 'closed';
         this.open = false;
@@ -833,18 +849,58 @@ export class KiDialog {
     ]);
   }
 
-  private assistFocusEntry(dialog: HTMLDialogElement): void {
-    if (topOverlayModal(dialog.ownerDocument) !== dialog) return;
+  private startEntry(dialog: HTMLDialogElement, attempt: PresentationAttempt): void {
+    const initialFocus = activeElementThroughShadow(dialog.ownerDocument);
+    const settle = (final: boolean): boolean => {
+      if (this.presentationAttempt !== attempt) return true;
+      const active = activeElementThroughShadow(dialog.ownerDocument);
+      const focusMoved = active !== initialFocus && active && isWithinOverlay(active, dialog);
+      if (
+        this.desiredOpen &&
+        topOverlayModal(dialog.ownerDocument) === dialog &&
+        !focusMoved &&
+        !this.assistFocusEntry(dialog, final)
+      )
+        return false;
+
+      // Focusing the authored action can synchronously close or detach its dialog.
+      if (this.presentationAttempt === attempt) this.announceOpening(attempt);
+      return true;
+    };
+    if (settle(false)) return;
+
+    attempt.tryEntry = () => settle(false);
+    attempt.entryFrame = requestAnimationFrame(() => {
+      if (!settle(false)) attempt.entryFrame = requestAnimationFrame(() => settle(true));
+    });
+  }
+
+  private announceOpening(attempt: PresentationAttempt): void {
+    if (attempt.entryFrame !== undefined) cancelAnimationFrame(attempt.entryFrame);
+    this.presentationAttempt = undefined;
+    if (attempt.opening) {
+      attempt.opening.announced = true;
+      this.emitLifecycle(this.kiOpen, { openingId: attempt.opening.id });
+      for (const action of attempt.actions ?? []) action();
+    }
+    this.scheduleReconciliation();
+  }
+
+  private assistFocusEntry(dialog: HTMLDialogElement, final: boolean): boolean {
     const fullscreen = dialog.hasAttribute('data-fullscreen');
     const confirm = dialog.querySelector<HTMLElement>('[data-confirm]:defined');
+    const authored = resolveEntryFocusTarget(this.host, dialog, fullscreen || Boolean(confirm));
+    const autofocus = this.host.querySelector('[autofocus]');
+    if (!final && (!authored || (autofocus && !isWithinOverlay(authored, autofocus)))) return false;
     const target =
-      resolveEntryFocusTarget(this.host, dialog, fullscreen || Boolean(confirm)) ??
+      authored ??
       resolveDialogFocusTarget(confirm ?? dialog.querySelector('button[data-close]'), dialog);
     if (target) {
       if (activeElementThroughShadow(dialog.ownerDocument) !== target) target.focus();
-    } else if (!dialog.matches(':focus-within')) {
-      dialog.focus();
+      return final || activeElementThroughShadow(dialog.ownerDocument) === target;
     }
+    if (!dialog.matches(':focus-within')) dialog.focus();
+    return true;
   }
 
   private moveHostFallbackFocusToBody(): void {
@@ -945,7 +1001,7 @@ export class KiDialog {
           ref={this.setFooterRef}
           hidden={!this.footerHasContent && (fullscreen || !confirm)}
         >
-          <slot name="footer" onSlotchange={this.syncFooterVisibility} />
+          <slot name="footer" onSlotchange={this.handleFooterSlotChange} />
           {!fullscreen && confirmActions}
         </div>
         <span data-media-wrap="end" tabindex="-1" onFocus={this.handleMediaWrap} />

@@ -1177,6 +1177,33 @@ describe('ki-dialog in a real browser', () => {
 
   // A candidate that cannot take focus must never win the entry: focusing it is
   // a no-op that strands the dialog with nothing focused.
+  it('S6 S19 waits one frame for a slotted autofocus control before announcing the opening', async () => {
+    cleanup();
+    const el = await mountDialog({ fullscreen: 'always' }, document.body, '<div autofocus></div>');
+    const surface = internalDialog(el);
+    const shadow = requireEl(el, '[autofocus]').attachShadow({ mode: 'open' });
+    const button = document.createElement('button');
+    button.textContent = 'Keep draft';
+    surface.addEventListener(
+      'beforetoggle',
+      () => {
+        requestAnimationFrame(() => {
+          shadow.append(button);
+        });
+      },
+      { once: true },
+    );
+    const focusAtOpen: (Element | null)[] = [];
+    el.addEventListener('ki-open', () => {
+      focusAtOpen.push(activeElementDeep());
+    });
+
+    await el.show();
+    expect(focusAtOpen).toEqual([button]);
+    expect(activeElementDeep()).toBe(button);
+    await el.close();
+  });
+
   it('S6 S19 leaves focus where a ki-open listener placed it', async () => {
     cleanup();
     const el = await mountDialog(
