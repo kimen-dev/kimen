@@ -15,6 +15,7 @@ for (const tag of [
   'ki-scroller',
   'ki-show-more',
   'ki-tabs',
+  'ki-top-nav',
 ]) {
   test(`S14: ${tag} renders its documented layout without measuring in SSR`, async () => {
     const example = documentedExamples.find(
