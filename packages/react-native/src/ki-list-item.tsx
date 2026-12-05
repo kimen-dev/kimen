@@ -26,7 +26,7 @@ import type { ViewProps, ViewStyle } from 'react-native';
 
 import { accessibleIconName } from './accessible-icon-name.js';
 import { readAccessibleContent } from './accessible-name.js';
-import { isAccessibilitySubtreeHidden, isDisplayHidden } from './accessibility-visibility.js';
+import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
 import {
   countAuthoredControls,
   hasAuthoredName,
@@ -37,7 +37,6 @@ import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
-import { isAccessibilityIcon } from './icon-accessibility.js';
 import { inlineLabel } from './inline-label.js';
 import { KiLink } from './ki-link.js';
 import type { KiLinkProps } from './ki-link.js';
@@ -54,17 +53,6 @@ function hasTextOrContent(content: ReactNode): boolean {
 }
 
 const nativeContainers = new Set<unknown>([Fragment, View, ScrollView, Text]);
-
-function slotMayHandleTouch(content: ReactNode): boolean {
-  return Children.toArray(content).some((node) => {
-    if (!isValidElement<ViewProps>(node)) return false;
-    const { type, props } = node;
-    if (props.pointerEvents === 'none' || isDisplayHidden(props)) return false;
-    if (isAuthoredControl(node)) return true;
-    if (nativeContainers.has(type)) return slotMayHandleTouch(props.children);
-    return !isAccessibilityIcon(type);
-  });
-}
 
 function hasLabelContent(content: ReactNode): boolean {
   return Children.toArray(content).some((node) => {
@@ -151,9 +139,6 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const destination = generatedListItemHref(option, authored, false, href);
   const link = !option && (authored || Boolean(destination));
   const target = option || Boolean(destination);
-  const independent = Boolean(
-    destination && [children, start, secondary, end].some(slotMayHandleTouch),
-  );
   const android = Platform.OS === 'android';
 
   useLayoutEffect(() => {
@@ -244,21 +229,12 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     backgroundColor: background,
   };
 
-  function slot(content: ReactNode, style: typeof primaryStyle) {
-    if (!independent) return <OverlayContent style={style}>{content}</OverlayContent>;
-    return (
-      <View pointerEvents={slotMayHandleTouch(content) ? 'box-none' : 'none'}>
-        <OverlayContent style={style}>{content}</OverlayContent>
-      </View>
-    );
-  }
-
   const content = (
     <>
       <View
-        pointerEvents={independent ? 'box-none' : target ? 'none' : undefined}
-        accessibilityElementsHidden={target && !independent}
-        importantForAccessibility={target && !independent ? 'no-hide-descendants' : 'auto'}
+        pointerEvents={option ? 'none' : undefined}
+        accessibilityElementsHidden={option}
+        importantForAccessibility={option ? 'no-hide-descendants' : 'auto'}
         style={{
           flexDirection: 'row',
           alignItems: 'center',
@@ -267,12 +243,16 @@ export function KiListItem(props: KiListItemProps): ReactElement {
           gap: rowStyle.gap,
         }}
       >
-        {hasTextOrContent(start) && slot(start, primaryStyle)}
-        <View pointerEvents={independent ? 'box-none' : undefined} style={{ flex: 1 }}>
-          {slot(option && authored ? primary : children, primaryStyle)}
-          {multiLine && slot(secondary, secondaryStyle)}
+        {hasTextOrContent(start) && <OverlayContent style={primaryStyle}>{start}</OverlayContent>}
+        <View style={{ flex: 1 }}>
+          <OverlayContent style={primaryStyle}>
+            {option && authored ? primary : children}
+          </OverlayContent>
+          {multiLine && <OverlayContent style={secondaryStyle}>{secondary}</OverlayContent>}
         </View>
-        {hasTextOrContent(trailing) && slot(trailing, secondaryStyle)}
+        {hasTextOrContent(trailing) && (
+          <OverlayContent style={secondaryStyle}>{trailing}</OverlayContent>
+        )}
       </View>
       {link && (
         <DecorativeGlyph
@@ -347,22 +327,29 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     accessibilityHint: primary && detail ? detail : undefined,
     importantForAccessibility: 'yes' as const,
   };
-  const targetStyle: ViewStyle = independent
+  const targetStyle: ViewStyle = destination
     ? {
         position: 'absolute',
         top: zero,
         bottom: zero,
         start: zero,
         end: zero,
-        minWidth: touch,
-        minHeight: touch,
+        direction,
       }
     : rowStyle;
-  const surface = !target ? (
-    <View accessible={false} focusable={false} role="listitem" style={rowStyle}>
-      {content}
-    </View>
-  ) : disabled ? (
+  const pressHandlers = {
+    onPressIn: () => { setPressed(true); },
+    onPressOut: () => { setPressed(false); },
+    onPress: activate,
+  };
+  if (!target)
+    return (
+      <View accessible={false} focusable={false} role="listitem" style={rowStyle}>
+        {content}
+      </View>
+    );
+
+  const semanticTarget = disabled ? (
     <View
       {...semantics}
       accessible={!android}
@@ -372,7 +359,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
       pointerEvents="none"
       style={targetStyle}
     >
-      {independent ? undefined : content}
+      {option && content}
     </View>
   ) : (
     <Pressable
@@ -381,26 +368,30 @@ export function KiListItem(props: KiListItemProps): ReactElement {
       focusable
       role={role}
       {...focusEvents}
-      onPressIn={() => {
-        setPressed(true);
-      }}
-      onPressOut={() => {
-        setPressed(false);
-      }}
-      onPress={activate}
+      {...pressHandlers}
       onAccessibilityTap={activate}
       style={targetStyle}
     >
-      {independent ? undefined : content}
+      {option && content}
     </Pressable>
   );
-  return independent ? (
-    <View style={rowStyle}>
-      {surface}
+
+  // A descendant action gets the responder first. Passive content falls
+  // through to the row while the link has its own accessibility focus stop.
+  return destination ? (
+    <Pressable
+      accessible={false}
+      focusable={false}
+      importantForAccessibility="no"
+      disabled={disabled}
+      style={rowStyle}
+      {...pressHandlers}
+    >
+      {semanticTarget}
       {content}
-    </View>
+    </Pressable>
   ) : (
-    surface
+    semanticTarget
   );
 }
 

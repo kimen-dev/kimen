@@ -67,3 +67,10 @@ Feature: Native display composites
     Given a linked list row with a visible trailing Remove action hidden from assistive technology
     When the reader taps Remove
     Then Remove activates once and the row destination stays closed
+
+  # S12
+  Scenario: Passive content forwards a touch to its linked row
+    Given a linked list row with a passive badge and a separate Remove action
+    When the reader taps the badge or the row body
+    Then the row opens its destination
+    And tapping Remove activates only Remove

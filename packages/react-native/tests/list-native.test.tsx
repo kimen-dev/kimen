@@ -13,6 +13,50 @@ import { renderThemed, state, themed } from './support.js';
 const theme = { groups: [tokens, item] };
 const option = (name: string) => screen.getByLabelText(name);
 
+it('S12 routes touches from the passive badge and row body while the action handles its own tap', async () => {
+  const remove = jest.fn();
+  const onNavigate = jest.fn();
+  function Badge() {
+    return (
+      <View testID="passive-badge">
+        <Text>New</Text>
+      </View>
+    );
+  }
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        href="/north"
+        end={
+          <>
+            <Badge />
+            <Pressable role="button" onPress={remove}>
+              <Text>Remove</Text>
+            </Pressable>
+          </>
+        }
+      >
+        <Text testID="row-body">North</Text>
+      </KiListItem>
+    </KiList>,
+    { ...theme, onNavigate },
+  );
+  // Dispatch each hit to its target along the native responder ancestry.
+  await fireEvent.press(screen.getByTestId('passive-badge'), {
+    nativeEvent: { pageX: 152, pageY: 24 },
+  });
+  expect(onNavigate.mock.calls).toEqual([['/north']]);
+  await fireEvent.press(screen.getByTestId('row-body'), {
+    nativeEvent: { pageX: 30, pageY: 24 },
+  });
+  expect(onNavigate.mock.calls).toEqual([['/north'], ['/north']]);
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove' }), {
+    nativeEvent: { pageX: 208, pageY: 24 },
+  });
+  expect(remove).toHaveBeenCalledTimes(1);
+  expect(onNavigate).toHaveBeenCalledTimes(2);
+});
+
 it('S11 keeps an accessibility-hidden trailing action touchable beside a link', async () => {
   const remove = jest.fn();
   const onNavigate = jest.fn();

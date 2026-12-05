@@ -74,6 +74,13 @@ Feature: Native display composites
     Given a linked list row with a visible trailing Remove action hidden from assistive technology
     When the reader taps Remove
     Then Remove activates once and the row destination stays closed
+
+  # S12
+  Scenario: Passive content forwards a touch to its linked row
+    Given a linked list row with a passive badge and a separate Remove action
+    When the reader taps the badge or the row body
+    Then the row opens its destination
+    And tapping Remove activates only Remove
 ```
 
 ## Scenario Family Coverage
@@ -128,6 +135,7 @@ behind the default-off imperative-focus flag.
 | S9 | Adapted | The native card paints state changes immediately. |
 | S10 | Adapted | An authored native link owns navigation through the host router. |
 | S11 | Adapted | The platform keyboard activates the authored link. iOS Full Keyboard Access draws its own indicator. |
+| S12 | Core behavior | Linked rows receive passive touches through the native responder. |
 | S12 | Adapted | A named native link retains its role and state. |
 | S13 | Adapted | The native theme paints the card and its native link. |
 | S14 | Not applicable | Native React views mount without custom-element registration. |
