@@ -32,7 +32,7 @@ import {
   selectValueMissing,
 } from './ki-select.form';
 import { keyIntent, moveHighlight, openHighlight } from './ki-select.keyboard';
-import { findEmptyResetOption } from './ki-select.reset-option.mjs';
+import { findResetOption } from './ki-select.reset-option.mjs';
 import {
   committableOption,
   reconcileSelection,
@@ -68,7 +68,7 @@ interface CommitState {
     value: string | null;
     sequence: number;
     errorRevision: number;
-    emptyOption: HTMLElement | null;
+    option: HTMLElement | null;
   };
   rosterChanged?: boolean;
 }
@@ -507,10 +507,11 @@ export class KiSelect {
     declaredValue: string | null,
     sequence = this.nextValueSequence(),
     errorRevision = this.host[customErrorRevision] ?? 0,
-    emptyOption = declaredValue === null ? this.emptyResetOption() : null,
+    option = this.resetOption(declaredValue ?? ''),
+    replay = false,
   ): void {
     if (this.committing) {
-      this.committing.reset = { value: declaredValue, sequence, errorRevision, emptyOption };
+      this.committing.reset = { value: declaredValue, sequence, errorRevision, option };
       delete this.committing.desired;
       return;
     }
@@ -520,20 +521,19 @@ export class KiSelect {
       this.customErrorWithdrawn = true;
     }
     this.userInvalid = false;
-    if (sequence !== this.host[selectValueSequence]) {
+    if (!replay && sequence !== this.host[selectValueSequence]) {
       this.syncValidity();
       return;
     }
-    this.selection = emptyOption ? { identity: emptyOption } : undefined;
-    if (declaredValue !== null) this.requestValue(declaredValue, sequence);
-    else this.reconcileRoster();
+    this.selection = option ? { identity: option } : selectRequest(declaredValue);
+    this.reconcileRoster();
   }
 
-  private emptyResetOption(): HTMLElement | null {
+  private resetOption(value: string): HTMLElement | null {
     const slot = this.host.shadowRoot?.querySelector('slot');
     return slot
-      ? findEmptyResetOption(slot.assignedElements({ flatten: true }), true)
-      : findEmptyResetOption(this.host.children);
+      ? findResetOption(slot.assignedElements({ flatten: true }), value, true)
+      : findResetOption(this.host.children, value);
   }
 
   formDisabledCallback(disabled: boolean): void {
@@ -810,8 +810,7 @@ export class KiSelect {
     } finally {
       this.committing = undefined;
       const { desired, reset, rosterChanged } = committing;
-      if (reset)
-        this.requestReset(reset.value, reset.sequence, reset.errorRevision, reset.emptyOption);
+      if (reset) this.requestReset(reset.value, reset.sequence, reset.errorRevision, reset.option);
       if (desired?.kind === 'value') this.requestValue(desired.value, desired.sequence);
       else if (desired?.kind === 'choice') this.commit(desired.option);
       else if (rosterChanged) this.reconcileRoster();

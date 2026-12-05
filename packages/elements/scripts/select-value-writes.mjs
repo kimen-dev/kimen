@@ -1,4 +1,4 @@
-import { findEmptyResetOption } from '../src/components/ki-select/ki-select.reset-option.mjs';
+import { findResetOption } from '../src/components/ki-select/ki-select.reset-option.mjs';
 import { isStencilClientRuntime } from './stencil-client-runtime.mjs';
 
 // Select's empty projection denotes either an empty-valued selection or no
@@ -87,11 +87,8 @@ export function recognizeSelectEmptyWrites(source) {
           'const sequence = Symbol.for("kimen.select.value-sequence.v1");',
           'const order = this[sequence] = (this[sequence] ?? 0) + 1;',
           'const value = this.getAttribute("value");',
-          `const emptyOption = value === null ? (${findEmptyResetOption})(this.children) : null;`.replaceAll(
-            '\n',
-            ' ',
-          ),
-          'hostRef.$selectResetRequest$ = { value, order, errorRevision: this[Symbol.for("kimen.select.custom-error-revision.v1")] ?? 0, emptyOption };',
+          `const option = (${findResetOption})(this.children, value ?? "");`.replaceAll('\n', ' '),
+          'hostRef.$selectResetRequest$ = { value, order, errorRevision: this[Symbol.for("kimen.select.custom-error-revision.v1")] ?? 0, option };',
           'return; }',
         ].join(' '),
       ),
@@ -105,8 +102,10 @@ export function recognizeSelectEmptyWrites(source) {
         'const write = hostRef.$selectValueRequest$;',
         'const message = hostRef.$selectCustomValidity$;',
         'const instance = hostRef.$lazyInstance$;',
-        'if (reset) instance?.requestReset(reset.value, reset.order, reset.errorRevision, reset.emptyOption);',
-        'if (write) instance?.captureSelectValueRequest(write.value, void 0, write.order);',
+        // Restore the snapshot before replaying a later value or release. A
+        // release cancels pending requests, while a resolved reset survives it.
+        'if (reset) instance?.requestReset(reset.value, reset.order, reset.errorRevision, reset.option, true);',
+        'if (write && (!reset || write.order > reset.order)) instance?.captureSelectValueRequest(write.value, void 0, write.order);',
         'if (message !== void 0) instance?.setCustomValidity(message);',
         'hostRef.$selectResetRequest$ = hostRef.$selectValueRequest$ = hostRef.$selectCustomValidity$ = void 0;',
         '}',

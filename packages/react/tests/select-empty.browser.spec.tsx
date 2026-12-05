@@ -8,7 +8,7 @@ import { flushSync, version as domVersion } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
- 
+
 import {
   pendingReleaseCase,
   updateChoices,
@@ -689,6 +689,51 @@ it.each(Object.entries(selectDeliveryEntries))(
         cases.map(({ submit }) => submit),
       );
       expect(changed).not.toHaveBeenCalled();
+
+      for (const resetFirst of [true, false]) {
+        const resetForm = realm.document.createElement('form');
+        const nativeForm = realm.document.createElement('form');
+        nativeForm.innerHTML =
+          '<select name="country"><option value="">All</option><option value="fr">France</option></select>';
+        realm.document.body.append(resetForm, nativeForm);
+        const resetRoot = createRoot(resetForm);
+        const native = nativeForm.querySelector('select');
+        if (!native) throw new Error('missing native release oracle');
+        native.value = 'fr';
+        const renderField = (supplied: boolean) => { flushSync(() => { resetRoot.render(
+              <BeforeUpgradeSelect
+                label="Country"
+                name="country"
+                placeholder={placeholder}
+                {...(supplied ? { value: 'fr' } : {})}
+              >
+                {createElement('ki-option', { value: '' }, 'All')}
+                {createElement('ki-option', { value: 'fr' }, 'France')}
+              </BeforeUpgradeSelect>,
+            ); },
+          ); };
+
+        try {
+          renderField(true);
+          expect(
+            resetForm.querySelector('ki-select')?.shadowRoot?.querySelector('[part="value"]') ??
+              null,
+          ).toBeNull();
+          if (resetFirst) resetForm.reset();
+          renderField(false);
+          if (!resetFirst) resetForm.reset();
+          nativeForm.reset();
+
+          await expect
+            .poll(() => labels(resetForm))
+            .toEqual([native.selectedOptions[0]?.textContent]);
+          expect([...new realm.FormData(resetForm)]).toEqual([...new realm.FormData(nativeForm)]);
+        } finally {
+          resetRoot.unmount();
+          resetForm.remove();
+          nativeForm.remove();
+        }
+      }
     } finally {
       frameRoot.unmount();
       frame.remove();
