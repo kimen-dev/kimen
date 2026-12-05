@@ -96,7 +96,9 @@ async function hasVerifiedShowMoreOverlap(trigger: HTMLButtonElement): Promise<b
     return false;
   // Axe sees the overflowing descendants' boxes. The clip ends above the
   // toggle, so removing its paint cannot change the background of that label.
-  return recheckButtonContrast(trigger, clip, 'visibility', 'hidden');
+  return recheckButtonContrast(trigger, clip, 'visibility', 'hidden', () =>
+    verifiesPaintedLabel(trigger, commands.captureLabelPaint),
+  );
 }
 
 async function recheckButtonContrast(
@@ -104,13 +106,17 @@ async function recheckButtonContrast(
   occluder: HTMLElement,
   property: 'display' | 'visibility',
   value: string,
+  verifyPaint?: () => Promise<boolean>,
 ): Promise<boolean> {
   const original = occluder.style.getPropertyValue(property);
   const priority = occluder.style.getPropertyPriority(property);
   occluder.style.setProperty(property, value, 'important');
   try {
     const { passes } = await axe.run(trigger, { runOnly: ['color-contrast'], elementRef: true });
-    return passes.some((rule) => rule.nodes.some((node) => node.element === trigger));
+    return (
+      passes.some((rule) => rule.nodes.some((node) => node.element === trigger)) &&
+      (verifyPaint === undefined || (await verifyPaint()))
+    );
   } finally {
     occluder.style.setProperty(property, original, priority);
   }

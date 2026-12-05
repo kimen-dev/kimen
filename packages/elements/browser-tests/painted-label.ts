@@ -52,6 +52,45 @@ function svgReference(label: SVGTextElement, matrix: DOMMatrix): SVGSVGElement {
   return svg;
 }
 
+function buttonReference(button: HTMLButtonElement): HTMLButtonElement {
+  const clone = document.createElement('button');
+  const style = getComputedStyle(button);
+  for (const name of Array.from(style)) clone.style.setProperty(name, style.getPropertyValue(name));
+  const bounds = button.getBoundingClientRect();
+  Object.assign(clone.style, {
+    position: 'absolute',
+    inset: 'auto',
+    left: `${String(bounds.left)}px`,
+    top: `${String(bounds.top)}px`,
+    width: `${String(bounds.width)}px`,
+    height: `${String(bounds.height)}px`,
+    boxSizing: 'border-box',
+    margin: '0',
+    transform: 'none',
+    background: 'white',
+    color: 'black',
+    outline: 'none',
+    boxShadow: 'none',
+    textShadow: 'none',
+    webkitTextFillColor: 'black',
+    opacity: '1',
+  });
+  for (const node of button.childNodes) {
+    if (node instanceof Text) clone.append(node.cloneNode());
+    if (node instanceof Element) {
+      const slot = document.createElement('span');
+      const rect = node.getBoundingClientRect();
+      Object.assign(slot.style, {
+        flex: 'none',
+        width: `${String(rect.width)}px`,
+        height: `${String(rect.height)}px`,
+      });
+      clone.append(slot);
+    }
+  }
+  return clone;
+}
+
 function roundedClip(bounds: DOMRect, viewport: DOMRect): PaintClip | undefined {
   const x = Math.max(0, Math.floor(Math.max(bounds.left, viewport.left)));
   const y = Math.max(0, Math.floor(Math.max(bounds.top, viewport.top)));
@@ -74,18 +113,28 @@ async function pixels(capture: CapturePaint, clip: PaintClip): Promise<ImageData
   return context.getImageData(0, 0, canvas.width, canvas.height);
 }
 
-async function suppressInk(label: SVGTextElement, capture: () => Promise<ImageData>) {
-  const name = 'fill-opacity';
-  const originals = [label, ...label.querySelectorAll('tspan')].map(({ style }) => ({
-    style,
-    value: style.getPropertyValue(name),
-    priority: style.getPropertyPriority(name),
-  }));
-  for (const { style } of originals) style.setProperty(name, '0', 'important');
+async function suppressInk(
+  label: SVGTextElement | HTMLButtonElement,
+  capture: () => Promise<ImageData>,
+) {
+  const svg = label instanceof SVGTextElement;
+  const properties = svg ? ['fill-opacity'] : ['color', '-webkit-text-fill-color'];
+  const targets = svg ? [label, ...label.querySelectorAll('tspan')] : [label];
+  const originals = targets.flatMap(({ style }) =>
+    properties.map((name) => ({
+      style,
+      name,
+      value: style.getPropertyValue(name),
+      priority: style.getPropertyPriority(name),
+    })),
+  );
+  for (const { style, name } of originals)
+    style.setProperty(name, svg ? '0' : 'transparent', 'important');
   try {
     return await capture();
   } finally {
-    for (const { style, value, priority } of originals) style.setProperty(name, value, priority);
+    for (const { style, name, value, priority } of originals)
+      style.setProperty(name, value, priority);
   }
 }
 
@@ -115,6 +164,26 @@ function matchesInk(painted: ImageData, background: ImageData, mask: ImageData, 
     b: data[index + 2] ?? 0,
     a: 1,
   });
+  const ratio = (index: number) => {
+    const stencil = read(mask, index);
+    const coverage = 1 - (stencil.r + stencil.g + stencil.b) / 765;
+    if (coverage < 0.65) return 1;
+    const observed = read(painted, index);
+    const ground = read(background, index);
+    // The mask tells us how much of the pixel the glyph occupied. Remove
+    // edge antialiasing while keeping any darkening or lightening from covers.
+    const ink = (front: number, back: number) =>
+      Math.min(255, Math.max(0, back + (front - back) / coverage));
+    return contrast(
+      {
+        r: ink(observed.r, ground.r),
+        g: ink(observed.g, ground.g),
+        b: ink(observed.b, ground.b),
+        a: 1,
+      },
+      ground,
+    );
+  };
   let core = 0;
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
@@ -132,7 +201,7 @@ function matchesInk(painted: ImageData, background: ImageData, mask: ImageData, 
       for (let row = Math.max(0, y - 1); row <= Math.min(height - 1, y + 1); row += 1) {
         for (let col = Math.max(0, x - 1); col <= Math.min(width - 1, x + 1); col += 1) {
           const near = 4 * (row * width + col);
-          visible ||= contrast(read(painted, near), read(background, near)) >= required;
+          visible ||= ratio(near) >= required;
         }
       }
       if (!visible) return false;
@@ -143,18 +212,30 @@ function matchesInk(painted: ImageData, background: ImageData, mask: ImageData, 
 
 /** A paint-only witness for an otherwise undecidable label overlap. */
 export async function verifiesPaintedLabel(
-  label: SVGTextElement,
+  label: SVGTextElement | HTMLButtonElement,
   capture: CapturePaint,
 ): Promise<boolean> {
-  if (!label.isConnected || label.querySelector('textPath')) return false;
+  const svg = label instanceof SVGTextElement;
+  if (!label.isConnected || (svg && label.querySelector('textPath'))) return false;
   await document.fonts.ready;
-  const matrix = label.getScreenCTM();
-  const viewport = label.ownerSVGElement?.getBoundingClientRect();
-  if (!matrix?.is2D || !viewport) return false;
-  const clip = roundedClip(label.getBoundingClientRect(), viewport);
+  const matrix = svg ? label.getScreenCTM() : null;
+  if (svg && !matrix?.is2D) return false;
+  const range = document.createRange();
+  if (!svg) {
+    const text = [...label.childNodes].filter((node) => node instanceof Text && node.data.trim());
+    if (text.length !== 1 || !text[0]) return false;
+    range.selectNodeContents(text[0]);
+  }
+  const bounds = svg ? label.getBoundingClientRect() : range.getBoundingClientRect();
+  const viewport = (svg ? label.ownerSVGElement : label)?.getBoundingClientRect();
+  const clip = viewport && roundedClip(bounds, viewport);
   if (!clip) return false;
-  const required = requiredTextContrast(getComputedStyle(label), Math.hypot(matrix.c, matrix.d));
-  const reference = svgReference(label, matrix);
+  const required = requiredTextContrast(
+    getComputedStyle(label),
+    matrix ? Math.hypot(matrix.c, matrix.d) : 1,
+  );
+  const reference =
+    svg && matrix ? svgReference(label, matrix) : buttonReference(label as HTMLButtonElement);
   const captureClip = () => pixels(capture, clip);
   try {
     const painted = await captureClip();

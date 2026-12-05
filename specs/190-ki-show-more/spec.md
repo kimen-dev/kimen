@@ -44,6 +44,7 @@ Feature: Reveal the rest of a long output with ki-show-more
     Given a long description with localized toggle labels
     When assistive technology inspects the collapsed control
     Then the button is named by the localized label and identifies the content it controls
+    And the collapsed description leaves the toggle label readable
 
   # S4
   Scenario: Reassign the output ink
