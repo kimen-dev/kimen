@@ -48,8 +48,13 @@ a complete replacement. On iOS, overlays use React
 Native’s core `SafeAreaView` by default. Passing `safeAreaInsets` uses the host
 insets and avoids that deprecated view. On Android, supplying insets presents
 modal windows edge to edge and pads their content within the system bars. Use
-insets relative to the full window. Omitting insets uses the Android modal
-window defaults.
+insets relative to the full window. When Android enforces edge-to-edge and the
+host omits insets, Kimen reserves the greater of the screen-to-window height
+difference and the standard 48 dp navigation-bar height. Development builds
+warn when an open modal uses this estimate. Supply the full window snapshot
+for device-specific bars and cutouts. Fitted Android windows use system
+padding. [React Native DeviceInfo flag](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/modules/deviceinfo/DeviceInfoModule.kt#L103-L114)
+· [Android system-bar dimensions](https://android.googlesource.com/platform/frameworks/base/+/android16-release/core/res/res/values/dimens.xml)
 
 The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
 The [display composites guide](docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.

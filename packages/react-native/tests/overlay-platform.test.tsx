@@ -13,7 +13,15 @@ import { tokens as baseTooltip } from '@kimen/react-native/theme/onmars/ki-toolt
 import { tokens as tooltipMaterial } from '@kimen/react-native/theme/material3/ki-tooltip';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Animated, Dimensions, I18nManager, Platform, Pressable, Text } from 'react-native';
+import {
+  Animated,
+  DeviceInfo,
+  Dimensions,
+  I18nManager,
+  Platform,
+  Pressable,
+  Text,
+} from 'react-native';
 
 import { KiDialog } from '@kimen/react-native/ki-dialog';
 import { KiDrawer } from '@kimen/react-native/ki-drawer';
@@ -254,6 +262,49 @@ it.each(['fitted', 'edge-to-edge'] as const)(
     if (!drawer) throw new Error('Yoga did not report the drawer bounds');
     expect(drawer.y + drawer.height + offset).toBe(576);
     expect(drawer.width).toBe(306);
+  },
+);
+
+it.each([
+  { windowHeight: 600, bottom: 48 },
+  { windowHeight: 528, bottom: 72 },
+])(
+  'S10 keeps a drawer above the enforced Android navigation bar without host insets ($bottom dp)',
+  async ({ windowHeight, bottom }) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const device = DeviceInfo.getConstants();
+    jest.spyOn(DeviceInfo, 'getConstants').mockReturnValue({ ...device, isEdgeToEdge: true });
+    const dimensions = { width: 320, height: 600, scale: 1, fontScale: 1 };
+    const getDimensions = Dimensions.get.bind(Dimensions);
+    jest
+      .spyOn(Dimensions, 'get')
+      .mockImplementation((name) =>
+        name === 'screen'
+          ? dimensions
+          : name === 'window'
+            ? { ...dimensions, height: windowHeight }
+            : getDimensions(name),
+      );
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await renderOverlay(<KiDrawer heading="Archive report" open placement="bottom" />);
+    const root = modalContainer();
+    const area = first(root.queryAll(({ props }) => props.pointerEvents === 'box-none'));
+    const panel = first(root.queryAll(({ props }) => props.role === 'dialog'));
+    const container = first([panel.parent].filter((node) => node !== null));
+
+    expect(styles(area).paddingBottom).toBe(bottom);
+    expect(modal().props.navigationBarTranslucent).toBe(true);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('safeAreaInsets'));
+
+    const probe = process.env.KIMEN_NOTE_YOGA;
+    if (!probe) return;
+    const [, , drawer] = measureYoga(probe, 320, 600, [
+      yogaNode(-1, styles(area)),
+      yogaNode(0, styles(container)),
+      yogaNode(1, { ...styles(panel), minHeight: 100 }),
+    ]);
+    if (!drawer) throw new Error('Yoga did not report the drawer bounds');
+    expect(drawer.y + drawer.height).toBe(600 - bottom);
   },
 );
 
