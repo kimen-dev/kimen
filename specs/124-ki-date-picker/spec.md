@@ -59,7 +59,7 @@ known distant dates. Use a time field for times.
 
 | Family | Scenarios |
 | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S20, S22, S23, S24 |
+| Core behavior | S1, S2, S3, S4, S5, S20, S22, S23, S24, S29 |
 | Keyboard path | S6, S7, S8, S9, S16, S21 |
 | Assistive-tech outcome | S10, S11, S17, S20, S27, S28 |
 | Form participation | S12, S13, S14 |
@@ -271,4 +271,11 @@ Feature: ki-date-picker selects a date or date range
     When the user reopens the picker on the same page
     Then the fallback week still orders the grid and its keyboard navigation
     And the saved date keeps its value and receives focus
+
+  # S29
+  Scenario: A day press commits the date shown before a week redraw
+    Given a person holding a press on a day in the fallback week grid
+    When the subdivision data arrives
+    Then the pressed button keeps the same date through release
+    And the selection reports that date once
 ```

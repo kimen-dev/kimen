@@ -27,6 +27,9 @@
       "gzip": 5112,
       "brotli": 328
     },
+    "worstCase": {
+      "brotli": 12291
+    },
     "tokenStylesheets": {
       "onmars": 183,
       "material3": 10

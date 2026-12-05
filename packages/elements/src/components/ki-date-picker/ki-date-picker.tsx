@@ -14,6 +14,7 @@ import {
 
 import '../../../icons/calendar.js';
 import '../../../icons/chevron-left.js';
+import { createGridActivation } from '../../utils/grid-activation';
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { submitImplicitly } from '../../utils/implicit-submit';
 
@@ -80,9 +81,10 @@ export class KiDatePicker {
   #popup: HTMLElement | undefined;
   #focusDayAfterRender: string | undefined;
   #openingCalendar = false;
-  #weekData = createWeekStart(() => {
+  #gridActivation = createGridActivation(() => {
     if (this.#open && this.host.isConnected) forceUpdate(this);
   });
+  #weekData = createWeekStart(this.#gridActivation.requestRedraw);
   #renderedWeekStart = 1;
   // Whether the person's edit or a form reset withdrew `custom-error`.
   #customErrorWithdrawn = false;
@@ -198,6 +200,7 @@ export class KiDatePicker {
 
   disconnectedCallback(): void {
     this.#weekData.disconnect();
+    this.#gridActivation.disconnect();
     this.draft = undefined;
   }
 
@@ -332,6 +335,7 @@ export class KiDatePicker {
 
   #onCalendarToggle = ({ newState }: Pick<ToggleEvent, 'newState'>): void => {
     if (newState === 'closed') {
+      this.#gridActivation.disconnect();
       this.draft = undefined;
       this.#focusDayAfterRender = undefined;
       this.#openingCalendar = false;
@@ -379,6 +383,7 @@ export class KiDatePicker {
   }
 
   #onGridKey = (event: KeyboardEvent): void => {
+    this.#gridActivation.press(event);
     const target = event.target;
     const date = (target as HTMLElement).dataset.date;
     if (!date || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -443,7 +448,9 @@ export class KiDatePicker {
   }
 
   #renderCalendar(formats: ReturnType<typeof calendarFormats>) {
-    const first = this.#weekData(this.#resolvedLocale, this.firstDayOfWeek);
+    const first = this.#gridActivation.deferRedraw()
+      ? this.#renderedWeekStart
+      : this.#weekData(this.#resolvedLocale, this.firstDayOfWeek);
     if (this.#openingCalendar) {
       this.#openingCalendar = false;
     } else {
@@ -477,6 +484,7 @@ export class KiDatePicker {
         part="grid"
         aria-labelledby="month"
         aria-multiselectable={range ? 'true' : undefined}
+        onPointerDown={this.#gridActivation.press}
         onKeyDown={onGridKey}
       >
         <thead key="weekdays">

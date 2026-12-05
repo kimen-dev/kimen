@@ -199,3 +199,10 @@ Feature: ki-date-picker selects a date or date range
     When the user reopens the picker on the same page
     Then the fallback week still orders the grid and its keyboard navigation
     And the saved date keeps its value and receives focus
+
+  # S29
+  Scenario: A day press commits the date shown before a week redraw
+    Given a person holding a press on a day in the fallback week grid
+    When the subdivision data arrives
+    Then the pressed button keeps the same date through release
+    And the selection reports that date once

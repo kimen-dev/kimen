@@ -11214,30 +11214,6 @@
           "event": "click",
           "capture": true,
           "passive": false
-        },
-        {
-          "event": "pointerup",
-          "target": "window",
-          "capture": true,
-          "passive": true
-        },
-        {
-          "event": "pointercancel",
-          "target": "window",
-          "capture": true,
-          "passive": true
-        },
-        {
-          "event": "keyup",
-          "target": "window",
-          "capture": true,
-          "passive": false
-        },
-        {
-          "event": "blur",
-          "target": "window",
-          "capture": false,
-          "passive": false
         }
       ],
       "styles": [],

@@ -50,9 +50,11 @@ export const packageContentRules = Object.freeze({
     // Calendar interaction retries and Combobox resolution unpack to 13,154,676 B. Allow 64 B above it.
     // The shared Enter and Calendar press fixes measure 2,961,603 B packed
     // and 13,165,037 B unpacked. Allow 64 B above each measurement.
+    // Both grids using the press guard measure 2,962,280 B packed and
+    // 13,167,278 B unpacked. Allow 64 B above each measurement.
     budget: Object.freeze({
-      packed: 2_958_682 + 2_985,
-      unpacked: 12_901_850 + 252_306 + 369 + 215 + 10_361,
+      packed: 2_958_682 + 2_985 + 677,
+      unpacked: 12_901_850 + 252_306 + 369 + 215 + 10_361 + 2_241,
     }),
   }),
   '@kimen/tokens': Object.freeze({
@@ -137,7 +139,8 @@ export const packageContentRules = Object.freeze({
     // unpacked using bundled zlib. Each cap adds 64 B.
     // The Enter and Calendar press fixes pack to 1,383,139 B with bundled
     // zlib. Allow 64 B above that measurement.
-    budget: Object.freeze({ packed: 1_382_420 + 355 + 92 + 336, unpacked: 5_586_323 + 806 }),
+    // The shared grid press guard packs to 1,383,354 B. Allow 64 B above it.
+    budget: Object.freeze({ packed: 1_382_420 + 355 + 92 + 336 + 215, unpacked: 5_586_323 + 806 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

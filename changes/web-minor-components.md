@@ -7,6 +7,7 @@
 - On the web, calendars follow the engine's week convention while subdivision data loads, retry a failed subdivision load through a second module on the next interaction, and preserve the focused date or action when the week redraws. If both subdivision URLs fail, the fallback stays until reload.
 - Calendar retries deferred subdivision data from any keyboard or pointer action inside the grid, including entering an event's actions with F2.
 - Calendar applies subdivision week updates after an in-progress event activation ends.
+- Date Picker follows the same grid activation rule and commits the date that was pressed.
 - Native apps can opt in to exact Calendar and Date Picker subdivision validation through `@kimen/react-native/locale-subdivisions`.
 - Slider uses the control outline tokens to distinguish the inactive rail in light and dark themes.
 - Number Input ships a smaller localized decimal parser.

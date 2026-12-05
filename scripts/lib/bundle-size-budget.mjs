@@ -718,6 +718,14 @@ const ENTER_AND_CALENDAR_ACTIVATION_SHARED_DELTAS = {
   mcpServer: { gzip: 434 },
 };
 
+// With shared grid press handling, bundled zlib measures 489_704 B gzip
+// and 366_724 B Brotli for MCP Apps, and 1_062_716 B gzip for MCP startup.
+// Allow 64 B above each exceeded measurement.
+const GRID_ACTIVATION_SHARED_DELTAS = {
+  mcpApps: { gzip: 172, brotli: 232 },
+  mcpServer: { gzip: 174 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -787,6 +795,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SUBDIVISION_MODULE_SHARED_DELTAS,
     WEB_CALENDAR_AND_COMBOBOX_SHARED_DELTAS,
     ENTER_AND_CALENDAR_ACTIVATION_SHARED_DELTAS,
+    GRID_ACTIVATION_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
