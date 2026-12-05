@@ -601,6 +601,15 @@ it('S19 discloses a slotted error only when a passive call fails', async () => {
   await expect.element(page.getByText('Unavailable')).toBeVisible();
 });
 
+it('S20 mounts an already failed passive call with Retry as its only action', async () => {
+  const host = await mount('name="search_docs" status="failed" passive retryable');
+  await expect.element(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  expect(disclosure().open).toBe(true);
+  await expect.element(part(host, 'input')).not.toBeVisible();
+  await expect.element(part(host, 'output')).not.toBeVisible();
+  await expect.element(part(host, 'error')).not.toBeVisible();
+});
+
 it('S20 opens a static row when failure makes Retry its only action', async () => {
   fixture.innerHTML =
     '<ki-tool-call name="search_docs" status="running" passive retryable></ki-tool-call>';

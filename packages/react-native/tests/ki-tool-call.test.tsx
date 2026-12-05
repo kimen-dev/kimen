@@ -7,7 +7,7 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Fragment, Suspense, use, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Animated, I18nManager, Modal, Platform, Pressable, Text } from 'react-native';
-import { hosts, renderThemed, styles, themed } from './support.js';
+import { first, hosts, renderThemed, styles, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiToolCall } from '@kimen/react-native/ki-tool-call';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
@@ -303,7 +303,7 @@ it('S18 reads a passive status row without offering a hardware stop until output
   expect(screen.queryByRole('button')).toBeNull();
 });
 
-it('S19 S20 discloses a failed passive call with either an error message or Retry alone', async () => {
+it('S19 discloses a failed passive call with an error message', async () => {
   const tool = { name: 'deploy', passive: true };
   const view = await renderThemed(
     <KiToolCall {...tool} status="running" error="Unavailable" />,
@@ -315,14 +315,52 @@ it('S19 S20 discloses a failed passive call with either an error message or Retr
   );
   expect(screen.getByRole('button', { name: 'deploy Failed', expanded: true })).toBeOnTheScreen();
   expect(screen.getByText('Unavailable')).toBeOnTheScreen();
+});
 
+it('S10 keeps the passive running indicator visible and static under reduced motion', async () => {
+  const loop = jest.spyOn(Animated, 'loop');
+  await renderThemed(<KiToolCall name="run_tests" status="running" passive />, {
+    ...options,
+    theme: (input) => selectNativeTheme({ ...input, reducedMotion: true }),
+  });
+  expect(screen.getByLabelText('run_tests Running')).toBeOnTheScreen();
+  expect(screen.getByText('Running')).toBeOnTheScreen();
+  expect(screen.queryByRole('button')).toBeNull();
+  const indicator = first(hosts('RNSVGCircle').filter(({ props }) => props.strokeDasharray));
+  expect(Number(indicator.props.r)).toBeGreaterThan(0);
+  expect(Number(indicator.props.strokeWidth)).toBeGreaterThan(0);
+  expect(indicator.props.stroke).toBeDefined();
+  expect(loop).not.toHaveBeenCalled();
+});
+
+it('S11 places the passive tool identity before its status in RTL reading order', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  await renderThemed(<KiToolCall name="search_docs" status="done" passive />, options);
+  const row = screen.getByLabelText('search_docs Done');
+  const identity = screen.getByText('search_docs');
+  const status = screen.getByText('Done');
+  expect(screen.queryByRole('button')).toBeNull();
+  expect(styles(first([row.parent].filter((parent) => parent !== null))).direction).toBe('rtl');
+  expect(styles(row).flexDirection).toBe('row');
+  expect(row.children.indexOf(identity)).toBeGreaterThanOrEqual(0);
+  expect(row.children.indexOf(status)).toBeGreaterThan(row.children.indexOf(identity));
+});
+
+it('S20 opens Retry-only when the mounted passive call changes only its status', async () => {
   const onKiToolRetry = jest.fn();
-  await view.rerender(
-    themed(
-      <KiToolCall {...tool} status="failed" retryable onKiToolRetry={onKiToolRetry} />,
-      options,
-    ),
-  );
-  await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
-  expect(onKiToolRetry).toHaveBeenCalledWith({ name: 'deploy' });
+  const onKiToolToggle = jest.fn();
+  const tool = { name: 'deploy', passive: true, retryable: true, onKiToolRetry, onKiToolToggle };
+  const view = await renderThemed(<KiToolCall {...tool} status="running" />, options);
+  expect(screen.getByLabelText('deploy Running')).toBeOnTheScreen();
+  expect(screen.queryByRole('button')).toBeNull();
+
+  await view.rerender(themed(<KiToolCall {...tool} status="failed" />, options));
+
+  expect(screen.getByRole('button', { name: 'deploy Failed', expanded: true })).toBeOnTheScreen();
+  const retry = screen.getByRole('button', { name: 'Retry' });
+  expect(screen.getAllByRole('button')).toHaveLength(2);
+  expect(screen.queryByText('Error')).toBeNull();
+  await fireEvent.press(retry);
+  expect(onKiToolRetry.mock.calls).toEqual([[{ name: 'deploy' }]]);
+  expect(onKiToolToggle).not.toHaveBeenCalled();
 });
