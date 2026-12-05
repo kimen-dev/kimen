@@ -1,6 +1,6 @@
 import { isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, TextInput } from 'react-native';
+import { Pressable, Switch, TextInput } from 'react-native';
 import type { ViewProps } from 'react-native';
 
 import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
@@ -16,6 +16,8 @@ interface ActionProps
   extends AccessibleNameProps,
     Pick<
       ViewProps,
+      | 'accessibilityState'
+      | 'aria-disabled'
       | 'onMoveShouldSetResponder'
       | 'onResponderGrant'
       | 'onResponderMove'
@@ -23,6 +25,7 @@ interface ActionProps
       | 'onStartShouldSetResponder'
     > {
   readonly children?: ReactNode;
+  readonly disabled?: boolean;
   readonly accessibilityRole?: string;
   readonly label?: string;
   readonly role?: string;
@@ -73,6 +76,7 @@ export function isAuthoredControl(node: ReactNode): node is ReactElement<ActionP
   // React Native calls responder predicates during gestures with the actual event.
   return (
     type === Pressable ||
+    type === Switch ||
     type === TextInput ||
     (typeof type !== 'string' && isMarkedInteractive(type)) ||
     actionRoles.has(props.role ?? props.accessibilityRole ?? '') ||
@@ -90,6 +94,13 @@ export function isAuthoredControl(node: ReactNode): node is ReactElement<ActionP
       props.onResponderGrant,
       props.onResponderRelease,
     ].some((handler) => typeof handler === 'function')
+  );
+}
+
+export function isDisabledAction(props: ActionProps): boolean {
+  return (
+    props.disabled === true ||
+    (props['aria-disabled'] ?? props.accessibilityState?.disabled) === true
   );
 }
 

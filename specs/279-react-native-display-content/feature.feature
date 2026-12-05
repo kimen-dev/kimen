@@ -69,11 +69,12 @@ Feature: Native display composites
     Then Remove activates once and the row destination stays closed
 
   # S12
-  Scenario: Passive content forwards a touch to its linked row
-    Given a linked list row with a passive badge and a separate Remove action
-    When the reader taps the badge or the row body
-    Then the row opens its destination
-    And tapping Remove activates only Remove
+  Scenario: Linked rows route taps according to the touched region
+    Given a linked row with a passive badge and enabled and disabled trailing actions
+    When the reader taps one of those regions or the row body
+    Then the row opens from its body or badge
+    And an enabled action activates independently
+    And a disabled action performs no navigation or activation
 
   # S13
   Scenario: A wrapped trailing caption uses its supplied action name

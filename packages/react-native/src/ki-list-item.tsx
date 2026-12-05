@@ -26,6 +26,7 @@ import {
   countAuthoredControls,
   hasAuthoredName,
   isAuthoredControl,
+  isDisabledAction,
 } from './authored-interaction.js';
 import { resolveAuthoredValue } from './authored-value.js';
 import { canonicalGenUiViews } from './genui-registry.js';
@@ -83,30 +84,51 @@ function hasNativeCaption(content: ReactNode): boolean {
   });
 }
 
-function nameTrailingControl(children: ReactNode, rowLabel: string): ReactNode {
-  return authoredChildren(children).map((content) => {
-    if (isValidElement<ViewProps>(content)) {
-      if (isAccessibilitySubtreeHidden(content.props)) return content;
-      if ((content.type === View || content.type === ScrollView) && !isAuthoredControl(content))
+function authoredRowActions(children: ReactNode, linked: boolean, rowLabel?: string): ReactNode {
+  return authoredChildren(children).map((child) => {
+    if (!isValidElement<ViewProps>(child)) return child;
+    const label = isAccessibilitySubtreeHidden(child.props) ? undefined : rowLabel;
+    if (!isAuthoredControl(child)) {
+      if (
+        (linked || label !== undefined) &&
+        (child.type === View || child.type === ScrollView || child.type === Text)
+      ) {
         return cloneElement(
-          content,
+          child,
           undefined,
-          nameTrailingControl(content.props.children, rowLabel),
+          authoredRowActions(child.props.children, linked, label),
         );
+      }
+      return child;
     }
-    if (!isAuthoredControl(content) || content.type === KiLink || hasAuthoredName(content.props))
-      return content;
 
-    const { children, label } = content.props;
-    if (!label?.trim() && countAuthoredControls(children) === 0 && hasNativeCaption(children))
-      return content;
-    const name = resolveAccessibleName({
-      children,
-      label,
-      exclude: isAuthoredControl,
-      defaultName: rowLabel,
-    });
-    return name ? cloneElement(content, { accessibilityLabel: name }) : content;
+    let action = child;
+    if (label !== undefined && child.type !== KiLink && !hasAuthoredName(child.props)) {
+      const { children: caption, label: explicit } = child.props;
+      if (explicit?.trim() || countAuthoredControls(caption) !== 0 || !hasNativeCaption(caption)) {
+        const name = resolveAccessibleName({
+          children: caption,
+          label: explicit,
+          exclude: isAuthoredControl,
+          defaultName: label,
+        });
+        if (name) action = cloneElement(child, { accessibilityLabel: name });
+      }
+    }
+    if (!linked || !isDisabledAction(child.props)) return action;
+
+    // The disabled control's bounds receive the touch, and the accessibility
+    // element remains the authored control.
+    return (
+      <View
+        key={child.key}
+        accessible={false}
+        pointerEvents="box-only"
+        onStartShouldSetResponder={() => true}
+      >
+        {action}
+      </View>
+    );
   });
 }
 
@@ -192,7 +214,13 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     else if (destination) navigateNative(destination, route);
   }
 
-  const trailing = !option && endControls === 1 ? nameTrailingControl(end, label) : end;
+  const trailingLabel = !option && endControls === 1 ? label : undefined;
+  const trailing =
+    destination || trailingLabel !== undefined
+      ? authoredRowActions(end, Boolean(destination), trailingLabel)
+      : end;
+  const touchContent = (content: ReactNode) =>
+    destination ? authoredRowActions(content, true) : content;
   const step = size === 'sm' || size === 'lg' || size === 'xl' ? (`${size}-` as const) : '';
   const multiLine = hasTextOrContent(secondary);
   const primarySize = tokens[`ki-list-item-${step}primary-font-size`];
@@ -306,9 +334,11 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const captionContent = (
     <>
       <OverlayContent style={primaryStyle}>
-        {option && authored ? primary : children}
+        {option && authored ? primary : touchContent(children)}
       </OverlayContent>
-      {multiLine && <OverlayContent style={secondaryStyle}>{secondary}</OverlayContent>}
+      {multiLine && (
+        <OverlayContent style={secondaryStyle}>{touchContent(secondary)}</OverlayContent>
+      )}
     </>
   );
 
@@ -326,7 +356,9 @@ export function KiListItem(props: KiListItemProps): ReactElement {
           gap: rowStyle.gap,
         }}
       >
-        {hasTextOrContent(start) && <OverlayContent style={primaryStyle}>{start}</OverlayContent>}
+        {hasTextOrContent(start) && (
+          <OverlayContent style={primaryStyle}>{touchContent(start)}</OverlayContent>
+        )}
         <View style={{ flex: 1 }}>
           {captionLink ? semanticTarget(captionContent, { direction }) : captionContent}
         </View>

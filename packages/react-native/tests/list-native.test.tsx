@@ -2,7 +2,15 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent, within } from '@testing-library/react-native';
 import { Fragment } from 'react';
-import { AccessibilityInfo, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  Platform,
+  Pressable,
+  ScrollView,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
 
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
@@ -13,49 +21,64 @@ import { renderThemed, state, themed } from './support.js';
 const theme = { groups: [tokens, item] };
 const option = (name: string) => screen.getByLabelText(name);
 
-it('S12 routes touches from the passive badge and row body while the action handles its own tap', async () => {
-  const remove = jest.fn();
-  const onNavigate = jest.fn();
-  function Badge() {
-    return (
-      <View testID="passive-badge">
-        <Text>New</Text>
-      </View>
+it.each(['button', 'link', 'switch'] as const)(
+  'S12 routes passive touches and isolates enabled and disabled %s actions',
+  async (kind) => {
+    const remove = jest.fn();
+    const disabledPress = jest.fn<() => void>();
+    const onNavigate = jest.fn();
+    function Badge() {
+      return (
+        <View testID="passive-badge">
+          <Text>New</Text>
+        </View>
+      );
+    }
+    const blocked =
+      kind === 'switch' ? (
+        <Switch testID="blocked" disabled onValueChange={disabledPress} />
+      ) : (
+        <Pressable
+          testID="blocked"
+          disabled={kind === 'button'}
+          aria-disabled
+          role={kind}
+          onPress={disabledPress}
+        >
+          <Text>Disabled Remove</Text>
+        </Pressable>
+      );
+    await renderThemed(
+      <KiList>
+        <KiListItem
+          href="/north"
+          end={
+            <>
+              <Badge />
+              <Pressable role="button" onPress={remove}>
+                <Text>Remove</Text>
+              </Pressable>
+              <View>{blocked}</View>
+            </>
+          }
+        >
+          <Text testID="row-body">North</Text>
+        </KiListItem>
+      </KiList>,
+      { ...theme, onNavigate },
     );
-  }
-  await renderThemed(
-    <KiList>
-      <KiListItem
-        href="/north"
-        end={
-          <>
-            <Badge />
-            <Pressable role="button" onPress={remove}>
-              <Text>Remove</Text>
-            </Pressable>
-          </>
-        }
-      >
-        <Text testID="row-body">North</Text>
-      </KiListItem>
-    </KiList>,
-    { ...theme, onNavigate },
-  );
-  // Dispatch each hit to its target along the native responder ancestry.
-  await fireEvent.press(screen.getByTestId('passive-badge'), {
-    nativeEvent: { pageX: 152, pageY: 24 },
-  });
-  expect(onNavigate.mock.calls).toEqual([['/north']]);
-  await fireEvent.press(screen.getByTestId('row-body'), {
-    nativeEvent: { pageX: 30, pageY: 24 },
-  });
-  expect(onNavigate.mock.calls).toEqual([['/north'], ['/north']]);
-  await fireEvent.press(screen.getByRole('button', { name: 'Remove' }), {
-    nativeEvent: { pageX: 208, pageY: 24 },
-  });
-  expect(remove).toHaveBeenCalledTimes(1);
-  expect(onNavigate).toHaveBeenCalledTimes(2);
-});
+    const user = userEvent.setup();
+    await user.press(screen.getByTestId('passive-badge'));
+    expect(onNavigate.mock.calls).toEqual([['/north']]);
+    await user.press(screen.getByTestId('row-body'));
+    expect(onNavigate.mock.calls).toEqual([['/north'], ['/north']]);
+    await user.press(screen.getByText('Remove'));
+    expect(remove).toHaveBeenCalledTimes(1);
+    await user.press(screen.getByTestId('blocked'));
+    expect(disabledPress).not.toHaveBeenCalled();
+    expect(onNavigate).toHaveBeenCalledTimes(2);
+  },
+);
 
 it('S11 keeps an accessibility-hidden trailing action touchable beside a link', async () => {
   const remove = jest.fn();
