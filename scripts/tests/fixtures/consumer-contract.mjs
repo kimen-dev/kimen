@@ -91,6 +91,15 @@ void import('../dist/ki-button2.js');
 ${elementsLoader}
 `;
 
+const deferredButtonLoader = `
+setTimeout(() => {
+  const load = () => void import('../dist/ki-button2.js');
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(load);
+  else setTimeout(load, 2_000);
+}, 90_000);
+${elementsLoader}
+`;
+
 const buttonRegistration = `
 import { defineCustomElement as register } from './ki-button2.js';
 export function defineCustomElement() {
@@ -282,15 +291,17 @@ export async function createConsumerFixture(
     writeFixtureFile(
       fixture.elementsPackage,
       'loader/index.js',
-      preloadButton === 'dynamic'
-        ? eagerDynamicButtonLoader
-        : preloadButton
-          ? eagerButtonLoader
-          : preloadDialog === 'inline'
-            ? inlineDialogLoader
-            : preloadDialog
-              ? eagerDialogLoader
-              : elementsLoader,
+      preloadButton === 'deferred'
+        ? deferredButtonLoader
+        : preloadButton === 'dynamic'
+          ? eagerDynamicButtonLoader
+          : preloadButton
+            ? eagerButtonLoader
+            : preloadDialog === 'inline'
+              ? inlineDialogLoader
+              : preloadDialog
+                ? eagerDialogLoader
+                : elementsLoader,
     ),
     ...(preloadDialog
       ? [

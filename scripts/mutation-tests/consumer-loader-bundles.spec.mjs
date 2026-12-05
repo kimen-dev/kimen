@@ -254,6 +254,7 @@ function fakePlaywright({
   launchError = null,
   waitError = false,
   startupCount = 2,
+  deferredImport = false,
 }) {
   const state = {
     closedBrowser: false,
@@ -269,25 +270,34 @@ function fakePlaywright({
       state.contexts.push(context);
       const listeners = new Map();
       return {
+        on: () => {},
         routeWebSocket: async (pattern, handler) => context.sockets.push({ pattern, handler }),
         route: async (pattern, handler) => context.routes.push({ pattern, handler }),
         close: async () => {
           state.closedContexts += 1;
         },
         newPage: async () => ({
+          clock: {
+            install: async () => {},
+            fastForward: async (time) => {
+              if (deferredImport && time >= 9_000 && !context.advanced) {
+                context.advanced = true;
+                await routeSteps(script.slice(startupCount, startupCount + 1));
+              }
+            },
+          },
           on: (name, listener) => listeners.set(name, listener),
           goto: async (url, options) => {
             context.goto = { url, options };
             await routeSteps(script.slice(0, startupCount));
           },
-          waitForLoadState: async (stateName) => {
-            context.loadState = stateName;
-          },
           waitForFunction: async (predicate, argument, options) => {
             context.wait = { argument, options, predicate: typeof predicate };
             if (waitError && context.mounted) throw new Error('timed out');
           },
-          evaluate: async () => {
+          evaluate: async (_fn, phase) => {
+            if (phase === 'startup')
+              return { empty: true, delay: deferredImport && !context.advanced ? 9_000 : 0 };
             if (context.mounted) return observation;
             context.mounted = true;
             await routeSteps(script.slice(startupCount));
@@ -370,6 +380,17 @@ describe('the loader bundle browser check', () => {
     ],
   ];
 
+  it('rejects an implementation imported by a deferred startup callback in both bundles', async () => {
+    const fake = fakePlaywright({ observation: hydrated, scripts: working, deferredImport: true });
+    await expect(
+      runLoaderBundleSmoke(
+        { bundles: await bundles(), engine: 'chromium' },
+        { playwright: fake.playwright },
+      ),
+    ).rejects.toThrow(/esbuild.*startupImplementation[\s\S]*vite.*startupImplementation/u);
+    expect(fake.state.contexts.every((context) => !context.mounted)).toBe(true);
+  });
+
   it('reports an undisplayed component requested by both application bundles', async () => {
     const list = await bundles();
     const scripts = await Promise.all(
@@ -426,7 +447,6 @@ describe('the loader bundle browser check', () => {
         url: `${origin}/`,
         options: { waitUntil: 'load', timeout: 1234 },
       });
-      expect(context.loadState).toBe('networkidle');
       expect(context.wait).toEqual({
         argument: null,
         options: { timeout: 1234 },
