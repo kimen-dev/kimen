@@ -96,6 +96,7 @@ test('S8 the standalone real smoke keeps the prepared Corepack cache in the offl
   await Promise.all([mkdir(bin), mkdir(prepared), mkdir(browsers)]);
   await writeFile(join(prepared, 'ready'), '');
   await writeFile(join(bin, 'workspace-corepack'), `${workspaceCorepackHome()}\n`);
+  await writeFile(join(bin, 'pinned-workspace'), `${await realpath(repositoryRoot)}\n`);
   for (const tool of ['npm', 'pnpm']) {
     const path = spawnSync('sh', ['-c', `command -v ${tool}`], { encoding: 'utf8' });
     assert.equal(path.status, 0, path.stderr);
@@ -121,6 +122,11 @@ printf '[{"filename":"%s.tgz"}]\\n' "$package"
 if [ "$COREPACK_ENABLE_NETWORK" != 0 ] || [ ! -f "$COREPACK_HOME/ready" ]; then
   echo 'the smoke did not preserve the prepared Corepack cache' >&2
   exit 91
+fi
+IFS= read -r workspace <"\${0%/*}/pinned-workspace"
+if [ "$(pwd -P)" != "$workspace" ] || [ "$2" != --dir ]; then
+  echo 'Corepack has no project pin outside the workspace without a default manager' >&2
+  exit 92
 fi
 touch "\${0%/*}/prepared-pnpm-used"
 IFS= read -r COREPACK_HOME <"\${0%/*}/workspace-corepack"
