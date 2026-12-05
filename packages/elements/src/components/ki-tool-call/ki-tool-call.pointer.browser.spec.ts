@@ -34,7 +34,7 @@ afterAll(() => {
 it('S12 keeps the disclosure summary at least 44 CSS pixels in both dimensions', async (context) => {
   const emulated = await browser.emulateHoverCapability('none');
   if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-    markBrowserNotApplicable(context, 'This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   fixture.innerHTML =

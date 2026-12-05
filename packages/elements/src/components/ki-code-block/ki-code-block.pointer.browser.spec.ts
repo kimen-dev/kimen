@@ -32,7 +32,7 @@ afterAll(() => {
 
 it('S11 preserves the full touch target inside the code header', async (test) => {
   if (!(await browser.emulateHoverCapability('none'))) {
-    markBrowserNotApplicable(test, 'This browser cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   try {
     await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);

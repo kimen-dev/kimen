@@ -384,10 +384,7 @@ it('S4 keeps its label, options and error visible under a forced palette', async
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(paints).toBe(true);
     } else if (!paints()) {
-      markBrowserNotApplicable(
-        context,
-        'This engine does not repaint author colors with a forced palette.',
-      );
+      markBrowserNotApplicable(context, 'forced-palette');
     }
 
     const { form, group } = await mount({

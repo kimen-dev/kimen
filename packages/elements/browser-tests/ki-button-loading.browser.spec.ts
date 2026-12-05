@@ -638,10 +638,7 @@ describe('the loading state restyles through tokens', () => {
       if (IS_CHROMIUM) {
         expect(applied(), 'Chromium did not apply the forced palette').toBe(true);
       } else if (!applied()) {
-        markBrowserNotApplicable(
-          context,
-          `${navigator.userAgent} does not apply a forced palette under emulation`,
-        );
+        markBrowserNotApplicable(context, 'forced-palette');
       }
       const fixture = await mount(markup('ki-button', 'Save changes', 'variant="primary"'));
       const host = hostIn(fixture);

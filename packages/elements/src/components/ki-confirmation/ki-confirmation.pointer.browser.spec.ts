@@ -38,7 +38,7 @@ it('S17: the two decisions have touch-sized targets on a coarse pointer', async 
     expect(emulated).toBe(true);
     await expect.poll(coarse).toBe(true);
   } else if (!coarse()) {
-    markBrowserNotApplicable(context, 'This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
 
   fixture.innerHTML = `<ki-confirmation heading="Send this email?" action="send_email"

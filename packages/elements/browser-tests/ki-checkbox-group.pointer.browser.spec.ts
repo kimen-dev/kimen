@@ -33,7 +33,7 @@ it('S10 preserves touch density for individual options under a coarse pointer', 
     expect(emulated).toBe(true);
     await expect.poll(coarse).toBe(true);
   } else if (!coarse()) {
-    markBrowserNotApplicable(context, 'This engine cannot emulate a coarse primary pointer.');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
 
   document.body.innerHTML = `

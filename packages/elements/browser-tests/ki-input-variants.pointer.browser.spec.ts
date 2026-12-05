@@ -23,7 +23,7 @@ afterEach(async () => {
 it('S7 preserves touch density and native text size on an outlined input and filled textarea', async (context) => {
   const emulated = await browserCommands.emulateHoverCapability('none');
   if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-    markBrowserNotApplicable(context, 'CDP touch emulation is available in Chromium');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   expect(emulated).toBe(true);
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);

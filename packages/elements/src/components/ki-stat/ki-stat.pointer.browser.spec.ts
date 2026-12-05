@@ -49,7 +49,7 @@ it('S12 preserves the visible value and comparison at coarse pointer and touch d
   const padding = getComputedStyle(card).paddingInlineStart;
 
   if (!(await browser.emulateHoverCapability('none'))) {
-    markBrowserNotApplicable(test, 'this engine cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
 
   try {

@@ -28,7 +28,7 @@ it('S14 opens with a coarse pointer and follows the inherited compact density', 
     !matchMedia('(pointer: coarse)').matches &&
     !navigator.userAgent.includes('Chrome/')
   ) {
-    markBrowserNotApplicable(test, 'This engine does not emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   const fixture = document.createElement('main');

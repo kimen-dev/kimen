@@ -685,8 +685,7 @@ async function emulateMotionOn(
 it.for(['light', 'dark'] as const)(
   'S30 hovers an onmars arrow like a small outline icon button in the %s scheme',
   async (scheme, context) => {
-    if (!matchMedia('(hover: hover)').matches)
-      markBrowserNotApplicable(context, 'hover unavailable');
+    if (!matchMedia('(hover: hover)').matches) markBrowserNotApplicable(context, 'requires-hover');
     await browser.emulateColorScheme(scheme);
     try {
       const host = await mount();

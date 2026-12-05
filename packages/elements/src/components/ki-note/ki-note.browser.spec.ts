@@ -181,10 +181,7 @@ it('S10: forced colors keep a visible edge, text and icon', async (context) => {
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(paletteApplies).toBe(true);
     } else if (!paletteApplies()) {
-      markBrowserNotApplicable(
-        context,
-        'This browser does not paint a forced palette under emulation',
-      );
+      markBrowserNotApplicable(context, 'forced-palette');
     }
     await mount(`<ki-note tone="warning">${message}</ki-note>`);
     const surface = getComputedStyle(part('note'));

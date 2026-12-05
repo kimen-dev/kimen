@@ -428,7 +428,7 @@ describe('ki-button-group', () => {
       !navigator.userAgent.includes('Chrome/') &&
       !matchMedia('(forced-colors: active)').matches
     ) {
-      markBrowserNotApplicable(context, `${navigator.userAgent} cannot emulate forced colours`);
+      markBrowserNotApplicable(context, 'forced-colors-query');
     }
     await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
 

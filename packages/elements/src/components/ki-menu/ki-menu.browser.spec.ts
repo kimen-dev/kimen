@@ -376,7 +376,7 @@ it('keeps the filter row and clear button focus visible in forced colors', async
   try {
     await browserCommands.emulateForcedColors('active');
     if (!matchMedia('(forced-colors: active)').matches) {
-      markBrowserNotApplicable(context, 'This engine does not expose forced colors in Playwright.');
+      markBrowserNotApplicable(context, 'forced-colors-query');
     }
     await openMenu();
     const filterRow = menu.shadowRoot?.querySelector('[part="filter-row"]');

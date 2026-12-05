@@ -12,7 +12,7 @@ const browser = commands as unknown as {
 
 it('S14 activates on a coarse pointer without a hover preview and sizes list controls for touch', async (test) => {
   if (!(await browser.emulateHoverCapability('none'))) {
-    markBrowserNotApplicable(test, 'this engine cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   try {
     expect(matchMedia('(pointer: coarse)').matches).toBe(true);

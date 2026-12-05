@@ -94,8 +94,8 @@ async function settleForcedColors(): Promise<boolean> {
   return applied();
 }
 
-/** Cache the platform reason after the first failed capability probe. */
-let paletteUnavailable: string | undefined;
+/** Cache the failed capability after the first palette probe. */
+let paletteUnavailable: 'forced-palette' | 'forced-colors-query' | undefined;
 
 /** Put the page under the forced palette, or skip where the engine has none. */
 async function underForcedColors(test: BrowserAssertion): Promise<void> {
@@ -109,8 +109,8 @@ async function underForcedColors(test: BrowserAssertion): Promise<void> {
   }
   if (!applied) {
     paletteUnavailable = matchMedia('(forced-colors: active)').matches
-      ? 'The engine activates forced-colors without repainting author backgrounds'
-      : 'The engine cannot activate the forced-colors media query under emulation';
+      ? 'forced-palette'
+      : 'forced-colors-query';
     markBrowserNotApplicable(test, paletteUnavailable);
   }
 }

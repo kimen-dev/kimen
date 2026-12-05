@@ -551,7 +551,7 @@ it('S15 keeps filled and outlined glyphs distinct in forced colours', async (tes
       !navigator.userAgent.includes('Chrome/') &&
       getComputedStyle(witness).backgroundColor === 'rgb(1, 2, 3)'
     ) {
-      markBrowserNotApplicable(test, 'This engine does not apply an emulated forced palette');
+      markBrowserNotApplicable(test, 'forced-palette');
       return;
     }
     await expect.poll(() => getComputedStyle(witness).backgroundColor).not.toBe('rgb(1, 2, 3)');

@@ -27,7 +27,7 @@ it('S10 keeps normal density under a coarse pointer and follows the inherited de
     !matchMedia('(pointer: coarse)').matches &&
     !navigator.userAgent.includes('Chrome/')
   ) {
-    markBrowserNotApplicable(test, 'This engine does not emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   const fixture = document.createElement('main');

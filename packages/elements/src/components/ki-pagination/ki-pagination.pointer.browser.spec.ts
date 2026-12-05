@@ -37,7 +37,7 @@ it('S10 increases page buttons to 44px under touch density on a coarse pointer',
   const emulated = await media.emulateHoverCapability('none');
   if (!emulated && !matchMedia('(pointer: coarse)').matches) {
     expect(navigator.userAgent).not.toContain('Chrome/');
-    markBrowserNotApplicable(context, 'Browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   expect(matchMedia('(hover: none)').matches).toBe(true);

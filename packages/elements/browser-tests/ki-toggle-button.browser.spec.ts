@@ -250,7 +250,7 @@ it.for(tags)('S7 %s has distinct selected paint in forced colors', async (tag, t
   const emulated = await browserCommands.emulateForcedColors('active');
   try {
     if (emulated === false) {
-      markBrowserNotApplicable(test, 'this engine cannot emulate forced colors');
+      markBrowserNotApplicable(test, 'forced-colors-query');
     }
     await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
     const main = fixture();

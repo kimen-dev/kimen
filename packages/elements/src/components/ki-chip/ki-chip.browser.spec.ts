@@ -190,7 +190,7 @@ it('keeps the check and boundary in forced colors', async (context) => {
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(forced).toBe(true);
     } else if (!forced()) {
-      markBrowserNotApplicable(context, 'This engine does not emulate forced colors');
+      markBrowserNotApplicable(context, 'forced-colors-query');
       return;
     }
     fixture.innerHTML =

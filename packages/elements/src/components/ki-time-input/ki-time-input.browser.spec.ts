@@ -283,7 +283,7 @@ it('keeps selected, active and plain options visibly distinct in forced colours'
       !navigator.userAgent.includes('Chrome/') &&
       !matchMedia('(forced-colors: active)').matches
     ) {
-      markBrowserNotApplicable(test, 'this engine cannot emulate forced colours');
+      markBrowserNotApplicable(test, 'forced-colors-query');
     }
     await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
     await mount('lang="en-GB" value="09:30" min="09:00" max="10:00"');

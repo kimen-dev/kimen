@@ -300,7 +300,7 @@ it('S11: a held ArrowRight moves the frame by the browser’s own step', async (
   // (measured on macOS) keeps scrolling while the key is down, so its step
   // depends on the hold; the test above covers its scroll.
   if (server.browser === 'webkit') {
-    markBrowserNotApplicable(context, 'WebKit scrolls for as long as the key is held');
+    markBrowserNotApplicable(context, 'webkit-key-hold');
   }
   const wide = `<table style="min-inline-size: 40rem"><caption>Services</caption>
   <thead><tr><th scope="col">Name</th><th scope="col">Requests</th></tr></thead>
@@ -388,7 +388,7 @@ it('S16: keeps a visible row selection and keyboard focus in forced colors', asy
       !matchMedia('(forced-colors: active)').matches &&
       !navigator.userAgent.includes('Chrome/')
     ) {
-      markBrowserNotApplicable(test, 'The engine does not expose forced colors');
+      markBrowserNotApplicable(test, 'forced-colors-query');
     }
     await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
     fixture.innerHTML =

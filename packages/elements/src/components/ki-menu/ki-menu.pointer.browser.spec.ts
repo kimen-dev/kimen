@@ -39,7 +39,7 @@ it('increases menu row touch targets for a coarse primary pointer', async (conte
     !navigator.userAgent.includes('Chrome/') &&
     !matchMedia('(pointer: coarse)').matches
   ) {
-    markBrowserNotApplicable(context, 'This engine cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   await expect.poll(() => item.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(44);

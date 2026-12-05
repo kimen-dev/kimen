@@ -22,6 +22,9 @@ import {
   runComposeCli,
 } from '../release/compose-gate-evidence.mjs';
 
+import browserExclusions from '../../packages/elements/browser-tests/browser-exclusions.json' with {
+  type: 'json',
+};
 import { countExecutedTests } from '../gates/check-browser-execution.mjs';
 
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
@@ -93,16 +96,21 @@ function packedEvidence() {
 }
 
 test('S13 release execution distinguishes an inapplicable platform assertion from a skip', () => {
+  const file = 'packages/elements/browser-tests/forced-colors.browser.spec.ts';
+  const title = 'S7 preserves the input boundary and the slotted action focus ring';
+  const { reason, proof } = browserExclusions['forced-palette'];
   const inapplicable = {
     status: 'skipped',
-    title: '123 S14 repaints author paint under the palette',
-    fullName: 'Forced colors › repaints author paint under the palette',
+    title,
+    fullName: `Forced colors > ${title}`,
     meta: {
       browserApplicability: {
         status: 'not-applicable',
         engine: 'webkit',
-        scenario: '123 S14 repaints author paint under the palette',
-        reason: 'The engine activates forced-colors without repainting author backgrounds',
+        scenario: title,
+        key: 'forced-palette',
+        reason,
+        proof,
       },
     },
   };
@@ -114,7 +122,7 @@ test('S13 release execution distinguishes an inapplicable platform assertion fro
     numFailedTests: 0,
     numPendingTests: 1,
     numTodoTests: 0,
-    testResults: [{ status: 'passed', assertionResults }],
+    testResults: [{ name: file, status: 'passed', assertionResults }],
   });
   const report = makeReport([passed, inapplicable]);
   assert.equal(countExecutedTests(report, 'vitest', 'webkit'), 1);
@@ -129,7 +137,7 @@ test('S13 release execution distinguishes an inapplicable platform assertion fro
     },
   ]);
   assert.throws(() => countExecutedTests(mismatched, 'vitest', 'webkit'), /skip/u);
-  for (const field of ['reason', 'scenario', 'engine', 'status']) {
+  for (const field of ['key', 'reason', 'proof', 'scenario', 'engine', 'status']) {
     const browserApplicability = Object.fromEntries(
       Object.entries(inapplicable.meta.browserApplicability).filter(([key]) => key !== field),
     );
@@ -247,6 +255,7 @@ test('235 S4 requires a trusted swipe outcome and records unavailable touch inje
     title: 'S4: a trusted mouse swipe advances the viewer by one image',
   };
   const title = 'S4: a trusted touch swipe advances the viewer by one image';
+  const { reason, proof } = browserExclusions['trusted-touch-swipe'];
   const unavailableTouch = (engine) => ({
     status: 'skipped',
     title,
@@ -256,7 +265,9 @@ test('235 S4 requires a trusted swipe outcome and records unavailable touch inje
         status: 'not-applicable',
         engine,
         scenario: title,
-        reason: 'Touchscreen can tap only, and trusted touch movement uses Chromium CDP',
+        key: 'trusted-touch-swipe',
+        reason,
+        proof,
       },
     },
   });
@@ -268,7 +279,11 @@ test('235 S4 requires a trusted swipe outcome and records unavailable touch inje
     numPendingTests: assertionResults.filter(({ status }) => status === 'skipped').length,
     numTodoTests: 0,
     testResults: [
-      { name: '/checkout/ki-lightbox.browser.spec.ts', status: 'passed', assertionResults },
+      {
+        name: 'packages/elements/src/components/ki-lightbox/ki-lightbox.browser.spec.ts',
+        status: 'passed',
+        assertionResults,
+      },
     ],
   });
   for (const engine of ['firefox', 'webkit']) {
@@ -284,7 +299,7 @@ test('235 S4 requires a trusted swipe outcome and records unavailable touch inje
   );
   assert.throws(
     () => countExecutedTests(report([mouse, unavailableTouch('chromium')]), 'vitest', 'chromium'),
-    /235 S4/u,
+    /undeclared platform exclusion/u,
   );
 });
 

@@ -53,7 +53,7 @@ it('S12 keeps a small tile and half-size glyph with a coarse pointer on a wide p
 
   const coarse = await media.emulateHoverCapability('none');
   if (!coarse && !navigator.userAgent.includes('Chrome/')) {
-    markBrowserNotApplicable(test, 'This browser cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
 
   expect(coarse).toBe(true);

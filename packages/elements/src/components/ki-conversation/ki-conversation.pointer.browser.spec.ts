@@ -34,7 +34,7 @@ it('S15 gives the jump control a touch-sized hit target', async (test) => {
   try {
     await browserCommands.emulateReducedMotion('reduce');
     if (!(await browserCommands.emulateHoverCapability('none'))) {
-      markBrowserNotApplicable(test, 'this engine cannot emulate a coarse pointer');
+      markBrowserNotApplicable(test, 'chromium-cdp-axis');
     }
     await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
     fixture.innerHTML = `

@@ -249,7 +249,7 @@ it('S12: the fallback symbol remains legible in a forced palette', async (contex
     if (!glyph) throw new Error('Image fallback did not render a symbol');
     const background = getComputedStyle(frame).backgroundColor;
     if (!navigator.userAgent.includes('Chrome/') && background === 'rgb(1, 2, 3)') {
-      markBrowserNotApplicable(context, 'This browser does not apply the emulated forced palette');
+      markBrowserNotApplicable(context, 'forced-palette');
     }
     expect(background).not.toBe('rgb(1, 2, 3)');
     expect(paintContrast(getComputedStyle(glyph).stroke, background)).toBeGreaterThanOrEqual(3);

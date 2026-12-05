@@ -85,7 +85,7 @@ it('S11 keeps the ring segment and all three dots visible in forced colors', asy
     matchMedia('(forced-colors: active)').matches &&
     getComputedStyle(canvas).backgroundColor !== witnessColor;
   if (!paletteApplied() && !navigator.userAgent.includes('Chrome/')) {
-    markBrowserNotApplicable(context, 'The browser cannot apply a forced palette under emulation');
+    markBrowserNotApplicable(context, 'forced-palette');
   }
   await expect.poll(paletteApplied).toBe(true);
 

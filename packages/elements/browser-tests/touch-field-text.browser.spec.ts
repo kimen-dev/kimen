@@ -55,10 +55,7 @@ async function underCoarsePointer(test: BrowserAssertion): Promise<void> {
   if (MUST_EMULATE) {
     expect(emulated && coarse, 'Chromium did not emulate a coarse primary pointer').toBe(true);
   } else if (!coarse) {
-    markBrowserNotApplicable(
-      test,
-      `${navigator.userAgent} cannot emulate a coarse primary pointer`,
-    );
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
 }
 

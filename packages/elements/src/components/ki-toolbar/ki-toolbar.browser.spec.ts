@@ -394,7 +394,7 @@ it('S13: follows visual horizontal order in RTL', async () => {
 it('S14: keeps a system-colored edge in forced colors', async (context) => {
   await browser.emulateForcedColors('active');
   if (!navigator.userAgent.includes('Chrome/') && !matchMedia('(forced-colors: active)').matches) {
-    markBrowserNotApplicable(context, 'This browser cannot emulate forced colors');
+    markBrowserNotApplicable(context, 'forced-colors-query');
   }
   expect(matchMedia('(forced-colors: active)').matches).toBe(true);
   const { surface } = await mount('tone="vibrant"');

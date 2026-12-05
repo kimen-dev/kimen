@@ -774,7 +774,7 @@ describe('ki-toast theming', () => {
   it('S41 stays opaque and raised under reduced transparency', async (test) => {
     document.documentElement.setAttribute('data-ki-color-scheme', 'dark');
     if (!(await browserCommands.emulateReducedTransparency('reduce'))) {
-      markBrowserNotApplicable(test, 'this engine cannot emulate prefers-reduced-transparency');
+      markBrowserNotApplicable(test, 'reduced-transparency');
     }
     try {
       const el = await mountToast({ tone: 'success' });
@@ -790,7 +790,7 @@ describe('ki-toast theming', () => {
 
   it('S42 keeps its edge and a visible icon under forced colors', async (test) => {
     if ((await browserCommands.emulateForcedColors('active')) === false) {
-      markBrowserNotApplicable(test, 'this engine cannot emulate forced colors');
+      markBrowserNotApplicable(test, 'forced-colors-query');
     }
     try {
       const el = await mountToast({ tone: 'info' });
@@ -810,7 +810,7 @@ describe('ki-toast theming', () => {
     await browserCommands.emulateReducedMotion('reduce');
     try {
       if ((await browserCommands.emulateForcedColors('active')) === false) {
-        markBrowserNotApplicable(test, 'this engine cannot emulate forced colors');
+        markBrowserNotApplicable(test, 'forced-colors-query');
       }
       const dismissPath = part(toast, 'dismiss').querySelector('path');
       if (dismissPath === null) throw new Error('Expected a dismiss glyph');

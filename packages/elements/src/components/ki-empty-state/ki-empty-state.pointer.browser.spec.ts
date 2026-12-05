@@ -36,7 +36,7 @@ afterAll(() => {
 it('S11 preserves a touch-sized action inside a small empty state', async (context) => {
   const emulated = await browser.emulateHoverCapability('none');
   if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-    markBrowserNotApplicable(context, 'The browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   fixture.setAttribute('data-ki-density', 'touch');

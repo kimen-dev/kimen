@@ -267,10 +267,7 @@ describe('contracts under user-controlled layout', () => {
 
 it('verifies Process indices when axe flags short SVG text', async (context) => {
   if (server.browser !== 'chromium') {
-    markBrowserNotApplicable(
-      context,
-      'This assertion reproduces the short SVG text finding from axe on Chromium',
-    );
+    markBrowserNotApplicable(context, 'svg-axe-chromium');
   }
   applyCombination(defaultCombination);
   const wrapper = await mountGallery('ki-scene-process');

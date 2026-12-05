@@ -154,7 +154,7 @@ it('S11 preserves a current marker and the unread dot in forced colors', async (
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
     } else if (!matchMedia('(forced-colors: active)').matches) {
-      markBrowserNotApplicable(context, 'This engine does not expose forced colors in Playwright.');
+      markBrowserNotApplicable(context, 'forced-colors-query');
     }
     const item = mount('collapsed');
     await expect.element(page.getByRole('link', { name: countedInboxName })).toBeVisible();

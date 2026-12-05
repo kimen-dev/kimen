@@ -460,7 +460,7 @@ it.for(['onmars', 'material3'])(
   async (theme, test) => {
     await browser.emulateForcedColors('active');
     if (!matchMedia('(forced-colors: active)').matches)
-      markBrowserNotApplicable(test, 'Browser lacks forced-colors emulation');
+      markBrowserNotApplicable(test, 'forced-colors-query');
     fixture.setAttribute('data-ki-theme', theme);
     const drawer = mount();
     drawer.style.setProperty('--ki-drawer-bg-image', 'linear-gradient(red, blue)');

@@ -36,7 +36,7 @@ it('keeps each transport control and the transcript reachable with a coarse poin
     expect(emulated).toBe(true);
     await expect.poll(coarse).toBe(true);
   } else if (!coarse()) {
-    markBrowserNotApplicable(context, 'This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   fixture.setAttribute('data-ki-density', 'touch');
   fixture.innerHTML = '<ki-audio title="Interview" transcript-href="/ep4/transcript"></ki-audio>';

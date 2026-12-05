@@ -379,7 +379,7 @@ it('S14: forced colors preserve the control edges and keyboard focus', async (te
     if (!matchMedia('(forced-colors: active)').matches) {
       if (navigator.userAgent.includes('Chrome/'))
         throw new Error('Chromium did not emulate forced colors');
-      markBrowserNotApplicable(test, 'This browser cannot emulate forced colors');
+      markBrowserNotApplicable(test, 'forced-colors-query');
     }
     const host = mount();
     await expect.element(create).toBeVisible();

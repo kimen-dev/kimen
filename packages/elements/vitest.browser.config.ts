@@ -737,7 +737,7 @@ export default defineConfig({
               }));
               if (kind === 'marked' && !capability.beforematch)
                 return { unsupported: 'The driver has no beforematch event' };
-              const useFind = browser === 'firefox' && capability.find;
+              const useFind = capability.find && (browser === 'firefox' || !capability.directive);
               if (!useFind && !capability.directive) {
                 return { unsupported: 'The driver has no text fragment search API' };
               }

@@ -254,7 +254,7 @@ it('S8 paints the selected border in the forced-colours Highlight colour', async
   if (navigator.userAgent.includes('Chrome/')) {
     await expect.poll(applied).toBe(true);
   } else if (!applied()) {
-    markBrowserNotApplicable(context, 'This engine does not apply an emulated forced palette');
+    markBrowserNotApplicable(context, 'forced-palette');
   }
 
   await expect.element(radio('Week')).toBeChecked();

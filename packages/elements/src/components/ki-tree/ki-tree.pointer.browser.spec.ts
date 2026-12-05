@@ -38,7 +38,7 @@ it('S19 provides touch-sized rows and controls on a coarse pointer', async (cont
   const emulated = await browser.emulateHoverCapability('none');
   if (!emulated && !matchMedia('(pointer: coarse)').matches) {
     expect(navigator.userAgent).not.toContain('Chrome/');
-    markBrowserNotApplicable(context, 'This engine cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   fixture.innerHTML = `

@@ -192,7 +192,7 @@ async function settleMedia(
   } else if (!settled) {
     markBrowserNotApplicable(
       test,
-      `${navigator.userAgent} cannot emulate ${query} = ${String(expected)}`,
+      query === '(prefers-contrast: more)' ? 'prefers-contrast' : 'reduced-transparency',
     );
   }
   await reparseStaleStylesheets();

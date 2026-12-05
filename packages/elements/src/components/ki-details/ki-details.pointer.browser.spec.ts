@@ -22,7 +22,7 @@ afterEach(async () => {
 
 it('S15 provides a 44px summary without hover paint under coarse touch density', async (test) => {
   if (!(await browserCommands.emulateHoverCapability('none'))) {
-    markBrowserNotApplicable(test, 'This engine cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   try {
     await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);

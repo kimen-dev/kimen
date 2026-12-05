@@ -49,7 +49,7 @@ it('S12: coarse input leaves a small note compact and non-interactive', async (c
     expect(emulated).toBe(true);
     await expect.poll(coarse).toBe(true);
   } else if (!coarse()) {
-    markBrowserNotApplicable(context, 'This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   fixture.setAttribute('data-ki-density', 'touch');
   expect(metrics()).toEqual(original);

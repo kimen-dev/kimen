@@ -56,7 +56,7 @@ it('S13 retains a field border and keyboard focus indicator in forced colors', a
     matchMedia('(forced-colors: active)').matches &&
     getComputedStyle(canvas).backgroundColor !== witnessColor;
   if (!paletteApplied() && !navigator.userAgent.includes('Chrome/')) {
-    markBrowserNotApplicable(context, 'The browser cannot apply a forced palette under emulation');
+    markBrowserNotApplicable(context, 'forced-palette');
   }
   await expect.poll(paletteApplied).toBe(true);
 

@@ -38,7 +38,7 @@ it('S18: reserves coarse-pointer targets inside a compact table', async (test) =
     if (navigator.userAgent.includes('Chrome/')) {
       throw new Error('Chromium did not emulate a coarse pointer');
     }
-    markBrowserNotApplicable(test, 'The engine cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   fixture.innerHTML = `<ki-table selectable density="compact"><table><caption>Services</caption>

@@ -37,7 +37,7 @@ it('S12: coarse input gives the details disclosure a 44 CSS pixel target', async
   if (navigator.userAgent.includes('Chrome/')) {
     expect(emulated).toBe(true);
   } else if (!matchMedia('(pointer: coarse)').matches) {
-    markBrowserNotApplicable(context, 'This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
     return;
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);

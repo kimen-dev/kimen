@@ -30,7 +30,7 @@ afterAll(() => {
 
 it('keeps default density on coarse pointers and uses touch density when requested', async (context) => {
   if (!(await media.emulateHoverCapability('none'))) {
-    markBrowserNotApplicable(context, 'The engine cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
     return;
   }
   try {

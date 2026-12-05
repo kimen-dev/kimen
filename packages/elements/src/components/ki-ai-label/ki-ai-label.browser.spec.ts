@@ -279,7 +279,7 @@ it('S11 preserves the outlines of the mark and panel in forced colors', async (c
     const result = await browserCommands.emulateForcedColors('active');
     if (result === false) {
       expect(isChromium).toBe(false);
-      markBrowserNotApplicable(context, 'this engine cannot emulate a forced palette');
+      markBrowserNotApplicable(context, 'forced-colors-query');
     }
     await trigger().click();
     await expect.element(dialog()).toBeVisible();
@@ -289,10 +289,7 @@ it('S11 preserves the outlines of the mark and panel in forced colors', async (c
     fixture.append(witness);
     if (getComputedStyle(witness).backgroundColor === 'rgb(1, 2, 3)') {
       expect(isChromium).toBe(false);
-      markBrowserNotApplicable(
-        context,
-        'this engine does not repaint under forced-palette emulation',
-      );
+      markBrowserNotApplicable(context, 'forced-palette');
     }
 
     const forcedText = getComputedStyle(witness).color;
@@ -353,8 +350,7 @@ function stateLayer(control: Element) {
 }
 
 it('S15 paints the same hover layer as the filled secondary button', async (test) => {
-  if (!matchMedia('(hover: hover)').matches)
-    markBrowserNotApplicable(test, 'The primary pointer does not support hover');
+  if (!matchMedia('(hover: hover)').matches) markBrowserNotApplicable(test, 'requires-hover');
   const label = mountLabel(explanation);
   const reference = mountReferenceButton();
   await expect.element(reference).toBeVisible();

@@ -36,7 +36,7 @@ afterAll(() => {
 it('S9 gives the completed link a 44-by-44 CSS pixel target at touch density', async (context) => {
   const emulated = await browser.emulateHoverCapability('none');
   if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-    markBrowserNotApplicable(context, 'The browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   fixture.setAttribute('data-ki-density', 'touch');

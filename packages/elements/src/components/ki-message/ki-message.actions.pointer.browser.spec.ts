@@ -108,7 +108,7 @@ it('S7 reveals the earlier toolbar while keyboard focus stays in it', async () =
 it('keeps both toolbars visible with an emulated touch pointer', async (test) => {
   if (!(await browserCommands.emulateHoverCapability('none'))) {
     expect(navigator.userAgent.includes('Chrome/')).toBe(false);
-    markBrowserNotApplicable(test, 'This engine cannot emulate a touch pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(hover: none)').matches).toBe(true);
   await showTranscript(fixture);

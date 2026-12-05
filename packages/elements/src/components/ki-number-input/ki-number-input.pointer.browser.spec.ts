@@ -35,7 +35,7 @@ afterAll(() => {
 it('S12 gives both stepper buttons a 44px target under coarse touch density', async (context) => {
   const emulated = await browser.emulateHoverCapability('none');
   if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-    markBrowserNotApplicable(context, 'The browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
 

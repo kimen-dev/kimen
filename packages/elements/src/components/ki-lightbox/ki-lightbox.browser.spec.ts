@@ -131,10 +131,7 @@ it('S4: a trusted touch swipe advances the viewer by one image', async (context)
     // The pinned Touchscreen exposes tap even with hasTouch enabled.
     // A dispatched TouchEvent is untrusted. See the release device checklist
     // for the trusted touch gesture on Firefox and Safari hardware.
-    markBrowserNotApplicable(
-      context,
-      'Playwright Touchscreen can only tap with hasTouch. Dispatched TouchEvents are untrusted and trusted touch movement uses Chromium CDP',
-    );
+    markBrowserNotApplicable(context, 'trusted-touch-swipe');
   }
   const viewer = gallery();
   await displayed(viewer, 'Dunes', hills);

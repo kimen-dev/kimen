@@ -8,9 +8,6 @@ import {
 
 export function requireChromiumReference(context: BrowserAssertion): void {
   if (server.browser !== 'chromium') {
-    markBrowserNotApplicable(
-      context,
-      'The authored capture records Chromium geometry and paint. Gallery screenshots use references for each engine.',
-    );
+    markBrowserNotApplicable(context, 'chromium-capture');
   }
 }

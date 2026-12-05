@@ -255,7 +255,7 @@ it('S9 retains the border and full-card keyboard outline in forced colours', asy
       !matchMedia('(forced-colors: active)').matches &&
       !navigator.userAgent.includes('Chrome/')
     ) {
-      markBrowserNotApplicable(context, 'This engine does not emulate forced colours');
+      markBrowserNotApplicable(context, 'forced-colors-query');
     }
     expect(matchMedia('(forced-colors: active)').matches).toBe(true);
     const card = await mount(link, { before: beforeButton, after: afterButton });

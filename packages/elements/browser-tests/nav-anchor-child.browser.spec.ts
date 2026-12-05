@@ -628,7 +628,7 @@ it.for(themes.flatMap((theme) => schemes.map((scheme) => ({ theme, scheme }))))(
         await preferences.emulateColorScheme(scheme === 'dark' ? 'dark' : 'light');
         if (scheme === 'more contrast') {
           if (!(await preferences.emulateContrast('more'))) {
-            markBrowserNotApplicable(test, 'The engine cannot emulate prefers-contrast');
+            markBrowserNotApplicable(test, 'prefers-contrast');
           }
         }
         await expectAccessible({ include: [fixture], exclude: userAgentControls(fixture) });

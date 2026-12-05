@@ -265,10 +265,7 @@ describe('ki-slider', () => {
       if (navigator.userAgent.includes('Chrome/')) {
         await expect.poll(paletteActive).toBe(true);
       } else if (!paletteActive()) {
-        markBrowserNotApplicable(
-          context,
-          'The engine cannot activate the forced-colors media query under emulation',
-        );
+        markBrowserNotApplicable(context, 'forced-colors-query');
         return;
       }
       const host = await mount('<ki-slider label="Volume" value="60"></ki-slider>');

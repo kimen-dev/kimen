@@ -52,7 +52,7 @@ it('S11 preserves explicit geometry in automatic coarse-pointer density', async 
 
     const emulated = await browserCommands.emulateHoverCapability('none');
     if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-      markBrowserNotApplicable(test, 'Primary pointer emulation requires Chromium CDP');
+      markBrowserNotApplicable(test, 'chromium-cdp-axis');
       return;
     }
     expect(emulated).toBe(true);

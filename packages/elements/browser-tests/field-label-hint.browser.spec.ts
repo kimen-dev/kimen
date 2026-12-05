@@ -609,10 +609,7 @@ describe('the label hint reads clearly in every theme and mode', () => {
         expect(IS_CHROMIUM, 'Chromium stopped applying the forced palette under emulation').toBe(
           false,
         );
-        markBrowserNotApplicable(
-          context,
-          `${navigator.userAgent} does not apply a forced palette under emulation`,
-        );
+        markBrowserNotApplicable(context, 'forced-palette');
       }
       const field = await mountControl(
         control,

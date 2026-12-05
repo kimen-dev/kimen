@@ -237,10 +237,7 @@ it('S9 uses system colours for the tile, glyph and visible edge', async (test) =
         () => false,
       );
     if (!repainted && !navigator.userAgent.includes('Chrome/')) {
-      markBrowserNotApplicable(
-        test,
-        'This browser does not apply a forced palette under emulation',
-      );
+      markBrowserNotApplicable(test, 'forced-palette');
     }
     expect(repainted, 'The forced palette should repaint the witness').toBe(true);
 

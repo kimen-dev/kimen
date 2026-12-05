@@ -32,7 +32,7 @@ afterAll(() => {
 
 it('S9 extends the xs icon button hit area to 44px on a coarse pointer', async (test) => {
   if (!(await browser.emulateHoverCapability('none'))) {
-    markBrowserNotApplicable(test, 'This browser cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   try {
     await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);

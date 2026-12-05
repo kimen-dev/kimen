@@ -29,7 +29,7 @@ afterEach(async () => {
 it('S10 increases each thumb target to at least 44 by 44 CSS pixels for a coarse pointer', async (context) => {
   const emulated = await media.emulateHoverCapability('none');
   if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-    markBrowserNotApplicable(context, 'The engine cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
     return;
   }
   expect(emulated).toBe(true);

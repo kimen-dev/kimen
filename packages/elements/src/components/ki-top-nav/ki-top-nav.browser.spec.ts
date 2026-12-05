@@ -641,11 +641,7 @@ it('S17: keeps a drawn current-page indicator in forced colors', async (test) =>
       matchMedia('(forced-colors: active)').matches &&
       getComputedStyle(witness).backgroundColor !== 'rgb(1, 2, 3)';
     if (navigator.userAgent.includes('Chrome/')) expect(applied).toBe(true);
-    else if (!applied)
-      markBrowserNotApplicable(
-        test,
-        'This browser does not apply a forced palette under emulation',
-      );
+    else if (!applied) markBrowserNotApplicable(test, 'forced-palette');
     const host = wideHeader();
     await expect.element(page.getByRole('link', { name: 'Projects' })).toBeVisible();
     const indicator = getComputedStyle(required(host.querySelector('[aria-current="page"]')));

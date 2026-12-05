@@ -398,7 +398,7 @@ it('S19 keeps the border and keyboard focus visible in forced colours', async (c
     await media.emulateForcedColors('active');
     const forcedColors = matchMedia('(forced-colors: active)');
     if (!navigator.userAgent.includes('Chrome/') && !forcedColors.matches) {
-      markBrowserNotApplicable(context, 'This engine does not emulate forced colours');
+      markBrowserNotApplicable(context, 'forced-colors-query');
       return;
     }
     await expect.poll(() => forcedColors.matches).toBe(true);

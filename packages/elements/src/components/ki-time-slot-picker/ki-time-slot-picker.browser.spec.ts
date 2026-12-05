@@ -207,7 +207,7 @@ it('uses the disabled button surface for booked times', async () => {
 
 it('keeps the selected slot surface under its hover overlay', async (test) => {
   if (!matchMedia('(hover: hover)').matches) {
-    markBrowserNotApplicable(test, 'The primary pointer does not support hover');
+    markBrowserNotApplicable(test, 'requires-hover');
   }
   mount(start);
   const selected = slot('10:00');

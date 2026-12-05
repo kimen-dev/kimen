@@ -18,7 +18,7 @@ it('S11 retains its inline density and tabular figures on coarse pointers', asyn
   if (!number) throw new Error('Missing number text');
   const before = number.getBoundingClientRect();
   if (!(await formatBrowserCommands.emulateHoverCapability('none'))) {
-    markBrowserNotApplicable(test, 'this engine cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   try {
     expect(matchMedia('(pointer: coarse)').matches).toBe(true);

@@ -34,7 +34,7 @@ it('S9 retains 44px touch-density targets inside the 64px rail', async (context)
     expect(emulated).toBe(true);
     await expect.poll(coarse).toBe(true);
   } else if (!coarse()) {
-    markBrowserNotApplicable(context, 'This engine cannot emulate a coarse primary pointer.');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   fixture.innerHTML = `<div data-ki-density="touch">
     <ki-sidebar collapsible><ki-sidebar-item href="#inbox">Inbox</ki-sidebar-item></ki-sidebar>

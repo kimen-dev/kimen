@@ -18,7 +18,7 @@ afterEach(async () => {
 
 it('S17 keeps a coarse-pointer target without lingering hover paint in compact density', async (test) => {
   if (!(await browserCommands.emulateHoverCapability('none'))) {
-    markBrowserNotApplicable(test, 'this engine cannot emulate a touch screen');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   const url = location.href;
   try {

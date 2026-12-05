@@ -40,7 +40,7 @@ it('S11 uses touch targets for opt-in density while a coarse pointer alone keeps
     expect(emulated).toBe(true);
     await expect.poll(coarse).toBe(true);
   } else if (!coarse()) {
-    markBrowserNotApplicable(context, 'This engine does not emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
 
   fixture.innerHTML = `<ki-segmented-control label="View" size="xs">

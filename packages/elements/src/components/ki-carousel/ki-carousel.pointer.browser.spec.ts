@@ -36,7 +36,7 @@ afterAll(() => {
 
 it('S17 provides 44 CSS pixel navigation targets and accepts a touch tap', async (test) => {
   if (!(await browser.emulateHoverCapability('none')))
-    markBrowserNotApplicable(test, 'touch emulation unavailable');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   try {
     expect(matchMedia('(pointer: coarse)').matches).toBe(true);
     fixture.innerHTML = `<ki-carousel label="Highlights" data-ki-density="touch">
@@ -65,7 +65,7 @@ it('S17 provides 44 CSS pixel navigation targets and accepts a touch tap', async
 
 it('S3 advances one native snap position after a touch swipe', async (test) => {
   if (!(await browser.emulateHoverCapability('none')))
-    markBrowserNotApplicable(test, 'touch emulation unavailable');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   try {
     fixture.innerHTML = `<ki-carousel label="Highlights">
       <ki-carousel-item>Discover</ki-carousel-item>

@@ -281,10 +281,7 @@ it('S9 retains a visible marker outline and connector in forced colours', async 
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(applied).toBe(true);
     } else if (!applied()) {
-      markBrowserNotApplicable(
-        context,
-        'This engine does not repaint with the emulated forced palette.',
-      );
+      markBrowserNotApplicable(context, 'forced-palette');
     }
 
     const canvas = getComputedStyle(witness).backgroundColor;

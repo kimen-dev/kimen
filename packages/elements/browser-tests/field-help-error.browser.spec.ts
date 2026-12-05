@@ -546,10 +546,7 @@ describe('help and error restyle through semantic tokens alone', () => {
       expect(IS_CHROMIUM, 'Chromium stopped applying the forced palette under emulation').toBe(
         false,
       );
-      markBrowserNotApplicable(
-        context,
-        `${navigator.userAgent} does not apply a forced palette under emulation`,
-      );
+      markBrowserNotApplicable(context, 'forced-palette');
     }
     const witness = document.createElement('span');
     witness.style.color = 'CanvasText';

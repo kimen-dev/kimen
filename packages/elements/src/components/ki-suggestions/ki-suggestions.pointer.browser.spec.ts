@@ -42,7 +42,7 @@ it.for(['chips', 'cards'])(
       expect(emulated).toBe(true);
       await expect.poll(coarse).toBe(true);
     } else if (!coarse()) {
-      markBrowserNotApplicable(context, 'This engine cannot emulate a coarse primary pointer');
+      markBrowserNotApplicable(context, 'chromium-cdp-axis');
       return;
     }
 

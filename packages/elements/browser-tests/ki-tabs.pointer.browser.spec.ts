@@ -32,7 +32,7 @@ it('keeps both variants touch sized with touch density and the smallest tab size
     expect(emulated).toBe(true);
     await expect.poll(coarse).toBe(true);
   } else if (!coarse()) {
-    markBrowserNotApplicable(test, 'this engine cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   try {
     document.body.innerHTML = `<main data-ki-density="touch">

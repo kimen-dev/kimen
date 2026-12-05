@@ -94,7 +94,7 @@ it('S11 remains visible in forced colors with the surrounding ink', async (test)
       expect(applied(), 'Chromium applies the emulated palette').toBe(true);
     }
     if (!applied()) {
-      markBrowserNotApplicable(test, 'this engine does not repaint under forced-colors emulation');
+      markBrowserNotApplicable(test, 'forced-palette');
     }
     witness.remove();
     const main = mountFormat(`

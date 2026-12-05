@@ -461,10 +461,7 @@ it('S11 keeps file error text and the drop-zone boundary distinct in forced colo
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(repaints).toBe(true);
     } else if (!repaints()) {
-      markBrowserNotApplicable(
-        context,
-        'This browser cannot repaint author colors with a forced palette.',
-      );
+      markBrowserNotApplicable(context, 'forced-palette');
     }
     const { upload } = await mount({
       initial: [{ name: 'runbook.pdf', size: 1000, status: 'error', error: 'Upload failed.' }],

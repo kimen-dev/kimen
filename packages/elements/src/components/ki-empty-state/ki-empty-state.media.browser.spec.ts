@@ -58,7 +58,7 @@ it('S8 keeps the heading and description legible in forced colors', async (conte
     matchMedia('(forced-colors: active)').matches &&
     getComputedStyle(witness).backgroundColor !== original;
   if (!paletteApplied() && !navigator.userAgent.includes('Chrome/')) {
-    markBrowserNotApplicable(context, 'The browser cannot apply a forced palette under emulation');
+    markBrowserNotApplicable(context, 'forced-palette');
   }
   await expect.poll(paletteApplied).toBe(true);
 

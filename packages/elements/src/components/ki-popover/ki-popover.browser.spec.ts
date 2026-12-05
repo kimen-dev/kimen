@@ -205,7 +205,7 @@ it('S10 aligns at RTL inline-start and keeps a visible border without motion', a
       !matchMedia('(forced-colors: active)').matches &&
       !navigator.userAgent.includes('Chrome/')
     ) {
-      markBrowserNotApplicable(test, 'This engine does not emulate forced colours');
+      markBrowserNotApplicable(test, 'forced-colors-query');
     }
     expect(matchMedia('(forced-colors: active)').matches).toBe(true);
     expect(matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);

@@ -1188,7 +1188,7 @@ describe('ki-alert card, icon and actions', () => {
   it('S33 under forced colors the alert keeps its edge and a visible icon', async (test) => {
     cleanup();
     if ((await browserCommands.emulateForcedColors('active')) === false) {
-      markBrowserNotApplicable(test, 'this engine cannot emulate forced colors');
+      markBrowserNotApplicable(test, 'forced-colors-query');
     }
     try {
       const el = await mountComposed({ tone: 'info', icon: ICON, actions: ['Review'] });
@@ -1217,7 +1217,7 @@ describe('ki-alert card, icon and actions', () => {
     document.documentElement.style.setProperty('--ki-alert-card-shadow', 'var(--ki-elevation-e5)');
     if (!(await browserCommands.emulateReducedTransparency('reduce'))) {
       document.documentElement.style.removeProperty('--ki-alert-card-shadow');
-      markBrowserNotApplicable(test, 'this engine cannot emulate prefers-reduced-transparency');
+      markBrowserNotApplicable(test, 'reduced-transparency');
     }
     try {
       const el = await mountComposed({ tone: 'info', icon: ICON });

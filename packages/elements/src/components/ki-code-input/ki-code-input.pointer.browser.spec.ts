@@ -36,7 +36,7 @@ it('S14: applies touch density and preserves the coarse-pointer text floor', asy
     if (navigator.userAgent.includes('Chrome/')) {
       throw new Error('Chromium did not emulate a coarse primary pointer');
     }
-    markBrowserNotApplicable(test, 'This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
 

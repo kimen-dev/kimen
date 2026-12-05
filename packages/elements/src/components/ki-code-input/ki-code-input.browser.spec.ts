@@ -375,7 +375,7 @@ it('S11: keeps the focused caret visible and still under reduced motion', async 
 
 it('S12: shows the boundaries and a distinct focus outline in forced colours', async (test) => {
   if ((await browserCommands.emulateForcedColors('active')) === false) {
-    markBrowserNotApplicable(test, 'This browser cannot emulate forced colours');
+    markBrowserNotApplicable(test, 'forced-colors-query');
   }
   try {
     const element = await mount();

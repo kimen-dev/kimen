@@ -37,7 +37,7 @@ it('S12 gives the summary a 44 by 44 CSS pixel target in touch density', async (
   const emulated = await browser.emulateHoverCapability('none');
   if (!emulated && !coarsePointer.matches) {
     expect(navigator.userAgent).not.toContain('Chrome/');
-    markBrowserNotApplicable(context, 'The browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   await expect.poll(() => coarsePointer.matches).toBe(true);
 

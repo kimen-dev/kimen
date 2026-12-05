@@ -39,7 +39,7 @@ it('S12 keeps coarse controls usable and enlarges both targets when touch densit
     expect(emulated).toBe(true);
     await expect.poll(coarse).toBe(true);
   } else if (!coarse()) {
-    markBrowserNotApplicable(context, 'This browser cannot emulate a coarse primary pointer.');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
 
   const upload = document.createElement('ki-file-upload') as HTMLElement & {

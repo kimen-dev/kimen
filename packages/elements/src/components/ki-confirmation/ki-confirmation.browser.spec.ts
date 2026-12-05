@@ -352,10 +352,7 @@ it('S15: a forced palette preserves the prompt boundary and controls', async (co
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(paletteApplies).toBe(true);
     } else if (!paletteApplies()) {
-      markBrowserNotApplicable(
-        context,
-        'This browser does not paint a forced palette under emulation',
-      );
+      markBrowserNotApplicable(context, 'forced-palette');
     }
     const host = mount({ tone: 'danger' });
     const { denied } = watchDecisions(host);

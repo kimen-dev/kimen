@@ -264,7 +264,7 @@ it('S11 styles both rich surfaces from the same tokens', async () => {
 it('S12 keeps a visible boundary in forced colours', async (test) => {
   try {
     if ((await media.emulateForcedColors('active')) === false) {
-      markBrowserNotApplicable(test, 'This engine does not emulate forced colours');
+      markBrowserNotApplicable(test, 'forced-colors-query');
     }
     const { trigger, tip } = mountTooltip();
     await expect.element(trigger).toHaveAccessibleDescription(tooltipDescription);

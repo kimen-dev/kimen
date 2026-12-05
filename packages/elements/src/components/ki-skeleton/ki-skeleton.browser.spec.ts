@@ -265,7 +265,7 @@ it('S9 draws a static visible outline in a forced palette', async (test) => {
       !navigator.userAgent.includes('Chrome/') &&
       !matchMedia('(forced-colors: active)').matches
     ) {
-      markBrowserNotApplicable(test, 'This engine does not expose an emulated forced palette');
+      markBrowserNotApplicable(test, 'forced-colors-query');
       return;
     }
     expect(matchMedia('(forced-colors: active)').matches).toBe(true);

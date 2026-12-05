@@ -28,7 +28,7 @@ it('S19 gives coarse-pointer days at least 44 CSS pixels in both dimensions', as
     !navigator.userAgent.includes('Chrome/') &&
     !matchMedia('(pointer: coarse)').matches
   ) {
-    markBrowserNotApplicable(context, 'This engine cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   const style = document.createElement('style');

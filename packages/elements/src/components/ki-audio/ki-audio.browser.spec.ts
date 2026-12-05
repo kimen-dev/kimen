@@ -532,10 +532,7 @@ it('keeps a visible edge and distinguishable seek progress with forced colors', 
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(paletteApplies).toBe(true);
     } else if (!paletteApplies()) {
-      markBrowserNotApplicable(
-        context,
-        'This browser does not paint a forced palette under emulation',
-      );
+      markBrowserNotApplicable(context, 'forced-palette');
     }
     const { host } = await mountRecording({ currentTime: 84 });
     const player = getComputedStyle(part(host, 'player'));

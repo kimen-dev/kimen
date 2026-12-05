@@ -67,7 +67,7 @@ async function reply(options = '') {
 
 it('keeps both reply toolbars visible on a device without hover', async (test) => {
   if (!matchMedia('(hover: none)').matches) {
-    markBrowserNotApplicable(test, 'This light project has a hovering pointer');
+    markBrowserNotApplicable(test, 'requires-no-hover');
   }
   await showTranscript(fixture);
 

@@ -1,19 +1,31 @@
 import type { TestContext } from 'vitest';
 import { server } from 'vitest/browser';
 
+import browserExclusions from './browser-exclusions.json';
+
 export type BrowserAssertion = Pick<TestContext, 'task' | 'skip'>;
 
 /** Record the platform prerequisite for this assertion in Vitest's JSON evidence. */
-export function markBrowserNotApplicable(context: BrowserAssertion, reason: string): never {
+export function markBrowserNotApplicable(
+  context: BrowserAssertion,
+  key: keyof typeof browserExclusions,
+): never {
+  if (!Object.hasOwn(browserExclusions, key)) throw new Error(`Unknown browser exclusion ${key}`);
+  const rule = browserExclusions[key];
+  if (!rule.engines.includes(server.browser)) {
+    throw new Error(`Browser exclusion ${key} is unavailable on ${server.browser}`);
+  }
   Object.assign(context.task.meta, {
     browserApplicability: {
       status: 'not-applicable',
       engine: server.browser,
       scenario: context.task.name,
-      reason,
+      key,
+      reason: rule.reason,
+      proof: rule.proof,
     },
   });
-  return context.skip(reason);
+  return context.skip(rule.reason);
 }
 
 /** Check the media feature after emulation. Palette repainting is a separate capability. */
@@ -24,7 +36,5 @@ export async function requireForcedColorsQuery(context: BrowserAssertion): Promi
     await new Promise((resolve) => setTimeout(resolve, 25));
   }
   if (preference.matches) return;
-  const reason = 'The engine cannot activate the forced-colors media query under emulation';
-  if (server.browser === 'chromium') throw new Error(reason);
-  markBrowserNotApplicable(context, reason);
+  markBrowserNotApplicable(context, 'forced-colors-query');
 }

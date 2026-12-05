@@ -223,7 +223,7 @@ it('S9 preserves a visible falling trend and number in a forced palette', async 
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(paletteApplies).toBe(true);
     } else if (!paletteApplies()) {
-      markBrowserNotApplicable(test, 'this engine does not apply a forced palette under emulation');
+      markBrowserNotApplicable(test, 'forced-palette');
     }
 
     await expect.poll(() => part('trend')?.getBoundingClientRect().height ?? 0).toBeGreaterThan(0);

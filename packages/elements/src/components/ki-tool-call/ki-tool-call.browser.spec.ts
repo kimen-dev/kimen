@@ -253,7 +253,7 @@ it('S9 keeps the status and keyboard focus visible in forced colors', async (con
     matchMedia('(forced-colors: active)').matches &&
     getComputedStyle(canvas).backgroundColor !== witnessColor;
   if (!paletteApplied() && !navigator.userAgent.includes('Chrome/')) {
-    markBrowserNotApplicable(context, 'The browser cannot apply a forced palette under emulation');
+    markBrowserNotApplicable(context, 'forced-palette');
   }
   await expect.poll(paletteApplied).toBe(true);
 

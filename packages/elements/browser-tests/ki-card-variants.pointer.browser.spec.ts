@@ -32,7 +32,7 @@ afterAll(async () => {
 it('S12 activates a coarse-pointer tap on the body without retaining hover feedback', async (context) => {
   const emulated = await browserCommands.emulateHoverCapability('none');
   if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-    markBrowserNotApplicable(context, 'CDP touch emulation is available in Chromium');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   expect(emulated).toBe(true);
   await expect.poll(() => matchMedia('(pointer: coarse) and (hover: none)').matches).toBe(true);

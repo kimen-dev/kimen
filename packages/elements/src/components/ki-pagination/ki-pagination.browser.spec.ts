@@ -275,7 +275,7 @@ it('keeps the current page visually distinguishable under forced colors', async 
   await media.emulateForcedColors('active');
   try {
     if (!matchMedia('(forced-colors: active)').matches)
-      markBrowserNotApplicable(context, 'Forced-colors emulation unavailable');
+      markBrowserNotApplicable(context, 'forced-colors-query');
     mount();
     await expect.element(numbered(5)).toBeVisible();
     const current = getComputedStyle(numbered(5).element());

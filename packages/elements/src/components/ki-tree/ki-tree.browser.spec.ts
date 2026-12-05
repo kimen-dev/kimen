@@ -510,10 +510,7 @@ it('S17 keeps selection and keyboard focus visible in forced colors', async (con
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(applies).toBe(true);
     } else if (!applies()) {
-      markBrowserNotApplicable(
-        context,
-        'This engine does not repaint author colors with a forced palette',
-      );
+      markBrowserNotApplicable(context, 'forced-palette');
     }
     await userEvent.keyboard('{ArrowDown}');
 

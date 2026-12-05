@@ -378,6 +378,14 @@ Only the marked answer should record a trusted `beforematch` event.
 
 ## Immutable handoff and authority boundaries
 
+Each browser shard uploads a Vitest collection manifest and an execution
+report. Collection takes place in the configured browser projects, with
+their real media and device conditions. Release checks each project’s
+registered files and full assertion names, including table variants.
+Tests record platform exclusions by key from the
+[browser exclusion registry](../packages/elements/browser-tests/browser-exclusions.json).
+Each key names its engines, approved assertions, reason and proof.
+
 `validate-core` has `contents: read`. The workspace build supplies the
 deterministic core, package entry-point checks and tarball validation.
 After a successful build, publint and ATTW run even when Semgrep or format

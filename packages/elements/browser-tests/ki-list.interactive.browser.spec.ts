@@ -367,10 +367,7 @@ it('S14 retains the selection mark and focus ring in forced colors', async (cont
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(repaints).toBe(true);
     } else if (!repaints()) {
-      markBrowserNotApplicable(
-        context,
-        'This engine does not repaint author colors with a forced palette.',
-      );
+      markBrowserNotApplicable(context, 'forced-palette');
     }
 
     main.querySelector('button')?.focus();

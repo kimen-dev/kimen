@@ -27,7 +27,7 @@ afterEach(async () => {
 it('S14 gives both fullscreen header actions at least a 44px touch target', async (test) => {
   await page.viewport(360, 650);
   if (!(await browserCommands.emulateHoverCapability('none'))) {
-    markBrowserNotApplicable(test, 'this engine cannot emulate a touch screen');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   try {
     expect(matchMedia('(pointer: coarse)').matches).toBe(true);

@@ -267,10 +267,7 @@ it('S10 preserves readable summary text and the rule in forced colors', async (c
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(usesForcedPalette).toBe(true);
     } else if (!usesForcedPalette()) {
-      markBrowserNotApplicable(
-        context,
-        'This browser does not paint a forced palette under emulation',
-      );
+      markBrowserNotApplicable(context, 'forced-palette');
     }
 
     fixture.style.color = 'CanvasText';

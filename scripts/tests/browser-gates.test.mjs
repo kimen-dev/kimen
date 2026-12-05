@@ -356,11 +356,32 @@ test('S6 WebKit schedules 123 S14 and 124 S17/S27 independently of palette repai
     new URL('browser-tests/forced-colors.browser.spec.ts', elements),
     'utf8',
   );
-  assert.match(
-    palette,
-    /The engine activates forced-colors without repainting author backgrounds/u,
-  );
+  assert.match(palette, /\? 'forced-palette'\s*:\s*'forced-colors-query'/u);
   assert.match(palette, /markBrowserNotApplicable\(test, paletteUnavailable\)/u);
+  const registry = JSON.parse(
+    await readFile(new URL('browser-tests/browser-exclusions.json', elements), 'utf8'),
+  );
+  const paletteFile = 'packages/elements/browser-tests/forced-colors.browser.spec.ts';
+  assert.ok(registry['forced-palette'].scenarios[paletteFile].length > 0);
+  assert.deepEqual(
+    registry['forced-colors-query'].scenarios[paletteFile],
+    registry['forced-palette'].scenarios[paletteFile],
+  );
+  const queryOnlyFiles = [
+    'packages/elements/src/components/ki-carousel/ki-carousel.browser.spec.ts',
+    'packages/elements/src/components/ki-date-picker/ki-date-picker.browser.spec.ts',
+  ];
+  for (const [file, ids] of [
+    [queryOnlyFiles[0], ['14']],
+    [queryOnlyFiles[1], ['17', '27']],
+  ]) {
+    for (const id of ids) {
+      const covered = (rule) =>
+        registry[rule].scenarios[file]?.some((name) => name.startsWith(`S${id} `));
+      assert.ok(covered('forced-colors-query'));
+      assert.ok(!covered('forced-palette'));
+    }
+  }
 });
 
 test('S6 pointer assertions are registered on every engine', () => {
@@ -382,7 +403,7 @@ test('AI label S15 keeps its registered hover scenario when the device has no ho
   );
   assert.match(
     source,
-    /^it\('S15 paints the same hover layer as the filled secondary button'[\s\S]*?markBrowserNotApplicable\(test, 'The primary pointer does not support hover'\)/mu,
+    /^it\('S15 paints the same hover layer as the filled secondary button'[\s\S]*?markBrowserNotApplicable\(test, 'requires-hover'\)/mu,
   );
 });
 

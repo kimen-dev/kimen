@@ -9,4 +9,4 @@
 - Verify each documented install in an isolated project, enforce published dependency ranges, and report package and browser audit failures together.
 - Verify candidates with Node alone and check startup imports for eager button code.
 - Require complete visual comparison receipts for Elements and Animation in Chromium, Firefox, and WebKit. Linux release CI binds capability evidence after candidate verification and the browser gates.
-- Use Linux release CI for candidate readiness and keep the local audit diagnostic. Require test reporter evidence before marking browser suites green.
+- Use Linux release CI for candidate readiness and keep the local audit diagnostic. Match browser execution reports to the registered files and full test names for each project. Require a registry entry for each platform exclusion.

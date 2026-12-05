@@ -38,7 +38,7 @@ it('S16: compact density preserves the 56px trigger and action targets on coarse
     if (navigator.userAgent.includes('Chrome/')) {
       throw new Error('Chromium did not emulate a coarse primary pointer');
     }
-    markBrowserNotApplicable(test, 'This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   fixture.innerHTML =

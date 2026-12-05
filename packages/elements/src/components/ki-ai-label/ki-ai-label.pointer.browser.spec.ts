@@ -32,7 +32,7 @@ afterAll(() => {
 
 it('S13 grows the interactive target in touch density on a coarse-pointer page', async (context) => {
   if (!(await browserCommands.emulateHoverCapability('none'))) {
-    markBrowserNotApplicable(context, 'this engine cannot emulate a coarse pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   try {
     expect(matchMedia('(pointer: coarse)').matches).toBe(true);

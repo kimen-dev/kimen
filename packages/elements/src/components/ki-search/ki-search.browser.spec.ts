@@ -377,7 +377,7 @@ it('S18 puts the modal Back button at inline start in RTL', async () => {
 it('S19 shows a visible keyboard outline in forced colors', async (context) => {
   const active = await browser.emulateForcedColors('active');
   if (!active && !matchMedia('(forced-colors: active)').matches) {
-    markBrowserNotApplicable(context, 'Forced-colors emulation is unavailable in this engine');
+    markBrowserNotApplicable(context, 'forced-colors-query');
   }
   try {
     const search = await mount();

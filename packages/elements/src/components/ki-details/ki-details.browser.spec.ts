@@ -199,10 +199,7 @@ it('S9 preserves the rich heading and exposes native expansion without a named i
 
 it('S9 reflects the native expanded state in Chromium’s accessibility tree', async (context) => {
   if (server.browser !== 'chromium') {
-    markBrowserNotApplicable(
-      context,
-      'Reading the native expanded state uses the Chromium DevTools accessibility tree',
-    );
+    markBrowserNotApplicable(context, 'chromium-ax-tree');
   }
   const { summary } = await mount(richDisclosure);
   const expectAxExpanded = async (expanded: boolean): Promise<void> => {
@@ -297,9 +294,9 @@ it.for([
   { kind: 'marked', hidden: 'until-found', beforematch: [true] },
 ] as const)(
   'S10 reveals the matching $kind answer during native text search',
-  async ({ kind, hidden, beforematch }, context) => {
+  async ({ kind, hidden, beforematch }) => {
     const result = await browserCommands.verifyDetailsTextSearch(kind);
-    if ('unsupported' in result) markBrowserNotApplicable(context, result.unsupported);
+    if ('unsupported' in result) throw new Error(result.unsupported);
     expect(result.initialOpen).toBeNull();
     expect(result.initialHidden).toBe(hidden);
     expect(result.match).toBe('Guests inherit workspace permissions');

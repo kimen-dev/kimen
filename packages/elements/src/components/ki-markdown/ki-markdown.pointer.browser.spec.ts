@@ -39,7 +39,7 @@ it('S12 preserves the full touch hit area of a rendered snippet’s copy button'
   const coarse = () => matchMedia('(pointer: coarse)').matches;
   if (!emulated && !coarse()) {
     expect(navigator.userAgent).not.toContain('Chrome/');
-    markBrowserNotApplicable(context, 'This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   await expect.poll(coarse).toBe(true);
   const host = document.createElement('ki-markdown');

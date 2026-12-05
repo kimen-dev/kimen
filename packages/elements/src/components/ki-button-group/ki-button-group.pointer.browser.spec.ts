@@ -35,10 +35,7 @@ afterAll(() => {
 it('keeps adjacent xs actions independently reachable at touch density on a coarse pointer', async (context) => {
   const emulated = await browserCommands.emulateHoverCapability('none');
   if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-    markBrowserNotApplicable(
-      context,
-      `${navigator.userAgent} cannot emulate a coarse primary pointer`,
-    );
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   expect(emulated, 'Chromium did not emulate touch').toBe(true);
   await expect.poll(() => matchMedia(coarsePointer).matches).toBe(true);

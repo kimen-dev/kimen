@@ -37,7 +37,7 @@ afterAll(() => {
 it('keeps field text and list targets at touch sizes under a coarse pointer', async (test) => {
   const emulated = await browserCommands.emulateHoverCapability('none');
   if (!navigator.userAgent.includes('Chrome/') && !emulated) {
-    markBrowserNotApplicable(test, 'this engine cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   expect(emulated).toBe(true);
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);

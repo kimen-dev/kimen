@@ -2,7 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const browserEngines = new Set(['chromium', 'firefox', 'webkit']);
+import browserExclusions from '../../packages/elements/browser-tests/browser-exclusions.json' with {
+  type: 'json',
+};
+
 const nonempty = (value) => typeof value === 'string' && value.trim().length > 0;
 const keyFor = ({ project, path }) => JSON.stringify([project, path]);
 const labelFor = ({ project, path }) => `${project} ${path}`;
@@ -108,7 +111,33 @@ function requireLightboxSwipeEvidence(files, engine) {
   }
 }
 
-function explicitPlatformExclusions(report, engine) {
+function verifyExclusion(test, engine, path) {
+  const evidence = test?.meta?.browserApplicability;
+  const key = evidence?.key;
+  const rule =
+    typeof key === 'string' && Object.hasOwn(browserExclusions, key)
+      ? browserExclusions[key]
+      : undefined;
+  if (
+    evidence?.status !== 'not-applicable' ||
+    evidence.engine !== engine ||
+    !rule?.engines.includes(engine) ||
+    !nonempty(test.fullName) ||
+    !nonempty(test.title) ||
+    !nonempty(rule.reason) ||
+    !nonempty(rule.proof) ||
+    evidence.scenario !== test.title ||
+    evidence.reason !== rule.reason ||
+    evidence.proof !== rule.proof ||
+    !rule.scenarios[path]?.includes(test.title)
+  ) {
+    throw new Error(
+      `undeclared platform exclusion for skipped browser assertion ${engine} ${path}: ${test.title} (${evidence?.key ?? 'missing key'})`,
+    );
+  }
+}
+
+function explicitPlatformExclusions(report, engine, workspace) {
   const files = report?.testResults;
   if (
     !Array.isArray(files) ||
@@ -117,27 +146,23 @@ function explicitPlatformExclusions(report, engine) {
   )
     throw new Error('incomplete Vitest file execution evidence');
 
-  const assertions = files.flatMap(({ assertionResults }) => assertionResults);
-  const passed = assertions.filter(
-    (test) => test?.status === 'passed' && test.meta?.browserApplicability === undefined,
-  ).length;
-  const excluded = assertions.filter((test) => {
-    const applicability = test?.meta?.browserApplicability;
-    return (
-      test?.status === 'skipped' &&
-      browserEngines.has(engine) &&
-      applicability?.status === 'not-applicable' &&
-      applicability.engine === engine &&
-      nonempty(test.fullName) &&
-      nonempty(test.title) &&
-      applicability.scenario === test.title &&
-      nonempty(applicability.reason)
-    );
-  }).length;
-  if (passed !== report.numPassedTests || passed + excluded !== assertions.length)
-    throw new Error(
-      'Vitest report must match its passing count with zero failed, skipped or pending tests beyond declared platform exclusions',
-    );
+  let passed = 0;
+  let excluded = 0;
+  for (const { name, assertionResults } of files) {
+    for (const test of assertionResults) {
+      if (test?.status === 'passed' && test.meta?.browserApplicability === undefined) {
+        passed += 1;
+      } else if (test?.status === 'skipped') {
+        const path = nonempty(name) ? relative(workspace, resolve(workspace, name)) : '';
+        verifyExclusion(test, engine, path);
+        excluded += 1;
+      } else {
+        throw new Error('Vitest report contains a failed or pending test');
+      }
+    }
+  }
+  if (passed !== report.numPassedTests)
+    throw new Error('Vitest report must match its passing count');
   requireLightboxSwipeEvidence(files, engine);
   return excluded;
 }
@@ -165,7 +190,10 @@ export function countExecutedTests(report, runner, engine, expected) {
   if (runner !== 'vitest' && runner !== 'node') {
     throw new Error(`unknown browser test reporter: ${runner}`);
   }
-  const excluded = runner === 'vitest' ? explicitPlatformExclusions(report, engine) : 0;
+  const excluded =
+    runner === 'vitest'
+      ? explicitPlatformExclusions(report, engine, expected?.workspace ?? process.cwd())
+      : 0;
   if (total !== passed + excluded || pending !== excluded) {
     throw new Error('report counts do not match executed tests and declared platform exclusions');
   }

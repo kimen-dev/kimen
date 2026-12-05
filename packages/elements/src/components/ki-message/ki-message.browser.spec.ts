@@ -177,7 +177,7 @@ describe('system preferences', () => {
   it('S14 preserves an outline and the caret under forced colors', async (test) => {
     await browserCommands.emulateForcedColors('active');
     if (!matchMedia('(forced-colors: active)').matches) {
-      markBrowserNotApplicable(test, 'this engine cannot activate forced colors');
+      markBrowserNotApplicable(test, 'forced-colors-query');
     }
     await showTranscript();
     fixture.querySelector('#reply')?.setAttribute('streaming', '');
