@@ -3,6 +3,7 @@ import type { SubdivisionLookup } from './ki-date-picker.week-data';
 
 let findSubdivision: SubdivisionLookup | undefined;
 let loading: Promise<boolean> | undefined;
+const waiting = /* @__PURE__ */ new Set<() => void>();
 const ignoreSubdivision = () => undefined;
 const mayHaveSubdivisionOverride = /-(?:rg|sd)-/iu;
 
@@ -10,6 +11,8 @@ function loadSubdivisionLookup(): Promise<boolean> {
   return (loading ??= import('./ki-date-picker.subdivisions').then(
     (module) => {
       findSubdivision = module.findSubdivisionRegion;
+      for (const redraw of waiting) redraw();
+      waiting.clear();
       return true;
     },
     () => {
@@ -49,28 +52,38 @@ export function webFirstWeekday(
   );
 }
 
-export function createWeekStart(redraw: () => void) {
+interface WeekStart {
+  (language: string, override?: number): number;
+  retry(event: Pick<Event, 'isTrusted'>): void;
+  disconnect(): void;
+}
+
+export function createWeekStart(redraw: () => void): WeekStart {
   let attemptedLocale: string | undefined;
-  return (language: string, override?: number): number => {
+  const firstDay = (language: string, override?: number): number => {
     if (attemptedLocale !== language) attemptedLocale = undefined;
-    const state = { unresolved: false };
+    waiting.delete(redraw);
     const first = webFirstWeekday(
       language,
       override,
       findSubdivision ??
         (() => {
-          state.unresolved = true;
+          waiting.add(redraw);
+          if (attemptedLocale !== language) {
+            attemptedLocale = language;
+            void loadSubdivisionLookup();
+          }
           return undefined;
         }),
     );
-    if (!state.unresolved) return first;
-    if (attemptedLocale === undefined) {
-      attemptedLocale = language;
-      void loadSubdivisionLookup().then((loaded) => {
-        if (loaded && attemptedLocale === language) redraw();
-      });
-    }
     // Leave the convention to Intl (or its Monday default) until the table is ready.
-    return firstWeekday(language, override, '');
+    return waiting.has(redraw) ? firstWeekday(language, override, '') : first;
   };
+  firstDay.retry = (event: Pick<Event, 'isTrusted'>): void => {
+    if (event.isTrusted && waiting.has(redraw)) void loadSubdivisionLookup();
+  };
+  firstDay.disconnect = (): void => {
+    waiting.delete(redraw);
+  };
+  return firstDay;
 }

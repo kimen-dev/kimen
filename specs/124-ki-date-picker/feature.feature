@@ -88,12 +88,13 @@ Feature: ki-date-picker selects a date or date range
     Then the first weekday heading has the accessible name <first weekday>
 
     Examples:
-      | week setting                            | first weekday |
-      | en-GB locale and Sunday as its override | "Sunday"      |
-      | en-840 locale                           | "Sunday"      |
-      | en-GB-u-rg-uszzzz locale                | "Sunday"      |
-      | en-US-u-fw-thu-rg-afzzzz locale         | "Thursday"    |
-      | en locale                               | "Sunday"      |
+      | week setting                                              | first weekday |
+      | en-GB locale and Sunday as its override                   | "Sunday"      |
+      | en-840 locale                                             | "Sunday"      |
+      | en-GB-u-rg-uszzzz locale                                  | "Sunday"      |
+      | en-US-u-fw-thu-rg-afzzzz locale                           | "Thursday"    |
+      | en locale                                                 | "Sunday"      |
+      | en-GB-u-rg-usca locale whose week data loads on reopening | "Sunday"      |
 
   # S12
   Scenario: A submitted range is represented as one ISO value

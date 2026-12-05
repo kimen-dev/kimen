@@ -276,6 +276,7 @@ describe('localized entry', () => {
         const next = 'en-GB-u-rg-caon';
         expect(week(next)).toBe(1);
         await vi.dynamicImportSettled();
+        expect(failedUpdate).toHaveBeenCalledTimes(1);
         expect(week(next)).toBe(0);
         expect(failed(tag)).toBe(0);
       } finally {
@@ -284,6 +285,56 @@ describe('localized entry', () => {
       }
     },
   );
+
+  it('S11 retries only after a trusted action and redraws everyone waiting for the same table', async () => {
+    vi.resetModules();
+    vi.stubGlobal('Intl', { getCanonicalLocales: Intl.getCanonicalLocales, Locale: undefined });
+    vi.doMock('./ki-date-picker.subdivisions', () => {
+      throw new Error('Subdivision download failed');
+    });
+    try {
+      const { createWeekStart } = await import('./ki-date-picker.week-data.web');
+      const pickerUpdate = vi.fn();
+      const calendarUpdate = vi.fn();
+      const disconnectedUpdate = vi.fn();
+      const picker = createWeekStart(pickerUpdate);
+      const calendar = createWeekStart(calendarUpdate);
+      const disconnected = createWeekStart(disconnectedUpdate);
+      const tag = 'en-GB-u-rg-usca';
+      expect(picker(tag)).toBe(1);
+      expect(calendar(tag)).toBe(1);
+      expect(disconnected(tag)).toBe(1);
+      await vi.dynamicImportSettled();
+      disconnected.disconnect();
+      vi.doUnmock('./ki-date-picker.subdivisions');
+
+      const failedRetry = vi.fn(() => {
+        throw new Error('Subdivision download still unavailable');
+      });
+      vi.doMock('./ki-date-picker.subdivisions', failedRetry);
+      picker.retry({ isTrusted: true });
+      picker.retry({ isTrusted: true });
+      await vi.dynamicImportSettled();
+      expect(failedRetry).toHaveBeenCalledTimes(1);
+      expect(pickerUpdate).not.toHaveBeenCalled();
+      vi.doUnmock('./ki-date-picker.subdivisions');
+
+      expect(picker(tag)).toBe(1);
+      picker.retry({ isTrusted: false });
+      await vi.dynamicImportSettled();
+      expect(pickerUpdate).not.toHaveBeenCalled();
+
+      picker.retry({ isTrusted: true });
+      await vi.dynamicImportSettled();
+      expect(pickerUpdate).toHaveBeenCalledTimes(1);
+      expect(calendarUpdate).toHaveBeenCalledTimes(1);
+      expect(disconnectedUpdate).not.toHaveBeenCalled();
+      expect(picker(tag)).toBe(0);
+    } finally {
+      vi.doUnmock('./ki-date-picker.subdivisions');
+      vi.unstubAllGlobals();
+    }
+  });
 
   it('rejects ambiguous short years and invalid calendar dates', () => {
     expect(parseEntry('20/11/26', 'single', 'en-GB')).toBeUndefined();

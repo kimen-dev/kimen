@@ -7,6 +7,7 @@ import {
   Event,
   type EventEmitter,
   forceUpdate,
+  Listen,
   Prop,
   State,
   h,
@@ -175,6 +176,7 @@ export class KiCalendar {
 
   disconnectedCallback(): void {
     this.#declarationsObserver?.disconnect();
+    this.#weekData.disconnect();
     this.#overflowFocus = undefined;
   }
 
@@ -233,6 +235,11 @@ export class KiCalendar {
     this.date = changeCalendarPeriod(this.#anchor, this.#mode, direction);
   };
 
+  @Listen('click')
+  protected retryWeekData(event: MouseEvent): void {
+    this.#weekData.retry(event);
+  }
+
   #keyDay = (event: KeyboardEvent): void => {
     const cell = event.currentTarget as HTMLElement;
     const day = cell.dataset.date;
@@ -261,6 +268,7 @@ export class KiCalendar {
         );
     if (!target) return;
     event.preventDefault();
+    this.#weekData.retry(event);
     if (target !== day) {
       this.#focusAfterRender = [target];
       this.date = target;

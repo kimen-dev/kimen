@@ -11199,7 +11199,13 @@
           "docsTags": []
         }
       ],
-      "listeners": [],
+      "listeners": [
+        {
+          "event": "click",
+          "capture": false,
+          "passive": false
+        }
+      ],
       "styles": [],
       "slots": [
         {
@@ -29866,6 +29872,11 @@
       "listeners": [
         {
           "event": "invalid",
+          "capture": false,
+          "passive": false
+        },
+        {
+          "event": "click",
           "capture": false,
           "passive": false
         },

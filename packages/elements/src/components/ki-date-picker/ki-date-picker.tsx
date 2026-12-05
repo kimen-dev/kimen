@@ -194,6 +194,7 @@ export class KiDatePicker {
   }
 
   disconnectedCallback(): void {
+    this.#weekData.disconnect();
     this.draft = undefined;
   }
 
@@ -347,6 +348,14 @@ export class KiDatePicker {
     focus?.focus();
   }
 
+  @Listen('click')
+  protected retryWeekData(event: MouseEvent): void {
+    const trigger = this.#trigger;
+    if (this.#open || (trigger && event.composedPath().includes(trigger))) {
+      this.#weekData.retry(event);
+    }
+  }
+
   @Listen('keydown')
   protected onKeyDown(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.isComposing) return;
@@ -377,6 +386,7 @@ export class KiDatePicker {
     );
     if (!next) return;
     event.preventDefault();
+    this.#weekData.retry(event);
     this.#focusDay(next);
   };
 
