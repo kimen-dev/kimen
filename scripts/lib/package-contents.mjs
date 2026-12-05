@@ -203,8 +203,8 @@ export const packageContentRules = Object.freeze({
     // Shared shadow styles bring this to 485,007 / 2,207,127 B, with
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
-    // The train measures 755,438 B packed and 2,990,173 B unpacked.
-    // Allow 256 B packed and 1 KiB unpacked for release metadata.
+    // The train measures 755,837 B packed and 2,990,753 B unpacked.
+    // Leave 256 B packed and retain the existing unpacked cap.
     budget: Object.freeze({ packed: 756_093, unpacked: 2_991_197 }),
   }),
   '@kimen/react': Object.freeze({
