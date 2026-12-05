@@ -1,7 +1,8 @@
 // @native:ki-icon
 // @spec:069-ki-icon
+import { AuthoredField, renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { execFileSync } from 'node:child_process';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import { KiButton } from '@kimen/react-native/ki-button';
@@ -105,4 +106,18 @@ it('S10 a production consumer bundle contains just its selected glyph registrati
   expect(bytes).toBeGreaterThan(0);
   expect(bytes).toBeLessThanOrEqual(200);
   expect(inputs.filter((path) => path.includes('/icons/'))).toEqual(['dist/icons/x.js']);
+});
+
+it('S4 submits the named field beside a passive icon as the only form value', async () => {
+  const { form, onKiSubmit } = await renderAuthoredForm(
+    <>
+      <KiIcon name="circle" label="Status indicator" />
+      <AuthoredField name="status" value="ready" />
+    </>,
+    'ki-icon',
+  );
+  expect(screen.getByLabelText('Status indicator')).toBeOnTheScreen();
+  expect(await form.getFormData()).toEqual([['status', 'ready']]);
+  await fireEvent(screen.getByLabelText('status'), 'submitEditing');
+  expect(onKiSubmit.mock.calls).toEqual([[{ values: { status: 'ready' } }]]);
 });

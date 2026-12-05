@@ -70,7 +70,7 @@ Feature: Native AI and content composites
 | S5 | Adapted | The platform traverses the open modal in reading order. Dismissal returns to the surrounding controls. |
 | S6 | Adapted | The stock button exposes “AI-generated: about this content” and its expanded state. An authored trigger name takes precedence. An authored mark supplies its own name when the trigger name is omitted. The generated default covers a mark with no readable text. |
 | S7 | Adapted | The host includes the provenance in the field hint and can place the mark beside the field. |
-| S8 | Not applicable | The mark declares no native form value. The web submission scenario belongs to the field. |
+| S8 | Applies | Submitting the authored field keeps the AI label out of its form value. |
 | S9 | Adapted | The generated component theme controls the fill and ink. |
 | S10 | Applies | Direction puts the decorative glyph at logical start. |
 | S11 | Adapted | Native increased contrast supplies the visible mark and explanation. |

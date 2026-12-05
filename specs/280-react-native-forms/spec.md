@@ -76,7 +76,7 @@ Feature: Native form controls participate in mobile accessibility
 | S17 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S18 | Adapted | Logical row direction is set by the provider. |
 | S21 | Adapted | Reduced motion disables press feedback animation. |
-| S25 | Not applicable | Native labels use platform touch and focus conventions. |
+| S25 | Applies | Two activations of the visible label return the checkbox to unchecked. The label is nonselectable. |
 | S26 | Not applicable | Native labels use platform touch and focus conventions. |
 | S28 | Adapted | The row can grow with scaled label text. |
 | S29 | Adapted | Press and accessibility activation report a proposal while preserving mixed state. The host writes checked and indeterminate. An explicit group value owns the checked state when present. |
@@ -138,7 +138,7 @@ Feature: Native form controls participate in mobile accessibility
 | S16 | Not applicable | The radio-group matrix owns this group-level behavior. |
 | S17 | Not applicable | The radio-group matrix owns this group-level behavior. |
 | S18 | Not applicable | The radio-group matrix owns this group-level behavior. |
-| S32 | Not applicable | Native labels use platform touch and focus conventions. |
+| S32 | Applies | Activating an option label twice leaves that option selected and its label nonselectable. |
 | S33 | Not applicable | Native labels use platform touch and focus conventions. |
 | S35 | Adapted | The option row can grow with scaled label text. |
 
@@ -177,7 +177,7 @@ Feature: Native form controls participate in mobile accessibility
 | S16 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S17 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S18 | Adapted | Native options retain authored order in the provider direction. |
-| S32 | Not applicable | Native labels use platform touch and focus conventions. |
+| S32 | Applies | Activating the same option label twice preserves that option as the only selection. |
 | S33 | Not applicable | Native labels use platform touch and focus conventions. |
 | S35 | Not applicable | Native labels use platform touch and focus conventions. |
 
@@ -188,7 +188,7 @@ Feature: Native form controls participate in mobile accessibility
 | S1 | Adapted | Activation turns the switch on and reports onChange without a separate input event. |
 | S2 | Applies | Toggling the switch again turns it off. |
 | S3 | Applies | A disabled switch does not toggle. |
-| S4 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
+| S4 | Applies | An untyped truthy checked value has boolean accessibility state and the switch remains operable. |
 | S17 | Applies | Activating the slotted label toggles the switch. |
 | S25 | Not applicable | React props replace browser attribute coercion and DOM click APIs. |
 | S27 | Not applicable | React props replace browser attribute coercion and DOM click APIs. |
@@ -214,7 +214,7 @@ Feature: Native form controls participate in mobile accessibility
 | S28 | Applies | A settings row fills its field and rows of supporting text appear beneath it. |
 | S29 | Applies | A trailing value leaves the switch name intact. |
 | S30 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
-| S31 | Not applicable | Native labels use platform touch and focus conventions. |
+| S31 | Applies | Two activations of the visible label return the switch to off. The label is nonselectable. |
 | S32 | Not applicable | Native labels use platform touch and focus conventions. |
 | S33 | Adapted | A nameless visual label adds no space beyond the touch target. |
 | S34 | Applies | Label spacing follows changes to the switch label slot. |

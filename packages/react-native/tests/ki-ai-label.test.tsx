@@ -1,5 +1,6 @@
 // @native:ki-ai-label
 // @spec:089-ki-ai-label
+import { AuthoredField, renderAuthoredForm } from './authored-form-support.js';
 import { KiInput } from '@kimen/react-native/ki-input';
 import { KiAiLabel } from '@kimen/react-native/ki-ai-label';
 import { tokens as aiLabel } from '@kimen/react-native/theme/onmars/ki-ai-label';
@@ -133,4 +134,19 @@ it('S7 exposes the host provenance and help as a hint without changing the field
   expect(field.props.accessibilityHint).toEqual(expect.stringContaining('Suggested by AI'));
   expect(field.props.accessibilityHint).toEqual(expect.stringContaining('Use a short summary.'));
   expect(field.props.accessibilityLabel).toBe('Subject');
+});
+
+it('S8 submits a field next to the AI label without adding the label to its form value', async () => {
+  const { form, onKiSubmit } = await renderAuthoredForm(
+    <>
+      <AuthoredField name="Subject" value="Incident summary" />
+      <KiAiLabel />
+    </>,
+    'ki-ai-label',
+    'ki-popover',
+  );
+  expect(screen.getByText('AI')).toBeOnTheScreen();
+  expect(await form.getFormData()).toEqual([['Subject', 'Incident summary']]);
+  await fireEvent(screen.getByLabelText('Subject'), 'submitEditing');
+  expect(onKiSubmit.mock.calls).toEqual([[{ values: { Subject: 'Incident summary' } }]]);
 });

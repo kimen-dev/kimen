@@ -1,5 +1,6 @@
 // @native:ki-confirmation
 // @spec:098-ki-confirmation
+import { AuthoredField, renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { Text } from 'react-native';
@@ -132,4 +133,22 @@ it('S18 S19 withholds incomplete decisions and warns when development labels are
   } finally {
     warn.mockRestore();
   }
+});
+
+it('S12 approves the request without submitting or contributing data to its form', async () => {
+  const approve = jest.fn();
+  const { form, onKiSubmit } = await renderAuthoredForm(
+    <>
+      <AuthoredField name="preference" value="email" />
+      <KiConfirmation {...request} remember onKiApprove={approve} />
+    </>,
+    'ki-confirmation',
+    'ki-checkbox',
+    'ki-dialog',
+  );
+  await fireEvent.press(screen.getByRole('checkbox'));
+  await fireEvent.press(action('Delete report'));
+  expect(approve.mock.calls).toEqual([[{ remember: true }]]);
+  expect(onKiSubmit).not.toHaveBeenCalled();
+  expect(await form.getFormData()).toEqual([['preference', 'email']]);
 });

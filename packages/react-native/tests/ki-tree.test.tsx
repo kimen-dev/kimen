@@ -239,3 +239,24 @@ it('S16 S17 S19 restyles a selected RTL row and silently applies authored change
   expect(state(source)).toMatchObject({ selected: false, expanded: false });
   expect(screen.queryByText('a.ts')).toBeNull();
 });
+
+it('S20 two activations of the branch label close it and leave its label nonselectable', async () => {
+  await renderNavigation(
+    <KiTree label="Folders" selection="none">
+      <KiTreeItem itemKey="docs">
+        Docs
+        <KiTreeItem itemKey="readme">README</KiTreeItem>
+      </KiTreeItem>
+    </KiTree>,
+    [tree],
+  );
+  const branch = () => screen.getByRole('button', { name: 'Docs' });
+  const label = () => screen.getByText('Docs');
+  expect(state(branch()).expanded).toBe(false);
+  await fireEvent.press(label());
+  expect(screen.getByText('README')).toBeOnTheScreen();
+  await fireEvent.press(label());
+  expect(screen.queryByText('README')).toBeNull();
+  expect(state(branch()).expanded).toBe(false);
+  expect(label().props.selectable).not.toBe(true);
+});

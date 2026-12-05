@@ -23,7 +23,8 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
       ? options.size
       : undefined;
   const scale = size ? (`ki-switch-${size}` as const) : 'ki-switch';
-  const checked = options.checked;
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-conversion -- JavaScript callers can supply an untyped checked value.
+  const checked = Boolean(options.checked);
   const disabled = options.disabled;
   const error = disabled ? undefined : custom.error;
   const row = options.end !== undefined && options.end !== null && options.end !== false;

@@ -92,7 +92,7 @@ host-owned trigger controls the overlay.
 | S5 | Adapted | Platform focus traversal and activation replace DOM key dispatch. |
 | S6 | Adapted | The fixed glyph box changes glyph while the control keeps its name. |
 | S7 | Adapted | The shared timeout restores idle feedback. |
-| S8 | Not applicable | Native copy controls have no HTML form association. |
+| S8 | Applies | Copy reports success separately from KiForm submission and contributes no form data. |
 | S9 | Adapted | Native theme success ink colors the check glyph. |
 | S10 | Not applicable | Native guarded catalog dispatch is future work. |
 | S11 | Adapted | Quaternary rest and press paint carry over. Pointer hover is a web interaction. The default Material 3 copy action stays flat in both schemes on Android API 24–27. |
@@ -274,7 +274,7 @@ host-owned trigger controls the overlay.
 | S2 | Applies | The composer contains "Draft release notes" and receives focus. |
 | S3 | Adapted | Platform traversal follows each item in reading order. Activation alone changes the composer. |
 | S4 | Adapted | A named heading introduces the list. Each item retains its own focusable button and hint. |
-| S5 | Not applicable | Native suggestion controls have no HTML form association. |
+| S5 | Applies | A suggestion in send mode reports selection without submitting the form or changing its entries. |
 | S6 | Not applicable | Item paint is covered by ki-suggestion. |
 | S7 | Not applicable | Item focus paint is covered by ki-suggestion. |
 | S8 | Not applicable | Reduced motion paint is covered by ki-suggestion. |
@@ -295,7 +295,7 @@ host-owned trigger controls the overlay.
 | S2 | Applies | The composer contains "Draft release notes" and receives focus. |
 | S3 | Adapted | Each named button is separately focusable in platform reading order; activation dispatches selection. |
 | S4 | Adapted | The button exposes its normalized title and description as an accessibility hint. |
-| S5 | Not applicable | Native suggestion controls have no HTML form association. |
+| S5 | Applies | Choosing the suggestion in send mode keeps the draft as the only form value. |
 | S6 | Applies | The card uses the custom colour. |
 | S7 | Adapted | Native contrast and focus paint replace browser forced colors. |
 | S8 | Applies | The button uses no animation or transition. |

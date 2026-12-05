@@ -132,3 +132,26 @@ it.each(['android', 'ios'] as const)(
     expect(targets.map(({ props }) => props.accessibilityLabel)).toEqual(['Previous', 'Next']);
   },
 );
+
+it('S4 ignores an unsupported appearance prop and preserves the default scannable code', async () => {
+  const label = 'Join workshop';
+  const value = 'https://example.com/join';
+  const options = { groups: [onmarsQr] };
+  const view = await renderThemed(<KiQr label={label} value={value} />, options);
+  const appearance = () =>
+    hosts('RNSVGRect').map(({ props: { matrix, width, height, rx, fill } }) => ({
+      matrix,
+      width,
+      height,
+      rx,
+      fill,
+    }));
+  const defaults = appearance();
+  expect(defaults.length).toBeGreaterThan(0);
+  const unsupportedAppearance = { shape: 'diamond' };
+  await view.rerender(
+    themed(<KiQr label={label} value={value} {...unsupportedAppearance} />, options),
+  );
+  expect(appearance()).toEqual(defaults);
+  expect(rasterize(label).payload).toBe(value);
+});

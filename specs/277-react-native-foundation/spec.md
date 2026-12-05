@@ -99,7 +99,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S1 | Applies | Draw registered geometry and update it when the application changes the name. |
 | S2 | Adapted | Keep static SVG out of hardware focus traversal. |
 | S3 | Applies | Expose a name only for meaningful icons. |
-| S4 | Not applicable | No browser form serialization. |
+| S4 | Applies | A named field beside a passive icon is the only submitted value. |
 | S5 | Adapted | Use themed stroke width and inherited ink and size from a native parent. |
 | S6 | Applies | Spec 294 rejects unavailable glyphs and reports their names before drawing. |
 | S7 | Applies | Expose no accessible image or asset request for an unknown name. |
@@ -139,7 +139,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S5 | Applies | Expose a named button. |
 | S6 | Applies | Expose unavailable state. |
 | S7 | Not applicable | Native views have no associated HTML form. |
-| S8 | Not applicable | Native views have no implicit form submission. |
+| S8 | Applies | The regular action runs without submitting the enclosing KiForm. |
 | S9 | Adapted | A second native theme changes paint. |
 | S10 | Adapted | Explicit dark scheme changes paint. |
 | S11 | Applies | Unknown appearance falls back to defaults. |
@@ -156,7 +156,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S21 | Applies | Disabled links cannot open a destination. |
 | S22 | Adapted | Hardware or accessibility activation follows the same routing path for /start and #start as touch. |
 | S23 | Applies | Expose the link name and role. |
-| S24 | Not applicable | Native links have no browser form owner. |
+| S24 | Applies | The destination link routes without submitting the enclosing KiForm. |
 | S25 | Adapted | Native tokens style the link presentation. |
 | S26 | Adapted | Alignment themes position content at logical start. |
 | S27 | Not applicable | Pointer hover is outside the touch baseline. |
@@ -185,7 +185,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S6 | Applies | Expose the named button with decorative glyph content. |
 | S7 | Applies | Expose unavailable state. |
 | S8 | Adapted | Map the description to an accessibility hint. |
-| S9 | Not applicable | There is no enclosing HTML form on native. |
+| S9 | Applies | The icon action runs without submitting the enclosing KiForm. |
 | S10 | Adapted | A second native theme changes paint. |
 | S11 | Adapted | An explicit dark scheme changes paint. |
 | S12 | Adapted | Updating accessibilityHint replaces the previous hint. |
@@ -241,9 +241,9 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | --- | --- | --- |
 | S1 | Adapted | Retain the content geometry and center a replacement ring. |
 | S2 | Adapted | Use the per-size spinner diameter in dp. |
-| S3 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
-| S4 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
-| S5 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
+| S3 | Applies | Keep the original surface dimensions and center the ring in compact density and in RTL. |
+| S4 | Applies | Restore the original glyph and activation and clear busy state when loading ends. |
+| S5 | Applies | Keep disabled paint and the glyph. Suppress the loading ring, announcement and activation. |
 | S6 | Adapted | Claim touches while loading and block activation on both the control and its containing action. |
 | S7 | Adapted | Block hardware and accessibility activation during loading while retaining focus. |
 | S8 | Adapted | Remain in native hardware focus order where supported and keep the focus indicator during loading. |
@@ -252,10 +252,10 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S11 | Adapted | Keep the accessible name and busy state. iOS exposes the unavailable trait. Android keeps the host enabled to retain hardware focus. Guard activation on both platforms. |
 | S12 | Adapted | Announce the default label once at the loading transition while retaining focus. |
 | S13 | Adapted | Announce the supplied localized loading label. |
-| S14 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
+| S14 | Applies | Start continuous ring rotation when motion is enabled. |
 | S15 | Adapted | Draw a stationary ring under reduced motion. |
 | S16 | Adapted | Keep size and render the indicator legibly across the four native palettes, with accessible busy state. |
-| S17 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
+| S17 | Applies | Paint the loading ring in the icon button foreground ink. |
 | S18 | Adapted | Use the overridden component spinner-size token. |
 | S19 | Not applicable | System forced colors is specific to the web contract. |
 

@@ -1,5 +1,7 @@
 // @native:ki-popover
 // @spec:080-ki-popover
+import { AuthoredField } from './authored-form-support.js';
+import { KiForm } from '@kimen/react-native/ki-form';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform, Pressable, Text, TextInput } from 'react-native';
@@ -180,4 +182,21 @@ it('S4 provides a named iOS action and routes it through the same close path', a
   await act(complete);
   expect(close).toHaveBeenCalledTimes(1);
   expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: false });
+});
+
+it('S12 submits only the named search field in an open popover', async () => {
+  const onKiSubmit = jest.fn();
+  measureFrames([40, 100, 40, 20], [0, 0, 320, 600]);
+  const { renderOverlay } = overlayTests('ki-popover', 'ki-form');
+  await renderOverlay(
+    <KiPopover for={trigger()} label={label}>
+      <KiForm onKiSubmit={onKiSubmit}>
+        <AuthoredField name="search" value="incident" />
+      </KiForm>
+    </KiPopover>,
+  );
+  await fireEvent.press(action('Filters'));
+  await fireEvent(box(), 'layout', layout(110, 80));
+  await fireEvent(screen.getByLabelText('search'), 'submitEditing');
+  expect(onKiSubmit.mock.calls).toEqual([[{ values: { search: 'incident' } }]]);
 });

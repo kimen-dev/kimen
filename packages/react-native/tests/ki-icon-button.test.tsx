@@ -1,5 +1,6 @@
 // @native:ki-icon-button
 // @spec:022-ki-icon-button
+import { AuthoredField, renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { Platform } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react-native';
@@ -176,4 +177,22 @@ it('S29 S30 uses active paint and shadow and disabled tone paint', async () => {
     themed(<KiIconButton label={label} variant="primary" tone="danger" disabled />, { tokens }),
   );
   expect(painted().backgroundColor).toBe('#334455');
+});
+
+it('S9 runs the icon action without submitting an enclosing form', async () => {
+  const clear = jest.fn();
+  const { form, onKiSubmit } = await renderAuthoredForm(
+    <>
+      <AuthoredField name="keyword" value="incident" />
+      <KiIconButton label="Clear" onClick={clear}>
+        <KiIcon name="x" />
+      </KiIconButton>
+    </>,
+    'ki-icon-button',
+    'ki-icon',
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Clear' }));
+  expect(clear).toHaveBeenCalledTimes(1);
+  expect(onKiSubmit).not.toHaveBeenCalled();
+  expect(await form.getFormData()).toEqual([['keyword', 'incident']]);
 });

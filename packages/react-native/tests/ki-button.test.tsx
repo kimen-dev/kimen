@@ -1,5 +1,6 @@
 // @native:ki-button
 // @spec:002-ki-button
+import { AuthoredField, renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Dimensions, I18nManager, Linking, Platform } from 'react-native';
@@ -365,4 +366,24 @@ it('S39 leaves a controlled toggle unselected until the host accepts a retry', a
   ]);
   expect(change).not.toHaveBeenCalled();
   expect(click).toHaveBeenCalledTimes(2);
+});
+
+it('S8 S24 runs a regular action and a destination link without submitting their form', async () => {
+  const action = jest.fn();
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined).mockClear();
+  const { form, onKiSubmit } = await renderAuthoredForm(
+    <>
+      <AuthoredField name="invite" value="draft" />
+      <KiButton onClick={action}>Preview</KiButton>
+      <KiButton href="https://example.com/start">Get started</KiButton>
+    </>,
+    'ki-button',
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Preview' }));
+  expect(action).toHaveBeenCalledTimes(1);
+  expect(onKiSubmit).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('link', { name: 'Get started' }));
+  expect(open.mock.calls).toEqual([['https://example.com/start']]);
+  expect(onKiSubmit).not.toHaveBeenCalled();
+  expect(await form.getFormData()).toEqual([['invite', 'draft']]);
 });

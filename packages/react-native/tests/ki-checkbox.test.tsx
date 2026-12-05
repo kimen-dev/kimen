@@ -114,3 +114,27 @@ it('S29 retains mixed state through a rejected request and an accepted retry', a
   ]);
   expect(change).not.toHaveBeenCalled();
 });
+
+it('S25 two label activations return to unchecked and keep the label nonselectable', async () => {
+  function Preferences() {
+    const [checked, setChecked] = useState(false);
+    return (
+      <KiCheckbox
+        checked={checked}
+        onChange={(value) => {
+          setChecked(value.checked);
+        }}
+      >
+        Europe
+      </KiCheckbox>
+    );
+  }
+  await renderFields(<Preferences />, [tokens]);
+  const option = () => screen.getByRole('checkbox', { name: 'Europe' });
+  const label = () => screen.getByText('Europe');
+  await fireEvent.press(label());
+  expect(state(option()).checked).toBe(true);
+  await fireEvent.press(label());
+  expect(state(option()).checked).toBe(false);
+  expect(label().props.selectable).not.toBe(true);
+});

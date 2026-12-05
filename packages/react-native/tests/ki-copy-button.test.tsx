@@ -1,5 +1,6 @@
 // @native:ki-copy-button
 // @spec:086-ki-copy-button
+import { AuthoredField, renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
@@ -168,3 +169,22 @@ it.each(['light', 'dark'] as const)(
     expect(controlPaint(copy)).toMatchObject({ elevation: undefined, boxShadow: undefined });
   },
 );
+
+it('S8 writes the invitation without triggering the form or adding a field', async () => {
+  const writeClipboard = jest.fn<(value: string) => void>();
+  const { form, onKiSubmit } = await renderAuthoredForm(
+    <>
+      <AuthoredField name="invitation" value="INV-42" />
+      <KiCopyButton value="INV-42" writeClipboard={writeClipboard} />
+    </>,
+    'ki-button',
+    'ki-copy-button',
+    'ki-icon',
+    'ki-icon-button',
+    'ki-spinner',
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy' }));
+  expect(writeClipboard.mock.calls).toEqual([['INV-42']]);
+  expect(onKiSubmit).not.toHaveBeenCalled();
+  expect(await form.getFormData()).toEqual([['invitation', 'INV-42']]);
+});

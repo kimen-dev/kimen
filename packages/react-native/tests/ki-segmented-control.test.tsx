@@ -5,8 +5,10 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { KiSegment } from '@kimen/react-native/ki-segment';
 import { KiSegmentedControl } from '@kimen/react-native/ki-segmented-control';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { formContrast } from '../src/form-contrast.js';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-segmented-control';
-import { renderThemed, state, styles, themed } from './support.js';
+import { first, renderThemed, state, styles, themed } from './support.js';
 
 const groups = [tokens];
 
@@ -38,7 +40,7 @@ it('S1 S2 S3 S4 S6 S10 chooses on activation and traverses enabled choices witho
   expect(change).toHaveBeenCalledWith({ value: 'grid' });
 });
 
-it('S7 S8 S9 S12 S13 S14 styles one eligible selection and reconciles host changes silently', async () => {
+it('S7 S9 S12 S13 S14 styles one eligible selection and reconciles host changes silently', async () => {
   const change = jest.fn();
   const component = (value: string, disabled: boolean) => (
     <KiSegmentedControl fullWidth label="View" value={value} onKiChange={change}>
@@ -53,8 +55,42 @@ it('S7 S8 S9 S12 S13 S14 styles one eligible selection and reconciles host chang
   expect(styles(screen.getByRole('radio', { name: 'Grid' })).flexGrow).toBe(1);
   await view.rerender(themed(component('grid', false), { groups }));
   expect(state(screen.getByRole('radio', { name: 'Grid' })).checked).toBe(true);
-  expect(styles(screen.getByRole('radio', { name: 'Grid' })).borderColor).toBeDefined();
   await view.rerender(themed(component('grid', true), { groups }));
   expect(state(screen.getByRole('radio', { name: 'List' })).checked).toBe(true);
   expect(change).not.toHaveBeenCalled();
 });
+
+it.each(['light', 'dark'] as const)(
+  'S8 keeps a visible selection boundary against both surfaces in the %s increased-contrast profile',
+  async (scheme) => {
+    const track = scheme === 'light' ? '#efefef' : '#212121';
+    const fill = scheme === 'light' ? '#ffffff' : '#171717';
+    await renderThemed(
+      <KiSegmentedControl label="Range" value="week">
+        <KiSegment value="day">Day</KiSegment>
+        <KiSegment value="week">Week</KiSegment>
+      </KiSegmentedControl>,
+      {
+        groups,
+        scheme,
+        theme: (input) => selectNativeTheme({ ...input, increasedContrast: true }),
+        tokens: {
+          'ki-segmented-track-bg': track,
+          'ki-segmented-selected-bg': fill,
+          'ki-segmented-selected-border-color': track,
+        },
+      },
+    );
+    const day = screen.getByRole('radio', { name: 'Day' });
+    const week = screen.getByRole('radio', { name: 'Week' });
+    const boundary = styles(week);
+    const inside = styles(first(week.queryAll((node) => Number(styles(node).borderWidth) > 0)));
+    expect(state(day).checked).toBe(false);
+    expect(styles(day).borderWidth).toBeUndefined();
+    expect(state(week).checked).toBe(true);
+    expect(boundary.borderWidth).toBeGreaterThan(0);
+    expect(boundary.backgroundColor).toBe(fill);
+    expect(formContrast(String(boundary.borderColor), track, track)).toBeGreaterThanOrEqual(3);
+    expect(formContrast(String(inside.borderColor), fill, track)).toBeGreaterThanOrEqual(3);
+  },
+);
