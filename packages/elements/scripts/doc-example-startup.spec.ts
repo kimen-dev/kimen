@@ -54,11 +54,14 @@ function install() {
 
 afterEach(() => vi.useRealTimers());
 
-it.each(['0', '', '-1'])('S4: advances the clock between interval ticks with delay %j', (delay) => {
-  const startup = install();
-  startup.run(`setInterval(() => {}, ${delay})`);
-  expect(startup.intervalDelay.mock.calls[0]?.[0]).toBeGreaterThan(0);
-});
+it.each(['0', '', '-1', 'Infinity', 'NaN'])(
+  'S4: advances the clock between interval ticks with delay %j',
+  (delay) => {
+    const startup = install();
+    startup.run(`setInterval(() => {}, ${delay})`);
+    expect(startup.intervalDelay.mock.calls[0]?.[0]).toBe(1);
+  },
+);
 
 it('S4: keeps a positive interval ahead of a later timeout', async () => {
   const startup = install();

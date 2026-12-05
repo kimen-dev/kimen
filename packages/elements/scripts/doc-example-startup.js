@@ -43,10 +43,11 @@
 
   function scheduleTimer(schedule, kind, callback, delay, args) {
     const source = timerSource();
-    const milliseconds = Number(delay) || 0;
+    const timerDelay = Number(delay);
+    const milliseconds = Number.isFinite(timerDelay) ? timerDelay : 0;
     // Playwright puts zero-delay recurrences back at the same instant.
     // Give only those intervals a positive delay so the clock can advance.
-    const scheduledDelay = kind === 'setInterval' && milliseconds <= 0 ? 1 : delay;
+    const scheduledDelay = kind === 'setInterval' && milliseconds <= 0 ? 1 : milliseconds;
     const invoke = (parameters) => {
       try {
         Reflect.apply(callback, window, parameters);
