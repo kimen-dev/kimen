@@ -82,7 +82,8 @@ test('S14: a JSON null authored in an example is valid rendered text', () => {
 test('S14: every documented example and metadata state passes first-paint invariants', (t) => {
   const script = fileURLToPath(new URL('ssr-example-acceptance.mjs', import.meta.url));
   const counts = execFileSync(process.execPath, ['--unhandled-rejections=strict', script], {
-    timeout: 180_000,
+    // The full matrix also runs on the bundled-zlib release Node.
+    timeout: 300_000,
     encoding: 'utf8',
     stdio: 'pipe',
   });
