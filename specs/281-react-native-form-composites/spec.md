@@ -269,7 +269,7 @@ Feature: Native form composites expose mobile actions
 | S28 | Not applicable | React boolean props replace markup attribute coercion. |
 | S6 | Adapted | The platform focuses the trigger and native theme supplies a visible focus ring. |
 | S7 | Adapted | Activating the trigger opens a native modal and focuses the current enabled option. |
-| S8 | Adapted | Native activation commits the focusable row and dismisses. Custom option content stays visible. Supply a label for collapsed text and typeahead or an accessibility label for speech. Plain inline text supplies a default, and an empty option falls back to its value. A caption hidden from assistive technology stays visible while the spoken row label and collapsed accessibility value omit it. The submitted value uses authored text or the label when value is omitted. An authored custom caption without either keeps the legacy empty submitted value. |
+| S8 | Adapted | Native activation commits the focusable row and dismisses. Custom option content stays visible. Supply a label for collapsed text and typeahead or an accessibility label for speech. Plain inline text supplies a default, and an empty option falls back to its value. A caption hidden from assistive technology stays visible while the spoken row label and collapsed accessibility value omit it. The submitted value uses authored text or the label when value is omitted. An option without either keeps the legacy empty submitted value, including blank and description-only rows. |
 | S9 | Adapted | Android Back and Escape, iOS accessibility escape, and the explicit close action discard the draft. |
 | S10 | Not applicable | Platform focus traversal replaces the web Home and End key handlers. |
 | S21 | Not applicable | Native Tab traverses the presented modal. The close action dismisses it. |
@@ -334,7 +334,7 @@ Feature: Native form composites expose mobile actions
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | Text input filters on the displayed option text, including text in passive native layout wrappers, or the explicit KiOption label. Results retain the authored caption and highlight matching runs in plain text. |
-| S2 | Applies | Choosing a row commits its value and projects the display label. An omitted value follows the existing authored-text concatenation, with the explicit KiOption label as the fallback. An independent empty string clears the field. An empty string echoed by the host keeps the chosen row, including when the host still supplies the previous value while saving. An empty array clears the field, and an array containing an empty string restores the empty-valued choice. |
+| S2 | Applies | Choosing a row commits its value and projects the display label. An omitted value follows the existing authored-text concatenation, with the explicit KiOption label and then an empty string as fallbacks. An independent empty string clears the field. An empty string echoed by the host keeps the chosen row, including when the host still supplies the previous value while saving. An empty array clears the field, and an array containing an empty string restores the empty-valued choice. |
 | S3 | Applies | An enabled custom choice becomes a removable tag. |
 | S4 | Applies | Loading replaces the suggestions. |
 | S5 | Adapted | Each available option receives native traversal and native activation commits it. |

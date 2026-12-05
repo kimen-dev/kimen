@@ -67,7 +67,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     if (!isValidElement<KiOptionProps>(child) || child.type !== KiOption) return [];
     const option = resolveKiOptionProps(child.props);
     const value = resolveAuthoredValue(option.value, plainSlotText(option.children), option.label);
-    if (value === undefined || unique.has(value)) return [];
+    if (unique.has(value)) return [];
     unique.add(value);
     const text = optionContent(option);
     const plain = isPlainCaption(text.children);

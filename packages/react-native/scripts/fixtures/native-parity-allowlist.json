@@ -1475,6 +1475,22 @@
       "after": true,
       "scenario": "281/S10",
       "reason": "The host echo keeps the empty-valued choice selected when the picker reopens after saving."
+    },
+    {
+      "example": "Combobox blank option with omitted value",
+      "field": "press",
+      "before": false,
+      "after": true,
+      "scenario": "095/S2",
+      "reason": "The picker keeps the authored empty-valued choice selected after activation."
+    },
+    {
+      "example": "Combobox description-only option with omitted value",
+      "field": "press",
+      "before": false,
+      "after": true,
+      "scenario": "095/S2",
+      "reason": "The picker keeps the authored empty-valued choice selected after activation."
     }
   ]
 }

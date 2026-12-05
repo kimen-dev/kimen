@@ -458,10 +458,38 @@ it.each([
 );
 
 it.each([
+  ['Select', KiSelect, undefined],
+  ['Select', KiSelect, 'No preference'],
+  ['Combobox', KiCombobox, undefined],
+  ['Combobox', KiCombobox, 'No preference'],
+] as const)(
+  'S1 S2 S8 S11 S12 %s keeps an unlabeled option with the legacy empty value (%#)',
+  async (component, Picker, description) => {
+    const change = jest.fn();
+    await renderThemed(
+      <Picker label="Company" onChange={change}>
+        <KiOption {...(description === undefined ? {} : { description })} />
+        {component === 'Combobox' && <KiOption description="Duplicate empty choice" />}
+      </Picker>,
+      theme,
+    );
+    const input = () => screen.getByRole('combobox');
+    const open = () => fireEvent(input(), component === 'Select' ? 'press' : 'focus');
+    await open();
+    const choice = screen.getByRole('option', { selected: false });
+    if (description) expect(choice).toHaveProp('accessibilityHint', description);
+    await fireEvent.press(choice);
+    expect(change.mock.calls).toEqual([[{ value: '' }]]);
+    await open();
+    expect(screen.getByRole('option', { selected: true })).toBeOnTheScreen();
+  },
+);
+
+it.each([
   { component: 'Select', Picker: KiSelect },
   { component: 'Combobox', Picker: KiCombobox },
 ])(
-  'S8 S11 $component leaves captions without a submitted value unavailable',
+  'S8 S11 $component keeps a named option without an explicit value',
   async ({ component, Picker }) => {
     await renderThemed(
       <Picker label="Company">
@@ -471,7 +499,7 @@ it.each([
       theme,
     );
     await fireEvent(screen.getByRole('combobox'), component === 'Select' ? 'press' : 'focus');
-    expect(screen.queryByRole('option', { name: 'Speech only' })).toBeNull();
+    expect(screen.getByRole('option', { name: 'Speech only' })).toBeOnTheScreen();
     expect(screen.getByRole('option', { name: 'Acme' })).toBeOnTheScreen();
   },
 );

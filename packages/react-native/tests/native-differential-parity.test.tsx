@@ -538,6 +538,39 @@ for (const Picker of [KiSelect, KiCombobox]) {
     });
   }
 }
+for (const [component, Picker] of [
+  ['Select', KiSelect],
+  ['Combobox', KiCombobox],
+] as const) {
+  for (const description of [undefined, 'No preference']) {
+    example(
+      `${component} ${description ? 'description-only' : 'blank'} option with omitted value`,
+      async () => {
+        const change = jest.fn();
+        await mount(
+          <Picker label="Company" onChange={change}>
+            <KiOption {...(description === undefined ? {} : { description })} />
+          </Picker>,
+        );
+        const open = () =>
+          fireEvent(screen.getByRole('combobox'), component === 'Select' ? 'press' : 'focus');
+        await open();
+        const row = screen.queryByRole('option');
+        const displayedOpen = row && display(row);
+        if (row) {
+          await fireEvent.press(row);
+          await open();
+        }
+        return {
+          displayedOpen,
+          submittedValue: change.mock.calls,
+          press: screen.queryByRole('option', { selected: true }) !== null,
+        };
+      },
+    );
+  }
+}
+
 example('Select custom caption with omitted value', async () => {
   const change = jest.fn();
   await mount(

@@ -3,8 +3,6 @@ export function resolveAuthoredValue(
   value: string | undefined,
   text: string,
   label?: string,
-): string | undefined {
-  if (value !== undefined) return value;
-  const inferred = text.trim() || label?.trim();
-  return inferred === '' ? undefined : inferred;
+): string {
+  return value ?? (text.trim() || (label?.trim() ?? ''));
 }
