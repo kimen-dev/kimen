@@ -147,6 +147,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
       <Text
         accessible={false}
         importantForAccessibility="no"
+        accessibilityState={options.disabled ? { disabled: true } : undefined}
         style={{
           fontFamily: tokens['ki-typography-family-base'],
           fontSize: tokens[`${size}-label-font-size`],

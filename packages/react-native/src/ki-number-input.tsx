@@ -198,6 +198,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
   return (
     <View style={{ direction, gap: tokens['ki-number-input-label-gap'] }}>
       <Text
+        accessibilityState={disabled ? { disabled } : undefined}
         style={{
           ...theme.typography['body-1'],
           color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-high-em'],
