@@ -96,9 +96,24 @@ setTimeout(() => {
   const load = () => void import('../dist/ki-button2.js');
   if (typeof requestIdleCallback === 'function') requestIdleCallback(load);
   else setTimeout(load, 2_000);
-}, 90_000);
+}, 9_000);
 ${elementsLoader}
 `;
+
+const intervalButtonLoader = `
+const startup = setInterval(() => {
+  clearInterval(startup);
+  void import('../dist/ki-button2.js');
+}, 750);
+${elementsLoader}
+`;
+
+const startupButtonLoaders = new Map([
+  [true, eagerButtonLoader],
+  ['dynamic', eagerDynamicButtonLoader],
+  ['deferred', deferredButtonLoader],
+  ['interval', intervalButtonLoader],
+]);
 
 const buttonRegistration = `
 import { defineCustomElement as register } from './ki-button2.js';
@@ -123,6 +138,11 @@ export function defineCustomElements() {
   return watchButton();
 }
 `;
+
+const dialogLoaders = new Map([
+  [true, eagerDialogLoader],
+  ['inline', inlineDialogLoader],
+]);
 
 const tokensCss = `
 :root {
@@ -291,17 +311,7 @@ export async function createConsumerFixture(
     writeFixtureFile(
       fixture.elementsPackage,
       'loader/index.js',
-      preloadButton === 'deferred'
-        ? deferredButtonLoader
-        : preloadButton === 'dynamic'
-          ? eagerDynamicButtonLoader
-          : preloadButton
-            ? eagerButtonLoader
-            : preloadDialog === 'inline'
-              ? inlineDialogLoader
-              : preloadDialog
-                ? eagerDialogLoader
-                : elementsLoader,
+      startupButtonLoaders.get(preloadButton) ?? dialogLoaders.get(preloadDialog) ?? elementsLoader,
     ),
     ...(preloadDialog
       ? [

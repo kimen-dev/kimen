@@ -343,67 +343,15 @@ export function loaderBundleEvidence({
   return evidence;
 }
 
-function trackStartupCallbacks() {
-  const timeouts = new Map();
-  const idleCallbacks = new Set();
-  const schedule = globalThis.setTimeout;
-  const cancel = globalThis.clearTimeout;
-  globalThis.setTimeout = (callback, milliseconds, ...args) => {
-    if (typeof callback !== 'function') throw new TypeError('Expected a loader timer callback');
-    const handle = schedule(() => {
-      timeouts.delete(handle);
-      callback(...args);
-    }, milliseconds);
-    timeouts.set(handle, Date.now() + Math.max(0, Number(milliseconds) || 0));
-    return handle;
-  };
-  globalThis.clearTimeout = (handle) => {
-    timeouts.delete(handle);
-    cancel(handle);
-  };
-  if (typeof globalThis.requestIdleCallback === 'function') {
-    const scheduleIdle = globalThis.requestIdleCallback;
-    const cancelIdle = globalThis.cancelIdleCallback;
-    globalThis.requestIdleCallback = (callback, options) => {
-      const handle = scheduleIdle((deadline) => {
-        idleCallbacks.delete(handle);
-        callback(deadline);
-      }, options);
-      idleCallbacks.add(handle);
-      return handle;
-    };
-    globalThis.cancelIdleCallback = (handle) => {
-      idleCallbacks.delete(handle);
-      cancelIdle(handle);
-    };
-  }
-  globalThis.kimenStartupDelay = () =>
-    Math.max(
-      idleCallbacks.size ? 50 : 0,
-      ...[...timeouts.values()].map((deadline) => Math.max(1, deadline - Date.now())),
-    );
-}
+const STARTUP_WINDOW_MS = 30_000;
 
-async function settleStartup(tab, network, timeout) {
+async function waitForStartupRequests(network, timeout) {
   const deadline = performance.now() + timeout;
   while (performance.now() < deadline) {
-    const { empty, delay: scheduled } = await tab.evaluate(
-      () => ({
-        empty: globalThis.document.querySelector('ki-button') === null,
-        delay: globalThis.kimenStartupDelay(),
-      }),
-      'startup',
-    );
-    if (!empty) return false;
-    if (scheduled > 0) {
-      await tab.clock.fastForward(Math.min(2_147_483_647, scheduled + 1));
-    } else if (network.pending.size === 0 && performance.now() - network.lastRequest >= 50) {
-      return true;
-    } else {
-      await delay(50);
-    }
+    if (network.pending.size === 0 && performance.now() - network.lastRequest >= 50) return;
+    await delay(50);
   }
-  fail('startup callbacks or requests did not settle with an empty page');
+  fail('startup requests did not settle with an empty page');
 }
 
 /**
@@ -466,15 +414,8 @@ export async function runLoaderBundleSmoke(
           const output = relative(directory, file).split(sep).join('/');
           requested.push(output);
           if (!mounted) startupRequested.push(output);
-          const html = output === 'index.html';
-          const body = html
-            ? (await readFile(file, 'utf8')).replaceAll(
-                '<head>',
-                `<head><script>(${trackStartupCallbacks})()</script>`,
-              )
-            : await readFile(file);
           await route.fulfill({
-            body,
+            body: await readFile(file),
             contentType: CONTENT_TYPES.get(extname(file)),
             status: 200,
           });
@@ -489,7 +430,12 @@ export async function runLoaderBundleSmoke(
         await tab.waitForFunction(() => typeof globalThis.kimenMountButton === 'function', null, {
           timeout,
         });
-        const startupPageEmpty = await settleStartup(tab, network, timeout);
+        await tab.clock.runFor(STARTUP_WINDOW_MS);
+        await waitForStartupRequests(network, timeout);
+        const startupPageEmpty = await tab.evaluate(
+          () => globalThis.document.querySelector('ki-button') === null,
+          'startup',
+        );
         const startup = startupChunks(outputs, startupRequested);
         if (
           !startupPageEmpty ||

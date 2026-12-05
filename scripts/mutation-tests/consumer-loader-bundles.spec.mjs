@@ -255,6 +255,7 @@ function fakePlaywright({
   waitError = false,
   startupCount = 2,
   deferredImport = false,
+  intervalImport = false,
 }) {
   const state = {
     closedBrowser: false,
@@ -281,9 +282,11 @@ function fakePlaywright({
             install: async () => {
               context.clockInstalled = true;
             },
-            fastForward: async (time) => {
-              if (deferredImport && time >= 9_000 && !context.advanced) {
-                context.advanced = true;
+            runFor: async (time) => {
+              context.startupElapsed = time;
+              const importsAtStartup =
+                (intervalImport && time >= 750) || (deferredImport && time >= 9_000);
+              if (importsAtStartup && !context.mounted) {
                 await routeSteps(script.slice(startupCount, startupCount + 1));
               }
             },
@@ -299,8 +302,7 @@ function fakePlaywright({
             if (waitError && context.mounted) throw new Error('timed out');
           },
           evaluate: async (_fn, phase) => {
-            if (phase === 'startup')
-              return { empty: true, delay: deferredImport && !context.advanced ? 9_000 : 0 };
+            if (phase === 'startup') return true;
             if (context.mounted) return observation;
             context.mounted = true;
             await routeSteps(script.slice(startupCount));
@@ -392,6 +394,22 @@ describe('the loader bundle browser check', () => {
       ),
     ).rejects.toThrow(/esbuild.*startupImplementation[\s\S]*vite.*startupImplementation/u);
     expect(fake.state.contexts.every((context) => !context.mounted)).toBe(true);
+  });
+
+  it('S3: rejects an implementation imported by a startup interval in both bundles', async () => {
+    const fake = fakePlaywright({ observation: hydrated, scripts: working, intervalImport: true });
+    await expect(
+      runLoaderBundleSmoke(
+        { bundles: await bundles(), engine: 'chromium' },
+        { playwright: fake.playwright },
+      ),
+    ).rejects.toThrow(/esbuild.*startupImplementation[\s\S]*vite.*startupImplementation/u);
+    expect(
+      fake.state.contexts.map(({ startupElapsed, mounted }) => [startupElapsed, mounted]),
+    ).toEqual([
+      [30_000, undefined],
+      [30_000, undefined],
+    ]);
   });
 
   it('reports an undisplayed component requested by both application bundles', async () => {
