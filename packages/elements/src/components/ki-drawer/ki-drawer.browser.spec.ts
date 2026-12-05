@@ -469,6 +469,7 @@ it('S10 follows the raised surface and size tokens and accepts an explicit botto
 
   drawer.size = '160px';
   await expect.poll(() => surface.getBoundingClientRect().height).toBeCloseTo(160);
+  await settleEntryMotion();
   expect(surface.getBoundingClientRect().bottom).toBeCloseTo(window.innerHeight, 0);
   const body = part(drawer, 'body');
   expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
