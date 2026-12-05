@@ -450,7 +450,6 @@ export class KiToast {
         {this.dismissible ? (
           <ki-icon-button
             part="dismiss"
-            {...(!Build.isBrowser && { inert: true })}
             size="xs"
             variant="quaternary"
             label={this.dismissLabel}

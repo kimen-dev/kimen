@@ -4,7 +4,7 @@ import { defineBrowserCommand } from '@vitest/browser-playwright';
 
 import { withIsolatedPage } from './ssr-browser-command.ts';
 import { firstPaintDocuments } from './ssr-browser-documents.ts';
-import { documentedExamples } from './ssr-example-fixtures.mjs';
+import { documentedExamples, scriptedActionExamples } from './ssr-example-fixtures.mjs';
 import { composeExample } from './ssr-example-states.mjs';
 import { formSnapshot } from './ssr-form-validity.mjs';
 
@@ -67,6 +67,34 @@ export const ssrNativeForms = defineBrowserCommand(async ({ page }) =>
     const uncheckedForm = (await fixture.evaluate(formSnapshot, undefined))[0];
     assert.deepEqual(uncheckedForm?.entries, []);
     return checked;
+  }),
+);
+
+export const ssrScriptedActionContent = defineBrowserCommand(async ({ page }) =>
+  withIsolatedPage(page, { javaScriptEnabled: false }, async (fixture) => {
+    const documents = await firstPaintDocuments(fixture);
+    for (const shadow of ['declarative-shadow-dom', 'scoped'] as const) {
+      await documents.render(
+        `<input aria-label="Before">${scriptedActionExamples.join('')}<input aria-label="After">`,
+        shadow,
+      );
+      const files = fixture.getByRole('tree', { name: 'Project files' });
+      const file = files.getByRole('treeitem', { name: 'ki-dialog.ts', exact: true });
+      const week = fixture.getByRole('radio', { name: 'Week', exact: true });
+      await file.waitFor({ state: 'visible', timeout: 5000 });
+      await week.waitFor({ state: 'visible', timeout: 5000 });
+      assert.equal(await file.getAttribute('aria-disabled'), 'true', shadow);
+      assert.equal(await week.getAttribute('aria-checked'), 'true', shadow);
+      assert.equal(await week.isDisabled(), true, shadow);
+      await fixture.getByRole('textbox', { name: 'Before' }).press('Tab');
+      assert.equal(
+        await fixture
+          .getByRole('textbox', { name: 'After' })
+          .evaluate((node) => node.matches(':focus')),
+        true,
+        shadow,
+      );
+    }
   }),
 );
 

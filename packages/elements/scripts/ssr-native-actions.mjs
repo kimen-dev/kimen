@@ -9,9 +9,8 @@ function targetInRoot(control, reference) {
 }
 
 /** Identify server-rendered controls that require their component to register. */
-export function needsEnhancement(control) {
+export function needsEnhancement(control, host) {
   if (control.hasAttribute('disabled') || control.hasAttribute('inert')) return false;
-  if (Number(control.getAttribute('tabindex')) < 0) return false;
   const { localName } = control;
   if (localName === 'button') {
     for (const reference of ['popovertarget', 'commandfor']) {
@@ -26,15 +25,31 @@ export function needsEnhancement(control) {
       : control.closest('form');
     return form?.localName !== 'form';
   }
-  if (!control.hasAttribute('tabindex') || control.matches(nativeEditors)) return false;
+  if (control.matches(nativeEditors) || control.querySelector(nativeEditors)) return false;
   // A row can expose a native link or editor as well as an enhanced action.
-  return (
-    /^(button|combobox|link|menuitem(?:checkbox|radio)?|option|radio|switch|tab|treeitem)$/u.test(
+  if (
+    !/^(button|combobox|link|menuitem(?:checkbox|radio)?|option|radio|switch|tab|treeitem)$/u.test(
       control.getAttribute('role') ?? '',
-    ) && !control.querySelector(nativeEditors)
+    )
+  )
+    return false;
+  if (!host?.shadowRoot) return true;
+  const slots = new Set(
+    Array.from(control.querySelectorAll('slot'), (slot) => slot.getAttribute('name') ?? ''),
+  );
+  return !Array.from(host.children).some(
+    (child) =>
+      slots.has(child.getAttribute('slot') ?? '') &&
+      (child.matches(nativeEditors) || child.querySelector(nativeEditors)),
   );
 }
 
-export function enhancementCss(selector) {
-  return `${selector}{interactivity:inert}@supports not (interactivity:inert){${selector}{visibility:hidden}}`;
+export function disableScriptedAction(control) {
+  control.setAttribute(deferredAction, '');
+  if (control.localName === 'button') {
+    control.setAttribute('disabled', '');
+  } else {
+    control.setAttribute('aria-disabled', 'true');
+    control.setAttribute('tabindex', '-1');
+  }
 }

@@ -1,3 +1,5 @@
+import { deferredAction } from './ssr-native-actions.mjs';
+
 // The module the Stencil compiler resolves `@stencil/core/internal/client`
 // to, with or without the query its lazy build appends: the client runtime
 // each Kimen build bundles, which the elements build's Rollup plugins
@@ -116,20 +118,26 @@ export const compactStencilHydration = {
         /^var createSimpleVNode = \(vnode\) => \{[\s\S]*?^\};$/gmu,
         // Element annotations start with the host ID. Comments add a type
         // prefix and use zero when their child index is absent.
-        `var createSimpleVNode = (parts, offset, node) => ({
-          $flags$: 0,
-          $hostId$: parts[offset],
-          $nodeId$: parts[offset + 1],
-          $depth$: parts[offset + 2],
-          $index$: offset ? parts[4] || "0" : parts[3],
-          $elm$: node,
-          $attrs$: offset ? null : { class: node.className || "" },
-          $children$: null,
-          $key$: null,
-          $name$: null,
-          $tag$: offset ? null : node.tagName.toLowerCase(),
-          $text$: null
-        });`,
+        `var createSimpleVNode = (parts, offset, node) => {
+          const attrs = offset ? null : { class: node.className || "" };
+          if (attrs && node.hasAttribute("${deferredAction}")) {
+            node.removeAttribute("${deferredAction}");
+            // Give the first client diff ownership of the temporary attributes.
+            if (node.localName === "button") attrs.disabled = true;
+            else {
+              attrs["aria-disabled"] = "true";
+              attrs.tabindex = "-1";
+            }
+          }
+          const vnode = newVNode(offset ? null : node.tagName.toLowerCase(), null);
+          vnode.$hostId$ = parts[offset];
+          vnode.$nodeId$ = parts[offset + 1];
+          vnode.$depth$ = parts[offset + 2];
+          vnode.$index$ = offset ? parts[4] || "0" : parts[3];
+          vnode.$elm$ = node;
+          vnode.$attrs$ = attrs;
+          return vnode;
+        };`,
       ],
       [
         /^ {4}if \(node\.shadowRoot\) \{\n {6}for \(i2 = node\.shadowRoot\.childNodes\.length[^\n]*\n[\s\S]*?^ {4}\}\n {2}\} else if \(node\.nodeType === 8 \/\* CommentNode \*\/\) \{$/gmu,
@@ -151,6 +159,14 @@ export const compactStencilHydration = {
           }
         }
       } else if (node.nodeType === 8) {`,
+      ],
+      [
+        /\(\(\(_a = childRenderNode\.\$tag\$\) == null \? void 0 : _a\.toString\(\)\.includes\("-"\)\) && childRenderNode\.\$tag\$ !== "slot-fb" && !childRenderNode\.\$elm\$\.shadowRoot\)/gu,
+        '(childRenderNode.$tag$?.includes("-") && childRenderNode.$tag$ !== "slot-fb" && !node.shadowRoot)',
+      ],
+      [
+        /BUILD25\.hydrateClientSide && ancestorComponent\.nodeType === 1 \/\* ElementNode \*\/ && ancestorComponent\.hasAttribute\("s-id"\) && ancestorComponent\["s-p"\] \|\| ancestorComponent\["s-p"\]/gu,
+        'ancestorComponent["s-p"]',
       ],
       [
         /^ {2}endHydrate\(\);$/gmu,

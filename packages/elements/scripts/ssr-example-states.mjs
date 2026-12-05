@@ -1,6 +1,6 @@
 import { createDocument, createFragment } from '@stencil/core/mock-doc';
 import { idReferences } from './ssr-id-references.mjs';
-import { deferredAction, needsEnhancement } from './ssr-native-actions.mjs';
+import { needsEnhancement } from './ssr-native-actions.mjs';
 // The size test consumes the policy as a build input without a dependency on
 // the React package build, which itself depends on Elements.
 const slotUrlPolicy = new URL('../../react/src/slot-url-policy.ts', import.meta.url);
@@ -234,7 +234,7 @@ export function checkFirstPaint(root, authored) {
         !disabled &&
         !nativeDisabled &&
         needsEnhancement(node) &&
-        !node.hasAttribute(deferredAction)
+        Number(node.getAttribute('tabindex')) >= 0
       ) {
         failures.add(`unavailable ${node.localName} is a tab stop`);
       }
