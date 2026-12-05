@@ -146,54 +146,31 @@ page and requires the button implementation to load and render after the
 element is mounted. Requests must stay within the bundle
 (`scripts/consumer-loader-bundles.mjs`).
 
-**Offline dry run.** Run `bash scripts/gates/gates-suite.sh` with the workspace
-dependencies installed from the frozen pnpm lock and Chromium available.
-The core builds the packages and checks entry points, sizes, publint and
-ATTW. The tarball gate retains the candidate and runs the clean Node
-and packed Chromium consumers on its SHA-256.
+**Authoritative release dry run.** Dispatch `release.yml` on a branch in
+GitHub Actions. Its Linux jobs build and validate one candidate, run the
+Node and browser consumers from that archive, run the browser suites in
+Chromium, Firefox and WebKit, and verify capability evidence. A successful
+run is the release readiness result for that candidate.
 
-For a full offline release audit, start on Linux with the pinned Node, npm
-and pnpm versions and the frozen workspace install. Before disabling egress,
-prepare the exact Semgrep executable and populate the private Corepack and
-Playwright caches. `$tooling` and `$output` are unused absolute paths.
-`$cache` may point to an empty consumer cache.
+**Local audit.** Use the workspace's pnpm and Playwright installation.
+Use output and consumer cache directories outside the checkout or in
+Git-ignored locations.
 
 ```sh
-bash scripts/gates/install-semgrep.sh "$tooling/semgrep"
-export PATH="$tooling/semgrep/bin:$PATH"
-bash scripts/gates/cache-env.sh -- corepack install
-bash scripts/gates/cache-env.sh -- corepack pnpm --version
-bash scripts/gates/cache-env.sh -- pnpm --filter @kimen/elements exec playwright install --with-deps chromium firefox webkit
-bash scripts/gates/cache-env.sh -- bash scripts/gates/allow-chromium-userns.sh
+bash scripts/gates/gates-tarballs.sh --audit "$output" "$cache"
 ```
 
-On hosts that restrict unprivileged user namespaces with AppArmor, the last
-command loads the same per-executable profile as the release workflow.
-Preflight launches that exact Chromium binary with its sandbox enabled.
+The audit probes each browser with a minimal page and records launch failures
+as not run. Each failed probe blocks only that engine's suites and consumers.
+Packing and the Node consumers use the workspace output independently. Visual
+comparisons use the Linux baselines. Its summary is **local audit — not release evidence**. On Linux,
+the release workflow prepares a per-executable AppArmor profile for sandboxed
+Chromium. If the local probe reports a namespace restriction, set
+`PLAYWRIGHT_BROWSERS_PATH` to the installed cache and run the workflow's
+`bash scripts/gates/allow-chromium-userns.sh` preparation on the intended host.
 
-Set `TMPDIR` to a writable volume on a different filesystem from the
-checkout, such as the release workflow's 4 GiB tmpfs. With egress disabled,
-keep the same tool and cache paths and run:
-
-```sh
-bash scripts/gates/cross-device-tmpdir.sh -- \
-  bash scripts/gates/cache-env.sh -- \
-  bash scripts/gates/gates-tarballs.sh --release "$output" "$cache"
-```
-
-The audit checks the prepared prerequisites before the core gate and records
-a red verdict for missing tools, browser binaries or a shared temp volume.
-Semgrep uses the prepared executable in offline mode.
-
-The release mode runs the full core gate, builds and independently verifies
-one candidate, and runs `gates-browser.sh` and the packed consumer in
-Chromium, Firefox and WebKit. It needs Linux for the armed Elements and
-Animation visual baselines. It preserves current-run evidence for each engine
-beside the archive and binds the capability claims with the same checks as
-the release workflow. The composed record includes the completed and expected
-visual comparisons for each suite and engine. Missing baselines, skipped
-comparisons and missing evidence fail the audit.
-Use `--offline` on a built workspace to run the Chromium-only tarball check.
+`bash scripts/gates/gates-suite.sh` runs the regular core, tarball checks and
+Chromium path.
 
 Each clean consumer generates an install lockfile from the verified Kimen
 tarballs and third-party packages materialized by the frozen workspace

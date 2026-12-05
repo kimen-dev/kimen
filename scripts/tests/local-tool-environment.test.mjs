@@ -8,7 +8,7 @@ import test from 'node:test';
 
 const root = new URL('../../', import.meta.url);
 
-test('S6 Linux release preflight probes the prepared Chromium with its sandbox enabled', async (t) => {
+test('S6 local preflight launches all engines and reports each unavailable browser', async (t) => {
   const fixture = await mkdtemp(join(await realpath(tmpdir()), 'kimen-sandbox-preflight-'));
   t.after(() => rm(fixture, { force: true, recursive: true }));
   const gates = join(fixture, 'scripts/gates');
@@ -33,18 +33,23 @@ test('S6 Linux release preflight probes the prepared Chromium with its sandbox e
     writeFile(
       join(lib, 'elements-playwright.mjs'),
       `
-      import { writeFileSync } from 'node:fs';
+      import { appendFileSync } from 'node:fs';
       export function loadElementsPlaywright() {
         const stub = { executablePath: () => ${JSON.stringify(chromium)} };
         return {
-          chromium: { ...stub, launch: (options) => {
-            writeFileSync(${JSON.stringify(launch)}, JSON.stringify(options));
-            throw new Error('fixture: sandboxed Chromium could not create a user namespace');
-          } },
-          firefox: stub,
-          webkit: stub,
+          chromium: { ...stub, launch: (options) => ({
+            newPage: async () => ({ goto: async (url) => {
+              appendFileSync(${JSON.stringify(launch)}, JSON.stringify({ options, url }));
+            } }),
+            close: async () => {
+              if (process.env.FIXTURE_CLOSE_FAILED) throw new Error('fixture Chromium exited before closing');
+            },
+          }) },
+          firefox: { ...stub, launch: async () => { throw new Error('fixture Firefox missing library'); } },
+          webkit: { ...stub, launch: async () => { throw new Error('fixture WebKit missing library'); } },
         };
       }
+      export function consumerBrowserLaunchOptions() { return { headless: true }; }
     `,
     ),
   ]);
@@ -59,10 +64,25 @@ test('S6 Linux release preflight probes the prepared Chromium with its sandbox e
     encoding: 'utf8',
   });
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.match(result.stderr, /fixture: sandboxed Chromium could not create a user namespace/u);
-  const options = JSON.parse(await readFile(launch, 'utf8'));
+  assert.match(result.stderr, /firefox: not run.*fixture Firefox missing library/u);
+  assert.match(result.stderr, /webkit: not run.*fixture WebKit missing library/u);
+  const { options, url } = JSON.parse(await readFile(launch, 'utf8'));
   assert.equal(options.executablePath, await realpath(chromium));
   assert.equal(options.chromiumSandbox, true);
+  assert.match(url, /^data:text\/html/u);
+  const failedClose = spawnSync('bash', ['scripts/gates/check-release-prerequisites.sh'], {
+    cwd: fixture,
+    env: {
+      ...process.env,
+      PATH: `${bin}${delimiter}${process.env.PATH}`,
+      FIXTURE_CLOSE_FAILED: '1',
+    },
+    encoding: 'utf8',
+  });
+  assert.equal(failedClose.status, 1);
+  assert.match(failedClose.stderr, /chromium: not run.*fixture Chromium exited before closing/u);
+  assert.match(failedClose.stderr, /firefox: not run.*fixture Firefox missing library/u);
+  assert.match(failedClose.stderr, /webkit: not run.*fixture WebKit missing library/u);
 });
 
 test('the repository declares the Node floor required by the docs build', async () => {

@@ -2,6 +2,7 @@
 import { execFile } from 'node:child_process';
 import { copyFile, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -15,6 +16,15 @@ const consumerRegistry = 'https://consumer.invalid/';
 const fromNx = createRequire(createRequire(import.meta.url).resolve('nx/package.json'));
 const { satisfies, subset } = fromNx('semver');
 const { parse: parseYaml } = fromNx('yaml');
+
+export function workspaceCorepackHome() {
+  const { COREPACK_HOME, XDG_CACHE_HOME, LOCALAPPDATA } = process.env;
+  const cache =
+    XDG_CACHE_HOME ??
+    LOCALAPPDATA ??
+    join(homedir(), process.platform === 'win32' ? 'AppData/Local' : '.cache');
+  return resolve(COREPACK_HOME ?? join(cache, 'node/corepack'));
+}
 
 export async function readPackedManifest(tarball) {
   const { stdout } = await execFileAsync('tar', ['-xOzf', tarball, 'package/package.json'], {
@@ -233,7 +243,7 @@ export async function installLockedConsumer({
     PATH: process.env.PATH,
     LC_ALL: 'C',
     COREPACK_ENABLE_NETWORK: '0',
-    COREPACK_HOME: process.env.COREPACK_HOME ?? join(cacheDirectory, 'corepack'),
+    COREPACK_HOME: workspaceCorepackHome(),
     XDG_CACHE_HOME: join(cacheDirectory, 'xdg'),
     PNPM_CONFIG_OFFLINE: 'true',
     PNPM_CONFIG_STORE_DIR: pnpmStore,

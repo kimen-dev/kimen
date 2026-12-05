@@ -375,7 +375,7 @@ test('@spec:018-project-integrity-hardening S8 release validates packaging in co
 // browser gate. Each keeps the current-run evidence its gate wrote, and only
 // when that gate exited 0: the upload is a later step with no condition.
 test('@spec:018-project-integrity-hardening S13 every release gate keeps its own current-run evidence', () => {
-  const evidence = 'path: ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv';
+  const evidence = '${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv';
   const kept = [
     ['validate-core', 'run: bash scripts/gates/gates-core.sh', 'name: gate-evidence-core'],
     [
@@ -391,6 +391,13 @@ test('@spec:018-project-integrity-hardening S13 every release gate keeps its own
     assert.notEqual(gateStep, -1, `${jobName} must run ${gate}`);
     assert.ok(keepStep > gateStep, `${jobName} must keep its evidence after its gate`);
     assert.ok(steps[keepStep].includes(evidence), `${jobName} must keep ${evidence}`);
+    const smokeStep = steps.findIndex((step) =>
+      /candidate-cli\.mjs smoke|node scripts\/release\/packed-consumer\.mjs/u.test(step),
+    );
+    assert.ok(
+      smokeStep > gateStep && keepStep > smokeStep,
+      `${jobName} must bind evidence after validating the packed consumer`,
+    );
     assert.match(steps[keepStep], /^ {8}uses: actions\/upload-artifact@[a-f0-9]{40} /mu);
     assert.match(steps[keepStep], /^ {10}overwrite: false$/mu);
     assert.doesNotMatch(steps[keepStep], /^ {8}if:/mu, 'evidence is kept only after a green gate');
@@ -417,7 +424,7 @@ test('@spec:018-project-integrity-hardening S13 release binds available capabili
   const binding = 'node scripts/gates/check-capabilities.mjs';
 
   // It runs once every core and browser gate has run at the candidate SHA...
-  assert.deepEqual(readYamlList(claims, 'needs'), ['validate-core', 'browser']);
+  assert.deepEqual(readYamlList(claims, 'needs'), ['validate-core', 'browser', 'verify-candidate']);
   assert.match(claims, /ref: \$\{\{ needs\.validate-core\.outputs\.source-sha \}\}/u);
   assert.match(claims, /^ {10}pattern: gate-evidence-\*$/mu);
   assert.match(claims, /^ {4}permissions:\n {6}contents: read$/mu);
@@ -431,6 +438,7 @@ test('@spec:018-project-integrity-hardening S13 release binds available capabili
   assert.equal(occurrenceCount(claims, '--write-evidence'), 1);
   assert.match(claims, /--gate-evidence "\$RUNNER_TEMP\/release-gate-evidence\.tsv"$/mu);
   assert.ok(claims.indexOf(compose) < claims.indexOf(binding));
+  assert.ok(claims.indexOf(binding) < claims.indexOf('$GITHUB_STEP_SUMMARY'));
   assert.match(claims, /^ {10}set -euo pipefail$/mu);
 });
 
@@ -444,6 +452,26 @@ test('@spec:018-project-integrity-hardening S6 browsers and independent verifica
 // Every engine and every shard is a `browser` job: needing `browser` waits for
 // all of them, and any one that fails or is cancelled keeps publish from
 // starting.
+test('@spec:018-project-integrity-hardening S7 manually dispatching a tag still builds a dry run', () => {
+  const core = readJob(releaseWorkflow, 'validate-core');
+  const selectionStart = core.indexOf("mode='dry-run'");
+  const selection = core.slice(selectionStart, core.indexOf('result=', selectionStart));
+  const execute = (event) =>
+    spawnSync('bash', ['-c', `git() { :; }; ${selection}\nprintf '%s' "$mode"`], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        GITHUB_REF_TYPE: 'tag',
+        GITHUB_REF_NAME: 'v1.2.3',
+        GITHUB_EVENT_NAME: event,
+      },
+    });
+  const manual = execute('workflow_dispatch');
+  assert.equal(manual.status, 0, manual.stderr);
+  assert.equal(manual.stdout, 'dry-run');
+  assert.equal(execute('push').stdout, 'release');
+});
+
 test('@spec:018-project-integrity-hardening S6 publication needs the complete prerelease evidence set', () => {
   const publish = readJob(releaseWorkflow, 'publish');
 
@@ -489,14 +517,14 @@ test('@spec:018-project-integrity-hardening S7 the nightly release dry run valid
   assert.equal(occurrenceCount(validateCore, "mode='release'"), 1);
   assert.match(
     validateCore,
-    /^ {10}mode='dry-run'\n {10}tag_arguments=\(\)\n {10}if \[\[ "\$GITHUB_REF_TYPE" == 'tag' \]\]; then\n {12}mode='release'$/mu,
+    /^ {10}mode='dry-run'\n {10}tag_arguments=\(\)\n {10}if \[\[ "\$GITHUB_EVENT_NAME" == 'push' && "\$GITHUB_REF_TYPE" == 'tag' \]\]; then\n {12}mode='release'$/mu,
   );
 
   // Publication needs a tag ref as well as a release manifest...
   const publish = readJob(releaseWorkflow, 'publish');
   assert.match(
     publish,
-    /^ {4}if: github\.ref_type == 'tag' && needs\.validate-core\.outputs\.mode == 'release'$/mu,
+    /^ {4}if: github\.event_name == 'push' && github\.ref_type == 'tag' && needs\.validate-core\.outputs\.mode == 'release'$/mu,
   );
   assert.match(publish, /^ {4}environment:\n {6}name: npm$/mu);
   // ...while every validation job runs unconditionally, outside the npm

@@ -7,6 +7,8 @@
 import { mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { performance } from 'node:perf_hooks';
+import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import {
@@ -205,7 +207,12 @@ const builders = {
  * bundle was written.
  */
 export async function bundleLoaderApplications(
-  { consumerDirectory, name = 'loader-application', source = LOADER_PROBE_APPLICATION },
+  {
+    consumerDirectory,
+    name = 'loader-application',
+    source = LOADER_PROBE_APPLICATION,
+    onBuildFailure,
+  },
   { bundlers = workspaceBundlers() } = {},
 ) {
   const application = join(consumerDirectory, name);
@@ -215,7 +222,7 @@ export async function bundleLoaderApplications(
     writeFile(join(application, 'index.html'), LOADER_PAGE),
   ]);
   const bundles = [];
-  const failures = [];
+  const failures = new Map();
   for (const bundler of LOADER_BUNDLERS) {
     const output = join(application, 'dist', bundler);
     try {
@@ -225,10 +232,12 @@ export async function bundleLoaderApplications(
       const outputs = await classifyOutputs(raw, application, directory, consumerDirectory);
       bundles.push({ bundler, directory, outputs });
     } catch (error) {
-      failures.push(`${bundler} could not bundle @kimen/elements/loader: ${error.message}`);
+      failures.set(bundler, `${bundler} could not bundle @kimen/elements/loader: ${error.message}`);
     }
   }
-  if (failures.length > 0) fail(failures.join('\n'));
+  if (onBuildFailure) {
+    for (const [bundler, failure] of failures) onBuildFailure(failure, bundler);
+  } else if (failures.size > 0) fail([...failures.values()].join('\n'));
   return bundles;
 }
 
@@ -267,6 +276,19 @@ export async function bundleFile(directory, url) {
   return (await stat(real, { throwIfNoEntry: false }))?.isFile() ? real : null;
 }
 
+function buttonImplementationChunks(outputs) {
+  // Stencil emits ki-button.js as a facade when the implementation lives
+  // in ki-button2.js. The standalone layout can keep both in ki-button.js.
+  const implementation = [...outputs.values()].some(({ buttonModules }) =>
+    buttonModules.includes('ki-button2'),
+  )
+    ? 'ki-button2'
+    : 'ki-button';
+  return [...outputs].flatMap(([file, { buttonModules }]) =>
+    buttonModules.includes(implementation) ? [file] : [],
+  );
+}
+
 /** The evidence of one bundle; refuses anything short of a rendered button loaded from its chunk. */
 export function loaderBundleEvidence({
   bundler,
@@ -287,16 +309,7 @@ export function loaderBundleEvidence({
     (path) => !startup.has(path) && otherComponentsIn(path).length > 0,
   );
   const otherComponents = [...new Set(requested.flatMap(otherComponentsIn))].sort();
-  // Stencil emits ki-button.js as a facade when the implementation lives
-  // in ki-button2.js. The standalone layout can keep both in ki-button.js.
-  const implementation = [...outputs.values()].some(({ buttonModules }) =>
-    buttonModules.includes('ki-button2'),
-  )
-    ? 'ki-button2'
-    : 'ki-button';
-  const implementationChunks = [...outputs].flatMap(([file, { buttonModules }]) =>
-    buttonModules.includes(implementation) ? [file] : [],
-  );
+  const implementationChunks = buttonImplementationChunks(outputs);
   if (!Array.isArray(startupRequested)) fail(`the ${bundler} bundle has no startup observations`);
   const startupReachable = startupChunks(outputs, startupRequested);
   const startupImplementation = implementationChunks.filter((file) => startupReachable.has(file));
@@ -306,6 +319,8 @@ export function loaderBundleEvidence({
     componentChunkLoaded: implementationChunks.some((file) => requested.includes(file)),
     shadowButtonRendered: observation.shadowButtonRendered === true,
     hydrated: observation.hydrated === true,
+    startupPageEmpty: observation.startupPageEmpty === true,
+    startupImplementationRequested: startupImplementation.length > 0,
     blockedRequests: [...blocked],
     pageErrors: [...errors],
   };
@@ -328,16 +343,83 @@ export function loaderBundleEvidence({
   return evidence;
 }
 
+function trackStartupCallbacks() {
+  const timeouts = new Map();
+  const idleCallbacks = new Set();
+  const schedule = globalThis.setTimeout;
+  const cancel = globalThis.clearTimeout;
+  globalThis.setTimeout = (callback, milliseconds, ...args) => {
+    if (typeof callback !== 'function') throw new TypeError('Expected a loader timer callback');
+    const handle = schedule(() => {
+      timeouts.delete(handle);
+      callback(...args);
+    }, milliseconds);
+    timeouts.set(handle, Date.now() + Math.max(0, Number(milliseconds) || 0));
+    return handle;
+  };
+  globalThis.clearTimeout = (handle) => {
+    timeouts.delete(handle);
+    cancel(handle);
+  };
+  if (typeof globalThis.requestIdleCallback === 'function') {
+    const scheduleIdle = globalThis.requestIdleCallback;
+    const cancelIdle = globalThis.cancelIdleCallback;
+    globalThis.requestIdleCallback = (callback, options) => {
+      const handle = scheduleIdle((deadline) => {
+        idleCallbacks.delete(handle);
+        callback(deadline);
+      }, options);
+      idleCallbacks.add(handle);
+      return handle;
+    };
+    globalThis.cancelIdleCallback = (handle) => {
+      idleCallbacks.delete(handle);
+      cancelIdle(handle);
+    };
+  }
+  globalThis.kimenStartupDelay = () =>
+    Math.max(
+      idleCallbacks.size ? 50 : 0,
+      ...[...timeouts.values()].map((deadline) => Math.max(1, deadline - Date.now())),
+    );
+}
+
+async function settleStartup(tab, network, timeout) {
+  const deadline = performance.now() + timeout;
+  while (performance.now() < deadline) {
+    const { empty, delay: scheduled } = await tab.evaluate(
+      () => ({
+        empty: globalThis.document.querySelector('ki-button') === null,
+        delay: globalThis.kimenStartupDelay(),
+      }),
+      'startup',
+    );
+    if (!empty) return false;
+    if (scheduled > 0) {
+      await tab.clock.fastForward(Math.min(2_147_483_647, scheduled + 1));
+    } else if (network.pending.size === 0 && performance.now() - network.lastRequest >= 50) {
+      return true;
+    } else {
+      await delay(50);
+    }
+  }
+  fail('startup callbacks or requests did not settle with an empty page');
+}
+
 /**
  * Opens each bundle in `engine`, served alone at the root of its own origin,
  * and returns the evidence that it rendered ki-button from the component's
  * chunk without any request outside the bundle.
  */
 export async function runLoaderBundleSmoke(
-  { bundles, engine },
+  { bundles, engine, allowPartial = false },
   { playwright = loadElementsPlaywright(), timeout = 30_000 } = {},
 ) {
-  if (bundles.map(({ bundler }) => bundler).join() !== LOADER_BUNDLERS.join()) {
+  const names = bundles.map(({ bundler }) => bundler);
+  const expected = allowPartial
+    ? LOADER_BUNDLERS.filter((name) => names.includes(name))
+    : LOADER_BUNDLERS;
+  if (!names.length || names.join() !== expected.join()) {
     fail(`expected one bundle from each of ${LOADER_BUNDLERS.join(', ')}`);
   }
   let browser;
@@ -354,6 +436,19 @@ export async function runLoaderBundleSmoke(
       try {
         context = await browser.newContext({ serviceWorkers: 'block' });
         const requested = [];
+        const startupRequested = [];
+        let mounted = false;
+        const network = { pending: new Set(), lastRequest: performance.now() };
+        context.on('request', (request) => {
+          network.pending.add(request);
+          network.lastRequest = performance.now();
+        });
+        for (const event of ['requestfinished', 'requestfailed']) {
+          context.on(event, (request) => {
+            network.pending.delete(request);
+            network.lastRequest = performance.now();
+          });
+        }
         const blocked = new Set();
         const errors = [];
         await context.routeWebSocket(/.*/u, async (webSocket) => {
@@ -368,14 +463,24 @@ export async function runLoaderBundleSmoke(
             await route.abort('blockedbyclient');
             return;
           }
-          requested.push(relative(directory, file).split(sep).join('/'));
+          const output = relative(directory, file).split(sep).join('/');
+          requested.push(output);
+          if (!mounted) startupRequested.push(output);
+          const html = output === 'index.html';
+          const body = html
+            ? (await readFile(file, 'utf8')).replaceAll(
+                '<head>',
+                `<head><script>(${trackStartupCallbacks})()</script>`,
+              )
+            : await readFile(file);
           await route.fulfill({
-            body: await readFile(file),
+            body,
             contentType: CONTENT_TYPES.get(extname(file)),
             status: 200,
           });
         });
         const tab = await context.newPage();
+        await tab.clock.install();
         tab.on('pageerror', (error) => errors.push(error.message));
         tab.on('console', (message) => {
           if (message.type() === 'error') errors.push(message.text());
@@ -384,15 +489,25 @@ export async function runLoaderBundleSmoke(
         await tab.waitForFunction(() => typeof globalThis.kimenMountButton === 'function', null, {
           timeout,
         });
-        // Start on an empty page and observe the requests from load, including
-        // dynamically imported modules. Mount only after that phase settles.
-        await tab.waitForLoadState('networkidle', { timeout });
-        const startupRequested = [...requested];
-        const startupPageEmpty = await tab.evaluate(() => {
-          const empty = globalThis.document.querySelector('ki-button') === null;
-          globalThis.kimenMountButton();
-          return empty;
-        });
+        const startupPageEmpty = await settleStartup(tab, network, timeout);
+        const startup = startupChunks(outputs, startupRequested);
+        if (
+          !startupPageEmpty ||
+          buttonImplementationChunks(outputs).some((file) => startup.has(file))
+        ) {
+          loaderBundleEvidence({
+            bundler,
+            engine,
+            observation: { startupPageEmpty },
+            requested,
+            startupRequested,
+            blocked,
+            errors,
+            outputs,
+          });
+        }
+        mounted = true;
+        await tab.evaluate(() => globalThis.kimenMountButton());
         await tab
           .waitForFunction(
             () =>

@@ -96,6 +96,8 @@ test('@spec:018-project-integrity-hardening S8 compiles every exported llms snip
       componentChunkLoaded: true,
       shadowButtonRendered: true,
       hydrated: true,
+      startupPageEmpty: true,
+      startupImplementationRequested: false,
       blockedRequests: [],
       pageErrors: [],
     },
@@ -105,6 +107,8 @@ test('@spec:018-project-integrity-hardening S8 compiles every exported llms snip
       componentChunkLoaded: true,
       shadowButtonRendered: true,
       hydrated: true,
+      startupPageEmpty: true,
+      startupImplementationRequested: false,
       blockedRequests: [],
       pageErrors: [],
     },
@@ -265,6 +269,7 @@ test('S3: the packed consumer rejects code for an undisplayed component in both 
 for (const [imports, preloadButton] of [
   ['static', true],
   ['dynamic', 'dynamic'],
+  ['deferred', 'deferred'],
 ]) {
   test(`S3: both packed loader bundles reject a button fetched by ${imports} startup imports`, async (t) => {
     const fixture = await createConsumerFixture(t, { preloadButton });
@@ -276,8 +281,7 @@ for (const [imports, preloadButton] of [
           .find((entry) => entry.includes(`the ${bundler} bundle`));
         assert.ok(line, error.message);
         const evidence = JSON.parse(line.slice(line.indexOf('{')));
-        assert.equal(evidence.componentChunkLoaded, true);
-        assert.equal(evidence.shadowButtonRendered, true);
+        assert.equal(evidence.shadowButtonRendered, false);
         assert.deepEqual(evidence.pageErrors, []);
         assert.ok(evidence.startupImplementation.length > 0, line);
         assert.equal(evidence.startupPageEmpty, true);

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
   copyFile,
+  chmod,
   mkdir,
   mkdtemp,
   readFile,
@@ -32,6 +33,7 @@ import {
   bundleLoaderApplications,
   LOADER_PROBE_APPLICATION,
   loaderBundleEvidence,
+  workspaceBundlers,
 } from '../consumer-loader-bundles.mjs';
 import {
   createConsumerFixture,
@@ -44,6 +46,39 @@ import {
 
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const hiddenImport = '@kimen/elements/dist/private.js';
+
+test('S8 the isolated fixture can reuse the workspace Corepack shim with egress disabled', async (t) => {
+  const fixture = await createConsumerFixture(t, { includeRegistration: false });
+  const cache = join(fixture.root, 'workspace-corepack');
+  await writeFixtureFile(cache, 'prepared', '');
+  const pinnedPnpm = spawnSync('sh', ['-c', 'command -v pnpm'], { encoding: 'utf8' }).stdout.trim();
+  assert.ok(pinnedPnpm);
+  await writeFixtureFile(fixture.root, 'bin/workspace-pnpm-path', `${pinnedPnpm}\n`);
+  await writeFixtureFile(
+    fixture.root,
+    'bin/pnpm',
+    `#!/bin/sh
+test "$COREPACK_ENABLE_NETWORK" = 0 && test -f "$COREPACK_HOME/prepared" || {
+  echo 'fixture Corepack shim needs its prepared pnpm' >&2
+  exit 91
+}
+IFS= read -r workspace_pnpm <"$(dirname "$0")/workspace-pnpm-path"
+exec "$workspace_pnpm" "$@"
+`,
+  );
+  await chmod(join(fixture.root, 'bin/pnpm'), 0o755);
+  const previous = process.env.COREPACK_HOME;
+  process.env.COREPACK_HOME = cache;
+  t.after(() => {
+    if (previous === undefined) delete process.env.COREPACK_HOME;
+    else process.env.COREPACK_HOME = previous;
+  });
+  const result = runConsumerContract(fixture, {
+    PATH: `${join(fixture.root, 'bin')}:${process.env.PATH}`,
+  });
+  assert.equal(result.status, 1);
+  assert.match(diagnostic(result), /registration call/u);
+});
 
 test('S8 a broken quickstart still checks the installed loader during a release audit', async (t) => {
   const fixture = await createConsumerFixture(t, { includeRegistration: false });
@@ -65,6 +100,42 @@ test('S8 a broken quickstart still checks the installed loader during a release 
       },
     ),
     /registration call[\s\S]*injected loader failure/u,
+  );
+});
+
+test('S8 a failed esbuild build still runs the browser probe on the successful Vite bundle', async (t) => {
+  const fixture = await createConsumerFixture(t);
+  await assert.rejects(
+    executeConsumerContract(
+      {
+        'elements-tarball': fixture.elementsTarball,
+        'tokens-tarball': fixture.tokensTarball,
+        'consumer-dir': fixture.consumer,
+        'cache-dir': join(fixture.root, 'cache'),
+        report: fixture.report,
+      },
+      {
+        audit: true,
+        runBrowserSmoke: async () => ({}),
+        bundleLoaderApplications: (input) =>
+          bundleLoaderApplications(input, {
+            bundlers: {
+              ...workspaceBundlers(),
+              esbuild: () => {
+                throw new Error('injected esbuild failure');
+              },
+            },
+          }),
+        runLoaderBundleSmoke: async ({ bundles }) => {
+          assert.deepEqual(
+            bundles.map(({ bundler }) => bundler),
+            ['vite'],
+          );
+          throw new Error('injected Vite browser failure');
+        },
+      },
+    ),
+    /injected esbuild failure[\s\S]*esbuild browser probe: not run \(blocked by esbuild build\)[\s\S]*injected Vite browser failure/u,
   );
 });
 
@@ -683,7 +754,18 @@ test('S8 both release and PR reject Yarn in otherwise complete packed consumer e
       installationExamples: [{ command, packages }],
       installationRuns: [{ command, manager, status: 'passed' }],
       packages: packages.map((name) => ({ name, source: 'tarball', workspaceLinked: false })),
-      snippets: [{ language: 'ts', status: 'passed' }],
+      snippets: [{ index: 1, language: 'ts', status: 'passed' }],
+      loader: ['esbuild', 'vite'].map((bundler) => ({
+        bundler,
+        engine: 'chromium',
+        componentChunkLoaded: true,
+        shadowButtonRendered: true,
+        hydrated: true,
+        startupPageEmpty: true,
+        startupImplementationRequested: false,
+        blockedRequests: [],
+        pageErrors: [],
+      })),
       browser: {
         engine: 'chromium',
         tagName: 'ki-button',
@@ -703,6 +785,21 @@ test('S8 both release and PR reject Yarn in otherwise complete packed consumer e
     await runPackedConsumer(options, { verify, runContract: async () => evidence('npm') }),
     evidence('npm'),
   );
+  const [esbuild, vite] = evidence('npm').loader;
+  for (const loader of [
+    undefined,
+    [esbuild],
+    [esbuild, esbuild],
+    [esbuild, { ...vite, startupPageEmpty: undefined }],
+  ]) {
+    await assert.rejects(
+      runPackedConsumer(options, {
+        verify,
+        runContract: async () => ({ ...evidence('npm'), loader }),
+      }),
+      /packed loader evidence/u,
+    );
+  }
   await assert.rejects(
     runPackedConsumer(options, { verify, runContract: async () => evidence('yarn') }),
     /unsupported installation manager: yarn/u,

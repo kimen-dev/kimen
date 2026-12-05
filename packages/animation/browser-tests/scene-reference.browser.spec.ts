@@ -21,9 +21,8 @@ const captured = import.meta.glob<unknown>(
   },
 );
 
-it.skipIf(!navigator.userAgent.includes('Chrome/'))(
-  'matches the captured authored Process step ends',
-  async (context) => {
+if (navigator.userAgent.includes('Chrome/')) {
+  it('matches the captured authored Process step ends', async (context) => {
     if (Object.keys(captured).length === 0 && !(await commands.referenceGateArmed())) {
       context.skip('Reference capture pending on a browser-capable checkout');
       return;
@@ -56,8 +55,8 @@ it.skipIf(!navigator.userAgent.includes('Chrome/'))(
       scene.remove();
       document.fonts.delete(font);
     }
-  },
-);
+  });
+}
 
 it('records a CSS box shift and ignores an inert SVG wrapper', async () => {
   defineCustomElement();

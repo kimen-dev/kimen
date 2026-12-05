@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { run } from 'node:test';
@@ -9,7 +10,7 @@ const browserFixtures = fileURLToPath(
   new URL('../tests/consumer-contract.browser.spec.mjs', import.meta.url),
 );
 
-export async function runBrowserFixtures(file = browserFixtures) {
+export async function runBrowserFixtures(file = browserFixtures, reportPath) {
   const tests = run({ files: [file] });
   let summary;
   let passed = 0;
@@ -28,10 +29,23 @@ export async function runBrowserFixtures(file = browserFixtures) {
   if (!summary?.success) throw new Error('consumer browser fixtures failed');
   if (passed === 0) throw new Error('no consumer browser fixture passed');
   if (skippedOrTodo > 0) throw new Error('consumer browser fixtures contain skipped or todo tests');
+  if (reportPath) {
+    await writeFile(
+      reportPath,
+      `${JSON.stringify({
+        success: true,
+        numTotalTests: passed,
+        numPassedTests: passed,
+        numFailedTests: 0,
+        numPendingTests: 0,
+        numTodoTests: 0,
+      })}\n`,
+    );
+  }
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  runBrowserFixtures().catch((error) => {
+  runBrowserFixtures(undefined, process.argv[2]).catch((error) => {
     process.stderr.write(`${error.message}\n`);
     process.exitCode = 1;
   });

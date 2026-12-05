@@ -103,16 +103,18 @@ if [ "$PLAN_ONLY" = '--plan' ]; then
 fi
 
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-if [ "${KIMEN_CACHE_ENV_READY:-}" != '1' ]; then
-  exec bash scripts/gates/cache-env.sh -- bash scripts/gates/gates-browser.sh "$@"
+if [ "${KIMEN_LOCAL_BROWSER_AUDIT:-}" != 1 ]; then
+  if [ "${KIMEN_CACHE_ENV_READY:-}" != '1' ]; then
+    exec bash scripts/gates/cache-env.sh -- bash scripts/gates/gates-browser.sh "$@"
+  fi
+  bash scripts/gates/cache-env.sh --validate || exit 1
 fi
-bash scripts/gates/cache-env.sh --validate || exit 1
 
 export KIMEN_BROWSER_ENGINE="$ENGINE"
 export KIMEN_SSR=1
 export NX_TUI=false
 
-EVIDENCE_DIRECTORY="${KIMEN_WORKTREE_CACHE_ROOT:-$KIMEN_CACHE_ROOT}/gate-evidence"
+EVIDENCE_DIRECTORY="${KIMEN_WORKTREE_CACHE_ROOT:-${KIMEN_CACHE_ROOT:-${TMPDIR:-/tmp}}}/gate-evidence"
 KIMEN_GATE_EVIDENCE_FILE="${KIMEN_GATE_EVIDENCE_FILE:-$EVIDENCE_DIRECTORY/current-run.tsv}"
 mkdir -p "$(dirname "$KIMEN_GATE_EVIDENCE_FILE")" || fail 'current-run evidence directory could not be created'
 if [ "${KIMEN_GATE_EVIDENCE_READY:-}" != '1' ]; then
@@ -122,7 +124,9 @@ KIMEN_GATE_EVIDENCE_READY=1
 export KIMEN_GATE_EVIDENCE_FILE KIMEN_GATE_EVIDENCE_READY
 
 record_browser_evidence() {
-  printf 'browser\t%s\t%s\n' "$1" "$2" >>"$KIMEN_GATE_EVIDENCE_FILE" ||
+  local origin=browser
+  if [ "${KIMEN_LOCAL_BROWSER_AUDIT:-}" = 1 ]; then origin=local-browser; fi
+  printf '%s\t%s\t%s\n' "$origin" "$1" "$2" >>"$KIMEN_GATE_EVIDENCE_FILE" ||
     fail 'current-run evidence could not be recorded'
 }
 
@@ -157,6 +161,36 @@ run_browser_gate() {
   fi
 }
 
+require_execution=false
+if [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" = 1 ] || [ "${KIMEN_LOCAL_BROWSER_AUDIT:-}" = 1 ]; then
+  require_execution=true
+fi
+
+confirmed_execution() {
+  local name="$1" runner="$2" report="$3" count
+  shift 3
+  rm -f -- "$report" || return 1
+  "$@" || return 1
+  count="$(node scripts/gates/check-browser-execution.mjs "$runner" "$report")" || return 1
+  record_browser_evidence "executed:$name:$count" green
+}
+
+run_vitest_gate() {
+  local name="$1" target="$2" report report_key
+  shift 2
+  if [ "$require_execution" = true ]; then
+    report_key="${name//:/-}"
+    report="$KIMEN_GATE_EVIDENCE_FILE.${report_key//\//-}.json"
+    run_browser_gate "$name" confirmed_execution "$name" vitest "$report" \
+      pnpm exec nx run "$target" --skipNxCache -- "$@" \
+      --reporter=default --reporter=json "--outputFile.json=$report"
+  elif [ "$#" -gt 0 ]; then
+    run_browser_gate "$name" pnpm exec nx run "$target" --skipNxCache -- "$@"
+  else
+    run_browser_gate "$name" pnpm exec nx run "$target" --skipNxCache
+  fi
+}
+
 # Nothing ran, so nothing is recorded: a suite without evidence is not green.
 if [ "${#SUITES[@]}" -eq 0 ]; then
   echo "BROWSER GATE GREEN — engine=$ENGINE shard=${SHARD:-all}: no browser suite is affected"
@@ -181,36 +215,38 @@ BROWSER_EXECUTABLE="$({
   fail "could not resolve the exact $ENGINE executable: $BROWSER_EXECUTABLE"
 }
 
-BROWSERS_ROOT="${PLAYWRIGHT_BROWSERS_PATH%/}"
-[ -n "$BROWSERS_ROOT" ] || BROWSERS_ROOT='/'
-case "$BROWSER_EXECUTABLE" in
-  "$BROWSERS_ROOT"/*) ;;
-  *)
-    record_browser_evidence "browser-executable:$ENGINE" red
-    fail "$ENGINE executable resolves outside PLAYWRIGHT_BROWSERS_PATH: $BROWSER_EXECUTABLE"
-    ;;
-esac
+if [ "${KIMEN_LOCAL_BROWSER_AUDIT:-}" != 1 ]; then
+  BROWSERS_ROOT="${PLAYWRIGHT_BROWSERS_PATH%/}"
+  [ -n "$BROWSERS_ROOT" ] || BROWSERS_ROOT='/'
+  case "$BROWSER_EXECUTABLE" in
+    "$BROWSERS_ROOT"/*) ;;
+    *)
+      record_browser_evidence "browser-executable:$ENGINE" red
+      fail "$ENGINE executable resolves outside PLAYWRIGHT_BROWSERS_PATH: $BROWSER_EXECUTABLE"
+      ;;
+  esac
 
-if [ -L "$BROWSER_EXECUTABLE" ]; then
-  record_browser_evidence "browser-executable:$ENGINE" red
-  fail "$ENGINE executable must not be a symbolic link: $BROWSER_EXECUTABLE"
-fi
-if [ ! -f "$BROWSER_EXECUTABLE" ] || [ ! -x "$BROWSER_EXECUTABLE" ]; then
-  record_browser_evidence "browser-executable:$ENGINE" red
-  fail "missing prepared $ENGINE executable under PLAYWRIGHT_BROWSERS_PATH at $BROWSER_EXECUTABLE; install with PLAYWRIGHT_BROWSERS_PATH='$PLAYWRIGHT_BROWSERS_PATH' pnpm --filter @kimen/elements exec playwright install $ENGINE"
-fi
-
-BROWSERS_ROOT_PHYSICAL="$(CDPATH= cd "$BROWSERS_ROOT" && pwd -P)" ||
-  fail 'PLAYWRIGHT_BROWSERS_PATH could not be resolved'
-EXECUTABLE_DIRECTORY_PHYSICAL="$(CDPATH= cd "$(dirname "$BROWSER_EXECUTABLE")" && pwd -P)" ||
-  fail "$ENGINE executable directory could not be resolved"
-case "$EXECUTABLE_DIRECTORY_PHYSICAL" in
-  "$BROWSERS_ROOT_PHYSICAL" | "$BROWSERS_ROOT_PHYSICAL"/*) ;;
-  *)
+  if [ -L "$BROWSER_EXECUTABLE" ]; then
     record_browser_evidence "browser-executable:$ENGINE" red
-    fail "$ENGINE executable escapes PLAYWRIGHT_BROWSERS_PATH after physical resolution"
-    ;;
-esac
+    fail "$ENGINE executable must not be a symbolic link: $BROWSER_EXECUTABLE"
+  fi
+  if [ ! -f "$BROWSER_EXECUTABLE" ] || [ ! -x "$BROWSER_EXECUTABLE" ]; then
+    record_browser_evidence "browser-executable:$ENGINE" red
+    fail "missing prepared $ENGINE executable under PLAYWRIGHT_BROWSERS_PATH at $BROWSER_EXECUTABLE; install with PLAYWRIGHT_BROWSERS_PATH='$PLAYWRIGHT_BROWSERS_PATH' pnpm --filter @kimen/elements exec playwright install $ENGINE"
+  fi
+
+  BROWSERS_ROOT_PHYSICAL="$(CDPATH= cd "$BROWSERS_ROOT" && pwd -P)" ||
+    fail 'PLAYWRIGHT_BROWSERS_PATH could not be resolved'
+  EXECUTABLE_DIRECTORY_PHYSICAL="$(CDPATH= cd "$(dirname "$BROWSER_EXECUTABLE")" && pwd -P)" ||
+    fail "$ENGINE executable directory could not be resolved"
+  case "$EXECUTABLE_DIRECTORY_PHYSICAL" in
+    "$BROWSERS_ROOT_PHYSICAL" | "$BROWSERS_ROOT_PHYSICAL"/*) ;;
+    *)
+      record_browser_evidence "browser-executable:$ENGINE" red
+      fail "$ENGINE executable escapes PLAYWRIGHT_BROWSERS_PATH after physical resolution"
+      ;;
+  esac
+fi
 record_browser_evidence "browser-executable:$ENGINE" green
 
 # Browser targets are deliberately uncached: KIMEN_BROWSER_ENGINE is a runtime
@@ -219,17 +255,27 @@ record_browser_evidence "browser-executable:$ENGINE" green
 if ! selected elements; then
   record_browser_evidence "test-browser:$ENGINE${SHARD:+:$SHARD}" skipped
 elif [ -n "$SHARD" ]; then
-  run_browser_gate "test-browser:$ENGINE:$SHARD" pnpm exec nx run @kimen/elements:test-browser --skipNxCache -- "--shard=$SHARD"
+  run_vitest_gate "test-browser:$ENGINE:$SHARD" @kimen/elements:test-browser "--shard=$SHARD"
 else
-  run_browser_gate "test-browser:$ENGINE" pnpm exec nx run @kimen/elements:test-browser --skipNxCache
+  run_vitest_gate "test-browser:$ENGINE" @kimen/elements:test-browser
 fi
 if selected next-ssr; then
   run_browser_gate "test-next-browser:$ENGINE" pnpm exec nx run @kimen/react:test-next-browser --skipNxCache
 fi
 if [ "$ENGINE" = chromium ] && [ "$SHARD_INDEX" = "$SHARD_COUNT" ] && selected elements; then
-  run_browser_gate consumer-contract-browser pnpm exec node scripts/gates/run-consumer-browser-fixtures.mjs
+  if [ "$require_execution" = true ]; then
+    report="$KIMEN_GATE_EVIDENCE_FILE.consumer-contract.json"
+    run_browser_gate consumer-contract-browser confirmed_execution consumer-contract-browser node "$report" \
+      pnpm exec node scripts/gates/run-consumer-browser-fixtures.mjs "$report"
+  else
+    run_browser_gate consumer-contract-browser pnpm exec node scripts/gates/run-consumer-browser-fixtures.mjs
+  fi
 fi
-if [ "$SCOPE" = full ] && selected wrappers; then
+if [ "$require_execution" = true ] && selected wrappers; then
+  for project in "${AFFECTED_WRAPPERS[@]}"; do
+    run_vitest_gate "test-browser-wrapper:${project#@kimen/}:$ENGINE" "$project:test-browser-wrapper"
+  done
+elif [ "$SCOPE" = full ] && selected wrappers; then
   run_browser_gate "test-browser-wrappers:$ENGINE" pnpm exec nx run-many -t test-browser-wrapper --skipNxCache
 elif selected wrappers; then
   run_browser_gate "test-browser-wrappers:$ENGINE" pnpm exec nx run-many -t test-browser-wrapper --skipNxCache \
@@ -239,24 +285,29 @@ fi
 # native-control activation; like the wrapper glue it runs on the ordinary
 # PR engine — the controls themselves carry the three-engine matrix.
 if selected animation; then
-  run_browser_gate "test-browser-animation:$ENGINE" pnpm exec nx run @kimen/animation:test-browser --skipNxCache
+  run_vitest_gate "test-browser-animation:$ENGINE" @kimen/animation:test-browser
 fi
 if selected catalog; then
-  run_browser_gate "test-browser-catalog:$ENGINE" pnpm exec nx run @kimen/catalog:test-browser --skipNxCache
+  run_vitest_gate "test-browser-catalog:$ENGINE" @kimen/catalog:test-browser
 fi
 # The packaged MCP Apps surface document (spec 030 S16–S21) is only proven
 # where it runs: inside a sandboxed frame, driven by postMessage alone, under
 # its own content policy. Chromium-scoped for now — its content-policy probe
 # is verified on this engine only (packages/adapter-mcp-apps/COMPAT.md).
 if selected adapter-mcp-apps; then
-  run_browser_gate "test-browser-adapter-mcp-apps:$ENGINE" pnpm exec nx run @kimen/adapter-mcp-apps:test-browser --skipNxCache
+  run_vitest_gate "test-browser-adapter-mcp-apps:$ENGINE" @kimen/adapter-mcp-apps:test-browser
 fi
 if selected mcp-server; then
   # The dedicated Chromium config is outside Core's Node test collection.
   # Require the prepared executable here so a skipped browser cannot go green.
-  run_browser_gate "test-browser-mcp-server:$ENGINE" env \
+  if [ "$require_execution" = true ]; then
     KIMEN_REQUIRE_ANIMATION_BROWSER=1 KIMEN_SKIP_ANIMATION_BROWSER=0 KIMEN_CHROMIUM_PATH="$BROWSER_EXECUTABLE" \
-    pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1
+      run_vitest_gate "test-browser-mcp-server:$ENGINE" @kimen/mcp-server:test-browser
+  else
+    run_browser_gate "test-browser-mcp-server:$ENGINE" env \
+      KIMEN_REQUIRE_ANIMATION_BROWSER=1 KIMEN_SKIP_ANIMATION_BROWSER=0 KIMEN_CHROMIUM_PATH="$BROWSER_EXECUTABLE" \
+      pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1
+  fi
 fi
 if [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" = 1 ]; then
   if node scripts/gates/check-release-visual-evidence.mjs "$ENGINE" "${SHARD:-1/1}" \

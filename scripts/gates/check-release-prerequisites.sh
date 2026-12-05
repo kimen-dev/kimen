@@ -1,81 +1,48 @@
 #!/usr/bin/env bash
-# Preflight of the local release audit. The preparation commands are in docs/releasing.md.
+# Probe browsers available to the local audit before running their suites.
 set -uo pipefail
 
-status=0
-check() {
-  local requirement="$1"
-  shift
-  if ! "$@"; then
-    printf 'Offline release prerequisite not verified: %s\n' "$requirement" >&2
-    status=1
-  fi
-}
+platform="$(uname -s)"
+node --input-type=module - "$platform" "$@" <<'JS'
+import { realpathSync } from 'node:fs';
+import { consumerBrowserLaunchOptions, loadElementsPlaywright } from './scripts/lib/elements-playwright.mjs';
 
-pinned_corepack() {
-  local expected actual
-  expected="$(node -p "require('./package.json').packageManager.split('@')[1]")" || return 1
-  actual="$(corepack pnpm --version)" || return 1
-  [ "$actual" = "$expected" ] || {
-    printf 'Corepack returned pnpm %s, expected %s\n' "$actual" "$expected" >&2
-    return 1
+const [, , platform, ...requested] = process.argv;
+const engines = ['chromium', 'firefox', 'webkit'];
+if (requested.some((engine) => !engines.includes(engine))) {
+  throw new Error('expected chromium, firefox, or webkit');
+}
+const playwright = loadElementsPlaywright();
+for (const engine of requested.length ? requested : engines) {
+  let browser;
+  let executablePath;
+  const failures = [];
+  try {
+    const launch = consumerBrowserLaunchOptions(engine);
+    if (engine === 'chromium' && platform === 'Linux') {
+      launch.chromiumSandbox = true;
+    }
+    const executable = playwright[engine].executablePath();
+    // Launch through Playwright so a missing executable or system library
+    // produces the same diagnostic as the browser suites.
+    browser = await playwright[engine].launch({ ...launch, executablePath: executable, timeout: 8000 });
+    const page = await browser.newPage();
+    await page.goto('data:text/html,<title>Kimen browser check</title>', { timeout: 8000 });
+    executablePath = realpathSync(executable);
+  } catch (error) {
+    failures.push(error.message);
+  } finally {
+    try {
+      await browser?.close();
+    } catch (error) {
+      failures.push(error.message);
+    }
+  }
+  if (failures.length) {
+    console.error(`${engine}: not run (${failures.join('; ')})`);
+    process.exitCode = 1;
+  } else {
+    console.log(`${engine}: launched ${executablePath}`);
   }
 }
-
-check 'prepared writable gate caches from scripts/gates/cache-env.sh' \
-  bash scripts/gates/cache-env.sh --validate
-check 'the pinned Node, npm and pnpm toolchain' bash scripts/gates/check-release-toolchain.sh
-check 'the hash-locked Semgrep executable on PATH' bash scripts/gates/semgrep-scan.sh --preflight
-check 'Corepack with the pinned pnpm package and native binary available offline' pinned_corepack
-platform="$(uname -s)"
-check 'Linux visual baselines for Elements and Animation' test "$platform" = Linux
-check 'cross-device TMPDIR as prepared by the release workflow and cross-device-tmpdir.sh' \
-  node --input-type=module -e '
-    import { accessSync, constants, statSync } from "node:fs";
-    const directory = process.env.TMPDIR;
-    if (!directory) throw new Error("Set TMPDIR to a writable temporary filesystem");
-    accessSync(directory, constants.W_OK | constants.X_OK);
-    if (!statSync(directory).isDirectory() || statSync(directory).dev === statSync(".").dev) {
-      throw new Error(`TMPDIR ${directory} must be on a different filesystem from the checkout`);
-    }
-  '
-check 'the prepared browsers and a sandboxed Chromium launch on Linux (see docs/releasing.md for AppArmor)' \
-  node --input-type=module -e '
-    import { accessSync, constants, realpathSync, statSync } from "node:fs";
-    import { isAbsolute, relative, sep } from "node:path";
-    import { loadElementsPlaywright } from "./scripts/lib/elements-playwright.mjs";
-    const playwright = loadElementsPlaywright();
-    const root = realpathSync(process.env.PLAYWRIGHT_BROWSERS_PATH);
-    for (const engine of ["chromium", "firefox", "webkit"]) {
-      const path = playwright[engine].executablePath();
-      let executablePath;
-      try {
-        executablePath = realpathSync(path);
-        const fromCache = relative(root, executablePath);
-        if (!fromCache || isAbsolute(fromCache) || fromCache === ".." ||
-            fromCache.startsWith(`..${sep}`) || !statSync(executablePath).isFile()) {
-          throw new Error("expected an executable file within PLAYWRIGHT_BROWSERS_PATH");
-        }
-        accessSync(executablePath, constants.X_OK);
-      } catch (error) {
-        console.error(`Prepare the ${engine} browser at ${path}: ${error.message}`);
-        process.exitCode = 1;
-        continue;
-      }
-      if (engine === "chromium" && process.argv[1] === "Linux") {
-        try {
-          const browser = await playwright.chromium.launch({
-            executablePath, chromiumSandbox: true, headless: true, timeout: 8000,
-            args: ["--disable-background-networking", "--disable-component-update",
-              "--no-pings", "--host-resolver-rules=MAP * ~NOTFOUND"],
-          });
-          await browser.close();
-          console.log(`Sandboxed Chromium is ready at ${executablePath}`);
-        } catch (error) {
-          console.error(`Sandboxed Chromium did not start at ${executablePath}: ${error.message}`);
-          process.exitCode = 1;
-        }
-      }
-    }
-  ' "$platform"
-exit "$status"
+JS
