@@ -267,9 +267,11 @@ specs (002–026) and are unchanged by wrapping.
   typed component: manifest-typed props (enum unions preserved), `ki-*`
   custom events as typed callback props, and a ref path to the underlying
   element. On commit a supplied mutable prop is compared with the element's
-  live property. Other props compare with the previous render. Removing a prop
-  removes its authored attribute, restores its default, and releases control
-  of mutable state. A pending Select request is canceled on release.
+  live property after the children are committed. Other props compare with
+  the previous render. Removing a mutable prop releases control and preserves
+  the element's live value and authored attribute. Release cancels a pending
+  Select request. Removing an ordinary prop removes its attribute and restores
+  the default property value.
 - **FR-003**: The Vue wrapper MUST expose idiomatic typed components with
   native event binding, and the form components MUST support `v-model`
   bound to their value/checked property through their own change events.

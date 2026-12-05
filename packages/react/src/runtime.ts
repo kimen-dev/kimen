@@ -100,6 +100,11 @@ export function createComponent<
           const controlled = mutableProps.includes(key);
           if (value === undefined) {
             if (old[key] === undefined) continue;
+            if (controlled) {
+              // Release the Select request without removing its authored reset value.
+              if (key === 'value' && tagName === 'ki-select') properties[key] = undefined;
+              continue;
+            }
             const builtIn = key in HTMLElement.prototype;
             const attribute = Object.hasOwn(propAttributes, key)
               ? propAttributes[key]
@@ -107,9 +112,7 @@ export function createComponent<
                 ? key
                 : key.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
             if (attribute != null) node.removeAttribute(attribute);
-            // Select releases a pending request through its missing-value path.
-            const initial =
-              key === 'value' && tagName === 'ki-select' ? undefined : propDefaults?.()[key];
+            const initial = propDefaults?.()[key];
             if (!builtIn || initial !== undefined) properties[key] = initial;
             continue;
           }

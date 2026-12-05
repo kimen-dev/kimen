@@ -223,6 +223,8 @@ it(`S34 keeps a React ${version} empty write after an undefined prop before rend
 it.each([false, true])(
   `S34 selects an explicit empty React ${version} property (late options: %s)`,
   async (late) => {
+    expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+    expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
     const { KiSelect } = await import('../src/ki-select');
     const form = renderSelects(KiSelect, !late);
     const changed = vi.fn();
@@ -262,8 +264,14 @@ it.each([false, true])(
     renderSelects(KiSelect, true);
     await expect.poll(() => labels(form)[0]).toBe('All');
     expect(property?.getAttribute('value')).toBe('fr');
+
+    renderSelects(KiSelect, true, false);
+    expect(property?.getAttribute('value')).toBe('fr');
+    expect(labels(form)[0]).toBe('All');
+    expect(new FormData(form).get('property')).toBe('');
     form.reset();
     await expect.poll(() => labels(form)[0]).toBe('France');
+    expect(new FormData(form).get('property')).toBe('fr');
     expect(changed).not.toHaveBeenCalled();
   },
 );
@@ -374,8 +382,12 @@ it(`S7 restores a rejected KiInput edit on a React ${version} parent commit`, as
   document.body.append(fieldForm);
   form = fieldForm;
   root = createRoot(fieldForm);
-  const render = (label: string) => {
-    flushSync(() => root?.render(<KiInput label={label} name="entry" value="approved" />));
+  const render = (label: string, controlled = true) => {
+    flushSync(() =>
+      root?.render(
+        <KiInput label={label} name="entry" {...(controlled ? { value: 'approved' } : {})} />,
+      ),
+    );
   };
   render('Before');
   const field = fieldForm.querySelector('ki-input');
@@ -390,6 +402,13 @@ it(`S7 restores a rejected KiInput edit on a React ${version} parent commit`, as
   render('After');
   await expect.poll(() => input()?.value).toBe('approved');
   expect(new FormData(fieldForm).get('entry')).toBe('approved');
+
+  editor.value = 'local';
+  editor.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+  render('Released', false);
+  expect(field?.value).toBe('local');
+  await expect.poll(() => input()?.value).toBe('local');
+  expect(new FormData(fieldForm).get('entry')).toBe('local');
 });
 
 it(`S7 removes a React ${version} submitter value and restores an ordinary prop default`, async () => {

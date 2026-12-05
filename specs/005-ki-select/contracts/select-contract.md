@@ -77,7 +77,7 @@ An assignment equal to the selected option's effective value preserves its
 identity. This includes duplicate empty values. On each React commit the wrapper
 compares a supplied `value` with the live choice and writes only when they differ.
 Removing the prop releases control and cancels any pending request. A resolved
-choice stays selected.
+choice stays selected, and the authored attribute remains the form reset value.
 
 An explicit `value=""` attribute or empty property write keeps an existing
 empty-valued selection. With no matching selection, it selects the first
