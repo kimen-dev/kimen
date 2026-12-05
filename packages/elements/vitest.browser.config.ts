@@ -18,7 +18,7 @@ import {
   type NativeControlProbe,
   nativeControlsWithoutJavaScript,
 } from './scripts/native-controls-browser-command.ts';
-import { ssrNativeForms } from './scripts/ssr-browser-forms.ts';
+import { ssrNativeForms, ssrRadioGroups } from './scripts/ssr-browser-forms.ts';
 import { ssrSlotStyles } from './scripts/ssr-browser-slot-styles.ts';
 import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
 import {
@@ -373,6 +373,7 @@ export default defineConfig({
           await hold?.release();
         }),
         ssrNativeForms,
+        ssrRadioGroups,
         ssrSlotStyles,
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {
           const button = iframe.getByRole('button', { name, exact: true });

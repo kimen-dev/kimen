@@ -69,3 +69,25 @@ export const ssrNativeForms = defineBrowserCommand(async ({ page }) =>
     return checked;
   }),
 );
+
+export const ssrRadioGroups = defineBrowserCommand(async ({ page }) =>
+  withIsolatedPage(page, { javaScriptEnabled: false }, async (fixture) => {
+    const documents = await firstPaintDocuments(fixture);
+    const { renderToString } = await import('../dist/hydrate/index.mjs');
+    const render = (id: string, value: number) =>
+      renderToString(`<ki-rating id="${id}" label="Score" value="${value}"></ki-rating>`, {
+        fullDocument: false,
+        serializeShadowRoot: 'scoped',
+      });
+    const first = await render('first-score', 2);
+    const second = await render('second-score', 4);
+    await documents.load(`<!doctype html>${first.html}${second.html}`);
+    const selected = () =>
+      fixture
+        .locator('ki-rating input:checked')
+        .evaluateAll((fields) => fields.map((field) => (field as HTMLInputElement).value));
+    const before = await selected();
+    await fixture.locator('#first-score input:checked').press('ArrowRight');
+    return { before, after: await selected() };
+  }),
+);

@@ -19,6 +19,13 @@ function namespaceAnnotations(document, authoredIds) {
     if (annotation) scopedIds.set(annotation, prefix);
     for (const element of elements) scopedNodes.add(element);
     namespaceElementIds(elements, prefix);
+    for (const element of elements) {
+      if (element.localName !== 'input' || element.getAttribute('type') !== 'radio') continue;
+      const name = element.getAttribute('name');
+      // Keep the group's name through relocation. The client VDOM can
+      // restore the component's local name after it reaches its shadow root.
+      if (name) element.setAttribute('name', `${prefix}-radio-${name}`);
+    }
     isolateScopedFormControls(elements);
     hideUnassignedContent(host, elements);
   }
