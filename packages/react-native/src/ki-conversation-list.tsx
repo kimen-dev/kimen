@@ -10,17 +10,17 @@ import {
   isCurrentConversation,
 } from '#kimen-shared/ki-conversation-list-data';
 import type { KiConversationHistoryItem } from '#kimen-shared/ki-conversation-list-data';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
 
 import { passiveAccessibility } from './ai-passive-focus.js';
 import { CompositeAction } from './composite-action.js';
-import { CompositeSheet } from './composite-sheet.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import type { KiConversationListProps } from './generated/ki-conversation-list.js';
 import { resolveKiConversationListProps } from './generated/ki-conversation-list.js';
-import { SimpleActionMenu } from './simple-action-menu.js';
 import type { SimpleMenuAction } from './simple-action-menu.js';
+import { overlayActivation } from './overlay-activation.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
@@ -38,18 +38,45 @@ interface HistoryOptionsProps {
   onSelect: (value: string) => void;
 }
 
+const HistoryMenu = lazy(async () => ({
+  default: (await import('./conversation-history-menu.js')).ConversationHistoryMenu,
+}));
+const HistoryDeleteSheet = lazy(async () => ({
+  default: (await import('./composite-sheet.js')).CompositeSheet,
+}));
+
 function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptionsProps) {
   const { tokens } = useComponentTheme();
   const [focused, setFocused] = useState(false);
+  const [open, setOpen] = useState<boolean>();
+  const [, setLayout] = useState<LayoutChangeEvent['nativeEvent']['layout']>();
+  const container = useRef<OverlayFocusTarget>(null);
+  const control = useRef<OverlayFocusTarget>(null);
   const target = tokens['ki-layout-touch-target'];
+  const activation = overlayActivation({ onAccessibilityTap: () => undefined }, () => {
+    setOpen((previous) => !previous);
+  });
   return (
-    <SimpleActionMenu
-      anchor={
+    <>
+      <View
+        ref={container}
+        collapsable={false}
+        style={{ alignSelf: 'flex-start' }}
+        onLayout={
+          open
+            ? ({ nativeEvent }) => {
+                setLayout(nativeEvent.layout);
+              }
+            : undefined
+        }
+      >
         <Pressable
+          ref={control}
           accessibilityRole="button"
           accessibilityLabel={name}
+          accessibilityState={{ expanded: open ?? false }}
           focusable
-          onAccessibilityTap={() => undefined}
+          {...activation}
           onFocus={() => {
             setFocused(true);
           }}
@@ -73,14 +100,23 @@ function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptio
             strokeWidth={tokens['ki-glyph-stroke-width']}
           />
         </Pressable>
-      }
-      closeLabel={closeLabel}
-      placement="bottom-end"
-      onSelect={({ value }) => {
-        onSelect(value);
-      }}
-      actions={items}
-    />
+      </View>
+      {open !== undefined && (
+        <Suspense fallback={null}>
+          <HistoryMenu
+            actions={items}
+            closeLabel={closeLabel}
+            label={name}
+            measuredAnchor={{ container, control }}
+            onSelect={({ value }) => {
+              onSelect(value);
+            }}
+            open={open}
+            setOpen={setOpen}
+          />
+        </Suspense>
+      )}
+    </>
   );
 }
 
@@ -121,6 +157,7 @@ export function KiConversationList(props: KiConversationListProps) {
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<{ id: string; draft: string }>();
   const [deleting, setDeleting] = useState<KiConversationHistoryItem>();
+  const [deleteSheetUsed, setDeleteSheetUsed] = useState(false);
   const [deleteReport, setDeleteReport] = useState<{ id: string }>();
   const rowTargets = useRef(new Map<string, OverlayFocusTarget>());
   const newChat = useRef<OverlayFocusTarget>(null);
@@ -184,6 +221,7 @@ export function KiConversationList(props: KiConversationListProps) {
         break;
       case 'delete':
         deleteTargets.current = [item.id];
+        setDeleteSheetUsed(true);
         setDeleting(action.item);
         break;
     }
@@ -384,53 +422,57 @@ export function KiConversationList(props: KiConversationListProps) {
           </View>
         ))}
       </ScrollView>
-      <CompositeSheet
-        open={!readOnly && deleting !== undefined}
-        setOpen={() => {
-          setDeleting(undefined);
-        }}
-        role="dialog"
-        label={confirmDeleteLabel}
-        closeLabel={cancelLabel}
-        ink={ink}
-        lightDismiss={false}
-        onClosed={() => {
-          const destination = deleteTargets.current
-            .map((id) => rowTargets.current.get(id))
-            .find((target) => target !== undefined);
-          focusOverlayTarget(destination ?? newChat.current);
-        }}
-        surface={{
-          backgroundColor: fill,
-          maxWidth: tokens['ki-menu-max-inline-size'],
-          padding: gap,
-          borderRadius: tokens['ki-conversation-list-radius'],
-        }}
-      >
-        {(_entry, close) => (
-          <>
-            <Text style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>
-              {confirmDeleteLabel}
-            </Text>
-            <CompositeAction
-              label={deleteLabel}
-              paint={{ fill, ink }}
-              disabled={!deleting}
-              onActivate={() => {
-                if (!deleting) return;
-                deleteTargets.current = conversationDeleteFocus(
-                  groups.flatMap((group) => group.items.map(({ id }) => id)),
-                  deleting.id,
-                );
-                close();
-                setDeleteReport({ id: deleting.id });
-              }}
-            >
-              {(color) => <Text style={{ color }}>{deleteLabel}</Text>}
-            </CompositeAction>
-          </>
-        )}
-      </CompositeSheet>
+      {deleteSheetUsed && (
+        <Suspense fallback={null}>
+          <HistoryDeleteSheet
+            open={!readOnly && deleting !== undefined}
+            setOpen={() => {
+              setDeleting(undefined);
+            }}
+            role="dialog"
+            label={confirmDeleteLabel}
+            closeLabel={cancelLabel}
+            ink={ink}
+            lightDismiss={false}
+            onClosed={() => {
+              const destination = deleteTargets.current
+                .map((id) => rowTargets.current.get(id))
+                .find((target) => target !== undefined);
+              focusOverlayTarget(destination ?? newChat.current);
+            }}
+            surface={{
+              backgroundColor: fill,
+              maxWidth: tokens['ki-menu-max-inline-size'],
+              padding: gap,
+              borderRadius: tokens['ki-conversation-list-radius'],
+            }}
+          >
+            {(_entry, close) => (
+              <>
+                <Text style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>
+                  {confirmDeleteLabel}
+                </Text>
+                <CompositeAction
+                  label={deleteLabel}
+                  paint={{ fill, ink }}
+                  disabled={!deleting}
+                  onActivate={() => {
+                    if (!deleting) return;
+                    deleteTargets.current = conversationDeleteFocus(
+                      groups.flatMap((group) => group.items.map(({ id }) => id)),
+                      deleting.id,
+                    );
+                    close();
+                    setDeleteReport({ id: deleting.id });
+                  }}
+                >
+                  {(color) => <Text style={{ color }}>{deleteLabel}</Text>}
+                </CompositeAction>
+              </>
+            )}
+          </HistoryDeleteSheet>
+        </Suspense>
+      )}
     </View>
   );
 }
