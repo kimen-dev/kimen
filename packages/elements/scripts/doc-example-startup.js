@@ -50,7 +50,7 @@
     const scheduledDelay = kind === 'setInterval' ? Math.max(minimumInterval, milliseconds) : delay;
     const invoke = (parameters) => {
       try {
-        callback.apply(window, parameters);
+        Reflect.apply(callback, window, parameters);
       } catch (error) {
         if (!tracking || !source) throw error;
         const issue = `Page error: ${error instanceof Error ? error.message : String(error)}`;

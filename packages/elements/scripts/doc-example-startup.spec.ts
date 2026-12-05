@@ -82,6 +82,19 @@ it('S4: invokes strict timer callbacks on the window and collects every thrown e
   ]);
 });
 
+it('S4: invokes a timer callback with its own apply property', async () => {
+  const startup = install();
+  startup.run(`
+    function callback() { fired('callback ran'); }
+    callback.apply = undefined;
+    setTimeout(callback, 10);
+  `);
+  const result = startup.finish(Promise.resolve());
+  await vi.advanceTimersByTimeAsync(30);
+  expect(startup.fired).toHaveBeenCalledExactlyOnceWith('callback ran');
+  expect(await result).toEqual([]);
+});
+
 it('S4: drains example timers and ignores component-origin timers', async () => {
   const startup = install();
   startup.run(
