@@ -112,12 +112,12 @@ test('the fullscreen Save example vetoes only the current open decision', async 
     open = true;
     async close() {
       this.open = false;
-      return this.notice('ki-close', 1);
+      return this.notice('ki-close', 1, 'completion');
     }
-    notice(type, openingId) {
+    notice(type, openingId, phase = 'request') {
       const event = new globalThis.CustomEvent(type, {
         cancelable: type === 'ki-close',
-        detail: { openingId },
+        detail: { openingId, phase },
       });
       this.dispatchEvent(event);
       return event;
@@ -137,11 +137,16 @@ test('the fullscreen Save example vetoes only the current open decision', async 
   assert.equal(dialog.notice('ki-close', 1).defaultPrevented, true);
   assert.equal(dialog.open, true);
 
+  // A is actually closed while the host already requests B.
+  const lateCompletion = dialog.notice('ki-close', 1, 'completion');
+  assert.equal(lateCompletion.cancelable, true);
+  assert.equal(lateCompletion.defaultPrevented, false);
+  assert.equal(guardCalls, 1);
+
   const completed = await dialog.close();
   assert.equal(completed.cancelable, true);
   assert.equal(completed.defaultPrevented, false);
 
-  dialog.open = true;
   dialog.notice('ki-open', 2);
   assert.equal(dialog.notice('ki-close', 1).defaultPrevented, false);
   assert.equal(dialog.notice('ki-close', 2).defaultPrevented, true);

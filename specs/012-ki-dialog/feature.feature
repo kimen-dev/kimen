@@ -50,7 +50,7 @@ Feature: Dialog
   Scenario: The latest open instruction takes effect after a transition settles
     Given a dialog is being presented or dismissed
     When the host changes whether the dialog should be open
-    Then the dialog announces each confirmed opening once
+    Then the dialog delivers each opening announcement completely before any follow-on action
     And the dialog completes the current transition before applying the latest instruction
     And actions for a retired or unpresented opening have no effect
 

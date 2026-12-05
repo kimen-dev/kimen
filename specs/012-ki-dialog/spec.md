@@ -248,7 +248,7 @@ Feature: Dialog
   Scenario: The latest open instruction takes effect after a transition settles
     Given a dialog is being presented or dismissed
     When the host changes whether the dialog should be open
-    Then the dialog announces each confirmed opening once
+    Then the dialog delivers each opening announcement completely before any follow-on action
     And the dialog completes the current transition before applying the latest instruction
     And actions for a retired or unpresented opening have no effect
 
@@ -386,15 +386,17 @@ Feature: Dialog
 ### Functional Requirements
 
 - **FR-001**: The dialog MUST expose an `open` boolean attribute, reflected
-  at all times: present shows the dialog modally, absent hides it. The
-  default state is closed; closing through any path removes the attribute.
+  at all times. Presence requests presentation and absence requests dismissal.
+  The default is closed. A user dismissal clears the attribute at settlement
+  unless a newer instruction requests another opening.
 - **FR-002**: The dialog MUST expose `show()` and `close()` methods with the
   same observable results as adding/removing `open`; redundant calls
   (`show()` while open, `close()` while closed) are no-ops.
 - **FR-003**: Each accepted dismissal MUST synchronize the host's open
   state and report one `ki-close` notice. The detail carries the reason
   (`method`, `escape`, `backdrop`, or `command`) and the ID announced
-  by `ki-open` for that opening. A notification from an earlier opening
+  by `ki-open` for that opening. The phase distinguishes fullscreen requests
+  from completion notices. A notification from an earlier opening
   MUST leave the new modal and its focus intact. Fullscreen Escape and
   the header close button retain the veto defined in spec 126.
 - **FR-004**: While the dialog is open, all page content outside it MUST be

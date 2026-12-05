@@ -138,7 +138,7 @@
                 "kinds": [
                   "type"
                 ],
-                "signature": "interface KiDialogCloseDetail {\n    reason: KiDialogCloseReason;\n    openingId?: number;\n}"
+                "signature": "interface KiDialogCloseDetail {\n    reason: KiDialogCloseReason;\n    openingId?: number;\n    phase?: 'request' | 'completion';\n}"
               },
               "KiDialogCloseReason": {
                 "kinds": [
@@ -863,7 +863,7 @@
                 "kinds": [
                   "type"
                 ],
-                "signature": "interface KiDialogCloseDetail {\n    reason: KiDialogCloseReason;\n    openingId?: number;\n}"
+                "signature": "interface KiDialogCloseDetail {\n    reason: KiDialogCloseReason;\n    openingId?: number;\n    phase?: 'request' | 'completion';\n}"
               },
               "KiDialogCommand": {
                 "kinds": [
@@ -2607,7 +2607,7 @@
                 "kinds": [
                   "type"
                 ],
-                "signature": "interface KiDialogCloseDetail {\n    reason: KiDialogCloseReason;\n    openingId?: number;\n}"
+                "signature": "interface KiDialogCloseDetail {\n    reason: KiDialogCloseReason;\n    openingId?: number;\n    phase?: 'request' | 'completion';\n}"
               },
               "KiDialogCommand": {
                 "kinds": [
@@ -143840,5 +143840,5 @@
       }
     }
   },
-  "surfaceSha256": "1c75df6ca69c68393caf54827eab25867d044271fa8f1a0e73af8855527fb40c"
+  "surfaceSha256": "c0bd31828b4e4fd7e73071f22de99b3d5920bce26a1575eab56c9e9f96f69a88"
 }

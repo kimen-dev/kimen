@@ -335,8 +335,9 @@ it.each([false, true])(
       opened.push(activeOpening);
     });
     dialog.addEventListener('ki-close', (event) => {
-      const { openingId } = (event as CustomEvent<{ openingId: number }>).detail;
-      if (openingId === activeOpening && event.cancelable) {
+      const { openingId, phase } = (event as CustomEvent<{ openingId: number; phase?: string }>)
+        .detail;
+      if (openingId === activeOpening && phase === 'request' && event.cancelable) {
         requests.push(openingId);
         if (veto) event.preventDefault();
       }

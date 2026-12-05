@@ -7,6 +7,8 @@ export interface KiDialogCloseDetail {
     reason: KiDialogCloseReason;
     /** ID supplied by the dialog for this opening. Optional for authored legacy events. */
     openingId?: number;
+    /** A fullscreen dismissal request or a finished dismissal. Present on web dialog events. */
+    phase?: 'request' | 'completion';
 }
 
 export type KiDialogCloseReason = 'method' | 'escape' | 'backdrop' | 'command';

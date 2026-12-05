@@ -56,8 +56,8 @@ restore focus when that opening still owns it.
 
 Each `ki-open` event carries an `openingId` unique to that opening of the
 dialog instance. Compare it with `detail.openingId` on `ki-close` when you
-reuse one dialog for several decisions. A close can arrive after the next
-decision opens.
+reuse one dialog for several decisions. A close notification can arrive
+while the next decision is awaiting presentation.
 
 ```ts
 let activeOpening: number | undefined;
@@ -65,20 +65,25 @@ dialog.addEventListener('ki-open', (event) => {
   if (event.target === dialog) activeOpening = event.detail.openingId;
 });
 dialog.addEventListener('ki-close', (event) => {
-  if (event.target === dialog && activeOpening !== undefined && event.detail.openingId === activeOpening) {
-    handleDismissal(event.detail.reason);
+  const { openingId, phase, reason } = event.detail;
+  if (event.target !== dialog || openingId === undefined || openingId !== activeOpening) return;
+  if (phase === 'completion') handleDismissal(reason);
+  if (phase === 'request') {
+    queueMicrotask(() => {
+      if (!event.defaultPrevented && openingId === activeOpening) handleDismissal(reason);
+    });
   }
 });
 ```
 
 The source check keeps nested popover and dialog events from changing the
-parent decision. React's `onKiOpen` and `onKiClose` callbacks already check
-the source. Read the ID from `event.detail`.
+parent decision. React and Vue dialog callbacks already check the source.
+Read the ID from `event.detail`.
 
-Use `open` to request visibility. Changes made while the dialog is
-presenting or dismissing take effect after that transition settles. When a
-host changes its mind before settlement, the latest request wins. The
-`ki-open` event identifies the opening the platform presented.
+The `open` property and attribute represent requested visibility. Changes
+made while the dialog is presenting or dismissing take effect after that
+transition settles. The latest request wins. A user dismissal clears
+`open` after close unless the app has requested another opening.
 
 ### Fullscreen
 
@@ -111,11 +116,12 @@ fixed when it fits within 40% of the space above the footer. A taller header
 scrolls with the form so long labels and both actions remain reachable at any
 text scale.
 
-In fullscreen, Escape and the header close button emit a cancelable
-`ki-close` before dismissal. Call `preventDefault()` to keep the dialog
-open, for example when the draft has unsaved changes. The button reports
-`method`. Completion notifications also carry the cancelable flag. Check that
-the matching opening is still open before applying the unsaved-changes guard.
+In fullscreen, Escape and the header close button emit `ki-close` with
+`detail.phase === 'request'`. Call `preventDefault()` to keep that opening
+presented, for example when it has unsaved changes. An accepted request
+reports the dismissal once. Centered dismissals and programmatic closes
+emit `detail.phase === 'completion'` after dismissal. Both notifications
+carry the published cancelable flag.
 
 ```ts
 const dialog = document.querySelector<HTMLKiDialogElement>('ki-dialog#event-dialog');
@@ -127,7 +133,7 @@ async function openDecision(heading: string) {
   if (!dialog) return;
   const requestedDecision = ++decision;
   activeOpening = undefined;
-  if (dialog.open) await dialog.close();
+  await dialog.close();
   if (requestedDecision !== decision) return;
   dialog.heading = heading;
   await dialog.show();
@@ -137,23 +143,26 @@ dialog?.addEventListener('ki-open', (event) => {
   if (event.target === dialog) activeOpening = event.detail.openingId;
 });
 dialog?.addEventListener('ki-close', (event) => {
-  if (
-    event.target === dialog &&
-    event.cancelable &&
-    dialog.open &&
-    activeOpening !== undefined &&
-    event.detail.openingId === activeOpening &&
-    hasUnsavedChanges()
-  ) {
-    event.preventDefault();
+  const { openingId, phase } = event.detail;
+  if (event.target !== dialog || openingId === undefined || openingId !== activeOpening) return;
+  if (phase === 'completion') {
+    activeOpening = undefined;
+  } else if (phase === 'request') {
+    if (hasUnsavedChanges()) {
+      event.preventDefault();
+      return;
+    }
+    queueMicrotask(() => {
+      if (!event.defaultPrevented && activeOpening === openingId) activeOpening = undefined;
+    });
   }
 });
 dialog?.addEventListener('ki-confirm', async (event) => {
-  if (event.target !== dialog || !dialog.open || activeOpening === undefined) return;
+  if (event.target !== dialog || activeOpening === undefined) return;
   const openingId = activeOpening;
   const savingDecision = decision;
   const saved = await saveEvent();
-  if (saved && savingDecision === decision && dialog.open && openingId === activeOpening) {
+  if (saved && savingDecision === decision && openingId === activeOpening) {
     await dialog.close();
   }
 });

@@ -52,7 +52,9 @@ Below 600 CSS pixels the modal fills the window and keeps its heading and
 actions visible above the scrollable body. At wider widths `Save` moves to
 the centered dialog's footer. Handle `ki-confirm` to save the form and call
 `close()` after success. In fullscreen, call `preventDefault()` on
-`ki-close` to veto Escape or the header close button while editing.
+`ki-close` to veto Escape or the header close button while editing. Check
+`detail.phase === 'request'` and match `detail.openingId` to the opening from
+`ki-open` before vetoing the request.
 
 When importing the dialog directly, register `ki-button` to use the themed
 confirmation button. A single-element import still provides a native
@@ -73,7 +75,7 @@ confirmation button with the same label and event.
 - `description` (string | undefined): Short visible text that gives assistive technology additional context. Use a brief sentence that complements the heading. Blank values clear it.
 - `fullscreen` ("always" | "compact" | "never", default 'never'): Layout for the native modal. Use `compact` to fill windows narrower than 600 CSS pixels, or `always` to fill any window. Use `never` for a centered dialog at every width.
 - `heading` (string, required): Visible dialog title and accessible-name source. Always provide a heading; an empty value intentionally leaves the native dialog unnamed. When to use: name the interrupting decision, for example "Delete account?". When NOT to use: do not omit it for production dialogs; APG modal dialogs require an accessible name.
-- `open` (boolean, default false): Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. Imperative openings reflect their settled state to the host attribute. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
+- `open` (boolean, default false): Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. The host attribute mirrors the request. A user dismissal clears it when the dialog finishes closing. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
 
 ## Slots
 
@@ -90,7 +92,7 @@ confirmation button with the same label and event.
 
 ## Events
 
-- `ki-close` (CustomEvent<KiDialogCloseDetail>): Call `preventDefault()` to veto fullscreen Escape or the header close button, which report `escape` and `method` respectively. On every other path (centered Escape, backdrop, invoker commands, `close()` or clearing `open`) the event reports after close and any applicable focus restoration. A veto has no effect there, and the event can fire without a gesture. Compare its opening ID with the one from `ki-open` before updating the active decision.
+- `ki-close` (CustomEvent<KiDialogCloseDetail>): Call `preventDefault()` to veto fullscreen Escape or the header close button, which report `escape` and `method` respectively. On every other path (centered Escape, backdrop, invoker commands, `close()` or clearing `open`) the event reports after close and any applicable focus restoration. Use `detail.phase` to distinguish a fullscreen dismissal request from a completion. Compare its opening ID with the one from `ki-open` before updating the active decision.
 - `ki-confirm` (CustomEvent<void>): The user activated the confirmation button. Handle validation, submission and dismissal in the application.
 - `ki-open` (CustomEvent<KiDialogOpenDetail>): Announces the opening ID when the dialog becomes modal. Keep the ID of the active decision to correlate a later `ki-close` with that decision.
 

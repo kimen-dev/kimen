@@ -972,7 +972,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiDialogCloseDetail {\n    reason: KiDialogCloseReason;\n    openingId?: number;\n}"
+          "signature": "interface KiDialogCloseDetail {\n    reason: KiDialogCloseReason;\n    openingId?: number;\n    phase?: 'request' | 'completion';\n}"
         },
         "KiDialogCloseReason": {
           "kinds": [
