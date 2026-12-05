@@ -154,6 +154,7 @@ const wrapperShells = Object.freeze([
   'packages/react/src/runtime.ts',
   'packages/react/src/next-client.ts',
   'packages/react/src/next-server.ts',
+  'packages/react/src/slot-url-policy.ts',
 ]);
 
 const wrappers = Object.freeze([
