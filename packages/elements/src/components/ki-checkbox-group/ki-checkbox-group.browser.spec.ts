@@ -5,7 +5,7 @@ import { afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
-import { releaseFocus } from '../../../browser-tests/release-focus';
+import { expectFocused, releaseFocus } from '../../../browser-tests/release-focus';
 import { defineCustomElement as defineGroup } from '../../../dist/components/ki-checkbox-group.js';
 import { defineCustomElement as defineCheckbox } from '../../../dist/components/ki-checkbox.js';
 
@@ -141,7 +141,7 @@ it('S2 tabs through enabled checkboxes in order and preserves selection', async 
   await expect.element(option('Europe')).toBeChecked();
   await expect.element(option('Americas')).not.toBeChecked();
   await userEvent.tab();
-  await expect.element(after()).toHaveFocus();
+  await expectFocused(after());
 });
 
 it('S3 Space toggles the focused checkbox alone', async () => {
@@ -236,7 +236,7 @@ it('S7 displays range overflow only after leaving the whole group', async () => 
 
   await userEvent.tab();
 
-  await expect.element(after()).toHaveFocus();
+  await expectFocused(after());
   expect(group.validity.rangeOverflow).toBe(true);
   await expect.element(groupRole()).toHaveAccessibleDescription('Choose at most one region.');
 });
@@ -274,7 +274,7 @@ it.each([false, true])(
 
     await userEvent.tab();
 
-    await expect.element(after()).toHaveFocus();
+    await expectFocused(after());
     expect(group.value).toEqual(['eu']);
     expect([...new FormData(form)]).toEqual([]);
   },

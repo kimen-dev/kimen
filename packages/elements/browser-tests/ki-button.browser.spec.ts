@@ -691,11 +691,11 @@ describe('ki-button in a real browser', () => {
     expect(submissions).toBe(0);
   });
 
-  it('S12 restores field defaults when type is reset', async () => {
+  it('S12 restores field defaults even when a named field shadows reset', async () => {
     cleanup();
     const form = document.createElement('form');
     const input = document.createElement('input');
-    input.name = 'title';
+    input.name = 'reset';
     input.defaultValue = 'Mars';
     input.value = 'Venus';
     form.append(input);

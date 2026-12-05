@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import type { KiFormatDate } from '../dist/components/ki-format-date.js';
 import { expectAccessible } from './axe';
 import { expectFormat, formatOutput, mountFormat, setupFormatTests } from './format-fixture';
+import { expectFocused } from './release-focus';
 
 setupFormatTests();
 
@@ -53,7 +54,7 @@ it('S8 stays out of the keyboard order as passive text', async () => {
   await expect.poll(() => formatOutput(main, 'ki-relative-time')).toBeInstanceOf(HTMLTimeElement);
   main.querySelector('button')?.focus();
   await userEvent.tab();
-  await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'After' }));
 });
 
 it('S9 exposes a native time element with its machine-readable day', async () => {

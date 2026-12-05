@@ -6,7 +6,11 @@ import '../../../icons/sun.js';
 import { Build, Component, Element, Event, type EventEmitter, h, Prop, Watch } from '@stencil/core';
 import { AnchoredOverlay } from '../../utils/anchored-overlay';
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
-import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
+import {
+  consumeRepeatedEnter,
+  getVerticalKeyboardIntent,
+  isNavigationIntent,
+} from '../../utils/keyboard-intent';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
@@ -239,7 +243,7 @@ export class KiUserMenu {
   };
 
   private onMenuKeyDown = (event: KeyboardEvent): void => {
-    if (event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || event.isComposing || consumeRepeatedEnter(event)) return;
     const intent = getVerticalKeyboardIntent(event.key);
     if (event.key === 'Tab') {
       this.closeWithFocus();

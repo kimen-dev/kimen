@@ -20,6 +20,7 @@ import {
   uninstallKimen,
   unmountAll,
 } from './modes';
+import { expectFocused } from './release-focus';
 
 const browserCommands = commands as unknown as {
   emulateForcedColors: (value: 'active' | null) => Promise<void>;
@@ -221,7 +222,7 @@ for (const testCase of cases) {
         await nextTab();
         if (card) await expect.poll(() => getComputedStyle(card).outlineStyle).toBe('none');
       }
-      await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
+      await expectFocused(page.getByRole('button', { name: 'After' }));
     });
 
     it.each(THEMES)(`${scenarios[2]} exposes the authored name and state in %s`, async (theme) => {

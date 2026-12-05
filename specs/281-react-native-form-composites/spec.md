@@ -340,6 +340,9 @@ Feature: Native form composites expose mobile actions
 | S17 | Adapted | The actual remove target and options are at least 44 dp. |
 | S18 | Not applicable | Native A2UI rendering belongs to a later lot. |
 | S19 | Not applicable | React boolean props replace markup attribute coercion. |
+| S20 | Not applicable | The scenario resolves the editor for implicit HTML form submission. Native forms are owned by the host. |
+| S21 | Not applicable | This scenario requires Enter during pending HTML form submission. |
+| S22 | Not applicable | This scenario covers browser keydown repetition across suggestion selection and HTML form submission. |
 
 ### ki-search
 
@@ -380,6 +383,7 @@ Feature: Native form composites expose mobile actions
 | S31 | Adapted | Search adjusts from native density tokens. |
 | S32 | Adapted | Docked rows are individual touch-sized native option rows. |
 | S33 | Adapted | The fullscreen field and actions use their native target sizes. |
+| S34 | Not applicable | Native Search dispatches the query to its host. The scenario requires an HTML form. |
 
 ### ki-search-suggestion
 
@@ -420,6 +424,7 @@ Feature: Native form composites expose mobile actions
 | S31 | Not applicable | The companion `ki-search` covers this scenario. |
 | S32 | Not applicable | The companion `ki-search` covers this scenario. |
 | S33 | Not applicable | The companion `ki-search` covers this scenario. |
+| S34 | Not applicable | A native suggestion dispatches its query through the owning search field. The scenario requires an HTML form. |
 
 ### ki-filter-bar
 

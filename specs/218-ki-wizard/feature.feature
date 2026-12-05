@@ -1,10 +1,15 @@
 Feature: Complete a task in ordered steps
 
   # S1
-  Scenario: Next advances an answered step
+  Scenario Outline: The wizard advances an answered step
     Given a wizard on its first step with all required answers entered
-    When the user activates Next
+    When the user <action>
     Then the second step is current and the first is complete
+
+    Examples:
+      | action                                                    |
+      | activates Next                                            |
+      | presses Enter in a field beside an authored submit button |
 
   # S2
   Scenario: Back is keyboard operable

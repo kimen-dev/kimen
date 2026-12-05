@@ -21,8 +21,9 @@ above. At smaller widths it opens in a full-screen modal.
 Listen for `ki-input` to update suggestions after typing pauses. Set `loading`
 while the request runs. Listen for `ki-search` to run the query and render
 content in the `results` slot. Both events expose `detail.value`. Search stays
-open after selection. The named field contributes its current query to native
-forms.
+open after selection. In a form, pressing Enter or selecting a suggestion runs
+the query and leaves the form on the page. A named search field contributes
+its current query when the user explicitly submits the form.
 
 Use `ki-clear` to clear host results and `ki-remove-recent` to persist history
 removals. Supply a labelled button in the trailing slot for voice search.

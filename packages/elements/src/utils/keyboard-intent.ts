@@ -43,6 +43,17 @@ export function isNavigationIntent(intent: KeyboardIntent | null): intent is Nav
   return intent === 'next' || intent === 'previous' || intent === 'first' || intent === 'last';
 }
 
+/** Cancel the browser activation as well as the component action for a held Enter. */
+export function consumeRepeatedEnter(event: {
+  key: string;
+  repeat: boolean;
+  preventDefault(): void;
+}): boolean {
+  if (event.key !== 'Enter' || !event.repeat) return false;
+  event.preventDefault();
+  return true;
+}
+
 /** Safari can report the Enter that commits IME text as non-composing. */
 export function isCompositionKey(event: { isComposing: boolean; keyCode?: number }): boolean {
   return event.isComposing || event.keyCode === 229;

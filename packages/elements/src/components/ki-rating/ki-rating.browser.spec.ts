@@ -11,6 +11,7 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { paintContrast } from '../../../browser-tests/contracts';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { reactGuideExample, recordGuideSubmissions } from '../../../browser-tests/doc-react-guide';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -171,7 +172,7 @@ it('S4 enters the group on one tab stop without changing the selection', async (
 
   await expect.poll(() => shadow.activeElement).toBe(radio('3 stars').element());
   await userEvent.keyboard('{Tab}');
-  await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'After' }));
   expect(events).toEqual([]);
 });
 
@@ -420,7 +421,7 @@ it('S13 disabled fieldsets remove choices from focus and submission', async () =
 
   await userEvent.keyboard('{Tab}');
 
-  await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'After' }));
   expect(new FormData(formFixture()).has('usefulness')).toBe(false);
 });
 

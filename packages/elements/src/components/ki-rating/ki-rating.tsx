@@ -13,7 +13,7 @@ import {
 } from '@stencil/core';
 import type { EventEmitter } from '@stencil/core';
 import { afterCanceledClick } from '../../utils/after-canceled-click';
-import { getKeyboardIntent } from '../../utils/keyboard-intent';
+import { consumeRepeatedEnter, getKeyboardIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
 import { changedRating, ratingArtwork, ratingLabel } from './ki-rating.selection.js';
 import { resolveRatingIcon } from './ki-rating.glyph';
@@ -291,7 +291,7 @@ export class KiRating {
     const direction = getComputedStyle(current).direction === 'rtl' ? 'rtl' : 'ltr';
     const intent = getKeyboardIntent(event.key, 'both', direction);
     if (this.unavailable || this.readonly || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (intent === 'activate' && !event.isComposing) {
+    if (intent === 'activate' && !event.isComposing && !consumeRepeatedEnter(event)) {
       if (!event.repeat) {
         if (this.value === Number(current.value)) this.repeatKeys.add(event.key);
         else this.repeatKeys.delete(event.key);

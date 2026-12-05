@@ -1,9 +1,22 @@
 import '../../../icons/chevron-left.js';
 import '../../../icons/chevron-right.js';
 
-import { Component, Element, Event, type EventEmitter, Prop, State, h } from '@stencil/core';
-import { isRtl, isServer } from '../../utils/is-server';
+import {
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  forceUpdate,
+  Listen,
+  Prop,
+  State,
+  h,
+  type VNode,
+} from '@stencil/core';
 
+import { isRtl, isServer } from '../../utils/is-server';
+import { createGridActivation } from '../../utils/grid-activation';
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
@@ -17,7 +30,11 @@ import {
   todayDate,
   weekdayDates,
 } from '../ki-date-picker/ki-date-picker.dates';
-import { prepareWeekData, webFirstWeekday } from '../ki-date-picker/ki-date-picker.week-data.web';
+import {
+  createWeekStart,
+  prepareWeekData,
+  webFirstWeekday,
+} from '../ki-date-picker/ki-date-picker.week-data.web';
 import {
   calendarAnchor,
   calendarEventSeries,
@@ -54,6 +71,22 @@ function languageOf(element: Element): string | undefined {
 }
 
 type ParsedEvents = NonNullable<ReturnType<typeof parseCalendarEvent<KiCalendarEventData>>>[];
+
+function calendarAction(attributes: Record<string, unknown>, ...children: (VNode | string)[]) {
+  return h(
+    'button',
+    {
+      type: 'button',
+      class: { action: true },
+      tabIndex: -1,
+      onKeyDown: startKeyboardPress,
+      onKeyUp: releaseKeyboardPress,
+      onBlur: endKeyboardPress,
+      ...attributes,
+    },
+    ...children,
+  );
+}
 
 /**
  * Shows scheduled events in a locale-aware month, week, or day view.
@@ -127,48 +160,71 @@ export class KiCalendar {
 
   @State() private declarations: KiCalendarEventData[] = [];
 
-  private lastRange?: KiCalendarRange;
-  private focusAfterRender: string | undefined;
-  private declarationsObserver?: MutationObserver;
+  #lastRange?: string;
+  #renderedRange!: KiCalendarRange;
+  #focusAfterRender: [day: string, action?: string | undefined] | undefined;
+  #overflowFocus: HTMLElement | undefined;
+  #declarationsObserver?: MutationObserver;
+  #gridActivation = createGridActivation(() => {
+    if (this.host.isConnected) forceUpdate(this);
+  });
+  #weekData = createWeekStart(this.#gridActivation.requestRedraw);
+  #renderedWeekStart = 1;
 
   connectedCallback(): void {
     if (isServer) {
-      this.readDeclarations();
+      this.#readDeclarations();
       return;
     }
-    this.declarationsObserver = new MutationObserver(this.readDeclarations);
-    this.declarationsObserver.observe(this.host, {
+    this.#declarationsObserver = new MutationObserver(this.#readDeclarations);
+    this.#declarationsObserver.observe(this.host, {
       childList: true,
       subtree: true,
       attributes: true,
       attributeFilter: ['id', 'event-id', 'heading', 'start', 'end', 'calendar'],
     });
-    this.readDeclarations();
+    this.#readDeclarations();
   }
 
   disconnectedCallback(): void {
-    this.declarationsObserver?.disconnect();
+    this.#declarationsObserver?.disconnect();
+    this.#weekData.disconnect();
+    this.#overflowFocus = undefined;
+    this.#gridActivation.disconnect();
   }
 
-  componentWillRender(): Promise<void> | undefined {
-    return prepareWeekData(this.language, this.firstDayOfWeek);
+  componentWillRender(): Promise<boolean> | undefined {
+    if (isServer) return prepareWeekData(this.#language, this.firstDayOfWeek);
   }
 
   componentDidRender(): void {
-    const { range } = calendarPeriod(this.anchor, this.#mode, this.weekStart);
-    if (this.lastRange?.start !== range.start || this.lastRange.end !== range.end) {
-      this.lastRange = range;
-      this.kiRangeChange.emit(range);
+    if (this.#focusAfterRender) {
+      const [day, action] = this.#focusAfterRender;
+      this.#focusAfterRender = undefined;
+      const root = this.host.shadowRoot;
+      const cell = root?.querySelector<HTMLElement>(`[data-date="${day}"]`);
+      const target =
+        action === undefined
+          ? cell
+          : (cell?.querySelector<HTMLElement>(`[data-action="${CSS.escape(action)}"]`) ?? cell);
+      const popover = target?.closest('ki-popover');
+      if (target && popover && !popover.open) {
+        this.#overflowFocus = target;
+        cell?.focus();
+        popover.open = true;
+      } else {
+        (target ?? root?.querySelector<HTMLElement>('[data-date][tabindex="0"]'))?.focus();
+      }
     }
-    if (this.focusAfterRender) {
-      this.host.shadowRoot
-        ?.querySelector<HTMLElement>(`[data-date="${this.focusAfterRender}"]`)
-        ?.focus();
-      this.focusAfterRender = undefined;
+    const range = this.#renderedRange;
+    const key = `${range.start}/${range.end}`;
+    if (this.#lastRange !== key) {
+      this.#lastRange = key;
+      this.kiRangeChange.emit(range);
     }
   }
 
-  private readDeclarations = (): void => {
+  #readDeclarations = (): void => {
     this.declarations = Array.from(
       this.host.querySelectorAll(':scope > ki-calendar-event'),
       (event) => ({
@@ -181,7 +237,7 @@ export class KiCalendar {
     );
   };
 
-  private get anchor(): string {
+  get #anchor(): string {
     return calendarAnchor(this.date);
   }
 
@@ -189,24 +245,29 @@ export class KiCalendar {
     return calendarView(this.view);
   }
 
-  private get language(): string {
+  get #language(): string {
     return calendarLocale(this.locale, languageOf(this.host));
   }
 
-  private get weekStart(): number {
-    return webFirstWeekday(this.language, this.firstDayOfWeek);
-  }
-
-  private changePeriod = (direction: number): void => {
-    this.date = changeCalendarPeriod(this.anchor, this.#mode, direction);
+  #changePeriod = (direction: number): void => {
+    this.date = changeCalendarPeriod(this.#anchor, this.#mode, direction);
   };
 
-  private keyDay = (event: KeyboardEvent): void => {
+  @Listen('keydown', { capture: true })
+  @Listen('pointerdown', { capture: true })
+  @Listen('click', { capture: true })
+  protected retryWeekData(event: globalThis.Event): void {
+    if (event instanceof KeyboardEvent && consumeRepeatedEnter(event)) return;
+    this.#weekData.retry(event);
+  }
+
+  #keyDay = (event: KeyboardEvent): void => {
+    this.#gridActivation.press(event);
     const cell = event.currentTarget as HTMLElement;
     const day = cell.dataset.date;
     if (!day || event.defaultPrevented) return;
     if (event.target !== cell) {
-      this.keyAction(event, cell);
+      this.#keyAction(event, cell);
       return;
     }
     if (event.key === 'Enter' || event.key === 'F2') {
@@ -220,16 +281,16 @@ export class KiCalendar {
     const pageKey = event.key === 'PageUp' || event.key === 'PageDown';
     const target = pageKey
       ? changeCalendarPeriod(day, this.#mode, event.key === 'PageUp' ? -1 : 1)
-      : moveDate(day, event.key, this.weekStart, event.shiftKey, isRtl(this.host));
+      : moveDate(day, event.key, this.#renderedWeekStart, event.shiftKey, isRtl(this.host));
     if (!target) return;
     event.preventDefault();
     if (target !== day) {
-      this.focusAfterRender = target;
+      this.#focusAfterRender = [target];
       this.date = target;
     }
   };
 
-  private keyAction(event: KeyboardEvent, cell: HTMLElement): void {
+  #keyAction(event: KeyboardEvent, cell: HTMLElement): void {
     const active = event.target;
     if (!(active instanceof HTMLButtonElement)) return;
     const popover = cell.querySelector('ki-popover');
@@ -241,27 +302,35 @@ export class KiCalendar {
     }
     const direction = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
     if (!direction) return;
-    const buttons = Array.from(
-      cell.querySelectorAll<HTMLButtonElement>(
-        popover?.contains(active) ? '.overflow > button' : ':scope > button',
-      ),
+    const buttons = cell.querySelectorAll<HTMLButtonElement>(
+      popover?.contains(active) ? '.overflow > button' : ':scope > button',
     );
-    const index = buttons.indexOf(active);
+    const index = Array.prototype.indexOf.call(buttons, active);
     if (index < 0) return;
     event.preventDefault();
     buttons[index + direction]?.focus();
   }
 
-  private eventButton(
+  #activateEvent = (event: MouseEvent): void => {
+    const button = event.currentTarget as HTMLButtonElement;
+    const popover = button.closest('ki-popover');
+    if (popover) {
+      popover.open = false;
+      this.host.shadowRoot?.getElementById(popover.for ?? '')?.focus();
+    }
+    const id = button.dataset.action;
+    if (id) this.kiEventActivate.emit({ id });
+  };
+
+  #eventButton(
     event: ParsedEvents[number],
     day: string,
     time: Intl.DateTimeFormat,
     dateLabel: string,
-    anchor?: string,
+    compact: boolean,
   ) {
     const { id, title, calendar } = event;
     const timing = calendarEventTiming(event, day, time, this);
-    const compact = this.#mode === 'month' && anchor === undefined;
     const calendarName = calendar?.trim();
     const visible = compact
       ? [timing, title].filter(Boolean).join(' ')
@@ -270,35 +339,20 @@ export class KiCalendar {
       .filter(Boolean)
       .join(', ');
     const series = calendarEventSeries(calendar);
-    return (
-      <button
-        key={id}
-        type="button"
-        part="event"
-        class="action"
-        aria-label={name}
-        tabIndex={-1}
-        onKeyDown={startKeyboardPress}
-        onKeyUp={releaseKeyboardPress}
-        onBlur={endKeyboardPress}
-        onClick={() => {
-          if (anchor) {
-            const popover = this.host.shadowRoot?.querySelector<HTMLKiPopoverElement>(
-              `ki-popover[for="${anchor}"]`,
-            );
-            if (popover) popover.open = false;
-            this.host.shadowRoot?.getElementById(anchor)?.focus();
-          }
-          this.kiEventActivate.emit({ id });
-        }}
-      >
-        <span class="dot" data-series={series} aria-hidden="true" />
-        <span class={{ 'compact-label': compact }}>{visible}</span>
-      </button>
+    return calendarAction(
+      {
+        key: id,
+        part: 'event',
+        'data-action': id,
+        'aria-label': name,
+        onClick: this.#activateEvent,
+      },
+      (<span class="dot" data-series={series} aria-hidden="true" />) as VNode,
+      (<span class={{ 'compact-label': compact }}>{visible}</span>) as VNode,
     );
   }
 
-  private dayCell(
+  #dayCell(
     day: string,
     today: string,
     events: ParsedEvents,
@@ -308,9 +362,10 @@ export class KiCalendar {
   ) {
     const date = fromIso(day);
     const current = day === today;
-    const active = day === this.anchor;
+    const active = day === this.#anchor;
     const name = formats.full.format(date);
-    const shown = this.#mode === 'month' ? events.slice(0, monthEventLimit) : events;
+    const compact = this.#mode === 'month';
+    const shown = compact ? events.slice(0, monthEventLimit) : events;
     const remaining = events.slice(shown.length);
     const id = `more-${day}`;
     const more = this.moreLabel.replaceAll('{count}', number.format(remaining.length));
@@ -323,38 +378,33 @@ export class KiCalendar {
         aria-current={current ? 'date' : undefined}
         tabIndex={active ? 0 : -1}
         aria-keyshortcuts={shown.length ? 'Enter F2' : undefined}
-        onKeyDown={this.keyDay}
+        onPointerDown={this.#gridActivation.press}
+        onKeyDown={this.#keyDay}
       >
         <span class="sr">{name}</span>
         <span part="day" aria-hidden="true">
           {formats.day.format(date)}
         </span>
-        {shown.map((event) => this.eventButton(event, day, time, name))}
+        {shown.map((event) => this.#eventButton(event, day, time, name, compact))}
         {remaining.length > 0 && [
-          <button
-            key="more"
-            class="action more"
-            id={id}
-            type="button"
-            tabIndex={-1}
-            onKeyDown={startKeyboardPress}
-            onKeyUp={releaseKeyboardPress}
-            onBlur={endKeyboardPress}
-          >
-            {more}
-          </button>,
+          calendarAction({ key: 'more', class: 'action more', 'data-action': '', id }, more),
           <ki-popover
             key="popover"
             for={id}
             label={name}
             onKi-open={(event) => {
-              (event.currentTarget as HTMLKiPopoverElement)
-                .querySelector<HTMLButtonElement>('.overflow > button')
-                ?.focus();
+              const popover = event.currentTarget as HTMLKiPopoverElement;
+              const target = this.#overflowFocus;
+              if (target && popover.contains(target)) {
+                this.#overflowFocus = undefined;
+                if (popover.parentElement?.matches(':focus-within')) target.focus();
+              } else {
+                popover.querySelector<HTMLButtonElement>('.overflow > button')?.focus();
+              }
             }}
           >
             <div class="overflow">
-              {remaining.map((event) => this.eventButton(event, day, time, name, id))}
+              {remaining.map((event) => this.#eventButton(event, day, time, name, false))}
             </div>
           </ki-popover>,
         ]}
@@ -363,15 +413,25 @@ export class KiCalendar {
   }
 
   render() {
-    const locale = this.language;
+    const locale = this.#language;
     const formats = calendarFormats(locale);
     const time = new Intl.DateTimeFormat(locale, { timeStyle: 'short' });
     const number = new Intl.NumberFormat(locale);
-    const anchor = this.anchor;
+    const anchor = this.#anchor;
     const today = todayDate();
     const mode = this.#mode;
-    const first = this.weekStart;
-    const { rows } = calendarPeriod(anchor, mode, first);
+    const first = this.#gridActivation.deferRedraw()
+      ? this.#renderedWeekStart
+      : isServer
+        ? webFirstWeekday(locale, this.firstDayOfWeek)
+        : this.#weekData(locale, this.firstDayOfWeek);
+    const focused = this.host.shadowRoot?.activeElement as HTMLElement | null;
+    const focusedDay = focused?.closest<HTMLElement>('[data-date]')?.dataset.date;
+    if (!focusedDay) this.#focusAfterRender = undefined;
+    else this.#focusAfterRender ??= [focusedDay, focused.dataset.action];
+    this.#renderedWeekStart = first;
+    const { rows, range } = calendarPeriod(anchor, mode, first);
+    this.#renderedRange = range;
     const title =
       mode === 'month'
         ? formats.month.format(fromIso(anchor))
@@ -398,7 +458,7 @@ export class KiCalendar {
             variant="quaternary"
             label={this.previousLabel}
             onClick={() => {
-              this.changePeriod(-1);
+              this.#changePeriod(-1);
             }}
           >
             <ki-icon class="directional" name="chevron-left" />
@@ -408,7 +468,7 @@ export class KiCalendar {
             variant="quaternary"
             label={this.nextLabel}
             onClick={() => {
-              this.changePeriod(1);
+              this.#changePeriod(1);
             }}
           >
             <ki-icon class="directional" name="chevron-right" />
@@ -422,9 +482,11 @@ export class KiCalendar {
               if (view) this.view = view;
             }}
           >
-            <ki-segment value="month">{this.monthLabel}</ki-segment>
-            <ki-segment value="week">{this.weekLabel}</ki-segment>
-            <ki-segment value="day">{this.dayLabel}</ki-segment>
+            {calendarViews.map((view) => (
+              <ki-segment key={view} value={view}>
+                {this[`${view}Label`]}
+              </ki-segment>
+            ))}
           </ki-segmented-control>
         </div>
         <div class="scroll" tabIndex={-1}>
@@ -446,7 +508,7 @@ export class KiCalendar {
               <div role="row" class="row" key={row.find(Boolean) ?? anchor}>
                 {row.map((day, index) =>
                   day ? (
-                    this.dayCell(day, today, eventsInDay(events, day), formats, time, number)
+                    this.#dayCell(day, today, eventsInDay(events, day), formats, time, number)
                   ) : (
                     <div key={index} class="cell outside" role="gridcell" aria-hidden="true" />
                   ),

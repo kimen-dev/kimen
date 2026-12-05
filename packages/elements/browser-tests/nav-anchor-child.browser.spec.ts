@@ -20,6 +20,7 @@ import { defineCustomElement as defineTree } from '../dist/components/ki-tree.js
 import { defineCustomElement as defineTreeItem } from '../dist/components/ki-tree-item.js';
 import '../icons/house.js';
 import { expectAccessible, parkPointer, userAgentControls } from './axe';
+import { expectFocused } from './release-focus';
 
 interface Row {
   tag: string;
@@ -244,7 +245,7 @@ async function tabThrough(row: Row): Promise<void> {
   await userEvent.tab();
   expect(document.activeElement).toBe(anchor);
   await userEvent.tab();
-  await expect.element(after).toHaveFocus();
+  await expectFocused(after);
 }
 
 it('S12 tabs once and opens native breadcrumb destinations in overflow', async () => {
@@ -264,9 +265,9 @@ it('S12 tabs once and opens native breadcrumb destinations in overflow', async (
   }
   (trigger.element() as HTMLElement).focus();
   await userEvent.keyboard('{ArrowDown}');
-  await expect.element(page.getByRole('link', { name: 'Area' })).toHaveFocus();
+  await expectFocused(page.getByRole('link', { name: 'Area' }));
   await userEvent.keyboard('{ArrowDown}');
-  await expect.element(destination()).toHaveFocus();
+  await expectFocused(destination());
   await userEvent.keyboard('{Escape}');
   const breadcrumb = fixture.querySelector('ki-breadcrumb');
   await expect.poll(() => breadcrumb?.shadowRoot?.activeElement).toBe(trigger.element());
@@ -330,27 +331,27 @@ it('S25 roves between the native anchor and a generated row with tree keys', asy
   await expect.element(guides).toHaveAttribute('tabindex', '0');
   fixture.querySelector('button')?.focus();
   await userEvent.tab();
-  await expect.element(guides).toHaveFocus();
+  await expectFocused(guides);
   await userEvent.keyboard('{ArrowRight}');
   await expect.element(branch).toHaveAttribute('aria-expanded', 'true');
   await userEvent.keyboard('{ArrowRight}');
   const setupItem = fixture.querySelector('ki-tree-item[href="#setup"]');
   await expect.poll(() => setupItem?.shadowRoot?.activeElement).toBe(setup.element());
   await userEvent.keyboard('{ArrowLeft}');
-  await expect.element(guides).toHaveFocus();
+  await expectFocused(guides);
   await userEvent.keyboard('{ArrowLeft}');
   await expect.element(branch).toHaveAttribute('aria-expanded', 'false');
   await userEvent.keyboard(' ');
   await expect.element(branch).toHaveAttribute('aria-selected', 'true');
   await userEvent.keyboard('{ArrowDown}');
-  await expect.element(file).toHaveFocus();
+  await expectFocused(file);
   await expect.element(guides).toHaveAttribute('tabindex', '-1');
 
   const clicks = interceptNavigation();
   await userEvent.keyboard('{Enter}');
   expect(clicks[0]?.target).toBe(file.element());
   await userEvent.tab();
-  await expect.element(after).toHaveFocus();
+  await expectFocused(after);
 
   const anchor = file.element();
   anchor.remove();

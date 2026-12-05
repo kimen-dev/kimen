@@ -1,27 +1,11 @@
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
+import { blocksImplicitSubmission, formControls } from '../../utils/implicit-submit';
+
+export { formControls };
+
 const NATIVE_CONTROLS = 'button,fieldset,input,object,output,select,textarea';
-const IMPLICIT_INPUT_TYPES = new Set([
-  'text',
-  'search',
-  'tel',
-  'url',
-  'email',
-  'password',
-  'date',
-  'month',
-  'week',
-  'time',
-  'datetime-local',
-  'number',
-]);
 const OWNERS = 'form,ki-form,ki-wizard-step';
 let nextOwner = 0;
-
-/** Native named controls can hide the form's own methods and properties. */
-export function formControls(form: HTMLFormElement): HTMLFormControlsCollection {
-  return Object.getOwnPropertyDescriptor(HTMLFormElement.prototype, 'elements')?.get?.call(
-    form,
-  ) as HTMLFormControlsCollection;
-}
 
 /**
  * An authored field stays where the author put it. The hidden form lives in
@@ -48,7 +32,7 @@ export class AuthoredForm {
     form.hidden = true;
     form.noValidate = true;
     this.element = form;
-    host.append(form);
+    host.prepend(form);
     this.sync();
     this.observer.observe(host, {
       childList: true,
@@ -96,7 +80,6 @@ export function isFieldEnter(event: KeyboardEvent, form: HTMLFormElement): boole
     event.key !== 'Enter' ||
     event.defaultPrevented ||
     event.isComposing ||
-    event.repeat ||
     event.altKey ||
     event.ctrlKey ||
     event.metaKey ||
@@ -105,10 +88,11 @@ export function isFieldEnter(event: KeyboardEvent, form: HTMLFormElement): boole
     return false;
   const path = event.composedPath();
   const input = path[0];
-  if (!(input instanceof HTMLInputElement) || !IMPLICIT_INPUT_TYPES.has(input.type)) return false;
+  if (!(input instanceof HTMLInputElement) || !blocksImplicitSubmission(input)) return false;
   if (input.getAttribute('role') === 'combobox') return false;
   const controls = formControls(form);
-  return path.some(
+  const owned = path.some(
     (target) => target instanceof HTMLElement && Array.prototype.includes.call(controls, target),
   );
+  return owned && !consumeRepeatedEnter(event);
 }

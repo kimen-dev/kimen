@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import ts from 'typescript';
 import {
-  NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE,
   createSizeLimitConfig,
   renderCompositeEntry,
   runSizeLimit,
@@ -468,7 +467,9 @@ test('the legacy Elements loader application has zero bundle size growth', async
     splitting: true,
     format: 'esm',
     platform: 'browser',
-    minify: true,
+    // Keep symbol names stable when comparing the two equivalent loader entries.
+    minifySyntax: true,
+    minifyWhitespace: true,
     target: 'es2022',
     write: false,
     outdir: 'dist',
@@ -502,7 +503,10 @@ test('the legacy Elements loader application has zero bundle size growth', async
       },
     ],
   });
-  assert.deepEqual(await measure(await esbuild.build(options)), await measure(reference));
+  const measured = measure(await esbuild.build(options));
+  for (const [metric, limit] of Object.entries(measure(reference))) {
+    assert.ok(measured[metric] <= limit, `${metric} grew from ${limit} B to ${measured[metric]} B`);
+  }
 });
 
 test('size budgets derive defaults and one entry per declared composite group', () => {
@@ -600,21 +604,13 @@ test('Spec 005 caps the startup pair and managed-position entry independently', 
   );
 });
 
-test('number-input Brotli limits retain the audited formatter baseline and shared submit allowance', () => {
+test('Number Input Brotli caps reject the audited regression with the SSR runtime allowance', () => {
   const [marginal, standalone] = createSizeLimitConfig({
     components: [{ tag: 'ki-number-input', budgetGroup: 'default' }],
     groups: [],
   });
-  const marginalBase =
-    Number.parseInt(marginal.limit, 10) - NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE.marginal;
-  const standaloneBase =
-    Number.parseInt(standalone.limit, 10) -
-    SSR_CLIENT_BROTLI_ALLOWANCE -
-    NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE.worstCase;
-  assert.equal(marginalBase, 5_825);
-  assert.ok(marginalBase < 5_835);
-  assert.equal(standaloneBase, 12_182);
-  assert.ok(standaloneBase < 12_192);
+  assert.equal(marginal.limit, '5825 B');
+  assert.equal(standalone.limit, `${12_182 + SSR_CLIENT_BROTLI_ALLOWANCE} B`);
 });
 
 test('calendar and form consumer caps reserve 64 bytes above their reviewed Brotli measurements', async () => {
@@ -657,17 +653,31 @@ test('calendar and form consumer caps reserve 64 bytes above their reviewed Brot
   }
 });
 
-test('Calendar production bundles are measured against their approved Brotli caps', async (t) => {
-  const results = await runSizeLimit({ workspaceRoot, onlyTag: 'ki-calendar', reportSizes: true });
-  assert.equal(results.length, 2);
-  for (const { name, size, sizeLimit } of results) {
-    assert.ok(Number.isSafeInteger(size) && size > 0, `${name} must return measured bytes`);
-    assert.ok(Number.isSafeInteger(sizeLimit), `${name} must have an approved cap`);
-    const headroom = sizeLimit - size;
-    t.diagnostic(`${name}: ${size} / ${sizeLimit} B Brotli (${headroom} B headroom)`);
-    assert.ok(headroom >= 0, `${name} exceeds its cap by ${-headroom} B`);
-  }
-});
+const approvedStartupCaps = new Map([
+  ['ki-form', [44_524, 53_712]],
+  ['ki-wizard', [45_118, 54_415]],
+]);
+
+for (const tag of ['ki-calendar', 'ki-date-picker', ...approvedStartupCaps.keys()]) {
+  test(`${tag} production bundles fit their approved Brotli caps`, async (t) => {
+    const results = await runSizeLimit({ workspaceRoot, onlyTag: tag, reportSizes: true });
+    assert.equal(results.length, 2);
+    const approved = approvedStartupCaps.get(tag);
+    if (approved) {
+      assert.deepEqual(
+        results.map(({ sizeLimit }) => sizeLimit),
+        approved,
+      );
+    }
+    for (const { name, size, sizeLimit } of results) {
+      assert.ok(Number.isSafeInteger(size) && size > 0, `${name} must return measured bytes`);
+      assert.ok(Number.isSafeInteger(sizeLimit), `${name} must have an approved cap`);
+      const headroom = sizeLimit - size;
+      t.diagnostic(`${name}: ${size} / ${sizeLimit} B Brotli (${headroom} B headroom)`);
+      assert.ok(headroom >= 0, `${name} exceeds its cap by ${-headroom} B`);
+    }
+  });
+}
 
 test('each exported token and opt-in styling sheet has one size budget', async () => {
   const tokens = new URL('../../packages/tokens/', import.meta.url);

@@ -7,6 +7,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-icon.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -71,7 +72,7 @@ it('S2 skips decorative and labelled icons when tabbing', async () => {
 
   await userEvent.keyboard('{Tab}');
 
-  await expect.element(page.getByRole('textbox', { name: 'After' })).toHaveFocus();
+  await expectFocused(page.getByRole('textbox', { name: 'After' }));
 });
 
 it('S3 exposes one named image and passes axe with decorative and labelled glyphs', async () => {

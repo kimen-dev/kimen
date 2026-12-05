@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible } from '../../../browser-tests/axe';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const fixture = document.createElement('div');
 const style = document.createElement('style');
@@ -179,9 +180,9 @@ it('S4 projects compact routes into a modal drawer with a working keyboard loop'
   const toggle = page.getByRole('button', { name: 'Collapse sidebar' });
   await expectFocus(toggle);
   await userEvent.tab();
-  await expect.element(page.getByRole('link', { name: 'Overview' })).toHaveFocus();
+  await expectFocused(page.getByRole('link', { name: 'Overview' }));
   await userEvent.tab();
-  await expect.element(runs).toHaveFocus();
+  await expectFocused(runs);
   await userEvent.tab();
   const close = page.getByRole('button', { name: 'Close navigation' });
   await expectFocus(close);
@@ -206,7 +207,7 @@ it('S5 returns focus to the trigger after navigation opened during a resize', as
   (runs.element() as HTMLElement).focus();
   shell.style.inlineSize = '380px';
   await expect.element(drawer()).toBeVisible();
-  await expect.element(runs).toHaveFocus();
+  await expectFocused(runs);
 
   await userEvent.keyboard('{Escape}');
 
@@ -246,13 +247,13 @@ it('S7 uses the container breakpoint and shows the supplied mobile navigation', 
   await userEvent.tab();
   await expectFocus(trigger());
   await userEvent.tab();
-  await expect.element(page.getByRole('link', { name: 'Home' })).toHaveFocus();
+  await expectFocused(page.getByRole('link', { name: 'Home' }));
   await userEvent.tab();
-  await expect.element(after).toHaveFocus();
+  await expectFocused(after);
   await userEvent.tab({ shift: true });
-  await expect.element(page.getByRole('link', { name: 'Home' })).toHaveFocus();
+  await expectFocused(page.getByRole('link', { name: 'Home' }));
   shell.style.inlineSize = '560px';
-  await expect.element(page.getByRole('link', { name: 'Overview' })).toHaveFocus();
+  await expectFocused(page.getByRole('link', { name: 'Overview' }));
 });
 
 it('S8 keeps authored native links and a functional skip target in an unenhanced document', async () => {
@@ -297,10 +298,10 @@ it('S9 keeps focus on a destination as it moves into the drawer and back', async
   shell.querySelector<HTMLAnchorElement>('a[href="#runs"]')?.focus();
   shell.style.inlineSize = '380px';
   await expect.element(drawer()).toBeVisible();
-  await expect.element(runs).toHaveFocus();
+  await expectFocused(runs);
   shell.style.inlineSize = '900px';
   await expect.element(drawer()).not.toBeInTheDocument();
-  await expect.element(runs).toHaveFocus();
+  await expectFocused(runs);
 });
 
 it.each([

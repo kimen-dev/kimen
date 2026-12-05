@@ -8,6 +8,7 @@ import { defineCustomElement as defineButton } from '../../../dist/components/ki
 import { defineCustomElement as definePopover } from '../../../dist/components/ki-popover.js';
 
 import { defineCustomElement as defineOverlay0 } from '../../../dist/components/ki-notification-center.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const style = document.createElement('style');
 const fixture = document.createElement('main');
@@ -124,7 +125,7 @@ it('S3 Enter moves focus into the visible filters and typing reaches Search', as
 
   await expect.element(dialog()).toBeVisible();
   await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');
-  await expect.element(field).toHaveFocus();
+  await expectFocused(field);
   await userEvent.keyboard('{End}x');
   await expect.element(field).toHaveValue('status:openx');
 });
@@ -135,7 +136,7 @@ it('S4 Escape closes keyboard-opened filters and returns focus to their trigger'
   popover.addEventListener('ki-close', closed);
   trigger.element().focus();
   await userEvent.keyboard('{Enter}');
-  await expect.element(page.getByRole('textbox', { name: 'Search' })).toHaveFocus();
+  await expectFocused(page.getByRole('textbox', { name: 'Search' }));
 
   await userEvent.keyboard('{Escape}');
 
@@ -149,7 +150,7 @@ it('S4 Escape closes keyboard-opened filters and returns focus to their trigger'
 it('S4 Escape restores trigger focus even after application-driven opening', async () => {
   const { popover, trigger } = await mount(search);
   popover.open = true;
-  await expect.element(page.getByRole('textbox', { name: 'Search' })).toHaveFocus();
+  await expectFocused(page.getByRole('textbox', { name: 'Search' }));
 
   await userEvent.keyboard('{Escape}');
 
@@ -161,11 +162,11 @@ it('S4 Escape restores trigger focus even after application-driven opening', asy
 it('S5 Tab reaches the next control on the page', async () => {
   const { trigger } = await mount(search);
   await trigger.click();
-  await expect.element(page.getByRole('textbox', { name: 'Search' })).toHaveFocus();
+  await expectFocused(page.getByRole('textbox', { name: 'Search' }));
 
   await userEvent.keyboard('{Tab}');
 
-  await expect.element(page.getByRole('button', { name: 'Next' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Next' }));
 });
 
 it('S6 exposes the named non-modal dialog and passes axe', async () => {

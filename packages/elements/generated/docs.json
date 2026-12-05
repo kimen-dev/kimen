@@ -11199,7 +11199,23 @@
           "docsTags": []
         }
       ],
-      "listeners": [],
+      "listeners": [
+        {
+          "event": "keydown",
+          "capture": true,
+          "passive": false
+        },
+        {
+          "event": "pointerdown",
+          "capture": true,
+          "passive": true
+        },
+        {
+          "event": "click",
+          "capture": true,
+          "passive": false
+        }
+      ],
       "styles": [],
       "slots": [
         {
@@ -29873,6 +29889,11 @@
           "passive": false
         },
         {
+          "event": "click",
+          "capture": false,
+          "passive": false
+        },
+        {
           "event": "keydown",
           "capture": false,
           "passive": false
@@ -40516,9 +40537,6 @@
         "ki-alert": [
           "ki-icon"
         ],
-        "ki-number-input": [
-          "ki-icon"
-        ],
         "ki-date-picker": [
           "ki-icon"
         ]
@@ -41545,7 +41563,6 @@
         "ki-meter",
         "ki-mobile-nav-item",
         "ki-notification-center",
-        "ki-number-input",
         "ki-pagination",
         "ki-plan",
         "ki-plan-step",
@@ -41700,9 +41717,6 @@
           "ki-icon"
         ],
         "ki-notification-center": [
-          "ki-icon"
-        ],
-        "ki-number-input": [
           "ki-icon"
         ],
         "ki-pagination": [
@@ -56159,13 +56173,8 @@
         "ki-form",
         "ki-wizard-step"
       ],
-      "dependencies": [
-        "ki-icon"
-      ],
+      "dependencies": [],
       "dependencyGraph": {
-        "ki-number-input": [
-          "ki-icon"
-        ],
         "ki-form": [
           "ki-number-input"
         ],
@@ -92174,9 +92183,6 @@
           "ki-textarea",
           "ki-input"
         ],
-        "ki-number-input": [
-          "ki-icon"
-        ],
         "ki-date-picker": [
           "ki-icon"
         ]
@@ -92679,9 +92685,6 @@
           "ki-date-picker",
           "ki-textarea",
           "ki-input"
-        ],
-        "ki-number-input": [
-          "ki-icon"
         ],
         "ki-date-picker": [
           "ki-icon"

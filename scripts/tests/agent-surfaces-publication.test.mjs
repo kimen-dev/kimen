@@ -100,12 +100,17 @@ test('default Vite splitting emits component chunks from an installed registrati
 // a time with line-oriented tools, and no complete summary that would repeat
 // them; the site serves that one. A cold build writes the icon modules before
 // Stencil validates the package file list.
-test('a cold elements build writes the icon modules before Stencil validates its file list, and packs no complete summary', async () => {
+test('a cold elements build generates icons and retry data before Stencil, and packs no complete summary', async () => {
   const { files, scripts } = await readRepositoryJson('packages/elements/package.json');
   assert.ok(files.includes('llms.txt'));
   assert.ok(files.includes('llms'));
   assert.ok(!files.includes('llms-full.txt'));
-  assert.match(scripts.build, /^node scripts\/generate-icons\.mjs && stencil build\b/u);
+  const commands = scripts.build.split(' && ');
+  const stencil = commands.indexOf('stencil build');
+  assert.ok(stencil > 0);
+  const generators = commands.slice(0, stencil);
+  assert.ok(generators.includes('node scripts/generate-icons.mjs'));
+  assert.ok(generators.includes('node scripts/generate-subdivision-retry.mjs'));
   assert.match(
     await readRepositoryFile('scripts/gates/build-mutation-elements.sh'),
     /^node packages\/elements\/scripts\/generate-icons\.mjs\npnpm --filter @kimen\/elements exec stencil build$/mu,

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   endKeyboardPress,
   KEYBOARD_PRESSED_ATTRIBUTE,
@@ -25,7 +25,12 @@ class FakeButton {
 }
 
 function key(button: FakeButton, value: string) {
-  return { currentTarget: button as unknown as EventTarget, key: value };
+  return {
+    currentTarget: button as unknown as EventTarget,
+    key: value,
+    repeat: false,
+    preventDefault: vi.fn(),
+  };
 }
 
 describe('keyboard press', () => {
@@ -50,6 +55,16 @@ describe('keyboard press', () => {
     expect(button.pressed).toBe(true);
   });
 
+  it('cancels the native click for a repeated Enter without canceling the first press', () => {
+    const button = new FakeButton();
+    const enter = key(button, 'Enter');
+    startKeyboardPress(enter);
+    expect(enter.preventDefault).not.toHaveBeenCalled();
+
+    startKeyboardPress({ ...enter, repeat: true });
+    expect(enter.preventDefault).toHaveBeenCalledOnce();
+  });
+
   it('never presses a disabled button', () => {
     const button = new FakeButton(true);
 
@@ -69,7 +84,7 @@ describe('keyboard press', () => {
 
   it('does nothing without a target', () => {
     expect(() => {
-      startKeyboardPress({ currentTarget: null, key: ' ' });
+      startKeyboardPress({ ...key(new FakeButton(), ' '), currentTarget: null });
       releaseKeyboardPress({ currentTarget: null, key: ' ' });
       endKeyboardPress({ currentTarget: null });
     }).not.toThrow();

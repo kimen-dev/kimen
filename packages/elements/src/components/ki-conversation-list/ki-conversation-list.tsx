@@ -10,7 +10,7 @@ import {
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press';
-import { isCompositionKey } from '../../utils/keyboard-intent';
+import { consumeRepeatedEnter, isCompositionKey } from '../../utils/keyboard-intent';
 import { focusThroughShadow } from '../../utils/shadow-focus';
 import { arrayData } from '../../utils/array-data';
 import {
@@ -171,7 +171,8 @@ export class KiConversationList {
   }
 
   private finishRename(event: KeyboardEvent, item: KiConversationHistoryItem): void {
-    if (isCompositionKey(event) || (event.key !== 'Enter' && event.key !== 'Escape')) return;
+    if (isCompositionKey(event) || consumeRepeatedEnter(event)) return;
+    if (event.key !== 'Enter' && event.key !== 'Escape') return;
     event.preventDefault();
     const detail = conversationRename(item, this.renaming?.draft);
     this.focusRow = item.id;

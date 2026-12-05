@@ -1,9 +1,34 @@
 // @spec:309-web-ssr-progressive-enhancement
+// @spec:234-ki-calendar
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createFragment } from '@stencil/core/mock-doc';
 import { renderToString } from '../dist/hydrate/index.mjs';
 import { trackBrowserCalls } from './ssr-browser-apis.mjs';
 import { documentedExamples } from './ssr-example-fixtures.mjs';
+import { subdivisionWeek } from './ssr-markup.mjs';
+
+test('234 S2 S3 S14: a cold server with no locale week info includes the first day and its event', async (t) => {
+  const locale = Object.getOwnPropertyDescriptor(Intl, 'Locale');
+  assert.ok(locale);
+  t.after(() => Object.defineProperty(Intl, 'Locale', locale));
+  Reflect.deleteProperty(Intl, 'Locale');
+
+  const { html } = await renderToString(subdivisionWeek, {
+    fullDocument: false,
+    serializeShadowRoot: 'declarative-shadow-dom',
+  });
+  const calendar = createFragment(html).querySelector('ki-calendar template').content;
+  assert.equal(
+    calendar.querySelector('[role="columnheader"]').getAttribute('aria-label'),
+    'Sunday',
+  );
+  const grid = calendar.querySelector('[role="grid"]');
+  const firstDay = grid.querySelector('[role="gridcell"]');
+  assert.equal(firstDay.getAttribute('data-date'), '2026-11-15');
+  assert.match(firstDay.querySelector('button').getAttribute('aria-label'), /Release/u);
+  assert.equal(grid.querySelector('[data-date="2026-11-22"]'), null);
+});
 
 for (const tag of [
   'ki-app-shell',

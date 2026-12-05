@@ -9,6 +9,7 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { paintContrast } from '../../../browser-tests/contracts';
 import { defineCustomElement } from '../../../dist/components/ki-slider.js';
 import { defineCustomElement as defineSwitch } from '../../../dist/components/ki-switch.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 type Slider = HTMLElement & { value?: number | string };
 const media = commands as unknown as {
@@ -255,7 +256,7 @@ describe('ki-slider', () => {
     await expect.element(thumb('Volume')).toHaveAttribute('aria-disabled', 'true');
     required(fixture.querySelector('button')).focus();
     await userEvent.tab();
-    await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
+    await expectFocused(page.getByRole('button', { name: 'After' }));
     expect(new FormData(required(fixture.querySelector('form'))).has('volume')).toBe(false);
   });
 

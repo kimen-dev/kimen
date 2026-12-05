@@ -7,6 +7,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-skeleton.js';
 import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -188,9 +189,9 @@ it('S5 skips the skeleton in both directions of sequential focus', async () => {
   fixture.querySelector('button')?.focus();
 
   await userEvent.keyboard('{Tab}');
-  await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'After' }));
   await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
-  await expect.element(page.getByRole('button', { name: 'Before' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Before' }));
 });
 
 it('S6 exposes only the named busy region and passes axe', async () => {

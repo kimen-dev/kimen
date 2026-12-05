@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-note.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const browser = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
@@ -132,7 +133,7 @@ it('S6: Tab skips the note and its decorative slot', async () => {
   );
   fixture.querySelector('button')?.focus();
   await userEvent.keyboard('{Tab}');
-  await expect.element(page.getByRole('button', { name: 'Save' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Save' }));
 });
 
 it('S7: the note exposes ordinary text and its decorative glyph is hidden', async () => {

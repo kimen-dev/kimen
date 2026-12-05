@@ -10,10 +10,14 @@
 
 .calendar {
   padding: var(--ki-calendar-padding);
-  border: var(--ki-control-border-width) solid var(--ki-calendar-line-color);
-  border-radius: var(--ki-calendar-radius);
   color: var(--ki-calendar-fg);
   background: var(--ki-calendar-bg);
+}
+
+.calendar,
+[part="grid"] {
+  border: var(--ki-control-border-width) solid var(--ki-calendar-line-color);
+  border-radius: var(--ki-calendar-radius);
 }
 
 .toolbar {
@@ -39,9 +43,6 @@ h2 {
 [part="grid"] {
   --_ki-calendar-columns: 7;
   --_ki-calendar-cell-padding: var(--ki-layout-spacing-xs);
-
-  border: var(--ki-control-border-width) solid var(--ki-calendar-line-color);
-  border-radius: var(--ki-calendar-radius);
 }
 
 [part="grid"]:is([data-view="month"], [data-view="week"]) {
@@ -72,9 +73,13 @@ h2 {
 [role="columnheader"] {
   padding: var(--ki-layout-spacing-md) var(--_ki-calendar-cell-padding);
   color: var(--ki-text-supporting);
+  overflow-wrap: anywhere;
+}
+
+[role="columnheader"],
+[part="day"] {
   font-size: var(--ki-typography-size-caption-1);
   font-weight: var(--ki-typography-weight-body-semibold);
-  overflow-wrap: anywhere;
 }
 
 .cell {
@@ -111,8 +116,6 @@ h2 {
   min-inline-size: var(--ki-button-xs-height);
   block-size: var(--ki-button-xs-height);
   border-radius: var(--ki-button-xs-radius);
-  font-size: var(--ki-typography-size-caption-1);
-  font-weight: var(--ki-typography-weight-body-semibold);
 }
 
 [aria-current="date"] [part="day"] {

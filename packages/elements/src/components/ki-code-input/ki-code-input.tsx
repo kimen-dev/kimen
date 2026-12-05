@@ -11,6 +11,8 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import {
   FieldMessage,
   fieldDescribedBy,
@@ -18,6 +20,7 @@ import {
   fieldText,
   fieldValidationMessage,
 } from '../../utils/field-message';
+import { submitImplicitly } from '../../utils/implicit-submit';
 import { normalizeCode, normalizeCodeInputLength } from './ki-code-input.value';
 
 export type KiCodeInputType = 'numeric' | 'alphanumeric';
@@ -405,20 +408,13 @@ export class KiCodeInput {
       event.altKey ||
       event.ctrlKey ||
       event.metaKey ||
-      event.shiftKey
+      event.shiftKey ||
+      consumeRepeatedEnter(event)
     )
       return;
 
-    // The native input is in shadow DOM. Forward an explicit Enter to the
-    // outer form using its submitter, so its value and overrides are preserved.
-    event.preventDefault();
     this.acceptInput();
-    const submitter = Array.from(form.elements).find(
-      (element): element is HTMLButtonElement | HTMLInputElement =>
-        (element instanceof HTMLButtonElement || element instanceof HTMLInputElement) &&
-        element.type === 'submit',
-    );
-    if (!submitter?.matches(':disabled')) form.requestSubmit(submitter);
+    submitImplicitly(form, event);
   };
 
   render() {

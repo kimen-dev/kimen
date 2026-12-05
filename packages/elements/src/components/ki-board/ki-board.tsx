@@ -9,6 +9,7 @@ import {
   h,
 } from '@stencil/core';
 
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { keyboardDestination, type BoardPosition } from './ki-board.move';
 
 export interface KiBoardColumnData {
@@ -331,6 +332,7 @@ export class KiBoard {
     const candidate = this.start(event);
     if (!candidate) return;
     if (event.key === ' ' || event.key === 'Enter') {
+      if (consumeRepeatedEnter(event)) return;
       event.preventDefault();
       if (event.repeat) return;
       if (this.keyboard?.card === candidate.card) {

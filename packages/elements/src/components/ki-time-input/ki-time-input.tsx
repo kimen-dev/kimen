@@ -12,6 +12,8 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { isOutsideOverlay, setOverlayOpen } from '../../utils/anchored-overlay';
 import {
   FieldMessage,
@@ -20,6 +22,7 @@ import {
   fieldText,
   fieldValidationMessage,
 } from '../../utils/field-message';
+import { submitImplicitly } from '../../utils/implicit-submit';
 import {
   committedTime,
   createTimeLocale,
@@ -144,15 +147,15 @@ export class KiTimeInput {
   @State() private expanded = false;
   @State() private slots: number[] = [];
   @State() private activeIndex = 0;
-  private input: HTMLInputElement | undefined;
-  private list: HTMLDivElement | undefined;
-  private draftMinutes: number | undefined;
+  #input: HTMLInputElement | undefined;
+  #list: HTMLDivElement | undefined;
+  #draftMinutes: number | undefined;
   // The application's own error (setCustomValidity); '' when none.
-  private customValidity = '';
+  #customValidity = '';
   // Whether the person's edit or a form reset withdrew `custom-error`.
-  private customErrorWithdrawn = false;
-  private lastScrolledSlot: number | undefined;
-  private locale!: ReturnType<typeof createTimeLocale>;
+  #customErrorWithdrawn = false;
+  #lastScrolledSlot: number | undefined;
+  #locale!: ReturnType<typeof createTimeLocale>;
 
   /** Current form validation flags. Available on the custom-elements build. */
   get validity(): ValidityState {
@@ -181,18 +184,18 @@ export class KiTimeInput {
 
   /** Adds a form error from the application. An empty string clears it. */
   setCustomValidity(message: string): void {
-    this.customValidity = message;
-    this.syncForm();
+    this.#customValidity = message;
+    this.#syncForm();
   }
 
   @Watch('customError')
   protected customErrorChanged(): void {
-    this.customErrorWithdrawn = false;
-    this.syncForm();
+    this.#customErrorWithdrawn = false;
+    this.#syncForm();
   }
 
   disconnectedCallback(): void {
-    this.closeList();
+    this.#closeList();
   }
 
   componentWillLoad(): void {
@@ -200,18 +203,18 @@ export class KiTimeInput {
   }
 
   componentDidLoad(): void {
-    this.syncForm();
+    this.#syncForm();
   }
 
   componentDidRender(): void {
-    if (!this.expanded || !this.list) {
+    if (!this.expanded || !this.#list) {
       return;
     }
-    setOverlayOpen(this.list, true);
+    setOverlayOpen(this.#list, true);
     const active = this.slots[this.activeIndex];
-    if (active !== undefined && active !== this.lastScrolledSlot) {
-      this.list.querySelector(`#${slotId(active)}`)?.scrollIntoView({ block: 'nearest' });
-      this.lastScrolledSlot = active;
+    if (active !== undefined && active !== this.#lastScrolledSlot) {
+      this.#list.querySelector(`#${slotId(active)}`)?.scrollIntoView({ block: 'nearest' });
+      this.#lastScrolledSlot = active;
     }
   }
 
@@ -223,16 +226,16 @@ export class KiTimeInput {
       node = node.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
     }
     const fallback = this.host.ownerDocument.defaultView?.navigator.language;
-    this.locale = createTimeLocale(node?.getAttribute('lang') ?? undefined, fallback);
+    this.#locale = createTimeLocale(node?.getAttribute('lang') ?? undefined, fallback);
     this.valueChanged();
   }
 
   @Watch('value')
   protected valueChanged(): void {
     const minutes = parseCanonicalTime(this.value);
-    this.draftMinutes = minutes;
-    this.setDraft(minutes === undefined ? this.value : this.locale.format(minutes));
-    this.syncForm();
+    this.#draftMinutes = minutes;
+    this.#setDraft(minutes === undefined ? this.value : this.#locale.format(minutes));
+    this.#syncForm();
   }
 
   @Watch('required')
@@ -240,16 +243,16 @@ export class KiTimeInput {
   @Watch('errorText')
   @Watch('invalidTimeText')
   protected constraintsChanged(): void {
-    const disabled = this.effectiveDisabled;
-    const input = this.input;
+    const disabled = this.#effectiveDisabled;
+    const input = this.#input;
     if (input) {
       input.required = this.required;
       input.disabled = disabled;
     }
     if (disabled) {
-      this.closeList();
+      this.#closeList();
     }
-    this.syncForm();
+    this.#syncForm();
   }
 
   @Watch('min')
@@ -257,17 +260,17 @@ export class KiTimeInput {
   @Watch('step')
   protected rangeChanged(): void {
     if (this.expanded) {
-      this.openList();
+      this.#openList();
     }
-    this.syncForm();
+    this.#syncForm();
   }
 
   formResetCallback(): void {
-    this.customErrorWithdrawn = true;
+    this.#customErrorWithdrawn = true;
     this.shownError = '';
     this.value = this.host.getAttribute('value') ?? '';
     this.valueChanged();
-    this.closeList();
+    this.#closeList();
   }
 
   formDisabledCallback(disabled: boolean): void {
@@ -277,45 +280,45 @@ export class KiTimeInput {
 
   @Listen('invalid')
   protected handleInvalid(): void {
-    this.syncForm(true);
+    this.#syncForm(true);
   }
 
   @Listen('pointerdown', { target: 'document' })
   protected dismissOutside(event: PointerEvent): void {
     if (this.expanded && isOutsideOverlay(event, this.host)) {
-      this.closeList();
+      this.#closeList();
     }
   }
 
-  private get effectiveDisabled(): boolean {
+  get #effectiveDisabled(): boolean {
     return this.disabled || this.formDisabled;
   }
 
-  private setDraft(text: string): void {
+  #setDraft(text: string): void {
     this.draft = text;
-    const input = this.input;
+    const input = this.#input;
     if (input && input.value !== text) input.value = text;
   }
 
-  private syncForm(reveal = false): string | null {
-    const disabled = this.effectiveDisabled;
+  #syncForm(reveal = false): string | null {
+    const disabled = this.#effectiveDisabled;
     const issue = disabled
       ? undefined
-      : timeConstraint(this.draft, this.draftMinutes, this.required, this.min, this.max);
+      : timeConstraint(this.draft, this.#draftMinutes, this.required, this.min, this.max);
     const flags: ValidityStateFlags = {};
     if (issue) flags[issue] = true;
-    const customError = this.customErrorWithdrawn ? '' : fieldText(this.customError);
-    const applicationError = customError || this.customValidity;
+    const customError = this.#customErrorWithdrawn ? '' : fieldText(this.customError);
+    const applicationError = customError || this.#customValidity;
     if (!disabled && applicationError) flags.customError = true;
     const invalid = !!(issue ?? flags.customError);
-    const canonical = committedTime(this.draftMinutes);
+    const canonical = committedTime(this.#draftMinutes);
     this.internals.setFormValue(invalid || disabled ? null : canonical);
-    const browserMessage = issue === 'valueMissing' ? (this.input?.validationMessage ?? '') : '';
+    const browserMessage = issue === 'valueMissing' ? (this.#input?.validationMessage ?? '') : '';
     const fallback = browserMessage || fieldText(this.invalidTimeText) || invalidTimeMessage;
     const message = invalid
       ? fieldValidationMessage(applicationError, this.errorText, fallback)
       : '';
-    this.internals.setValidity(flags, message, this.input);
+    this.internals.setValidity(flags, message, this.#input);
     // A custom error shows at once, without a blur or a submission (D2).
     this.shownError = reveal || this.shownError || customError ? message : '';
     if (this.shownError) {
@@ -326,7 +329,7 @@ export class KiTimeInput {
     return issue || disabled ? null : canonical;
   }
 
-  private commit(value: string): void {
+  #commit(value: string): void {
     if (this.value === value) {
       this.valueChanged();
       return;
@@ -336,51 +339,57 @@ export class KiTimeInput {
     this.kiChange.emit({ value });
   }
 
-  private readonly handleInput = (event: InputEvent): void => {
+  #handleInput = (event: InputEvent): void => {
     stopChange(event);
     const text = (event.target as HTMLInputElement).value;
-    this.customErrorWithdrawn = true;
-    this.draftMinutes = this.locale.parse(text);
-    this.setDraft(text);
-    this.syncForm();
+    this.#customErrorWithdrawn = true;
+    this.#draftMinutes = this.#locale.parse(text);
+    this.#setDraft(text);
+    this.#syncForm();
   };
 
-  private readonly handleBlur = (): void => {
+  #handleBlur = (): void => {
     if (!this.host.isConnected) {
       return;
     }
-    this.closeList();
-    const value = this.syncForm(true);
+    this.#closeList();
+    const value = this.#syncForm(true);
     if (value !== null) {
-      this.commit(value);
+      this.#commit(value);
     }
   };
 
-  private openList(fromEnd = false): void {
+  #openList(fromEnd = false): void {
     this.slots = timeSlots(timeBounds(this.min, this.max), this.step);
     if (this.slots.length === 0) {
-      this.closeList();
+      this.#closeList();
       return;
     }
-    this.activeIndex = timeHighlight(this.slots, this.draftMinutes, fromEnd);
+    this.activeIndex = timeHighlight(this.slots, this.#draftMinutes, fromEnd);
     this.expanded = true;
   }
 
-  private closeList(): void {
+  #closeList(): void {
     this.expanded = false;
-    this.lastScrolledSlot = undefined;
-    setOverlayOpen(this.list, false);
+    this.#lastScrolledSlot = undefined;
+    setOverlayOpen(this.#list, false);
   }
 
-  private selectSlot(minutes: number): void {
-    this.customErrorWithdrawn = true;
-    this.closeList();
-    this.commit(committedTime(minutes));
-    this.input?.focus();
+  #selectSlot(minutes: number): void {
+    this.#customErrorWithdrawn = true;
+    this.#closeList();
+    this.#commit(committedTime(minutes));
+    this.#input?.focus();
   }
 
-  private readonly handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.isComposing || event.ctrlKey || event.metaKey || event.shiftKey) {
+  #handleKeyDown = (event: KeyboardEvent): void => {
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    ) {
       return;
     }
     switch (event.key) {
@@ -389,9 +398,9 @@ export class KiTimeInput {
         const down = event.key === 'ArrowDown';
         event.preventDefault();
         if (event.altKey && !down) {
-          this.closeList();
+          this.#closeList();
         } else if (!this.expanded) {
-          this.openList(!down);
+          this.#openList(!down);
         } else if (!event.altKey) {
           const next = this.activeIndex + (down ? 1 : -1);
           this.activeIndex = Math.max(0, Math.min(this.slots.length - 1, next));
@@ -402,43 +411,37 @@ export class KiTimeInput {
         if (this.expanded) {
           event.preventDefault();
           event.stopPropagation();
-          this.closeList();
+          this.#closeList();
         }
         break;
       case 'Enter': {
-        if (event.altKey) {
+        if (event.altKey || consumeRepeatedEnter(event)) {
           return;
         }
-        event.preventDefault();
         const selection = this.expanded ? this.slots[this.activeIndex] : undefined;
         if (selection !== undefined) {
-          this.selectSlot(selection);
+          event.preventDefault();
+          this.#selectSlot(selection);
         } else {
-          this.handleBlur();
-          this.submitForm();
+          this.#handleBlur();
+          const form = this.internals.form;
+          if (form) submitImplicitly(form, event);
+          else event.preventDefault();
         }
         break;
       }
     }
   };
 
-  private submitForm(): void {
-    const form = this.internals.form;
-    const submitter = form?.querySelector<HTMLButtonElement | HTMLInputElement>(
-      'button:not([type]), button[type="submit"], input[type="submit"]',
-    );
-    form?.requestSubmit(submitter?.disabled === false ? submitter : undefined);
-  }
-
-  private readonly toggleSuggestions = (): void => {
-    if (this.effectiveDisabled) {
+  #toggleSuggestions = (): void => {
+    if (this.#effectiveDisabled) {
       return;
     }
     if (this.expanded) {
-      this.closeList();
+      this.#closeList();
     } else {
-      this.input?.focus();
-      this.openList();
+      this.#input?.focus();
+      this.#openList();
     }
   };
 
@@ -463,11 +466,11 @@ export class KiTimeInput {
             type="text"
             autocomplete="off"
             ref={(element) => {
-              this.input = element;
+              this.#input = element;
             }}
             value={this.draft}
             required={this.required}
-            disabled={this.effectiveDisabled}
+            disabled={this.#effectiveDisabled}
             aria-controls={listId}
             aria-expanded={this.expanded ? 'true' : 'false'}
             aria-activedescendant={
@@ -475,10 +478,10 @@ export class KiTimeInput {
             }
             aria-describedby={fieldDescribedBy(messages)}
             aria-invalid={fieldInvalid(messages)}
-            onInput={this.handleInput}
+            onInput={this.#handleInput}
             onChange={stopChange}
-            onBlur={this.handleBlur}
-            onKeyDown={this.handleKeyDown}
+            onBlur={this.#handleBlur}
+            onKeyDown={this.#handleKeyDown}
           />
           <button
             type="button"
@@ -487,9 +490,9 @@ export class KiTimeInput {
             aria-label={this.pickerLabel}
             aria-haspopup="listbox"
             aria-expanded={String(this.expanded)}
-            disabled={this.effectiveDisabled}
+            disabled={this.#effectiveDisabled}
             onMouseDown={keepListFocus}
-            onClick={this.toggleSuggestions}
+            onClick={this.#toggleSuggestions}
           >
             <ki-icon name="clock" />
           </button>
@@ -503,7 +506,7 @@ export class KiTimeInput {
           popover="manual"
           hidden={!this.expanded}
           ref={(element) => {
-            this.list = element;
+            this.#list = element;
           }}
           aria-label={this.listLabel}
           onMouseDown={keepListFocus}
@@ -521,10 +524,10 @@ export class KiTimeInput {
                 aria-selected={time === selected ? 'true' : 'false'}
                 data-highlighted={index === this.activeIndex ? 'true' : 'false'}
                 onClick={() => {
-                  this.selectSlot(time);
+                  this.#selectSlot(time);
                 }}
               >
-                {this.locale.format(time)}
+                {this.#locale.format(time)}
                 {time === selected && <ki-icon name="check" size="sm" />}
               </div>
             ))}

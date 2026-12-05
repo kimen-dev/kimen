@@ -45,10 +45,22 @@ export const packageContentRules = Object.freeze({
     mapsEveryModule: false,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
+    // The 0.6.0 batch measures +58,259 B packed and +618,552 B unpacked.
+    // The subdivision retry module and its source map add 33,039 B unpacked.
+    // The full package measures 13,154,092 B unpacked. Allow 64 B above it.
+    // The fallback and form fixes unpack to 13,154,461 B. Allow 64 B above it.
+    // Calendar interaction retries and Combobox resolution unpack to 13,154,676 B. Allow 64 B above it.
+    // The shared Enter and Calendar press fixes measure 2,961,603 B packed
+    // and 13,165,037 B unpacked. Allow 64 B above each measurement.
+    // Both grids using the press guard measure 2,962,280 B packed and
+    // 13,167,278 B unpacked. Allow 64 B above each measurement.
     // Spec 309 adds the Node ESM renderer and paired client runtime.
     // The train measures 3,611,964 B packed and 15,130,775 B unpacked.
     // Allow 256 B packed and 1 KiB unpacked for release metadata.
-    budget: Object.freeze({ packed: 3_612_220, unpacked: 15_131_799 }),
+    // The merged package measures 15,161,266 B unpacked. Leave 64 B above it.
+    // Sharing Calendar's week resolution with the server uses 15,161,624 B
+    // unpacked. Leave 64 B above the measurement.
+    budget: Object.freeze({ packed: 3_612_220, unpacked: 15_131_799 + 29_531 + 358 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -120,14 +132,20 @@ export const packageContentRules = Object.freeze({
     // With the ToolCall and clipboard additions on top, the combined
     // tarball measures 1_370_453 B packed and 5_563_719 B
     // unpacked with bundled zlib. Keep 64 B above each measurement.
-    // With I8 merged, the combined tarball measures 1,372,022 B packed and
-    // 5,568,025 B unpacked. Keep 64 B above the measurements.
     // The web component fixes measure 1_372_360 B packed and 5_566_586 B
     // unpacked with bundled zlib. Each cap adds 64 B.
     // The compact CLDR validity data and rail styles bring the tarball to
     // 1_381_136 B packed and 5_581_583 B unpacked. Keep 64 B above each.
     // The form and week-data fixes bring it to 1_381_270 B packed and
     // 5_581_953 B unpacked with bundled zlib. Each cap adds 64 B.
+    // With I8 merged, the combined tarball measures 1,372,022 B packed and
+    // 5,568,025 B unpacked. Keep 64 B above the measurements.
+    // The merge adds both branches' budget deltas from their common base.
+    // The merged application measures 1_382_711 B packed and 5_587_065 B
+    // unpacked using bundled zlib. Each cap adds 64 B.
+    // The Enter and Calendar press fixes pack to 1,383,139 B with bundled
+    // zlib. Allow 64 B above that measurement.
+    // The shared grid press guard packs to 1,383,354 B. Allow 64 B above it.
     // The Select replay and clipping fixes bring the staged tarball to
     // 1,372,173 B packed with bundled zlib and 5,566,508 B unpacked.
     // Keep 64 B above each measurement.

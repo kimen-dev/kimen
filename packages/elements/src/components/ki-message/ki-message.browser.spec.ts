@@ -7,6 +7,7 @@ import { parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineConversation } from '../../../dist/components/ki-conversation.js';
 import { defineCustomElement as defineMessage } from '../../../dist/components/ki-message.js';
 import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const style = document.createElement('style');
 const fixture = document.createElement('main');
@@ -95,7 +96,7 @@ it('S2 renders custom avatar, rich content and interactive actions in reading or
     (event.currentTarget as HTMLButtonElement).dataset.clicked = 'true';
   });
   await userEvent.tab();
-  await expect.element(copy).toHaveFocus();
+  await expectFocused(copy);
   await userEvent.keyboard('{Enter}');
   await click.toBe('true');
 
@@ -125,7 +126,7 @@ it('S10 holds streamed updates atomically and clears busy when the reply complet
 
   await expect.element(reply).not.toHaveAttribute('aria-busy', 'true');
   await expect.element(page.getByText('Here are the docs.')).toBeVisible();
-  await expect.element(composer).toHaveFocus();
+  await expectFocused(composer);
   expect(message?.shadowRoot?.querySelector('[part~="caret"]')).toBeNull();
 });
 

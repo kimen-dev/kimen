@@ -7,6 +7,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-time-input.js';
 import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 type TimeInput = HTMLElement & { value: string };
 
@@ -73,6 +74,28 @@ function displayedTime(): string {
   return timeText(input().value);
 }
 
+it('S6 Enter submits the canonical time with shadowed form methods', async () => {
+  await mount(
+    'name="start" value="09:30"',
+    (markup) => `<form>
+    ${markup}
+    <button type="submit" name="action" value="save">Save</button>
+    <input type="hidden" name="querySelector">
+    <input type="hidden" name="requestSubmit">
+  </form>`,
+  );
+  const owner = form();
+  const submissions: (FormDataEntryValue | null)[][] = [];
+  owner.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(owner, event.submitter);
+    submissions.push([data.get('start'), data.get('action')]);
+  });
+  input().focus();
+  await userEvent.keyboard('{Enter}');
+  expect(submissions).toEqual([['09:30', 'save']]);
+});
+
 async function openWithArrow(): Promise<void> {
   input().focus();
   await userEvent.keyboard('{ArrowDown}');
@@ -112,7 +135,7 @@ it('S2 replaces zone help with the configured error after out-of-range input los
   await expect.element(zone).toBeVisible();
   await expect.element(error).not.toBeInTheDocument();
   await userEvent.tab();
-  await expect.element(page.getByRole('button', { name: 'Save' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Save' }));
   await expect.element(field()).toHaveAttribute('aria-invalid', 'true');
   await expect.element(error).toBeVisible();
   await expect.element(zone).not.toBeInTheDocument();

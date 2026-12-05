@@ -9,6 +9,7 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import {
   applyFieldLengthLimit,
   CountedFieldMessage,
@@ -459,7 +460,8 @@ export class KiInput {
       event.ctrlKey ||
       event.metaKey ||
       event.shiftKey ||
-      event.isComposing
+      event.isComposing ||
+      consumeRepeatedEnter(event)
     ) {
       return;
     }

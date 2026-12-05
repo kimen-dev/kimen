@@ -85,6 +85,8 @@ Feature: Native date and time composites
 | S25 | Applies | Disabled month controls use the generated disabled ink and suppress activation. |
 | S26 | Adapted | Native theme overrides supply the disabled ink. |
 | S27 | Adapted | Native increased contrast selects disabled tokens in place of CSS forced colors. |
+| S28 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
+| S29 | Not applicable | Native applies registered subdivision data locally without a deferred browser redraw during a press. |
 
 ### ki-time-input
 

@@ -36,6 +36,7 @@ import {
   ssrDisabledCheckboxGroup,
   ssrScopedSelectValidity,
   ssrDateInvokers,
+  ssrCalendarWeek,
   ssrExpandedTree,
   ssrVisibleInitialStates,
   ssrAnchoredOverlays,
@@ -71,7 +72,8 @@ if (!supportedBrowsers.some((browser) => browser === configuredBrowser)) {
 }
 
 const browser = configuredBrowser as SupportedBrowser;
-const subdivisionChunk = /\/ki-date-picker\.subdivisions\.js(?:\?|$)/u;
+const subdivisionChunk = /\/ki-date-picker\.subdivisions\d*\.js(?:\?|$)/u;
+const subdivisionRetryChunk = /\/ki-date-picker\.subdivisions-retry\d*\.js(?:\?|$)/u;
 type HeldBrowserRoute = Awaited<ReturnType<typeof holdBrowserRoute>>;
 const subdivisionChunkHolds = new WeakMap<Page, HeldBrowserRoute>();
 const pointerCapabilitySpec = 'browser-tests/pointer-capability.browser.spec.ts';
@@ -336,6 +338,7 @@ export default defineConfig({
         ssrDisabledCheckboxGroup,
         ssrScopedSelectValidity,
         ssrDateInvokers,
+        ssrCalendarWeek,
         ssrExpandedTree,
         ssrVisibleInitialStates,
         ssrAnchoredOverlays,
@@ -370,9 +373,12 @@ export default defineConfig({
             await session.detach();
           }
         }),
-        holdDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }) => {
-          subdivisionChunkHolds.set(page, await holdBrowserRoute(page, subdivisionChunk));
-        }),
+        holdDatePickerSubdivisionChunk: defineBrowserCommand(
+          async ({ page }, reject = false, retry = false) => {
+            const pattern = retry ? subdivisionRetryChunk : subdivisionChunk;
+            subdivisionChunkHolds.set(page, await holdBrowserRoute(page, pattern, reject));
+          },
+        ),
         datePickerSubdivisionChunkRequested: defineBrowserCommand(({ page }) => {
           return subdivisionChunkHolds.get(page)?.requested ?? false;
         }),

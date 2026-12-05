@@ -61,6 +61,38 @@ it.each(['field', 'action'])('S2: Enter on the %s submits once', async (from) =>
   expect(submissions).toBe(1);
 });
 
+it('S2: Enter uses the first associated submit button in tree order', async () => {
+  const form = mount();
+  const draft = document.createElement('button');
+  draft.type = 'submit';
+  draft.disabled = true;
+  draft.textContent = 'Save draft';
+  const namedField = document.createElement('input');
+  namedField.type = 'hidden';
+  namedField.name = 'prepend';
+  form.append(draft, namedField);
+  const values: (FormDataEntryValue | null)[] = [];
+  form.addEventListener('ki-submit', (event: CustomEvent<KiFormSubmission>) => {
+    values.push(event.detail.formData.get('city'));
+  });
+  const city = page.getByRole('textbox', { name: /City/ });
+  await expect.element(city).toBeVisible();
+  (city.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  expect(values).toEqual(['Madrid']);
+
+  // HTML §4.10.22.2 uses the first submit button with this form owner, even outside the form.
+  // https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission
+  const owner = draft.form;
+  if (!owner) throw new Error('The draft submitter is missing a form owner.');
+  const external = draft.cloneNode(true) as HTMLButtonElement;
+  external.setAttribute('form', owner.id);
+  fixture.prepend(external);
+  expect(external.form).toBe(owner);
+  await userEvent.keyboard('{Enter}');
+  expect(values).toEqual(['Madrid']);
+});
+
 it('S3: an invalid form announces errors and focuses the first field', async () => {
   const form = mount('');
   const postal = document.createElement('ki-input');

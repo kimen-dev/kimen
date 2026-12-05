@@ -9,6 +9,7 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { settleFrames } from '../../../browser-tests/visual/fixtures';
 import { defineCustomElement as defineCodeBlock } from '../../../dist/components/ki-code-block.js';
 import { defineCustomElement } from '../../../dist/components/ki-tool-call.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const fixture = document.createElement('main');
 const styles = document.createElement('style');
@@ -539,7 +540,7 @@ it('S18 skips the passive row in tab order and keeps focus as the disclosure com
   expect(host.shadowRoot?.querySelector('details, summary, .chevron')).toBeNull();
   page.getByRole('button', { name: 'Previous' }).element().focus();
   await userEvent.tab();
-  await expect.element(next).toHaveFocus();
+  await expectFocused(next);
   await expectAccessible(fixture);
 
   const output = document.createElement('p');
@@ -566,7 +567,7 @@ it('S18 skips the passive row in tab order and keeps focus as the disclosure com
   output.remove();
   await expect.poll(() => host.shadowRoot?.querySelector('details, summary, .chevron')).toBeNull();
   await userEvent.tab();
-  await expect.element(next).toHaveFocus();
+  await expectFocused(next);
 });
 
 it.each([true, false])(

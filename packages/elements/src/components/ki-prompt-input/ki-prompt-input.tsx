@@ -682,6 +682,7 @@ export class KiPromptInput {
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (isCompositionKey(event) || this.compositionStart) return;
+    // Let the textarea handle repeated newlines while suppressing repeated actions.
     if (event.key === 'Enter' && event.repeat) return;
     const field = this.textarea;
     const key = event.key.toLowerCase();

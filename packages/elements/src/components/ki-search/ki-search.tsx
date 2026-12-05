@@ -15,6 +15,8 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
 import { isServer } from '../../utils/is-server';
 import { scheduleSearchRequest } from './ki-search.request.js';
@@ -435,6 +437,7 @@ export class KiSearch {
     }
     const suggestions = this.suggestions;
     if (event.key === 'Enter') {
+      if (consumeRepeatedEnter(event)) return;
       event.preventDefault();
       this.openFromBar();
       this.runSearch(suggestions[this.activeIndex]?.value ?? this.value);

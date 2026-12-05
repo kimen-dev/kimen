@@ -695,6 +695,28 @@ export const ssrVisibleInitialStates = defineBrowserCommand(
     }),
 );
 
+export const ssrCalendarWeek = defineBrowserCommand(async ({ page }) =>
+  withSsrFixture(page, 'delayed', 'calendar-week', async ({ fixture, errors, release }) => {
+    const grid = fixture.locator('ki-calendar').getByRole('grid');
+    const firstDay = grid.getByRole('gridcell').first();
+    const releaseAction = firstDay.getByRole('button', { name: /Release/u });
+    const readWeek = async () => ({
+      heading: await grid.getByRole('columnheader').first().getAttribute('aria-label'),
+      date: await firstDay.getAttribute('data-date'),
+      releaseInFirstCell: await releaseAction.isVisible(),
+      nextReleaseVisible: await grid.getByRole('button', { name: /Next release/u }).isVisible(),
+    });
+    const before = await readWeek();
+    release();
+    await waitForUpgrade(fixture, ['ki-calendar']);
+    await fixture
+      .locator('ki-calendar[data-visible-range="2026-11-15/2026-11-22"]')
+      .waitFor({ state: 'attached' });
+    await releaseAction.waitFor({ state: 'visible' });
+    return { before, after: await readWeek(), errors };
+  }),
+);
+
 export const ssrDateInvokers = defineBrowserCommand(async ({ page }, name: string) =>
   withSsrFixture(page, 'delayed', name, async ({ fixture, errors, release }) => {
     const targets = () =>

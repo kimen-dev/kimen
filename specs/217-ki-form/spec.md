@@ -34,14 +34,16 @@ Feature: Submit and reset a group of fields
 
   # S2
   Scenario Outline: The keyboard submits the form from the action or a field
-    Given a valid form with <control> focused
+    Given a valid form with <setup>
     When the user presses Enter
-    Then the form submits once
+    Then <outcome>
 
     Examples:
-      | control           |
-      | the Submit action |
-      | the City field    |
+      | setup                                              | outcome                                       |
+      | the built-in Submit action focused                 | the form submits once                         |
+      | the City field focused                             | the form submits once                         |
+      | City focused and a later disabled submit button    | the form submits once with City set to Madrid |
+      | City focused and an earlier disabled submit button | the form stays unsubmitted                    |
 
   # S3
   Scenario: An invalid submission announces errors and focuses the first invalid field

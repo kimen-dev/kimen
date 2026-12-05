@@ -9,6 +9,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineFeatureIcon } from '../../../dist/components/ki-feature-icon.js';
 import { defineCustomElement as defineIcon } from '../../../dist/components/ki-icon.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -157,7 +158,7 @@ it('S5 tabs directly between nearby controls even when the slotted SVG has tabin
 
   await userEvent.keyboard('{Tab}');
 
-  await expect.element(page.getByRole('button', { name: 'Next' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Next' }));
 });
 
 it('S6 exposes the heading and hides the labelled glyph from assistive technology', async () => {

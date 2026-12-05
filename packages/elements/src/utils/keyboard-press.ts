@@ -1,3 +1,4 @@
+import { consumeRepeatedEnter } from './keyboard-intent';
 // A native <button> held down with Space is being pressed: it activates when
 // the key comes up. Chromium and WebKit show that with `:active`; Firefox never
 // matches `:active` on a button held from the keyboard, so a keyboard user
@@ -22,8 +23,11 @@ interface PressEndEvent {
   readonly currentTarget: EventTarget | null;
 }
 
-/** keydown on the inner button: Space starts a press. */
-export function startKeyboardPress(event: PressKeyEvent): void {
+/** Space starts a press on the inner button. A held Enter activates only once. */
+export function startKeyboardPress(
+  event: PressKeyEvent & { repeat: boolean; preventDefault(): void },
+): void {
+  if (consumeRepeatedEnter(event)) return;
   const target = event.currentTarget as PressTarget | null;
   if (event.key !== ' ' || target === null || target.disabled === true) {
     return;

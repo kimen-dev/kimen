@@ -10,7 +10,11 @@ import {
   Prop,
   Watch,
 } from '@stencil/core';
-import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
+import {
+  consumeRepeatedEnter,
+  getVerticalKeyboardIntent,
+  isNavigationIntent,
+} from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
 import { extendTypeahead, typeaheadIndex } from '../../utils/typeahead';
 import { listFormValue } from './ki-list.form';
@@ -205,6 +209,7 @@ export class KiList {
     const intent = getVerticalKeyboardIntent(event.key);
     const index = this.rows.indexOf(row);
     if (intent === 'activate') {
+      if (consumeRepeatedEnter(event)) return;
       event.preventDefault();
       if (!event.repeat && isAvailable(row)) this.toggle(row);
     } else if (isNavigationIntent(intent)) {

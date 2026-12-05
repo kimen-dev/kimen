@@ -11,6 +11,7 @@ import { parkPointer } from './axe';
 import { mediaPreferencePollOptions } from './media-preference';
 import { contrast, deepElements, over, parseColor } from './modes';
 import type { Rgba } from './modes';
+import { expectFocused } from './release-focus';
 
 const browser = commands as unknown as {
   emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
@@ -224,7 +225,7 @@ it.each(cases)(
         expect(document.hasFocus(), 'the test document has keyboard focus').toBe(true);
         expect(document.activeElement, 'Tab starts at the Before button').toBe(before);
         await userEvent.tab();
-        await expect.element(link).toHaveFocus();
+        await expectFocused(link);
         await expect.poll(() => getComputedStyle(panel).outlineStyle).toBe('solid');
         expect(
           paintedContrast(link.element(), getComputedStyle(link.element()).color, scene),
@@ -240,7 +241,7 @@ it.each(cases)(
         ).toBeGreaterThanOrEqual(4.5);
         checkFocus(button, scene);
         await userEvent.tab();
-        await expect.element(after).toHaveFocus();
+        await expectFocused(after);
       }
 
       const { violations } = await axe.run(card, { runOnly: ['color-contrast'] });

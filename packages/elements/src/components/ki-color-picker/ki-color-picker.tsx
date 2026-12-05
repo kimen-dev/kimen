@@ -11,6 +11,8 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { fieldText } from '../../utils/field-message';
 import {
   endKeyboardPress,
@@ -359,7 +361,7 @@ export class KiColorPicker {
           onInput={this.textInput}
           onChange={this.commitText}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.isComposing) {
+            if (event.key === 'Enter' && !event.isComposing && !consumeRepeatedEnter(event)) {
               event.preventDefault();
               this.commitText(event);
             }

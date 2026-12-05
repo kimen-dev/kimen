@@ -79,7 +79,7 @@ The toolbar uses the toolbar surface tokens with the native menu palette for ove
 
 | Web S-ID | Applicability | Native evidence or reason |
 | --- | --- | --- |
-| S1 | Applies | Next validates and advances, then reports the new current step and exposes the previous step as complete. |
+| S1 | Applies | Next validates and advances, then reports the new current step and exposes the previous step as complete. The example with an authored HTML submit button applies on the web. |
 | S2 | Adapted | Platform activation of Back works through the native action. |
 | S3 | Adapted | The named step exposes a heading; navigation moves screen-reader focus to it. Hardware focus belongs to the platform. |
 | S4 | Adapted | Native form validation exposes feedback and focuses the invalid field for screen readers. |

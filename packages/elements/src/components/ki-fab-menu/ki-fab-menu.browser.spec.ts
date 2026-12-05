@@ -12,6 +12,7 @@ import {
 } from '../../../browser-tests/fab-state';
 import { defineCustomElement as defineItem } from '../../../dist/components/ki-fab-menu-item.js';
 import { defineCustomElement as defineMenu } from '../../../dist/components/ki-fab-menu.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -261,7 +262,7 @@ it.each([
   await userEvent.keyboard(key);
 
   await expect.element(create).toBeVisible();
-  await expect.element(page.getByRole('button', { name })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name }));
 });
 
 it.each(['{Enter}', ' '])(

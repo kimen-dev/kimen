@@ -218,6 +218,132 @@ describe('localized entry', () => {
     },
   );
 
+  it.each(['getWeekInfo', 'weekInfo'] as const)(
+    'S11 shares the engine week from %s before and after a failed download',
+    async (api) => {
+      vi.resetModules();
+      const { createWeekStart, prepareWeekData, webFirstWeekday } = await import(
+        './ki-date-picker.week-data.web'
+      );
+      const info = { firstDay: 7 };
+      vi.stubGlobal('Intl', {
+        getCanonicalLocales: Intl.getCanonicalLocales,
+        Locale: class {
+          [api] = api === 'getWeekInfo' ? () => info : info;
+        },
+      });
+      vi.doMock('./ki-date-picker.subdivisions', () => {
+        throw new Error('Subdivision download failed');
+      });
+      const tag = 'en-GB-u-rg-usca';
+      try {
+        const redraw = vi.fn();
+        const week = createWeekStart(redraw);
+        expect(webFirstWeekday(tag)).toBe(0);
+        expect(week(tag)).toBe(0);
+        await expect(prepareWeekData(tag)).resolves.toBe(false);
+        expect(webFirstWeekday(tag)).toBe(0);
+        expect(week(tag)).toBe(0);
+        expect(redraw).not.toHaveBeenCalled();
+      } finally {
+        vi.doUnmock('./ki-date-picker.subdivisions');
+        vi.unstubAllGlobals();
+      }
+    },
+  );
+
+  it.each(['same', 'another'] as const)(
+    'S11 recovers after failure when the %s component resolves a new locale',
+    async (owner) => {
+      vi.resetModules();
+      vi.stubGlobal('Intl', { getCanonicalLocales: Intl.getCanonicalLocales, Locale: undefined });
+      vi.doMock('./ki-date-picker.subdivisions', () => {
+        throw new Error('Subdivision download failed');
+      });
+      try {
+        const { createWeekStart, prepareWeekData } = await import('./ki-date-picker.week-data.web');
+        const tag = 'en-GB-u-rg-usca';
+        const failedUpdate = vi.fn();
+        const failed = createWeekStart(failedUpdate);
+        expect(failed(tag)).toBe(1);
+        await expect(prepareWeekData(tag)).resolves.toBe(false);
+        expect(failed(tag)).toBe(1);
+        expect(failedUpdate).not.toHaveBeenCalled();
+
+        // The rejected primary module remains cached even after connectivity returns.
+        expect(failed(tag)).toBe(1);
+        await vi.dynamicImportSettled();
+        expect(failedUpdate).not.toHaveBeenCalled();
+        expect(failed(tag)).toBe(1);
+
+        const week = owner === 'same' ? failed : createWeekStart(vi.fn());
+        const next = 'en-GB-u-rg-caon';
+        expect(week(next)).toBe(1);
+        await vi.dynamicImportSettled();
+        expect(failedUpdate).toHaveBeenCalledTimes(1);
+        expect(week(next)).toBe(0);
+        expect(failed(tag)).toBe(0);
+      } finally {
+        vi.doUnmock('./ki-date-picker.subdivisions');
+        vi.unstubAllGlobals();
+      }
+    },
+  );
+
+  it('S11 S28 keeps fallback headings after both module URLs fail', async () => {
+    vi.resetModules();
+    vi.stubGlobal('Intl', { getCanonicalLocales: Intl.getCanonicalLocales, Locale: undefined });
+    vi.doMock('./ki-date-picker.subdivisions', () => {
+      throw new Error('Subdivision download failed');
+    });
+    try {
+      const { createWeekStart } = await import('./ki-date-picker.week-data.web');
+      const pickerUpdate = vi.fn();
+      const calendarUpdate = vi.fn();
+      const disconnectedUpdate = vi.fn();
+      const picker = createWeekStart(pickerUpdate);
+      const calendar = createWeekStart(calendarUpdate);
+      const disconnected = createWeekStart(disconnectedUpdate);
+      const tag = 'en-GB-u-rg-usca';
+      expect(picker(tag)).toBe(1);
+      expect(calendar(tag)).toBe(1);
+      expect(disconnected(tag)).toBe(1);
+      await vi.dynamicImportSettled();
+      disconnected.disconnect();
+
+      const failedRetry = vi.fn(() => {
+        throw new Error('Subdivision download still unavailable');
+      });
+      vi.doMock('./ki-date-picker.subdivisions-retry', failedRetry);
+      picker.retry({ isTrusted: false });
+      await vi.dynamicImportSettled();
+      expect(failedRetry).not.toHaveBeenCalled();
+      picker.retry({ isTrusted: true });
+      calendar.retry({ isTrusted: true });
+      await vi.dynamicImportSettled();
+      expect(failedRetry).toHaveBeenCalledTimes(1);
+      expect(pickerUpdate).not.toHaveBeenCalled();
+      vi.doUnmock('./ki-date-picker.subdivisions-retry');
+
+      // A new interaction or a locale change after connectivity returns keeps the fallback.
+      expect(picker(tag)).toBe(1);
+      picker.retry({ isTrusted: true });
+      expect(calendar('en-GB-u-rg-caon')).toBe(1);
+      calendar.retry({ isTrusted: true });
+      await vi.dynamicImportSettled();
+      expect(pickerUpdate).not.toHaveBeenCalled();
+      expect(calendarUpdate).not.toHaveBeenCalled();
+      expect(disconnectedUpdate).not.toHaveBeenCalled();
+      expect(picker(tag)).toBe(1);
+      expect(calendar('en-GB-u-rg-caon')).toBe(1);
+      expect(calendar('en-US')).toBe(0);
+    } finally {
+      vi.doUnmock('./ki-date-picker.subdivisions-retry');
+      vi.doUnmock('./ki-date-picker.subdivisions');
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('rejects ambiguous short years and invalid calendar dates', () => {
     expect(parseEntry('20/11/26', 'single', 'en-GB')).toBeUndefined();
     expect(parseEntry('31/02/2026', 'single', 'en-GB')).toBeUndefined();

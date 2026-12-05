@@ -1,4 +1,6 @@
 import { AttachInternals, Component, Element, h, Listen, Prop, State, Watch } from '@stencil/core';
+
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { normalizeLengthLimit } from '../../utils/field-count';
 import {
   FieldMessage,
@@ -715,7 +717,8 @@ export class KiRichTextEditor {
       event.key === 'Enter' &&
       this.linkField &&
       path.includes(this.linkField) &&
-      !event.isComposing
+      !event.isComposing &&
+      !consumeRepeatedEnter(event)
     ) {
       event.preventDefault();
       this.setLink();

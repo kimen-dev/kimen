@@ -169,7 +169,7 @@ it('S11: hands off focus synchronously after a selected command closes the modal
   await expectFocused(combobox());
   await userEvent.keyboard('{Enter}');
   await expect.poll(() => focusAtDispatch.mock.calls).toEqual([[destination]]);
-  await expect.element(destination).toHaveFocus();
+  await expectFocused(destination);
 });
 
 it('S10: leaves opted-in shortcuts to shadow editors and ignores IME keys', async () => {

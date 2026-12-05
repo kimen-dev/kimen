@@ -7,6 +7,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiButton } from '../dist/components/ki-button.js';
 import { defineCustomElement } from '../dist/components/ki-dialog.js';
 import { expectAccessible, parkPointer, settleEntryMotion } from './axe';
+import { expectFocused } from './release-focus';
 
 const browserCommands = commands as unknown as {
   emulateForcedColors: (value: 'active' | null) => Promise<void>;
@@ -177,7 +178,7 @@ it('S5 names the native modal and puts initial focus on its first field', async 
   await openDialog();
 
   expect(modal().element().matches(':modal')).toBe(true);
-  await expect.element(field()).toHaveFocus();
+  await expectFocused(field());
   await expect.element(dismiss()).toBeVisible();
   await expectAccessible(dialog);
 });
@@ -235,7 +236,7 @@ it.each([
     await activate();
 
     await expect.element(modal()).not.toBeInTheDocument();
-    await expect.element(trigger()).toHaveFocus();
+    await expectFocused(trigger());
     await expect.poll(() => dialog.open).toBe(false);
     await settleEntryMotion();
     expect(listener).toHaveBeenCalledTimes(1);
@@ -245,7 +246,7 @@ it.each([
 it('S9 reaches the header and wraps Tab in both directions', async () => {
   mount('always', 'Save');
   await openDialog();
-  await expect.element(field()).toHaveFocus();
+  await expectFocused(field());
   await expect.element(confirm()).toBeVisible();
   const closeButton = dismiss().element() as HTMLElement;
   const confirmButton = confirm().element() as HTMLElement;
@@ -257,7 +258,7 @@ it('S9 reaches the header and wraps Tab in both directions', async () => {
   await userEvent.tab();
   await expect.poll(() => hasShadowFocus(closeButton)).toBe(true);
   await userEvent.tab({ shift: true });
-  await expect.element(field()).toHaveFocus();
+  await expectFocused(field());
   await userEvent.tab({ shift: true });
   await expect.poll(() => hasShadowFocus(confirmButton)).toBe(true);
 });
@@ -327,7 +328,7 @@ it('S7 S9 visits a focusable shadow host whose inner button is hidden', async ()
     '<span>Details</span><div hidden><button type="button">Unavailable</button></div>';
   dialog.append(host);
   await openDialog();
-  await expect.element(field()).toHaveFocus();
+  await expectFocused(field());
 
   await userEvent.tab();
   expect(document.activeElement).toBe(host);
@@ -372,7 +373,7 @@ it('S7 S9 reaches a visible shadow button inside a hidden focusable host', async
   host.attachShadow({ mode: 'open' }).append(button);
   dialog.append(host);
   await openDialog();
-  await expect.element(field()).toHaveFocus();
+  await expectFocused(field());
 
   await userEvent.tab();
   expect(hasShadowFocus(button)).toBe(true);
@@ -394,7 +395,7 @@ it('S7 S9 reaches an image-map link and wraps in both directions', async () => {
   dialog.append(diagram);
   await diagram.querySelector('img')?.decode();
   await openDialog();
-  await expect.element(field()).toHaveFocus();
+  await expectFocused(field());
 
   const hall = diagram.querySelector('area');
   await userEvent.tab();
@@ -427,7 +428,7 @@ it('S7 S9 Shift+Tab skips an action that loses its slot inside a footer layout',
   close.focus();
   expect(hasShadowFocus(close)).toBe(true);
   await userEvent.tab({ shift: true });
-  await expect.element(field()).toHaveFocus();
+  await expectFocused(field());
 });
 
 it.each(['hidden', 'inert'])(
@@ -480,7 +481,7 @@ it('S12 shows the named modal, header and close focus indicator in forced colors
     await openDialog();
     await expect.element(dismiss()).toBeVisible();
     await expect.element(confirm()).toBeVisible();
-    await expect.element(field()).toHaveFocus();
+    await expectFocused(field());
 
     const closeButton = dismiss().element() as HTMLElement;
     closeButton.tabIndex = 0;

@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as definePopover } from '../../../dist/components/ki-popover.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const fixture = document.createElement('main');
 const style = document.createElement('style');
@@ -72,7 +73,7 @@ it('S4 outside click dismisses and leaves focus on the outside control', async (
   await search.click();
 
   await expect.element(dialog).not.toBeInTheDocument();
-  await expect.element(search).toHaveFocus();
+  await expectFocused(search);
 });
 
 it('S7 Enter from the trigger opens the rich toggletip and focuses its action', async () => {
@@ -81,7 +82,7 @@ it('S7 Enter from the trigger opens the rich toggletip and focuses its action', 
 
   await userEvent.keyboard('{Enter}');
 
-  await expect.element(action).toHaveFocus();
+  await expectFocused(action);
 });
 
 it('S8 Escape closes the panel and restores trigger focus', async () => {
@@ -89,12 +90,12 @@ it('S8 Escape closes the panel and restores trigger focus', async () => {
     '<button type="button" tabindex="0">Learn more</button>',
   );
   await trigger.click();
-  await expect.element(action).toHaveFocus();
+  await expectFocused(action);
 
   await userEvent.keyboard('{Escape}');
 
   await expect.element(dialog).not.toBeInTheDocument();
-  await expect.element(trigger).toHaveFocus();
+  await expectFocused(trigger);
 });
 
 it('S10 exposes a named non-modal dialog with available actions and passes axe', async () => {

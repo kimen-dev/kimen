@@ -210,3 +210,5 @@ await writeFile(
       'Readonly<Record<string, string>>',
     ),
 );
+
+await import('./generate-subdivision-retry.mjs');

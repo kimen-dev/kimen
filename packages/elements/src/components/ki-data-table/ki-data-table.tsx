@@ -15,6 +15,8 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { parseFormatDate } from '../../utils/format-date';
 import { formatLocale } from '../../utils/format-locale';
 import type { KiMenuSelectDetail } from '../ki-menu/ki-menu';
@@ -527,6 +529,7 @@ export class KiDataTable {
       (event.key === 'F2' && control?.localName === 'ki-icon-button')
     ) {
       if (!control && !(event.key === 'Enter' && this.activatable && key !== undefined)) return;
+      if (consumeRepeatedEnter(event)) return;
       event.preventDefault();
       if (event.repeat) return;
       if (control) control.click();

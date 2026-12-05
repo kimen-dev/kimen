@@ -88,12 +88,13 @@ Feature: ki-date-picker selects a date or date range
     Then the first weekday heading has the accessible name <first weekday>
 
     Examples:
-      | week setting                            | first weekday |
-      | en-GB locale and Sunday as its override | "Sunday"      |
-      | en-840 locale                           | "Sunday"      |
-      | en-GB-u-rg-uszzzz locale                | "Sunday"      |
-      | en-US-u-fw-thu-rg-afzzzz locale         | "Thursday"    |
-      | en locale                               | "Sunday"      |
+      | week setting                                              | first weekday |
+      | en-GB locale and Sunday as its override                   | "Sunday"      |
+      | en-840 locale                                             | "Sunday"      |
+      | en-GB-u-rg-uszzzz locale                                  | "Sunday"      |
+      | en-US-u-fw-thu-rg-afzzzz locale                           | "Thursday"    |
+      | en locale                                                 | "Sunday"      |
+      | en-GB-u-rg-usca locale whose week data loads on reopening | "Sunday"      |
 
   # S12
   Scenario: A submitted range is represented as one ISO value
@@ -191,3 +192,17 @@ Feature: ki-date-picker selects a date or date range
     Given a single-month calendar in a forced color palette
     When the user opens the calendar
     Then both arrows use the system disabled color
+
+  # S28
+  Scenario: The picker stays usable after both subdivision requests fail
+    Given a saved date and a fallback week after two failed subdivision downloads
+    When the user reopens the picker on the same page
+    Then the fallback week still orders the grid and its keyboard navigation
+    And the saved date keeps its value and receives focus
+
+  # S29
+  Scenario: A day press commits the date shown before a week redraw
+    Given a person holding a press on a day in the fallback week grid
+    When the subdivision data arrives
+    Then the pressed button keeps the same date through release
+    And the selection reports that date once

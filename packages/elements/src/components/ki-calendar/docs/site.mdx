@@ -10,6 +10,12 @@ Use Gregorian ISO dates. All-day events use a date alone. Timed events accept lo
 
 The calendar starts weeks according to `locale`. Override the start with `first-day-of-week` from 0 for Sunday to 6 for Saturday. Arrow keys move between days. Home and End go to the ends of the week. Page Up and Page Down move by the visible period. The grid has one Tab stop. Enter or F2 enters a day’s event actions. Up and Down move between actions, including the overflow control. Escape returns focus to the day. Event actions show the time and calendar name. Use `continues-label` and `continues-until-label` to localize events that continue to another day.
 
+Locale subdivision data loads on demand. After a failed download, the next
+calendar interaction tries a separate module URL. If both attempts fail,
+the calendar keeps its fallback week until the page reloads. Affected
+WebKit versions cache failed module imports until reload.
+[WebKit bug 319492](https://bugs.webkit.org/show_bug.cgi?id=319492)
+
 Use `ki-range-change` to load a visible interval. It reports inclusive `start` and exclusive `end` dates. `ki-event-activate` reports the selected event ID.
 
 <Demo code={`<ki-calendar date="2026-11-18" view="month" locale="en-GB">

@@ -128,6 +128,39 @@ it.each([
   },
 );
 
+it('S5 S20 S22 selects once while Enter is held and submits on the next press', async () => {
+  const { host, combo, form } = await mount(
+    'name="assignee" value="a"',
+    '<ki-option value="a">Alpha</ki-option><ki-option value="b">Beta</ki-option>',
+  );
+  const save = document.createElement('button');
+  save.textContent = 'Save';
+  form.append(save);
+  const submitted: (FormDataEntryValue | null)[] = [];
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitted.push(new FormData(form).get('assignee'));
+  });
+  const downs: boolean[] = [];
+  host.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') downs.push(event.repeat);
+  });
+
+  await combo.fill('Beta');
+  await userEvent.keyboard('{ArrowDown}');
+  try {
+    await userEvent.keyboard('{Enter>3}');
+    expect(downs).toEqual([false, true, true]);
+    await expect.element(combo).toHaveValue('Beta');
+    await expect.element(combo).toHaveAttribute('aria-expanded', 'false');
+    expect(submitted).toEqual([]);
+  } finally {
+    await userEvent.keyboard('{/Enter}');
+  }
+  await userEvent.keyboard('{Enter}');
+  expect(submitted).toEqual(['b']);
+});
+
 it('S6 preserves the query on the first Escape and clears it on the second', async () => {
   const { host, input, combo } = await mount();
   await combo.fill('An');
@@ -139,6 +172,131 @@ it('S6 preserves the query on the first Escape and clears it on the second', asy
   await userEvent.keyboard('{Escape}');
   await expect.element(combo).toHaveValue('');
 });
+
+it.each([
+  { attributes: '', query: 'Beta', text: 'Beta', values: ['b'], closed: true },
+  { attributes: '', query: ' BeTa ', text: 'Beta', values: ['b'], closed: false },
+  { attributes: '', query: 'Be', text: 'Alpha', values: ['a'], closed: true },
+  { attributes: 'allow-custom', query: ' Gamma ', text: 'Gamma', values: ['Gamma'], closed: true },
+  { attributes: 'allow-custom', query: 'Unavailable', text: 'Alpha', values: ['a'], closed: true },
+  { attributes: 'multiple', query: 'Beta', text: '', values: ['a', 'b'], closed: true },
+])(
+  'S20 resolves "$query" before submitting the form',
+  async ({ attributes, query, text, values, closed }) => {
+    const { form, input, combo } = await mount(
+      `name="assignee" value="a" ${attributes}`,
+      `<ki-option value="a">Alpha</ki-option>
+        <ki-option value="b">Beta</ki-option>
+        <ki-option value="c" disabled>Unavailable</ki-option>`,
+    );
+    const save = document.createElement('button');
+    save.type = 'submit';
+    save.textContent = 'Save';
+    form.append(save);
+    const submissions: { text: string; values: FormDataEntryValue[] }[] = [];
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submissions.push({ text: input.value, values: new FormData(form).getAll('assignee') });
+    });
+
+    await combo.fill(query);
+    await expect.element(combo).toHaveAttribute('aria-expanded', 'true');
+    if (closed) {
+      await userEvent.keyboard('{Escape}');
+      await expect.element(combo).toHaveAttribute('aria-expanded', 'false');
+      expect(input.value).toBe(query);
+    }
+    await userEvent.keyboard('{Enter}');
+
+    expect(submissions).toEqual([{ text, values }]);
+    await expect.element(combo).toHaveValue(text);
+  },
+);
+
+it.each([
+  { filter: 'contains', label: true, suggestions: ['Beta'], text: 'Beta', value: 'b' },
+  {
+    filter: 'none',
+    label: true,
+    suggestions: ['Alpha', 'Earlier', 'Beta'],
+    text: 'Beta',
+    value: 'b',
+  },
+  {
+    filter: 'none',
+    label: false,
+    suggestions: ['Alpha', 'Earlier'],
+    text: 'Earlier',
+    value: 'beta',
+  },
+  { filter: 'starts-with', label: false, suggestions: ['No results'], text: 'Alpha', value: 'a' },
+])(
+  'S20 resolves label/value collisions in $filter results (exact label: $label)',
+  async ({ filter, label, suggestions, text, value }) => {
+    const { form, input, combo } = await mount(
+      `name="assignee" value="a" filter="${filter}"`,
+      '<ki-option value="a">Alpha</ki-option><ki-option value="beta">Earlier</ki-option>' +
+        (label ? '<ki-option value="b">Beta</ki-option>' : ''),
+    );
+    const submitted: [string, FormDataEntryValue | null][] = [];
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submitted.push([input.value, new FormData(form).get('assignee')]);
+    });
+
+    await combo.fill('Beta');
+    await expect.element(page.getByRole('listbox')).toBeVisible();
+    await expect
+      .poll(() =>
+        page
+          .getByRole('option')
+          .all()
+          .map((option) => option.element().textContent.trim()),
+      )
+      .toEqual(suggestions);
+    await userEvent.keyboard('{Enter}');
+
+    expect(submitted).toEqual([[text, value]]);
+    await expect.element(combo).toHaveValue(text);
+  },
+);
+
+it.each([false, true])(
+  'S4 S20 S21 waits for remote results before Enter submits (closed: %s)',
+  async (closed) => {
+    const { form, host, input, combo } = await mount(
+      'name="assignee" value="a" filter="none" loading',
+      '<ki-option value="a">Alpha</ki-option>',
+    );
+    const submissions: [string, FormDataEntryValue | null][] = [];
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submissions.push([input.value, new FormData(form).get('assignee')]);
+    });
+
+    await combo.fill('Beta');
+    await expect.element(page.getByRole('option', { name: 'Loading results' })).toBeVisible();
+    if (closed) {
+      await userEvent.keyboard('{Escape}');
+      await expect.element(combo).toHaveAttribute('aria-expanded', 'false');
+    }
+    await userEvent.keyboard('{Enter}');
+    expect(submissions).toEqual([]);
+    expect(input.value).toBe('Beta');
+    expect(new FormData(form).get('assignee')).toBe('a');
+    await expect.element(combo).toHaveAttribute('aria-expanded', String(!closed));
+
+    host.insertAdjacentHTML('beforeend', '<ki-option value="b">Beta</ki-option>');
+    host.loading = false;
+    await settleFrames(2);
+    expect(submissions).toEqual([]);
+    expect(input.value).toBe('Beta');
+
+    await userEvent.keyboard('{Enter}');
+    expect(submissions).toEqual([['Beta', 'b']]);
+    await expect.element(combo).toHaveValue('Beta');
+  },
+);
 
 it('S6 clears a native edit when input and both Escape presses share one render', async () => {
   const { input, combo } = await mount();

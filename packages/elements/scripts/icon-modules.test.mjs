@@ -21,7 +21,13 @@ test('@spec:069-ki-icon#S10 imports register only the selected names', async (t)
     await readFile(new URL('package.json', elements)),
   );
   const output = join(directory, 'icons');
-  await generateIconModules({ output });
+  const stepperOutput = join(directory, 'stepper.mjs');
+  await generateIconModules({ output, stepperOutput });
+  const { decreaseGlyph, increaseGlyph } = await import(pathToFileURL(stepperOutput));
+  assert.equal(decreaseGlyph, icons.minus);
+  assert.equal(increaseGlyph, icons.plus);
+  assert.equal(getIcon('minus'), undefined);
+  assert.equal(getIcon('plus'), undefined);
 
   // One module per glyph, their shared registry and their one declaration.
   const files = new Set(await readdir(output));

@@ -265,6 +265,22 @@ it.each([
   expect(sent).not.toHaveBeenCalled();
 });
 
+it.each([
+  ['enter', '{Shift>}{Enter>3/}{/Shift}'],
+  ['mod-enter', '{Enter>3/}'],
+  ['mod-enter', '{Shift>}{Enter>3/}{/Shift}'],
+])('S9 %s inserts every newline while %s is held', async (mode, keys) => {
+  const host = await mount(`submit-on="${mode}" value="Hello"`);
+  const sent = requests(host);
+  const control = textbox(host);
+  control.focus();
+  control.setSelectionRange(5, 5);
+  await userEvent.keyboard(keys);
+  expect(control.value).toBe('Hello\n\n\n');
+  expect(host.value).toBe('Hello\n\n\n');
+  expect(sent).not.toHaveBeenCalled();
+});
+
 it.each(['Control', 'Meta'])('S10 %s+Enter sends in modifier mode', async (modifier) => {
   const host = await mount('submit-on="mod-enter" value="Hello"');
   const sent = requests(host);

@@ -8,6 +8,7 @@ import { contrast, parseColor } from '../../../browser-tests/modes';
 import { defineCustomElement as defineSegment } from '../../../dist/components/ki-segment.js';
 import { defineCustomElement as defineGroup } from '../../../dist/components/ki-segmented-control.js';
 import { defineCustomElement as defineTooltip } from '../../../dist/components/ki-tooltip.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const media = commands as unknown as {
   ariaSnapshotByRole: (role: 'radiogroup', name: string) => Promise<string>;
@@ -143,7 +144,7 @@ it('S3 tabs in on the selection and out in one more step', async () => {
   await userEvent.keyboard('{Tab}');
   await expect.poll(() => radio('Week').element().matches(':focus')).toBe(true);
   await userEvent.keyboard('{Tab}');
-  await expect.element(page.getByRole('textbox', { name: 'After' })).toHaveFocus();
+  await expectFocused(page.getByRole('textbox', { name: 'After' }));
   expect(changes).not.toHaveBeenCalled();
 });
 

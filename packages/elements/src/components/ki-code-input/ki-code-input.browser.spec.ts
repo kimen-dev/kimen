@@ -6,6 +6,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-code-input.js';
 import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 type CodeInputElement = HTMLElement & { value: string };
 
@@ -263,7 +264,7 @@ it('S5: exposes one required textbox with a name and delivery help', async () =>
     cellsOf(element).every((cell) => cell.parentElement?.getAttribute('aria-hidden') === 'true'),
   ).toBe(true);
   await userEvent.keyboard('{Tab}');
-  await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'After' }));
   await expectAccessible(fixture);
 });
 
@@ -303,6 +304,10 @@ it('S7: submits a single named value and keeps completion separate from submissi
   submit.textContent = 'Verify';
   submit.type = 'submit';
   form.append(submit);
+  form.insertAdjacentHTML(
+    'beforeend',
+    '<input type="hidden" name="elements"><input type="hidden" name="requestSubmit">',
+  );
   const submittedCodes: FormDataEntryValue[][] = [];
   form.addEventListener('submit', (event) => {
     event.preventDefault();

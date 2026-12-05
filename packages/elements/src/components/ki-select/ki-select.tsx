@@ -1,3 +1,4 @@
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import {
   AttrDeserialize,
   AttachInternals,
@@ -492,6 +493,7 @@ export class KiSelect {
       return;
     }
 
+    if (consumeRepeatedEnter(event)) return;
     const intent = keyIntent(event.key, this.navigating);
     if (!intent) {
       return;

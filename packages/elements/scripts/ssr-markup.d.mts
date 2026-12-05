@@ -6,3 +6,4 @@ export const card: string;
 export const routeComponents: readonly string[];
 export const referenceRoute: string;
 export const fixtures: Readonly<Record<'button' | 'mixed' | 'dialog', string>>;
+export const subdivisionWeek: string;

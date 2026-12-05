@@ -9,6 +9,7 @@ import { alphaOf } from '../../../browser-tests/contracts';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineCard } from '../../../dist/components/ki-card.js';
 import { defineCustomElement } from '../../../dist/components/ki-empty-state.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const browser = commands as unknown as {
   emulateReducedMotion: (value: 'reduce' | 'no-preference') => Promise<void>;
@@ -134,7 +135,7 @@ it.each(['{Enter}', ' '])(
 
     search.focus();
     await userEvent.keyboard('{Tab}');
-    await expect.element(action).toHaveFocus();
+    await expectFocused(action);
     await userEvent.keyboard(key);
 
     expect(activated.count).toBe(1);

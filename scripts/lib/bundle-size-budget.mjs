@@ -1001,6 +1001,59 @@ const SSR_NATIVE_CONTROL_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 335 },
 };
 
+// Merging the control-state changes and completing the form and calendar fixes
+// moves the MCP Apps document to 2_015_273 / 488_987 / 366_124 B and startup
+// to 4_457_909 / 1_062_013 / 766_950 B (raw / gzip / Brotli). The form subset
+// is 387_378 B raw and 88_139 B gzip. The ten-component page measures
+// 50_232 B with tag sheets and 62_090 B with the full sheet. Each delta
+// adds 64 B above the bundled-zlib measurement for an exceeded cap.
+const SHARED_FORM_AND_WEEK_MERGE_DELTAS = {
+  mcpApps: { raw: 343, gzip: 182, brotli: 445 },
+  mcpAppsForm: { raw: 397, gzip: 152 },
+  mcpServer: { raw: 344, gzip: 309, brotli: 532 },
+  pages: { tenComponents: 69 },
+  fullSheetPages: { tenComponents: 70 },
+};
+
+// The self-contained MCP document embeds the subdivision module. With
+// bundled zlib, MCP startup measures 767_267 B Brotli. Allow 64 B above it.
+const SUBDIVISION_MODULE_SHARED_DELTAS = {
+  mcpServer: { brotli: 317 },
+};
+
+// After the Combobox and Calendar fixes, MCP startup measures 767_615 B
+// Brotli with bundled zlib. Allow 64 B above that measurement.
+const WEB_CALENDAR_AND_COMBOBOX_SHARED_DELTAS = {
+  mcpServer: { brotli: 348 },
+};
+
+// After sharing the Enter guard and preserving Calendar activation, bundled
+// zlib measures 489_532 B gzip and 366_492 B Brotli for MCP Apps, 73_973 B
+// Brotli for its form profile, and 1_062_542 B gzip for MCP startup.
+// Allow 64 B above each exceeded measurement.
+const ENTER_AND_CALENDAR_ACTIVATION_SHARED_DELTAS = {
+  mcpApps: { gzip: 545, brotli: 238 },
+  mcpAppsForm: { brotli: 151 },
+  mcpServer: { gzip: 434 },
+};
+
+// With shared grid press handling, bundled zlib measures 489_704 B gzip
+// and 366_724 B Brotli for MCP Apps, and 1_062_716 B gzip for MCP startup.
+// Allow 64 B above each exceeded measurement.
+const GRID_ACTIVATION_SHARED_DELTAS = {
+  mcpApps: { gzip: 172, brotli: 232 },
+  mcpServer: { gzip: 174 },
+};
+
+// The merged train measures 2,038,684 B for MCP Apps, 4,481,917 B for
+// MCP startup and 23,355 B Brotli for the button page with tag sheets.
+// Leave 64 B above each overrun.
+const MIN_WEB_TRAIN_SHARED_DELTAS = {
+  mcpApps: { raw: 200 },
+  mcpServer: { raw: 201 },
+  pages: { button: 95 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1100,6 +1153,12 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     REGISTERED_CHART_MERGE_SHARED_DELTAS,
     SSR_FIRST_PAINT_STYLE_SHARED_DELTAS,
     SSR_NATIVE_CONTROL_SHARED_DELTAS,
+    SHARED_FORM_AND_WEEK_MERGE_DELTAS,
+    SUBDIVISION_MODULE_SHARED_DELTAS,
+    WEB_CALENDAR_AND_COMBOBOX_SHARED_DELTAS,
+    ENTER_AND_CALENDAR_ACTIVATION_SHARED_DELTAS,
+    GRID_ACTIVATION_SHARED_DELTAS,
+    MIN_WEB_TRAIN_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
