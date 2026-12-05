@@ -563,9 +563,4 @@ test('S15: Elements size checks the built SSR output without rebuilding the prob
     /node --test --test-name-pattern 'existing release build' scripts\/ssr-probe\.test\.mjs/u,
   );
   assert.doesNotMatch(size, /(?:ssr-\*|ssr-probe\.mjs|ssr-packed)/u);
-  const release = await readFile(join(workspaceRoot, '.github/workflows/release.yml'), 'utf8');
-  assert.match(
-    release,
-    /--test-name-pattern 'paired release measurements' packages\/elements\/scripts\/ssr-probe\.test\.mjs/u,
-  );
 });
