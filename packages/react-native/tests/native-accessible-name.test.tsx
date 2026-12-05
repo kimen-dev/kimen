@@ -399,6 +399,7 @@ it.each([
     await fireEvent.press(row);
     expect(within(field()).getByText('Private', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(field().props.accessibilityValue).toEqual({ text: expected });
+    if (expected === undefined) expect(within(field()).queryByText('Private')).toBeNull();
   },
 );
 

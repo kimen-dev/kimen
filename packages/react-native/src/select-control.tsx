@@ -208,6 +208,8 @@ export function SelectControl({
         }}
       >
         <Text
+          accessibilityElementsHidden={selected?.hideCaption}
+          importantForAccessibility={selected?.hideCaption ? 'no-hide-descendants' : undefined}
           style={{
             flexShrink: 1,
             fontFamily: tokens['ki-typography-family-base'],
