@@ -493,8 +493,15 @@ async function pasteText(fixture: HTMLElement, target: HTMLTextAreaElement, valu
 
     target.focus();
     target.setSelectionRange(selectionStart, selectionEnd);
-    const events: ClipboardEvent[] = [];
-    target.addEventListener('paste', (event) => events.push(event), { once: true });
+    const pastes: { trusted: boolean; text: string | undefined }[] = [];
+    target.addEventListener(
+      'paste',
+      (event) => {
+        // The native data store is readable only during event dispatch.
+        pastes.push({ trusted: event.isTrusted, text: event.clipboardData?.getData('text/plain') });
+      },
+      { once: true },
+    );
     if (clipboardPermission) {
       // Chromium grants its paste command the test context's clipboard
       // permission directly. Keyboard shortcuts can use the host clipboard.
@@ -502,8 +509,7 @@ async function pasteText(fixture: HTMLElement, target: HTMLTextAreaElement, valu
     } else {
       await userEvent.paste();
     }
-    expect(events[0]?.isTrusted).toBe(true);
-    expect(events[0]?.clipboardData?.getData('text/plain')).toBe(value);
+    expect(pastes).toEqual([{ trusted: true, text: value }]);
   } finally {
     source.remove();
   }
