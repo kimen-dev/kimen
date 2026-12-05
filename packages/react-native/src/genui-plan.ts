@@ -173,15 +173,22 @@ export function nativeSpecGuard(
     readonly icons?: readonly string[];
     readonly registry: GenUiRegistry;
   },
-): (spec: UiSpec) => RenderDiagnostic[] {
+): (spec: UiSpec, path?: string) => RenderDiagnostic[] {
   const catalog = options?.catalog ?? catalogStructure;
   const guard = nativeNodeGuard(catalog, options?.registry ?? {}, new Set(options?.icons));
-  return (spec) => {
+  return (spec, path = 'root') => {
     if (catalog !== catalogStructure) {
-      const canonical = validatePlainData(spec, { ...options, catalog: catalogStructure });
+      const canonical = validatePlainData(
+        spec,
+        { ...options, catalog: catalogStructure },
+        undefined,
+        {
+          rootPath: path,
+        },
+      );
       if (!canonical.ok) return canonical.issues.map(toDiagnostic);
     }
-    return guardTree(spec.root, 'root', guard);
+    return guardTree(spec.root, path, guard);
   };
 }
 

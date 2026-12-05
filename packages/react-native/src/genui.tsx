@@ -171,7 +171,7 @@ export function createGenUiStream(
       publish();
     },
     (spec, path) => {
-      const diagnostics = guard(spec);
+      const diagnostics = guard(spec, path);
       if (diagnostics.length > 0) return diagnostics;
       for (const { groups } of surfaces) {
         const missing = nativeThemeDiagnostics(spec.root, path, registry, groups);
