@@ -31,15 +31,18 @@ export function formatTimelineDate(
   timestamp: number,
   now: number | undefined,
   locale?: string,
+  relative: (amount: number, unit: 'minute' | 'hour') => string | undefined = (amount, unit) =>
+    new Intl.RelativeTimeFormat(locale).format(amount, unit),
 ): string {
   // An absent comparison time always places the reading outside the relative window.
   const age = (now ?? -Infinity) - timestamp;
   const dateOnly = value.length === 10;
   if (!dateOnly && age >= 0 && age < DAY) {
-    const formatter = new Intl.RelativeTimeFormat(locale);
-    return age < HOUR
-      ? formatter.format(-Math.floor(age / MINUTE), 'minute')
-      : formatter.format(-Math.floor(age / HOUR), 'hour');
+    const text =
+      age < HOUR
+        ? relative(-Math.floor(age / MINUTE), 'minute')
+        : relative(-Math.floor(age / HOUR), 'hour');
+    if (text !== undefined) return text;
   }
   return new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',

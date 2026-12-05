@@ -1,3 +1,4 @@
+import { formatRelative } from '#kimen-shared/format-relative';
 import { parseFormatDate } from '#kimen-shared/format-date';
 import { describeRelativeTime } from '#kimen-shared/ki-relative-time-timing';
 import { useCallback, useMemo } from 'react';
@@ -25,8 +26,7 @@ export function KiRelativeTime(props: KiRelativeTimeProps): ReactElement | null 
         : describeRelativeTime(timestamp - now, threshold).nextDelay,
     [timestamp, threshold],
   );
-  const canFormatRelative = typeof Intl.RelativeTimeFormat === 'function';
-  const now = useForegroundClock(sync && canFormatRelative && timestamp !== undefined, nextDelay);
+  const now = useForegroundClock(sync && timestamp !== undefined, nextDelay);
   if (!parsed || timestamp === undefined) return null;
 
   let absolute: string;
@@ -40,16 +40,10 @@ export function KiRelativeTime(props: KiRelativeTimeProps): ReactElement | null 
     return null;
   }
   const { value, unit } = describeRelativeTime(timestamp - (sync ? now : snapshot.now), threshold);
-  let text = absolute;
-  if (canFormatRelative && value !== undefined && unit !== undefined) {
-    try {
-      text = new Intl.RelativeTimeFormat(undefined, {
-        numeric: numeric === 'always' ? 'always' : 'auto',
-      }).format(value, unit);
-    } catch {
-      // The absolute date remains readable when the device lacks relative formatting.
-    }
-  }
+  const text =
+    value === undefined || unit === undefined
+      ? absolute
+      : (formatRelative(value, unit, numeric) ?? absolute);
   return (
     <Text accessibilityLabel={absolute} style={{ direction, writingDirection: direction }}>
       {text}

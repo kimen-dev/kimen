@@ -1,3 +1,4 @@
+import { formatTimelineRelative } from '#kimen-shared/format-relative';
 import {
   formatTimelineDate,
   nextTimelineRefresh,
@@ -30,7 +31,7 @@ import { GroupedControl } from './grouped-control.js';
 import { KiIcon } from './ki-icon.js';
 import { nativeContent } from './native-content.js';
 import { useComponentTheme } from './theme-context.js';
-import { TimelineContext } from './timeline-context.js';
+import { registerTimelineItemType, TimelineContext } from './timeline-context.js';
 import type { TimelineItemInstance } from './timeline-context.js';
 
 export type { KiTimelineItemProps } from './generated/ki-timeline-item.js';
@@ -41,10 +42,9 @@ function readableTime(
   now: number | undefined,
 ): string | undefined {
   try {
-    return formatTimelineDate(datetime, timestamp, now);
+    return formatTimelineDate(datetime, timestamp, now, undefined, formatTimelineRelative);
   } catch {
-    // Retry once without relative formatting. A rejected absolute label is empty.
-    return now === undefined ? undefined : readableTime(datetime, timestamp, undefined);
+    return undefined;
   }
 }
 
@@ -192,12 +192,9 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
       timestamp === undefined ? undefined : nextTimelineRefresh(datetime ?? '', timestamp, now),
     [datetime, timestamp],
   );
-  const relative = typeof Intl.RelativeTimeFormat === 'function';
-  const now = useForegroundClock(relative && timestamp !== undefined, nextDelay);
+  const now = useForegroundClock(timestamp !== undefined, nextDelay);
   const timeLabel =
-    datetime && timestamp !== undefined
-      ? readableTime(datetime, timestamp, relative ? now : undefined)
-      : undefined;
+    datetime && timestamp !== undefined ? readableTime(datetime, timestamp, now) : undefined;
   const toneFill = tone === 'neutral' ? undefined : tokens[`ki-timeline-dot-${tone}-bg`];
   const fill = toneFill ?? tokens['ki-timeline-dot-bg'];
   const toneInk = tone === 'neutral' ? undefined : tokens[`ki-timeline-dot-${tone}-fg`];
@@ -324,3 +321,5 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
     </View>
   );
 }
+
+registerTimelineItemType(KiTimelineItem);

@@ -1,3 +1,4 @@
+import { formatNumberWithFallback } from '#kimen-shared/ki-format-number-fallback';
 import { numberFormatOptions } from '#kimen-shared/ki-format-number-options';
 import type { ReactElement } from 'react';
 import { Text } from 'react-native';
@@ -15,15 +16,10 @@ export function KiFormatNumber(props: KiFormatNumberProps): ReactElement | null 
   const { value } = resolved;
   if (value === undefined || !Number.isFinite(value)) return null;
 
-  try {
-    // The device formatter may accept compact notation and produce a grouped number.
-    const text = new Intl.NumberFormat(undefined, numberFormatOptions(resolved)).format(value);
-    return (
-      <Text style={{ direction, writingDirection: direction, fontVariant: ['tabular-nums'] }}>
-        {text}
-      </Text>
-    );
-  } catch {
-    return null;
-  }
+  const text = formatNumberWithFallback(value, numberFormatOptions(resolved));
+  return text === undefined ? null : (
+    <Text style={{ direction, writingDirection: direction, fontVariant: ['tabular-nums'] }}>
+      {text}
+    </Text>
+  );
 }
