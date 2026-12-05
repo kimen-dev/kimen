@@ -1639,11 +1639,14 @@ describe('ki-select in a real browser', () => {
   });
 
   it('S8 restores the active option when a change listener reopens the list in the same task', async () => {
-    const el = await mountSelect('value="es"');
+    const { el, form } = await mountForm('value="es"');
     const button = trigger(el);
+    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    const beforeReopen: [boolean | undefined, FormDataEntryValue | null][] = [];
     el.addEventListener(
       'change',
       () => {
+        beforeReopen.push([listbox?.matches(':popover-open'), new FormData(form).get('country')]);
         button.click();
       },
       { once: true },
@@ -1655,7 +1658,9 @@ describe('ki-select in a real browser', () => {
     await expect.element(button).toHaveAttribute('aria-activedescendant', next.id);
     await userEvent.keyboard('{Enter}');
 
+    expect(beforeReopen).toEqual([[false, 'fr']]);
     await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+    expect(listbox?.matches(':popover-open')).toBe(true);
     expect(button.getAttribute('aria-activedescendant')).toBe(next.id);
     expect(next.getAttribute('data-highlighted')).toBe('true');
     expect(el.value).toBe('fr');

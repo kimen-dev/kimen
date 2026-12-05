@@ -597,10 +597,9 @@ export class KiSelect {
     const liveIndex = this.roster.findIndex(({ identity }) => identity === target);
     const option = committableOption(this.roster, liveIndex);
     if (option) {
-      if (this.selectedIndex !== liveIndex) {
-        // Hiding the popup or restoring focus can run application handlers.
-        // Publish the clicked choice before either operation leaves the row.
-        this.open = false;
+      const changed = this.selectedIndex !== liveIndex;
+      if (changed) {
+        // Commit the choice before hiding can restore focus.
         this.triggerElement?.setAttribute('aria-expanded', 'false');
         this.triggerElement?.removeAttribute('aria-activedescendant');
         this.selection = { identity: option.identity };
@@ -608,10 +607,12 @@ export class KiSelect {
         this.projectValue(option.value);
         this.userInvalid = false;
         this.syncValidity();
+      }
+      this.close();
+      if (changed) {
         this.host.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
         this.host.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
       }
-      this.close();
     }
     // Keep keyboard interaction on the trigger, including after a disabled row click.
     this.triggerElement?.focus();
