@@ -596,6 +596,41 @@ test('[S10] the 0.0.0 root metadata overlay cannot authorize a removal', async (
   assert.match(result.reasons.join('\n'), /at least one prior minor/u);
 });
 
+test('standalone packed consumers prepare Chromium in the selected empty cache', async (t) => {
+  const { scripts } = JSON.parse(await readFile(packageJsonPath, 'utf8'));
+  const directory = await mkdtemp(join(tmpdir(), 'kimen-consumer-browser-cache-'));
+  t.after(() => rm(directory, { force: true, recursive: true }));
+  const browsers = join(directory, 'browsers');
+  await mkdir(browsers);
+  await writeFile(
+    join(directory, 'pnpm'),
+    `#!/bin/sh
+test "$*" = '--filter @kimen/elements exec playwright install chromium' || exit 99
+touch "$PLAYWRIGHT_BROWSERS_PATH/chromium-installed"
+`,
+    { mode: 0o755 },
+  );
+  await writeFile(
+    join(directory, 'node'),
+    `#!/bin/sh
+case "$1" in
+  --test) exit 0 ;;
+  *) test -f "$PLAYWRIGHT_BROWSERS_PATH/chromium-installed" || { echo 'empty browser cache' >&2; exit 92; } ;;
+esac
+`,
+    { mode: 0o755 },
+  );
+  const result = spawnSync('bash', ['-c', scripts['test:consumer-contract:isolated']], {
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      PATH: `${directory}:${process.env.PATH}`,
+      PLAYWRIGHT_BROWSERS_PATH: browsers,
+    },
+  });
+  assert.equal(result.status, 0, result.stderr);
+});
+
 test('[S10] public API stays in fast quality while packed consumers stay release-scoped', async () => {
   const packageJson = JSON.parse(await readFile(packageJsonPath, 'utf8'));
   const coreGates = await readFile(coreGatesPath, 'utf8');
@@ -608,7 +643,7 @@ test('[S10] public API stays in fast quality while packed consumers stay release
   );
   assert.equal(
     packageJson.scripts['test:consumer-contract:isolated'],
-    'node --test scripts/tests/consumer-contract.test.mjs && node scripts/gates/run-consumer-browser-fixtures.mjs && node scripts/tests/consumer-contract-real-smoke.mjs',
+    'node --test scripts/tests/consumer-contract.test.mjs && pnpm --filter @kimen/elements exec playwright install chromium && node scripts/gates/run-consumer-browser-fixtures.mjs && node scripts/tests/consumer-contract-real-smoke.mjs',
   );
   assert.equal(
     packageJson.scripts['check:packed-manifest'],
