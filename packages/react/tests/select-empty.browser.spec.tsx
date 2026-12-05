@@ -9,10 +9,12 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- share the Select contract cases with Elements
 import {
   pendingReleaseCase,
   updateChoices,
 } from '../../elements/browser-tests/fixtures/select-value-cases.js';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- share the native form oracle across delivery tests
 import {
   selectFormSnapshot,
   type ValidatingSelect,
