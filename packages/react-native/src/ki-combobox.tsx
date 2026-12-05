@@ -317,7 +317,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
             {options.loading ? options.loadingLabel : options.emptyLabel}
           </Text>
         )}
-        {choices.map((choice) => {
+        {choices.map((choice, index) => {
           const caption = choice.caption ?? choice.label;
           const [start, end] = (caption === choice.label
             ? choice.match
@@ -325,7 +325,13 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
           return (
             <ChoiceRow
               key={choice.id}
-              label={choice.id === 'custom' ? choice.label : choice.name}
+              label={
+                choice.hideCaption
+                  ? `${options.label} ${String(index + 1)}`
+                  : choice.id === 'custom'
+                    ? choice.label
+                    : choice.name
+              }
               hideCaption={choice.hideCaption}
               description={choice.description}
               leading={choice.leading}

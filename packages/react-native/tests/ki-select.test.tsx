@@ -4,6 +4,7 @@
 
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, within } from '@testing-library/react-native';
+import { computeAriaValue } from '@testing-library/react-native/dist/helpers/accessibility';
 import { I18nManager, Text } from 'react-native';
 import { KiOption } from '@kimen/react-native/ki-option';
 import { KiSelect } from '@kimen/react-native/ki-select';
@@ -47,6 +48,25 @@ it('S8 S12 S27 uses the value for display and typeahead when a caption renders n
   const trigger = screen.getByRole('combobox');
   await layout(trigger);
   expect(within(trigger).getByText('company-001')).toBeOnTheScreen();
+});
+
+it('S8 keeps a hidden-caption choice actionable without speaking the caption', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiSelect label="Company" onChange={change}>
+      <KiOption value="company-001">
+        <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          Internal name
+        </Text>
+      </KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  const trigger = () => screen.getByRole('combobox', { name: 'Company' });
+  await fireEvent.press(trigger());
+  await fireEvent.press(screen.getByRole('option', { name: 'Company 1' }));
+  expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
+  expect(computeAriaValue(trigger()).text).toBeUndefined();
 });
 
 it('S1 S8 S11 S12 keeps the legacy empty value for an authored custom caption without a value', async () => {

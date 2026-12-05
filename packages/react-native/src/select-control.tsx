@@ -310,7 +310,9 @@ export function SelectControl({
       >
         {roster.map((choice, index) => {
           const presentation: OptionContext = {
-            label: choice.accessibleLabel,
+            label: choice.hideCaption
+              ? `${options.label} ${String(index + 1)}`
+              : choice.accessibleLabel,
             children: choice.content ?? choice.label,
             hideCaption: choice.hideCaption,
             captionFallback: choice.captionFallback,

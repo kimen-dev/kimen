@@ -314,6 +314,23 @@ it('S7 S9 keeps replacement characters literal in a chip removal name', async ()
   expect(change.mock.calls).toEqual([[{ value: [] }]]);
 });
 
+it('S8 names a hidden-caption result without speaking the caption', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiCombobox label="Company" onChange={change}>
+      <KiOption value="company-001">
+        <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          Internal name
+        </Text>
+      </KiOption>
+    </KiCombobox>,
+    { groups },
+  );
+  await fireEvent(screen.getByRole('combobox'), 'focus');
+  await fireEvent.press(screen.getByRole('option', { name: 'Company 1' }));
+  expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
+});
+
 it('S2 S8 preserves a custom result with an explicit spoken label', async () => {
   const change = jest.fn();
   function CompanyCaption() {
