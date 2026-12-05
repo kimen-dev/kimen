@@ -3,11 +3,7 @@ import '#kimen-glyph/chevron-left';
 import '#kimen-glyph/chevron-right';
 
 import { generatedListItemHref, listItemHasConflict } from '#kimen-shared/list-item-policy';
-import {
-  listItemLabel,
-  listItemOptionValue,
-  normalizeListItemText,
-} from '#kimen-shared/list-item-text';
+import { listItemLabel, normalizeListItemText } from '#kimen-shared/list-item-text';
 import {
   cloneElement,
   isValidElement,
@@ -31,6 +27,7 @@ import {
   hasAuthoredName,
   isAuthoredControl,
 } from './authored-interaction.js';
+import { resolveAuthoredValue } from './authored-value.js';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
@@ -51,13 +48,14 @@ function hasTextOrContent(content: ReactNode): boolean {
   return overlayTextRuns(content).some((entry) => typeof entry !== 'string' || entry.trim() !== '');
 }
 
-function rowText(content: ReactNode): string {
+function rowText(content: ReactNode, authoredValue = false): string {
   return readAccessibleContent(content, {
     textOnly: true,
+    authoredValue,
     exclude: (node) => {
       const { props } = node;
       if (isAuthoredControl(node)) return true;
-      if (props.importantForAccessibility === 'no') return false;
+      if (!authoredValue && props.importantForAccessibility === 'no') return false;
       const role = props.role ?? props.accessibilityRole;
       return (
         hasAuthoredName(props) || (role !== undefined && role !== 'none' && role !== 'presentation')
@@ -133,10 +131,20 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     isValidElement<KiLinkProps>(children) &&
     children.type === KiLink &&
     children.props.href !== undefined;
-  const primary = normalizeListItemText(rowText(authored ? children.props.children : children));
+  const caption = authored ? children.props.children : children;
+  const primary = normalizeListItemText(rowText(caption));
   const detail = normalizeListItemText(rowText(secondary));
   const label = listItemLabel(primary, detail);
-  const rowValue = listItemOptionValue(value, primary);
+  const rowValue =
+    value ??
+    (group
+      ? resolveAuthoredValue(
+          undefined,
+          normalizeListItemText(rowText(caption, true)),
+          normalizeListItemText(rowText(secondary, true)),
+        )
+      : undefined);
+  const unavailable = disabled || (option && rowValue === undefined);
   const endControls = countAuthoredControls(end);
   const controlCount =
     (authored && !option ? 0 : countAuthoredControls(children)) +
@@ -150,8 +158,15 @@ export function KiListItem(props: KiListItemProps): ReactElement {
 
   useLayoutEffect(() => {
     if (index !== undefined)
-      register?.({ id, index, label, value: rowValue, disabled, authoredSelected: selected });
-  }, [register, id, index, label, rowValue, disabled, selected]);
+      register?.({
+        id,
+        index,
+        label,
+        value: rowValue,
+        disabled: unavailable,
+        authoredSelected: selected,
+      });
+  }, [register, id, index, label, rowValue, unavailable, selected]);
 
   useLayoutEffect(
     () => () => {
@@ -172,7 +187,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   }, [option, authored, href, controlCount, endControls]);
 
   function activate(): void {
-    if (disabled) return;
+    if (unavailable) return;
     if (option) group?.activate(id);
     else if (destination) navigateNative(destination, route);
   }
@@ -182,7 +197,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const multiLine = hasTextOrContent(secondary);
   const primarySize = tokens[`ki-list-item-${step}primary-font-size`];
   const markSize = tokens['ki-list-item-indicator-size'].em * primarySize;
-  const active = pressed && !disabled;
+  const active = pressed && !unavailable;
   const shape =
     option || link ? tokens['ki-list-item-interactive-radius'] : tokens['ki-list-item-radius'];
   const touch = tokens['ki-layout-touch-target'];
@@ -322,7 +337,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
           }}
         />
       )}
-      {focused && !disabled && <ContentFocus radius={shape} />}
+      {focused && !unavailable && <ContentFocus radius={shape} />}
     </>
   );
 
@@ -330,7 +345,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const role = option ? (mode === 'single' ? 'radio' : 'checkbox') : 'link';
   const semantics = {
     accessibilityLabel: resolveAccessibleName({ text: label, value }),
-    accessibilityState: { disabled, checked: option ? checked : undefined },
+    accessibilityState: { disabled: unavailable, checked: option ? checked : undefined },
     accessibilityHint: primary && detail ? detail : undefined,
     importantForAccessibility: 'yes' as const,
   };
@@ -360,7 +375,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
       </View>
     );
 
-  const semanticTarget = disabled ? (
+  const semanticTarget = unavailable ? (
     <View
       {...semantics}
       accessible={!android}
@@ -394,7 +409,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
       accessible={false}
       focusable={false}
       importantForAccessibility="no"
-      disabled={disabled}
+      disabled={unavailable}
       style={rowStyle}
       {...pressHandlers}
     >

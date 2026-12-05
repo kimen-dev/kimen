@@ -292,7 +292,7 @@ behind the default-off imperative-focus flag.
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Adapted | The link routes through the provider or Linking. |
-| S2 | Adapted | An activated single option replaces the prior choice. Unkeyed arrays follow React's positional reconciliation. Give rows stable keys when inserting, removing, or reordering them. |
+| S2 | Adapted | An activated single option replaces the prior choice. An omitted value uses the authored row text, including text hidden from assistive technology. The spoken name omits hidden text. Unkeyed arrays follow React's positional reconciliation. Give rows stable keys when inserting, removing, or reordering them. |
 | S3 | Adapted | A conflicting row warns in development. A generated destination and an authored control retain independent native activation. |
 | S4 | Applies | Disabled options cannot activate. |
 | S5 | Adapted | Each enabled option has a platform focus stop in source order. |

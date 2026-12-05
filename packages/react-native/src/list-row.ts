@@ -4,7 +4,7 @@ export interface ListRow {
   readonly id: string;
   readonly index: number;
   readonly label: string;
-  readonly value: string;
+  readonly value: string | undefined;
   readonly disabled: boolean;
   readonly authoredSelected: boolean;
 }

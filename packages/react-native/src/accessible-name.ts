@@ -3,13 +3,14 @@ import type { ReactElement, ReactNode } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import type { ViewProps } from 'react-native';
 
-import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
+import { isAccessibilitySubtreeHidden, isDisplayHidden } from './accessibility-visibility.js';
 import { overlayTextRuns } from './overlay-text.js';
 
 interface NameOptions {
   readonly exclude?: (node: ReactElement<ViewProps>) => boolean;
   readonly iconName?: (node: ReactElement<ViewProps>) => string | undefined;
   readonly textOnly?: boolean;
+  readonly authoredValue?: boolean;
 }
 
 /** Read native caption primitives and leave opaque labels to the native host. */
@@ -21,15 +22,19 @@ export function readAccessibleContent(children: ReactNode, options?: NameOptions
         const { node } = run;
         if (!isValidElement<ViewProps>(node)) return '';
         const { type, props } = node;
-        if (isAccessibilitySubtreeHidden(props) || options?.exclude?.(node)) return '';
+        const hidden = options?.authoredValue
+          ? isDisplayHidden(props)
+          : isAccessibilitySubtreeHidden(props);
+        if (hidden || options?.exclude?.(node)) return '';
 
         const skipName = props.importantForAccessibility === 'no';
         if (!options?.textOnly && !skipName) {
           const name = props['aria-label'] ?? props.accessibilityLabel ?? options?.iconName?.(node);
           if (name !== undefined) return name;
         }
-        if (type !== Text && type !== View && type !== ScrollView) return '';
-        return read(props.children, inline || type === Text);
+        if (type !== Text && type !== View && (options?.authoredValue || type !== ScrollView))
+          return '';
+        return read(props.children, type === Text || (inline && !options?.authoredValue));
       })
       .filter((run) => run !== '')
       .join(inline ? '' : ' ');

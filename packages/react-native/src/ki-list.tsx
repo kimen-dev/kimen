@@ -51,8 +51,8 @@ function normalizeChoices(state: ListState, mode: Mode): ListState {
   const unmatched = new Set(pending?.values);
   const rows = inReadingOrder(state.rows).map((row) => {
     if (!pending) return row;
-    const matches = pending.values.has(row.value);
-    unmatched.delete(row.value);
+    const matches = row.value !== undefined && pending.values.has(row.value);
+    if (row.value !== undefined) unmatched.delete(row.value);
     const selected = matches || (!pending.replace && row.selected);
     return selected === row.selected ? row : { ...row, selected };
   });
@@ -155,7 +155,8 @@ export function KiList(props: KiListProps): ReactElement {
       )
         return current;
       const edited = old !== undefined && old.authoredSelected !== row.authoredSelected;
-      const selected = !old || edited ? row.authoredSelected : old.selected;
+      const selected =
+        row.value !== undefined && (!old || edited ? row.authoredSelected : old.selected);
       return {
         ...current,
         rows: new Map(current.rows).set(row.id, { ...row, selected }),
@@ -213,9 +214,9 @@ export function KiList(props: KiListProps): ReactElement {
         },
         mode,
       );
-      const values = inReadingOrder(updated.rows)
-        .filter((row) => row.selected && !row.disabled)
-        .map((row) => row.value);
+      const values = inReadingOrder(updated.rows).flatMap((row) =>
+        row.selected && !row.disabled && row.value !== undefined ? [row.value] : [],
+      );
       return {
         ...updated,
         notices: [...current.notices, { value: listSelectionValue(mode, values) }],

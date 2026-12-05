@@ -130,6 +130,50 @@ it('S6 S8 reads nested layout text and skips independently named, semantic and i
   expect(change.mock.calls).toEqual([[{ value: ['North'] }]]);
 });
 
+it.each([
+  { name: 'North', value: 'North (ID)', explicit: undefined },
+  { name: 'North', value: '', explicit: '' },
+])(
+  'S2 S6 S8 restores and emits value "$value" while speaking "$name"',
+  async ({ name, value, explicit }) => {
+    const change = jest.fn();
+    const caption = (
+      <Text>
+        North<Text aria-hidden>{' (ID)'}</Text>
+      </Text>
+    );
+    const list = (saved: string | null) => (
+      <KiList selection="single" value={saved} onKiChange={change}>
+        <KiListItem {...(explicit === undefined ? {} : { value: explicit })}>{caption}</KiListItem>
+      </KiList>
+    );
+    const view = await renderThemed(list(value), theme);
+    expect(state(screen.getByRole('radio', { name })).checked).toBe(true);
+    await view.rerender(themed(list(null), theme));
+    await fireEvent.press(screen.getByRole('radio', { name }));
+    expect(change.mock.calls).toEqual([[{ value }]]);
+  },
+);
+
+it('S6 S8 keeps the legacy block separator inside an inline row caption', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiList selection="single" onKiChange={change}>
+      <KiListItem>
+        <Text>
+          <View>
+            <Text>North</Text>
+            <Text>Pacific</Text>
+          </View>
+        </Text>
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('radio', { name: 'NorthPacific' }));
+  expect(change.mock.calls).toEqual([[{ value: 'North Pacific' }]]);
+});
+
 it('S2 S8 keeps an explicit value while naming the radio from nested layout text', async () => {
   const change = jest.fn();
   await renderThemed(
