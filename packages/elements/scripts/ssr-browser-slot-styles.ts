@@ -8,14 +8,14 @@ import { documentedExamples } from './ssr-example-fixtures.mjs';
 import { composeExample } from './ssr-example-states.mjs';
 
 function slotAppearance(keys: string[] | null) {
-  const elements: HTMLElement[] = [];
-  const assigned = new Set<HTMLElement>();
+  const elements: Element[] = [];
+  const assigned = new Set<Element>();
   function visit(root: Document | ShadowRoot) {
-    for (const element of root.querySelectorAll<HTMLElement>('*')) {
+    for (const element of root.querySelectorAll('*')) {
       if (element.hasAttribute('data-ssr-source')) elements.push(element);
       if (element instanceof HTMLSlotElement) {
         for (const item of element.assignedElements({ flatten: true })) {
-          if (item instanceof HTMLElement) assigned.add(item);
+          assigned.add(item);
         }
       }
       if (element.shadowRoot) visit(element.shadowRoot);
@@ -51,7 +51,7 @@ function slotAppearance(keys: string[] | null) {
     'order',
   ];
   const pseudo = ['content', 'position', 'inset-inline-start', 'inset-block-start', 'z-index'];
-  function styles(element: HTMLElement, names: string[], selector?: string) {
+  function styles(element: Element, names: string[], selector?: string) {
     const computed = getComputedStyle(element, selector);
     return Object.fromEntries(names.map((name) => [name, computed.getPropertyValue(name)]));
   }
@@ -62,7 +62,8 @@ function slotAppearance(keys: string[] | null) {
     const initial = styles(element, properties);
     const after = styles(element, pseudo, '::after');
     const before = styles(element, pseudo, '::before');
-    if (element.tabIndex >= 0) element.focus({ preventScroll: true });
+    const interactive = element instanceof HTMLElement || element instanceof SVGElement;
+    if (interactive && element.tabIndex >= 0) element.focus({ preventScroll: true });
     const focused = element.matches(':focus')
       ? {
           focusVisible: element.matches(':focus-visible'),
@@ -75,8 +76,9 @@ function slotAppearance(keys: string[] | null) {
           after: styles(element, pseudo, '::after'),
         }
       : null;
-    if (focused) element.blur();
-    results.push({ key, initial, before, after, focused });
+    if (interactive && focused) element.blur();
+    const text = element instanceof HTMLElement ? element.innerText : element.textContent;
+    results.push({ key, tag: element.localName, text, initial, before, after, focused });
   }
   return results.sort((left, right) => left.key.localeCompare(right.key));
 }
@@ -101,9 +103,10 @@ function focusableDeferredActions() {
 }
 
 export const ssrSlotStyles = defineBrowserCommand(async ({ page }) =>
-  withIsolatedPage(page, { javaScriptEnabled: false }, async (fixture) => {
+  withIsolatedPage(page, { javaScriptEnabled: false, reducedMotion: 'reduce' }, async (fixture) => {
     const documents = await firstPaintDocuments(fixture);
     let compared = 0;
+    let svg = 0;
     for (const { name, markup } of documentedExamples) {
       const input = composeExample(markup, true);
       await documents.render(input, 'declarative-shadow-dom');
@@ -113,21 +116,22 @@ export const ssrSlotStyles = defineBrowserCommand(async ({ page }) =>
         `${name} (DSD tab stops)`,
       );
       const dsd = await fixture.evaluate(slotAppearance, null);
-      if (dsd.length === 0) continue;
       await documents.render(input, 'scoped');
       assert.deepEqual(
         await fixture.evaluate(focusableDeferredActions),
         [],
         `${name} (scoped tab stops)`,
       );
+      if (dsd.length === 0) continue;
       const scoped = await fixture.evaluate(
         slotAppearance,
         dsd.map(({ key }) => key),
       );
       assert.deepEqual(scoped, dsd, name);
       compared += 1;
+      svg += dsd.filter(({ tag }) => tag === 'svg').length;
     }
     assert.ok(compared, 'No documented slot examples were compared');
-    return compared;
+    return { compared, svg };
   }),
 );

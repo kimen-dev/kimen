@@ -5,10 +5,12 @@ import { commands } from 'vitest/browser';
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
-    ssrSlotStyles: () => Promise<number>;
+    ssrSlotStyles: () => Promise<{ compared: number; svg: number }>;
   }
 }
 
 it('S2: documented slots keep their computed styles and focus appearance in scoped HTML', async () => {
-  expect(await commands.ssrSlotStyles()).toBeGreaterThan(0);
+  const { compared, svg } = await commands.ssrSlotStyles();
+  expect(compared).toBeGreaterThan(0);
+  expect(svg).toBeGreaterThan(0);
 }, 300_000);
