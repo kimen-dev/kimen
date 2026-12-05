@@ -90,6 +90,41 @@ it('S13 S14 orders Close, heading and Save from inline start in RTL', async () =
   }
 });
 
+it.each(['Close', 'Save'])(
+  'S4 S13 S14 retains the focused %s action through width and font scale changes',
+  async (label) => {
+    resize(720, 1);
+    await renderOverlay(
+      <KiDialog open heading={heading} fullscreen="always" confirmLabel="Save" />,
+    );
+    await fireEvent(modal(), 'show');
+    const close = action('Close');
+    const save = action('Save');
+    const headerFrame = header().parent;
+    if (!headerFrame) throw new Error('Missing header');
+    await fireEvent(action(label), 'focus');
+    const focusRing = styles(action(label)).outlineWidth;
+    expect(focusRing).toBeGreaterThan(0);
+
+    for (const [width, scale, direction] of [
+      [320, 1, 'column'],
+      [720, 1, 'row'],
+      [720, 2, 'column'],
+      [720, 1, 'row'],
+    ] as const) {
+      await act(() => {
+        resize(width, scale);
+      });
+      expect(action('Close')).toBe(close);
+      expect(action('Save')).toBe(save);
+      expect(close.parent).toBe(headerFrame);
+      expect(save.parent).toBe(headerFrame);
+      expect(styles(headerFrame).flexDirection).toBe(direction);
+      expect(styles(action(label)).outlineWidth).toBe(focusRing);
+    }
+  },
+);
+
 it.each([
   ['always', 800, true],
   ['never', 480, false],
@@ -130,13 +165,10 @@ it('S4 S13 S14 keeps the heading and localized actions readable at 200 percent',
   );
   await fireEvent(modal(), 'show');
 
-  const titleAndActions = header().parent;
-  const actionRow = action(close).parent;
+  const headerFrame = header().parent;
   expect(styles(panel()).direction).toBe('rtl');
-  expect(titleAndActions && styles(titleAndActions).flexDirection).toBe('column');
-  expect(titleAndActions?.children).toEqual([header(), actionRow]);
-  expect(actionRow?.children).toEqual([action(close), action(save)]);
-  expect(actionRow && styles(actionRow).flexDirection).toBe('column');
+  expect(headerFrame && styles(headerFrame).flexDirection).toBe('column');
+  expect(headerFrame?.children).toEqual([action(close), header(), action(save)]);
   for (const label of [close, save]) {
     const { maxWidth, minHeight, minWidth } = styles(action(label));
     expect(maxWidth).toBeGreaterThan(140);

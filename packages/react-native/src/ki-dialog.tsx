@@ -136,21 +136,17 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
 
   const headerPadding = tokens['ki-dialog-heading-padding-inline'];
   const headerGap = tokens['ki-dialog-gap'];
-  const largeText = full && fontScale >= 2;
-  const touchTarget = tokens['ki-layout-touch-target'];
-  const stackActions = full && (width < tokens['ki-dialog-max-width'] || largeText);
+  const stackActions = full && (width < tokens['ki-dialog-max-width'] || fontScale >= 2);
   const maxActionWidth = full
     ? Math.max(
-        touchTarget,
-        largeText
-          ? width - 2 * headerPadding
-          : (width - 2 * headerPadding - (stackActions ? headerGap : 2 * headerGap)) /
-              (stackActions ? 2 : 3),
+        tokens['ki-layout-touch-target'],
+        stackActions ? width - 2 * headerPadding : (width - 2 * (headerPadding + headerGap)) / 3,
       )
     : undefined;
 
   const closeAction = (
     <OverlayAction
+      key="close"
       label={closeLabel}
       color={ink}
       maxWidth={maxActionWidth}
@@ -209,7 +205,7 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
               paddingBottom: tokens['ki-dialog-heading-padding-block-end'],
             }}
           >
-            {full && !stackActions && closeAction}
+            {full && closeAction}
             <DialogHeading
               entry={entry}
               heading={heading}
@@ -217,20 +213,7 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
               color={ink}
               grow={!stackActions}
             />
-            {stackActions && (
-              <View
-                style={{
-                  flexDirection: largeText ? 'column' : 'row',
-                  justifyContent: 'space-between',
-                  flexWrap: largeText ? undefined : 'wrap',
-                  gap: headerGap,
-                }}
-              >
-                {closeAction}
-                {confirmAction}
-              </View>
-            )}
-            {!stackActions && (full ? confirmAction : closeAction)}
+            {full ? confirmAction : closeAction}
           </View>
         );
         return (
