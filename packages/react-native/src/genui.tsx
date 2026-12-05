@@ -38,13 +38,17 @@ import {
   nativeThemeDiagnostics,
 } from './genui-plan.js';
 import type { NativeThemeGroups } from './genui-plan.js';
-import type { GenUiRegistry } from './genui-registry.js';
-import { snapshotRegistry } from './genui-registry.js';
+import type { GenUiRegistry } from './genui-surface-registry.js';
+import { snapshotRegistry } from './genui-surface-registry.js';
 import { nativeSlotMode } from './genui-slots.js';
 import { cancelNavigationFor } from './navigation.js';
 import { Theme, useThemeContext } from './theme-context.js';
 
-export type { GenUiConsumerMapping, GenUiRegistration, GenUiRegistry } from './genui-registry.js';
+export type {
+  GenUiConsumerMapping,
+  GenUiRegistration,
+  GenUiRegistry,
+} from './genui-surface-registry.js';
 export type {
   ActionEvent,
   PreflightOptions,

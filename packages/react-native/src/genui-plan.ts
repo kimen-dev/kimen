@@ -14,8 +14,8 @@ import {
 } from '#kimen-shared/catalog-prepare';
 import { canonicalSlotChildren, nativeSlotMode } from './genui-slots.js';
 import type { NativeComponentTag } from './generated/theme-types.js';
-import type { GenUiRegistration, GenUiRegistry } from './genui-registry.js';
 import { canonicalGenUiViews } from './genui-registry.js';
+import type { GenUiRegistration, GenUiRegistry } from './genui-surface-registry.js';
 import { nativeGenUiMap } from './generated/genui-map.js';
 import type { Catalog, CatalogEntry, UiSpec, UiSpecNode } from '../../catalog/src/validate.js';
 import type { PreflightOptions, RenderDiagnostic } from '../../catalog/src/prepare.js';

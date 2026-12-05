@@ -163,7 +163,7 @@ export function generateGenUiMap(cem, manifest, contracts) {
       `export const nativeGenUiMap = {\n${entries.map(({ source }) => source).join('\n')}\n} as const;\n`,
     'genui-all':
       generated +
-      "import type { GenUiRegistry } from '../genui-registry.js';\n" +
+      "import type { GenUiRegistry } from '../genui-surface-registry.js';\n" +
       entries.map(({ name, tag }) => `import { ${name} } from '../${tag}.js';\n`).join('') +
       '\n/** Optional registry containing every shipped native catalog component. */\n' +
       'export const nativeGenUiRegistry: GenUiRegistry = Object.freeze({\n' +
