@@ -234,7 +234,10 @@ it('S1 generates private immutable contrast endpoints from the DTCG primitives',
 }, 60_000);
 
 function assertReferenceCss(directory) {
-  for (const [file, hash] of Object.entries(cssReference.sha256)) {
+  for (const [file, referenceHash] of Object.entries(cssReference.sha256)) {
+    // Pin the three sheets with the intentional Workflow diameter correction
+    // against their reviewed bytes. Every other sheet uses the fixed reference.
+    const hash = cssReference.workflowPortDiameter[file] ?? referenceHash;
     const actual = createHash('sha256')
       .update(readFileSync(join(directory, file)))
       .digest('hex');
@@ -261,8 +264,15 @@ it('S1 adding a theme preserves the fixed web stylesheet reference', async () =>
   assertReferenceCss(css);
 
   // The verifier catches a byte change even if both local builds would emit it.
-  appendFileSync(join(css, 'base.css'), '/* changed CSS */\n');
-  expect(() => assertReferenceCss(css)).toThrow(/CSS reference mismatch.*base\.css/u);
+  for (const file of ['base.css', 'ki-workflow-node.css']) {
+    const path = join(css, file);
+    const original = readFileSync(path);
+    appendFileSync(path, '/* changed CSS */\n');
+    expect(() => assertReferenceCss(css)).toThrow(
+      `CSS reference mismatch at ${cssReference.revision}: ${file}`,
+    );
+    writeFileSync(path, original);
+  }
 }, 60_000);
 
 it('S2 S4 builds an added registry theme and resolves its JS and types from a consumer', () => {

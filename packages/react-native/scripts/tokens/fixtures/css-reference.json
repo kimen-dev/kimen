@@ -165,5 +165,10 @@
     "ki-writing-assistant.css": "79644f6275c377d08ca04ea99d8fd42943228d52f43ad0d243ca86e021ac2168",
     "tokens.css": "26ea42d0a928bfd12e2548aa6a3a5bb23716c45101f81f992ee3c0393c369e91",
     "tokens.material3.css": "5be787c367a85aab77a9a7453257bc6aa030dd161420d290c9f40778ec8ad6ca"
+  },
+  "workflowPortDiameter": {
+    "ki-workflow-node.css": "1e11bf3278a1524da30e26da0c6053f3dbee811788dff06e79a9926019d60e06",
+    "ki-workflow.css": "105b9904e818bc0da3d70d4722059809265e59f364a33848c48d986d4b95ef67",
+    "tokens.css": "54064aff913775217493c52885db9eecc153abff6eb8bd5aea8ba933c7f43442"
   }
 }

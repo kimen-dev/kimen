@@ -38,7 +38,7 @@
         "$description": "Port ring width."
       },
       "port-size": {
-        "$value": "{ki.button.md.radius}",
+        "$value": "{ki.space.lg}",
         "$description": "Port diameter."
       },
       "size-unit": {

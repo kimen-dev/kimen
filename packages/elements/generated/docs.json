@@ -94970,7 +94970,7 @@
         {
           "name": "--ki-workflow-node-port-size",
           "description": "Port diameter.",
-          "default": "var(--ki-button-md-radius)"
+          "default": "var(--ki-space-lg)"
         },
         {
           "name": "--ki-workflow-node-radius",

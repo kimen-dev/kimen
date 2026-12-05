@@ -462,7 +462,7 @@
   --ki-workflow-node-selected-marker-width:var(--ki-size-border-medium);
   --ki-workflow-node-port-color:var(--ki-outline-control);
   --ki-workflow-node-port-ring:var(--ki-status-ring-width);
-  --ki-workflow-node-port-size:var(--ki-button-md-radius);
+  --ki-workflow-node-port-size:var(--ki-space-lg);
   --ki-workflow-node-size-unit:var(--ki-button-md-height);
   --ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
   --ki-contrast-more-card-border-color:var(--ki-outline-strong);
