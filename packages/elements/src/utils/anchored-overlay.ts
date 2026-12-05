@@ -3,12 +3,16 @@ import {
   type OverlayDismissalReason,
   watchOverlayDismissal,
 } from './overlay-dismissal';
+import { setOverlayOpen } from './overlay-popover';
 import { focusThroughShadow } from './shadow-focus';
+
+export { isOutsideOverlay, setOverlayOpen } from './overlay-popover';
 
 type DismissReason = OverlayDismissalReason | 'disconnect';
 
 interface PositionSession {
-  update: () => void;
+  update: (bounds?: DOMRectReadOnly) => void;
+  sample?: (bounds: DOMRectReadOnly) => void;
   cleanup: () => void;
 }
 
@@ -16,7 +20,7 @@ export type OverlayPositioner = (
   popup: HTMLElement,
   trigger: Element,
   view: Window,
-  onMove: () => void,
+  onMove: (bounds: DOMRectReadOnly) => void,
   onDisconnect: () => void,
 ) => PositionSession;
 
@@ -44,26 +48,6 @@ function showOverlayPopover(popup: HTMLElement, source: HTMLElement): void {
   });
 }
 
-/** Mirror component state into a connected manual popover. */
-export function setOverlayOpen(popup: HTMLElement | undefined, open: boolean): void {
-  if (
-    !popup?.isConnected ||
-    typeof popup.showPopover !== 'function' ||
-    popup.matches(':popover-open') === open
-  ) {
-    return;
-  }
-  if (open) {
-    popup.showPopover();
-    return;
-  }
-  popup.hidePopover();
-}
-
-export function isOutsideOverlay(event: PointerEvent, boundary: Element): boolean {
-  return !event.composedPath().includes(boundary);
-}
-
 interface ActiveOverlay {
   popup: HTMLElement;
   trigger: Element;
@@ -78,7 +62,12 @@ const DEFAULT_OPTIONS: AnchoredOverlayOptions = {};
 export class AnchoredOverlay {
   private active: ActiveOverlay | undefined;
 
-  show(popup: HTMLElement | undefined, trigger: Element, options = DEFAULT_OPTIONS): boolean {
+  show(
+    popup: HTMLElement | undefined,
+    trigger: Element,
+    options = DEFAULT_OPTIONS,
+    bounds?: DOMRectReadOnly,
+  ): boolean {
     const doc = trigger.ownerDocument;
     const view = doc.defaultView;
     if (
@@ -96,7 +85,7 @@ export class AnchoredOverlay {
       this.active.trigger === trigger &&
       this.active.options === options
     ) {
-      this.reposition();
+      this.reposition(bounds);
       return true;
     }
     if (this.active?.popup !== popup) this.hide();
@@ -111,8 +100,8 @@ export class AnchoredOverlay {
       popup,
       trigger,
       view,
-      () => {
-        this.reposition();
+      (bounds) => {
+        this.reposition(bounds);
       },
       () => {
         this.hide();
@@ -133,18 +122,23 @@ export class AnchoredOverlay {
     if (options.source && !popup.matches(':popover-open')) {
       showOverlayPopover(popup, options.source);
     }
-    this.reposition();
+    this.reposition(bounds);
     return true;
   }
 
   /** Open the top layer if necessary and refresh managed geometry. */
-  reposition(): void {
+  reposition(bounds?: DOMRectReadOnly): void {
     const active = this.active;
     if (!active?.popup.isConnected) {
       return;
     }
     setOverlayOpen(active.popup, true);
-    active.position?.update();
+    active.position?.update(bounds);
+  }
+
+  /** Feed placement from a component that already measures its target each frame. */
+  sample(bounds: DOMRectReadOnly): void {
+    this.active?.position?.sample?.(bounds);
   }
 
   /** Close without stealing focus unless the component requests a destination. */

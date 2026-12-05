@@ -15,18 +15,32 @@ const REPOSITORY_WIDE = [
   /pnpm run typecheck$/u,
   /pnpm run deadcode$/u,
   /pnpm run check:api$/u,
+  /pnpm run packaging$/u,
   /check-generated-sync\.mjs \w+$/u,
   /check-design-provenance\.mjs$/u,
 ];
 const WORKSPACE_BUILD = /pnpm exec nx run-many -t build$/u;
 
+test('the CI typecheck includes the MCP Apps browser tests after workspace build', async () => {
+  const { scripts } = JSON.parse(await read('package.json'));
+  assert.match(scripts.typecheck, /tsc -p packages\/adapter-mcp-apps\/browser-tests(?:\s|$)/u);
+  for (const [path, runner] of [
+    ['scripts/gates/gates-core.sh', 'run_core_gate'],
+    ['scripts/gates/gates-dependencies.sh', 'run_dependency_gate'],
+  ]) {
+    const gates = gateCommands(await read(path), runner);
+    const build = gates.findIndex(({ command }) => WORKSPACE_BUILD.test(command));
+    const typecheck = gates.findIndex(({ command }) => command === 'pnpm run typecheck');
+    assert.ok(build >= 0 && typecheck > build, path);
+  }
+});
+
 function gateCommands(source, runner) {
-  const prefix = new RegExp(`^${runner} (\\S+) (.+)$`, 'u');
   return source
     .split('\n')
-    .map((line) => prefix.exec(line.trim()))
-    .filter(Boolean)
-    .map(([, name, command]) => ({ name, command }));
+    .map((line) => /^(\w+) (\S+) (.+)$/u.exec(line.trim()))
+    .filter((match) => match?.[1] === runner)
+    .map(([, , name, command]) => ({ name, command }));
 }
 
 for (const [path, runner] of [

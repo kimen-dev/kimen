@@ -79,6 +79,25 @@ through native constraint validation:
 </form>`}
 />
 
+## Without JavaScript
+
+Load `@kimen/tokens/css/native-choices` with `css/core` and
+`css/ki-checkbox`, or with the full token sheet. Put the checkbox and its
+decorative indicator inside the label.
+
+```html
+<label data-ki-choice="checkbox" data-ki-size="md">
+  <input type="checkbox" name="available" value="yes" checked>
+  <span data-ki-indicator aria-hidden="true"></span>
+  Show available items
+</label>
+```
+
+Use `sm`, `md`, or `lg` on the label. An enabled checked input submits
+its value, and reset restores the authored `checked` state. Use
+`aria-describedby` on the input for help or errors and `disabled` on
+the input or a containing fieldset. The mixed state requires JavaScript.
+
 ## API reference
 
 <CemApi tag="ki-checkbox" />

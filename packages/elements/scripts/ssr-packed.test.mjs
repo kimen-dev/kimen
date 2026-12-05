@@ -6,11 +6,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 
 import { sizeGateEsbuild } from './page-weight.mjs';
 
 const { packageContentViolation } = await import(
   new URL('../../../scripts/lib/package-contents.mjs', import.meta.url).href
+);
+const { packedTarballSize } = await import(
+  new URL('../../../scripts/lib/packed-tarball-size.mjs', import.meta.url).href
 );
 const { stageReleasePackage } = await import(
   new URL('../../../scripts/release/stage-package.mjs', import.meta.url).href
@@ -51,7 +55,8 @@ test('S3: an isolated packed ESM consumer typechecks and renders, with zero hydr
         bytes: await readFile(join(dependency, path)),
       })),
     );
-    assert.equal(packageContentViolation('@kimen/elements', contents, pack.size), undefined);
+    const packedSize = packedTarballSize(gunzipSync(await readFile(join(cwd, pack.filename))));
+    assert.equal(packageContentViolation('@kimen/elements', contents, packedSize), undefined);
 
     await writeFile(
       join(cwd, 'consumer.mts'),

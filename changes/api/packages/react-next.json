@@ -501,7 +501,7 @@
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
-    "type": "ServerComponent<ComponentProps<typeof Client.KiFileCard>>"
+    "type": "ServerComponent<ComponentProps<typeof Client.KiFileCard>, \"thumbnailBlob\">"
   },
   "KiFileTree": {
     "signatures": [
@@ -1208,7 +1208,7 @@
   "KiTextarea": {
     "signatures": [
       {
-        "effectiveProps": "db84ac5e3327e0d3cdd555240de6c4ca3e062227909b622bff430d46ebc7fee8",
+        "effectiveProps": "b00bc88ec58d39f5edebec8a4573ea74af41de1d77d361d8a49de0aad49ad28b",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],

@@ -6,6 +6,7 @@ import { defineBrowserCommand } from '@vitest/browser-playwright';
 import type { BrowserContextOptions, Page } from 'playwright';
 import type { Plugin } from 'vitest/config';
 
+import { declarativeShadowWrites, trackDeclarativeShadowWrites } from './ssr-dsd-write-probe.mjs';
 import { SSR_WORKSPACE_ROOT, badgeInputHash, readBadgeArtifact } from './ssr-fixture-inputs.ts';
 import {
   SENTINEL_INERT,
@@ -152,6 +153,9 @@ async function withSsrFixture<T>(
       fixture.on('console', (message) => {
         if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text());
       });
+      if (name === 'badge' && mode !== 'disabled') {
+        await fixture.addInitScript(trackDeclarativeShadowWrites);
+      }
       let finishScriptGate: ((load: boolean) => void) | undefined;
       if (mode === 'delayed') {
         const loadScript = new Promise<boolean>((resolve) => {
@@ -174,7 +178,12 @@ async function withSsrFixture<T>(
             ),
           );
         }
-        return await run({ fixture, url, errors, release: () => finishScriptGate?.(true) });
+        const result = await run({ fixture, url, errors, release: () => finishScriptGate?.(true) });
+        const shadowWarning = errors.find((message) =>
+          message.includes('declarative shadowrootmode'),
+        );
+        if (shadowWarning) throw new Error(`${name} (${mode}): ${shadowWarning}`);
+        return result;
       } finally {
         finishScriptGate?.(false);
       }
@@ -257,6 +266,8 @@ export const ssrBadgePilot = defineBrowserCommand(async ({ page }, mode: SsrMode
       ...identity,
       sentinel: await sentinel.textContent(),
       skippedBadgeOnTab: await next.evaluate((button) => document.activeElement === button),
+      declarativeShadowWrites:
+        mode === 'disabled' ? [] : await fixture.evaluate(declarativeShadowWrites),
       ...(mode === 'delayed'
         ? {
             destination: new URL(fixture.url()).hash,
@@ -299,6 +310,8 @@ export const ssrForm = defineBrowserCommand(
       if (mode === 'delayed') {
         if (inert !== SENTINEL_INERT)
           throw new Error('Enhancement ran before the native field edits');
+        if (!(await text.evaluate((field) => document.activeElement === field)))
+          throw new Error('The edited native field lost focus before registration');
         release();
         await fixture.locator(contract.ready).waitFor({ state: 'attached' });
       }
@@ -453,6 +466,8 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
       }
       const border = (selector: string) =>
         fixture.locator(selector).evaluate((node) => getComputedStyle(node).borderColor);
+      const ring = (selector: string) =>
+        fixture.locator(selector).evaluate((node) => getComputedStyle(node, '::before').boxShadow);
       const variantPaint = [];
       for (const tag of ['ki-input', 'ki-textarea']) {
         for (const appearance of ['filled', 'outlined']) {
@@ -464,6 +479,7 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
           variantPaint.push((await bottomBorder('invalid')) !== (await bottomBorder('valid')));
         }
       }
+      const invalidSelectRing = await ring('#country [part="trigger"]');
       return {
         corrections,
         variantPaint,
@@ -475,13 +491,23 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
         textareaPaint:
           (await border('#notes [part="field"]')) !== (await border('#valid-notes [part="field"]')),
         selectPaint:
-          (await border('#country [part="trigger"]')) !==
-          (await border('#valid-country [part="trigger"]')),
-        groupPaint: await fixture.locator('#regions [part="error"]').evaluate((error) => {
-          const root = error.getRootNode();
-          const label = root instanceof ShadowRoot ? root.querySelector('legend') : null;
-          return Boolean(label && getComputedStyle(error).color !== getComputedStyle(label).color);
-        }),
+          invalidSelectRing !== 'none' &&
+          invalidSelectRing !== (await ring('#valid-country [part="trigger"]')),
+        groupPaint: await fixture
+          .locator('#regions')
+          .getByRole('group', { name: 'Regions', exact: true })
+          .evaluate((group) => {
+            const root = group.getRootNode();
+            if (!(root instanceof ShadowRoot)) return false;
+            const description = group.getAttribute('aria-describedby');
+            const error = description ? root.getElementById(description) : null;
+            const label = group.querySelector('legend');
+            return Boolean(
+              error?.matches('[part="error"]') &&
+                label &&
+                getComputedStyle(error).color !== getComputedStyle(label).color,
+            );
+          }),
       };
     };
     const first = await read();
@@ -604,12 +630,26 @@ export const ssrExpandedTree = defineBrowserCommand(async ({ page }, name: strin
     const tree = fixture.getByRole('tree', { name: 'Project files' });
     const branch = tree.getByRole('treeitem', { name: 'Project', exact: true });
     const group = tree.getByRole('group');
-    await branch.waitFor({ state: 'visible' });
-    await group.getByRole('link', { name: 'Overview' }).waitFor({ state: 'visible' });
-    await group.getByRole('link', { name: 'Settings' }).waitFor({ state: 'visible' });
+    // DSD projects light-DOM children into the group. Playwright's role
+    // locator searches DOM descendants, so find the named links from the tree.
+    const overview = tree.getByRole('link', { name: 'Overview', exact: true });
+    const settings = tree.getByRole('link', { name: 'Settings', exact: true });
+    await Promise.all(
+      [branch, group, overview, settings].map((locator) =>
+        locator.waitFor({ state: 'visible', timeout: 5_000 }),
+      ),
+    );
+    const childLinks = await group.evaluate((node) => {
+      const slot = node.querySelector<HTMLSlotElement>('slot[name="children"]');
+      const items = slot?.assignedElements({ flatten: true }) ?? Array.from(node.children);
+      return items.flatMap((item) =>
+        Array.from(item.querySelectorAll('a[href]'), (link) => link.getAttribute('href')),
+      );
+    });
     return {
       expanded: await branch.getAttribute('aria-expanded'),
       ownsGroup: (await branch.getAttribute('aria-owns')) === (await group.getAttribute('id')),
+      childLinks,
       errors,
     };
   }),

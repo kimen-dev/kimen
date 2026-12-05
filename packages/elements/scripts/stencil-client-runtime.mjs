@@ -53,6 +53,13 @@ export const compactStencilHydration = {
     if (!isStencilClientRuntime(id)) return null;
     const patches = [
       [
+        /^ {2}const shadowRoot = hostElm\.shadowRoot;$/gmu,
+        `const shadowRoot = hostElm.shadowRoot;
+        const focusRoot = hostElm.getRootNode();
+        const focused = focusRoot.activeElement;
+        const keepFocus = focused && hostElm.contains(focused);`,
+      ],
+      [
         /let crIndex = 0;\s+const crLength = childRenderNodes\.length;\s+let childRenderNode;\s+for \(crIndex; crIndex < crLength; crIndex\+\+\) \{\s+childRenderNode = childRenderNodes\[crIndex\];/gu,
         'for (const childRenderNode of childRenderNodes) {',
       ],
@@ -74,6 +81,16 @@ export const compactStencilHydration = {
           if (attr.value.includes(prefix)) attr.value = attr.value.replaceAll(prefix, "");
         }
         childVNode = createSimpleVNode({`,
+      ],
+      [
+        /^ {2}endHydrate\(\);$/gmu,
+        // Moving an adopted slot child can blur its focused field even though
+        // the input and its selection survive. Respect any new focus target.
+        `if (keepFocus && focused.isConnected &&
+            (!focusRoot.activeElement || focusRoot.activeElement === hostElm.ownerDocument.body)) {
+          focused.focus({ preventScroll: true });
+        }
+        endHydrate();`,
       ],
     ];
     for (const [pattern, replacement] of patches) {

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 /**
  * Arranges related actions as a spaced group, attached group, or keyboard toolbar.
  *
- * When to use: Place KiButton or KiIconButton directly in reading order. The platform traverses enabled actions. Supply independent buttons for alternate inline actions.
+ * When to use: Place KiButton or KiIconButton in reading order. In an attached split group, supply the second button as KiMenu.anchor. Wrap a labeled toggle in KiTooltip to show its label on focus or touch hold.
  *
  * When NOT to use: for a single-choice setting, unrelated actions, or navigation.
  * Use a segmented control for a single-choice setting and links for navigation.

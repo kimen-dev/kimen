@@ -2,7 +2,9 @@
 // @spec:212-ki-plan
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { announce, hosts, renderThemed, styles, themed } from './support.js';
+import { Platform } from 'react-native';
+import { announce, controlPaint, hosts, renderThemed, styles, themed } from './support.js';
+import { themeGroups, themeSelector } from './theme-support.js';
 import { KiPlan } from '@kimen/react-native/ki-plan';
 import { KiPlanStep } from '@kimen/react-native/ki-plan-step';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
@@ -92,4 +94,40 @@ it('S2 emits one named approval only for a valid proposed plan', async () => {
   );
   await fireEvent(screen.getByRole('button', { name: 'Approve Migration' }), 'accessibilityTap');
   expect(onKiPlanApprove.mock.calls).toEqual([[{ heading: 'Migration' }]]);
+});
+
+it('S2 derives approval elevation from the Material 3 rest and press shadows on API 24', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.spyOn(Platform, 'Version', 'get').mockReturnValue(24);
+  const shadow = {
+    offsetX: 0,
+    offsetY: -7,
+    blurRadius: 2,
+    spreadDistance: 0,
+    color: '#000000',
+    inset: false,
+  };
+  await renderThemed(
+    <KiPlan heading="Migration" state="proposed" steps={[{ text: 'Read', state: 'pending' }]} />,
+    {
+      theme: themeSelector('material3'),
+      groups: themeGroups(
+        'material3',
+        'ki-button',
+        'ki-icon',
+        'ki-icon-button',
+        'ki-spinner',
+        'ki-plan',
+        'ki-plan-step',
+      ),
+      tokens: {
+        'ki-button-primary-rest-shadow': [shadow, { ...shadow, blurRadius: 18, inset: true }],
+        'ki-button-primary-active-shadow': [{ ...shadow, blurRadius: 9 }],
+      },
+    },
+  );
+  const approve = screen.getByRole('button', { name: 'Approve Migration' });
+  expect(controlPaint(approve)).toMatchObject({ elevation: 7, boxShadow: undefined });
+  await fireEvent(approve, 'pressIn');
+  expect(controlPaint(approve)).toMatchObject({ elevation: 9, boxShadow: undefined });
 });

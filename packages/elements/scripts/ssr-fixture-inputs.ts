@@ -14,6 +14,7 @@ const fixtureBuildScripts = [
   'glyph-chunks.ts',
   'optional-component-imports.ts',
   'page-weight.mjs',
+  'select-value-writes.mjs',
   'share-shadow-styles.ts',
   'short-vdom-keys.mjs',
   'ssr-fixture-inputs.ts',

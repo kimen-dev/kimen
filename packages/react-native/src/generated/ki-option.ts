@@ -36,6 +36,18 @@ export interface KiOptionProps {
    * Decorative content shown before the label in a combobox row.
    */
   start?: ReactNode;
+  /**
+   * Plain label for custom native content.
+   *
+   * Supply the collapsed label and typeahead text when the row renders custom native content.
+   */
+  label?: string;
+  /**
+   * Accessible name for the control.
+   *
+   * Supply the spoken row name and selected value without changing the visible text.
+   */
+  accessibilityLabel?: string;
 }
 
 const KiOptionDefaults = {

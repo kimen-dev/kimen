@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import { chromium, firefox, webkit } from 'playwright';
 
 const browserHarness = new URL('../../../scripts/lib/elements-playwright.mjs', import.meta.url);
-const { browserLaunchOptions } = await import(browserHarness.href);
+const { browserLaunchOptions, declarativeShadowWrites, trackDeclarativeShadowWrites } =
+  await import(browserHarness.href);
 
 async function checkGlobalAttributes(page, revised = false) {
   const host = page.locator('#global-attributes');
@@ -121,6 +122,7 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
     await checkGlobalAttributes(firstPaint);
     await firstPaint.close();
     const page = await browser.newPage();
+    await page.addInitScript(trackDeclarativeShadowWrites);
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
@@ -210,6 +212,12 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
         { same: true, focused: true, value: 'Unsaved', selection: [1, 4] },
       );
       await checkGlobalAttributes(page, true);
+      assert.deepEqual(errors, [], 'initial hydration and refresh');
+      assert.deepEqual(
+        await page.evaluate(declarativeShadowWrites),
+        [],
+        'initial hydration and refresh',
+      );
       await page.getByRole('link', { name: 'Open attribute fixture' }).click();
       await page.getByRole('heading', { name: 'Global attributes' }).waitFor();
       assert.ok(
@@ -217,7 +225,20 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
         'Next navigated on the client',
       );
       await checkGlobalAttributes(page);
-      assert.deepEqual(errors, []);
+      const badge = page.locator('#global-attributes [part="badge"]');
+      await badge.waitFor({ state: 'attached' });
+      assert.equal(
+        await badge.locator('slot').evaluate((slot) =>
+          slot
+            .assignedNodes()
+            .map((node) => node.textContent)
+            .join('')
+            .trim(),
+        ),
+        'Status',
+      );
+      assert.deepEqual(errors, [], 'client navigation');
+      assert.deepEqual(await page.evaluate(declarativeShadowWrites), [], 'client navigation');
     } finally {
       unblock();
     }

@@ -63,6 +63,7 @@ run_dependency_gate nx-graph nx_graph
 # does not touch @kimen/catalog would otherwise lint its importers against a
 # missing dist. Affected tests and budgets reuse these builds through Nx.
 run_dependency_gate build pnpm exec nx run-many -t build
+run_dependency_gate packaging pnpm run packaging
 run_dependency_gate tokens-sync node scripts/gates/check-generated-sync.mjs tokens
 run_dependency_gate surfaces-sync node scripts/gates/check-generated-sync.mjs surfaces
 run_dependency_gate catalog-sync node scripts/gates/check-generated-sync.mjs catalog
@@ -78,6 +79,7 @@ run_dependency_gate typecheck pnpm run typecheck
 run_dependency_gate deadcode pnpm run deadcode
 run_dependency_gate contrast pnpm --filter @kimen/tokens contrast
 run_dependency_gate infra-tests pnpm run test:infra
+run_dependency_gate consumer-contract pnpm exec node --test scripts/tests/consumer-contract.test.mjs
 run_dependency_gate capabilities pnpm run check:capabilities
 run_dependency_gate test pnpm exec nx affected -t test --base="$BASE_SHA" --head="$HEAD_SHA" --nxBail=true
 run_dependency_gate size pnpm exec nx affected -t size --base="$BASE_SHA" --head="$HEAD_SHA" --nxBail=true

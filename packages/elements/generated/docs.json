@@ -11769,21 +11769,23 @@
           "name": "variant",
           "type": "\"default\" | \"elevated\" | \"filled\" | \"outlined\" | undefined",
           "complexType": {
-            "original": "'default' | 'elevated' | 'filled' | 'outlined'",
+            "original": "'default' | 'elevated' | 'filled' | 'outlined' | undefined",
             "resolved": "\"default\" | \"elevated\" | \"filled\" | \"outlined\" | undefined",
             "references": {}
           },
           "mutable": false,
           "attr": "variant",
-          "reflectToAttr": false,
-          "docs": "Surface treatment. Choose elevated for a raised panel, filled for a\ntinted group or outlined for a bordered surface. Use default to follow\nthe theme's existing card treatment.",
+          "reflectToAttr": true,
+          "docs": "Surface treatment. Choose elevated for a raised panel, filled for a\ntinted group or outlined for a bordered surface. Use default to follow\nthe theme's existing card treatment. On web, the host attribute reflects this property.",
           "docsTags": [
             {
               "name": "default",
               "text": "'default'"
+            },
+            {
+              "name": "attributeReflects"
             }
           ],
-          "default": "'default'",
           "values": [
             {
               "value": "default",
@@ -11807,8 +11809,9 @@
           ],
           "optional": true,
           "required": false,
-          "getter": false,
-          "setter": false
+          "getter": true,
+          "setter": true,
+          "default": "'default'"
         }
       ],
       "methods": [],
@@ -24336,7 +24339,7 @@
         }
       ],
       "usage": {
-        "examples": "# Using ki-conversation-list\n\nFind and manage previous assistant conversations.\n\nSet `current` to the open conversation ID and replace the `items` array when the application changes history. Dates use the local calendar. Search matches conversation titles. Press Enter to save an inline title change or Escape to cancel. Deletion requires a second, explicit choice.\n\n```html\n<ki-conversation-list label=\"Chats\" current=\"release\" searchable items='[{\"id\":\"release\",\"title\":\"Release notes\",\"updated\":\"2026-11-30T12:00:00Z\",\"pinned\":true},{\"id\":\"chart\",\"title\":\"Chart review\",\"updated\":\"2026-11-29T12:00:00Z\",\"running\":true}]'></ki-conversation-list>\n```\n"
+        "examples": "# Using ki-conversation-list\n\nFind and manage previous assistant conversations.\n\nSet `current` to the open conversation ID and replace the `items` array when the application changes history. Dates use the local calendar. Search matches conversation titles. Press Enter to save an inline title change or Escape to cancel. Deletion requires a second, explicit choice.\n\n```html\n<ki-conversation-list label=\"Chats\" current=\"release\" searchable items='[{\"id\":\"release\",\"title\":\"Release notes\",\"updated\":\"2026-11-30T12:00:00Z\",\"pinned\":true},{\"id\":\"chart\",\"title\":\"Chart review\",\"updated\":\"2026-11-29T12:00:00Z\",\"running\":true}]'></ki-conversation-list>\n```\n\nSet `href` on a typed item to make the row a link. Use `metadata` for optional plain text such as a date and author. Host code can merge another page by ID into the array. Search covers the loaded rows.\n\n```ts\nhistory.items = [\n  {\n    id: 'release',\n    title: 'Release notes',\n    updated: '2026-12-04T12:00:00Z',\n    href: '/chats/release',\n    metadata: '4 Dec · Ada',\n  },\n];\nhistory.current = 'release';\nhistory.readOnly = true;\n```\n\nA link follows its destination. Rows without a supported destination emit `ki-open-conversation`. Use the JavaScript `items` property for destinations. HTML and GenUI JSON items use open buttons.\n"
       },
       "props": [
         {
@@ -24498,7 +24501,7 @@
           },
           "mutable": false,
           "reflectToAttr": false,
-          "docs": "Conversations with stable IDs and ISO timestamps or epoch milliseconds.",
+          "docs": "Conversations with stable IDs and ISO timestamps or epoch milliseconds.\nEach item can supply a destination through `href` and plain text through\n`metadata`, such as a date and author formatted by the host.",
           "docsTags": [],
           "values": [
             {
@@ -37229,6 +37232,41 @@
           "values": [
             {
               "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "thumbnailBlob",
+          "type": "Blob | undefined",
+          "complexType": {
+            "original": "Blob | undefined",
+            "resolved": "Blob | undefined",
+            "references": {
+              "Blob": {
+                "location": "global",
+                "id": "global::Blob"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Image Blob supplied by the application. Takes precedence over `thumbnail`.\nThe card owns the preview URL and falls back to the file icon if it fails.",
+          "docsTags": [
+            {
+              "name": "catalogExclude",
+              "text": "Local previews are available to application hosts."
+            }
+          ],
+          "values": [
+            {
+              "type": "Blob"
             },
             {
               "type": "undefined"
@@ -70629,6 +70667,11 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-control-border-width",
+          "description": "Stroke width of the boundary of a compact control.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
@@ -70648,6 +70691,12 @@
           "name": "--ki-focus-ring-width",
           "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
           "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-outline-control",
+          "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
+          "default": "light-dark(#86827b,#7f7c77)",
+          "material3Default": "light-dark(#79747e,#938f99)"
         },
         {
           "name": "--ki-slider-coarse-target",
@@ -80242,7 +80291,7 @@
           "mutable": false,
           "attr": "maxlength",
           "reflectToAttr": true,
-          "docs": "Soft maximum in UTF-16 code units. Longer user edits and assigned values\nare preserved and fail form validation with `validity.tooLong`.\nWhen to use: let people revise an over-limit draft without losing text.",
+          "docs": "Maximum length in UTF-16 code units. In soft mode, longer edits are kept\nand fail form validation with `validity.tooLong`. Assigned values are\npreserved and validated in both modes.",
           "docsTags": [
             {
               "name": "minimum",
@@ -80287,6 +80336,43 @@
           "default": "'Shorten the text to fit the character limit.'",
           "values": [
             {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "maxlengthMode",
+          "type": "\"hard\" | \"soft\" | undefined",
+          "complexType": {
+            "original": "'soft' | 'hard'",
+            "resolved": "\"hard\" | \"soft\" | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "maxlength-mode",
+          "reflectToAttr": true,
+          "docs": "Controls how the maximum applies to user edits. Use `hard` to cap\ntyping and pasting, or `soft` to let users revise longer text.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'soft'"
+            }
+          ],
+          "default": "'soft'",
+          "values": [
+            {
+              "value": "hard",
+              "type": "string"
+            },
+            {
+              "value": "soft",
               "type": "string"
             },
             {
@@ -94198,10 +94284,15 @@
           "default": "var(--ki-space-3xl)"
         },
         {
+          "name": "--ki-workflow-list-step-radius",
+          "description": "Corner of a step in the accessible list.",
+          "default": "var(--ki-radius-component-sm)"
+        },
+        {
           "name": "--ki-workflow-node-radius",
           "description": "Step corner.",
           "default": "var(--ki-radius-component-xl)",
-          "material3Default": "var(--ki-button-md-radius)"
+          "material3Default": "var(--ki-card-radius)"
         },
         {
           "name": "--ki-workflow-node-selected-bg",
@@ -94872,6 +94963,11 @@
           "default": "var(--ki-text-high-em)"
         },
         {
+          "name": "--ki-workflow-node-icon-radius",
+          "description": "Corner of the step icon surface.",
+          "default": "var(--ki-radius-component-xs)"
+        },
+        {
           "name": "--ki-workflow-node-port-color",
           "description": "Port ring ink.",
           "default": "var(--ki-outline-control)"
@@ -94884,13 +94980,13 @@
         {
           "name": "--ki-workflow-node-port-size",
           "description": "Port diameter.",
-          "default": "var(--ki-button-md-radius)"
+          "default": "var(--ki-space-lg)"
         },
         {
           "name": "--ki-workflow-node-radius",
           "description": "Step corner.",
           "default": "var(--ki-radius-component-xl)",
-          "material3Default": "var(--ki-button-md-radius)"
+          "material3Default": "var(--ki-card-radius)"
         },
         {
           "name": "--ki-workflow-node-selected-bg",
@@ -96293,7 +96389,7 @@
       "path": "src/components/ki-context-meter/ki-context-meter.data.ts"
     },
     "src/components/ki-conversation-list/ki-conversation-list.data.ts::KiConversationHistoryItem": {
-      "declaration": "export interface KiConversationHistoryItem {\n  id: string;\n  title: string;\n  updated: string | number;\n  pinned?: boolean;\n  running?: boolean;\n}",
+      "declaration": "export interface KiConversationHistoryItem {\n  id: string;\n  title: string;\n  updated: string | number;\n  pinned?: boolean;\n  running?: boolean;\n  /** Optional destination. The component uses it only on typed host items. */\n  href?: string;\n  /** Plain text, such as a date and author already formatted by the host. */\n  metadata?: string;\n}",
       "docstring": "",
       "path": "src/components/ki-conversation-list/ki-conversation-list.data.ts"
     },

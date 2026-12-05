@@ -1,4 +1,4 @@
-import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { readFile, realpath, writeFile } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
 
 import ts from 'typescript';
@@ -19,20 +19,9 @@ document.body.append(scene);
 await customElements.whenDefined('ki-scene-process');
 `;
 
-export async function testPackedAnimation({
-  tarball,
-  consumerDirectory,
-  tokenPackageRoot,
-  engine,
-  run,
-}) {
+export async function testPackedAnimation({ consumerDirectory, tokenPackageRoot, engine }) {
   const name = '@kimen/animation';
-  const unpacked = join(consumerDirectory, 'node_modules', name);
-  await mkdir(unpacked, { recursive: true });
-  run('tar', ['-xzf', tarball, '--strip-components', '1', '-C', unpacked], {
-    cwd: consumerDirectory,
-  });
-  const root = await realpath(unpacked);
+  const root = await realpath(join(consumerDirectory, 'node_modules', name));
   if (!root.startsWith(`${consumerDirectory}${sep}`))
     throw new Error('Animation escaped the fresh consumer');
   const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));

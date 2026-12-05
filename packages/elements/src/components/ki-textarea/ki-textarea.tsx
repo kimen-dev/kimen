@@ -14,17 +14,19 @@ import {
   CountedFieldMessage,
   countedFieldDescription,
 } from '../../utils/counted-field-message';
-import { fieldCountAnnouncement, normalizeLengthLimit } from '../../utils/field-count';
+import {
+  fieldCountAnnouncement,
+  fieldTextLength,
+  normalizeLengthLimit,
+} from '../../utils/field-count';
 import { fieldInvalid, fieldText, fieldValidationMessage } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
+import { pendingTextareaEdit, setTextareaServerDefault } from '../../utils/textarea-initial-value';
 import {
-  nativeTextareaValue,
-  pendingTextareaEdit,
-  setTextareaServerDefault,
-} from '../../utils/textarea-initial-value';
-import { normalizeKiTextareaRows } from './ki-textarea.form';
-
-const defaultMaxlengthErrorText = 'Shorten the text to fit the character limit.';
+  defaultMaxlengthErrorText,
+  normalizeKiTextareaNewlines,
+  normalizeKiTextareaRows,
+} from './ki-textarea.form';
 
 export type KiTextareaSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -88,14 +90,20 @@ export class KiTextarea {
   @Prop({ reflect: true }) appearance?: 'default' | 'outlined' | 'filled' = 'default';
 
   /**
-   * Soft maximum in UTF-16 code units. Longer user edits and assigned values
-   * are preserved and fail form validation with `validity.tooLong`.
-   * When to use: let people revise an over-limit draft without losing text.
+   * Maximum length in UTF-16 code units. In soft mode, longer edits are kept
+   * and fail form validation with `validity.tooLong`. Assigned values are
+   * preserved and validated in both modes.
    *
    * @minimum 0
    * @maximum 2147483647
    */
   @Prop({ reflect: true }) maxlength?: number;
+
+  /**
+   * Controls how the maximum applies to user edits. Use `hard` to cap
+   * typing and pasting, or `soft` to let users revise longer text.
+   */
+  @Prop({ reflect: true }) maxlengthMode?: 'soft' | 'hard' = 'soft';
 
   /**
    * Native minimum length in UTF-16 code units for a nonempty user edit.
@@ -298,6 +306,7 @@ export class KiTextarea {
   @Watch('errorText')
   @Watch('maxlengthErrorText')
   @Watch('maxlength')
+  @Watch('maxlengthMode')
   @Watch('minlength')
   @Watch('required')
   @Watch('readonly')
@@ -461,10 +470,14 @@ export class KiTextarea {
   };
 
   private syncTextareaValue(): void {
-    const value = nativeTextareaValue(this.value);
+    const value = normalizeKiTextareaNewlines(this.value);
     if (this.textarea && this.textarea.value !== value) {
       this.textarea.value = value;
     }
+  }
+
+  private get nativeMaximum(): number | undefined {
+    return this.maxlengthMode === 'hard' ? normalizeLengthLimit(this.maxlength) : undefined;
   }
 
   private applyTextareaConstraints(): void {
@@ -473,6 +486,7 @@ export class KiTextarea {
     this.textarea.readOnly = this.readonly;
     this.textarea.disabled = this.effectiveDisabled;
     applyFieldLengthLimit(this.textarea, 'minlength', this.minlength);
+    applyFieldLengthLimit(this.textarea, 'maxlength', this.nativeMaximum);
   }
 
   private syncFormValue(): void {
@@ -489,7 +503,7 @@ export class KiTextarea {
     const applicationError = customError || this.customValidity;
     this.textarea.setCustomValidity(applicationError);
     const validity = this.textarea.validity;
-    const tooLong = this.isOverLimit(this.textarea.value.length);
+    const tooLong = this.isOverLimit(fieldTextLength(this.textarea.value));
     const flags = tooLong
       ? { tooLong, tooShort: validity.tooShort, customError: validity.customError }
       : validity;
@@ -551,15 +565,16 @@ export class KiTextarea {
 
   private announcementFor(previous: string, value: string): string | undefined {
     return fieldCountAnnouncement(
-      nativeTextareaValue(previous).length,
-      nativeTextareaValue(value).length,
+      fieldTextLength(normalizeKiTextareaNewlines(previous)),
+      fieldTextLength(normalizeKiTextareaNewlines(value)),
       this.countLimit,
     );
   }
 
   render() {
     const minimum = normalizeLengthLimit(this.minlength);
-    const length = nativeTextareaValue(this.value).length;
+    const maximum = this.nativeMaximum;
+    const length = fieldTextLength(normalizeKiTextareaNewlines(this.value));
     const messages = {
       help: fieldText(this.helpText),
       error: Build.isBrowser
@@ -591,6 +606,7 @@ export class KiTextarea {
             {...(Build.isBrowser && { value: this.value })}
             rows={this.normalizedRows}
             {...(minimum === undefined ? {} : { minlength: minimum })}
+            {...(maximum === undefined ? {} : { maxlength: maximum })}
             required={this.required}
             readOnly={this.readonly}
             disabled={this.effectiveDisabled}

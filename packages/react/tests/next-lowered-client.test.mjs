@@ -54,7 +54,8 @@ test('S19: a direct element adopts its state when a bundler lowers fields to ass
     await window.happyDOM.whenAsyncComplete();
     const host = window.document.querySelector('ki-sources');
     const source = host.shadowRoot.querySelector('[part="source"]');
-    assert.equal(source.getAttribute('href'), 'https://example.test/evidence');
+    assert.equal(source.getAttribute('href'), '/evidence');
+    assert.equal(source.href, 'https://example.test/evidence');
   } finally {
     hooks.deregister();
     await window.happyDOM.close();

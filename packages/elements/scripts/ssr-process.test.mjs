@@ -5,9 +5,18 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createFragment } from '@stencil/core/mock-doc';
+import { containsOpeningTag, SSR_MATRIX_TIMEOUT } from './ssr-example-fixtures.mjs';
 import { checkFirstPaint, composeExample, firstPaintVisible } from './ssr-example-states.mjs';
 
 const renderer = new URL('../dist/hydrate/index.mjs', import.meta.url).href;
+
+test('SSR fixtures match literal opening tag names with a tag boundary', () => {
+  assert.equal(containsOpeningTag('<ki-foo.bar id="demo">', 'ki-foo.bar'), true);
+  assert.equal(containsOpeningTag('<ki-foo-bar>', 'ki-foo.bar'), false);
+  assert.equal(containsOpeningTag('<ki-badge-group><ki-badge/>', 'ki-badge'), true);
+  assert.equal(containsOpeningTag('<ki-badge-group></ki-badge>', 'ki-badge'), false);
+  assert.equal(containsOpeningTag('<ki-badge', 'ki-badge'), false);
+});
 
 test('S14: the first-paint checker catches cross-instance references and unusable state', () => {
   const fragment = createFragment(`
@@ -82,8 +91,7 @@ test('S14: a JSON null authored in an example is valid rendered text', () => {
 test('S14: every documented example and metadata state passes first-paint invariants', (t) => {
   const script = fileURLToPath(new URL('ssr-example-acceptance.mjs', import.meta.url));
   const counts = execFileSync(process.execPath, ['--unhandled-rejections=strict', script], {
-    // The full matrix also runs on the bundled-zlib release Node.
-    timeout: 300_000,
+    timeout: SSR_MATRIX_TIMEOUT,
     encoding: 'utf8',
     stdio: 'pipe',
   });

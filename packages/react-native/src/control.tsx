@@ -1,6 +1,6 @@
 import { use, useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, View, processColor } from 'react-native';
 import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
 
 import { ActivityRing } from './activity.js';
@@ -72,7 +72,7 @@ interface ControlProps {
   readonly iconOnly?: boolean;
   readonly counter?: ReactNode;
   readonly onActivate: () => void;
-  readonly children: (ink: string) => ReactNode;
+  readonly children: (ink: string, background: string) => ReactNode;
 }
 
 function alignment(value: string): ViewStyle['justifyContent'] {
@@ -122,9 +122,10 @@ export function Control({
       : outlineRest
         ? 'ki-button-outline-rest'
         : (`${palette}-${paint}` as const));
-  const ink = tokens[`${colorPair}-fg`];
-  const backgroundColor = tokens[`${colorPair}-bg`];
-  const borderColor = outlineRest
+  let ink = tokens[`${colorPair}-fg`];
+  let backgroundColor = tokens[`${colorPair}-bg`];
+  let outlineColor = tokens['ki-button-focus-ring-color'];
+  let borderColor = outlineRest
     ? selectedPaint
       ? tokens[`${prefix}-outline-selected-border`]
       : tokens['ki-button-outline-rest-border']
@@ -158,6 +159,27 @@ export function Control({
         ? tokens['ki-button-secondary-active-overlay']
         : undefined;
   const shadow = variant === 'outline' ? undefined : tokens[`ki-button-${variant}-${paint}-shadow`];
+  // Android 7–8 can draw elevation shadows but ignores outset box shadows.
+  const legacyShadow = Platform.OS === 'android' && Platform.Version < 28;
+  const elevation = legacyShadow
+    ? shadow?.reduce<number | undefined>((depth, layer) => {
+        if (layer.inset) return depth;
+        const color = processColor(layer.color);
+        if (typeof color !== 'number' || color >>> 24 === 0) return depth;
+        return Math.max(
+          depth ?? tokens['ki-layout-spacing-zero'],
+          Math.abs(layer.offsetY),
+          layer.blurRadius,
+        );
+      }, undefined)
+    : undefined;
+  if (group?.paintColors) {
+    [ink, backgroundColor, borderColor, outlineColor] = group.paintColors(
+      [ink, backgroundColor, borderColor, outlineColor],
+      !!selectedPaint,
+      overlay,
+    );
+  }
 
   function activate(): void {
     if (!blocked) onActivate();
@@ -211,10 +233,11 @@ export function Control({
           ...group?.corners,
           borderWidth: tokens['ki-button-border-width'],
           borderStartWidth: group?.startBorder,
-          boxShadow: shadow,
+          boxShadow: legacyShadow ? undefined : shadow,
+          elevation,
           ...(focused && !disabled
             ? {
-                outlineColor: tokens['ki-button-focus-ring-color'],
+                outlineColor,
                 outlineWidth: tokens['ki-button-focus-ring-width'],
                 outlineOffset: tokens['ki-button-focus-ring-offset'],
               }
@@ -261,7 +284,7 @@ export function Control({
               opacity: pending ? tokens['ki-layout-spacing-zero'] : undefined,
             }}
           >
-            {children(ink)}
+            {children(ink, backgroundColor)}
           </View>
         </GlyphPresentationContext.Provider>
         {pending && (

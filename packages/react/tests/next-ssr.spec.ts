@@ -21,6 +21,17 @@ it('S18: renders an authored slot and nested DSD without rewriting text or class
   expect(html).toMatch(/<ki-icon\b[^>]*\bs-id="/u);
   expect(html).toContain('Two  spaces.');
   expect(html).toContain('<a slot="actions" href="#details">');
+  expect(page.props).toMatchObject({
+    clientHtml: 'Two  spaces.<a slot="actions" href="#details">Details</a>',
+  });
+});
+
+it('S18: authored slots cannot supply another declarative shadow root', async () => {
+  await expect(
+    KiAlert({
+      children: createElement('div', null, createElement('template', { shadowrootmode: 'open' })),
+    }),
+  ).rejects.toThrow('Server-rendered slots cannot declare shadow roots');
 });
 
 it('S14: an invalid server slot rejects the render instead of returning partial HTML', async () => {

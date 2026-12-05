@@ -1,0 +1,16 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/elements": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-card/attributes/variant/description": "16021fce776ddadb24a7d169d1b990c3d652a5ee688efc1f3be2b6540c4587ce",
+    "/packages/@kimen~1elements/components/ki-card/properties/variant/description": "16021fce776ddadb24a7d169d1b990c3d652a5ee688efc1f3be2b6540c4587ce"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Document Card variant reflection as part of the additive initial HTML presentation contract for React. Card variant, Avatar size, and EmptyState size and surface are supported on the server host.",
+  "release": "minor",
+  "schemaVersion": 2
+}

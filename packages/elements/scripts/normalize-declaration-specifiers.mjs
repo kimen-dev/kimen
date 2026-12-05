@@ -57,7 +57,7 @@ async function stripLazyReadiness(packageRoot) {
 async function main() {
   const packageRoot = fileURLToPath(new URL('..', import.meta.url));
   const workspaceRoot = fileURLToPath(new URL('../../..', import.meta.url));
-  const { normalizeNewJsxAttributes } = await import(
+  const { normalizeNewJsxAttributes, normalizeOptionalReflectingClassMembers } = await import(
     pathToFileURL(resolve(workspaceRoot, 'scripts/lib/public-api-namespaces.mjs')).href
   );
   const report = await normalizePackageDeclarations({ packageRoot, workspaceRoot });
@@ -66,6 +66,15 @@ async function main() {
     const path = resolve(packageRoot, relativePath);
     const source = await readFile(path, 'utf8');
     const normalized = normalizeNewJsxAttributes(source);
+    if (normalized !== source) await writeFile(path, normalized, 'utf8');
+  }
+  const docs = JSON.parse(await readFile(resolve(packageRoot, 'generated/docs.json'), 'utf8'));
+  for (const { tag, props } of docs.components) {
+    if (!props?.some((prop) => prop.docsTags?.some((doc) => doc.name === 'attributeReflects')))
+      continue;
+    const path = resolve(packageRoot, 'dist/types/components', tag, `${tag}.d.ts`);
+    const source = await readFile(path, 'utf8');
+    const normalized = normalizeOptionalReflectingClassMembers(source);
     if (normalized !== source) await writeFile(path, normalized, 'utf8');
   }
   process.stdout.write(

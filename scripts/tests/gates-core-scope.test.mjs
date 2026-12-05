@@ -59,10 +59,6 @@ async function fixture(t) {
     join(gates, 'check-design-provenance.mjs'),
     "import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.KIMEN_TEST_COMMAND_LOG, 'design-provenance\\n');\n",
   );
-  await writeFile(
-    join(gates, 'check-packaging.mjs'),
-    "import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.KIMEN_TEST_COMMAND_LOG, `packaging ${process.argv[2]}\\n`);\n",
-  );
   const nativeScripts = join(root, 'packages/react-native/scripts');
   await mkdir(nativeScripts, { recursive: true });
   await writeFile(
@@ -131,6 +127,7 @@ const repositoryWide = [
   'pnpm run check:tokens',
   'pnpm run check:component-inventory',
 ];
+const consumerFixtures = 'pnpm exec node --test scripts/tests/consumer-contract.test.mjs';
 
 test('with no scope the core gate is complete', async (t) => {
   const core = await fixture(t);
@@ -143,7 +140,7 @@ test('with no scope the core gate is complete', async (t) => {
     'native contract',
     'native shared',
     'native traceability',
-    'packaging --animation',
+    'pnpm run packaging',
     'pnpm run lint',
     'pnpm run lint:styles',
     'pnpm run typecheck',
@@ -151,6 +148,7 @@ test('with no scope the core gate is complete', async (t) => {
     'pnpm --filter @kimen/tokens contrast',
     'pnpm exec nx run-many -t size',
     'pnpm run test:infra',
+    consumerFixtures,
     'pnpm run check:capabilities',
     'pnpm exec nx run-many -t test',
   ]);
@@ -168,6 +166,7 @@ test('the affected scope narrows lint, budgets and unit tests and nothing else',
   assert.equal(result.status, 0, diagnostic(result));
   assert.deepEqual(result.commands, [
     ...repositoryWide,
+    'pnpm run packaging',
     'pnpm run lint:eslint --no-error-on-unmatched-pattern packages/catalog packages/emitter scripts',
     'pnpm run lint:styles',
     'pnpm run typecheck',
@@ -175,6 +174,7 @@ test('the affected scope narrows lint, budgets and unit tests and nothing else',
     'pnpm --filter @kimen/tokens contrast',
     'pnpm exec nx run-many -t size --projects=@kimen/catalog,@kimen/emitter',
     'pnpm run test:infra',
+    consumerFixtures,
     'pnpm run check:capabilities',
     'pnpm exec nx run-many -t test --projects=@kimen/catalog,@kimen/emitter',
   ]);
@@ -184,7 +184,7 @@ test('the affected scope narrows lint, budgets and unit tests and nothing else',
   );
 });
 
-test('an affected Animation project verifies the packed scene entry points', async (t) => {
+test('an affected Animation project runs the full packaging gate once', async (t) => {
   const core = await fixture(t);
   const result = await core.run({
     KIMEN_GATE_SCOPE: 'affected',
@@ -194,8 +194,8 @@ test('an affected Animation project verifies the packed scene entry points', asy
 
   assert.equal(result.status, 0, diagnostic(result));
   assert.deepEqual(
-    result.commands.filter((line) => line.startsWith('packaging')),
-    ['packaging --animation'],
+    result.commands.filter((line) => line.includes('packaging')),
+    ['pnpm run packaging'],
   );
 });
 
@@ -211,11 +211,13 @@ test('an affected scope with nothing affected skips the project gates', async (t
   assert.equal(result.status, 0, diagnostic(result));
   assert.deepEqual(result.commands, [
     ...repositoryWide,
+    'pnpm run packaging',
     'pnpm run lint:styles',
     'pnpm run typecheck',
     'pnpm run deadcode',
     'pnpm --filter @kimen/tokens contrast',
     'pnpm run test:infra',
+    consumerFixtures,
     'pnpm run check:capabilities',
   ]);
   for (const gate of ['lint', 'budgets', 'test']) {

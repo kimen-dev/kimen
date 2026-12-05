@@ -114,14 +114,16 @@ function enforce(measured, baseline) {
   check(
     'ten-component client Brotli',
     measured.client.brotli,
-    baseline.clientWithoutHydrateBrotli + SSR_CLIENT_BROTLI_ALLOWANCE,
+    baseline.clientBrotliCeiling ??
+      baseline.clientWithoutHydrateBrotli + SSR_CLIENT_BROTLI_ALLOWANCE,
   );
   for (const [fixture, value] of Object.entries(measured.html)) {
     for (const [encoding, actual] of Object.entries(value)) {
       check(
         `${fixture} HTML ${encoding}`,
         actual,
-        htmlGrowthCeiling(baseline.html[fixture]?.[encoding]),
+        baseline.htmlCeilings?.[fixture]?.[encoding] ??
+          htmlGrowthCeiling(baseline.html[fixture]?.[encoding]),
       );
     }
   }

@@ -31,13 +31,40 @@ for working examples, the component contracts and a migration checklist.
 - **Peers**: `react` and `react-dom` `^18 || ^19`. Consumer TypeScript
   needs `moduleResolution: "bundler"` (or `nodenext`) per the Stencil React
   output target.
-- **Client-side only**: the wrappers register real custom elements;
-  SSR/DSD support is a deferred bet of the repository (`'use client'` is
-  emitted, so RSC trees work with these as client components).
 - Generated from the same source of truth as every other Kimen artifact
   and drift-gated in CI — never hand-edited (constitution Art. I). Direct
   per-component imports (`@kimen/react` re-exports them) keep bundles
   minimal.
+
+## Initial HTML and hydration
+
+The wrappers render the custom element host with React's server renderer.
+The host includes `className` as `class`, ordinary HTML attributes such as
+`id`, `data-*`, and `aria-*`, inline styles, and any authored children.
+For example, an anchor supplied in Card's `header` slot can be followed as
+soon as the HTML arrives.
+
+These are the component presentation props available in the initial HTML
+when explicitly supplied.
+
+| Wrapper | Props and HTML attributes |
+| --- | --- |
+| `KiAvatar` | `size` |
+| `KiCard` | `variant` |
+| `KiEmptyState` | `size`, `surface` |
+
+Wrapper generation resolves these attribute names from reflected fields in
+the Custom Elements Manifest. The list is deliberately limited to the
+presentation values above. After hydration, the wrappers update component
+properties and their reflected attributes, and class changes preserve
+classes added by the component or the application.
+
+Other component props take effect after registration and the first client
+commit. Examples include Avatar's `src` and `initials`, Card's `href` and
+`interactive`, and EmptyState's `heading`, `iconName`, and `announce`.
+Object props and custom event callbacks also use the client path. The
+registered element creates its Shadow DOM in the browser. The wrappers
+remain client components in React Server Components.
 
 Theming stays at the token layer: see the
 [`@kimen/tokens` README](https://github.com/kimen-dev/kimen/blob/main/packages/tokens/README.md).

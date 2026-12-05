@@ -4,6 +4,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import {
+  nativeThemeEntries,
+  nativeThemeExports,
+} from '../../packages/react-native/scripts/tokens/theme-entries.mjs';
+import { themeRegistry } from '../../packages/tokens/style-dictionary.config.mjs';
+
 // The token reference, the exported theme stylesheets, and the split sheets
 // of spec 166: the core and one sheet per component directory, which is what
 // the token build derives them from. The build writes no intermediate
@@ -37,7 +43,9 @@ const tokens = Object.freeze([
   'packages/tokens/dist/css/ki-scene.css',
   ...componentTags.map((tag) => `packages/tokens/dist/css/${tag}.css`),
   'packages/tokens/dist/css/tokens.css',
-  'packages/tokens/dist/css/tokens.material3.css',
+  ...Object.keys(themeRegistry)
+    .filter((name) => name !== 'onmars')
+    .map((name) => `packages/tokens/dist/css/tokens.${name}.css`),
   'packages/tokens/generated/theme-checker-data.json',
 ]);
 const catalog = Object.freeze([
@@ -165,16 +173,14 @@ const wrappers = Object.freeze([
   ...wrapperShells,
 ]);
 
-const nativeContracts = Object.keys(
+const nativeTags = Object.keys(
   JSON.parse(
     readFileSync(
       new URL('../../packages/react-native/native-components.json', import.meta.url),
       'utf8',
     ),
   ),
-)
-  .sort()
-  .map((tag) => `packages/react-native/src/generated/${tag}.ts`);
+).sort();
 
 export const generatedGroups = Object.freeze({
   tokens: Object.freeze({
@@ -217,25 +223,16 @@ export const generatedGroups = Object.freeze({
   }),
   native: Object.freeze({
     required: Object.freeze([
-      ...nativeContracts,
+      ...nativeTags.map((tag) => `packages/react-native/src/generated/${tag}.ts`),
       'packages/react-native/src/generated/shared-paths.json',
       'packages/react-native/src/generated/genui-map.ts',
       'packages/react-native/src/generated/genui-all.ts',
       'packages/react-native/src/generated/genui-inventory.ts',
+      'packages/react-native/src/generated/contrast-endpoints.ts',
       'packages/react-native/src/generated/theme-types.ts',
-      ...['onmars', 'material3'].flatMap((theme) => [
-        `packages/react-native/src/generated/tokens/${theme}.ts`,
-        ...Object.keys(
-          JSON.parse(
-            readFileSync(
-              new URL('../../packages/react-native/native-components.json', import.meta.url),
-              'utf8',
-            ),
-          ),
-        )
-          .sort()
-          .map((tag) => `packages/react-native/src/generated/tokens/${theme}/${tag}.ts`),
-      ]),
+      ...nativeThemeEntries(nativeTags).map(
+        (entry) => `packages/react-native/src/generated/tokens/${entry}.ts`,
+      ),
       'changes/api/packages/react-native.json',
     ]),
     handWritten: Object.freeze([]),
@@ -279,6 +276,26 @@ function git(root, args, { allowFailure = false } = {}) {
 
 const lines = (source) => source.split(/\r?\n/u).filter(Boolean);
 
+function validateNativeThemeExports(root) {
+  const { exports } = JSON.parse(
+    readFileSync(resolve(root, 'packages/react-native/package.json'), 'utf8'),
+  );
+  const expected = nativeThemeExports(nativeTags);
+  for (const [entry, targets] of Object.entries(expected)) {
+    const actual = exports[entry];
+    if (actual === undefined)
+      throw new Error(`generated sync native: missing theme export ${entry}`);
+    if (JSON.stringify(Object.entries(actual ?? {})) !== JSON.stringify(Object.entries(targets))) {
+      throw new Error(`generated sync native: invalid theme export ${entry}`);
+    }
+  }
+  for (const entry of Object.keys(exports)) {
+    if (entry.startsWith('./theme/') && !Object.hasOwn(expected, entry)) {
+      throw new Error(`generated sync native: orphan theme export ${entry}`);
+    }
+  }
+}
+
 export function validateGeneratedSync({ root, group, executeGit = git }) {
   const contract = generatedGroups[group];
   if (contract === undefined) {
@@ -286,6 +303,7 @@ export function validateGeneratedSync({ root, group, executeGit = git }) {
       `generated sync group must be tokens, surfaces, catalog, native or wrappers; received ${String(group)}`,
     );
   }
+  if (group === 'native') validateNativeThemeExports(root);
   const required = new Set(contract.required);
   for (const path of contract.required) {
     const result = executeGit(root, ['ls-files', '--error-unmatch', '--', path], {

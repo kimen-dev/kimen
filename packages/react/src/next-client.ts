@@ -16,6 +16,7 @@ interface HydratedHostProps {
   attributes: Record<string, string | boolean>;
   style?: CSSProperties | undefined;
   html: string;
+  clientHtml: string;
 }
 
 const reflectedGlobalAttributes = ['draggable', 'spellcheck', 'translate', 'hidden'] as const;
@@ -25,15 +26,19 @@ export function HydratedHost({
   attributes,
   style,
   html,
+  clientHtml,
 }: HydratedHostProps): ReactElement {
   const ref = useRef<HTMLElement>(null);
   const previousAttributes = useRef(attributes);
-  // A refresh may carry different Stencil annotations for the same slots.
-  // Keep the parser-owned descendants and the initial hydration ID for this mount.
-  const [initial] = useState(() => ({
-    hydrationId: attributes['s-id'],
-    markup: { __html: html },
-  }));
+  // The document parser installs the server roots. A fresh client mount
+  // gives Stencil the authored slots before the host connects.
+  const [initial] = useState(() => {
+    const server = typeof window === 'undefined';
+    return {
+      hydrationId: server ? attributes['s-id'] : undefined,
+      markup: { __html: server ? html : clientHtml },
+    };
+  });
   useLayoutEffect(() => {
     const host = ref.current;
     if (!host) return;

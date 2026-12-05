@@ -1,6 +1,6 @@
 // Clean-consumer smoke of an exact release candidate. Each consumer is a
 // fresh npm project that installs Kimen packages from their tarballs, their
-// third-party dependencies from the registry, with lifecycle scripts off:
+// third-party dependencies from the frozen workspace installation, with lifecycle scripts off:
 //
 // - the generative UI packages, with elements and tokens, each answer one
 //   cheap call in Node;
@@ -13,16 +13,7 @@
 // packages that depend on one another through rewritten workspace ranges
 // resolve to each other, once, from the candidate.
 import { execFile } from 'node:child_process';
-import {
-  copyFile,
-  mkdir,
-  mkdtemp,
-  readdir,
-  readFile,
-  realpath,
-  rm,
-  writeFile,
-} from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -30,10 +21,10 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 import { verifyCandidate } from './build-candidate.mjs';
+import { installLockedConsumer, readPackedManifest } from './consumer-install.mjs';
 import { releasePackages, runtimeDependencyFields } from './release-plan.mjs';
 
 const execFileAsync = promisify(execFile);
-const REGISTRY = 'https://registry.npmjs.org/';
 const REPOSITORY_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const EXACT_VERSION = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/u;
 
@@ -54,12 +45,7 @@ function fail(message) {
 
 async function packedManifestBytes(tarball) {
   try {
-    const { stdout } = await execFileAsync('tar', ['-xOzf', tarball, 'package/package.json'], {
-      encoding: 'buffer',
-      env: { LC_ALL: 'C', PATH: process.env.PATH },
-      maxBuffer: 1024 * 1024,
-    });
-    return stdout;
+    return await readPackedManifest(tarball);
   } catch (error) {
     fail(`cannot read package/package.json from ${tarball}: ${error.message}`);
   }
@@ -150,22 +136,6 @@ export async function verifyInstalledPackages(consumerRoot, expected) {
     if (!installed.equals(packed)) fail(`${name} does not carry the manifest of its tarball`);
   }
   return installations.map(({ name }) => name).sort();
-}
-
-function npmEnvironment(root) {
-  return {
-    HOME: root,
-    LC_ALL: 'C',
-    PATH: process.env.PATH,
-    npm_config_audit: 'false',
-    npm_config_cache: join(root, '.npm-cache'),
-    npm_config_fund: 'false',
-    npm_config_globalconfig: join(root, '.npmrc-global'),
-    npm_config_ignore_scripts: 'true',
-    npm_config_registry: REGISTRY,
-    npm_config_update_notifier: 'false',
-    npm_config_userconfig: join(root, '.npmrc'),
-  };
 }
 
 async function run(command, arguments_, options) {
@@ -281,11 +251,23 @@ export async function runGenerativeProbe(root, version) {
 
 /**
  * Installs the Kimen packages `kimen` from `tarballs` (package name → path)
- * and the `registry` specifiers in a fresh npm project, checks that every
+ * and the locked `frameworks` in a fresh npm project, checks that every
  * Kimen package came from its tarball, runs `work(root)` there and removes
  * the project.
  */
-async function withConsumer({ label, kimen, registry = [], tarballs, version, timeout }, work) {
+async function withConsumer(
+  {
+    label,
+    kimen,
+    frameworks = [],
+    tarballs,
+    version,
+    timeout,
+    cache,
+    repositoryRoot = REPOSITORY_ROOT,
+  },
+  work,
+) {
   const packed = new Map();
   for (const name of kimen) {
     const tarball = tarballs.get(name);
@@ -294,35 +276,16 @@ async function withConsumer({ label, kimen, registry = [], tarballs, version, ti
   }
   const root = await realpath(await mkdtemp(join(tmpdir(), `kimen-${label}-consumer-`)));
   try {
-    const env = npmEnvironment(root);
-    await Promise.all([
-      writeFile(env.npm_config_userconfig, ''),
-      writeFile(env.npm_config_globalconfig, ''),
-      writeFile(
-        join(root, 'package.json'),
-        `${JSON.stringify({ name: `kimen-${label}-consumer`, private: true, type: 'module' })}\n`,
-      ),
-      mkdir(join(root, 'tarballs')),
-    ]);
-    const local = [];
-    for (const name of kimen) {
-      const file = join(root, 'tarballs', `${name.slice(1).replace('/', '-')}.tgz`);
-      await copyFile(tarballs.get(name), file);
-      local.push(file);
-    }
-    await run(
-      'npm',
-      [
-        'install',
-        '--ignore-scripts',
-        '--no-audit',
-        '--no-fund',
-        '--package-lock=false',
-        ...local,
-        ...registry,
-      ],
-      { cwd: root, env, timeout },
-    );
+    await installLockedConsumer({
+      root,
+      tarballs: new Map(kimen.map((name) => [name, tarballs.get(name)])),
+      managers: ['npm'],
+      frameworks,
+      importer: join(repositoryRoot, 'packages', label),
+      repositoryRoot,
+      npmCache: cache?.npmCache,
+      timeout,
+    });
     const installed = await verifyInstalledPackages(root, packed);
     return { installed, ...(await work(root)) };
   } finally {
@@ -334,9 +297,9 @@ async function withConsumer({ label, kimen, registry = [], tarballs, version, ti
  * Installs the generative UI consumer from `tarballs` (package name → path)
  * in a fresh npm project and runs the Node probe against it.
  */
-export function smokeGenerativeConsumer({ tarballs, version, timeout = 180_000 }) {
+export function smokeGenerativeConsumer({ tarballs, version, timeout = 180_000, cache }) {
   return withConsumer(
-    { label: 'generative', kimen: GENERATIVE_CONSUMER, tarballs, version, timeout },
+    { label: 'generative', kimen: GENERATIVE_CONSUMER, tarballs, version, timeout, cache },
     async (root) => ({ probe: await runGenerativeProbe(root, version) }),
   );
 }
@@ -516,27 +479,30 @@ export async function smokeWrapperConsumer({
   version,
   repositoryRoot = REPOSITORY_ROOT,
   timeout = 300_000,
+  cache,
 }) {
-  const registry = await frameworkVersions(consumer, repositoryRoot);
+  const frameworks = await frameworkVersions(consumer, repositoryRoot);
   return withConsumer(
     {
       label: consumer.name.slice('@kimen/'.length),
       kimen: [consumer.name, '@kimen/elements'],
-      registry,
+      frameworks,
       tarballs,
       version,
       timeout,
+      cache,
+      repositoryRoot,
     },
     (root) => probeWrapperConsumer(root, consumer, repositoryRoot),
   );
 }
 
-/**
- * Verifies the candidate archive against its digest, extracts its tarballs
- * and runs the clean-consumer smoke on them.
- */
-export async function smokeCandidate({ archivePath, expectedSha256, environment = {} }) {
-  const { manifest } = await verifyCandidate({ archivePath, expectedSha256, environment });
+/** Use the verified candidate's tarballs within an isolated scratch directory. */
+export async function withCandidateTarballs(
+  { archivePath, expectedSha256, environment = {}, verify = verifyCandidate },
+  work,
+) {
+  const { manifest } = await verify({ archivePath, expectedSha256, environment });
   const content = await mkdtemp(join(tmpdir(), 'kimen-consumer-candidate-'));
   try {
     await run('tar', ['-xf', archivePath, '-C', content], {
@@ -545,17 +511,36 @@ export async function smokeCandidate({ archivePath, expectedSha256, environment 
     const tarballs = new Map(
       manifest.packages.map(({ name, file }) => [name, join(content, file)]),
     );
-    const generative = await smokeGenerativeConsumer({ tarballs, version: manifest.version });
-    const wrappers = {};
-    for (const consumer of WRAPPER_CONSUMERS) {
-      wrappers[consumer.name] = await smokeWrapperConsumer({
-        consumer,
-        tarballs,
-        version: manifest.version,
-      });
-    }
-    return { version: manifest.version, generative, wrappers };
+    return await work({ manifest, tarballs, content });
   } finally {
     await rm(content, { force: true, recursive: true });
   }
+}
+
+/** Run the clean Node consumers on the exact candidate tarballs. */
+export function smokeCandidate(options) {
+  return withCandidateTarballs(options, async ({ manifest, tarballs }) => {
+    const inputs = { tarballs, version: manifest.version, cache: options.cache };
+    const outcomes = [];
+    let failed = false;
+    async function probe(label, runProbe) {
+      try {
+        const report = await runProbe();
+        outcomes.push(`${label}: passed`);
+        return report;
+      } catch (error) {
+        failed = true;
+        outcomes.push(`${label}: failed: ${error.message}`);
+      }
+    }
+    const generative = await probe('GenUI', () => smokeGenerativeConsumer(inputs));
+    const wrappers = {};
+    for (const consumer of WRAPPER_CONSUMERS) {
+      wrappers[consumer.name] = await probe(consumer.name, () =>
+        smokeWrapperConsumer({ ...inputs, consumer }),
+      );
+    }
+    if (failed) fail(outcomes.join('\n'));
+    return { version: manifest.version, generative, wrappers };
+  });
 }

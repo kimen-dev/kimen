@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createFragment } from '@stencil/core/mock-doc';
-import { documentedExamples, exampleFixtures } from './ssr-example-fixtures.mjs';
+import {
+  containsOpeningTag,
+  documentedExamples,
+  exampleFixtures,
+} from './ssr-example-fixtures.mjs';
 import { flattenedTree, treeDifference } from './ssr-composed-tree.mjs';
 import { nativeFormValidity } from './ssr-form-validity.mjs';
 import { observeSsrBatch } from './ssr-observed-render.mjs';
@@ -13,6 +17,8 @@ import {
   firstPaintVisible,
   stateExamples,
 } from './ssr-example-states.mjs';
+
+export { SSR_MATRIX_TIMEOUT } from './ssr-example-fixtures.mjs';
 
 // Load the generated inventory at test runtime. The catalog build depends on Elements.
 const catalogSource = new URL('../../catalog/src/generated/catalog-structure.ts', import.meta.url);
@@ -339,6 +345,12 @@ export async function assertSsrMatrix(renderBatch) {
           }
           if (violations.length) throw new Error(violations.join(' | '));
           for (const tag of tags) {
+            if (tag.startsWith('ki-') || name === 'catalog native HTML') {
+              assert.ok(
+                containsOpeningTag(result.html, tag),
+                `${tag} is absent from the returned HTML`,
+              );
+            }
             if (tag.startsWith('ki-')) {
               assert.ok(
                 result.components.some((component) => component.tag === tag),

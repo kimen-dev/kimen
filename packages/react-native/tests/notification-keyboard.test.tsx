@@ -5,15 +5,13 @@ import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { KiNotificationCenter } from '@kimen/react-native/ki-notification-center';
-import { tokens as notificationCenterBase } from '@kimen/react-native/theme/onmars/ki-notification-center';
-import { tokens as notificationCenterMd } from '@kimen/react-native/theme/material3/ki-notification-center';
 import { compositeTests } from './composite-support.js';
 import { action, modal, styles } from './overlay-support.js';
 
 import { AccessibilityInfo, Platform, Pressable } from 'react-native';
 import { first, hosts } from './overlay-support.js';
 
-const { renderOverlay } = compositeTests([notificationCenterBase, notificationCenterMd]);
+const { renderOverlay } = compositeTests('ki-notification-center');
 
 it('S4 lets the hardware keyboard activate a visible secondary button without a second screen-reader action', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');

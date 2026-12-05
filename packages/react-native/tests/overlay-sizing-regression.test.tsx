@@ -2,16 +2,9 @@ import { expect, it, jest } from '@jest/globals';
 import { Dimensions } from 'react-native';
 import { KiDialog } from '@kimen/react-native/ki-dialog';
 import { KiDrawer } from '@kimen/react-native/ki-drawer';
-import { tokens as dialogMaterial } from '@kimen/react-native/theme/material3/ki-dialog';
-import { tokens as drawerMaterial } from '@kimen/react-native/theme/material3/ki-drawer';
-import { tokens as dialog } from '@kimen/react-native/theme/onmars/ki-dialog';
-import { tokens as drawer } from '@kimen/react-native/theme/onmars/ki-drawer';
 import { first, hosts, overlayTests, styles } from './overlay-support.js';
 
-const { renderOverlay, overlayTheme } = overlayTests(
-  [dialog, dialogMaterial],
-  [drawer, drawerMaterial],
-);
+const { renderOverlay, overlayTheme } = overlayTests('ki-dialog', 'ki-drawer');
 const surface = () => styles(first(hosts('View').filter((node) => node.props.role === 'dialog')));
 
 it('finding 9 compact dialogs fill a 550 dp window and keep the 600 dp boundary centered', async () => {

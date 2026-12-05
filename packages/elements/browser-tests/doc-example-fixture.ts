@@ -4,6 +4,7 @@ import contracts from 'virtual:kimen-doc-example-contracts';
 import type { ExampleLocation } from './axe-known-findings';
 import { defineWithDependencies } from '../loader/with-dependencies.js';
 import { auditExampleAccessibility } from './doc-example-axe';
+import type { ExampleAudit } from './doc-example-command';
 import { contractIssues, exampleElements } from './doc-example-markup';
 
 const sceneModules = import.meta.glob<{ defineCustomElement: () => void }>(
@@ -91,21 +92,37 @@ async function prepareExample(
   } catch (error) {
     issues.push(pageError(error));
   }
+  // Give queued custom-element upgrades a frame to schedule their startup work.
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      resolve();
+    });
+  });
 }
 
-export async function auditExample(input: ExampleInput): Promise<string[]> {
+export function auditExample(input: ExampleInput): ExampleAudit {
   const issues: string[] = [];
   const startup = (
     window as Window & {
-      kimenDocExampleStartup?: { finish: (setup: Promise<void>) => Promise<string[]> };
+      kimenDocExampleStartup?: {
+        ready: Promise<number>;
+        finish: (setup: Promise<void>) => Promise<string[]>;
+      };
     }
   ).kimenDocExampleStartup;
   if (!startup) throw new Error('Missing example startup tracker');
-  const detached = await startup.finish(prepareExample(input, issues));
-  if (detached.length) return [...issues, ...detached];
-  // The rendered document includes overlays and nodes that scripts place outside the snippet.
-  const findings = await auditExampleAccessibility(document.body, input.location);
-  return [...new Set([...issues, ...findings])];
+  const startupIssues = startup
+    .finish(prepareExample(input, issues))
+    .catch((error: unknown) => [pageError(error)]);
+  return {
+    ready: startup.ready,
+    async finish() {
+      const detached = await startupIssues;
+      if (detached.length) return [...issues, ...detached];
+      const findings = await auditExampleAccessibility(document.body, input.location);
+      return [...new Set([...issues, ...findings])];
+    },
+  };
 }
 
 function pageError(error: unknown): string {

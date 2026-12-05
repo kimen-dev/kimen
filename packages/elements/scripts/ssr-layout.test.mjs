@@ -9,6 +9,7 @@ for (const tag of [
   'ki-app-shell',
   'ki-calendar',
   'ki-conversation',
+  'ki-counter',
   'ki-fab',
   'ki-lightbox',
   'ki-mobile-nav',
@@ -22,7 +23,8 @@ for (const tag of [
     const example = documentedExamples.find(
       ({ name, markup }) =>
         name.includes(`/${tag}/usage/examples.md`) &&
-        (tag !== 'ki-fab' || markup.includes('collapse-on-scroll')),
+        (tag !== 'ki-fab' || markup.includes('collapse-on-scroll')) &&
+        (tag !== 'ki-counter' || markup.includes('<ki-counter for=')),
     );
     assert.ok(example, tag);
     const calls = new Set();
