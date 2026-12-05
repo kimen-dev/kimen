@@ -242,21 +242,44 @@ it('S10 reflects a native reveal of the closed answer', async () => {
   await expect.poll(() => states.slice()).toEqual([true]);
 });
 
-it('S10 reveals a closed native disclosure during fragment navigation', async (context) => {
-  if (server.browser !== 'chromium') {
-    markBrowserNotApplicable(
-      context,
-      'The pinned browser only exposes native closed-disclosure fragment reveal on Chromium',
-    );
+// The HTML ancestor revealing algorithm follows the flat tree through slots.
+// https://html.spec.whatwg.org/multipage/interaction.html#ancestor-revealing-algorithm
+it('S10 native fragment navigation reveals a slotted answer', async () => {
+  fixture.innerHTML =
+    '<a href="#native-find-target">Go to the answer</a>' +
+    '<div id="slotted-disclosure"><p id="native-find-target">Slotted answer</p></div>';
+  const owner = fixture.querySelector('#slotted-disclosure');
+  if (!owner) throw new Error('Missing slotted disclosure probe');
+  const shadow = owner.attachShadow({ mode: 'open' });
+  shadow.innerHTML = '<details><summary>Permissions</summary><div><slot></slot></div></details>';
+  const panel = shadow.querySelector('details');
+  if (!panel) throw new Error('Missing native details probe');
+  const initialUrl = window.location.href;
+  try {
+    expect(panel.open).toBe(false);
+    await page.getByRole('link', { name: 'Go to the answer' }).click();
+    await expect.poll(() => window.location.hash).toBe('#native-find-target');
+    await expect.poll(() => panel.open).toBe(true);
+    await expect.element(page.getByText('Slotted answer')).toBeVisible();
+  } finally {
+    window.history.replaceState(null, '', initialUrl);
   }
-  const { host } = await mount(
+});
+
+it('S10 reveals a closed native disclosure during fragment navigation', async () => {
+  const { host, panel, summary } = await mount(
     '<a href="#details-find-target">Go to permissions</a>' +
       '<ki-details summary="Permissions"><p id="details-find-target">Guests inherit access.</p></ki-details>',
   );
   const initialUrl = window.location.href;
   try {
+    const states = toggles(host);
+    await expectCollapsed(panel, summary);
     await page.getByRole('link', { name: 'Go to permissions' }).click();
-    await expect.poll(() => host.open).toBe(true);
+    await expect.poll(() => window.location.hash).toBe('#details-find-target');
+    await expect.poll(() => panel.open).toBe(true);
+    await expect.poll(() => host.hasAttribute('open')).toBe(true);
+    await expect.poll(() => states).toEqual([true]);
     await expect.element(page.getByText('Guests inherit access.')).toBeVisible();
   } finally {
     window.history.replaceState(null, '', initialUrl);

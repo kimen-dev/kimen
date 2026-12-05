@@ -245,6 +245,24 @@ test('S1 component-local specs join the appropriate suite without a shared regis
   assert.deepEqual(suitesFor('.logic.spec.ts'), ['elements-unit']);
 });
 
+test('085 S10 checks real fragment navigation on every release engine', async () => {
+  const source = await readFile(
+    new URL(
+      '../../packages/elements/src/components/ki-details/ki-details.browser.spec.ts',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  const fragment =
+    /it\('S10 reveals a closed native disclosure during fragment navigation'[\s\S]*?^\}\);/mu.exec(
+      source,
+    )?.[0];
+  assert.ok(fragment, 'the component must exercise its real navigation');
+  assert.match(fragment, /getByRole\('link'/u);
+  assert.doesNotMatch(fragment, /markBrowserNotApplicable|server\.browser|\.skip/u);
+  assert.match(source, /S10 native fragment navigation reveals a slotted answer/u);
+});
+
 test('S6 WebKit schedules 123 S14 and 124 S17/S27 independently of palette repainting', async () => {
   const webkit = inspectBrowserInstances({ KIMEN_BROWSER_ENGINE: 'webkit' });
   assert.equal(
