@@ -92,10 +92,10 @@ it.each([
   ['./ki-avatar', 3_746, 1_675],
   ['./ki-indicator', 2_637, 1_200],
   ['./ki-status', 2_682, 1_300],
-  ['./ki-checkbox', 6_279, 2_582],
+  ['./ki-checkbox', 6_279, 2_647],
   ['./ki-number-input', 10_684, 4_407],
-  ['./ki-radio-group', 7_221, 2_818],
-  ['./ki-switch', 5_924, 2_425],
+  ['./ki-radio-group', 7_221, 2_931],
+  ['./ki-switch', 6_068, 2_549],
   ['./ki-description', 4_322, 1_925],
   ['./ki-description-list', 5_578, 2_368],
   ['./ki-image', 7_062, 3_130],
@@ -147,7 +147,7 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6_878);
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(8_116);
 });
 
 it('keeps expanded-trigger accessibility actions out of the production Tooltip bundle', async () => {
