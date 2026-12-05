@@ -252,6 +252,56 @@ async function openComponent(tag: string) {
   await fireEvent.press(screen.getByRole('button', { name: tag }));
 }
 
+async function openComposer(label: string) {
+  const tag = 'ki-prompt-input';
+  const page = pages.find((candidate) => candidate.tag === tag);
+  const index = page?.examples.findIndex((example) => example.props['label'] === label) ?? -1;
+  expect(index).toBeGreaterThanOrEqual(0);
+  await render(<Gallery />);
+  await openComponent(tag);
+  for (let state = 0; state < index; state += 1) {
+    await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  }
+}
+
+it('S4 accepts the CSV and rejects the PNG in the attachment composer', async () => {
+  await openComposer('Draft with attachments');
+  await fireEvent.press(screen.getByRole('button', { name: 'Attach files' }));
+  expect(screen.getByRole('button', { name: 'Remove incidents-q3.csv' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Remove photo.png' })).toBeNull();
+  expect(screen.getByText('photo.png has an unsupported file type.')).toBeVisible();
+});
+
+it('S4 inserts and submits a structured file mention in the composer', async () => {
+  const label = 'Draft with a file mention';
+  await openComposer(label);
+  await fireEvent.changeText(screen.getByLabelText(label), 'Compare @r');
+  await fireEvent.press(screen.getByRole('option', { name: 'report.csv' }));
+  const text = 'Compare @report.csv';
+  expect(screen.getByLabelText(label)).toHaveDisplayValue(text);
+  await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+  expect(
+    screen.getByText(
+      copy.submitted({
+        text,
+        files: [],
+        tokens: [{ id: 'report', kind: 'file', label: 'report.csv' }],
+      }),
+    ),
+  ).toBeVisible();
+});
+
+it('S4 stops the streaming composer and preserves the next draft', async () => {
+  const label = 'Next message';
+  await openComposer(label);
+  expect(screen.getByText('Writing…')).toBeVisible();
+  await fireEvent.changeText(screen.getByLabelText(label), 'Keep this draft');
+  await fireEvent.press(screen.getByRole('button', { name: 'Stop generating' }));
+  expect(screen.queryByText('Writing…')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Send', disabled: false })).toBeVisible();
+  expect(screen.getByLabelText(label)).toHaveDisplayValue('Keep this draft');
+});
+
 it.each([
   ['ki-dialog', 'Confirm changes'],
   ['ki-drawer', 'Share incident'],

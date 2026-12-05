@@ -16,6 +16,10 @@ import type { KiMenuItemProps } from '@kimen/react-native/ki-menu-item';
 import type { KiMessageProps } from '@kimen/react-native/ki-message';
 import type { KiPaginationProps } from '@kimen/react-native/ki-pagination';
 import type { KiPopoverProps } from '@kimen/react-native/ki-popover';
+import type {
+  KiPromptInputProps,
+  KiPromptInputSubmitDetail,
+} from '@kimen/react-native/ki-prompt-input';
 import type { KiSearchProps } from '@kimen/react-native/ki-search';
 import type { KiSwitchProps } from '@kimen/react-native/ki-switch';
 import { KiTableContent } from '@kimen/react-native/ki-table';
@@ -1075,6 +1079,43 @@ function AlertDeviceExample({ node }: { readonly node: FixtureNode }) {
   );
 }
 
+function ComposerExample({ node }: { readonly node: FixtureNode }) {
+  const feedback = use(ActionFeedback);
+  const [submission, setSubmission] = useState<KiPromptInputSubmitDetail>();
+  const [stopped, setStopped] = useState(false);
+  const report = { id: 'report', kind: 'file', label: 'report.csv' };
+  const control: Pick<
+    KiPromptInputProps,
+    'onKiSubmit' | 'pickAttachments' | 'onKiSuggest' | 'status' | 'onKiStop'
+  > = {
+    onKiSubmit: (detail) => {
+      feedback?.(detail.text);
+      setSubmission(detail.files.length || detail.tokens?.length ? detail : undefined);
+    },
+  };
+  if (node.props['label'] === 'Draft with attachments') {
+    control.pickAttachments = () => [
+      { uri: 'file:///incidents-q3.csv', name: 'incidents-q3.csv', type: 'text/csv', size: 16 },
+      { uri: 'file:///photo.png', name: 'photo.png', type: 'image/png', size: 5 },
+    ];
+  }
+  if (node.props['label'] === 'Draft with a file mention') {
+    control.onKiSuggest = ({ trigger, query, respond }) => {
+      respond(trigger === '@' && report.label.startsWith(query.toLowerCase()) ? [report] : []);
+    };
+  }
+  if (node.props['status'] === 'streaming') {
+    control.status = stopped ? 'idle' : 'streaming';
+    control.onKiStop = () => setStopped(true);
+  }
+  return (
+    <>
+      {paint({ ...node, props: { ...node.props, ...control } }, 0)}
+      {submission && <GalleryText>{copy.submitted(submission)}</GalleryText>}
+    </>
+  );
+}
+
 function ExampleContent({ node }: { readonly node: FixtureNode }) {
   const feedback = use(ActionFeedback);
   switch (node.state?.demo) {
@@ -1109,18 +1150,7 @@ function ExampleContent({ node }: { readonly node: FixtureNode }) {
   )
     return <AuthoredFormExample node={node} />;
   if (node.tag === 'ki-card') return <CardExample node={node} />;
-  if (node.tag === 'ki-prompt-input')
-    return (
-      <>
-        {paint(
-          {
-            ...node,
-            props: { ...node.props, onKiSubmit: ({ text }: { text: string }) => feedback?.(text) },
-          },
-          0,
-        )}
-      </>
-    );
+  if (node.tag === 'ki-prompt-input') return <ComposerExample node={node} />;
   if (node.tag === 'ki-plan') {
     const heading = String(node.props['heading'] ?? '');
     return nativeExample(node, 0, {
