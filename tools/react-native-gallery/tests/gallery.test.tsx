@@ -375,11 +375,14 @@ it('S4 lists the drawer handle and scrim gesture outcomes', async () => {
 });
 
 it.each([
-  ['ki-button', 'primary'],
-  ['ki-icon-button', 'Add'],
+  ['ios', 'ki-button', 'primary'],
+  ['ios', 'ki-icon-button', 'Add'],
+  ['android', 'ki-button', 'primary'],
+  ['android', 'ki-icon-button', 'Add'],
 ] as const)(
-  'S4 links the %s loading checks to a fixture that enters and leaves loading',
-  async (tag, name) => {
+  'S4 counts accepted %s %s activations and keeps busy focus for S7, S8 and S11',
+  async (platform, tag, name) => {
+    jest.replaceProperty(Platform, 'OS', platform);
     await render(<Gallery />);
     await openComponent(tag);
     for (const id of ['S7', 'S8', 'S11']) {
@@ -388,10 +391,33 @@ it.each([
         screen.getByRole('button', { name: `046-button-loading ${id}. Open Loading` }),
       );
       const action = () => screen.getByRole('button', { name });
-      await fireEvent.press(action());
-      expect(action().props['accessibilityState']).toMatchObject({ busy: true });
+      const focus = () =>
+        action().queryAll(
+          (host) => Number(StyleSheet.flatten(host.props['style'])?.outlineWidth) > 0,
+        );
+      const opener = action();
+      expect(screen.getByText('0 activations')).toBeVisible();
+      await fireEvent(opener, 'focus');
+      expect(focus()).toHaveLength(1);
+      await fireEvent.press(opener);
+      expect(action()).toBe(opener);
+      expect(action()).toHaveProp('focusable', true);
+      expect(focus()).toHaveLength(1);
+      expect(action().props['accessibilityState']).toMatchObject({
+        busy: true,
+        disabled: platform === 'ios',
+      });
+      await fireEvent(action(), 'click', {
+        nativeEvent: {},
+        currentTarget: opener,
+        target: opener,
+      });
+      await fireEvent(action(), 'accessibilityTap');
+      expect(screen.getByText('1 activation')).toBeVisible();
       await fireEvent.press(screen.getByRole('button', { name: 'Stop loading' }));
-      expect(action().props['accessibilityState']).toMatchObject({ busy: false });
+      expect(action().props['accessibilityState']).toMatchObject({ busy: false, disabled: false });
+      await fireEvent.press(action());
+      expect(screen.getByText('2 activations')).toBeVisible();
     }
   },
 );

@@ -463,9 +463,17 @@ function FilterPopover({ node }: { readonly node: FixtureNode }) {
 
 function LoadingExample({ node }: { readonly node: FixtureNode }) {
   const [loading, setLoading] = useState(false);
+  const [activations, setActivations] = useState(0);
   return (
     <>
-      {nativeExample(node, 0, { loading, onClick: () => setLoading(true) })}
+      {nativeExample(node, 0, {
+        loading,
+        onClick: () => {
+          setActivations((count) => count + 1);
+          setLoading(true);
+        },
+      })}
+      <GalleryText>{copy.activations(activations)}</GalleryText>
       <Action label={copy.stopLoading} disabled={!loading} onPress={() => setLoading(false)} />
     </>
   );
