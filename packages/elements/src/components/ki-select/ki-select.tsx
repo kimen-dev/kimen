@@ -136,11 +136,11 @@ export class KiSelect {
   // Keep a request until its option arrives. During custom element upgrade
   // this reads the application's own property before the value field below
   // initializes and Stencil installs its setter.
-  private controlledValue = Object.getOwnPropertyDescriptor(this, 'value')?.value as
+  private readonly upgradeValue = Object.getOwnPropertyDescriptor(this, 'value')?.value as
     | string
     | undefined;
   private upgradeValueAttribute =
-    this.controlledValue === undefined ? null : this.host.getAttribute('value');
+    this.upgradeValue === undefined ? null : this.host.getAttribute('value');
 
   /**
    * Live projection of the selected option value, or `""` when unselected.
@@ -205,7 +205,7 @@ export class KiSelect {
   @State() private roster: RosterOption[] = [];
   @State() private open = false;
   @State() private highlightedIndex = -1;
-  @State() private selection: SelectState<HTMLElement> = selectRequest(this.controlledValue);
+  @State() private selection: SelectState<HTMLElement> = selectRequest(this.upgradeValue);
   @State() private formDisabled = false;
   @State() private userInvalid = false;
   // The validation message last handed to ElementInternals (D4).
@@ -363,7 +363,6 @@ export class KiSelect {
     if (!this.internals || this.projecting) return;
     if (!this.listboxElement) this.requestValue(next);
     else if (next === '' && next === previous) this.valueChanged(next);
-    else if (next === previous) this.controlledValue = next ?? undefined;
   }
 
   @AttrDeserialize('value')
@@ -372,7 +371,10 @@ export class KiSelect {
     // application's property write live and leave the attribute for reset.
     const authoredValue = this.upgradeValueAttribute;
     this.upgradeValueAttribute = null;
-    if (authoredValue !== null && value === authoredValue) return this.controlledValue ?? value;
+    if (authoredValue !== null && value === authoredValue) {
+      const request = this.selection;
+      return request && 'pending' in request ? request.pending : value;
+    }
 
     // Stencil can drop attribute writes equal to the current projection.
     if (value === this.value) this.requestValue(value);
@@ -409,10 +411,7 @@ export class KiSelect {
     this.userInvalid = false;
     const declaredValue = this.host.getAttribute('value');
     this.requestValue(declaredValue ?? '');
-    if (declaredValue === null) {
-      this.controlledValue = undefined;
-      this.selection = selectRequest(undefined, this.selection);
-    }
+    if (declaredValue === null) this.selection = selectRequest(undefined, this.selection);
   }
 
   formDisabledCallback(disabled: boolean): void {
@@ -562,13 +561,12 @@ export class KiSelect {
   }
 
   private requestValue(value: string | null | undefined): void {
-    this.controlledValue = value ?? undefined;
     this.selection = selectRequest(value, this.selection);
     if (this.listboxElement) this.reconcileRoster();
   }
 
   private syncSelection(): void {
-    const resolved = reconcileSelection(this.roster, this.selection, this.controlledValue);
+    const resolved = reconcileSelection(this.roster, this.selection);
     this.selection = resolved.state;
     this.projectValue(selectFormValue(resolved.option) ?? '');
     this.syncValidity();
@@ -605,9 +603,6 @@ export class KiSelect {
     }
     this.triggerElement?.setAttribute('aria-expanded', 'false');
     this.triggerElement?.removeAttribute('aria-activedescendant');
-    // A user choice settles the last host assignment. A framework can
-    // reassert its controlled value with another property write.
-    this.controlledValue = undefined;
     this.selection = { identity: option.identity };
     this.customErrorWithdrawn = true;
     this.projectValue(option.value);

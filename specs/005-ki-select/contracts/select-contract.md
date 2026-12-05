@@ -37,7 +37,7 @@ an undocumented member is a build failure).
 | `label` | `string` | — | The select's visible label and accessible-name source (S11, FR-002). Rendered as text in `part="label"`, associated to the trigger via native `<label for>` (click focuses the trigger). A11y-required: an unlabeled select is misuse and fails the a11y gate. |
 | `placeholder` | `string` | — | Rendered in `part="value"` while no selection exists (S2, S5, FR-003). Application-provided — no hardcoded user-visible strings. |
 | `name` | `string` | — | Form-data key for the selected option's value (S13). Omitted → no entry. |
-| `value` | `string` | `""` | The current choice's effective value, or `""` when unselected (FR-004). The attribute declares the initial and reset value. Assigning the property requests the first matching option silently (no `input`/`change`, FR-005). The placeholder shows while a request waits for a match (S5, S25). Serialized markup keeps the authored attribute, and the property exposes the live selection. Row identity preserves a choice among duplicates. |
+| `value` | `string` | `""` | The current choice's effective value, or `""` when unselected (FR-004). The attribute establishes the initial and reset value. A change to the attribute or an assignment to the property requests a match from the live roster (S5, S25). The placeholder shows while a request waits for a match. Value requests are silent (FR-005). |
 | `disabled` | `boolean` | `false` | The select never opens, is unreachable in the tab order and is exposed as unavailable (S3); excluded from form data; `fieldset[disabled]` honored identically (S16). Disabling while the popup is open closes it without committing (edge). |
 | `required` | `boolean` | `false` | The select is invalid exactly when the value it would submit is `""` — no selection, or a selected option carrying an empty-string value (native placeholder-option parity, FR-009). Blocks form submission via constraint validation with a platform-computed, platform-localized message (research D7); reported invalid (`aria-invalid` on the trigger) only after a blocked submission attempt, never on first render (S14). |
 
@@ -66,11 +66,11 @@ the selection and submission. For options without an explicit value, the
 trimmed text is the live effective value (S25).
 
 A pending host request resolves when a matching effective value appears through
-insertion, a value edit, or an implicit label edit. A selected option keeps its
-identity. Uncontrolled selection follows its effective value, and a controlled
-selection resolves the host value again if the effective value changes. Removing
-the selected option clears the selection and pending request, including when a
-duplicate remains. A bare web user commit takes ownership until another host write.
+insertion, a value edit, or an implicit label edit. The web select keeps a selected
+option by identity and follows its current effective value. A controlled native
+select follows the host value if the selected option's effective value changes.
+Removing the selected option clears the selection and pending request, including
+when a duplicate remains.
 
 An explicit `value=""` attribute or an empty property write selects the
 first empty-valued option once it is available, even when the live property

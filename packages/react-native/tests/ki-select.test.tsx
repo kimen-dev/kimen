@@ -69,7 +69,7 @@ it.each(selectValueCases.filter(({ webOnly }) => webOnly === undefined))(
         choices = updateChoices(choices, op);
         await view.rerender(themed(element(), { groups }));
       }
-      check(step.expected);
+      check(step.nativeExpected ?? step.expected);
       const expectedEvents = step.commit === undefined ? [] : [[{ value: step.commit }]];
       expect(input.mock.calls).toEqual(expectedEvents);
       expect(change.mock.calls).toEqual(expectedEvents);

@@ -47,4 +47,11 @@ describe('same-empty Select value writes in Stencil', () => {
       /replayPendingSetterValues\(hostRef, cmpMeta\);.*captureSelectValueRequest\?\.\(hostRef\.\$selectValueRequest\$, void 0\);/u,
     );
   });
+
+  it('only treats a changed Select value attribute as a request', async () => {
+    const source = await readFile(require.resolve('@stencil/core/internal/client'), 'utf8');
+    expect(recognizeSelectEmptyWrites(source)).toContain(
+      'if (propName === "value" && cmpMeta.$tagName$ === "ki-select" && oldValue === newValue) return;',
+    );
+  });
 });

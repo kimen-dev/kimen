@@ -25,6 +25,7 @@ interface Expected {
 interface Step {
   operation: Operation;
   expected: Expected;
+  nativeExpected?: Expected;
   commit?: string;
 }
 
@@ -207,22 +208,41 @@ export const selectValueCases: readonly SelectCase[] = [
     ],
   },
   {
-    name: 'S25 S33 waits for the controlled value after an implicit relabel and clears on removal',
+    name: 'S25 S33 relabels an authored web choice and keeps the native controlled value',
     start: [implicitFrance],
     initialValue: 'France',
     expected: selected('fr', 'France'),
     steps: [
-      { operation: { kind: 'edit', id: 'fr', label: 'Frankreich' }, expected: pending('France') },
+      {
+        operation: { kind: 'edit', id: 'fr', label: 'Frankreich' },
+        expected: selected('fr', 'Frankreich'),
+        nativeExpected: pending('France'),
+      },
+      {
+        operation: { kind: 'attribute', value: 'France' },
+        expected: selected('fr', 'Frankreich'),
+        nativeExpected: pending('France'),
+      },
       {
         operation: { kind: 'insert', option: { id: 'new', label: 'France' } },
-        expected: selected('new', 'France'),
+        expected: selected('fr', 'Frankreich'),
+        nativeExpected: selected('new', 'France'),
       },
-      { operation: { kind: 'remove', id: 'new' }, expected: empty },
-      { operation: { kind: 'edit', id: 'fr', label: 'France' }, expected: empty },
+      {
+        operation: { kind: 'remove', id: 'new' },
+        expected: selected('fr', 'Frankreich'),
+        nativeExpected: empty,
+      },
+      {
+        operation: { kind: 'edit', id: 'fr', label: 'France' },
+        expected: selected('fr', 'France'),
+        nativeExpected: empty,
+      },
+      { operation: { kind: 'remove', id: 'fr' }, expected: empty },
     ],
   },
   {
-    name: 'S25 S33 preserves a controlled choice through metadata and resolves a newer host value',
+    name: 'S25 S33 preserves a choice through metadata and resolves a newer host value',
     start: [france, spain],
     initialValue: 'fr',
     expected: selected('fr', 'fr'),
@@ -239,20 +259,25 @@ export const selectValueCases: readonly SelectCase[] = [
     ],
   },
   {
-    name: 'S25 finds the remaining match when a controlled option changes its value',
+    name: 'S25 follows an explicit value edit on web and resolves the controlled value on native',
     start: [france, { id: 'other', label: 'France by train', value: 'fr' }],
     initialValue: 'fr',
     expected: selected('fr', 'fr'),
     steps: [
       {
         operation: { kind: 'edit', id: 'fr', value: 'different' },
-        expected: selected('other', 'fr'),
+        expected: selected('fr', 'different'),
+        nativeExpected: selected('other', 'fr'),
       },
-      { operation: { kind: 'edit', id: 'fr', value: 'fr' }, expected: selected('other', 'fr') },
+      {
+        operation: { kind: 'edit', id: 'fr', value: 'fr' },
+        expected: selected('fr', 'fr'),
+        nativeExpected: selected('other', 'fr'),
+      },
     ],
   },
   {
-    name: 'S25 S33 follows an implicit label after the host releases the binding',
+    name: 'S25 S33 follows an implicit label after the host removes its value',
     start: [implicitFrance],
     initialValue: 'France',
     expected: selected('fr', 'France'),

@@ -33,7 +33,7 @@ export function reconcileSelection<
 >(
   options: readonly Option[],
   state: SelectState<Identity>,
-  controlledValue: string | undefined,
+  controlledValue?: string,
 ): { state: SelectState<Identity>; option: Option | null } {
   if (!state) return { state, option: null };
   if ('identity' in state) {

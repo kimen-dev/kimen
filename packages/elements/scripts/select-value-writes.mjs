@@ -48,6 +48,7 @@ export function recognizeSelectEmptyWrites(source) {
     )
     .replace(ATTRIBUTE_REPLAY, (replay, build) =>
       [
+        'if (propName === "value" && cmpMeta.$tagName$ === "ki-select" && oldValue === newValue) return;',
         // Keep lazy attribute writes and property writes in their original order.
         // The initial attribute reaction still leaves the authored default in DOM.
         `if (${build}.lazyLoad && propName === "value" && cmpMeta.$tagName$ === "ki-select" && !hostRef.$lazyInstance$) {`,

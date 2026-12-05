@@ -233,7 +233,7 @@ Feature: Native form composites expose mobile actions
 | S4 | Not applicable | The companion `ki-option` covers this scenario. |
 | S5 | Applies | An unmatched host value shows the placeholder. |
 | S20 | Adapted | The modal scrim dismisses without committing. |
-| S25 | Adapted | The shared reconciliation model tracks the React row key. An uncontrolled choice follows its changed effective value. A controlled choice re-resolves the host value. Removing a selected keyed row clears the selection even when another option has its value. Unkeyed arrays reconcile by position. Give rows stable keys when inserting, removing or reordering them. |
+| S25 | Adapted | The shared reconciliation model tracks the React row key. An uncontrolled choice follows its changed effective value. A controlled native `value` re-resolves the host value, following the `TextInput` prop convention. Removing a selected keyed row clears the selection even when another option has its value. Unkeyed arrays reconcile by position. Give rows stable keys when inserting, removing or reordering them. |
 | S28 | Not applicable | React boolean props replace markup attribute coercion. |
 | S6 | Adapted | The platform focuses the trigger and native theme supplies a visible focus ring. |
 | S7 | Adapted | Activating the trigger opens a native modal and focuses the current enabled option. |
