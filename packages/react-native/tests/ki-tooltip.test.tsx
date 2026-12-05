@@ -67,6 +67,20 @@ it('S7 deduplicates a text button’s resolved name and preserves its authored h
   expect(action('Send report').props.accessibilityHint).toBe('Uploads immediately');
 });
 
+it('S7 preserves one copy of an equal authored hint and appends a distinct tooltip', async () => {
+  const render = (label: string) => (
+    <KiTooltip label={label}>
+      <KiButton accessibilityHint="Changes permanently">Delete</KiButton>
+    </KiTooltip>
+  );
+  const view = await renderOverlay(render('Changes permanently'));
+  expect(action('Delete').props.accessibilityHint).toBe('Changes permanently');
+  await view.rerender(overlayTheme(render('Requires confirmation')));
+  expect(action('Delete').props.accessibilityHint).toBe(
+    'Changes permanently Requires confirmation',
+  );
+});
+
 it('S7 retains a hint equal to visible text when an authored name takes precedence', async () => {
   const render = (label: string) => (
     <KiTooltip label="Deploy">

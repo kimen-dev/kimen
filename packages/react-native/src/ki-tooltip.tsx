@@ -149,6 +149,7 @@ export function KiTooltip(props: KiTooltipProps) {
       readAccessibilityProp(original, nativeLabelledBy) ??
       (authored && readAccessibilityProp(authored, nativeLabelledBy));
     const repeatsName = !labelledBy && name?.trim() === hint;
+    const repeatsHint = original.accessibilityHint?.trim() === hint;
     return cloneElement(trigger, {
       onBlur: (event) => {
         original.onBlur?.(event);
@@ -158,7 +159,7 @@ export function KiTooltip(props: KiTooltipProps) {
       },
       ...(hint && !disabled
         ? {
-            ...(!repeatsName
+            ...(!repeatsName && !repeatsHint
               ? { accessibilityHint: [original.accessibilityHint, hint].filter(Boolean).join(' ') }
               : {}),
             onFocus: (event: Parameters<NonNullable<TriggerProps['onFocus']>>[0]) => {
