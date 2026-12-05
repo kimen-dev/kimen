@@ -5,7 +5,7 @@ import type { KiChartProps } from '@kimen/react-native/ki-chart';
 import { tokens as nativeTokenGroup } from '@kimen/react-native/theme/onmars/ki-chart';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { expect, it, jest } from '@jest/globals';
-import { I18nManager } from 'react-native';
+import { Dimensions, I18nManager } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 
 import { first, hosts, paint, svgHost } from './support.js';
@@ -284,6 +284,11 @@ it('S3 draws a ring, centers the total and names every donut share', async () =>
 
 it('S9 remeasures the mounted RTL plot and keeps April to the right of May', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
+  const getDimensions = Dimensions.get.bind(Dimensions);
+  jest.spyOn(Dimensions, 'get').mockImplementation((name) => ({
+    ...getDimensions(name),
+    fontScale: 1,
+  }));
   await renderData(<KiChart {...props} data={{ rows: [april, { month: 'May', revenue: 48 }] }} />, [
     nativeTokenGroup,
   ]);
@@ -294,13 +299,19 @@ it('S9 remeasures the mounted RTL plot and keeps April to the right of May', asy
     });
   const labelX = (text: string) => labelCoordinate(text, 'x');
 
+  const expectViewportFit = (width: number) => {
+    expect(svgHost().props.vbWidth).toBe(width);
+    expect(Number(svgHost().props.bbWidth)).toBe(width);
+    expect(first(hosts('RCTScrollView')).props.scrollEnabled).toBe(false);
+  };
+
   await resize(320);
-  expect(svgHost().props.vbWidth).toBe(320);
+  expectViewportFit(320);
   const wide = labelX('April') - labelX('May');
   expect(wide).toBeGreaterThan(0);
 
   await resize(180);
-  expect(svgHost().props.vbWidth).toBe(180);
+  expectViewportFit(180);
   const [right, left] = [labelX('April'), labelX('May')];
   expect(left).toBeGreaterThan(0);
   expect(right).toBeLessThan(180);
