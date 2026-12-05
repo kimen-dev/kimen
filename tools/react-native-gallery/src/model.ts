@@ -62,9 +62,27 @@ export type ExerciseStep =
       readonly op: 'scrollBack' | 'scrollEnd' | 'compactLargeText' | 'scrimInside' | 'scrimOutside';
     };
 
+type ExerciseMutation =
+  | {
+      readonly kind:
+        | 'hide'
+        | 'state'
+        | 'prop'
+        | 'style'
+        | 'activatePassive'
+        | 'disableFocus'
+        | 'shrink';
+      readonly step: number;
+    }
+  | {
+      readonly kind: 'skipDismissal' | 'omitModalTarget' | 'alwaysReduceMotion' | 'skipTextScale';
+      readonly step: number;
+    };
+
 interface DeviceExercise {
   readonly state: string;
   readonly steps: readonly ExerciseStep[];
+  readonly mutation: ExerciseMutation;
 }
 
 interface FixtureState {

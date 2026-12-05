@@ -630,25 +630,31 @@ const exercises = {
   'ki-wizard-step': { 'wizard-navigation': wizard },
 };
 
-const outcomes = new Set([
-  'visible',
-  'absent',
-  'state',
-  'prop',
-  'style',
-  'passive',
-  'target',
-  'focus',
-  'modalEntry',
-  'modalReturn',
-  'dialogMotion',
-  'buttonBounds',
-]);
+const mutations = {
+  visible: 'hide',
+  passive: 'activatePassive',
+  state: 'state',
+  prop: 'prop',
+  style: 'style',
+  target: 'shrink',
+  focus: 'disableFocus',
+  buttonBounds: 'skipTextScale',
+  modalEntry: 'omitModalTarget',
+  modalReturn: 'omitModalTarget',
+  dialogMotion: 'alwaysReduceMotion',
+};
 
 export function checklistExercise(tag, scenario, state) {
   const steps = exercises[tag]?.[scenario] ?? exercises[tag]?.[state];
-  if (!steps?.length || !steps.some(({ op }) => outcomes.has(op))) {
-    throw new Error(`${tag}: ${scenario} has no executable outcome for ${state}`);
-  }
-  return { state, steps };
+  if (!steps?.length) throw new Error(`${tag}: ${scenario} has no executable outcome for ${state}`);
+  const step = steps.findLastIndex(({ op }) => Object.hasOwn(mutations, op));
+  const mutation =
+    step >= 0
+      ? { step, kind: mutations[steps[step].op] }
+      : steps[0].op === 'press' && steps[1]?.op === 'absent'
+        ? { step: 1, kind: 'skipDismissal' }
+        : undefined;
+  if (!mutation)
+    throw new Error(`${tag}: ${scenario} has no observable outcome mutation for ${state}`);
+  return { state, steps, mutation };
 }

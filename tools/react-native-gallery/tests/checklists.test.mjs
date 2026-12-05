@@ -43,6 +43,14 @@ test('every previously applicable device row links to an exercise on its page', 
     stdio: 'pipe',
   });
   const pages = JSON.parse(readFileSync(new URL('../generated/pages.json', import.meta.url)));
+  for (const { tag, checks } of pages) {
+    for (const { id, exercises } of checks) {
+      for (const { state, steps, mutation } of exercises) {
+        assert.ok(mutation?.kind, `${tag}: ${id} ${state} needs a killing mutation`);
+        assert.ok(steps[mutation.step], `${tag}: ${id} ${state} needs a mutation outcome`);
+      }
+    }
+  }
   const missing = [];
   for (const [tag, ids] of Object.entries(prior)) {
     const page = pages.find((candidate) => candidate.tag === tag);

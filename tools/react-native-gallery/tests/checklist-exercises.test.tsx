@@ -51,10 +51,15 @@ function bounds(x: number, y: number) {
   return { nativeEvent: { pageX: x, pageY: y, identifier: 0 } };
 }
 
-async function modalFocus(example: TestInstance, entry: boolean, label: string) {
+async function modalFocus(
+  example: TestInstance,
+  entry: boolean,
+  label: string,
+  omitTarget: boolean,
+) {
   const [modal] = example.queryAll(({ type }) => type === 'Modal');
   if (!modal) throw new Error('Missing native Modal lifecycle');
-  const target = mockScreenReaderTarget(label);
+  const target = mockScreenReaderTarget(omitTarget ? '' : label);
   try {
     expect(target.focus).not.toHaveBeenCalled();
     await fireEvent(modal, 'show');
@@ -107,13 +112,72 @@ async function dialogMotion(example: TestInstance, name: string) {
   expect(timing).not.toHaveBeenCalled();
 }
 
+type Target = Extract<ExerciseStep, { target: unknown }>['target'];
+
+function matchStep(example: TestInstance, target: Target) {
+  const query = within(example);
+  return 'role' in target
+    ? query.queryAllByRole(target.role, { name: target.name })
+    : 'label' in target
+      ? query.queryAllByLabelText(target.label)
+      : 'text' in target
+        ? query.queryAllByText(target.text, { includeHiddenElements: true }).filter(visible)
+        : query.queryAllByTestId(target.testId);
+}
+
+function mutateHost(host: TestInstance, step: ExerciseStep, kind: string): () => void {
+  // The RNTL host instance holds the committed native props. Substitute a
+  // single incorrect output while replaying the same assertion, then restore it.
+  const instance = host.unstable_fiber?.stateNode as { props: Record<string, unknown> } | undefined;
+  if (!instance) throw new Error('Missing host instance for exercise mutation');
+  const original = instance.props;
+  const invalid = { ...original };
+  switch (kind) {
+    case 'hide':
+      invalid['style'] = [original['style'], { display: 'none' }];
+      break;
+    case 'state':
+      if (step.op !== 'state') throw new Error('Invalid state mutation');
+      invalid['accessibilityState'] = {
+        ...(original['accessibilityState'] as object),
+        [Object.keys(step.value)[0] ?? 'checked']: null,
+      };
+      break;
+    case 'prop':
+      if (step.op !== 'prop') throw new Error('Invalid prop mutation');
+      invalid[step.key] = step.value == null ? true : null;
+      break;
+    case 'style':
+      if (step.op !== 'style') throw new Error('Invalid style mutation');
+      invalid['style'] = [original['style'], { [step.key]: null }];
+      break;
+    case 'activatePassive':
+      invalid['focusable'] = true;
+      break;
+    case 'disableFocus':
+      invalid['onFocus'] = () => undefined;
+      break;
+    case 'shrink':
+      invalid['style'] = [original['style'], { width: 1, maxWidth: 1, minWidth: 1 }];
+      invalid['hitSlop'] = 0;
+      break;
+    default:
+      throw new Error(`Unsupported host mutation ${kind}`);
+  }
+  instance.props = invalid;
+  return () => {
+    instance.props = original;
+  };
+}
+
 async function runStep(
   example: TestInstance,
   step: ExerciseStep,
   scrollToEnd?: jest.SpiedFunction<typeof FlatList.prototype.scrollToEnd>,
+  mutation?: string,
 ) {
   if (step.op === 'modalEntry' || step.op === 'modalReturn') {
-    await modalFocus(example, step.op === 'modalEntry', step.value);
+    await modalFocus(example, step.op === 'modalEntry', step.value, mutation === 'omitModalTarget');
     return;
   }
   if (step.op === 'dialogMotion' && 'name' in step.target) {
@@ -129,7 +193,8 @@ async function runStep(
   if (step.op === 'compactLargeText') {
     await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
     await fireEvent.press(screen.getByRole('radio', { name: 'compact' }));
-    await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
+    if (mutation !== 'skipTextScale')
+      await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
     await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
     return;
   }
@@ -164,16 +229,8 @@ async function runStep(
     return;
   }
   if (!('target' in step)) throw new Error(`Invalid step ${JSON.stringify(step)}`);
-  const query = within(example);
   const target = step.target;
-  const matches =
-    'role' in target
-      ? query.queryAllByRole(target.role, { name: target.name })
-      : 'label' in target
-        ? query.queryAllByLabelText(target.label)
-        : 'text' in target
-          ? query.queryAllByText(target.text, { includeHiddenElements: true }).filter(visible)
-          : query.queryAllByTestId(target.testId);
+  const matches = matchStep(example, target);
   if (step.op === 'absent') {
     if (matches.length) throw new Error(`Still rendered: ${JSON.stringify(target)}`);
     return;
@@ -271,47 +328,96 @@ const exercises = pages.flatMap((page) =>
   }),
 );
 
-it.each(exercises)('S4 executes $tag $id from $title', async ({ tag, id, title, exercise }) => {
-  measureOverlays();
-  if (id === '002-ki-button S38')
-    jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
-  if (tag === 'ki-list' || tag === 'ki-list-item' || id === '083-ki-button-group S4')
-    jest.replaceProperty(Platform, 'OS', 'android');
-  jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
-  jest
-    .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
-    .mockImplementation(() => undefined);
-  jest
-    .mocked(requireNativeModule)
-    .mockReturnValue({ setStringAsync: jest.fn<() => Promise<boolean>>().mockResolvedValue(true) });
-  jest.spyOn(Image, 'resolveAssetSource').mockReturnValue({
-    uri: 'http://127.0.0.1:8081/assets/hills.png',
-    width: 400,
-    height: 300,
-    scale: 1,
-  });
-  await render(<Gallery />);
-  await fireEvent.changeText(screen.getByLabelText(copy.search), tag);
-  await fireEvent.press(screen.getByRole('button', { name: tag }));
-  await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
-  if (!title) throw new Error(`Missing linked state for ${tag} ${id}`);
-  await fireEvent.press(screen.getByRole('button', { name: copy.openCheckState(id, title) }));
-  if (id !== '115-ki-conversation S17' && id !== '012-ki-dialog S14') {
-    await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
-    await fireEvent.press(screen.getByRole('checkbox', { name: copy.motion, checked: false }));
-    await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
-  }
-  const example = screen.getByTestId(`example:${tag}`);
-  const scrollToEnd =
-    tag === 'ki-conversation' ? jest.spyOn(FlatList.prototype, 'scrollToEnd') : undefined;
-  await layoutOverlay(example);
-  for (const [index, step] of exercise.steps.entries()) {
-    try {
-      await runStep(example, step, scrollToEnd);
-    } catch (error) {
-      throw new Error(`Step ${index + 1} of ${tag} ${id}: ${JSON.stringify(step)}`, {
-        cause: error,
-      });
+it.each(exercises)(
+  'S4 executes $tag $id from $title',
+  async ({ tag, id, title, exercise }) => {
+    measureOverlays();
+    if (id === '002-ki-button S38')
+      jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+    if (tag === 'ki-list' || tag === 'ki-list-item' || id === '083-ki-button-group S4')
+      jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
+    jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+      .mockImplementation(() => undefined);
+    jest.mocked(requireNativeModule).mockReturnValue({
+      setStringAsync: jest.fn<() => Promise<boolean>>().mockResolvedValue(true),
+    });
+    jest.spyOn(Image, 'resolveAssetSource').mockReturnValue({
+      uri: 'http://127.0.0.1:8081/assets/hills.png',
+      width: 400,
+      height: 300,
+      scale: 1,
+    });
+    const enableReducedMotion = async () => {
+      await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+      await fireEvent.press(screen.getByRole('checkbox', { name: copy.motion, checked: false }));
+      await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+    };
+    const launch = async (reducedMotion: boolean) => {
+      const view = await render(<Gallery />);
+      await fireEvent.changeText(screen.getByLabelText(copy.search), tag);
+      await fireEvent.press(screen.getByRole('button', { name: tag }));
+      await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+      if (!title) throw new Error(`Missing linked state for ${tag} ${id}`);
+      await fireEvent.press(screen.getByRole('button', { name: copy.openCheckState(id, title) }));
+      if (reducedMotion) await enableReducedMotion();
+      return { view, example: screen.getByTestId(`example:${tag}`) };
+    };
+    const reducedMotion = id !== '115-ki-conversation S17' && id !== '012-ki-dialog S14';
+    const { example, view } = await launch(reducedMotion);
+    const scrollToEnd =
+      tag === 'ki-conversation' ? jest.spyOn(FlatList.prototype, 'scrollToEnd') : undefined;
+    await layoutOverlay(example);
+    const { kind, step: mutationIndex } = exercise.mutation;
+    for (const [index, step] of exercise.steps.entries()) {
+      try {
+        if (kind === 'skipDismissal' && index === mutationIndex - 1) {
+          const outcome = exercise.steps[mutationIndex];
+          if (!outcome) throw new Error('Missing dismissal witness');
+          await expect(runStep(example, outcome, scrollToEnd)).rejects.toThrow('Still rendered');
+        }
+        await runStep(example, step, scrollToEnd);
+        if (index !== mutationIndex) continue;
+        if (
+          kind === 'skipDismissal' ||
+          kind === 'omitModalTarget' ||
+          kind === 'alwaysReduceMotion' ||
+          kind === 'skipTextScale'
+        )
+          continue;
+        if (!('target' in step)) throw new Error('Host mutation has no target');
+        const host = matchStep(example, step.target)[
+          'index' in step.target ? (step.target.index ?? 0) : 0
+        ];
+        if (!host) throw new Error('Mutation target was never rendered');
+        const restore = mutateHost(host, step, kind);
+        try {
+          await expect(runStep(example, step, scrollToEnd)).rejects.toThrow();
+        } finally {
+          restore();
+        }
+      } catch (error) {
+        throw new Error(
+          `Step ${index + 1} of ${tag} ${id} (mutation: ${kind}): ${JSON.stringify(step)}`,
+          {
+            cause: error,
+          },
+        );
+      }
     }
-  }
-});
+    if (kind === 'omitModalTarget' || kind === 'alwaysReduceMotion' || kind === 'skipTextScale') {
+      await view.unmount();
+      const mutated = (await launch(reducedMotion || kind === 'alwaysReduceMotion')).example;
+      await layoutOverlay(mutated);
+      for (const [index, step] of exercise.steps.entries()) {
+        if (index === mutationIndex) {
+          await expect(runStep(mutated, step, undefined, kind)).rejects.toThrow();
+          break;
+        }
+        await runStep(mutated, step, undefined, kind);
+      }
+    }
+  },
+  20_000,
+);
