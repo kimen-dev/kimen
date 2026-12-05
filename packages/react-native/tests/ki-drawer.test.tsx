@@ -4,7 +4,15 @@ import { tokens as baseDrawer } from '@kimen/react-native/theme/onmars/ki-drawer
 import { tokens as drawerMaterial } from '@kimen/react-native/theme/material3/ki-drawer';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, I18nManager, Platform, Pressable, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  Animated,
+  I18nManager,
+  Platform,
+  Pressable,
+  Text,
+  View,
+} from 'react-native';
 
 import { KiDrawer } from '@kimen/react-native/ki-drawer';
 import type { KiDrawerProps } from '@kimen/react-native/ki-drawer';
@@ -186,25 +194,63 @@ it('S9 S11 keeps the drawer panel opaque during its entrance slide', async () =>
 });
 
 it('S11 fades from full opacity when a close interrupts drawer entry', async () => {
-  const timing = mockJavaScriptAnimations();
+  jest.useFakeTimers();
+  // Drive the values bound to the rendered panel without a native frame clock.
+  jest.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(1);
+  const timing = jest.spyOn(Animated, 'timing').mockImplementation((value, options) => {
+    const { toValue, duration = 0 } = options;
+    if (!(value instanceof Animated.Value) || typeof toValue !== 'number') {
+      throw new Error('Expected a scalar drawer animation');
+    }
+
+    let midpoint: ReturnType<typeof setTimeout> | undefined;
+    let end: ReturnType<typeof setTimeout> | undefined;
+    const stop = () => {
+      clearTimeout(midpoint);
+      clearTimeout(end);
+    };
+    return {
+      start(complete) {
+        midpoint = setTimeout(
+          () => {
+            value.setValue(0.5);
+          },
+          Math.floor(duration / 2),
+        );
+        end = setTimeout(() => {
+          value.setValue(toValue);
+          complete?.({ finished: true });
+        }, duration);
+      },
+      stop,
+      reset: stop,
+    };
+  });
+
   const panel = () => first(hosts('View').filter((node) => node.props.role === 'dialog'));
   await renderOverlay(drawer(), { motion: true });
-  const duration = timing.mock.lastCall?.[1].duration;
-  if (!duration) throw new Error('Missing drawer entrance duration');
-  await act(() => jest.advanceTimersByTimeAsync(Math.floor(duration / 2)));
+  const [, entrance] = first(timing.mock.calls);
+  const entranceDuration = entrance.duration;
+  if (!entranceDuration) throw new Error('Missing drawer entrance duration');
+  await act(() => jest.advanceTimersByTimeAsync(Math.floor(entranceDuration / 2)));
   expect(styles(panel()).opacity ?? 1).toBe(1);
 
   await fireEvent(modal(), 'show');
+  const beforeClose = timing.mock.calls.length;
   await fireEvent.press(action('Close'));
+  const [fade, travel] = timing.mock.calls.slice(beforeClose);
+  if (!fade?.[1].duration || !travel?.[1].duration) throw new Error('Missing drawer exit');
+  expect(fade[0]).not.toBe(travel[0]);
   expect(modal().props.visible).toBe(true);
   expect(styles(panel()).opacity).toBe(1);
 
-  await act(() => jest.advanceTimersByTimeAsync(Math.floor(duration / 2)));
+  const duration = Math.max(fade[1].duration, travel[1].duration);
+  const halfway = Math.floor(fade[1].duration / 2);
+  await act(() => jest.advanceTimersByTimeAsync(halfway));
   expect(modal().props.visible).toBe(true);
-  expect(styles(panel()).opacity).toBeGreaterThan(0);
-  expect(styles(panel()).opacity).toBeLessThan(1);
+  expect(styles(panel()).opacity).toBe(0.5);
 
-  await act(() => jest.advanceTimersByTimeAsync(duration));
+  await act(() => jest.advanceTimersByTimeAsync(duration - halfway));
   expect(screen.queryByText(heading, { includeHiddenElements: true })).toBeNull();
 });
 
