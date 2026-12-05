@@ -429,6 +429,8 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
       }
       const border = (selector: string) =>
         fixture.locator(selector).evaluate((node) => getComputedStyle(node).borderColor);
+      const ring = (selector: string) =>
+        fixture.locator(selector).evaluate((node) => getComputedStyle(node).boxShadow);
       const variantPaint = [];
       for (const tag of ['ki-input', 'ki-textarea']) {
         for (const appearance of ['filled', 'outlined']) {
@@ -451,8 +453,8 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
         textareaPaint:
           (await border('#notes [part="field"]')) !== (await border('#valid-notes [part="field"]')),
         selectPaint:
-          (await border('#country [part="trigger"]')) !==
-          (await border('#valid-country [part="trigger"]')),
+          (await ring('#country [part="trigger"]')) !==
+          (await ring('#valid-country [part="trigger"]')),
         groupPaint: await fixture.locator('#regions [part="error"]').evaluate((error) => {
           const root = error.getRootNode();
           const label = root instanceof ShadowRoot ? root.querySelector('legend') : null;
