@@ -588,6 +588,20 @@ const CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS = {
   genuiHost: { raw: 135 },
 };
 
+// Reserve 64 B above each overrun. Raw and Brotli matched on Node 26.5.0
+// and 24.23.0. Gzip uses the higher measurements from bundled zlib on 24.23.0.
+const TEXTAREA_BROWSER_DIFF_SHARED_DELTAS = {
+  // Full Apps embeds Textarea editing, Conversation List links, and File Card previews.
+  // The simplified bundle measures 2,000,487 B raw and 480,233 B gzip.
+  mcpApps: { raw: 733, gzip: 418 },
+  // Form includes the updated Textarea editor and validation guidance.
+  // It measures 389,965 B raw, 89,243 B gzip, and 74,916 B Brotli.
+  mcpAppsForm: { raw: 2984, gzip: 1256, brotli: 1094 },
+  // Startup embeds these Apps documents and the matching catalog contracts.
+  // It measures 4,443,380 B raw, 1,052,917 B gzip, and 760,568 B Brotli.
+  mcpServer: { raw: 412, gzip: 948, brotli: 390 },
+};
+
 // Lot I8. Measured from the complete bundles with bundled zlib. Each
 // delta raises an exceeded limit to measured bytes plus 64.
 const CONTROL_STATE_SHARED_DELTAS = {
@@ -719,6 +733,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
     TEXTAREA_CONVERSATION_FILE_SHARED_DELTAS,
     CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS,
+    TEXTAREA_BROWSER_DIFF_SHARED_DELTAS,
     CONTROL_STATE_SHARED_DELTAS,
     CONTROL_STATE_REVIEW_SHARED_DELTAS,
     CONTROL_STATE_BROWSER_SHARED_DELTAS,
