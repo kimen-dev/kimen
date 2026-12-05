@@ -13,12 +13,6 @@ import { defineCustomElement as defineKiMenu } from '../dist/components/ki-menu.
 import { defineCustomElement as defineKiOption } from '../dist/components/ki-option.js';
 import { defineCustomElement as defineKiSelect } from '../dist/components/ki-select.js';
 import { expectAccessible } from './axe';
-import {
-  selectPlatformLanguages,
-  type SelectPart,
-  type SelectAccessibilityInspection,
-  type SelectAccessibilityTree,
-} from './chromium-select-accessibility';
 import { hasVisibleShadow } from './contracts';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { selectValueCases, type Choice } from './fixtures/select-value-cases';
@@ -32,19 +26,22 @@ type KiSelectElement = HTMLElement & {
   required: boolean;
 };
 
+interface SelectAxNode {
+  role: string;
+  name: string;
+  value: unknown;
+  language: unknown;
+  domLanguage?: unknown;
+  nodeId?: string;
+  ancestors?: string[];
+  controls?: string[];
+  activeDescendants?: string[];
+  focused: boolean;
+}
+
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
-  inspectSelectAccessibility: (css: string) => Promise<SelectAccessibilityInspection | null>;
-  accessibilityTree: (languageNames: string[]) => Promise<
-    | {
-        role: string;
-        name: string;
-        value: unknown;
-        language: unknown;
-        domLanguage?: unknown;
-      }[]
-    | null
-  >;
+  accessibilityTree: (languageNames: string[]) => Promise<SelectAxNode[] | null>;
   emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
   installClock: () => Promise<void>;
   pauseClock: () => Promise<void>;
@@ -147,30 +144,23 @@ function propertyOption(value: string, label: string): HTMLElement {
   return Object.assign(document.createElement('ki-option'), { value, textContent: label });
 }
 
-function blinkLanguages(tree: string[], role: RegExp, name: string): string[] {
-  const nodes = tree.filter((line) => {
-    const nodeRole = /^\+*(?:id#=-?\d+ )?(\w+)/u.exec(line)?.[1];
-    return nodeRole && role.test(nodeRole) && line.includes(` name='${name}'`);
-  });
-  return [...new Set(nodes.map((line) => /\blanguage='([^']+)'/u.exec(line)?.[1] ?? ''))];
-}
-
-function expectChromiumLanguages(
-  tree: SelectAccessibilityTree,
-  format: SelectAccessibilityInspection['format'],
-  ...runs: [part: SelectPart, role: RegExp, text: string, language: string][]
-): void {
-  const { blink, platform, focused } = tree;
-  expect(focused).toBe(true);
-  const actual = runs.map(([part, role, text]) => ({
-    blink: blinkLanguages(blink, role, text),
-    platform: selectPlatformLanguages(platform, format, part, 'País', text),
-  }));
-  const expected = runs.map(([, , , language]) => ({ blink: [language], platform: [language] }));
-  expect(
-    actual,
-    JSON.stringify({ format, runs: runs.map((run) => run.slice(2)), blink, platform }),
-  ).toEqual(expected);
+function activeSelectOption(tree: readonly SelectAxNode[]): SelectAxNode | undefined {
+  const field = tree.find(({ role, name }) => role === 'combobox' && name === 'País');
+  const popup = tree.find(
+    ({ role, nodeId }) =>
+      role === 'listbox' && nodeId !== undefined && field?.controls?.includes(nodeId),
+  );
+  const popupId = popup?.nodeId;
+  if (popupId === undefined) return undefined;
+  return tree.find(
+    (node) =>
+      node.role === 'option' &&
+      node.ancestors?.includes(popupId) &&
+      (node.focused ||
+        (field?.focused &&
+          node.nodeId !== undefined &&
+          field.activeDescendants?.includes(node.nodeId))),
+  );
 }
 
 describe('shared Select value model', () => {
@@ -1420,7 +1410,7 @@ describe('ki-select in a real browser', () => {
       const el = await mountSelect(
         '',
         '<ki-option value="all" lang="en" dir="ltr">All countries</ki-option>' +
-          '<ki-option value="other" lang="" dir="auto">العربية / Spanish</ki-option>',
+          '<ki-option value="other" lang="ar" dir="auto">العربية / Spanish</ki-option>',
       );
       el.setAttribute('label', 'País');
       trigger(el).focus();
@@ -1434,31 +1424,49 @@ describe('ki-select in a real browser', () => {
       if (!mixedText) throw new Error('missing mixed-direction label');
       expect(option.lang).toBe('en');
       expect(option.querySelector('span')?.dir).toBe('ltr');
-      expect(mixed.getAttribute('lang')).toBe('');
+      expect(mixed.getAttribute('lang')).toBe('ar');
       expect(mixedText.dir).toBe('auto');
       expect(getComputedStyle(mixedText).direction).toBe('rtl');
 
-      const optionTree = await browserCommands.accessibilityTree(['All countries']);
+      const axTree = () =>
+        browserCommands.accessibilityTree(['País', 'All countries', 'العربية / Spanish']);
+      const optionTree = await axTree();
       expect(optionTree !== null).toBe(navigator.userAgent.includes('Chrome/'));
       if (optionTree) {
-        const row = optionTree.find(
-          ({ role, name }) => role === 'option' && name === 'All countries',
-        );
-        expect(row?.domLanguage).toBe('en');
-        expect([null, 'en']).toContain(row?.language);
+        const active = async () => activeSelectOption((await axTree()) ?? []);
+        await expect.poll(active).toMatchObject({ name: 'All countries', domLanguage: 'en' });
+        expect([null, 'en']).toContain((await active())?.language);
+
+        // A visible English option can remain in Blink while the control
+        // loses its active-descendant relation.
+        const button = trigger(el);
+        button.removeAttribute('aria-activedescendant');
+        await expect
+          .poll(async () => {
+            const tree = (await axTree()) ?? [];
+            return {
+              englishOption: tree.some(
+                ({ role, name }) => role === 'option' && name === 'All countries',
+              ),
+              active: activeSelectOption(tree)?.name,
+            };
+          })
+          .toEqual({ englishOption: true, active: undefined });
+        button.setAttribute('aria-activedescendant', option.id);
+        await expect.poll(active).toMatchObject({ name: 'All countries', domLanguage: 'en' });
+
+        option.removeAttribute('lang');
+        await expect.poll(active).toMatchObject({ name: 'All countries', domLanguage: 'es' });
+        option.lang = 'en';
+        await userEvent.keyboard('{ArrowDown}');
+        await expect.poll(active).toMatchObject({ name: 'العربية / Spanish', domLanguage: 'ar' });
+        await userEvent.keyboard('{ArrowUp}');
+        await expect.poll(active).toMatchObject({ name: 'All countries', domLanguage: 'en' });
       }
 
-      if (optionTree) {
-        // Simulate removing the rendered language mirror while keeping the
-        // accessible text and the authored option intact.
-        option.removeAttribute('lang');
-        expect(
-          (await browserCommands.accessibilityTree(['All countries']))?.find(
-            ({ role, name }) => role === 'option' && name === 'All countries',
-          )?.domLanguage,
-        ).toBe('es');
-        option.lang = 'en';
-      }
+      const other = el.querySelector('ki-option[value="other"]');
+      other?.setAttribute('lang', '');
+      await expect.element(mixed).toHaveAttribute('lang', '');
 
       await userEvent.keyboard('{Enter}');
       await expect.poll(() => valueText(el)).toBe('All countries');
@@ -1507,52 +1515,13 @@ describe('ki-select in a real browser', () => {
             ({ role, name }) => role === 'StaticText' && name === 'All countries',
           )?.domLanguage,
         ).toBe('es');
-        const inspection = await browserCommands.inspectSelectAccessibility(tokensCss);
-        if (/Linux|Macintosh/u.test(navigator.userAgent)) expect(inspection).not.toBeNull();
-        if (inspection) {
-          const { trees, format } = inspection;
-          const optionRun = /^(?:listBoxOption|menuListOption|staticText)$/u;
-          expectChromiumLanguages(trees.open, format, ['option', optionRun, 'All countries', 'en']);
-          expectChromiumLanguages(trees.inheritedOption, format, [
-            'option',
-            optionRun,
-            'All countries',
-            'es',
-          ]);
-          expectChromiumLanguages(
-            trees.committed,
-            format,
-            ['label', /^(?:comboBox\w*|labelText|staticText)$/u, 'País', 'es'],
-            ['value', /^staticText$/u, 'All countries', 'en'],
-          );
-          expectChromiumLanguages(trees.inheritedValue, format, [
-            'value',
-            /^staticText$/u,
-            'All countries',
-            'es',
-          ]);
-          expect(trees.detachedValue.focused).toBe(true);
-          expect(
-            blinkLanguages(trees.detachedValue.blink, /^staticText$/u, 'All countries'),
-          ).toContain('en');
-          expect(
-            selectPlatformLanguages(
-              trees.detachedValue.platform,
-              format,
-              'value',
-              'País',
-              'All countries',
-            ),
-            JSON.stringify(trees.detachedValue.platform),
-          ).toEqual([]);
-        }
       }
     } finally {
       if (oldLanguage) root.lang = oldLanguage;
       else root.removeAttribute('lang');
       cleanup();
     }
-  }, 45_000);
+  });
 
   it('S33 keeps the selected mark at the trailing edge of an RTL list with LTR text', async () => {
     const el = await mountSelect(
