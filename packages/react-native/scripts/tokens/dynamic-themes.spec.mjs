@@ -31,6 +31,24 @@ const native = 'packages/react-native';
 const worktree = (...paths) => join(workspace, ...paths);
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
+function unusedThemeName(preferred, registry = themeRegistry) {
+  const unused = preferred.find((name) => !Object.hasOwn(registry, name));
+  if (unused !== undefined) return unused;
+  const base = preferred.at(-1);
+  let suffix = 1;
+  while (Object.hasOwn(registry, `${base}-${suffix}`)) suffix += 1;
+  return `${base}-${suffix}`;
+}
+
+function registerFixtureTheme(root, entry, composition) {
+  const key = JSON.stringify(entry);
+  const diagnostic = JSON.stringify(`Fixture theme ${entry} is already registered`);
+  appendFileSync(
+    join(root, tokens, 'style-dictionary.config.mjs'),
+    `\nif (Object.hasOwn(themeRegistry, ${key})) throw new Error(${diagnostic});\nthemeRegistry[${key}] = ${composition};\n`,
+  );
+}
+
 function themeFixture(entry, composition) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'kimen-theme-fixture-')));
   onTestFinished(() => rmSync(root, { recursive: true, force: true }));
@@ -56,10 +74,7 @@ function themeFixture(entry, composition) {
     mkdirSync(dirname(join(root, file)), { recursive: true });
     symlinkSync(worktree(file), join(root, file), 'dir');
   }
-  appendFileSync(
-    join(root, tokens, 'style-dictionary.config.mjs'),
-    `\nthemeRegistry[${JSON.stringify(entry)}] = ${composition};\n`,
-  );
+  registerFixtureTheme(root, entry, composition);
   return root;
 }
 
@@ -82,7 +97,7 @@ it.each(
 )(
   'S1 rejects $entry before $project writes outputs',
   ({ entry, composition, message, project, script, outputs }) => {
-    const root = themeFixture(entry, composition);
+    const root = themeFixture(unusedThemeName([entry]), composition);
     const cwd = join(root, project);
     const manifestPath = join(cwd, 'package.json');
     const before = readFileSync(manifestPath, 'utf8');
@@ -139,24 +154,23 @@ it.each(
 )(
   'S6 rejects a translucent $scheme $mode surface before $project writes outputs',
   ({ scheme, config, mode, value, overrides, project, script, outputs }) => {
+    const name = unusedThemeName(['translucent']);
+    const source = `tokens/${name}.tokens.json`;
     const root = themeFixture(
-      'translucent',
+      name,
       `{
       light: lightConfig,
       dark: darkConfig,
-      ${scheme}: { ...${config}, include: [...${config}.include, ...${config}.source], source: ['tokens/translucent.tokens.json'] },
+      ${scheme}: { ...${config}, include: [...${config}.include, ...${config}.source], source: [${JSON.stringify(source)}] },
     }`,
     );
-    writeFileSync(
-      join(root, tokens, 'tokens/translucent.tokens.json'),
-      JSON.stringify({ ki: overrides }),
-    );
+    writeFileSync(join(root, tokens, source), JSON.stringify({ ki: overrides }));
     const cwd = join(root, project);
     const manifestPath = join(cwd, 'package.json');
     const before = readFileSync(manifestPath, 'utf8');
     const result = spawnSync(process.execPath, [script], { cwd, encoding: 'utf8' });
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain(`"translucent" ${scheme} ${mode}`);
+    expect(result.stderr).toContain(`${JSON.stringify(name)} ${scheme} ${mode}`);
     expect(result.stderr).toContain(`ki-surface-base must be opaque, got "${value}"`);
     expect(outputs.filter((output) => existsSync(join(cwd, output)))).toEqual([]);
     expect(readFileSync(manifestPath, 'utf8')).toBe(before);
@@ -164,7 +178,7 @@ it.each(
   60_000,
 );
 
-function consumerThemeFixture(name = 'fixture') {
+function consumerThemeFixture(name = unusedThemeName(['fixture'])) {
   const root = themeFixture(
     name,
     `{
@@ -214,7 +228,10 @@ function run(cwd, script, ...args) {
 const tsc = worktree('node_modules/typescript/bin/tsc');
 
 it('S3 retains current theme groups using Windows relative paths', () => {
-  const root = themeFixture('portable-paths', '{ light: lightConfig, dark: darkConfig }');
+  const root = themeFixture(
+    unusedThemeName(['portable-paths']),
+    '{ light: lightConfig, dark: darkConfig }',
+  );
   const cwd = join(root, native);
   const sources = join(cwd, 'src/generated/tokens');
   const declarations = join(cwd, 'dist/types/react-native/src/generated/tokens');
@@ -278,9 +295,11 @@ function assertReferenceCss(directory) {
 }
 
 it('S1 adding a theme preserves the fixed web stylesheet reference', async () => {
-  const root = consumerThemeFixture();
+  const name = unusedThemeName(['fixture']);
+  const root = consumerThemeFixture(name);
   const config = join(root, tokens, 'style-dictionary.config.mjs');
-  appendFileSync(config, '\nthemeRegistry.review = themeRegistry.fixture;\n');
+  const sibling = unusedThemeName(['review'], { ...themeRegistry, [name]: true });
+  registerFixtureTheme(root, sibling, `themeRegistry[${JSON.stringify(name)}]`);
   run(join(root, tokens), 'build.mjs');
 
   const css = join(root, tokens, 'dist/css');
@@ -299,10 +318,30 @@ it('S1 adding a theme preserves the fixed web stylesheet reference', async () =>
   expect(() => assertReferenceCss(css)).toThrow(/CSS reference mismatch.*base\.css/u);
 }, 60_000);
 
-it('S2 S4 S5 builds, imports, and isolates an added registry theme', async () => {
+function consumerFixtureName(registry) {
   // Scheme names are valid registry names and already occur in selector bundles.
-  const name =
-    ['light', 'dark'].find((scheme) => !Object.hasOwn(themeRegistry, scheme)) ?? 'fixture';
+  return unusedThemeName(['light', 'dark', 'fixture'], registry);
+}
+
+it('S2 allocates a unique consumer fixture when all preferred names are registered', () => {
+  const registered = Object.fromEntries(
+    ['light', 'dark', 'fixture', 'fixture-1'].map((name) => [name, themeRegistry.onmars]),
+  );
+  const name = consumerFixtureName(registered);
+  expect(Object.hasOwn(registered, name)).toBe(false);
+  expect(name).toBe('fixture-2');
+});
+
+it('S2 refuses to replace a fixture registration in the temporary registry', async () => {
+  const name = unusedThemeName(['duplicate-fixture']);
+  const root = themeFixture(name, '{ light: lightConfig, dark: darkConfig }');
+  registerFixtureTheme(root, name, '{ light: darkConfig, dark: lightConfig }');
+  const config = pathToFileURL(join(root, tokens, 'style-dictionary.config.mjs')).href;
+  await expect(import(config)).rejects.toThrow(`Fixture theme ${name} is already registered`);
+});
+
+it('S2 S4 S5 builds, imports, and isolates an added registry theme', async () => {
+  const name = consumerFixtureName(themeRegistry);
   const root = consumerThemeFixture(name);
   run(join(root, tokens), 'build.mjs');
   expect(run(root, 'scripts/gates/check-tokens.mjs')).toMatch(/PASS tokens: \d+ compositions/u);
