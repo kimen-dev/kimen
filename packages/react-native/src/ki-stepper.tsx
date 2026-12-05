@@ -6,6 +6,7 @@ import { Children, isValidElement, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { useFocusOutline } from './content-focus.js';
 import { disclosureActions } from './disclosure-actions.js';
 import { resolveKiStepProps } from './generated/ki-step.js';
 import { resolveKiStepperProps } from './generated/ki-stepper.js';
@@ -27,6 +28,7 @@ export function KiStepper(props: KiStepperProps): ReactElement {
   const resolved = resolveKiStepperProps(props);
   const { children, label, orientation } = resolved;
   const { direction, fontScale, tokens } = useComponentTheme('ki-stepper', 'ki-step', 'ki-icon');
+  const focus = useFocusOutline();
   const [width, setWidth] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const labels = stepperLabels(resolved);
@@ -71,6 +73,8 @@ export function KiStepper(props: KiStepperProps): ReactElement {
             accessibilityState={{ expanded }}
             accessibilityValue={progress}
             focusable
+            onFocus={focus.onFocus}
+            onBlur={focus.onBlur}
             {...disclosureActions(expanded, false, setExpanded)}
             onAccessibilityTap={activate}
             onPress={activate}
@@ -83,6 +87,7 @@ export function KiStepper(props: KiStepperProps): ReactElement {
               gap: tokens['ki-layout-spacing-sm'],
               minHeight: tokens['ki-layout-touch-target'],
               minWidth: tokens['ki-layout-touch-target'],
+              ...focus.outline,
             }}
           >
             <Text style={[summaryStyle, { flexShrink: 1 }]}>{summary}</Text>
