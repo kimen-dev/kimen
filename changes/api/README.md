@@ -58,9 +58,9 @@ snapshots carry no baseline, declaration or release class.
 Regenerate the candidate from the branch's source. On a branch with one public
 change, run `pnpm api:declare <slug> <patch|minor|major> "<reason>"` to capture
 the deltas the active ledger does not cover yet. Review and commit the new
-file. The gate follows each member's declarations from its published
-signature. The declaration that reaches the current signature determines
-the release class for that member, subject to its release floor.
+file. For each member, the gate uses the latest declaration. Its before and
+after signatures must equal the published and current signatures,
+respectively. Its release class must meet that member's release floor.
 Generated TypeScript interfaces use an individual path for each property,
 including interfaces inside `Components` and `LocalJSX`. Publishing one
 property leaves declarations for other properties eligible.
@@ -70,12 +70,11 @@ record before splitting them into member declarations.
 
 When two branches change the same public member, resolve the source and
 regenerate it. Declare the resulting value if its signature has changed.
-`api:declare` extends a member's chain when it has one reachable tip.
-Keep that chain's predecessors until publication. Publication of a changed
-member retires its earlier declarations, including superseded targets.
-A pending successor can continue from its newly published predecessor.
-Other members keep their own declarations. A member that already matches
-the published signature needs no declaration.
+`api:declare` binds directly to the published value. The gate applies
+declarations in Git revision order, and local edits come after committed
+records. Files written together use deterministic path order. An earlier
+declaration for the same member cannot cover a stale latest record. A member
+that already matches the published signature needs no declaration.
 
 ## Migrate a cumulative or pre-split declaration
 

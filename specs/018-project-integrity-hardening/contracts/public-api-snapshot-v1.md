@@ -122,17 +122,15 @@ unrelated member in the sealed symbol, `api:migrate` verifies the original
 seal from the pre-merge snapshot and carries the matching individual
 transitions into the latest published comparison.
 
-The gate starts at the latest published signature for each changed member.
-It follows declared transitions to find a declaration that targets the
-candidate signature. Only declarations for that target contribute to the
-release class. The declared class must meet the floor computed against the
-published baseline. A superseded or stale entry can coexist with a matching
-declaration for the same member. A verified publication of that member
-retires its earlier entries, including superseded targets. A pending
-successor can continue from the newly published signature. Declarations
-for other members remain eligible across the release. A member whose signature
-already matches the published snapshot needs no declaration. Unknown unowned
-deltas and new frozen-root symbols always fail.
+For each changed member, the latest declaration must bind the exact jump
+from the published signature to the current signature. Git revision order
+determines which record is latest, with worktree edits after committed
+records and path order for ties. The latest record contributes its release
+class if both signatures match and the class meets the member's release
+floor. Earlier entries for that member are ignored. Declarations for other
+members keep their own precedence. A member whose signature already matches
+the published snapshot needs no declaration. Unknown unowned deltas and new
+frozen-root symbols always fail.
 
 The one-time `pre-067.json` record rehydrates the already accepted deltas
 from a frozen snapshot and its archived cumulative declaration. The accepted

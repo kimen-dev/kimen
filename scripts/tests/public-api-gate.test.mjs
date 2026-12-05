@@ -353,10 +353,20 @@ test('[S10] publishing Button leaves a Textarea declaration from the same baseli
     'blocked',
   );
 
+  const reversalDeclaration = createPublicApiDeclaration({
+    baseline: both,
+    candidate: reversal,
+    release: 'patch',
+    reason: 'Restore the original Textarea description.',
+  });
+  await writeCanonicalJsonFile(
+    join(declarations, 'zz-textarea-reversal.json'),
+    reversalDeclaration,
+  );
   await writeCanonicalJsonFile(candidatePath, both);
   const replay = await run(reversal, [both, buttonRelease, original], taggedDeclarations);
   assert.equal(replay.decision, 'blocked');
-  assert.match(replay.reasons.join('\n'), /Undeclared.*ki-textarea/u);
+  assert.match(replay.reasons.join('\n'), /Stale declaration for.*ki-textarea/u);
 });
 
 test('[S10 S1 S2] publishing Button preserves unrelated interface member declarations', () => {
@@ -854,19 +864,27 @@ const revisedEdit = memberSnapshot('1.2.0', 'Run an action');
 const publishedPredecessor = memberSnapshot('1.3.0', 'Action button');
 const publishedEdit = memberSnapshot('1.3.0', 'Run an action');
 const restoredMember = memberSnapshot('1.4.0', 'Button');
-const declareMember = (candidate, declarations = []) =>
+const declareMember = (candidate) =>
   createPublicApiDeclaration({
     baseline: originalMember,
     candidate,
-    declarations,
     release: 'patch',
     reason: 'Describe the action button.',
   });
 const firstMemberDeclaration = { ...declareMember(firstEdit), release: 'major' };
 const revisedMemberDeclaration = declareMember(revisedEdit);
-const chainedMemberDeclaration = declareMember(revisedEdit, [firstMemberDeclaration]);
-const supersededDeclarations = [revisedMemberDeclaration, firstMemberDeclaration];
-const chainedDeclarations = [chainedMemberDeclaration, firstMemberDeclaration];
+const descriptionPointer = '/packages/@kimen~1elements/components/ki-button/description';
+const chainedMemberDeclaration = {
+  ...revisedMemberDeclaration,
+  deltas: {
+    [descriptionPointer]: {
+      ...revisedMemberDeclaration.deltas[descriptionPointer],
+      before: firstMemberDeclaration.deltas[descriptionPointer].after,
+    },
+  },
+};
+const supersededDeclarations = [firstMemberDeclaration, revisedMemberDeclaration];
+const chainedDeclarations = [firstMemberDeclaration, chainedMemberDeclaration];
 const fingerprintDeclarations = ['Action button', 'Run an action'].map((after) => ({
   ...firstMemberDeclaration,
   schemaVersion: 2,
@@ -882,9 +900,94 @@ const fingerprintDeclarations = ['Action button', 'Run an action'].map((after) =
   },
 }));
 
+test('[S10 S2] a superseded Button default cannot return after another publication', () => {
+  const snapshot = (version, variant) => {
+    const surface = aSurface(version);
+    surface.packages[elementsPackage].components['ki-button'].properties.variant.default = variant;
+    return createPublicApiSnapshot(surface);
+  };
+  const original = snapshot('1.2.0', 'neutral');
+  const success = snapshot('1.3.0', 'success');
+  const danger = snapshot('1.4.0', 'danger');
+  const info = snapshot('1.5.0', 'info');
+  const declare = (baseline, candidate, declarations) =>
+    createPublicApiDeclaration({
+      baseline,
+      candidate,
+      declarations,
+      release: 'major',
+      reason: 'Change the default button variant.',
+    });
+  const oldJump = (before, candidate) => {
+    const record = declare(original, candidate, []);
+    const pointer = '/packages/@kimen~1elements/components/ki-button/properties/variant/default';
+    record.deltas[pointer].before = canonicalJsonSha256([before]);
+    return record;
+  };
+  const first = oldJump('neutral', danger);
+  const second = oldJump('danger', info);
+  const third = oldJump('info', success);
+  const restored = declare(success, danger, []);
+  const run = (declarations) =>
+    evaluatePublicApiChange({
+      baseline: danger,
+      candidate: info,
+      declarations,
+      previousPublications: [success, original],
+    });
+
+  assert.equal(run([first, second, third, restored]).decision, 'blocked');
+  const fresh = declare(danger, info, []);
+  assert.equal(run([first, second, third, restored, fresh]).decision, 'passed');
+  assert.equal(run([first, second, third, fresh, restored]).decision, 'blocked');
+});
+
+test('[S10 S2] Git order makes a newer declaration authoritative across file names', async (t) => {
+  const root = await createFixture(t);
+  const directory = join(root, 'declarations');
+  const baselinePath = join(root, 'baseline.json');
+  const candidatePath = join(root, 'candidate.json');
+  const git = (...args) => {
+    const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+    assert.equal(result.status, 0, output(result));
+  };
+  git('init', '-q');
+  git('config', 'user.name', 'API gate fixture');
+  git('config', 'user.email', 'api-gate@example.invalid');
+  await Promise.all([
+    writeCanonicalJsonFile(baselinePath, originalMember),
+    writeCanonicalJsonFile(candidatePath, firstEdit),
+    writeCanonicalJsonFile(join(directory, 'z-original.json'), firstMemberDeclaration),
+  ]);
+  git('add', 'declarations');
+  git('commit', '-qm', 'Declare the original value');
+  await writeCanonicalJsonFile(join(directory, 'a-revised.json'), revisedMemberDeclaration);
+  git('add', 'declarations');
+  git('commit', '-qm', 'Declare the revised value');
+
+  const result = runGate(
+    root,
+    '--baseline',
+    baselinePath,
+    '--candidate',
+    candidatePath,
+    '--declarations',
+    directory,
+  );
+  assert.equal(result.status, 1, output(result));
+  assert.match(output(result), /Stale declaration for.*ki-button\/description/u);
+});
+
 const memberDeclarationCases = [
   ['superseded', originalMember, revisedEdit, supersededDeclarations, [], 'passed'],
-  ['chained', originalMember, revisedEdit, chainedDeclarations, [], 'passed'],
+  [
+    'a chain cannot bridge the published signature',
+    originalMember,
+    revisedEdit,
+    chainedDeclarations,
+    [],
+    'blocked',
+  ],
   [
     'a chain starts at its newly published predecessor',
     publishedPredecessor,

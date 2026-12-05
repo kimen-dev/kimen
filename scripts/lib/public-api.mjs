@@ -1226,14 +1226,20 @@ function validateAdditiveDeclaration(declaration, baseline) {
   if (Object.keys(record).some((key) => !fields.has(key))) {
     throw new TypeError('API change declaration contains an unknown field');
   }
-  if (record.baselineSha256 !== baseline.surfaceSha256) {
+  if (
+    typeof record.baselineSha256 !== 'string' ||
+    !SHA256_PATTERN.test(record.baselineSha256) ||
+    (baseline && record.baselineSha256 !== baseline.surfaceSha256)
+  ) {
     throw new Error('API change declaration baseline digest is stale');
   }
-  const baselineVersions = Object.fromEntries(
-    packages.map((name) => [name, baseline.surface.packages[name]?.version ?? null]),
-  );
-  if (!isDeepStrictEqual(record.baselineVersions, baselineVersions)) {
-    throw new Error('API change declaration baseline versions are stale');
+  if (baseline) {
+    const baselineVersions = Object.fromEntries(
+      packages.map((name) => [name, baseline.surface.packages[name]?.version ?? null]),
+    );
+    if (!isDeepStrictEqual(record.baselineVersions, baselineVersions)) {
+      throw new Error('API change declaration baseline versions are stale');
+    }
   }
   const entries = Object.entries(assertRecord(record.deltas, 'API change declaration deltas'));
   const affectedPackages = new Set();
@@ -1289,45 +1295,17 @@ export function withoutPublishedBootstrapDeclarations(declarations, publishedDec
 }
 
 function publishedReferences(baseline, previousPublications) {
-  const snapshots = [baseline];
-  const positions = new Map([[baseline.surfaceSha256, 0]]);
-  const changes = new Map();
+  const snapshots = new Map([[baseline.surfaceSha256, baseline]]);
   const earlier = previousPublications[Symbol.iterator]();
   return (digest) => {
-    while (!positions.has(digest)) {
+    while (!snapshots.has(digest)) {
       const { value, done } = earlier.next();
-      if (done) throw new Error('API change declaration baseline digest is stale');
+      if (done) return undefined;
       const previous = validateSnapshot(value, 'previous published baseline');
-      positions.set(previous.surfaceSha256, snapshots.length);
-      snapshots.push(previous);
+      snapshots.set(previous.surfaceSha256, previous);
     }
-    const position = positions.get(digest);
-    return {
-      baseline: snapshots[position],
-      *publishedChanges(pointer) {
-        for (let index = position; index > 0; index--) {
-          if (!changes.has(index)) {
-            const { deltas } = classifySnapshots(snapshots[index], snapshots[index - 1], {
-              bind: true,
-            });
-            changes.set(index, deltas);
-          }
-          const change = changes.get(index).get(pointer);
-          if (change) yield change;
-        }
-      },
-    };
+    return snapshots.get(digest);
   };
-}
-
-function reachableTransitions(before, transitions) {
-  const signatures = new Set([before]);
-  for (const signature of signatures) {
-    for (const transition of transitions) {
-      if (transition.before === signature) signatures.add(transition.after);
-    }
-  }
-  return transitions.filter((transition) => signatures.has(transition.before));
 }
 
 function expandInterfaceDeclaration(pointer, entry, fingerprint, baseline, candidate) {
@@ -1435,56 +1413,32 @@ function declarationCoverage(
 ) {
   const coverage = new Map();
   const stale = new Set();
-  const tips = new Map();
-  const members = new Map();
+  const latest = new Map();
   const reference = publishedReferences(baseline, previousPublications);
   for (const declaration of withoutPublishedBootstrapDeclarations(
     declarations,
     publishedDeclarations,
   )) {
-    const published = reference(declaration.baselineSha256);
-    const { entries, fingerprint, release } = validateAdditiveDeclaration(
-      declaration,
-      published.baseline,
-    );
-    const bindings = declarationBindings(entries, fingerprint, published.baseline, candidate);
+    const original = reference(declaration.baselineSha256);
+    const { entries, fingerprint, release } = validateAdditiveDeclaration(declaration, original);
+    const bindings = original
+      ? declarationBindings(entries, fingerprint, original, candidate)
+      : entries.map(([pointer, entry]) => [pointer, entry, fingerprint]);
     for (const [pointer, entry, isFingerprint] of bindings) {
       const delta = deltas.get(pointer);
-      // A member whose signature already matches publication needs no declaration.
       if (!delta) continue;
-      if (!members.has(pointer))
-        members.set(pointer, { pending: 0, shipped: false, transitions: [] });
-      const member = members.get(pointer);
-      const history = [...published.publishedChanges(pointer)];
-      const shipped = history.some((change) =>
-        isFingerprint ? change.sha256 === entry : change.after === entry.after,
-      );
-      // Retire transitions that shipped and superseded branches from the
-      // old baseline. A successor can still start at the published tip.
-      if (shipped || (history[0] && (isFingerprint || entry.before === history[0].before))) {
-        member.shipped ||= shipped;
-        continue;
-      }
-      member.pending++;
-      const transition = isFingerprint ? (delta.sha256 === entry ? delta : undefined) : entry;
-      if (transition) member.transitions.push({ ...transition, release });
+      const matches = isFingerprint
+        ? entry === delta.sha256
+        : entry.before === delta.before && entry.after === delta.after;
+      // The records arrive oldest first. Even a stale newer binding supersedes an older one.
+      latest.set(pointer, original && matches ? release : undefined);
     }
   }
-  for (const [pointer, { pending, shipped, transitions }] of members) {
-    const { before, after } = deltas.get(pointer);
-    const reachable = reachableTransitions(before, transitions);
-    for (const transition of reachable) {
-      if (transition.after === after) {
-        coverage.set(pointer, highestRelease(coverage.get(pointer) ?? 'patch', transition.release));
-      }
-    }
-    if (!coverage.has(pointer) && (pending > 0 || !shipped)) stale.add(pointer);
-    const sources = new Set(reachable.map((transition) => transition.before));
-    const endpoints = new Set(reachable.map((transition) => transition.after));
-    for (const source of sources) endpoints.delete(source);
-    if (endpoints.size === 1) tips.set(pointer, endpoints.values().next().value);
+  for (const [pointer, release] of latest) {
+    if (release) coverage.set(pointer, release);
+    else stale.add(pointer);
   }
-  return { coverage, stale, tips };
+  return { coverage, stale };
 }
 
 function deprecationIsAtLeastOneMinorOld(deprecatedSince, baselineVersion) {
@@ -1559,16 +1513,10 @@ export function createPublicApiDeclaration({
     bind: true,
   });
   const { deltas } = classification;
-  const { coverage, tips } = declarationCoverage(
-    declarations,
-    validBaseline,
-    validCandidate,
-    deltas,
-    {
-      publishedDeclarations,
-      previousPublications,
-    },
-  );
+  const { coverage } = declarationCoverage(declarations, validBaseline, validCandidate, deltas, {
+    publishedDeclarations,
+    previousPublications,
+  });
   const uncovered = [...deltas].filter(([path]) => !coverage.has(path));
   if (uncovered.length === 0) throw new Error('No undeclared public API deltas');
 
@@ -1576,8 +1524,8 @@ export function createPublicApiDeclaration({
     const { candidate: oldCandidate, declaration } = legacy;
     const original = legacy.baseline
       ? validateSnapshot(legacy.baseline, 'legacy baseline')
-      : publishedReferences(validBaseline, previousPublications ?? [])(declaration.baselineSha256)
-          .baseline;
+      : publishedReferences(validBaseline, previousPublications ?? [])(declaration.baselineSha256);
+    if (!original) throw new Error('Legacy API change declaration baseline digest is stale');
     const old =
       oldCandidate === candidate
         ? validCandidate
@@ -1606,10 +1554,7 @@ export function createPublicApiDeclaration({
       packages.map((name) => [name, validBaseline.surface.packages[name]?.version ?? null]),
     ),
     deltas: Object.fromEntries(
-      uncovered.map(([path, { before, after }]) => [
-        path,
-        { before: legacy ? before : (tips.get(path) ?? before), after },
-      ]),
+      uncovered.map(([path, { before, after }]) => [path, { before, after }]),
     ),
     packages,
     reason,

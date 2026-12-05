@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // @spec:018-project-integrity-hardening#S10
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 
@@ -112,6 +113,21 @@ export async function readPublishedTokenDeprecations(directory) {
   return published;
 }
 
+function orderDeclarations(directory, paths) {
+  const options = { cwd: directory, encoding: 'utf8' };
+  const location = spawnSync('git', ['rev-parse', '--show-prefix'], options);
+  if (location.status !== 0) return paths;
+
+  const prefix = location.stdout.trimEnd();
+  const gitPaths = (...args) => execFileSync('git', args, options).split('\0').filter(Boolean);
+  const changed = gitPaths('status', '--porcelain=v1', '-z', '--no-renames', '-uall', '--', '.');
+  const committed = gitPaths('log', '--format=', '--name-only', '-z', '--date-order', '--', '.');
+  const newestFirst = new Set([...changed.map((line) => line.slice(3)), ...committed]);
+  const age = new Map([...newestFirst].map((path, index) => [path, index]));
+  const rank = (path) => age.get(prefix + basename(path)) ?? Number.MAX_SAFE_INTEGER;
+  return paths.sort((left, right) => rank(right) - rank(left));
+}
+
 export async function readPublicApiDeclarations(
   directory,
   { baseline, except, publishedDeclarations = [], readText = readFile } = {},
@@ -126,7 +142,7 @@ export async function readPublicApiDeclarations(
       return resolve(absolute, entry.name);
     });
   const declarations = await Promise.all(
-    paths
+    orderDeclarations(absolute, paths)
       .filter((path) => path !== except)
       .map(async (path) => {
         const record = await readCanonicalJson('declaration', path, { readText });

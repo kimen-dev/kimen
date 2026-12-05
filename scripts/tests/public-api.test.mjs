@@ -1063,7 +1063,7 @@ test('[S10] an earlier major declaration cannot authorize removal from the lates
   const reversal = evaluatePublicApiChange(options);
   assert.equal(reversal.release, 'major');
   assert.equal(reversal.decision, 'blocked');
-  assert.match(reversal.reasons.join('\n'), /Undeclared public API delta: .*KiButton/u);
+  assert.match(reversal.reasons.join('\n'), /Stale declaration for public API delta: .*KiButton/u);
 
   const newDeclaration = createPublicApiDeclaration({
     ...options,
