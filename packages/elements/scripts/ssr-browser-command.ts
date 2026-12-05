@@ -595,12 +595,26 @@ export const ssrExpandedTree = defineBrowserCommand(async ({ page }, name: strin
     const tree = fixture.getByRole('tree', { name: 'Project files' });
     const branch = tree.getByRole('treeitem', { name: 'Project', exact: true });
     const group = tree.getByRole('group');
-    await branch.waitFor({ state: 'visible' });
-    await group.getByRole('link', { name: 'Overview' }).waitFor({ state: 'visible' });
-    await group.getByRole('link', { name: 'Settings' }).waitFor({ state: 'visible' });
+    // DSD projects light-DOM children into the group. Playwright's role
+    // locator searches DOM descendants, so find the named links from the tree.
+    const overview = tree.getByRole('link', { name: 'Overview', exact: true });
+    const settings = tree.getByRole('link', { name: 'Settings', exact: true });
+    await Promise.all(
+      [branch, group, overview, settings].map((locator) =>
+        locator.waitFor({ state: 'visible', timeout: 5_000 }),
+      ),
+    );
+    const childLinks = await group.evaluate((node) => {
+      const slot = node.querySelector<HTMLSlotElement>('slot[name="children"]');
+      const items = slot?.assignedElements({ flatten: true }) ?? Array.from(node.children);
+      return items.flatMap((item) =>
+        Array.from(item.querySelectorAll('a[href]'), (link) => link.getAttribute('href')),
+      );
+    });
     return {
       expanded: await branch.getAttribute('aria-expanded'),
       ownsGroup: (await branch.getAttribute('aria-owns')) === (await group.getAttribute('id')),
+      childLinks,
       errors,
     };
   }),

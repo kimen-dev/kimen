@@ -385,6 +385,7 @@ it.each(['expanded-tree-dsd', 'expanded-tree-scoped', 'expanded-tree-mixed'])(
     expect(await commands.ssrExpandedTree(name)).toEqual({
       expanded: 'true',
       ownsGroup: true,
+      childLinks: ['/overview', '/settings'],
       errors: [],
     });
   },
