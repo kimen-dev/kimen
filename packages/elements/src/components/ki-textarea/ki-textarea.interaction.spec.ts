@@ -113,6 +113,26 @@ it.for([
   expect(control.setSelectionRange.mock.calls).toEqual(selectionChanges);
 });
 
+it('S9 S20 does not apply an old paste fit after the host replaces the draft in beforeinput', () => {
+  const { field, handlers, control } = textareaFixture();
+  field.maxlength = 3;
+  field.maxlengthMode = 'hard';
+  field.value = 'A';
+  handlers.valueChanged();
+  control.selectionStart = control.selectionEnd = 1;
+
+  handlers.handlePaste(pasteEvent('CDE'));
+  handlers.handleBeforeInput(editingEvent('beforeinput', 'insertFromPaste'));
+
+  field.value = 'B';
+  handlers.valueChanged();
+  control.value = 'BCD';
+  handlers.handleInput(editingEvent('input', 'insertFromPaste'));
+
+  expect(field.value).toBe('BCD');
+  expect(control.setSelectionRange).not.toHaveBeenCalled();
+});
+
 it('S9 ignores a paste dispatched by a script', () => {
   const { field, handlers, host, control } = textareaFixture();
   field.maxlength = 3;

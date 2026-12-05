@@ -165,7 +165,10 @@ export class KiTextarea {
     if (value === this.text) return;
     if (!this.updatingFromInput) {
       const next = normalizeKiTextareaNewlines(value);
-      if (next !== normalizeKiTextareaNewlines(this.text)) this.commitBaseline = next;
+      if (next !== normalizeKiTextareaNewlines(this.text)) {
+        this.commitBaseline = next;
+        this.fittedPaste = undefined;
+      }
     }
     this.text = value;
   }
