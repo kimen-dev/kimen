@@ -1,6 +1,6 @@
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
-import { basename, join, sep } from 'node:path';
+import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { build } from 'esbuild';
@@ -36,6 +36,8 @@ entries['genui-inventory'] = join(nativeRoot, 'src/generated/genui-inventory.ts'
 entries.theme = join(nativeRoot, 'src/theme.tsx');
 for (const file of glyphNames) entries[`icons/${file.slice(0, -3)}`] = join(webIcons, file);
 for (const [alias, file] of Object.entries(sharedAliases)) {
+  // The subdivision validator belongs to the opt-in entry.
+  if (alias === '#kimen-shared/ki-date-picker-subdivisions') continue;
   entries[alias.replaceAll('#kimen-shared/', 'shared/')] = file;
 }
 // Place independent theme data after runtime entries so theme discovery does
@@ -44,6 +46,8 @@ for (const subpath of Object.keys(pkg.exports).filter((entry) => entry.startsWit
   const name = subpath.slice('./theme/'.length);
   entries[`theme/${name}`] = join(nativeRoot, 'src/generated/tokens', `${name}.ts`);
 }
+// Append optional data after the existing entries to preserve their chunk layout.
+entries['locale-subdivisions'] = join(nativeRoot, 'src/locale-subdivisions.ts');
 const buildOptions = {
   absWorkingDir: nativeRoot,
   entryPoints: entries,
@@ -75,17 +79,6 @@ const buildOptions = {
             ? { path: glyph }
             : { errors: [{ text: `Unknown native glyph ${path}` }] };
         });
-        // esbuild uses Go regex syntax, with no JavaScript unicode flag.
-        builder.onResolve({ filter: /^#kimen-glyph\// }, ({ path }) => {
-          const glyph = join(webIcons, path.slice('#kimen-glyph/'.length) + '.js');
-          return glyphSources.has(glyph)
-            ? { path: glyph, namespace: 'native-glyph' }
-            : { errors: [{ text: `Unknown native glyph registration ${path}` }] };
-        });
-        builder.onLoad({ filter: /./, namespace: 'native-glyph' }, ({ path }) => ({
-          contents: `import ${JSON.stringify(path)}; export default ${JSON.stringify(basename(path, '.js'))};`,
-          resolveDir: webIcons,
-        }));
         builder.onResolve({ filter: /^\.\/_registry\.mjs$/ }, ({ importer }) =>
           glyphSources.has(importer)
             ? { path: sharedAliases['#kimen-shared/icon-registry'] }

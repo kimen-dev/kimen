@@ -9,79 +9,74 @@ import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
 import { tokens as fabMenuBase } from '@kimen/react-native/theme/onmars/ki-fab-menu';
 import { compositeTests } from './composite-support.js';
 import { action, first, hosts, styles } from './overlay-support.js';
+import { yogaNode } from './yoga-bounds.js';
 
 const { renderOverlay } = compositeTests('ki-fab', 'ki-fab-menu', 'ki-fab-menu-item');
 
-function yogaNode(parent: number, style: ReturnType<typeof styles>) {
-  const fields = Object.entries(style).flatMap(([name, value]) =>
-    typeof value === 'string' || typeof value === 'number'
-      ? [`${name} ${JSON.stringify(String(value))}`]
-      : [],
-  );
-  return [parent, 'view', fields.length, ...fields].join(' ');
-}
-
 const probe = process.env.KIMEN_NOTE_YOGA;
-const yogaTest = probe ? it : it.skip;
 const sizes = (['ltr', 'rtl'] as const).flatMap((direction) =>
   [100, 160, 480].flatMap((height) =>
     [0, 20, 32].map((bottomInset) => ({ direction, height, bottomInset })),
   ),
 );
 
-yogaTest.each(sizes)(
-  'S1 S13 preserves the close control and scroll space in Yoga ($direction, $height dp, inset $bottomInset)',
-  async ({ direction, height, bottomInset }) => {
-    await renderOverlay(
-      <KiFabMenu open label="Actions" bottomInset={bottomInset}>
-        <KiFabMenuItem>New report</KiFabMenuItem>
-        <KiFabMenuItem>New folder</KiFabMenuItem>
-      </KiFabMenu>,
-      { direction },
-    );
-    const close = action('Close menu');
-    const scrollport = first(hosts('RCTScrollView'));
-    const container = close.parent ?? close;
-    const children = container.children.filter((child) => typeof child !== 'string');
-    const scroll = children.indexOf(scrollport) + 1;
-    const closeIndex = children.indexOf(close) + 1;
-    const contentHeight = 96;
-    const width = 320;
-    // Model the scroll content's intrinsic size. The surrounding layout comes from the hosts.
-    const rows = [
-      yogaNode(-1, styles(container)),
-      ...children.map((child) => yogaNode(0, styles(child))),
-      yogaNode(scroll, { width: 120, height: contentHeight }),
-    ];
-    const bounds = execFileSync(probe ?? '', [String(width), String(height)], {
-      encoding: 'utf8',
-      input: rows.join('\n'),
-    })
-      .trim()
-      .split('\n')
-      .map((row) => row.split(' ').map(Number));
-    const [left = NaN, top = NaN, right = NaN, bottom = NaN] = bounds[closeIndex] ?? [];
-    const [, scrollTop = NaN, , scrollBottom = NaN] = bounds[scroll] ?? [];
-    const usable = height - bottomInset - 56;
-    const offset = Number(fabBase.select({})['ki-fab-offset']);
-    const gap = Number(fabMenuBase.select({})['ki-fab-menu-trigger-gap']);
-    const actualGap = top - scrollBottom;
-    const actualOffset = height - bottomInset - bottom;
-    expect(top).toBeGreaterThanOrEqual(0);
-    expect(bottom).toBeLessThanOrEqual(height - bottomInset);
-    expect(bottom - top).toBe(56);
-    expect(direction === 'ltr' ? width - right : left).toBe(offset);
-    expect(scrollTop).toBeGreaterThanOrEqual(0);
-    expect(scrollBottom - scrollTop).toBe(Math.min(contentHeight, usable));
-    expect(actualGap).toBeGreaterThanOrEqual(0);
-    expect(actualGap).toBeLessThanOrEqual(gap);
-    expect(actualOffset).toBeGreaterThanOrEqual(0);
-    expect(actualOffset).toBeLessThanOrEqual(offset);
-    expect(actualGap + actualOffset).toBe(
-      Math.min(gap + offset, Math.max(0, usable - contentHeight)),
-    );
-  },
-);
+if (probe) {
+  it.each(sizes)(
+    'S1 S13 preserves the close control and scroll space in Yoga ($direction, $height dp, inset $bottomInset)',
+    async ({ direction, height, bottomInset }) => {
+      await renderOverlay(
+        <KiFabMenu open label="Actions" bottomInset={bottomInset}>
+          <KiFabMenuItem>New report</KiFabMenuItem>
+          <KiFabMenuItem>New folder</KiFabMenuItem>
+        </KiFabMenu>,
+        { direction },
+      );
+      const close = action('Close menu');
+      const scrollport = first(hosts('RCTScrollView'));
+      const container = close.parent ?? close;
+      const children = container.children.filter((child) => typeof child !== 'string');
+      const scroll = children.indexOf(scrollport) + 1;
+      const closeIndex = children.indexOf(close) + 1;
+      const contentHeight = 96;
+      const width = 320;
+      // Model the scroll content's intrinsic size. The surrounding layout comes from the hosts.
+      const rows = [
+        yogaNode(-1, styles(container)),
+        ...children.map((child) => yogaNode(0, styles(child))),
+        yogaNode(scroll, { width: 120, height: contentHeight }),
+      ];
+      const bounds = execFileSync(probe, [String(width), String(height)], {
+        encoding: 'utf8',
+        input: rows.join('\n'),
+      })
+        .trim()
+        .split('\n')
+        .map((row) => row.split(' ').map(Number));
+      const [left = NaN, top = NaN, right = NaN, bottom = NaN] = bounds[closeIndex] ?? [];
+      const [, scrollTop = NaN, , scrollBottom = NaN] = bounds[scroll] ?? [];
+      const usable = height - bottomInset - 56;
+      const offset = Number(fabBase.select({})['ki-fab-offset']);
+      const gap = Number(fabMenuBase.select({})['ki-fab-menu-trigger-gap']);
+      const actualGap = top - scrollBottom;
+      const actualOffset = height - bottomInset - bottom;
+      expect(top).toBeGreaterThanOrEqual(0);
+      expect(bottom).toBeLessThanOrEqual(height - bottomInset);
+      expect(bottom - top).toBe(56);
+      expect(direction === 'ltr' ? width - right : left).toBe(offset);
+      expect(scrollTop).toBeGreaterThanOrEqual(0);
+      expect(scrollBottom - scrollTop).toBe(Math.min(contentHeight, usable));
+      expect(actualGap).toBeGreaterThanOrEqual(0);
+      expect(actualGap).toBeLessThanOrEqual(gap);
+      expect(actualOffset).toBeGreaterThanOrEqual(0);
+      expect(actualOffset).toBeLessThanOrEqual(offset);
+      expect(actualGap + actualOffset).toBe(
+        Math.min(gap + offset, Math.max(0, usable - contentHeight)),
+      );
+    },
+  );
+} else {
+  it.skip('measures layout with the native Yoga probe', () => undefined);
+}
 
 it.each(['ltr', 'rtl'] as const)(
   'S1 S13 S16 stacks the scrolling actions above the fixed %s close control inside the safe area',

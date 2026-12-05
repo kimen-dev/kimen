@@ -33,7 +33,7 @@ const touch = {
 };
 
 it.each(themeProfiles)(
-  'S29 S14 S19 S8 S7 state boundaries and pressed fills in $name $scheme contrast=$increasedContrast',
+  'S16 S29 S14 S19 S8 S7 state boundaries and pressed fills in $name $scheme contrast=$increasedContrast',
   async (profile) => {
     const { name } = profile;
     const groups = themeGroups(

@@ -2,7 +2,17 @@ import '../../../icons/bell.js';
 import '../../../icons/bot.js';
 import '../../../icons/check-check.js';
 import '../../../icons/settings.js';
-import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import {
+  Build,
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  h,
+  Prop,
+  State,
+  Watch,
+} from '@stencil/core';
 import { AnchoredOverlay, resolveOverlayAnchor } from '../../utils/anchored-overlay';
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import {
@@ -293,6 +303,7 @@ export class KiNotificationCenter {
   }
 
   private syncOverlay(): void {
+    if (!Build.isBrowser) return;
     const anchor = this.for ? this.anchor : this.bell;
     if (!this.panel || !this.host.isConnected) return;
     if (!this.open || !anchor) {
@@ -480,7 +491,7 @@ export class KiNotificationCenter {
             onClick={this.toggle}
             ref={(element) => {
               this.bell = element;
-              if (element && this.open)
+              if (Build.isBrowser && element && this.open)
                 queueMicrotask(() => {
                   this.syncOverlay();
                 });
@@ -492,7 +503,7 @@ export class KiNotificationCenter {
         )}
         <section
           part="panel"
-          popover="manual"
+          {...((Build.isBrowser || !this.open) && { popover: 'manual' as const })}
           role="dialog"
           aria-labelledby="heading"
           tabIndex={-1}

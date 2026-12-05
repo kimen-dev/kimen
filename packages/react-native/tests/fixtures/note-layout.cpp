@@ -101,6 +101,14 @@ void applyStyle(YGNodeRef node, const std::string& property, const std::string& 
     YGNodeStyleSetDirection(node, directions.at(value));
   } else if (property == "flexDirection") {
     YGNodeStyleSetFlexDirection(node, flow.at(value));
+  } else if (property == "flexWrap") {
+    YGNodeStyleSetFlexWrap(node, value == "wrap" ? YGWrapWrap : YGWrapNoWrap);
+  } else if (property == "position") {
+    if (value == "absolute") YGNodeStyleSetPositionType(node, YGPositionTypeAbsolute);
+  } else if (property == "start" || property == "end" || property == "top" || property == "bottom") {
+    const auto edge = property == "start" ? YGEdgeStart : property == "end" ? YGEdgeEnd
+      : property == "top" ? YGEdgeTop : YGEdgeBottom;
+    YGNodeStyleSetPosition(node, edge, length(value));
   } else if (property == "alignItems") {
     YGNodeStyleSetAlignItems(node, alignment.at(value));
   } else if (property == "alignSelf") {
@@ -116,6 +124,8 @@ void applyStyle(YGNodeRef node, const std::string& property, const std::string& 
     else style.points(node, length(value));
   } else if (auto gap = gaps.find(property); gap != gaps.end()) {
     (percent ? YGNodeStyleSetGapPercent : YGNodeStyleSetGap)(node, gap->second, length(value));
+  } else if (property == "borderWidth") {
+    YGNodeStyleSetBorder(node, YGEdgeAll, length(value));
   } else if (property.starts_with("padding")) {
     (percent ? YGNodeStyleSetPaddingPercent : YGNodeStyleSetPadding)(
       node, edges.at(property.substr(7)), length(value));

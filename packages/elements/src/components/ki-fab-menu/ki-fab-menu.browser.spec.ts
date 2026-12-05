@@ -1,4 +1,5 @@
 // @spec:128-ki-fab-menu
+import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -372,31 +373,33 @@ it('S13: fixed placement aligns the actions and trigger at the left in RTL', asy
   expect(part(host, 'trigger').getBoundingClientRect().left).toBeLessThan(56);
 });
 
-it('S14: forced colors preserve the control edges and keyboard focus', async (test) => {
-  try {
-    await browser.emulateForcedColors('active');
-    if (!matchMedia('(forced-colors: active)').matches) {
-      if (navigator.userAgent.includes('Chrome/'))
-        throw new Error('Chromium did not emulate forced colors');
-      test.skip('This browser cannot emulate forced colors');
-    }
-    const host = mount();
-    await expect.element(create).toBeVisible();
-    fixture.querySelector('button')?.focus();
-    await userEvent.keyboard('{Tab}');
-    const trigger = part(host, 'trigger');
-    await expect.poll(() => trigger.matches(':focus-visible')).toBe(true);
-    await userEvent.keyboard('{ArrowDown}');
-    await expect.element(message).toBeVisible();
+if (browserCheckApplies('forced-colors')) {
+  it('S14: forced colors preserve the control edges and keyboard focus', async (test) => {
+    try {
+      await browser.emulateForcedColors('active');
+      if (!matchMedia('(forced-colors: active)').matches) {
+        if (navigator.userAgent.includes('Chrome/'))
+          throw new Error('Chromium did not emulate forced colors');
+        test.skip('This browser cannot emulate forced colors');
+      }
+      const host = mount();
+      await expect.element(create).toBeVisible();
+      fixture.querySelector('button')?.focus();
+      await userEvent.keyboard('{Tab}');
+      const trigger = part(host, 'trigger');
+      await expect.poll(() => trigger.matches(':focus-visible')).toBe(true);
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.element(message).toBeVisible();
 
-    expect(parseFloat(getComputedStyle(trigger).borderInlineStartWidth)).toBeGreaterThan(0);
-    expect(parseFloat(getComputedStyle(control(0)).borderInlineStartWidth)).toBeGreaterThan(0);
-    await expect.poll(() => control(0).matches(':focus-visible')).toBe(true);
-    expect(parseFloat(getComputedStyle(control(0)).outlineWidth)).toBeGreaterThan(0);
-  } finally {
-    await browser.emulateForcedColors(null);
-  }
-});
+      expect(parseFloat(getComputedStyle(trigger).borderInlineStartWidth)).toBeGreaterThan(0);
+      expect(parseFloat(getComputedStyle(control(0)).borderInlineStartWidth)).toBeGreaterThan(0);
+      await expect.poll(() => control(0).matches(':focus-visible')).toBe(true);
+      expect(parseFloat(getComputedStyle(control(0)).outlineWidth)).toBeGreaterThan(0);
+    } finally {
+      await browser.emulateForcedColors(null);
+    }
+  });
+}
 
 it('S15: reduced motion renders the open stack without animations', async () => {
   try {

@@ -30,7 +30,7 @@ interface ControlState {
   readonly radius: number;
 }
 
-interface GroupedPresentation {
+export interface GroupedPresentation {
   readonly decorate?: (control: ReactElement<PressableProps>, state: ControlState) => ReactElement;
   readonly host?: Pick<
     ViewProps,

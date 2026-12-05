@@ -106,17 +106,47 @@ export function checkNativePackaging({ workspaceRoot, execute = run }) {
 
 export async function checkPackaging({
   workspaceRoot,
-  execute = run,
+  execute: executeCommand = run,
   checkInventory = checkComponentInventory,
   discoverInventory = discoverComponentInventory,
   discoverAnimationEntrypoints = animationEntrypoints,
 }) {
   const root = resolve(workspaceRoot);
-  await checkInventory({ workspaceRoot: root });
-  const inventory = await discoverInventory({ workspaceRoot: root });
-  const plan = createAttwPlan(inventory);
+  const failures = [];
+  function execute(command, args, cwd) {
+    try {
+      executeCommand(command, args, cwd);
+    } catch (error) {
+      failures.push(error);
+    }
+  }
+  try {
+    await checkInventory({ workspaceRoot: root });
+  } catch (error) {
+    failures.push(error);
+  }
+  let plan;
+  try {
+    plan = createAttwPlan(await discoverInventory({ workspaceRoot: root }));
+  } catch (error) {
+    failures.push(error);
+  }
 
-  checkNativePackaging({ workspaceRoot: root, execute });
+  execute(
+    'node',
+    [
+      '--test',
+      'packages/elements/scripts/ssr-packed.test.mjs',
+      'scripts/tests/react-packed.test.mjs',
+    ],
+    root,
+  );
+
+  try {
+    checkNativePackaging({ workspaceRoot: root, execute });
+  } catch (error) {
+    failures.push(error);
+  }
 
   // Every publishable workspace package (the release workflow claims full
   // coverage — review finding: emitter and the two adapters were unlinted).
@@ -132,35 +162,11 @@ export async function checkPackaging({
   ]) {
     execute('pnpm', ['exec', 'publint', packageDirectory], root);
   }
-  execute(
-    'pnpm',
-    [
-      'exec',
-      'attw',
-      '--pack',
-      'packages/elements',
-      '--profile',
-      'esm-only',
-      '--entrypoints',
-      ...plan.rootEntrypoints,
-    ],
-    root,
-  );
-  execute(
-    'pnpm',
-    [
-      'exec',
-      'attw',
-      '--pack',
-      'packages/elements',
-      '--profile',
-      'esm-only',
-      '--entrypoints',
-      ...plan.loaderEntrypoints,
-    ],
-    root,
-  );
-  await checkAnimationPackaging({ workspaceRoot: root, execute, discoverAnimationEntrypoints });
+  try {
+    await checkAnimationPackaging({ workspaceRoot: root, execute, discoverAnimationEntrypoints });
+  } catch (error) {
+    failures.push(error);
+  }
   execute('pnpm', ['exec', 'attw', '--pack', 'packages/catalog', '--profile', 'esm-only'], root);
   // Single-entrypoint ESM packages: type-resolution correctness for the
   // emitter kit and both protocol adapters (review finding).
@@ -189,6 +195,7 @@ export async function checkPackaging({
         '--entrypoints',
         '.',
         './ki-button',
+        ...(packageDirectory === 'packages/react' ? ['./next'] : []),
       ],
       root,
     );
@@ -199,24 +206,31 @@ export async function checkPackaging({
     ['exec', 'attw', '--pack', 'packages/angular/dist', '--profile', 'esm-only'],
     root,
   );
-  execute(
-    'pnpm',
-    [
-      'exec',
-      'attw',
-      '--pack',
-      'packages/elements',
-      '--profile',
-      'esm-only',
-      '--entrypoints',
-      ...plan.componentEntrypoints,
-      // Every glyph uses this generated ESM/declaration shape. Cover a
-      // canonical spelling and an alias without probing 2,193 entrypoints.
-      './icons/circle-check',
-      './icons/alert-triangle',
-    ],
-    root,
-  );
+  if (plan) {
+    execute(
+      'pnpm',
+      [
+        'exec',
+        'attw',
+        '--pack',
+        'packages/elements',
+        '--profile',
+        'esm-only',
+        '--entrypoints',
+        ...plan.rootEntrypoints,
+        ...plan.loaderEntrypoints,
+        ...plan.componentEntrypoints,
+        // Every glyph uses this generated ESM/declaration shape. Cover a
+        // canonical spelling and an alias without probing 2,193 entrypoints.
+        './icons/circle-check',
+        './icons/alert-triangle',
+      ],
+      root,
+    );
+  }
+  if (failures.length > 0) {
+    throw new AggregateError(failures, failures.map(({ message }) => message).join('\n'));
+  }
   return plan;
 }
 

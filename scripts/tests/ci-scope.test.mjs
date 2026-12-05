@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -14,7 +15,10 @@ import {
   parseArguments,
   requiresFullSuite,
 } from '../gates/classify-ci-scope.mjs';
-import { requiresBrowserVerification } from '../gates/dependency-browser-impact.mjs';
+import {
+  dependencyChangeNeedsBrowser,
+  requiresBrowserVerification,
+} from '../gates/dependency-browser-impact.mjs';
 import { selectWorkflowTestFiles } from '../run-infra-tests.mjs';
 
 const both = (files) => ({
@@ -134,11 +138,11 @@ const workflowTests = async () =>
   selectWorkflowTestFiles(await readdir(testsDirectory), readTestSource);
 
 // The run block of the core step that only this scope enables.
-function stepRunFor(workflow, scope) {
-  const step = new RegExp(
-    String.raw`^ {8}if: steps\.scope\.outputs\.scope == '${scope}'\n {8}run: \|\n((?: {10}.+\n)+)`,
-    'mu',
-  ).exec(workflow);
+function workflowPolicyRun(workflow) {
+  const step =
+    /^ {8}if: steps\.scope\.outputs\.scope == 'workflows'\n {8}run: \|\n((?: {10}.+\n)+)/mu.exec(
+      workflow,
+    );
   return (step?.[1] ?? '')
     .replaceAll(/^ {10}/gmu, '')
     .trim()
@@ -155,7 +159,7 @@ test('a workflow-only pull request runs every infrastructure test that reads a w
     new URL('../../.github/workflows/ci.yml', import.meta.url),
     'utf8',
   );
-  assert.deepEqual(stepRunFor(workflow, 'workflows'), [
+  assert.deepEqual(workflowPolicyRun(workflow), [
     'node scripts/gates/check-workflows.mjs',
     'node scripts/run-infra-tests.mjs --workflows',
   ]);
@@ -220,9 +224,8 @@ async function packageImports(path, readText = (file) => readFile(file, 'utf8'),
   return packages;
 }
 
-// The workflow scope installs nothing: what it runs must load from Node's
-// builtins and the checkout alone. A package import would pass every suite
-// that installs and break the next workflow-only pull request instead.
+// The workflow policy harness can run directly from a checkout. Package
+// installation in CI also serves the separate tarball validation step.
 test('the workflow tests load on a bare checkout, with no package installed', async () => {
   const packages = [];
   for (const file of await workflowTests()) {
@@ -422,4 +425,70 @@ test('browser infrastructure dependencies retain Chromium verification', () => {
 
 test('unrelated dependency bumps avoid Chromium startup', () => {
   assert.equal(requiresBrowserVerification(['size-limit', 'zod', '@types/node']), false);
+});
+
+test('SSR dependencies select Chromium even when peer ranges stay unchanged', () => {
+  const files = ['packages/react/package.json', 'pnpm-lock.yaml'];
+  for (const name of [
+    'react',
+    'react-dom',
+    'next',
+    '@types/react',
+    '@types/react-dom',
+    '@stencil/core',
+  ]) {
+    const execute = (_, [, path]) =>
+      JSON.stringify({
+        devDependencies: { [name]: path.startsWith('base:') ? '1.0.0' : '1.1.0' },
+        peerDependencies: { [name]: '^1.0.0' },
+      });
+    assert.equal(
+      dependencyChangeNeedsBrowser({
+        base: 'base',
+        head: 'head',
+        files: files.slice(0, 1),
+        execute,
+      }),
+      true,
+      name,
+    );
+  }
+  const execute = () => '{"devDependencies":{"zod":"4"}}';
+  assert.equal(dependencyChangeNeedsBrowser({ base: 'base', head: 'head', files, execute }), true);
+});
+
+test('a grouped React and types update schedules the Elements and Next Chromium suites', () => {
+  const packages = ['react', 'react-dom', '@types/react', '@types/react-dom'];
+  const execute = (_, [, path]) =>
+    JSON.stringify({
+      devDependencies: Object.fromEntries(
+        packages.map((name) => [name, path.startsWith('base:') ? '1.0.0' : '1.1.0']),
+      ),
+      peerDependencies: { react: '^1.0.0', 'react-dom': '^1.0.0' },
+    });
+  const needed = dependencyChangeNeedsBrowser({
+    base: 'base',
+    head: 'head',
+    files: ['packages/react/package.json', 'pnpm-lock.yaml'],
+    execute,
+  });
+  const plan = needed
+    ? execFileSync(
+        'bash',
+        [
+          fileURLToPath(new URL('../gates/gates-browser.sh', import.meta.url)),
+          'chromium',
+          '--plan',
+        ],
+        {
+          encoding: 'utf8',
+          env: { ...process.env, KIMEN_GATE_SCOPE: 'full', KIMEN_BROWSER_SHARD: '1/1' },
+        },
+      )
+        .trim()
+        .slice('suites='.length)
+        .split(',')
+    : [];
+  assert.ok(plan.includes('elements'));
+  assert.ok(plan.includes('next-ssr'));
 });

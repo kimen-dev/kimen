@@ -32,6 +32,10 @@ export function styles(node: { readonly props: { readonly style?: unknown } }) {
   return StyleSheet.flatten(node.props.style as Record<string, unknown>) ?? {};
 }
 
+export function controlPaint(control: ReturnType<typeof screen.getByRole>) {
+  return styles(first(control.children.filter((child) => typeof child !== 'string')));
+}
+
 export const announce = () => {
   const spoken = jest
     .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')

@@ -73,7 +73,8 @@ export class KiSegment {
   private readonly readLabel = (): void => {
     this.hasText = [...this.host.childNodes].some(
       (node) =>
-        (node.nodeType === Node.TEXT_NODE || (node instanceof HTMLElement && node.slot === '')) &&
+        (node.nodeType === Node.TEXT_NODE ||
+          (node instanceof HTMLElement && !node.getAttribute('slot'))) &&
         Boolean(node.textContent?.trim()),
     );
   };

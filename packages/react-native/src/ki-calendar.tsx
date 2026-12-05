@@ -18,7 +18,7 @@ import {
   todayDate,
   weekdayDates,
 } from '#kimen-shared/ki-date-picker-dates';
-import { nativeFirstWeekday } from '#kimen-shared/ki-date-picker-week-data';
+import { firstWeekday } from '#kimen-shared/ki-date-picker-week-data';
 import { Children, isValidElement, useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -401,11 +401,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   const supported = supportedCalendarLocale(locale);
   const language = supported ?? calendarLocale();
   // The original region preserves the M49 fallback when Intl canonicalizes it.
-  const first = nativeFirstWeekday(
-    language,
-    supported ? (locale ?? supported) : language,
-    firstDayOfWeek,
-  );
+  const first = firstWeekday(language, firstDayOfWeek, supported && locale);
   const formats = calendarFormats(language);
   const time = new Intl.DateTimeFormat(language, { timeStyle: 'short' });
   const number = new Intl.NumberFormat(language);

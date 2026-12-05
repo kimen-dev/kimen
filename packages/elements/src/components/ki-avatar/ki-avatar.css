@@ -15,6 +15,10 @@
   --_avatar-icon-size: var(--ki-avatar-md-icon-size);
 
   display: inline-flex;
+  flex: none;
+  inline-size: var(--_avatar-size);
+  block-size: var(--_avatar-size);
+  vertical-align: middle;
   position: relative;
   font-family: var(--ki-avatar-font-family);
 }

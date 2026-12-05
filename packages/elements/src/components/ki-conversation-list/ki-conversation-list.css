@@ -82,6 +82,7 @@ ul {
   color: inherit;
   font: inherit;
   text-align: start;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -109,10 +110,25 @@ ul {
   }
 }
 
-.title {
+.row-text {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.metadata {
+  color: var(--ki-text-med-em);
+  font-size: var(--ki-typography-size-caption-2);
+}
+
+.title,
+.metadata {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+[part="row"][data-current] .metadata {
+  color: inherit;
 }
 
 @media (hover: hover) and (pointer: fine) {

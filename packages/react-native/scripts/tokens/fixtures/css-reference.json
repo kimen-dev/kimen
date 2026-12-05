@@ -1,7 +1,7 @@
 {
-  "revision": "db7d86656a48228a2d482ef6677080c51798ee4b",
+  "revision": "786d6eb5db6b6a561504f4ee12009418335317b1",
   "sha256": {
-    "base.css": "2530aca9815abb61a51f584bc472dcee31f3affccdc82326a2b7df05d940d26c",
+    "base.css": "ae6c78d66c3ef12c7d6489924899dea29339971f927c62fb7868b2ab3879fc5b",
     "core.css": "bf7208923ae793d2cd21ff914d3a91e82ce8b763d650a87d6fde090002a0138b",
     "ki-accordion.css": "536a75e08b67d6deca57bd21b9cf9c3871a7d097f1f5c24773dff77bb5f4134a",
     "ki-ai-label.css": "97ff41d9e6e5d9d54817fed9c42d0d739408caca39cbbf9c69db52dfb824098a",
@@ -165,5 +165,16 @@
     "ki-writing-assistant.css": "79644f6275c377d08ca04ea99d8fd42943228d52f43ad0d243ca86e021ac2168",
     "tokens.css": "26ea42d0a928bfd12e2548aa6a3a5bb23716c45101f81f992ee3c0393c369e91",
     "tokens.material3.css": "5be787c367a85aab77a9a7453257bc6aa030dd161420d290c9f40778ec8ad6ca"
+  },
+  "workflowPortDiameter": {
+    "ki-workflow-node.css": "1e11bf3278a1524da30e26da0c6053f3dbee811788dff06e79a9926019d60e06",
+    "ki-workflow.css": "105b9904e818bc0da3d70d4722059809265e59f364a33848c48d986d4b95ef67",
+    "tokens.css": "54064aff913775217493c52885db9eecc153abff6eb8bd5aea8ba933c7f43442"
+  },
+  "workflowShape": {
+    "ki-workflow-node.css": "861627cbe8419b4cdfd41fd34f75815633b6637cc783ac88730eca05b3da87ba",
+    "ki-workflow.css": "26fc3713d5e83e28b254779d477c0241c32788ce66f1a8ca7eac0b1465413c26",
+    "tokens.css": "f7365d1dfaa89e72e7aa46d2a5c9ff928326671126184fb6c0b0c911a84d10e6",
+    "tokens.material3.css": "1e635f11380e339e8e0905fea76311df475e0bff82ec4c6954e701ef4ee7c23f"
   }
 }

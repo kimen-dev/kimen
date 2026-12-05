@@ -63,6 +63,29 @@ it('S2 opens native disclosure and shows source domains and snippets', async () 
   await expect.poll(() => fixture.querySelector('ki-sources')?.hasAttribute('open')).toBe(true);
 });
 
+it('S9 keeps authored destinations on source cards and their citations', async () => {
+  fixture.innerHTML = `
+    <p><ki-citation ref="evidence"></ki-citation><ki-citation ref="source-methods"></ki-citation></p>
+    <ki-sources open>
+      <ki-source id="evidence" href="#details" title="Evidence"></ki-source>
+      <ki-source id="source-methods" href="/fallback"><a href="../methods">Methods</a></ki-source>
+    </ki-sources>
+    <h2 id="details">Details</h2>`;
+
+  await expect
+    .element(page.getByRole('link', { name: 'Evidence', exact: true }))
+    .toHaveAttribute('href', '#details');
+  await expect
+    .element(page.getByRole('link', { name: 'Source 1: Evidence' }))
+    .toHaveAttribute('href', '#details');
+  await expect
+    .element(page.getByRole('link', { name: 'Methods', exact: true }))
+    .toHaveAttribute('href', '../methods');
+  await expect
+    .element(page.getByRole('link', { name: 'Source 2: Methods' }))
+    .toHaveAttribute('href', '../methods');
+});
+
 it('S5 renumbers an earlier streamed citation and its list', async () => {
   fixture.innerHTML = `<p><ki-citation ref="findings"></ki-citation></p><ki-sources open>${definitions}</ki-sources>`;
   await expect.poll(numbers).toEqual(['1']);

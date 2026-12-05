@@ -1,4 +1,4 @@
-import { Component, Element, Prop, State, Watch, h } from '@stencil/core';
+import { Build, Component, Element, Prop, State, Watch, h } from '@stencil/core';
 import type { KiAvatarSize } from '../ki-avatar/ki-avatar';
 import { avatarVisibleCount } from './ki-avatar-group.roster';
 
@@ -57,8 +57,12 @@ export class KiAvatarGroup {
     this.syncMembers();
   }
 
+  componentWillLoad(): void {
+    if (Build.isServer) this.syncMembers();
+  }
+
   componentDidLoad(): void {
-    this.syncMembers();
+    if (Build.isBrowser) this.syncMembers();
   }
 
   private readonly handleSlotChange = (): void => {
@@ -67,7 +71,9 @@ export class KiAvatarGroup {
 
   private members(): HTMLElement[] {
     const slot = this.host.shadowRoot?.querySelector('slot');
-    const assigned = slot?.assignedElements() ?? [];
+    const assigned = Build.isServer
+      ? Array.from(this.host.children).filter((child) => !child.getAttribute('slot'))
+      : (slot?.assignedElements() ?? []);
     return assigned.filter(
       (candidate): candidate is HTMLElement =>
         candidate instanceof HTMLElement && candidate.localName === 'ki-avatar',

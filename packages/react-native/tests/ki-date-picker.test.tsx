@@ -25,8 +25,12 @@ const groups = [calendar, date, form, input];
 const november = { locale: 'en-GB', min: '2026-11-01', max: '2026-11-30' };
 const editor = () => screen.getByLabelText('Departure');
 const trigger = () => screen.getByRole('button', { name: /^(Choose date|Change date,)/ });
-const day = (number: number) =>
-  screen.getByRole('button', { name: new RegExp(`^${String(number)} November 2026`) });
+const day = (number: number) => {
+  const name = `${String(number)} November 2026`;
+  return (
+    screen.queryByRole('button', { name }) ?? screen.getByRole('button', { name: `${name}, Today` })
+  );
+};
 
 type Host = ReturnType<typeof screen.getByText>;
 
@@ -625,6 +629,29 @@ it('S10 S11 uses the device week for an unsupported locale and honors an explici
     expect(firstHeading()).toBe('Sunday');
     await mounted.rerender(view(6));
     expect(firstHeading()).toBe('Saturday');
+  } finally {
+    if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
+  }
+});
+
+it.each([
+  ['en-840', 'Sunday'],
+  ['en-GB-u-rg-uszzzz', 'Sunday'],
+  ['en-US-u-rg-gbfoo', 'Monday'],
+  ['en-US-u-rg-419zzzz', 'Sunday'],
+  ['en-u-sd-gbfoo', 'Monday'],
+  ['en-US-u-fw-thu-rg-afzzzz', 'Thursday'],
+  ['en', 'Sunday'],
+])('S11 honors %s without Intl.Locale', async (locale, firstWeekday) => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
+  Reflect.deleteProperty(Intl, 'Locale');
+  try {
+    await render(
+      dataView(<KiDatePicker label="Departure" {...november} locale={locale} />, groups),
+    );
+    await fireEvent.press(trigger());
+    const heading = first(hosts('Text').filter(({ props }) => props.role === 'columnheader'));
+    expect(heading.props.accessibilityLabel).toBe(firstWeekday);
   } finally {
     if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
   }

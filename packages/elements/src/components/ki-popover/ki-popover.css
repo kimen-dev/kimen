@@ -54,6 +54,10 @@
   line-height: var(--ki-tooltip-rich-line-height);
 }
 
+.popup:not([popover]) {
+  position: static;
+}
+
 .popup:popover-open {
   display: grid;
   grid-template-rows: minmax(0, 1fr);

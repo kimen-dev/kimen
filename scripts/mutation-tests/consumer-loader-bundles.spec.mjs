@@ -8,6 +8,7 @@ import {
   bundleFile,
   bundleLoaderApplications,
   LOADER_APPLICATION,
+  LOADER_PROBE_APPLICATION,
   LOADER_BUNDLERS,
   LOADER_PAGE,
   loaderBundleEvidence,
@@ -31,14 +32,37 @@ async function put(root, path, contents) {
   return target;
 }
 
+function loaderOutputs(entry, ...buttonChunks) {
+  return new Map([
+    [entry, { entry: true, staticImports: [], components: [], buttonModules: [] }],
+    ...buttonChunks.map((file) => [
+      file,
+      { entry: false, staticImports: [], components: ['ki-button'], buttonModules: ['ki-button'] },
+    ]),
+  ]);
+}
+
 const passing = {
   bundler: 'vite',
   engine: 'webkit',
-  observation: { hydrated: true, shadowButtonRendered: true },
+  observation: { hydrated: true, shadowButtonRendered: true, startupPageEmpty: true },
+  startupRequested: ['assets/index-a.js'],
   requested: ['index.html', 'assets/index-a.js', 'assets/ki-button.entry-b.js'],
   blocked: new Set(),
   errors: [],
+  outputs: loaderOutputs(
+    'assets/index-a.js',
+    'assets/ki-button.entry-b.js',
+    'ki-button.entry-c.js',
+    'assets/ki-button2-abc.js',
+  ),
 };
+passing.outputs.set('assets/ki-card-def.js', {
+  entry: false,
+  staticImports: [],
+  components: ['ki-card'],
+  buttonModules: [],
+});
 
 describe('consumer loader bundles', () => {
   it('bundles the loader application with the workspace esbuild and Vite', async () => {
@@ -56,7 +80,8 @@ describe('consumer loader bundles', () => {
     const fake = (name) => async () => ({
       build: async (options) => {
         calls.push([name, options]);
-        expect(await readFile(join(application, 'main.js'), 'utf8')).toBe(LOADER_APPLICATION);
+        expect(await readFile(join(application, 'main.js'), 'utf8')).toBe(LOADER_PROBE_APPLICATION);
+        return { metafile: { outputs: {} } };
       },
     });
 
@@ -76,8 +101,12 @@ describe('consumer loader bundles', () => {
     expect(LOADER_PAGE.startsWith('<!doctype html>\n<html lang="en">\n')).toBe(true);
     expect(LOADER_PAGE.endsWith('</html>\n')).toBe(true);
     expect(bundles).toEqual([
-      { bundler: 'esbuild', directory: join(application, 'dist/esbuild') },
-      { bundler: 'vite', directory: join(application, 'dist/vite') },
+      {
+        bundler: 'esbuild',
+        directory: join(application, 'dist/esbuild'),
+        outputs: new Map(),
+      },
+      { bundler: 'vite', directory: join(application, 'dist/vite'), outputs: new Map() },
     ]);
     expect(calls).toEqual([
       [
@@ -88,6 +117,7 @@ describe('consumer loader bundles', () => {
           entryPoints: ['main.js'],
           format: 'esm',
           logLevel: 'silent',
+          metafile: true,
           minify: true,
           outdir: join(application, 'dist/esbuild'),
           platform: 'browser',
@@ -103,6 +133,9 @@ describe('consumer loader bundles', () => {
           configFile: false,
           envDir: false,
           logLevel: 'silent',
+          plugins: [
+            { name: 'kimen-consumer-component-modules', generateBundle: expect.any(Function) },
+          ],
           root: application,
         },
       ],
@@ -111,20 +144,25 @@ describe('consumer loader bundles', () => {
     expect(await readFile(join(application, 'dist/esbuild/index.html'), 'utf8')).toBe(html);
   });
 
-  it('names the bundler that could not bundle the loader', async () => {
+  it('reports both independently broken loader builds', async () => {
     const consumerDirectory = await temporaryRoot();
-    const broken = async () => ({
+    const broken = (reason) => async () => ({
       build: async () => {
-        throw new Error('No loader is configured for ".map" files');
+        throw new Error(reason);
       },
     });
     await expect(
       bundleLoaderApplications(
         { consumerDirectory },
-        { bundlers: { esbuild: broken, vite: broken } },
+        {
+          bundlers: {
+            esbuild: broken('No loader is configured for ".map" files'),
+            vite: broken('Missing Vite import'),
+          },
+        },
       ),
     ).rejects.toThrowError(
-      'consumer-loader: esbuild could not bundle @kimen/elements/loader: No loader is configured for ".map" files',
+      /esbuild could not bundle[\s\S]*vite could not bundle[\s\S]*Missing Vite import/u,
     );
   });
 
@@ -138,8 +176,12 @@ describe('consumer loader bundles', () => {
     await put(directory, 'assets/a.js.map', '{}');
     await put(root, 'outside.js', 'export {};');
     await symlink(join(root, 'outside.js'), join(directory, 'escape.js'));
+    await mkdir(join(directory, 'assets/folder.js'));
+    const alias = join(root, 'linked-bundle');
+    await symlink(directory, alias);
 
     expect(await bundleFile(directory, `${origin}/`)).toBe(join(directory, 'index.html'));
+    expect(await bundleFile(alias, `${origin}/assets/a.js`)).toBe(join(directory, 'assets/a.js'));
     expect(await bundleFile(directory, `${origin}/index.html`)).toBe(join(directory, 'index.html'));
     expect(await bundleFile(directory, `${origin}/assets/a.js`)).toBe(
       join(directory, 'assets/a.js'),
@@ -155,6 +197,7 @@ describe('consumer loader bundles', () => {
       `${origin}/assets/a.js#x`,
       `${origin}/assets/a.js.map`,
       `${origin}/assets/missing.js`,
+      `${origin}/assets/folder.js`,
       `${origin}/escape.js`,
       `${origin}/%2E%2E/outside.js`,
       `${origin}/assets`,
@@ -174,6 +217,8 @@ describe('consumer loader bundles', () => {
       componentChunkLoaded: true,
       shadowButtonRendered: true,
       hydrated: true,
+      startupPageEmpty: true,
+      startupImplementationRequested: false,
       blockedRequests: [],
       pageErrors: [],
     });
@@ -202,8 +247,15 @@ describe('consumer loader bundles', () => {
   });
 });
 
-// A Playwright stand-in: `goto` sends each context's script through its routes.
-function fakePlaywright({ scripts, observation, launchError = null, waitError = false }) {
+// A Playwright stand-in with separate startup and component-mount requests.
+function fakePlaywright({
+  scripts,
+  observation,
+  launchError = null,
+  waitError = false,
+  startupCount = 2,
+  deferredImport = false,
+}) {
   const state = {
     closedBrowser: false,
     closedContexts: 0,
@@ -218,45 +270,69 @@ function fakePlaywright({ scripts, observation, launchError = null, waitError = 
       state.contexts.push(context);
       const listeners = new Map();
       return {
+        on: (name, listener) => listeners.set(name, listener),
         routeWebSocket: async (pattern, handler) => context.sockets.push({ pattern, handler }),
         route: async (pattern, handler) => context.routes.push({ pattern, handler }),
         close: async () => {
           state.closedContexts += 1;
         },
         newPage: async () => ({
+          clock: {
+            install: async () => {
+              context.clockInstalled = true;
+            },
+            fastForward: async (time) => {
+              if (deferredImport && time >= 9_000 && !context.advanced) {
+                context.advanced = true;
+                await routeSteps(script.slice(startupCount, startupCount + 1));
+              }
+            },
+          },
           on: (name, listener) => listeners.set(name, listener),
           goto: async (url, options) => {
             context.goto = { url, options };
-            for (const step of script) {
-              if (step.webSocket) {
-                await context.sockets[0].handler({
-                  url: () => step.webSocket,
-                  close: async ({ code }) => state.aborted.push(`ws:${String(code)}`),
-                });
-              } else if (step.pageError) {
-                listeners.get('pageerror')(new Error(step.pageError));
-              } else if (step.console) {
-                listeners.get('console')({
-                  type: () => step.console[0],
-                  text: () => step.console[1],
-                });
-              } else {
-                await context.routes[0].handler({
-                  request: () => ({ url: () => step }),
-                  abort: async (reason) => state.aborted.push(`${reason}:${step}`),
-                  fulfill: async ({ body, contentType, status }) =>
-                    state.fulfilled.push({ url: step, body: String(body), contentType, status }),
-                });
-              }
-            }
+            context.clockInstalledAtNavigation = context.clockInstalled;
+            await routeSteps(script.slice(0, startupCount));
           },
           waitForFunction: async (predicate, argument, options) => {
             context.wait = { argument, options, predicate: typeof predicate };
-            if (waitError) throw new Error('timed out');
+            if (waitError && context.mounted) throw new Error('timed out');
           },
-          evaluate: async () => observation,
+          evaluate: async (_fn, phase) => {
+            if (phase === 'startup')
+              return { empty: true, delay: deferredImport && !context.advanced ? 9_000 : 0 };
+            if (context.mounted) return observation;
+            context.mounted = true;
+            await routeSteps(script.slice(startupCount));
+            return true;
+          },
         }),
       };
+
+      async function routeSteps(steps) {
+        for (const step of steps) {
+          if (step.webSocket) {
+            await context.sockets[0].handler({
+              url: () => step.webSocket,
+              close: async ({ code }) => state.aborted.push(`ws:${String(code)}`),
+            });
+          } else if (step.pageError) {
+            listeners.get('pageerror')(new Error(step.pageError));
+          } else if (step.console) {
+            listeners.get('console')({
+              type: () => step.console[0],
+              text: () => step.console[1],
+            });
+          } else {
+            await context.routes[0].handler({
+              request: () => ({ url: () => step }),
+              abort: async (reason) => state.aborted.push(`${reason}:${step}`),
+              fulfill: async ({ body, contentType, status }) =>
+                state.fulfilled.push({ url: step, body: String(body), contentType, status }),
+            });
+          }
+        }
+      }
     },
     close: async () => {
       state.closedBrowser = true;
@@ -284,8 +360,16 @@ describe('the loader bundle browser check', () => {
     await put(vite, 'assets/index-y.js', 'index');
     await put(vite, 'assets/ki-button.entry-z.js', 'button');
     return [
-      { bundler: 'esbuild', directory: esbuild },
-      { bundler: 'vite', directory: vite },
+      {
+        bundler: 'esbuild',
+        directory: esbuild,
+        outputs: loaderOutputs('main.js', 'ki-button.entry-x.js'),
+      },
+      {
+        bundler: 'vite',
+        directory: vite,
+        outputs: loaderOutputs('assets/index-y.js', 'assets/ki-button.entry-z.js'),
+      },
     ];
   }
   const hydrated = { hydrated: true, shadowButtonRendered: true };
@@ -298,6 +382,41 @@ describe('the loader bundle browser check', () => {
       { console: ['warning', 'not an error'] },
     ],
   ];
+
+  it('rejects an implementation imported by a deferred startup callback in both bundles', async () => {
+    const fake = fakePlaywright({ observation: hydrated, scripts: working, deferredImport: true });
+    await expect(
+      runLoaderBundleSmoke(
+        { bundles: await bundles(), engine: 'chromium' },
+        { playwright: fake.playwright },
+      ),
+    ).rejects.toThrow(/esbuild.*startupImplementation[\s\S]*vite.*startupImplementation/u);
+    expect(fake.state.contexts.every((context) => !context.mounted)).toBe(true);
+  });
+
+  it('reports an undisplayed component requested by both application bundles', async () => {
+    const list = await bundles();
+    const scripts = await Promise.all(
+      list.map(async ({ bundler, directory, outputs }, index) => {
+        const path = bundler === 'vite' ? 'assets/ki-dialog-b.js' : 'ki-dialog-a.js';
+        await put(directory, path, 'undisplayed dialog');
+        outputs.set(path, {
+          entry: false,
+          staticImports: [],
+          components: ['ki-dialog'],
+          buttonModules: [],
+        });
+        return [...working[index], `${origin}/${path}`];
+      }),
+    );
+    const fake = fakePlaywright({ observation: hydrated, scripts });
+    await expect(
+      runLoaderBundleSmoke({ bundles: list, engine: 'chromium' }, { playwright: fake.playwright }),
+    ).rejects.toThrowError(
+      /the esbuild bundle.*"otherComponentChunks":\["ki-dialog-a\.js"\][\s\S]*the vite bundle.*"otherComponentChunks":\["assets\/ki-dialog-b\.js"\]/u,
+    );
+    expect(fake.state.closedContexts).toBe(2);
+  });
 
   it('opens each bundle alone, at the root of the loader origin, and returns its evidence', async () => {
     const list = await bundles();
@@ -315,6 +434,8 @@ describe('the loader bundle browser check', () => {
         componentChunkLoaded: true,
         shadowButtonRendered: true,
         hydrated: true,
+        startupPageEmpty: true,
+        startupImplementationRequested: false,
         blockedRequests: [],
         pageErrors: [],
       })),
@@ -325,7 +446,11 @@ describe('the loader bundle browser check', () => {
       { serviceWorkers: 'block' },
     ]);
     for (const context of fake.state.contexts) {
-      expect(context.goto).toEqual({ url: `${origin}/`, options: { waitUntil: 'load' } });
+      expect(context.clockInstalledAtNavigation).toBe(true);
+      expect(context.goto).toEqual({
+        url: `${origin}/`,
+        options: { waitUntil: 'load', timeout: 1234 },
+      });
       expect(context.wait).toEqual({
         argument: null,
         options: { timeout: 1234 },
@@ -374,6 +499,15 @@ describe('the loader bundle browser check', () => {
     ]);
     expect(fake.state.closedContexts).toBe(2);
     expect(fake.state.closedBrowser).toBe(true);
+  });
+
+  it('uses the prepared full Chromium binary for the loader probe', async () => {
+    const fake = fakePlaywright({ observation: hydrated, scripts: working });
+    await runLoaderBundleSmoke(
+      { bundles: await bundles(), engine: 'chromium' },
+      { playwright: fake.playwright },
+    );
+    expect(fake.state.launch).toEqual({ channel: 'chromium', headless: true });
   });
 
   it.each([

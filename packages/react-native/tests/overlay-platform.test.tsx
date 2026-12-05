@@ -10,6 +10,7 @@ import { KiPopover } from '@kimen/react-native/ki-popover';
 import { KiToast } from '@kimen/react-native/ki-toast';
 import { KiToaster } from '@kimen/react-native/ki-toaster';
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
+import type { NativeSafeAreaInsets } from '@kimen/react-native/theme';
 import { anchorPosition } from '../src/overlay-anchor.js';
 import {
   action,
@@ -23,8 +24,9 @@ import {
   overlayTests,
   styles,
 } from './overlay-support.js';
+import { measureYoga, yogaNode } from './yoga-bounds.js';
 
-const { renderOverlay } = overlayTests(
+const { renderOverlay, overlayTheme } = overlayTests(
   'ki-dialog',
   'ki-drawer',
   'ki-popover',
@@ -177,3 +179,181 @@ it('S8 lets a long heading wrap at 200 percent while the body stays in a scroll 
   ).toHaveLength(1);
   expect(screen.getByText('Access history')).toBeOnTheScreen();
 });
+
+it('S4 applies updated host safe-area insets to the iOS modal content view', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const dialog = <KiDialog heading="Archive report" open />;
+  const { rerender } = await renderOverlay(dialog, {
+    safeAreaInsets: { top: 24, bottom: 34, start: 5, end: 9 },
+  });
+  const safeArea = () =>
+    first(modalContainer().queryAll(({ props }) => props.pointerEvents === 'box-none'));
+  expect(safeArea().type).toBe('View');
+  expect(styles(safeArea())).toMatchObject({
+    paddingTop: 24,
+    paddingBottom: 34,
+    paddingStart: 5,
+    paddingEnd: 9,
+  });
+  await rerender(
+    overlayTheme(dialog, { safeAreaInsets: { top: 0, bottom: 20, start: 48, end: 30 } }),
+  );
+  expect(styles(safeArea())).toMatchObject({ paddingStart: 48, paddingEnd: 30 });
+  expect(styles(safeArea()).paddingTop).toBe(0);
+});
+
+it('S9 keeps default iOS modal content inside the system safe area', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  await renderOverlay(<KiDrawer heading="Archive report" open placement="bottom" />);
+  const area = modalContainer().queryAll(({ type }) => type === 'SafeAreaView');
+  expect(area).toHaveLength(1);
+  expect(screen.getByText('Archive report')).toBeOnTheScreen();
+});
+
+it.each(['fitted', 'edge-to-edge'] as const)(
+  'S10 keeps the bottom drawer above the navigation bar in the %s Android window',
+  async (windowMode) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const insets = { top: 24, bottom: 24, start: 5, end: 9 };
+    const edgeToEdge = windowMode === 'edge-to-edge';
+    await renderOverlay(
+      <KiDrawer heading="Archive report" open placement="bottom" />,
+      edgeToEdge ? { safeAreaInsets: insets } : undefined,
+    );
+    const modalArea = modalContainer();
+    const area = first(modalArea.queryAll(({ props }) => props.pointerEvents === 'box-none'));
+    const panel = first(modalArea.queryAll(({ props }) => props.role === 'dialog'));
+    const container = first([panel.parent].filter((node) => node !== null));
+
+    expect(styles(area).paddingBottom).toBe(edgeToEdge ? 24 : undefined);
+    expect(Boolean(modal().props.navigationBarTranslucent)).toBe(edgeToEdge);
+    expect(Boolean(modal().props.statusBarTranslucent)).toBe(edgeToEdge);
+
+    const probe = process.env.KIMEN_NOTE_YOGA;
+    if (!probe) return;
+    // The fitted window starts below the status bar and ends above the navigation bar.
+    const [viewport, offset] = edgeToEdge ? [600, 0] : [552, 24];
+    const [, , drawer] = measureYoga(probe, edgeToEdge ? 320 : 306, viewport, [
+      yogaNode(-1, styles(area)),
+      yogaNode(0, styles(container)),
+      yogaNode(1, { ...styles(panel), minHeight: 100 }),
+    ]);
+    if (!drawer) throw new Error('Yoga did not report the drawer bounds');
+    expect(drawer.y + drawer.height + offset).toBe(576);
+    expect(drawer.width).toBe(306);
+  },
+);
+
+it.each(['native', 'host'] as const)(
+  'S9 keeps an inline popover inside the %s safe area as the screen rotates',
+  async (source) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    jest.replaceProperty(I18nManager, 'isRTL', false);
+    const { renderOverlay, overlayTheme } = overlayTests('ki-popover');
+    const popover = (
+      <KiPopover
+        open
+        kind="toggletip"
+        arrow={false}
+        for={<Pressable accessibilityRole="button" accessibilityLabel="Filters" />}
+      >
+        Filter options
+      </KiPopover>
+    );
+    const portrait = { width: 320, height: 600, fontScale: 1, scale: 1 };
+    const rotated = { ...portrait, width: 600, height: 320 };
+    const portraitAnchor = [40, 510, 44, 44] as const;
+    const rotatedAnchor = [40, 220, 44, 44] as const;
+    const portraitInsets: NativeSafeAreaInsets = { top: 24, bottom: 34, start: 0, end: 0 };
+    const rotatedInsets: NativeSafeAreaInsets = { top: 0, bottom: 20, start: 48, end: 48 };
+    const previous = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+    Dimensions.set({ window: portrait, screen: portrait });
+    try {
+      const measure = measureFrames(portraitAnchor);
+      const { rerender } = await renderOverlay(
+        popover,
+        source === 'host' ? { safeAreaInsets: portraitInsets } : undefined,
+      );
+      const panel = () =>
+        first(hosts('View').filter((node) => styles(node).boxShadow !== undefined));
+      const viewport = () =>
+        screen.getByTestId('kimen-inline-overlay-viewport', { includeHiddenElements: true });
+      const area = () => first([viewport().parent].filter((node) => node !== null));
+
+      async function layoutSafeArea(
+        size: typeof portrait,
+        insets: Required<NativeSafeAreaInsets>,
+        [x, y, width, height]: readonly [number, number, number, number],
+      ) {
+        const rendered = styles(area());
+        expect(rendered).toMatchObject({ width: size.width, height: size.height });
+        const systemPadding = {
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom,
+          paddingStart: insets.start,
+          paddingEnd: insets.end,
+        };
+        // The native test renderer omits UIKit's padding on the core SafeAreaView.
+        // For the host path the padding comes entirely from the rendered component.
+        const padding = source === 'native' ? systemPadding : rendered;
+        if (source === 'host') expect(padding).toMatchObject(systemPadding);
+        const probe = process.env.KIMEN_NOTE_YOGA;
+        const expected = {
+          x: insets.start,
+          y: insets.top,
+          width: size.width - insets.start - insets.end,
+          height: size.height - insets.top - insets.bottom,
+        };
+        // The safe-area view translates from the measured anchor back to the window origin.
+        const frame = probe
+          ? first(
+              measureYoga(probe, size.width, size.height, [
+                yogaNode(-1, { width: size.width, height: size.height }),
+                yogaNode(0, { position: 'absolute', start: x, top: y, width, height }),
+                yogaNode(1, { ...rendered, ...padding }),
+                yogaNode(2, styles(viewport())),
+              ]).slice(3),
+            )
+          : expected;
+        expect(frame).toEqual(expected);
+        measure.mockImplementationOnce((callback) => {
+          callback(frame.x, frame.y, frame.width, frame.height);
+        });
+        await fireEvent(viewport(), 'layout', layout(frame.width, frame.height));
+        return frame;
+      }
+
+      expect(area().type).toBe(source === 'native' ? 'SafeAreaView' : 'View');
+      const available = await layoutSafeArea(portrait, portraitInsets, portraitAnchor);
+      await fireEvent(panel(), 'layout', layout(100, 40));
+      expect(styles(panel())).toMatchObject({ opacity: 1, start: 0 });
+      expect(Number(styles(panel()).top) + portraitAnchor[1] + 40).toBeLessThanOrEqual(
+        available.y + available.height,
+      );
+
+      measure.mockImplementationOnce((callback) => {
+        callback(...rotatedAnchor);
+      });
+      await act(() => {
+        Dimensions.set({ window: rotated, screen: rotated });
+      });
+      await rerender(
+        overlayTheme(popover, source === 'host' ? { safeAreaInsets: rotatedInsets } : undefined),
+      );
+      const landscape = await layoutSafeArea(rotated, rotatedInsets, rotatedAnchor);
+      const placed = styles(panel());
+      expect(placed).toMatchObject({
+        opacity: 1,
+        start: landscape.x - rotatedAnchor[0],
+        maxHeight: landscape.height,
+      });
+      const top = Number(placed.top) + rotatedAnchor[1];
+      expect(top).toBeGreaterThanOrEqual(landscape.y);
+      expect(top + 40).toBeLessThanOrEqual(landscape.y + landscape.height);
+    } finally {
+      await act(() => {
+        Dimensions.set(previous);
+      });
+    }
+  },
+);

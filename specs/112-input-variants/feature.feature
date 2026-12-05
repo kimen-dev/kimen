@@ -47,3 +47,27 @@ Feature: Input and textarea appearances and character limits
     Then both appearances retain the same visible focus ring
     And each resting field boundary has at least 3:1 contrast in light and dark
     And onmars filled fields have a neutral tint and the default field's visible hairline on all four sides
+
+  # S8
+  Scenario Outline: A hard limit caps typing and pasting
+    Given a textarea with a hard maximum of 3 and help "Keep it short"
+    When the user enters "ABCD" by <method>
+    Then the value is "ABC" and the field is valid
+    And the help remains its accessible description
+
+    Examples:
+      | method  |
+      | typing  |
+      | pasting |
+
+  # S9
+  Scenario: A hard limit accounts for selected text and UTF-16 length
+    Given a textarea with a hard maximum of 3 and "xy" selected in "Axy"
+    When the user pastes "😀B"
+    Then the value is "A😀" and the field is valid
+
+  # S10
+  Scenario: A hard limit preserves an over-limit draft supplied by the application
+    Given a named textarea with a hard maximum of 3
+    When the application supplies the draft "ABCD"
+    Then the full draft remains editable and is reported as too long

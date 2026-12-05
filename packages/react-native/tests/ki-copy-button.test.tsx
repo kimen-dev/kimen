@@ -2,10 +2,13 @@
 // @spec:086-ki-copy-button
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { announce, hosts, renderThemed, styles, svgHost, themed } from './support.js';
+import { Platform } from 'react-native';
+
+import { announce, controlPaint, hosts, renderThemed, styles, svgHost, themed } from './support.js';
 import { KiCopyButton } from '@kimen/react-native/ki-copy-button';
 import '@kimen/react-native/icons/circle';
 import { KiButton } from '@kimen/react-native/ki-button';
+import { ScrollView, Text } from 'react-native';
 
 import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
@@ -60,6 +63,18 @@ it('S4 S14 reports an unavailable or throwing writer and announces its failure',
   await fireEvent.press(screen.getByRole('button', { name: 'Copy' }));
   expect(onKiCopyError).toHaveBeenCalledTimes(2);
   expect(spoken).toHaveBeenCalledTimes(2);
+});
+
+it('S13 names the copy action from a wrapped visible label', async () => {
+  await renderThemed(
+    <KiCopyButton value="token">
+      <ScrollView>
+        <Text>Copy token</Text>
+      </ScrollView>
+    </KiCopyButton>,
+    options,
+  );
+  expect(screen.getByRole('button', { name: 'Copy token' })).toBeOnTheScreen();
 });
 
 it('S7 S9 applies success ink and resets the feedback at the shared deadline', async () => {
@@ -136,3 +151,20 @@ it('S12 shows a registered resting glyph and replaces it with the feedback check
   expect(writeClipboard).toHaveBeenCalledWith('/status');
   expect(screen.getByRole('button', { name: 'Copy path' })).toBeOnTheScreen();
 });
+
+it.each(['light', 'dark'] as const)(
+  'S11 keeps the default Material 3 copy button flat on Android API 24 in %s mode',
+  async (scheme) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(24);
+    await renderThemed(<KiCopyButton />, {
+      theme: themeSelector('material3'),
+      groups: themeGroups('material3', ...tags),
+      scheme,
+    });
+    const copy = screen.getByRole('button', { name: 'Copy' });
+    expect(controlPaint(copy)).toMatchObject({ elevation: undefined, boxShadow: undefined });
+    await fireEvent(copy, 'pressIn');
+    expect(controlPaint(copy)).toMatchObject({ elevation: undefined, boxShadow: undefined });
+  },
+);

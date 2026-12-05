@@ -20,7 +20,7 @@
       "variant": {
         "default": "'default'",
         "deprecatedSince": null,
-        "description": "Surface treatment. Choose elevated for a raised panel, filled for a\ntinted group or outlined for a bordered surface. Use default to follow\nthe theme's existing card treatment.",
+        "description": "Surface treatment. Choose elevated for a raised panel, filled for a\ntinted group or outlined for a bordered surface. Use default to follow\nthe theme's existing card treatment. On web, the host attribute reflects this property.",
         "replacement": null,
         "required": false,
         "type": "\"default\" | \"elevated\" | \"filled\" | \"outlined\" | undefined"
@@ -446,7 +446,7 @@
       "variant": {
         "default": "'default'",
         "deprecatedSince": null,
-        "description": "Surface treatment. Choose elevated for a raised panel, filled for a\ntinted group or outlined for a bordered surface. Use default to follow\nthe theme's existing card treatment.",
+        "description": "Surface treatment. Choose elevated for a raised panel, filled for a\ntinted group or outlined for a bordered surface. Use default to follow\nthe theme's existing card treatment. On web, the host attribute reflects this property.",
         "replacement": null,
         "required": false,
         "type": "\"default\" | \"elevated\" | \"filled\" | \"outlined\" | undefined"

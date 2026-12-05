@@ -1,4 +1,5 @@
 // @spec:084-ki-skeleton
+import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -256,28 +257,30 @@ it('S8 uses a bounded shimmer by default and keeps the same fill and size under 
   }
 });
 
-it('S9 draws a static visible outline in a forced palette', async (test) => {
-  const part = await paintedPart(skeleton({ shape: 'rect' }));
-  try {
-    await browserCommands.emulateForcedColors('active');
-    if (
-      !navigator.userAgent.includes('Chrome/') &&
-      !matchMedia('(forced-colors: active)').matches
-    ) {
-      test.skip('This engine does not expose an emulated forced palette');
-      return;
-    }
-    expect(matchMedia('(forced-colors: active)').matches).toBe(true);
+if (browserCheckApplies('forced-colors')) {
+  it('S9 draws a static visible outline in a forced palette', async (test) => {
+    const part = await paintedPart(skeleton({ shape: 'rect' }));
+    try {
+      await browserCommands.emulateForcedColors('active');
+      if (
+        !navigator.userAgent.includes('Chrome/') &&
+        !matchMedia('(forced-colors: active)').matches
+      ) {
+        test.skip('This engine does not expose an emulated forced palette');
+        return;
+      }
+      expect(matchMedia('(forced-colors: active)').matches).toBe(true);
 
-    const computed = getComputedStyle(part);
-    expect(computed.outlineStyle).toBe('solid');
-    expect(Number.parseFloat(computed.outlineWidth)).toBeGreaterThan(0);
-    expect(computed.outlineColor).not.toBe(computed.backgroundColor);
-    expect(shimmer(part)).toBe('none');
-  } finally {
-    await browserCommands.emulateForcedColors(null);
-  }
-});
+      const computed = getComputedStyle(part);
+      expect(computed.outlineStyle).toBe('solid');
+      expect(Number.parseFloat(computed.outlineWidth)).toBeGreaterThan(0);
+      expect(computed.outlineColor).not.toBe(computed.backgroundColor);
+      expect(shimmer(part)).toBe('none');
+    } finally {
+      await browserCommands.emulateForcedColors(null);
+    }
+  });
+}
 
 it('S10 places the short last line at inline start in RTL', async () => {
   const host = skeleton({ dir: 'rtl', lines: '3', 'inline-size': '200px' });
