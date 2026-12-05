@@ -1402,7 +1402,7 @@ describe('ki-dialog in a real browser', () => {
             { once: true },
           );
           await tabTo(player, backward);
-          expect(defaultTab).toBe(true);
+          expect(defaultTab).toBe(backward === leading);
           await traverseMediaControls(player, backward);
           expect(activeElementDeep()).toBe(action);
         }
@@ -1428,15 +1428,30 @@ describe('ki-dialog in a real browser', () => {
     await openDialog(el);
     await waitFor(() => player.readyState >= HTMLMediaElement.HAVE_METADATA, 'player has loaded');
 
+    const temporaryStops: Element[] = [];
+    const observeStops = new MutationObserver((records) => {
+      for (const record of records)
+        for (const node of record.addedNodes)
+          if (node instanceof Element && node.matches('[data-focus-boundary]')) {
+            temporaryStops.push(node);
+          }
+    });
+    observeStops.observe(el, { childList: true, subtree: true });
+    observeStops.observe(internalDialog(el), { childList: true, subtree: true });
     details.focus();
-    await tabTo(player);
-    await traverseMediaControls(player, false);
-    expect(activeElementDeep()).toBe(next);
-    await tabTo(details);
-    await tabTo(next, true);
-    await tabTo(player, true);
-    await traverseMediaControls(player, true);
-    expect(activeElementDeep()).toBe(details);
+    try {
+      await tabTo(player);
+      await traverseMediaControls(player, false);
+      expect(activeElementDeep()).toBe(next);
+      await tabTo(details);
+      await tabTo(next, true);
+      await tabTo(player, true);
+      await traverseMediaControls(player, true);
+      expect(activeElementDeep()).toBe(details);
+      expect(temporaryStops).toEqual([]);
+    } finally {
+      observeStops.disconnect();
+    }
     await el.close();
   });
 

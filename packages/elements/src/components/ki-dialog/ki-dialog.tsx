@@ -198,9 +198,7 @@ export class KiDialog {
   private body: HTMLDivElement | undefined;
   private footer: HTMLDivElement | undefined;
   private bodyObserver?: ResizeObserver;
-  private armedFocusGuard: HTMLElement | undefined;
   private backdropOpening: Opening | undefined;
-  private mediaNeighbor: HTMLSpanElement | undefined;
   private renderingInputs = '';
   private renderedInputs = '';
   private deferredOpen:
@@ -272,9 +270,7 @@ export class KiDialog {
     this.disconnectInvokers?.();
     this.disconnectInvokers = undefined;
     this.backdropOpening = undefined;
-    this.disarmFocusGuard();
     this.bodyObserver?.disconnect();
-    this.mediaNeighbor?.remove();
     document.removeEventListener('keydown', this.handleKeyDown, { capture: true });
     const deferred = this.deferredOpen;
     this.deferredOpen = undefined;
@@ -473,7 +469,6 @@ export class KiDialog {
     if (willReport) this.dismissals.push(dismissal);
     this.opening = undefined;
     this.backdropOpening = undefined;
-    this.disarmFocusGuard();
     this.releaseModal?.();
     this.releaseModal = undefined;
     this.setHostOpen(false);
@@ -599,105 +594,18 @@ export class KiDialog {
 
     // Measure before the browser resolves the next stop for this keystroke.
     this.syncBodyTabStop();
-    this.disarmFocusGuard();
-    this.mediaNeighbor?.remove();
-    this.mediaNeighbor = undefined;
     const targets = resolveFocusableTargets(dialog);
-    const first = targets[0];
-    const last = targets.at(-1);
-    if (!first || !last) {
+    const active = activeElementThroughShadow(dialog.ownerDocument);
+    // The browser owns the private focus scope inside native media controls.
+    // The media host is also active when a control inside that scope has focus.
+    if (!active || isNativePlayer(active)) return;
+
+    const edge = targets.at(event.shiftKey ? 0 : -1);
+    const opposite = targets.at(event.shiftKey ? -1 : 0);
+    if (active === edge && opposite) {
       event.preventDefault();
-      dialog.focus();
-      return;
+      opposite.focus();
     }
-
-    const focused = activeElementThroughShadow(dialog.ownerDocument);
-    const position = targets.findIndex((stop) => stop === focused);
-    const active = targets[position];
-    if (!active) return;
-    const next = targets[position + (event.shiftKey ? -1 : 1)];
-    const wrapping = next === undefined;
-    const target = next ?? (event.shiftKey ? last : first);
-
-    if (isNativePlayer(active)) {
-      if (active.tabIndex > 0 || next instanceof HTMLAreaElement) {
-        // Leave the private media controls at the same priority in their
-        // own scope. The next stop may precede the player in markup.
-        const exit = this.playerNeighbor(active, !event.shiftKey, Math.max(0, active.tabIndex));
-        exit.addEventListener(
-          'focus',
-          () => {
-            target.focus();
-          },
-          { once: true },
-        );
-        return;
-      }
-      if (wrapping) {
-        // Let the browser finish the private media controls before wrapping.
-        const guard = this.focusBoundary(dialog, event.shiftKey);
-        if (guard) {
-          guard.tabIndex = 0;
-          this.armedFocusGuard = guard;
-        }
-        return;
-      }
-    }
-
-    if (!wrapping && !(active instanceof HTMLAreaElement || target instanceof HTMLAreaElement)) {
-      return;
-    }
-    if (isNativePlayer(target)) {
-      // A real Tab reaches the private controls in the right direction.
-      // The dialog edge is only a starting point for an actual wrap.
-      const entry =
-        wrapping && target.tabIndex <= 0
-          ? this.focusBoundary(dialog, !event.shiftKey)
-          : this.playerNeighbor(target, event.shiftKey, target.tabIndex > 0 ? target.tabIndex : -1);
-      if (entry) {
-        entry.focus({ preventScroll: true });
-        return;
-      }
-    }
-    target.focus();
-    if (target === active || activeElementThroughShadow(dialog.ownerDocument) !== active) {
-      event.preventDefault();
-    }
-  };
-
-  private playerNeighbor(player: Element, after: boolean, tabIndex: number): HTMLSpanElement {
-    const neighbor = player.ownerDocument.createElement('span');
-    neighbor.dataset.focusBoundary = '';
-    neighbor.slot = player.getAttribute('slot') ?? '';
-    neighbor.style.position = 'absolute';
-    neighbor.tabIndex = tabIndex;
-    if (after) player.after(neighbor);
-    else player.before(neighbor);
-    this.mediaNeighbor = neighbor;
-    // Keep the stop through this keystroke's default action only.
-    requestAnimationFrame(() => {
-      if (this.mediaNeighbor === neighbor) this.mediaNeighbor = undefined;
-      neighbor.remove();
-    });
-    return neighbor;
-  }
-
-  private focusBoundary(dialog: HTMLDialogElement, start: boolean): HTMLElement | null {
-    return dialog.querySelector<HTMLElement>(`[data-focus-boundary="${start ? 'start' : 'end'}"]`);
-  }
-
-  private disarmFocusGuard(): void {
-    if (this.armedFocusGuard) this.armedFocusGuard.tabIndex = -1;
-    this.armedFocusGuard = undefined;
-  }
-
-  private readonly wrapMediaFocus = (): void => {
-    const { dialog, armedFocusGuard } = this;
-    if (!dialog || !armedFocusGuard) return;
-    const backward = armedFocusGuard.dataset.focusBoundary === 'start';
-    this.disarmFocusGuard();
-    const targets = resolveFocusableTargets(dialog);
-    (targets.at(backward ? -1 : 0) ?? dialog).focus();
   };
 
   private readonly syncFooterVisibility = (): void => {
@@ -972,7 +880,7 @@ export class KiDialog {
     return (
       // Native modal <dialog> receives pointer/click events retargeted from
       // ::backdrop; keyboard behavior is the platform close request.
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- The native dialog handles Escape. Tab is handled at document capture.
       <dialog
         part="dialog"
         data-fullscreen={fullscreen ? '' : undefined}
@@ -984,9 +892,7 @@ export class KiDialog {
         onClose={this.handleNativeClose}
         onPointerDown={this.handlePointerDown}
         onClick={this.handleClick}
-        onKeyDown={this.handleKeyDown}
       >
-        <span data-focus-boundary="start" tabindex="-1" onFocus={this.wrapMediaFocus} />
         {fullscreen ? (
           <div part="header" key="fullscreen-header">
             <button
@@ -1017,7 +923,6 @@ export class KiDialog {
           <slot name="footer" onSlotchange={this.syncFooterVisibility} />
           {!fullscreen && confirmActions}
         </div>
-        <span data-focus-boundary="end" tabindex="-1" onFocus={this.wrapMediaFocus} />
       </dialog>
     );
   }
