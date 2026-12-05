@@ -8,6 +8,8 @@ import { renderThemed, styles, themed } from './support.js';
 import {
   invalidJoinerHost,
   networkPathSource,
+  numericSiblingOrigin,
+  numericSiblingUrls,
 } from '../../elements/browser-tests/fixtures/idna-hosts.js';
 import { KiSources } from '@kimen/react-native/ki-sources';
 import { KiSource } from '@kimen/react-native/ki-source';
@@ -23,6 +25,23 @@ const tags = [
   'ki-source',
 ] as const;
 const options = { groups: themeGroups('onmars', ...tags) };
+
+it.each(numericSiblingUrls)('S2 shows and dispatches the grouped IDNA host of %s', async (href) => {
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  try {
+    await renderThemed(
+      <KiSources open>
+        <KiSource href={href} sourceTitle="International source" />
+      </KiSources>,
+      options,
+    );
+    expect(screen.getByText('123.xn--mgbh0fb.example')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('link', { name: 'International source' }));
+    expect(openURL).toHaveBeenCalledWith(`${numericSiblingOrigin}/x`);
+  } finally {
+    openURL.mockRestore();
+  }
+});
 
 it.each([
   ['network-path', networkPathSource],

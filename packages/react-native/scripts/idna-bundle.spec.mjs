@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { bundleNativeEntry } from './size.mjs';
-import { idnaUrls } from '../../elements/browser-tests/fixtures/idna-hosts.js';
+import { additionalIdnaUrls, idnaUrls } from '../../elements/browser-tests/fixtures/idna-hosts.js';
 
 it('defers the IDNA chunk in a relocated package', () => {
   const packed = mkdtempSync(join(tmpdir(), 'kimen-idna-package-'));
@@ -45,6 +45,9 @@ it('matches the WHATWG oracle through the packaged GenUI origin policy', async (
   const { absoluteHttpOrigin } = await import('../dist/shared/url-scheme.js');
   for (const [input, , , origin] of idnaUrls) {
     expect(absoluteHttpOrigin(input), input).toBe(origin);
+  }
+  for (const input of additionalIdnaUrls) {
+    expect(absoluteHttpOrigin(input), input).toBe(new URL(input).origin);
   }
 });
 

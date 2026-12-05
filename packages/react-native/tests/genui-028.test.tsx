@@ -6,6 +6,8 @@ import { Linking, Text } from 'react-native';
 import { readHttpSource } from '#kimen-shared/sources-hostname';
 import {
   invalidJoinerHost,
+  numericSiblingOrigin,
+  numericSiblingUrls,
   uncheckedJoinerOrigin,
 } from '../../elements/browser-tests/fixtures/idna-hosts.js';
 
@@ -365,6 +367,7 @@ it.each([
   ['https://cdn.example.com@tracker.example.net?size=2', false],
   ['https://cdn.example.com:65536?size=2', false],
   ...internationalAvatarUrls,
+  ...numericSiblingUrls.map((url) => [url, true] as const),
   ['https://نامه‌ای.example?size=2', true],
   ['https://نامه%E2%80%8Cای.example?size=2', true],
   [`https://${invalidJoinerHost}?size=2`, false],
@@ -389,6 +392,7 @@ it.each([
             allowedUrlOrigins: [
               ...allowedUrlOrigins,
               internationalOrigin,
+              numericSiblingOrigin,
               'https://xn--mgba3gch31f060k.example',
               uncheckedJoinerOrigin,
             ],

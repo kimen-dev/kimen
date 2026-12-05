@@ -311,39 +311,40 @@ function validJoiners(points: readonly number[], flags: readonly number[]): bool
 }
 
 function validBidi(flags: readonly number[]): boolean {
-  if (!flags.length) return true;
-  const first = (flags[0] ?? 0) & bidiMask;
-  if (first !== bidi.ltr && first !== bidi.rtl) return false;
-
-  let last = first;
-  let directions = 0;
+  let preceding = 0;
+  let last = 0;
   for (const flag of flags) {
     const direction = flag & bidiMask;
-    directions |= 1 << direction;
-    if (direction !== bidi.nonspacingMark) last = direction;
+    if (direction === bidi.nonspacingMark) continue;
+    preceding |= last;
+    last = 1 << direction;
   }
-  if (directions & (1 << bidi.other)) return false;
+  const directions = preceding | last;
   const rtl = 1 << bidi.rtl;
   const an = 1 << bidi.arabicNumber;
   const en = 1 << bidi.europeanNumber;
-  if (first === bidi.ltr) {
-    return !(directions & (rtl | an)) && (last === bidi.ltr || last === bidi.europeanNumber);
+  const other = 1 << bidi.other;
+
+  // Match Ada's URL label check. An RTL or Arabic-number character only
+  // triggers bidi validation within its own label. For LTR-leading labels,
+  // Ada tests the prefix before the last character whose bidi class is not NSM.
+  if (!(directions & (rtl | an))) return true;
+  if (((flags[0] ?? 0) & bidiMask) === bidi.ltr) {
+    return !(preceding & (rtl | an | other));
   }
   return (
-    !(directions & 1) &&
+    !(directions & (1 | other)) &&
     (directions & (an | en)) !== (an | en) &&
-    Boolean((rtl | an | en) & (1 << last))
+    Boolean(last & (rtl | an | en))
   );
 }
 
-/** Nontransitional UTS #46 for HTTP(S) hosts, with ContextJ and RFC 5893 bidi checks. */
+/** Nontransitional UTS #46 for HTTP(S) hosts, with ContextJ and URL bidi checks. */
 export function domainToAscii(input: string): string | undefined {
   const domain = mapDomain(input);
   if (!domain) return undefined;
 
   const asciiLabels = [];
-  const bidiLabels = [];
-  let bidiDomain = false;
   for (const label of domain.split('.')) {
     const encoded = label.startsWith('xn--');
     if (encoded && nonAscii.test(label)) return undefined;
@@ -362,17 +363,10 @@ export function domainToAscii(input: string): string | undefined {
     const points = Array.from(unicode, (char) => char.codePointAt(0) ?? 0);
     if (encoded && points.some((point) => propertyAt(mappings, point) !== 1)) return undefined;
     const flags = points.map((point) => propertyAt(properties, point));
-    if ((flags[0] ?? 0) & mark || !validJoiners(points, flags)) return undefined;
-    if (
-      flags.some((flag) => {
-        const direction = flag & bidiMask;
-        return direction === bidi.rtl || direction === bidi.arabicNumber;
-      })
-    )
-      bidiDomain = true;
-    bidiLabels.push(flags);
+    if ((flags[0] ?? 0) & mark || !validJoiners(points, flags) || !validBidi(flags)) {
+      return undefined;
+    }
     asciiLabels.push(!encoded && nonAscii.test(label) ? encodeLabel(label) : label);
   }
-  if (bidiDomain && !bidiLabels.every(validBidi)) return undefined;
   return asciiLabels.join('.');
 }

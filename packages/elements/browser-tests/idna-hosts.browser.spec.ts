@@ -1,15 +1,17 @@
 // @spec:110-ki-sources
 import { expect, it } from 'vitest';
 import { page } from 'vitest/browser';
-import { idnaUrls, networkPathSource } from './fixtures/idna-hosts.js';
+import { additionalIdnaUrls, idnaUrls, networkPathSource } from './fixtures/idna-hosts.js';
 import { sourcesFixture } from './sources-fixture.js';
 
 const fixture = sourcesFixture();
 // Reuse the WPT inputs to exercise each browser's own URL implementation.
-const cases = [...idnaUrls.map(([input]) => input), networkPathSource].map((input, index) => {
-  const number = String(index + 1);
-  return { input, id: `idna-${number}`, title: `Source ${number} (${JSON.stringify(input)})` };
-});
+const cases = [...idnaUrls.map(([input]) => input), ...additionalIdnaUrls, networkPathSource].map(
+  (input, index) => {
+    const number = String(index + 1);
+    return { input, id: `idna-${number}`, title: `Source ${number} (${JSON.stringify(input)})` };
+  },
+);
 
 function parseInBrowser(input: string, base: string): URL | null {
   try {

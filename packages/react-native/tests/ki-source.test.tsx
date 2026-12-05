@@ -10,7 +10,11 @@ import {
   standardSourceURLs,
 } from './source-url-fixtures.js';
 import { KiSource } from '@kimen/react-native/ki-source';
-import { networkPathSource } from '../../elements/browser-tests/fixtures/idna-hosts.js';
+import {
+  networkPathSource,
+  numericSiblingOrigin,
+  numericSiblingUrls,
+} from '../../elements/browser-tests/fixtures/idna-hosts.js';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
 import { tokens as KiIconButtonTokens } from '@kimen/react-native/theme/onmars/ki-icon-button';
@@ -98,6 +102,10 @@ async function checkSourceURL(...[input, web, native]: (typeof standardSourceURL
 it.each(standardSourceURLs)('S2 S4 shows the hostname it dispatches for %s', checkSourceURL);
 it.each(specialAuthorityURLs)('S2 S4 serializes special authority forms for %s', checkSourceURL);
 it.each(malformedSourceURLs)('S2 S4 S22 excludes the malformed A-label in %s', checkSourceURL);
+
+it.each(numericSiblingUrls)('S2 shows and dispatches the IDNA host of %s', async (input) => {
+  await checkSourceURL(input, [`${numericSiblingOrigin}/x`, '123.xn--mgbh0fb.example']);
+});
 
 it('S2 S4 omits a network-path source without a native document base', async () => {
   await checkSourceURL(networkPathSource, null);
