@@ -171,11 +171,11 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | The layout switches at 600 dp and keeps authored content while moving Confirm. |
+| S1 | Adapted | The layout switches at 600 dp. Confirm aligns to the header in fullscreen and to the footer in centered mode through the same mounted action. Authored content keeps its parent. |
 | S2 | Applies | Always-fullscreen fills a wide modal window. |
 | S3 | Applies | The default modal remains centered in a narrow window. |
 | S4 | Adapted | The header stays fixed when it fits within 40% of the measured viewport. A taller header scrolls with the form. The heading and actions remain mounted and retain focus across the change. |
-| S5 | Adapted | The native presentation requests screen-reader focus through initialFocus or the heading target. |
+| S5 | Adapted | The native presentation requests screen-reader focus through initialFocus or the heading target. Responsive changes preserve mounted action and content targets. |
 | S6 | Adapted | The platform dismissal callback asks the host before closing. |
 | S7 | Adapted | The fullscreen close action asks the host before closing. |
 | S8 | Adapted | Completion restores screen-reader focus to the opener or through restoreFocus. |

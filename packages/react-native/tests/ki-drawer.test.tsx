@@ -7,6 +7,7 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import {
   AccessibilityInfo,
   Animated,
+  Dimensions,
   I18nManager,
   Platform,
   Pressable,
@@ -342,4 +343,38 @@ it('S3 S19 invalidates retained surface callbacks when switching drawer modes', 
   await act(inlineClose);
   expect(close).not.toHaveBeenCalled();
   expect(screen.getByText(heading)).toBeOnTheScreen();
+});
+
+it('S2 S3 S9 retains focus on the same drawer surface across sizing and placement', async () => {
+  const window = Dimensions.get('window');
+  const screenSize = Dimensions.get('screen');
+  try {
+    const view = await renderOverlay(drawer({ placement: 'start' }));
+    await fireEvent(modal(), 'show');
+    const close = action('Close');
+    const parent = close.parent;
+    await fireEvent(close, 'focus');
+    const ring = styles(close).outlineWidth;
+    expect(ring).toBeGreaterThan(0);
+    for (const [width, placement] of [
+      [599, 'start'],
+      [600, 'bottom'],
+      [599, 'start'],
+    ] as const) {
+      await act(() => {
+        Dimensions.set({
+          window: { ...window, width, fontScale: 2 },
+          screen: { ...screenSize, width, fontScale: 2 },
+        });
+      });
+      await view.rerender(overlayTheme(drawer({ placement })));
+      expect(action('Close')).toBe(close);
+      expect(close.parent).toBe(parent);
+      expect(styles(close).outlineWidth).toBe(ring);
+    }
+  } finally {
+    await act(() => {
+      Dimensions.set({ window, screen: screenSize });
+    });
+  }
 });

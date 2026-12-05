@@ -21,13 +21,7 @@ interface ConfirmationModalProps {
 
 /** Confirmation has one fullscreen layout and no Escape or backdrop dismissal. */
 export function ConfirmationModal(props: ConfirmationModalProps) {
-  const {
-    heading: requestedHeading,
-    closeLabel: requestedCloseLabel,
-    requested,
-    onClose,
-    children: requestedChildren,
-  } = props;
+  const { requested, onClose } = props;
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-confirmation', 'ki-dialog');
   const { width, fontScale } = useWindowDimensions();
   const { close, open, attempt, isCurrent, shown, settled } = useOverlayDismissal(
@@ -37,12 +31,8 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
       onClose();
     },
     undefined,
-    undefined,
   );
-  const { heading, closeLabel, children } = usePresentedProps(
-    { heading: requestedHeading, closeLabel: requestedCloseLabel, children: requestedChildren },
-    open && requested,
-  );
+  const { heading, closeLabel, children } = usePresentedProps(props, open && requested);
   const closing = useOverlayClosing(open && attempt.openingId !== undefined);
   const { opacity, present, exitOpacity } = useOverlayMotion(
     open,
@@ -52,6 +42,7 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
     true,
   );
   const ink = tokens['ki-confirmation-fg'];
+  const backgroundColor = tokens['ki-confirmation-bg'];
   const headerPadding = tokens['ki-dialog-heading-padding-inline'];
   const stacked = width < tokens['ki-dialog-max-width'] || fontScale >= 2;
 
@@ -81,7 +72,7 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
               opacity: exitOpacity,
               direction,
               flex: 1,
-              backgroundColor: tokens['ki-confirmation-bg'],
+              backgroundColor,
               borderColor: tokens['ki-dialog-border']?.color,
               borderWidth: tokens['ki-dialog-border']?.width,
               transform: reducedMotion
@@ -100,7 +91,7 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
             }}
           >
             <DialogScrollBody
-              backgroundColor={tokens['ki-confirmation-bg']}
+              backgroundColor={backgroundColor}
               header={(onLayout) => (
                 <View
                   onLayout={onLayout}
@@ -118,7 +109,7 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
                     color={ink}
                     maxWidth={stacked ? undefined : (width - 2 * headerPadding) / 3}
                     onPress={() => {
-                      if (isCurrent() && !closing.current) close(undefined);
+                      if (!closing.current) close(undefined);
                     }}
                   />
                   <DialogHeading

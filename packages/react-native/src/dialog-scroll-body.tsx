@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Animated, View } from 'react-native';
 import type { ViewProps } from 'react-native';
@@ -12,6 +12,7 @@ interface DialogScrollBodyProps {
   backgroundColor: string;
   header: (onLayout: ViewProps['onLayout']) => ReactNode;
   children: ReactNode;
+  afterScroll?: (scrollingHeader: Animated.Value | undefined) => ReactNode;
 }
 
 /** Keep fullscreen actions in view unless the measured header crowds the body. */
@@ -20,48 +21,33 @@ export function DialogScrollBody({
   backgroundColor,
   header,
   children,
+  afterScroll,
 }: DialogScrollBodyProps) {
   const { tokens } = useThemeContext().value;
-  const [viewportHeight, setViewportHeight] = useState<number>();
+  const [viewportHeight, setViewportHeight] = useState(Infinity);
   const [headerHeight, setHeaderHeight] = useState(0);
-  const scrollOffset = useRef(new Animated.Value(0)).current;
+  const [scrollOffset] = useState(() => new Animated.Value(0));
   const pinnedOffset = scrollOffset.interpolate({
     inputRange: [0, 1],
     outputRange: [0, 1],
     extrapolateLeft: 'clamp',
   });
-  const scrollHeader =
-    fullscreen &&
-    viewportHeight !== undefined &&
-    headerHeight > fixedHeaderFraction * viewportHeight;
-  const renderedHeader = header(
-    fullscreen
-      ? ({ nativeEvent }) => {
-          setHeaderHeight(nativeEvent.layout.height);
-        }
-      : undefined,
-  );
+  const scrollHeader = fullscreen && headerHeight > fixedHeaderFraction * viewportHeight;
   return (
-    <View
-      onLayout={
-        fullscreen
-          ? ({ nativeEvent }) => {
-              setViewportHeight(nativeEvent.layout.height);
-            }
-          : undefined
-      }
-      style={{ flex: fullscreen ? 1 : undefined, flexShrink: 1 }}
-    >
+    <>
       <Animated.ScrollView
         keyboardShouldPersistTaps="handled"
         removeClippedSubviews={false}
+        onLayout={({ nativeEvent }) => {
+          setViewportHeight(nativeEvent.layout.height);
+        }}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollOffset } } }], {
           useNativeDriver: true,
         })}
         scrollEventThrottle={16}
-        style={{ flexGrow: fullscreen ? 1 : 0, flexShrink: 1 }}
+        style={fullscreen ? { flex: 1 } : { flexGrow: 0, flexShrink: 1 }}
       >
-        {/* Keep the native heading and actions mounted when the pin changes. */}
+        {/* The heading and actions stay mounted when the pin changes. */}
         <Animated.View
           style={{
             backgroundColor,
@@ -69,7 +55,9 @@ export function DialogScrollBody({
             transform: scrollHeader ? undefined : [{ translateY: pinnedOffset }],
           }}
         >
-          {renderedHeader}
+          {header(({ nativeEvent }) => {
+            setHeaderHeight(nativeEvent.layout.height);
+          })}
         </Animated.View>
         <View
           style={{
@@ -81,6 +69,7 @@ export function DialogScrollBody({
           {children}
         </View>
       </Animated.ScrollView>
-    </View>
+      {afterScroll?.(scrollHeader ? scrollOffset : undefined)}
+    </>
   );
 }

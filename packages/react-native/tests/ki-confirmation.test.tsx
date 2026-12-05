@@ -139,6 +139,47 @@ afterEach(() => {
   Dimensions.set(dimensions);
 });
 
+it('S8 retains the focused Close action across the confirmation header breakpoints', async () => {
+  const breakpoint = dialogBase.select({})['ki-dialog-max-width'];
+  if (breakpoint === undefined) throw new Error('Missing header stacking breakpoint');
+  const resize = (width: number, fontScale: number) => {
+    Dimensions.set({
+      window: { ...dimensions.window, width, fontScale },
+      screen: { ...dimensions.screen, width, fontScale },
+    });
+  };
+  resize(breakpoint, 1);
+  await renderOverlay(<KiConfirmation {...request} />);
+  await fireEvent(modal(), 'show');
+  const close = action('Close');
+  const closeParent = close.parent;
+  const approve = action(request.approveLabel);
+  const approveParent = approve.parent;
+  await fireEvent(close, 'focus');
+  const ring = styles(close).outlineWidth;
+  expect(ring).toBeGreaterThan(0);
+
+  for (const [width, scale] of [
+    [breakpoint - 1, 1],
+    [breakpoint, 1],
+    [breakpoint, 2],
+    [breakpoint, 1],
+  ] as const) {
+    await act(() => {
+      resize(width, scale);
+    });
+    if (!closeParent) throw new Error('Missing confirmation header');
+    expect(styles(closeParent).flexDirection).toBe(
+      width < breakpoint || scale >= 2 ? 'column-reverse' : 'row',
+    );
+    expect(action('Close')).toBe(close);
+    expect(close.parent).toBe(closeParent);
+    expect(action(request.approveLabel)).toBe(approve);
+    expect(approve.parent).toBe(approveParent);
+    expect(styles(close).outlineWidth).toBe(ring);
+  }
+});
+
 it.each([1, 1.9, 2])(
   'S8 keeps Close reachable alongside a long preview at font scale %s',
   async (fontScale) => {
@@ -167,8 +208,8 @@ it.each([1, 1.9, 2])(
     const head = focusedHeading.parent;
     const pinnedHeader = head?.parent;
     const scroll = () => first(hosts('RCTScrollView'));
-    const viewport = scroll().parent;
-    if (!head || !pinnedHeader || !viewport) throw new Error('Missing confirmation layout');
+    const viewport = scroll();
+    if (!head || !pinnedHeader) throw new Error('Missing confirmation layout');
     await fireEvent(head, 'layout', layout(320, 150));
     await fireEvent(viewport, 'layout', layout(320, 680));
     await fireEvent.scroll(scroll(), { nativeEvent: { contentOffset: { x: 0, y: 460 } } });

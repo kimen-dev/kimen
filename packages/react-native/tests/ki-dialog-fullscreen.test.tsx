@@ -37,8 +37,12 @@ afterEach(() => {
 const heading = 'New event';
 const header = () => screen.getByRole('header', { name: heading });
 const panel = () => first(hosts('View').filter((node) => node.props.role === 'dialog'));
-const headerHas = (label: string) =>
-  header().parent?.queryAll((node) => node === action(label)).length === 1;
+const confirmSpace = () => screen.getByTestId('kimen-dialog-confirm-space');
+const confirmFrame = (label: string) => {
+  const frame = action(label).parent;
+  if (!frame) throw new Error('Missing confirmation action layer');
+  return frame;
+};
 
 it('S1 S4 S10 S11 moves Save across the compact breakpoint and keeps authored content', async () => {
   resize(599);
@@ -55,8 +59,8 @@ it('S1 S4 S10 S11 moves Save across the compact breakpoint and keeps authored co
       <Text>Event form</Text>
     </KiDialog>,
   );
-  expect(headerHas('Save')).toBe(true);
-  expect(headerHas('Close')).toBe(true);
+  expect(confirmSpace().parent).toBe(header().parent);
+  expect(action('Close').parent).toBe(header().parent);
   expect(header().parent?.queryAll((node) => node === screen.getByText('Event form'))).toHaveLength(
     0,
   );
@@ -65,15 +69,40 @@ it('S1 S4 S10 S11 moves Save across the compact breakpoint and keeps authored co
   await fireEvent.press(action('Save'));
   expect(confirm).toHaveBeenCalledTimes(1);
   expect(modal().props.visible).toBe(true);
-  await act(() => {
-    resize(600);
+  const save = action('Save');
+  const saveParent = confirmFrame('Save');
+  await fireEvent(saveParent, 'layout', layout(110, 44));
+  expect(styles(confirmSpace())).toMatchObject({ width: 110, height: 44 });
+  await fireEvent(confirmSpace(), 'layout', {
+    nativeEvent: { layout: { ...layout(110, 44).nativeEvent.layout, y: 29 } },
   });
-  expect(headerHas('Save')).toBe(false);
-  expect(
-    action('Save').parent?.queryAll((node) => node === screen.getByText('Authored footer')),
-  ).toHaveLength(1);
-  expect(panel().props.accessibilityLabel).toBe(heading);
-  expect(screen.getByText('Event form')).toBeOnTheScreen();
+  expect(styles(saveParent).top).toBe(29);
+  const close = action('Close');
+  const closeParent = close.parent;
+  const authoredFooter = screen.getByText('Authored footer');
+  const body = screen.getByText('Event form');
+  await fireEvent(save, 'focus');
+  const ring = styles(save).outlineWidth;
+  expect(ring).toBeGreaterThan(0);
+
+  for (const width of [600, 599]) {
+    await act(() => {
+      resize(width);
+    });
+    expect(action('Save')).toBe(save);
+    expect(save.parent).toBe(saveParent);
+    expect(action('Close')).toBe(close);
+    expect(close.parent).toBe(closeParent);
+    expect(screen.getByText('Authored footer')).toBe(authoredFooter);
+    expect(screen.getByText('Event form')).toBe(body);
+    expect(styles(save).outlineWidth).toBe(ring);
+    const full = width === 599;
+    expect(styles(panel()).flex === 1).toBe(full);
+    expect(confirmSpace().parent).toBe(full ? header().parent : authoredFooter.parent);
+    if (full) expect(styles(saveParent).top).toBe(29);
+    else expect(typeof styles(saveParent).bottom).toBe('number');
+    expect(panel().props.accessibilityLabel).toBe(heading);
+  }
 });
 
 it('S13 S14 orders Close, heading and Save from inline start in RTL', async () => {
@@ -82,7 +111,10 @@ it('S13 S14 orders Close, heading and Save from inline start in RTL', async () =
   await renderOverlay(<KiDialog open heading={heading} fullscreen="always" confirmLabel="Save" />);
   const children = header().parent?.children;
   expect(styles(panel()).direction).toBe('rtl');
-  expect(children).toEqual([action('Close'), header(), action('Save')]);
+  expect(children).toEqual([action('Close'), header(), confirmSpace()]);
+  expect(styles(confirmFrame('Save')).end).toBe(
+    baseDialog.select({})['ki-dialog-heading-padding-inline'],
+  );
   for (const label of ['Close', 'Save']) {
     const { minWidth, minHeight } = styles(action(label));
     expect(minWidth).toBeGreaterThanOrEqual(44);
@@ -101,6 +133,7 @@ it.each(['Close', 'Save'])(
     const close = action('Close');
     const save = action('Save');
     const headerFrame = header().parent;
+    const saveFrame = confirmFrame('Save');
     if (!headerFrame) throw new Error('Missing header');
     await fireEvent(action(label), 'focus');
     const focusRing = styles(action(label)).outlineWidth;
@@ -118,7 +151,8 @@ it.each(['Close', 'Save'])(
       expect(action('Close')).toBe(close);
       expect(action('Save')).toBe(save);
       expect(close.parent).toBe(headerFrame);
-      expect(save.parent).toBe(headerFrame);
+      expect(save.parent).toBe(saveFrame);
+      expect(confirmSpace().parent).toBe(headerFrame);
       expect(styles(headerFrame).flexDirection).toBe(direction);
       expect(styles(action(label)).outlineWidth).toBe(focusRing);
     }
@@ -168,7 +202,7 @@ it('S4 S13 S14 keeps the heading and localized actions readable at 200 percent',
   const headerFrame = header().parent;
   expect(styles(panel()).direction).toBe('rtl');
   expect(headerFrame && styles(headerFrame).flexDirection).toBe('column');
-  expect(headerFrame?.children).toEqual([action(close), header(), action(save)]);
+  expect(headerFrame?.children).toEqual([action(close), header(), confirmSpace()]);
   for (const label of [close, save]) {
     const { maxWidth, minHeight, minWidth } = styles(action(label));
     expect(maxWidth).toBeGreaterThan(140);
@@ -189,9 +223,9 @@ it('S4 follows scroll offsets through the animated header with the native Jest p
   const headerFrame = header().parent;
   const pinnedHeader = headerFrame?.parent;
   const scroll = first(hosts('RCTScrollView'));
-  if (!headerFrame || !pinnedHeader || !scroll.parent) throw new Error('Missing scroll layout');
+  if (!headerFrame || !pinnedHeader) throw new Error('Missing scroll layout');
   await fireEvent(headerFrame, 'layout', layout(320, 80));
-  await fireEvent(scroll.parent, 'layout', layout(320, 680));
+  await fireEvent(scroll, 'layout', layout(320, 680));
   await fireEvent.scroll(scroll, { nativeEvent: { contentOffset: { x: 0, y: 120 } } });
   expect(styles(pinnedHeader).transform).toEqual([{ translateY: 120 }]);
 });
@@ -229,8 +263,8 @@ it.each([1, 1.9, 2])(
     const save = action('Save');
     const headerFrame = header().parent;
     const pinnedHeader = headerFrame?.parent;
-    const viewport = scroll().parent;
-    if (!headerFrame || !pinnedHeader || !viewport) throw new Error('Missing fullscreen layout');
+    const viewport = scroll();
+    if (!headerFrame || !pinnedHeader) throw new Error('Missing fullscreen layout');
     await fireEvent(headerFrame, 'layout', layout(320, 176));
     await fireEvent(viewport, 'layout', layout(320, 680));
     await fireEvent.scroll(scroll(), { nativeEvent: { contentOffset: { x: 0, y: 460 } } });
@@ -238,12 +272,14 @@ it.each([1, 1.9, 2])(
       scroll().queryAll((node) => node === screen.getByText('Event form field 20')),
     ).toHaveLength(1);
     expect(styles(pinnedHeader).transform).toBeDefined();
+    expect(styles(confirmFrame('Save')).transform).toBeUndefined();
 
     await fireEvent(viewport, 'layout', layout(320, 300));
     expect(header() === focusedHeading).toBe(true);
     expect(action('Close') === close).toBe(true);
     expect(action('Save') === save).toBe(true);
     expect(styles(pinnedHeader).transform).toBeUndefined();
+    expect(styles(confirmFrame('Save')).transform).toEqual([{ translateY: -460 }]);
     expect(focus).toHaveBeenCalledTimes(1);
 
     await fireEvent.scroll(scroll(), { nativeEvent: { contentOffset: { x: 0, y: 0 } } });

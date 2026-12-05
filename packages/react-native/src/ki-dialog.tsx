@@ -127,11 +127,12 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
   const ink = tokens[full ? 'ki-dialog-fullscreen-fg' : 'ki-dialog-fg'];
   const backgroundColor = tokens[full ? 'ki-dialog-fullscreen-bg' : 'ki-dialog-bg'];
   const border = tokens['ki-dialog-border'];
-  const padding = full ? tokens['ki-layout-spacing-zero'] : tokens['ki-dialog-padding'];
+  const zero = tokens['ki-layout-spacing-zero'];
+  const padding = full ? zero : tokens['ki-dialog-padding'];
   const bodyText = { color: ink, fontSize: tokens['ki-typography-size-body'] };
   const translateY = progress.interpolate({
     inputRange: [0, 1],
-    outputRange: [tokens['ki-motion-distance-md'], tokens['ki-layout-spacing-zero']],
+    outputRange: [tokens['ki-motion-distance-md'], zero],
   });
 
   const headerPadding = tokens['ki-dialog-heading-padding-inline'];
@@ -144,6 +145,26 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
       )
     : undefined;
 
+  // The slot reserves space in the current layout. The single native action
+  // stays in a panel-level layer so changing layouts preserves focus.
+  const touchTarget = tokens['ki-layout-touch-target'];
+  const [confirmSize, setConfirmSize] = useState({ width: touchTarget, height: touchTarget });
+  const [confirmTop, setConfirmTop] = useState(tokens['ki-dialog-heading-padding-block-start']);
+  const footerInset = tokens['ki-dialog-footer-padding-inline'];
+  const confirmSpace = confirmLabel && (
+    <View
+      testID="kimen-dialog-confirm-space"
+      onLayout={
+        full
+          ? (event) => {
+              setConfirmTop(event.nativeEvent.layout.y);
+            }
+          : undefined
+      }
+      style={confirmSize}
+    />
+  );
+
   const closeAction = (
     <OverlayAction
       key="close"
@@ -155,17 +176,77 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
       }}
     />
   );
-  const confirmAction = confirmLabel && (
-    <OverlayAction
-      label={confirmLabel}
-      color={ink}
-      maxWidth={maxActionWidth}
-      onPress={() => {
-        if (!isCurrent() || attempt.openingId === undefined) return;
-        if (announcing.current) pendingConfirm.current = true;
-        else onKiConfirm?.();
+  const confirmLayer = confirmLabel
+    ? (scrollingHeader: Animated.Value | undefined) => (
+        <View
+          pointerEvents="box-none"
+          style={{
+            position: 'absolute',
+            top: zero,
+            bottom: zero,
+            start: zero,
+            end: zero,
+            overflow: 'hidden',
+          }}
+        >
+          <Animated.View
+            onLayout={({
+              nativeEvent: {
+                layout: { width, height },
+              },
+            }) => {
+              setConfirmSize((size) =>
+                size.width === width && size.height === height ? size : { width, height },
+              );
+            }}
+            style={{
+              position: 'absolute',
+              end: full ? headerPadding : footerInset,
+              top: full ? confirmTop : undefined,
+              bottom: full ? undefined : tokens['ki-dialog-footer-padding-block-end'],
+              transform: scrollingHeader
+                ? [{ translateY: Animated.multiply(scrollingHeader, -1) }]
+                : undefined,
+            }}
+          >
+            <OverlayAction
+              label={confirmLabel}
+              color={ink}
+              maxWidth={
+                maxActionWidth ??
+                Math.max(
+                  touchTarget,
+                  Math.min(tokens['ki-dialog-max-width'], width - 2 * padding) - 2 * footerInset,
+                )
+              }
+              onPress={() => {
+                if (!isCurrent() || attempt.openingId === undefined) return;
+                if (announcing.current) pendingConfirm.current = true;
+                else onKiConfirm?.();
+              }}
+            />
+          </Animated.View>
+        </View>
+      )
+    : undefined;
+  const footerRow = (footer != null || (!full && confirmLabel)) && (
+    <View
+      style={{
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'flex-end',
+        justifyContent: 'flex-end',
+        gap: tokens['ki-dialog-gap'],
+        borderTopColor: tokens['ki-dialog-divider-color'],
+        borderTopWidth: tokens['ki-dialog-divider-width'],
+        paddingHorizontal: footerInset,
+        paddingTop: tokens['ki-dialog-footer-padding-block-start'],
+        paddingBottom: tokens['ki-dialog-footer-padding-block-end'],
       }}
-    />
+    >
+      {footer}
+      {!full && confirmSpace}
+    </View>
   );
 
   return (
@@ -213,7 +294,7 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
               color={ink}
               grow={!stackActions}
             />
-            {full ? confirmAction : closeAction}
+            {full ? confirmSpace : closeAction}
           </View>
         );
         return (
@@ -249,6 +330,12 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
                   fullscreen={full}
                   backgroundColor={backgroundColor}
                   header={header}
+                  afterScroll={(offset) => (
+                    <>
+                      {footerRow}
+                      {confirmLayer?.(offset)}
+                    </>
+                  )}
                 >
                   {description && (
                     <Text style={{ ...bodyText, marginBottom: tokens['ki-dialog-gap'] }}>
@@ -257,24 +344,6 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
                   )}
                   <OverlayContent style={bodyText}>{children}</OverlayContent>
                 </DialogScrollBody>
-                {(footer != null || (!full && confirmLabel)) && (
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                      justifyContent: 'flex-end',
-                      gap: tokens['ki-dialog-gap'],
-                      borderTopColor: tokens['ki-dialog-divider-color'],
-                      borderTopWidth: tokens['ki-dialog-divider-width'],
-                      paddingHorizontal: tokens['ki-dialog-footer-padding-inline'],
-                      paddingTop: tokens['ki-dialog-footer-padding-block-start'],
-                      paddingBottom: tokens['ki-dialog-footer-padding-block-end'],
-                    }}
-                  >
-                    {footer}
-                    {!full && confirmAction}
-                  </View>
-                )}
               </Animated.View>
             </View>
           </OverlayClosing.Provider>
