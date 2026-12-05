@@ -86,13 +86,20 @@ Feature: Native overlay primitives
     When the application changes to the other inset source
     Then the input keeps its draft and focus
     And the drawer respects the insets from the selected source
+
+  # S12
+  Scenario: An iOS drawer reserves clearance before its first safe-area measurement
+    Given an iOS window without application insets
+    When a bottom drawer opens before the system measurement is ready
+    Then it uses conservative clearance on the first frame
+    And it uses the measured padding when the system insets arrive
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3, S4, S5, S9, S10, S11 | |
+| Core behavior | S1, S3, S4, S5, S9, S10, S11, S12 | |
 | Keyboard path | S1 | Android Modal owns hardware dismissal. |
 | Assistive-tech outcome | S2, S6 | |
 | Form participation | | None of these native views is a form control. |

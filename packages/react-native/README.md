@@ -47,7 +47,12 @@ edge. Nested Kimen theme providers inherit the whole snapshot unless they supply
 a complete replacement. On iOS, overlays use React
 Native’s core `SafeAreaView` to measure the system insets by default. Passing
 `safeAreaInsets` uses the host snapshot and removes the measurement view. The
-overlay content stays mounted when the inset source changes. On Android, supplying insets presents
+overlay content stays mounted when the inset source changes. On iOS, the first
+frame without a host snapshot reserves 64 dp at the top, 34 dp at the bottom,
+and 64 dp at each inline edge in landscape. The core measurement replaces this
+estimate once it reports usable insets. [UIKit safe area layout guide](https://developer.apple.com/documentation/uikit/uiview/safearealayoutguide)
+
+On Android, supplying insets presents
 modal windows edge to edge and pads their content within the system bars. Use
 insets relative to the full window. When Android enforces edge-to-edge and the
 host omits insets, Kimen reserves the measured status-bar height with a 24 dp

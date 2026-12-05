@@ -239,6 +239,39 @@ it('keeps default iOS modal content inside the system safe area', async () => {
   expect(screen.getByText('Archive report')).toBeOnTheScreen();
 });
 
+it.each([
+  { width: 320, height: 600, inline: 0 },
+  { width: 600, height: 320, inline: 64 },
+])(
+  'S12 protects the first iOS drawer frame in a $width x $height window',
+  async ({ width, height, inline }) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const dimensions = { width, height, scale: 1, fontScale: 1 };
+    jest.spyOn(Dimensions, 'get').mockReturnValue(dimensions);
+    await renderOverlay(<KiDrawer heading="Report" open placement="bottom" size="100%" />);
+    const modal = modalContainer();
+    const area = first(modal.queryAll(({ props }) => props.pointerEvents === 'box-none'));
+    const panel = first(modal.queryAll(({ props }) => props.role === 'dialog'));
+    expect(styles(area)).toMatchObject({
+      paddingTop: 64,
+      paddingBottom: 34,
+      paddingStart: inline,
+      paddingEnd: inline,
+    });
+
+    await reportSystemInsets(width, height, { top: 0, bottom: 0, start: 0, end: 0 });
+    expect(styles(area).paddingBottom).toBe(34);
+    await reportSystemInsets(width, height, { top: 21, bottom: 28, start: 5, end: 9 });
+    expect(styles(area)).toMatchObject({
+      paddingTop: 21,
+      paddingBottom: 28,
+      paddingStart: 5,
+      paddingEnd: 9,
+    });
+    expect(first(modal.queryAll(({ props }) => props.role === 'dialog'))).toBe(panel);
+  },
+);
+
 it.each(['system', 'host'] as const)(
   'S11 keeps the edited iOS drawer mounted when its %s inset source changes',
   async (initial) => {

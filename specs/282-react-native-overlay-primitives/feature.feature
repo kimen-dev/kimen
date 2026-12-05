@@ -75,3 +75,10 @@ Feature: Native overlay primitives
     When the application changes to the other inset source
     Then the input keeps its draft and focus
     And the drawer respects the insets from the selected source
+
+  # S12
+  Scenario: An iOS drawer reserves clearance before its first safe-area measurement
+    Given an iOS window without application insets
+    When a bottom drawer opens before the system measurement is ready
+    Then it uses conservative clearance on the first frame
+    And it uses the measured padding when the system insets arrive
