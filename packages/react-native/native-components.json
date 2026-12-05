@@ -4781,7 +4781,7 @@
     "hostMembers": {
       "accessibilityLabel": "An explicit name can replace a label supplied by custom native content.",
       "onDestinationSelect": "Use a host callback when the item is rendered without a navigation bar.",
-      "fallbackLabel": "Provides an accessible name when the tab has neither an explicit name nor exposed children."
+      "fallbackLabel": "Names a tab without an authored caption. Give a custom caption without spoken text an accessibilityLabel."
     },
     "memberGuidance": {
       "prop:href": {

@@ -9,6 +9,7 @@ import { overlayTextRuns } from './overlay-text.js';
 interface NameOptions {
   readonly exclude?: (node: ReactElement<ViewProps>) => boolean;
   readonly iconName?: (node: ReactElement<ViewProps>) => string | undefined;
+  readonly onOpaqueContent?: () => void;
   readonly textOnly?: boolean;
   readonly authoredValue?: boolean;
 }
@@ -32,8 +33,10 @@ export function readAccessibleContent(children: ReactNode, options?: NameOptions
           const name = props['aria-label'] ?? props.accessibilityLabel ?? options?.iconName?.(node);
           if (name !== undefined) return name;
         }
-        if (type !== Text && type !== View && (options?.authoredValue || type !== ScrollView))
+        if (type !== Text && type !== View && (options?.authoredValue || type !== ScrollView)) {
+          options?.onOpaqueContent?.();
           return '';
+        }
         return read(props.children, type === Text || (inline && !options?.authoredValue));
       })
       .filter((run) => run !== '')

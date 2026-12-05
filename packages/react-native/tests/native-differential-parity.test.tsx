@@ -828,6 +828,25 @@ example('MobileNavItem ignored wrapper', async () => {
   return { accessibleName, press: navigate.mock.calls };
 });
 
+example('MobileNavItem native name for a custom caption', async () => {
+  function InboxCaption() {
+    return <Text>Inbox</Text>;
+  }
+  const route = jest.fn();
+  await mount(
+    <KiMobileNav>
+      <KiMobileNavItem href="/inbox" iconName="">
+        <InboxCaption />
+      </KiMobileNavItem>
+    </KiMobileNav>,
+    route,
+  );
+  const tab = screen.getByRole('tab');
+  const accessibleName = computeAccessibleName(tab);
+  await fireEvent.press(tab);
+  return { accessibleName, displayedClosed: display(), press: route.mock.calls };
+});
+
 example('PromptInput draft and submit', async () => {
   const submit = jest.fn();
   await mount(<KiPromptInput label="Draft" onKiSubmit={submit} />);

@@ -41,10 +41,19 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
     tokens['ki-mobile-nav-item-target-min'],
   );
   const ink = tokens[active ? 'ki-mobile-nav-item-current-fg' : 'ki-mobile-nav-item-fg'];
+  const captionSource = { opaque: false };
+  const text = readAccessibleContent(children, {
+    iconName: accessibleIconName,
+    onOpaqueContent: () => {
+      captionSource.opaque = true;
+    },
+  });
   const name = resolveAccessibleName({
     accessibilityLabel,
-    text: readAccessibleContent(children, { iconName: accessibleIconName }),
-    defaultName: fallbackLabel.replaceAll('{destination}', href?.split(/[?#]/u, 1)[0] ?? ''),
+    text: captionSource.opaque ? undefined : text,
+    defaultName: captionSource.opaque
+      ? undefined
+      : fallbackLabel.replaceAll('{destination}', href?.split(/[?#]/u, 1)[0] ?? ''),
   });
   const badge = formatCount(count);
   const full = formatCount(count, Number.MAX_VALUE);

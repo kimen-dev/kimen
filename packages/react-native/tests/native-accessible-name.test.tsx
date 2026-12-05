@@ -554,13 +554,11 @@ it.each([
   {
     id: 'S5 S14',
     component: 'MobileNav item',
-    situation: 'textless custom caption',
+    situation: 'empty caption uses the explicit fallback',
     role: 'tab',
     fixture: (
       <KiMobileNav>
-        <KiMobileNavItem iconName="" href="/inbox" fallbackLabel="Open Inbox">
-          <EmptyCaption />
-        </KiMobileNavItem>
+        <KiMobileNavItem iconName="" href="/inbox" fallbackLabel="Open Inbox" />
       </KiMobileNav>
     ),
     expected: 'Open Inbox',
