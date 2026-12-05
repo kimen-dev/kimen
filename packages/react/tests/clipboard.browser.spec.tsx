@@ -83,7 +83,7 @@ it('S22 S23 CodeBlock hydrates its source writer and reports rejection from its 
   );
   const view = await hydrate(fixture(source, write), 'Copy code');
   const code = page.getByRole('region');
-  await expect.element(code).toHaveTextContent('return value;');
+  await expect.element(code).toMatchTextContent(/return value;/u);
 
   await view.button.click();
 
@@ -96,7 +96,7 @@ it('S22 S23 CodeBlock hydrates its source writer and reports rejection from its 
   expect(browserWrite).not.toHaveBeenCalled();
 
   view.update(fixture(next, rejected));
-  await expect.element(code).toHaveTextContent('<updated>');
+  await expect.element(code).toMatchTextContent(/<updated>/u);
   await view.button.click();
 
   await expect.element(view.status).toHaveTextContent('Host clipboard unavailable');
