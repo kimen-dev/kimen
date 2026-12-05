@@ -715,6 +715,13 @@ const SSR_INVARIANTS_SHARED_DELTAS = {
   mcpServer: { raw: 356, gzip: 151 },
 };
 
+// Scoped projection and field fixes add 652 B to the measured raw ceilings
+// with 64 B of headroom. The compressed allowances use the same bundled zlib.
+const SSR_SCOPED_EQUIVALENCE_SHARED_DELTAS = {
+  mcpApps: { raw: 652, gzip: 168, brotli: 100 },
+  mcpServer: { raw: 652, gzip: 150 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -783,6 +790,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SSR_SCOPED_EXAMPLES_MERGE_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
     SSR_INVARIANTS_SHARED_DELTAS,
+    SSR_SCOPED_EQUIVALENCE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

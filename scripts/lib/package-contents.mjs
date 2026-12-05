@@ -44,8 +44,8 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
     // Spec 309 adds the Node ESM renderer and paired client runtime.
-    // The candidate measures 3,436,573 B packed and 14,958,022 B unpacked.
-    budget: Object.freeze({ packed: 3_460_000, unpacked: 14_958_086 }),
+    // The candidate measures 3,436,576 B packed and 14,958,045 B unpacked.
+    budget: Object.freeze({ packed: 3_460_000, unpacked: 14_958_109 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -124,8 +124,8 @@ export const packageContentRules = Object.freeze({
     // build. Allow 64 B above the measurement.
     // Include the Stencil runtime update allowance of 92 B packed.
     // The merged spec 309 candidate unpacks to 5,580,857 B with bundled zlib.
-    // The scoped upgrade fixes bring the candidate to 1,377,194 / 5,581,213 B.
-    budget: Object.freeze({ packed: 1_377_258, unpacked: 5_581_277 }),
+    // The scoped equality fixes bring the candidate to 1,377,339 / 5,581,865 B.
+    budget: Object.freeze({ packed: 1_377_403, unpacked: 5_581_929 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -189,8 +189,8 @@ export const packageContentRules = Object.freeze({
     // The full and subset documents with spec 309's form and overlay styles
     // pack to 712,703 B and unpack to 2,939,048 B with bundled zlib.
     // Stencil 4.45.6 and the round-six fixes measure 712,957 / 2,939,663 B.
-    // The scoped upgrade fixes measure 713,272 / 2,940,243 B.
-    budget: Object.freeze({ packed: 713_336, unpacked: 2_940_307 }),
+    // The scoped equality fixes measure 713,452 / 2,940,923 B.
+    budget: Object.freeze({ packed: 713_516, unpacked: 2_940_987 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
