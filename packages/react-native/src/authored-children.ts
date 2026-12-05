@@ -1,14 +1,13 @@
-import { Children, Fragment, cloneElement, isValidElement } from 'react';
+import { Children, Fragment, isValidElement } from 'react';
 import type { ReactNode } from 'react';
 
-type Child = ReturnType<typeof Children.toArray>[number];
-
-/** Flatten transparent collections while retaining scoped React keys and refs. */
-export function authoredChildren(children: ReactNode, scope = ''): Child[] {
-  return Children.toArray(children).flatMap((node) => {
-    if (!isValidElement<{ children?: ReactNode }>(node)) return [node];
-    if (node.type === Fragment)
-      return authoredChildren(node.props.children, scope + JSON.stringify(node.key));
-    return [scope ? cloneElement(node, { key: scope + JSON.stringify(node.key) }) : node];
-  });
+/** Flatten transparent collections. React scopes keys on the returned arrays. */
+export function authoredChildren(children: ReactNode): ReturnType<typeof Children.toArray> {
+  return (
+    Children.map(children, (child) =>
+      isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
+        ? authoredChildren(child.props.children)
+        : child,
+    ) ?? []
+  );
 }

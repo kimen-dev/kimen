@@ -14,7 +14,7 @@ import { resolveKiToolbarProps } from './generated/ki-toolbar.js';
 import { GroupedControl } from './grouped-control.js';
 import { isMarkedInteractive } from './interactive-mark.js';
 import { KiMenu } from './ki-menu.js';
-import { KiMenuItem } from './ki-menu-item.js';
+import { NamedMenuItem } from './menu-item-control.js';
 import { MenuAnchor, menuAnchorAction } from './menu-anchor.js';
 import { MenuHostChecked } from './menu-selection.js';
 import { NavigationName, disabledAndroidFocus } from './navigation-accessibility.js';
@@ -377,7 +377,7 @@ export function KiToolbar(props: KiToolbarProps) {
               {tail.map(
                 ({ key, actionProps, action }) =>
                   action && (
-                    <KiMenuItem
+                    <NamedMenuItem
                       key={key}
                       value={String(key)}
                       disabled={actionProps?.disabled === true || actionProps?.loading === true}
@@ -386,7 +386,7 @@ export function KiToolbar(props: KiToolbarProps) {
                       onClick={action.activate}
                     >
                       {action.name}
-                    </KiMenuItem>
+                    </NamedMenuItem>
                   ),
               )}
             </KiMenu>

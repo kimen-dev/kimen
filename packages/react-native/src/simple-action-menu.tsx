@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
-import { KiMenuItem } from './ki-menu-item.js';
+import { NamedMenuItem } from './menu-item-control.js';
 import { MenuEntry } from './menu-selection.js';
 import { MenuSurface } from './menu-surface.js';
 import type { MenuSurfaceProps } from './menu-surface.js';
@@ -25,9 +25,9 @@ export function SimpleActionMenu({ actions, ...surface }: SimpleActionMenuProps)
       {(entry) =>
         actions.map(({ value, label, ...item }, index) => (
           <MenuEntry.Provider key={value} value={index === first ? entry : undefined}>
-            <KiMenuItem value={value} {...item}>
+            <NamedMenuItem value={value} {...item}>
               {label}
-            </KiMenuItem>
+            </NamedMenuItem>
           </MenuEntry.Provider>
         ))
       }

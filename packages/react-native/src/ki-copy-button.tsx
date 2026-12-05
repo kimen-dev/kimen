@@ -13,11 +13,7 @@ const defaults = resolveKiCopyButtonProps({});
 export function KiCopyButton(props: KiCopyButtonProps): ReactElement {
   const options = resolveKiCopyButtonProps(props);
   const items = contentItems(options.children);
-  const visible = items.some(
-    (child) =>
-      typeof child === 'object' ||
-      (child != null && typeof child !== 'boolean' && String(child).trim() !== ''),
-  );
+  const visible = items.some((child) => typeof child === 'object' || String(child).trim() !== '');
   const label = resolveAccessibleName({
     accessibilityLabel: options.accessibilityLabel,
     label: options.provided.label ? options.label : undefined,

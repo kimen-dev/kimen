@@ -35,18 +35,18 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
 import { isPlainCaption, nativeCaption, resolveAccessibleName } from './inline-label.js';
-import { KiLink } from './ki-link.js';
-import type { KiLinkProps } from './ki-link.js';
 import { ListRowContext } from './list-row.js';
+import { isNativeLink, isNativeLinkType } from './native-link-type.js';
 import { navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
-import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiListItemProps } from './generated/ki-list-item.js';
 
 function hasTextOrContent(content: ReactNode): boolean {
-  return overlayTextRuns(content).some((entry) => typeof entry !== 'string' || entry.trim() !== '');
+  return authoredChildren(content).some(
+    (entry) => typeof entry !== 'string' || entry.trim() !== '',
+  );
 }
 
 function rowText(content: ReactNode, authoredValue = false): string {
@@ -103,7 +103,7 @@ function authoredRowActions(children: ReactNode, linked: boolean, rowLabel?: str
     }
 
     let action = child;
-    if (label !== undefined && child.type !== KiLink && !hasAuthoredName(child.props)) {
+    if (label !== undefined && !isNativeLinkType(child.type) && !hasAuthoredName(child.props)) {
       const { children: caption, label: explicit } = child.props;
       if (explicit?.trim() || countAuthoredControls(caption) !== 0 || !hasNativeCaption(caption)) {
         const name = resolveAccessibleName({
@@ -149,10 +149,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const mode = group?.mode ?? 'none';
   const option = mode !== 'none';
   const checked = option && (group?.selected.has(id) ?? false);
-  const authored =
-    isValidElement<KiLinkProps>(children) &&
-    children.type === KiLink &&
-    children.props.href !== undefined;
+  const authored = isNativeLink(children) && children.props.href !== undefined;
   const caption = authored ? children.props.children : children;
   const primary = normalizeListItemText(rowText(caption));
   const detail = normalizeListItemText(rowText(secondary));
@@ -280,6 +277,13 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   };
 
   const zero = tokens['ki-layout-spacing-zero'];
+  const overlay = {
+    position: 'absolute' as const,
+    top: zero,
+    bottom: zero,
+    start: zero,
+    end: zero,
+  };
   const role = option ? (mode === 'single' ? 'radio' : 'checkbox') : 'link';
   const semantics = {
     accessibilityLabel: resolveAccessibleName({ text: label, value }),
@@ -288,10 +292,8 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     importantForAccessibility: 'yes' as const,
   };
   const captionIsPlain =
-    Boolean(destination) &&
-    [children, secondary].every((part) => isPlainCaption(part, isAuthoredControl));
-  const groupedLink =
-    captionIsPlain && [start, end].every((part) => isPlainCaption(part, isAuthoredControl));
+    Boolean(destination) && isPlainCaption([children, secondary], isAuthoredControl);
+  const groupedLink = captionIsPlain && isPlainCaption([start, end], isAuthoredControl);
   const captionLink = captionIsPlain && !groupedLink;
   const pressHandlers = {
     onPressIn: () => {
@@ -303,27 +305,18 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     onPress: activate,
   };
   function semanticTarget(body: ReactNode, style: ViewStyle): ReactElement {
-    return unavailable ? (
-      <View
-        {...semantics}
-        accessible={!android}
-        screenReaderFocusable={android}
-        focusable={false}
-        role={android ? role : undefined}
-        pointerEvents="none"
-        style={style}
-      >
-        {body}
-      </View>
-    ) : (
+    return (
       <Pressable
         {...semantics}
-        accessible
-        focusable
-        role={role}
+        accessible={!android || !unavailable}
+        screenReaderFocusable={android && unavailable}
+        focusable={!unavailable}
+        role={unavailable && !android ? undefined : role}
+        pointerEvents={unavailable ? 'none' : undefined}
+        disabled={unavailable}
         {...focusEvents}
-        {...pressHandlers}
-        onAccessibilityTap={activate}
+        {...(!unavailable && pressHandlers)}
+        onAccessibilityTap={unavailable ? undefined : activate}
         style={style}
       >
         {body}
@@ -416,11 +409,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           style={{
-            position: 'absolute',
-            top: tokens['ki-layout-spacing-zero'],
-            bottom: tokens['ki-layout-spacing-zero'],
-            start: tokens['ki-layout-spacing-zero'],
-            end: tokens['ki-layout-spacing-zero'],
+            ...overlay,
             borderRadius: shape,
             borderWidth: tokens['ki-outline-hairline-width'],
             borderColor: tokens['ki-text-high-em'],
@@ -450,16 +439,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
       style={rowStyle}
       {...pressHandlers}
     >
-      {captionLink
-        ? null
-        : semanticTarget(null, {
-            position: 'absolute',
-            top: zero,
-            bottom: zero,
-            start: zero,
-            end: zero,
-            direction,
-          })}
+      {captionLink ? null : semanticTarget(null, { ...overlay, direction })}
       {content}
     </Pressable>
   );

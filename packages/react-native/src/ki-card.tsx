@@ -1,5 +1,5 @@
 import { getCardAction } from '#kimen-shared/card-interaction';
-import { isValidElement, useState } from 'react';
+import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import type { TextStyle } from 'react-native';
@@ -9,8 +9,7 @@ import { ContentFocus, useContentFocus } from './content-focus.js';
 import { resolveKiCardProps } from './generated/ki-card.js';
 import type { KiCardProps } from './generated/ki-card.js';
 import { resolveAccessibleName } from './inline-label.js';
-import { KiLink } from './ki-link.js';
-import type { KiLinkProps } from './ki-link.js';
+import { isNativeLink } from './native-link-type.js';
 import { navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
 import { overlayTextRuns } from './overlay-text.js';
@@ -35,10 +34,7 @@ export function KiCard(props: KiCardProps): ReactElement {
   const { route } = useThemeContext();
   const { focused, focusEvents } = useContentFocus();
   const [pressed, setPressed] = useState(false);
-  const authored =
-    isValidElement<KiLinkProps>(header) &&
-    header.type === KiLink &&
-    header.props.href !== undefined;
+  const authored = isNativeLink(header) && header.props.href !== undefined;
   const name =
     resolveAccessibleName({ accessibilityLabel, children: header }) ??
     resolveAccessibleName({ children });

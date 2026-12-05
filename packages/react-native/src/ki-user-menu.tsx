@@ -22,7 +22,8 @@ import type { KiUserMenuProps } from './generated/ki-user-menu.js';
 import { KiAvatar } from './ki-avatar.js';
 import { KiMenu } from './ki-menu.js';
 import { KiMenuGroup } from './ki-menu-group.js';
-import { KiMenuItem } from './ki-menu-item.js';
+import { isMenuItemType } from './menu-item-type.js';
+import { NamedMenuItem } from './menu-item-control.js';
 import { MenuAnchor, menuAnchorAction } from './menu-anchor.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useOverlayValue } from './overlay-value.js';
@@ -84,7 +85,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
   const plainItems = overlayTextRuns(children).flatMap((run) =>
     typeof run !== 'string' &&
     isValidElement<KiMenuItemProps>(run.node) &&
-    run.node.type === KiMenuItem &&
+    isMenuItemType(run.node.type) &&
     plainAccountItem(run.node.props.type)
       ? [run.node]
       : [],
@@ -153,14 +154,14 @@ export function KiUserMenu(props: KiUserMenuProps) {
           }
         >
           {!!workspace && (
-            <KiMenuItem value="workspace" start={glyph('chevrons-up-down')}>
+            <NamedMenuItem value="workspace" start={glyph('chevrons-up-down')}>
               {workspace}
-            </KiMenuItem>
+            </NamedMenuItem>
           )}
           {!!theme && (
             <KiMenuGroup label={themeLabel}>
               {accountThemes.map(({ value, icon }) => (
-                <KiMenuItem
+                <NamedMenuItem
                   key={value}
                   type="radio"
                   value={value}
@@ -168,14 +169,14 @@ export function KiUserMenu(props: KiUserMenuProps) {
                   start={glyph(icon)}
                 >
                   {labels[value]}
-                </KiMenuItem>
+                </NamedMenuItem>
               ))}
             </KiMenuGroup>
           )}
           {plainItems}
-          <KiMenuItem value="sign-out" start={glyph('log-out')}>
+          <NamedMenuItem value="sign-out" start={glyph('log-out')}>
             {signOutLabel}
-          </KiMenuItem>
+          </NamedMenuItem>
         </KiMenu>
       </Theme.Provider>
     </SheetFocusOnMount.Provider>

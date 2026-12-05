@@ -21,8 +21,8 @@ import { resolveKiMenuProps } from './generated/ki-menu.js';
 import type { KiMenuGroupProps } from './generated/ki-menu-group.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import { KiMenuGroup } from './ki-menu-group.js';
-import { KiMenuItem } from './ki-menu-item.js';
 import type { MenuRowState, RegisterMenuRow } from './menu-row-owner.js';
+import { isMenuItemType } from './menu-item-type.js';
 import { MenuRowOwner } from './menu-row-owner.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { MenuEntry, MenuGroupedContent, MenuRow } from './menu-selection.js';
@@ -47,7 +47,7 @@ function menuContent(
 
   function visit(content: ReactNode, parentGroup: number, first?: number): ReactNode {
     return Children.map(content, (node) => {
-      if (isValidElement<KiMenuItemProps>(node) && node.type === KiMenuItem) {
+      if (isValidElement<KiMenuItemProps>(node) && isMenuItemType(node.type)) {
         const current = index++;
         if (first === undefined) {
           const label = feedbackText(node.props.children);
