@@ -7,7 +7,12 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 import { COMPONENT_TAG, readComponentFormBindings } from './component-metadata.mjs';
+import controlledPropAudit from './react-controlled-props.json' with { type: 'json' };
 import requiredEvents from './react-required-events.json' with { type: 'json' };
+
+// Stencil permits internal writes for configuration, aliases and composition.
+// React controls only state written in response to a user action.
+const configurationProps = new Set(['disabled', 'required', 'readonly', 'readOnly', 'name']);
 
 // Required keys from the pre-controlled-controls wrapper contract remain
 // required for consumers reading those maps. New keys are optional in the
@@ -46,8 +51,59 @@ function optionalEventKeys(parsed, replacements) {
   if (optionalMaps.size) visit(parsed);
 }
 
-// A reflected prop can still be application state. Only these presentation
-// props are approved for initial HTML. Read their attribute names from CEM.
+function literalValue(node) {
+  if (ts.isStringLiteralLike(node)) return node.text;
+  if (ts.isNumericLiteral(node)) return Number(node.text);
+  if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken) {
+    if (ts.isNumericLiteral(node.operand)) return -Number(node.operand.text);
+  }
+  if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
+  if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
+  if (node.kind === ts.SyntaxKind.NullKeyword) return null;
+  if (ts.isIdentifier(node) && node.text === 'undefined') return undefined;
+  if (ts.isArrayLiteralExpression(node)) return node.elements.map(literalValue);
+  if (ts.isObjectLiteralExpression(node) && node.properties.length === 0) return {};
+  throw new Error('expected a literal');
+}
+
+function propDefault(tag, prop) {
+  const expression = prop.default?.startsWith('this.')
+    ? prop.docsTags.find(({ name }) => name === 'default')?.text
+    : prop.default;
+  try {
+    if (expression === undefined) throw new Error('missing @default');
+    const source = ts.createSourceFile('default.ts', `(${expression})`, ts.ScriptTarget.Latest);
+    const [statement] = source.statements;
+    if (
+      !ts.isExpressionStatement(statement) ||
+      !ts.isParenthesizedExpression(statement.expression)
+    ) {
+      throw new Error('expected a default expression');
+    }
+    return literalValue(statement.expression.expression);
+  } catch (error) {
+    throw new Error(`Cannot generate the React reset value for ${tag}.${prop.name}`, {
+      cause: error,
+    });
+  }
+}
+
+function reactControlledProps(tag, props, formValue) {
+  const candidates = props.filter(({ mutable }) => mutable).map(({ name }) => name);
+  const audit = controlledPropAudit[tag] ?? {};
+  const difference = [
+    ...candidates.filter((name) => !Object.hasOwn(audit, name)),
+    ...Object.keys(audit).filter((name) => !candidates.includes(name)),
+  ];
+  if (difference.length) {
+    throw new Error(`React controlled-prop audit differs for ${tag}: ${difference.join(', ')}`);
+  }
+  const mutable = candidates.filter((name) => audit[name]);
+  const flag = mutable.find((name) => configurationProps.has(name));
+  if (flag) throw new Error(`React cannot control configuration prop ${tag}.${flag}`);
+  return new Set(formValue ? [...mutable, formValue] : mutable);
+}
+
 const initialPresentation = {
   'ki-avatar': ['size'],
   'ki-card': ['variant'],
@@ -71,14 +127,7 @@ export function initialPresentationByTag(manifest) {
   );
 }
 
-export function normalizeReactWrapper(
-  source,
-  file,
-  mutableProps = [],
-  propDefaults = {},
-  propAttributes = {},
-  initialAttributes = {},
-) {
+export function normalizeReactWrapper(source, file, props = [], initialAttributes = {}, formValue) {
   const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const replacements = [];
   for (const statement of parsed.statements) {
@@ -100,6 +149,10 @@ export function normalizeReactWrapper(
     }
   }
   optionalEventKeys(parsed, replacements);
+  const tag = file.slice(0, -3);
+  const controlled = reactControlledProps(tag, props, formValue);
+  const mutableProps = [...controlled].sort();
+  const [propDefaults, propAttributes] = reactPropResets(props, controlled, tag);
   const options = [];
   if (Object.keys(initialAttributes).length) options.push(['initialAttributes', initialAttributes]);
   if (mutableProps.length) options.push(['mutableProps', mutableProps]);
@@ -145,62 +198,52 @@ export function normalizeReactWrapper(
     );
 }
 
-function literalDefault(text) {
-  if (text === undefined || text === 'undefined') return undefined;
-  const [statement] = ts.createSourceFile('default.ts', text, ts.ScriptTarget.Latest).statements;
-  if (statement && ts.isExpressionStatement(statement)) {
-    const expression = statement.expression;
-    if (ts.isStringLiteralLike(expression)) return expression.text;
-    if (ts.isNumericLiteral(expression)) return Number(expression.text);
-    if (expression.kind === ts.SyntaxKind.TrueKeyword) return true;
-    if (expression.kind === ts.SyntaxKind.FalseKeyword) return false;
-    if (ts.isArrayLiteralExpression(expression) && expression.elements.length === 0) return [];
-  }
-  return undefined;
-}
-
-export function reactPropResets(props, mutable) {
+function reactPropResets(props, controlled, tag) {
   const defaults = {};
   const attributes = {};
-  for (const { name, attr, default: text } of props) {
-    if (mutable.has(name)) continue;
-    const value = literalDefault(text);
-    if (value !== undefined) defaults[name] = value;
-    else if (attr !== name) attributes[name] = attr || null;
+  for (const prop of props) {
+    const { name, attr, default: text } = prop;
+    if (controlled.has(name)) continue;
+    if (text !== undefined) {
+      const value = propDefault(tag, prop);
+      if (value !== undefined) {
+        defaults[name] = value;
+        continue;
+      }
+    }
+    const reflectedName = name.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
+    if (attr !== reflectedName) attributes[name] = attr ?? null;
   }
   return [defaults, attributes];
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const wrappersDirectory = fileURLToPath(new URL('../../react/src/', import.meta.url));
+  const { components } = JSON.parse(
+    readFileSync(new URL('../generated/docs.json', import.meta.url), 'utf8'),
+  );
   const manifest = JSON.parse(
     readFileSync(new URL('../generated/custom-elements.json', import.meta.url), 'utf8'),
   );
   const attributes = initialPresentationByTag(manifest);
   const componentsDirectory = fileURLToPath(new URL('../src/components/', import.meta.url));
-  const docs = JSON.parse(readFileSync(new URL('../generated/docs.json', import.meta.url), 'utf8'));
-  const mutableProps = new Map(
-    docs.components.map(({ tag, props }) => [
-      tag,
-      new Set(props.filter(({ mutable }) => mutable).map(({ name }) => name)),
-    ]),
+  const formValues = new Map(
+    readComponentFormBindings(componentsDirectory).flatMap(({ prop, tags }) =>
+      tags.map((tag) => [tag, prop]),
+    ),
   );
-  for (const { prop, tags } of readComponentFormBindings(componentsDirectory)) {
-    for (const tag of tags) mutableProps.get(tag)?.add(prop);
-  }
-  const propsByTag = new Map(docs.components.map(({ tag, props }) => [tag, props]));
+  const componentProps = new Map(components.map(({ tag, props }) => [tag, props]));
   for (const file of readdirSync(wrappersDirectory).sort()) {
-    if (!file.endsWith('.ts') || !COMPONENT_TAG.test(file.slice(0, -3))) continue;
     const tag = file.slice(0, -3);
-    const mutable = mutableProps.get(tag) ?? new Set();
+    if (!file.endsWith('.ts') || !COMPONENT_TAG.test(tag)) continue;
     const path = join(wrappersDirectory, file);
     const source = readFileSync(path, 'utf8');
     const normalized = normalizeReactWrapper(
       source,
       file,
-      [...mutable].sort(),
-      ...reactPropResets(propsByTag.get(tag) ?? [], mutable),
+      componentProps.get(tag),
       attributes.get(tag),
+      formValues.get(tag),
     );
     if (normalized !== source) writeFileSync(path, normalized);
   }

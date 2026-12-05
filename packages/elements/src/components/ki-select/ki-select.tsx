@@ -12,6 +12,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { onControlRelease, selectValueSequence } from '../../utils/controlled-property-release';
 import { childDisabled, childValue } from '../../utils/child-props';
 import {
   FieldMessage,
@@ -32,6 +33,7 @@ import {
   selectValueMissing,
 } from './ki-select.form';
 import { keyIntent, moveHighlight, openHighlight } from './ki-select.keyboard';
+import { findResetOption } from './ki-select.reset-option.mjs';
 import {
   committableOption,
   reconcileSelection,
@@ -41,11 +43,36 @@ import {
 
 export type KiSelectSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
+// React reads the selected option against the DOM committed by its children.
+const selectFormValueKey = Symbol.for('kimen.select.form-value.v1');
+const customErrorRevision = Symbol.for('kimen.select.custom-error-revision.v1');
+
 type RosterOption = SelectOptionRecord & {
   identity: HTMLElement;
   id: string;
   language: { lang?: string; dir?: string };
 };
+
+interface HighlightGeometry {
+  row: HTMLElement;
+  bounds: readonly number[];
+  fullyVisible: boolean;
+  partiallyVisible: boolean;
+}
+
+type CommitRequest =
+  | { kind: 'value'; value: string | null | undefined; sequence: number }
+  | { kind: 'choice'; option: HTMLElement };
+interface CommitState {
+  desired?: CommitRequest;
+  reset?: {
+    value: string | null;
+    sequence: number;
+    errorRevision: number;
+    option: HTMLElement | null;
+  };
+  rosterChanged?: boolean;
+}
 
 /**
  * A form-associated select-only combobox for choosing one option from
@@ -54,6 +81,9 @@ type RosterOption = SelectOptionRecord & {
  * Like a native field, it answers `checkValidity()`, `reportValidity()`,
  * `setCustomValidity(message)`, `validity`, `validationMessage` and
  * `willValidate` synchronously on a defined custom element.
+ *
+ * On web, closed-state typeahead opens the list on the matching enabled option.
+ * Typing refines the highlighted choice by prefix. Enter or Space commits it.
  *
  * @whenToUse choose exactly one value from a known closed list, especially
  * when there are roughly five or more choices or space is limited.
@@ -88,7 +118,11 @@ type RosterOption = SelectOptionRecord & {
   formAssociated: true,
 })
 export class KiSelect {
-  @Element() private readonly host!: HTMLElement;
+  @Element() private readonly host!: HTMLElement & {
+    [selectFormValueKey]?: string | null;
+    [selectValueSequence]?: number;
+    [customErrorRevision]?: number;
+  };
   @AttachInternals() private readonly internals!: ElementInternals;
 
   /**
@@ -138,16 +172,15 @@ export class KiSelect {
   // Keep a request until its option arrives. During custom element upgrade
   // this reads the application's own property before the value field below
   // initializes and Stencil installs its setter.
-  private controlledValue = Object.getOwnPropertyDescriptor(this, 'value')?.value as
-    | string
-    | undefined;
+  private readonly upgradeValue = this.readUpgradeValue();
   private upgradeValueAttribute =
-    this.controlledValue === undefined ? null : this.host.getAttribute('value');
+    this.upgradeValue === undefined ? null : this.host.getAttribute('value');
 
   /**
    * Live projection of the selected option value, or `""` when unselected.
-   * Assigning it selects the first matching option silently; the attribute is
-   * the reset/default declaration and is not updated by user commits.
+   * An equal write preserves the selected option.
+   * Otherwise the first matching `ki-option` is selected silently.
+   * The attribute declares the initial and reset value.
    *
    * @default ''
    */
@@ -206,8 +239,8 @@ export class KiSelect {
 
   @State() private roster: RosterOption[] = [];
   @State() private open = false;
-  @State() private highlightedIndex = -1;
-  @State() private selection: SelectState<HTMLElement> = selectRequest(this.controlledValue);
+  @State() private highlightedOption: HTMLElement | undefined;
+  @State() private selection: SelectState<HTMLElement> = selectRequest(this.upgradeValue);
   @State() private formDisabled = false;
   @State() private userInvalid = false;
   // The validation message last handed to ElementInternals (D4).
@@ -216,6 +249,9 @@ export class KiSelect {
   private readonly labelId = 'label';
   private readonly triggerId = 'trigger';
   private readonly listboxId = 'listbox';
+  private readonly optionIds = new WeakMap<HTMLElement, string>();
+  private nextOptionId = 0;
+  private revealRosterHighlight: HighlightGeometry | undefined;
   private mutationObserver: MutationObserver | undefined;
   private triggerElement?: HTMLButtonElement;
   private listboxElement?: HTMLElement;
@@ -229,6 +265,7 @@ export class KiSelect {
   // True while `value` is written to project the selection, so the watch does
   // not take the projection for a new request and drop the pending one.
   private projecting = false;
+  private committing: CommitState | undefined;
   private typed = '';
   private typedAt = 0;
 
@@ -249,6 +286,16 @@ export class KiSelect {
 
   private get selectedOption(): RosterOption | null {
     return this.roster[this.selectedIndex] ?? null;
+  }
+
+  private get highlightedIndex(): number {
+    return this.roster.findIndex(({ identity }) => identity === this.highlightedOption);
+  }
+
+  private get activeRow(): HTMLElement | null {
+    const option = this.highlightedOption;
+    const id = this.open && option ? this.optionIds.get(option) : undefined;
+    return id ? (this.host.shadowRoot?.getElementById(id) ?? null) : null;
   }
 
   // The application's own error (setCustomValidity); '' when none. It is
@@ -312,7 +359,7 @@ export class KiSelect {
    * Sets an error of the application's own, such as a server-side or
    * cross-field rule. While `message` is not empty the control is invalid,
    * blocks its form and reports that message, and it keeps doing so through
-   * the user's edits until `setCustomValidity('')` clears it.
+   * the user's edits and form resets until `setCustomValidity('')` clears it.
    * When NOT to use: do not use it for `required` or other constraints the
    * control already enforces.
    */
@@ -322,6 +369,7 @@ export class KiSelect {
   }
 
   connectedCallback(): void {
+    if (!Build.isBrowser) return;
     this.host.addEventListener('focusout', this.handleFocusOut);
     // Removal from the document hides a popover; a select moved while open
     // shows its list again where it lands. Only an explicit opening arms outside-pointer dismiss.
@@ -331,7 +379,7 @@ export class KiSelect {
     // moved (a keyed reorder, a drag between lists) connects again without
     // loading again. On the first connection the slot is not rendered yet:
     // componentDidLoad reads the options.
-    if (Build.isBrowser) this.reconcileRoster();
+    this.reconcileRoster();
   }
 
   private componentWillLoad(): void {
@@ -349,17 +397,51 @@ export class KiSelect {
     if (!this.effectiveDisabled && native.value !== defaultValue && defaultValue === this.value) {
       this.customErrorWithdrawn = true;
       this.requestValue(native.value);
-      this.syncSelection();
+      this.reconcileRoster();
     }
   }
 
   componentDidLoad(): void {
-    if (Build.isBrowser) this.reconcileRoster();
+    if (!Build.isBrowser) return;
+    onControlRelease(this.host, 'value', (sequence) => {
+      this.requestValue(undefined, sequence);
+    });
+    Object.defineProperty(this.host, selectFormValueKey, {
+      get: () => {
+        // A later wrapper render must be able to replace a deferred request,
+        // even while its value still matches the selection seen by listeners.
+        if (this.committing?.desired) return undefined;
+        const element = this.selectedOption?.identity;
+        const slot = this.host.shadowRoot?.querySelector('slot');
+        return element && slot?.assignedElements({ flatten: true }).includes(element)
+          ? optionValue(childValue(element), optionLabelText(element))
+          : null;
+      },
+    });
+    this.reconcileRoster();
     this.syncValidity();
     if (this.restoreNativeFocus) this.triggerElement?.focus({ preventScroll: true });
   }
 
+  private componentDidRender(): void {
+    if (!Build.isBrowser) return;
+    this.syncDisclosureAttributes();
+    const before = this.revealRosterHighlight;
+    this.revealRosterHighlight = undefined;
+    if (!before) return;
+    const after = this.highlightGeometry();
+    if (
+      after &&
+      !after.fullyVisible &&
+      (after.row.id !== before.row.id ||
+        after.bounds.some((edge, index) => edge !== before.bounds[index]))
+    ) {
+      after.row.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
   disconnectedCallback(): void {
+    if (!Build.isBrowser) return;
     this.pendingPosition = undefined;
     this.host.removeEventListener('focusout', this.handleFocusOut);
     document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
@@ -380,14 +462,15 @@ export class KiSelect {
   private captureSelectValueRequest(
     next: string | null | undefined,
     previous: string | undefined,
+    sequence?: number,
   ): void {
     // Stencil wires the default into its setter during host registration,
     // before it attaches internals. Later writes can follow an undefined prop.
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Stencil calls the hook during construction
     if (!this.internals || this.projecting) return;
-    if (!this.listboxElement) this.requestValue(next);
+    if (!this.listboxElement || sequence !== undefined) this.requestValue(next, sequence);
     else if (next === '' && next === previous) this.valueChanged(next);
-    else if (next === previous) this.controlledValue = next ?? undefined;
+    else if (next === previous) this.requestValue(next);
   }
 
   @AttrDeserialize('value')
@@ -396,10 +479,16 @@ export class KiSelect {
     // application's property write live and leave the attribute for reset.
     const authoredValue = this.upgradeValueAttribute;
     this.upgradeValueAttribute = null;
-    if (authoredValue !== null && value === authoredValue) return this.controlledValue ?? value;
+    if (authoredValue !== null && value === authoredValue) {
+      const request = this.selection;
+      return request && 'pending' in request ? request.pending : value;
+    }
 
     // Stencil can drop attribute writes equal to the current projection.
-    if (value === this.value) this.requestValue(value);
+    if (value === this.value) {
+      if (this.listboxElement) this.requestValue(value);
+      else this.captureSelectValueRequest(value, value);
+    }
     return value;
   }
 
@@ -410,6 +499,7 @@ export class KiSelect {
 
   @Watch('customError')
   protected customErrorChanged(): void {
+    this.host[customErrorRevision] = (this.host[customErrorRevision] ?? 0) + 1;
     this.customErrorWithdrawn = false;
     this.syncValidity();
   }
@@ -418,12 +508,8 @@ export class KiSelect {
   @Watch('required')
   protected stateAttributeChanged(): void {
     const disabled = this.effectiveDisabled;
-    // Close updates the trigger's ARIA immediately. Its native interaction
-    // state must change in the same task, before Stencil renders again.
     if (this.triggerElement) this.triggerElement.disabled = disabled;
-    if (disabled) {
-      this.close();
-    }
+    if (disabled) this.close();
     this.syncValidity();
   }
 
@@ -433,14 +519,40 @@ export class KiSelect {
   }
 
   formResetCallback(): void {
-    this.customErrorWithdrawn = true;
-    this.userInvalid = false;
-    const declaredValue = this.host.getAttribute('value');
-    this.requestValue(declaredValue ?? '');
-    if (declaredValue === null) {
-      this.controlledValue = undefined;
-      this.selection = selectRequest(undefined, this.selection);
+    this.requestReset(this.host.getAttribute('value'));
+  }
+
+  private requestReset(
+    declaredValue: string | null,
+    sequence = this.nextValueSequence(),
+    errorRevision = this.host[customErrorRevision] ?? 0,
+    option = this.resetOption(declaredValue ?? ''),
+    replay = false,
+  ): void {
+    if (this.committing) {
+      this.committing.reset = { value: declaredValue, sequence, errorRevision, option };
+      delete this.committing.desired;
+      return;
     }
+    // A newer selection request supersedes the reset's value, while the
+    // reset still withdraws the errors present when it was requested.
+    if (errorRevision === (this.host[customErrorRevision] ?? 0)) {
+      this.customErrorWithdrawn = true;
+    }
+    this.userInvalid = false;
+    if (!replay && sequence !== this.host[selectValueSequence]) {
+      this.syncValidity();
+      return;
+    }
+    this.selection = option ? { identity: option } : selectRequest(declaredValue);
+    this.reconcileRoster();
+  }
+
+  private resetOption(value: string): HTMLElement | null {
+    const slot = this.host.shadowRoot?.querySelector('slot');
+    return slot
+      ? findResetOption(slot.assignedElements({ flatten: true }), value, true)
+      : findResetOption(this.host.children, value);
   }
 
   formDisabledCallback(disabled: boolean): void {
@@ -451,6 +563,7 @@ export class KiSelect {
   private readonly setTriggerRef = (element?: HTMLButtonElement): void => {
     if (element) {
       this.triggerElement = element;
+      this.syncDisclosureAttributes();
     }
   };
 
@@ -468,7 +581,7 @@ export class KiSelect {
   };
 
   private readonly handleSlotChange = (): void => {
-    if (Build.isBrowser) this.reconcileRoster();
+    this.reconcileRoster();
   };
 
   private readonly handleTriggerClick = (): void => {
@@ -503,7 +616,6 @@ export class KiSelect {
       event.preventDefault();
     }
 
-    // Keep an Escape handled by this list from dismissing an enclosing overlay.
     if (intent === 'close') event.stopPropagation();
     if (intent === 'close' || intent === 'tab') {
       this.close();
@@ -518,7 +630,7 @@ export class KiSelect {
       return;
     }
     if (intent === 'activate') {
-      this.commit(this.highlightedIndex);
+      if (this.activeRow) this.commit(this.highlightedOption);
       return;
     }
 
@@ -544,22 +656,47 @@ export class KiSelect {
     this.close();
   };
 
-  private reconcileRoster(): void {
+  private reconcileRoster(request?: string | null): void {
+    if (this.committing) {
+      this.committing.rosterChanged = true;
+      return;
+    }
+    const slot = this.host.shadowRoot?.querySelector('slot');
+    if (Build.isBrowser && !slot) {
+      if (request !== undefined) this.selection = selectRequest(request, this.selection);
+      return;
+    }
     const assigned = Build.isBrowser
-      ? this.host.shadowRoot?.querySelector('slot')?.assignedElements({ flatten: true })
+      ? (slot?.assignedElements({ flatten: true }) ?? [])
       : Array.from(this.host.children);
-    if (!assigned) return;
     const options = assigned.filter(
       (element) => element.localName === 'ki-option',
     ) as HTMLElement[];
-    const activeElement = this.roster[this.highlightedIndex]?.identity;
-
+    if (
+      request != null &&
+      request === this.selectedOption?.value &&
+      this.mutationObserver?.takeRecords().length === 0 &&
+      options.length === this.roster.length &&
+      this.roster.every(
+        (option, index) =>
+          option.identity === options[index] &&
+          option.value === optionValue(childValue(option.identity), option.label) &&
+          option.disabled === childDisabled(option.identity),
+      )
+    ) {
+      return;
+    }
     if (Build.isBrowser) {
       this.mutationObserver?.disconnect();
       this.mutationObserver = new MutationObserver(this.handleSlotChange);
     }
 
-    this.roster = options.map((element, index) => {
+    const roster = options.map((element) => {
+      let id = this.optionIds.get(element);
+      if (id === undefined) {
+        id = `option-${String(this.nextOptionId++)}`;
+        this.optionIds.set(element, id);
+      }
       const label = optionLabelText(element).trim();
       const lang = element.getAttribute('lang');
       const dir = element.getAttribute('dir');
@@ -572,7 +709,7 @@ export class KiSelect {
       });
       return {
         identity: element,
-        id: `option-${String(index)}`,
+        id,
         label,
         language: {
           ...(lang === null ? {} : { lang }),
@@ -583,29 +720,66 @@ export class KiSelect {
       };
     });
 
-    this.syncSelection();
-
-    if (this.navigating) {
-      const activeIndex = this.roster.findIndex(
-        (option) => option.identity === activeElement && !option.disabled,
-      );
-      this.highlight(
-        activeIndex < 0 ? openHighlight(this.roster, this.selectedIndex) : activeIndex,
-      );
+    // Language and direction mirrors do not change navigation. Only an
+    // inserted, removed, reordered, or relabelled row can arm a reveal here.
+    if (
+      this.open &&
+      (roster.length !== this.roster.length ||
+        roster.some((next, index) => {
+          const previous = this.roster[index];
+          return next.identity !== previous?.identity || next.label !== previous.label;
+        }))
+    ) {
+      const geometry = this.highlightGeometry();
+      if (geometry?.partiallyVisible) this.revealRosterHighlight ??= geometry;
     }
-  }
+    this.roster = roster;
 
-  private requestValue(value: string | null | undefined): void {
-    this.controlledValue = value ?? undefined;
-    this.selection = selectRequest(value, this.selection);
-    if (this.listboxElement) this.syncSelection();
-  }
-
-  private syncSelection(): void {
-    const resolved = reconcileSelection(this.roster, this.selection, this.controlledValue);
+    const state =
+      request === undefined ? this.selection : selectRequest(request, this.selection, this.roster);
+    const resolved = reconcileSelection(this.roster, state);
     this.selection = resolved.state;
     this.projectValue(selectFormValue(resolved.option) ?? '');
     this.syncValidity();
+
+    if (this.navigating) {
+      const active = this.roster[this.highlightedIndex];
+      if (active && !active.disabled) {
+        this.syncDisclosureAttributes();
+      } else {
+        this.highlight(openHighlight(this.roster, this.selectedIndex));
+      }
+    }
+  }
+
+  private readUpgradeValue(): string | undefined {
+    if (!Object.hasOwn(this, 'value')) return undefined;
+    const value = Reflect.get(this, 'value') as string | undefined;
+    // A standalone pre-definition data property is first observable here.
+    if (value !== undefined && this.host[selectValueSequence] === undefined) {
+      this.nextValueSequence();
+    }
+    return value;
+  }
+
+  private nextValueSequence(): number {
+    return (this.host[selectValueSequence] = (this.host[selectValueSequence] ?? 0) + 1);
+  }
+
+  private requestValue(
+    value: string | null | undefined,
+    sequence = this.nextValueSequence(),
+  ): void {
+    if (sequence !== this.host[selectValueSequence]) return;
+    if (this.committing) {
+      this.committing.desired = { kind: 'value', value, sequence };
+      // Stencil stores the write before calling the watcher. Keep the
+      // committed projection visible throughout both notifications.
+      this.projectValue(selectFormValue(this.selectedOption) ?? '');
+      return;
+    }
+    if (this.listboxElement) this.reconcileRoster(value ?? null);
+    else this.selection = selectRequest(value, this.selection);
   }
 
   private projectValue(value: string): void {
@@ -615,34 +789,52 @@ export class KiSelect {
     this.projecting = false;
   }
 
-  private commit(index: number): void {
-    if (!this.open || !this.listboxElement?.matches(':popover-open')) return;
-    // Select-only combobox: DOM focus belongs on the trigger. A pointer press
-    // moves it onto the pressed row, which is then hidden with the popup (focus
-    // falls to the body) or, for a disabled row, stays open with the keyboard
-    // handlers out of reach. Keyboard commits are already there: a no-op.
-    this.triggerElement?.focus();
-    const option = committableOption(this.roster, index);
-    // Activating a disabled (or missing) option does nothing and leaves the
-    // popup open — closing first would change interaction state and force a
-    // reopen (S4 / research D5, codex review).
+  private commit(target: HTMLElement | undefined): void {
+    if (
+      !target ||
+      this.effectiveDisabled ||
+      !this.open ||
+      !this.listboxElement?.matches(':popover-open')
+    )
+      return;
+    if (this.committing) {
+      this.committing.desired = { kind: 'choice', option: target };
+      return;
+    }
+    // The rendered row can outlive its light-DOM option until slotchange.
+    this.reconcileRoster();
+    const liveIndex = this.roster.findIndex(({ identity }) => identity === target);
+    const option = committableOption(this.roster, liveIndex);
     if (!option) {
+      this.triggerElement?.focus();
       return;
     }
-    this.close();
-    if (this.selectedIndex === index) {
-      return;
+
+    const changed = this.selectedIndex !== liveIndex;
+    if (changed) {
+      this.selection = { identity: option.identity };
+      this.customErrorWithdrawn = true;
+      this.projectValue(option.value);
+      this.userInvalid = false;
+      this.syncValidity();
     }
-    // A user choice settles the last host assignment. A framework can
-    // reassert its controlled value with another property write.
-    this.controlledValue = undefined;
-    this.selection = { identity: option.identity };
-    this.customErrorWithdrawn = true;
-    this.projectValue(option.value);
-    this.userInvalid = false;
-    this.syncValidity();
-    this.host.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-    this.host.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+    const committing: CommitState = {};
+    this.committing = committing;
+    try {
+      this.close();
+      this.triggerElement?.focus();
+      if (changed) {
+        this.host.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        this.host.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+      }
+    } finally {
+      this.committing = undefined;
+      const { desired, reset, rosterChanged } = committing;
+      if (reset) this.requestReset(reset.value, reset.sequence, reset.errorRevision, reset.option);
+      if (desired?.kind === 'value') this.requestValue(desired.value, desired.sequence);
+      else if (desired?.kind === 'choice') this.commit(desired.option);
+      else if (rosterChanged) this.reconcileRoster();
+    }
   }
 
   private typeahead(character: string): void {
@@ -671,71 +863,106 @@ export class KiSelect {
   }
 
   private showListbox(index: number): void {
-    const popup = this.listboxElement;
-    const trigger = this.triggerElement;
-    if (!popup || !trigger) return;
-    if (
+    if (!this.listboxElement || !this.triggerElement) return;
+    const anchored =
       CSS.supports('inline-size', 'anchor-size(inline)') &&
       CSS.supports('position-anchor', '--ki-select-trigger') &&
-      CSS.supports('position-area', 'block-end span-inline-end')
-    ) {
-      popup.hidden = false;
-      setOverlayOpen(popup, true);
-    } else if (this.listboxOverlay) {
-      this.listboxOverlay.show(popup, trigger);
-    } else {
-      const pending = import('./ki-select-managed-position');
-      this.pendingPosition = pending;
-      this.highlightedIndex = index;
-      void pending.then(
-        ({ createManagedListbox }) => {
-          if (this.pendingPosition !== pending) return;
-          this.pendingPosition = undefined;
-          this.listboxOverlay ??= createManagedListbox();
-          this.showListbox(this.highlightedIndex);
-        },
-        () => {
-          if (this.pendingPosition === pending) this.close();
-        },
-      );
+      CSS.supports('position-area', 'block-end span-inline-end');
+    if (anchored || this.listboxOverlay) {
+      this.setDisclosure(index, anchored);
       return;
     }
-    this.open = popup.matches(':popover-open');
-    if (this.open) this.highlight(index);
-    else this.close();
+    const pending = import('./ki-select-managed-position');
+    this.pendingPosition = pending;
+    this.highlightedOption = this.roster[index]?.identity;
+    void pending.then(
+      ({ createManagedListbox }) => {
+        if (this.pendingPosition !== pending) return;
+        this.pendingPosition = undefined;
+        this.listboxOverlay ??= createManagedListbox();
+        this.showListbox(this.highlightedIndex);
+      },
+      () => {
+        if (this.pendingPosition === pending) this.close();
+      },
+    );
   }
 
   private close(): void {
-    this.pendingPosition = undefined;
-    this.open = false;
-    this.listboxOverlay?.hide();
-    setOverlayOpen(this.listboxElement, this.open);
-    this.highlightedIndex = -1;
-    // The trigger must stop announcing the previous popup before another
-    // key opens a waiting positioning request or a change listener runs.
-    this.triggerElement?.setAttribute('aria-expanded', 'false');
-    this.triggerElement?.removeAttribute('aria-activedescendant');
-    document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
+    this.setDisclosure();
+  }
+
+  private setDisclosure(index?: number, anchored = true): void {
+    const popup = this.listboxElement;
+    const trigger = this.triggerElement;
+    if (index !== undefined && popup && trigger) {
+      popup.hidden = false;
+      if (anchored) setOverlayOpen(popup, true);
+      else this.listboxOverlay?.show(popup, trigger);
+    } else {
+      this.listboxOverlay?.hide();
+      setOverlayOpen(popup, false);
+    }
+
+    this.open = popup?.matches(':popover-open') ?? false;
+    if (popup) popup.hidden = !this.open;
+    if (this.open && index !== undefined) {
+      this.highlight(index);
+    } else {
+      this.pendingPosition = undefined;
+      this.highlightedOption = undefined;
+      document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
+      this.syncDisclosureAttributes();
+    }
+  }
+
+  private syncDisclosureAttributes(): void {
+    const trigger = this.triggerElement;
+    if (!trigger) return;
+    trigger.setAttribute('aria-expanded', this.open ? 'true' : 'false');
+    const activeId = this.activeRow?.id;
+    if (activeId) trigger.setAttribute('aria-activedescendant', activeId);
+    else trigger.removeAttribute('aria-activedescendant');
   }
 
   private highlight(index: number): void {
-    this.highlightedIndex = index;
+    this.highlightedOption = this.roster[index]?.identity;
+    this.syncDisclosureAttributes();
     if (!this.open) return;
-    requestAnimationFrame(() => {
-      this.scrollHighlightedIntoView();
-    });
+    requestAnimationFrame(() => this.activeRow?.scrollIntoView({ block: 'nearest' }));
   }
 
-  private scrollHighlightedIntoView(): void {
-    const id = this.roster[this.highlightedIndex]?.id;
-    if (!id) {
-      return;
-    }
-    this.host.shadowRoot?.getElementById(id)?.scrollIntoView({ block: 'nearest' });
+  private highlightGeometry(): HighlightGeometry | undefined {
+    const row = this.activeRow;
+    const popup = this.listboxElement;
+    if (!row || !popup) return undefined;
+    const viewport = popup.getBoundingClientRect();
+    const top = viewport.top + popup.clientTop;
+    const bottom = top + popup.clientHeight;
+    const bounds = row.getBoundingClientRect();
+    // List-relative coordinates ignore page movement and the user's scrolling.
+    return {
+      row,
+      bounds: [
+        bounds.left - viewport.left + popup.scrollLeft,
+        bounds.top - top + popup.scrollTop,
+        bounds.width,
+        bounds.height,
+      ],
+      fullyVisible: bounds.top >= top && bounds.bottom <= bottom,
+      partiallyVisible: bounds.bottom > top && bounds.top < bottom,
+    };
   }
 
   private syncValidity(): void {
     if (!Build.isBrowser) return;
+    const pending = this.selection;
+    const pendingValue =
+      pending && ('pending' in pending ? pending.pending : childValue(pending.identity));
+    const submittedValue =
+      !this.listboxElement && pendingValue != null && this.resetOption(pendingValue)
+        ? pendingValue
+        : selectFormValue(this.selectedOption);
     // Disabled controls are barred from constraint validation, so a disabled
     // required-but-empty select must not stay value-missing / user-invalid
     // (codex review).
@@ -747,7 +974,6 @@ export class KiSelect {
       return;
     }
 
-    const submittedValue = selectFormValue(this.selectedOption);
     this.internals.setFormValue(submittedValue);
     if (
       this.hadNativeSelect &&
@@ -776,10 +1002,12 @@ export class KiSelect {
         this.userInvalid = true;
       }
     } else if (valueMissing) {
-      this.donorElement?.setAttribute('required', '');
+      // Reset and validation API calls can run before the first render.
+      const donor = this.donorElement ?? this.host.ownerDocument.createElement('select');
+      donor.required = true;
       this.internals.setValidity(
-        this.donorElement?.validity ?? { valueMissing: true },
-        fieldValidationMessage('', this.errorText, this.donorElement?.validationMessage ?? ''),
+        donor.validity,
+        fieldValidationMessage('', this.errorText, donor.validationMessage),
         this.triggerElement,
       );
     } else {
@@ -789,8 +1017,8 @@ export class KiSelect {
     this.message = this.internals.validationMessage;
   }
 
-  private renderOption(option: RosterOption, index: number) {
-    const highlighted = this.open && this.highlightedIndex === index;
+  private renderOption(option: RosterOption) {
+    const highlighted = this.open && this.highlightedOption === option.identity;
     const { lang, dir } = option.language;
     const selection = this.selection;
     const selected = selection && 'identity' in selection && selection.identity === option.identity;
@@ -800,6 +1028,7 @@ export class KiSelect {
       // rows intentionally carry no key handler of their own.
       // eslint-disable-next-line jsx-a11y/click-events-have-key-events
       <div
+        key={option.id}
         id={option.id}
         part="option"
         role="option"
@@ -809,7 +1038,7 @@ export class KiSelect {
         data-highlighted={highlighted ? 'true' : null}
         tabindex="-1"
         onClick={() => {
-          this.commit(index);
+          this.commit(option.identity);
         }}
       >
         <span {...(dir === undefined ? {} : { dir })}>{option.label}</span>
@@ -822,20 +1051,6 @@ export class KiSelect {
     const nativeId = `${this.triggerId}-native`;
     const nativeOptions = !Build.isBrowser || this.hadNativeSelect;
     const displayValue = selected?.label ?? this.placeholder;
-    const activeId = this.open ? this.roster[this.highlightedIndex]?.id : undefined;
-    // A listener can reopen during the commit before Stencil renders the
-    // collapsed state. Repair the imperative update if the rendered values
-    // stayed the same and Stencil skipped writing them.
-    const triggerRef =
-      this.open && this.triggerElement?.ariaExpanded === 'false'
-        ? (element?: HTMLButtonElement) => {
-            this.setTriggerRef(element);
-            if (element?.ariaExpanded === 'false') {
-              element.ariaExpanded = 'true';
-              if (activeId) element.setAttribute('aria-activedescendant', activeId);
-            }
-          }
-        : this.setTriggerRef;
     const messages = {
       help: fieldText(this.helpText),
       error: Build.isBrowser
@@ -892,15 +1107,14 @@ export class KiSelect {
         {Build.isBrowser && (
           <button
             key="trigger"
-            ref={triggerRef}
+            ref={this.setTriggerRef}
             id={this.triggerId}
             part="trigger"
             type="button"
             tabIndex={this.effectiveDisabled ? -1 : 0}
             role="combobox"
-            aria-expanded={this.open ? 'true' : 'false'}
+            aria-expanded="false"
             aria-controls={this.listboxId}
-            aria-activedescendant={activeId}
             aria-required={this.required ? 'true' : null}
             aria-invalid={fieldInvalid(messages)}
             aria-describedby={fieldDescribedBy(messages)}
@@ -929,9 +1143,9 @@ export class KiSelect {
             role="listbox"
             aria-labelledby={this.labelId}
             popover="manual"
-            hidden={!this.open}
+            hidden
           >
-            {this.roster.map((option, index) => this.renderOption(option, index))}
+            {this.roster.map((option) => this.renderOption(option))}
           </div>
         )}
         <div key="data-slot" class="data-slot" hidden>

@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { defineBrowserCommand, playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
+ 
+import { loaderBrowserPlugin } from '../elements/scripts/loader-browser-plugin.mjs';
+
 const cacheRoot = process.env['KIMEN_WORKTREE_CACHE_ROOT'] ?? process.env['KIMEN_CACHE_ROOT'];
 const peerPath = process.env['KIMEN_REACT_TEST_PEER_ROOT'];
 const peerRoot = peerPath ? realpathSync(peerPath) : undefined;
@@ -71,6 +74,7 @@ export default defineConfig({
   test: {
     projects: [
       {
+        plugins: [loaderBrowserPlugin()],
         ...(cacheDir ? { cacheDir } : {}),
         ...peerViteConfig,
         define,

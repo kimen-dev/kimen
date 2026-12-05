@@ -11,6 +11,7 @@ import { defineConfig } from 'vitest/config';
 import { componentRegistrationPlugin } from './scripts/component-registration-plugin.mjs';
 import { auditDocExample } from './scripts/doc-example-browser-command.ts';
 import { followDocPagination } from './scripts/doc-pagination-browser-command.ts';
+import { inspectCommittedSelectLanguage } from './scripts/select-blink-browser-command.ts';
 import { holdBrowserRoute } from './scripts/held-browser-route.ts';
 import { loaderBrowserPlugin } from './scripts/loader-browser-plugin.mjs';
 import { measureThemeFonts } from './scripts/measure-theme-fonts.ts';
@@ -700,12 +701,15 @@ export default defineConfig({
         // itself instead of reading what the engine exposes across shadow
         // roots (spec 042). CDP exists on Chromium alone: elsewhere this
         // returns null so a spec can report the engine it could not measure.
-        accessibilityTree: defineBrowserCommand(async ({ page }, languageNames: string[] = []) => {
+        accessibilityTree: defineBrowserCommand(async (context, languageNames: string[] = []) => {
+          const { page, iframe } = context;
           if (browser !== 'chromium') {
             return null;
           }
-          const tester = await page.locator('[data-vitest="true"]').elementHandle();
-          const testerUrl = (await tester?.contentFrame())?.url();
+          const owner = await iframe.owner().elementHandle({ timeout: 3000 });
+          const tester = await owner.contentFrame();
+          if (!tester) throw new Error('missing Chromium tester frame');
+          const testerUrl = tester.url();
           const session = await page.context().newCDPSession(page);
           try {
             interface FrameTree {
@@ -719,12 +723,12 @@ export default defineConfig({
             const { frameTree } = (await session.send('Page.getFrameTree')) as {
               frameTree: FrameTree;
             };
-            const frameId = find(frameTree);
+            const frameId = frameTree.childFrames?.map(find).find((id) => id !== undefined);
+            if (frameId === undefined) throw new Error('missing Chromium tester frame');
             await session.send('Accessibility.enable');
-            const { nodes } = (await session.send(
-              'Accessibility.getFullAXTree',
-              frameId === undefined ? {} : { frameId },
-            )) as {
+            const { nodes } = (await session.send('Accessibility.getFullAXTree', {
+              frameId,
+            })) as {
               nodes: {
                 nodeId: string;
                 parentId?: string;
@@ -736,10 +740,22 @@ export default defineConfig({
                 language?: { value?: unknown } | string;
                 backendDOMNodeId?: number;
                 description?: { value?: string };
-                properties?: { name: string; value?: { value?: unknown } }[];
+                properties?: {
+                  name: string;
+                  value?: { value?: unknown; relatedNodes?: { backendDOMNodeId: number }[] };
+                }[];
               }[];
             };
             const byId = new Map(nodes.map((node) => [node.nodeId, node]));
+            const byBackendId = new Map(nodes.map((node) => [node.backendDOMNodeId, node.nodeId]));
+            const ancestorsOf = (parentId?: string): string[] => {
+              const ancestors: string[] = [];
+              while (parentId !== undefined) {
+                ancestors.push(parentId);
+                parentId = byId.get(parentId)?.parentId;
+              }
+              return ancestors;
+            };
             const textOf = (node: (typeof nodes)[number]): string =>
               node.role?.value === 'StaticText'
                 ? (node.name?.value ?? '')
@@ -755,15 +771,15 @@ export default defineConfig({
                 objectId: object.objectId,
                 returnByValue: true,
                 functionDeclaration: `function () {
-                  let element = this instanceof Element ? this : this.parentElement;
-                  while (element) {
-                    const language = element.closest('[lang]');
-                    if (language) return language.getAttribute('lang');
-                    const root = element.getRootNode();
-                    element = root instanceof ShadowRoot ? root.host : null;
-                  }
-                  return null;
-                }`,
+                let element = this instanceof Element ? this : this.parentElement;
+                while (element) {
+                  const language = element.closest('[lang]');
+                  if (language) return language.getAttribute('lang');
+                  const root = element.getRootNode();
+                  element = root instanceof ShadowRoot ? root.host : null;
+                }
+                return null;
+              }`,
               });
               return result.value as unknown;
             };
@@ -771,8 +787,13 @@ export default defineConfig({
               nodes
                 .filter((node) => !node.ignored)
                 .map(async (node) => {
-                  const property = (name: string): unknown =>
-                    node.properties?.find((entry) => entry.name === name)?.value?.value;
+                  const axProperty = (name: string) =>
+                    node.properties?.find((entry) => entry.name === name)?.value;
+                  const property = (name: string): unknown => axProperty(name)?.value;
+                  const relatedIds = (name: string): string[] =>
+                    (axProperty(name)?.relatedNodes ?? [])
+                      .map(({ backendDOMNodeId }) => byBackendId.get(backendDOMNodeId))
+                      .filter((id) => id !== undefined);
                   const live = property('live') ?? null;
                   const parent = node.parentId === undefined ? undefined : byId.get(node.parentId);
                   const name = node.name?.value ?? '';
@@ -785,6 +806,10 @@ export default defineConfig({
                     name,
                     ...(languageNames.includes(name)
                       ? {
+                          nodeId: node.nodeId,
+                          ancestors: ancestorsOf(node.parentId),
+                          controls: relatedIds('controls'),
+                          activeDescendants: relatedIds('activedescendant'),
                           language,
                           value: node.value?.value ?? null,
                           domLanguage:
@@ -814,6 +839,9 @@ export default defineConfig({
             await session.detach();
           }
         }),
+        inspectCommittedSelectLanguage: defineBrowserCommand(async ({ page }, css: string) =>
+          browser === 'chromium' ? inspectCommittedSelectLanguage(page, css) : null,
+        ),
         // Resolving the role and name reads the same getter as the snapshot.
         ariaSnapshotByRole: defineBrowserCommand(
           async ({ page }, role: Parameters<typeof page.getByRole>[0], name?: string) =>

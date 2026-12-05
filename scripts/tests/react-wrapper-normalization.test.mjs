@@ -7,8 +7,18 @@ import ts from 'typescript';
 import {
   initialPresentationByTag,
   normalizeReactWrapper,
-  reactPropResets,
 } from '../../packages/elements/scripts/normalize-react-wrappers.mjs';
+
+test('React wrapper generation rejects unaudited mutable configuration', () => {
+  const input = "createComponent({\n    tagName: 'ki-example',\n    events: {},\n});";
+  assert.throws(
+    () =>
+      normalizeReactWrapper(input, 'ki-example.ts', [
+        { name: 'disabled', attr: 'disabled', mutable: true, default: 'false' },
+      ]),
+    /controlled-prop audit differs for ki-example: disabled/u,
+  );
+});
 
 test('React wrapper event type imports resolve through the generated component declarations', () => {
   const input = [
@@ -85,7 +95,9 @@ function mountWrapper(config, prop, initial) {
   });
   const host = Object.assign(Object.create(prototype), {
     removeAttribute: (attribute) => attributesRemoved.push(attribute),
+    ownerDocument: { defaultView: { customElements: { get: () => true } } },
   });
+  Object.defineProperty(host, Symbol.for('kimen.select.form-value.v1'), { get: () => live });
   const schedule = (effect) => effects.push(effect);
   const React = {
     createElement: (_tag, { ref }) => ref(host),
@@ -144,19 +156,14 @@ for (const { tag, prop, supplied, live, reset } of [
   },
 ]) {
   const props = components.find(({ tag: name }) => name === tag).props;
-  const mutableProps = props
-    .filter(({ mutable }) => mutable)
-    .map(({ name }) => name)
-    .sort();
-  const controlled = mutableProps.includes(prop);
-  const [defaults, attributes] = reactPropResets(props, new Set(mutableProps));
   const source = `const wrapper = createComponent({
     tagName: '${tag}',
 });`;
-  const generated = normalizeReactWrapper(source, `${tag}.ts`, mutableProps, defaults, attributes);
+  const generated = normalizeReactWrapper(source, `${tag}.ts`, props);
   const config = runInNewContext(`${generated}\nwrapper;`, {
     createComponent: (options) => options,
   });
+  const controlled = ['position', 'value', 'open'].includes(prop);
   const previous = { [prop]: supplied };
   for (const [mode, next, expectedWrites] of [
     ['unchanged', previous, !controlled || Object.is(supplied, live) ? [] : [supplied]],
@@ -171,11 +178,8 @@ for (const { tag, prop, supplied, live, reset } of [
       wrapper.commit(next);
       assert.deepEqual(wrapper.writes, expectedWrites);
       assert.equal(wrapper.host[prop], expectedWrites.length ? expectedWrites[0] : live);
-      assert.deepEqual(Array.from(config.mutableProps ?? []), mutableProps);
-      assert.equal(
-        normalizeReactWrapper(generated, `${tag}.ts`, mutableProps, defaults, attributes),
-        generated,
-      );
+      assert.equal(config.mutableProps?.includes(prop) ?? false, controlled);
+      assert.equal(normalizeReactWrapper(generated, `${tag}.ts`, props), generated);
       if (mode !== 'unchanged') {
         assert.deepEqual(
           wrapper.attributesRemoved.filter((attribute) => attribute !== 'defer-hydration'),
@@ -194,13 +198,12 @@ for (const { tag, prop, supplied, live, reset } of [
 
 test('React wrappers reset or release every prop with a declared default', () => {
   for (const { tag, props } of components) {
-    const mutable = new Set(props.filter(({ mutable }) => mutable).map(({ name }) => name));
-    const [defaults, attributes] = reactPropResets(props, mutable);
-    const config = {
-      tagName: tag,
-      mutableProps: [...mutable],
-      propResetData: JSON.stringify({ defaults, attributes }),
-    };
+    const source = `const wrapper = createComponent({ tagName: '${tag}' });`;
+    const generated = normalizeReactWrapper(source, `${tag}.ts`, props);
+    const config = runInNewContext(`${generated}\nwrapper;`, {
+      createComponent: (options) => options,
+    });
+    const mutable = new Set(config.mutableProps ?? []);
     for (const { name, default: declared } of props) {
       if (declared === undefined) continue;
       const expected = mutable.has(name) ? 'supplied' : runInNewContext(`(${declared})`);
@@ -243,7 +246,7 @@ test('React presentation arguments use reflected CEM attribute names and stay op
   assert.deepEqual(attributes.get('ki-avatar'), { size: 'avatar-size' });
   const input = 'createComponent({ tagName: "ki-avatar", defineCustomElement: defineKiAvatar });';
   const render = (source) =>
-    normalizeReactWrapper(source, 'ki-avatar.ts', [], {}, {}, attributes.get('ki-avatar'));
+    normalizeReactWrapper(source, 'ki-avatar.ts', [], attributes.get('ki-avatar'));
   const output = render(input);
   assert.match(output, /initialAttributes: \{"size":"avatar-size"\}/u);
   assert.equal(render(output), output);

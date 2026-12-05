@@ -17,13 +17,21 @@ export function resolveSelection<T extends SelectOptionRecord>(
   return options.find((option) => option.value === value) ?? null;
 }
 
-/** Record a host write, or release a binding while retaining a selected row. */
+/** Record a host write and keep the selected row when its live value already matches. */
 export function selectRequest<Identity>(
   value: string | null | undefined,
   selection?: SelectState<Identity>,
+  options?: readonly { identity: Identity; value: string }[],
 ): SelectState<Identity> {
-  if (value != null) return { pending: value };
-  return selection && 'identity' in selection ? selection : undefined;
+  if (
+    selection &&
+    'identity' in selection &&
+    (value == null ||
+      options?.some((option) => option.identity === selection.identity && option.value === value))
+  ) {
+    return selection;
+  }
+  return value == null ? undefined : { pending: value };
 }
 
 /** Reconcile the current selection against a new roster, using platform row identity. */
@@ -33,16 +41,17 @@ export function reconcileSelection<
 >(
   options: readonly Option[],
   state: SelectState<Identity>,
-  controlledValue: string | undefined,
+  controlledValue?: string,
 ): { state: SelectState<Identity>; option: Option | null } {
   if (!state) return { state, option: null };
   if ('identity' in state) {
     const option = options.find(({ identity }) => identity === state.identity) ?? null;
-    if (!option) return { state: undefined, option };
-    if (controlledValue === undefined || option.value === controlledValue) {
+    if (option && (controlledValue === undefined || option.value === controlledValue)) {
       return { state, option };
     }
-    return matchRequest<Identity, Option>(options, { pending: controlledValue });
+    return controlledValue === undefined
+      ? { state: undefined, option: null }
+      : matchRequest<Identity, Option>(options, { pending: controlledValue });
   }
   return matchRequest<Identity, Option>(options, state);
 }

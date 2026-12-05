@@ -16,7 +16,6 @@ export type KiFormatNumberEvents = NonNullable<unknown>;
 
 export const KiFormatNumber: StencilReactComponent<KiFormatNumberElement, KiFormatNumberEvents, Components.KiFormatNumber> = /*@__PURE__*/ createComponent<KiFormatNumberElement, KiFormatNumberEvents, Components.KiFormatNumber>({
     tagName: 'ki-format-number',
-    propResetData: "{\"defaults\":{},\"attributes\":{\"formatStyle\":\"format-style\",\"maximumFractionDigits\":\"maximum-fraction-digits\",\"minimumFractionDigits\":\"minimum-fraction-digits\"}}",
     elementClass: KiFormatNumberElement,
     events: {} as KiFormatNumberEvents,
     defineCustomElement: defineKiFormatNumber,

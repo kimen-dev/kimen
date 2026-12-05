@@ -64,7 +64,7 @@ export function SelectControl({
   const request =
     model.controlledValue === controlledValue
       ? model.state
-      : selectRequest(controlledValue, model.state);
+      : selectRequest(controlledValue, model.state, roster);
   const { state: selection, option: selected } = reconcileSelection(
     roster,
     request,

@@ -10,6 +10,7 @@ import {
   Prop,
   Watch,
 } from '@stencil/core';
+import { onControlRelease } from '../../utils/controlled-property-release';
 import {
   consumeRepeatedEnter,
   getVerticalKeyboardIntent,
@@ -127,6 +128,10 @@ export class KiList {
     if (this.initialValue && this.mode !== 'none') {
       this.pendingValue = new Set(this.initialValue);
     }
+    onControlRelease(this.host, 'value', () => {
+      this.pendingValue = undefined;
+      this.replacePendingValue = false;
+    });
     this.syncRows();
   }
 

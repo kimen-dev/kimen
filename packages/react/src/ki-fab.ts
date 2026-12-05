@@ -16,7 +16,7 @@ export type KiFabEvents = NonNullable<unknown>;
 
 export const KiFab: StencilReactComponent<KiFabElement, KiFabEvents, Components.KiFab> = /*@__PURE__*/ createComponent<KiFabElement, KiFabEvents, Components.KiFab>({
     tagName: 'ki-fab',
-    propResetData: "{\"defaults\":{\"collapseOnScroll\":false,\"extended\":false,\"position\":\"static\",\"size\":\"md\",\"variant\":\"secondary\"},\"attributes\":{\"iconName\":\"icon-name\"}}",
+    propResetData: "{\"defaults\":{\"collapseOnScroll\":false,\"extended\":false,\"position\":\"static\",\"size\":\"md\",\"variant\":\"secondary\"},\"attributes\":{}}",
     elementClass: KiFabElement,
     events: {} as KiFabEvents,
     defineCustomElement: defineKiFab,

@@ -7,12 +7,17 @@ import { defineCustomElement as defineKiSelect } from '../dist/components/ki-sel
 
 const browserCommands = commands as unknown as {
   holdSelectPositionImport: () => Promise<void>;
-  selectPositionImportRequested: () => Promise<boolean>;
   waitForSelectPositionImport: () => Promise<string>;
   releaseSelectPositionImport: () => Promise<void>;
 };
 
 it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async () => {
+  const requests = () =>
+    performance
+      .getEntriesByType('resource')
+      .filter(({ name }) =>
+        /\/(?:ki-select-managed-position|anchored-overlay-tracker)/u.test(new URL(name).pathname),
+      );
   defineKiSelect();
   defineKiOption();
   const style = document.createElement('style');
@@ -42,9 +47,16 @@ it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async
         )
         .toBeLessThan(1);
     };
+    const expectCollapsed = () => {
+      expect(list.matches(':popover-open')).toBe(false);
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
+    };
     const supports = vi.spyOn(CSS, 'supports');
     try {
       await browserCommands.holdSelectPositionImport();
+      trigger.focus();
+      expect(requests()).toHaveLength(0);
       if (
         CSS.supports('inline-size', 'anchor-size(inline)') &&
         CSS.supports('position-anchor', '--ki-select-trigger') &&
@@ -52,27 +64,22 @@ it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async
       ) {
         await open();
         expect(list.hasAttribute('data-managed-position')).toBe(false);
-        expect(await browserCommands.selectPositionImportRequested()).toBe(false);
+        expect(requests()).toHaveLength(0);
         trigger.click();
-        expect(trigger.getAttribute('aria-expanded')).toBe('false');
-        expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
-        await expect.poll(() => list.matches(':popover-open')).toBe(false);
+        expectCollapsed();
       }
 
-      supports.mockReturnValue(false);
       const change = vi.fn();
       select?.addEventListener('input', change);
       select?.addEventListener('change', change);
-      trigger.focus();
-      await userEvent.keyboard('{ArrowDown}');
+      supports.mockReturnValue(false);
+      // Reopen in the same task as the CSS popup closed, before Stencil renders.
+      trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      expectCollapsed();
       const positionModule = await browserCommands.waitForSelectPositionImport();
-      expect(new URL(positionModule).pathname).toMatch(/\/ki-select-managed-position\.js$/u);
-      expect.soft(trigger.getAttribute('aria-expanded')).toBe('false');
-      expect.soft(trigger.hasAttribute('aria-activedescendant')).toBe(false);
+      expectCollapsed();
       await userEvent.keyboard('{ArrowDown}{Enter}');
-      expect(list.matches(':popover-open')).toBe(false);
-      expect(trigger.getAttribute('aria-expanded')).toBe('false');
-      expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
+      expectCollapsed();
       expect(new FormData(fixture).get('country')).toBe('es');
       expect(change).not.toHaveBeenCalled();
 
@@ -80,11 +87,10 @@ it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async
       expect(select?.shadowRoot?.activeElement).toBe(trigger);
       await browserCommands.releaseSelectPositionImport();
       await import(/* @vite-ignore */ positionModule);
+      await expect.poll(() => requests().length).toBeGreaterThan(0);
       await new Promise((resolve) => requestAnimationFrame(resolve));
       expect(select?.shadowRoot?.activeElement).toBe(trigger);
-      expect(list.matches(':popover-open')).toBe(false);
-      expect(trigger.getAttribute('aria-expanded')).toBe('false');
-      expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
+      expectCollapsed();
       expect(new FormData(fixture).get('country')).toBe('es');
       expect(change).not.toHaveBeenCalled();
 

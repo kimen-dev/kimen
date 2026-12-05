@@ -95,11 +95,10 @@ Feature: Select
 
   # S9
   Scenario: Escape closes the list without changing the selection
-    Given the open "Country" select is inside an overlay that dismisses on Escape
-    And "Spain" is selected and "France" is highlighted
+    Given the open "Country" select where "Spain" is selected and "France" is highlighted
     When the user presses Escape
     Then the options close and "Spain" remains selected
-    And the enclosing overlays stay open until further Escape presses dismiss them one at a time
+    And successive Escape presses dismiss the enclosing Kimen menu and dialog one at a time
 
   # S10
   Scenario Outline: Home and End jump the highlight to the ends of the list
@@ -158,6 +157,7 @@ Feature: Select
     When the accessibility tree is queried
     Then it exposes an expanded combobox and a listbox where "France" is marked selected
 
+  # Family: form participation
   # S33
   Scenario: An option keeps its language and text direction
     Given a Spanish select with an English option whose text direction is left to right
@@ -165,7 +165,6 @@ Feature: Select
     Then the option and its selected label expose English and left-to-right text
     And the field label remains Spanish
 
-  # Family: form participation
   # S13
   Scenario: The select submits its value with the form
     Given a form containing a select named "country"

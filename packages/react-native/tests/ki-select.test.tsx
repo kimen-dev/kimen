@@ -65,11 +65,12 @@ it.each(selectValueCases.filter(({ webOnly }) => webOnly === undefined))(
         await fireEvent.press(screen.getByRole('option', { name: choice(op.id).label.trim() }));
       } else {
         if (op.kind === 'request' || op.kind === 'attribute') value = op.value;
+        if (op.kind === 'replace' && op.request !== undefined) value = op.request;
         if (op.kind === 'release') value = undefined;
         choices = updateChoices(choices, op);
         await view.rerender(themed(element(), { groups }));
       }
-      check(step.expected);
+      check(step.nativeExpected ?? step.expected);
       const expectedEvents = step.commit === undefined ? [] : [[{ value: step.commit }]];
       expect(input.mock.calls).toEqual(expectedEvents);
       expect(change.mock.calls).toEqual(expectedEvents);
@@ -395,7 +396,7 @@ it.each([false, true])(
   },
 );
 
-it('S25 keeps the committed controlled duplicate until that row leaves', async () => {
+it('S25 keeps a controlled duplicate and resolves its value when that row leaves', async () => {
   const change = jest.fn();
   const sample = (alternate: boolean) => (
     <KiSelect label="Region" value="eu" placeholder="Choose" onChange={change}>
@@ -420,9 +421,9 @@ it('S25 keeps the committed controlled duplicate until that row leaves', async (
     text: 'Europe by train',
   });
   await view.rerender(themed(sample(false), { groups }));
-  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Choose' });
+  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Europe' });
   await view.rerender(themed(sample(true), { groups }));
-  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Choose' });
+  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Europe' });
   expect(change.mock.calls).toEqual([[{ value: 'eu' }]]);
 });
 

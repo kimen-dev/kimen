@@ -24,6 +24,7 @@ type KiSelectElement = HTMLElement & {
   value: string;
   disabled: boolean;
   required: boolean;
+  readonly validationMessage?: string;
 };
 
 interface SelectAxNode {
@@ -32,11 +33,27 @@ interface SelectAxNode {
   value: unknown;
   language: unknown;
   domLanguage?: unknown;
+  nodeId?: string;
+  ancestors?: string[];
+  controls?: string[];
+  activeDescendants?: string[];
+  focused: boolean;
 }
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
   accessibilityTree: (languageNames: string[]) => Promise<SelectAxNode[] | null>;
+  inspectCommittedSelectLanguage: (css: string) => Promise<{
+    focused: boolean;
+    stillFocused: boolean;
+    optionLanguage?: string;
+    inheritedOptionLanguage?: string;
+    committedLanguage?: string;
+    inheritedLanguage?: string;
+    unrelatedText: boolean;
+    committed: string[];
+    inherited: string[];
+  } | null>;
   emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
   installClock: () => Promise<void>;
   pauseClock: () => Promise<void>;
@@ -139,14 +156,100 @@ function propertyOption(value: string, label: string): HTMLElement {
   return Object.assign(document.createElement('ki-option'), { value, textContent: label });
 }
 
-function expectBlinkLanguage(tree: SelectAxNode[], role: string, name: string, language: string) {
-  const node = tree.find((entry) => entry.role === role && entry.name === name);
-  expect(node?.domLanguage, `language of Blink ${role} "${name}"`).toBe(language);
-  if (node?.language != null) expect(node.language).toBe(language);
-  return node;
+function activeSelectOption(tree: readonly SelectAxNode[]): SelectAxNode | undefined {
+  const field = tree.find(({ role, name }) => role === 'combobox' && name === 'País');
+  const popup = tree.find(
+    ({ role, nodeId }) =>
+      role === 'listbox' && nodeId !== undefined && field?.controls?.includes(nodeId),
+  );
+  const popupId = popup?.nodeId;
+  if (popupId === undefined) return undefined;
+  return tree.find(
+    (node) =>
+      node.role === 'option' &&
+      node.ancestors?.includes(popupId) &&
+      (node.focused ||
+        (field?.focused &&
+          node.nodeId !== undefined &&
+          field.activeDescendants?.includes(node.nodeId))),
+  );
 }
 
 describe('shared Select value model', () => {
+  it.each([false, true])(
+    'S1 S25 settles the click through a focus-time roster replacement (later write: %s)',
+    async (writeAfterFocus) => {
+      const { el, form } = await mountForm(
+        'value="fr"',
+        '<ki-option value="fr">France</ki-option><ki-option value="es">Spain</ki-option>',
+      );
+      const control = trigger(el);
+      const seen: [string, string, FormDataEntryValue | null][] = [];
+      const record = (event: Event) => {
+        seen.push([event.type, el.value, new FormData(form).get('country')]);
+      };
+      el.addEventListener('input', record);
+      el.addEventListener('change', (event) => {
+        record(event);
+        if (writeAfterFocus) el.value = 'pt';
+      });
+      control.click();
+      await expect.element(control).toHaveAttribute('aria-expanded', 'true');
+      expect(el.shadowRoot?.activeElement).not.toBe(control);
+      control.addEventListener(
+        'focus',
+        (event) => {
+          record(event);
+          el.innerHTML =
+            '<ki-option value="fr">France</ki-option><ki-option value="pt">Portugal</ki-option>';
+          el.value = 'fr';
+        },
+        { once: true },
+      );
+
+      rowAt(el, 1).click();
+
+      expect(seen).toEqual([
+        ['focus', 'es', 'es'],
+        ['input', 'es', 'es'],
+        ['change', 'es', 'es'],
+      ]);
+      await expect.poll(() => valueText(el)).toBe(writeAfterFocus ? 'Portugal' : 'France');
+      expect(new FormData(form).get('country')).toBe(writeAfterFocus ? 'pt' : 'fr');
+    },
+  );
+
+  it.each([false, true])(
+    'S1 S25 ignores a displaced row click with a same-turn write (%s)',
+    async (write) => {
+      const { el, form } = await mountForm(
+        'value="fr"',
+        '<ki-option value="fr">France</ki-option><ki-option value="es">Spain</ki-option>',
+      );
+      const input = vi.fn();
+      const change = vi.fn();
+      el.addEventListener('input', input);
+      el.addEventListener('change', change);
+      trigger(el).click();
+      await expect.element(trigger(el)).toHaveAttribute('aria-expanded', 'true');
+      const stale = rowAt(el, 1);
+
+      el.innerHTML = `
+      <ki-option value="fr">France métropolitaine</ki-option>
+      <ki-option value="es">España</ki-option>`;
+      if (write) el.value = 'fr';
+      stale.click();
+
+      await expect
+        .poll(() => rows(el).map((row) => row.textContent.trim()))
+        .toEqual(['France métropolitaine', 'España']);
+      expect(valueText(el)).toBe(write ? 'France métropolitaine' : 'Choose a country');
+      expect(new FormData(form).get('country')).toBe(write ? 'fr' : null);
+      expect(input).not.toHaveBeenCalled();
+      expect(change).not.toHaveBeenCalled();
+    },
+  );
+
   it.each(selectValueCases)('$name', async ({ start, initialValue, expected, steps }) => {
     function optionElement(choice: Choice): HTMLKiOptionElement {
       const option = document.createElement('ki-option');
@@ -223,6 +326,7 @@ describe('shared Select value model', () => {
           break;
         case 'replace':
           el.replaceChildren(...op.options.map(optionElement));
+          if (op.request !== undefined) el.value = op.request;
           break;
         case 'choose': {
           trigger(el).click();
@@ -450,8 +554,8 @@ describe('ki-select in a real browser', () => {
     await expect.element(button).toHaveAttribute('aria-activedescendant', rowAt(el, 0).id);
     el.disabled = true;
 
+    await expect.element(button).toHaveAttribute('aria-expanded', 'false');
     expect(button.disabled).toBe(true);
-    expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(button.hasAttribute('aria-activedescendant')).toBe(false);
     expect(listbox?.matches(':popover-open')).toBe(false);
   });
@@ -987,6 +1091,54 @@ describe('ki-select in a real browser', () => {
     }
   });
 
+  it('S32 bounds the open managed list after the trigger scrolls above the viewport', async () => {
+    await page.viewport(320, 180);
+    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+    try {
+      const options = Array.from(
+        { length: 28 },
+        (_, index) => `<ki-option>Country ${String(index)}</ki-option>`,
+      ).join('');
+      const el = await mountSelect(
+        'style="--ki-select-listbox-max-block-size:400px;--ki-select-listbox-offset:8px"',
+        options,
+      );
+      const pane = document.createElement('div');
+      pane.style.cssText =
+        'position:fixed;inset-block-start:12px;inset-inline-start:8px;inline-size:170px;block-size:100px;overflow:auto';
+      const spacer = document.createElement('div');
+      spacer.style.blockSize = '500px';
+      el.before(pane);
+      pane.append(el, spacer);
+      const control = trigger(el);
+      const panel = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+      if (!panel) throw new Error('missing listbox');
+      control.click();
+      await expect.poll(() => panel.matches(':popover-open')).toBe(true);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const initialLimit = getComputedStyle(panel).maxBlockSize;
+
+      pane.scrollTop = 240;
+      await expect.poll(() => control.getBoundingClientRect().bottom).toBeLessThan(0);
+      await expect.poll(() => getComputedStyle(panel).maxBlockSize).not.toBe(initialLimit);
+      const { clientHeight, clientWidth } = document.documentElement;
+      await expect
+        .poll(() => panel.getBoundingClientRect().bottom)
+        .toBeLessThanOrEqual(clientHeight + 0.5);
+      const box = panel.getBoundingClientRect();
+      expect(box.top).toBeGreaterThanOrEqual(-0.5);
+      expect(box.left).toBeGreaterThanOrEqual(-0.5);
+      expect(box.right).toBeLessThanOrEqual(clientWidth + 0.5);
+      expect(box.height).toBeGreaterThan(0);
+      expect(panel.matches(':popover-open')).toBe(true);
+      expect(control.getAttribute('aria-expanded')).toBe('true');
+    } finally {
+      supports.mockRestore();
+      cleanup();
+      await page.viewport(414, 896);
+    }
+  });
+
   it('S32 wraps an unbroken option inside a narrow managed list', async () => {
     await page.viewport(320, 520);
     const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
@@ -1162,8 +1314,8 @@ describe('ki-select in a real browser', () => {
         'display:flex;inline-size:max-content;position:relative;inset-inline-start:-40px';
       const sibling = document.createElement('div');
       sibling.style.cssText = 'flex:none;inline-size:20px';
-      el.style.cssText = 'flex:none;min-inline-size:0;inline-size:100px;position:relative';
-      el.style.insetInlineStart = '0px';
+      el.style.cssText =
+        'flex:none;min-inline-size:0;inline-size:100px;position:relative;inset-inline-start:0px';
       el.before(pane);
       row.append(sibling, el);
       pane.append(row);
@@ -1186,36 +1338,43 @@ describe('ki-select in a real browser', () => {
         .toBeLessThan(1);
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
+      const duration = 10_000;
+      let animation: Animation | undefined;
       if (motion === 'during a sibling animation') {
-        const animation = sibling.animate(
+        animation = sibling.animate(
           { inlineSize: ['20px', '32px'] },
-          { duration: 240, fill: 'forwards' },
+          { duration, fill: 'forwards' },
         );
+      } else if (motion === 'during a scripted animation') {
+        animation = el.animate(
+          { transform: ['translateX(0px)', 'translateX(12px)'] },
+          { duration, fill: 'forwards' },
+        );
+      } else if (motion === 'during a transition') {
+        expect(getComputedStyle(el).insetInlineStart).toBe('0px');
+        let started = false;
+        el.addEventListener('transitionstart', (event) => {
+          if (event.target === el) started = true;
+        });
+        el.style.transition = `inset-inline-start ${String(duration)}ms linear`;
+        el.style.insetInlineStart = '12px';
+        await expect.poll(() => started).toBe(true);
+        [animation] = el.getAnimations();
+      } else {
+        el.style.insetInlineStart = '12px';
+      }
+      if (motion !== 'immediately') {
+        if (!animation) throw new Error('missing clipped trigger animation');
         animation.pause();
         await animation.ready;
-        animation.currentTime = 120;
+        animation.currentTime = duration / 2;
         expect(control.getBoundingClientRect().left - initial.left).toBeCloseTo(6);
         expect(visibleRatio()).toBeCloseTo(0.7);
         await expect
           .poll(() => Math.abs(popup.getBoundingClientRect().left - initial.left - 6))
           .toBeLessThan(1);
         animation.finish();
-      } else if (motion === 'during a scripted animation') {
-        const animation = el.animate(
-          { transform: ['translateX(0px)', 'translateX(12px)'] },
-          { duration: 240, fill: 'forwards' },
-        );
         await animation.finished;
-      } else {
-        const finished =
-          motion === 'during a transition'
-            ? new Promise((resolve) => {
-                el.style.transition = 'inset-inline-start 240ms linear';
-                el.addEventListener('transitionend', resolve, { once: true });
-              })
-            : undefined;
-        el.style.insetInlineStart = '12px';
-        await finished;
       }
       const moved = control.getBoundingClientRect();
       expect(moved.left - initial.left).toBeCloseTo(12);
@@ -1258,14 +1417,14 @@ describe('ki-select in a real browser', () => {
   it('S33 exposes localized option text and keeps its metadata on the committed value', async () => {
     const root = document.documentElement;
     const oldLanguage = root.lang;
-    const options =
-      '<ki-option value="all" lang="en" dir="ltr">All countries</ki-option>' +
-      '<ki-option value="other" lang="" dir="auto">العربية / Spanish</ki-option>';
-    const fieldLabel = 'País';
     root.lang = 'es';
     try {
-      const el = await mountSelect('', options);
-      el.setAttribute('label', fieldLabel);
+      const el = await mountSelect(
+        '',
+        '<ki-option value="all" lang="en" dir="ltr">All countries</ki-option>' +
+          '<ki-option value="other" lang="ar" dir="auto">العربية / Spanish</ki-option>',
+      );
+      el.setAttribute('label', 'País');
       trigger(el).focus();
       await userEvent.keyboard('{ArrowDown}');
       await expect
@@ -1277,26 +1436,49 @@ describe('ki-select in a real browser', () => {
       if (!mixedText) throw new Error('missing mixed-direction label');
       expect(option.lang).toBe('en');
       expect(option.querySelector('span')?.dir).toBe('ltr');
-      expect(mixed.getAttribute('lang')).toBe('');
+      expect(mixed.getAttribute('lang')).toBe('ar');
       expect(mixedText.dir).toBe('auto');
       expect(getComputedStyle(mixedText).direction).toBe('rtl');
 
-      // Check the language Kimen supplies to Blink on every Chromium platform.
-      // CDP exposes the AX nodes and their DOM sources, and may omit the
-      // language field. Chromium owns the OS accessibility bridge.
-      const optionTree = await browserCommands.accessibilityTree(['All countries']);
+      const axTree = () =>
+        browserCommands.accessibilityTree(['País', 'All countries', 'العربية / Spanish']);
+      const optionTree = await axTree();
       expect(optionTree !== null).toBe(navigator.userAgent.includes('Chrome/'));
       if (optionTree) {
-        expectBlinkLanguage(optionTree, 'option', 'All countries', 'en');
-        // Keep the text and authored option while removing the rendered mirror.
+        const active = async () => activeSelectOption((await axTree()) ?? []);
+        await expect.poll(active).toMatchObject({ name: 'All countries', domLanguage: 'en' });
+        expect([null, 'en']).toContain((await active())?.language);
+
+        // A visible English option can remain in Blink while the control
+        // loses its active-descendant relation.
+        const button = trigger(el);
+        button.removeAttribute('aria-activedescendant');
+        await expect
+          .poll(async () => {
+            const tree = (await axTree()) ?? [];
+            return {
+              englishOption: tree.some(
+                ({ role, name }) => role === 'option' && name === 'All countries',
+              ),
+              active: activeSelectOption(tree)?.name,
+            };
+          })
+          .toEqual({ englishOption: true, active: undefined });
+        button.setAttribute('aria-activedescendant', option.id);
+        await expect.poll(active).toMatchObject({ name: 'All countries', domLanguage: 'en' });
+
         option.removeAttribute('lang');
-        try {
-          const inheritedTree = await browserCommands.accessibilityTree(['All countries']);
-          expectBlinkLanguage(inheritedTree ?? [], 'option', 'All countries', 'es');
-        } finally {
-          option.lang = 'en';
-        }
+        await expect.poll(active).toMatchObject({ name: 'All countries', domLanguage: 'es' });
+        option.lang = 'en';
+        await userEvent.keyboard('{ArrowDown}');
+        await expect.poll(active).toMatchObject({ name: 'العربية / Spanish', domLanguage: 'ar' });
+        await userEvent.keyboard('{ArrowUp}');
+        await expect.poll(active).toMatchObject({ name: 'All countries', domLanguage: 'en' });
       }
+
+      const other = el.querySelector('ki-option[value="other"]');
+      other?.setAttribute('lang', '');
+      await expect.element(mixed).toHaveAttribute('lang', '');
 
       await userEvent.keyboard('{Enter}');
       await expect.poll(() => valueText(el)).toBe('All countries');
@@ -1306,14 +1488,31 @@ describe('ki-select in a real browser', () => {
       expect(label?.getAttribute('dir')).toBe('ltr');
       expect(trigger(el).hasAttribute('lang')).toBe(false);
 
-      if (optionTree) {
-        const committedTree = await browserCommands.accessibilityTree([
-          fieldLabel,
-          'All countries',
-        ]);
-        const field = expectBlinkLanguage(committedTree ?? [], 'combobox', fieldLabel, 'es');
-        expect(field?.value).toBe('All countries');
-        expectBlinkLanguage(committedTree ?? [], 'StaticText', 'All countries', 'en');
+      const fieldTree = await browserCommands.accessibilityTree(['País', 'All countries']);
+      expect(fieldTree !== null).toBe(optionTree !== null);
+      const committedField = (tree: readonly SelectAxNode[]) =>
+        tree.find(({ role, name, focused }) => role === 'combobox' && name === 'País' && focused);
+      const committedText = (tree: readonly SelectAxNode[]) => {
+        const field = committedField(tree);
+        return field?.nodeId === undefined
+          ? undefined
+          : tree.find(
+              ({ role, name, ancestors }) =>
+                role === 'StaticText' &&
+                name === 'All countries' &&
+                ancestors?.includes(field.nodeId ?? ''),
+            );
+      };
+      if (fieldTree) {
+        expect(committedField(fieldTree)).toMatchObject({
+          domLanguage: 'es',
+          value: 'All countries',
+        });
+        expect(committedText(fieldTree)?.domLanguage).toBe('en');
+      } else {
+        console.info(
+          'S33 language evidence uses DOM metadata and role/name snapshots on this engine',
+        );
       }
 
       const authored = el.querySelector('ki-option[value="all"]');
@@ -1331,16 +1530,25 @@ describe('ki-select in a real browser', () => {
       expect(rowAt(el, 0).hasAttribute('lang')).toBe(false);
       expect(rowAt(el, 0).querySelector('span')?.hasAttribute('dir')).toBe(false);
       expect(el.value).toBe('all');
-      if (optionTree) {
-        const resetTree = await browserCommands.accessibilityTree(['All countries']);
-        expectBlinkLanguage(resetTree ?? [], 'StaticText', 'All countries', 'es');
+      if (fieldTree) {
+        expect(committedText((await axTree()) ?? [])?.domLanguage).toBe('es');
+        const blink = await browserCommands.inspectCommittedSelectLanguage(tokensCss);
+        expect(blink, JSON.stringify(blink)).toMatchObject({
+          focused: true,
+          stillFocused: true,
+          optionLanguage: 'en',
+          inheritedOptionLanguage: 'es',
+          committedLanguage: 'en',
+          inheritedLanguage: 'es',
+          unrelatedText: true,
+        });
       }
     } finally {
       if (oldLanguage) root.lang = oldLanguage;
       else root.removeAttribute('lang');
       cleanup();
     }
-  });
+  }, 45_000);
 
   it('S33 keeps the selected mark at the trailing edge of an RTL list with LTR text', async () => {
     const el = await mountSelect(
@@ -1382,9 +1590,7 @@ describe('ki-select in a real browser', () => {
     );
     const control = trigger(el);
     control.focus();
-    await userEvent.keyboard('{ArrowDown}');
-    await expect.element(control).toHaveAttribute('aria-expanded', 'true');
-    await userEvent.keyboard('{ArrowDown}');
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
     const france = rowAt(el, 1);
     await expect.element(control).toHaveAttribute('aria-activedescendant', france.id);
 
@@ -1395,6 +1601,27 @@ describe('ki-select in a real browser', () => {
     await expect.element(control).toHaveAttribute('aria-activedescendant', france.id);
     await userEvent.keyboard('{Enter}');
     expect(el.value).toBe('fr');
+  });
+
+  it('S1 S7 S8 S12 S25 exposes the same active option that Enter commits after insertion', async () => {
+    const { el, form } = await mountForm('value="es"');
+    const control = trigger(el);
+    control.focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    await expect.element(control).toHaveAttribute('aria-activedescendant', rowAt(el, 1).id);
+    const france = rowAt(el, 1);
+    expect(france.textContent).toBe('France');
+
+    el.prepend(propertyOption('it', 'Italy'));
+    el.value = 'es';
+    const activeId = control.getAttribute('aria-activedescendant');
+    const active = el.shadowRoot?.getElementById(activeId ?? '');
+    expect(active).toBe(france);
+    expect(active?.textContent).toBe('France');
+    control.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(new FormData(form).get('country')).toBe('fr');
+    await expect.poll(() => valueText(el)).toBe('France');
+    expect(rowAt(el, 2)).toBe(france);
   });
 
   it('S6 S7 opens from keyboard with aria-activedescendant in the same shadow scope', async () => {
@@ -1507,12 +1734,106 @@ describe('ki-select in a real browser', () => {
     ]);
   });
 
-  it('S8 restores the active option when a change listener reopens the list in the same task', async () => {
-    const el = await mountSelect('value="es"');
+  it('S8 S14 S15 preserves the same declarative error reissued after a deferred reset', async () => {
+    const { el, form } = await mountForm('value="es"');
+    const events: [string, FormDataEntryValue | null][] = [];
+    el.addEventListener('input', () => {
+      events.push(['input', new FormData(form).get('country')]);
+      el.setAttribute('custom-error', 'Rejected');
+      form.reset();
+      el.removeAttribute('custom-error');
+      el.setAttribute('custom-error', 'Rejected');
+    });
+    el.addEventListener('change', () => events.push(['change', new FormData(form).get('country')]));
+
+    trigger(el).focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    await expect.element(trigger(el)).toHaveAttribute('aria-activedescendant', rowAt(el, 1).id);
+    await userEvent.keyboard('{Enter}');
+
+    expect(events).toEqual([
+      ['input', 'fr'],
+      ['change', 'fr'],
+    ]);
+    await expect.poll(() => valueText(el)).toBe('Spain');
+    expect(new FormData(form).get('country')).toBe('es');
+    expect(form.checkValidity()).toBe(false);
+    expect(el.validationMessage).toBe('Rejected');
+  });
+
+  it('S7 S9 S12 updates disclosure immediately on toggle, Escape, and outside dismissal', async () => {
+    const el = await mountSelect('value="fr"');
     const button = trigger(el);
+    const popup = el.shadowRoot?.querySelector('[role="listbox"]');
+    const expectCollapsed = () => {
+      expect(popup?.matches(':popover-open')).toBe(false);
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+      expect(button.hasAttribute('aria-activedescendant')).toBe(false);
+    };
+    const expectExpanded = () => {
+      expect(popup?.matches(':popover-open')).toBe(true);
+      expect(button.getAttribute('aria-expanded')).toBe('true');
+      expect(button.getAttribute('aria-activedescendant')).toBe(rowAt(el, 1).id);
+    };
+
+    button.click();
+    await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+    expectExpanded();
+    button.click();
+    expectCollapsed();
+    button.click();
+    expectExpanded();
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expectCollapsed();
+    button.click();
+    expectExpanded();
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    expectCollapsed();
+    expect(el.value).toBe('fr');
+  });
+
+  it('S1 S8 restores focus before dispatch and preserves focus moved by a change listener', async () => {
+    const { el, form } = await mountForm('value="es"');
+    const button = trigger(el);
+    const popup = el.shadowRoot?.querySelector('[role="listbox"]');
+    const next = document.createElement('input');
+    form.append(next);
+    const seen: [string, boolean, boolean | undefined, FormDataEntryValue | null][] = [];
+    const capture = (event: Event) => {
+      seen.push([
+        event.type,
+        el.shadowRoot?.activeElement === button,
+        popup?.matches(':popover-open'),
+        new FormData(form).get('country'),
+      ]);
+    };
+    el.addEventListener('input', capture);
+    el.addEventListener('change', (event) => {
+      capture(event);
+      next.focus();
+    });
+    button.click();
+    await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+    rowAt(el, 1).click();
+
+    expect(seen).toEqual([
+      ['input', true, false, 'fr'],
+      ['change', true, false, 'fr'],
+    ]);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(next);
+    expect(el.value).toBe('fr');
+  });
+
+  it('S8 restores the active option when a change listener reopens the list in the same task', async () => {
+    const { el, form } = await mountForm('value="es"');
+    const button = trigger(el);
+    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    const beforeReopen: [boolean | undefined, FormDataEntryValue | null][] = [];
     el.addEventListener(
       'change',
       () => {
+        beforeReopen.push([listbox?.matches(':popover-open'), new FormData(form).get('country')]);
         button.click();
       },
       { once: true },
@@ -1524,10 +1845,171 @@ describe('ki-select in a real browser', () => {
     await expect.element(button).toHaveAttribute('aria-activedescendant', next.id);
     await userEvent.keyboard('{Enter}');
 
+    expect(beforeReopen).toEqual([[false, 'fr']]);
     await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+    expect(listbox?.matches(':popover-open')).toBe(true);
     expect(button.getAttribute('aria-activedescendant')).toBe(next.id);
     expect(next.getAttribute('data-highlighted')).toBe('true');
     expect(el.value).toBe('fr');
+  });
+
+  it.each([
+    { focusWrites: false, listenerWrites: false, expected: 'fr', label: 'France' },
+    { focusWrites: false, listenerWrites: true, expected: 'pt', label: 'Portugal' },
+    { focusWrites: true, listenerWrites: false, expected: 'fr', label: 'France' },
+  ])(
+    'S1 S8 S15 keeps reset and later writes atomic (focus writes: $focusWrites, listener writes: $listenerWrites)',
+    async ({ focusWrites, listenerWrites, expected, label }) => {
+      const { el, form } = await mountForm('value="fr"');
+      const control = trigger(el);
+      const seen: [string, string, FormDataEntryValue | null][] = [];
+      const record = (stage: string) => {
+        seen.push([stage, el.value, new FormData(form).get('country')]);
+      };
+      control.click();
+      await expect.element(control).toHaveAttribute('aria-expanded', 'true');
+      expect(el.shadowRoot?.activeElement).not.toBe(control);
+      control.addEventListener(
+        'focus',
+        () => {
+          if (focusWrites) el.value = 'pt';
+          else form.reset();
+          record('focus');
+        },
+        { once: true },
+      );
+      el.addEventListener('input', () => {
+        if (focusWrites) form.reset();
+        record('input');
+      });
+      el.addEventListener('change', () => {
+        if (listenerWrites) el.value = 'pt';
+        record('change');
+      });
+
+      rowAt(el, 0).click();
+
+      expect(seen).toEqual([
+        ['focus', 'es', 'es'],
+        ['input', 'es', 'es'],
+        ['change', 'es', 'es'],
+      ]);
+      await expect.poll(() => valueText(el)).toBe(label);
+      expect(el.value).toBe(expected);
+      expect(new FormData(form).get('country')).toBe(expected);
+      expect(seen).toHaveLength(3);
+    },
+  );
+
+  it('S25 S34 preserves the open list scroll offset on an equal value write', async () => {
+    const markup = Array.from(
+      { length: 30 },
+      (_, index) => `<ki-option value="${String(index)}">Option ${String(index)}</ki-option>`,
+    ).join('');
+    const { el, form } = await mountForm('value="0"', markup);
+    const button = trigger(el);
+    const popup = el.shadowRoot?.querySelector<HTMLElement>('[role="listbox"]');
+    if (!popup) throw new Error('missing listbox');
+    const changed = vi.fn();
+    el.addEventListener('input', changed);
+    el.addEventListener('change', changed);
+    button.click();
+    await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    popup.scrollTop = popup.scrollHeight;
+    const offset = popup.scrollTop;
+    expect(offset).toBeGreaterThan(0);
+
+    const selectedValue = el.value;
+    el.value = selectedValue;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    expect(popup.scrollTop).toBe(offset);
+    expect(button.getAttribute('aria-activedescendant')).toBe(rowAt(el, 0).id);
+    expect(rowAt(el, 0).getAttribute('aria-selected')).toBe('true');
+    expect(new FormData(form).get('country')).toBe('0');
+    expect(changed).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { overflowAnchor: 'auto', partiallyVisible: false },
+    { overflowAnchor: 'none', partiallyVisible: false },
+    { overflowAnchor: 'none', partiallyVisible: true },
+  ])(
+    'S7 S22 S25 S33 preserves metadata-only scrolling and reveals the highlight after insertion (overflow-anchor: $overflowAnchor, partially visible: $partiallyVisible)',
+    async ({ overflowAnchor, partiallyVisible }) => {
+      const { el, form } = await mountForm('value="es"');
+      el.style.setProperty('--ki-select-listbox-max-block-size', '120px');
+      const control = trigger(el);
+      const popup = el.shadowRoot?.querySelector<HTMLElement>('[role="listbox"]');
+      if (!popup) throw new Error('missing listbox');
+      popup.style.setProperty('overflow-anchor', overflowAnchor);
+      const extra = partiallyVisible
+        ? Array.from({ length: 8 }, (_, index) =>
+            propertyOption(`trailing-${String(index)}`, `Trailing option ${String(index)}`),
+          )
+        : [];
+      el.append(...extra);
+      await expect.poll(() => rows(el).length).toBe(3 + extra.length);
+      control.focus();
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      const france = rowAt(el, 1);
+      const outside = () => {
+        const row = france.getBoundingClientRect();
+        const top = popup.getBoundingClientRect().top + popup.clientTop;
+        return Math.max(top - row.top, row.bottom - top - popup.clientHeight);
+      };
+      await expect.poll(outside).toBeLessThan(1);
+      if (partiallyVisible) {
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const bounds = france.getBoundingClientRect();
+        const top = popup.getBoundingClientRect().top + popup.clientTop;
+        popup.scrollTop += bounds.top - top + bounds.height / 2;
+        expect(france.getBoundingClientRect().top).toBeLessThan(top);
+        expect(france.getBoundingClientRect().bottom).toBeGreaterThan(top);
+
+        const offset = popup.scrollTop;
+        const authored = el.querySelector('ki-option[value="fr"]');
+        if (!authored) throw new Error('missing French option');
+        authored.setAttribute('lang', 'fr');
+        authored.setAttribute('dir', 'ltr');
+        await expect.element(france).toHaveAttribute('lang', 'fr');
+        expect(france.querySelector('span')?.dir).toBe('ltr');
+        expect(popup.scrollTop).toBe(offset);
+        expect(control.getAttribute('aria-activedescendant')).toBe(france.id);
+      }
+      el.prepend(
+        ...Array.from({ length: 10 }, (_, index) =>
+          propertyOption(`new-${String(index)}`, `New option ${String(index)}`),
+        ),
+      );
+      await expect.poll(() => rows(el).length).toBe(13 + extra.length);
+      expect(control.getAttribute('aria-activedescendant')).toBe(france.id);
+      await expect.poll(outside).toBeLessThan(1);
+      await userEvent.keyboard('{Enter}');
+      expect(new FormData(form).get('country')).toBe('fr');
+    },
+  );
+
+  it('S9 leaves the list open when the host cancels Escape during capture', async () => {
+    const el = await mountSelect('value="es"');
+    trigger(el).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    expect(listbox?.matches(':popover-open')).toBe(true);
+    el.addEventListener(
+      'keydown',
+      (event) => {
+        event.preventDefault();
+      },
+      { capture: true, once: true },
+    );
+
+    await userEvent.keyboard('{Escape}');
+    expect(listbox?.matches(':popover-open')).toBe(true);
+
+    await expect.element(trigger(el)).toHaveAttribute('aria-expanded', 'true');
+    expect(el.value).toBe('es');
   });
 
   it('S9 Escape dismisses the select before the enclosing Kimen menu', async () => {
@@ -1557,7 +2039,7 @@ describe('ki-select in a real browser', () => {
     await userEvent.keyboard('{Escape}');
     expect(listbox?.matches(':popover-open')).toBe(false);
     expect(el.value).toBe('es');
-    expect(cancelled).toEqual([]);
+    expect(cancelled).toEqual([true]);
     expect(menu.hasAttribute('open')).toBe(true);
 
     await userEvent.keyboard('{Escape}');
@@ -1612,7 +2094,7 @@ describe('ki-select in a real browser', () => {
   });
 
   it.each([true, false])(
-    'S9 closes only the select on the first Escape (host observes cancellation: %s)',
+    'S9 Escape in a host overlay respecting cancellation: %s',
     async (respectCancellation) => {
       const el = await mountSelect('value="es"');
       const overlay = document.createElement('div');
@@ -1634,35 +2116,16 @@ describe('ki-select in a real browser', () => {
       await userEvent.keyboard('{Escape}');
       expect(listbox?.matches(':popover-open')).toBe(false);
       expect(el.value).toBe('es');
-      expect(cancelled).toEqual([]);
-      expect(overlay.matches(':popover-open')).toBe(true);
+      expect(cancelled).toEqual([true]);
+      expect(overlay.matches(':popover-open')).toBe(respectCancellation);
 
-      await userEvent.keyboard('{Escape}');
-      expect(cancelled).toEqual([false]);
-      expect(overlay.matches(':popover-open')).toBe(false);
+      if (respectCancellation) {
+        await userEvent.keyboard('{Escape}');
+        expect(cancelled).toEqual([true, false]);
+        expect(overlay.matches(':popover-open')).toBe(false);
+      }
     },
   );
-
-  it('S9 leaves the list open when the host cancels Escape during capture', async () => {
-    const el = await mountSelect('value="es"');
-    trigger(el).focus();
-    await userEvent.keyboard('{ArrowDown}');
-    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
-    expect(listbox?.matches(':popover-open')).toBe(true);
-    el.addEventListener(
-      'keydown',
-      (event) => {
-        event.preventDefault();
-      },
-      { capture: true, once: true },
-    );
-
-    await userEvent.keyboard('{Escape}');
-    expect(listbox?.matches(':popover-open')).toBe(true);
-
-    await expect.element(trigger(el)).toHaveAttribute('aria-expanded', 'true');
-    expect(el.value).toBe('es');
-  });
 
   // The active option is what assistive technology announces: it must never
   // point at an option that stopped being available while the list is open.

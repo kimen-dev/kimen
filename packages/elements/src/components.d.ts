@@ -6446,6 +6446,8 @@ export namespace Components {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
+     * On web, closed-state typeahead opens the list on the matching enabled option.
+     * Typing refines the highlighted choice by prefix. Enter or Space commits it.
      * @whenToUse choose exactly one value from a known closed list, especially
      * when there are roughly five or more choices or space is limited.
      * @whenNotToUse `ki-radio-group` for a few always-visible choices,
@@ -6503,7 +6505,7 @@ export namespace Components {
          */
         "size": KiSelectSize;
         /**
-          * Live projection of the selected option value, or `""` when unselected. Assigning it selects the first matching option silently; the attribute is the reset/default declaration and is not updated by user commits.
+          * Live projection of the selected option value, or `""` when unselected. An equal write preserves the selected option. Otherwise the first matching `ki-option` is selected silently. The attribute declares the initial and reset value.
           * @default ''
          */
         "value": string;
@@ -11727,6 +11729,8 @@ declare global {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
+     * On web, closed-state typeahead opens the list on the matching enabled option.
+     * Typing refines the highlighted choice by prefix. Enter or Space commits it.
      * @whenToUse choose exactly one value from a known closed list, especially
      * when there are roughly five or more choices or space is limited.
      * @whenNotToUse `ki-radio-group` for a few always-visible choices,
@@ -19507,6 +19511,8 @@ declare namespace LocalJSX {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
+     * On web, closed-state typeahead opens the list on the matching enabled option.
+     * Typing refines the highlighted choice by prefix. Enter or Space commits it.
      * @whenToUse choose exactly one value from a known closed list, especially
      * when there are roughly five or more choices or space is limited.
      * @whenNotToUse `ki-radio-group` for a few always-visible choices,
@@ -19568,7 +19574,7 @@ declare namespace LocalJSX {
          */
         "size"?: KiSelectSize;
         /**
-          * Live projection of the selected option value, or `""` when unselected. Assigning it selects the first matching option silently; the attribute is the reset/default declaration and is not updated by user commits.
+          * Live projection of the selected option value, or `""` when unselected. An equal write preserves the selected option. Otherwise the first matching `ki-option` is selected silently. The attribute declares the initial and reset value.
           * @default ''
          */
         "value"?: string;
@@ -25392,6 +25398,8 @@ declare module "@stencil/core" {
              * Like a native field, it answers `checkValidity()`, `reportValidity()`,
              * `setCustomValidity(message)`, `validity`, `validationMessage` and
              * `willValidate` synchronously on a defined custom element.
+             * On web, closed-state typeahead opens the list on the matching enabled option.
+             * Typing refines the highlighted choice by prefix. Enter or Space commits it.
              * @whenToUse choose exactly one value from a known closed list, especially
              * when there are roughly five or more choices or space is limited.
              * @whenNotToUse `ki-radio-group` for a few always-visible choices,

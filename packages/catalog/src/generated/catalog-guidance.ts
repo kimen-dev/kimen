@@ -2337,7 +2337,7 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "apply a chart range, view mode, or another immediate setting."
   },
   "ki-select": {
-    "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.",
+    "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.",
     "events": {
       "change": "Fired once after the user commits a different option, composed\nacross the shadow boundary and preceded by `input`; `value` is already\ncurrent when listeners run. When to use: react to the committed choice.\nWhen NOT to use: do not expect it for programmatic `value` writes, which\nare silent."
     },
@@ -2352,7 +2352,7 @@ export const catalogGuidance: CatalogGuidance = {
       "placeholder": "Text shown while no option is selected.\nWhen NOT to use: do not use it as a replacement for `label`.",
       "required": "Requires a non-empty submitted value. The platform validation message is\ndonated by a hidden native select.",
       "size": "Token-backed trigger size (`--ki-select-{size}-*` tokens): the trigger is\n24, 32, 40, 48 or 56px tall in onmars, with its padding, radius, text and\nindicator; the label and help text follow in three steps. The listbox\nand its options keep their size. An unrecognized value matches no style\nrule and keeps the medium metrics.\nWhen to use: match the size of the fields around it.\nWhen NOT to use: do not pick a smaller size to fit a dense region or a\nlarger one for touch; declare `data-ki-density` on the region instead,\nwhich composes with every size.",
-      "value": "Live projection of the selected option value, or `\"\"` when unselected.\nAssigning it selects the first matching option silently; the attribute is\nthe reset/default declaration and is not updated by user commits."
+      "value": "Live projection of the selected option value, or `\"\"` when unselected.\nAn equal write preserves the selected option.\nOtherwise the first matching `ki-option` is selected silently.\nThe attribute declares the initial and reset value."
     },
     "slots": {
       "": "`ki-option` data children. They do not paint; rows are mirrored."

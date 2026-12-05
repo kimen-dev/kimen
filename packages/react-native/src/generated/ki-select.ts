@@ -11,6 +11,9 @@ import { resolvePropDefaults } from "../resolve-prop-defaults.js";
  * `setCustomValidity(message)`, `validity`, `validationMessage` and
  * `willValidate` synchronously on a defined custom element.
  *
+ * On web, closed-state typeahead opens the list on the matching enabled option.
+ * Typing refines the highlighted choice by prefix. Enter or Space commits it.
+ *
  * When to use: choose exactly one value from a known closed list, especially
  * when there are roughly five or more choices or space is limited.
  *
@@ -107,9 +110,7 @@ export interface KiSelectProps {
    */
   size?: "lg" | "md" | "sm" | "xl" | "xs";
   /**
-   * Live projection of the selected option value, or `""` when unselected.
-   * Assigning it selects the first matching option silently; the attribute is
-   * the reset/default declaration and is not updated by user commits.
+   * Controlled selection, like TextInput. Update it in onChange to accept a choice. Omit value to release control and let the picker manage its selection. An explicit empty string selects an empty-valued option when one is available.
    *
    * @defaultValue ''
    */

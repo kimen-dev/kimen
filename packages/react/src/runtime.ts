@@ -34,17 +34,20 @@ export type StencilReactComponent<
 const useCommitEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const reactOnly = new Set(['children', 'localName', 'style']);
 const classTokens = (value: string): string[] => value.match(/\S+/gu) ?? [];
+const selectFormValueKey = Symbol.for('kimen.select.form-value.v1');
+const selectValueSequence = Symbol.for('kimen.select.value-sequence.v1');
 const controlReleaseKey = Symbol.for('kimen.control-release.v1');
 const dialogOpenSequence = Symbol.for('kimen.dialog.open-sequence.v1');
 
-type ControlRelease = (sequence: number, request: number) => void;
-type ReleaseEntry = ControlRelease | { value: unknown; sequence: number; request: number };
-type DialogControlHost = HTMLElement & {
+type ControlRelease = (sequence?: number, request?: number) => void;
+type ReleaseEntry = ControlRelease | { value: unknown; sequence?: number; request?: number };
+type ControlHost = HTMLElement & {
+  [selectValueSequence]?: number;
   [dialogOpenSequence]?: number;
   [controlReleaseKey]?: Map<string, ReleaseEntry>;
 };
 
-function releaseDialogOpen(host: DialogControlHost, request: number): void {
+function releaseDialogOpen(host: ControlHost, request: number): void {
   const sequence = (host[dialogOpenSequence] = (host[dialogOpenSequence] ?? 0) + 1);
   const handlers = host[controlReleaseKey] ?? new Map<string, ReleaseEntry>();
   host[controlReleaseKey] = handlers;
@@ -53,19 +56,30 @@ function releaseDialogOpen(host: DialogControlHost, request: number): void {
   else handlers.set('open', { value: Reflect.get(host, 'open'), sequence, request });
 }
 
-/** A supplied mutable prop controls the live value. Ordinary props follow React's prop edges. */
-function shouldCommitProperty(
-  previous: Record<string, unknown>,
-  next: Record<string, unknown>,
-  host: Record<string, unknown>,
-  key: string,
-  mutableProps: readonly string[],
-): boolean {
-  const value = next[key];
-  if (mutableProps.includes(key)) {
-    return value !== undefined && !Object.is(host[key], value);
+function advanceSelectValue(host: ControlHost): number {
+  const sequence = (host[selectValueSequence] ?? 0) + 1;
+  host[selectValueSequence] = sequence;
+  return sequence;
+}
+
+function trackSelectValueBeforeDefinition(host: ControlHost): boolean {
+  if (host.ownerDocument.defaultView?.customElements.get('ki-select')) return false;
+  const own = Object.getOwnPropertyDescriptor(host, 'value');
+  if (!own?.set) {
+    // Until upgrade, a plain own property cannot distinguish equal writes.
+    // The custom element consumes this temporary descriptor during upgrade.
+    let pending: unknown = own?.value;
+    Object.defineProperty(host, 'value', {
+      configurable: true,
+      enumerable: true,
+      get: () => pending,
+      set: (value: unknown) => {
+        advanceSelectValue(host);
+        pending = value;
+      },
+    });
   }
-  return !Object.is(previous[key], value);
+  return true;
 }
 
 export function createComponent<
@@ -128,12 +142,11 @@ export function createComponent<
       // those values without scheduling writes beyond this layout effect.
       const node = host.current;
       if (!node) return;
-      const properties = node as unknown as Record<string, unknown>;
+      const properties = node as unknown as Record<PropertyKey, unknown>;
+      const releaseHost: ControlHost = node;
       const old = previous.current;
       const keys = new Set([...Object.keys(elementProps), ...Object.keys(old)]);
       const deferDialogOpen = tagName === 'ki-dialog' && keys.delete('open');
-      const propChanged = (key: string) =>
-        shouldCommitProperty(old, elementProps, properties, key, mutableProps);
       // Property setters can dispatch synchronously during this commit.
       for (const key of keys) {
         const event = eventName(key);
@@ -160,30 +173,66 @@ export function createComponent<
         }
       }
       for (const key of keys) {
-        if (eventName(key) || !propChanged(key)) continue;
+        if (eventName(key)) continue;
         const value = elementProps[key];
+        const selectValue = tagName === 'ki-select' && key === 'value';
+        const beforeDefinition = selectValue && trackSelectValueBeforeDefinition(releaseHost);
+        const controlled = mutableProps.includes(key);
         if (value === undefined) {
+          if (old[key] === undefined) continue;
+          if (controlled) {
+            const handlers = releaseHost[controlReleaseKey] ?? new Map<string, ReleaseEntry>();
+            releaseHost[controlReleaseKey] = handlers;
+            const release = handlers.get(key);
+            // The temporary setter stamps the release and clears its
+            // pending value. A subsequent bare write gets a newer number.
+            if (beforeDefinition) properties[key] = undefined;
+            const sequence = selectValue
+              ? beforeDefinition
+                ? releaseHost[selectValueSequence]
+                : advanceSelectValue(releaseHost)
+              : undefined;
+            if (typeof release === 'function') release(sequence);
+            else
+              handlers.set(key, {
+                value: properties[key],
+                ...(sequence === undefined ? {} : { sequence }),
+              });
+            continue;
+          }
           resets ??= JSON.parse(propResetData) as PropResets;
           if (Object.hasOwn(resets.defaults, key)) {
             const fallback = resets.defaults[key];
             properties[key] = Array.isArray(fallback) ? Array.from<unknown>(fallback) : fallback;
           } else {
-            const attribute = resets.attributes[key];
-            if (attribute !== null) node.removeAttribute(attribute ?? key);
-            // Attribute removal can make Stencil write null. The declared
-            // property still takes its default when the prop is omitted.
-            if (!(key in HTMLElement.prototype) && properties[key] !== undefined)
-              properties[key] = undefined;
+            const builtIn = key in HTMLElement.prototype;
+            const attribute = Object.hasOwn(resets.attributes, key)
+              ? resets.attributes[key]
+              : builtIn && !key.startsWith('aria')
+                ? key
+                : key.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
+            if (attribute != null) node.removeAttribute(attribute);
+            if (!builtIn && properties[key] !== undefined) properties[key] = undefined;
           }
-        } else {
-          properties[key] = value;
-          if (value == null) {
-            const attribute = Object.hasOwn(initialAttributes, key)
-              ? initialAttributes[key]
-              : undefined;
-            if (attribute !== undefined || key in HTMLElement.prototype)
-              node.removeAttribute(attribute ?? key);
-          }
+          continue;
+        }
+        if (controlled) {
+          const handlers = releaseHost[controlReleaseKey];
+          if (typeof handlers?.get(key) === 'object') handlers.delete(key);
+          // Select reads its live roster, including before slotchange. Its
+          // public value projects both omission and an empty option as ''.
+          // Before the Select reader is installed, a property may still
+          // contain the projection from before a queued reset.
+          const current = properties[selectValue ? selectFormValueKey : key];
+          if (Object.is(value, current)) continue;
+        } else if (Object.is(value, old[key])) continue;
+        properties[key] = value;
+        if (value === null) {
+          const attribute = Object.hasOwn(initialAttributes, key)
+            ? initialAttributes[key]
+            : undefined;
+          if (attribute !== undefined || key in HTMLElement.prototype)
+            node.removeAttribute(attribute ?? key);
         }
       }
       // Stencil also owns classes on the host, including hydration and scope markers.
@@ -196,11 +245,14 @@ export function createComponent<
       }
       // Opening can focus content and synchronously announce the decision.
       if (deferDialogOpen) {
-        const dialog: DialogControlHost = node;
+        const dialog: ControlHost = node;
         if (elementProps['open'] === undefined && openRequest.current !== undefined) {
           releaseDialogOpen(dialog, openRequest.current);
           openRequest.current = undefined;
-        } else if (propChanged('open')) {
+        } else if (
+          elementProps['open'] !== undefined &&
+          !Object.is(properties['open'], elementProps['open'])
+        ) {
           openRequest.current = (dialog[dialogOpenSequence] ?? 0) + 1;
           properties['open'] = elementProps['open'];
         }

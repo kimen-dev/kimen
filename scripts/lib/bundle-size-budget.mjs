@@ -1139,6 +1139,88 @@ const DIALOG_TRAIN_COMBINED_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 188 },
 };
 
+const SELECT_LIVE_VALUE_SHARED_DELTAS = {
+  mcpApps: { gzip: 90 },
+  mcpAppsForm: { raw: 201, gzip: 102 },
+  mcpServer: { gzip: 87 },
+};
+
+// Select's form-value projection and atomic commit bring the raw MCP Apps
+// document to 2,001,325 B, the form profile to 397,647 B, and startup to
+// 4,443,973 B. Allow 64 B above each measurement.
+const SELECT_ATOMIC_COMMIT_SHARED_DELTAS = {
+  mcpApps: { raw: 169 },
+  mcpAppsForm: { raw: 108 },
+  mcpServer: { raw: 192 },
+};
+
+// Select settles the popup and focus before dispatch and preserves equal writes.
+// With bundled zlib the MCP Apps document is 2,002,070 B raw, 480,587 B gzip
+// and 359,803 B Brotli. The form profile is 398,392 / 92,045 / 77,280 B.
+// MCP startup is 4,444,718 B raw and 1,053,159 B gzip. Allow 64 B above each.
+const SELECT_SETTLED_COMMIT_SHARED_DELTAS = {
+  mcpApps: { raw: 745, gzip: 242, brotli: 356 },
+  mcpAppsForm: { raw: 745, gzip: 264, brotli: 198 },
+  mcpServer: { raw: 745, gzip: 234 },
+};
+
+// Atomic Select requests and synchronous disclosure measure
+// 2,002,453 / 480,668 B raw / gzip for MCP Apps, 398,775 / 92,115 B for the
+// form profile and 4,445,101 / 1,053,247 B for startup. Allow 64 B above each.
+const SELECT_REENTRANT_COMMIT_SHARED_DELTAS = {
+  mcpApps: { raw: 383, gzip: 81 },
+  mcpAppsForm: { raw: 383, gzip: 70 },
+  mcpServer: { raw: 383, gzip: 88 },
+};
+
+// Select identity and shared control release measure 2,004,025 / 481,231 /
+// 360,061 B for full MCP Apps, 399,847 / 92,500 / 77,662 B for the form
+// profile and 4,446,673 / 1,053,832 B raw / gzip for startup. Set each
+// exceeded cap to the measured bytes plus 64 with bundled zlib.
+const SELECT_IDENTITY_AND_CONTROL_RELEASE_SHARED_DELTAS = {
+  mcpApps: { raw: 1572, gzip: 563, brotli: 258 },
+  mcpAppsForm: { raw: 1072, gzip: 385, brotli: 382 },
+  mcpServer: { raw: 1572, gzip: 585 },
+};
+
+// Select release sequencing and partial highlight reveal measure
+// 2,004,266 / 481,314 B raw / gzip for full MCP Apps, 400,085 / 92,585 B
+// for the form profile and 4,446,914 / 1,053,916 / 761,262 B for startup.
+// Set each exceeded cap to the measured bytes plus 64 with bundled zlib.
+const SELECT_RELEASE_SEQUENCE_SHARED_DELTAS = {
+  mcpApps: { raw: 241, gzip: 83 },
+  mcpAppsForm: { raw: 238, gzip: 85 },
+  mcpServer: { raw: 241, gzip: 84, brotli: 249 },
+};
+
+// Select's lifecycle sequence and highlight geometry retain the existing
+// allowances. Each exceeded cap is the bundled-zlib measurement plus 64 B.
+const SELECT_LIFECYCLE_SEQUENCE_SHARED_DELTAS = {
+  mcpApps: { raw: 890, gzip: 311, brotli: 467 },
+  mcpAppsData: { brotli: 99 },
+  mcpAppsForm: { raw: 890, gzip: 302, brotli: 289 },
+  mcpServer: { raw: 890, gzip: 303, brotli: 477 },
+};
+
+// Select reset sequencing affects the shared Elements runtime and MCP payloads.
+// Keep earlier allowances and use measured bytes plus 64 for exceeded caps.
+const SELECT_RESET_SEQUENCE_SHARED_DELTAS = {
+  mcpApps: { raw: 350, gzip: 117 },
+  mcpAppsForm: { raw: 350, gzip: 80, brotli: 68 },
+  mcpServer: { raw: 508, gzip: 125 },
+  pages: { tenComponents: 147 },
+  fullSheetPages: { tenComponents: 147 },
+};
+
+// The combined Select and SSR builds use 2,042,656 B for the full document,
+// 414,481 B for the form profile, and 4,486,067 B for MCP startup. Leave 64 B
+// above each raw overrun after carrying forward both branches' deltas.
+const SELECT_NATIVE_ORACLE_SHARED_DELTAS = {
+  mcpApps: { raw: 165 },
+  mcpAppsForm: { raw: 199 },
+  mcpServer: { raw: 164 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1256,6 +1338,15 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DIALOG_ENTRY_FOCUS_SHARED_DELTAS,
     DIALOG_SEQUENTIAL_FOCUS_SHARED_DELTAS,
     DIALOG_TRAIN_COMBINED_SHARED_DELTAS,
+    SELECT_LIVE_VALUE_SHARED_DELTAS,
+    SELECT_ATOMIC_COMMIT_SHARED_DELTAS,
+    SELECT_SETTLED_COMMIT_SHARED_DELTAS,
+    SELECT_REENTRANT_COMMIT_SHARED_DELTAS,
+    SELECT_IDENTITY_AND_CONTROL_RELEASE_SHARED_DELTAS,
+    SELECT_RELEASE_SEQUENCE_SHARED_DELTAS,
+    SELECT_LIFECYCLE_SEQUENCE_SHARED_DELTAS,
+    SELECT_RESET_SEQUENCE_SHARED_DELTAS,
+    SELECT_NATIVE_ORACLE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

@@ -16,8 +16,7 @@ export type KiRadioEvents = NonNullable<unknown>;
 
 export const KiRadio: StencilReactComponent<KiRadioElement, KiRadioEvents, Components.KiRadio> = /*@__PURE__*/ createComponent<KiRadioElement, KiRadioEvents, Components.KiRadio>({
     tagName: 'ki-radio',
-    mutableProps: ["disabled"],
-    propResetData: "{\"defaults\":{\"value\":\"on\"},\"attributes\":{}}",
+    propResetData: "{\"defaults\":{\"disabled\":false,\"value\":\"on\"},\"attributes\":{}}",
     elementClass: KiRadioElement,
     events: {} as KiRadioEvents,
     defineCustomElement: defineKiRadio,

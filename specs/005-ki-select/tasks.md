@@ -9,11 +9,9 @@
 
 **Input**: Design documents from `/specs/005-ki-select/`
 
-**Prerequisites**: plan.md, spec.md with S1–S25 (two spec-flagged open questions
-are confirmed directly with the founder: typeahead inclusion
-and commit-vs-discard on Tab — if the founder flips either, FR-007/S21
-and the affected tests change BEFORE implementation), research.md
-(D1–D10), data-model.md, contracts/select-contract.md
+**Prerequisites**: plan.md, spec.md with the approved keyboard behavior in
+FR-007, S21 and S27, research.md (D1–D10), data-model.md,
+contracts/select-contract.md
 
 **Tests**: MANDATORY, never optional (Art. II/III). RED tests are written
 first and verified failing for the right reason. Every test file carries
@@ -332,9 +330,8 @@ pointer path (SC-001/SC-006).
       the next tabbable element (spec default reading — if gate 1 flips
       to commit-on-Tab, this test and S21 change BEFORE implementation);
       S22 Arrow Down skips a disabled option and lands on the next
-      enabled one; typing a printable character does nothing (no
-      typeahead — charter exclusion, asserted as a non-event). Verify
-      failing.
+      enabled one. S27 typing a printable character with the list closed
+      opens it on the matching enabled option. Verify failing.
 
 ### GREEN
 
@@ -352,9 +349,9 @@ pointer path (SC-001/SC-006).
       updated on every highlight move and removed when closed;
       highlighted row kept visible via
       `scrollIntoView({ block: 'nearest' })` with instant behavior
-      (FR-015); printable keys, Alt+Arrows and PageUp/PageDown
-      deliberately unhandled (Art. II — research D5's recorded
-      exclusions).
+      (FR-015). Printable keys drive prefix matching (S27), including
+      opening the list on the match from the closed state. Alt+Arrows and
+      PageUp/PageDown stay outside the keyboard contract.
 
 ### Component quality gates (US2)
 
@@ -485,7 +482,7 @@ closed AND open — forced dark scheme, RTL value/indicator order.
 ## Phase 7: User Story 5 — An agent generates a valid select (Priority: P3)
 
 **Goal**: the generated contract answers when-to-use (select vs
-radio-group vs input vs switch/checkbox) and the no-typeahead/no-multi
+radio-group vs input vs switch/checkbox) and the editable-search and multiselect
 limits; malformed values are safe (S5 already tested in US1).
 
 - [ ] T025 [US5] Verify the regenerated
@@ -535,8 +532,8 @@ limits; malformed values are safe (S5 already tested in US1).
       full keyboard script (open on Enter/Space/arrows/Home/End with
       correct highlight landing; non-wrapping arrows skipping disabled;
       Home/End; Enter/Space commit; Escape/Tab discard; outside-click
-      dismiss) in LTR AND RTL, the recorded exclusions (no typeahead —
-      gate-1 question; no Alt+Arrows/PageUp/PageDown), AND the
+      dismiss; closed-state typeahead on a matching option) in LTR AND RTL,
+      the recorded Alt+Arrow and PageUp/PageDown exclusions, AND the
       screen-reader outcomes automation cannot pin, with research D10's
       named verification points: (1) **highlight announcements while DOM
       focus stays on the trigger** — the aria-activedescendant
@@ -601,11 +598,8 @@ T004, T005, T006, T007 (P) → T008 ─┤ (tokens + extended sweep before any c
   máquina que existe hoy y se regenera/commitea en T016/T019/T022/T025;
   CEM/llms.txt llegan con 017-agent-surfaces (en curso); catálogo Zod
   diferido a Fase 3 (decisión founder 2026-07-08).
-- Gate-1 open questions ride BEFORE implementation (spec Assumptions):
-  typeahead inclusion (would append a scenario + extend T017/T018) and
-  commit-vs-discard on Tab (would rewrite S21 + T017's Tab assertion +
-  one line of T018's commit routine). The FR-013 `option`-part
-  addressing note (plan.md Complexity Tracking) also resolves at gate 1.
+- S27 records the approved option-prefix typeahead behavior. S21 records
+  discard on Tab. See the FR-013 `option`-part addressing note in the plan.
 - Every S-ID S1–S25 maps to a test task (CI-gated by
   check-traceability.sh):
   - S1, S2, S3, S4, S5, S20, S25 → T011

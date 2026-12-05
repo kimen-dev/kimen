@@ -16,7 +16,7 @@ export type KiBoardCardEvents = NonNullable<unknown>;
 
 export const KiBoardCard: StencilReactComponent<KiBoardCardElement, KiBoardCardEvents, Components.KiBoardCard> = /*@__PURE__*/ createComponent<KiBoardCardElement, KiBoardCardEvents, Components.KiBoardCard>({
     tagName: 'ki-board-card',
-    propResetData: "{\"defaults\":{\"instructionsLabel\":\"Use Space to pick up, arrows to choose a position, Space to drop, or Escape to cancel.\",\"menuLabel\":\"Move to: {card}\",\"moveLabel\":\"Move {card}\",\"noMovesLabel\":\"No other positions\"},\"attributes\":{\"cardId\":\"card-id\"}}",
+    propResetData: "{\"defaults\":{\"instructionsLabel\":\"Use Space to pick up, arrows to choose a position, Space to drop, or Escape to cancel.\",\"menuLabel\":\"Move to: {card}\",\"moveLabel\":\"Move {card}\",\"noMovesLabel\":\"No other positions\"},\"attributes\":{}}",
     elementClass: KiBoardCardElement,
     events: {} as KiBoardCardEvents,
     defineCustomElement: defineKiBoardCard,

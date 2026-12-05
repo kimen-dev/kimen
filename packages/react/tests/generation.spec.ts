@@ -50,6 +50,46 @@ function publishedTags(): string[] {
 }
 
 describe('wrapper generation', () => {
+  it.each([
+    { tag: 'ki-input', mutable: ['value'], defaults: ['"value": ""'] },
+    { tag: 'ki-select', mutable: ['value'], defaults: ['"value": ""'] },
+    { tag: 'ki-checkbox', mutable: ['checked', 'indeterminate'], defaults: ['"checked": false'] },
+    { tag: 'ki-option', mutable: [], defaults: [] },
+    {
+      tag: 'ki-button',
+      mutable: ['selected'],
+      defaults: ['"variant": "secondary"'],
+      omittedDefaults: ['value'],
+    },
+    { tag: 'ki-dialog', mutable: ['open'], defaults: ['"open": false'] },
+    {
+      tag: 'ki-radio-group',
+      mutable: ['value'],
+      defaults: ['"disabled": false', '"required": false'],
+    },
+    { tag: 'ki-file-upload', mutable: ['files'], defaults: ['"multiple": false'] },
+    { tag: 'ki-table', mutable: [], defaults: [] },
+  ])(
+    'S7 generates exact mutable props and reset defaults for $tag',
+    ({ tag, mutable, defaults, omittedDefaults }) => {
+      const wrapper = readFileSync(join(repoRoot, `packages/react/src/${tag}.ts`), 'utf8');
+      const mutableDeclaration = /mutableProps: (\[[^\n]*\])/u.exec(wrapper);
+      expect(mutableDeclaration?.[1] ?? '[]').toBe(JSON.stringify(mutable));
+      for (const reset of defaults) expect(wrapper).toContain(reset);
+      for (const prop of omittedDefaults ?? []) expect(wrapper).not.toContain(`"${prop}":`);
+    },
+  );
+
+  it('S7 keeps ordinary configuration flags out of every React controlled-prop list', () => {
+    for (const tag of publishedTags()) {
+      const wrapper = readFileSync(join(repoRoot, `packages/react/src/${tag}.ts`), 'utf8');
+      const declaration = /mutableProps: (\[[^\n]*\])/u.exec(wrapper);
+      expect(declaration?.[1] ?? '', tag).not.toMatch(
+        /"(?:disabled|required|readonly|readOnly|name|closeOnBackdrop|modal|multiple|arrow|animated|icon|stickyHeader|selectable|loading|queued|messageRole)"/u,
+      );
+    }
+  });
+
   it('S8 exports every published component from every wrapper', () => {
     const tags = publishedTags();
     expect(tags.length).toBeGreaterThanOrEqual(29);

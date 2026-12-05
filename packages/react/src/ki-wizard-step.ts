@@ -16,7 +16,7 @@ export type KiWizardStepEvents = NonNullable<unknown>;
 
 export const KiWizardStep: StencilReactComponent<KiWizardStepElement, KiWizardStepEvents, Components.KiWizardStep, 'label'> = /*@__PURE__*/ createComponent<KiWizardStepElement, KiWizardStepEvents, Components.KiWizardStep, 'label'>({
     tagName: 'ki-wizard-step',
-    propResetData: "{\"defaults\":{\"active\":true,\"chooseLabel\":\"Choose\",\"integerLabel\":\"Enter a whole number.\",\"maxLengthLabel\":\"Enter no more than {limit} characters.\",\"minLengthLabel\":\"Enter at least {limit} characters.\"},\"attributes\":{\"schema\":null,\"stepId\":\"step-id\"}}",
+    propResetData: "{\"defaults\":{\"active\":true,\"chooseLabel\":\"Choose\",\"integerLabel\":\"Enter a whole number.\",\"maxLengthLabel\":\"Enter no more than {limit} characters.\",\"minLengthLabel\":\"Enter at least {limit} characters.\"},\"attributes\":{\"schema\":null}}",
     elementClass: KiWizardStepElement,
     events: {} as KiWizardStepEvents,
     defineCustomElement: defineKiWizardStep,

@@ -16,7 +16,7 @@ export type KiSidebarItemEvents = NonNullable<unknown>;
 
 export const KiSidebarItem: StencilReactComponent<KiSidebarItemElement, KiSidebarItemEvents, Components.KiSidebarItem> = /*@__PURE__*/ createComponent<KiSidebarItemElement, KiSidebarItemEvents, Components.KiSidebarItem>({
     tagName: 'ki-sidebar-item',
-    propResetData: "{\"defaults\":{\"countLabel\":\"{label}, {count} new\",\"current\":false},\"attributes\":{\"iconName\":\"icon-name\"}}",
+    propResetData: "{\"defaults\":{\"countLabel\":\"{label}, {count} new\",\"current\":false},\"attributes\":{}}",
     elementClass: KiSidebarItemElement,
     events: {} as KiSidebarItemEvents,
     defineCustomElement: defineKiSidebarItem,

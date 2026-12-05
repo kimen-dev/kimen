@@ -17,7 +17,7 @@ export type KiNumberInputEvents = NonNullable<unknown>;
 export const KiNumberInput: StencilReactComponent<KiNumberInputElement, KiNumberInputEvents, Components.KiNumberInput, 'label'> = /*@__PURE__*/ createComponent<KiNumberInputElement, KiNumberInputEvents, Components.KiNumberInput, 'label'>({
     tagName: 'ki-number-input',
     mutableProps: ["value"],
-    propResetData: "{\"defaults\":{\"decreaseLabel\":\"Decrease {label}\",\"disabled\":false,\"increaseLabel\":\"Increase {label}\",\"invalidNumberMessage\":\"Enter a number.\",\"maximumMessage\":\"Value adjusted to the maximum of {value}.\",\"minimumMessage\":\"Value adjusted to the minimum of {value}.\",\"required\":false,\"step\":1,\"steppers\":false},\"attributes\":{\"customError\":\"custom-error\",\"errorText\":\"error-text\",\"helpText\":\"help-text\"}}",
+    propResetData: "{\"defaults\":{\"decreaseLabel\":\"Decrease {label}\",\"disabled\":false,\"increaseLabel\":\"Increase {label}\",\"invalidNumberMessage\":\"Enter a number.\",\"maximumMessage\":\"Value adjusted to the maximum of {value}.\",\"minimumMessage\":\"Value adjusted to the minimum of {value}.\",\"required\":false,\"step\":1,\"steppers\":false},\"attributes\":{}}",
     elementClass: KiNumberInputElement,
     events: {} as KiNumberInputEvents,
     defineCustomElement: defineKiNumberInput,

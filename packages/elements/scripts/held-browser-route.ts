@@ -21,7 +21,11 @@ export async function holdBrowserRoute(page: Page, pattern: RegExp, reject = fal
         else await route.continue();
         return undefined;
       })
-      .catch((error: unknown) => ({ error }));
+      .catch((error: unknown) =>
+        error instanceof Error && error.message.endsWith('Route is already handled!')
+          ? undefined
+          : { error },
+      );
     requests.push(request);
     await request;
   };

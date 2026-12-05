@@ -615,10 +615,10 @@ test('Number Input Brotli caps reject the audited regression with the SSR runtim
 
 test('calendar and form consumer caps reserve 64 bytes above their reviewed Brotli measurements', async () => {
   const measurements = {
-    'ki-calendar': [25_376, 34_711],
+    'ki-calendar': [25_473, 34_711],
     'ki-date-picker': [14_319, 20_848 + SSR_CLIENT_BROTLI_ALLOWANCE],
-    'ki-form': [44_460, 53_648],
-    'ki-wizard': [45_054, 54_351],
+    'ki-form': [45_041, 54_289],
+    'ki-wizard': [45_744, 55_065],
   };
   const groups = [{ id: 'ki-calendar', members: ['ki-calendar', 'ki-calendar-event'] }];
   const tags = [...Object.keys(measurements), 'ki-calendar-event'];
@@ -654,8 +654,8 @@ test('calendar and form consumer caps reserve 64 bytes above their reviewed Brot
 });
 
 const approvedStartupCaps = new Map([
-  ['ki-form', [44_524, 53_712]],
-  ['ki-wizard', [45_118, 54_415]],
+  ['ki-form', [45_105, 54_353]],
+  ['ki-wizard', [45_808, 55_129]],
 ]);
 
 for (const tag of ['ki-calendar', 'ki-date-picker', ...approvedStartupCaps.keys()]) {

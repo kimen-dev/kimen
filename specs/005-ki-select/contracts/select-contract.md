@@ -37,7 +37,7 @@ an undocumented member is a build failure).
 | `label` | `string` | — | The select's visible label and accessible-name source (S11, FR-002). Rendered as text in `part="label"`, associated to the trigger via native `<label for>` (click focuses the trigger). A11y-required: an unlabeled select is misuse and fails the a11y gate. |
 | `placeholder` | `string` | — | Rendered in `part="value"` while no selection exists (S2, S5, FR-003). Application-provided — no hardcoded user-visible strings. |
 | `name` | `string` | — | Form-data key for the selected option's value (S13). Omitted → no entry. |
-| `value` | `string` | `""` | The current choice's effective value, or `""` when unselected (FR-004). The attribute declares the initial and reset value. Assigning the property requests the first matching option silently (no `input`/`change`, FR-005). The placeholder shows while a request waits for a match (S5, S25). Serialized markup keeps the authored attribute, and the property exposes the live selection. Row identity preserves a choice among duplicates. |
+| `value` | `string` | `""` | The current choice's effective value, or `""` when unselected (FR-004). The attribute establishes the initial and reset value. A change to the attribute or an assignment to the property requests a match from the live roster (S5, S25). The placeholder shows while a request waits for a match. Value requests are silent (FR-005). |
 | `disabled` | `boolean` | `false` | The select never opens, is unreachable in the tab order and is exposed as unavailable (S3); excluded from form data; `fieldset[disabled]` honored identically (S16). Disabling while the popup is open closes it without committing (edge). |
 | `required` | `boolean` | `false` | The select is invalid exactly when the value it would submit is `""` — no selection, or a selected option carrying an empty-string value (native placeholder-option parity, FR-009). Blocks form submission via constraint validation with a platform-computed, platform-localized message (research D7); reported invalid (`aria-invalid` on the trigger) only after a blocked submission attempt, never on first render (S14). |
 
@@ -66,17 +66,27 @@ the selection and submission. For options without an explicit value, the
 trimmed text is the live effective value (S25).
 
 A pending host request resolves when a matching effective value appears through
-insertion, a value edit, or an implicit label edit. A selected option keeps its
-identity. Uncontrolled selection follows its effective value, and a controlled
-selection resolves the host value again if the effective value changes. Removing
-the selected option clears the selection and pending request, including when a
-duplicate remains. A bare web user commit takes ownership until another host write.
+insertion, a value edit, or an implicit label edit. The web select keeps a selected
+option by identity and follows its current effective value. A controlled native
+select follows the host value through option changes and waits for a new match
+when that value is unavailable. Removing the selected option on web or on an
+uncontrolled native field clears the selection and request, including when a
+duplicate remains.
 
-An explicit `value=""` attribute or an empty property write selects the
-first empty-valued option once it is available, even when the live property
-already reads `""`. The attribute establishes
-the reset value. With no reset declaration, reset selects the first option
-whose value is empty if that option is present at the time of reset (S15, S24).
+An assignment equal to the selected option's effective value preserves its
+identity. This includes duplicate empty values. On each React commit the wrapper
+writes a supplied `value` when the live choice differs or is still unresolved.
+A property write, reset, or release takes effect in request order throughout
+upgrade and initial rendering. Removing the prop releases control and cancels
+earlier pending requests. A later write can still select a matching option.
+A resolved choice stays selected, and the authored attribute remains the form
+reset value.
+
+An explicit `value=""` attribute or empty property write keeps an existing
+empty-valued selection. With no matching selection, it selects the first
+empty-valued option once available, including when the unselected field already
+reads `""`. The attribute establishes the reset value. With no reset declaration,
+reset selects the first empty-valued option if one is present (S15, S24, S34).
 
 No named slots in v1. The dropdown indicator is component-rendered (a
 part), not a slot (spec assumption; `start`/`end` trigger slots are
@@ -112,10 +122,11 @@ highlight on the selected option, else the first enabled (S7, S23);
 Home/End open with the first/last enabled highlighted. Open — arrows move
 the highlight over enabled options without wrapping (S22), Home/End jump
 (S10), Enter/Space commit and close (S8), Escape closes discarding (S9),
-Tab closes discarding and moves focus on (S21 — spec default reading,
-gate-1 pending). Printable-character typeahead, Alt+Arrow shortcuts and
-PageUp/PageDown are NOT part of the v1 contract (charter exclusion /
-Art. II).
+Tab closes discarding and moves focus on (S21). Closed-state typeahead opens the list on the matching enabled option (S27).
+Without a prefix match, it opens on the selected option or the first enabled option.
+Typing while open moves the highlight by label prefix. Enter or Space
+commits the highlighted option. Use `ki-input` for editable search.
+Alt+Arrow shortcuts and PageUp/PageDown are outside the keyboard contract.
 
 ## CSS custom properties (component token layer)
 

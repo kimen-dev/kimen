@@ -20,7 +20,7 @@ export type KiCheckboxEvents = {
 export const KiCheckbox: StencilReactComponent<KiCheckboxElement, Required<KiCheckboxEvents>, Components.KiCheckbox> = /*@__PURE__*/ createComponent<KiCheckboxElement, Required<KiCheckboxEvents>, Components.KiCheckbox>({
     tagName: 'ki-checkbox',
     mutableProps: ["checked","indeterminate"],
-    propResetData: "{\"defaults\":{\"controlled\":false,\"disabled\":false,\"required\":false,\"size\":\"md\"},\"attributes\":{\"customError\":\"custom-error\",\"errorText\":\"error-text\",\"helpText\":\"help-text\",\"labelHint\":\"label-hint\"}}",
+    propResetData: "{\"defaults\":{\"controlled\":false,\"disabled\":false,\"required\":false,\"size\":\"md\"},\"attributes\":{}}",
     elementClass: KiCheckboxElement,
     events: {
       onKiActivate: 'ki-activate'

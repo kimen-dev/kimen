@@ -16,8 +16,7 @@ export type KiSkeletonEvents = NonNullable<unknown>;
 
 export const KiSkeleton: StencilReactComponent<KiSkeletonElement, KiSkeletonEvents, Components.KiSkeleton> = /*@__PURE__*/ createComponent<KiSkeletonElement, KiSkeletonEvents, Components.KiSkeleton>({
     tagName: 'ki-skeleton',
-    mutableProps: ["animated"],
-    propResetData: "{\"defaults\":{\"lines\":1,\"shape\":\"text\"},\"attributes\":{\"blockSize\":\"block-size\",\"inlineSize\":\"inline-size\"}}",
+    propResetData: "{\"defaults\":{\"animated\":true,\"lines\":1,\"shape\":\"text\"},\"attributes\":{}}",
     elementClass: KiSkeletonElement,
     events: {} as KiSkeletonEvents,
     defineCustomElement: defineKiSkeleton,
